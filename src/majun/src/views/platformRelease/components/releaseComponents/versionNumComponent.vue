@@ -1,0 +1,338 @@
+<template>
+  <div class="versionNum-container">
+    <div class="right-top">
+      <div class="search">
+        <el-input
+          v-model="keyword"
+          :placeholder="$t('platformRelease.versionNumKeyword')"
+          prefix-icon="el-icon-search"
+          clearable
+          @change="search"
+        >
+        </el-input>
+      </div>
+      <div class="btns">
+        <el-button v-if="!canHandle('publish:add') && hasReleaseAuth" type="primary" @click="openDialog('add')">{{
+          $t('platformRelease.add')
+        }}</el-button>
+        <el-button
+          v-if="!canHandle('publish:delete') && hasReleaseAuth"
+          @click="openDialog('batchDelete', null, 'items')"
+          >{{ $t('platformRelease.deleteItems') }}</el-button
+        >
+      </div>
+    </div>
+    <div class="right-main">
+      <PlatformTable
+        :tableData="versionNumData"
+        :columns="versionNumManagementColumns"
+        :pagination="pagination"
+        :hasReleaseAuth="hasReleaseAuth"
+        @sizeChange="sizeChange"
+        @currentPageChange="currentPageChange"
+        @selectionChange="selectionChange"
+        @handleEdit="
+          val => {
+            openDialog('update', val)
+          }
+        "
+        @handleDelete="
+          val => {
+            openDialog('delete', val)
+          }
+        "
+        multiple
+      />
+    </div>
+    <el-dialog
+      :visible.sync="showDialog"
+      :title="dialogTitle"
+      :width="dialogType === 'delete' || dialogType === 'batchDelete' ? '380px' : '730px'"
+      custom-class="releaseDialog"
+      :close-on-click-modal="false"
+      @close="showDialog = false"
+    >
+      <template v-if="dialogType === 'delete' || dialogType === 'batchDelete'">
+        <DeleteConfirmBox 
+          @confirm="saveInfo"
+          @cancel="cancel"
+        />
+      </template>
+      <template v-else>
+        <el-form
+          :model="formInfo"
+          label-width="120px"
+          :rules="versionNumRuleList"
+          label-position="left"
+          ref="versionNumForm"
+        >
+          <el-form-item :label="$t('platformRelease.versionNum')" prop="versionNumber">
+            <el-input v-model="formInfo.versionNumber" :placeholder="$t('platformRelease.versionNum')"></el-input>
+          </el-form-item>
+          <el-form-item
+            :label="$t('platformRelease.executeTag')"
+            prop="hasTag"
+            class="alignRight"
+          >
+            <el-switch
+              v-model="formInfo.hasTag"
+              active-value="1"
+              inactive-value="0"
+            ></el-switch>
+          </el-form-item>
+          <el-form-item
+            :label="$t('platformRelease.multiArchitectureRelease')"
+            prop="isMultiVersion"
+            class="alignRight"
+          >
+            <el-switch
+              v-model="formInfo.isMultiVersion"
+              active-value="1"
+              inactive-value="0"
+            ></el-switch>
+          </el-form-item>
+        </el-form>
+        <div class="dialogBtns">
+          <el-button type="primary" @click="saveInfo">{{ $t('platformRelease.confirm') }}</el-button>
+          <el-button type="" class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import PlatformTable from '../platformTable'
+import DeleteConfirmBox from '../deleteConfirmBox'
+import { versionNumManagementColumns } from '../columns'
+import { getPlatformReleaseInfo } from '@/majun/src/api/home'
+import { mapGetters } from 'pinia'
+
+function defaultPagination() {
+  return {
+    currentPage: 1,
+    pageSizes: [10, 20, 50, 100],
+    pageSize: 10,
+    layout: 'total, sizes, prev, pager, next, jumper',
+    total: 0
+  }
+}
+
+export default {
+  props: {
+    projectId: {
+      type: String,
+      default: ''
+    },
+    hasReleaseAuth: {
+      type: Boolean,
+      default: false
+    }
+  },
+  data() {
+    return {
+      pagination: defaultPagination(),
+      versionNumData: [],
+      keyword: '',
+      versionNumManagementColumns,
+      showDialog: false,
+      dialogType: '',
+      dialogTitle: '',
+      formInfo: {},
+      versionNumRuleList: {
+        versionNumber: [
+          { required: true, message: '请输入版本号', trigger: 'blur' },
+          { max: 50, message: '长度不超过50', trigger: 'blur' },
+          { validator: this.validatePass, trigger: 'blur' }
+        ],
+        hasTag: [
+          { required: true, message: this.$t('common.pleaseSlect') },
+        ],
+        isMultiVersion: [
+          { required: true, message: this.$t('common.pleaseSlect') },
+        ]
+      },
+      dialogTitleList: {
+        add: 'platformRelease.addVersionNum',
+        update: 'platformRelease.updateVersionNum',
+        delete: 'platformRelease.deletePrompt',
+        batchDelete: 'platformRelease.deletePrompt'
+      },
+      urls: {
+        add: '/publish/releaseConfiguration/addReleaseVersion',
+        update: '/publish/releaseConfiguration/modifyReleaseVersion',
+        delete: '/publish/releaseConfiguration/deleteReleaseVersion',
+        batchDelete: '/publish/releaseConfiguration/batchDeleteReleaseVersion'
+      },
+      methods: {
+        add: 'POST',
+        update: 'POST',
+        delete: 'POST',
+        batchDelete: 'POST'
+      },
+      selectedData: [],
+      deleteInfo: {}
+    }
+  },
+  components: {
+    PlatformTable,
+    DeleteConfirmBox
+  },
+  mounted() {
+    this.getversionNumList()
+  },
+  watch: {
+    projectId: function () {
+      this.getversionNumList()
+    }
+  },
+  computed: {
+    ...mapGetters(['getUser'])
+  },
+  created() {},
+  methods: {
+    validatePass(rule, value, callback) {
+      if (value.trim() === '') {
+        callback(new Error('版本号不能为空格'))
+      } else {
+        callback()
+      }
+    },
+    openDialog(type, info, subType) {
+      this.dialogType = type
+      this.dialogTitle = this.$t(this.dialogTitleList[type])
+      if (type === 'delete' || type === 'batchDelete') {
+        // 判断批量删除是否勾选数据
+        if (subType === 'items' && !info && !this.selectedData.length) {
+          this.$message.warning('请选择需删除的数据！')
+          return
+        }
+        this.deleteInfo = info ? { ...info.data } : {}
+      } else {
+        this.formInfo = info
+          ? {
+              ...info.data
+            }
+          : {}
+      }
+      this.showDialog = true
+    },
+    cancel() {
+      this.deleteInfo = {}
+      this.showDialog = false
+    },
+    getversionNumList() {
+      const { currentPage, pageSize } = this.pagination
+      const param = {
+        versionNumber: this.keyword || '',
+        currentPage,
+        pageSize,
+        projectId: this.projectId
+      }
+      const url = '/publish/releaseConfiguration/queryReleaseVersion'
+      getPlatformReleaseInfo(url, 'POST', param)
+        .then(res => {
+          if (res.code === 200) {
+            let { totalNumber, releaseVersions } = res.result
+            const yes = this.$t('staticCheck.scanning.yes')
+            const no = this.$t('staticCheck.scanning.no')
+            if (releaseVersions && releaseVersions.length) {
+              releaseVersions.forEach((item, index) => {
+                item.index = index + 1
+                item.executeTag = item.hasTag === '1' ? yes : no
+                item.multiArchitectureRelease = item.isMultiVersion === '1' ? yes : no
+              })
+            }
+            this.pagination.total = totalNumber
+            this.versionNumData = releaseVersions
+          } else {
+            this.versionNumData = []
+            this.$message.error(res.message)
+          }
+        })
+        .catch(() => {
+          this.versionNumData = []
+        })
+    },
+    sizeChange(val) {
+      this.pagination.currentPage = 1
+      this.pagination.pageSize = val
+      this.getversionNumList()
+    },
+    currentPageChange(val) {
+      this.pagination.currentPage = val
+      this.getversionNumList()
+    },
+    selectionChange(val) {
+      this.selectedData = val
+    },
+    search() {
+      this.pagination.currentPage = 1
+      this.getversionNumList()
+    },
+    saveInfo() {
+      const dialogType = this.dialogType
+      let url = this.urls[dialogType]
+      let param = {}
+      let data = {}
+      let method = this.methods[dialogType]
+      let flag = true
+      if (dialogType === 'delete' || dialogType === 'batchDelete') {
+        // 单条数据删除
+        if (JSON.stringify(this.deleteInfo) !== '{}') {
+          param = {
+            ids: this.deleteInfo.id,
+            projectId: this.projectId
+          }
+        } else {
+          // 批量删除
+          param = {
+            ids: this.selectedData.map(item => item.id).join(','),
+            projectId: this.projectId
+          }
+        }
+      } else {
+        this.$refs['versionNumForm'].validate(valid => {
+          if (!valid) {
+            flag = false
+          }
+        })
+        data = { ...this.formInfo }
+        data.projectId = this.projectId
+        delete data.executeTag
+        delete data.multiArchitectureRelease
+      }
+      if (!flag) return
+      getPlatformReleaseInfo(url, method, data, param)
+        .then(res => {
+          if (res.code === 200) {
+            const msg =
+              dialogType === 'add'
+                ? this.$t('ruleConfigure.AddedSuccessfully')
+                : dialogType === 'update'
+                ? this.$t('ruleConfigure.ModifiedSuccessfully')
+                : this.$t('ruleConfigure.DeleteSuccessfully')
+            this.$message.success(msg)
+            this.deleteInfo = {}
+            this.formInfo = {}
+            this.getversionNumList()
+          } else {
+            this.$message.error(res.message)
+          }
+          this.showDialog = false
+        })
+        .catch(error => {
+          this.$message.error(error.message)
+        })
+    }
+  }
+}
+</script>
+<style lang="less" scoped>
+@import '../common.less';
+.alignRight{
+  /deep/.el-form-item__content{
+    text-align: right;
+  }
+}
+</style>
