@@ -5,31 +5,31 @@
                  src="@/assets/img/login/logo.png"
                  alt="logo"/>
             <div class="column-line"></div>
-            <div :class="{ active: routeName === 'home'}" class="menu-hover" @click="go('home')">
-                <i class="icon icon-console" style="font-weight: bold; font-size: 15px"></i>
-                <span>工作台</span>
-            </div>
+<!--            <div :class="{ active: routeName === 'home'}" class="menu-hover" @click="go('home')">-->
+<!--                <i class="icon icon-console" style="font-weight: bold; font-size: 15px"></i>-->
+<!--                <span>工作台</span>-->
+<!--            </div>-->
             <div :class="{ active: isAppsName }" class="menu-hover" @click="go('apps')">
                 <i class="icon icon-base-info" style="font-weight: bold"></i>
                 <span>数字化作业</span>
             </div>
         </div>
         <div class="r ow-flex-center">
-            <el-input
-                v-model="searchValue"
-                style="width: 240px; margin-right: 8px"
-                placeholder="搜索应用"
-                :suffix-icon="Search"
-            />
-            <div class="menu-hover sm"><i style="font-weight: bold" class="icon icon-notice"></i></div>
-            <div class="menu-hover sm"><i class="icon icon-op-help"></i></div>
-            <div class="menu-hover sm ow-flex-center">
-                <i style="font-size: 14px; padding-right: 8px;"
-                   class="icon icon-set-role"></i>
-                <span>Developer</span>
-                <i style="font-size: 18px; padding-left: 6px"
-                   class="icon icon-select-arrow"></i>
-            </div>
+<!--            <el-input-->
+<!--                v-model="searchValue"-->
+<!--                style="width: 240px; margin-right: 8px"-->
+<!--                placeholder="搜索应用"-->
+<!--                :suffix-icon="Search"-->
+<!--            />-->
+<!--            <div class="menu-hover sm"><i style="font-weight: bold" class="icon icon-notice"></i></div>-->
+<!--            <div class="menu-hover sm"><i class="icon icon-op-help"></i></div>-->
+<!--            <div class="menu-hover sm ow-flex-center">-->
+<!--                <i style="font-size: 14px; padding-right: 8px;"-->
+<!--                   class="icon icon-set-role"></i>-->
+<!--                <span>Developer</span>-->
+<!--                <i style="font-size: 18px; padding-left: 6px"-->
+<!--                   class="icon icon-select-arrow"></i>-->
+<!--            </div>-->
             <el-dropdown trigger="click" placement="bottom-start">
                 <div class="menu-hover sm">
                     <el-avatar :size="24"

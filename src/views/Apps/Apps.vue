@@ -15,14 +15,14 @@
                     :default-active="defaultName"
                     @select="menuSelect"
                 >
-                    <el-sub-menu index="1">
-                        <template #title>
-                            <el-icon><Setting color="#333"/></el-icon>
-                            <span>项目管理</span>
-                        </template>
-                        <el-menu-item index="1-1">需求管理</el-menu-item>
-                        <el-menu-item index="1-2">项目质量</el-menu-item>
-                    </el-sub-menu>
+<!--                    <el-sub-menu index="1">-->
+<!--                        <template #title>-->
+<!--                            <el-icon><Setting color="#333"/></el-icon>-->
+<!--                            <span>项目管理</span>-->
+<!--                        </template>-->
+<!--                        <el-menu-item index="1-1">需求管理</el-menu-item>-->
+<!--                        <el-menu-item index="1-2">项目质量</el-menu-item>-->
+<!--                    </el-sub-menu>-->
 
                     <el-sub-menu index="2">
                         <template #title>
@@ -41,14 +41,14 @@
                         <el-menu-item index="repos">代码仓管理服务</el-menu-item>
                     </el-sub-menu>
 
-                    <el-sub-menu index="3">
-                        <template #title>
-                            <el-icon><Position color="#333"/></el-icon>
-                            <span>测试</span>
-                        </template>
-                        <el-menu-item index="3-1">跨区调测</el-menu-item>
-                        <el-menu-item index="3-2">测试设计</el-menu-item>
-                    </el-sub-menu>
+<!--                    <el-sub-menu index="3">-->
+<!--                        <template #title>-->
+<!--                            <el-icon><Position color="#333"/></el-icon>-->
+<!--                            <span>测试</span>-->
+<!--                        </template>-->
+<!--                        <el-menu-item index="3-1">跨区调测</el-menu-item>-->
+<!--                        <el-menu-item index="3-2">测试设计</el-menu-item>-->
+<!--                    </el-sub-menu>-->
 
                     <el-sub-menu index="4">
                         <template #title>
@@ -58,29 +58,29 @@
                         <el-menu-item index="4-1">持续集成</el-menu-item>
                     </el-sub-menu>
 
-                    <el-sub-menu index="5">
-                        <template #title>
-                            <el-icon><ChatDotRound color="#333"/></el-icon>
-                            <span>漏洞</span>
-                        </template>
-                        <el-menu-item index="5-1">漏洞管理</el-menu-item>
-                    </el-sub-menu>
+<!--                    <el-sub-menu index="5">-->
+<!--                        <template #title>-->
+<!--                            <el-icon><ChatDotRound color="#333"/></el-icon>-->
+<!--                            <span>漏洞</span>-->
+<!--                        </template>-->
+<!--                        <el-menu-item index="5-1">漏洞管理</el-menu-item>-->
+<!--                    </el-sub-menu>-->
 
-                    <el-sub-menu index="6">
-                        <template #title>
-                            <el-icon><Lock color="#333"/></el-icon>
-                            <span>发布</span>
-                        </template>
-                        <el-menu-item index="6-1">发布评审</el-menu-item>
-                    </el-sub-menu>
+<!--                    <el-sub-menu index="6">-->
+<!--                        <template #title>-->
+<!--                            <el-icon><Lock color="#333"/></el-icon>-->
+<!--                            <span>发布</span>-->
+<!--                        </template>-->
+<!--                        <el-menu-item index="6-1">发布评审</el-menu-item>-->
+<!--                    </el-sub-menu>-->
 
-                    <el-sub-menu index="7">
-                        <template #title>
-                            <el-icon><location color="#333"/></el-icon>
-                            <span>运营</span>
-                        </template>
-                        <el-menu-item index="7-1">社区运营</el-menu-item>
-                    </el-sub-menu>
+<!--                    <el-sub-menu index="7">-->
+<!--                        <template #title>-->
+<!--                            <el-icon><location color="#333"/></el-icon>-->
+<!--                            <span>运营</span>-->
+<!--                        </template>-->
+<!--                        <el-menu-item index="7-1">社区运营</el-menu-item>-->
+<!--                    </el-sub-menu>-->
 
                     <el-sub-menu index="8">
                         <template #title>
@@ -139,14 +139,6 @@ const router = useRouter();
 const route = useRoute();
 const defaultName = ref(route.name);
 const isInitMenu = ref(true);
-
-// 路由访问为apps跳转到默认路由或者根据业务场景跳转
-if (route.name === 'apps') {
-    console.log('为apps路由，需看业务场景跳转，同步无性能问题，异步需要等待');
-
-    defaultName.value = 'entryCheck';
-    router.replace({ name: defaultName.value });
-}
 
 function menuSelect(e) {
     menuData.value = e;
