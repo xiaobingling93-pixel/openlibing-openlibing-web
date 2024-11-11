@@ -57,6 +57,7 @@ export const DELETE_USER_GROUP = FRAME_WORK + '/manage/role/delete-role';
 export const ADD_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/add-menu';
 export const UPDATE_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/update-menu';
 export const DELETE_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/delete-menu';
+export const GET_APACE_SELECT = FRAME_WORK + '/select/get-space-select';
 
 export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';
