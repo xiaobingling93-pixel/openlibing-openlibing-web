@@ -10,8 +10,6 @@
           :data="treeData"
           node-key="id"
           highlight-current
-          :load="loadTreeData"
-          lazy
           :props="defaultProps"
           @node-click="treeSelect"
         >
@@ -194,7 +192,8 @@ import {
   addCommunityUser,
   deleteCommunityUser,
   updateCommunityUser,
-  getCommunityRoleList
+  getCommunityRoleList,
+  getSpaceSelectApi
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
@@ -226,7 +225,7 @@ export default {
       usersData: [],
       dialogType: '',
       defaultProps: {
-        children: 'children',
+        children: 'childrenList',
         label: 'label',
       },
       rules: {
@@ -334,10 +333,8 @@ export default {
     closeDialog () {
       this.showDialog = false
     },
-    async getTreeData(params) {
-      const { data } = await getProjectSelect({
-        data: params
-      })
+    async getTreeData() {
+      const { data } = await getSpaceSelectApi()
       this.treeData = this.formatTreeData(data)
       this.$nextTick(() => {
         // 默认高亮选中节点
@@ -345,37 +342,15 @@ export default {
         this.treeSelect(this.$refs.userSideTree.getCurrentNode())
       })
     },
-    async loadTreeData(node, resolve) {
-      if(node.level !== 0) {
-        const params = this.getParams(node)
-        const { code, data } = await getProjectSelect({
-          data: params
-        })
-        if(code === 200) {
-          const resData = this.formatTreeData(data)
-          resolve(resData || [])
-        }
-      }
-    },
-    getParams(node) {
-      const { productlineId, productId, projectId } = node ? node.data : {}
-      if(projectId) {
-        return { projectId }
-      } else if(productId) {
-        return { productId }
-      } else if(productlineId) {
-        return { productLineId: productlineId }
-      } else {
-        return {}
-      }
-    },
     formatTreeData (data) {
       return data.map(item => {
-        const { productlineId, productlineName, productId, productName, projectId, projectName } = item
+        const { productlineId, productlineName, productId, productName, projectId, projectName, children, projectInfos, productList } = item
+        let tempChildren = children || projectInfos || productList || []
+
         return {
           label: projectName || productName || productlineName,
-          children: [],
           id: projectId || productId || productlineId,
+          childrenList: this.formatTreeData(tempChildren),
           ...item
         }
       })
@@ -407,7 +382,7 @@ export default {
   },
   mounted () {
     this.getRoleList()
-    this.getTreeData({})
+    this.getTreeData()
   }
 }
 </script>

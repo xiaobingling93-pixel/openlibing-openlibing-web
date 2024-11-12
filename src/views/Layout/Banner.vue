@@ -41,7 +41,7 @@
                             <span @click="go('manageCenter')">管理中心</span>
                         </el-dropdown-item>
                         <el-dropdown-item>
-                            <span @click="go('userSideManagement')">用户管理</span>
+                            <span @click="go('userSideManagement')">成员管理</span>
                         </el-dropdown-item>
                         <el-dropdown-item>
                             <span @click="goOut">退出登录</span>
