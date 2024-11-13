@@ -58,4 +58,5 @@ export const updateOpretionPermission: RequestFunc = (a, s) => apiClient.post(ur
 export const deleteOpretionPermission: RequestFunc = (a, s) => apiClient.post(urls.DELETE_OPRETION_PERMISSION, a, s);
 export const getFullTaskResult: RequestFunc = (a, s) => apiClient.post(urls.GET_FULL_TASK_RESULT, a, s);
 export const getFullTaskResultHistory: RequestFunc = (a, s) => apiClient.post(urls.GET_FULL_TASK_RESULT_HISTORY, a, s);
-export const getSpaceSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_APACE_SELECT, a, s);
+export const getSpaceSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_SPACE_SELECT, a, s);
+export const getRepoSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_SELECT, a, s);
