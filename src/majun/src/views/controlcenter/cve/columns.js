@@ -1,0 +1,1115 @@
+import dayjs from 'dayjs'
+import { CVE_NVD_BASE_URL } from '@/majun/src/assets/js/config.json'
+const ISSUE_STATE_FILTERS = [
+  { label: 'open', value: 'open' },
+  { label: 'closed', value: 'closed' },
+  { label: 'rejected', value: 'rejected' }
+]
+const CVE_LEVEL_FILTERS = [
+  { label: '高', value: 'High' },
+  { label: '中', value: 'Medium' },
+  { label: '致命', value: 'Critical' },
+  { label: '低', value: 'Low' },
+  { label: '无', value: 'None' }
+]
+const CVE_LEVEL_COLORS = {
+  Critical: 'red',
+  High: 'lightRed',
+  Medium: 'yellow',
+  Low: 'gray',
+  None: 'lightGray'
+}
+const SLO_FILTERS = [
+  { label: '是', value: 1 },
+  { label: '否', value: 0 }
+]
+const CVE_COLUMNS = [
+  {
+    label: 'CVETable.CVENo',
+    prop: 'cveNum',
+    fixed: true,
+    link: true,
+    url: 'cveNumUrl',
+    filterAble: true
+  },
+  {
+    label: 'CVETable.IssueID',
+    prop: 'issueId',
+    fixed: true,
+    link: true,
+    url: 'issueUrl',
+    filterAble: true
+  },
+  {
+    label: 'CVETable.issueCreateTime',
+    prop: 'issueCreatedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    sortable: 'custom'
+  },
+  {
+    label: 'CVETable.CVELevel',
+    prop: 'cveLevel',
+    name: 'cveLevel',
+    filters: CVE_LEVEL_FILTERS,
+    hasBgColor: true,
+    filterAble: true
+  },
+  {
+    label: 'CVETable.vulnerabilityStatus',
+    prop: 'issueCustomizeState',
+    filterAble: true
+  },
+  {
+    label: 'CVETable.IssueState',
+    prop: 'issueState',
+    name: 'issueState',
+    filters: ISSUE_STATE_FILTERS,
+    filterAble: true
+  },
+  {
+    label: 'CVETable.CVERecDuration',
+    prop: 'cveRecDuration',
+    minWidth: '150',
+    fixedNumber: 2
+  },
+  {
+    label: 'CVETable.CVECloseDuration',
+    prop: 'cveClosedDuration',
+    minWidth: '150'
+  },
+  {
+    label: 'CVETable.rpmPublicTime',
+    prop: 'rpmPublicTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  {
+    label: 'CVETable.CVSSScore',
+    prop: 'cvssScore'
+  },
+  { label: 'CVETable.NVDScore', prop: 'nvdScore' },
+  {
+    label: 'CVETable.affectedSoftware',
+    prop: 'affectedSoftware',
+    minWidth: '150',
+    filterAble: true
+  },
+  {
+    label: 'CVETable.isSLO',
+    prop: 'isSlo',
+    minWidth: '150',
+    name: 'isSlo',
+    filters: SLO_FILTERS,
+    filterAble: true
+  },
+  {
+    label: 'CVETable.planClosedTime',
+    prop: 'issuePlanClosedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    minWidth: '300'
+  },
+  {
+    label: 'CVETable.creator',
+    prop: 'userLogin'
+  },
+  {
+    label: 'CVETable.CVEPublicTime',
+    prop: 'cvePublicTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  {
+    label: 'CVETable.CVEVtopicPublicTime',
+    prop: 'cveVtopiaPublicTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  {
+    label: 'CVETable.SAPublicTime',
+    prop: 'saPublicTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  {
+    label: 'CVETable.affectedBranchs',
+    prop: 'affectedBranches',
+    queryProp: 'branch',
+    name: 'affectedBranchesList',
+    minWidth: '350',
+    filterAble: true,
+    showToolTip: true
+  },
+  {
+    label: 'CVETable.unaffectedBranchs',
+    prop: 'unaffectedBranches',
+    queryProp: 'branch',
+    name: 'unaffectedBranchesList',
+    minWidth: '350',
+    filterAble: true,
+    showToolTip: true
+  },
+  {
+    label: 'CVETable.notAnalyzeDbranchs',
+    prop: 'notAnalyzedBranches',
+    queryProp: 'branch',
+    name: 'notAnalyzedBranchesList',
+    minWidth: '350',
+    filterAble: true,
+    showToolTip: true
+  },
+  {
+    label: 'CVETable.openeulerScore',
+    prop: 'organizationScore',
+    minWidth: '150'
+  },
+  { label: 'CVETable.milestone', prop: 'milestone', minWidth: '350' },
+  { label: 'CVETable.IssueURL', prop: 'issueUrl', minWidth: '350', link: true },
+  { label: 'CVETable.issueLabels', prop: 'issueLabels', minWidth: '250' },
+  {
+    label: 'CVETable.CVEVtopicRecTime',
+    prop: 'cveVtopiaRecTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  { label: 'CVETable.SIG', prop: 'sig' },
+  { label: 'cve.maintenance', prop: 'personLabel' },
+  { label: 'CVETable.person', prop: 'person' }
+]
+
+const VULNERABILITIES_COLUMNS = [
+  { prop: 'name', minWidth: 100 },
+  { label: 'CVETable.max', prop: 'max', tip: 'cve.maxTip', minWidth: 100 },
+  {
+    label: 'CVETable.current',
+    prop: 'currentCount',
+    tip: 'cve.currentTip',
+    minWidth: 100
+  },
+  {
+    label: 'CVETable.total',
+    prop: 'totalYear',
+    tip: 'cve.totalTip',
+    minWidth: 100
+  }
+]
+
+const VULNERABILITIES_STATISTICS_COLUMNS = [
+  { label: 'CVETable.month', prop: 'year_month' },
+  {
+    label: 'CVETable.averagePerception',
+    prop: 'avg',
+    tip: 'cve.avgPerceiveTip'
+  },
+  {
+    label: 'CVETable.lte12',
+    headerClass: 'success',
+    children: [
+      { label: 'CVETable.CVEAccount', prop: 'lte12Count' },
+      {
+        label: 'CVETable.CVEProportion',
+        prop: 'lte12Ratio',
+        tip: 'cve.CVEProportionTip'
+      }
+    ]
+  },
+  {
+    label: 'CVETable.gte12',
+    headerClass: 'warning',
+    children: [
+      { label: 'CVETable.CVEAccount', prop: 'gte12Count' },
+      {
+        label: 'CVETable.CVEProportion',
+        prop: 'gte12Ratio',
+        tip: 'cve.CVEProportionTip'
+      }
+    ]
+  },
+  {
+    label: 'CVETable.lte24',
+    headerClass: 'success',
+    children: [
+      { label: 'CVETable.CVEAccount', prop: 'lte24Count' },
+      {
+        label: 'CVETable.CVEProportion',
+        prop: 'lte24Ratio',
+        tip: 'cve.CVEProportionTip'
+      }
+    ]
+  },
+  {
+    label: 'CVETable.lte48',
+    headerClass: 'warning',
+    children: [
+      { label: 'CVETable.CVEAccount', prop: 'lte48Count' },
+      {
+        label: 'CVETable.CVEProportion',
+        prop: 'lte48Ratio',
+        tip: 'cve.CVEProportionTip'
+      }
+    ]
+  }
+]
+
+const VTOPIA_STATISTICS_COLUMNS = [
+  {
+    label: 'CVETable.month',
+    prop: 'year_month',
+    sortable: true,
+    minWidth: 100
+  },
+  { label: 'CVETable.totalVulnerabilities', prop: 'total', minWidth: 100 },
+  { label: 'CVETable.vtopiaAccount', prop: 'vtopia', minWidth: 100 },
+  {
+    label: 'CVETable.vtopiaProportion',
+    prop: 'ratio',
+    minWidth: 100,
+    rate: true
+  }
+]
+const MAJUN_STATISTICS_COLUMNS = [
+  {
+    label: 'CVETable.month',
+    prop: 'year_month',
+    sortable: true,
+    minWidth: 100
+  },
+  { label: 'CVETable.totalVulnerabilities', prop: 'total', minWidth: 60 },
+  { label: 'CVETable.majunAccount', prop: 'majun', minWidth: 60 },
+  {
+    label: 'CVETable.majunProportion',
+    prop: 'majunRatio',
+    minWidth: 100,
+    rate: true
+  },
+  { label: 'CVETable.vtopiaAccount', prop: 'vtopia', minWidth: 60 },
+  {
+    label: 'CVETable.vtopiaProportion',
+    prop: 'ratio',
+    minWidth: 100,
+    rate: true
+  },
+  { label: 'CVETable.otherAccount', prop: 'others', minWidth: 60 },
+  {
+    label: 'CVETable.otherProportion',
+    prop: 'otherRatio',
+    minWidth: 100,
+    rate: true
+  }
+]
+const AWARENESS_DETAIL_COLUMNS = [
+  { type: 'selection', width: '50' },
+  {
+    label: 'CVETable.vulnerabilityNo',
+    prop: 'cveNum',
+    link: true,
+    url: 'cveNumUrl',
+    filterAble: true
+  },
+  {
+    label: 'CVETable.IssueID',
+    prop: 'issueId',
+    link: true,
+    url: 'issueUrl',
+    filterAble: true
+  },
+  {
+    label: 'CVETable.publicationTime',
+    prop: 'cvePublicTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    sortable: 'custom'
+  },
+  {
+    label: 'CVETable.pushTime',
+    prop: 'issueCreatedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  {
+    label: 'CVETable.identifyAffectedTime',
+    prop: 'cveVtopiaRecTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  {
+    label: 'CVETable.perceivedDuration',
+    prop: 'cveRecDuration',
+    tip: [
+      'cve.perceivedDurationTip1',
+      'cve.perceivedDurationTip2',
+      'cve.perceivedDurationTip3',
+      'cve.perceivedDurationTip4'
+    ]
+  },
+  { label: 'CVETable.affectedSoftware', prop: 'affectedSoftware', filterAble: true },
+  { label: 'CVETable.creator', prop: 'userLogin', filterAble: true }
+]
+
+const REPAIR_PENDING_COLUMNS1 = [
+  { type: 'selection', width: '50' },
+  {
+    label: 'CVETable.vulnerabilityNo',
+    prop: 'cveNum',
+    url: 'cveNumUrl',
+    fixed: true,
+    link: true,
+    filterAble: true
+  },
+  {
+    label: 'CVETable.IssueID',
+    link: true,
+    url: 'issueUrl',
+    fixed: true,
+    prop: 'issueId',
+    filterAble: true
+  },
+  { label: 'CVETable.affectedSoftware', prop: 'affectedSoftware', filterAble: true },
+  {
+    label: 'CVETable.issueCreateTime',
+    prop: 'issueCreatedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    sortable: 'custom'
+  },
+  {
+    label: 'CVETable.planClosedTime',
+    prop: 'issuePlanClosedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  { label: 'CVETable.vulnerabilityStatus', prop: 'issueCustomizeState', filterAble: true },
+  {
+    label: 'CVETable.rpmPublicTime',
+    prop: 'rpmPublicTime',
+    time: true,
+    formatString: 'YYYY-MM-DD',
+    filterAble: true
+  }
+]
+
+const REPAIR_PENDING_COLUMNS2 = [
+  {
+    label: 'CVETable.CVELevel',
+    prop: 'cveLevel',
+    filters: CVE_LEVEL_FILTERS,
+    name: 'cveLevel',
+    hasBgColor: true,
+    filterAble: true
+  },
+  { label: 'CVETable.CVECloseDuration', prop: 'cveClosedDuration' },
+  {
+    label: 'CVETable.isSLO',
+    prop: 'isSlo',
+    name: 'isSlo',
+    filters: SLO_FILTERS,
+    filterAble: true
+  },
+  { label: 'CVETable.SIG', prop: 'sig' },
+  { label: 'cve.maintenance', prop: 'personLabel' },
+  { label: 'CVETable.person', prop: 'person' }
+]
+
+const CVE_REPAIR_DETAIL_COLUMNS = [
+  { type: 'selection', width: '50' },
+  {
+    label: 'CVETable.vulnerabilityNo',
+    prop: 'cveNum',
+    url: 'cveNumUrl',
+    fixed: true,
+    link: true,
+    filterAble: true
+  },
+  {
+    label: 'CVETable.IssueID',
+    link: true,
+    url: 'issueUrl',
+    fixed: true,
+    prop: 'issueId',
+    filterAble: true
+  },
+  { label: 'CVETable.affectedSoftware', prop: 'affectedSoftware', filterAble: true },
+  { label: 'CVETable.SIG', prop: 'sig', filterAble: true },
+  {
+    label: 'CVETable.issueCreateTime',
+    prop: 'issueCreatedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    sortable: 'custom'
+  },
+  {
+    label: 'CVETable.planClosedTime',
+    prop: 'issuePlanClosedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  { label: 'CVETable.vulnerabilityStatus', prop: 'issueCustomizeState', filterAble: true },
+  {
+    label: 'CVETable.rpmPublicTime',
+    prop: 'rpmPublicTime',
+    time: true,
+    formatString: 'YYYY-MM-DD',
+    refresh:true
+  },
+  { label: 'CVETable.repairStartTime', prop: 'cveRepairStartTime', filterAble: true },
+  { label: 'CVETable.CVSSScore', prop: 'cvssScore', filterAble: true },
+  { label: 'CVETable.NVDScore', prop: 'nvdScore', filterAble: true },
+  {
+    label: 'CVETable.affectedBranchs',
+    prop: 'affectedBranches',
+    name: 'affectedBranchesList',
+    queryProp: 'branch',
+    minWidth: '350',
+    filterAble: true,
+    showToolTip: true
+  },
+  {
+    label: 'CVETable.unaffectedBranchs',
+    prop: 'unaffectedBranches',
+    queryProp: 'branch',
+    name: 'unaffectedBranchesList',
+    minWidth: '350',
+    filterAble: true,
+    showToolTip: true
+  },
+  {
+    label: 'CVETable.notAnalyzeDbranchs',
+    prop: 'notAnalyzedBranches',
+    queryProp: 'branch',
+    name: 'notAnalyzedBranchesList',
+    minWidth: '350',
+    filterAble: true,
+    showToolTip: true
+  },
+  {
+    label: 'CVETable.FixedBranch',
+    prop: 'affectedBranchesRepairs',
+    name: 'affectedBranchesRepair',
+    queryProp: 'branch',
+    minWidth: '350',
+    filterAble: true,
+    showToolTip: true
+  },
+  {
+    label: 'CVETable.RepairIntermediateBranch',
+    prop: 'affectedBranchesOpens',
+    name: 'affectedBranchesOpen',
+    queryProp: 'branch',
+    minWidth: '350',
+    filterAble: true,
+    showToolTip: true
+  },
+  {
+    label: 'CVETable.UnrepairBranch',
+    prop: 'affectedBranchesUnRepairs',
+    name: 'affectedBranchesUnRepair',
+    queryProp: 'branch',
+    minWidth: '350',
+    filterAble: true,
+    showToolTip: true
+  },
+  {
+    label: 'CVETable.CVELevel',
+    prop: 'cveLevel',
+    filters: CVE_LEVEL_FILTERS,
+    name: 'cveLevel',
+    hasBgColor: true,
+    filterAble: true
+  },
+  { label: 'CVETable.CVECloseDuration', prop: 'cveClosedDuration' },
+  {
+    label: 'CVETable.isSLO',
+    prop: 'isSlo',
+    name: 'isSlo',
+    filters: SLO_FILTERS,
+    filterAble: true
+  },
+  { label: 'cve.maintenance', prop: 'personLabel' },
+  { label: 'CVETable.person', prop: 'person' },
+  { label: 'CVETable.overdueRemark', prop: 'overdueRemark' }
+]
+
+const SLO_ACHIEVING_RATE_COLUMNS = [
+  { label: 'CVETable.softwareName', prop: 'softwareName', minWidth: 110 },
+  { label: 'CVETable.CVETotalNum', prop: 'CVETotalNum', minWidth: 110 },
+  { label: 'CVETable.achieveNum', prop: 'achieveNum', minWidth: 110 },
+  { label: 'CVETable.achievingRate', prop: 'achievingRate', minWidth: 110 }
+]
+
+const SLO_RATE_COLUMNS = [
+  { label: 'CVETable.month', prop: 'year_month', sortable: true },
+  {
+    label: 'CVETable.all',
+    headerClass: 'success',
+    children: [
+      { label: 'CVETable.total', prop: 'total' },
+      { label: 'CVETable.achieveNum', prop: 'sloNum' },
+      { label: 'CVETable.achievingRate', prop: 'sloRate' }
+    ]
+  },
+  {
+    label: 'CVETable.gte9',
+    headerClass: 'error',
+    children: [
+      { label: 'CVETable.total', prop: 'gteNineTotal' },
+      {
+        label: 'CVETable.achieveNum',
+        prop: 'gteNineSloNum',
+        tip: 'cve.achieveNum9Tip'
+      },
+      {
+        label: 'CVETable.achievingRate',
+        prop: 'gteNineSloRate',
+        tip: 'cve.achievingRateTip9'
+      }
+    ]
+  },
+  {
+    label: 'CVETable.gte7',
+    headerClass: 'warning',
+    children: [
+      { label: 'CVETable.total', prop: 'gteSevenTotal' },
+      {
+        label: 'CVETable.achieveNum',
+        prop: 'gteSevenSloNum',
+        tip: 'cve.achieveNum7Tip'
+      },
+      {
+        label: 'CVETable.achievingRate',
+        prop: 'gteSevenSloRate',
+        tip: 'cve.achievingRateTip9'
+      }
+    ]
+  },
+  {
+    label: 'CVETable.gte0',
+    headerClass: 'primary',
+    children: [
+      { label: 'CVETable.total', prop: 'ltSevenTotal' },
+      {
+        label: 'CVETable.achieveNum',
+        prop: 'ltSevenSloNum',
+        tip: 'cve.achieveNum0Tip'
+      },
+      {
+        label: 'CVETable.achievingRate',
+        prop: 'ltSevenSloRate',
+        tip: 'cve.achievingRateTip9'
+      }
+    ]
+  }
+]
+const TOP20_COLUMNS = [
+  { type: 'index', width: '80' },
+  { label: 'CVETable.softwareName', prop: 'software' },
+  { label: 'CVETable.CVETotalNum', prop: 'total' },
+  { label: 'CVETable.achieveNum', prop: 'sloNum', tip: 'cve.achieveNumTip' },
+  {
+    sortable: 'custom',
+    label: 'CVETable.achievingRate',
+    rate: true,
+    tip: 'cve.achievingRateTip',
+    prop: 'sloRate'
+  }
+]
+const SIG_COLUMNS = [
+  { type: 'index', width: '80' },
+  { label: 'SIG', prop: 'sig' },
+  { label: 'CVETable.achieveNum', prop: 'sloNum', tip: 'cve.achieveNumTip' },
+  { label: 'CVETable.CVETotalNum', prop: 'total' },
+  {
+    label: 'CVETable.achievingRate',
+    prop: 'sloRate',
+    tip: 'cve.achievingRateTip',
+    sortable: 'custom',
+    rate: true
+  }
+]
+const REPOSITORY_COLUMNS = [
+  { label: 'CVETable.name', prop: 'name', filterAble: true },
+  { label: 'CVETable.branchFrom', prop: 'branchFrom' },
+  { label: 'CVETable.branchTo', prop: 'branchTo' },
+  { label: 'CVETable.date', prop: 'date' },
+  { label: 'ruleConfigure.tag', prop: 'flag' }
+]
+const TERM_COLUMNS = [
+  {
+    label: 'CVETable.month',
+    prop: 'year_month',
+    sortable: true
+    // icon: { suffix: { name: 'el-icon-download' }, fnName: 'downloadMonthExcel' },
+  },
+  {
+    label: 'CVETable.all',
+    headerClass: 'success',
+    children: [
+      { label: 'CVETable.total', prop: 'total' },
+      { label: 'CVETable.unexpiredNumber', prop: 'noOverdueNum' },
+      { label: 'CVETable.unexpiredRate', prop: 'noOverdueRate' }
+    ]
+  },
+  {
+    label: 'CVETable.gte9',
+    headerClass: 'error',
+    children: [
+      { label: 'CVETable.total', prop: 'gteNineTotal' },
+      { label: 'CVETable.unexpiredNumber', prop: 'gteNineNoOverdueNum' },
+      { label: 'CVETable.unexpiredRate', prop: 'gteNineNoOverdueRate' }
+    ]
+  },
+  {
+    label: 'CVETable.gte7',
+    headerClass: 'warning',
+    children: [
+      { label: 'CVETable.total', prop: 'gteSevenTotal' },
+      { label: 'CVETable.unexpiredNumber', prop: 'gteSevenNoOverdueNum' },
+      { label: 'CVETable.unexpiredRate', prop: 'gteSevenNoOverdueRate' }
+    ]
+  },
+  {
+    label: 'CVETable.gte0',
+    headerClass: 'primary',
+    children: [
+      { label: 'CVETable.total', prop: 'ltSevenTotal' },
+      { label: 'CVETable.unexpiredNumber', prop: 'ltSevenNoOverdueNum' },
+      { label: 'CVETable.unexpiredRate', prop: 'ltSevenNoOverdueRate' }
+    ]
+  },
+  {
+    label: 'CVETable.operate',
+    prop: 'operate',
+    width: '80',
+    button: [
+      {
+        text: 'platformRelease.download',
+        type: 'primary',
+        size: 'mini',
+        plain: true,
+        fnName: 'downloadMonthExcel',
+        disabled: false,
+        icon: 'iconfont icon-download16418061978571'
+      }
+    ]
+  }
+]
+
+const COMMON_OVERDUE_COLUMNS1 = [
+  { type: 'selection', width: '50' },
+  {
+    label: 'CVETable.vulnerabilityNo',
+    prop: 'cveNum',
+    name: 'cveNum',
+    link: true,
+    url: 'cveNumUrl',
+    filterAble: true
+  },
+  {
+    label: 'CVETable.IssueID',
+    prop: 'issueId',
+    link: true,
+    url: 'issueUrl'
+  },
+  {
+    label: 'CVETable.creationDate',
+    prop: 'issueCreatedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    name: 'issueCreatedTime'
+  },
+  { label: 'CVETable.repairStartTime', prop: 'cveRepairStartTime' },
+  {
+    label: 'CVETable.plannedSettlementDate',
+    prop: 'issuePlanClosedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    name: 'issuePlanClosedTime'
+  }
+]
+const COMMON_OVERDUE_COLUMNS2 = [
+  {
+    label: 'CVETable.CVSSScore',
+    prop: 'cvssScore',
+    name: 'cvssScore'
+  },
+  { label: 'CVETable.NVDScore', prop: 'nvdScore' },
+  {
+    label: 'CVETable.softwarePackage',
+    prop: 'affectedSoftware',
+    name: 'affectedSoftware',
+    filterAble: true
+  },
+  {
+    label: 'CVETable.responsibleSIG',
+    prop: 'sig',
+    name: 'sig'
+  },
+  {
+    label: 'cve.maintenance',
+    prop: 'personLabel',
+    name: 'personLabel'
+  },
+  { label: 'CVETable.overdueRemark', prop: 'overdueRemark' },
+  { label: 'CVETable.affectedBranchs', prop: 'affectedBranches' },
+  { label: 'CVETable.notAnalyzeDbranchs', prop: 'notAnalyzedBranches' }
+]
+const OVERDUE_WARNING_COLUMNS = [
+  ...COMMON_OVERDUE_COLUMNS1,
+  {
+    label: 'CVETable.daysRemaining',
+    prop: 'overdueWarningTime',
+    name: 'warningOrAlarm'
+  },
+  {
+    label: 'CVETable.vulnerabilityStatus',
+    prop: 'issueCustomizeState',
+    name: 'state',
+    filterAble: true
+  },
+  ...COMMON_OVERDUE_COLUMNS2
+]
+
+const OVERDUE_ALARM_COLUMNS = [
+  ...COMMON_OVERDUE_COLUMNS1,
+  {
+    label: 'CVETable.overdueDays',
+    prop: 'overdueAlarmTime',
+    name: 'warningOrAlarm'
+  },
+  {
+    label: 'CVETable.vulnerabilityStatus',
+    prop: 'issueCustomizeState',
+    name: 'state',
+    filterAble: true
+  },
+  ...COMMON_OVERDUE_COLUMNS2
+]
+
+const PERSON_COLUMNS = [
+  { label: 'CVETable.softwarePackage', prop: 'software', name: 'software', filterAble: true },
+  { label: 'CVETable.responsibleSIG', prop: 'sig', name: 'sig' },
+  {
+    label: 'CVETable.responsibleTeam',
+    prop: 'personLabel',
+    name: 'personLabel'
+  },
+  { label: 'CVETable.person', prop: 'person', name: 'person' },
+  {
+    label: 'CVETable.operate',
+    prop: 'operate',
+    auth: 'person_liable_data:update;person_liable_data:delete',
+    button: [
+      {
+        text: 'platformRelease.edit',
+        type: 'info',
+        size: 'mini',
+        plain: true,
+        fnName: 'handleUpdate',
+        disabled: false,
+        icon: 'iconfont icon-bianji1-copy',
+        auth: 'person_liable_data:update'
+      },
+      {
+        text: 'platformRelease.delete',
+        type: 'info',
+        size: 'mini',
+        plain: true,
+        fnName: 'handleDelete',
+        disabled: false,
+        icon: 'iconfont icon-shanchu',
+        auth: 'person_liable_data:delete'
+      }
+    ]
+  }
+]
+
+const PERSON_FORMITEMS = [
+  { label: 'CVETable.softwarePackage', prop: 'software' },
+  { label: 'CVETable.responsibleSIG', prop: 'sig' },
+  { label: 'CVETable.responsibleTeam', prop: 'personLabel' },
+  { label: 'CVETable.person', prop: 'person' }
+]
+
+const OPETATION_LOG_COLUMNS = [
+  { label: 'daily.date', prop: 'operationDate' },
+  {
+    label: 'log.module',
+    prop: 'operationModule',
+    name: 'operationModules',
+    filterAble: true
+  },
+  { label: 'log.type', prop: 'operation', name: 'operations', filterAble: true },
+  { label: 'staticCheck.scanning.remark', prop: 'remark', showToolTip: true },
+  { label: 'home.trigger', prop: 'userName', name: 'userNames', filterAble: true },
+  {
+    label: 'home.hint.detail',
+    prop: 'detail',
+    width: '120',
+    button: [
+      {
+        text: 'platformRelease.detail',
+        type: 'info',
+        size: 'mini',
+        plain: true,
+        fnName: 'handleLogDetail',
+        disabled: false,
+        unShow: 'noDetail',
+        icon: 'el-icon-view'
+      }
+    ]
+  }
+]
+
+const OPERATION_TYPE = {
+  perception: '漏洞感知异常设置',
+  repair: '漏洞修复异常设置',
+  duplicateReport: '重复单异常设置',
+  personAdd: '新增维护责任表数据',
+  personUpdate: '修改维护责任表数据',
+  personDelete: '删除维护责任表数据',
+  personImport: '维护责任表导入',
+  abnormalRevoke: '撤销异常设置',
+  repairStartTime: '设置修复起始时间',
+  overdueRemark: '设置超期预警/告警备注',
+  submitIssueBill: '上传Issue单',
+  stockVulPerception: '漏洞感知存量漏洞设置',
+  stockVulRevoke: '撤销存量漏洞设置'
+}
+
+const ABNORMAL_COLUMNS = [
+  { type: 'selection', width: '50' },
+  {
+    label: 'CVETable.vulnerabilityNo',
+    prop: 'cveNum',
+    fixed: true,
+    link: true,
+    url: 'cveNumUrl',
+    filterAble: true
+  },
+  {
+    label: 'CVETable.IssueID',
+    prop: 'issueId',
+    link: true,
+    url: 'issueUrl',
+    fixed: true,
+    filterAble: true
+  },
+  { label: 'CVETable.abnormalOperator', prop: 'abnormalOperator' },
+  { label: 'CVETable.abnormalCreateTime', prop: 'abnormalCreateTime' },
+  { label: 'cve.abnormalReason', prop: 'abnormalReason', showToolTip: true },
+  { label: 'CVETable.abnormalState', prop: 'abnormalState' },
+  { label: 'CVETable.affectedSoftware', prop: 'affectedSoftware', filterAble: true },
+  {
+    label: 'CVETable.issueCreateTime',
+    prop: 'issueCreatedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  {
+    label: 'CVETable.planClosedTime',
+    prop: 'issuePlanClosedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    minWidth: '250'
+  },
+  { label: 'CVETable.CVSSScore', prop: 'cvssScore' },
+  {
+    label: 'CVETable.CVELevel',
+    prop: 'cveLevel',
+    name: 'cveLevel'
+  },
+  {
+    label: 'CVETable.rpmPublicTime',
+    prop: 'rpmPublicTime',
+    time: true,
+    formatString: 'YYYY-MM-DD'
+  },
+  { label: 'CVETable.CVECloseDuration', prop: 'cveClosedDuration' },
+  {
+    label: 'CVETable.vulnerabilityStatus',
+    prop: 'issueCustomizeState',
+    filterAble: true
+  },
+  {
+    label: 'CVETable.isSLO',
+    prop: 'isSlo',
+    name: 'isSlo',
+    filters: SLO_FILTERS,
+    filterAble: true
+  },
+  { label: 'CVETable.SIG', prop: 'sig' },
+  { label: 'cve.maintenance', prop: 'personLabel' },
+  { label: 'CVETable.person', prop: 'person' },
+  { label: 'CVETable.creator', prop: 'userLogin' }
+]
+
+const CVE_PENDING_REPORT_COLUMNS = [
+  ...REPAIR_PENDING_COLUMNS1,
+  { label: 'CVETable.affectedBranchs', prop: 'affectedBranches' },
+  { label: 'CVETable.daysRemaining', prop: 'overdueWarningTime' },
+  { label: 'CVETable.CVSSScore', prop: 'cvssScore' },
+  ...REPAIR_PENDING_COLUMNS2,
+  { label: 'staticCheck.scanning.remark', prop: 'flag' }
+]
+
+const CVE_SUBMIT_COLUMNS = [
+  { label: 'CVETable.vulnerabilityNo', prop: 'cveId' },
+  { label: 'communityPanel.community', prop: 'projectName' },
+  { label: 'CVETable.issueBillStatus', prop: 'issueBillStatus' },
+  { label: 'CVETable.softwarePackage', prop: 'software' },
+  { label: 'platformRelease.versionNum', prop: 'version' },
+  { label: 'CVETable.vulnDescEn', prop: 'vulnDescEn' },
+  { label: 'CVETable.vulnDescZh', prop: 'vulnDescZh' },
+  { label: 'CVETable.CVSSScore', prop: 'cvssValue' },
+  { label: 'CVETable.cvssVer', prop: 'cvssVer' },
+  { label: 'CVETable.attackVector', prop: 'attackVector' },
+  { label: 'CVETable.officialPublishDate', prop: 'officialPublishDate' },
+  { label: 'CVETable.issueBillCreateTime', prop: 'createTime' },
+  { label: 'CVETable.operatorBillName', prop: 'operatorName' },
+  {
+    label: 'CVETable.IssueID',
+    link: true,
+    url: 'issueUrl',
+    prop: 'issueId'
+  },
+  {
+    label: 'CVETable.issueCreateTime',
+    prop: 'issueCreatedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    sortable: 'custom'
+  },
+  { label: 'CVETable.submitorType', prop: 'flag' }
+]
+
+const CVE_EMAIL_COLUMNS = [
+  { label: 'platformRelease.name', prop: 'name', width: '200' },
+  { label: 'CVETable.recipientMailbox', prop: 'personNotice' },
+  {
+    label: 'CVETable.operate',
+    prop: 'operate',
+    width: '200',
+    auth: 'overdue_mail:update;overdue_mail:delete',
+    button: []
+  }
+]
+
+function addMonth(date) {
+  return dayjs(date).add(1, 'month').format('YYYY-MM')
+}
+
+function formatSeriesTime(monthrange) {
+  if (monthrange && monthrange.length) {
+    return [
+      {
+        startTime: monthrange && monthrange[0] ? monthrange[0] : '',
+        endTime: monthrange && monthrange[1] ? addMonth(monthrange[1]) : ''
+      }
+    ]
+  } else {
+    return []
+  }
+}
+
+function addDate(date) {
+  return dayjs(date).add(1, 'day').format('YYYY-MM-DD')
+}
+
+function formatQueryTime(daterange) {
+  if (daterange && daterange.length) {
+    return [
+      {
+        startTime: daterange && daterange[0] ? daterange[0] : '',
+        endTime: daterange && daterange[1] ? addDate(daterange[1]) : ''
+      }
+    ]
+  } else {
+    return []
+  }
+}
+
+const STOCK_COLUMNS = [
+  { type: 'selection', width: '50' },
+  {
+    label: 'CVETable.vulnerabilityNo',
+    prop: 'cveNum',
+    link: true,
+    url: 'cveNumUrl'
+    // filterAble: true
+  },
+  {
+    label: 'CVETable.IssueID',
+    prop: 'issueId',
+    link: true,
+    url: 'issueUrl'
+    // filterAble: true
+  },
+  { label: 'CVETable.stockOperator', prop: 'lnventoryOperator' },
+  { label: 'CVETable.stockCreateTime', prop: 'lnventoryCreateTime' },
+  { label: 'CVETable.stockReason', prop: 'lnventoryReason', showToolTip: true },
+  {
+    label: 'CVETable.publicationTime',
+    prop: 'cvePublicTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    sortable: 'custom'
+  },
+  {
+    label: 'CVETable.pushTime',
+    prop: 'issueCreatedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  {
+    label: 'CVETable.identifyAffectedTime',
+    prop: 'cveVtopiaRecTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss'
+  },
+  {
+    label: 'CVETable.perceivedDuration',
+    prop: 'cveRecDuration',
+    tip: [
+      'cve.perceivedDurationTip1',
+      'cve.perceivedDurationTip2',
+      'cve.perceivedDurationTip3',
+      'cve.perceivedDurationTip4'
+    ]
+  },
+  { label: 'CVETable.affectedSoftware', prop: 'affectedSoftware' },
+  { label: 'CVETable.creator', prop: 'userLogin' }
+]
+
+const baseCveUrl = CVE_NVD_BASE_URL
+
+export {
+  SIG_COLUMNS,
+  REPOSITORY_COLUMNS,
+  CVE_COLUMNS,
+  VULNERABILITIES_COLUMNS,
+  VULNERABILITIES_STATISTICS_COLUMNS,
+  VTOPIA_STATISTICS_COLUMNS,
+  MAJUN_STATISTICS_COLUMNS,
+  AWARENESS_DETAIL_COLUMNS,
+  CVE_REPAIR_DETAIL_COLUMNS,
+  SLO_ACHIEVING_RATE_COLUMNS,
+  SLO_RATE_COLUMNS,
+  TOP20_COLUMNS,
+  TERM_COLUMNS,
+  OVERDUE_WARNING_COLUMNS,
+  OVERDUE_ALARM_COLUMNS,
+  PERSON_COLUMNS,
+  PERSON_FORMITEMS,
+  OPETATION_LOG_COLUMNS,
+  OPERATION_TYPE,
+  ABNORMAL_COLUMNS,
+  CVE_PENDING_REPORT_COLUMNS,
+  CVE_SUBMIT_COLUMNS,
+  CVE_LEVEL_COLORS,
+  baseCveUrl,
+  CVE_EMAIL_COLUMNS,
+  STOCK_COLUMNS,
+  formatQueryTime,
+  formatSeriesTime,
+  addMonth
+}

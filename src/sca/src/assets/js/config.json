@@ -1,0 +1,7 @@
+{
+	"MAJUN_URL": "https://majun.osinfra.cn",
+	"MAJUN_URL_MYOPEN": "https://majun-beta.test.osinfra.cn",
+	"GITEE_BASE_URL": "https://gitee.com/",
+    "COMPLIANCE_URL": "https://compliance.openeuler.org/license-list",
+    "SCA_BASE_URL": "sca.osinfra.cn"
+}

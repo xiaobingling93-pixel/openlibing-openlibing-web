@@ -1,0 +1,32 @@
+
+/* 改变主题色变量 */
+$--color-primary: #5170FF !default;
+$--border-color-base: #D1D5DD !default;
+$--border-color-hover: #999999 !default;
+// $--border-radius-base: 2px !default;
+// $--button-medium-font-size: 16px !default;
+// $--button-medium-padding-vertical: 9px !default;
+// $--button-medium-padding-horizontal: 32px !default;
+// $--button-small-font-size: 14px !default;
+// $--button-small-padding-vertical: 8px !default;
+// $--button-small-padding-horizontal:24px !default;
+// $--button-mini-font-size: 12px !default;
+// $--button-mini-padding-vertical: 5px !default;
+// $--button-mini-padding-horizontal:12px !default;
+$--table-border-color: #e6e6e6 !default;
+$--table-header-background-color: #f1f6ff !default;
+$--table-header-font-color: #333333 !default;
+
+$--color-warning: #FA8E5A !default;
+$--alert-title-font-size: 14px !default;
+$--alert-close-font-size: 16px !default;
+$--alert-padding: 0 20px 0 10px !default;
+
+
+
+$--md: 1200px !default;
+$--lg: 1600px !default;
+
+/* 改变 icon 字体路径变量，必需 */
+$--font-path: '~element-ui/lib/theme-chalk/fonts';
+@import "~element-ui/packages/theme-chalk/src/index";

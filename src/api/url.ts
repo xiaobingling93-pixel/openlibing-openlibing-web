@@ -1,0 +1,65 @@
+const GATEWAY = '/gateway';
+const USER = GATEWAY + '/user';
+const FRAME_WORK = GATEWAY + '/openlibing-framework';
+const SCA = GATEWAY + '/openlibing-sca';
+const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
+
+export const LOGOUT = GATEWAY + '/logout';
+
+export const SCAN_QUERY = SCA + '/open/person/scan/query';
+export const SCAN_ISSUE = SCA + '/open/person/scanonlytry/query';
+
+export const CHECK_APP_STATUS = USER + '/check-account-bind';
+export const SEND_EMAIL_CODE = USER + '/enter-identity';
+export const CHECK_EMAIL_CODE = USER + '/check-verification-code';
+
+export const GET_PRODUCT_LINE = FRAME_WORK + '/manage/product/query-product-line';
+export const ADD_PRODUCT_LINE = FRAME_WORK + '/manage/product/add-product-line';
+export const INVALID_PRODUCT_LINE = FRAME_WORK + '/manage/product/invalid-product-line';
+export const GET_PRODUCT_LINE_SELECT = FRAME_WORK + '/manage/product/get-product-line-select';
+export const GET_PRODUCT = FRAME_WORK + '/manage/product/query-product';
+export const ADD_PRODUCT = FRAME_WORK + '/manage/product/add-product';
+export const INVALID_PRODUCT = FRAME_WORK + '/manage/product/invalid-product';
+export const QUERY_PROJECT = FRAME_WORK + '/project/query-project';
+export const ADD_PROJECT = FRAME_WORK + '/project/add-project';
+export const UPDATE_PROJECT = FRAME_WORK + '/project/update-project';
+export const INVALID_PROJECT = FRAME_WORK + '/project/invalid-project';
+export const QUERY_REPO = FRAME_WORK + '/project-repo/query-repo';
+export const ADD_REPO = FRAME_WORK + '/project-repo/add-repo';
+export const UPDATE_REPO = FRAME_WORK + '/project-repo/update-repo';
+export const INVALID_REPO = FRAME_WORK + '/project-repo/invalid-repo';
+export const QUERY_REPO_BRANCH = FRAME_WORK + '/project-repo/query-repo-branch';
+export const ADD_REPO_BRANCH = FRAME_WORK + '/project-repo/add-repo-branch';
+export const INVALID_REPO_BRANCH = FRAME_WORK + '/project-repo/invalid-repo-branch';
+export const DELETE_REPO_BRANCH = FRAME_WORK + '/project-repo/delete-repo-branch';
+export const GET_PROJECT_SELECT_MEMORY = FRAME_WORK + '/select/get-project-select-memory';
+export const GET_PROJECT_SELECT = FRAME_WORK + '/select/get-project-select';
+export const ADD_PROJECT_SELECT_MEMORY = FRAME_WORK + '/select/add-project-select-memory';
+export const GET_SYSTEM_USER = FRAME_WORK + '/manage/system/user/query-system-user';
+export const ADD_SYSTEM_USER = FRAME_WORK + '/manage/system/user/add-system-user';
+export const DELETE_SYSTEM_USER = FRAME_WORK + '/manage/system/user/delete-system-user';
+export const GET_SYSTEM_USER_ROLE_LIST = FRAME_WORK + '/manage/system/user/query-system-user-role';
+export const UPDATE_SYSTEM_USER = FRAME_WORK + '/manage/system/user/update-system-user';
+export const GET_BLACK_USER = FRAME_WORK + '/manage/system/user/query-blacklist-user';
+export const ADD_BLACK_USER = FRAME_WORK + '/manage/system/user/add-blacklist-user';
+export const DELETE_BLACK_USER = FRAME_WORK + '/manage/system/user/delete-blacklist-user';
+export const GET_PRODUCT_SELECT = FRAME_WORK + '/manage/product/get-product-select';
+export const GET_CUMMUNITY_USER = FRAME_WORK + '/community/user/query-community-user';
+export const ADD_CUMMUNITY_USER = FRAME_WORK + '/community/user/add-community-user';
+export const DELETE_CUMMUNITY_USER = FRAME_WORK + '/community/user/delete-community-user';
+export const UPDATE_CUMMUNITY_USER = FRAME_WORK + '/community/user/update-community-user';
+export const GET_CUMMUNITY_USER_ROLE_LIST = FRAME_WORK + '/community/user/query-community-user-role';
+export const GET_ROLES = FRAME_WORK + '/manage/role/query-role';
+export const UPDATE_USER_GROUP = FRAME_WORK + '/manage/role/update-role';
+export const ADD_USER_GROUP = FRAME_WORK + '/manage/role/add-role';
+export const GET_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/query-menu';
+export const DELETE_USER_GROUP = FRAME_WORK + '/manage/role/delete-role';
+export const ADD_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/add-menu';
+export const UPDATE_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/update-menu';
+export const DELETE_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/delete-menu';
+export const GET_SPACE_SELECT = FRAME_WORK + '/select/get-space-select';
+export const GET_REPO_SELECT = FRAME_WORK + '/project-repo/get-repo-select';
+
+export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
+export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';
+export const GET_FULL_TASK_RESULT_HISTORY = CODE_CHECK + '/FullTask/getFullTaskResultHistory';
