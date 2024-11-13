@@ -10,6 +10,7 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 import App from './App.vue';
 import router from './router';
+import { useAppStore } from '@/stores/app';
 
 const app = createApp(App);
 
@@ -17,27 +18,11 @@ app.config.globalProperties.$ebus = {
     '$on': function () {}
 };
 
-app.config.globalProperties.canHandle = function (auth: string, repoName: any) {
-  // const state: any = stores.state
-  // const user: any = state.user
-  // if (repoName) {
-  //   let findPermission = user.repoPermissions.find(
-  //     (item: { repoFullName: any }) => item.repoFullName === null
-  //   )
-  //   let permissions = findPermission ? findPermission.permission : []
-  //   if (!permissions.includes(auth)) {
-  //     let findPermission = user.repoPermissions.find(
-  //       (item: { repoFullName: any }) => item.repoFullName === repoName
-  //     )
-  //     let permissions = findPermission ? findPermission.permission : []
-  //     return !permissions.includes(auth)
-  //   } else {
-  //     return false
-  //   }
-  // } else {
-  //   return !user.permissions.includes(auth)
-  // }
-  return false
+app.config.globalProperties.canHandle = function (auth: string) {
+  const app = useAppStore();
+  const user: any = app.user;
+  // 暂无permissions，所以默认返回false
+  return user.permissions && !user.permissions.includes(auth);
 }
 
 app.use(i18n); // 使用 i18n
