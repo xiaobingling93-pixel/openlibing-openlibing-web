@@ -2,15 +2,22 @@
     <ul id="plugin-tree">
         <li v-for="item in treeList" :key="item" :style="!item.productlineName ? 'margin-left: 18px' : ''">
             <div class="parent-node">
-                <!-- 图标 -->
-                <el-icon class="icon icon-up" v-if="item.children && !item.expand" @click="toggleIcon(item)">
-                    <Plus />
-                </el-icon>
-                <el-icon class="icon icon-down" v-else-if="item.children && item.expand" @click="toggleIcon(item)">
-                    <Minus />
-                </el-icon>
-                <i class="icon" v-else></i>
-                <span class="title cursor" @click="toggle(item)">
+                <div class="icon">
+                  <img
+                    v-if="item.children && !item.expand"
+                    src="@/assets/images/management/treeUp.png"
+                    alt=""
+                    @click="toggleIcon(item)"
+                  />
+                  <img
+                    v-else-if="item.children && item.expand"
+                    src="@/assets/images/management/treeDown.png"
+                    alt=""
+                    @click="toggleIcon(item)"
+                  />
+                  <i v-else></i>
+                </div>
+                <span class="title" @click="toggle(item)">
                     <span>{{ item.label }}</span>
                 </span>
             </div>
@@ -26,10 +33,6 @@ export default {
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
-import {
-    Plus,
-    Minus
-} from '@element-plus/icons-vue';
 import { getProjectSelect, addProjectSelectMemory } from '@/api/api';
 import { useAppStore } from "@/stores/app";
 const  projectInfo = useAppStore();
@@ -40,11 +43,22 @@ const treeList = ref([]);
 const formatList = ((value) => {
     let tempData = [];
     value.forEach(item => {
+      const {
+          productlineName,
+          productName,
+          projectName,
+          productlineId,
+          productId,
+          projectId,
+          childExist,
+          productCount,
+          projectTotal
+        } = item
         tempData.push({
             ...item,
-            label: item.productlineName || item.productName || item.projectName,
-            id: item.productlineId || item.productId || item.projectId,
-            children: item.childExist == '0' ? undefined : [],
+            label: productlineName || productName || projectName,
+            id: productlineId || productId || projectId,
+            children: (productCount > 0 || projectTotal > 0 || childExist === '1') ? [] : undefined,
             expand: false
         })
     })
@@ -92,7 +106,6 @@ const getChildNode = (node => {
         }
     }
     getProjectSelect({ data }).then(res => {
-        console.log(res);
         node.children = res.data;
     })
 })
@@ -106,15 +119,8 @@ li {
 
 #plugin-tree {
     padding: 0;
-
-    // margin: 0;
     li {
-        line-height: 18px;
-        font-size: 12px;
         position: relative;
-        width: fit-content;
-        min-width: -webkit-fill-available;
-
         &::before {
             content: '';
             position: absolute;
@@ -129,9 +135,9 @@ li {
     }
 
     .parent-node {
-        height: 32px;
         display: flex;
-
+        align-items: center;
+        margin-bottom: 15px;
         &::before {
             content: '';
             position: absolute;
@@ -142,36 +148,23 @@ li {
             top: 9px;
             border-bottom: 1px dotted #e4e4e4;
         }
-    }
-
-    .cursor {
+      .title {
+        margin-left: 8px;
+        color: #333333;
         cursor: pointer;
-    }
-
-    .title {
-        margin: 0 8px;
-        color: #4e5865;
-        height: 26px;
-        // display: flex;
-        // overflow: hidden;
-        // text-overflow: ellipsis;
-
-    }
-
-    .icon {
-        // border: 1px solid #e4e4e4;
-        line-height: 26px;
         font-size: 14px;
-        margin-top: 3px;
-    }
-
-    .icon-up {
-        border: 1px solid #e4e4e4;
-    }
-
-    .icon-down {
-        border: 1px solid #0077ff;
-        color: #0077ff;
+        &:hover{
+          color: #4971ff;
+        }
+      }
+      .icon {
+        z-index: 99;
+        img{
+          width: 20px;
+          height: 20px;
+          cursor: pointer;
+        }
+      }
     }
 }
 </style>

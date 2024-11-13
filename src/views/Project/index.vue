@@ -284,7 +284,7 @@ const props1: CascaderProps = {
             const nodes = res.data.map(item => ({
                 value: item.projectId,
                 label: item.projectName,
-                leaf: item.childExist == '0',
+                leaf: !(item.productCount || item.projectTotal || item.childExist === '1')
             }));
             resolve(nodes);
         });
