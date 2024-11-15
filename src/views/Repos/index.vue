@@ -7,9 +7,14 @@
             <div v-else>
                 <div class="top">
                     <h3>仓库</h3>
-                    <el-button type="primary" @click="openDialog('create', {})" :icon="Plus"
-                        >新增仓库</el-button
+                    <el-button
+                      v-if="canHandle('repo_manage:add')"
+                      type="primary"
+                      @click="openDialog('create', {})"
+                      :icon="Plus"
                     >
+                      新增仓库
+                    </el-button>
                 </div>
                 <el-table :data="tableData" stripe>
                     <el-table-column type="expand">
@@ -40,7 +45,12 @@
                     </el-table-column>
                     <el-table-column label="操作" width="140">
                         <template #default="scope">
-                            <el-button @click="openDialog('edit', scope.row)" :icon="Edit" link />
+                            <el-button
+                              :disabled="!canHandle('repo_manage:update')"
+                              @click="openDialog('edit', scope.row)"
+                              :icon="Edit"
+                              link
+                            />
                             <el-button @click="deleteRow(scope.row)" :icon="Delete" link />
                         </template>
                     </el-table-column>

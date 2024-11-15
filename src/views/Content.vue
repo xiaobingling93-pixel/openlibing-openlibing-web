@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterView, useRoute, useRouter } from 'vue-router';
-import { checkAppStatus } from '@/api/api';
+import { checkAppStatus, getUserInfor, judgeAccountIsVisitor } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { watch } from 'vue';
 
@@ -25,8 +25,14 @@ async function init() {
 
         if (!passed) app.needEmail = true;
 
-        if (passed && routeName === 'login') {
+        if (passed) {
+          if(routeName === 'login') {
             router.replace({ name: 'apps' });
+          } else {
+            judgeAccountIsVisitor()
+            const { data } = await getUserInfor()
+            app.user = data
+          }
         }
 
         if (!passed && routeName !== 'login') {

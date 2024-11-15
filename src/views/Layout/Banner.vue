@@ -34,6 +34,7 @@
                 <div class="menu-hover sm">
                     <el-avatar :size="24"
                                src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png" />
+                    <span class="user-name">{{ app.user.userName || '' }}</span>
                 </div>
                 <template #dropdown>
                     <el-dropdown-menu>
@@ -58,6 +59,7 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Search } from '@element-plus/icons-vue'
 import { goLogout } from '@/api/api';
+import { useAppStore } from '@/stores/app';
 
 const router = useRouter();
 const route = useRoute();
@@ -65,6 +67,7 @@ const currentRole = ref('开发');
 const routeName = computed(() => route.name);
 const isAppsName = computed(() => route.matched.find(i => i.name === 'apps'));
 const searchValue = ref('');
+const app = useAppStore();
 
 function go(name) {
     router.push({ name });
@@ -100,7 +103,8 @@ async function goOut() {
         padding: 6px 8px;
         cursor: pointer;
         margin-left: 8px;
-
+        display: flex;
+        align-items: center;
         &.active, &:hover {
             background-color: #e9edfa;
         }
@@ -116,6 +120,10 @@ async function goOut() {
             i {
                 padding: 0;
             }
+        }
+        .user-name{
+          margin-left: 7px;
+          color: #333333;
         }
     }
 

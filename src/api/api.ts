@@ -11,6 +11,8 @@ export const getPrTask: RequestFunc = (a, s) => apiClient.post(urls.PR_TASK, a, 
 export const sendEmailCode: RequestFunc = (a, s) => apiClient.post(urls.SEND_EMAIL_CODE, a, s);
 export const checkEmailCode: RequestFunc = (a, s) => apiClient.get(urls.CHECK_EMAIL_CODE, a, s);
 export const checkAppStatus: RequestFunc = (a, s) => apiClient.get(urls.CHECK_APP_STATUS, a, s);
+export const getUserInfor: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_INFOR, a, s);
+export const judgeAccountIsVisitor: RequestFunc = (a, s) => apiClient.post(urls.JUDGE_ACCOUNT_IS_VISITOR, a, s);
 export const goLogout: RequestFunc = (a, s) => apiClient.post(urls.LOGOUT, a, s);
 export const getProductLine: RequestFunc = (a, s) => apiClient.get(urls.GET_PRODUCT_LINE, a, s);
 export const addProductLine: RequestFunc = (a, s) => apiClient.post(urls.ADD_PRODUCT_LINE, a, s);
