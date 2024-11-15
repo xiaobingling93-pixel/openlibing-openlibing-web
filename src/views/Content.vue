@@ -28,11 +28,10 @@ async function init() {
         if (passed) {
           if(routeName === 'login') {
             router.replace({ name: 'apps' });
-          } else {
-            judgeAccountIsVisitor()
-            const { data } = await getUserInfor()
-            app.user = data
           }
+          judgeAccountIsVisitor()
+          const { data } = await getUserInfor()
+          app.user = data
         }
 
         if (!passed && routeName !== 'login') {
