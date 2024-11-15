@@ -56,9 +56,9 @@
           </el-form>
           <p>
             <el-button
+              v-if="canHandle('project_user_manage:add')"
               type="primary"
               @click="openDialog('add', null)"
-              :disabled="canHandle('user:update')"
               ><i class="el-icon-plus"></i>添加仓库成员</el-button
             >
           </p>
@@ -92,7 +92,7 @@
                     type="text"
                     size="small"
                     class="buttonIcon"
-                    :disabled="canHandle('user:update')"
+                    :disabled="!canHandle('project_user_manage:update')"
                   >
                     <i class="iconfont icon-bianji1-copy"></i>
                   </el-button>
@@ -101,7 +101,7 @@
                     type="text"
                     class="buttonIcon"
                     @click="deleteUser(scope.row)"
-                    :disabled="canHandle('user:delete')"
+                    :disabled="!canHandle('project_user_manage:delete')"
                   >
                     <i class="iconfont icon-shanchu"></i>
                   </el-button>

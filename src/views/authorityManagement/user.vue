@@ -88,7 +88,7 @@
             v-if="currentData.level !== 1"
             type="primary"
             @click="openDialog('add', null)"
-            :disabled="canHandle('user:update')"
+            :disabled="getAddStatus()"
             ><i class="el-icon-plus"></i> {{ $t('management.AddUser') }}</el-button
           >
         </p>
@@ -130,7 +130,7 @@
                   type="text"
                   size="small"
                   class="buttonIcon"
-                  :disabled="canHandle('user:update')"
+                  :disabled="!canHandle('user_manage:update')"
                   @click="openDialog('update', scope.row)"
                 >
                   <i class="iconfont icon-bianji1-copy"></i>
@@ -140,7 +140,7 @@
                   type="text"
                   class="buttonIcon"
                   @click="deleteUser(scope.row)"
-                  :disabled="canHandle('user:delete')"
+                  :disabled="getDeleteStatus()"
                 >
                   <i class="iconfont icon-shanchu"></i>
                 </el-button>
@@ -470,7 +470,21 @@ export default {
           this.searchUser()
         }
       })
-    }
+    },
+    getAddStatus() {
+      if(this.currentData.type === 'black') {
+        return !this.canHandle('blacklist_user:add')
+      } else {
+        return !this.canHandle('user_manage:add')
+      }
+    },
+    getDeleteStatus() {
+      if(this.currentData.type === 'black') {
+        return !this.canHandle('blacklist_user:delete')
+      } else {
+        return !this.canHandle('user_manage:delete')
+      }
+    },
   },
   async mounted () {
     this.getRoleList()

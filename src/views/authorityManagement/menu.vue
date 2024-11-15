@@ -3,6 +3,7 @@
     <div class="header">
       <div class="txt">{{ $t('management.menuManagement') }}</div>
       <el-button
+        v-if="canHandle('menu_manage:add')"
         size="small"
         type="primary"
         @click="addRow()"
@@ -28,7 +29,7 @@
             <img
               src="@/majun/src/assets/images/management/backendIcon.png" alt=""
               style="margin-right: 10px"
-              v-if="row.menuName === '后台配置'"
+              v-if="row.menuName === '管理中心'"
             >
             <div class="thImg" v-if="row.menuName === '通用配置'">
               <i class="iconfont icon-a-tongyongpeizhi2"></i>
@@ -60,6 +61,7 @@
         <el-table-column :label="$t('platformRelease.operation')" width="150px">
           <template #default="scope">
             <el-button
+              v-if="canHandle('menu_manage:add')"
               type="text"
               class="buttonIcon"
               @click="addRow(scope.row)"
@@ -67,6 +69,7 @@
               <i class="iconfont icon-xinzeng"></i>
             </el-button>
             <el-button
+              v-if="canHandle('menu_manage:update')"
               type="text"
               class="buttonIcon"
               :disabled="isDisabled(scope.row)"
@@ -75,6 +78,7 @@
               <i class="iconfont icon-bianji1-copy"></i>
             </el-button>
             <el-button
+              v-if="canHandle('menu_manage:delete')"
               type="text"
               class="buttonIcon"
               :disabled="isDisabled(scope.row)"
@@ -219,7 +223,7 @@ export default {
       dialogInfo: {
         operationType: 'add',
         pName: '',
-        parentId: '0',
+        parentId: 0,
         menuType: '',
         menuName: '',
         identification: '',
@@ -238,16 +242,16 @@ export default {
   methods: {
     isDisabled (row) {
       const identification = row.identification
-      return row.parentId === '0' &&
+      return row.parentId === 0 &&
       (
         identification === 'homepage_config' ||
-        identification === 'background_config' ||
+        identification === 'manage_config' ||
         identification === 'general_config'
       )
     },
     menuOptions () {
       const menus = []
-      const menu = { id: '0', menuName: '主类目', children: [] }
+      const menu = { id: 0, menuName: '主类目', children: [] }
       menu.children = this.authManageData
       menus.push(menu)
       return menus
@@ -299,7 +303,7 @@ export default {
         this.dialogInfo.parentId = list[1].id
       } else {
         this.dialogInfo.pName = '主类目'
-        this.dialogInfo.parentId = '0'
+        this.dialogInfo.parentId = 0
       }
       this.dialogInfo.operationType = 'update'
       this.dialogInfo = { ...row }
@@ -347,7 +351,7 @@ export default {
           const { menuName, identification, parentId, menuType, menuNumber, id } = this.dialogInfo
           const data = {
             identification,
-            parentId: parentId || '0',
+            parentId: parentId || 0,
             menuType,
             menuNumber,
             menuName,
@@ -385,7 +389,7 @@ export default {
       Object.assign(this.dialogInfo, {
         operationType: 'add',
         pName: '',
-        parentId: '0',
+        parentId: 0,
         menuType: 0,
         menuName: '',
         identification: '',

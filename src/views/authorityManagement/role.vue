@@ -3,6 +3,7 @@
     <div class="header">
       <div class="txt">{{ $t('platformRelease.roleManagement') }}</div>
       <el-button
+        v-if="canHandle('role_manage:add')"
         size="small"
         type="primary"
         @click="openDialog('add', null)"
@@ -44,7 +45,7 @@
               <el-button
                 @click="openDialog('update', scope.row)"
                 type="text"
-                :disabled="canHandle('group:update')"
+                :disabled="!canHandle('role_manage:update')"
                 class="buttonIcon"
               >
                 <i class="iconfont icon-bianji1-copy"></i>
@@ -52,7 +53,7 @@
               <el-button
                 :disabled="
                   formatDisabled(scope.row.role) ||
-                    canHandle('group:delete')
+                    !canHandle('role_manage:delete')
                 "
                 @click="delUserGroup(scope.row)"
                 type="text"

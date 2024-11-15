@@ -55,14 +55,12 @@
               v-if="currentData && currentData.projectId"
               type="primary"
               @click="openRepoDialog"
-              :disabled="canHandle('user:update')"
               ><i class="el-icon-plus"></i>仓库成员管理</el-button
             >
             <el-button
-              v-if="currentData && currentData.projectId"
+              v-if="currentData && currentData.projectId && canHandle('project_user_manage:add')"
               type="primary"
               @click="openDialog('add', null)"
-              :disabled="canHandle('user:update')"
               ><i class="el-icon-plus"></i>添加项目成员</el-button
             >
           </p>
@@ -96,7 +94,7 @@
                     type="text"
                     size="small"
                     class="buttonIcon"
-                    :disabled="canHandle('user:update')"
+                    :disabled="!canHandle('project_user_manage:update')"
                   >
                     <i class="iconfont icon-bianji1-copy"></i>
                   </el-button>
@@ -105,7 +103,7 @@
                     type="text"
                     class="buttonIcon"
                     @click="deleteUser(scope.row)"
-                    :disabled="canHandle('user:delete')"
+                    :disabled="!canHandle('project_user_manage:delete')"
                   >
                     <i class="iconfont icon-shanchu"></i>
                   </el-button>
@@ -185,7 +183,6 @@
 
 <script>
 import {
-  getProjectSelect,
   getCommunityUser,
   addCommunityUser,
   deleteCommunityUser,

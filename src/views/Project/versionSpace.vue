@@ -8,6 +8,7 @@
                         :suffix-icon="Search"
                     ></el-input>
                     <el-button
+                        v-if="canHandle('project_manage:add')"
                         type="primary"
                         style="margin-left: 20px"
                         :icon="Plus"

@@ -37,7 +37,12 @@
                 </el-table-column>
                 <el-table-column label="操作">
                     <template #default="scope">
-                        <el-button @click="openDialog('edit', scope.row)" :icon="Edit" link />
+                        <el-button
+                          :disabled="!canHandle('project_manage:update')"
+                          :icon="Edit"
+                          link
+                          @click="openDialog('edit', scope.row)"
+                        />
                         <!-- 暂时隐藏删除功能 -->
                         <!-- <el-button @click="deleteRow(scope.row)" :icon="Delete" link /> -->
                     </template>

@@ -7,7 +7,14 @@
                     <el-option v-for="item in options" :key="item.productlineId" :label="item.productlineName"
                         :value="item.productlineId" />
                 </el-select>
-                <el-button style="margin-left: 20px;" type="primary" @click="openDialog('create', {})">新增产品</el-button>
+                <el-button
+                  v-if="canHandle('product_manage:add')"
+                  style="margin-left: 20px;"
+                  type="primary"
+                  @click="openDialog('create', {})"
+                >
+                  新增产品
+                </el-button>
             </div>
         </div>
         <el-table :data="tableData" fit stripe>

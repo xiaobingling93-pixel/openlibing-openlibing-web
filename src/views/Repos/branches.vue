@@ -1,6 +1,13 @@
 <template>
     <div style="padding: 20px">
-        <el-button style="float: right" @click="openDialog('create')"  :icon="Plus">创建分支</el-button>
+        <el-button
+          v-if="canHandle('repo_branch_manage:add')"
+          style="float: right"
+          :icon="Plus"
+          @click="openDialog('create')"
+        >
+          创建分支
+        </el-button>
         <el-table :data="tableData" stripe>
             <el-table-column label="分支名称" prop="branchName"></el-table-column>
             <el-table-column label="创建人" prop="createBy"></el-table-column>
@@ -13,7 +20,12 @@
             </el-table-column>
             <el-table-column label="操作">
                 <template #default="scope">
-                    <el-button @click="deleteRow(scope.row)" :icon="Delete" link />
+                    <el-button
+                      :disabled="!canHandle('repo_branch_manage:delete')"
+                      @click="deleteRow(scope.row)"
+                      :icon="Delete"
+                      link
+                    />
                 </template>
             </el-table-column>
         </el-table>
