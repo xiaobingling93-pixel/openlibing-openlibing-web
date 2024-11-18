@@ -38,10 +38,10 @@
                 </div>
                 <template #dropdown>
                     <el-dropdown-menu>
-                        <el-dropdown-item>
+                        <el-dropdown-item v-if="canHandle('manage_config')">
                             <span @click="go('manageCenter')">管理中心</span>
                         </el-dropdown-item>
-                        <el-dropdown-item>
+                        <el-dropdown-item v-if="canHandle('project_user_manage')">
                             <span @click="go('userSideManagement')">成员管理</span>
                         </el-dropdown-item>
                         <el-dropdown-item>

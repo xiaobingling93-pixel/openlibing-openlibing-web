@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { useAppStore } from '@/stores/app';
 
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
@@ -77,6 +78,9 @@ const router = createRouter({
                                     path: 'project',
                                     name: 'project',
                                     component: Project,
+                                    meta: {
+                                      auth: 'project_manage'
+                                    },
                                 },
                             ]
                         },
@@ -85,31 +89,49 @@ const router = createRouter({
                             name: 'manageCenter',
                             component: ManageCenter,
                             redirect: '/manageCenter/productLine',
+                            meta: {
+                              auth: 'manage_config',
+                            },
                             children: [
                                 {
                                     path: 'productLine',
                                     name: 'productLine',
                                     component: ProductLine,
+                                    meta: {
+                                      auth: 'productLine_manage',
+                                    },
                                 },
                                 {
                                     path: 'product',
                                     name: 'product',
                                     component: Product,
+                                    meta: {
+                                      auth: 'product_manage',
+                                    },
                                 },
                                 {
                                     path: 'userManagement',
                                     name: 'userManagement',
                                     component: UserManagement,
+                                    meta: {
+                                      auth: 'user_manage',
+                                    },
                                 },
                                 {
                                     path: 'roleManagement',
                                     name: 'roleManagement',
                                     component: RoleManagement,
+                                    meta: {
+                                      auth: 'role_manage',
+                                    },
                                 },
                                 {
                                     path: 'menuManagement',
                                     name: 'menuManagement',
                                     component: MenuManagement,
+                                    meta: {
+                                      auth: 'menu_manage',
+                                    },
                                 },
                             ]
                         },
@@ -117,6 +139,9 @@ const router = createRouter({
                           path: 'userSideManagement',
                           name: 'userSideManagement',
                           component: UserSideManagement,
+                          meta: {
+                            auth: 'project_user_manage',
+                          },
                       },
                     ],
                 },
@@ -129,5 +154,27 @@ const router = createRouter({
         }
     ],
 } as any);
+
+const whiteList = ['login', '404', 'about'] // 白名单
+router.beforeEach(async (to, from, next) => {
+  const app = useAppStore();
+  const user: any = app.user;
+  const permissions = user.permissions || [];
+  if (whiteList.includes(to.name)) {
+    next();
+  } else {
+    if (!to.meta || !to.meta.auth) {
+      next();
+    } else {
+      if (to.meta && to.meta.auth &&
+        permissions.includes(to.meta.auth)
+      ) {
+        next();
+      } else {
+        next('/apps/versionCheck');
+      }
+    }
+  }
+})
 
 export default router;
