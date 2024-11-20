@@ -15,7 +15,9 @@ const emailCode = ref('');
 const codeText = ref('发送验证码');
 const loginUrl = ref({
     gitee: '/gateway/oauth2/authorization/gitee',
-    gitlib: '/gateway/oauth2/authorization/gitcode'
+    gitlib: '/gateway/oauth2/authorization/gitcode',
+    uniport: '/gateway/oauth2/authorization/uniportal',
+    u: '/gateway/oauth2/authorization/openubmc'
 });
 const codeButtonDisabled = computed(() => codeText.value !== '发送验证码' || !email.value);
 
@@ -125,6 +127,8 @@ async function bindEmail() {
                     <div class="image">
                         <img v-if="currentLogType === 'gitee'" src="@/assets/img/login/gitee-l.png" alt=""/>
                         <img v-if="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-l.png" alt=""/>
+                        <img v-if="currentLogType === 'u'" src="@/assets/img/login/u_l.png" alt=""/>
+                        <img v-if="currentLogType === 'uniport'" src="@/assets/img/login/uniport_l.png" alt=""/>
                     </div>
                     <div class="loginText">
                         <el-button @click="goLogin" type="primary">登录</el-button>
@@ -140,18 +144,32 @@ async function bindEmail() {
                     </div>
                     <div class="third-party">
                         <div
-                            :class="['gitee-login']"
+                            :class="{'border': currentLogType === 'gitee'}"
                             @click="changeLogType('gitee')"
                         >
                             <img v-if="currentLogType === 'gitee'" src="@/assets/img/login/gitee-active.png" alt=""/>
                             <img v-else src="@/assets/img/login/gitee.png" alt=""/>
                         </div>
                         <div
-                            :class="['openeuler-login']"
+                            :class="{'border': currentLogType === 'gitlib'}"
                             @click="changeLogType('gitlib')"
                         >
                             <img v-if="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-active.png" alt=""/>
                             <img v-else src="@/assets/img/login/gitlib.png" alt=""/>
+                        </div>
+                        <div
+                            :class="{'border': currentLogType === 'uniport'}"
+                            @click="changeLogType('uniport')"
+                        >
+                            <img v-if="currentLogType === 'uniport'" src="@/assets/img/login/uniport_active.png" alt=""/>
+                            <img v-else src="@/assets/img/login/uniport.png" alt=""/>
+                        </div>
+                        <div
+                            :class="{'border': currentLogType === 'u'}"
+                            @click="changeLogType('u')"
+                        >
+                            <img v-if="currentLogType === 'u'" src="@/assets/img/login/u_active.png" alt=""/>
+                            <img v-else src="@/assets/img/login/u.png" alt=""/>
                         </div>
                     </div>
                     <div class="checkbox">
@@ -300,15 +318,19 @@ async function bindEmail() {
             margin: 20px 0 10px 0;
 
             > div {
-                margin: 0 26px;
+                margin: 0 8px;
+                padding: 3px;
                 background: #ffffff2c;
-                width: 48px;
-                height: 48px;
                 border-radius: 50%;
                 display: flex;
                 justify-content: center;
                 align-items: center;
                 cursor: pointer;
+
+                img {
+                    width: 48px;
+                    height: 48px;
+                }
 
                 &.border {
                     border: 1px solid #4971ff;
