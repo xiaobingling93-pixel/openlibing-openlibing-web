@@ -55,7 +55,7 @@
           <el-form-item :label="$t('issueTrack.huaweiEmail')">
             <el-input
               placeholder="enter回车搜索"
-              v-model="formInline.hwEmail"
+              v-model="formInline.userEmail"
               @keyup.enter="searchUser"
               clearable
             >
@@ -179,10 +179,10 @@
             <el-form-item
               v-if="dialogType === 'add'"
               :label="$t('issueTrack.huaweiEmail')"
-              prop="hwEmail"
+              prop="userEmail"
             >
               <el-input
-                v-model="userForm.hwEmail"
+                v-model="userForm.userEmail"
                 :placeholder="$t('issueTrack.huaweiEmail')"
               ></el-input>
             </el-form-item>
@@ -251,17 +251,17 @@ export default {
       },
       roleList: {},
       userForm: {
-        hwEmail: '',
+        userEmail: '',
         role: ''
       },
       formInline: {
-        hwEmail: '',
+        userEmail: '',
         userRole: ''
       },
       usersData: [],
       dialogType: '',
       rules: {
-        hwEmail:[{ required: true, validator: validateHwEmail, trigger: 'blur' }],
+        userEmail:[{ required: true, validator: validateHwEmail, trigger: 'blur' }],
         role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
       }
     }
@@ -287,7 +287,7 @@ export default {
       }
     },
     clearForm () {
-      this.userForm.hwEmail = ''
+      this.userForm.userEmail = ''
       this.userForm.role = ''
     },
     async getRoleList () {
@@ -299,7 +299,7 @@ export default {
     async openDialog (type, row) {
       this.dialogType = type
       this.userForm = row ? { ...row } : {
-        hwEmail: '',
+        userEmail: '',
         role: ''
       }
       this.showDialog = true
@@ -350,14 +350,14 @@ export default {
       })
     },
     async saveUserInfo () {
-      const { hwEmail, role, id } = this.userForm
+      const { userEmail, role, id } = this.userForm
       let res = {}
       let message = ''
       if(this.dialogType === 'add') {
         message = this.$t('ruleConfigure.AddedSuccessfully')
         res = await addSystemUser({
           data: { 
-            hwEmail,
+            userEmail,
             userRole: role,
             productId: this.currentData.key
           }
@@ -419,13 +419,13 @@ export default {
       }
     },
     async getUsers () {
-      const { userRole, hwEmail } = this.formInline
+      const { userRole, userEmail } = this.formInline
       const { code, data } = await getSystemUser({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
           productId: this.currentData.key || '',
-          hwEmail,
+          userEmail,
           userRole,
         }
       })
@@ -438,7 +438,7 @@ export default {
       this.$refs.userTree.setCurrentKey()
       this.currentData = { type: 'black' }
       this.pageNum = 1
-      this.userForm.hwEmail = ''
+      this.userForm.userEmail = ''
       this.getBlackUsers()
     },
     async getBlackUsers() {
@@ -446,7 +446,7 @@ export default {
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          hwEmail: this.formInline.hwEmail,
+          userEmail: this.formInline.userEmail,
         }
       })
       if(code === 200) {
@@ -457,7 +457,7 @@ export default {
     saveBlackUserInfo() {
       addBlackUser({
         params: { 
-          hwEmail: this.userForm.hwEmail
+          userEmail: this.userForm.userEmail
         }
       }).then(res => {
         if(res.code === 200) {

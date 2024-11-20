@@ -26,7 +26,7 @@
             >
               <el-input
                 placeholder="enter回车搜索"
-                v-model="formInline.hwEmail"
+                v-model="formInline.userEmail"
                 @change="searchUser"
                 clearable
               >
@@ -136,10 +136,10 @@
               <el-form-item
                 v-if="dialogType === 'add'"
                 :label="$t('issueTrack.huaweiEmail')"
-                prop="hwEmail"
+                prop="userEmail"
               >
                 <el-input
-                  v-model="userForm.hwEmail"
+                  v-model="userForm.userEmail"
                   :placeholder="$t('issueTrack.huaweiEmail')"
                 ></el-input>
               </el-form-item>
@@ -173,10 +173,10 @@
 import { ref, onMounted, toRefs, nextTick } from 'vue';
 import {
   getRepoSelectApi,
-  getCommunityUser,
-  addCommunityUser,
-  deleteCommunityUser,
-  updateCommunityUser,
+  getRepoUser,
+  addRepoUser,
+  deleteRepoUser,
+  updateRepoUser,
   getCommunityRoleList,
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -196,7 +196,7 @@ const paginationOption = ref({
 });
 const repoUserData = ref([]);
 const formInline = ref({
-  hwEmail: '',
+  userEmail: '',
   userRole: '',
 });
 const roleList = ref({});
@@ -239,13 +239,13 @@ const tableLoading = ref(false);
 
 const getRepoUserList = async () => {
   tableLoading.value = true;
-  const { userRole, hwEmail } = formInline.value;
+  const { userRole, userEmail } = formInline.value;
   try {
-    const { code, data } = await getCommunityUser({
+    const { code, data } = await getRepoUser({
       data: {
         pageSize: paginationOption.value.pageSize,
         pageNum: paginationOption.value.pageNum,
-        hwEmail,
+        userEmail,
         userRole,
         repoId: currentRepoData.value.repoId,
       },
@@ -282,12 +282,12 @@ const getDsc = name => {
 
 const dialogType = ref('');
 const userForm = ref({
-  hwEmail: '',
+  userEmail: '',
   userRole: '',
 });
 const showDialog = ref(false);
 const rules = {
-  hwEmail: [{ required: true, validator: validateHwEmail, trigger: 'blur' }],
+  userEmail: [{ required: true, validator: validateHwEmail, trigger: 'blur' }],
   role: [{ required: true, message: '请选择角色', trigger: 'change' }],
 };
 const userDialogFormRef = ref(null);
@@ -297,7 +297,7 @@ const openDialog = async (type, row) => {
   userForm.value = row
     ? { ...row }
     : {
-        hwEmail: '',
+        userEmail: '',
         role: '',
       };
   showDialog.value = true;
@@ -308,19 +308,19 @@ const saveInfo = () => {
     if (valid) {
       let res = {};
       let msg = '';
-      const { role, hwEmail, id } = userForm.value;
+      const { role, userEmail, id } = userForm.value;
       if (dialogType.value === 'add') {
         msg = '添加成功';
-        res = await addCommunityUser({
+        res = await addRepoUser({
           data: {
             userRole: role,
-            hwEmail,
+            userEmail,
             repoId: currentRepoData.value.repoId,
           },
         });
       } else {
         msg = '修改成功';
-        res = await updateCommunityUser({
+        res = await updateRepoUser({
           params: {
             id,
             userRole: role,
@@ -347,7 +347,7 @@ const deleteUser = row => {
     type: 'warning',
   })
     .then(() => {
-      deleteCommunityUser({
+      deleteRepoUser({
         params: {
           id: row.id,
         },
