@@ -11,11 +11,7 @@ const routeName = route.name;
 
 // 整个应用的路由在这里监听，因为涉及到一些业务场景
 watch(route, (newRoute, oldRoute) => {
-    if (newRoute.name === 'apps') {
-        console.log('为apps路由，需看业务场景跳转，同步无性能问题，异步需要等待');
-
-        router.replace({ name: 'versionCheck' });
-    }
+    
 }, { immediate: true, deep: true });
 
 async function init() {
@@ -29,9 +25,13 @@ async function init() {
           if(routeName === 'login') {
             router.replace({ name: 'apps' });
           }
-          judgeAccountIsVisitor()
-          const { data } = await getUserInfor()
-          app.user = data
+          judgeAccountIsVisitor();
+          const { data } = await getUserInfor();
+          app.user = data;
+          if(route.meta && route.meta.auth && !data.permissions.includes(route.meta.auth)) {
+            const name = route.path.includes('manageCenter') ? 'noManagementPermission' : 'noAppsPermission';
+            router.replace({ name });
+          }
         }
 
         if (!passed && routeName !== 'login') {

@@ -7,6 +7,8 @@ const About = () => import('../views/AboutView.vue');
 const Container = () => import('../views/Container.vue');
 const Home = () => import('../views/Home.vue');
 const Apps = () => import('../views/Apps/Apps.vue');
+const Develop = () => import('../views/Apps/Develop.vue');
+const NoPermission = () => import('../views/Apps/NoPermission.vue');
 const VersionCheck = () => import('../views/VersionCheck/VersionCheck.vue');
 // const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
 const EntryCheck = () => import('@/majun/src/views/incrementCheck/IncrementCheck.vue');
@@ -48,39 +50,69 @@ const router = createRouter({
                             path: 'apps',
                             name: 'apps',
                             component: Apps,
+                            redirect: '/apps/versionCheck',
                             children: [
                                 {
                                     path: 'versionCheck',
                                     name: 'versionCheck',
                                     component: VersionCheck,
+                                    meta: {
+                                      title: '版本级检查',
+                                    },
                                 },
                                 {
                                     path: 'entryCheck',
                                     name: 'entryCheck',
                                     component: EntryCheck,
+                                    meta: {
+                                      title: '门禁检查',
+                                    },
                                 },
                                 {
                                     path: 'community',
                                     name: 'community',
                                     component: Community,
+                                    meta: {
+                                      title: 'pr扫描',
+                                    },
                                 },
                                 {
                                     path: 'communityList',
                                     name: 'communityList',
                                     component: CommunityList,
+                                    meta: {
+                                      title: '版本扫描',
+                                    },
                                 },
                                 {
                                     path: 'repos',
                                     name: 'repos',
                                     component: Repos,
+                                    meta: {
+                                      title: '代码仓管理',
+                                    },
                                 },
                                 {
                                     path: 'project',
                                     name: 'project',
                                     component: Project,
                                     meta: {
-                                      auth: 'project_manage'
+                                      auth: 'project_manage',
+                                      title: '项目管理',
                                     },
+                                },
+                                {
+                                    path: 'continuousIntegration',
+                                    name: 'continuousIntegration',
+                                    component: Develop,
+                                    meta: {
+                                      title: '持续集成',
+                                    },
+                                },
+                                {
+                                    path: 'noPermission',
+                                    name: 'noAppsPermission',
+                                    component: NoPermission,
                                 },
                             ]
                         },
@@ -133,6 +165,11 @@ const router = createRouter({
                                       auth: 'menu_manage',
                                     },
                                 },
+                                {
+                                    path: 'noPermission',
+                                    name: 'noManagementPermission',
+                                    component: NoPermission,
+                                },
                             ]
                         },
                         {
@@ -155,7 +192,7 @@ const router = createRouter({
     ],
 } as any);
 
-const whiteList = ['login', '404', 'about'] // 白名单
+const whiteList = ['login', '404', 'about', 'noAppsPermission', 'noManagementPermission'] // 白名单
 router.beforeEach(async (to, from, next) => {
   const app = useAppStore();
   const user: any = app.user;
@@ -167,11 +204,11 @@ router.beforeEach(async (to, from, next) => {
       next();
     } else {
       if (to.meta && to.meta.auth &&
-        permissions.includes(to.meta.auth)
+        (!permissions.length || permissions.includes(to.meta.auth))
       ) {
         next();
       } else {
-        next('/apps/versionCheck');
+        next(to.path.includes('manageCenter') ? '/manageCenter/noPermission' : '/apps/noPermission');
       }
     }
   }
