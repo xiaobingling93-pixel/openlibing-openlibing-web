@@ -24,7 +24,7 @@
             <el-form-item :label="$t('issueTrack.huaweiEmail')">
               <el-input
                 placeholder="enter回车搜索"
-                v-model="formInline.hwEmail"
+                v-model="formInline.userEmail"
                 @keyup.enter="searchUser"
                 clearable
               >
@@ -139,10 +139,10 @@
               <el-form-item
                 v-if="dialogType === 'add'"
                 :label="$t('issueTrack.huaweiEmail')"
-                prop="hwEmail"
+                prop="userEmail"
               >
                 <el-input
-                  v-model="userForm.hwEmail"
+                  v-model="userForm.userEmail"
                   :placeholder="$t('issueTrack.huaweiEmail')"
                 ></el-input>
               </el-form-item>
@@ -212,11 +212,11 @@ export default {
       roleList: {},
       checkType: 'project',
       userForm: {
-        hwEmail: '',
+        userEmail: '',
         role: '',
       },
       formInline: {
-        hwEmail: '',
+        userEmail: '',
         userRole: '',
       },
       usersData: [],
@@ -226,7 +226,7 @@ export default {
         label: 'label',
       },
       rules: {
-        hwEmail: [{ required: true, validator: validateHwEmail, trigger: 'blur' }],
+        userEmail: [{ required: true, validator: validateHwEmail, trigger: 'blur' }],
         role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
       },
       repoDialogVisible: false,
@@ -247,7 +247,7 @@ export default {
       this.searchUser();
     },
     clearForm() {
-      this.userForm.hwEmail = '';
+      this.userForm.userEmail = '';
       this.userForm.role = '';
     },
     async getRoleList() {
@@ -261,7 +261,7 @@ export default {
       this.userForm = row
         ? { ...row }
         : {
-            hwEmail: '',
+            userEmail: '',
             role: '',
           };
       this.showDialog = true;
@@ -302,13 +302,13 @@ export default {
         if (valid) {
           let res = {};
           let msg = '';
-          const { role, hwEmail, id } = this.userForm;
+          const { role, userEmail, id } = this.userForm;
           if (this.dialogType === 'add') {
             msg = this.$t('ruleConfigure.AddedSuccessfully');
             res = await addCommunityUser({
               data: {
                 userRole: role,
-                hwEmail,
+                userEmail,
                 projectId: this.currentData.id,
               },
             });
@@ -374,12 +374,12 @@ export default {
       this.getCommunityUserList();
     },
     async getCommunityUserList() {
-      const { userRole, hwEmail } = this.formInline;
+      const { userRole, userEmail } = this.formInline;
       const { code, data } = await getCommunityUser({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          hwEmail,
+          userEmail,
           userRole,
           projectId: this.currentData.projectId,
         },

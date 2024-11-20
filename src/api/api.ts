@@ -62,3 +62,7 @@ export const getFullTaskResult: RequestFunc = (a, s) => apiClient.post(urls.GET_
 export const getFullTaskResultHistory: RequestFunc = (a, s) => apiClient.post(urls.GET_FULL_TASK_RESULT_HISTORY, a, s);
 export const getSpaceSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_SPACE_SELECT, a, s);
 export const getRepoSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_SELECT, a, s);
+export const getRepoUser: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_USER, a, s);
+export const addRepoUser: RequestFunc = (a, s) => apiClient.get(urls.ADD_REPO_USER, a, s);
+export const updateRepoUser: RequestFunc = (a, s) => apiClient.get(urls.UPDATE_REPO_USER, a, s);
+export const deleteRepoUser: RequestFunc = (a, s) => apiClient.get(urls.DELETE_REPO_USER, a, s);

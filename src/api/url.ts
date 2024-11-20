@@ -61,6 +61,10 @@ export const UPDATE_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/update-menu
 export const DELETE_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/delete-menu';
 export const GET_SPACE_SELECT = FRAME_WORK + '/select/get-space-select';
 export const GET_REPO_SELECT = FRAME_WORK + '/project-repo/get-repo-select';
+export const GET_REPO_USER = FRAME_WORK + '/community/user/query-repo-user';
+export const ADD_REPO_USER = FRAME_WORK + '/community/user/add-repo-user';
+export const UPDATE_REPO_USER = FRAME_WORK + '/community/user/update-repo-user';
+export const DELETE_REPO_USER = FRAME_WORK + '/community/user/delete-repo-user';
 
 export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';
