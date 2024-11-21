@@ -5,7 +5,7 @@ export const parseRestfulUrl = (url: string, restfulParams: any): string => {
     let tmpUrl = url;
 
     Object.keys(restfulParams).forEach(
-        key => (tmpUrl = tmpUrl.replace(`{${key}`, restfulParams[key])),
+        key => (tmpUrl = tmpUrl.replace(`{${key}}`, restfulParams[key])),
     );
 
     return tmpUrl;

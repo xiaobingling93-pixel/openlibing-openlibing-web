@@ -71,6 +71,7 @@ export const BATCH_DELETE_MACHINE_INTERFACE_ACCOUNT = FRAME_WORK + '/manage/mach
 export const UPDATE_ACCOUNT_SECRET_KEY = FRAME_WORK + '/manage/machine-interface/updateAccountSecretKey';
 export const UPDATE_INTERFACE_PERMISSION = FRAME_WORK + '/manage/machine-interface/updateInterfacePermission';
 export const QUERY_MACHINE_INTERFACE_LOG = FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceLog';
+export const LOGGING_FIND_LOGGING = FRAME_WORK + `/logging/find/logging/{logType}`;
 
 export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';

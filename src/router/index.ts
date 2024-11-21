@@ -126,6 +126,16 @@ const router = createRouter({
                                     name: 'machineLog',
                                     component: () => import('@/views/machineManagement/machineLog.vue'),
                                 },
+                                {
+                                    path: 'businessLog',
+                                    name: 'businessLog',
+                                    component: () => import('@/views/manageCenter/log/operationLog.vue'),
+                                },
+                                {
+                                    path: 'securityLog',
+                                    name: 'securityLog',
+                                    component: () => import('@/views/manageCenter/log/operationLog.vue'),
+                                },
                             ]
                         },
                         {
