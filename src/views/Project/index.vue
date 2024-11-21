@@ -1,5 +1,5 @@
 <template>
-    <div class="backend-main">
+    <div class="backend-main" style="height: 100%;">
         <div style="padding: 20px" class="project-container">
             <div class="top">
                 <h3>项目</h3>

@@ -1,0 +1,82 @@
+
+import development from "@/assets/images/home/development.png";
+import versionLevel from "@/assets/images/home/versionLevel.png";
+import accessInspection from "@/assets/images/home/accessInspection.png";
+import projectManagement from "@/assets/images/home/projectManagement.png";
+import codeRepository from "@/assets/images/home/codeRepository.png";
+import build from "@/assets/images/home/build.png";
+import continuouslyBuilding from "@/assets/images/home/continuouslyBuilding.png";
+import operate from "@/assets/images/home/operate.png";
+import crossTesting from "@/assets/images/home/crossTesting.png";
+import communityOperations from "@/assets/images/home/communityOperations.png";
+
+export const menuList = [
+  {
+    label: '开发',
+    imgUrl: development,
+    children: [
+      {
+        label: 'CleanCode',
+        children: [
+          {
+            label: '版本级检查',
+            name: 'versionCheck',
+            imgUrl: versionLevel,
+          },
+          {
+            label: '门禁检查',
+            name: 'entryCheck',
+            imgUrl: accessInspection,
+          },
+        ] 
+      },
+      {
+        label: '项目管理服务',
+        children: [
+          {
+            label: '项目管理',
+            name: 'project',
+            imgUrl: projectManagement,
+          }
+        ]
+      },
+      {
+        label: '代码仓管理服务',
+        children: [
+          {
+            label: '代码仓管理',
+            name: 'repos',
+            imgUrl: codeRepository,
+          }
+        ]
+      },
+    ]
+  },
+  {
+    label: '构建',
+    imgUrl: build,
+    children: [
+      {
+        label: '持续集成',
+        name: 'continuousIntegration',
+        imgUrl: continuouslyBuilding,
+      }
+    ]
+  },
+  {
+    label: '合法合规',
+    imgUrl: operate,
+    children: [
+      {
+        label: '版本扫描',
+        name: 'communityList',
+        imgUrl: crossTesting,
+      },
+      {
+        label: 'pr扫描',
+        name: 'community',
+        imgUrl: communityOperations,
+      },
+    ]
+  },
+]

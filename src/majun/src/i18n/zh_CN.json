@@ -1051,7 +1051,8 @@
     "contactTip2": "默认华为邮箱，后缀为@huawei.com或@h-partners.com或@huawei-partners.com",
     "required": "必选",
     "contactType": "联系类型",
-    "huaweiEmail": "华为邮箱"
+    "huaweiEmail": "华为邮箱",
+    "accountType": "账号类型"
   },
   "feedBack": {
     "feedback": "反馈",
