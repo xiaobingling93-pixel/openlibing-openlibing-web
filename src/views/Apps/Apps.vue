@@ -1,6 +1,6 @@
 <template>
     <div class="apps">
-        <div class="l">
+        <div class="left-part">
             <div class="dir-change ow-flex-center">
                 <div class="ow-flex-center" @click="openProjectBox">
                     <span>
@@ -10,93 +10,88 @@
                        class="icon icon-select-arrow"></i>
                 </div>
             </div>
-            <div class="l-menu">
-                <el-menu
-                    :default-active="defaultName"
-                    @select="menuSelect"
+            <div class="left-menu">
+              <div
+                v-for="(menu, index) in menuList"
+                :key="index"
+                class="menu-part"
+              >
+                <div
+                  v-if="!menu.children || !menu.children.length"
+                  class="menu-item"
+                  :class="{ active: getMenuStatus(menu) }"
+                  @click="handleMenuClick(menu)"
                 >
-<!--                    <el-sub-menu index="1">-->
-<!--                        <template #title>-->
-<!--                            <el-icon><Setting color="#333"/></el-icon>-->
-<!--                            <span>项目管理</span>-->
-<!--                        </template>-->
-<!--                        <el-menu-item index="1-1">需求管理</el-menu-item>-->
-<!--                        <el-menu-item index="1-2">项目质量</el-menu-item>-->
-<!--                    </el-sub-menu>-->
-
-                    <el-sub-menu index="2">
-                        <template #title>
-                            <el-icon><Clock color="#333"/></el-icon>
-                            <span>开发</span>
-                        </template>
-                        <el-sub-menu index="2-1">
-                            <template #title>
-<!--                                <el-icon><Clock color="#333"/></el-icon>-->
-                                <span>CleanCode</span>
-                            </template>
-                            <el-menu-item index="versionCheck">版本级检查</el-menu-item>
-                            <el-menu-item index="entryCheck">门禁检查</el-menu-item>
-                        </el-sub-menu>
-                        <el-menu-item index="project">项目管理</el-menu-item>
-                        <el-menu-item index="repos">代码仓管理服务</el-menu-item>
-                    </el-sub-menu>
-
-<!--                    <el-sub-menu index="3">-->
-<!--                        <template #title>-->
-<!--                            <el-icon><Position color="#333"/></el-icon>-->
-<!--                            <span>测试</span>-->
-<!--                        </template>-->
-<!--                        <el-menu-item index="3-1">跨区调测</el-menu-item>-->
-<!--                        <el-menu-item index="3-2">测试设计</el-menu-item>-->
-<!--                    </el-sub-menu>-->
-
-                    <el-sub-menu index="4">
-                        <template #title>
-                            <el-icon><Odometer color="#333"/></el-icon>
-                            <span>构建</span>
-                        </template>
-                        <el-menu-item index="4-1">持续集成</el-menu-item>
-                    </el-sub-menu>
-
-<!--                    <el-sub-menu index="5">-->
-<!--                        <template #title>-->
-<!--                            <el-icon><ChatDotRound color="#333"/></el-icon>-->
-<!--                            <span>漏洞</span>-->
-<!--                        </template>-->
-<!--                        <el-menu-item index="5-1">漏洞管理</el-menu-item>-->
-<!--                    </el-sub-menu>-->
-
-<!--                    <el-sub-menu index="6">-->
-<!--                        <template #title>-->
-<!--                            <el-icon><Lock color="#333"/></el-icon>-->
-<!--                            <span>发布</span>-->
-<!--                        </template>-->
-<!--                        <el-menu-item index="6-1">发布评审</el-menu-item>-->
-<!--                    </el-sub-menu>-->
-
-<!--                    <el-sub-menu index="7">-->
-<!--                        <template #title>-->
-<!--                            <el-icon><location color="#333"/></el-icon>-->
-<!--                            <span>运营</span>-->
-<!--                        </template>-->
-<!--                        <el-menu-item index="7-1">社区运营</el-menu-item>-->
-<!--                    </el-sub-menu>-->
-
-                    <el-sub-menu index="8">
-                        <template #title>
-                            <el-icon><FirstAidKit color="#333"/></el-icon>
-                            <span>合法合规</span>
-                        </template>
-                        <el-menu-item index="communityList">版本扫描</el-menu-item>
-                        <el-menu-item index="community">pr扫描</el-menu-item>
-                    </el-sub-menu>
-
-                </el-menu>
+                  <img class="menu-img" :src="menu.imgUrl" alt="">
+                  <div class="menu-name">{{ menu.label }}</div>
+                </div>
+                <el-popover
+                  v-else
+                  placement="right-start"
+                  :width="160"
+                  trigger="hover"
+                  popper-class="popper-menu"
+                >
+                  <template #reference>
+                    <div class="menu-item" :class="{ active: getMenuStatus(menu) }">
+                      <img class="menu-img" :src="menu.imgUrl" alt="">
+                      <div class="menu-name">{{ menu.label }}</div>
+                      <el-icon><ArrowRight color="#333"/></el-icon>
+                    </div>
+                  </template>
+                  <div class="item-list">
+                    <div
+                      v-for="(subMenu, subIndex) in menu.children"
+                      :key="subIndex"
+                      class="subMenu-item"
+                    >
+                      <div
+                        v-if="!subMenu.children || !subMenu.children.length"
+                        class="menu-item"
+                        :class="{ active: getMenuStatus(subMenu) }"
+                        @click="handleMenuClick(subMenu)"
+                      >
+                        <img class="subMenu-img" :src="subMenu.imgUrl" alt="">
+                        <div class="menu-name">{{ subMenu.label }}</div>
+                      </div>
+                      <div v-else class="subMenu-box">
+                        <div class="subMenu-name">{{ subMenu.label }}</div>
+                        <div
+                          v-for="(miniMenu, miniIndex) in subMenu.children"
+                          :key="miniIndex"
+                          class="menu-item"
+                          :class="{ active: getMenuStatus(miniMenu) }"
+                          @click="handleMenuClick(miniMenu)"
+                        >
+                          <img class="subMenu-img" :src="miniMenu.imgUrl" alt="">
+                          <div class="menu-name">{{ miniMenu.label }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </el-popover>
+              </div>
             </div>
         </div>
-        <div class="r">
-            <RouterView />
-<!--            <img src="@/assets/img/build.png"/>-->
+        <div class="right-part">
+            <div class="right-top-tags">
+              <div
+                v-for="tag in tagsList"
+                class="tag"
+                :key="tag.name"
+                :class="{ active: tag.name === defaultName }"
+                @click="handleMenuClick(tag)"
+              >
+                <span>{{ tag.label }}</span>
+                <div class="tagImg" @click.stop.prevent="deleteTag(tag)"></div>
+              </div>
+              <div @click="deleteAllTags" class="tag deleteAll">
+                <img src="@/assets/images/home/deleteAll.png" alt="">
+              </div>
+            </div>
+            <div class="right-content">
+              <RouterView />
+            </div>
         </div>
     </div>
     <el-dialog v-model="showProject" destroy-on-close title="项目" width="800px">
@@ -106,14 +101,7 @@
 
 <script setup lang="ts">
 import {
-    Setting,
-    Clock,
-    Position,
-    Odometer,
-    ChatDotRound,
-    Lock,
-    Location,
-    FirstAidKit
+  ArrowRight
 } from '@element-plus/icons-vue';
 import { ref, onMounted, computed } from 'vue';
 import { useRoute, useRouter, RouterView } from 'vue-router';
@@ -122,10 +110,14 @@ import Project from "@/views/Project/versionSpace.vue";
 import { getProjectSelectMemory } from "@/api/api";
 
 import { useAppStore } from "@/stores/app";
+import { menuList } from "./menu.ts";
+import { json } from 'stream/consumers';
 
 const  projectInfo = useAppStore();
 onMounted(() => {
     getDefaultProject();
+    getTagsList();
+
 })
 
 const project = computed(() => {
@@ -139,11 +131,78 @@ const router = useRouter();
 const route = useRoute();
 const defaultName = ref(route.name);
 const isInitMenu = ref(true);
+const tagsList = ref([]);
+const defaultTag = { name: 'versionCheck', label: '版本级检查' };
 
-function menuSelect(e) {
-    menuData.value = e;
+function handleMenuClick(tag) {
+    const index = tagsList.value.findIndex(item => item.name === tag.name);
+    if(index < 0) {
+      const currentTag = { name: tag.name, label: tag.label };
+      tagsList.value.push(currentTag)
+    }
+    setTagsList();
+    defaultName.value = tag.name;
+    router.push({ name: tag.name });
+}
 
-    router.push({ name: e });
+function getTagsList() {
+  const appTagsStr = sessionStorage.getItem('appTags');
+  const appTags = appTagsStr ? JSON.parse(appTagsStr) : {};
+  tagsList.value = appTags.tagsList || [];
+  const currentRoute = tagsList.value.find(tag => tag.name === route.name);
+  if(!currentRoute && route.name !== 'noAppsPermission') {
+    tagsList.value.push({ name: route.name, label: route.meta.title })
+  }
+}
+
+function setTagsList() {
+  if(tagsList.value.length === 0) {
+    tagsList.value = [defaultTag];
+  }
+  sessionStorage.setItem('appTags', JSON.stringify({
+    tagsList: tagsList.value
+  }))
+}
+
+function deleteTag(tag) {
+  const index = tagsList.value.findIndex(item => item.name === tag.name);
+  tagsList.value.splice(index, 1);
+  if(tag.name === defaultName.value) {
+    const nextTag = tagsList.value[index] ? tagsList.value[index].name : '';
+    const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1].name : '';
+    const targetTagName = nextTag || preTag || defaultTag.name;
+    defaultName.value = targetTagName;
+    router.push({ name: targetTagName });
+  }
+  setTagsList();
+}
+
+function deleteAllTags() {
+  tagsList.value = [];
+  setTagsList();
+  defaultName.value = defaultTag.name;
+  router.push({ name: defaultTag.name });
+}
+
+function getMenuStatus(menu) {
+  const activeName = defaultName.value
+  if(menu.name && menu.name === activeName) {
+    return true
+  }
+  const subMenu = menu.children ? menu.children.find(item => item.name === activeName) : null
+  if(subMenu) {
+    return true
+  }
+  let flag = false
+  menu.children && menu.children.forEach(item => {
+    item.children && item.children.forEach(subItem => {
+      if(subItem.name === activeName) {
+        flag = true
+      }
+    })
+  })
+  return flag
+
 }
 
 const getDefaultProject = (() => {
@@ -171,36 +230,145 @@ const closeDialog=(() => {
     display: flex;
     height: 100%;
 
-    .l {
+    .left-part {
         width: 200px;
         height: 100%;
-        border-right: 1px solid #efefef;
-
-        .l-menu {
-            height: calc(100% - 78px);
-            overflow: auto;
-        }
-
+        padding: 0 4px;
         .dir-change {
-            height: 78px;
-            border-bottom: 1px solid #efefef;
-            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.3);
+            height: 47px;
+            border-bottom: 1px solid #F0F0F0;
             font-weight: bold;
-            color: #444;
+            font-size: 14px;
+            color: #252B3A;
             cursor: pointer;
-            background-color: #fafafa;
-
             &:hover {
                 background-color: #efefef;
             }
         }
+        .left-menu{
+          margin-top: 4px;
+          .menu-item{
+            height: 40px;
+            display: flex;
+            align-items: center;
+            border-radius: 4px;
+            padding: 10px;
+            cursor: pointer;
+            .menu-img{
+              height: auto;
+              width: 19px;
+              margin-right: 13px;
+            }
+            .menu-name{
+              font-size: 14px;
+              color: #252B3A;
+              width: 120px;
+            }
+            &:hover, &.active{
+              background-color: #E9EDFA;
+            }
+          }
+        }
     }
 
-    .r {
+    .right-part {
         width: calc(100% - 200px);
-        //background-color: #eee;
+        background-color: #F6F6F8;
         overflow: auto;
+        .right-top-tags{
+          height: 32px;
+          background-color: #ffffff;
+          margin-bottom: 15px;
+          display: flex;
+          align-items: center;
+          padding: 0 5px;
+          .tag{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+            height: 24px;
+            background-color: #F0F0F0;
+            border-radius: 2px;
+            margin-right: 8px;
+            cursor: pointer;
+            span{
+              color: #71757F;
+              font-size: 12px;
+            }
+            .tagImg{
+              height: 12px;
+              width: 12px;
+              margin-left: 6px;
+              background-image: url('@/assets/images/home/delete.png');
+              background-size: cover;
+              background-position: center;
+              background-repeat: no-repeat;
+              &:hover{
+                background-image: url('@/assets/images/home/deleteActive.png');
+              }
+            }
+            &:hover{
+              span{
+                color: #252B3A;
+              }
+            }
+            &.active{
+              background-color: #E9EDFA;
+              span{
+                color: #252B3A;
+                font-weight: bold;
+              }
+            }
+          }
+          .deleteAll{
+            img{
+              width: 14px;
+              height: auto;
+            }
+            &:hover{
+              background-color: #E9EDFA;
+            }
+          }
+        }
+        .right-content{
+          padding-left: 15px;
+          background-color: transparent;
+          height: calc(100% - 47px);
+        }
     }
 }
 
+</style>
+
+<style lang="less">
+.el-popper.popper-menu{
+  padding: 0;
+  .menu-item{
+    height: 40px;
+    display: flex;
+    align-items: center;
+    border-radius: 4px;
+    padding-left: 13px;
+    cursor: pointer;
+    .subMenu-img{
+      height: auto;
+      width: 15px;
+      margin-right: 15px;
+    }
+    .menu-name{
+      font-size: 14px;
+      color: #252B3A;
+      width: 120px;
+    }
+    &:hover, &.active{
+      background-color: #E9EDFA;
+    }
+  }
+  .subMenu-name{
+    color: #71757F;
+    font-size: 12px;
+    padding: 7px 0 5px 13px;
+  }
+}
 </style>

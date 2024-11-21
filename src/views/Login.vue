@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { checkEmailCode, sendEmailCode } from '@/api/api';
 import { ref, computed } from 'vue';
-import { Message, Paperclip } from '@element-plus/icons-vue'
+import { Message, Paperclip, User } from '@element-plus/icons-vue'
 import { useAppStore } from '@/stores/app';
 import { useRouter } from 'vue-router';
 
@@ -12,12 +12,16 @@ let time = 60;
 const currentLogType = ref('gitee'); // gitee | gitlib
 const email = ref('');
 const emailCode = ref('');
+const userName = ref('');
 const codeText = ref('发送验证码');
 const loginUrl = ref({
     gitee: '/gateway/oauth2/authorization/gitee',
-    gitlib: '/gateway/oauth2/authorization/gitcode'
+    gitlib: '/gateway/oauth2/authorization/gitcode',
+    uniport: '/gateway/oauth2/authorization/uniportal',
+    u: '/gateway/oauth2/authorization/openubmc'
 });
-const codeButtonDisabled = computed(() => codeText.value !== '发送验证码' || !email.value);
+const codeButtonDisabled = computed(() => codeText.value !== '发送验证码' || !email.value || !userName.value || showErrorTip.value);
+const showErrorTip = ref(false);
 
 function changeLogType(type) {
     currentLogType.value = type;
@@ -31,7 +35,8 @@ function changeEmail() {
 function beginTimer() {
     sendEmailCode({
         data: {
-            email: email.value
+            email: email.value,
+            userName: userName.value
         }
     });
 
@@ -70,6 +75,15 @@ async function bindEmail() {
     }
 }
 
+function handleUserNameChange(userName) {
+  const res = /^[A-Za-z0-9_]{5,10}$/;
+  if(res.test(userName)) {
+    showErrorTip.value = false;
+  } else {
+    showErrorTip.value = true;
+  }
+}
+
 </script>
 
 <template>
@@ -99,6 +113,17 @@ async function bindEmail() {
                             :prefix-icon="Message"
                         />
                     </div>
+                    <div style="padding-bottom: 20px; position: relative;">
+                        <el-input
+                            size="large"
+                            v-model="userName"
+                            style="width: 342px;"
+                            placeholder="请输入用户名"
+                            :prefix-icon="User"
+                            @input="handleUserNameChange"
+                        />
+                        <div v-if="showErrorTip" class="error-tip">请输入5-10位的大小写字母、数字、下划线</div>
+                    </div>
                     <div>
                         <el-input
                             size="large"
@@ -116,15 +141,17 @@ async function bindEmail() {
                     </div>
                     <div class="loginText" style="padding-top: 70px">
                         <el-button style="width: 342px"
-                                   :disabled="!email || !emailCode"
+                                   :disabled="!email || !emailCode || !userName || showErrorTip"
                                    @click="changeEmail"
                                    type="primary">绑定并登录</el-button>
                     </div>
                 </div>
                 <div v-else>
                     <div class="image">
-                        <img v-if="currentLogType === 'gitee'" src="@/assets/img/login/gitee-l.png" alt=""/>
-                        <img v-if="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-l.png" alt=""/>
+                        <img v-show="currentLogType === 'gitee'" src="@/assets/img/login/gitee-l.png" alt=""/>
+                        <img v-show="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-l.png" alt=""/>
+                        <img v-show="currentLogType === 'u'" src="@/assets/img/login/u_l.png" alt=""/>
+                        <img v-show="currentLogType === 'uniport'" src="@/assets/img/login/uniport_l.png" alt=""/>
                     </div>
                     <div class="loginText">
                         <el-button @click="goLogin" type="primary">登录</el-button>
@@ -140,18 +167,32 @@ async function bindEmail() {
                     </div>
                     <div class="third-party">
                         <div
-                            :class="['gitee-login']"
+                            :class="{'border': currentLogType === 'gitee'}"
                             @click="changeLogType('gitee')"
                         >
                             <img v-if="currentLogType === 'gitee'" src="@/assets/img/login/gitee-active.png" alt=""/>
                             <img v-else src="@/assets/img/login/gitee.png" alt=""/>
                         </div>
                         <div
-                            :class="['openeuler-login']"
+                            :class="{'border': currentLogType === 'gitlib'}"
                             @click="changeLogType('gitlib')"
                         >
                             <img v-if="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-active.png" alt=""/>
                             <img v-else src="@/assets/img/login/gitlib.png" alt=""/>
+                        </div>
+                        <div
+                            :class="{'border': currentLogType === 'uniport'}"
+                            @click="changeLogType('uniport')"
+                        >
+                            <img v-if="currentLogType === 'uniport'" src="@/assets/img/login/uniport_active.png" alt=""/>
+                            <img v-else src="@/assets/img/login/uniport.png" alt=""/>
+                        </div>
+                        <div
+                            :class="{'border': currentLogType === 'u'}"
+                            @click="changeLogType('u')"
+                        >
+                            <img v-if="currentLogType === 'u'" src="@/assets/img/login/u_active.png" alt=""/>
+                            <img v-else src="@/assets/img/login/u.png" alt=""/>
                         </div>
                     </div>
                     <div class="checkbox">
@@ -248,6 +289,13 @@ async function bindEmail() {
                 color: #7D8087;
                 padding-bottom: 70px;
             }
+            .error-tip{
+              font-size: 12px;
+              color: #f56c6c;
+              position: absolute;
+              left: 30px;
+              margin-top: 4px;
+            }
         }
 
         .image {
@@ -300,15 +348,19 @@ async function bindEmail() {
             margin: 20px 0 10px 0;
 
             > div {
-                margin: 0 26px;
+                margin: 0 8px;
+                padding: 3px;
                 background: #ffffff2c;
-                width: 48px;
-                height: 48px;
                 border-radius: 50%;
                 display: flex;
                 justify-content: center;
                 align-items: center;
                 cursor: pointer;
+
+                img {
+                    width: 48px;
+                    height: 48px;
+                }
 
                 &.border {
                     border: 1px solid #4971ff;

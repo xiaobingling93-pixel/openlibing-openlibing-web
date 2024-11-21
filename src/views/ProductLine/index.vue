@@ -2,7 +2,13 @@
     <div class="product-line-container">
         <div class="top">
             <h3>产品线</h3>
-            <el-button type="primary" @click="openDialog('create')">新增产品线</el-button>
+            <el-button
+              v-if="canHandle('productLine_manage:add')"
+              type="primary"
+              @click="openDialog('create')"
+            >
+              新增产品线
+            </el-button>
         </div>
         <el-table :data="tableData" stripe>
             <template #empty>

@@ -52,17 +52,12 @@
     <div class="right-table">
       <div class="header">
         <el-form class="user-form" :inline="true" :model="formInline">
-          <el-form-item :label="$t('issueTrack.huaweiEmail')">
-            <el-input
-              placeholder="enter回车搜索"
-              v-model="formInline.hwEmail"
-              @keyup.enter="searchUser"
-              clearable
-            >
-              <template #suffix>
-                <el-icon class="el-input__icon" @click="searchUser"><search /></el-icon>
-              </template>
-            </el-input> </el-form-item
+          <el-form-item :label="$t('issueTrack.accountType')" style="width: 500px;">
+            <ContactInformation 
+              :userForm="formInline"
+              @getFormInfor="getFormInline"
+            />
+          </el-form-item
           >
           <el-form-item
             v-if="currentData.type !== 'black'"
@@ -88,7 +83,7 @@
             v-if="currentData.level !== 1"
             type="primary"
             @click="openDialog('add', null)"
-            :disabled="canHandle('user:update')"
+            :disabled="getAddStatus()"
             ><i class="el-icon-plus"></i> {{ $t('management.AddUser') }}</el-button
           >
         </p>
@@ -104,6 +99,7 @@
             <Empty />
           </template>
           <el-table-column prop="userName" :label="$t('platformRelease.userName')"> </el-table-column>
+          <el-table-column prop="userEmail" :label="$t('platformRelease.email')"> </el-table-column>
           <el-table-column v-if="currentData.type !== 'black'" :label="$t('common.userGroupManage')">
             <template #default="scope">
               {{ getDsc(scope.row.role) }}
@@ -130,7 +126,7 @@
                   type="text"
                   size="small"
                   class="buttonIcon"
-                  :disabled="canHandle('user:update')"
+                  :disabled="!canHandle('user_manage:update')"
                   @click="openDialog('update', scope.row)"
                 >
                   <i class="iconfont icon-bianji1-copy"></i>
@@ -140,7 +136,7 @@
                   type="text"
                   class="buttonIcon"
                   @click="deleteUser(scope.row)"
-                  :disabled="canHandle('user:delete')"
+                  :disabled="getDeleteStatus()"
                 >
                   <i class="iconfont icon-shanchu"></i>
                 </el-button>
@@ -168,7 +164,7 @@
           :title="dialogType === 'add' ? $t('management.AddUser') : $t('management.ModifyUserInfor')"
           v-model="showDialog"
           v-if="showDialog"
-          width="35%"
+          width="40%"
         >
           <el-form
             :model="userForm"
@@ -178,13 +174,13 @@
           >
             <el-form-item
               v-if="dialogType === 'add'"
-              :label="$t('issueTrack.huaweiEmail')"
-              prop="hwEmail"
+              :label="$t('issueTrack.accountType')"
+              :required="true"
             >
-              <el-input
-                v-model="userForm.hwEmail"
-                :placeholder="$t('issueTrack.huaweiEmail')"
-              ></el-input>
+              <ContactInformation 
+                :userForm="userForm"
+                @getFormInfor="(value) => { userForm = value }"
+              />
             </el-form-item>
             <el-form-item
               v-if="currentData.type !== 'black'"
@@ -232,12 +228,13 @@ import {
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
-import { validateHwEmail } from '@/utils/tools';
+import ContactInformation from '@/components/ContactInformation';
 
 export default {
   components: {
     Empty,
-    Search
+    Search,
+    ContactInformation,
   },
   data () {
     return {
@@ -251,17 +248,22 @@ export default {
       },
       roleList: {},
       userForm: {
-        hwEmail: '',
-        role: ''
+        userEmail: '',
+        role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
       },
       formInline: {
-        hwEmail: '',
-        userRole: ''
+        userEmail: '',
+        userRole: '',
+        accountLogin: '',
+        accountPlatform: 'email',
       },
       usersData: [],
       dialogType: '',
       rules: {
-        hwEmail:[{ required: true, validator: validateHwEmail, trigger: 'blur' }],
+        userEmail:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
+        accountLogin:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
         role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
       }
     }
@@ -287,7 +289,7 @@ export default {
       }
     },
     clearForm () {
-      this.userForm.hwEmail = ''
+      this.userForm.userEmail = ''
       this.userForm.role = ''
     },
     async getRoleList () {
@@ -299,8 +301,10 @@ export default {
     async openDialog (type, row) {
       this.dialogType = type
       this.userForm = row ? { ...row } : {
-        hwEmail: '',
-        role: ''
+        userEmail: '',
+        role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
       }
       this.showDialog = true
     },
@@ -330,6 +334,10 @@ export default {
         }
       })
     },
+    getFormInline(value) {
+      this.formInline = value;
+      this.searchUser();
+    },
     searchUser () {
       this.pageNum = 1
       if(this.currentData.type === 'black') {
@@ -350,16 +358,18 @@ export default {
       })
     },
     async saveUserInfo () {
-      const { hwEmail, role, id } = this.userForm
+      const { userEmail, role, id, accountPlatform, accountLogin } = this.userForm
       let res = {}
       let message = ''
       if(this.dialogType === 'add') {
         message = this.$t('ruleConfigure.AddedSuccessfully')
         res = await addSystemUser({
           data: { 
-            hwEmail,
+            userEmail,
             userRole: role,
-            productId: this.currentData.key
+            productId: this.currentData.key,
+            accountPlatform,
+            accountLogin,
           }
         })
       } else {
@@ -419,14 +429,16 @@ export default {
       }
     },
     async getUsers () {
-      const { userRole, hwEmail } = this.formInline
+      const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline
       const { code, data } = await getSystemUser({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
           productId: this.currentData.key || '',
-          hwEmail,
+          userEmail,
           userRole,
+          accountLogin,
+          accountPlatform,
         }
       })
       if(code === 200) {
@@ -438,15 +450,18 @@ export default {
       this.$refs.userTree.setCurrentKey()
       this.currentData = { type: 'black' }
       this.pageNum = 1
-      this.userForm.hwEmail = ''
+      this.userForm.userEmail = ''
       this.getBlackUsers()
     },
     async getBlackUsers() {
+      const { userEmail, accountLogin, accountPlatform } = this.formInline;
       const { code, data } = await getBlackUser({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          hwEmail: this.formInline.hwEmail,
+          userEmail,
+          accountLogin,
+          accountPlatform,
         }
       })
       if(code === 200) {
@@ -455,9 +470,12 @@ export default {
       }
     },
     saveBlackUserInfo() {
+      const { userEmail, accountLogin, accountPlatform } = this.userForm
       addBlackUser({
-        params: { 
-          hwEmail: this.userForm.hwEmail
+        data: { 
+          userEmail,
+          accountLogin,
+          accountPlatform,
         }
       }).then(res => {
         if(res.code === 200) {
@@ -470,7 +488,21 @@ export default {
           this.searchUser()
         }
       })
-    }
+    },
+    getAddStatus() {
+      if(this.currentData.type === 'black') {
+        return !this.canHandle('blacklist_user:add')
+      } else {
+        return !this.canHandle('user_manage:add')
+      }
+    },
+    getDeleteStatus() {
+      if(this.currentData.type === 'black') {
+        return !this.canHandle('blacklist_user:delete')
+      } else {
+        return !this.canHandle('user_manage:delete')
+      }
+    },
   },
   async mounted () {
     this.getRoleList()

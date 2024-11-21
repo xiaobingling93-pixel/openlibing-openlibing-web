@@ -21,21 +21,13 @@
         <div class="header">
           <el-form class="user-form" :inline="true" :model="formInline">
             <el-form-item
-              :label="$t('issueTrack.huaweiEmail')"
-              style="margin-bottom: 0; margin-right: 20px"
+              :label="$t('issueTrack.accountType')"
+              style="width: 500px; margin-bottom: 0; margin-right: 20px"
             >
-              <el-input
-                placeholder="enter回车搜索"
-                v-model="formInline.hwEmail"
-                @change="searchUser"
-                clearable
-              >
-                <template #suffix>
-                  <el-icon class="el-input__icon search-icon" @click="searchUser"
-                    ><search
-                  /></el-icon>
-                </template>
-              </el-input>
+              <ContactInformation 
+                :userForm="formInline"
+                @getFormInfor="getFormInline"
+              />
             </el-form-item>
             <el-form-item :label="$t('common.userGroupManage')">
               <el-select
@@ -56,9 +48,9 @@
           </el-form>
           <p>
             <el-button
+              v-if="canHandle('project_user_manage:add')"
               type="primary"
               @click="openDialog('add', null)"
-              :disabled="canHandle('user:update')"
               ><i class="el-icon-plus"></i>添加仓库成员</el-button
             >
           </p>
@@ -70,6 +62,7 @@
             </template>
             <el-table-column prop="userName" :label="$t('platformRelease.userName')">
             </el-table-column>
+            <el-table-column prop="userEmail" :label="$t('platformRelease.email')"> </el-table-column>
             <el-table-column :label="$t('common.userGroupManage')" prop="role">
               <template #default="scope">
                 {{ getDsc(scope.row.role) }}
@@ -92,7 +85,7 @@
                     type="text"
                     size="small"
                     class="buttonIcon"
-                    :disabled="canHandle('user:update')"
+                    :disabled="!canHandle('project_user_manage:update')"
                   >
                     <i class="iconfont icon-bianji1-copy"></i>
                   </el-button>
@@ -101,7 +94,7 @@
                     type="text"
                     class="buttonIcon"
                     @click="deleteUser(scope.row)"
-                    :disabled="canHandle('user:delete')"
+                    :disabled="!canHandle('project_user_manage:delete')"
                   >
                     <i class="iconfont icon-shanchu"></i>
                   </el-button>
@@ -126,22 +119,23 @@
         </div>
         <div class="majun-dialog">
           <el-dialog
+            v-if="showDialog"
             :title="
               dialogType === 'add' ? $t('management.AddUser') : $t('management.ModifyUserInfor')
             "
             v-model="showDialog"
-            width="35%"
+            width="40%"
           >
             <el-form :model="userForm" label-width="100px" :rules="rules" ref="userDialogFormRef">
               <el-form-item
                 v-if="dialogType === 'add'"
-                :label="$t('issueTrack.huaweiEmail')"
-                prop="hwEmail"
+                :label="$t('issueTrack.accountType')"
+                :required="true"
               >
-                <el-input
-                  v-model="userForm.hwEmail"
-                  :placeholder="$t('issueTrack.huaweiEmail')"
-                ></el-input>
+                <ContactInformation 
+                  :userForm="userForm"
+                  @getFormInfor="(value) => { userForm = value }"
+                />
               </el-form-item>
               <el-form-item :label="$t('common.userGroupManage')" prop="role">
                 <el-select v-model="userForm.role" :placeholder="$t('management.plzSelectRole')">
@@ -173,16 +167,16 @@
 import { ref, onMounted, toRefs, nextTick } from 'vue';
 import {
   getRepoSelectApi,
-  getCommunityUser,
-  addCommunityUser,
-  deleteCommunityUser,
-  updateCommunityUser,
+  getRepoUser,
+  addRepoUser,
+  deleteRepoUser,
+  updateRepoUser,
   getCommunityRoleList,
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Search } from '@element-plus/icons-vue';
 import Empty from '@/majun/src/components/Empty.vue';
-import { validateHwEmail } from '@/utils/tools';
+import ContactInformation from '@/components/ContactInformation';
 
 const props = defineProps(['projectData']);
 const { projectData } = toRefs(props);
@@ -196,8 +190,10 @@ const paginationOption = ref({
 });
 const repoUserData = ref([]);
 const formInline = ref({
-  hwEmail: '',
+  userEmail: '',
   userRole: '',
+  accountPlatform: 'email',
+  accountLogin: '',
 });
 const roleList = ref({});
 const repoTreeRef = ref(null);
@@ -239,15 +235,17 @@ const tableLoading = ref(false);
 
 const getRepoUserList = async () => {
   tableLoading.value = true;
-  const { userRole, hwEmail } = formInline.value;
+  const { userRole, userEmail, accountPlatform, accountLogin } = formInline.value;
   try {
-    const { code, data } = await getCommunityUser({
+    const { code, data } = await getRepoUser({
       data: {
         pageSize: paginationOption.value.pageSize,
         pageNum: paginationOption.value.pageNum,
-        hwEmail,
+        userEmail,
         userRole,
         repoId: currentRepoData.value.repoId,
+        accountPlatform,
+        accountLogin,
       },
     });
     tableLoading.value = false;
@@ -262,6 +260,10 @@ const getRepoUserList = async () => {
   }
 };
 
+const getFormInline = (value) => {
+    formInline.value = value;
+    searchUser();
+  }
 const searchUser = () => {
   paginationOption.value.pageNum = 1;
   getRepoUserList();
@@ -282,12 +284,15 @@ const getDsc = name => {
 
 const dialogType = ref('');
 const userForm = ref({
-  hwEmail: '',
+  userEmail: '',
   userRole: '',
+  accountPlatform: 'email',
+  accountLogin: '',
 });
 const showDialog = ref(false);
 const rules = {
-  hwEmail: [{ required: true, validator: validateHwEmail, trigger: 'blur' }],
+  userEmail:[{ required: true, message: '请输入', trigger: 'blur' }],
+  accountLogin:[{ required: true, message: '请输入', trigger: 'blur' }],
   role: [{ required: true, message: '请选择角色', trigger: 'change' }],
 };
 const userDialogFormRef = ref(null);
@@ -297,8 +302,10 @@ const openDialog = async (type, row) => {
   userForm.value = row
     ? { ...row }
     : {
-        hwEmail: '',
+        userEmail: '',
         role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
       };
   showDialog.value = true;
 };
@@ -308,19 +315,21 @@ const saveInfo = () => {
     if (valid) {
       let res = {};
       let msg = '';
-      const { role, hwEmail, id } = userForm.value;
+      const { role, userEmail, id, accountLogin, accountPlatform } = userForm.value;
       if (dialogType.value === 'add') {
         msg = '添加成功';
-        res = await addCommunityUser({
+        res = await addRepoUser({
           data: {
             userRole: role,
-            hwEmail,
+            userEmail,
             repoId: currentRepoData.value.repoId,
+            accountLogin,
+            accountPlatform,
           },
         });
       } else {
         msg = '修改成功';
-        res = await updateCommunityUser({
+        res = await updateRepoUser({
           params: {
             id,
             userRole: role,
@@ -347,7 +356,7 @@ const deleteUser = row => {
     type: 'warning',
   })
     .then(() => {
-      deleteCommunityUser({
+      deleteRepoUser({
         params: {
           id: row.id,
         },

@@ -21,17 +21,11 @@
       <div class="right-table">
         <div class="header">
           <el-form class="user-form" :inline="true" :model="formInline">
-            <el-form-item :label="$t('issueTrack.huaweiEmail')">
-              <el-input
-                placeholder="enter回车搜索"
-                v-model="formInline.hwEmail"
-                @keyup.enter="searchUser"
-                clearable
-              >
-                <template #suffix>
-                  <el-icon class="el-input__icon" @click="searchUser"><search /></el-icon>
-                </template>
-              </el-input>
+            <el-form-item :label="$t('issueTrack.accountType')" style="width: 500px;">
+              <ContactInformation 
+                :userForm="formInline"
+                @getFormInfor="getFormInline"
+              />
             </el-form-item>
             <el-form-item :label="$t('common.userGroupManage')">
               <el-select
@@ -55,14 +49,12 @@
               v-if="currentData && currentData.projectId"
               type="primary"
               @click="openRepoDialog"
-              :disabled="canHandle('user:update')"
               ><i class="el-icon-plus"></i>仓库成员管理</el-button
             >
             <el-button
-              v-if="currentData && currentData.projectId"
+              v-if="currentData && currentData.projectId && canHandle('project_user_manage:add')"
               type="primary"
               @click="openDialog('add', null)"
-              :disabled="canHandle('user:update')"
               ><i class="el-icon-plus"></i>添加项目成员</el-button
             >
           </p>
@@ -74,6 +66,7 @@
             </template>
             <el-table-column prop="userName" :label="$t('platformRelease.userName')">
             </el-table-column>
+            <el-table-column prop="userEmail" :label="$t('platformRelease.email')"></el-table-column>
             <el-table-column :label="$t('common.userGroupManage')" prop="role">
               <template #default="scope">
                 {{ getDsc(scope.row.role) }}
@@ -96,7 +89,7 @@
                     type="text"
                     size="small"
                     class="buttonIcon"
-                    :disabled="canHandle('user:update')"
+                    :disabled="!canHandle('project_user_manage:update')"
                   >
                     <i class="iconfont icon-bianji1-copy"></i>
                   </el-button>
@@ -105,7 +98,7 @@
                     type="text"
                     class="buttonIcon"
                     @click="deleteUser(scope.row)"
-                    :disabled="canHandle('user:delete')"
+                    :disabled="!canHandle('project_user_manage:delete')"
                   >
                     <i class="iconfont icon-shanchu"></i>
                   </el-button>
@@ -140,13 +133,13 @@
             <el-form :model="userForm" label-width="100px" :rules="rules" ref="userSideElForm">
               <el-form-item
                 v-if="dialogType === 'add'"
-                :label="$t('issueTrack.huaweiEmail')"
-                prop="hwEmail"
+                :label="$t('issueTrack.accountType')"
+                :required="true"
               >
-                <el-input
-                  v-model="userForm.hwEmail"
-                  :placeholder="$t('issueTrack.huaweiEmail')"
-                ></el-input>
+                <ContactInformation 
+                  :userForm="userForm"
+                  @getFormInfor="(value) => { userForm = value }"
+                />
               </el-form-item>
               <el-form-item :label="$t('common.userGroupManage')" prop="role">
                 <el-select v-model="userForm.role" :placeholder="$t('management.plzSelectRole')">
@@ -185,7 +178,6 @@
 
 <script>
 import {
-  getProjectSelect,
   getCommunityUser,
   addCommunityUser,
   deleteCommunityUser,
@@ -195,14 +187,15 @@ import {
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
-import { validateHwEmail } from '@/utils/tools';
 import repoMemberManagement from './repoMemberManagement.vue';
+import ContactInformation from '@/components/ContactInformation';
 
 export default {
   components: {
     Empty,
     Search,
     repoMemberManagement,
+    ContactInformation,
   },
   data() {
     return {
@@ -215,12 +208,16 @@ export default {
       roleList: {},
       checkType: 'project',
       userForm: {
-        hwEmail: '',
+        userEmail: '',
         role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
       },
       formInline: {
-        hwEmail: '',
+        userEmail: '',
         userRole: '',
+        accountPlatform: 'email',
+        accountLogin: '',
       },
       usersData: [],
       dialogType: '',
@@ -229,7 +226,8 @@ export default {
         label: 'label',
       },
       rules: {
-        hwEmail: [{ required: true, validator: validateHwEmail, trigger: 'blur' }],
+        userEmail:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
+        accountLogin:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
         role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
       },
       repoDialogVisible: false,
@@ -250,7 +248,7 @@ export default {
       this.searchUser();
     },
     clearForm() {
-      this.userForm.hwEmail = '';
+      this.userForm.userEmail = '';
       this.userForm.role = '';
     },
     async getRoleList() {
@@ -264,8 +262,10 @@ export default {
       this.userForm = row
         ? { ...row }
         : {
-            hwEmail: '',
+            userEmail: '',
             role: '',
+            accountPlatform: 'email',
+            accountLogin: '',
           };
       this.showDialog = true;
     },
@@ -290,6 +290,10 @@ export default {
         },
       });
     },
+    getFormInline(value) {
+      this.formInline = value;
+      this.searchUser();
+    },
     searchUser() {
       this.total = 0;
       this.usersData = [];
@@ -305,14 +309,16 @@ export default {
         if (valid) {
           let res = {};
           let msg = '';
-          const { role, hwEmail, id } = this.userForm;
+          const { role, userEmail, id, accountLogin, accountPlatform } = this.userForm;
           if (this.dialogType === 'add') {
             msg = this.$t('ruleConfigure.AddedSuccessfully');
             res = await addCommunityUser({
               data: {
                 userRole: role,
-                hwEmail,
+                userEmail,
                 projectId: this.currentData.id,
+                accountLogin,
+                accountPlatform,
               },
             });
           } else {
@@ -377,14 +383,16 @@ export default {
       this.getCommunityUserList();
     },
     async getCommunityUserList() {
-      const { userRole, hwEmail } = this.formInline;
+      const { userRole, userEmail, accountPlatform, accountLogin } = this.formInline;
       const { code, data } = await getCommunityUser({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          hwEmail,
+          userEmail,
           userRole,
           projectId: this.currentData.projectId,
+          accountPlatform,
+          accountLogin,
         },
       });
       if (code === 200) {

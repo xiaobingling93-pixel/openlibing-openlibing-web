@@ -21,8 +21,7 @@ app.config.globalProperties.$ebus = {
 app.config.globalProperties.canHandle = function (auth: string) {
   const app = useAppStore();
   const user: any = app.user;
-  // 暂无permissions，所以默认返回false
-  return user.permissions && !user.permissions.includes(auth);
+  return user.permissions && user.permissions.includes(auth);
 }
 
 app.use(i18n); // 使用 i18n
