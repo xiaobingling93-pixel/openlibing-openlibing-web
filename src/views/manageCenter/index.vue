@@ -31,11 +31,19 @@
                         <el-menu-item index="machineAccount">机机账号管理</el-menu-item>
                         <el-menu-item index="machineLog">调用日志</el-menu-item>
                     </el-sub-menu>
+                    <el-sub-menu index="4">
+                        <template #title>
+                            <el-icon><img src="@/assets/images/management/log.png" /></el-icon>
+                            <span>日志管理</span>
+                        </template>
+                        <el-menu-item index="businessLog">业务日志</el-menu-item>
+                        <el-menu-item index="securityLog">安全日志</el-menu-item>
+                    </el-sub-menu>
                 </el-menu>
             </div>
         </div>
         <div class="r backend-main">
-            <RouterView />
+            <RouterView :key="route.path" />
             <!--            <img src="@/assets/img/build.png"/>-->
         </div>
     </div>

@@ -78,3 +78,4 @@ export const batchDeleteMachineInterfaceAccount: RequestFunc = (a, s) => apiClie
 export const updateAccountSecretKey: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ACCOUNT_SECRET_KEY, a, s);
 export const updateInterfacePermission: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_INTERFACE_PERMISSION, a, s);
 export const queryMachineInterfaceLog: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MACHINE_INTERFACE_LOG, a, s);
+export const getLoggingFindLogging: RequestFunc = (a, s) => apiClient.post(urls.LOGGING_FIND_LOGGING, a, s);
