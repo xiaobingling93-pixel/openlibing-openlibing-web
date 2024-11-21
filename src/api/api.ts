@@ -60,3 +60,15 @@ export const getFullTaskResult: RequestFunc = (a, s) => apiClient.post(urls.GET_
 export const getFullTaskResultHistory: RequestFunc = (a, s) => apiClient.post(urls.GET_FULL_TASK_RESULT_HISTORY, a, s);
 export const getSpaceSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_SPACE_SELECT, a, s);
 export const getRepoSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_SELECT, a, s);
+export const addMachineInterface: RequestFunc = (a, s) => apiClient.post(urls.ADD_MACHINE_INTERFACE, a, s);
+export const queryMachineInterfaceList: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MACHINE_INTERFACE_LIST, a, s);
+export const updateMachineInterface: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_MACHINE_INTERFACE, a, s);
+export const batchDeleteMachineInterface: RequestFunc = (a, s) => apiClient.post(urls.BATCH_DELETE_MACHINE_INTERFACE, a, s);
+export const addMachineInterfaceAccount: RequestFunc = (a, s) => apiClient.post(urls.ADD_MACHINE_INTERFACE_ACCOUNT, a, s);
+export const queryMachineInterfaceAccountList: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MACHINE_INTERFACE_ACCOUNT_LIST, a, s);
+export const queryInterfaceListByAccount: RequestFunc = (a, s) => apiClient.post(urls.QUERY_INTERFACE_LIST_BY_ACCOUNT, a, s);
+export const updateMachineInterfaceAccount: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_MACHINE_INTERFACE_ACCOUNT, a, s);
+export const batchDeleteMachineInterfaceAccount: RequestFunc = (a, s) => apiClient.post(urls.BATCH_DELETE_MACHINE_INTERFACE_ACCOUNT, a, s);
+export const updateAccountSecretKey: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ACCOUNT_SECRET_KEY, a, s);
+export const updateInterfacePermission: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_INTERFACE_PERMISSION, a, s);
+export const queryMachineInterfaceLog: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MACHINE_INTERFACE_LOG, a, s);

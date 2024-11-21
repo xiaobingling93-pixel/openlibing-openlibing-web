@@ -111,6 +111,21 @@ const router = createRouter({
                                     name: 'menuManagement',
                                     component: MenuManagement,
                                 },
+                                {
+                                    path: 'machineInterface',
+                                    name: 'machineInterface',
+                                    component: () => import('@/views/machineManagement/machineInterface.vue'),
+                                },
+                                {
+                                    path: 'machineAccount',
+                                    name: 'machineAccount',
+                                    component: () => import('@/views/machineManagement/account/machineAccount.vue'),
+                                },
+                                {
+                                    path: 'machineLog',
+                                    name: 'machineLog',
+                                    component: () => import('@/views/machineManagement/machineLog.vue'),
+                                },
                             ]
                         },
                         {
