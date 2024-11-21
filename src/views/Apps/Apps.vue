@@ -132,6 +132,7 @@ const route = useRoute();
 const defaultName = ref(route.name);
 const isInitMenu = ref(true);
 const tagsList = ref([]);
+const defaultTag = { name: 'versionCheck', label: '版本级检查' };
 
 function handleMenuClick(tag) {
     const index = tagsList.value.findIndex(item => item.name === tag.name);
@@ -139,6 +140,7 @@ function handleMenuClick(tag) {
       const currentTag = { name: tag.name, label: tag.label };
       tagsList.value.push(currentTag)
     }
+    setTagsList();
     defaultName.value = tag.name;
     router.push({ name: tag.name });
 }
@@ -148,14 +150,14 @@ function getTagsList() {
   const appTags = appTagsStr ? JSON.parse(appTagsStr) : {};
   tagsList.value = appTags.tagsList || [];
   const currentRoute = tagsList.value.find(tag => tag.name === route.name);
-  if(!currentRoute) {
+  if(!currentRoute && route.name !== 'noAppsPermission') {
     tagsList.value.push({ name: route.name, label: route.meta.title })
   }
 }
 
 function setTagsList() {
   if(tagsList.value.length === 0) {
-    tagsList.value = [{ name: 'versionCheck', label: '版本级检查' }]
+    tagsList.value = [defaultTag];
   }
   sessionStorage.setItem('appTags', JSON.stringify({
     tagsList: tagsList.value
@@ -168,7 +170,7 @@ function deleteTag(tag) {
   if(tag.name === defaultName.value) {
     const nextTag = tagsList.value[index] ? tagsList.value[index].name : '';
     const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1].name : '';
-    const targetTagName = nextTag || preTag || 'versionCheck';
+    const targetTagName = nextTag || preTag || defaultTag.name;
     defaultName.value = targetTagName;
     router.push({ name: targetTagName });
   }
@@ -178,8 +180,8 @@ function deleteTag(tag) {
 function deleteAllTags() {
   tagsList.value = [];
   setTagsList();
-  defaultName.value = 'versionCheck';
-  router.push({ name: 'versionCheck' });
+  defaultName.value = defaultTag.name;
+  router.push({ name: defaultTag.name });
 }
 
 function getMenuStatus(menu) {
