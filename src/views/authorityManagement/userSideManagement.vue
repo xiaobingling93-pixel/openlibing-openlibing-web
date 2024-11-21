@@ -21,17 +21,11 @@
       <div class="right-table">
         <div class="header">
           <el-form class="user-form" :inline="true" :model="formInline">
-            <el-form-item :label="$t('issueTrack.huaweiEmail')">
-              <el-input
-                placeholder="enter回车搜索"
-                v-model="formInline.userEmail"
-                @keyup.enter="searchUser"
-                clearable
-              >
-                <template #suffix>
-                  <el-icon class="el-input__icon" @click="searchUser"><search /></el-icon>
-                </template>
-              </el-input>
+            <el-form-item :label="$t('issueTrack.accountType')" style="width: 500px;">
+              <ContactInformation 
+                :userForm="formInline"
+                @getFormInfor="getFormInline"
+              />
             </el-form-item>
             <el-form-item :label="$t('common.userGroupManage')">
               <el-select
@@ -72,6 +66,7 @@
             </template>
             <el-table-column prop="userName" :label="$t('platformRelease.userName')">
             </el-table-column>
+            <el-table-column prop="userEmail" :label="$t('platformRelease.email')"></el-table-column>
             <el-table-column :label="$t('common.userGroupManage')" prop="role">
               <template #default="scope">
                 {{ getDsc(scope.row.role) }}
@@ -138,13 +133,13 @@
             <el-form :model="userForm" label-width="100px" :rules="rules" ref="userSideElForm">
               <el-form-item
                 v-if="dialogType === 'add'"
-                :label="$t('issueTrack.huaweiEmail')"
-                prop="userEmail"
+                :label="$t('issueTrack.accountType')"
+                :required="true"
               >
-                <el-input
-                  v-model="userForm.userEmail"
-                  :placeholder="$t('issueTrack.huaweiEmail')"
-                ></el-input>
+                <ContactInformation 
+                  :userForm="userForm"
+                  @getFormInfor="(value) => { userForm = value }"
+                />
               </el-form-item>
               <el-form-item :label="$t('common.userGroupManage')" prop="role">
                 <el-select v-model="userForm.role" :placeholder="$t('management.plzSelectRole')">
@@ -192,14 +187,15 @@ import {
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
-import { validateHwEmail } from '@/utils/tools';
 import repoMemberManagement from './repoMemberManagement.vue';
+import ContactInformation from '@/components/ContactInformation';
 
 export default {
   components: {
     Empty,
     Search,
     repoMemberManagement,
+    ContactInformation,
   },
   data() {
     return {
@@ -214,10 +210,14 @@ export default {
       userForm: {
         userEmail: '',
         role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
       },
       formInline: {
         userEmail: '',
         userRole: '',
+        accountPlatform: 'email',
+        accountLogin: '',
       },
       usersData: [],
       dialogType: '',
@@ -226,7 +226,8 @@ export default {
         label: 'label',
       },
       rules: {
-        userEmail: [{ required: true, validator: validateHwEmail, trigger: 'blur' }],
+        userEmail:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
+        accountLogin:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
         role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
       },
       repoDialogVisible: false,
@@ -263,6 +264,8 @@ export default {
         : {
             userEmail: '',
             role: '',
+            accountPlatform: 'email',
+            accountLogin: '',
           };
       this.showDialog = true;
     },
@@ -287,6 +290,10 @@ export default {
         },
       });
     },
+    getFormInline(value) {
+      this.formInline = value;
+      this.searchUser();
+    },
     searchUser() {
       this.total = 0;
       this.usersData = [];
@@ -302,7 +309,7 @@ export default {
         if (valid) {
           let res = {};
           let msg = '';
-          const { role, userEmail, id } = this.userForm;
+          const { role, userEmail, id, accountLogin, accountPlatform } = this.userForm;
           if (this.dialogType === 'add') {
             msg = this.$t('ruleConfigure.AddedSuccessfully');
             res = await addCommunityUser({
@@ -310,6 +317,8 @@ export default {
                 userRole: role,
                 userEmail,
                 projectId: this.currentData.id,
+                accountLogin,
+                accountPlatform,
               },
             });
           } else {
@@ -374,7 +383,7 @@ export default {
       this.getCommunityUserList();
     },
     async getCommunityUserList() {
-      const { userRole, userEmail } = this.formInline;
+      const { userRole, userEmail, accountPlatform, accountLogin } = this.formInline;
       const { code, data } = await getCommunityUser({
         data: {
           pageSize: this.pageSize,
@@ -382,6 +391,8 @@ export default {
           userEmail,
           userRole,
           projectId: this.currentData.projectId,
+          accountPlatform,
+          accountLogin,
         },
       });
       if (code === 200) {
