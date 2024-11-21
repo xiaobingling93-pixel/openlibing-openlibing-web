@@ -52,17 +52,12 @@
     <div class="right-table">
       <div class="header">
         <el-form class="user-form" :inline="true" :model="formInline">
-          <el-form-item :label="$t('issueTrack.huaweiEmail')">
-            <el-input
-              placeholder="enter回车搜索"
-              v-model="formInline.userEmail"
-              @keyup.enter="searchUser"
-              clearable
-            >
-              <template #suffix>
-                <el-icon class="el-input__icon" @click="searchUser"><search /></el-icon>
-              </template>
-            </el-input> </el-form-item
+          <el-form-item :label="$t('issueTrack.accountType')" style="width: 500px;">
+            <ContactInformation 
+              :userForm="formInline"
+              @getFormInfor="getFormInline"
+            />
+          </el-form-item
           >
           <el-form-item
             v-if="currentData.type !== 'black'"
@@ -104,6 +99,7 @@
             <Empty />
           </template>
           <el-table-column prop="userName" :label="$t('platformRelease.userName')"> </el-table-column>
+          <el-table-column prop="userEmail" :label="$t('platformRelease.email')"> </el-table-column>
           <el-table-column v-if="currentData.type !== 'black'" :label="$t('common.userGroupManage')">
             <template #default="scope">
               {{ getDsc(scope.row.role) }}
@@ -168,7 +164,7 @@
           :title="dialogType === 'add' ? $t('management.AddUser') : $t('management.ModifyUserInfor')"
           v-model="showDialog"
           v-if="showDialog"
-          width="35%"
+          width="40%"
         >
           <el-form
             :model="userForm"
@@ -178,13 +174,13 @@
           >
             <el-form-item
               v-if="dialogType === 'add'"
-              :label="$t('issueTrack.huaweiEmail')"
-              prop="userEmail"
+              :label="$t('issueTrack.accountType')"
+              :required="true"
             >
-              <el-input
-                v-model="userForm.userEmail"
-                :placeholder="$t('issueTrack.huaweiEmail')"
-              ></el-input>
+              <ContactInformation 
+                :userForm="userForm"
+                @getFormInfor="(value) => { userForm = value }"
+              />
             </el-form-item>
             <el-form-item
               v-if="currentData.type !== 'black'"
@@ -232,12 +228,13 @@ import {
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
-import { validateHwEmail } from '@/utils/tools';
+import ContactInformation from '@/components/ContactInformation';
 
 export default {
   components: {
     Empty,
-    Search
+    Search,
+    ContactInformation,
   },
   data () {
     return {
@@ -252,16 +249,21 @@ export default {
       roleList: {},
       userForm: {
         userEmail: '',
-        role: ''
+        role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
       },
       formInline: {
         userEmail: '',
-        userRole: ''
+        userRole: '',
+        accountLogin: '',
+        accountPlatform: 'email',
       },
       usersData: [],
       dialogType: '',
       rules: {
-        userEmail:[{ required: true, validator: validateHwEmail, trigger: 'blur' }],
+        userEmail:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
+        accountLogin:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
         role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
       }
     }
@@ -300,7 +302,9 @@ export default {
       this.dialogType = type
       this.userForm = row ? { ...row } : {
         userEmail: '',
-        role: ''
+        role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
       }
       this.showDialog = true
     },
@@ -330,6 +334,10 @@ export default {
         }
       })
     },
+    getFormInline(value) {
+      this.formInline = value;
+      this.searchUser();
+    },
     searchUser () {
       this.pageNum = 1
       if(this.currentData.type === 'black') {
@@ -350,7 +358,7 @@ export default {
       })
     },
     async saveUserInfo () {
-      const { userEmail, role, id } = this.userForm
+      const { userEmail, role, id, accountPlatform, accountLogin } = this.userForm
       let res = {}
       let message = ''
       if(this.dialogType === 'add') {
@@ -359,7 +367,9 @@ export default {
           data: { 
             userEmail,
             userRole: role,
-            productId: this.currentData.key
+            productId: this.currentData.key,
+            accountPlatform,
+            accountLogin,
           }
         })
       } else {
@@ -419,7 +429,7 @@ export default {
       }
     },
     async getUsers () {
-      const { userRole, userEmail } = this.formInline
+      const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline
       const { code, data } = await getSystemUser({
         data: {
           pageSize: this.pageSize,
@@ -427,6 +437,8 @@ export default {
           productId: this.currentData.key || '',
           userEmail,
           userRole,
+          accountLogin,
+          accountPlatform,
         }
       })
       if(code === 200) {
@@ -442,11 +454,14 @@ export default {
       this.getBlackUsers()
     },
     async getBlackUsers() {
+      const { userEmail, accountLogin, accountPlatform } = this.formInline;
       const { code, data } = await getBlackUser({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          userEmail: this.formInline.userEmail,
+          userEmail,
+          accountLogin,
+          accountPlatform,
         }
       })
       if(code === 200) {
@@ -455,9 +470,12 @@ export default {
       }
     },
     saveBlackUserInfo() {
+      const { userEmail, accountLogin, accountPlatform } = this.userForm
       addBlackUser({
-        params: { 
-          userEmail: this.userForm.userEmail
+        data: { 
+          userEmail,
+          accountLogin,
+          accountPlatform,
         }
       }).then(res => {
         if(res.code === 200) {

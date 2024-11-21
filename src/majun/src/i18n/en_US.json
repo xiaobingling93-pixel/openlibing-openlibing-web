@@ -1050,7 +1050,8 @@
     "contactTip2": "Default Huawei email with suffix @huawei.com or @h-partners.com or @huawei-partners.com",
     "required": "Required",
     "contactType": "Contact Type",
-    "huaweiEmail": "Huawei Email"
+    "huaweiEmail": "Huawei Email",
+    "accountType": "Account Type"
   },
   "feedBack": {
     "feedback": "Back",
