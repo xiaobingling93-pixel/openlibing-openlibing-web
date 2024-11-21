@@ -39,6 +39,9 @@
                 <template #dropdown>
                     <el-dropdown-menu>
                         <el-dropdown-item>
+                            <span @click="go('userInfo')">个人中心</span>
+                        </el-dropdown-item>
+                        <el-dropdown-item>
                             <span @click="go('manageCenter')">管理中心</span>
                         </el-dropdown-item>
                         <el-dropdown-item>

@@ -125,10 +125,10 @@ async function bindEmail() {
                 </div>
                 <div v-else>
                     <div class="image">
-                        <img v-if="currentLogType === 'gitee'" src="@/assets/img/login/gitee-l.png" alt=""/>
-                        <img v-if="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-l.png" alt=""/>
-                        <img v-if="currentLogType === 'u'" src="@/assets/img/login/u_l.png" alt=""/>
-                        <img v-if="currentLogType === 'uniport'" src="@/assets/img/login/uniport_l.png" alt=""/>
+                        <img v-show="currentLogType === 'gitee'" src="@/assets/img/login/gitee-l.png" alt=""/>
+                        <img v-show="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-l.png" alt=""/>
+                        <img v-show="currentLogType === 'u'" src="@/assets/img/login/u_l.png" alt=""/>
+                        <img v-show="currentLogType === 'uniport'" src="@/assets/img/login/uniport_l.png" alt=""/>
                     </div>
                     <div class="loginText">
                         <el-button @click="goLogin" type="primary">登录</el-button>
