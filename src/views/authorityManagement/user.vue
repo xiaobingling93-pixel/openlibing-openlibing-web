@@ -340,6 +340,7 @@ export default {
     },
     searchUser () {
       this.pageNum = 1
+      this.usersData = []
       if(this.currentData.type === 'black') {
         this.getBlackUsers()
       } else {
@@ -451,6 +452,7 @@ export default {
       this.currentData = { type: 'black' }
       this.pageNum = 1
       this.userForm.userEmail = ''
+      this.usersData = []
       this.getBlackUsers()
     },
     async getBlackUsers() {
