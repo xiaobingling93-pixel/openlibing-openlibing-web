@@ -99,17 +99,17 @@ function handleUserNameChange(userName) {
             <div class="loginCenter">
                 <div v-if="app.needEmail" class="email-c">
                     <div class="title-l">
-                        绑定华为邮箱
+                        绑定邮箱
                     </div>
                     <div class="title-s">
-                        首次登录需要绑定华为邮箱，请完成以下操作：
+                        首次登录需要绑定邮箱，请完成以下操作：
                     </div>
                     <div style="padding-bottom: 20px">
                         <el-input
                             size="large"
                             v-model="email"
                             style="width: 342px;"
-                            placeholder="请输入华为邮箱"
+                            placeholder="请输入邮箱"
                             :prefix-icon="Message"
                         />
                     </div>
@@ -148,10 +148,10 @@ function handleUserNameChange(userName) {
                 </div>
                 <div v-else>
                     <div class="image">
-                        <img v-if="currentLogType === 'gitee'" src="@/assets/img/login/gitee-l.png" alt=""/>
-                        <img v-if="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-l.png" alt=""/>
-                        <img v-if="currentLogType === 'u'" src="@/assets/img/login/u_l.png" alt=""/>
-                        <img v-if="currentLogType === 'uniport'" src="@/assets/img/login/uniport_l.png" alt=""/>
+                        <img v-show="currentLogType === 'gitee'" src="@/assets/img/login/gitee-l.png" alt=""/>
+                        <img v-show="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-l.png" alt=""/>
+                        <img v-show="currentLogType === 'u'" src="@/assets/img/login/u_l.png" alt=""/>
+                        <img v-show="currentLogType === 'uniport'" src="@/assets/img/login/uniport_l.png" alt=""/>
                     </div>
                     <div class="loginText">
                         <el-button @click="goLogin" type="primary">登录</el-button>

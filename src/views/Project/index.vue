@@ -1,5 +1,6 @@
 <template>
-    <div class="backend-main" style="height: 100%;">
+    <NoPermission v-if="!hasPermission"></NoPermission>
+    <div v-else class="backend-main" style="height: 100%;">
         <div style="padding: 20px" class="project-container">
             <div class="top">
                 <h3>项目</h3>
@@ -126,6 +127,7 @@ import {
 import { ElMessage, ElMessageBox } from 'element-plus';
 import type { CascaderProps, FormInstance, FormRules } from 'element-plus';
 import { useAppStore } from '@/stores/app';
+import NoPermission from '@/views/Apps/NoPermission.vue';
 
 const useApp = useAppStore();
 
@@ -144,7 +146,6 @@ const project = ref(useApp.projectInfo);
 watch(
     () => useApp.projectInfo,
     newValue => {
-        console.log(newValue);
         project.value = newValue;
         getProjectData();
     },
@@ -224,6 +225,7 @@ const getProductData = () => {
 };
 
 let tableData = ref<ProductLine[]>([]);
+const hasPermission = ref(true)
 
 const getProjectData = () => {
     // 获取项目数据
@@ -236,11 +238,16 @@ const getProjectData = () => {
         },
     })
         .then(res => {
-            tableData.value = res.data.list.map(item => {
-                item.hasChildren = item.childExist === '1' ? true : false;
-                return item;
-            });
-            total.value = res.data.total;
+            if (res?.code && res?.code === 403) {
+                hasPermission.value = false;
+            }else{
+                hasPermission.value = true;
+                tableData.value = res.data.list.map(item => {
+                    item.hasChildren = item.childExist === '1' ? true : false;
+                    return item;
+                });
+                total.value = res.data.total;
+            }
         })
         .catch(err => {});
 };

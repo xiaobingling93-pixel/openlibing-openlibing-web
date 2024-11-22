@@ -23,6 +23,8 @@ const UserManagement = () => import('../views/authorityManagement/user.vue');
 const RoleManagement = () => import('../views/authorityManagement/role.vue');
 const MenuManagement = () => import('../views/authorityManagement/menu.vue');
 const UserSideManagement = () => import('../views/authorityManagement/userSideManagement.vue');
+const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
+const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -198,13 +200,26 @@ const router = createRouter({
                             ]
                         },
                         {
-                          path: 'userSideManagement',
-                          name: 'userSideManagement',
-                          component: UserSideManagement,
-                          meta: {
-                            auth: 'project_user_manage',
-                          },
-                      },
+                            path: 'userSideManagement',
+                            name: 'userSideManagement',
+                            component: UserSideManagement,
+                            meta: {
+                                auth: 'project_user_manage',
+                            },
+                        },
+                        {
+                            path: 'userInfo',
+                            name: 'userInfo',
+                            component: UserInfo,
+                            redirect: () => ({ name: 'accountBind' }),
+                            children: [
+                                {
+                                    path: 'accountBind',
+                                    name: 'accountBind',
+                                    component: AccountBind,
+                                }
+                            ]
+                        }
                     ],
                 },
                 {
