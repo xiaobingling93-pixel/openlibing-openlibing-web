@@ -1,5 +1,6 @@
 <template>
-    <div class="backend-main">
+    <NoPermission v-if="!hasPermission"></NoPermission>
+    <div v-else class="backend-main">
         <div class="repo-container">
             <div v-if="showEmpty">
                 <el-empty description="仅支持展示项目下的代码仓"></el-empty>
@@ -132,6 +133,7 @@ import { Edit, Plus, Delete } from '@element-plus/icons-vue';
 import { onMounted, reactive, ref, watch } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
+import NoPermission from '@/views/Apps/NoPermission.vue';
 
 const useApp = useAppStore();
 
@@ -178,6 +180,8 @@ onMounted(() => {
     }
 });
 
+const hasPermission = ref(true)
+
 const getRepos = () => {
     // 获取产品线数据
     queryRepo({
@@ -188,8 +192,13 @@ const getRepos = () => {
             branchCount: true,
         },
     }).then(res => {
-        tableData.value = res.data.list;
-        total.value = res.data.total;
+        if (res?.code && res?.code === 403) {
+            hasPermission.value = false;
+        }else{
+            hasPermission.value = true;
+            tableData.value = res.data.list;
+            total.value = res.data.total;
+        }
     });
 };
 let title = ref('新增代码仓');
