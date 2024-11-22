@@ -1,0 +1,92 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import { getAccountBindList, unbindAccountPlatform } from '@/api/api';
+
+const tableData = ref([{}]);
+const loginUrl = ref({
+    gitee: '/gateway/platform/account/bind/gitee',
+    gitlib: '/gateway/platform/account/bind/gitcode',
+});
+
+function goLogin(key) {
+    window.location.href = loginUrl.value[key];
+}
+
+async function getAccountList() {
+    const res = await getAccountBindList();
+
+    tableData.value = res.data;
+}
+
+async function unbindAccount(scope) {
+    const platform = scope.row.accountPlatform;
+    await unbindAccountPlatform({ params: { platform } })
+
+    getAccountList();
+}
+
+getAccountList();
+</script>
+
+<template>
+    <div class="account-bind">
+        <el-table stripe border :data="tableData" style="width: 100%">
+            <el-table-column type="index" label="序号" width="150" />
+            <el-table-column prop="accountName" label="绑定账号信息" width="120" />
+            <el-table-column prop="accountPlatform" label="详情" width="150" />
+            <el-table-column prop="createTime" label="绑定时间" width="180" />
+            <el-table-column label="操作" min-width="120">
+                <template #default="scope">
+                    <el-button type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
+                </template>
+            </el-table-column>
+        </el-table>
+
+        <h4>
+            你还可以绑定以下第三方账号
+        </h4>
+
+        <div class="account-list">
+            <div @click="goLogin('gitee')">
+                <img src="@/assets/img/login/gitee-active.png" alt=""/>
+                <br />
+                <span>gitee</span>
+            </div>
+            <div @click="goLogin('gitlib')">
+                <img src="@/assets/img/login/gitlib-active.png" alt=""/>
+                <br />
+                <span>gitcode</span>
+            </div>
+        </div>
+    </div>
+</template>
+
+<style lang="scss" scoped>
+.account-bind {
+    padding: 32px;
+
+    h4 {
+        margin: 20px 0;
+    }
+
+    .account-list {
+        display: flex;
+
+        & > div {
+            text-align: center;
+            padding: 0 20px;
+            cursor: pointer;
+
+            &:hover {
+                span {
+                    color: #5e7ce0;
+                }
+            }
+
+            img {
+                width: 30px;
+            }
+        }
+    }
+}
+</style>

@@ -37,6 +37,9 @@
             </div>
             <template #dropdown>
               <el-dropdown-menu>
+                  <el-dropdown-item>
+                      <span @click="go('userInfo')">个人中心</span>
+                  </el-dropdown-item>
                 <el-dropdown-item v-if="canHandle('manage_config')">
                   <span @click="go('manageCenter')">管理中心</span>
                 </el-dropdown-item>
@@ -67,7 +70,6 @@
               <div class="bottom" @click="goOut">退出登录</div>
             </div>
           </el-popover>
-          
         </div>
     </div>
 </template>
