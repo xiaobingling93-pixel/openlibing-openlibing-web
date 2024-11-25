@@ -4,6 +4,7 @@ const FRAME_WORK = GATEWAY + '/openlibing-framework';
 const SCA = GATEWAY + '/openlibing-sca';
 const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
 
+export const OPENLIBING_TOKEN = GATEWAY + '/openlibing';
 export const LOGOUT = GATEWAY + '/logout';
 export const BIND_ACCOUNT = GATEWAY + '/platform/query/already/bind/accounts';
 

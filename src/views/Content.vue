@@ -22,7 +22,9 @@ async function init() {
         if (!passed) app.needEmail = true;
 
         if (passed) {
-          if(routeName === 'login') {
+            // app.initAppToken();
+
+          if (routeName === 'login') {
             router.replace({ name: 'apps' });
           }
           judgeAccountIsVisitor();
