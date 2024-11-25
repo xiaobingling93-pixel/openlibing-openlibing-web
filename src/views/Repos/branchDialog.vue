@@ -24,8 +24,6 @@ const form = reactive({
     status: false
 });
 watchEffect(()=> {
-    console.log(props.branchData);
-    console.log(props.repoData)
 })
 
 const emit = defineEmits(['cancle', 'submit']);

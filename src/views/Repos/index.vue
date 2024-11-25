@@ -235,7 +235,6 @@ const submit = () => {
                 projectId: project.value?.projectId,
             },
         }).then(res => {
-            console.log(res);
             showDialog.value = false;
             getRepos();
         });
@@ -253,7 +252,6 @@ const submit = () => {
                         projectId: project.value?.projectId,
                     },
                 }).then(res => {
-                    console.log(res);
                     getRepos();
                     resetFormData();
                 });

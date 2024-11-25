@@ -75,7 +75,7 @@
                     />
                 </el-select>
             </el-form-item>
-            <el-form-item label="项目" prop="projectId">
+            <el-form-item label="归属项目" prop="projectId">
                 <el-cascader
                     v-model="createProjectFormData.projectId"
                     :options="projectOptions"
@@ -365,6 +365,7 @@ const cancle = () => {
     border-radius: 8px;
     margin-right: 15px;
     cursor: pointer;
+    margin-bottom: 12px;
 }
 .block-title {
     margin-bottom: 10px;

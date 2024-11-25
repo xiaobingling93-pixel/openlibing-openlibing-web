@@ -211,7 +211,6 @@ const getDefaultProject = (() => {
             scene: 'project'
         }
     }).then(res => {
-        console.log(res);
         projectInfo.setProjectInfo(res.data[0]);
     })
 })
