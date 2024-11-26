@@ -283,7 +283,9 @@ import {
 import { getPipelineList, postPipelineRun, postPipelineStop } from '@/api/api';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
+import { useAppStore } from '@/stores/app';
 
+const app = useAppStore();
 // 获取仓库名
 const extractRepoName = (url = '') => {
   const match = url.match(/\/([^/]+)\.git$/);
@@ -328,7 +330,7 @@ const getPipelineListData = () => {
     },
     {
       restfulParams: {
-        projectId: '123',
+        projectId: app.projectInfo?.projectId,
       },
     },
   ).then(res => {
@@ -522,7 +524,7 @@ const confirmClick = () => {
     },
     {
       restfulParams: {
-        projectId: '123',
+        projectId: app.projectInfo?.projectId,
       },
     },
   ).then(res => {
@@ -548,7 +550,7 @@ const stopPipeline = row => {
     },
     {
       restfulParams: {
-        projectId: '123',
+        projectId: app.projectInfo?.projectId,
       },
     },
   ).then(res => {
@@ -599,10 +601,20 @@ onUnmounted(() => {
   }
 });
 
-onMounted(() => {
-  pipelineTableLoading.value = true;
-  getPipelineListData();
-});
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      pipelineTableLoading.value = true;
+      getPipelineListData();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+onMounted(() => {});
 </script>
 
 <style scoped lang="less">
