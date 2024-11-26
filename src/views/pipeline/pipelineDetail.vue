@@ -57,7 +57,10 @@
       <el-main style="margin-top: -20px">
         <el-tabs v-model="activeName" type="card" class="pipeline-tab">
           <el-tab-pane name="detail" label="流水线详情">
-            <detailTab :pipelineRunIdDetail="pipelineRunIdDetail" :stageList="stageList"></detailTab>
+            <detailTab
+              :pipelineRunIdDetail="pipelineRunIdDetail"
+              :stageList="stageList"
+            ></detailTab>
           </el-tab-pane>
           <el-tab-pane name="history" label="执行历史">执行历史</el-tab-pane>
           <el-tab-pane name="list" label="排队列表">排队列表</el-tab-pane>
@@ -74,7 +77,9 @@ import detailTab from './detailTab.vue';
 import dayjs from 'dayjs';
 import { getPipelineDetail } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import { useAppStore } from '@/stores/app';
 
+const app = useAppStore();
 const props = defineProps(['pipelineDetailData']);
 const { pipelineDetailData } = toRefs(props);
 const emits = defineEmits(['returnPipeline']);
@@ -148,17 +153,20 @@ const getPipelineDetailData = () => {
     },
     {
       restfulParams: {
-        projectId: '123',
+        projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
-    if (res.code === 200) {
-      pipelineRunIdDetail.value = res.data;
-    } else {
-      ElMessage.error(res.msg || '未知错误');
-    }
-    contentLoading.value = false;
-  });
+  )
+    .then(res => {
+      if (res.code === 200) {
+        pipelineRunIdDetail.value = res.data;
+      } else {
+        ElMessage.error(res.msg || '未知错误');
+      }
+    })
+    .finally(() => {
+      contentLoading.value = false;
+    });
 };
 
 let intervalId = null; // 保存轮询的 ID
@@ -209,10 +217,20 @@ onUnmounted(() => {
 
 const activeName = ref('detail');
 
-onMounted(() => {
-  contentLoading.value = true;
-  getPipelineDetailData();
-});
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      contentLoading.value = true;
+      getPipelineDetailData();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+onMounted(() => {});
 </script>
 
 <style lang="less" scoped>
