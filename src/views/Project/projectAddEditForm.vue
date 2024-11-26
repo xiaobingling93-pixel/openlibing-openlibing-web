@@ -1,0 +1,367 @@
+<template>
+  <div class="form-container">
+    <el-form
+      :rules="formRules"
+      ref="formRef"
+      :model="formData"
+      label-width="140"
+      :before-close="resetFormData"
+    >
+      <el-form-item label="项目名称" required prop="projectName">
+        <el-input
+          v-model="formData.projectName"
+          :disabled="type === 'edit'"
+          placeholder="请输入项目名称"
+        ></el-input>
+      </el-form-item>
+      <el-form-item v-if="type === 'create'" label="产品线" required prop="productlineId">
+        <el-select
+          v-model="formData.productlineId"
+          placeholder="请选择产品线"
+          @change="changeProductline"
+        >
+          <el-option v-for="item in productLineOptions" :label="item.label" :value="item.value" />
+        </el-select>
+      </el-form-item>
+      <el-form-item v-if="type === 'create'" label="产品" required prop="productId">
+        <el-select v-model="formData.productId" placeholder="请选择产品" @change="changeProduct">
+          <el-option v-for="item in productOptions" :label="item.label" :value="item.value" />
+        </el-select>
+      </el-form-item>
+      <el-form-item v-if="type === 'create'" label="项目" prop="projectId">
+        <el-cascader
+          v-model="formData.projectId"
+          :options="projectOptions"
+          :props="cascaderProps"
+          :show-all-levels="false"
+          popper-class="dropDownPanel"
+          clearable
+        />
+      </el-form-item>
+      <!-- <el-form-item label="是否接入漏洞试图">
+        <el-radio-group v-model="formData.isCve">
+          <el-radio value="1" size="large">是</el-radio>
+          <el-radio value="0" size="large">否</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item label="是否接入发布平台">
+        <el-radio-group v-model="formData.isRelease">
+          <el-radio value="1" size="large">是</el-radio>
+          <el-radio value="0" size="large">否</el-radio>
+        </el-radio-group>
+      </el-form-item> -->
+      <el-form-item label="是否接入构建">
+        <el-radio-group v-model="formData.isCicd">
+          <el-radio value="1" size="large">是</el-radio>
+          <el-radio value="0" size="large">否</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item label="是否接入codecheck">
+        <el-radio-group v-model="formData.isCodecheck">
+          <el-radio value="1" size="large">是</el-radio>
+          <el-radio value="0" size="large">否</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <div
+        v-if="formData.isCicd === '1' || formData.isCodecheck === '1'"
+        style="margin-bottom: 16px"
+      >
+        <el-form-item label="项目ID" :required="type === 'create'" prop="hwProjectId">
+          <el-input
+            v-model="formData.hwProjectId"
+            placeholder="请输入华为云项目ID"
+            show-password
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="AK" :required="type === 'create'" prop="ak">
+          <el-input v-model="formData.ak" placeholder="请输入华为云项目AK" show-password></el-input>
+        </el-form-item>
+        <el-form-item label="SK" :required="type === 'create'" prop="sk">
+          <el-input v-model="formData.sk" placeholder="请输入华为云项目SK" show-password></el-input>
+        </el-form-item>
+        <el-form-item label="租户名称" :required="type === 'create'" prop="accountName">
+          <el-input v-model="formData.accountName" placeholder="请输入华为云租户名称"></el-input>
+        </el-form-item>
+        <el-form-item label="IAM用户名" :required="type === 'create'" prop="userName">
+          <el-input v-model="formData.userName" placeholder="请输入华为云IAM用户名"></el-input>
+        </el-form-item>
+        <el-form-item label="项目区域" :required="type === 'create'" prop="region">
+          <el-select v-model="formData.region" placeholder="请选择项目区域">
+            <el-option v-for="item in regionOptions" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+      </div>
+      <el-form-item>
+        <el-button type="primary" @click="submit" :loading="submitLoading">确定</el-button>
+        <el-button @click="cancle">取消</el-button>
+      </el-form-item>
+    </el-form>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, computed, toRefs } from 'vue';
+import { getSpaceSelectApi, getRegion, addProject, updateProject } from '@/api/api';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { useRouter } from 'vue-router';
+import { useAppStore } from '@/stores/app';
+
+const router = useRouter();
+const props = defineProps(['type', 'editFormData']);
+const { type, editFormData } = toRefs(props);
+const emits = defineEmits(['closeDialog']);
+const formRef = ref(null);
+const submitLoading = ref(false);
+const projectInfo = useAppStore();
+
+const formRules = ref({
+  projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
+  productlineId: [{ required: true, message: '请选择产品线', trigger: 'change' }],
+  productId: [{ required: true, message: '请选择产品', trigger: 'change' }],
+  hwProjectId: [{ required: true, message: '请输入华为云项目ID', trigger: 'blur' }],
+  ak: [{ required: true, message: '请输入华为云项目AK', trigger: 'blur' }],
+  sk: [{ required: true, message: '请输入华为云项目SK', trigger: 'blur' }],
+  accountName: [{ required: true, message: '请输入华为云租户名称', trigger: 'blur' }],
+  userName: [{ required: true, message: '请输入华为云IAM用户名', trigger: 'blur' }],
+  region: [{ required: true, message: '请选择项目区域', trigger: 'select' }],
+});
+
+const formData = ref({
+  projectName: '',
+  productlineId: '',
+  productId: '',
+  projectId: '',
+  isCve: '0',
+  isRelease: '0',
+  isCicd: '0',
+  isCodecheck: '0',
+  hwProjectId: '',
+  ak: '',
+  sk: '',
+  accountName: '',
+  userName: '',
+  region: '',
+});
+
+const regionOptions = ref([]);
+
+const getRegionData = () => {
+  getRegion().then(res => {
+    if (res.code === 200) {
+      regionOptions.value = res.data;
+    }
+  });
+};
+
+const spaceSelectData = ref([]);
+
+const getSpaceSelect = async () => {
+  const { data } = await getSpaceSelectApi();
+
+  spaceSelectData.value = data;
+};
+
+const productLineOptions = computed(() => {
+  return spaceSelectData.value.map(item => {
+    return {
+      label: item.productlineName,
+      value: item.productlineId,
+      ...item,
+    };
+  });
+});
+
+const productOptions = computed(() => {
+  let tempData = [];
+  spaceSelectData.value.forEach(item => {
+    if (item.productlineId === formData.value.productlineId) {
+      tempData = item.productList.map(productItem => {
+        return {
+          label: productItem.productName,
+          value: productItem.productId,
+          ...productItem,
+        };
+      });
+    }
+  });
+  return tempData;
+});
+
+const projectOptions = computed(() => {
+  let tempData = [];
+  spaceSelectData.value.forEach(item => {
+    if (item.productlineId === formData.value.productlineId) {
+      item.productList.forEach(item2 => {
+        if (item2.productId === formData.value.productId) {
+          tempData = item2.projectInfos;
+        }
+      });
+    }
+  });
+  return tempData;
+});
+
+const cascaderProps = {
+  label: 'projectName',
+  value: 'projectId',
+  checkStrictly: true, // 父子节点不互相关联
+};
+
+const changeProductline = () => {
+  formData.value.productId = '';
+  formData.value.projectId = '';
+};
+
+const changeProduct = () => {
+  formData.value.projectId = '';
+};
+
+const resetFormData = () => {
+  if (formRef.value) {
+    formRef.value.resetFields();
+  }
+};
+
+const addProjectSubmit = () => {
+  submitLoading.value = true;
+  let data = {
+    projectName: formData.value.projectName,
+    productId: formData.value.productId,
+    isCve: formData.value.isCve,
+    isRelease: formData.value.isRelease,
+    isCicd: formData.value.isCicd,
+    isCodecheck: formData.value.isCodecheck,
+  };
+  if (formData.value.projectId) {
+    data.parentId = formData.value.projectId[formData.value.projectId.length - 1];
+  }
+
+  if (formData.value.isCicd === '1' || formData.value.isCodecheck === '1') {
+    data.hwProjectDTO = {
+      hwProjectId: formData.value.hwProjectId,
+      ak: formData.value.ak,
+      sk: formData.value.sk,
+      accountName: formData.value.accountName,
+      userName: formData.value.userName,
+      region: formData.value.region,
+    };
+  }
+
+  addProject({
+    data,
+  })
+    .then(() => {
+      ElMessage({
+        type: 'success',
+        message: '添加成功',
+      });
+      projectInfo.setAddProjectStatus(true);
+      router.push({ name: 'project' });
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'error',
+        message: '添加失败',
+      });
+    })
+    .finally(() => {
+      resetFormData();
+      emits('closeDialog', true);
+      submitLoading.value = false;
+    });
+};
+
+const updateProjectSubmit = () => {
+  submitLoading.value = true;
+
+  let data = {
+    projectId: formData.value.projectId,
+    isCve: formData.value.isCve,
+    isRelease: formData.value.isRelease,
+    isCicd: formData.value.isCicd,
+    isCodecheck: formData.value.isCodecheck,
+  };
+
+  if (formData.value.isCicd === '1' || formData.value.isCodecheck === '1') {
+    data.hwProjectDTO = {
+      hwProjectId: formData.value.hwProjectId,
+      ak: formData.value.ak,
+      sk: formData.value.sk,
+      accountName: formData.value.accountName,
+      userName: formData.value.userName,
+      region: formData.value.region,
+    };
+  }
+  updateProject({
+    data,
+  })
+    .then(() => {
+      emits('closeDialog', true);
+      ElMessage({
+        type: 'success',
+        message: '修改成功',
+      });
+    })
+    .catch(() => {
+      emits('closeDialog');
+      ElMessage({
+        type: 'error',
+        message: '修改失败',
+      });
+    })
+    .finally(() => {
+      resetFormData();
+      submitLoading.value = false;
+    });
+};
+
+const submit = () => {
+  if (!formRef.value) {
+    return;
+  }
+  formRef.value.validate(valid => {
+    if (valid) {
+      if (type.value === 'create') {
+        addProjectSubmit();
+      } else {
+        updateProjectSubmit();
+      }
+    }
+  });
+};
+
+const cancle = () => {
+  resetFormData();
+  emits('closeDialog');
+};
+
+onMounted(() => {
+  getSpaceSelect();
+  getRegionData();
+  if (type.value === 'edit') {
+    formData.value = {
+      ...formData.value,
+      ...editFormData.value,
+      ...editFormData.value?.hwProjectEntity,
+    };
+  }
+});
+</script>
+
+<style lang="less">
+.dropDownPanel {
+  .el-cascader-panel .el-cascader-menu .el-radio {
+    position: absolute;
+    width: 100%;
+    opacity: 0;
+
+    .el-radio__input {
+      opacity: 0;
+    }
+
+    .el-radio__input.is-checked {
+      opacity: 0;
+    }
+  }
+}
+</style>

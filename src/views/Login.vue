@@ -76,7 +76,7 @@ async function bindEmail() {
 }
 
 function handleUserNameChange(userName) {
-  const res = /^[A-Za-z0-9_]{5,10}$/;
+  const res = /^[A-Za-z0-9_]{5,20}$/;
   if(res.test(userName)) {
     showErrorTip.value = false;
   } else {
@@ -122,7 +122,7 @@ function handleUserNameChange(userName) {
                             :prefix-icon="User"
                             @input="handleUserNameChange"
                         />
-                        <div v-if="showErrorTip" class="error-tip">请输入5-10位的大小写字母、数字、下划线</div>
+                        <div v-if="showErrorTip" class="error-tip">请输入5-20位的大小写字母、数字、下划线</div>
                     </div>
                     <div>
                         <el-input

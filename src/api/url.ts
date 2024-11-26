@@ -5,6 +5,7 @@ const SCA = GATEWAY + '/openlibing-sca';
 const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
 const CICD = GATEWAY + '/openlibing-cicd'
 
+export const OPENLIBING_TOKEN = GATEWAY + '/openlibing';
 export const LOGOUT = GATEWAY + '/logout';
 export const BIND_ACCOUNT = GATEWAY + '/platform/query/already/bind/accounts';
 
@@ -81,6 +82,7 @@ export const UPDATE_INTERFACE_PERMISSION = FRAME_WORK + '/manage/machine-interfa
 export const QUERY_MACHINE_INTERFACE_LOG = FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceLog';
 export const LOGGING_FIND_LOGGING = FRAME_WORK + `/logging/find/logging/{logType}`;
 export const UNBIND_ACCOUNT = FRAME_WORK + `/user/unbind-identity`;
+export const GET_REGION = FRAME_WORK+ '/project/get-region'
 
 export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';
