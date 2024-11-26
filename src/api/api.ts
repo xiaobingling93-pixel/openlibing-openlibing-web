@@ -7,6 +7,7 @@ export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => Axio
 
 const apiClient = new ApiClient();
 
+export const getOpenLibingToken: RequestFunc = (a, s) => apiClient.get(urls.OPENLIBING_TOKEN, a, s);
 export const unbindAccountPlatform: RequestFunc = (a, s) => apiClient.get(urls.UNBIND_ACCOUNT, a, s);
 export const getAccountBindList: RequestFunc = (a, s) => apiClient.get(urls.BIND_ACCOUNT, a, s);
 export const getPrTask: RequestFunc = (a, s) => apiClient.post(urls.PR_TASK, a, s);
@@ -81,3 +82,9 @@ export const updateAccountSecretKey: RequestFunc = (a, s) => apiClient.post(urls
 export const updateInterfacePermission: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_INTERFACE_PERMISSION, a, s);
 export const queryMachineInterfaceLog: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MACHINE_INTERFACE_LOG, a, s);
 export const getLoggingFindLogging: RequestFunc = (a, s) => apiClient.post(urls.LOGGING_FIND_LOGGING, a, s);
+export const postPipelineRun: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN, a, s);
+export const postPipelineStop: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_STOP, a, s);
+export const getPipelineDetail: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_DETAIL, a, s);
+export const getPipelineList: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LIST, a, s);
+export const getPipelineRunList: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
+export const getPipelineLogs: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_LOGS, a, s);

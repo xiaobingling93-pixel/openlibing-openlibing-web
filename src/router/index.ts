@@ -10,8 +10,8 @@ const Apps = () => import('../views/Apps/Apps.vue');
 const Develop = () => import('../views/Apps/Develop.vue');
 const NoPermission = () => import('../views/Apps/NoPermission.vue');
 const VersionCheck = () => import('../views/VersionCheck/VersionCheck.vue');
-// const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
-const EntryCheck = () => import('@/majun/src/views/incrementCheck/IncrementCheck.vue');
+const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
+// const EntryCheck = () => import('@/majun/src/views/incrementCheck/IncrementCheck.vue');
 const Community = () => import('@/sca/src/views/PRComponentAnalysis/components/openSourceCompliance/openSourceDetail.vue');
 const CommunityList = () => import('@/sca/src/views/softInformation/compents/binaryList.vue');
 const ManageCenter = () => import('../views/manageCenter/index.vue');
@@ -104,17 +104,17 @@ const router = createRouter({
                                     },
                                 },
                                 {
-                                    path: 'continuousIntegration',
-                                    name: 'continuousIntegration',
-                                    component: Develop,
-                                    meta: {
-                                      title: '持续集成',
-                                    },
-                                },
-                                {
                                     path: 'noPermission',
                                     name: 'noAppsPermission',
                                     component: NoPermission,
+                                },
+                                {
+                                    path: 'pipeline',
+                                    name: 'pipeline',
+                                    component: () => import('@/views/pipeline/pipeline.vue'),
+                                    meta: {
+                                      title: '流水线',
+                                    },
                                 },
                             ]
                         },
