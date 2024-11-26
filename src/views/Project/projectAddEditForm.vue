@@ -70,7 +70,6 @@
           <el-input
             v-model="formData.hwProjectId"
             placeholder="请输入华为云项目ID"
-            show-password
           ></el-input>
         </el-form-item>
         <el-form-item label="AK" :required="type === 'create'" prop="ak">
