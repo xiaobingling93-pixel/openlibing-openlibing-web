@@ -88,3 +88,4 @@ export const getPipelineDetail: RequestFunc = (a, s) => apiClient.get(urls.PIPEL
 export const getPipelineList: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LIST, a, s);
 export const getPipelineRunList: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
 export const getPipelineLogs: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_LOGS, a, s);
+export const getRegion: RequestFunc = (a, s) => apiClient.get(urls.GET_REGION, a, s);
