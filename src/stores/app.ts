@@ -6,7 +6,10 @@ export const useAppStore = defineStore('app', () => {
     const user = ref({});
     const appTokenInfo = ref({
         initToken: false,
-        token: ''
+        token: {
+            token: '',
+            csrfToken: ''
+        }
     });
     const needEmail = ref(false);
     const initApp = ref(false);
