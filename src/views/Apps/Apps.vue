@@ -278,7 +278,7 @@ const closeDialog=(() => {
         .right-top-tags{
           height: 32px;
           background-color: #ffffff;
-          margin-bottom: 15px;
+          margin-bottom: 2px;
           display: flex;
           align-items: center;
           padding: 0 5px;
@@ -332,9 +332,9 @@ const closeDialog=(() => {
           }
         }
         .right-content{
-          padding-left: 15px;
+          padding-left: 2px;
           background-color: transparent;
-          height: calc(100% - 47px);
+          height: calc(100% - 38px);
         }
     }
 }

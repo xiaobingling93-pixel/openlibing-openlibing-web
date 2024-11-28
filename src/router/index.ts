@@ -25,6 +25,7 @@ const MenuManagement = () => import('../views/authorityManagement/menu.vue');
 const UserSideManagement = () => import('../views/authorityManagement/userSideManagement.vue');
 const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
+const Rule = () => import('../views/Rule/Rule.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -55,6 +56,14 @@ const router = createRouter({
                             redirect: '/apps/versionCheck',
                             children: [
                                 {
+                                    path: 'rule',
+                                    name: 'rule',
+                                    component: Rule,
+                                    meta: {
+                                        title: '规则集',
+                                    },
+                                },
+                                {
                                     path: 'versionCheck',
                                     name: 'versionCheck',
                                     component: VersionCheck,
@@ -83,7 +92,7 @@ const router = createRouter({
                                     name: 'communityList',
                                     component: CommunityList,
                                     meta: {
-                                      title: '版本扫描',
+                                      title: '开源合规',
                                     },
                                 },
                                 {
