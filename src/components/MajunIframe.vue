@@ -14,11 +14,13 @@ const app = useAppStore();
 
 watch([() => app.projectInfo.projectName, () => app.initToken], () => {
     nextTick(() => {
-        const dom = document.querySelector('#majun-iframe');
+        if (app.initToken) {
+            const dom = document.querySelector('#majun-iframe');
 
-        dom.onload = function () {
-            dom.contentWindow.postMessage(app.token, '*');
-        };
+            dom.onload = function () {
+                dom.contentWindow.postMessage(app.token, '*');
+            };
+        }
     });
 }, { immediate: true, deep: true })
 </script>
