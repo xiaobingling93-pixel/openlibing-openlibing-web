@@ -4,7 +4,7 @@
       :rules="formRules"
       ref="formRef"
       :model="formData"
-      label-width="140"
+      label-width="160"
       :before-close="resetFormData"
     >
       <el-form-item label="项目名称" required prop="projectName">
@@ -50,27 +50,28 @@
           <el-radio value="0" size="large">否</el-radio>
         </el-radio-group>
       </el-form-item> -->
-      <el-form-item label="是否接入构建">
-        <el-radio-group v-model="formData.isCicd">
+      <el-form-item>
+        <template #label>
+          <div class="m-flex-center">
+            是否对接华为云项目
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="用于接入构建和codecheck"
+              placement="top"
+            >
+              <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
+            </el-tooltip>
+          </div>
+        </template>
+        <el-radio-group v-model="formData.isHwProject">
           <el-radio value="1" size="large">是</el-radio>
           <el-radio value="0" size="large">否</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="是否接入codecheck">
-        <el-radio-group v-model="formData.isCodecheck">
-          <el-radio value="1" size="large">是</el-radio>
-          <el-radio value="0" size="large">否</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <div
-        v-if="formData.isCicd === '1' || formData.isCodecheck === '1'"
-        style="margin-bottom: 16px"
-      >
+      <div v-if="formData.isHwProject === '1'" style="margin-bottom: 16px">
         <el-form-item label="项目ID" :required="type === 'create'" prop="hwProjectId">
-          <el-input
-            v-model="formData.hwProjectId"
-            placeholder="请输入华为云项目ID"
-          ></el-input>
+          <el-input v-model="formData.hwProjectId" placeholder="请输入华为云项目ID"></el-input>
         </el-form-item>
         <el-form-item label="AK" :required="type === 'create'" prop="ak">
           <el-input v-model="formData.ak" placeholder="请输入华为云项目AK" show-password></el-input>
@@ -104,6 +105,7 @@ import { getSpaceSelectApi, getRegion, addProject, updateProject } from '@/api/a
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
+import { QuestionFilled } from '@element-plus/icons-vue';
 
 const router = useRouter();
 const props = defineProps(['type', 'editFormData']);
@@ -132,8 +134,7 @@ const formData = ref({
   projectId: '',
   isCve: '0',
   isRelease: '0',
-  isCicd: '0',
-  isCodecheck: '0',
+  isHwProject: '0',
   hwProjectId: '',
   ak: '',
   sk: '',
@@ -228,14 +229,13 @@ const addProjectSubmit = () => {
     productId: formData.value.productId,
     isCve: formData.value.isCve,
     isRelease: formData.value.isRelease,
-    isCicd: formData.value.isCicd,
-    isCodecheck: formData.value.isCodecheck,
+    isHwProject: formData.value.isHwProject,
   };
   if (formData.value.projectId) {
     data.parentId = formData.value.projectId[formData.value.projectId.length - 1];
   }
 
-  if (formData.value.isCicd === '1' || formData.value.isCodecheck === '1') {
+  if (formData.value.isHwProject === '1') {
     data.hwProjectDTO = {
       hwProjectId: formData.value.hwProjectId,
       ak: formData.value.ak,
@@ -277,11 +277,10 @@ const updateProjectSubmit = () => {
     projectId: formData.value.projectId,
     isCve: formData.value.isCve,
     isRelease: formData.value.isRelease,
-    isCicd: formData.value.isCicd,
-    isCodecheck: formData.value.isCodecheck,
+    isHwProject: formData.value.isHwProject,
   };
 
-  if (formData.value.isCicd === '1' || formData.value.isCodecheck === '1') {
+  if (formData.value.isHwProject === '1') {
     data.hwProjectDTO = {
       hwProjectId: formData.value.hwProjectId,
       ak: formData.value.ak,
@@ -362,5 +361,12 @@ onMounted(() => {
       opacity: 0;
     }
   }
+}
+</style>
+
+<style lang="less" scoped>
+.m-flex-center {
+  display: flex;
+  align-items: center;
 }
 </style>
