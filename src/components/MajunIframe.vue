@@ -7,7 +7,7 @@
 
 <script setup>
 import { defineProps, watch, nextTick } from 'vue';
-import { useAppStore } from '../stores/app.js';
+import { useAppStore } from '@/stores/app.ts';
 
 const props = defineProps(['url']);
 const app = useAppStore();
