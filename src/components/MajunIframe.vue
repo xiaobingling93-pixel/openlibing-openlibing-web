@@ -12,13 +12,13 @@ import { useAppStore } from '@/stores/app.ts';
 const props = defineProps(['url']);
 const app = useAppStore();
 
-watch([() => app.projectInfo.projectName, () => app.initToken], () => {
+watch([() => app.projectInfo.projectName, () => app.appTokenInfo.initToken], () => {
     nextTick(() => {
-        if (app.initToken) {
+        if (app.appTokenInfo.initToken) {
             const dom = document.querySelector('#majun-iframe');
 
             dom.onload = function () {
-                dom.contentWindow.postMessage(app.token, '*');
+                dom.contentWindow.postMessage(app.appTokenInfo.token, '*');
             };
         }
     });
