@@ -2,6 +2,7 @@ import axios from 'axios';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { parseRestfulUrl } from '@/utils/tools';
 import { ElMessage } from 'element-plus';
+import { useRouter } from 'vue-router';
 
 const methods = ['get', 'post', 'put', 'patch', 'delete'];
 const sourceTokenMap: any = {};
@@ -60,6 +61,8 @@ export default class ApiClient {
                     .then(res => {
                         const { data } = res;
 
+                        if (data?.code && data?.code === 401) ApiClient.logout();
+
                         if (data?.code && data?.code !== 200 && enabledErrorMsg) {
                             ElMessage.closeAll();
                             ElMessage.error(data?.msg || '未知错误');
@@ -83,5 +86,12 @@ export default class ApiClient {
                     });
             };
         });
+    }
+
+    static async logout() {
+        const router = useRouter();
+
+        await router.push({ name: 'login' })
+        window.location.reload();
     }
 }
