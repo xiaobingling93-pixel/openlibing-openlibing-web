@@ -22,7 +22,7 @@ async function init() {
         if (!passed) app.needEmail = true;
 
         if (passed) {
-            // app.initAppToken();
+            app.initAppToken();
 
           if (routeName === 'login') {
             router.replace({ name: 'apps' });
