@@ -18,7 +18,7 @@ watch([() => app.projectInfo.projectName, () => app.appTokenInfo.initToken], () 
             const dom = document.querySelector('#majun-iframe');
 
             dom.onload = function () {
-                dom.contentWindow.postMessage(app.appTokenInfo.token, '*');
+                dom.contentWindow.postMessage({ ...app.appTokenInfo.token }, '*');
             };
         }
     });
