@@ -1,6 +1,11 @@
 <script setup lang="ts">
+import { useAppStore } from '@/stores/app';
+
+const app = useAppStore();
 </script>
 
 <template>
-    <iframe src="https://majun-beta.test.osinfra.cn/code/dailychecks?openlibing=1" style="border: none; width: 100%; height: 100%"></iframe>
+    <iframe :key="app.projectInfo.projectName"
+            :src="`https://majun-beta.test.osinfra.cn/code/dailychecks?openlibing=1&p=${app.projectInfo.projectName}`"
+            style="border: none; width: 100%; height: 100%"></iframe>
 </template>
