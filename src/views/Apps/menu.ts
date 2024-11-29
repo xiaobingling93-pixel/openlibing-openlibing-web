@@ -33,6 +33,11 @@ export const menuList = [
             name: 'rule',
             imgUrl: versionLevel,
           },
+          {
+            label: '检测中心',
+            name: 'inspection',
+            imgUrl: accessInspection,
+          },
         ] 
       },
       {
