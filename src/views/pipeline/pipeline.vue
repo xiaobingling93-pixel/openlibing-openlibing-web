@@ -333,13 +333,19 @@ const getPipelineListData = () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
-    if (res.code === 200) {
-      pipelineTableData.value = res.data.pipelines;
-      pagination.value.total = res.data.total;
-    }
-    pipelineTableLoading.value = false;
-  });
+  )
+    .then(res => {
+      if (res.code === 200) {
+        pipelineTableData.value = res.data.pipelines;
+        pagination.value.total = res.data.total;
+      }
+      pipelineTableLoading.value = false;
+    })
+    .catch(() => {
+      pipelineTableData.value = [];
+      pagination.value.total = 0;
+      pipelineTableLoading.value = false;
+    });
 };
 
 const pagination = ref({
@@ -622,6 +628,7 @@ onMounted(() => {});
   height: 100%;
   width: 100%;
   background-color: #fff;
+  padding: 10px;
 
   .step-line {
     width: 5px;

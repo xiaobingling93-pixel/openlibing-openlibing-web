@@ -300,7 +300,7 @@ onMounted(() => {});
 
 :deep(.pipeline-tab) {
   .el-tabs__header {
-    // border: none;
+    border: none;
     margin: 0;
   }
 
@@ -309,7 +309,7 @@ onMounted(() => {});
   }
 
   .el-tabs__item {
-    // border: none;
+    border: none;
   }
 
   .is-active {
