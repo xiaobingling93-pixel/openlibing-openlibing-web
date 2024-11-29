@@ -187,7 +187,7 @@ export default {
   },
   methods: {
     formateDate(date) {
-      return dayjs(date).format('YYYY-MM-DD hh:mm:ss');
+      return dayjs(date).format('YYYY-MM-DD HH:mm:ss');
     },
     // 获取操作模块
     async getOperationModule() {
