@@ -423,11 +423,11 @@ const branchLabelOptions = ref([
 const branchLabelSubValue = ref('');
 const branchLabelSubOptions = ref([]);
 
-const gitTypeValue = ref('codhub');
+const gitTypeValue = ref('codehub');
 const gitTypeValueOptions = ref([
   {
-    label: 'codhub',
-    value: 'codhub',
+    label: 'codehub',
+    value: 'codehub',
   },
   {
     label: 'gitee',
@@ -501,7 +501,7 @@ const closeDrawer = () => {
       value: '',
     },
   ];
-  gitTypeValue.value = 'codhub';
+  gitTypeValue.value = 'codehub';
 };
 
 const confirmClick = () => {
