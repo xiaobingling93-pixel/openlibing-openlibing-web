@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { checkEmailCode, sendEmailCode } from '@/api/api';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Message, Paperclip, User } from '@element-plus/icons-vue'
 import { useAppStore } from '@/stores/app';
 import { useRouter } from 'vue-router';
@@ -22,6 +22,22 @@ const loginUrl = ref({
 });
 const codeButtonDisabled = computed(() => codeText.value !== '发送验证码' || !email.value || !userName.value || showErrorTip.value);
 const showErrorTip = ref(false);
+
+onMounted(() => {
+    const el = document.querySelector('#usp_yan');
+
+    if (el) {
+        el.style.display = 'none';
+    }
+});
+
+onUnmounted(() => {
+    const el = document.querySelector('#usp_yan');
+
+    if (el) {
+        el.style.display = 'block';
+    }
+});
 
 function changeLogType(type) {
     currentLogType.value = type;
