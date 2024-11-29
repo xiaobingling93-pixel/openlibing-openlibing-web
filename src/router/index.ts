@@ -27,6 +27,7 @@ const UserSideManagement = () => import('../views/authorityManagement/userSideMa
 const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const Rule = () => import('../views/Rule/Rule.vue');
+const Inspection = () => import('../views/Inspection/Inspection.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -56,6 +57,14 @@ const router = createRouter({
                             component: Apps,
                             redirect: '/apps/versionCheck',
                             children: [
+                                {
+                                    path: 'inspection',
+                                    name: 'inspection',
+                                    component: Inspection,
+                                    meta: {
+                                        title: '检测中心',
+                                    },
+                                },
                                 {
                                     path: 'rule',
                                     name: 'rule',
