@@ -113,10 +113,10 @@ async function goOut() {
     align-items: center;
     justify-content: space-between;
     background: linear-gradient(90deg, rgba(255,255,255,0.48) 55%, rgba(125,250,255,0.1) 100%);
-    box-shadow: 0px 0px 6px 0px #E1E1E5;
-    border-bottom: 1px solid #E1E1E5;
+    box-shadow: 0px 0px 6px 0px #F1F1E5;
+    border-bottom: 1px solid #F1F1E5;
     img.logo{
-      height: 28px;
+      height: 22px;
       width: auto;
     }
     .menu-hover {
@@ -133,7 +133,7 @@ async function goOut() {
             background-color: #E9EDFA;
         }
         img {
-          height: 19px;
+          height: 16px;
           width: auto;
           padding-right: 3px;
         }
