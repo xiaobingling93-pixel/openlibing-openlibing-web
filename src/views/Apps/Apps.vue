@@ -31,6 +31,8 @@
                   :width="160"
                   trigger="hover"
                   :hide-after="0"
+                  transition="aa"
+                  :show-arrow="false"
                   popper-class="popper-menu"
                 >
                   <template #reference>

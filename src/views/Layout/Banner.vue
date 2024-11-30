@@ -113,8 +113,8 @@ async function goOut() {
     align-items: center;
     justify-content: space-between;
     background: linear-gradient(90deg, rgba(255,255,255,0.48) 55%, rgba(125,250,255,0.1) 100%);
-    box-shadow: 0px 0px 6px 0px #F1F1E5;
-    border-bottom: 1px solid #F1F1E5;
+    box-shadow: 0px 0px 6px 0px #F0F0E5;
+    border-bottom: 1px solid #F0F0E5;
     img.logo{
       height: 22px;
       width: auto;
