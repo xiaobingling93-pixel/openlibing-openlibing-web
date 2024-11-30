@@ -21,7 +21,7 @@
     "axios": "^1.7.7",
     "babel-polyfill": "6.23.0",
     "dayjs": "1.11.7",
-    "echarts": "^5.5.0",
+    "echarts": "^5.5.1",
     "element-plus": "^2.8.3",
     "element-ui": "2.15.12",
     "file-saver": "2.0.4",

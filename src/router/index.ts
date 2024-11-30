@@ -119,6 +119,35 @@ const router = createRouter({
                             ]
                         },
                         {
+                          path: 'digitalOperation',
+                          name: 'digitalOperation',
+                          component: Apps,
+                          redirect: '/digitalOperation/integrationEfficiency',
+                          children: [
+                              {
+                                  path: 'integrationEfficiency',
+                                  name: 'integrationEfficiency',
+                                  component: () => import('@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue'),
+                                  meta: {
+                                    title: '持续集成效率',
+                                  },
+                              },
+                              // {
+                              //     path: 'buildEfficiency',
+                              //     name: 'buildEfficiency',
+                              //     component: () => import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue'),
+                              //     meta: {
+                              //       title: '构建效率',
+                              //     },
+                              // },
+                              {
+                                  path: 'noPermission',
+                                  name: 'noAppsPermission',
+                                  component: NoPermission,
+                              },
+                          ]
+                      },
+                        {
                             path: 'manageCenter',
                             name: 'manageCenter',
                             component: ManageCenter,
