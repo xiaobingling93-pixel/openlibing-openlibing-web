@@ -76,7 +76,7 @@ const router = createRouter({
                                 {
                                     path: 'versionCheck',
                                     name: 'versionCheck',
-                                    component: VersionCheck,
+                                    component: EntryCheck,
                                     meta: {
                                       title: '版本级检查',
                                     },
@@ -84,7 +84,7 @@ const router = createRouter({
                                 {
                                     path: 'entryCheck',
                                     name: 'entryCheck',
-                                    component: EntryCheck,
+                                    component: VersionCheck,
                                     meta: {
                                       title: '门禁检查',
                                     },
