@@ -6,7 +6,7 @@
                     <span>
                         {{ project.projectName || project.productName || 'OpenAtom/openEuler' }}
                     </span>
-                    <i style="font-size: 18px; padding-left: 4px"
+                    <i style="font-size: 18px; padding-left: 4px; color: #999"
                        class="icon icon-select-arrow"></i>
                 </div>
             </div>
@@ -32,7 +32,6 @@
                   trigger="hover"
                   :hide-after="0"
                   transition="aa"
-                  :show-arrow="false"
                   popper-class="popper-menu"
                 >
                   <template #reference>
@@ -242,7 +241,7 @@ const closeDialog=(() => {
             border-bottom: 1px solid #F0F0F0;
             font-weight: bold;
             font-size: 14px;
-            color: #252B3A;
+            color: #666666;
             cursor: pointer;
             &:hover {
                 background-color: #efefef;
