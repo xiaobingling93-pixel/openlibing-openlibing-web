@@ -2,7 +2,7 @@ import axios from 'axios';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { parseRestfulUrl } from '@/utils/tools';
 import { ElMessage } from 'element-plus';
-import { useRouter } from 'vue-router';
+import router from '@/router/index';
 
 const methods = ['get', 'post', 'put', 'patch', 'delete'];
 const sourceTokenMap: any = {};
@@ -93,9 +93,8 @@ export default class ApiClient {
     }
 
     static async logout() {
-        const router = useRouter();
-
         await router.push({ name: 'login' })
+
         window.location.reload();
     }
 }

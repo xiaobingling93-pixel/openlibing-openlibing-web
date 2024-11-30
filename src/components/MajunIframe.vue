@@ -12,6 +12,8 @@ import { useAppStore } from '@/stores/app.ts';
 const props = defineProps(['url']);
 const app = useAppStore();
 
+app.initAppToken();
+
 watch([() => app.projectInfo.projectName, () => app.appTokenInfo.initToken], () => {
     nextTick(() => {
         if (app.appTokenInfo.initToken) {
