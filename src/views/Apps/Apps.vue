@@ -335,7 +335,7 @@ const closeDialog=(() => {
         .right-content{
           padding-left: 2px;
           background-color: transparent;
-          height: calc(100% - 36px);
+          height: calc(100% - 37px);
         }
     }
 }
