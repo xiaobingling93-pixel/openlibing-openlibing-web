@@ -30,6 +30,7 @@
                   placement="right-start"
                   :width="160"
                   trigger="hover"
+                  :hide-after="0"
                   popper-class="popper-menu"
                 >
                   <template #reference>
