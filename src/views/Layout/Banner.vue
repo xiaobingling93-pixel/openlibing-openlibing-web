@@ -150,7 +150,6 @@ async function goOut() {
       }
     }
     .user-name{
-      background-color: #E9EDFA;
       border-radius: 4px;
       height: 28px;
       padding: 0 8px;
