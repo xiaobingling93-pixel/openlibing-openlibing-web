@@ -72,16 +72,5 @@ export const menuList = [
         imgUrl: continuouslyBuilding,
       }
     ]
-  },
-  {
-    label: '合法合规',
-    imgUrl: operate,
-    children: [
-      {
-        label: '开源合规',
-        name: 'communityList',
-        imgUrl: crossTesting,
-      },
-    ]
-  },
+  }
 ]
