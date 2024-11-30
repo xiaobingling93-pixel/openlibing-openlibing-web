@@ -27,6 +27,16 @@ export const menuList = [
             name: 'entryCheck',
             imgUrl: accessInspection,
           },
+          {
+            label: '规则集',
+            name: 'rule',
+            imgUrl: versionLevel,
+          },
+          {
+            label: '检测中心',
+            name: 'inspection',
+            imgUrl: accessInspection,
+          },
         ],
       },
       {
@@ -64,22 +74,6 @@ export const menuList = [
             imgUrl: continuouslyBuilding,
           },
         ],
-      },
-    ],
-  },
-  {
-    label: '合法合规',
-    imgUrl: operate,
-    children: [
-      {
-        label: '版本扫描',
-        name: 'communityList',
-        imgUrl: crossTesting,
-      },
-      {
-        label: 'pr扫描',
-        name: 'community',
-        imgUrl: communityOperations,
       },
     ],
   },

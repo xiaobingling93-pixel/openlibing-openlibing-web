@@ -119,7 +119,7 @@
           </el-table-column>
           <el-table-column label="数据详情">
             <template #default="scope">
-              <div v-if="scope.row.isDetail">是</div>
+              <div v-if="scope.row.isDetail === 'true'">是</div>
               <div v-else="scope.row.isDetail">否</div>
             </template>
           </el-table-column>
@@ -187,7 +187,7 @@ export default {
   },
   methods: {
     formateDate(date) {
-      return dayjs(date).format('YYYY-MM-DD hh:mm:ss');
+      return dayjs(date).format('YYYY-MM-DD HH:mm:ss');
     },
     // 获取操作模块
     async getOperationModule() {
@@ -196,7 +196,7 @@ export default {
 
       //todo
       if (this.flag === '2') {
-        this.modleList = ['检测中心'];
+        this.modleList = ['仓库管理'];
       } else {
         this.modleList = ['角色'];
       }
@@ -255,16 +255,8 @@ export default {
         },
       ).then(res => {
         const { data } = res;
-        // TODO
-        if (this.flag === '2') {
-          this.total = 0;
-          this.logList = [];
-        } else {
-          this.total = data ? data.total : 0;
-          this.logList = data ? data.rows : [];
-        }
-        // this.total = data ? data.total : 0;
-        // this.logList = data ? data.rows : [];
+        this.total = data ? data.total : 0;
+        this.logList = data ? data.rows : [];
       });
     },
     handleSizeChange(val) {

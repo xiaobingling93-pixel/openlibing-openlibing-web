@@ -13,7 +13,8 @@ const VersionCheck = () => import('../views/VersionCheck/VersionCheck.vue');
 const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
 // const EntryCheck = () => import('@/majun/src/views/incrementCheck/IncrementCheck.vue');
 const Community = () => import('@/sca/src/views/PRComponentAnalysis/components/openSourceCompliance/openSourceDetail.vue');
-const CommunityList = () => import('@/sca/src/views/softInformation/compents/binaryList.vue');
+// const CommunityList = () => import('@/sca/src/views/softInformation/compents/binaryList.vue');
+const CommunityList = () => import('@/views/CommunityList/CommunityList.vue');
 const ManageCenter = () => import('../views/manageCenter/index.vue');
 const ProductLine = () => import('../views/ProductLine/index.vue');
 const Product = () => import('../views/Product/index.vue');
@@ -25,6 +26,8 @@ const MenuManagement = () => import('../views/authorityManagement/menu.vue');
 const UserSideManagement = () => import('../views/authorityManagement/userSideManagement.vue');
 const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
+const Rule = () => import('../views/Rule/Rule.vue');
+const Inspection = () => import('../views/Inspection/Inspection.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -55,9 +58,25 @@ const router = createRouter({
                             redirect: '/apps/versionCheck',
                             children: [
                                 {
+                                    path: 'inspection',
+                                    name: 'inspection',
+                                    component: Inspection,
+                                    meta: {
+                                        title: '检测中心',
+                                    },
+                                },
+                                {
+                                    path: 'rule',
+                                    name: 'rule',
+                                    component: Rule,
+                                    meta: {
+                                        title: '规则集',
+                                    },
+                                },
+                                {
                                     path: 'versionCheck',
                                     name: 'versionCheck',
-                                    component: VersionCheck,
+                                    component: EntryCheck,
                                     meta: {
                                       title: '版本级检查',
                                     },
@@ -65,7 +84,7 @@ const router = createRouter({
                                 {
                                     path: 'entryCheck',
                                     name: 'entryCheck',
-                                    component: EntryCheck,
+                                    component: VersionCheck,
                                     meta: {
                                       title: '门禁检查',
                                     },
@@ -83,7 +102,7 @@ const router = createRouter({
                                     name: 'communityList',
                                     component: CommunityList,
                                     meta: {
-                                      title: '版本扫描',
+                                      title: '开源合规',
                                     },
                                 },
                                 {
