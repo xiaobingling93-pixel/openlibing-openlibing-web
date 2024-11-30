@@ -77,6 +77,10 @@ export default class ApiClient {
                     .catch(error => {
                         const msg = typeof error === 'string' ? error : (error?.response?.statusText || '网络错误')
 
+                        if (error?.response?.status === 401) {
+                            ApiClient.logout();
+                        }
+
                         if (enabledErrorMsg) {
                             ElMessage.closeAll();
                             ElMessage.error(msg);
