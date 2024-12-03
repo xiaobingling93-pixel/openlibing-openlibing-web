@@ -122,19 +122,25 @@
               <div v-else>--</div>
             </div>
             <div v-else-if="columnItem.prop === 'operate'">
-              <el-tooltip class="box-item" effect="dark" content="执行" placement="top">
-                <el-icon class="operate-icon" size="24" @click="executePipeline(row)"
-                  ><VideoPlay
-                /></el-icon>
-              </el-tooltip>
-              <el-tooltip class="box-item" effect="dark" content="停止" placement="top">
+              <el-tooltip
+                v-if="row.latest_run.status === 'RUNNING'"
+                class="box-item"
+                effect="dark"
+                content="停止"
+                placement="top"
+              >
                 <el-icon class="operate-icon" size="24" @click="stopPipeline(row)"
                   ><VideoPause
                 /></el-icon>
               </el-tooltip>
-              <el-tooltip class="box-item" effect="dark" content="更多操作" placement="top">
-                <el-icon class="operate-icon" size="24"><MoreFilled /></el-icon>
+              <el-tooltip v-else class="box-item" effect="dark" content="执行" placement="top">
+                <el-icon class="operate-icon" size="24" @click="executePipeline(row)"
+                  ><VideoPlay
+                /></el-icon>
               </el-tooltip>
+              <!-- <el-tooltip class="box-item" effect="dark" content="更多操作" placement="top">
+                <el-icon class="operate-icon" size="24"><MoreFilled /></el-icon>
+              </el-tooltip> -->
             </div>
           </template>
         </el-table-column>
@@ -611,6 +617,7 @@ watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
+      showDetail.value = false;
       pipelineTableLoading.value = true;
       getPipelineListData();
     }
