@@ -69,6 +69,8 @@ export const getRepoUser: RequestFunc = (a, s) => apiClient.post(urls.GET_REPO_U
 export const addRepoUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO_USER, a, s);
 export const updateRepoUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_REPO_USER, a, s);
 export const deleteRepoUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_REPO_USER, a, s);
+export const updateRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_REPO_BRANCH, a, s);
+export const deleteProjectRepo: RequestFunc = (a, s) => apiClient.post(urls.PROJECT_REPO_DELETE_REPO, a, s);
 export const addMachineInterface: RequestFunc = (a, s) => apiClient.post(urls.ADD_MACHINE_INTERFACE, a, s);
 export const queryMachineInterfaceList: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MACHINE_INTERFACE_LIST, a, s);
 export const updateMachineInterface: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_MACHINE_INTERFACE, a, s);

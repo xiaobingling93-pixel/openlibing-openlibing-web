@@ -21,6 +21,12 @@
       <el-table-column label="操作">
         <template #default="scope">
           <el-button
+            :disabled="!canHandle('repo_branch_manage:edit')"
+            @click="openDialog('edit', scope.row)"
+            :icon="Edit"
+            link
+          />
+          <el-button
             :disabled="!canHandle('repo_branch_manage:delete')"
             @click="deleteRow(scope.row)"
             :icon="Delete"
@@ -40,7 +46,7 @@
       @size-change="handleSizeChange"
       @current-change="handleCurrentChange"
     />
-    <el-dialog title="创建分支" v-model="showDialog" :append-to-body="true">
+    <el-dialog :title="title" v-model="showDialog" :append-to-body="true">
       <el-form :model="form" label-width="160px">
         <el-form-item label="分支名" required props="name">
           <el-input :disabled="operateType == 'edit'" v-model="form.branchName" />
@@ -51,11 +57,11 @@
             <el-radio value="0" size="large">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="operateType == 'edit'" label="状态" required props="status">
-          <el-switch v-model="form.status" />
-        </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="addBranch">确定</el-button>
+          <el-button v-if="operateType === 'create'" type="primary" @click="addBranch"
+            >确定</el-button
+          >
+          <el-button v-else type="primary" @click="editBranch">确定</el-button>
           <el-button @click="cancle">取消</el-button>
         </el-form-item>
       </el-form>
@@ -67,11 +73,12 @@
 import { Edit, Delete, Plus } from '@element-plus/icons-vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import { onMounted, reactive, ref } from 'vue';
-import { queryRepoBranch, deleteRepoBranch, addRepoBranch } from '@/api/api';
+import { queryRepoBranch, deleteRepoBranch, addRepoBranch, updateRepoBranch } from '@/api/api';
+import { useRoute, useRouter } from 'vue-router';
+import { useAppStore } from '@/stores/app';
 
 interface Branch {
   branchName: string;
-  status: boolean;
   createTime?: string;
   creator?: string;
   modifyTime?: string;
@@ -79,22 +86,24 @@ interface Branch {
 }
 const props = defineProps(['repo']);
 const emits = defineEmits(['freshData']);
+const router = useRouter();
+const app = useAppStore();
 
 const form = reactive({
   branchName: '',
   isCodecheck: '0',
-  status: false,
 });
 
 onMounted(() => {
   getBranchedData();
 });
+
 let tableData = ref<Branch[]>([]);
+
 const getBranchedData = () => {
   // 获取产品线数据
   queryRepoBranch({
     data: {
-      // projectId: 100003,
       pageNum: currentPage.value,
       pageSize: pageSize.value,
       repoId: props.repo.repoId,
@@ -104,18 +113,19 @@ const getBranchedData = () => {
     total.value = res.data.total;
   });
 };
-let title = ref('新增分支');
+
+let title = ref('创建分支');
 let showDialog = ref(false);
 const operateType = ref('create');
+
 const openDialog = (type: string, row?: Branch) => {
   operateType.value = type;
-  title.value = type == 'edit' ? '编辑分支' : '新增分支';
+  title.value = type == 'edit' ? '编辑分支' : '创建分支';
   if (type == 'edit') {
-    Object.assign(form.branchName, row);
+    Object.assign(form, row);
   } else {
     form.branchName = '';
     form.isCodecheck = '0';
-    form.status = true;
   }
   showDialog.value = true;
 };
@@ -139,10 +149,39 @@ const handleCurrentChange = (val: number) => {
   getBranchedData();
 };
 
+const editBranch = () => {
+  updateRepoBranch({
+    params: {
+      id: form.branchId,
+      isCodecheck: form.isCodecheck,
+    },
+  })
+    .then(res => {
+      if (res.code === 200) {
+        ElMessage({
+          type: 'success',
+          message: '编辑成功',
+        });
+        currentPage.value = 1;
+        getBranchedData();
+        emits('freshData');
+      }
+    })
+    .catch(err => {
+      // 跳转到项目管理绑定华为云项目
+      if (err === 'hw project is null') {
+        app.setUpdateProjectStatus(true);
+        router.push({
+          name: 'project',
+        });
+      }
+    });
+};
+
 const deleteRow = row => {
-  ElMessageBox.confirm('确定删除该分支吗', 'Warning', {
-    confirmButtonText: 'OK',
-    cancelButtonText: 'Cancel',
+  ElMessageBox.confirm('确定删除该分支吗', '警告', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
     type: 'warning',
   }).then(() => {
     deleteRepoBranch({
@@ -168,15 +207,27 @@ const addBranch = () => {
       isCodecheck: form.isCodecheck,
       repoId: props.repo.repoId,
     },
-  }).then(() => {
-    ElMessage({
-      type: 'success',
-      message: '创建分支成功',
+  })
+    .then(res => {
+      if (res.code === 200) {
+        ElMessage({
+          type: 'success',
+          message: '创建分支成功',
+        });
+        showDialog.value = false;
+        getBranchedData();
+        emits('freshData');
+      }
+    })
+    .catch(err => {
+      // 跳转到项目管理绑定华为云项目
+      if (err === 'hw project is null') {
+        app.setUpdateProjectStatus(true);
+        router.push({
+          name: 'project',
+        });
+      }
     });
-    showDialog.value = false;
-    getBranchedData();
-    emits('freshData');
-  });
 };
 </script>
 

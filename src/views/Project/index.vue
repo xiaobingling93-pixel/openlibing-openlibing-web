@@ -75,14 +75,16 @@
 
 <script setup lang="ts">
 import { Plus, Edit, Delete } from '@element-plus/icons-vue';
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref, watch, nextTick } from 'vue';
 import { getProductLine, getProduct, queryProject, invalidProject } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
 import projectAddEditForm from './projectAddEditForm';
+import { useRoute, useRouter } from 'vue-router';
 
 const useApp = useAppStore();
+const route = useRoute();
 
 interface ProductLine {
   productName: string;
@@ -275,6 +277,23 @@ const handleCurrentChange = (val: number) => {
   currentPage.value = val;
   getProjectData();
 };
+
+// 创建、编辑分支时未绑定华为云跳转绑定华为云
+watch(
+  [() => useApp.updateProjectStatus, tableData],
+  () => {
+    if (useApp.updateProjectStatus === true && tableData.value?.length) {
+      let projectData = tableData.value.find(item => {
+        return item.projectId === useApp.projectInfo?.projectId;
+      });
+      openDialog(projectData);
+      useApp.setUpdateProjectStatus(false);
+    }
+  },
+  {
+    immediate: true,
+  },
+);
 </script>
 
 <style lang="less">
