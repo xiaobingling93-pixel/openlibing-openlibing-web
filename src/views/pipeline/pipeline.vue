@@ -161,10 +161,11 @@
     </div>
     <pipelineDetail
       v-else
-      :pipelineDetailData="pipelineDetailData"
+      ref="pipelineDetailRef"
+      :pipelineRowDetailData="pipelineRowDetailData"
       @returnPipeline="returnPipeline"
     ></pipelineDetail>
-    <el-drawer v-model="showDrawer" size="30%" destroy-on-close>
+    <el-drawer v-model="showDrawer" size="600px" destroy-on-close>
       <template #header>
         <div class="execute-config-title">执行配置</div>
       </template>
@@ -180,9 +181,7 @@
               <div class="source-content-row">
                 <div class="repository-form repo-column">
                   <div class="repository-txt">
-                    {{
-                      extractRepoName(executePipelineDrawerData?.latest_run.build_params?.git_url)
-                    }}
+                    {{ pipelineDetailData?.sources?.[0]?.params?.repo_name }}
                   </div>
                 </div>
                 <div class="branch-label-column repository-form">
@@ -194,29 +193,7 @@
                       :value="item.value"
                     />
                   </el-select>
-                  <el-select v-model="branchLabelSubValue" disabled style="margin-left: 20px">
-                    <el-option
-                      v-for="item in branchLabelSubOptions"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
-                  </el-select>
-                </div>
-              </div>
-              <div class="source-content-row">
-                <div class="repository-form repo-column">
-                  <div class="repository-txt">代码仓类型</div>
-                </div>
-                <div class="branch-label-column repository-form">
-                  <el-select v-model="gitTypeValue">
-                    <el-option
-                      v-for="item in gitTypeValueOptions"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
-                  </el-select>
+                  <el-input v-model="branchLabelSubValue" style="margin-left: 20px"></el-input>
                 </div>
               </div>
             </div>
@@ -286,7 +263,12 @@ import {
   CirclePlus,
   Remove,
 } from '@element-plus/icons-vue';
-import { getPipelineList, postPipelineRun, postPipelineStop } from '@/api/api';
+import {
+  getPipelineList,
+  postPipelineRun,
+  postPipelineStop,
+  getPipelineDetailAxios,
+} from '@/api/api';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
 import { useAppStore } from '@/stores/app';
@@ -409,11 +391,11 @@ const getColor = status => {
 };
 
 const showDetail = ref(false);
-const pipelineDetailData = ref({});
+const pipelineRowDetailData = ref({}); // 流水线表格行数据
 
 const showPipelineDetail = row => {
   showDetail.value = true;
-  pipelineDetailData.value = row;
+  pipelineRowDetailData.value = row;
 };
 
 const returnPipeline = () => {
@@ -433,31 +415,6 @@ const branchLabelOptions = ref([
   },
 ]);
 const branchLabelSubValue = ref('');
-const branchLabelSubOptions = ref([]);
-
-const gitTypeValue = ref('codehub');
-const gitTypeValueOptions = ref([
-  {
-    label: 'codehub',
-    value: 'codehub',
-  },
-  {
-    label: 'gitee',
-    value: 'gitee',
-  },
-  {
-    label: 'github',
-    value: 'github',
-  },
-  {
-    label: 'gitcode',
-    value: 'gitcode',
-  },
-  {
-    label: 'gitlab',
-    value: 'gitlab',
-  },
-]);
 
 const activeDrawerNames = ref(['1']);
 const executionParams = ref([
@@ -475,21 +432,25 @@ const executionTypeOptions = ref([
   },
 ]);
 
-const executePipelineDrawerData = ref({});
+const pipelineDetailRef = ref(null);
+const pipelineDetailData = ref({}); // 流水线详情
 
 // 执行流水线
 const executePipeline = rowData => {
   showDrawer.value = true;
-  executePipelineDrawerData.value = rowData;
 
-  // TODO
-  branchLabelSubOptions.value = [
+  getPipelineDetailAxios(
+    {},
     {
-      label: rowData.latest_run?.build_params?.target_branch || '',
-      value: rowData.latest_run?.build_params?.target_branch || '',
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+        pipelineId: rowData.pipeline_id,
+      },
     },
-  ];
-  branchLabelSubValue.value = rowData.latest_run?.build_params?.target_branch || '';
+  ).then(res => {
+    pipelineDetailData.value = res.data || {};
+    branchLabelSubValue.value = res.data?.sources?.[0]?.params?.default_branch || '';
+  });
 };
 
 const addIp = index => {
@@ -513,7 +474,6 @@ const closeDrawer = () => {
       value: '',
     },
   ];
-  gitTypeValue.value = 'codehub';
 };
 
 const confirmClick = () => {
@@ -528,9 +488,10 @@ const confirmClick = () => {
       data: {
         branch: branchLabelSubValue.value,
         buildType: branchLabelValue.value,
-        repo: executePipelineDrawerData.value?.latest_run?.build_params?.git_url,
-        gitType: gitTypeValue.value,
-        pipelineId: executePipelineDrawerData.value.pipeline_id,
+        repo: pipelineDetailData.value?.sources?.[0]?.params?.git_url,
+        gitType: pipelineDetailData.value?.sources?.[0]?.params?.git_type,
+        endpoint_id: pipelineDetailData.value?.sources?.[0]?.params?.endpoint_id,
+        pipelineId: pipelineDetailData.value?.id,
         variables,
       },
     },
@@ -557,6 +518,7 @@ const stopPipeline = row => {
   postPipelineStop(
     {
       params: {
+        pipelineId: row.pipeline_id,
         pipelineRunId: row.latest_run?.pipeline_run_id,
       },
     },

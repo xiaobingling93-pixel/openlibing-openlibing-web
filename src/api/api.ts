@@ -86,7 +86,8 @@ export const queryMachineInterfaceLog: RequestFunc = (a, s) => apiClient.post(ur
 export const getLoggingFindLogging: RequestFunc = (a, s) => apiClient.post(urls.LOGGING_FIND_LOGGING, a, s);
 export const postPipelineRun: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN, a, s);
 export const postPipelineStop: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_STOP, a, s);
-export const getPipelineDetail: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_DETAIL, a, s);
+export const getPipelineRunDetail: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_RUN_DETAIL, a, s);
+export const getPipelineDetailAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_DETAIL, a, s);
 export const getPipelineList: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LIST, a, s);
 export const getPipelineRunList: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
 export const getPipelineLogs: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_LOGS, a, s);

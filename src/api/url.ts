@@ -92,7 +92,8 @@ export const GET_FULL_TASK_RESULT_HISTORY = CODE_CHECK + '/FullTask/getFullTaskR
 
 export const PIPELINE_RUN = CICD + `/project/{projectId}/pipeline/run`;
 export const PIPELINE_STOP = CICD + `/project/{projectId}/pipeline/stop`;
-export const PIPELINE_DETAIL = CICD + `/project/{projectId}/pipeline/detail`;
+export const PIPELINE_RUN_DETAIL = CICD + `/project/{projectId}/pipeline/detail`;
+export const PIPELINE_DETAIL = CICD + `/project/{projectId}/pipeline/{pipelineId}`;
 export const PIPELINE_LIST = CICD + `/project/{projectId}/pipeline/list`;
 export const PIPELINE_RUN_LIST = CICD + `/project/{projectId}/pipeline/pipeline-run/list`;
 export const PIPELINE_LOGS = CICD + `/project/{projectId}/pipeline/logs`;
