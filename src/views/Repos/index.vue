@@ -1,7 +1,7 @@
 <template>
   <NoPermission v-if="!hasPermission"></NoPermission>
-  <div v-else class="backend-main">
-    <div class="repo-container">
+  <div v-else class="backend-main" style="height: 100%">
+    <div v-if="!showUserManage" class="repo-container">
       <div v-if="showEmpty">
         <el-empty description="仅支持展示项目下的代码仓"></el-empty>
       </div>
@@ -42,7 +42,7 @@
           <el-table-column label="更新人" prop="updateBy">
             <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="140">
+          <el-table-column label="操作" width="200">
             <template #default="scope">
               <el-button
                 :disabled="!canHandle('repo_manage:update')"
@@ -51,6 +51,13 @@
                 link
               />
               <el-button @click="deleteRow(scope.row)" :icon="Delete" link />
+              <el-button
+                :disabled="!canHandle('repo_user_manage')"
+                link
+                @click="handleShowUserManage(scope.row)"
+              >
+                <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
+              </el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -117,6 +124,7 @@
         </el-dialog>
       </div>
     </div>
+    <repoUserManage v-else :currentRepo="currentRepo" @returnRepo="returnRepo"></repoUserManage>
   </div>
 </template>
 
@@ -126,6 +134,7 @@ import { onMounted, reactive, ref, watch } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
+import repoUserManage from './repoUserManage';
 
 const useApp = useAppStore();
 
@@ -302,6 +311,18 @@ const deleteRow = row => {
       getRepos();
     });
   });
+};
+
+const showUserManage = ref(false);
+const currentRepo = ref({});
+
+const handleShowUserManage = row => {
+  showUserManage.value = true;
+  currentRepo.value = row;
+};
+
+const returnRepo = () => {
+  showUserManage.value = false;
 };
 </script>
 

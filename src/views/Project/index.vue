@@ -1,7 +1,7 @@
 <template>
   <NoPermission v-if="!hasPermission"></NoPermission>
   <div v-else class="backend-main" style="height: 100%">
-    <div style="padding: 20px" class="project-container">
+    <div v-if="!showUserManage" style="padding: 20px" class="project-container">
       <div class="top">
         <h3>项目</h3>
         <div>
@@ -40,6 +40,13 @@
               link
               @click="openDialog(scope.row)"
             />
+            <el-button
+              :disabled="!canHandle('project_user_manage')"
+              link
+              @click="handleShowUserManage(scope.row)"
+            >
+              <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
+            </el-button>
             <!-- 暂时隐藏删除功能 -->
             <!-- <el-button @click="deleteRow(scope.row)" :icon="Delete" link /> -->
           </template>
@@ -70,6 +77,11 @@
         ></projectAddEditForm>
       </el-dialog>
     </div>
+    <projectUserManage
+      v-else
+      :currentProject="currentProject"
+      @returnProject="returnProject"
+    ></projectUserManage>
   </div>
 </template>
 
@@ -80,6 +92,7 @@ import { getProductLine, getProduct, queryProject, invalidProject } from '@/api/
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
+import projectUserManage from './projectUserManage';
 import projectAddEditForm from './projectAddEditForm';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -294,6 +307,18 @@ watch(
     immediate: true,
   },
 );
+
+const showUserManage = ref(false);
+const currentProject = ref({});
+
+const handleShowUserManage = row => {
+  showUserManage.value = true;
+  currentProject.value = row;
+};
+
+const returnProject = () => {
+  showUserManage.value = false;
+};
 </script>
 
 <style lang="less">
@@ -303,6 +328,7 @@ watch(
   padding: 20px;
   background-color: #ffffff;
   height: 100%;
+
   .top {
     display: flex;
     justify-content: space-between;

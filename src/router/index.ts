@@ -23,7 +23,6 @@ const Project = () => import('../views/Project/index.vue');
 const UserManagement = () => import('../views/authorityManagement/user.vue');
 const RoleManagement = () => import('../views/authorityManagement/role.vue');
 const MenuManagement = () => import('../views/authorityManagement/menu.vue');
-const UserSideManagement = () => import('../views/authorityManagement/userSideManagement.vue');
 const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const Rule = () => import('../views/Rule/Rule.vue');
@@ -246,14 +245,6 @@ const router = createRouter({
                                     component: () => import('@/views/manageCenter/log/operationLog.vue'),
                                 },
                             ]
-                        },
-                        {
-                            path: 'userSideManagement',
-                            name: 'userSideManagement',
-                            component: UserSideManagement,
-                            meta: {
-                                auth: 'project_user_manage',
-                            },
                         },
                         {
                             path: 'userInfo',

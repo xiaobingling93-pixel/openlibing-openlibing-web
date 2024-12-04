@@ -76,7 +76,6 @@ import { Search } from '@element-plus/icons-vue'
 import { goLogout } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import managerCenter from '@/assets/images/home/managerCenter.png';
-import userManagement from '@/assets/images/home/userManagement.png';
 import personalCenter from '@/assets/images/home/personalCenter.png';
 
 const router = useRouter();
@@ -90,7 +89,6 @@ const searchValue = ref('');
 const app = useAppStore();
 const managementConfigList = ref([
   { label: '管理中心', name: 'manageCenter', auth: 'manage_config', imgSrc: managerCenter },
-  { label: '成员管理', name: 'userSideManagement', auth: 'project_user_manage', imgSrc: userManagement },
   { label: '个人中心', name: 'userInfo', auth: '', imgSrc: personalCenter },
 ]);
 
