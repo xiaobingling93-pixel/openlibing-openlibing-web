@@ -6,7 +6,7 @@
                     <span>
                         {{ project.projectName || project.productName || 'OpenAtom/openEuler' }}
                     </span>
-                    <i style="font-size: 18px; padding-left: 4px"
+                    <i style="font-size: 18px; padding-left: 4px; color: #999"
                        class="icon icon-select-arrow"></i>
                 </div>
             </div>
@@ -30,6 +30,8 @@
                   placement="right-start"
                   :width="160"
                   trigger="hover"
+                  :hide-after="0"
+                  transition="aa"
                   popper-class="popper-menu"
                 >
                   <template #reference>
@@ -239,7 +241,7 @@ const closeDialog=(() => {
             border-bottom: 1px solid #F0F0F0;
             font-weight: bold;
             font-size: 14px;
-            color: #252B3A;
+            color: #666666;
             cursor: pointer;
             &:hover {
                 background-color: #efefef;
@@ -278,7 +280,7 @@ const closeDialog=(() => {
         .right-top-tags{
           height: 32px;
           background-color: #ffffff;
-          margin-bottom: 15px;
+          margin-bottom: 2px;
           display: flex;
           align-items: center;
           padding: 0 5px;
@@ -332,9 +334,9 @@ const closeDialog=(() => {
           }
         }
         .right-content{
-          padding-left: 15px;
+          padding-left: 2px;
           background-color: transparent;
-          height: calc(100% - 47px);
+          height: calc(100% - 37px);
         }
     }
 }

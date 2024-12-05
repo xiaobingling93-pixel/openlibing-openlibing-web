@@ -1,8 +1,7 @@
 <script setup lang="ts">
+import MajunIframe from '@/components/MajunIframe.vue';
 </script>
 
 <template>
-    <div class="version-check">
-        门禁检查
-    </div>
+    <MajunIframe url="https://majun-beta.test.osinfra.cn/code/dailychecks" />
 </template>

@@ -7,6 +7,9 @@ export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => Axio
 
 const apiClient = new ApiClient();
 
+export const getOpenLibingToken: RequestFunc = (a, s) => apiClient.get(urls.OPENLIBING_TOKEN, a, s);
+export const unbindAccountPlatform: RequestFunc = (a, s) => apiClient.get(urls.UNBIND_ACCOUNT, a, s);
+export const getAccountBindList: RequestFunc = (a, s) => apiClient.get(urls.BIND_ACCOUNT, a, s);
 export const getPrTask: RequestFunc = (a, s) => apiClient.post(urls.PR_TASK, a, s);
 export const sendEmailCode: RequestFunc = (a, s) => apiClient.post(urls.SEND_EMAIL_CODE, a, s);
 export const checkEmailCode: RequestFunc = (a, s) => apiClient.get(urls.CHECK_EMAIL_CODE, a, s);

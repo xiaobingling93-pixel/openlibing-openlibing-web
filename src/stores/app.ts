@@ -1,8 +1,16 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
+import { getOpenLibingToken } from '@/api/api';
 
 export const useAppStore = defineStore('app', () => {
     const user = ref({});
+    const appTokenInfo = ref({
+        initToken: false,
+        token: {
+            token: '',
+            csrfToken: ''
+        }
+    });
     const needEmail = ref(false);
     const initApp = ref(false);
     const projectInfo = ref({});
@@ -17,13 +25,25 @@ export const useAppStore = defineStore('app', () => {
         addProjectStatus.value = val;
     }
 
+    async function initAppToken() {
+        const res = await getOpenLibingToken();
+
+        appTokenInfo.value = {
+            initToken: true,
+            token: res.data
+        };
+    }
+
     return {
         user,
         needEmail,
         initApp,
         projectInfo,
         addProjectStatus,
+        appTokenInfo,
+
         setAddProjectStatus,
         setProjectInfo,
+        initAppToken
     };
 });
