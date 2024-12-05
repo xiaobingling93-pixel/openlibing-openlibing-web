@@ -490,7 +490,7 @@ const confirmClick = () => {
         buildType: branchLabelValue.value,
         repo: pipelineDetailData.value?.sources?.[0]?.params?.git_url,
         gitType: pipelineDetailData.value?.sources?.[0]?.params?.git_type,
-        endpoint_id: pipelineDetailData.value?.sources?.[0]?.params?.endpoint_id,
+        endpointId: pipelineDetailData.value?.sources?.[0]?.params?.endpoint_id,
         pipelineId: pipelineDetailData.value?.id,
         variables,
       },
