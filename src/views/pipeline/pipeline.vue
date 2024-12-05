@@ -165,80 +165,83 @@
       :pipelineRowDetailData="pipelineRowDetailData"
       @returnPipeline="returnPipeline"
     ></pipelineDetail>
-    <el-drawer v-model="showDrawer" size="600px" destroy-on-close>
+    <el-drawer v-model="showDrawer" size="600px" destroy-on-close @close="closeDrawer">
       <template #header>
         <div class="execute-config-title">执行配置</div>
       </template>
       <template #default>
-        <div class="source-setting">
-          <div class="source-txt">代码源</div>
-          <div class="source-code-table">
-            <div class="source-header">
-              <div class="repo-column">仓库</div>
-              <div class="branch-label-column">分支/标签</div>
-            </div>
-            <div>
-              <div class="source-content-row">
-                <div class="repository-form repo-column">
-                  <div class="repository-txt">
-                    {{ pipelineDetailData?.sources?.[0]?.params?.repo_name }}
+        <div v-loading="drawerLoading">
+          <div class="source-setting">
+            <div class="source-txt">代码源</div>
+            <div class="source-code-table">
+              <div class="source-header">
+                <div class="repo-column">仓库</div>
+                <div class="branch-label-column">分支/标签</div>
+              </div>
+              <div>
+                <div class="source-content-row">
+                  <div class="repository-form repo-column">
+                    <div class="repository-txt">
+                      {{ pipelineDetailData?.sources?.[0]?.params?.repo_name }}
+                    </div>
                   </div>
-                </div>
-                <div class="branch-label-column repository-form">
-                  <el-select v-model="branchLabelValue" disabled style="width: 120px">
-                    <el-option
-                      v-for="item in branchLabelOptions"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
-                  </el-select>
-                  <el-input v-model="branchLabelSubValue" style="margin-left: 20px"></el-input>
+                  <div class="branch-label-column repository-form">
+                    <el-select v-model="branchLabelValue" disabled style="width: 120px">
+                      <el-option
+                        v-for="item in branchLabelOptions"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"
+                      />
+                    </el-select>
+                    <el-input v-model="branchLabelSubValue" style="margin-left: 20px"></el-input>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-        <el-collapse v-model="activeDrawerNames">
-          <el-collapse-item name="1">
-            <template #title>
-              <div class="execution-txt">运行参数配置</div>
-            </template>
-            <template #default>
-              <div class="execution-table">
-                <div class="execution-header">
-                  <div class="name-column">名称</div>
-                  <div class="type-column">类型</div>
-                  <div class="value-column">默认值</div>
-                </div>
-                <div>
-                  <div
-                    class="execution-content-row"
-                    v-for="(item, index) in executionParams"
-                    :key="index"
-                  >
-                    <el-input v-model="item.name" class="name-content-column" />
-                    <el-select v-model="item.type" disabled class="type-content-column">
-                      <el-option
-                        v-for="typeItem in executionTypeOptions"
-                        :key="typeItem.value"
-                        :label="typeItem.label"
-                        :value="typeItem.value"
-                      />
-                    </el-select>
-                    <el-input v-model="item.value" class="value-content-column" />
-                    <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
-                      ><CirclePlus @click="addIp(index)"
-                    /></el-icon>
-                    <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
-                      ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
-                    /></el-icon>
+          <el-collapse v-model="activeDrawerNames">
+            <el-collapse-item name="1">
+              <template #title>
+                <div class="execution-txt">运行参数配置</div>
+              </template>
+              <template #default>
+                <div class="execution-table">
+                  <div class="execution-header">
+                    <div class="name-column">名称</div>
+                    <div class="type-column">类型</div>
+                    <div class="value-column">默认值</div>
+                  </div>
+                  <div>
+                    <div
+                      class="execution-content-row"
+                      v-for="(item, index) in executionParams"
+                      :key="index"
+                    >
+                      <el-input v-model="item.name" class="name-content-column" />
+                      <el-select v-model="item.type" disabled class="type-content-column">
+                        <el-option
+                          v-for="typeItem in executionTypeOptions"
+                          :key="typeItem.value"
+                          :label="typeItem.label"
+                          :value="typeItem.value"
+                        />
+                      </el-select>
+                      <el-input v-model="item.value" class="value-content-column" />
+                      <el-icon
+                        style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
+                        ><CirclePlus @click="addIp(index)"
+                      /></el-icon>
+                      <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
+                        ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
+                      /></el-icon>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </template>
-          </el-collapse-item>
-        </el-collapse>
+              </template>
+            </el-collapse-item>
+          </el-collapse>
+        </div>
       </template>
       <template #footer>
         <div style="display: flex; justify-content: center">
@@ -434,10 +437,12 @@ const executionTypeOptions = ref([
 
 const pipelineDetailRef = ref(null);
 const pipelineDetailData = ref({}); // 流水线详情
+const drawerLoading = ref(false);
 
 // 执行流水线
 const executePipeline = rowData => {
   showDrawer.value = true;
+  drawerLoading.value = true;
 
   getPipelineDetailAxios(
     {},
@@ -447,10 +452,23 @@ const executePipeline = rowData => {
         pipelineId: rowData.pipeline_id,
       },
     },
-  ).then(res => {
-    pipelineDetailData.value = res.data || {};
-    branchLabelSubValue.value = res.data?.sources?.[0]?.params?.default_branch || '';
-  });
+  )
+    .then(res => {
+      pipelineDetailData.value = res.data || {};
+      branchLabelSubValue.value = res.data?.sources?.[0]?.params?.default_branch || '';
+      if (res.data?.variables?.length) {
+        executionParams.value = res.data.variables.map(item => {
+          return {
+            name: item.name,
+            type: 'string',
+            value: item.value,
+          };
+        });
+      }
+    })
+    .finally(() => {
+      drawerLoading.value = false;
+    });
 };
 
 const addIp = index => {
@@ -467,6 +485,8 @@ const subIp = index => {
 
 const closeDrawer = () => {
   showDrawer.value = false;
+  pipelineDetailData.value = {};
+  branchLabelSubValue.value = '';
   executionParams.value = [
     {
       name: '',
