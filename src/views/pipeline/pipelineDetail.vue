@@ -27,14 +27,18 @@
         <div class="header-subTitle flex-center">
           <div class="subTitle-item">
             <span>仓库和分支：</span>
-            <span>{{ extractRepoName(pipelineRowDetailData.latest_run?.build_params?.git_url) }}</span>
+            <span>{{
+              extractRepoName(pipelineRowDetailData.latest_run?.build_params?.git_url)
+            }}</span>
             <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" />
             <span>{{ pipelineRowDetailData.latest_run?.build_params?.target_branch }}</span>
             <el-divider direction="vertical" />
           </div>
           <div class="subTitle-item">
             <span>触发来源：</span>
-            <span>{{ getEventType(pipelineRowDetailData.latest_run?.build_params?.event_type) }}</span>
+            <span>{{
+              getEventType(pipelineRowDetailData.latest_run?.build_params?.event_type)
+            }}</span>
             <span class="ml-5">{{ pipelineRowDetailData.latest_run?.executor_name }}</span>
             <el-divider direction="vertical" />
           </div>
@@ -56,15 +60,15 @@
       </el-header>
       <el-main style="margin-top: -20px">
         <el-tabs v-model="activeName" type="card" class="pipeline-tab">
-          <el-tab-pane name="detail" label="流水线详情">
-            <detailTab
-              :pipelineRunIdDetail="pipelineRunIdDetail"
-              :stageList="stageList"
-            ></detailTab>
-          </el-tab-pane>
+          <el-tab-pane name="detail" label="流水线详情"> </el-tab-pane>
           <el-tab-pane name="history" label="执行历史">执行历史</el-tab-pane>
-          <el-tab-pane name="list" label="排队列表">排队列表</el-tab-pane>
+          <!-- <el-tab-pane name="queue" label="排队列表">排队列表</el-tab-pane> -->
         </el-tabs>
+        <detailTab
+          v-if="activeName === 'detail'"
+          :pipelineRunIdDetail="pipelineRunIdDetail"
+          :stageList="stageList"
+        ></detailTab>
       </el-main>
     </el-container>
   </div>
@@ -306,7 +310,7 @@ onMounted(() => {});
   }
 
   .el-tabs__nav {
-    // border: none;
+    border: none;
   }
 
   .el-tabs__item {
