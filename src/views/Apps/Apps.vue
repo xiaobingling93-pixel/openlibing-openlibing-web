@@ -4,7 +4,7 @@
       <div class="dir-change ow-flex-center">
         <div class="ow-flex-center" @click="openProjectBox">
           <span>
-            {{ project.projectName || project.productName || 'OpenAtom/openEuler' }}
+            {{ project.projectName || project.productName || '-' }}
           </span>
           <i
             style="font-size: 18px; padding-left: 4px; color: #999"
@@ -210,15 +210,21 @@ function getMenuStatus(menu) {
   return flag;
 }
 
-const getDefaultProject = () => {
-  getProjectSelectMemory({
-    params: {
-      scene: 'project',
-    },
-  }).then(res => {
-    projectInfo.setProjectInfo(res.data[0]);
-  });
-};
+const getDefaultProject = (() => {
+    getProjectSelectMemory({
+        params: {
+            scene: 'project'
+        }
+    }).then(res => {
+        const haveProject = !!res?.data?.[0];
+
+        if (haveProject) {
+            projectInfo.setProjectInfo(res.data[0]);
+        } else {
+            router.replace({ name: 'guest' });
+        }
+    })
+})
 
 const showProject = ref(false);
 const openProjectBox = () => {
