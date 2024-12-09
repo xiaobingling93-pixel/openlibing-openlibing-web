@@ -28,6 +28,7 @@ const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const Rule = () => import('../views/Rule/Rule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
+const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -40,6 +41,11 @@ const router = createRouter({
                     path: '',
                     name: 'login',
                     component: Login,
+                },
+                {
+                    path: 'guest',
+                    name: 'guest',
+                    component: LoginPermission,
                 },
                 {
                     path: '',
