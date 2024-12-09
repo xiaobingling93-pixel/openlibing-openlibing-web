@@ -182,34 +182,42 @@ function handleUserNameChange(userName) {
                         <p></p>
                     </div>
                     <div class="third-party">
-                        <div
-                            :class="{'border': currentLogType === 'gitee'}"
-                            @click="changeLogType('gitee')"
-                        >
-                            <img v-if="currentLogType === 'gitee'" src="@/assets/img/login/gitee-active.png" alt=""/>
-                            <img v-else src="@/assets/img/login/gitee.png" alt=""/>
-                        </div>
-                        <div
-                            :class="{'border': currentLogType === 'gitlib'}"
-                            @click="changeLogType('gitlib')"
-                        >
-                            <img v-if="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-active.png" alt=""/>
-                            <img v-else src="@/assets/img/login/gitlib.png" alt=""/>
-                        </div>
-                        <div
-                            :class="{'border': currentLogType === 'uniport'}"
-                            @click="changeLogType('uniport')"
-                        >
-                            <img v-if="currentLogType === 'uniport'" src="@/assets/img/login/uniport_active.png" alt=""/>
-                            <img v-else src="@/assets/img/login/uniport.png" alt=""/>
-                        </div>
-                        <div
-                            :class="{'border': currentLogType === 'u'}"
-                            @click="changeLogType('u')"
-                        >
-                            <img v-if="currentLogType === 'u'" src="@/assets/img/login/u_active.png" alt=""/>
-                            <img v-else src="@/assets/img/login/u.png" alt=""/>
-                        </div>
+                        <el-tooltip :hide-after="0" content="gitee" effect="dark" placement="top">
+                            <div
+                                :class="{'border': currentLogType === 'gitee'}"
+                                @click="changeLogType('gitee')"
+                            >
+                                <img v-if="currentLogType === 'gitee'" src="@/assets/img/login/gitee-active.png" alt=""/>
+                                <img v-else src="@/assets/img/login/gitee.png" alt=""/>
+                            </div>
+                        </el-tooltip>
+                        <el-tooltip :hide-after="0" content="gitcode" effect="dark" placement="top">
+                            <div
+                                :class="{'border': currentLogType === 'gitlib'}"
+                                @click="changeLogType('gitlib')"
+                            >
+                                <img v-if="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-active.png" alt=""/>
+                                <img v-else src="@/assets/img/login/gitlib.png" alt=""/>
+                            </div>
+                        </el-tooltip>
+                        <el-tooltip :hide-after="0" content="uniportal" effect="dark" placement="top">
+                            <div
+                                :class="{'border': currentLogType === 'uniport'}"
+                                @click="changeLogType('uniport')"
+                            >
+                                <img v-if="currentLogType === 'uniport'" src="@/assets/img/login/uniport_active.png" alt=""/>
+                                <img v-else src="@/assets/img/login/uniport.png" alt=""/>
+                            </div>
+                        </el-tooltip>
+                        <el-tooltip :hide-after="0" content="openubmc" effect="dark" placement="top">
+                            <div
+                                :class="{'border': currentLogType === 'u'}"
+                                @click="changeLogType('u')"
+                            >
+                                <img v-if="currentLogType === 'u'" src="@/assets/img/login/u_active.png" alt=""/>
+                                <img v-else src="@/assets/img/login/u.png" alt=""/>
+                            </div>
+                        </el-tooltip>
                     </div>
                     <div class="checkbox">
                         <div class="p-btn">
