@@ -75,10 +75,14 @@ const toggleIcon = (node => {
 const toggle = (node => {
     // 如果是产品线和产品，则获取子节点，如果是产品，则选中，全局设置，如果是项目层级，则选中，记忆选中版本及全局设置
     if (node.productlineName) {
+      if(node.productCount > 0) {
         node.expand = !node.expand;
         getChildNode(node);
-    } else if( node.productName ) {
+      }
+    } else if(node.productName) {
+      if(node.projectTotal > 0) {
         projectInfo.setProjectInfo(node);
+      }
     } else {
         addProjectSelectMemory({
             data: {

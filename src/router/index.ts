@@ -129,17 +129,17 @@ const router = createRouter({
                                     },
                                 },
                                 {
-                                    path: 'continuousIntegration',
-                                    name: 'continuousIntegration',
-                                    component: Develop,
-                                    meta: {
-                                      title: '持续集成',
-                                    },
-                                },
-                                {
                                     path: 'noPermission',
                                     name: 'noAppsPermission',
                                     component: NoPermission,
+                                },
+                                {
+                                    path: 'pipeline',
+                                    name: 'pipeline',
+                                    component: () => import('@/views/pipeline/pipeline.vue'),
+                                    meta: {
+                                      title: '流水线',
+                                    },
                                 },
                             ]
                         },

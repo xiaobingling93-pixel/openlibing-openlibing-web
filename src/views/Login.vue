@@ -92,7 +92,7 @@ async function bindEmail() {
 }
 
 function handleUserNameChange(userName) {
-  const res = /^[A-Za-z0-9_]{5,10}$/;
+  const res = /^[A-Za-z0-9_]{5,20}$/;
   if(res.test(userName)) {
     showErrorTip.value = false;
   } else {
@@ -115,17 +115,17 @@ function handleUserNameChange(userName) {
             <div class="loginCenter">
                 <div v-if="app.needEmail" class="email-c">
                     <div class="title-l">
-                        绑定华为邮箱
+                        绑定邮箱
                     </div>
                     <div class="title-s">
-                        首次登录需要绑定华为邮箱，请完成以下操作：
+                        首次登录需要绑定邮箱，请完成以下操作：
                     </div>
                     <div style="padding-bottom: 20px">
                         <el-input
                             size="large"
                             v-model="email"
                             style="width: 342px;"
-                            placeholder="请输入华为邮箱"
+                            placeholder="请输入邮箱"
                             :prefix-icon="Message"
                         />
                     </div>
@@ -138,7 +138,7 @@ function handleUserNameChange(userName) {
                             :prefix-icon="User"
                             @input="handleUserNameChange"
                         />
-                        <div v-if="showErrorTip" class="error-tip">请输入5-10位的大小写字母、数字、下划线</div>
+                        <div v-if="showErrorTip" class="error-tip">请输入5-20位的大小写字母、数字、下划线</div>
                     </div>
                     <div>
                         <el-input

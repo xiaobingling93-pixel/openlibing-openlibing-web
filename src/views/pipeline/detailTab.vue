@@ -1,0 +1,1042 @@
+<template>
+  <div class="detail-tab-container">
+    <div class="flow-sketch-content">
+      <div class="flow-source">
+        <div class="flow-source-header">
+          <div class="detail-source-header">
+            <div class="header-background completed">
+              <div class="start-tail completed"></div>
+              <div class="arrow-head completed">
+                <svg width="0" height="0">
+                  <defs>
+                    <clipPath id="arrow-head">
+                      <path
+                        d="M5.2,66H0V0H5.2A4,4,0,0,1,9,2.63L20,33,9,63.37A4,4,0,0,1,5.2,66Z"
+                      ></path>
+                    </clipPath>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+            <div class="source-header-content">
+              <div class="source-name">
+                <div class="source-name-txt">代码源</div>
+                <div class="source-number">1个代码源</div>
+              </div>
+              <i class="source-icon icon icon-right-o"></i>
+            </div>
+          </div>
+        </div>
+        <div class="flow-source-content-and-add">
+          <div class="flow-source-content">
+            <div v-for="item in pipelineRunIdDetail.sources" class="flow-source-item">
+              <div class="next-line"></div>
+              <div class="source-content">
+                <div class="source-title">
+                  <div class="source-icon">
+                    <div class="icon-codehub-tag60" />
+                  </div>
+                  <el-link class="title-name">{{ extractRepoName(item.params.git_url) }}</el-link>
+                </div>
+                <div class="source-branch">
+                  <img src="@/assets/images/pipeline/Branches.svg" style="width: 16px" /><el-link
+                    class="branch-name"
+                    >{{ item.params.build_params.target_branch }}</el-link
+                  >
+                </div>
+                <div class="source-alias"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="group-list">
+        <div v-for="(stageItem, index) in stageList" class="flow-stage">
+          <div class="flow-stage-header">
+            <div class="stage-header">
+              <div class="header-background" :class="getClassName(stageItem.status)">
+                <div class="arrow-tail" :class="getClassName(stageItem.status)">
+                  <svg width="0" height="0">
+                    <defs>
+                      <clipPath id="arrow-tail">
+                        <path d="M11,66H3a3,3,0,0,1-3-3L10.47,33,0,3A3,3,0,0,1,3,0h8Z"></path>
+                      </clipPath>
+                    </defs>
+                  </svg>
+                </div>
+                <div
+                  v-if="index < stageList.length - 1"
+                  class="arrow-head"
+                  :class="getClassName(stageItem.status)"
+                >
+                  <svg width="0" height="0">
+                    <defs>
+                      <clipPath id="arrow-head">
+                        <path
+                          d="M5.2,66H0V0H5.2A4,4,0,0,1,9,2.63L20,33,9,63.37A4,4,0,0,1,5.2,66Z"
+                        ></path>
+                      </clipPath>
+                    </defs>
+                  </svg>
+                </div>
+                <div v-else class="end-head" :class="getClassName(stageItem.status)"></div>
+              </div>
+              <div class="stage-content">
+                <div class="stage-title">
+                  <div class="stage-name" :class="getClassName(stageItem.status)">
+                    {{ stageItem.name }}
+                  </div>
+                </div>
+                <div class="header-detail" :class="getClassName(stageItem.status)">
+                  <span class="mr10">{{ getDetail(stageItem.status) }}</span>
+                  <span
+                    class="mr10"
+                    :class="{
+                      'show-time': !!convertSecondsToHMS(stageItem.start_time, stageItem.end_time),
+                    }"
+                    >{{ convertSecondsToHMS(stageItem.start_time, stageItem.end_time) }}</span
+                  >
+                </div>
+                <div class="stage-icon" :class="getClassName(stageItem.status)">
+                  <i
+                    v-if="stageItem.status === 'COMPLETED'"
+                    class="icon icon-right-o"
+                    :class="getClassName(stageItem.status)"
+                  ></i>
+                  <i
+                    v-else-if="stageItem.status === 'FAILED'"
+                    class="icon icon-error-o"
+                    :class="getClassName(stageItem.status)"
+                  ></i>
+                  <i
+                    v-else-if="stageItem.status === 'RUNNING'"
+                    class="icon icon-running-o icon-is-loading"
+                    :class="getClassName(stageItem.status)"
+                  ></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flow-stage-content">
+            <div class="flow-stage-driven">
+              <div class="flow-stage-driven-wrapper">
+                <div class="detail-driven-content" :class="getClassName(stageItem.status)">
+                  <div class="driven-content">
+                    <div class="dv-icon__container" :class="getClassName(stageItem.status)">
+                      <i
+                        class="icon icon-access-new"
+                        style="font-size: inherit; color: inherit"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flow-group-container">
+              <div class="flow-group no-background is-first-group">
+                <div class="flow-group-content">
+                  <div class="flow-job">
+                    <div class="flow-job-wrapper">
+                      <div class="before-arc"></div>
+                      <div class="line before-line-fill"></div>
+                      <div
+                        class="line before-line show-background"
+                        :class="getClassName(stageItem.status)"
+                      ></div>
+                      <div
+                        class="running-job-content is-last-job"
+                        :class="getClassName(stageItem.status)"
+                      >
+                        <div class="content content-circle show-time">
+                          <i
+                            v-if="stageItem.status === 'COMPLETED'"
+                            class="icon icon-right-o content-icon"
+                            :class="getClassName(stageItem.status)"
+                          ></i>
+                          <i
+                            v-else-if="stageItem.status === 'FAILED'"
+                            class="icon icon-error-o content-icon"
+                            :class="getClassName(stageItem.status)"
+                          ></i>
+                          <i
+                            v-else-if="stageItem.status === 'RUNNING'"
+                            class="icon icon-running-o icon-is-loading content-icon"
+                            :class="getClassName(stageItem.status)"
+                          ></i>
+                          <span class="content-title">{{ stageItem.name }}</span>
+                          <span
+                            v-if="!!convertSecondsToHMS(stageItem.start_time, stageItem.end_time)"
+                            class="job-time"
+                            >{{
+                              convertSecondsToHMS(stageItem.start_time, stageItem.end_time)
+                            }}</span
+                          >
+                        </div>
+                      </div>
+                      <div
+                        class="line after-line show-background"
+                        :class="getClassName(stageItem.status)"
+                      ></div>
+                      <div class="after-arc"></div>
+                      <div class="line after-line-fill"></div>
+                      <div class="line after-content-line show-background"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="end-stage">
+        <div class="end-icon">End</div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, toRefs, onMounted, computed, watch, onUnmounted } from 'vue';
+import dayjs from 'dayjs';
+
+const props = defineProps(['pipelineRunIdDetail', 'stageList']);
+const { pipelineRunIdDetail, stageList } = toRefs(props);
+
+// 获取仓库名
+const extractRepoName = (url = '') => {
+  const match = url.match(/\/([^/]+)\.git$/);
+  return match ? match[1] : '';
+};
+
+const getClassName = status => {
+  let name = '';
+  switch (status) {
+    case 'FAILED':
+      name = 'failed';
+      break;
+    case 'COMPLETED':
+      name = 'completed';
+      break;
+    case 'RUNNING':
+      name = 'running';
+      break;
+    case 'INIT':
+      name = 'init';
+      break;
+    default:
+      name = 'init';
+  }
+  return name;
+};
+
+const getDetail = status => {
+  let str = '';
+  switch (status) {
+    case 'FAILED':
+      str = '1个任务失败';
+      break;
+    case 'COMPLETED':
+      str = '1个任务成功';
+      break;
+    case 'RUNNING':
+      str = '1个任务正在运行';
+      break;
+    default:
+      str = '1个任务待运行';
+      break;
+  }
+  return str;
+};
+
+const convertSecondsToHMS = (start_Time, end_Time) => {
+  const startTime = dayjs(start_Time); // 开始时间
+  const endTime = dayjs(end_Time); // 结束时间
+  const durationInSeconds = endTime.diff(startTime, 'second');
+  // 计算小时、分钟和秒
+  const hours = Math.floor(durationInSeconds / 3600); // 1小时 = 3600秒
+  const minutes = Math.floor((durationInSeconds % 3600) / 60); // 余下秒数计算分钟
+  const seconds = durationInSeconds % 60; // 余下秒数
+
+  if (!!hours) {
+    return `${hours}h ${minutes}m ${seconds}s`;
+  } else if (!!minutes) {
+    return `${minutes}m ${seconds}s`;
+  } else if (!!seconds) {
+    return `${seconds}s`;
+  } else {
+    return '';
+  }
+};
+
+onMounted(() => {});
+</script>
+
+<style lang="less" scoped>
+.detail-tab-container {
+  background-color: #f6f6f8;
+  width: 100%;
+  height: calc(100vh - 210px);
+  overflow: scroll;
+
+  .flow-sketch-content {
+    padding: 12px 20px;
+    width: 100%;
+    min-height: 100%;
+    display: flex;
+
+    .flow-source {
+      width: 300px;
+
+      .flow-source-header {
+        font-size: 16px;
+        height: fit-content;
+
+        .detail-source-header {
+          width: 300px;
+          height: 66px;
+          position: relative;
+
+          overflow: hidden;
+
+          .header-background {
+            position: absolute;
+            top: 0;
+            left: 10px;
+            height: 66px;
+            // background-image: linear-gradient(90deg, #2a3c85, #2a3c85);
+            background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+            width: 271px;
+            opacity: 1;
+
+            .start-tail {
+              z-index: 999;
+              position: absolute;
+              top: 0px;
+              left: -10px;
+              width: 11px;
+              height: 66px;
+              //   background-image: linear-gradient(90deg, #2a3c85, #2a3c85);
+              background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+              border-radius: 8px 0 0 8px;
+
+              &.completed {
+                background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+              }
+            }
+
+            .arrow-head {
+              z-index: 1000;
+              position: absolute;
+              top: 0px;
+              right: -18px;
+              clip-path: url(#arrow-head);
+              width: 20px;
+              height: 66px;
+              //   background-image: linear-gradient(90deg, #2a3c85, #2a3c85);
+              background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+
+              &.completed {
+                background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+              }
+            }
+          }
+
+          .completed {
+            background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+          }
+
+          .source-header-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+
+            .source-name {
+              width: 225px;
+              height: 46px;
+              font-size: 16px;
+              line-height: 24px;
+              margin: 0 4px;
+              font-weight: 700;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+
+              .source-name-txt {
+                width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+              }
+
+              .source-number {
+                font-size: 12px;
+                color: #8a8e99;
+                font-weight: 400;
+              }
+            }
+
+            .source-icon {
+              position: absolute;
+              right: 25px;
+              top: -16px;
+              width: 86px;
+              height: 86px;
+              border-radius: 50%;
+              font-size: 86px;
+              color: #50d4ab;
+              z-index: 1;
+              opacity: 0.2;
+            }
+          }
+        }
+      }
+
+      .flow-source-content-and-add {
+        max-height: calc(100vh - 180px);
+        height: calc(100% - 68px);
+        overflow: scroll;
+        scrollbar-width: none;
+
+        .flow-source-content {
+          position: relative;
+          min-height: calc(100% - 12px);
+          margin-top: 12px;
+          padding-top: 8px;
+          padding-bottom: 8px;
+          padding-left: 30px;
+
+          &:before {
+            content: '';
+            position: absolute;
+            top: 0px;
+            left: 0;
+            width: calc(100% - 6px);
+            height: 100%;
+            background: linear-gradient(
+              180deg,
+              #eef0f5,
+              rgba(242, 242, 243, 0.51) 93%,
+              rgba(246, 246, 248, 0)
+            );
+            border-radius: 6px;
+          }
+
+          .flow-source-item {
+            width: 220px;
+            background: transparent;
+            margin: 20px 0 24px;
+            position: relative;
+
+            .next-line {
+              border-bottom: 3px solid rgb(80, 212, 171);
+              width: 50px;
+              position: absolute;
+              right: -50px;
+              top: 18px;
+            }
+
+            .source-content {
+              position: relative;
+              width: 100%;
+              height: 102px;
+              padding: 12px;
+              background: #ffffff;
+              border-radius: 6px;
+              box-shadow: 0 2px 6px 0 rgba(37, 43, 58, 0.12);
+
+              .source-title {
+                width: 100%;
+                height: 22px;
+                display: flex;
+                align-items: center;
+
+                .source-icon {
+                  overflow: hidden;
+                  float: left;
+                  width: 22px;
+                  height: 22px;
+                  display: block;
+                  line-height: 1;
+                  font-size: 16px;
+
+                  .icon-codehub-tag60 {
+                    background-image: url('@/assets/images/pipeline/devcloud.png');
+                    background-position: -276px -68px;
+                    background-size: 512px 487px;
+                    width: 60px;
+                    height: 60px;
+                    vertical-align: middle;
+                    transform: scale(0.5);
+                    transform-origin: -8px -8px;
+                  }
+                }
+
+                .title-name {
+                  line-height: 22px;
+                  font-size: 14px;
+                  font-weight: 700;
+                  //   width: calc(100% - 30px);
+                  white-space: nowrap;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  margin-left: 5px;
+                }
+              }
+
+              .source-branch {
+                position: relative;
+                margin-top: 8px;
+                line-height: 20px;
+                font-size: 12px;
+                color: #8a8e99;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: flex;
+                align-items: center;
+
+                > img {
+                  margin-left: 3px;
+                }
+
+                .branch-name {
+                  margin-left: 10px;
+                }
+              }
+
+              .source-alias {
+                position: relative;
+                margin-top: 8px;
+                line-height: 20px;
+                font-size: 12px;
+                color: #8a8e99;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .group-list {
+      min-height: 100%;
+      display: flex;
+      justify-content: center;
+
+      .flow-stage {
+        height: 100%;
+        width: 320px;
+
+        .flow-stage-header {
+          position: relative;
+
+          .stage-header {
+            height: 66px;
+            position: relative;
+
+            overflow: hidden;
+
+            .header-background {
+              width: 290px;
+              opacity: 1;
+              //   background-image: linear-gradient(90deg, #2a3c85, #2a3c85);
+              background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+              position: absolute;
+              top: 0;
+              left: 10px;
+              height: 66px;
+
+              &.completed,
+              &.completed .end-head,
+              &.completed .arrow-tail {
+                background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+              }
+
+              &.failed,
+              &.failed .end-head,
+              &.failed .arrow-tail,
+              &.failed .arrow-head {
+                background-image: linear-gradient(90deg, #f66f6a, #f66f6a);
+              }
+
+              &.init,
+              &.init .end-head,
+              &.init .arrow-tail,
+              &.init .arrow-head {
+                background-image: linear-gradient(90deg, #dfe1e6, #dfe1e6);
+              }
+
+              &.running,
+              &.running .end-head,
+              &.running .arrow-tail,
+              &.running .arrow-head {
+                background-image: linear-gradient(90deg, #7693f5, #7693f5);
+              }
+
+              .arrow-tail {
+                z-index: 999;
+                position: absolute;
+                top: 0px;
+                left: -10px;
+                clip-path: url(#arrow-tail);
+                width: 11px;
+                height: 66px;
+                background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+              }
+
+              .arrow-head {
+                z-index: 1000;
+                position: absolute;
+                top: 0px;
+                right: -18px;
+                clip-path: url(#arrow-head);
+                width: 20px;
+                height: 66px;
+                // background-image: linear-gradient(90deg, #2a3c85, #2a3c85);
+                background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+              }
+
+              .end-head {
+                z-index: 1000;
+                position: absolute;
+                top: 0px;
+                right: -19px;
+                width: 20px;
+                height: 66px;
+                background-image: linear-gradient(90deg, #acf2dc, #acf2dc);
+                border-radius: 0 6px 6px 0;
+              }
+            }
+
+            .stage-content {
+              width: 100%;
+              position: absolute;
+              top: 0;
+              left: 0;
+              padding: 6px 20px;
+              z-index: 9;
+
+              .stage-title {
+                height: 32px;
+                line-height: 32px;
+                font-size: 18px;
+                font-weight: bold;
+
+                .stage-name {
+                  float: left;
+                  font-size: 16px;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  white-space: nowrap;
+                  width: 240px;
+
+                  &.failed,
+                  &.running {
+                    color: #ffffff;
+                  }
+                }
+              }
+
+              .header-detail {
+                font-size: 14px;
+                height: 22px;
+                font-size: 12px;
+                line-height: 16px;
+                color: #8a8e99;
+
+                &.failed,
+                &.running {
+                  color: #ffffff;
+                }
+
+                .mr10 {
+                  margin-right: 10px;
+                }
+
+                .show-time {
+                  position: relative;
+                  margin-left: 10px;
+
+                  &::before {
+                    content: '|';
+                    position: absolute;
+                    left: -10px;
+                  }
+                }
+              }
+
+              .stage-icon {
+                position: absolute;
+                right: 25px;
+                top: -16px;
+                width: 86px;
+                height: 86px;
+                border-radius: 50%;
+                font-size: 86px;
+                z-index: 1;
+
+                & > i {
+                  position: absolute;
+                  top: 0;
+                  left: 0;
+                  width: 86px;
+                  height: 86px;
+                  border-radius: 50%;
+                  text-align: center;
+                  font-size: 86px;
+
+                  &.completed {
+                    color: #50d4ab;
+                    opacity: 0.3;
+                  }
+
+                  &.failed {
+                    color: #ffffff;
+                    opacity: 0.3;
+                  }
+
+                  &.running {
+                    position: absolute;
+                    top: 38px;
+                    left: 60px;
+                    width: 20px;
+                    height: 20px;
+                    font-size: 20px;
+                    background: transparent;
+                    color: #beccfa;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        .flow-stage-content {
+          position: relative;
+          height: calc(100% - 86px);
+          margin-top: 20px;
+          display: flex;
+
+          &:before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 6px;
+            width: calc(100% - 12px);
+            height: calc(100% + 6px);
+            background: linear-gradient(
+              180deg,
+              #eef0f5,
+              rgba(242, 242, 243, 0.51) 93%,
+              rgba(246, 246, 248, 0)
+            );
+            border-radius: 6px;
+          }
+
+          .flow-stage-driven {
+            position: absolute;
+            z-index: 150;
+            top: 23px;
+            left: -17px;
+            width: 34px;
+            height: 34px;
+
+            .flow-stage-driven-wrapper {
+              width: fit-content;
+              height: fit-content;
+              position: relative;
+              z-index: 1;
+
+              .detail-driven-content {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background: transparent;
+                color: #252b3a;
+                border-radius: 50%;
+                width: 34px;
+                height: 34px;
+                position: relative;
+                z-index: 1;
+                border: 3px solid transparent;
+
+                .driven-content {
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  width: 28px;
+                  height: 28px;
+                  border-radius: 50%;
+                  position: relative;
+                  background: #ffffff;
+                  color: #252b3a;
+                  box-shadow: 0 2px 6px 0 rgba(37, 43, 58, 0.12);
+
+                  .dv-icon__container {
+                    display: inline-flex;
+                    align-items: center;
+                    line-height: 1;
+                    font-size: 16px;
+                  }
+                }
+              }
+
+              .completed {
+                border-color: #50d4ab;
+                color: #50d4ab;
+              }
+            }
+          }
+
+          .flow-group-container {
+            position: relative;
+            overflow: auto;
+            padding-top: 3px;
+            scrollbar-width: none;
+            max-height: calc(-325px + 100vh);
+
+            width: 100%;
+
+            .flow-group {
+              padding: 16px 0;
+              position: relative;
+              display: flex;
+              align-items: center;
+              z-index: 120;
+
+              &.no-background {
+                padding: 8px 0;
+              }
+
+              &.is-first-group {
+                padding-top: 16px;
+              }
+
+              .flow-group-content {
+                display: flex;
+                align-items: center;
+                flex-flow: column;
+                position: relative;
+                z-index: 2;
+
+                .flow-job {
+                  background: transparent;
+                  width: fit-content;
+
+                  .flow-job-wrapper {
+                    position: relative;
+
+                    .line {
+                      position: absolute;
+                      height: 0;
+                      border: none;
+                      border-bottom: 3px solid #575d6c;
+                      top: 23px;
+                    }
+
+                    .before-line {
+                      border-left: none;
+                      border-top: none;
+                      width: 50px;
+                      border-radius: 0;
+                      left: 0px;
+                      top: 19px;
+                      border-bottom: 3px solid #575d6c;
+                      border-color: #adb0b8;
+                      height: 0px;
+
+                      &.completed {
+                        border-color: rgb(80, 212, 171);
+                      }
+
+                      &.failed {
+                        border-color: rgb(246, 111, 106);
+                      }
+
+                      &.running {
+                        border-color: #5e7ce0;
+                      }
+                    }
+
+                    .after-line {
+                      width: 50px;
+                      border-left: 3px solid #575d6c;
+                      border-color: #adb0b8;
+                      height: 0px;
+                      right: 0px;
+                      top: 19px;
+
+                      &.completed {
+                        border-color: rgb(80, 212, 171);
+                      }
+
+                      &.failed {
+                        border-color: rgb(246, 111, 106);
+                      }
+
+                      &.running {
+                        border-color: #5e7ce0;
+                      }
+                    }
+
+                    .running-job-content {
+                      display: flex;
+                      align-items: center;
+                      background: transparent;
+                      margin: 0 50px 16px;
+                      position: relative;
+                      z-index: 1;
+
+                      &.is-last-job {
+                        margin-bottom: 0;
+                      }
+
+                      .content {
+                        width: 220px;
+                        height: 42px;
+                        background: #ffffff;
+                        border-radius: 6px;
+                        display: flex;
+                        align-items: center;
+                        padding: 10px 8px 10px 14px;
+                        border: 1px solid #f2f5fc;
+                        cursor: pointer;
+                        box-shadow: 0 2px 4px #2a3c8514;
+
+                        .content-icon {
+                          font-size: 16px;
+                          width: 16px;
+                          height: 16px;
+                          line-height: 16px;
+                          border-radius: 50%;
+                          flex-shrink: 0;
+                        }
+
+                        .content-title {
+                          display: block;
+                          margin: 0 4px 0 8px;
+                          width: 170px;
+                          white-space: nowrap;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                          font-size: 12px;
+                          font-weight: normal;
+                        }
+
+                        .job-time {
+                          line-height: 20px;
+                          width: 60px;
+                          text-align: right;
+                          white-space: nowrap;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                          font-size: 12px;
+                          color: #8a8e99;
+                          flex-shrink: 0;
+                        }
+                      }
+
+                      &.completed .content-circle::before,
+                      &.completed .content-circle::after {
+                        background: #50d4ab;
+                      }
+
+                      &.failed .content-circle::before,
+                      &.failed .content-circle::after {
+                        background: rgb(246, 111, 106);
+                      }
+
+                      &.running .content-circle::before,
+                      &.running .content-circle::after {
+                        background: #5e7ce0;
+                      }
+
+                      .content-circle::before {
+                        content: '';
+                        width: 16px;
+                        height: 16px;
+                        background: #575d6c;
+                        border: 4px solid #ffffff;
+                        border-radius: 50%;
+                        position: absolute;
+                        top: 13px;
+                        left: -8px;
+                      }
+
+                      .content-circle::after {
+                        content: '';
+                        width: 16px;
+                        height: 16px;
+                        background: #575d6c;
+                        border: 4px solid #ffffff;
+                        border-radius: 50%;
+                        position: absolute;
+                        top: 13px;
+                        right: -8px;
+                      }
+
+                      &.completed .content-icon {
+                        color: #50d4ab;
+                      }
+
+                      &.failed .content-icon {
+                        color: rgb(246, 111, 106);
+                      }
+
+                      &.running .content-icon {
+                        color: #5e7ce0;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .end-stage {
+      position: relative;
+      height: 100%;
+      width: 0px;
+      z-index: 200;
+
+      .end-icon {
+        position: absolute;
+        color: #8a8e99;
+        top: 111px;
+        left: -15px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 30px;
+        font-size: 12px;
+        background: #ffffff;
+        box-shadow: 0 2px 6px 0 rgba(37, 43, 58, 0.12);
+      }
+    }
+  }
+}
+
+.icon-is-loading {
+  animation: rotateInfinite 2s linear infinite; /* 无限旋转 */
+}
+
+@keyframes rotateInfinite {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+</style>

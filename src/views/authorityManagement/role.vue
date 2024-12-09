@@ -191,6 +191,7 @@ export default {
         { label: '平台', value: 'system' },
         { label: '产品', value: 'product' },
         { label: '项目', value: 'project' },
+        { label: '仓库', value: 'repo' },
       ]
     }
   },
