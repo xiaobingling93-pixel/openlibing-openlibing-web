@@ -68,8 +68,13 @@ export const menuList = [
     children: [
       {
         label: '持续集成',
-        name: 'continuousIntegration',
-        imgUrl: continuouslyBuilding,
+        children: [
+          {
+            label: '流水线',
+            name: 'pipeline',
+            imgUrl: continuouslyBuilding,
+          }
+        ]
       }
     ]
   }

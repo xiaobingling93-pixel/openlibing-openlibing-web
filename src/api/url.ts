@@ -3,6 +3,7 @@ const USER = GATEWAY + '/user';
 const FRAME_WORK = GATEWAY + '/openlibing-framework';
 const SCA = GATEWAY + '/openlibing-sca';
 const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
+const CICD = GATEWAY + '/openlibing-cicd'
 
 export const OPENLIBING_TOKEN = GATEWAY + '/query/valid/token';
 export const LOGOUT = GATEWAY + '/logout';
@@ -14,9 +15,9 @@ export const SCAN_ISSUE = SCA + '/open/person/scanonlytry/query';
 export const CHECK_APP_STATUS = USER + '/check-account-bind';
 export const SEND_EMAIL_CODE = USER + '/enter-identity';
 export const CHECK_EMAIL_CODE = USER + '/check-verification-code';
+
 export const GET_USER_INFOR = FRAME_WORK + '/user/get-user-permission';
 export const JUDGE_ACCOUNT_IS_VISITOR = FRAME_WORK + '/user/judge-account-visitor';
-
 export const GET_PRODUCT_LINE = FRAME_WORK + '/manage/product/query-product-line';
 export const ADD_PRODUCT_LINE = FRAME_WORK + '/manage/product/add-product-line';
 export const INVALID_PRODUCT_LINE = FRAME_WORK + '/manage/product/invalid-product-line';
@@ -85,3 +86,10 @@ export const UNBIND_ACCOUNT = FRAME_WORK + `/user/unbind-identity`;
 export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';
 export const GET_FULL_TASK_RESULT_HISTORY = CODE_CHECK + '/FullTask/getFullTaskResultHistory';
+
+export const PIPELINE_RUN = CICD + `/project/{projectId}/pipeline/run`;
+export const PIPELINE_STOP = CICD + `/project/{projectId}/pipeline/stop`;
+export const PIPELINE_DETAIL = CICD + `/project/{projectId}/pipeline/detail`;
+export const PIPELINE_LIST = CICD + `/project/{projectId}/pipeline/list`;
+export const PIPELINE_RUN_LIST = CICD + `/project/{projectId}/pipeline/pipeline-run/list`;
+export const PIPELINE_LOGS = CICD + `/project/{projectId}/pipeline/logs`;

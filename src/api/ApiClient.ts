@@ -68,7 +68,7 @@ export default class ApiClient {
                             ElMessage.error(data?.msg || '未知错误');
                         }
 
-                        if (data?.code && data?.code !== 200) {
+                        if (data?.code && data?.code !== 200 && data?.code && data?.code !== 403) {
                             return Promise.reject(data?.msg || '未知错误');
                         }
 
