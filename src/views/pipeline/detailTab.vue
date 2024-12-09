@@ -1,7 +1,7 @@
 <template>
-  <div class="detail-tab-container">
+  <div class="detail-tab-container" v-loading="contentLoading">
     <div class="flow-sketch-content">
-      <div class="flow-source">
+      <div class="flow-source" v-if="!contentLoading">
         <div class="flow-source-header">
           <div class="detail-source-header">
             <div class="header-background completed">
@@ -193,7 +193,11 @@
         <div class="end-icon">End</div>
       </div>
     </div>
-    <jobDrawer :jobData="currentJobData" :pipelineRunIdDetail="pipelineRunIdDetail" ref="jobDrawerRef"></jobDrawer>
+    <jobDrawer
+      :jobData="currentJobData"
+      :pipelineRunIdDetail="pipelineRunIdDetail"
+      ref="jobDrawerRef"
+    ></jobDrawer>
   </div>
 </template>
 
@@ -201,9 +205,101 @@
 import { ref, toRefs, onMounted, computed, watch, onUnmounted } from 'vue';
 import dayjs from 'dayjs';
 import jobDrawer from './jobDrawer.vue';
+import { getPipelineRunDetail } from '@/api/api';
+import { useAppStore } from '@/stores/app';
+import { ElMessage } from 'element-plus';
 
-const props = defineProps(['pipelineRunIdDetail', 'stageList']);
-const { pipelineRunIdDetail, stageList } = toRefs(props);
+const app = useAppStore();
+const props = defineProps(['pipelineId', 'pipelineRunId']);
+const { pipelineId, pipelineRunId } = toRefs(props);
+
+const pipelineRunIdDetail = ref({});
+const contentLoading = ref(false);
+
+const getPipelineRunDetailData = () => {
+  getPipelineRunDetail(
+    {
+      params: {
+        pipelineId: pipelineId.value,
+        pipelineRunId: pipelineRunId.value,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  )
+    .then(res => {
+      if (res.code === 200) {
+        pipelineRunIdDetail.value = res.data;
+      } else {
+        ElMessage.error(res.msg || '未知错误');
+      }
+    })
+    .finally(() => {
+      contentLoading.value = false;
+    });
+};
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      contentLoading.value = true;
+      getPipelineRunDetailData();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+// TODO
+const stageList = computed(() => {
+  let tempStageList = [];
+  pipelineRunIdDetail.value?.stages?.forEach(item => {
+    item.jobs.forEach(item2 => {
+      tempStageList.push(item2);
+    });
+  });
+  return tempStageList;
+});
+
+let intervalId = null; // 保存轮询的 ID
+
+// 开始轮询
+const startPolling = () => {
+  if (intervalId) return; // 防止重复启动轮询
+  intervalId = setInterval(getPipelineRunDetailData, 5000);
+};
+
+// 停止轮询
+const stopPolling = () => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+};
+
+// 在组件销毁时清理轮询
+onUnmounted(() => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+});
+
+watch(stageList, () => {
+  let flag = false;
+  stageList.value.forEach(item => {
+    if (item.status === 'RUNNING') {
+      flag = true;
+    }
+  });
+
+  flag ? startPolling() : stopPolling();
+});
 
 // 获取仓库名
 const extractRepoName = (url = '') => {
@@ -864,11 +960,11 @@ onMounted(() => {});
                       height: 0px;
 
                       &.completed {
-                        border-color: rgb(80, 212, 171);
+                        border-color: #50d4ab;
                       }
 
                       &.failed {
-                        border-color: rgb(246, 111, 106);
+                        border-color: #f66f6a;
                       }
 
                       &.running {
@@ -885,11 +981,11 @@ onMounted(() => {});
                       top: 19px;
 
                       &.completed {
-                        border-color: rgb(80, 212, 171);
+                        border-color: #50d4ab;
                       }
 
                       &.failed {
-                        border-color: rgb(246, 111, 106);
+                        border-color: #f66f6a;
                       }
 
                       &.running {
