@@ -27,21 +27,25 @@
         <div class="header-subTitle flex-center">
           <div class="subTitle-item">
             <span>仓库和分支：</span>
-            <span>{{ extractRepoName(pipelineDetailData.latest_run?.build_params?.git_url) }}</span>
+            <span>{{
+              extractRepoName(pipelineRowDetailData.latest_run?.build_params?.git_url)
+            }}</span>
             <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" />
-            <span>{{ pipelineDetailData.latest_run?.build_params?.target_branch }}</span>
+            <span>{{ pipelineRowDetailData.latest_run?.build_params?.target_branch }}</span>
             <el-divider direction="vertical" />
           </div>
           <div class="subTitle-item">
             <span>触发来源：</span>
-            <span>{{ getEventType(pipelineDetailData.latest_run?.build_params?.event_type) }}</span>
-            <span class="ml-5">{{ pipelineDetailData.latest_run?.executor_name }}</span>
+            <span>{{
+              getEventType(pipelineRowDetailData.latest_run?.build_params?.event_type)
+            }}</span>
+            <span class="ml-5">{{ pipelineRowDetailData.latest_run?.executor_name }}</span>
             <el-divider direction="vertical" />
           </div>
           <div class="subTitle-item">
             <span>开始时间：</span>
             <span>{{
-              dayjs(pipelineDetailData.latest_run?.start_time).format('YYYY-MM-DD HH:mm:ss')
+              dayjs(pipelineRowDetailData.latest_run?.start_time).format('YYYY-MM-DD HH:mm:ss')
             }}</span>
             <el-divider direction="vertical" />
           </div>
@@ -56,12 +60,15 @@
       </el-header>
       <el-main style="margin-top: -20px">
         <el-tabs v-model="activeName" type="card" class="pipeline-tab">
-          <el-tab-pane name="detail" label="流水线详情">
-            <detailTab :pipelineRunIdDetail="pipelineRunIdDetail" :stageList="stageList"></detailTab>
-          </el-tab-pane>
+          <el-tab-pane name="detail" label="流水线详情"> </el-tab-pane>
           <el-tab-pane name="history" label="执行历史">执行历史</el-tab-pane>
-          <el-tab-pane name="list" label="排队列表">排队列表</el-tab-pane>
+          <!-- <el-tab-pane name="queue" label="排队列表">排队列表</el-tab-pane> -->
         </el-tabs>
+        <detailTab
+          v-if="activeName === 'detail'"
+          :pipelineRunIdDetail="pipelineRunIdDetail"
+          :stageList="stageList"
+        ></detailTab>
       </el-main>
     </el-container>
   </div>
@@ -72,11 +79,13 @@ import { ref, toRefs, onMounted, watch, computed, onUnmounted } from 'vue';
 import { Back } from '@element-plus/icons-vue';
 import detailTab from './detailTab.vue';
 import dayjs from 'dayjs';
-import { getPipelineDetail } from '@/api/api';
+import { getPipelineRunDetail } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import { useAppStore } from '@/stores/app';
 
-const props = defineProps(['pipelineDetailData']);
-const { pipelineDetailData } = toRefs(props);
+const app = useAppStore();
+const props = defineProps(['pipelineRowDetailData']);
+const { pipelineRowDetailData } = toRefs(props);
 const emits = defineEmits(['returnPipeline']);
 
 const returnPipeline = () => {
@@ -139,26 +148,30 @@ const getEventType = type => {
 const contentLoading = ref(false);
 const pipelineRunIdDetail = ref({});
 
-const getPipelineDetailData = () => {
-  getPipelineDetail(
+const getPipelineRunDetailData = () => {
+  getPipelineRunDetail(
     {
       params: {
-        pipelineRunId: pipelineDetailData.value.latest_run.pipeline_run_id,
+        pipelineId: pipelineRowDetailData.value.pipeline_id,
+        pipelineRunId: pipelineRowDetailData.value.latest_run.pipeline_run_id,
       },
     },
     {
       restfulParams: {
-        projectId: '123',
+        projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
-    if (res.code === 200) {
-      pipelineRunIdDetail.value = res.data;
-    } else {
-      ElMessage.error(res.msg || '未知错误');
-    }
-    contentLoading.value = false;
-  });
+  )
+    .then(res => {
+      if (res.code === 200) {
+        pipelineRunIdDetail.value = res.data;
+      } else {
+        ElMessage.error(res.msg || '未知错误');
+      }
+    })
+    .finally(() => {
+      contentLoading.value = false;
+    });
 };
 
 let intervalId = null; // 保存轮询的 ID
@@ -166,7 +179,7 @@ let intervalId = null; // 保存轮询的 ID
 // 开始轮询
 const startPolling = () => {
   if (intervalId) return; // 防止重复启动轮询
-  intervalId = setInterval(getPipelineDetailData, 5000);
+  intervalId = setInterval(getPipelineRunDetailData, 5000);
 };
 
 // 停止轮询
@@ -209,10 +222,20 @@ onUnmounted(() => {
 
 const activeName = ref('detail');
 
-onMounted(() => {
-  contentLoading.value = true;
-  getPipelineDetailData();
-});
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      contentLoading.value = true;
+      getPipelineRunDetailData();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+onMounted(() => {});
 </script>
 
 <style lang="less" scoped>
@@ -282,16 +305,16 @@ onMounted(() => {
 
 :deep(.pipeline-tab) {
   .el-tabs__header {
-    // border: none;
+    border: none;
     margin: 0;
   }
 
   .el-tabs__nav {
-    // border: none;
+    border: none;
   }
 
   .el-tabs__item {
-    // border: none;
+    border: none;
   }
 
   .is-active {

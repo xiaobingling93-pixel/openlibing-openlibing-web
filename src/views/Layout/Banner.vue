@@ -7,9 +7,13 @@
                 <img src="@/assets/images/home/workbench.png" alt="">
                 <span class="txt">工作台</span>
             </div> -->
-            <div :class="{ active: isAppsName }" class="menu-hover" @click="go('apps')">
+            <div :class="{ active: isActive('apps') }" class="menu-hover" @click="go('apps')">
                 <img src="@/assets/images/home/digitization.png" alt="">
                 <span class="txt">数字化作业</span>
+            </div>
+            <div :class="{ active: isActive('digitalOperation') }" class="menu-hover" @click="go('digitalOperation')">
+                <img src="@/assets/images/home/digitization.png" alt="">
+                <span class="txt">数字化运营</span>
             </div>
         </div>
         <div class="r ow-flex-center">
@@ -72,19 +76,19 @@ import { Search } from '@element-plus/icons-vue'
 import { goLogout } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import managerCenter from '@/assets/images/home/managerCenter.png';
-import userManagement from '@/assets/images/home/userManagement.png';
 import personalCenter from '@/assets/images/home/personalCenter.png';
 
 const router = useRouter();
 const route = useRoute();
 const currentRole = ref('开发');
 const routeName = computed(() => route.name);
-const isAppsName = computed(() => route.matched.find(i => i.name === 'apps'));
+const isActive = (name) => {
+  return route.matched.find(i => i.name === name);
+}
 const searchValue = ref('');
 const app = useAppStore();
 const managementConfigList = ref([
   { label: '管理中心', name: 'manageCenter', auth: 'manage_config', imgSrc: managerCenter },
-  { label: '成员管理', name: 'userSideManagement', auth: 'project_user_manage', imgSrc: userManagement },
   { label: '个人中心', name: 'userInfo', auth: '', imgSrc: personalCenter },
 ]);
 

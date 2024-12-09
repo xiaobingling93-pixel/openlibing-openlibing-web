@@ -23,7 +23,6 @@ const Project = () => import('../views/Project/index.vue');
 const UserManagement = () => import('../views/authorityManagement/user.vue');
 const RoleManagement = () => import('../views/authorityManagement/role.vue');
 const MenuManagement = () => import('../views/authorityManagement/menu.vue');
-const UserSideManagement = () => import('../views/authorityManagement/userSideManagement.vue');
 const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const Rule = () => import('../views/Rule/Rule.vue');
@@ -144,6 +143,35 @@ const router = createRouter({
                             ]
                         },
                         {
+                          path: 'digitalOperation',
+                          name: 'digitalOperation',
+                          component: Apps,
+                          redirect: '/digitalOperation/integrationEfficiency',
+                          children: [
+                              {
+                                  path: 'integrationEfficiency',
+                                  name: 'integrationEfficiency',
+                                  component: () => import('@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue'),
+                                  meta: {
+                                    title: '持续集成效率',
+                                  },
+                              },
+                              // {
+                              //     path: 'buildEfficiency',
+                              //     name: 'buildEfficiency',
+                              //     component: () => import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue'),
+                              //     meta: {
+                              //       title: '构建效率',
+                              //     },
+                              // },
+                              {
+                                  path: 'noPermission',
+                                  name: 'noAppsPermission',
+                                  component: NoPermission,
+                              },
+                          ]
+                      },
+                        {
                             path: 'manageCenter',
                             name: 'manageCenter',
                             component: ManageCenter,
@@ -223,14 +251,6 @@ const router = createRouter({
                                     component: () => import('@/views/manageCenter/log/operationLog.vue'),
                                 },
                             ]
-                        },
-                        {
-                            path: 'userSideManagement',
-                            name: 'userSideManagement',
-                            component: UserSideManagement,
-                            meta: {
-                                auth: 'project_user_manage',
-                            },
                         },
                         {
                             path: 'userInfo',

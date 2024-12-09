@@ -122,19 +122,25 @@
               <div v-else>--</div>
             </div>
             <div v-else-if="columnItem.prop === 'operate'">
-              <el-tooltip class="box-item" effect="dark" content="执行" placement="top">
-                <el-icon class="operate-icon" size="24" @click="executePipeline(row)"
-                  ><VideoPlay
-                /></el-icon>
-              </el-tooltip>
-              <el-tooltip class="box-item" effect="dark" content="停止" placement="top">
+              <el-tooltip
+                v-if="row.latest_run.status === 'RUNNING'"
+                class="box-item"
+                effect="dark"
+                content="停止"
+                placement="top"
+              >
                 <el-icon class="operate-icon" size="24" @click="stopPipeline(row)"
                   ><VideoPause
                 /></el-icon>
               </el-tooltip>
-              <el-tooltip class="box-item" effect="dark" content="更多操作" placement="top">
-                <el-icon class="operate-icon" size="24"><MoreFilled /></el-icon>
+              <el-tooltip v-else class="box-item" effect="dark" content="执行" placement="top">
+                <el-icon class="operate-icon" size="24" @click="executePipeline(row)"
+                  ><VideoPlay
+                /></el-icon>
               </el-tooltip>
+              <!-- <el-tooltip class="box-item" effect="dark" content="更多操作" placement="top">
+                <el-icon class="operate-icon" size="24"><MoreFilled /></el-icon>
+              </el-tooltip> -->
             </div>
           </template>
         </el-table-column>
@@ -155,107 +161,87 @@
     </div>
     <pipelineDetail
       v-else
-      :pipelineDetailData="pipelineDetailData"
+      ref="pipelineDetailRef"
+      :pipelineRowDetailData="pipelineRowDetailData"
       @returnPipeline="returnPipeline"
     ></pipelineDetail>
-    <el-drawer v-model="showDrawer" size="30%" destroy-on-close>
+    <el-drawer v-model="showDrawer" size="600px" destroy-on-close @close="closeDrawer">
       <template #header>
         <div class="execute-config-title">执行配置</div>
       </template>
       <template #default>
-        <div class="source-setting">
-          <div class="source-txt">代码源</div>
-          <div class="source-code-table">
-            <div class="source-header">
-              <div class="repo-column">仓库</div>
-              <div class="branch-label-column">分支/标签</div>
-            </div>
-            <div>
-              <div class="source-content-row">
-                <div class="repository-form repo-column">
-                  <div class="repository-txt">
-                    {{
-                      extractRepoName(executePipelineDrawerData?.latest_run.build_params?.git_url)
-                    }}
-                  </div>
-                </div>
-                <div class="branch-label-column repository-form">
-                  <el-select v-model="branchLabelValue" disabled style="width: 120px">
-                    <el-option
-                      v-for="item in branchLabelOptions"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
-                  </el-select>
-                  <el-select v-model="branchLabelSubValue" disabled style="margin-left: 20px">
-                    <el-option
-                      v-for="item in branchLabelSubOptions"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
-                  </el-select>
-                </div>
+        <div v-loading="drawerLoading">
+          <div class="source-setting">
+            <div class="source-txt">代码源</div>
+            <div class="source-code-table">
+              <div class="source-header">
+                <div class="repo-column">仓库</div>
+                <div class="branch-label-column">分支/标签</div>
               </div>
-              <div class="source-content-row">
-                <div class="repository-form repo-column">
-                  <div class="repository-txt">代码仓类型</div>
-                </div>
-                <div class="branch-label-column repository-form">
-                  <el-select v-model="gitTypeValue">
-                    <el-option
-                      v-for="item in gitTypeValueOptions"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
-                  </el-select>
+              <div>
+                <div class="source-content-row">
+                  <div class="repository-form repo-column">
+                    <div class="repository-txt">
+                      {{ pipelineDetailData?.sources?.[0]?.params?.repo_name }}
+                    </div>
+                  </div>
+                  <div class="branch-label-column repository-form">
+                    <el-select v-model="branchLabelValue" disabled style="width: 120px">
+                      <el-option
+                        v-for="item in branchLabelOptions"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"
+                      />
+                    </el-select>
+                    <el-input v-model="branchLabelSubValue" style="margin-left: 20px"></el-input>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-        <el-collapse v-model="activeDrawerNames">
-          <el-collapse-item name="1">
-            <template #title>
-              <div class="execution-txt">运行参数配置</div>
-            </template>
-            <template #default>
-              <div class="execution-table">
-                <div class="execution-header">
-                  <div class="name-column">名称</div>
-                  <div class="type-column">类型</div>
-                  <div class="value-column">默认值</div>
-                </div>
-                <div>
-                  <div
-                    class="execution-content-row"
-                    v-for="(item, index) in executionParams"
-                    :key="index"
-                  >
-                    <el-input v-model="item.name" class="name-content-column" />
-                    <el-select v-model="item.type" disabled class="type-content-column">
-                      <el-option
-                        v-for="typeItem in executionTypeOptions"
-                        :key="typeItem.value"
-                        :label="typeItem.label"
-                        :value="typeItem.value"
-                      />
-                    </el-select>
-                    <el-input v-model="item.value" class="value-content-column" />
-                    <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
-                      ><CirclePlus @click="addIp(index)"
-                    /></el-icon>
-                    <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
-                      ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
-                    /></el-icon>
+          <el-collapse v-model="activeDrawerNames">
+            <el-collapse-item name="1">
+              <template #title>
+                <div class="execution-txt">运行参数配置</div>
+              </template>
+              <template #default>
+                <div class="execution-table">
+                  <div class="execution-header">
+                    <div class="name-column">名称</div>
+                    <div class="type-column">类型</div>
+                    <div class="value-column">默认值</div>
+                  </div>
+                  <div>
+                    <div
+                      class="execution-content-row"
+                      v-for="(item, index) in executionParams"
+                      :key="index"
+                    >
+                      <el-input v-model="item.name" class="name-content-column" />
+                      <el-select v-model="item.type" disabled class="type-content-column">
+                        <el-option
+                          v-for="typeItem in executionTypeOptions"
+                          :key="typeItem.value"
+                          :label="typeItem.label"
+                          :value="typeItem.value"
+                        />
+                      </el-select>
+                      <el-input v-model="item.value" class="value-content-column" />
+                      <el-icon
+                        style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
+                        ><CirclePlus @click="addIp(index)"
+                      /></el-icon>
+                      <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
+                        ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
+                      /></el-icon>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </template>
-          </el-collapse-item>
-        </el-collapse>
+              </template>
+            </el-collapse-item>
+          </el-collapse>
+        </div>
       </template>
       <template #footer>
         <div style="display: flex; justify-content: center">
@@ -280,10 +266,17 @@ import {
   CirclePlus,
   Remove,
 } from '@element-plus/icons-vue';
-import { getPipelineList, postPipelineRun, postPipelineStop } from '@/api/api';
+import {
+  getPipelineList,
+  postPipelineRun,
+  postPipelineStop,
+  getPipelineDetailAxios,
+} from '@/api/api';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
+import { useAppStore } from '@/stores/app';
 
+const app = useAppStore();
 // 获取仓库名
 const extractRepoName = (url = '') => {
   const match = url.match(/\/([^/]+)\.git$/);
@@ -328,16 +321,22 @@ const getPipelineListData = () => {
     },
     {
       restfulParams: {
-        projectId: '123',
+        projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
-    if (res.code === 200) {
-      pipelineTableData.value = res.data.pipelines;
-      pagination.value.total = res.data.total;
-    }
-    pipelineTableLoading.value = false;
-  });
+  )
+    .then(res => {
+      if (res.code === 200) {
+        pipelineTableData.value = res.data.pipelines;
+        pagination.value.total = res.data.total;
+      }
+      pipelineTableLoading.value = false;
+    })
+    .catch(() => {
+      pipelineTableData.value = [];
+      pagination.value.total = 0;
+      pipelineTableLoading.value = false;
+    });
 };
 
 const pagination = ref({
@@ -395,11 +394,11 @@ const getColor = status => {
 };
 
 const showDetail = ref(false);
-const pipelineDetailData = ref({});
+const pipelineRowDetailData = ref({}); // 流水线表格行数据
 
 const showPipelineDetail = row => {
   showDetail.value = true;
-  pipelineDetailData.value = row;
+  pipelineRowDetailData.value = row;
 };
 
 const returnPipeline = () => {
@@ -419,31 +418,6 @@ const branchLabelOptions = ref([
   },
 ]);
 const branchLabelSubValue = ref('');
-const branchLabelSubOptions = ref([]);
-
-const gitTypeValue = ref('codhub');
-const gitTypeValueOptions = ref([
-  {
-    label: 'codhub',
-    value: 'codhub',
-  },
-  {
-    label: 'gitee',
-    value: 'gitee',
-  },
-  {
-    label: 'github',
-    value: 'github',
-  },
-  {
-    label: 'gitcode',
-    value: 'gitcode',
-  },
-  {
-    label: 'gitlab',
-    value: 'gitlab',
-  },
-]);
 
 const activeDrawerNames = ref(['1']);
 const executionParams = ref([
@@ -461,21 +435,40 @@ const executionTypeOptions = ref([
   },
 ]);
 
-const executePipelineDrawerData = ref({});
+const pipelineDetailRef = ref(null);
+const pipelineDetailData = ref({}); // 流水线详情
+const drawerLoading = ref(false);
 
 // 执行流水线
 const executePipeline = rowData => {
   showDrawer.value = true;
-  executePipelineDrawerData.value = rowData;
+  drawerLoading.value = true;
 
-  // TODO
-  branchLabelSubOptions.value = [
+  getPipelineDetailAxios(
+    {},
     {
-      label: rowData.latest_run?.build_params?.target_branch || '',
-      value: rowData.latest_run?.build_params?.target_branch || '',
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+        pipelineId: rowData.pipeline_id,
+      },
     },
-  ];
-  branchLabelSubValue.value = rowData.latest_run?.build_params?.target_branch || '';
+  )
+    .then(res => {
+      pipelineDetailData.value = res.data || {};
+      branchLabelSubValue.value = res.data?.sources?.[0]?.params?.default_branch || '';
+      if (res.data?.variables?.length) {
+        executionParams.value = res.data.variables.map(item => {
+          return {
+            name: item.name,
+            type: 'string',
+            value: item.value,
+          };
+        });
+      }
+    })
+    .finally(() => {
+      drawerLoading.value = false;
+    });
 };
 
 const addIp = index => {
@@ -492,6 +485,8 @@ const subIp = index => {
 
 const closeDrawer = () => {
   showDrawer.value = false;
+  pipelineDetailData.value = {};
+  branchLabelSubValue.value = '';
   executionParams.value = [
     {
       name: '',
@@ -499,7 +494,6 @@ const closeDrawer = () => {
       value: '',
     },
   ];
-  gitTypeValue.value = 'codhub';
 };
 
 const confirmClick = () => {
@@ -514,15 +508,16 @@ const confirmClick = () => {
       data: {
         branch: branchLabelSubValue.value,
         buildType: branchLabelValue.value,
-        repo: executePipelineDrawerData.value?.latest_run?.build_params?.git_url,
-        gitType: gitTypeValue.value,
-        pipelineId: executePipelineDrawerData.value.pipeline_id,
+        repo: pipelineDetailData.value?.sources?.[0]?.params?.git_url,
+        gitType: pipelineDetailData.value?.sources?.[0]?.params?.git_type,
+        endpointId: pipelineDetailData.value?.sources?.[0]?.params?.endpoint_id,
+        pipelineId: pipelineDetailData.value?.id,
         variables,
       },
     },
     {
       restfulParams: {
-        projectId: '123',
+        projectId: app.projectInfo?.projectId,
       },
     },
   ).then(res => {
@@ -543,12 +538,13 @@ const stopPipeline = row => {
   postPipelineStop(
     {
       params: {
+        pipelineId: row.pipeline_id,
         pipelineRunId: row.latest_run?.pipeline_run_id,
       },
     },
     {
       restfulParams: {
-        projectId: '123',
+        projectId: app.projectInfo?.projectId,
       },
     },
   ).then(res => {
@@ -599,10 +595,21 @@ onUnmounted(() => {
   }
 });
 
-onMounted(() => {
-  pipelineTableLoading.value = true;
-  getPipelineListData();
-});
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      showDetail.value = false;
+      pipelineTableLoading.value = true;
+      getPipelineListData();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+onMounted(() => {});
 </script>
 
 <style scoped lang="less">
@@ -610,6 +617,7 @@ onMounted(() => {
   height: 100%;
   width: 100%;
   background-color: #fff;
+  padding: 10px;
 
   .step-line {
     width: 5px;

@@ -17,13 +17,19 @@ export const useAppStore = defineStore('app', () => {
 
     const addProjectStatus = ref(false); // 用于更新项目管理页面数据
 
+    function setAddProjectStatus(val: boolean) {
+        addProjectStatus.value = val;
+    }
+    const updateProjectStatus = ref(false); 
+
+    function setUpdateProjectStatus(val: boolean) {
+        updateProjectStatus.value = val;
+    }
+
     function setProjectInfo(val: {}) {
         projectInfo.value = val;
     }
 
-    function setAddProjectStatus(val: boolean) {
-        addProjectStatus.value = val;
-    }
 
     async function initAppToken() {
         const res = await getOpenLibingToken();
@@ -41,9 +47,10 @@ export const useAppStore = defineStore('app', () => {
         projectInfo,
         addProjectStatus,
         appTokenInfo,
-
         setAddProjectStatus,
         setProjectInfo,
-        initAppToken
+        initAppToken,
+        updateProjectStatus,
+        setUpdateProjectStatus
     };
 });

@@ -32,6 +32,8 @@ export const INVALID_PROJECT = FRAME_WORK + '/project/invalid-project';
 export const QUERY_REPO = FRAME_WORK + '/project-repo/query-repo';
 export const ADD_REPO = FRAME_WORK + '/project-repo/add-repo';
 export const UPDATE_REPO = FRAME_WORK + '/project-repo/update-repo';
+export const UPDATE_REPO_BRANCH = FRAME_WORK + '/project-repo/update-repo-branch';
+export const PROJECT_REPO_DELETE_REPO = FRAME_WORK + '/project-repo/delete-repo';
 export const INVALID_REPO = FRAME_WORK + '/project-repo/invalid-repo';
 export const QUERY_REPO_BRANCH = FRAME_WORK + '/project-repo/query-repo-branch';
 export const ADD_REPO_BRANCH = FRAME_WORK + '/project-repo/add-repo-branch';
@@ -82,6 +84,7 @@ export const UPDATE_INTERFACE_PERMISSION = FRAME_WORK + '/manage/machine-interfa
 export const QUERY_MACHINE_INTERFACE_LOG = FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceLog';
 export const LOGGING_FIND_LOGGING = FRAME_WORK + `/logging/find/logging/{logType}`;
 export const UNBIND_ACCOUNT = FRAME_WORK + `/user/unbind-identity`;
+export const GET_REGION = FRAME_WORK+ '/project/get-region'
 
 export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';
@@ -89,7 +92,9 @@ export const GET_FULL_TASK_RESULT_HISTORY = CODE_CHECK + '/FullTask/getFullTaskR
 
 export const PIPELINE_RUN = CICD + `/project/{projectId}/pipeline/run`;
 export const PIPELINE_STOP = CICD + `/project/{projectId}/pipeline/stop`;
-export const PIPELINE_DETAIL = CICD + `/project/{projectId}/pipeline/detail`;
+export const PIPELINE_RUN_DETAIL = CICD + `/project/{projectId}/pipeline/detail`;
+export const PIPELINE_DETAIL = CICD + `/project/{projectId}/pipeline/{pipelineId}`;
 export const PIPELINE_LIST = CICD + `/project/{projectId}/pipeline/list`;
 export const PIPELINE_RUN_LIST = CICD + `/project/{projectId}/pipeline/pipeline-run/list`;
 export const PIPELINE_LOGS = CICD + `/project/{projectId}/pipeline/logs`;
+export const PIPELINE_RUN_SUMMARY = CICD + `/project/{projectId}/pipeline/pipeline-run/summary`;

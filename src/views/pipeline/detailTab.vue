@@ -146,6 +146,7 @@
                       <div
                         class="running-job-content is-last-job"
                         :class="getClassName(stageItem.status)"
+                        @click="handleShowLogDrawer(stageItem)"
                       >
                         <div class="content content-circle show-time">
                           <i
@@ -192,12 +193,14 @@
         <div class="end-icon">End</div>
       </div>
     </div>
+    <jobDrawer :jobData="currentJobData" :pipelineRunIdDetail="pipelineRunIdDetail" ref="jobDrawerRef"></jobDrawer>
   </div>
 </template>
 
 <script setup>
 import { ref, toRefs, onMounted, computed, watch, onUnmounted } from 'vue';
 import dayjs from 'dayjs';
+import jobDrawer from './jobDrawer.vue';
 
 const props = defineProps(['pipelineRunIdDetail', 'stageList']);
 const { pipelineRunIdDetail, stageList } = toRefs(props);
@@ -266,6 +269,14 @@ const convertSecondsToHMS = (start_Time, end_Time) => {
   } else {
     return '';
   }
+};
+
+const currentJobData = ref({});
+const jobDrawerRef = ref(null);
+
+const handleShowLogDrawer = data => {
+  currentJobData.value = data;
+  jobDrawerRef.value.showDrawer();
 };
 
 onMounted(() => {});
@@ -987,7 +998,7 @@ onMounted(() => {});
                       }
 
                       &.failed .content-icon {
-                        color: rgb(246, 111, 106);
+                        color: #f66f6a;
                       }
 
                       &.running .content-icon {
@@ -1037,6 +1048,12 @@ onMounted(() => {});
   }
   to {
     transform: rotate(360deg);
+  }
+}
+
+:deep(.job-drawer-container) {
+  .el-drawer__header {
+    margin-bottom: 0px;
   }
 }
 </style>

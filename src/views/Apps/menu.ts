@@ -1,14 +1,13 @@
-
-import development from "@/assets/images/home/development.png";
-import versionLevel from "@/assets/images/home/versionLevel.png";
-import accessInspection from "@/assets/images/home/accessInspection.png";
-import projectManagement from "@/assets/images/home/projectManagement.png";
-import codeRepository from "@/assets/images/home/codeRepository.png";
-import build from "@/assets/images/home/build.png";
-import continuouslyBuilding from "@/assets/images/home/continuouslyBuilding.png";
-import operate from "@/assets/images/home/operate.png";
-import crossTesting from "@/assets/images/home/crossTesting.png";
-import communityOperations from "@/assets/images/home/communityOperations.png";
+import development from '@/assets/images/home/development.png';
+import versionLevel from '@/assets/images/home/versionLevel.png';
+import accessInspection from '@/assets/images/home/accessInspection.png';
+import projectManagement from '@/assets/images/home/projectManagement.png';
+import codeRepository from '@/assets/images/home/codeRepository.png';
+import build from '@/assets/images/home/build.png';
+import continuouslyBuilding from '@/assets/images/home/continuouslyBuilding.png';
+import operate from '@/assets/images/home/operate.png';
+import crossTesting from '@/assets/images/home/crossTesting.png';
+import communityOperations from '@/assets/images/home/communityOperations.png';
 
 export const menuList = [
   {
@@ -38,7 +37,7 @@ export const menuList = [
             name: 'inspection',
             imgUrl: accessInspection,
           },
-        ] 
+        ],
       },
       {
         label: '项目管理服务',
@@ -47,8 +46,8 @@ export const menuList = [
             label: '项目管理',
             name: 'project',
             imgUrl: projectManagement,
-          }
-        ]
+          },
+        ],
       },
       {
         label: '代码仓管理服务',
@@ -57,10 +56,10 @@ export const menuList = [
             label: '代码仓管理',
             name: 'repos',
             imgUrl: codeRepository,
-          }
-        ]
+          },
+        ],
       },
-    ]
+    ],
   },
   {
     label: '构建',
@@ -73,9 +72,33 @@ export const menuList = [
             label: '流水线',
             name: 'pipeline',
             imgUrl: continuouslyBuilding,
-          }
-        ]
-      }
-    ]
-  }
-]
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export const digitalOperationMenuList = [
+  {
+    label: '软件工程能力',
+    imgUrl: development,
+    children: [
+      {
+        label: '持续集成',
+        children: [
+          // {
+          //   label: '构建效率',
+          //   name: 'buildEfficiency',
+          //   imgUrl: versionLevel,
+          // },
+          {
+            label: '持续集成效率',
+            name: 'integrationEfficiency',
+            imgUrl: accessInspection,
+          },
+        ],
+      },
+    ],
+  },
+];

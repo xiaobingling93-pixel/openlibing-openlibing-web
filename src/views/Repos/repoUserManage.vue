@@ -1,39 +1,23 @@
 <template>
   <div class="repo-member-mamagement-container backend-main">
     <div class="repo-main">
-      <div class="left-tree">
-        <div class="treeNode">项目仓库</div>
-        <el-tree
-          ref="repoTreeRef"
-          :data="repoTreeData"
-          node-key="repoId"
-          highlight-current
-          @node-click="treeSelect"
-        >
-          <template #default="{ data }">
-            <div :title="data.repoName" class="tree-line">
-              <span>{{ data.repoName }}</span>
-            </div>
-          </template>
-        </el-tree>
+      <div class="flex-center back-icon pointer" @click="returnRepo">
+        <el-icon size="20" style="margin-right: 5px"><Back /></el-icon>返回
       </div>
       <div class="right-table">
         <div class="header">
           <el-form class="user-form" :inline="true" :model="formInline">
             <el-form-item
-              :label="$t('issueTrack.accountType')"
+              label="账号类型"
               style="width: 500px; margin-bottom: 0; margin-right: 20px"
             >
-              <ContactInformation 
-                :userForm="formInline"
-                @getFormInfor="getFormInline"
-              />
+              <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
             </el-form-item>
-            <el-form-item :label="$t('common.userGroupManage')">
+            <el-form-item label="角色">
               <el-select
                 v-model="formInline.userRole"
                 size="small"
-                :placeholder="$t('management.plzSelectRole')"
+                placeholder="请选择角色"
                 clearable
                 @change="searchUser"
               >
@@ -46,29 +30,28 @@
               </el-select>
             </el-form-item>
           </el-form>
-          <p>
+          <div>
             <el-button
-              v-if="canHandle('project_user_manage:add')"
+              v-if="canHandle('repo_user_manage:add')"
               type="primary"
               @click="openDialog('add', null)"
-              ><i class="el-icon-plus"></i>添加仓库成员</el-button
+              >添加仓库成员</el-button
             >
-          </p>
+          </div>
         </div>
         <div class="cl-table" v-loading="tableLoading">
-          <el-table :data="repoUserData" border class="list" ref="userTableRef">
+          <el-table :data="repoUserData" class="list" ref="userTableRef">
             <template #empty>
               <Empty />
             </template>
-            <el-table-column prop="userName" :label="$t('platformRelease.userName')">
-            </el-table-column>
-            <el-table-column prop="userEmail" :label="$t('platformRelease.email')"> </el-table-column>
-            <el-table-column :label="$t('common.userGroupManage')" prop="role">
+            <el-table-column prop="userName" label="用户名"> </el-table-column>
+            <el-table-column prop="userEmail" label="邮箱"> </el-table-column>
+            <el-table-column label="角色" prop="role">
               <template #default="scope">
                 {{ getDsc(scope.row.role) }}
               </template>
             </el-table-column>
-            <el-table-column prop="createTime" :label="$t('platformRelease.createTime')">
+            <el-table-column prop="createTime" label="创建时间">
               <template #default="scope">
                 {{
                   (scope.row.createTime &&
@@ -77,7 +60,7 @@
                 }}
               </template>
             </el-table-column>
-            <el-table-column :label="$t('platformRelease.operation')" width="100">
+            <el-table-column label="操作" width="100">
               <template #default="scope">
                 <div class="center" style="color: #1387ff; cursor: pointer">
                   <el-button
@@ -85,7 +68,7 @@
                     type="text"
                     size="small"
                     class="buttonIcon"
-                    :disabled="!canHandle('project_user_manage:update')"
+                    :disabled="!canHandle('repo_user_manage:update')"
                   >
                     <i class="iconfont icon-bianji1-copy"></i>
                   </el-button>
@@ -94,7 +77,7 @@
                     type="text"
                     class="buttonIcon"
                     @click="deleteUser(scope.row)"
-                    :disabled="!canHandle('project_user_manage:delete')"
+                    :disabled="!canHandle('repo_user_manage:delete')"
                   >
                     <i class="iconfont icon-shanchu"></i>
                   </el-button>
@@ -120,25 +103,23 @@
         <div class="majun-dialog">
           <el-dialog
             v-if="showDialog"
-            :title="
-              dialogType === 'add' ? $t('management.AddUser') : $t('management.ModifyUserInfor')
-            "
+            :title="dialogType === 'add' ? '添加用户' : '修改用户信息'"
             v-model="showDialog"
             width="40%"
           >
             <el-form :model="userForm" label-width="100px" :rules="rules" ref="userDialogFormRef">
-              <el-form-item
-                v-if="dialogType === 'add'"
-                :label="$t('issueTrack.accountType')"
-                :required="true"
-              >
-                <ContactInformation 
+              <el-form-item v-if="dialogType === 'add'" label="账号类型" :required="true">
+                <ContactInformation
                   :userForm="userForm"
-                  @getFormInfor="(value) => { userForm = value }"
+                  @getFormInfor="
+                    value => {
+                      userForm = value;
+                    }
+                  "
                 />
               </el-form-item>
-              <el-form-item :label="$t('common.userGroupManage')" prop="role">
-                <el-select v-model="userForm.role" :placeholder="$t('management.plzSelectRole')">
+              <el-form-item label="角色" prop="role">
+                <el-select v-model="userForm.role" placeholder="请选择角色">
                   <el-option
                     v-for="item in roleList['repo']"
                     :key="item.id"
@@ -149,12 +130,8 @@
               </el-form-item>
             </el-form>
             <div class="dialogBtns">
-              <el-button type="primary" size="small" @click="saveInfo()">{{
-                $t('platformRelease.confirm')
-              }}</el-button>
-              <el-button size="small" plain @click="closeDialog()">{{
-                $t('feedBack.cancel')
-              }}</el-button>
+              <el-button type="primary" size="small" @click="saveInfo()">确认</el-button>
+              <el-button size="small" plain @click="closeDialog()">关闭</el-button>
             </div>
           </el-dialog>
         </div>
@@ -166,7 +143,6 @@
 <script setup>
 import { ref, onMounted, toRefs, nextTick } from 'vue';
 import {
-  getRepoSelectApi,
   getRepoUser,
   addRepoUser,
   deleteRepoUser,
@@ -174,15 +150,14 @@ import {
   getCommunityRoleList,
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { Search } from '@element-plus/icons-vue';
 import Empty from '@/majun/src/components/Empty.vue';
 import ContactInformation from '@/components/ContactInformation';
+import { Back } from '@element-plus/icons-vue';
 
-const props = defineProps(['projectData']);
-const { projectData } = toRefs(props);
+const props = defineProps(['currentRepo']);
+const { currentRepo } = toRefs(props);
+const emit = defineEmits(['returnRepo']);
 
-const repoTreeData = ref([]);
-const currentRepoData = ref({});
 const paginationOption = ref({
   pageNum: 1,
   pageSize: 10,
@@ -196,22 +171,6 @@ const formInline = ref({
   accountLogin: '',
 });
 const roleList = ref({});
-const repoTreeRef = ref(null);
-
-const getRepoSelect = async () => {
-  let { data } = await getRepoSelectApi({
-    params: {
-      projectId: projectData.value.projectId,
-    },
-  });
-
-  repoTreeData.value = data;
-
-  nextTick(() => {
-    repoTreeRef.value.setCurrentKey(repoTreeData.value[0].repoId);
-    treeSelect(repoTreeRef.value.getCurrentNode());
-  });
-};
 
 const getRoleList = async () => {
   const { code, data } = await getCommunityRoleList();
@@ -243,7 +202,7 @@ const getRepoUserList = async () => {
         pageNum: paginationOption.value.pageNum,
         userEmail,
         userRole,
-        repoId: currentRepoData.value.repoId,
+        repoId: currentRepo.value.repoId,
         accountPlatform,
         accountLogin,
       },
@@ -260,21 +219,13 @@ const getRepoUserList = async () => {
   }
 };
 
-const getFormInline = (value) => {
-    formInline.value = value;
-    searchUser();
-  }
+const getFormInline = value => {
+  formInline.value = value;
+  searchUser();
+};
 const searchUser = () => {
   paginationOption.value.pageNum = 1;
   getRepoUserList();
-};
-
-const treeSelect = data => {
-  if (data.repoId && data.repoId === currentRepoData.value.repoId) {
-    return;
-  }
-  currentRepoData.value = { ...data };
-  searchUser();
 };
 
 const getDsc = name => {
@@ -291,8 +242,8 @@ const userForm = ref({
 });
 const showDialog = ref(false);
 const rules = {
-  userEmail:[{ required: true, message: '请输入', trigger: 'blur' }],
-  accountLogin:[{ required: true, message: '请输入', trigger: 'blur' }],
+  userEmail: [{ required: true, message: '请输入', trigger: 'blur' }],
+  accountLogin: [{ required: true, message: '请输入', trigger: 'blur' }],
   role: [{ required: true, message: '请选择角色', trigger: 'change' }],
 };
 const userDialogFormRef = ref(null);
@@ -322,7 +273,7 @@ const saveInfo = () => {
           data: {
             userRole: role,
             userEmail,
-            repoId: currentRepoData.value.repoId,
+            repoId: currentRepo.value.repoId,
             accountLogin,
             accountPlatform,
           },
@@ -383,154 +334,62 @@ const closeDialog = () => {
   showDialog.value = false;
 };
 
+const returnRepo = () => {
+  emit('returnRepo');
+};
+
 onMounted(() => {
-  getRepoSelect();
   getRoleList();
+  searchUser();
 });
 </script>
 
 <style lang="less" scoped>
+@import '../../assets/css/backend.less';
+
 .repo-member-mamagement-container {
   height: 100%;
 
   .repo-main {
-    height: 650px;
+    height: 100%;
     background-color: #ffffff;
-    display: flex;
-    justify-content: space-between;
+    border-radius: 4px;
     padding: 20px 0;
-  }
 
-  .left-tree {
-    overflow-y: auto;
-    width: 350px;
-    border-right: 1px solid #cfd5e3;
-    padding: 0 20px;
-    .treeNode {
-      font-size: 16px;
-      color: #333333;
-      display: flex;
-      align-items: center;
-      font-weight: bold;
-      margin-bottom: 16px;
+    .back-icon {
+      margin: 0 0 20px 15px;
+      font-size: 18px;
+      font-weight: 700;
     }
   }
+
   .right-table {
-    width: calc(100% - 370px);
-
-    .search-icon {
-      cursor: pointer;
-    }
-
-    .cl-table {
-      .list {
-        max-height: 480px;
-      }
-    }
+    width: 100%;
   }
 }
+
+.flex-center {
+  display: flex;
+  align-items: center;
+}
+
 .pointer {
   cursor: pointer;
 }
+
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
-  padding: 0 20px 0px 20px;
+  padding: 0 20px;
 }
-.tree-line {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  img {
-    margin-left: 6px;
-    margin-right: 12px;
-  }
-}
+
 .pagination {
   display: flex;
   justify-content: flex-end;
   width: 100%;
   height: 35px;
   margin-top: 35px;
-  bottom: 10px;
-  background: #fff;
-}
-.dialog {
-  display: flex;
-  justify-content: space-between;
-  .left,
-  .right {
-    font-size: 12px;
-    width: 48%;
-    p {
-      padding-left: 10px;
-    }
-    > div:nth-child(1) {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      > p {
-        padding: 0;
-        width: 50%;
-      }
-    }
-    .options {
-      border: 1px solid #f1f1f1;
-      margin: 10px 0;
-      .optionsHeader {
-        background: #f2f5fc;
-        line-height: 28px;
-      }
-      .option {
-        height: 60px;
-        border-top: 1px solid #f1f1f1;
-      }
-    }
-  }
-}
-.footer {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  text-align: center;
-}
-</style>
-
-<style lang="less">
-@import '../../assets/css/backend.less';
-
-.repo-member-mamagement-container {
-  .el-tree {
-    .el-tree-node {
-      .el-tree-node__content {
-        height: 40px;
-        border-radius: 4px;
-        color: #333333;
-        &:hover {
-          background-color: #edf0ff;
-          color: #4971ff;
-        }
-      }
-      &.is-current {
-        & > .el-tree-node__content {
-          background-color: #edf0ff;
-          color: #4971ff;
-          .treeNode {
-            color: #4971ff;
-          }
-        }
-      }
-    }
-  }
 }
 </style>
