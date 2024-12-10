@@ -25,10 +25,14 @@
           v-for="columnItem in pipelineTableColumn"
           :label="columnItem.label"
           :prop="columnItem.prop"
-          :width="columnItem.width"
+          :min-width="columnItem.width"
         >
           <template #default="{ row }">
-            <div v-if="columnItem.prop === 'name'" class="flex-center">
+            <div
+              v-if="columnItem.prop === 'name'"
+              class="flex-center"
+              @click="handleShowHistory(row)"
+            >
               <i
                 class="icon icon-right-o"
                 style="color: #50d4ab"
@@ -104,7 +108,7 @@
                   <i
                     class="icon icon-error-o"
                     style="color: #f66f6a"
-                    v-else-if="item.status === 'FAILED'"
+                    v-else-if="item.status === 'FAILED' || item.status === 'CANCELED'"
                   ></i>
                   <i
                     class="icon icon-running-o icon-is-loading"
@@ -254,7 +258,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import Empty from '@/components/Empty.vue';
 import pipelineDetail from './pipelineDetail.vue';
 import {
@@ -287,6 +291,7 @@ const pipelineTableColumn = ref([
   {
     label: '名称',
     prop: 'name',
+    width: '350px',
   },
   {
     label: '最近一次执行',
@@ -301,11 +306,12 @@ const pipelineTableColumn = ref([
   {
     label: '开始时间&执行时长',
     prop: 'startTime',
+    width: '200px',
   },
   {
     label: '操作',
     prop: 'operate',
-    width: '250px',
+    width: '150px',
   },
 ]);
 const pipelineTableData = ref([]);
@@ -396,9 +402,10 @@ const getColor = status => {
 const showDetail = ref(false);
 const pipelineRowDetailData = ref({}); // 流水线表格行数据
 
+// 流水线详情
 const showPipelineDetail = row => {
-  showDetail.value = true;
   pipelineRowDetailData.value = row;
+  showDetail.value = true;
 };
 
 const returnPipeline = () => {
@@ -594,6 +601,15 @@ onUnmounted(() => {
     intervalId = null;
   }
 });
+
+// 执行历史
+const handleShowHistory = data => {
+  pipelineRowDetailData.value = data;
+  showDetail.value = true;
+  nextTick(() => {
+    pipelineDetailRef.value.activeName = 'history';
+  });
+};
 
 watch(
   () => app.projectInfo,

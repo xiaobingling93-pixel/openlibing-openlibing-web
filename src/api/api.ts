@@ -89,7 +89,7 @@ export const postPipelineStop: RequestFunc = (a, s) => apiClient.post(urls.PIPEL
 export const getPipelineRunDetail: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_RUN_DETAIL, a, s);
 export const getPipelineDetailAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_DETAIL, a, s);
 export const getPipelineList: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LIST, a, s);
-export const getPipelineRunList: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
+export const getPipelineRunListAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
 export const getPipelineLogsAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LOGS, a, s);
 export const getRegion: RequestFunc = (a, s) => apiClient.get(urls.GET_REGION, a, s);
 export const getPipelineRunSummaryAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_SUMMARY, a, s);
