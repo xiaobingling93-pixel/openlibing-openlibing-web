@@ -7,45 +7,41 @@
           <i
             class="icon icon-right-o header-status-icon"
             style="color: #50d4ab"
-            v-if="pipelineRowDetailData?.latest_run?.status === 'COMPLETED'"
+            v-if="currentPipelineRunDetail?.status === 'COMPLETED'"
           ></i>
           <i
             class="icon icon-error-o header-status-icon"
             style="color: #f66f6a"
-            v-else-if="pipelineRowDetailData?.latest_run?.status === 'FAILED'"
+            v-else-if="currentPipelineRunDetail?.status === 'FAILED'"
           ></i>
           <i
             class="icon icon-running-o icon-is-loading header-status-icon"
             style="color: #5e7ce0"
-            v-else-if="pipelineRowDetailData?.latest_run?.status === 'RUNNING'"
+            v-else-if="currentPipelineRunDetail?.status === 'RUNNING'"
           ></i>
           <i class="icon icon-forbidding-o header-status-icon" style="color: #d7d8da" v-else></i>
           <span class="ml-5 header-title-txt">{{
-            `#${pipelineRowDetailData?.latest_run?.run_number} ${pipelineRowDetailData?.name}`
+            `#${currentPipelineRunDetail?.run_number} ${pipelineRowDetailData?.name}`
           }}</span>
         </div>
         <div class="header-subTitle flex-center">
           <div class="subTitle-item">
             <span>仓库和分支：</span>
-            <span>{{
-              extractRepoName(pipelineRowDetailData.latest_run?.build_params?.git_url)
-            }}</span>
+            <span>{{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}</span>
             <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" />
-            <span>{{ pipelineRowDetailData.latest_run?.build_params?.target_branch }}</span>
+            <span>{{ currentPipelineRunDetail?.build_params?.target_branch }}</span>
             <el-divider direction="vertical" />
           </div>
           <div class="subTitle-item">
             <span>触发来源：</span>
-            <span>{{
-              getEventType(pipelineRowDetailData.latest_run?.build_params?.event_type)
-            }}</span>
-            <span class="ml-5">{{ pipelineRowDetailData.latest_run?.executor_name }}</span>
+            <span>{{ getEventType(currentPipelineRunDetail?.build_params?.event_type) }}</span>
+            <span class="ml-5">{{ currentPipelineRunDetail?.executor_name }}</span>
             <el-divider direction="vertical" />
           </div>
           <div class="subTitle-item">
             <span>开始时间：</span>
             <span>{{
-              dayjs(pipelineRowDetailData.latest_run?.start_time).format('YYYY-MM-DD HH:mm:ss')
+              dayjs(currentPipelineRunDetail?.start_time).format('YYYY-MM-DD HH:mm:ss')
             }}</span>
             <el-divider direction="vertical" />
           </div>
@@ -53,8 +49,8 @@
             <span>执行时长：</span>
             <span>{{
               convertSecondsToHMS(
-                pipelineRowDetailData?.latest_run?.start_time,
-                pipelineRowDetailData?.latest_run?.end_time,
+                currentPipelineRunDetail?.start_time,
+                currentPipelineRunDetail?.end_time,
               )
             }}</span>
             <el-divider direction="vertical" />
@@ -95,6 +91,7 @@ const emits = defineEmits(['returnPipeline']);
 
 const currentPipelineId = ref(pipelineRowDetailData.value.pipeline_id);
 const currentPipelineRunId = ref(pipelineRowDetailData.value.latest_run.pipeline_run_id);
+const currentPipelineRunDetail = ref(pipelineRowDetailData.value.latest_run);
 
 const returnPipeline = () => {
   emits('returnPipeline');
@@ -157,6 +154,7 @@ const showPipelineRunDetail = data => {
   activeName.value = 'detail';
   currentPipelineId.value = data.pipeline_id;
   currentPipelineRunId.value = data.pipeline_run_id;
+  currentPipelineRunDetail.value = data;
 };
 
 const activeName = ref('detail');
