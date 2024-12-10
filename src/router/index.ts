@@ -279,24 +279,29 @@ const router = createRouter({
 
 const whiteList = ['login', '404', 'about', 'noAppsPermission', 'noManagementPermission'] // 白名单
 router.beforeEach(async (to, from, next) => {
-  const app = useAppStore();
-  const user: any = app.user;
-  const permissions = user.permissions || [];
-  if (whiteList.includes(to.name)) {
-    next();
-  } else {
-    if (!to.meta || !to.meta.auth) {
-      next();
-    } else {
-      if (to.meta && to.meta.auth &&
-        (!permissions.length || permissions.includes(to.meta.auth))
-      ) {
-        next();
-      } else {
-        next(to.path.includes('manageCenter') ? '/manageCenter/noPermission' : '/apps/noPermission');
-      }
+    if (to.name !== 'login') {
+        localStorage.setItem('openlibing_route_last_name', to.name + '');
     }
-  }
+
+    const app = useAppStore();
+    const user: any = app.user;
+    const permissions = user.permissions || [];
+
+    if (whiteList.includes(to.name)) {
+        next();
+    } else {
+        if (!to.meta || !to.meta.auth) {
+            next();
+        } else {
+            if (to.meta && to.meta.auth &&
+                (!permissions.length || permissions.includes(to.meta.auth))
+            ) {
+                next();
+            } else {
+                next(to.path.includes('manageCenter') ? '/manageCenter/noPermission' : '/apps/noPermission');
+            }
+        }
+    }
 })
 
 export default router;
