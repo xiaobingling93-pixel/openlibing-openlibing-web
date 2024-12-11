@@ -30,8 +30,9 @@ export const useAppStore = defineStore('app', () => {
         projectInfo.value = val;
     }
 
-
     async function initAppToken() {
+        appTokenInfo.value.initToken = false;
+
         const res = await getOpenLibingToken();
 
         appTokenInfo.value = {

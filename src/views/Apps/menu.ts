@@ -11,6 +11,22 @@ import communityOperations from '@/assets/images/home/communityOperations.png';
 
 export const menuList = [
   {
+    label: '项目',
+    imgUrl: codeRepository,
+    children: [
+      {
+        label: '项目管理服务',
+        children: [
+          {
+            label: '项目管理',
+            name: 'project',
+            imgUrl: projectManagement,
+          },
+        ],
+      },
+    ],
+  },
+  {
     label: '开发',
     imgUrl: development,
     children: [
@@ -67,22 +83,6 @@ export const menuList = [
       },
     ],
   },
-  {
-    label: '项目',
-    imgUrl: codeRepository,
-    children: [
-      {
-        label: '项目管理服务',
-        children: [
-          {
-            label: '项目管理',
-            name: 'project',
-            imgUrl: projectManagement,
-          },
-        ],
-      },
-    ],
-  }
 ];
 
 export const digitalOperationMenuList = [

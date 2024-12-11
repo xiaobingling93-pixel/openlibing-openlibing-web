@@ -42,15 +42,15 @@ const router = createRouter({
                     component: Login,
                 },
                 {
-                    path: 'guest',
-                    name: 'guest',
-                    component: LoginPermission,
-                },
-                {
                     path: '',
                     name: 'container',
                     component: Container,
                     children: [
+                        {
+                            path: 'guest',
+                            name: 'guest',
+                            component: LoginPermission,
+                        },
                         {
                             path: 'home',
                             name: 'home',

@@ -61,6 +61,7 @@
                     :key="miniIndex"
                     class="menu-item"
                     :class="{ active: getMenuStatus(miniMenu) }"
+                    v-uem-record="{ operationModule: miniMenu.label }"
                     @click="handleMenuClick(miniMenu)"
                   >
                     <img class="subMenu-img" :src="miniMenu.imgUrl" alt="" />
