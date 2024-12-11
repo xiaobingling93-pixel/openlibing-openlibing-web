@@ -93,3 +93,4 @@ export const getPipelineRunListAxios: RequestFunc = (a, s) => apiClient.post(url
 export const getPipelineLogsAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LOGS, a, s);
 export const getRegion: RequestFunc = (a, s) => apiClient.get(urls.GET_REGION, a, s);
 export const getPipelineRunSummaryAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_SUMMARY, a, s);
+export const getPipelineGroupTreeAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_GROUP_TREE, a, s);

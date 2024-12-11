@@ -1,166 +1,205 @@
 <template>
   <div class="pipeline-container">
     <div v-if="!showDetail" class="pipeline-list-wrap">
-      <el-table
-        v-loading="pipelineTableLoading"
-        ref="pipelineTableRef"
-        :data="pipelineTableData"
-        stripe
-        style="width: 100%"
-        :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }"
-        :row-style="{
-          height: '48px',
-          borderColor: '#DFE1E6',
-        }"
-        max-height="calc(100vh - 200px)"
-      >
-        <template #empty>
-          <Empty />
-        </template>
-
-        <el-table-column
-          v-for="columnItem in pipelineTableColumn"
-          :label="columnItem.label"
-          :prop="columnItem.prop"
-          :min-width="columnItem.width"
+      <div class="pipeline-groups-aside" :class="{ 'is-expand': showGroupTree }">
+        <div class="pipeline-groups-container">
+          <div class="pipeline-groups-header">
+            <span class="title">分组</span>
+            <span class="operate-container" @click="handleShowGroupTree">
+              <i class="icon-nav-collapse"></i>
+            </span>
+          </div>
+          <div class="group-tree-layout">
+            <pipelineGroupTree
+              :treeData="groupTreeData"
+              @chosePipelineGroup="chosePipelineGroup"
+            ></pipelineGroupTree>
+          </div>
+        </div>
+      </div>
+      <div class="right-content-wrap">
+        <div class="toolbar">
+          <div
+            v-if="!showGroupTree"
+            class="pipeline-group-header flex-center"
+            @click="handleShowGroupTree"
+          >
+            <i class="icon-list-view"></i>
+            <i class="icon-nav-expand"></i>
+            <div class="flex-center">
+              <i class="icon-file-close"></i>
+              <div class="group-name ellipsis" :title="currentPipelineGroup.name">
+                {{ currentPipelineGroup.name }}
+              </div>
+            </div>
+          </div>
+        </div>
+        <el-table
+          v-loading="pipelineTableLoading"
+          ref="pipelineTableRef"
+          :data="pipelineTableData"
+          stripe
+          style="width: 100%"
+          :header-cell-style="{
+            background: '#eff3f8',
+            height: '48px',
+          }"
+          :row-style="{
+            height: '48px',
+            borderColor: '#DFE1E6',
+          }"
+          max-height="calc(100vh - 200px)"
         >
-          <template #default="{ row }">
-            <div
-              v-if="columnItem.prop === 'name'"
-              class="flex-center"
-              @click="handleShowHistory(row)"
-            >
-              <i
-                class="icon icon-right-o"
-                style="color: #50d4ab"
-                v-if="row.latest_run.status === 'COMPLETED'"
-              ></i>
-              <i
-                class="icon icon-error-o"
-                style="color: #f66f6a"
-                v-else-if="row.latest_run.status === 'FAILED'"
-              ></i>
-              <i
-                class="icon icon-running-o icon-is-loading"
-                style="color: #5e7ce0"
-                v-else-if="row.latest_run.status === 'RUNNING'"
-              ></i>
-              <i class="icon icon-forbidding-o" style="color: #d7d8da" v-else></i>
-              <span class="ml-5">
-                <el-link>{{ row.name }}</el-link>
-              </span>
-            </div>
-            <div v-else-if="columnItem.prop === 'latest_run'">
-              <div class="executed-content-container">
-                <div class="executed-content-title">
-                  <el-link
-                    v-if="row?.latest_run?.run_number"
-                    @click="showPipelineDetail(row)"
-                    class="title"
-                    :title="`# ${row?.latest_run.run_number} ${extractRepoName(row?.latest_run.build_params?.git_url)} ${row?.latest_run?.build_params?.message}`"
-                  >
-                    {{
-                      `# ${row?.latest_run.run_number} ${extractRepoName(row?.latest_run.build_params?.git_url)} ${row?.latest_run?.build_params?.message}`
-                    }}
-                  </el-link>
-                  <div v-else>该任务尚未执行</div>
-                </div>
-              </div>
-            </div>
-            <div v-else-if="columnItem.prop === 'startTime'">
-              <div>
-                <div class="flex-center">
-                  <el-icon size="14"><Calendar /></el-icon>
-                  <span class="ml-5">
-                    <div v-if="row.latest_run.start_time">
-                      {{ dayjs(row.latest_run.start_time).format('YYYY-MM-DD HH:mm:ss') }}
-                    </div>
-                    <div v-else>--</div>
-                  </span>
-                </div>
-                <div class="flex-center">
-                  <el-icon size="14"><Clock /></el-icon>
-                  <span class="ml-5">
-                    <div v-if="row.latest_run.start_time">
-                      {{ convertSecondsToHMS(row.latest_run.start_time, row.latest_run.end_time) }}
-                    </div>
-                    <div v-else>--</div>
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div v-else-if="columnItem.prop === 'process'">
-              <div v-if="row?.latest_run?.stage_status_list" class="flex-center">
-                <div v-for="(item, index) in row.latest_run.stage_status_list" class="flex-center">
-                  <div
-                    class="step-line"
-                    :style="{ backgroundColor: getColor(item.status) }"
-                    v-if="index !== 0"
-                  ></div>
-                  <i
-                    class="icon icon-right-o"
-                    style="color: #50d4ab"
-                    v-if="item.status === 'COMPLETED'"
-                  ></i>
-                  <i
-                    class="icon icon-error-o"
-                    style="color: #f66f6a"
-                    v-else-if="item.status === 'FAILED' || item.status === 'CANCELED'"
-                  ></i>
-                  <i
-                    class="icon icon-running-o icon-is-loading"
-                    style="color: #5e7ce0"
-                    v-else-if="item.status === 'RUNNING'"
-                  ></i>
-                  <i class="icon icon-forbidding-o" style="color: #d7d8da" v-else></i>
-                  <div
-                    v-if="index !== row.latest_run.stage_status_list.length - 1"
-                    class="step-line"
-                    :style="{ backgroundColor: getColor(item.status) }"
-                  ></div>
-                </div>
-              </div>
-              <div v-else>--</div>
-            </div>
-            <div v-else-if="columnItem.prop === 'operate'">
-              <el-tooltip
-                v-if="row.latest_run.status === 'RUNNING'"
-                class="box-item"
-                effect="dark"
-                content="停止"
-                placement="top"
-              >
-                <el-icon class="operate-icon" size="24" @click="stopPipeline(row)"
-                  ><VideoPause
-                /></el-icon>
-              </el-tooltip>
-              <el-tooltip v-else class="box-item" effect="dark" content="执行" placement="top">
-                <el-icon class="operate-icon" size="24" @click="executePipeline(row)"
-                  ><VideoPlay
-                /></el-icon>
-              </el-tooltip>
-              <!-- <el-tooltip class="box-item" effect="dark" content="更多操作" placement="top">
-                <el-icon class="operate-icon" size="24"><MoreFilled /></el-icon>
-              </el-tooltip> -->
-            </div>
+          <template #empty>
+            <Empty />
           </template>
-        </el-table-column>
-      </el-table>
-      <div class="cl-pagination">
-        <el-pagination
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          :current-page="pagination.pageNum"
-          :page-sizes="pagination.pageSizes"
-          :page-size="pagination.pageSize"
-          :total="pagination.total"
-          background
-          layout="total, sizes , prev, pager, next , jumper"
-        >
-        </el-pagination>
+
+          <el-table-column
+            v-for="columnItem in pipelineTableColumn"
+            :label="columnItem.label"
+            :prop="columnItem.prop"
+            :min-width="columnItem.width"
+          >
+            <template #default="{ row }">
+              <div
+                v-if="columnItem.prop === 'name'"
+                class="flex-center"
+                @click="handleShowHistory(row)"
+              >
+                <i
+                  class="icon icon-right-o"
+                  style="color: #50d4ab"
+                  v-if="row.latest_run.status === 'COMPLETED'"
+                ></i>
+                <i
+                  class="icon icon-error-o"
+                  style="color: #f66f6a"
+                  v-else-if="row.latest_run.status === 'FAILED'"
+                ></i>
+                <i
+                  class="icon icon-running-o icon-is-loading"
+                  style="color: #5e7ce0"
+                  v-else-if="row.latest_run.status === 'RUNNING'"
+                ></i>
+                <i class="icon icon-forbidding-o" style="color: #d7d8da" v-else></i>
+                <span class="ml-5">
+                  <el-link>{{ row.name }}</el-link>
+                </span>
+              </div>
+              <div v-else-if="columnItem.prop === 'latest_run'">
+                <div class="executed-content-container">
+                  <div class="executed-content-title">
+                    <el-link
+                      v-if="row?.latest_run?.run_number"
+                      @click="showPipelineDetail(row)"
+                      class="title"
+                      :title="`# ${row?.latest_run.run_number} ${extractRepoName(row?.latest_run.build_params?.git_url)} ${row?.latest_run?.build_params?.message}`"
+                    >
+                      {{
+                        `# ${row?.latest_run.run_number} ${extractRepoName(row?.latest_run.build_params?.git_url)} ${row?.latest_run?.build_params?.message}`
+                      }}
+                    </el-link>
+                    <div v-else>该任务尚未执行</div>
+                  </div>
+                </div>
+              </div>
+              <div v-else-if="columnItem.prop === 'startTime'">
+                <div>
+                  <div class="flex-center">
+                    <el-icon size="14"><Calendar /></el-icon>
+                    <span class="ml-5">
+                      <div v-if="row.latest_run.start_time">
+                        {{ dayjs(row.latest_run.start_time).format('YYYY-MM-DD HH:mm:ss') }}
+                      </div>
+                      <div v-else>--</div>
+                    </span>
+                  </div>
+                  <div class="flex-center">
+                    <el-icon size="14"><Clock /></el-icon>
+                    <span class="ml-5">
+                      <div v-if="row.latest_run.start_time">
+                        {{
+                          convertSecondsToHMS(row.latest_run.start_time, row.latest_run.end_time)
+                        }}
+                      </div>
+                      <div v-else>--</div>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div v-else-if="columnItem.prop === 'process'">
+                <div v-if="row?.latest_run?.stage_status_list" class="flex-center">
+                  <div
+                    v-for="(item, index) in row.latest_run.stage_status_list"
+                    class="flex-center"
+                  >
+                    <div
+                      class="step-line"
+                      :style="{ backgroundColor: getColor(item.status) }"
+                      v-if="index !== 0"
+                    ></div>
+                    <i
+                      class="icon icon-right-o"
+                      style="color: #50d4ab"
+                      v-if="item.status === 'COMPLETED'"
+                    ></i>
+                    <i
+                      class="icon icon-error-o"
+                      style="color: #f66f6a"
+                      v-else-if="item.status === 'FAILED' || item.status === 'CANCELED'"
+                    ></i>
+                    <i
+                      class="icon icon-running-o icon-is-loading"
+                      style="color: #5e7ce0"
+                      v-else-if="item.status === 'RUNNING'"
+                    ></i>
+                    <i class="icon icon-forbidding-o" style="color: #d7d8da" v-else></i>
+                    <div
+                      v-if="index !== row.latest_run.stage_status_list.length - 1"
+                      class="step-line"
+                      :style="{ backgroundColor: getColor(item.status) }"
+                    ></div>
+                  </div>
+                </div>
+                <div v-else>--</div>
+              </div>
+              <div v-else-if="columnItem.prop === 'operate'">
+                <el-tooltip
+                  v-if="row.latest_run.status === 'RUNNING'"
+                  class="box-item"
+                  effect="dark"
+                  content="停止"
+                  placement="top"
+                >
+                  <el-icon class="operate-icon" size="24" @click="stopPipeline(row)"
+                    ><VideoPause
+                  /></el-icon>
+                </el-tooltip>
+                <el-tooltip v-else class="box-item" effect="dark" content="执行" placement="top">
+                  <el-icon class="operate-icon" size="24" @click="executePipeline(row)"
+                    ><VideoPlay
+                  /></el-icon>
+                </el-tooltip>
+                <!-- <el-tooltip class="box-item" effect="dark" content="更多操作" placement="top">
+                  <el-icon class="operate-icon" size="24"><MoreFilled /></el-icon>
+                </el-tooltip> -->
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="cl-pagination">
+          <el-pagination
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="pagination.pageNum"
+            :page-sizes="pagination.pageSizes"
+            :page-size="pagination.pageSize"
+            :total="pagination.total"
+            background
+            layout="total, sizes , prev, pager, next , jumper"
+          >
+          </el-pagination>
+        </div>
       </div>
     </div>
     <pipelineDetail
@@ -258,9 +297,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
+import { ref, onMounted, onUnmounted, watch, nextTick, reactive } from 'vue';
 import Empty from '@/components/Empty.vue';
 import pipelineDetail from './pipelineDetail.vue';
+import pipelineGroupTree from './pipelineGroupTree.vue';
 import {
   VideoPlay,
   VideoPause,
@@ -275,6 +315,7 @@ import {
   postPipelineRun,
   postPipelineStop,
   getPipelineDetailAxios,
+  getPipelineGroupTreeAxios,
 } from '@/api/api';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
@@ -287,6 +328,7 @@ const extractRepoName = (url = '') => {
   return match ? match[1] : '';
 };
 
+const pipelineTableRef = ref(null);
 const pipelineTableColumn = ref([
   {
     label: '名称',
@@ -316,6 +358,11 @@ const pipelineTableColumn = ref([
 ]);
 const pipelineTableData = ref([]);
 const pipelineTableLoading = ref(false);
+const byGroup = ref(false);
+const currentPipelineGroup = ref({
+  name: '全部分组',
+  children: [],
+});
 
 const getPipelineListData = () => {
   getPipelineList(
@@ -323,6 +370,8 @@ const getPipelineListData = () => {
       data: {
         offset: (pagination.value.pageNum - 1) * pagination.value.pageSize,
         limit: pagination.value.pageSize,
+        byGroup: byGroup.value,
+        groupPathId: currentPipelineGroup.value.path_id,
       },
     },
     {
@@ -611,6 +660,42 @@ const handleShowHistory = data => {
   });
 };
 
+const showGroupTree = ref(false);
+const groupTreeData = ref([
+  {
+    name: '全部分组',
+    children: [],
+  },
+]);
+
+const getPipelineGroupTree = () => {
+  getPipelineGroupTreeAxios(
+    {},
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    groupTreeData.value[0].children = res.data?.body || [];
+  });
+};
+
+const handleShowGroupTree = () => {
+  showGroupTree.value = !showGroupTree.value;
+};
+
+const chosePipelineGroup = data => {
+  if (data.name === '全部分组') {
+    byGroup.value = false;
+  } else {
+    byGroup.value = true;
+  }
+  currentPipelineGroup.value = data;
+  pipelineTableLoading.value = true;
+  getPipelineListData();
+};
+
 watch(
   () => app.projectInfo,
   () => {
@@ -618,6 +703,7 @@ watch(
       showDetail.value = false;
       pipelineTableLoading.value = true;
       getPipelineListData();
+      getPipelineGroupTree();
     }
   },
   {
@@ -629,11 +715,16 @@ onMounted(() => {});
 </script>
 
 <style scoped lang="less">
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .pipeline-container {
   height: 100%;
   width: 100%;
   background-color: #fff;
-  padding: 10px;
 
   .step-line {
     width: 5px;
@@ -647,6 +738,120 @@ onMounted(() => {});
 }
 
 .pipeline-list-wrap {
+  height: 100%;
+  width: 100%;
+  display: flex;
+
+  .pipeline-groups-aside {
+    background: #ffffff;
+    width: 0px;
+    height: 100%;
+    position: relative;
+    flex-shrink: 0;
+    z-index: 10;
+    transition: width 0.2s linear;
+
+    &.is-expand {
+      width: 260px;
+    }
+
+    .pipeline-groups-container {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 260px;
+      height: 100%;
+      padding: 12px;
+
+      .pipeline-groups-header {
+        display: flex;
+        margin-bottom: 6px;
+        align-items: center;
+        justify-content: space-between;
+
+        .title {
+          font-size: 16px;
+          font-weight: 700;
+        }
+
+        .operate-container {
+          min-width: 32px;
+          min-height: 32px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          border-radius: 2px;
+          padding: 0 8px;
+
+          &:hover {
+            background: #ebebeb;
+          }
+        }
+      }
+
+      .group-tree-layout {
+        position: relative;
+        height: calc(100% - 40px);
+      }
+    }
+  }
+
+  .right-content-wrap {
+    background: #f5f5f5;
+    padding: 20px 20px;
+    width: 100%;
+    flex: auto;
+    overflow: hidden;
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      .pipeline-group-header {
+        padding: 0 8px;
+        border-radius: 4px;
+
+        &:hover {
+          background: #ebebeb;
+          cursor: pointer;
+
+          .icon-list-view {
+            display: none;
+          }
+
+          .icon-nav-expand {
+            display: inline-block;
+          }
+        }
+
+        .icon-nav-expand {
+          display: none;
+        }
+
+        .icon-file-close {
+          background-image: url('../..//assets/images/pipeline/devcloud.png');
+          background-size: 512px 487px;
+          display: inline-block;
+          background-position: -175px -412px;
+          width: 32px;
+          height: 32px;
+          transform: scale(0.6);
+        }
+
+        .group-name {
+          display: inline-block;
+          font-size: 14px;
+          font-weight: 700;
+          color: #252b3a;
+          line-height: 22px;
+          max-width: 240px;
+        }
+      }
+    }
+  }
+
   .executed-content-container {
     margin: 2px 0;
     display: flex;
