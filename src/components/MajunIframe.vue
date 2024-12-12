@@ -1,6 +1,6 @@
 <template>
     <div style="width: 100%; height: 100%">
-        <iframe :key="app.projectInfo.projectName + app.initToken"
+        <iframe :key="app.projectInfo.projectName + app.appTokenInfo.initToken"
                 id="majun-iframe"
                 :src="`${props.url}?openlibing=1&p=${app.projectInfo.projectName}`"
                 style="border: none; width: 100%; height: 100%"></iframe>
