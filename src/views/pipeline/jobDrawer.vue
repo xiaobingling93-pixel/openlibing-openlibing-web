@@ -17,14 +17,14 @@
               <div class="left-content">
                 <div
                   class="step-node"
-                  :class="{ active: currentLog === 'dispatchLog' }"
-                  @click="handleChangeLog('dispatchLog')"
+                  :class="{ active: currentLog === 'execLog' }"
+                  @click="handleChangeLog('execLog')"
                 >
                   <div class="step-decoration">
                     <div class="step-number" :class="getClassName(jobData.status)">1</div>
                   </div>
                   <div class="step-content">
-                    <div class="step-name">流水线调度日志</div>
+                    <div class="step-name">{{ jobData.name }}</div>
                     <div class="running-time">
                       {{ convertSecondsToHMS(jobData.start_time, jobData.end_time) }}
                     </div>
@@ -32,14 +32,14 @@
                 </div>
                 <div
                   class="step-node"
-                  :class="{ active: currentLog === 'execLog' }"
-                  @click="handleChangeLog('execLog')"
+                  :class="{ active: currentLog === 'dispatchLog' }"
+                  @click="handleChangeLog('dispatchLog')"
                 >
                   <div class="step-decoration">
                     <div class="step-number" :class="getClassName(jobData.status)">2</div>
                   </div>
                   <div class="step-content">
-                    <div class="step-name">{{ jobData.name }}</div>
+                    <div class="step-name">流水线调度日志</div>
                     <div class="running-time">
                       {{ convertSecondsToHMS(jobData.start_time, jobData.end_time) }}
                     </div>
@@ -71,7 +71,7 @@ const execLogData = ref('');
 const drawerLoading = ref(false);
 const activeName = ref('log');
 const editorContainer = ref(null);
-const currentLog = ref('dispatchLog'); // 调度日志
+const currentLog = ref('execLog'); // 调度日志
 
 let editor;
 
@@ -90,20 +90,9 @@ const getPipelineLogs = () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  )
-    .then(res => {
-      logData.value = res.data?.log || '无日志';
-      editor = monaco.editor.create(editorContainer.value, {
-        value: logData.value,
-        language: 'plaintext',
-        theme: 'vs-dark',
-        automaticLayout: true, // 自动适应容器大小
-        readOnly: true, // 设置为只读模式
-      });
-    })
-    .finally(() => {
-      drawerLoading.value = false;
-    });
+  ).then(res => {
+    logData.value = res.data?.log || '无日志';
+  });
 };
 
 const execLogParams = ref({
@@ -130,23 +119,34 @@ const getPipelineExecLogs = () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
-    execLogData.value = execLogData.value + res.data?.log || '无日志';
-    if (currentLog.value === 'execLog') {
-      editor.getModel().setValue(execLogData.value);
-    }
-    if (res.data.has_more) {
-      execLogParams.value.start_offset = res.data.start_offset;
-      execLogParams.value.end_offset = res.data.end_offset;
-      getPipelineExecLogs();
-    }
-  });
+  )
+    .then(res => {
+      execLogData.value = execLogData.value + res.data?.log || '无日志';
+      if (currentLog.value === 'execLog') {
+        editor.getModel().setValue(execLogData.value);
+      }
+      if (res.data.has_more) {
+        execLogParams.value.start_offset = res.data.start_offset;
+        execLogParams.value.end_offset = res.data.end_offset;
+        getPipelineExecLogs();
+      }
+    })
+    .finally(() => {
+      drawerLoading.value = false;
+    });
 };
 
 const showDrawer = () => {
   showLogDrawer.value = true;
   drawerLoading.value = true;
   nextTick(() => {
+    editor = monaco.editor.create(editorContainer.value, {
+      value: execLogData.value,
+      language: 'plaintext',
+      theme: 'vs-dark',
+      automaticLayout: true, // 自动适应容器大小
+      readOnly: true, // 设置为只读模式
+    });
     getPipelineLogs();
     getPipelineExecLogs();
   });
@@ -155,7 +155,7 @@ const showDrawer = () => {
 const closeDrawer = () => {
   logData.value = '';
   execLogData.value = '';
-  currentLog.value = 'dispatchLog';
+  currentLog.value = 'execLog';
   execLogParams.value = {
     start_offset: 0,
     end_offset: 0,
