@@ -7,12 +7,12 @@
         <el-dialog
             :show-close="false"
             v-model="showInfo"
-            title="请确认"
+            title="通知："
             width="500"
         >
             <span>页面已失效，请确认刷新页面</span>
             <template #footer>
-                <div class="dialog-footer">
+                <div class="ow-flex-center" style="padding-bottom: 1px">
                     <el-button type="primary" @click="getMajunToken">
                         确定
                     </el-button>
@@ -28,12 +28,14 @@ import { useAppStore } from '@/stores/app.ts';
 
 const props = defineProps(['url']);
 const app = useAppStore();
-const showInfo = ref(false);
+const showInfo = ref(true);
 
 app.initAppToken();
 
 function getMajunToken() {
     app.initAppToken();
+
+    showInfo.value = false;
 }
 
 function readMsg(e) {
