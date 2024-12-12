@@ -12,7 +12,7 @@
         >
             <span>页面已失效，请确认刷新页面</span>
             <template #footer>
-                <div class="ow-flex-center" style="padding-bottom: 1px">
+                <div class="ow-flex-center" style="padding-bottom: 12px">
                     <el-button type="primary" @click="getMajunToken">
                         确定
                     </el-button>
