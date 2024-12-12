@@ -28,7 +28,7 @@ import { useAppStore } from '@/stores/app.ts';
 
 const props = defineProps(['url']);
 const app = useAppStore();
-const showInfo = ref(true);
+const showInfo = ref(false);
 
 app.initAppToken();
 
