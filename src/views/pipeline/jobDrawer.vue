@@ -125,10 +125,12 @@ const getPipelineExecLogs = () => {
       if (currentLog.value === 'execLog') {
         editor.getModel().setValue(execLogData.value);
       }
-      if (res.data.has_more) {
+      if (res.data.has_more && showLogDrawer.value) {
         execLogParams.value.start_offset = res.data.start_offset;
         execLogParams.value.end_offset = res.data.end_offset;
-        getPipelineExecLogs();
+        setTimeout(() => {
+          getPipelineExecLogs();
+        }, 3000);
       }
     })
     .finally(() => {
@@ -160,6 +162,7 @@ const closeDrawer = () => {
     start_offset: 0,
     end_offset: 0,
   };
+  showLogDrawer.value = false;
 };
 
 const handleChangeLog = name => {
