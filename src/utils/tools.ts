@@ -39,6 +39,9 @@ export const getClassName = status => {
     case 'FAILED':
       name = 'failed';
       break;
+    case 'CANCELED':
+      name = 'failed';
+      break;
     case 'COMPLETED':
       name = 'completed';
       break;
@@ -50,6 +53,27 @@ export const getClassName = status => {
       break;
     default:
       name = 'init';
+  }
+  return name;
+};
+
+export const getStatusName = status => {
+  let name = '';
+  switch (status) {
+    case 'FAILED':
+      name = '失败';
+      break;
+    case 'CANCELED':
+      name = '已停止';
+      break;
+    case 'COMPLETED':
+      name = '已完成';
+      break;
+    case 'RUNNING':
+      name = '运行中';
+      break;
+    default:
+      name = '';
   }
   return name;
 };

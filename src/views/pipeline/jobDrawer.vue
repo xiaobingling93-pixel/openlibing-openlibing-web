@@ -15,12 +15,31 @@
           <el-tab-pane label="任务日志" name="log">
             <div class="log-container">
               <div class="left-content">
-                <div class="step-node active">
+                <div
+                  class="step-node"
+                  :class="{ active: currentLog === 'execLog' }"
+                  @click="handleChangeLog('execLog')"
+                >
                   <div class="step-decoration">
                     <div class="step-number" :class="getClassName(jobData.status)">1</div>
                   </div>
                   <div class="step-content">
                     <div class="step-name">{{ jobData.name }}</div>
+                    <div class="running-time">
+                      {{ convertSecondsToHMS(jobData.start_time, jobData.end_time) }}
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="step-node"
+                  :class="{ active: currentLog === 'dispatchLog' }"
+                  @click="handleChangeLog('dispatchLog')"
+                >
+                  <div class="step-decoration">
+                    <div class="step-number" :class="getClassName(jobData.status)">2</div>
+                  </div>
+                  <div class="step-content">
+                    <div class="step-name">流水线调度日志</div>
                     <div class="running-time">
                       {{ convertSecondsToHMS(jobData.start_time, jobData.end_time) }}
                     </div>
@@ -40,7 +59,7 @@
 import { ref, toRefs, onMounted, computed, watch, onUnmounted, nextTick } from 'vue';
 import * as monaco from 'monaco-editor';
 import { convertSecondsToHMS, getClassName } from '@/utils/tools';
-import { getPipelineLogsAxios } from '@/api/api';
+import { getPipelineLogsAxios, getPipelineExecLogsAxios } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 
 const app = useAppStore();
@@ -48,47 +67,112 @@ const props = defineProps(['jobData', 'pipelineRunIdDetail']);
 const { jobData, pipelineRunIdDetail } = toRefs(props);
 const showLogDrawer = ref(false);
 const logData = ref('');
+const execLogData = ref('');
 const drawerLoading = ref(false);
 const activeName = ref('log');
 const editorContainer = ref(null);
+const currentLog = ref('execLog'); // 调度日志
+
+let editor;
+
+const getPipelineLogs = () => {
+  getPipelineLogsAxios(
+    {
+      data: {
+        pipelineId: pipelineRunIdDetail.value.pipeline_id,
+        pipelineRunId: pipelineRunIdDetail.value.id,
+        jobRunId: jobData.value.id,
+        stepRunId: jobData.value.steps?.[0].id,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    logData.value = res.data?.log || '无日志';
+  });
+};
+
+const execLogParams = ref({
+  start_offset: 0,
+  end_offset: 0,
+});
+
+const getPipelineExecLogs = () => {
+  getPipelineExecLogsAxios(
+    {
+      data: {
+        pipelineId: pipelineRunIdDetail.value.pipeline_id,
+        pipelineRunId: pipelineRunIdDetail.value.id,
+        jobRunId: jobData.value.id,
+        stepRunId: jobData.value.steps?.[0].id,
+        sort: 'asc',
+        limit: 500,
+        startOffset: execLogParams.value.start_offset,
+        endOffset: execLogParams.value.end_offset,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  )
+    .then(res => {
+      execLogData.value = execLogData.value + res.data?.log || '无日志';
+      if (currentLog.value === 'execLog') {
+        editor.getModel().setValue(execLogData.value);
+      }
+      if (res.data.has_more && showLogDrawer.value) {
+        execLogParams.value.start_offset = res.data.start_offset;
+        execLogParams.value.end_offset = res.data.end_offset;
+        setTimeout(() => {
+          getPipelineExecLogs();
+        }, 3000);
+      }
+    })
+    .finally(() => {
+      drawerLoading.value = false;
+    });
+};
 
 const showDrawer = () => {
   showLogDrawer.value = true;
   drawerLoading.value = true;
   nextTick(() => {
-    getPipelineLogsAxios(
-      {
-        data: {
-          pipelineId: pipelineRunIdDetail.value.pipeline_id,
-          pipelineRunId: pipelineRunIdDetail.value.id,
-          jobRunId: jobData.value.id,
-          stepRunId: jobData.value.steps?.[0].id,
-        },
-      },
-      {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-        },
-      },
-    )
-      .then(res => {
-        logData.value = res.data?.log || '';
-        monaco.editor.create(editorContainer.value, {
-          value: logData.value,
-          language: 'plaintext',
-          theme: 'vs-dark',
-          automaticLayout: true, // 自动适应容器大小
-          readOnly: true, // 设置为只读模式
-        });
-      })
-      .finally(() => {
-        drawerLoading.value = false;
-      });
+    editor = monaco.editor.create(editorContainer.value, {
+      value: execLogData.value,
+      language: 'plaintext',
+      theme: 'vs-dark',
+      automaticLayout: true, // 自动适应容器大小
+      readOnly: true, // 设置为只读模式
+    });
+    getPipelineLogs();
+    getPipelineExecLogs();
   });
 };
 
 const closeDrawer = () => {
   logData.value = '';
+  execLogData.value = '';
+  currentLog.value = 'execLog';
+  execLogParams.value = {
+    start_offset: 0,
+    end_offset: 0,
+  };
+  showLogDrawer.value = false;
+};
+
+const handleChangeLog = name => {
+  currentLog.value = name;
+  const model = editor.getModel();
+  if (name === 'dispatchLog') {
+    model.setValue(logData.value);
+  } else {
+    model.setValue(execLogData.value);
+  }
 };
 
 onMounted(() => {});
@@ -127,6 +211,7 @@ defineExpose({
         padding-right: 8px;
         border-radius: 2px;
         user-select: none;
+        cursor: pointer;
 
         &.active {
           background-color: #e9edfa;
