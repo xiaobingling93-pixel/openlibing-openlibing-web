@@ -97,5 +97,6 @@ export const PIPELINE_DETAIL = CICD + `/project/{projectId}/pipeline/{pipelineId
 export const PIPELINE_LIST = CICD + `/project/{projectId}/pipeline/list`;
 export const PIPELINE_RUN_LIST = CICD + `/project/{projectId}/pipeline/pipeline-run/list`;
 export const PIPELINE_LOGS = CICD + `/project/{projectId}/pipeline/logs`;
+export const PIPELINE_EXEC_LOGS = CICD + `/project/{projectId}/pipeline/exec-log`;
 export const PIPELINE_RUN_SUMMARY = CICD + `/project/{projectId}/pipeline/pipeline-run/summary`;
 export const PIPELINE_GROUP_TREE = CICD + `/project/{projectId}/pipeline/pipeline-group/tree`;
