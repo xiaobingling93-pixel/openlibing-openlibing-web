@@ -23,5 +23,6 @@
   env: 'beta',
   appKey: '06b01ad7df0e4cd1bdb4954c69c6a0ae',
   enterpriseId: '88888888888888888888888888888888',
-  src: 'https://console.heds-teta2.' + location.hostname.split('.').slice(-2).join('.') + '/aiops/uem/agent/uem_f.js'
+  src: 'https://hwa.his.huawei.com/dist/uem_f.js'
+  // src: 'https://console.heds-teta2.' + location.hostname.split('.').slice(-2).join('.') + '/aiops/uem/agent/uem_f.js'
 });
