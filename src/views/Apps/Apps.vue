@@ -108,6 +108,7 @@ import Project from '@/views/Project/versionSpace.vue';
 import { getProjectSelectMemory } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { menuList, digitalOperationMenuList } from './menu.ts';
+import { saveMenuLastMemory } from '@/utils/tools';
 
 const projectInfo = useAppStore();
 onMounted(() => {
@@ -147,6 +148,7 @@ function handleMenuClick(tag) {
   }
   setTagsList();
   router.push({ name: tag.name });
+  saveMenuLastMemory(tag.name);
 }
 
 function getTagsList() {
@@ -179,6 +181,7 @@ function deleteTag(tag) {
     const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1].name : '';
     const targetTagName = nextTag || preTag || defaultTag.name;
     router.push({ name: targetTagName });
+    saveMenuLastMemory(targetTagName);
   }
   setTagsList();
 }
@@ -187,6 +190,7 @@ function deleteAllTags() {
   tagsList.value = [];
   setTagsList();
   router.push({ name: defaultTag.name });
+  saveMenuLastMemory(defaultTag.name);
 }
 
 function getMenuStatus(menu) {

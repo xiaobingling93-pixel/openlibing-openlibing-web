@@ -39,6 +39,13 @@
                         <el-menu-item index="businessLog">业务日志</el-menu-item>
                         <el-menu-item index="securityLog">安全日志</el-menu-item>
                     </el-sub-menu>
+                    <el-sub-menu index="5">
+                        <template #title>
+                            <el-icon><img src="@/assets/images/management/log.png" /></el-icon>
+                            <span>运营运维</span>
+                        </template>
+                        <el-menu-item index="pv">运维看板</el-menu-item>
+                    </el-sub-menu>
                 </el-menu>
             </div>
         </div>

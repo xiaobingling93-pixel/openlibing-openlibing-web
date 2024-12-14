@@ -17,6 +17,7 @@ export const CHECK_APP_STATUS = USER + '/check-account-bind';
 export const SEND_EMAIL_CODE = USER + '/enter-identity';
 export const CHECK_EMAIL_CODE = USER + '/check-verification-code';
 
+export const SEARCH_PROJECT = FRAME_WORK + '/select/get-project-by-name';
 export const GET_USER_INFOR = FRAME_WORK + '/user/get-user-permission';
 export const JUDGE_ACCOUNT_IS_VISITOR = FRAME_WORK + '/user/judge-account-visitor';
 export const GET_PRODUCT_LINE = FRAME_WORK + '/manage/product/query-product-line';

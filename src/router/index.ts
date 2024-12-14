@@ -28,6 +28,7 @@ const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const Rule = () => import('../views/Rule/Rule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
+const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -250,6 +251,11 @@ const router = createRouter({
                                     name: 'securityLog',
                                     component: () => import('@/views/manageCenter/log/operationLog.vue'),
                                 },
+                                {
+                                    path: 'pv',
+                                    name: 'pv',
+                                    component: Pv,
+                                },
                             ]
                         },
                         {
@@ -278,11 +284,8 @@ const router = createRouter({
 } as any);
 
 const whiteList = ['login', '404', 'about', 'noAppsPermission', 'noManagementPermission'] // 白名单
-router.beforeEach(async (to, from, next) => {
-    if (to.name !== 'login') {
-        localStorage.setItem('openlibing_route_last_name', to.name + '');
-    }
 
+router.beforeEach(async (to, from, next) => {
     const app = useAppStore();
     const user: any = app.user;
     const permissions = user.permissions || [];
