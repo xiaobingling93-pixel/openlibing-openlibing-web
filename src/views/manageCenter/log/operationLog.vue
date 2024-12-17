@@ -31,9 +31,9 @@
             >
               <el-option
                 v-for="(item, index) in actionList"
-                :key="`${item.value}/${index}`"
-                :label="item.label"
-                :value="item.value"
+                :key="item"
+                :label="item"
+                :value="item"
               >
               </el-option>
             </el-select>
@@ -144,7 +144,7 @@
 
 <script>
 import Empty from '@/components/Empty.vue';
-import { getLoggingFindLogging } from '@/api/api.ts';
+import { getLoggingFindLogging, getOperationModule, getOperationAll } from '@/api/api.ts';
 import dayjs from 'dayjs';
 
 export default {
@@ -174,6 +174,9 @@ export default {
       logList: [],
       activeName: 'operationLog',
       flag: '',
+      moduleMap: {
+        '角色': 'TableShard'
+      }
     };
   },
   computed: {
@@ -191,25 +194,30 @@ export default {
     },
     // 获取操作模块
     async getOperationModule() {
-      // const { result } = await getOperationModule(this.flag);
-      // this.modleList = result || [];
+      const { data } = await getOperationModule({}, { restfulParams: { logType: this.flag } });
+      this.modleList = data || [];
 
       //todo
-      if (this.flag === '2') {
-        this.modleList = ['仓库管理'];
-      } else {
-        this.modleList = ['角色'];
-      }
+      // if (this.flag === '2') {
+      //   this.modleList = ['仓库管理'];
+      // } else {
+      //   this.modleList = ['角色'];
+      // }
       this.formInline.model = this.modleList[0] || '';
     },
     // 获取操作类型
-    handleModuleChanged() {
+    async handleModuleChanged() {
       this.actionList = [];
       this.formInline.operation = '';
       this.pageNum = 1;
       this.total = 0;
       this.logList = [];
-      // const operationModule = this.formInline.model;
+      const operationModule = this.formInline.model;
+
+      const { data } = await getOperationAll({ data: { operationModule } }, { restfulParams: { logType: this.flag } });
+
+      this.actionList = data;
+
       // getOperationType({ operationModule }, this.flag).then(res => {
       //   res.result &&
       //     (this.actionList = res.result.map(item => {
@@ -244,6 +252,7 @@ export default {
         operation,
         pageNum,
         pageSize,
+        designModule: 'TableShard'
       };
 
       getLoggingFindLogging(

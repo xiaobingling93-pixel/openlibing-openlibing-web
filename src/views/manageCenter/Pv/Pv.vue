@@ -21,29 +21,6 @@
                             </el-tooltip>
                         </div>
                         <div class="number">{{ uvCount }}</div>
-                        <div class="sequential">
-                            <img v-if="computedSequential(uvCount, lastCount) >= 0"
-                                src="@/majun/src/assets/images/operation/上升.png" />
-                            <img v-else src="@/majun/src/assets/images/operation/下降.png" />
-                            <el-tooltip effect="dark" placement="bottom-start" v-clearTip>
-                                <template v-slot:content>
-                                    <div>
-                                        对比{{ sequentialTime }}
-                                        <span>
-                                            {{
-                            computedSequential(uvCount, lastCount) < 0 ? "下降" : "上升" }} </span>
-                                                <span>{{ computedSequential(uvCount, lastCount) }}%</span>
-                                    </div>
-                                </template>
-                                <div>
-                                    <span style="font-size: 14px; margin-right: 2px">环比</span>
-                                    <span :style="computedSequential(uvCount, lastCount) < 0
-                            ? { color: '#fa2223' }
-                            : { color: '#7bd69d' }
-                            ">{{ computedSequential(uvCount, lastCount) }}%</span>
-                                </div>
-                            </el-tooltip>
-                        </div>
                     </div>
                     <div class="item-icon">
                         <img src="@/majun/src/assets/images/operation/总用户数图标.png" />
@@ -68,30 +45,6 @@
                             </el-tooltip>
                         </div>
                         <div class="number">{{ pvCount }}</div>
-                        <div class="sequential center" @click="openDrawer">
-                            <img v-if="computedSequential(pvCount, pvPreCount) >= 0"
-                                src="@/majun/src/assets/images/operation/上升.png" />
-                            <img v-else src="@/majun/src/assets/images/operation/下降.png" />
-
-                            <el-tooltip effect="dark" placement="bottom-start" v-clearTip>
-                                <template v-slot:content>
-                                    <div>
-                                        对比{{ sequentialTime }}
-                                        <span>
-                                            {{
-                            computedSequential(pvCount, pvPreCount) < 0 ? "下降" : "上升" }} </span>
-                                                <span>{{ computedSequential(pvCount, pvPreCount) }}%</span>
-                                    </div>
-                                </template>
-                                <div>
-                                    <span style="font-size: 14px; margin-right: 2px">环比</span>
-                                    <span :style="computedSequential(pvCount, pvPreCount) < 0
-                            ? { color: '#fa2223' }
-                            : { color: '#7bd69d' }
-                            ">{{ computedSequential(pvCount, pvPreCount) }}%</span>
-                                </div>
-                            </el-tooltip>
-                        </div>
                     </div>
                     <div class="item-icon">
                         <img src="@/majun/src/assets/images/operation/浏览量图标.png" />
@@ -184,52 +137,32 @@
     </div>
 </template>
 
-<script>
-export default {
-    data() {
-        return {
-            filterTime: '',
-            codeBar: null,
-            scaCodeBar: null,
-            drawer: false,
-            radioType: 'inc',
-            passStatus: 'pass',
-            repoInspection: '',
-            dataTime: {},
-            uvCount: 0,
-            pvCount: 0,
-            pvPreCount: 0,
-            activeUserCount: 0,
-            retainCount: 0,
-            lastCount: 0,
-            community: '',
-            domainList: [],
-            projectList: [],
-            repo: [],
-            throughRate: {},
-            timeIsEmpty: 0,
-            repoIsEmpty: 0,
-            disExport: true,
-            exporting: false,
-            sequentialTime: '',
-            codeAvg: 0,
-            timeAvg: 0,
-            dimension: 'timestamp',
-            scaRadioType: 'inc',
-            scaCodeAvg: 0,
-            scaTimeAvg: 0,
-            codeCheckConcurrency: []
-        }
-    },
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { getPv } from '@/api/api';
+import dayjs from 'dayjs';
 
-    methods: {
-        computedSequential: function () {
-            return true
-        }
-    },
+const uvCount = ref(0);
+const pvCount = ref(0);
+const activeUserCount = ref(0);
+const retainCount = ref(0);
 
-    computed: {},
-}
+const now = dayjs();
+
+const startDate = now.startOf('month').format('YYYY-MM-DD');
+const endDate = now.endOf('month').format('YYYY-MM-DD');
+
+onMounted(async () => {
+    const res = await getPv({
+        params: {
+            startDate,
+            endDate
+        }
+    })
+
+    pvCount.value = res.data;
+});
+
 </script>
 <style lang="less" scoped>
 .ops-view {

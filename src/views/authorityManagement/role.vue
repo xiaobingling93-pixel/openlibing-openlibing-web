@@ -19,7 +19,14 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column prop="role" :label="$t('platformRelease.name')" sortable> </el-table-column>
+        <el-table-column prop="role" :label="$t('platformRelease.name')" sortable>
+            <template #default="scope">
+                {{ scope.row.role || '--' }}
+                <span v-if="scope.row.isDefault"
+                      style="color: #999; padding: 0 4px; margin-left: 4px;
+                       background-color: #eee; border-radius: 4px">默认</span>
+            </template>
+        </el-table-column>
         <el-table-column :label="$t('daily.description')">
           <template #default="scope">
             {{ scope.row.roleName || '--' }}
@@ -53,7 +60,8 @@
               <el-button
                 :disabled="
                   formatDisabled(scope.row.role) ||
-                    !canHandle('role_manage:delete')
+                    !canHandle('role_manage:delete') ||
+                    scope.row.isDefault
                 "
                 @click="delUserGroup(scope.row)"
                 type="text"
@@ -91,12 +99,13 @@
             <el-input
               size="small"
               v-model="userGroupForm.role"
-              :disabled="dialogType === 'update'"
+              :disabled="dialogType === 'update' || userGroupForm.isDefault"
             ></el-input>
           </el-form-item>
           <el-form-item :label="$t('management.RoleDescription')" prop="roleName">
             <el-input
               size="small"
+              :disabled="userGroupForm.isDefault"
               type="textarea"
               v-model="userGroupForm.roleName"
               :placeholder="$t('management.plzEnterRoleDescription')"
@@ -109,6 +118,7 @@
                 :label="option.value"
                 :key="option.value"
                 :value="option.value"
+                :disabled="!!option.isDisabled"
               >
                 {{ option.label }}
               </el-radio>
@@ -192,6 +202,7 @@ export default {
         { label: '产品', value: 'product' },
         { label: '项目', value: 'project' },
         { label: '仓库', value: 'repo' },
+        { label: '通用', value: 'general', isDisabled: true },
       ]
     }
   },
