@@ -174,37 +174,6 @@ RUN rm -rf /usr/bin/gdb* \
     && yum remove gdb-gdbserver java-1.8.0-openjdk openldap-servers openldap-clients -y \
     && yum clean all
 
-
-# 删除非必要安装包
-RUN find / -path /sys -prune -o \( -iname "*tcpdump*" \
-    -o -iname "*sniffer*" -o -iname "*wireshark*" \
-    -o -iname "*Netcat*" -o -iname "*strace*" \
-    -o -iname "*readelf*" -o -iname "*cpp*" \
-    -o -iname "*dexdump*" \
-    -o -iname "*gdb*" \
-    -o -iname "*mirror*" \
-    -o -iname "ja" \
-    -o -iname "*perl*" \
-    -o -iname "openldap" \
-    -o -iname "trace.py" \
-    -o -iname "tracemalloc.py" \
-    -o -iname "timeit.py" \
-    -o -iname "bdb.py" \
-    -o -iname "*pdb.py" \) \
-    -exec rm -rf {} +
-
-RUN rm -f /usr/share/man/man1/rview.1.gz /usr/share/man/man1/ex.1.gz /usr/share/man/man1/view.1.gz
-
-# 脚本文件权限设置
-RUN find /var/log -type f -exec chmod 440 {} + \
-    && find / -perm /277 -type f \( -name "*.crt" -o -name "*.pem" -o -name "*.key" -o -name "*.sh" -o -name "*.py" -o -name "*.bash" \
-            -o -name "*.zsh" -o -name "*.rb" -o -name "*.pl" -o -name "*.ksh" -o -name "*.csh" -o -name "*.js" -o -name "*.lua" -o -name "*.php" \) \
-            -exec chmod 444 {} + -exec ls -l {} + \
-    && chmod 600 /var/lib/unbound/root.key \
-    && chmod 600 /etc/crontab \
-    && chmod 600 /var/log \
-    && chmod 600 /usr/lib/rpm/rpm.log
-
 RUN chmod 500 /etc/nginx/monitor.sh \
     && chmod 500 /etc/nginx/entrypoint.sh \
     && chown nginx:nginx /etc/nginx/monitor.sh \
