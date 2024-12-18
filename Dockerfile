@@ -19,8 +19,8 @@ COPY --from=NginxBuilder /usr/share/nginx/sbin/nginx /usr/share/nginx/sbin/nginx
 COPY --from=NginxBuilder /etc/nginx/modules /etc/nginx/modules
 COPY --from=NginxBuilder /etc/nginx/geoip  /etc/nginx/geoip
 COPY --from=NginxBuilder /etc/nginx/mime.types  /etc/nginx/mime.types
-
-COPY --from=Builder ./dist /usr/share/nginx/www/
+COPY ./nginx.conf ./monitor.sh ./entrypoint.sh /etc/nginx/
+COPY ./dist /usr/share/nginx/www/
 
 RUN  yum install -y findutils passwd shadow
 
@@ -38,7 +38,7 @@ RUN sed -i "/^umask/d" /etc/bashrc \
     && source /etc/bashrc \
     && source /root/.bashrc
 
-COPY ./nginx.conf ./monitor.sh ./entrypoint.sh /etc/nginx/
+
 
 ## 安全配置设置
 RUN sed -i "s|HISTSIZE=1000|HISTSIZE=0|" /etc/profile \
