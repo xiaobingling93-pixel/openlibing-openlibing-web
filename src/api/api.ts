@@ -7,6 +7,11 @@ export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => Axio
 
 const apiClient = new ApiClient();
 
+export const getOperationModule: RequestFunc = (a, s) => apiClient.get(urls.OPERATION_MODULE, a, s);
+export const getOperationAll: RequestFunc = (a, s) => apiClient.post(urls.OPERATION_ALL, a, s);
+export const getPv: RequestFunc = (a, s) => apiClient.get(urls.PV, a, s);
+export const searchProject: RequestFunc = (a, s) => apiClient.get(urls.SEARCH_PROJECT, a, s);
+export const sendUemRecord: RequestFunc = (a, s) => apiClient.post(urls.UEM_RECORD, a, s);
 export const getOpenLibingToken: RequestFunc = (a, s) => apiClient.get(urls.OPENLIBING_TOKEN, a, s);
 export const unbindAccountPlatform: RequestFunc = (a, s) => apiClient.get(urls.UNBIND_ACCOUNT, a, s);
 export const getAccountBindList: RequestFunc = (a, s) => apiClient.get(urls.BIND_ACCOUNT, a, s);
@@ -56,6 +61,7 @@ export const deleteBlackUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE
 export const getRoles: RequestFunc = (a, s) => apiClient.get(urls.GET_ROLES, a, s);
 export const updateUserGroup: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_USER_GROUP, a, s);
 export const addUserGroup: RequestFunc = (a, s) => apiClient.post(urls.ADD_USER_GROUP, a, s);
+export const getOpretionPermissionType: RequestFunc = (a, s) => apiClient.get(urls.GET_OPRETION_PERMISSION_TYPE, a, s);
 export const getOpretionPermission: RequestFunc = (a, s) => apiClient.get(urls.GET_OPRETION_PERMISSION, a, s);
 export const deleteUserGroup: RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_GROUP, a, s);
 export const addOpretionPermission: RequestFunc = (a, s) => apiClient.post(urls.ADD_OPRETION_PERMISSION, a, s);

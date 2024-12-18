@@ -61,6 +61,7 @@
                     :key="miniIndex"
                     class="menu-item"
                     :class="{ active: getMenuStatus(miniMenu) }"
+                    v-uem-record="{ operationModule: miniMenu.label }"
                     @click="handleMenuClick(miniMenu)"
                   >
                     <img class="subMenu-img" :src="miniMenu.imgUrl" alt="" />
@@ -107,6 +108,7 @@ import Project from '@/views/Project/versionSpace.vue';
 import { getProjectSelectMemory } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { menuList, digitalOperationMenuList } from './menu.ts';
+import { saveMenuLastMemory } from '@/utils/tools';
 
 const projectInfo = useAppStore();
 onMounted(() => {
@@ -146,6 +148,7 @@ function handleMenuClick(tag) {
   }
   setTagsList();
   router.push({ name: tag.name });
+  saveMenuLastMemory(tag.name);
 }
 
 function getTagsList() {
@@ -178,6 +181,7 @@ function deleteTag(tag) {
     const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1].name : '';
     const targetTagName = nextTag || preTag || defaultTag.name;
     router.push({ name: targetTagName });
+    saveMenuLastMemory(targetTagName);
   }
   setTagsList();
 }
@@ -186,6 +190,7 @@ function deleteAllTags() {
   tagsList.value = [];
   setTagsList();
   router.push({ name: defaultTag.name });
+  saveMenuLastMemory(defaultTag.name);
 }
 
 function getMenuStatus(menu) {
@@ -220,8 +225,6 @@ const getDefaultProject = (() => {
 
         if (haveProject) {
             projectInfo.setProjectInfo(res.data[0]);
-        } else {
-            router.replace({ name: 'guest' });
         }
     })
 })

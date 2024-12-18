@@ -1,4 +1,13 @@
-<script setup lang="ts" xmlns="http://www.w3.org/1999/html">
+<script setup lang="ts">
+import { useRouter } from 'vue-router';
+import { saveMenuLastMemory } from '@/utils/tools';
+
+const router = useRouter();
+
+function go(name) {
+    router.push({ name });
+    saveMenuLastMemory(name);
+}
 </script>
 
 <template>
@@ -16,9 +25,11 @@
                         <img src="@/assets/img/permission/icon_permission.png" />
                         <div class="b">开发</div>
                         <div class="m">
-                            <span>cleancode</span><br/>
-                            <span>项目管理</span><br/>
-                            <span>仓库管理</span>
+                            <span @click="go('versionCheck')">版本级检查</span><br/>
+                            <span @click="go('entryCheck')">门禁检查</span><br/>
+                            <span @click="go('rule')">规则集</span><br/>
+                            <span @click="go('inspection')">检测中心</span><br/>
+                            <span @click="go('repos')">代码仓管理</span><br/>
                         </div>
                     </div>
                 </div>
@@ -27,19 +38,16 @@
                         <img src="@/assets/img/permission/build_permission.png" />
                         <div class="b">构建</div>
                         <div class="m">
-                            <span>持续继承</span><br/>
-                            <span>黄蓝协同构建</span><br/>
-                            <span>仓库管理</span>
+                            <span @click="go('pipeline')">流水线</span><br/>
                         </div>
                     </div>
                 </div>
                 <div>
                     <div>
                         <img src="@/assets/img/permission/project_permission.png" />
-                        <div class="b">项目管理</div>
+                        <div class="b">项目</div>
                         <div class="m">
-                            <span>需求管理</span><br/>
-                            <span>项目质量</span>
+                            <span @click="go('project')">项目管理</span><br/>
                         </div>
                     </div>
                 </div>
@@ -66,7 +74,7 @@
 
         .list {
             width: 828px;
-            height: 278px;
+            height: 328px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -91,6 +99,14 @@
 
                 .m {
                     line-height: 26px;
+
+                    & > span {
+                        cursor: pointer;
+
+                        &:hover {
+                            color: #1B8ADB;
+                        }
+                    }
                 }
             }
         }

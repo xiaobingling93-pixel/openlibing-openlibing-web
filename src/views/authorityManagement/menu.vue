@@ -155,6 +155,15 @@
               </el-icon>
             </div>
           </el-form-item>
+            <el-form-item label="功能级别" prop="menuLevel">
+                <el-radio-group v-model="dialogInfo.menuLevel">
+                    <el-radio value="menu_sysytem" label="平台" />
+                    <el-radio value="menu_product" label="产品" />
+                    <el-radio value="menu_project" label="项目" />
+                    <el-radio value="menu_repo" label="仓库" />
+                    <el-radio value="menu_genneral" label="通用" />
+                </el-radio-group>
+            </el-form-item>
           <el-form-item :label="$t('cve.type')" prop="menuType">
             <el-radio
               v-model="dialogInfo.menuType"
@@ -227,10 +236,12 @@ export default {
         menuType: '',
         menuName: '',
         identification: '',
-        urls: []
+        urls: [],
+        menuLevel: 'menu_genneral',
       },
       authManageData: [],
       rules: {
+        menuLevel: [{ required: true }],
         menuName: [{ required: true, message: this.$t('daily.plzIptUser'), trigger: 'blur' }],
         menuNumber: [{ required: true, message: this.$t('management.plzEnterNumber'), trigger: 'blur' }],
         identification: [{ required: true, message: this.$t('management.plzEnterIdentification'), trigger: 'blur' }],
@@ -348,14 +359,15 @@ export default {
       this.$refs['menuElForm'].validate(async valid => {
         if (valid) {
           const urls = this.urlList.length ? this.urlList.map(item => item.url) : []
-          const { menuName, identification, parentId, menuType, menuNumber, id } = this.dialogInfo
+          const { menuName, identification, parentId, menuType, menuNumber, id, menuLevel } = this.dialogInfo
           const data = {
             identification,
             parentId: parentId || 0,
             menuType,
             menuNumber,
             menuName,
-            urls
+            urls,
+            menuLevel
           }
           let res = {}
           let message = ''

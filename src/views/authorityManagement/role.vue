@@ -19,7 +19,14 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column prop="role" :label="$t('platformRelease.name')" sortable> </el-table-column>
+        <el-table-column prop="role" :label="$t('platformRelease.name')" sortable>
+            <template #default="scope">
+                {{ scope.row.role || '--' }}
+                <span v-if="scope.row.isDefault"
+                      style="color: #999; padding: 0 4px; margin-left: 4px;
+                       background-color: #eee; border-radius: 4px">默认</span>
+            </template>
+        </el-table-column>
         <el-table-column :label="$t('daily.description')">
           <template #default="scope">
             {{ scope.row.roleName || '--' }}
@@ -53,7 +60,8 @@
               <el-button
                 :disabled="
                   formatDisabled(scope.row.role) ||
-                    !canHandle('role_manage:delete')
+                    !canHandle('role_manage:delete') ||
+                    scope.row.isDefault
                 "
                 @click="delUserGroup(scope.row)"
                 type="text"
@@ -91,24 +99,26 @@
             <el-input
               size="small"
               v-model="userGroupForm.role"
-              :disabled="dialogType === 'update'"
+              :disabled="dialogType === 'update' || userGroupForm.isDefault"
             ></el-input>
           </el-form-item>
           <el-form-item :label="$t('management.RoleDescription')" prop="roleName">
             <el-input
               size="small"
+              :disabled="userGroupForm.isDefault"
               type="textarea"
               v-model="userGroupForm.roleName"
               :placeholder="$t('management.plzEnterRoleDescription')"
             ></el-input>
           </el-form-item>
           <el-form-item :label="$t('management.RoleType')" prop="type">
-            <el-radio-group v-model="userGroupForm.type">
+            <el-radio-group @change="getSubMenu" v-model="userGroupForm.type">
               <el-radio
                 v-for="option in typeList"
                 :label="option.value"
                 :key="option.value"
                 :value="option.value"
+                :disabled="!!option.isDisabled"
               >
                 {{ option.label }}
               </el-radio>
@@ -160,7 +170,8 @@ import {
   addUserGroup,
   updateUserGroup,
   getOpretionPermission,
-  deleteUserGroup
+  deleteUserGroup,
+  getOpretionPermissionType
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue'
 export default {
@@ -177,7 +188,7 @@ export default {
         role: '',
         roleName: '',
         menuIds: [],
-        type: ''
+        type: 'general'
       },
       userRules: {
         role: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
@@ -192,6 +203,7 @@ export default {
         { label: '产品', value: 'product' },
         { label: '项目', value: 'project' },
         { label: '仓库', value: 'repo' },
+        { label: '通用', value: 'general', isDisabled: true },
       ]
     }
   },
@@ -216,11 +228,21 @@ export default {
     getUserGroup () {
       getRoles().then(res => {
         if(res.code === 200) {
+          res.data.forEach(i => i.isDefault = Number(i.isDefault));
+
           this.userGroup = res.data || []
         }
       })
     },
-    openDialog (type, row) {
+      async getSubMenu() {
+          const { code, data } = await getOpretionPermissionType({ params: { roleType: this.userGroupForm.type } })
+          if (code === 200) {
+              const index = data.findIndex(item => item.identification === 'general_config')
+              data.splice(index, 1)
+              this.menuTreeData = this.fomatTree(data)
+          }
+      },
+    async openDialog (type, row) {
       this.dialogType = type
       this.clearForm()
       this.showDialog = true
@@ -230,10 +252,13 @@ export default {
           this.$refs.menuTree.setCheckedKeys(row.menuIds || [])
         })
       } else {
+          this.userGroupForm.type = 'repo'
         this.$nextTick(() => {
           this.$refs.menuTree.setCheckedKeys([])
         })
       }
+
+      this.getSubMenu();
     },
     async saveInfo () {
       const { roleName, role, id, type } = this.userGroupForm
@@ -313,12 +338,6 @@ export default {
   },
   async mounted () {
     this.getUserGroup()
-    const { code, data } = await getOpretionPermission()
-    if (code === 200) {
-      const index = data.findIndex(item => item.identification === 'general_config')
-      data.splice(index, 1)
-      this.menuTreeData = this.fomatTree(data)
-    }
   }
 }
 </script>

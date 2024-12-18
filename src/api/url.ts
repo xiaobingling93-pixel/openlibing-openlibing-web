@@ -5,9 +5,11 @@ const SCA = GATEWAY + '/openlibing-sca';
 const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
 const CICD = GATEWAY + '/openlibing-cicd'
 
+export const PV = GATEWAY + '/openlibing-framework/pv-uv/get-pv-statistics';
 export const OPENLIBING_TOKEN = GATEWAY + '/query/valid/token';
 export const LOGOUT = GATEWAY + '/logout';
 export const BIND_ACCOUNT = GATEWAY + '/platform/query/already/bind/accounts';
+export const UEM_RECORD = GATEWAY + '/pv-record/record';
 
 export const SCAN_QUERY = SCA + '/open/person/scan/query';
 export const SCAN_ISSUE = SCA + '/open/person/scanonlytry/query';
@@ -16,6 +18,9 @@ export const CHECK_APP_STATUS = USER + '/check-account-bind';
 export const SEND_EMAIL_CODE = USER + '/enter-identity';
 export const CHECK_EMAIL_CODE = USER + '/check-verification-code';
 
+export const OPERATION_ALL = FRAME_WORK + '/logging/find/moudle/operation/{logType}';
+export const OPERATION_MODULE = FRAME_WORK + '/logging/get/log/operationModule/{logType}';
+export const SEARCH_PROJECT = FRAME_WORK + '/select/get-project-by-name';
 export const GET_USER_INFOR = FRAME_WORK + '/user/get-user-permission';
 export const JUDGE_ACCOUNT_IS_VISITOR = FRAME_WORK + '/user/judge-account-visitor';
 export const GET_PRODUCT_LINE = FRAME_WORK + '/manage/product/query-product-line';
@@ -60,6 +65,7 @@ export const GET_ROLES = FRAME_WORK + '/manage/role/query-role';
 export const UPDATE_USER_GROUP = FRAME_WORK + '/manage/role/update-role';
 export const ADD_USER_GROUP = FRAME_WORK + '/manage/role/add-role';
 export const GET_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/query-menu';
+export const GET_OPRETION_PERMISSION_TYPE = FRAME_WORK + '/manage/menu/query-menu-by-role-type';
 export const DELETE_USER_GROUP = FRAME_WORK + '/manage/role/delete-role';
 export const ADD_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/add-menu';
 export const UPDATE_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/update-menu';
