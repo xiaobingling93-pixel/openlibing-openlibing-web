@@ -12,6 +12,7 @@ export interface ApiClientSetting {
     fullRes?: boolean; // 需要获取响应得所有数据请配置
     restfulParams?: any; // restfull接口的替换映射对象
     enabledErrorMsg?: boolean; // 屏蔽错误提示
+    disableToken?: boolean;
 }
 
 type ApiRequestFunc = (
@@ -34,7 +35,7 @@ export default class ApiClient {
                 axiosConfig: AxiosRequestConfig,
                 setting: ApiClientSetting = {},
             ) => {
-                const { canCancel = false, fullRes = false, restfulParams, enabledErrorMsg = true } = setting;
+                const { canCancel = false, fullRes = false, restfulParams, enabledErrorMsg = true, disableToken } = setting;
 
                 const requestConfig: any = { ...axiosConfig };
 
@@ -61,7 +62,7 @@ export default class ApiClient {
                     .then(res => {
                         const { data } = res;
 
-                        if (data?.code && data?.code === 401) ApiClient.logout();
+                        if (data?.code && data?.code === 401 && !disableToken) ApiClient.logout();
 
                         if (data?.code && data?.code !== 200 && enabledErrorMsg) {
                             ElMessage.closeAll();
@@ -77,7 +78,7 @@ export default class ApiClient {
                     .catch(error => {
                         const msg = typeof error === 'string' ? error : (error?.response?.statusText || '网络错误')
 
-                        if (error?.response?.status === 401) {
+                        if (error?.response?.status === 401 && !disableToken) {
                             ApiClient.logout();
                         }
 

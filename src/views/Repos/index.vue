@@ -17,12 +17,12 @@
             新增仓库
           </el-button>
         </div>
-        <el-table :data="tableData" stripe>
-          <el-table-column type="expand">
-            <template #default="props">
-              <branches @freshData="getRepos" :repo="props.row"></branches>
-            </template>
-          </el-table-column>
+        <el-table :data="tableData" stripe border>
+<!--          <el-table-column type="expand">-->
+<!--            <template #default="props">-->
+<!--              <branches @freshData="getRepos" :repo="props.row"></branches>-->
+<!--            </template>-->
+<!--          </el-table-column>-->
           <el-table-column label="仓库名称">
             <template #default="props">
               <a :href="props.row.repoUrl" target="_blank">{{ props.row.repoName }}</a>
@@ -34,7 +34,7 @@
           <el-table-column label="用途" prop="purpose"></el-table-column>
           <el-table-column label="可见性" prop="visibility"></el-table-column>
           <el-table-column label="语言" prop="repoLanguage"></el-table-column>
-          <el-table-column label="创建时间" prop="createTime"></el-table-column>
+          <el-table-column label="创建时间" prop="createTime" width="250"></el-table-column>
           <el-table-column label="创建人" prop="createBy"></el-table-column>
           <el-table-column label="更新时间" prop="modifyTime">
             <template #default="scope">{{ scope.row.modifyTime || '--' }}</template>
@@ -42,22 +42,23 @@
           <el-table-column label="更新人" prop="updateBy">
             <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="200">
+          <el-table-column label="操作" width="120">
             <template #default="scope">
-              <el-button
+              <el-button style="padding: 2px"
                 :disabled="!canHandle('repo_manage:update')"
                 @click="openDialog('edit', scope.row)"
                 :icon="Edit"
                 link
               />
-              <el-button @click="deleteRow(scope.row)" :icon="Delete" link />
-              <el-button
+              <el-button style="padding: 2px; margin-left: 4px;" @click="deleteRow(scope.row)" :icon="Delete" link />
+              <el-button style="padding: 2px; margin-left: 4px;"
                 :disabled="!canHandle('repo_user_manage')"
                 link
                 @click="handleShowUserManage(scope.row)"
               >
                 <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
               </el-button>
+              <el-button style="padding: 2px; margin-left: 4px;" @click="goBranch(scope.row)" :icon="Share" link />
             </template>
           </el-table-column>
         </el-table>
@@ -124,12 +125,23 @@
         </el-dialog>
       </div>
     </div>
+      <div v-else-if="showBranch" style="background-color: #fff; width: 100%; height: 100%; padding-top: 20px">
+          <div class="flex-center back-icon pointer">
+              <el-icon @click="branchBack" size="20" style="margin-right: 5px; cursor: pointer">
+                  <Back />
+              </el-icon>
+              <span @click="branchBack" style="cursor: pointer">
+                  返回
+              </span>
+          </div>
+          <branches @freshData="getRepos" :repo="branchData"></branches>
+      </div>
     <repoUserManage v-else :currentRepo="currentRepo" @returnRepo="returnRepo"></repoUserManage>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Edit, Plus, Delete } from '@element-plus/icons-vue';
+import { Edit, Plus, Delete, Share, Back } from '@element-plus/icons-vue';
 import { onMounted, reactive, ref, watch } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
@@ -165,6 +177,8 @@ const total = ref(0);
 const formRef = ref();
 const project = ref(useApp.projectInfo);
 const showEmpty = ref(false);
+const showBranch = ref(false);
+const branchData = ref({});
 
 watch(
   () => useApp.projectInfo,
@@ -189,6 +203,17 @@ onMounted(() => {
 });
 
 const hasPermission = ref(true);
+
+function branchBack() {
+    showUserManage.value = false;
+    showBranch.value = false;
+}
+
+function goBranch(row) {
+    branchData.value = row;
+    showUserManage.value = true;
+    showBranch.value = true;
+}
 
 const getRepos = () => {
   // 获取产品线数据
@@ -328,6 +353,17 @@ const returnRepo = () => {
 
 <style lang="less" scoped>
 @import '@/assets/css/backend.less';
+
+.back-icon {
+    margin: 0 0 20px 15px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.flex-center {
+    display: flex;
+    align-items: center;
+}
 
 .repo-container {
   padding: 20px;

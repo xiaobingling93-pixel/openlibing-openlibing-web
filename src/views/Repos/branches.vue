@@ -1,14 +1,15 @@
 <template>
-  <div style="padding: 20px">
+  <div style="padding: 20px; width: 100%; height: 100%; background-color: #fff">
     <el-button
       v-if="canHandle('repo_branch_manage:add')"
-      style="float: right"
+      style="float: right; margin-bottom: 12px"
       :icon="Plus"
       @click="openDialog('create')"
+      type="primary"
     >
       创建分支
     </el-button>
-    <el-table :data="tableData" stripe>
+    <el-table :data="tableData" stripe border>
       <el-table-column label="分支名称" prop="branchName"></el-table-column>
       <el-table-column label="创建人" prop="createBy"></el-table-column>
       <el-table-column label="创建时间" prop="createTime"></el-table-column>
@@ -232,6 +233,7 @@ const addBranch = () => {
 </script>
 
 <style lang="css" scoped>
+
 .top {
   display: flex;
   justify-content: space-between;

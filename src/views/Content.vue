@@ -16,7 +16,7 @@ watch(route, (newRoute, oldRoute) => {
 
 async function init() {
     try {
-        const res = await checkAppStatus({}, { enabledErrorMsg: false });
+        const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true });
         const passed = res.data;
 
         if (!passed) app.needEmail = true;
