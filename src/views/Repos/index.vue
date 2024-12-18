@@ -44,21 +44,53 @@
           </el-table-column>
           <el-table-column label="操作" width="120">
             <template #default="scope">
-              <el-button style="padding: 2px"
-                :disabled="!canHandle('repo_manage:update')"
-                @click="openDialog('edit', scope.row)"
-                :icon="Edit"
-                link
-              />
-              <el-button style="padding: 2px; margin-left: 4px;" @click="deleteRow(scope.row)" :icon="Delete" link />
-              <el-button style="padding: 2px; margin-left: 4px;"
-                :disabled="!canHandle('repo_user_manage')"
-                link
-                @click="handleShowUserManage(scope.row)"
-              >
-                <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
-              </el-button>
-              <el-button style="padding: 2px; margin-left: 4px;" @click="goBranch(scope.row)" :icon="Share" link />
+                <el-tooltip
+                    :hide-after="0"
+                    class="box-item"
+                    effect="dark"
+                    content="编辑代码仓"
+                    placement="top"
+                >
+                    <el-button style="padding: 2px"
+                               :disabled="!canHandle('repo_manage:update')"
+                               @click="openDialog('edit', scope.row)"
+                               :icon="Edit"
+                               link
+                    />
+                </el-tooltip>
+                <el-tooltip
+                    :hide-after="0"
+                    class="box-item"
+                    effect="dark"
+                    content="删除代码仓"
+                    placement="top"
+                >
+                    <el-button style="padding: 2px; margin-left: 4px;" @click="deleteRow(scope.row)" :icon="Delete" link />
+                </el-tooltip>
+                <el-tooltip
+                    :hide-after="0"
+                    class="box-item"
+                    effect="dark"
+                    content="仓库成员管理"
+                    placement="top"
+                >
+                    <el-button style="padding: 2px; margin-left: 4px;"
+                               :disabled="!canHandle('repo_user_manage')"
+                               link
+                               @click="handleShowUserManage(scope.row)"
+                    >
+                        <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
+                    </el-button>
+                </el-tooltip>
+                <el-tooltip
+                    :hide-after="0"
+                    class="box-item"
+                    effect="dark"
+                    content="仓库分支管理"
+                    placement="top"
+                >
+                    <el-button style="padding: 2px; margin-left: 4px;" @click="goBranch(scope.row)" :icon="Share" link />
+                </el-tooltip>
             </template>
           </el-table-column>
         </el-table>
