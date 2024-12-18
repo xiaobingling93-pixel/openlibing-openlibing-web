@@ -65,6 +65,7 @@ export const GET_ROLES = FRAME_WORK + '/manage/role/query-role';
 export const UPDATE_USER_GROUP = FRAME_WORK + '/manage/role/update-role';
 export const ADD_USER_GROUP = FRAME_WORK + '/manage/role/add-role';
 export const GET_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/query-menu';
+export const GET_OPRETION_PERMISSION_TYPE = FRAME_WORK + '/manage/menu/query-menu-by-role-type';
 export const DELETE_USER_GROUP = FRAME_WORK + '/manage/role/delete-role';
 export const ADD_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/add-menu';
 export const UPDATE_OPRETION_PERMISSION = FRAME_WORK + '/manage/menu/update-menu';

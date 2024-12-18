@@ -112,7 +112,7 @@
             ></el-input>
           </el-form-item>
           <el-form-item :label="$t('management.RoleType')" prop="type">
-            <el-radio-group v-model="userGroupForm.type">
+            <el-radio-group @change="getSubMenu" v-model="userGroupForm.type">
               <el-radio
                 v-for="option in typeList"
                 :label="option.value"
@@ -170,7 +170,8 @@ import {
   addUserGroup,
   updateUserGroup,
   getOpretionPermission,
-  deleteUserGroup
+  deleteUserGroup,
+  getOpretionPermissionType
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue'
 export default {
@@ -187,7 +188,7 @@ export default {
         role: '',
         roleName: '',
         menuIds: [],
-        type: ''
+        type: 'general'
       },
       userRules: {
         role: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
@@ -227,11 +228,21 @@ export default {
     getUserGroup () {
       getRoles().then(res => {
         if(res.code === 200) {
+          res.data.forEach(i => i.isDefault = Number(i.isDefault));
+
           this.userGroup = res.data || []
         }
       })
     },
-    openDialog (type, row) {
+      async getSubMenu() {
+          const { code, data } = await getOpretionPermissionType({ params: { roleType: this.userGroupForm.type } })
+          if (code === 200) {
+              const index = data.findIndex(item => item.identification === 'general_config')
+              data.splice(index, 1)
+              this.menuTreeData = this.fomatTree(data)
+          }
+      },
+    async openDialog (type, row) {
       this.dialogType = type
       this.clearForm()
       this.showDialog = true
@@ -241,10 +252,13 @@ export default {
           this.$refs.menuTree.setCheckedKeys(row.menuIds || [])
         })
       } else {
+          this.userGroupForm.type = 'repo'
         this.$nextTick(() => {
           this.$refs.menuTree.setCheckedKeys([])
         })
       }
+
+      this.getSubMenu();
     },
     async saveInfo () {
       const { roleName, role, id, type } = this.userGroupForm
@@ -324,12 +338,6 @@ export default {
   },
   async mounted () {
     this.getUserGroup()
-    const { code, data } = await getOpretionPermission()
-    if (code === 200) {
-      const index = data.findIndex(item => item.identification === 'general_config')
-      data.splice(index, 1)
-      this.menuTreeData = this.fomatTree(data)
-    }
   }
 }
 </script>

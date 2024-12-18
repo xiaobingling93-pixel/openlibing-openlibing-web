@@ -141,6 +141,7 @@
 import { onMounted, ref } from 'vue';
 import { getPv } from '@/api/api';
 import dayjs from 'dayjs';
+import * as echarts from 'echarts'
 
 const uvCount = ref(0);
 const pvCount = ref(0);
@@ -160,7 +161,79 @@ onMounted(async () => {
         }
     })
 
-    pvCount.value = res.data;
+    pvCount.value = res?.data?.count;
+
+    const xData = res.data.data.map(i => i.operationDate);
+    const yData = res.data.data.map(i => i.total);
+
+    const e = echarts.init(document.querySelector('.full-scanning'));
+    e.setOption({
+        color: ['#FF0087'],
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'cross',
+                label: {
+                    backgroundColor: '#6a7985'
+                }
+            }
+        },
+        legend: {
+            data: ['PV']
+        },
+        toolbox: {
+            feature: {
+                saveAsImage: {}
+            }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: [
+            {
+                type: 'category',
+                boundaryGap: false,
+                data: xData
+            }
+        ],
+        yAxis: [
+            {
+                type: 'value'
+            }
+        ],
+        series: [
+            {
+                name: 'PV',
+                type: 'line',
+                stack: 'Total',
+                smooth: true,
+                lineStyle: {
+                    width: 0
+                },
+                showSymbol: false,
+                areaStyle: {
+                    opacity: 0.8,
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        {
+                            offset: 0,
+                            color: 'rgb(128, 255, 165)'
+                        },
+                        {
+                            offset: 1,
+                            color: 'rgb(1, 191, 236)'
+                        }
+                    ])
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: yData
+            },
+        ]
+    });
 });
 
 </script>

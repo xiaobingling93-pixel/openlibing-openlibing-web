@@ -61,6 +61,7 @@ export const deleteBlackUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE
 export const getRoles: RequestFunc = (a, s) => apiClient.get(urls.GET_ROLES, a, s);
 export const updateUserGroup: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_USER_GROUP, a, s);
 export const addUserGroup: RequestFunc = (a, s) => apiClient.post(urls.ADD_USER_GROUP, a, s);
+export const getOpretionPermissionType: RequestFunc = (a, s) => apiClient.get(urls.GET_OPRETION_PERMISSION_TYPE, a, s);
 export const getOpretionPermission: RequestFunc = (a, s) => apiClient.get(urls.GET_OPRETION_PERMISSION, a, s);
 export const deleteUserGroup: RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_GROUP, a, s);
 export const addOpretionPermission: RequestFunc = (a, s) => apiClient.post(urls.ADD_OPRETION_PERMISSION, a, s);
