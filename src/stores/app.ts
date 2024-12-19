@@ -1,6 +1,8 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
 import { getOpenLibingToken } from '@/api/api';
+import { ElMessageBox } from 'element-plus';
+import router from '@/router/index';
 
 export const useAppStore = defineStore('app', () => {
     const user = ref({});
@@ -34,6 +36,19 @@ export const useAppStore = defineStore('app', () => {
         appTokenInfo.value.initToken = false;
 
         const res = await getOpenLibingToken();
+
+        if (res?.data?.message) {
+            ElMessageBox.alert('该功能需绑定代码托管平台账号，确认是否跳转绑定？', '通知', {
+                confirmButtonText: '确认',
+                callback: action => {
+                    if (action === 'confirm') {
+                        router.push({ name: 'accountBind' });
+                    }
+                }
+            });
+
+            return;
+        }
 
         appTokenInfo.value = {
             initToken: true,
