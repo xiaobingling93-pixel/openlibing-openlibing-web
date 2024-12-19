@@ -13,6 +13,7 @@ export const menuList = [
   {
     label: '项目',
     imgUrl: codeRepository,
+    auth: 'project_manage',
     children: [
       {
         label: '项目管理服务',
@@ -21,6 +22,7 @@ export const menuList = [
             label: '项目管理',
             name: 'project',
             imgUrl: projectManagement,
+            auth: 'project_manage',
           },
         ],
       },

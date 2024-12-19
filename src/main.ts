@@ -29,6 +29,8 @@ app.config.globalProperties.$ebus = {
 };
 
 app.config.globalProperties.canHandle = function (auth: string) {
+  if (!auth) return true;
+
   const app = useAppStore();
   const user: any = app.user;
   return user.permissions && user.permissions.includes(auth);

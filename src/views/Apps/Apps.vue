@@ -33,7 +33,7 @@
             popper-class="popper-menu"
           >
             <template #reference>
-              <div class="menu-item" :class="{ active: getMenuStatus(menu) }">
+              <div v-if="canHandle(menu.auth)" class="menu-item" :class="{ active: getMenuStatus(menu) }">
                 <img class="menu-img" :src="menu.imgUrl" alt="" />
                 <div class="menu-name">{{ menu.label }}</div>
                 <el-icon><ArrowRight color="#333" /></el-icon>
