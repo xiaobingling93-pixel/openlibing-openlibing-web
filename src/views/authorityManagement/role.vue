@@ -237,8 +237,6 @@ export default {
       async getSubMenu() {
           const { code, data } = await getOpretionPermissionType({ params: { roleType: this.userGroupForm.type } })
           if (code === 200) {
-              const index = data.findIndex(item => item.identification === 'general_config')
-              data.splice(index, 1)
               this.menuTreeData = this.fomatTree(data)
           }
       },

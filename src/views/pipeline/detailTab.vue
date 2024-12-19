@@ -143,37 +143,41 @@
                         class="line before-line show-background"
                         :class="getClassName(stageItem.status)"
                       ></div>
-                      <div
-                        class="running-job-content is-last-job"
-                        :class="getClassName(stageItem.status)"
-                        @click="handleShowLogDrawer(stageItem)"
-                      >
-                        <div class="content content-circle show-time">
-                          <i
-                            v-if="stageItem.status === 'COMPLETED'"
-                            class="icon icon-right-o content-icon"
-                            :class="getClassName(stageItem.status)"
-                          ></i>
-                          <i
-                            v-else-if="stageItem.status === 'FAILED'"
-                            class="icon icon-error-o content-icon"
-                            :class="getClassName(stageItem.status)"
-                          ></i>
-                          <i
-                            v-else-if="stageItem.status === 'RUNNING'"
-                            class="icon icon-running-o icon-is-loading content-icon"
-                            :class="getClassName(stageItem.status)"
-                          ></i>
-                          <span class="content-title">{{ stageItem.name }}</span>
-                          <span
-                            v-if="!!convertSecondsToHMS(stageItem.start_time, stageItem.end_time)"
-                            class="job-time"
-                            >{{
-                              convertSecondsToHMS(stageItem.start_time, stageItem.end_time)
-                            }}</span
-                          >
+                        <div v-for="(i, iIndex) in stageItem.calcJobs" :key="iIndex">
+                            <div v-for="(j, jIndex) in i"
+                                 :key="jIndex"
+                                 style="margin-bottom: 12px;"
+                                class="running-job-content is-last-job"
+                                :class="getClassName(stageItem.status)"
+                                @click="handleShowLogDrawer(stageItem)"
+                            >
+                                <div class="content content-circle show-time">
+                                    <i
+                                        v-if="stageItem.status === 'COMPLETED'"
+                                        class="icon icon-right-o content-icon"
+                                        :class="getClassName(stageItem.status)"
+                                    ></i>
+                                    <i
+                                        v-else-if="stageItem.status === 'FAILED'"
+                                        class="icon icon-error-o content-icon"
+                                        :class="getClassName(stageItem.status)"
+                                    ></i>
+                                    <i
+                                        v-else-if="stageItem.status === 'RUNNING'"
+                                        class="icon icon-running-o icon-is-loading content-icon"
+                                        :class="getClassName(stageItem.status)"
+                                    ></i>
+                                    <span class="content-title">{{ stageItem.name }}</span>
+                                    <span
+                                        v-if="!!convertSecondsToHMS(stageItem.start_time, stageItem.end_time)"
+                                        class="job-time"
+                                    >{{
+                                            convertSecondsToHMS(stageItem.start_time, stageItem.end_time)
+                                        }}</span
+                                    >
+                                </div>
+                            </div>
                         </div>
-                      </div>
                       <div
                         class="line after-line show-background"
                         :class="getClassName(stageItem.status)"
@@ -255,15 +259,29 @@ watch(
   },
 );
 
-// TODO
 const stageList = computed(() => {
-  let tempStageList = [];
-  pipelineRunIdDetail.value?.stages?.forEach(item => {
-    item.jobs.forEach(item2 => {
-      tempStageList.push(item2);
+    pipelineRunIdDetail.value?.stages?.forEach(item => {
+        const stageMap = {};
+
+        item.jobs.forEach((item2, index) => {
+            item2.__index = index;
+
+            if (item2.depends_on.length) {
+                stageMap[item2.depends_on[0]].push(item2);
+            } else {
+                stageMap[item2.identifier] = [item2, {}, {}];
+            }
+        });
+
+        const tmp = [];
+
+        Object.keys(stageMap).forEach(key => tmp.push(stageMap[key]));
+        tmp.sort((a, b) => a[0].__index - b[0].__index);
+
+        item.calcJobs = tmp;
     });
-  });
-  return tempStageList;
+
+    return pipelineRunIdDetail.value?.stages?.filter(i => i.status !== 'UNSELECTED') || [];
 });
 
 let intervalId = null; // 保存轮询的 ID
@@ -300,6 +318,19 @@ watch(stageList, () => {
 
   flag ? startPolling() : stopPolling();
 });
+
+// watch(stageList, () => {
+//     let flag = false;
+//     stageList.value.forEach(mainItem => {
+//         mainItem.forEach(item => {
+//             if (item.status === 'RUNNING') {
+//                 flag = true;
+//             }
+//         });
+//     });
+//
+//     flag ? startPolling() : stopPolling();
+// });
 
 // 获取仓库名
 const extractRepoName = (url = '') => {
