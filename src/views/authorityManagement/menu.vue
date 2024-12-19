@@ -157,11 +157,11 @@
           </el-form-item>
             <el-form-item label="功能级别" prop="menuLevel">
                 <el-radio-group v-model="dialogInfo.menuLevel">
-                    <el-radio value="menu_sysytem" label="平台" />
+                    <el-radio value="menu_system" label="平台" />
                     <el-radio value="menu_product" label="产品" />
                     <el-radio value="menu_project" label="项目" />
                     <el-radio value="menu_repo" label="仓库" />
-                    <el-radio value="menu_genneral" label="通用" />
+                    <el-radio value="menu_general" label="通用" />
                 </el-radio-group>
             </el-form-item>
           <el-form-item :label="$t('cve.type')" prop="menuType">
@@ -237,7 +237,7 @@ export default {
         menuName: '',
         identification: '',
         urls: [],
-        menuLevel: 'menu_genneral',
+        menuLevel: 'menu_general',
       },
       authManageData: [],
       rules: {
@@ -316,6 +316,7 @@ export default {
         this.dialogInfo.pName = '主类目'
         this.dialogInfo.parentId = 0
       }
+
       this.dialogInfo.operationType = 'update'
       this.dialogInfo = { ...row }
       this.urlList = Array.isArray(row.urls) ? row.urls.map(url => {

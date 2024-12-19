@@ -12,7 +12,7 @@ export interface ApiClientSetting {
     fullRes?: boolean; // 需要获取响应得所有数据请配置
     restfulParams?: any; // restfull接口的替换映射对象
     enabledErrorMsg?: boolean; // 屏蔽错误提示
-    disableToken?: boolean;
+    disableToken?: boolean; // 屏蔽鉴权，接口401也不会跳转到登录
 }
 
 type ApiRequestFunc = (
