@@ -3,5 +3,5 @@ import MajunIframe from '@/components/MajunIframe.vue';
 </script>
 
 <template>
-    <MajunIframe url="https://majun-beta.test.osinfra.cn/personalScandTaskInfor" />
+    <MajunIframe url="https://majun.osinfra.cn/personalScandTaskInfor" />
 </template>
