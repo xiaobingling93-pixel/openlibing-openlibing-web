@@ -211,28 +211,33 @@ const project = ref(useApp.projectInfo);
 const showEmpty = ref(false);
 const showBranch = ref(false);
 const branchData = ref({});
+const currentPage = ref(1);
+const pageSize = ref(10);
+const size = ref(1);
 
 watch(
   () => useApp.projectInfo,
   newValue => {
+      project.value = useApp.projectInfo;
     if (project.value.projectId) {
-      project.value = newValue;
       getRepos();
       showEmpty.value = false;
     } else {
       showEmpty.value = true;
     }
-  },
+  }, {
+      immediate: true
+    }
 );
 
-onMounted(() => {
-  if (project.value.projectId) {
-    getRepos();
-    showEmpty.value = false;
-  } else {
-    showEmpty.value = true;
-  }
-});
+// onMounted(() => {
+//   if (project.value.projectId) {
+//     getRepos();
+//     showEmpty.value = false;
+//   } else {
+//     showEmpty.value = true;
+//   }
+// });
 
 const hasPermission = ref(true);
 
@@ -247,7 +252,7 @@ function goBranch(row) {
     showBranch.value = true;
 }
 
-const getRepos = () => {
+function getRepos() {
   // 获取产品线数据
   queryRepo({
     data: {
@@ -334,9 +339,6 @@ const cancle = () => {
   resetFormData();
   showDialog.value = false;
 };
-const currentPage = ref(1);
-const pageSize = ref(10);
-const size = ref(1);
 
 const handleSizeChange = (val: number) => {
   currentPage.value = 1;
