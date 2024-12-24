@@ -78,15 +78,13 @@ function goLogin() {
 }
 
 async function bindEmail() {
-    const res = await checkEmailCode({
+    await checkEmailCode({
         params: {
             verificationCode: emailCode.value
         }
     });
 
-    if (res.code === 200) {
-        router.replace({ name: 'apps' });
-    }
+    window.location.reload();
 }
 
 </script>

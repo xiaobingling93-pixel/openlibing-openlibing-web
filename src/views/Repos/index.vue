@@ -292,6 +292,16 @@ const openDialog = (type: string, row: any) => {
   if (type == 'edit') {
     Object.assign(formData, row);
     formData.repoLanguage = formData.repoLanguage.split(',');
+  } else {
+      Object.assign(formData, {
+          repoName: '',
+          repoUrl: '',
+          repoOwner: '',
+          platform: '',
+          purpose: '',
+          visibility: '',
+          repoLanguage: [],
+      });
   }
   showDialog.value = true;
 };

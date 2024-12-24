@@ -218,7 +218,8 @@
             <div class="source-txt">代码源</div>
             <div class="source-code-table">
               <div class="source-header">
-                <div class="repo-column">仓库</div>
+                <div class="repo-column" style="width: 450px">仓库</div>
+                <div class="branch-label-column">资源类型</div>
                 <div class="branch-label-column">分支/标签</div>
               </div>
               <div>
