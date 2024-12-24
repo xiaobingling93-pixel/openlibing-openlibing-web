@@ -12,7 +12,6 @@ let time = 60;
 const currentLogType = ref('gitee'); // gitee | gitlib
 const email = ref('');
 const emailCode = ref('');
-const userName = ref('');
 const codeText = ref('发送验证码');
 const loginUrl = ref({
     gitee: '/gateway/oauth2/authorization/gitee',
@@ -20,7 +19,7 @@ const loginUrl = ref({
     uniport: '/gateway/oauth2/authorization/uniportal',
     u: '/gateway/oauth2/authorization/openubmc'
 });
-const codeButtonDisabled = computed(() => codeText.value !== '发送验证码' || !email.value || !userName.value || showErrorTip.value);
+const codeButtonDisabled = computed(() => codeText.value !== '发送验证码' || !email.value || showErrorTip.value);
 const showErrorTip = ref(false);
 
 onMounted(() => {
@@ -51,8 +50,7 @@ function changeEmail() {
 function beginTimer() {
     sendEmailCode({
         data: {
-            email: email.value,
-            userName: userName.value
+            email: email.value
         }
     });
 
@@ -80,24 +78,13 @@ function goLogin() {
 }
 
 async function bindEmail() {
-    const res = await checkEmailCode({
+    await checkEmailCode({
         params: {
             verificationCode: emailCode.value
         }
     });
 
-    if (res.code === 200) {
-        router.replace({ name: 'apps' });
-    }
-}
-
-function handleUserNameChange(userName) {
-  const res = /^[A-Za-z0-9_]{5,20}$/;
-  if(res.test(userName)) {
-    showErrorTip.value = false;
-  } else {
-    showErrorTip.value = true;
-  }
+    window.location.reload();
 }
 
 </script>
@@ -129,17 +116,6 @@ function handleUserNameChange(userName) {
                             :prefix-icon="Message"
                         />
                     </div>
-                    <div style="padding-bottom: 20px; position: relative;">
-                        <el-input
-                            size="large"
-                            v-model="userName"
-                            style="width: 342px;"
-                            placeholder="请输入用户名"
-                            :prefix-icon="User"
-                            @input="handleUserNameChange"
-                        />
-                        <div v-if="showErrorTip" class="error-tip">请输入5-20位的大小写字母、数字、下划线</div>
-                    </div>
                     <div>
                         <el-input
                             size="large"
@@ -157,7 +133,7 @@ function handleUserNameChange(userName) {
                     </div>
                     <div class="loginText" style="padding-top: 70px">
                         <el-button style="width: 342px"
-                                   :disabled="!email || !emailCode || !userName || showErrorTip"
+                                   :disabled="!email || !emailCode || showErrorTip"
                                    @click="changeEmail"
                                    type="primary">绑定并登录</el-button>
                     </div>

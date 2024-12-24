@@ -16,22 +16,40 @@ watch(route, (newRoute, oldRoute) => {
 
 async function init() {
     try {
-        const res = await checkAppStatus({}, { enabledErrorMsg: false });
+        const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true });
         const passed = res.data;
 
         if (!passed) app.needEmail = true;
 
         if (passed) {
-          if (routeName === 'login') {
-            router.replace({ name: 'apps' });
-          }
-          judgeAccountIsVisitor();
-          const { data } = await getUserInfor();
-          app.user = data;
-          if(route.meta && route.meta.auth && !data.permissions.includes(route.meta.auth)) {
-            const name = route.path.includes('manageCenter') ? 'noManagementPermission' : 'noAppsPermission';
-            router.replace({ name });
-          }
+            if (routeName === 'login') {
+                router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
+            }
+
+            judgeAccountIsVisitor();
+
+            let data = {
+                permissions: [],
+                userName: '访客'
+            };
+
+            try {
+                const res = await getUserInfor({}, { enabledErrorMsg: false });
+
+                data = res.data;
+            } catch (e) {
+                console.log(e);
+
+                await router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
+            } finally {
+                app.user = data;
+            }
+
+            if (route.meta && route.meta.auth && !data.permissions.includes(route.meta.auth)) {
+                const name = route.path.includes('manageCenter') ? 'noManagementPermission' : 'noAppsPermission';
+
+                router.replace({ name });
+            }
         }
 
         if (!passed && routeName !== 'login') {

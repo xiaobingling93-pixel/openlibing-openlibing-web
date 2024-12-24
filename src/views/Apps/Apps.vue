@@ -33,7 +33,7 @@
             popper-class="popper-menu"
           >
             <template #reference>
-              <div class="menu-item" :class="{ active: getMenuStatus(menu) }">
+              <div v-if="canHandle(menu.auth)" class="menu-item" :class="{ active: getMenuStatus(menu) }">
                 <img class="menu-img" :src="menu.imgUrl" alt="" />
                 <div class="menu-name">{{ menu.label }}</div>
                 <el-icon><ArrowRight color="#333" /></el-icon>
@@ -61,6 +61,7 @@
                     :key="miniIndex"
                     class="menu-item"
                     :class="{ active: getMenuStatus(miniMenu) }"
+                    v-uem-record="{ operationModule: miniMenu.label }"
                     @click="handleMenuClick(miniMenu)"
                   >
                     <img class="subMenu-img" :src="miniMenu.imgUrl" alt="" />
@@ -101,12 +102,13 @@
 
 <script setup lang="ts">
 import { ArrowRight } from '@element-plus/icons-vue';
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter, RouterView } from 'vue-router';
 import Project from '@/views/Project/versionSpace.vue';
 import { getProjectSelectMemory } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { menuList, digitalOperationMenuList } from './menu.ts';
+import { saveMenuLastMemory } from '@/utils/tools';
 
 const projectInfo = useAppStore();
 onMounted(() => {
@@ -138,6 +140,17 @@ const currentMenuList = computed(() => {
   }
 });
 
+// 数字化作业 数字化运营 切换，如果菜单没点击是不会生成历史菜单列表，此方法修复此问题（虽重复push路由，没问题）
+watch(() => route, () => {
+    if (route.name === 'integrationEfficiency') {
+        handleMenuClick({ name: 'integrationEfficiency', label: '持续集成效率' });
+    }
+
+    if (route.name === 'versionCheck') {
+        handleMenuClick({ name: 'versionCheck', label: '版本级检查' });
+    }
+}, { immediate: true, deep: true })
+
 function handleMenuClick(tag) {
   const index = tagsList.value.findIndex(item => item.name === tag.name);
   if (index < 0) {
@@ -146,6 +159,7 @@ function handleMenuClick(tag) {
   }
   setTagsList();
   router.push({ name: tag.name });
+  saveMenuLastMemory(tag.name);
 }
 
 function getTagsList() {
@@ -171,6 +185,8 @@ function setTagsList() {
 }
 
 function deleteTag(tag) {
+    if (tagsList.value?.length <= 1) return;
+
   const index = tagsList.value.findIndex(item => item.name === tag.name);
   tagsList.value.splice(index, 1);
   if (tag.name === activeMenuName.value) {
@@ -178,6 +194,7 @@ function deleteTag(tag) {
     const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1].name : '';
     const targetTagName = nextTag || preTag || defaultTag.name;
     router.push({ name: targetTagName });
+    saveMenuLastMemory(targetTagName);
   }
   setTagsList();
 }
@@ -186,6 +203,7 @@ function deleteAllTags() {
   tagsList.value = [];
   setTagsList();
   router.push({ name: defaultTag.name });
+  saveMenuLastMemory(defaultTag.name);
 }
 
 function getMenuStatus(menu) {
@@ -220,8 +238,6 @@ const getDefaultProject = (() => {
 
         if (haveProject) {
             projectInfo.setProjectInfo(res.data[0]);
-        } else {
-            router.replace({ name: 'guest' });
         }
     })
 })

@@ -1,15 +1,3 @@
-FROM node:latest as Builder
-
-RUN mkdir -p /app
-WORKDIR /app
-COPY . /app
-
-# 安装依赖
-RUN npm install --force
-
-# 构建生产环境下的前端代码
-RUN npm run build
-
 #获取nginx基础镜像
 FROM swr.cn-north-4.myhuaweicloud.com/opensourceway/openeuler/nginx:1.24.0-22.03-lts-sp1 as NginxBuilder
 
@@ -31,23 +19,83 @@ COPY --from=NginxBuilder /usr/share/nginx/sbin/nginx /usr/share/nginx/sbin/nginx
 COPY --from=NginxBuilder /etc/nginx/modules /etc/nginx/modules
 COPY --from=NginxBuilder /etc/nginx/geoip  /etc/nginx/geoip
 COPY --from=NginxBuilder /etc/nginx/mime.types  /etc/nginx/mime.types
+COPY ./nginx.conf ./monitor.sh ./entrypoint.sh /etc/nginx/
+COPY ./dist /usr/share/nginx/www/
 
-COPY --from=Builder /app/dist /usr/share/nginx/www/
-
-RUN sed -i "s|repo.openeuler.org|mirrors.nju.edu.cn/openeuler|g" /etc/yum.repos.d/openEuler.repo \
-    && sed -i '/metalink/d' /etc/yum.repos.d/openEuler.repo \
-    && sed -i '/metadata_expire/d' /etc/yum.repos.d/openEuler.repo \
-    && yum update -y \
-    && yum install -y findutils passwd shadow
+RUN  yum install -y findutils passwd shadow
 
 # 设置编码
 ENV LANG C.UTF-8
 # 设置时区
 ENV TZ=Asia/Shanghai
 
-RUN umask 027
+# 容器安全整改
+RUN sed -i "/^umask/d" /etc/bashrc \
+    && echo "umask 0077" >> /etc/bashrc \
+    && echo "umask 0077" >> /root/.bashrc \
+    && echo "set +o history" >> /etc/bashrc \
+    && echo "set +o history" >> /root/.bashrc \
+    && source /etc/bashrc \
+    && source /root/.bashrc
 
-COPY nginx.conf /etc/nginx/nginx.conf
+
+
+## 安全配置设置
+RUN sed -i "s|HISTSIZE=1000|HISTSIZE=0|" /etc/profile \
+    && sed -i "s|PASS_MAX_DAYS[ \t]*99999|PASS_MAX_DAYS 90|" /etc/login.defs \
+    && sed -i "s|^PASS_MIN_DAYS[ \t]*.*|PASS_MIN_DAYS 7|" /etc/login.defs \
+    && sed -i "s|^PASS_WARN_AGE[ \t]*.*|PASS_WARN_AGE 7|" /etc/login.defs \
+    && echo "ALWAYS_SET_PATH=yes" >> /etc/login.defs \
+    && echo "retry = 3" >> /etc/security/pwquality.conf \
+    && echo "enforce_for_root" >> /etc/security/pwquality.conf \
+    && sed -i '/^password/a password required pam_pwhistory.so use_authtok remember=5 enforce_for_root' /etc/pam.d/system-auth \
+    && sed -i '/^password/a password required pam_pwhistory.so use_authtok remember=5 enforce_for_root' /etc/pam.d/password-auth \
+    && echo "net.ipv4.conf.all.accept_redirects=0" >> /etc/sysctl.conf \
+    && sed -i "/^kernel.sysrq/d" /etc/sysctl.conf \
+    && echo "kernel.sysrq=1" >> /etc/sysctl.conf \
+    && sed -i "/^kernel.dmesg_restrict/d" /etc/sysctl.conf \
+    && echo "kernel.dmesg_restrict=1" >> /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.conf.all.accept_redirects/d" /etc/sysctl.conf \
+    && sed -i "/^net.ipv6.conf.all.accept_redirects/d" /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.conf.all.secure_redirects/d" /etc/sysctl.conf \
+    && sed -i "/^net.ipv6.conf.all.secure_redirects/d" /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.conf.default.secure_redirects/d" /etc/sysctl.conf \
+    && echo "net.ipv4.conf.all.accept_redirects=0" >> /etc/sysctl.conf \
+    && echo "net.ipv6.conf.all.accept_redirects=0" | tee -a /etc/sysctl.conf \
+    && echo "net.ipv4.conf.all.secure_redirects=0" >> /etc/sysctl.conf  \
+    && echo "net.ipv6.conf.all.secure_redirects=0" >> /etc/sysctl.conf \
+    && echo "net.ipv4.conf.default.secure_redirects=0" >> /etc/sysctl.conf \
+    && echo "net.ipv4.ip_forward=0" | tee -a /etc/sysctl.conf  \
+    && echo "net.ipv6.conf.all.forwarding=0" >> /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.conf.all.send_redirects/d" /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.conf.default.send_redirects/d" /etc/sysctl.conf \
+    && echo "net.ipv4.conf.all.send_redirects=0" >> /etc/sysctl.conf \
+    && echo "net.ipv4.conf.default.send_redirects=0" | tee -a /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.icmp_ignore_bogus_error_reponses/d" /etc/sysctl.conf \
+    && echo "net.ipv4.icmp_ignore_bogus_error_reponses=1" >> /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.conf.all.accept_source_route/d" /etc/sysctl.conf \
+    && echo "net.ipv4.conf.all.accept_source_route=0" >> /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.conf.default.accept_source_route=0/d" /etc/sysctl.conf \
+    && echo "net.ipv4.conf.default.accept_source_route=0" >> /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.conf.all.rp_filter=0/d" /etc/sysctl.conf \
+    && echo "net.ipv4.conf.all.rp_filter=1" >> /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.conf.default.rp_filter=0/d" /etc/sysctl.conf \
+    && echo "net.ipv4.conf.default.rp_filter=1" >> /etc/sysctl.conf \
+    && sed -i "/^net.ipv6.conf.all.accept_source_route/d" /etc/sysctl.conf \
+    && echo "net.ipv6.conf.all.accept_source_route=0" >> /etc/sysctl.conf \
+    && sed -i "/net.ipv6.conf.default.accept_source_route/d" /etc/sysctl.conf \
+    && echo "net.ipv6.conf.default.all.accept_source_route=0" >> /etc/sysctl.conf \
+    && sed -i "/^net.ipv4.tcp_syncookies/d" /etc/sysctl.conf \
+    && echo "net.ipv4.tcp_syncookies=1" >> /etc/sysctl.conf \
+    && sed -i "/net.ipv6.conf.default.accept_source_route/d" /etc/sysctl.conf \
+    && echo "net.ipv6.conf.default.all.accept_source_route=0" >> /etc/sysctl.conf \
+    && echo "auth required pam_wheel.so use_uid" >> /etc/pam.d/su \
+    && sed -i '/^auth/a auth required pam_wheel.so use_uid' /etc/pam.d/su \
+    && sed -i "s|unlock_time=60|unlock_time=300|g" /etc/pam.d/system-auth \
+    && echo '* soft nofile 2000' |  tee -a /etc/security/limits.conf \
+    && echo '* hard nofile 30000' |  tee -a /etc/security/limits.conf \
+    && sed -i "s|TMOUT=1800|TMOUT=300|g" /etc/profile \
+    && sed -i '/^.*core.*$/d' /etc/security/limits.conf && echo '* hard core 0' | tee -a /etc/security/limits.conf
 
 # 容器安全整改
 RUN touch /var/run/nginx.pid \
@@ -101,28 +149,37 @@ RUN touch /var/run/nginx.pid \
 # 删除容器镜像自带的JDK
 RUN find / -path /sys -prune -o \( -iname "*jdk*" -o -iname "*JDK*" \) -exec rm -rf {} +
 
-# 删除非必要的调试工具
+#删除非必要的安装包
 RUN rm -rf /usr/bin/gdb* \
     && rm -rf /usr/share/gdb \
     && rm -rf /usr/share/gcc-10.3.1 \
     && rm -rf /usr/bin/lua \
     && rm -rf /usr/lib64/lua \
-    && rm -rf /usr/share/lua \
     && rm -rf /usr/bin/perl \
+    && rm -rf /usr/share/lua \
     && rm -rf /tmp/* \
-    && yum remove gdb-gdbserver passwd shadow java-1.8.0-openjdk -y \
+    && rm -rf /usr/bin/ar \
+    && rm -rf /usr/bin/gcc \
+    && rm -rf /usr/bin/ld \
+    && rm -rf /usr/bin/objdump \
+    && rm -rf /usr/lib/gcc \
+    && rm -rf /usr/libexec/gcc \
+    && rm -rf /usr/share/doc/binutils \
+    && rm -rf /usr/share/doc/gcc \
+    && rm -rf /usr/share/licenses/binutils \
+    && rm -rf /usr/share/licenses/gcc \
+    && rm -rf /usr/share/licenses/glibc \
+    && rm -rf /usr/share/locale/ar \
+    && rm -rf /var/lib/alternatives/ld \
+    && yum remove gdb-gdbserver java-1.8.0-openjdk openldap-servers openldap-clients -y \
     && yum clean all
 
-RUN find / -path /sys -prune -o \( -iname "*tcpdump*" \
-    -o -iname "*sniffer*" -o -iname "*wireshark*" \
-    -o -iname "*Netcat*" -o -iname "*strace*" \
-    -o -iname "*readelf*" -o -iname "*cpp*" \
-    -o -iname "*dexdump*" \
-    -o -iname "*gdb*" \
-    -o -iname "*mirror*" \) \
-    -exec rm -rf {} +
+RUN chmod 500 /etc/nginx/monitor.sh \
+    && chmod 500 /etc/nginx/entrypoint.sh \
+    && chown nginx:nginx /etc/nginx/monitor.sh \
+    && chown nginx:nginx /etc/nginx/entrypoint.sh
 
 # 暴露 Nginx 端口
-EXPOSE 7075
+EXPOSE 8075
 USER nginx
-ENTRYPOINT ["/usr/share/nginx/sbin/nginx", "-g", "daemon off;"]
+ENTRYPOINT ["/etc/nginx/entrypoint.sh"]

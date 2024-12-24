@@ -3,7 +3,25 @@
     <el-col :span="13">
       <div class="left">
         <div class="top">
-          <el-input placeholder="请输入项目名称，暂不支持" :suffix-icon="Search"></el-input>
+<!--          <el-input placeholder="请输入项目名称，暂不支持" :suffix-icon="Search"></el-input>-->
+            <el-select
+                v-model="searchValue"
+                filterable
+                remote
+                reserve-keyword
+                remote-show-suffix
+                placeholder="请输入项目名称"
+                :remote-method="goSearch"
+                :loading="searchLoading"
+                @change="searchChange"
+            >
+                <el-option
+                    v-for="item in searchList"
+                    :key="item.projectId"
+                    :label="item.projectName + '(' + item.productName + ')'"
+                    :value="item.projectId"
+                />
+            </el-select>
           <el-button
             v-if="canHandle('project_manage:add')"
             type="primary"
@@ -46,15 +64,60 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { Plus, Minus, Edit, Search } from '@element-plus/icons-vue';
-import { getProjectSelectMemory, getProjectSelect, addProjectSelectMemory } from '@/api/api';
+import { getProjectSelectMemory, getProjectSelect, addProjectSelectMemory, searchProject } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import ProjectTree from './projectTree.vue';
 import projectAddEditForm from './projectAddEditForm';
 
+const searchValue = ref('');
+const searchList = ref([]);
 const projectInfo = useAppStore();
 const emits = defineEmits(['closeVersion']);
-
 const treeData = ref([]);
+const searchLoading = ref(false);
+
+const searchChange = value => {
+    addProjectSelectMemory({
+        data: {
+            scene: 'project',
+            projectId: searchValue.value
+        }
+    });
+    projectInfo.setProjectInfo(
+        searchList.value.find(i => i.projectId === searchValue.value)
+    );
+
+    searchValue.value = '';
+    searchList.value = [];
+
+    emits('closeVersion');
+};
+
+const goSearch = async (query) => {
+    if (!query) {
+        searchList.value = [];
+
+        return;
+    }
+
+    searchLoading.value = true;
+
+    try {
+        const res = await searchProject({
+            params: {
+                projectName: query,
+                pageNum: 1,
+                pageSize: 50
+            }
+        }, { canCancel: true, enabledErrorMsg: true });
+
+        searchList.value = res?.data?.list || [];
+    } catch (e) {
+        console.log(e);
+    } finally {
+        searchLoading.value = false;
+    }
+};
 
 const getTreeData = () => {
   getProjectSelect({ data: {} }).then(res => {
