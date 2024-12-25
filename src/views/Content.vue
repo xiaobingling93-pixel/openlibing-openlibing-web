@@ -2,17 +2,11 @@
 import { RouterView, useRoute, useRouter } from 'vue-router';
 import { checkAppStatus, getUserInfor, judgeAccountIsVisitor } from '@/api/api';
 import { useAppStore } from '@/stores/app';
-import { watch } from 'vue';
 
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
 const routeName = route.name;
-
-// 整个应用的路由在这里监听，因为涉及到一些业务场景
-watch(route, (newRoute, oldRoute) => {
-    
-}, { immediate: true, deep: true });
 
 async function init() {
     try {
@@ -30,13 +24,22 @@ async function init() {
 
             let data = {
                 permissions: [],
-                userName: '访客'
+                userName: '访客',
+                accountPlatform: 'gitee'
             };
 
             try {
                 const res = await getUserInfor({}, { enabledErrorMsg: false });
 
                 data = res.data;
+
+                if (data.accountPlatform === 'uniportal') {
+                    const el = document.querySelector('#usp_yan');
+
+                    if (el) {
+                        el.style = 'display: block !important';
+                    }
+                }
             } catch (e) {
                 console.log(e);
 

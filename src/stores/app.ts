@@ -38,6 +38,7 @@ export const useAppStore = defineStore('app', () => {
         const res = await getOpenLibingToken();
 
         if (res?.data?.message) {
+            ElMessageBox.close();
             ElMessageBox.alert('该功能需绑定代码托管平台账号，确认是否跳转绑定？', '通知', {
                 confirmButtonText: '确认',
                 callback: action => {
