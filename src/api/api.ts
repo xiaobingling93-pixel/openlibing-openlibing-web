@@ -70,6 +70,9 @@ export const deleteOpretionPermission: RequestFunc = (a, s) => apiClient.post(ur
 export const getFullTaskResult: RequestFunc = (a, s) => apiClient.post(urls.GET_FULL_TASK_RESULT, a, s);
 export const getFullTaskResultHistory: RequestFunc = (a, s) => apiClient.post(urls.GET_FULL_TASK_RESULT_HISTORY, a, s);
 export const getSpaceSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_SPACE_SELECT, a, s);
+export const getCheckOpenUBMC: RequestFunc = (a, s) => apiClient.get(urls.GET_CHECK_OPENUBMC, a, s);
+export const getOpenUBMCResources: RequestFunc = (a, s) => apiClient.get(urls.GET_OPENUBMC_RESOURCES, a, s);
+export const syncOpenUBMCUser: RequestFunc = (a, s) => apiClient.post(urls.SYNC_OPENUBMC_USER, a, s);
 export const getRepoSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_SELECT, a, s);
 export const getRepoUser: RequestFunc = (a, s) => apiClient.post(urls.GET_REPO_USER, a, s);
 export const addRepoUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO_USER, a, s);
