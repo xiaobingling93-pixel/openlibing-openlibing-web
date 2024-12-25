@@ -1,0 +1,310 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import { useAppStore } from '@/stores/app';
+
+const Content = () => import('../views/Content.vue');
+const Login = () => import('../views/Login.vue');
+const About = () => import('../views/AboutView.vue');
+const Container = () => import('../views/Container.vue');
+const Home = () => import('../views/Home.vue');
+const Apps = () => import('../views/Apps/Apps.vue');
+const Develop = () => import('../views/Apps/Develop.vue');
+const NoPermission = () => import('../views/Apps/NoPermission.vue');
+const VersionCheck = () => import('../views/VersionCheck/VersionCheck.vue');
+const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
+// const EntryCheck = () => import('@/majun/src/views/incrementCheck/IncrementCheck.vue');
+const Community = () => import('@/sca/src/views/PRComponentAnalysis/components/openSourceCompliance/openSourceDetail.vue');
+// const CommunityList = () => import('@/sca/src/views/softInformation/compents/binaryList.vue');
+const CommunityList = () => import('@/views/CommunityList/CommunityList.vue');
+const ManageCenter = () => import('../views/manageCenter/index.vue');
+const ProductLine = () => import('../views/ProductLine/index.vue');
+const Product = () => import('../views/Product/index.vue');
+const Repos = () => import('../views/Repos/index.vue');
+const Project = () => import('../views/Project/index.vue');
+const UserManagement = () => import('../views/authorityManagement/user.vue');
+const RoleManagement = () => import('../views/authorityManagement/role.vue');
+const MenuManagement = () => import('../views/authorityManagement/menu.vue');
+const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
+const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
+const Rule = () => import('../views/Rule/Rule.vue');
+const Inspection = () => import('../views/Inspection/Inspection.vue');
+const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
+const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
+
+const router = createRouter({
+    history: createWebHistory(import.meta.env.BASE_URL),
+    routes: [
+        {
+            path: '/',
+            component: Content,
+            children: [
+                {
+                    path: '',
+                    name: 'login',
+                    component: Login,
+                },
+                {
+                    path: '',
+                    name: 'container',
+                    component: Container,
+                    children: [
+                        {
+                            path: 'guest',
+                            name: 'guest',
+                            component: LoginPermission,
+                        },
+                        {
+                            path: 'home',
+                            name: 'home',
+                            component: Home,
+                        },
+                        {
+                            path: 'apps',
+                            name: 'apps',
+                            component: Apps,
+                            redirect: '/apps/versionCheck',
+                            children: [
+                                {
+                                    path: 'inspection',
+                                    name: 'inspection',
+                                    component: Inspection,
+                                    meta: {
+                                        title: '检测中心',
+                                    },
+                                },
+                                {
+                                    path: 'rule',
+                                    name: 'rule',
+                                    component: Rule,
+                                    meta: {
+                                        title: '规则集',
+                                    },
+                                },
+                                {
+                                    path: 'versionCheck',
+                                    name: 'versionCheck',
+                                    component: EntryCheck,
+                                    meta: {
+                                      title: '版本级检查',
+                                    },
+                                },
+                                {
+                                    path: 'entryCheck',
+                                    name: 'entryCheck',
+                                    component: VersionCheck,
+                                    meta: {
+                                      title: '门禁检查',
+                                    },
+                                },
+                                {
+                                    path: 'community',
+                                    name: 'community',
+                                    component: Community,
+                                    meta: {
+                                      title: 'pr扫描',
+                                    },
+                                },
+                                {
+                                    path: 'communityList',
+                                    name: 'communityList',
+                                    component: CommunityList,
+                                    meta: {
+                                      title: '开源合规',
+                                    },
+                                },
+                                {
+                                    path: 'repos',
+                                    name: 'repos',
+                                    component: Repos,
+                                    meta: {
+                                      title: '代码仓管理',
+                                    },
+                                },
+                                {
+                                    path: 'project',
+                                    name: 'project',
+                                    component: Project,
+                                    meta: {
+                                      auth: 'project_manage',
+                                      title: '项目管理',
+                                    },
+                                },
+                                {
+                                    path: 'noPermission',
+                                    name: 'noAppsPermission',
+                                    component: NoPermission,
+                                },
+                                {
+                                    path: 'pipeline',
+                                    name: 'pipeline',
+                                    component: () => import('@/views/pipeline/pipeline.vue'),
+                                    meta: {
+                                      title: '流水线',
+                                    },
+                                },
+                            ]
+                        },
+                        {
+                          path: 'digitalOperation',
+                          name: 'digitalOperation',
+                          component: Apps,
+                          redirect: '/digitalOperation/integrationEfficiency',
+                          children: [
+                              {
+                                  path: 'integrationEfficiency',
+                                  name: 'integrationEfficiency',
+                                  component: () => import('@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue'),
+                                  meta: {
+                                    title: '持续集成效率',
+                                  },
+                              },
+                              // {
+                              //     path: 'buildEfficiency',
+                              //     name: 'buildEfficiency',
+                              //     component: () => import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue'),
+                              //     meta: {
+                              //       title: '构建效率',
+                              //     },
+                              // },
+                              {
+                                  path: 'noPermission',
+                                  name: 'noAppsPermission',
+                                  component: NoPermission,
+                              },
+                          ]
+                      },
+                        {
+                            path: 'manageCenter',
+                            name: 'manageCenter',
+                            component: ManageCenter,
+                            redirect: '/manageCenter/productLine',
+                            meta: {
+                              auth: 'manage_config',
+                            },
+                            children: [
+                                {
+                                    path: 'productLine',
+                                    name: 'productLine',
+                                    component: ProductLine,
+                                    meta: {
+                                      auth: 'productLine_manage',
+                                    },
+                                },
+                                {
+                                    path: 'product',
+                                    name: 'product',
+                                    component: Product,
+                                    meta: {
+                                      auth: 'product_manage',
+                                    },
+                                },
+                                {
+                                    path: 'userManagement',
+                                    name: 'userManagement',
+                                    component: UserManagement,
+                                    meta: {
+                                      auth: 'user_manage',
+                                    },
+                                },
+                                {
+                                    path: 'roleManagement',
+                                    name: 'roleManagement',
+                                    component: RoleManagement,
+                                    meta: {
+                                      auth: 'role_manage',
+                                    },
+                                },
+                                {
+                                    path: 'menuManagement',
+                                    name: 'menuManagement',
+                                    component: MenuManagement,
+                                    meta: {
+                                      auth: 'menu_manage',
+                                    },
+                                },
+                                {
+                                    path: 'noPermission',
+                                    name: 'noManagementPermission',
+                                    component: NoPermission,
+                                },
+                                {
+                                    path: 'machineInterface',
+                                    name: 'machineInterface',
+                                    component: () => import('@/views/machineManagement/machineInterface.vue'),
+                                },
+                                {
+                                    path: 'machineAccount',
+                                    name: 'machineAccount',
+                                    component: () => import('@/views/machineManagement/account/machineAccount.vue'),
+                                },
+                                {
+                                    path: 'machineLog',
+                                    name: 'machineLog',
+                                    component: () => import('@/views/machineManagement/machineLog.vue'),
+                                },
+                                {
+                                    path: 'businessLog',
+                                    name: 'businessLog',
+                                    component: () => import('@/views/manageCenter/log/operationLog.vue'),
+                                },
+                                {
+                                    path: 'securityLog',
+                                    name: 'securityLog',
+                                    component: () => import('@/views/manageCenter/log/operationLog.vue'),
+                                },
+                                {
+                                    path: 'pv',
+                                    name: 'pv',
+                                    component: Pv,
+                                },
+                            ]
+                        },
+                        {
+                            path: 'userInfo',
+                            name: 'userInfo',
+                            component: UserInfo,
+                            redirect: () => ({ name: 'accountBind' }),
+                            children: [
+                                {
+                                    path: 'accountBind',
+                                    name: 'accountBind',
+                                    component: AccountBind,
+                                }
+                            ]
+                        }
+                    ],
+                },
+                {
+                    path: '/about',
+                    name: 'about',
+                    component: About,
+                },
+            ]
+        }
+    ],
+} as any);
+
+const whiteList = ['login', '404', 'about', 'noAppsPermission', 'noManagementPermission'] // 白名单
+
+router.beforeEach(async (to, from, next) => {
+    const app = useAppStore();
+    const user: any = app.user;
+    const permissions = user.permissions || [];
+
+    if (whiteList.includes(to.name)) {
+        next();
+    } else {
+        if (!to.meta || !to.meta.auth) {
+            next();
+        } else {
+            if (to.meta && to.meta.auth &&
+                (!permissions.length || permissions.includes(to.meta.auth))
+            ) {
+                next();
+            } else {
+                next(to.path.includes('manageCenter') ? '/manageCenter/noPermission' : '/apps/noPermission');
+            }
+        }
+    }
+})
+
+export default router;

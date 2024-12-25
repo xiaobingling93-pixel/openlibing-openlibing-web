@@ -1,0 +1,23 @@
+@forward 'element-plus/theme-chalk/src/common/var.scss' with (
+  $colors: (
+    'primary': (
+      'base': #5e7ce0,
+    ),
+  ),
+);
+
+@use "element-plus/theme-chalk/src/index.scss" as *;
+
+:root {
+  --el-menu-item-height: 40px;
+}
+
+body {
+  .el-menu {
+    border-right: none;
+  }
+
+  .el-menu-item.is-active {
+    background-color: var(--el-menu-hover-bg-color);
+  }
+}

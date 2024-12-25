@@ -1,0 +1,424 @@
+<template>
+  <NoPermission v-if="!hasPermission"></NoPermission>
+  <div v-else class="backend-main" style="height: 100%">
+    <div v-if="!showUserManage" class="repo-container">
+      <div v-if="showEmpty">
+        <el-empty description="仅支持展示项目下的代码仓"></el-empty>
+      </div>
+      <div v-else>
+        <div class="top">
+          <h3>仓库</h3>
+          <el-button
+            v-if="canHandle('repo_manage:add')"
+            type="primary"
+            @click="openDialog('create', {})"
+            :icon="Plus"
+          >
+            新增仓库
+          </el-button>
+        </div>
+        <el-table :data="tableData" stripe border>
+<!--          <el-table-column type="expand">-->
+<!--            <template #default="props">-->
+<!--              <branches @freshData="getRepos" :repo="props.row"></branches>-->
+<!--            </template>-->
+<!--          </el-table-column>-->
+          <el-table-column label="仓库名称">
+            <template #default="props">
+              <a :href="props.row.repoUrl" target="_blank">{{ props.row.repoName }}</a>
+            </template>
+          </el-table-column>
+          <el-table-column label="仓库责任人" prop="repoOwner"></el-table-column>
+          <el-table-column label="分支数量" prop="branchCount"></el-table-column>
+          <el-table-column label="代码托管平台" prop="platform"></el-table-column>
+          <el-table-column label="用途" prop="purpose"></el-table-column>
+          <el-table-column label="可见性" prop="visibility"></el-table-column>
+          <el-table-column label="语言" prop="repoLanguage"></el-table-column>
+          <el-table-column label="创建时间" prop="createTime" width="250"></el-table-column>
+          <el-table-column label="创建人" prop="createBy"></el-table-column>
+          <el-table-column label="更新时间" prop="modifyTime">
+            <template #default="scope">{{ scope.row.modifyTime || '--' }}</template>
+          </el-table-column>
+          <el-table-column label="更新人" prop="updateBy">
+            <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
+          </el-table-column>
+          <el-table-column label="操作" width="120">
+            <template #default="scope">
+                <el-tooltip
+                    :hide-after="0"
+                    class="box-item"
+                    effect="dark"
+                    content="编辑代码仓"
+                    placement="top"
+                >
+                    <el-button style="padding: 2px"
+                               :disabled="!canHandle('repo_manage:update')"
+                               @click="openDialog('edit', scope.row)"
+                               :icon="Edit"
+                               link
+                    />
+                </el-tooltip>
+                <el-tooltip
+                    :hide-after="0"
+                    class="box-item"
+                    effect="dark"
+                    content="删除代码仓"
+                    placement="top"
+                >
+                    <el-button style="padding: 2px; margin-left: 4px;" @click="deleteRow(scope.row)" :icon="Delete" link />
+                </el-tooltip>
+                <el-tooltip
+                    :hide-after="0"
+                    class="box-item"
+                    effect="dark"
+                    content="仓库成员管理"
+                    placement="top"
+                >
+                    <el-button style="padding: 2px; margin-left: 4px;"
+                               :disabled="!canHandle('repo_user_manage')"
+                               link
+                               @click="handleShowUserManage(scope.row)"
+                    >
+                        <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
+                    </el-button>
+                </el-tooltip>
+                <el-tooltip
+                    :hide-after="0"
+                    class="box-item"
+                    effect="dark"
+                    content="仓库分支管理"
+                    placement="top"
+                >
+                    <el-button style="padding: 2px; margin-left: 4px;" @click="goBranch(scope.row)" :icon="Share" link />
+                </el-tooltip>
+            </template>
+          </el-table-column>
+        </el-table>
+        <el-pagination
+          style="margin-top: 20px; float: right"
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 40, 50]"
+          :size="size"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+        <el-dialog :title="title" v-model="showDialog" :before-close="resetFormData">
+          <el-form :model="formData" ref="formRef" label-width="120px">
+            <el-form-item label="仓库名称" required prop="repoName">
+              <el-input :disabled="operateType == 'edit'" v-model="formData.repoName" />
+            </el-form-item>
+            <el-form-item label="仓库链接" required prop="repoUrl">
+              <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl" />
+            </el-form-item>
+            <el-form-item label="仓库责任人" required prop="repoOwner">
+              <el-input v-model="formData.repoOwner" />
+            </el-form-item>
+            <el-form-item label="代码托管平台" required prop="platform">
+              <el-select v-model="formData.platform" :disabled="operateType === 'edit'">
+                <el-option label="gitcode" value="gitcode"></el-option>
+                <el-option label="gitee" value="gitee"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="用途" required prop="purpose">
+              <el-select v-model="formData.purpose">
+                <el-option
+                  v-for="item in purposeList"
+                  :key="item"
+                  :label="item"
+                  :value="item"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="可见性" required prop="visibility">
+              <el-select v-model="formData.visibility">
+                <el-option label="私有" value="私有"></el-option>
+                <el-option label="内部开源" value="内部开源"></el-option>
+                <el-option label="外部开源" value="外部开源"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="语言" required prop="repoLanguage">
+              <el-select multiple v-model="formData.repoLanguage">
+                <el-option
+                  v-for="item in languageList"
+                  :key="item"
+                  :labal="item"
+                  :value="item"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="submit">确定</el-button>
+              <el-button @click="cancle">取消</el-button>
+            </el-form-item>
+          </el-form>
+        </el-dialog>
+      </div>
+    </div>
+      <div v-else-if="showBranch" style="background-color: #fff; width: 100%; height: 100%; padding-top: 20px">
+          <div class="flex-center back-icon pointer">
+              <el-icon @click="branchBack" size="20" style="margin-right: 5px; cursor: pointer">
+                  <Back />
+              </el-icon>
+              <span @click="branchBack" style="cursor: pointer">
+                  返回
+              </span>
+          </div>
+          <branches @freshData="getRepos" :repo="branchData"></branches>
+      </div>
+    <repoUserManage v-else :currentRepo="currentRepo" @returnRepo="returnRepo"></repoUserManage>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { Edit, Plus, Delete, Share, Back } from '@element-plus/icons-vue';
+import { onMounted, reactive, ref, watch } from 'vue';
+import branches from './branches.vue';
+import { useAppStore } from '@/stores/app';
+import NoPermission from '@/views/Apps/NoPermission.vue';
+import repoUserManage from './repoUserManage';
+
+const useApp = useAppStore();
+
+import {
+  queryRepo,
+  addRepo,
+  updateRepo,
+  invalidRepo,
+  deleteProjectRepo,
+  addRepoBranch,
+} from '@/api/api';
+import { ElMessageBox, ElMessage } from 'element-plus';
+
+const purposeList = [
+  '工程&配置文件',
+  '文档',
+  '构建',
+  '测试',
+  '自研工具（不参与构建）',
+  '自研工具（参与构建）',
+  '自研源码',
+  '运维部署',
+  '预研&技术',
+];
+const languageList = ['C', 'C++', 'GO', 'JAVA', 'Lua', 'Python', '其他'];
+
+const total = ref(0);
+const formRef = ref();
+const project = ref(useApp.projectInfo);
+const showEmpty = ref(false);
+const showBranch = ref(false);
+const branchData = ref({});
+const currentPage = ref(1);
+const pageSize = ref(10);
+const size = ref(1);
+
+watch(
+  () => useApp.projectInfo,
+  newValue => {
+      project.value = useApp.projectInfo;
+    if (project.value.projectId) {
+      getRepos();
+      showEmpty.value = false;
+    } else {
+      showEmpty.value = true;
+    }
+  }, {
+      immediate: true
+    }
+);
+
+// onMounted(() => {
+//   if (project.value.projectId) {
+//     getRepos();
+//     showEmpty.value = false;
+//   } else {
+//     showEmpty.value = true;
+//   }
+// });
+
+const hasPermission = ref(true);
+
+function branchBack() {
+    showUserManage.value = false;
+    showBranch.value = false;
+}
+
+function goBranch(row) {
+    branchData.value = row;
+    showUserManage.value = true;
+    showBranch.value = true;
+}
+
+function getRepos() {
+  // 获取产品线数据
+  queryRepo({
+    data: {
+      projectId: project.value?.projectId,
+      pageNum: currentPage.value,
+      pageSize: pageSize.value,
+      branchCount: true,
+    },
+  }).then(res => {
+    if (res?.code && res?.code === 403) {
+      hasPermission.value = false;
+    } else {
+      hasPermission.value = true;
+      tableData.value = res.data.list;
+      total.value = res.data.total;
+    }
+  });
+};
+let title = ref('新增代码仓');
+const formData = reactive({
+  repoName: '',
+  repoUrl: '',
+  repoOwner: '',
+  platform: '',
+  purpose: '',
+  visibility: '',
+  repoLanguage: [],
+});
+const tableData = ref([]);
+const showDialog = ref(false);
+const operateType = ref('create');
+const operateTypeRow = ref({});
+const openDialog = (type: string, row: any) => {
+  operateType.value = type;
+  operateTypeRow.value = row;
+  title.value = type == 'edit' ? '编辑代码仓' : '新增代码仓';
+  if (type == 'edit') {
+    Object.assign(formData, row);
+    formData.repoLanguage = formData.repoLanguage.split(',');
+  } else {
+      Object.assign(formData, {
+          repoName: '',
+          repoUrl: '',
+          repoOwner: '',
+          platform: '',
+          purpose: '',
+          visibility: '',
+          repoLanguage: [],
+      });
+  }
+  showDialog.value = true;
+};
+
+const submit = () => {
+  if (operateType.value == 'edit') {
+    updateRepo({
+      data: {
+        ...formData,
+        repoLanguage: formData.repoLanguage?.join(','),
+        projectId: project.value?.projectId,
+      },
+    }).then(res => {
+      showDialog.value = false;
+      getRepos();
+    });
+  } else {
+    if (!formRef.value) {
+      return;
+    }
+    formRef.value.validate((valid: boolean) => {
+      if (valid) {
+        showDialog.value = false;
+        addRepo({
+          data: {
+            ...formData,
+            repoLanguage: formData.repoLanguage?.join(','),
+            projectId: project.value?.projectId,
+          },
+        }).then(res => {
+          getRepos();
+          resetFormData();
+        });
+      }
+    });
+  }
+};
+const resetFormData = () => {
+  if (formRef.value) {
+    formRef.value.resetFields();
+  }
+  showDialog.value = false;
+};
+const cancle = () => {
+  resetFormData();
+  showDialog.value = false;
+};
+
+const handleSizeChange = (val: number) => {
+  currentPage.value = 1;
+  pageSize.value = val;
+  getRepos();
+};
+
+const handleCurrentChange = (val: number) => {
+  currentPage.value = val;
+  getRepos();
+};
+
+const deleteRow = row => {
+  ElMessageBox.confirm('确定删除该代码仓吗，该操作不可逆！', '警告', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(() => {
+    deleteProjectRepo({
+      params: {
+        id: row.repoId,
+      },
+    }).then(() => {
+      ElMessage({
+        type: 'success',
+        message: '删除成功',
+      });
+      currentPage.value = 1;
+      getRepos();
+    });
+  });
+};
+
+const showUserManage = ref(false);
+const currentRepo = ref({});
+
+const handleShowUserManage = row => {
+  showUserManage.value = true;
+  currentRepo.value = row;
+};
+
+const returnRepo = () => {
+  showUserManage.value = false;
+};
+</script>
+
+<style lang="less" scoped>
+@import '@/assets/css/backend.less';
+
+.back-icon {
+    margin: 0 0 20px 15px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.flex-center {
+    display: flex;
+    align-items: center;
+}
+
+.repo-container {
+  padding: 20px;
+  background-color: #ffffff;
+  height: 100%;
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+}
+</style>

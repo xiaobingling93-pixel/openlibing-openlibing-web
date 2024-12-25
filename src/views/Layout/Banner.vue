@@ -1,0 +1,274 @@
+<template>
+    <div class="banner">
+        <div class="l ow-flex-center">
+            <img class="logo" src="@/assets/img/login/logo.png" alt="logo"/>
+            <div class="column-line"></div>
+            <!-- <div :class="{ active: routeName === 'home'}" class="menu-hover" @click="go('home')">
+                <img src="@/assets/images/home/workbench.png" alt="">
+                <span class="txt">工作台</span>
+            </div> -->
+            <div :class="{ active: isActive('apps') }" class="menu-hover" @click="go('apps')">
+                <img src="@/assets/images/home/digitization.png" alt="">
+                <span class="txt">数字化作业</span>
+            </div>
+            <div :class="{ active: isActive('digitalOperation') }" class="menu-hover" @click="go('digitalOperation')">
+                <img src="@/assets/images/home/digitization.png" alt="">
+                <span class="txt">数字化运营</span>
+            </div>
+        </div>
+        <div class="r ow-flex-center">
+          <!-- <el-input
+              v-model="searchValue"
+              placeholder="搜索"
+              :prefix-icon="Search"
+              class="search"
+          /> -->
+          <!-- <div class="icon-img">
+            <img src="@/assets/images/home/help.png" alt="">
+          </div> -->
+          <!-- <div class="icon-img">
+            <img src="@/assets/images/home/message.png" alt="">
+          </div> -->
+          <div class="user-name ow-flex-center">
+            <span>{{ app.user.userName || '' }}</span>
+          </div>
+          <el-popover
+            placement="bottom"
+            trigger="hover"
+            popper-class="popper-avatar"
+          >
+            <template #reference>
+              <div class="user-avatar">
+              <el-avatar :size="24" src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png" />
+            </div>
+            </template>
+            <div class="content">
+              <div class="top">
+                <div class="avatar">
+                  <img src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png" alt="">
+                </div>
+                <div class="txt">{{ app.user.userName || '' }}</div>
+              </div>
+              <div class="tab-list">
+                <template v-for="item in managementConfigList">
+                  <div
+                    v-if="!item.auth || canHandle(item.auth)"
+                    :key="item.name"
+                    class="tab"
+                    @click="go(item.name)"
+                  >
+                    <img :src="item.imgSrc" alt="">
+                    <div class="tab-label">{{ item.label }}</div>
+                  </div>
+                </template>
+              </div>
+              <div class="bottom" @click="goOut">退出登录</div>
+            </div>
+          </el-popover>
+        </div>
+    </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { Search } from '@element-plus/icons-vue'
+import { goLogout } from '@/api/api';
+import { useAppStore } from '@/stores/app';
+import managerCenter from '@/assets/images/home/managerCenter.png';
+import personalCenter from '@/assets/images/home/personalCenter.png';
+
+const router = useRouter();
+const route = useRoute();
+const currentRole = ref('开发');
+const routeName = computed(() => route.name);
+const isActive = (name) => {
+  return route.matched.find(i => i.name === name);
+}
+const searchValue = ref('');
+const app = useAppStore();
+const managementConfigList = ref([
+  { label: '管理中心', name: 'manageCenter', auth: 'manage_config', imgSrc: managerCenter },
+  { label: '个人中心', name: 'userInfo', auth: '', imgSrc: personalCenter },
+]);
+
+function go(name) {
+    router.push({ name });
+}
+
+async function goOut() {
+    await goLogout();
+    await router.push({ name: 'login'});
+
+    window.location.reload();
+}
+
+</script>
+
+<style scoped lang="scss">
+.banner {
+    padding: 0 20px;
+    width: 100%;
+    height: 40px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, rgba(255,255,255,1) 55%, rgba(242,254,255,1) 100%);
+    box-shadow: 0px 0px 6px 0px #F0F0E5;
+    border-bottom: 1px solid #F0F0E5;
+    img.logo{
+      height: 22px;
+      width: auto;
+    }
+    .menu-hover {
+        height: 28px;
+        line-height: 28px;
+        border-radius: 4px;
+        padding: 0 8px;
+        cursor: pointer;
+        margin-right: 20px;
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        &.active, &:hover {
+            background-color: #E9EDFA;
+        }
+        img {
+          height: 16px;
+          width: auto;
+          padding-right: 3px;
+        }
+        .txt{
+          color: #252B3A;
+        }
+    }
+    .icon-img{
+      img{
+        height: 17px;
+        width: auto;
+        cursor: pointer;
+        margin-right: 20px;
+      }
+    }
+    .user-name{
+      border-radius: 4px;
+      height: 28px;
+      padding: 0 8px;
+      font-weight: bold;
+      font-size: 12px;
+      color: #252B3A;
+      &.pointer{
+        cursor: pointer;
+      }
+      &:focus-visible {
+      outline: none; /* 去掉默认的焦点轮廓 */
+    }
+    }
+    .user-avatar{
+      display: flex;
+      align-items: center;
+      margin-left: 8px;
+      cursor: pointer;
+    }
+
+    .column-line {
+        height: 17px;
+        width: 1px;
+        background-color: #EAEAEA;
+        margin: 0 25px;
+    }
+}
+</style>
+<style lang="less">
+.banner{
+  .search.el-input{
+    width: 210px;
+    margin-right: 20px;
+    .el-input__inner{
+      height: 26px;
+      color: #252B3A;
+        &::placeholder {
+          color: #BABBC0;
+          font-size: 14px;
+        }
+    }
+    .el-icon{
+      color: #252B3A;
+    }
+  }
+}
+.el-popper.popper-avatar{
+  width: 340px !important;
+  height: auto;
+  box-shadow: 0px 0px 46px 0px #E1E1E5;
+  border-radius: 25px;
+  padding: 0;
+  border: none;
+  .content{
+    background: url('@/assets/images/home/userInfoBg.png') no-repeat center;
+    padding: 20px 25px;
+    border-radius: 25px;
+    .top{
+      display: flex;
+      padding-bottom: 24px;
+      .avatar{
+        border-radius: 50%;
+        border: 1px solid #fff;
+        height: 67px;
+        img{
+          width: auto;
+          height: 65px;
+        }
+      }
+      .txt{
+        font-weight: bold;
+        font-size: 18px;
+        color: #252B3A;
+        margin-top: 13px;
+        margin-left: 22px;
+      }
+    }
+    .tab-list{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      .tab{
+        width: 82px;
+        background: #FFFFFF;
+        border-radius: 4px;
+        padding: 12px 0 10px 0;
+        text-align: center;
+        cursor: pointer;
+        margin-right: 18px;
+        margin-bottom: 20px;
+        img{
+          height: 18px;
+          width: auto;
+        }
+        .tab-label{
+          font-size: 14px;
+          color: #252B3A;
+          margin-top: 5px;
+        }
+        &:hover{
+          box-shadow: 1px 0px 4px 2px rgba(140, 140, 140, 0.25);
+        }
+        &:nth-child(3n){
+          margin-right: 0px;
+        }
+      }
+    }
+    .bottom{
+      color: #F66F6A;
+      padding-top: 20px;
+      cursor: pointer;
+      text-align: center;
+      border-top: 1px solid #DDDDE7;
+    }
+  }
+}
+  
+</style>

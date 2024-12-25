@@ -1,0 +1,658 @@
+<template>
+  <div class="management-user-card">
+    <div class="left-tree">
+      <div class="tree-tab">
+        <img src="@/majun/src/assets/images/management/treeNode.png" alt="">
+        {{ $t('management.productUsers') }}
+      </div>
+      <el-tree
+        ref="userTree"
+        accordion
+        :data="treeData"
+        node-key="key"
+        highlight-current
+        @node-click="treeSelect"
+      >
+        <template #default="{ node, data }">
+          <div
+            :title="data.label"
+            class="tree-line"
+          >
+            <img
+              v-if="node.level === 1"
+              src="@/majun/src/assets/images/management/treeOrg.png"
+              alt=""
+            />
+            <img
+              v-else
+              src="@/majun/src/assets/images/management/treeCode.png"
+              alt=""
+            />
+            <span>{{ data.label }}</span>
+          </div>
+        </template>
+      </el-tree>
+      <div
+        class="tree-tab cursor"
+        :class="{active: currentData.type === 'system'}"
+        @click="tabChange('system')"
+      >
+        <img src="@/majun/src/assets/images/management/treeNode.png" alt="">
+        平台用户
+      </div>
+      <div
+        class="tree-tab cursor"
+        :class="{active: currentData.type === 'black'}"
+        @click="searchBlackUsers()"
+      >
+        <img src="@/majun/src/assets/images/management/treeNode.png" alt="">
+        黑名单用户
+      </div>
+    </div>
+    <div class="right-table">
+      <div class="header">
+        <el-form class="user-form" :inline="true" :model="formInline">
+          <el-form-item :label="$t('issueTrack.accountType')" style="width: 500px;">
+            <ContactInformation 
+              :userForm="formInline"
+              @getFormInfor="getFormInline"
+            />
+          </el-form-item
+          >
+          <el-form-item
+            v-if="currentData.type !== 'black'"
+            :label="$t('common.userGroupManage')"
+          >
+            <el-select
+              v-model="formInline.userRole"
+              :placeholder="$t('management.plzSelectRole')"
+              clearable
+              @change="searchUser"
+            >
+              <el-option
+                v-for="item in roleList[currentData.type]"
+                :key="item.role"
+                :label="item.roleName"
+                :value="item.role"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+        </el-form>
+        <p>
+          <el-button
+            v-if="currentData.level !== 1"
+            type="primary"
+            @click="openDialog('add', null)"
+            :disabled="getAddStatus()"
+            ><i class="el-icon-plus"></i> {{ $t('management.AddUser') }}</el-button
+          >
+        </p>
+      </div>
+      <div class="cl-table">
+        <el-table
+          :data="usersData"
+          border
+          class="list"
+          ref="buildsRef"
+        >
+          <template #empty>
+            <Empty />
+          </template>
+          <el-table-column prop="userName" :label="$t('platformRelease.userName')"> </el-table-column>
+          <el-table-column prop="userEmail" :label="$t('platformRelease.email')"> </el-table-column>
+          <el-table-column v-if="currentData.type !== 'black'" :label="$t('common.userGroupManage')">
+            <template #default="scope">
+              {{ getDsc(scope.row.role) }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="createTime" :label="$t('platformRelease.createTime')">
+            <template #default="scope">
+              {{
+                (scope.row.createTime &&
+                  scope.row.createTime.split('.')[0].replace(/[A-Z]/, ' ')) ||
+                  '--'
+              }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            :label="$t('platformRelease.operation')"
+            v-if="!currentData.repo"
+            width="100"
+          >
+            <template #default="scope">
+              <div class="center" style="color:#1387FF;cursor: pointer;">
+                <el-button
+                  v-if="currentData.type !== 'black'"
+                  type="text"
+                  size="small"
+                  class="buttonIcon"
+                  :disabled="!canHandle('user_manage:update')"
+                  @click="openDialog('update', scope.row)"
+                >
+                  <i class="iconfont icon-bianji1-copy"></i>
+                </el-button>
+                <el-button
+                  size="small"
+                  type="text"
+                  class="buttonIcon"
+                  @click="deleteUser(scope.row)"
+                  :disabled="getDeleteStatus()"
+                >
+                  <i class="iconfont icon-shanchu"></i>
+                </el-button>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+      <div class="cl-pagenation">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="pageNum"
+          :page-sizes="[10, 20, 50, 100]"
+          :page-size="pageSize"
+          :total="total"
+          background
+          layout="total ,sizes, prev, pager, next , jumper"
+          class="pagination "
+        >
+        </el-pagination>
+      </div>
+      <div class="majun-dialog">
+        <el-dialog
+          :title="dialogType === 'add' ? $t('management.AddUser') : $t('management.ModifyUserInfor')"
+          v-model="showDialog"
+          v-if="showDialog"
+          width="40%"
+        >
+          <el-form
+            :model="userForm"
+            :rules="rules"
+            ref="userElForm"
+            label-width="100px"
+          >
+            <el-form-item
+              v-if="dialogType === 'add'"
+              :label="$t('issueTrack.accountType')"
+              :required="true"
+            >
+              <ContactInformation 
+                :userForm="userForm"
+                @getFormInfor="(value) => { userForm = value }"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="currentData.type !== 'black'"
+              :label="$t('common.userGroupManage')"
+              prop="role"
+            >
+              <el-select
+                v-model="userForm.role"
+                :placeholder="$t('management.plzSelectRole')"
+              >
+                <el-option
+                  v-for="item in roleList[this.currentData.type]"
+                  :key="item.id"
+                  :label="item.roleName"
+                  :value="item.role"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-form>
+          <div class="dialogBtns">
+            <el-button type="primary" @click="saveInfo()"
+              >{{ $t('platformRelease.confirm') }}</el-button
+            >
+            <el-button plain @click="closeDialog()"
+              >{{ $t('feedBack.cancel') }}</el-button
+            >
+          </div>
+        </el-dialog>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { 
+  getProductSelect,
+  getSystemUser,
+  addSystemUser,
+  deleteSystemUser,
+  updateSystemUser,
+  getSystemUserRoleList,
+  getBlackUser,
+  addBlackUser,
+  deleteBlackUser
+} from '@/api/api';
+import Empty from '@/majun/src/components/Empty.vue';
+import { Search } from '@element-plus/icons-vue';
+import ContactInformation from '@/components/ContactInformation';
+
+export default {
+  components: {
+    Empty,
+    Search,
+    ContactInformation,
+  },
+  data () {
+    return {
+      treeData: [],
+      pageNum: 1,
+      pageSize: 10,
+      total: 0,
+      showDialog: false,
+      currentData: {
+        type: 'system'
+      },
+      roleList: {},
+      userForm: {
+        userEmail: '',
+        role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
+      },
+      formInline: {
+        userEmail: '',
+        userRole: '',
+        accountLogin: '',
+        accountPlatform: 'email',
+      },
+      usersData: [],
+      dialogType: '',
+      rules: {
+        userEmail:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
+        accountLogin:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
+        role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
+      }
+    }
+  },
+  methods: {
+    getDsc (name) {
+      if(name) {
+        const data = this.roleList[this.currentData.type].find(item => item.role === name)
+        return data ? data.roleName : name
+      } else {
+        return '--'
+      }
+    },
+    tabChange(type) {
+      this.currentData = { key: '', type }
+      this.$refs.userTree.setCurrentKey()
+      this.searchUser()
+    },
+    treeSelect (data) {
+      if(data.level !== 1) {
+        this.currentData = { ...data }
+        this.searchUser()
+      }
+    },
+    clearForm () {
+      this.userForm.userEmail = ''
+      this.userForm.role = ''
+    },
+    async getRoleList () {
+      const { code, data } = await getSystemUserRoleList()
+      if(code === 200) {
+        this.roleList = data || {}
+      }
+    },
+    async openDialog (type, row) {
+      this.dialogType = type
+      this.userForm = row ? { ...row } : {
+        userEmail: '',
+        role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
+      }
+      this.showDialog = true
+    },
+    deleteUser (row) {
+      this.$alert(this.$t('ruleConfigure.confirmDelete'), this.$t('ruleConfigure.tipTitle'), {
+        confirmButtonText: this.$t('platformRelease.confirm'),
+        callback: async action => {
+          if(action === 'confirm') {
+            let res = {}
+            this.currentData.type === 'black' ? res = await deleteBlackUser({
+              params: {
+                id: row.id
+              }
+            }) : res = await deleteSystemUser({
+              params: {
+                id: row.id
+              }
+            })
+            if(res.code === 200) {
+              this.searchUser()
+              this.$message({
+                type: 'success',
+                message: this.$t('ruleConfigure.DeleteSuccessfully')
+              })
+            }
+          }
+        }
+      })
+    },
+    getFormInline(value) {
+      this.formInline = value;
+      this.searchUser();
+    },
+    searchUser () {
+      this.pageNum = 1
+      this.usersData = []
+      if(this.currentData.type === 'black') {
+        this.getBlackUsers()
+      } else {
+        this.getUsers()
+      }
+    },
+    saveInfo() {
+      this.$refs.userElForm.validate((valid) => {
+        if (valid) {
+          if(this.currentData.type === 'black') {
+            this.saveBlackUserInfo()
+          } else {
+            this.saveUserInfo()
+          }
+        }
+      })
+    },
+    async saveUserInfo () {
+      const { userEmail, role, id, accountPlatform, accountLogin } = this.userForm
+      let res = {}
+      let message = ''
+      if(this.dialogType === 'add') {
+        message = this.$t('ruleConfigure.AddedSuccessfully')
+        res = await addSystemUser({
+          data: { 
+            userEmail,
+            userRole: role,
+            productId: this.currentData.key,
+            accountPlatform,
+            accountLogin,
+          }
+        })
+      } else {
+        message = this.$t('ruleConfigure.ModifiedSuccessfully')
+        res = await updateSystemUser({ 
+          params: {
+            id,
+            userRole: role
+          }
+        })
+      }
+      if(res.code === 200) {
+        this.showDialog = false
+        this.$message({
+          type: 'success',
+          message
+        })
+        this.clearForm()
+        this.searchUser()
+      }
+    },
+    closeDialog () {
+      this.showDialog = false
+    },
+    formatTreeData(data) {
+      return data.map(d => {
+        let children = d.productList ? d.productList.map(item => {
+          return {
+            label: item.productName,
+            product: d.productlineName,
+            productline: item.productName,
+            key: item.productId,
+            level: 2,
+            type: 'product'
+          }
+        }) : []
+        return {
+          label: d.productlineName,
+          product: d.productlineName,
+          children,
+          key: d.productlineId,
+          level: 1,
+          type: 'product'
+        }
+      })
+    },
+    handleSizeChange (val) {
+      this.pageSize = val
+      this.searchUser()
+    },
+    handleCurrentChange (val) {
+      this.pageNum = val
+      if(this.currentData.type === 'black') {
+        this.getBlackUsers()
+      } else {
+        this.getUsers()
+      }
+    },
+    async getUsers () {
+      const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline
+      const { code, data } = await getSystemUser({
+        data: {
+          pageSize: this.pageSize,
+          pageNum: this.pageNum,
+          productId: this.currentData.key || '',
+          userEmail,
+          userRole,
+          accountLogin,
+          accountPlatform,
+        }
+      })
+      if(code === 200) {
+        this.total = data.total || 0
+        this.usersData = data.data || []
+      }
+    },
+    searchBlackUsers() {
+      this.$refs.userTree.setCurrentKey()
+      this.currentData = { type: 'black' }
+      this.pageNum = 1
+      this.userForm.userEmail = ''
+      this.usersData = []
+      this.getBlackUsers()
+    },
+    async getBlackUsers() {
+      const { userEmail, accountLogin, accountPlatform } = this.formInline;
+      const { code, data } = await getBlackUser({
+        data: {
+          pageSize: this.pageSize,
+          pageNum: this.pageNum,
+          userEmail,
+          accountLogin,
+          accountPlatform,
+        }
+      })
+      if(code === 200) {
+        this.total = data.total || 0
+        this.usersData = data.data || []
+      }
+    },
+    saveBlackUserInfo() {
+      const { userEmail, accountLogin, accountPlatform } = this.userForm
+      addBlackUser({
+        data: { 
+          userEmail,
+          accountLogin,
+          accountPlatform,
+        }
+      }).then(res => {
+        if(res.code === 200) {
+          this.showDialog = false
+          this.$message({
+            type: 'success',
+            message: this.$t('ruleConfigure.AddedSuccessfully')
+          })
+          this.clearForm()
+          this.searchUser()
+        }
+      })
+    },
+    getAddStatus() {
+      if(this.currentData.type === 'black') {
+        return !this.canHandle('blacklist_user:add')
+      } else {
+        return !this.canHandle('user_manage:add')
+      }
+    },
+    getDeleteStatus() {
+      if(this.currentData.type === 'black') {
+        return !this.canHandle('blacklist_user:delete')
+      } else {
+        return !this.canHandle('user_manage:delete')
+      }
+    },
+  },
+  async mounted () {
+    this.getRoleList()
+    const { data } = await getProductSelect()
+    this.treeData = this.formatTreeData(data)
+    this.searchUser()
+  }
+}
+</script>
+
+<style lang="less" scoped>
+.management-user-card {
+  height: 100%;
+  background-color: #ffffff;
+  border-radius: 4px;
+  padding: 20px 0;
+  display: flex;
+  justify-content: space-between;
+  .left-tree {
+    overflow-y: auto;
+    width: 280px;
+    border-right: 1px solid #CFD5E3;
+    padding: 0 20px;
+    .tree-tab{
+      font-size: 16px;
+      color:#333333;
+      display: flex;
+      align-items: center;
+      margin: 10px 0 10px 30px ;
+      img{
+        margin-right: 10px;
+      }
+      &.cursor{
+        cursor: pointer;
+        margin-top: 30px;
+      }
+      &.active{
+        color: #4971FF;
+      }
+    }
+  }
+  .right-table{
+    width:calc(100% - 300px);
+  }
+}
+.pointer {
+  cursor: pointer;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 0 20px 0px 20px;
+}
+.tree-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  img{
+    margin-left: 6px;
+    margin-right: 12px;
+  }
+}
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  height: 35px;
+  margin-top: 35px;
+  bottom: 10px;
+  background: #fff;
+}
+.dialog {
+  display: flex;
+  justify-content: space-between;
+  .left,
+  .right {
+    font-size: 12px;
+    width: 48%;
+    p {
+      padding-left: 10px;
+    }
+    > div:nth-child(1) {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      > p {
+        padding: 0;
+        width: 50%;
+      }
+    }
+    .options {
+      border: 1px solid #f1f1f1;
+      margin: 10px 0;
+      .optionsHeader {
+        background: #f2f5fc;
+        line-height: 28px;
+      }
+      .option {
+        height: 60px;
+        border-top: 1px solid #f1f1f1;
+      }
+    }
+  }
+}
+.footer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+</style>
+<style lang="less">
+.management-user-card{
+  .el-tree {
+    .el-tree-node{
+      .el-tree-node__content{
+        height: 40px;
+        border-radius: 4px;
+        color: #333333;
+        &:hover{
+          background-color: #EDF0FF;
+          color: #4971FF;
+        }
+      }
+      &.is-current{
+        &>.el-tree-node__content{
+          background-color: #EDF0FF;
+          color: #4971FF;
+          .treeNode{
+            color: #4971FF;
+          }
+        }
+      }
+    }
+  }
+  .cl-table .el-table .el-table__body-wrapper{
+    max-height: calc(100vh - 320px);
+    overflow: auto;
+  }
+}
+</style>

@@ -1,0 +1,83 @@
+import dayjs from 'dayjs';
+
+/**
+    解析restful接口参数
+ */
+export const parseRestfulUrl = (url: string, restfulParams: any): string => {
+  let tmpUrl = url;
+
+  Object.keys(restfulParams).forEach(
+    key => (tmpUrl = tmpUrl.replace(`{${key}}`, restfulParams[key])),
+  );
+
+  return tmpUrl;
+};
+
+export const convertSecondsToHMS = (start_Time, end_Time) => {
+  const startTime = dayjs(start_Time); // 开始时间
+  const endTime = dayjs(end_Time); // 结束时间
+  const durationInSeconds = endTime.diff(startTime, 'second');
+  // 计算小时、分钟和秒
+  const hours = Math.floor(durationInSeconds / 3600); // 1小时 = 3600秒
+  const minutes = Math.floor((durationInSeconds % 3600) / 60); // 余下秒数计算分钟
+  const seconds = durationInSeconds % 60; // 余下秒数
+
+  if (!!hours) {
+    return `${hours}h ${minutes}m ${seconds}s`;
+  } else if (!!minutes) {
+    return `${minutes}m ${seconds}s`;
+  } else if (!!seconds) {
+    return `${seconds}s`;
+  } else {
+    return '';
+  }
+};
+
+export const getClassName = status => {
+  let name = '';
+  switch (status) {
+    case 'FAILED':
+      name = 'failed';
+      break;
+    case 'CANCELED':
+      name = 'failed';
+      break;
+    case 'COMPLETED':
+      name = 'completed';
+      break;
+    case 'RUNNING':
+      name = 'running';
+      break;
+    case 'INIT':
+      name = 'init';
+      break;
+    default:
+      name = 'init';
+  }
+  return name;
+};
+
+export const getStatusName = status => {
+  let name = '';
+  switch (status) {
+    case 'FAILED':
+      name = '失败';
+      break;
+    case 'CANCELED':
+      name = '已停止';
+      break;
+    case 'COMPLETED':
+      name = '已完成';
+      break;
+    case 'RUNNING':
+      name = '运行中';
+      break;
+    default:
+      name = '';
+  }
+  return name;
+};
+
+export const saveMenuLastMemory = name => {
+  localStorage.setItem('openlibing_route_last_name', name);
+};

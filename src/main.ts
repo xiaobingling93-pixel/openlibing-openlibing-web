@@ -1,0 +1,44 @@
+// import 'element-plus/dist/index.css';
+import './assets/main.css';
+import '@/assets/reset.scss';
+import '@/utils/jqueryMiddle';
+import '@/uem/uem';
+import { createApp } from 'vue';
+import stores from '@/stores';
+import ElementPlus from 'element-plus';
+import i18n from './i18n';
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
+
+import App from './App.vue';
+import router from './router';
+import { useAppStore } from '@/stores/app';
+import uemRecord from '@/directive/uemRecord';
+
+const app = createApp(App);
+
+app.directive('uemRecord', {
+  mounted(el, binding) {
+    el.onclick = () => {
+      uemRecord(binding.value || {});
+    }
+  },
+})
+
+app.config.globalProperties.$ebus = {
+    '$on': function () {}
+};
+
+app.config.globalProperties.canHandle = function (auth: string) {
+  if (!auth) return true;
+
+  const app = useAppStore();
+  const user: any = app.user;
+  return user.permissions && user.permissions.includes(auth);
+}
+
+app.use(i18n); // 使用 i18n
+app.use(stores);
+app.use(router);
+app.use(ElementPlus, { locale: zhCn, });
+
+app.mount('#app');

@@ -1,0 +1,72 @@
+import { ref } from 'vue';
+import { defineStore } from 'pinia';
+import { getOpenLibingToken } from '@/api/api';
+import { ElMessageBox } from 'element-plus';
+import router from '@/router/index';
+
+export const useAppStore = defineStore('app', () => {
+    const user = ref({});
+    const appTokenInfo = ref({
+        initToken: false,
+        token: {
+            token: '',
+            csrfToken: ''
+        }
+    });
+    const needEmail = ref(false);
+    const initApp = ref(false);
+    const projectInfo = ref({});
+
+    const addProjectStatus = ref(false); // 用于更新项目管理页面数据
+
+    function setAddProjectStatus(val: boolean) {
+        addProjectStatus.value = val;
+    }
+    const updateProjectStatus = ref(false); 
+
+    function setUpdateProjectStatus(val: boolean) {
+        updateProjectStatus.value = val;
+    }
+
+    function setProjectInfo(val: {}) {
+        projectInfo.value = val;
+    }
+
+    async function initAppToken() {
+        appTokenInfo.value.initToken = false;
+
+        const res = await getOpenLibingToken();
+
+        if (res?.data?.message) {
+            ElMessageBox.alert('该功能需绑定代码托管平台账号，确认是否跳转绑定？', '通知', {
+                confirmButtonText: '确认',
+                callback: action => {
+                    if (action === 'confirm') {
+                        router.push({ name: 'accountBind' });
+                    }
+                }
+            });
+
+            return;
+        }
+
+        appTokenInfo.value = {
+            initToken: true,
+            token: res.data
+        };
+    }
+
+    return {
+        user,
+        needEmail,
+        initApp,
+        projectInfo,
+        addProjectStatus,
+        appTokenInfo,
+        setAddProjectStatus,
+        setProjectInfo,
+        initAppToken,
+        updateProjectStatus,
+        setUpdateProjectStatus
+    };
+});
