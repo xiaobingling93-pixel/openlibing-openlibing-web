@@ -2,41 +2,29 @@
   <div class="repo-member-mamagement-container backend-main">
     <div class="repo-main">
       <div class="flex-center back-icon pointer" @click="returnRepo">
-        <el-icon size="20" style="margin-right: 5px"><Back /></el-icon>返回
+        <el-icon size="20" style="margin-right: 5px">
+          <Back />
+        </el-icon>返回
       </div>
       <div class="right-table">
         <div class="header">
           <el-form class="user-form" :inline="true" :model="formInline">
-            <el-form-item
-              label="账号类型"
-              style="width: 500px; margin-bottom: 0; margin-right: 20px"
-            >
+            <el-form-item label="账号类型" style="width: 500px; margin-bottom: 0; margin-right: 20px">
               <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
             </el-form-item>
             <el-form-item label="角色">
-              <el-select
-                v-model="formInline.userRole"
-                size="small"
-                placeholder="请选择角色"
-                clearable
-                @change="searchUser"
-              >
-                <el-option
-                  v-for="item in roleList['repo'] || []"
-                  :key="item.id"
-                  :label="item.roleName"
-                  :value="item.role"
-                ></el-option>
+              <el-select v-model="formInline.userRole" size="small" placeholder="请选择角色" clearable @change="searchUser">
+                <el-option v-for="item in roleList['repo'] || []" :key="item.id" :label="item.roleName"
+                  :value="item.role"></el-option>
               </el-select>
             </el-form-item>
           </el-form>
           <div>
-            <el-button
-              v-if="canHandle('repo_user_manage:add')"
-              type="primary"
-              @click="openDialog('add', null)"
-              >添加仓库成员</el-button
-            >
+            <el-button v-if="currentRepo.syncUbmcUser == '1'" type="primary"
+              @click="syncUbmcuser()">同步Ubmc成员</el-button>
+            <el-button v-if="canHandle('repo_user_manage:add')" type="primary"
+              @click="openDialog('add', null)">添加仓库成员</el-button>
+
           </div>
         </div>
         <div class="cl-table" v-loading="tableLoading">
@@ -63,22 +51,12 @@
             <el-table-column label="操作" width="100">
               <template #default="scope">
                 <div class="center" style="color: #1387ff; cursor: pointer">
-                  <el-button
-                    @click="openDialog('update', scope.row)"
-                    type="text"
-                    size="small"
-                    class="buttonIcon"
-                    :disabled="!canHandle('repo_user_manage:update')"
-                  >
+                  <el-button @click="openDialog('update', scope.row)" type="text" size="small" class="buttonIcon"
+                    :disabled="!canHandle('repo_user_manage:update')">
                     <i class="iconfont icon-bianji1-copy"></i>
                   </el-button>
-                  <el-button
-                    size="small"
-                    type="text"
-                    class="buttonIcon"
-                    @click="deleteUser(scope.row)"
-                    :disabled="!canHandle('repo_user_manage:delete')"
-                  >
+                  <el-button size="small" type="text" class="buttonIcon" @click="deleteUser(scope.row)"
+                    :disabled="!canHandle('repo_user_manage:delete')">
                     <i class="iconfont icon-shanchu"></i>
                   </el-button>
                 </div>
@@ -87,45 +65,26 @@
           </el-table>
         </div>
         <div class="cl-pagenation">
-          <el-pagination
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            :current-page="paginationOption.pageNum"
-            :page-sizes="[1, 2, 5, 10]"
-            :page-size="paginationOption.pageSize"
-            :total="paginationOption.total"
-            background
-            layout="total ,sizes, prev, pager, next , jumper"
-            class="pagination"
-          >
+          <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
+            :current-page="paginationOption.pageNum" :page-sizes="[1, 2, 5, 10]" :page-size="paginationOption.pageSize"
+            :total="paginationOption.total" background layout="total ,sizes, prev, pager, next , jumper"
+            class="pagination">
           </el-pagination>
         </div>
         <div class="majun-dialog">
-          <el-dialog
-            v-if="showDialog"
-            :title="dialogType === 'add' ? '添加用户' : '修改用户信息'"
-            v-model="showDialog"
-            width="40%"
-          >
+          <el-dialog v-if="showDialog" :title="dialogType === 'add' ? '添加用户' : '修改用户信息'" v-model="showDialog"
+            width="40%">
             <el-form :model="userForm" label-width="100px" :rules="rules" ref="userDialogFormRef">
               <el-form-item v-if="dialogType === 'add'" label="账号类型" :required="true">
-                <ContactInformation
-                  :userForm="userForm"
-                  @getFormInfor="
-                    value => {
-                      userForm = value;
-                    }
-                  "
-                />
+                <ContactInformation :userForm="userForm" @getFormInfor="value => {
+                  userForm = value;
+                }
+                  " />
               </el-form-item>
               <el-form-item label="角色" prop="role">
                 <el-select v-model="userForm.role" placeholder="请选择角色">
-                  <el-option
-                    v-for="item in roleList['repo']"
-                    :key="item.id"
-                    :label="item.roleName"
-                    :value="item.role"
-                  ></el-option>
+                  <el-option v-for="item in roleList['repo']" :key="item.id" :label="item.roleName"
+                    :value="item.role"></el-option>
                 </el-select>
               </el-form-item>
             </el-form>
@@ -148,6 +107,7 @@ import {
   deleteRepoUser,
   updateRepoUser,
   getCommunityRoleList,
+  syncOpenUBMCUser
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import Empty from '@/majun/src/components/Empty.vue';
@@ -218,7 +178,35 @@ const getRepoUserList = async () => {
     repoUserData.value = [];
   }
 };
-
+const syncUbmcuser = async () => {
+  try {
+    const { code, data } = await syncOpenUBMCUser({
+      data: {
+        repoId: currentRepo.value.repoId,
+      },
+    });
+    if (code === 200) {
+      ElMessage({
+        message: '同步成功',
+        type: 'success',
+      });
+    }
+    else {
+      ElMessage({
+        message: '同步失败',
+        type: 'error',
+      });
+    }
+  } catch (e) {
+    ElMessage({
+      message: '同步失败',
+      type: 'error',
+    });
+  }
+  finally {
+    searchUser()
+  }
+}
 const getFormInline = value => {
   formInline.value = value;
   searchUser();
@@ -253,11 +241,11 @@ const openDialog = async (type, row) => {
   userForm.value = row
     ? { ...row }
     : {
-        userEmail: '',
-        role: '',
-        accountPlatform: 'email',
-        accountLogin: '',
-      };
+      userEmail: '',
+      role: '',
+      accountPlatform: 'email',
+      accountLogin: '',
+    };
   showDialog.value = true;
 };
 
