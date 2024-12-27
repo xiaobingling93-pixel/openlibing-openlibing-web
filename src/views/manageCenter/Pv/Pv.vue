@@ -342,8 +342,8 @@ function initEcharts() {
 async function initPv() {
     const res = await getPv({
         params: {
-            startDate,
-            endDate,
+            startDate: allDate.value[0],
+            endDate: allDate.value[1],
             compareStartDate: preAllDate.value[0],
             compareEndDate: preAllDate.value[1]
         }
@@ -360,8 +360,8 @@ async function initPv() {
 async function initUv() {
     const res = await getUv({
         params: {
-            startDate,
-            endDate,
+            startDate: allDate.value[0],
+            endDate: allDate.value[1],
             compareStartDate: preAllDate.value[0],
             compareEndDate: preAllDate.value[1]
         }
@@ -373,8 +373,9 @@ async function initUv() {
 
     const uvCurrentDataCP = [...res.data.uvCurrentData].filter(i => !(dayjs(i.operationDate).day() === 0 || dayjs(i.operationDate).day() === 6));
     const num = uvCurrentDataCP.reduce((pre, current) => pre + current.total, 0);
+    const activeCount = Math.ceil(num / uvCurrentDataCP.length);
 
-    activeUserCount.value = Math.ceil(num / uvCurrentDataCP.length);
+    activeUserCount.value = isNaN(activeCount) ? 0 : activeCount;
 
     uvY = res.data.uvCurrentData.map(i => i.total);
 
