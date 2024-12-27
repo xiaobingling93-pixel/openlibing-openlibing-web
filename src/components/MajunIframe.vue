@@ -2,7 +2,7 @@
     <div style="width: 100%; height: 100%">
         <iframe :key="app.projectInfo.projectName + app.appTokenInfo.initToken"
                 id="majun-iframe"
-                :src="`${props.url}?openlibing=1&p=${app.projectInfo.projectName}${hideFeedback}`"
+                :src="`${host}${props.url}?openlibing=1&p=${app.projectInfo.projectName}${hideFeedback}`"
                 style="border: none; width: 100%; height: 100%"></iframe>
     </div>
 </template>
@@ -12,6 +12,7 @@ import { defineProps, watch, nextTick, onUnmounted, onMounted, computed } from '
 import { useAppStore } from '@/stores/app.ts';
 import { ElMessageBox } from 'element-plus';
 
+const host = import.meta.env.VITE_APP_IFRAME_URL;
 const props = defineProps(['url']);
 const app = useAppStore();
 const hideFeedback = computed(() => {

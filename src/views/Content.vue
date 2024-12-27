@@ -25,7 +25,7 @@ async function init() {
             let data = {
                 permissions: [],
                 userName: '访客',
-                accountPlatform: 'gitee'
+                haveUniportal: false
             };
 
             try {
@@ -33,7 +33,7 @@ async function init() {
 
                 data = res.data;
 
-                if (data.accountPlatform === 'uniportal') {
+                if (data.haveUniportal) {
                     const el = document.querySelector('#usp_yan');
 
                     if (el) {
