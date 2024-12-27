@@ -43,6 +43,21 @@ const router = createRouter({
                     component: Login,
                 },
                 {
+                    path: 'feedback',
+                    name: 'feedback',
+                    component: Login,
+                },
+                {
+                    path: 'evaluate',
+                    name: 'evaluate',
+                    component: Login,
+                },
+                {
+                    path: 'progress',
+                    name: 'progress',
+                    component: Login,
+                },
+                {
                     path: '',
                     name: 'container',
                     component: Container,
