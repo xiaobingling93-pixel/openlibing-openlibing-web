@@ -1,18 +1,18 @@
 <template>
-    <div>
+    <div v-if="!app.user.haveUniportal">
         <div class="feedback" v-drag>
-            <div @click="linkApply" class="feedback-feedback" :class="{active: applyShow}">
+            <div @click="go('feedback')" class="feedback-feedback" :class="{active: applyShow}">
                 <img v-undrag src="@/majun/src/assets/images/menu/反馈图标.png" />
                 <p>反馈</p>
             </div>
             <template v-if="extend">
-                <div @click="linkServicerecord" class="feedback-progress" :class="{active: active === 'progress'}">
+                <div @click="go('progress')" class="feedback-progress" :class="{active: active === 'progress'}">
                     <img v-undrag src="@/majun/src/assets/images/menu/进度.png" />
                     <p>进展</p>
                 </div>
-                <div class="feedback-progress" :class="{active: visible}" @click="linkConmment">
+                <div @click="go('evaluate')" class="feedback-progress" :class="{active: visible}">
                     <img v-undrag src="@/majun/src/assets/images/menu/评价图标.png" />
-                    <p style="color: #fff">{{ $t('feedBack.conmment') }}</p>
+                    <p style="color: #fff">评价</p>
                 </div>
             </template>
             <div v-if="extend" @click="switchButton" class="switch-button">
@@ -27,9 +27,17 @@
 
 <script>
 import { ArrowDownBold, ArrowUpBold } from '@element-plus/icons-vue';
+import { useAppStore } from '@/stores/app.ts';
+import { useRouter } from 'vue-router';
 
 let isDrag = false
 export default {
+    setup() {
+        const app = useAppStore();
+        const router = useRouter();
+
+        return { app, router };
+    },
     components: {
         ArrowDownBold,
         ArrowUpBold
@@ -118,6 +126,11 @@ export default {
         }
     },
     methods: {
+        go (name) {
+            const route = this.router.resolve({ name });
+            
+            window.open(route.fullPath);
+        },
         getActive () {
             const path = this.$route.path
             if (path.includes('suport-service')) {
