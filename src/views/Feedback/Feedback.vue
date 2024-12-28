@@ -127,9 +127,11 @@ export default {
     },
     methods: {
         go (name) {
-            const route = this.router.resolve({ name });
-            
-            window.open(route.fullPath);
+            if (!isDrag) {
+                const route = this.router.resolve({ name });
+
+                window.open(route.fullPath);
+            }
         },
         getActive () {
             const path = this.$route.path
