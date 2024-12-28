@@ -29,7 +29,7 @@ async function init() {
             };
 
             try {
-                const res = await getUserInfor({}, { enabledErrorMsg: false });
+                const res = await getUserInfor({}, { enabledErrorMsg: false, disableToken: true });
 
                 data = res.data;
 
