@@ -8,14 +8,14 @@ const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
 const routeName = route.name;
-
-// 整个应用的路由在这里监听，因为涉及到一些业务场景
-watch(route, (newRoute, oldRoute) => {
-    
-}, { immediate: true, deep: true });
+const { sign, update } = route.query
 
 async function init() {
     try {
+        if ((sign && sign === 'false') || (update && update === 'false')) {
+            return
+        }
+
         const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true });
         const passed = res.data;
 
@@ -68,5 +68,5 @@ init();
 </script>
 
 <template>
-    <RouterView v-if="app.initApp"/>
+    <RouterView v-if="app.initApp" />
 </template>

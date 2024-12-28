@@ -93,7 +93,10 @@ export const UPDATE_INTERFACE_PERMISSION = FRAME_WORK + '/manage/machine-interfa
 export const QUERY_MACHINE_INTERFACE_LOG = FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceLog';
 export const LOGGING_FIND_LOGGING = FRAME_WORK + `/logging/find/logging/{logType}`;
 export const UNBIND_ACCOUNT = FRAME_WORK + `/user/unbind-identity`;
-export const GET_REGION = FRAME_WORK+ '/project/get-region'
+export const GET_REGION = FRAME_WORK+ '/project/get-region';
+export const DELETE_USER_INFO = FRAME_WORK + '/manage/user/delete-user';
+export const CHECK_PRIVACY_POLICY = FRAME_WORK + '/privacy/profile/agree';
+export const CANCEL_SIGNING_USER_INFO = FRAME_WORK + '/privacy/profile/cancel';
 
 export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';

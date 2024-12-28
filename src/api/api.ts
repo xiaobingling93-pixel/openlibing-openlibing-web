@@ -104,3 +104,6 @@ export const getPipelineExecLogsAxios: RequestFunc = (a, s) => apiClient.post(ur
 export const getRegion: RequestFunc = (a, s) => apiClient.get(urls.GET_REGION, a, s);
 export const getPipelineRunSummaryAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_SUMMARY, a, s);
 export const getPipelineGroupTreeAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_GROUP_TREE, a, s);
+export const checkPrivacyPolicy: RequestFunc = (a, s) => apiClient.post(urls.CHECK_PRIVACY_POLICY, a, s);
+export const deleteUserInfo:    RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_INFO, a, s);
+export const cancelSigningUserInfo: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_SIGNING_USER_INFO, a, s);

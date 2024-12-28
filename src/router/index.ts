@@ -25,10 +25,12 @@ const RoleManagement = () => import('../views/authorityManagement/role.vue');
 const MenuManagement = () => import('../views/authorityManagement/menu.vue');
 const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
+const AccountSecurity = () => import('../views/UserInfo/AccountSecurity.vue');
 const Rule = () => import('../views/Rule/Rule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
+const Policy = () => import('../views/Policy/index.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -84,7 +86,7 @@ const router = createRouter({
                                     name: 'versionCheck',
                                     component: EntryCheck,
                                     meta: {
-                                      title: '版本级检查',
+                                        title: '版本级检查',
                                     },
                                 },
                                 {
@@ -92,7 +94,7 @@ const router = createRouter({
                                     name: 'entryCheck',
                                     component: VersionCheck,
                                     meta: {
-                                      title: '门禁检查',
+                                        title: '门禁检查',
                                     },
                                 },
                                 {
@@ -100,7 +102,7 @@ const router = createRouter({
                                     name: 'community',
                                     component: Community,
                                     meta: {
-                                      title: 'pr扫描',
+                                        title: 'pr扫描',
                                     },
                                 },
                                 {
@@ -108,7 +110,7 @@ const router = createRouter({
                                     name: 'communityList',
                                     component: CommunityList,
                                     meta: {
-                                      title: '开源合规',
+                                        title: '开源合规',
                                     },
                                 },
                                 {
@@ -116,7 +118,7 @@ const router = createRouter({
                                     name: 'repos',
                                     component: Repos,
                                     meta: {
-                                      title: '代码仓管理',
+                                        title: '代码仓管理',
                                     },
                                 },
                                 {
@@ -124,8 +126,8 @@ const router = createRouter({
                                     name: 'project',
                                     component: Project,
                                     meta: {
-                                      auth: 'project_manage',
-                                      title: '项目管理',
+                                        auth: 'project_manage',
+                                        title: '项目管理',
                                     },
                                 },
                                 {
@@ -138,47 +140,47 @@ const router = createRouter({
                                     name: 'pipeline',
                                     component: () => import('@/views/pipeline/pipeline.vue'),
                                     meta: {
-                                      title: '流水线',
+                                        title: '流水线',
                                     },
                                 },
                             ]
                         },
                         {
-                          path: 'digitalOperation',
-                          name: 'digitalOperation',
-                          component: Apps,
-                          redirect: '/digitalOperation/integrationEfficiency',
-                          children: [
-                              {
-                                  path: 'integrationEfficiency',
-                                  name: 'integrationEfficiency',
-                                  component: () => import('@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue'),
-                                  meta: {
-                                    title: '持续集成效率',
-                                  },
-                              },
-                              // {
-                              //     path: 'buildEfficiency',
-                              //     name: 'buildEfficiency',
-                              //     component: () => import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue'),
-                              //     meta: {
-                              //       title: '构建效率',
-                              //     },
-                              // },
-                              {
-                                  path: 'noPermission',
-                                  name: 'noAppsPermission',
-                                  component: NoPermission,
-                              },
-                          ]
-                      },
+                            path: 'digitalOperation',
+                            name: 'digitalOperation',
+                            component: Apps,
+                            redirect: '/digitalOperation/integrationEfficiency',
+                            children: [
+                                {
+                                    path: 'integrationEfficiency',
+                                    name: 'integrationEfficiency',
+                                    component: () => import('@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue'),
+                                    meta: {
+                                        title: '持续集成效率',
+                                    },
+                                },
+                                // {
+                                //     path: 'buildEfficiency',
+                                //     name: 'buildEfficiency',
+                                //     component: () => import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue'),
+                                //     meta: {
+                                //       title: '构建效率',
+                                //     },
+                                // },
+                                {
+                                    path: 'noPermission',
+                                    name: 'noAppsPermission',
+                                    component: NoPermission,
+                                },
+                            ]
+                        },
                         {
                             path: 'manageCenter',
                             name: 'manageCenter',
                             component: ManageCenter,
                             redirect: '/manageCenter/productLine',
                             meta: {
-                              auth: 'manage_config',
+                                auth: 'manage_config',
                             },
                             children: [
                                 {
@@ -186,7 +188,7 @@ const router = createRouter({
                                     name: 'productLine',
                                     component: ProductLine,
                                     meta: {
-                                      auth: 'productLine_manage',
+                                        auth: 'productLine_manage',
                                     },
                                 },
                                 {
@@ -194,7 +196,7 @@ const router = createRouter({
                                     name: 'product',
                                     component: Product,
                                     meta: {
-                                      auth: 'product_manage',
+                                        auth: 'product_manage',
                                     },
                                 },
                                 {
@@ -202,7 +204,7 @@ const router = createRouter({
                                     name: 'userManagement',
                                     component: UserManagement,
                                     meta: {
-                                      auth: 'user_manage',
+                                        auth: 'user_manage',
                                     },
                                 },
                                 {
@@ -210,7 +212,7 @@ const router = createRouter({
                                     name: 'roleManagement',
                                     component: RoleManagement,
                                     meta: {
-                                      auth: 'role_manage',
+                                        auth: 'role_manage',
                                     },
                                 },
                                 {
@@ -218,7 +220,7 @@ const router = createRouter({
                                     name: 'menuManagement',
                                     component: MenuManagement,
                                     meta: {
-                                      auth: 'menu_manage',
+                                        auth: 'menu_manage',
                                     },
                                 },
                                 {
@@ -268,6 +270,11 @@ const router = createRouter({
                                     path: 'accountBind',
                                     name: 'accountBind',
                                     component: AccountBind,
+                                },
+                                {
+                                    path: 'accountSecurity',
+                                    name: 'accountSecurity',
+                                    component: AccountSecurity,
                                 }
                             ]
                         }
@@ -279,11 +286,16 @@ const router = createRouter({
                     component: About,
                 },
             ]
+        },
+        {
+            path: '/policy',
+            name: 'policy',
+            component: Policy,
         }
     ],
 } as any);
 
-const whiteList = ['login', '404', 'about', 'noAppsPermission', 'noManagementPermission'] // 白名单
+const whiteList = ['login', '404', 'about', 'noAppsPermission', 'noManagementPermission', 'policy'] // 白名单
 
 router.beforeEach(async (to, from, next) => {
     const app = useAppStore();
