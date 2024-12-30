@@ -31,6 +31,9 @@ const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
 const Policy = () => import('../views/Policy/index.vue');
+const FeedbackContent = () => import('../views/Feedback/FeedbackContent.vue');
+const Evaluate = () => import('../views/Feedback/Evaluate.vue');
+const Progress = () => import('../views/Feedback/Progress.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -43,6 +46,21 @@ const router = createRouter({
                     path: '',
                     name: 'login',
                     component: Login,
+                },
+                {
+                    path: 'feedback',
+                    name: 'feedback',
+                    component: FeedbackContent,
+                },
+                {
+                    path: 'evaluate',
+                    name: 'evaluate',
+                    component: Evaluate,
+                },
+                {
+                    path: 'progress',
+                    name: 'progress',
+                    component: Progress,
                 },
                 {
                     path: '',

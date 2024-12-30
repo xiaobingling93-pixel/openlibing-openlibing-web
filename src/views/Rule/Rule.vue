@@ -3,5 +3,5 @@ import MajunIframe from '@/components/MajunIframe.vue';
 </script>
 
 <template>
-    <MajunIframe url="https://majun.osinfra.cn/protectiveNet/ruleconfigure" />
+    <MajunIframe :url="'/protectiveNet/ruleconfigure'" />
 </template>

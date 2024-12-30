@@ -2,7 +2,6 @@
 import { RouterView, useRoute, useRouter } from 'vue-router';
 import { checkAppStatus, getUserInfor, judgeAccountIsVisitor } from '@/api/api';
 import { useAppStore } from '@/stores/app';
-import { watch } from 'vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -30,13 +29,22 @@ async function init() {
 
             let data = {
                 permissions: [],
-                userName: '访客'
+                userName: '访客',
+                haveUniportal: false
             };
 
             try {
-                const res = await getUserInfor({}, { enabledErrorMsg: false });
+                const res = await getUserInfor({}, { enabledErrorMsg: false, disableToken: true });
 
                 data = res.data;
+
+                if (data.haveUniportal) {
+                    const el = document.querySelector('#usp_yan');
+
+                    if (el) {
+                        el.style = 'display: block !important';
+                    }
+                }
             } catch (e) {
                 console.log(e);
 

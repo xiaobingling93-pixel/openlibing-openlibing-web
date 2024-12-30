@@ -26,20 +26,7 @@ const showErrorTip = ref(false);
 const showDialog = ref(false);
 
 onMounted(() => {
-    const el = document.querySelector('#usp_yan');
-
-    if (el) {
-        el.style.display = 'none';
-    }
     init();
-});
-
-onUnmounted(() => {
-    const el = document.querySelector('#usp_yan');
-
-    if (el) {
-        el.style.display = 'block';
-    }
 });
 
 function jump(url: String) {
