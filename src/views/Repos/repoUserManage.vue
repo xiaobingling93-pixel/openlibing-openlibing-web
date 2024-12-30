@@ -51,14 +51,18 @@
             <el-table-column label="操作" width="100">
               <template #default="scope">
                 <div class="center" style="color: #1387ff; cursor: pointer">
-                  <el-button @click="openDialog('update', scope.row)" type="text" size="small" class="buttonIcon"
-                    :disabled="!canHandle('repo_user_manage:update')">
-                    <i class="iconfont icon-bianji1-copy"></i>
-                  </el-button>
-                  <el-button size="small" type="text" class="buttonIcon" @click="deleteUser(scope.row)"
-                    :disabled="!canHandle('repo_user_manage:delete')">
-                    <i class="iconfont icon-shanchu"></i>
-                  </el-button>
+                  <el-tooltip :disabled="canHandle('repo_user_manage:update') && scope.row.syncFlag !== '1'" content="同步于ubmc的成员, 不可操作" placement="top" effect="light">
+                    <el-button @click="openDialog('update', scope.row)" type="text" size="small" class="buttonIcon"
+                      :disabled="!canHandle('repo_user_manage:update') || scope.row.syncFlag == '1'">
+                      <i class="iconfont icon-bianji1-copy"></i>
+                    </el-button>
+                  </el-tooltip>
+                  <el-tooltip :disabled="canHandle('repo_user_manage:update') && scope.row.syncFlag !== '1'" content="同步于ubmc的成员, 不可操作" placement="top" effect="light">
+                    <el-button size="small" type="text" class="buttonIcon" @click="deleteUser(scope.row)"
+                      :disabled="!canHandle('repo_user_manage:delete') || scope.row.syncFlag === '1'">
+                      <i class="iconfont icon-shanchu"></i>
+                    </el-button>
+                  </el-tooltip>
                 </div>
               </template>
             </el-table-column>
@@ -181,7 +185,7 @@ const getRepoUserList = async () => {
 const syncUbmcuser = async () => {
   try {
     const { code, data } = await syncOpenUBMCUser({
-      data: {
+      params: {
         repoId: currentRepo.value.repoId,
       },
     });
