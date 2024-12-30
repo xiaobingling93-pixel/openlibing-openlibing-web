@@ -113,15 +113,16 @@
           </el-form-item>
           <el-form-item :label="$t('management.RoleType')" prop="type">
             <el-radio-group @change="getSubMenu" v-model="userGroupForm.type">
-              <el-radio
-                v-for="option in typeList"
-                :label="option.value"
-                :key="option.value"
-                :value="option.value"
-                :disabled="!!option.isDisabled"
-              >
-                {{ option.label }}
-              </el-radio>
+                <template v-for="option in typeList" :key="option.value">
+                    <el-radio
+                        v-if="option.label !== '通用' || (option.label === '通用' && userGroupForm.type === 'general')"
+                        :label="option.value"
+                        :value="option.value"
+                        :disabled="!!option.isDisabled"
+                    >
+                        {{ option.label }}
+                    </el-radio>
+                </template>
             </el-radio-group>
           </el-form-item>
           <div class="subTitle line">

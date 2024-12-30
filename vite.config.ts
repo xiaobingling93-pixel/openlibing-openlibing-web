@@ -12,6 +12,9 @@ export default defineConfig({
     vueJsx(),
     vueDevTools(),
   ],
+  build: {
+    sourcemap: true
+  },
   resolve: {
     extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
     alias: {
@@ -26,7 +29,7 @@ export default defineConfig({
       //   rewrite: (path) => path.replace(/^\/gateway\/openlibing-framework/, ''),
       // },
       '/gateway': {
-        target: 'https://sca-beta.test.osinfra.cn',
+        target: 'https://beta.openlibing.com',
         changeOrigin: true,
       },
     }

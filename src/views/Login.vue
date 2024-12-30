@@ -22,22 +22,6 @@ const loginUrl = ref({
 const codeButtonDisabled = computed(() => codeText.value !== '发送验证码' || !email.value || showErrorTip.value);
 const showErrorTip = ref(false);
 
-onMounted(() => {
-    const el = document.querySelector('#usp_yan');
-
-    if (el) {
-        el.style.display = 'none';
-    }
-});
-
-onUnmounted(() => {
-    const el = document.querySelector('#usp_yan');
-
-    if (el) {
-        el.style.display = 'block';
-    }
-});
-
 function changeLogType(type) {
     currentLogType.value = type;
 }

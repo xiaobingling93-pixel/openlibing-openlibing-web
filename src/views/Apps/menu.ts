@@ -85,6 +85,17 @@ export const menuList = [
       },
     ],
   },
+  {
+    label: '合法合规',
+    imgUrl: operate,
+    children: [
+      {
+        label: '合法合规',
+        name: 'communityList',
+        imgUrl: crossTesting,
+      }
+    ]
+  },
 ];
 
 export const digitalOperationMenuList = [

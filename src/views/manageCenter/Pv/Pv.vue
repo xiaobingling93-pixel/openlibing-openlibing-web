@@ -1,5 +1,18 @@
 <template>
     <div class="ops-view">
+
+        <el-date-picker
+            style="width: 380px; margin-bottom: 12px"
+            v-model="allDate"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            value-format="YYYY-MM-DD"
+            @change="dateChange"
+        >
+        </el-date-picker>
+
         <div class="ops-banner">
             <ul>
                 <li>
@@ -8,7 +21,7 @@
                             <span>总用户数</span>
                             <span style="margin: 0 8px">/</span>
                             <span style="margin-right: 8px">UV</span>
-                            <span style="margin-right: 8px">(人)</span>
+                            <span style="margin-right: 8px">(人次)</span>
                             <el-tooltip class="item" effect="dark" placement="top" v-clearTip>
                                 <template v-slot:content>
                                     <div>
@@ -21,6 +34,24 @@
                             </el-tooltip>
                         </div>
                         <div class="number">{{ uvCount }}</div>
+                        <div class="sequential">
+                            <img
+                                v-if="computedSequential(uvCount, lastCount) >= 0"
+                                src="@/majun/src/assets/images/operation/上升.png"
+                            />
+                            <img v-else src="@/majun/src/assets/images/operation/下降.png" />
+                            <div>
+                                <span style="font-size: 14px; margin-right: 2px">环比</span>
+                                <span
+                                    :style="
+                      computedSequential(uvCount, lastCount) < 0
+                        ? { color: '#fa2223' }
+                        : { color: '#7bd69d' }
+                    "
+                                >{{ computedSequential(uvCount, lastCount) }}%</span
+                                >
+                            </div>
+                        </div>
                     </div>
                     <div class="item-icon">
                         <img src="@/majun/src/assets/images/operation/总用户数图标.png" />
@@ -32,7 +63,7 @@
                             <span>浏览量</span>
                             <span style="margin: 0 8px">/</span>
                             <span style="margin-right: 8px">PV</span>
-                            <span style="margin-right: 8px">(人)</span>
+                            <span style="margin-right: 8px">(人次)</span>
                             <el-tooltip class="item" effect="dark" placement="top" v-clearTip>
                                 <template v-slot:content>
                                     <div>
@@ -45,6 +76,25 @@
                             </el-tooltip>
                         </div>
                         <div class="number">{{ pvCount }}</div>
+                        <div class="sequential center">
+                            <img
+                                v-if="computedSequential(pvCount, pvPreCount) >= 0"
+                                src="@/majun/src/assets/images/operation/上升.png"
+                            />
+                            <img v-else src="@/majun/src/assets/images/operation/下降.png" />
+
+                            <div>
+                                <span style="font-size: 14px; margin-right: 2px">环比</span>
+                                <span
+                                    :style="
+                      computedSequential(pvCount, pvPreCount) < 0
+                        ? { color: '#fa2223' }
+                        : { color: '#7bd69d' }
+                    "
+                                >{{ computedSequential(pvCount, pvPreCount) }}%</span
+                                >
+                            </div>
+                        </div>
                     </div>
                     <div class="item-icon">
                         <img src="@/majun/src/assets/images/operation/浏览量图标.png" />
@@ -54,7 +104,7 @@
                     <div class="item-dsc">
                         <div class="center item-ct">
                             <span>日活跃用户</span>
-                            <span style="margin: 0 8px">(人)</span>
+                            <span style="margin: 0 8px">(人次)</span>
                             <el-tooltip class="item" effect="dark" placement="top">
                                 <template v-slot:content>
                                     <div>
@@ -77,7 +127,7 @@
                     <div class="item-dsc">
                         <div class="center item-ct">
                             <span>新增用户</span>
-                            <span style="margin: 0 8px">(人)</span>
+                            <span style="margin: 0 8px">(人次)</span>
                             <el-tooltip class="item" effect="dark" placement="top">
                                 <template v-slot:content>
                                     <div>
@@ -101,7 +151,7 @@
                     <div class="item-dsc">
                         <div class="center item-ct">
                             <span>留存用户</span>
-                            <span style="margin: 0 8px">(人)</span>
+                            <span style="margin: 0 8px">(人次)</span>
                             <el-tooltip class="item" effect="dark" content="Top Center 提示文字" placement="top">
                                 <template v-slot:content>
                                     <div>
@@ -138,8 +188,8 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { getPv } from '@/api/api';
+import { onMounted, ref, computed } from 'vue';
+import { getPv, getUv } from '@/api/api';
 import dayjs from 'dayjs';
 import * as echarts from 'echarts'
 
@@ -152,23 +202,49 @@ const now = dayjs();
 
 const startDate = now.startOf('month').format('YYYY-MM-DD');
 const endDate = now.endOf('month').format('YYYY-MM-DD');
+const allDate = ref([startDate, endDate]);
+const preAllDate = computed(() => {
+    const startDateD = dayjs(startDate);
+    const endDateD = dayjs(endDate);
+    const duration = endDateD.diff(startDateD);
 
-onMounted(async () => {
-    const res = await getPv({
-        params: {
-            startDate,
-            endDate
-        }
-    })
+    const previousEndDate = startDateD.subtract(1, 'day');
+    const previousStartDate = previousEndDate.subtract(duration, 'milliseconds');
 
-    pvCount.value = res?.data?.count;
+    return [previousStartDate.format('YYYY-MM-DD'), previousEndDate.format('YYYY-MM-DD')];
+});
+const pvPreCount = ref(0);
+const lastCount = ref(0);
 
-    const xData = res.data.data.map(i => i.operationDate);
-    const yData = res.data.data.map(i => i.total);
+function dateChange(e) {
+    allDate.value = e;
 
+    init();
+}
+
+function computedSequential (numberO, numberT) {
+    let result = 0
+    if (numberT !== 0) {
+        result = (numberO - numberT) / numberT
+    }
+    return (result * 100).toFixed(2)
+}
+
+let pvY = [];
+let uvY = [];
+let xData = [];
+
+async function init() {
+    await initPv();
+    await initUv();
+
+    initEcharts();
+}
+
+function initEcharts() {
     const e = echarts.init(document.querySelector('.full-scanning'));
     e.setOption({
-        color: ['#FF0087'],
+        color: ['#FF0087', '#872bbc'],
         tooltip: {
             trigger: 'axis',
             axisPointer: {
@@ -179,7 +255,7 @@ onMounted(async () => {
             }
         },
         legend: {
-            data: ['PV']
+            data: ['PV', 'UV']
         },
         toolbox: {
             feature: {
@@ -230,10 +306,88 @@ onMounted(async () => {
                 emphasis: {
                     focus: 'series'
                 },
-                data: yData
+                data: pvY
+            },
+            {
+                name: 'UV',
+                type: 'line',
+                stack: 'Total',
+                smooth: true,
+                lineStyle: {
+                    width: 0
+                },
+                showSymbol: false,
+                areaStyle: {
+                    opacity: 0.8,
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        {
+                            offset: 0,
+                            color: 'rgb(72,194,208)'
+                        },
+                        {
+                            offset: 1,
+                            color: 'rgb(56,104,177)'
+                        }
+                    ])
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                data: uvY
             },
         ]
     });
+}
+
+async function initPv() {
+    const res = await getPv({
+        params: {
+            startDate: allDate.value[0],
+            endDate: allDate.value[1],
+            compareStartDate: preAllDate.value[0],
+            compareEndDate: preAllDate.value[1]
+        }
+    })
+
+    pvCount.value = res?.data?.pvCurrentCount;
+    pvPreCount.value = res?.data?.pvBeCompareCount;
+
+    xData = res.data.pvCurrentData.map(i => i.operationDate);
+    pvY = res.data.pvCurrentData.map(i => i.total);
+
+}
+
+async function initUv() {
+    const res = await getUv({
+        params: {
+            startDate: allDate.value[0],
+            endDate: allDate.value[1],
+            compareStartDate: preAllDate.value[0],
+            compareEndDate: preAllDate.value[1]
+        }
+    })
+
+    uvCount.value = res?.data?.uvCurrentCount;
+    lastCount.value = res?.data?.uvBeCompareCount;
+    retainCount.value = res?.data?.uvRetained;
+
+    const uvCurrentDataCP = [...res.data.uvCurrentData].filter(i => !(dayjs(i.operationDate).day() === 0 || dayjs(i.operationDate).day() === 6));
+    const num = uvCurrentDataCP.reduce((pre, current) => pre + current.total, 0);
+    const activeCount = Math.ceil(num / uvCurrentDataCP.length);
+
+    activeUserCount.value = isNaN(activeCount) ? 0 : activeCount;
+
+    uvY = res.data.uvCurrentData.map(i => i.total);
+
+    let targetLength = pvY.length;
+
+    if (uvY.length < targetLength) {
+        uvY = uvY.concat(new Array(targetLength - uvY.length).fill(0));
+    }
+}
+
+onMounted(async () => {
+    init();
 });
 
 </script>
