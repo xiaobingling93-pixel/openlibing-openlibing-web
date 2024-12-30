@@ -7,9 +7,14 @@ const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
 const routeName = route.name;
+const { sign, update } = route.query
 
 async function init() {
     try {
+        if ((sign && sign === 'false') || (update && update === 'false')) {
+            return
+        }
+
         const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true });
         const passed = res.data;
 
@@ -71,5 +76,5 @@ init();
 </script>
 
 <template>
-    <RouterView v-if="app.initApp"/>
+    <RouterView v-if="app.initApp" />
 </template>

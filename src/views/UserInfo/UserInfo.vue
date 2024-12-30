@@ -12,6 +12,7 @@
                             <span>个人中心</span>
                         </template>
                         <el-menu-item index="accountBind">账号绑定</el-menu-item>
+                        <el-menu-item index="accountSecurity">账号安全</el-menu-item>
                     </el-sub-menu>
                 </el-menu>
             </div>
