@@ -11,9 +11,6 @@ const Develop = () => import('../views/Apps/Develop.vue');
 const NoPermission = () => import('../views/Apps/NoPermission.vue');
 const VersionCheck = () => import('../views/VersionCheck/VersionCheck.vue');
 const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
-// const EntryCheck = () => import('@/majun/src/views/incrementCheck/IncrementCheck.vue');
-const Community = () => import('@/sca/src/views/PRComponentAnalysis/components/openSourceCompliance/openSourceDetail.vue');
-// const CommunityList = () => import('@/sca/src/views/softInformation/compents/binaryList.vue');
 const CommunityList = () => import('@/views/CommunityList/CommunityList.vue');
 const ManageCenter = () => import('../views/manageCenter/index.vue');
 const ProductLine = () => import('../views/ProductLine/index.vue');
@@ -113,14 +110,6 @@ const router = createRouter({
                                     component: VersionCheck,
                                     meta: {
                                         title: '门禁检查',
-                                    },
-                                },
-                                {
-                                    path: 'community',
-                                    name: 'community',
-                                    component: Community,
-                                    meta: {
-                                        title: 'pr扫描',
                                     },
                                 },
                                 {

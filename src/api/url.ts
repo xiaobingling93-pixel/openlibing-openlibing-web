@@ -18,6 +18,7 @@ export const SCAN_ISSUE = SCA + '/open/person/scanonlytry/query';
 export const CHECK_APP_STATUS = USER + '/check-account-bind';
 export const SEND_EMAIL_CODE = USER + '/enter-identity';
 export const CHECK_EMAIL_CODE = USER + '/check-verification-code';
+export const UNBIND_ACCOUNT = USER + `/unbind-identity`;
 
 export const OPERATION_ALL = FRAME_WORK + '/logging/find/moudle/operation/{logType}';
 export const OPERATION_MODULE = FRAME_WORK + '/logging/get/log/operationModule/{logType}';
@@ -93,7 +94,6 @@ export const UPDATE_ACCOUNT_SECRET_KEY = FRAME_WORK + '/manage/machine-interface
 export const UPDATE_INTERFACE_PERMISSION = FRAME_WORK + '/manage/machine-interface/updateInterfacePermission';
 export const QUERY_MACHINE_INTERFACE_LOG = FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceLog';
 export const LOGGING_FIND_LOGGING = FRAME_WORK + `/logging/find/logging/{logType}`;
-export const UNBIND_ACCOUNT = FRAME_WORK + `/user/unbind-identity`;
 export const GET_REGION = FRAME_WORK+ '/project/get-region';
 export const DELETE_USER_INFO = FRAME_WORK + '/manage/user/delete-user';
 export const CHECK_PRIVACY_POLICY = FRAME_WORK + '/privacy/profile/agree';
