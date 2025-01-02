@@ -9,6 +9,7 @@ const apiClient = new ApiClient();
 
 export const getOperationModule: RequestFunc = (a, s) => apiClient.get(urls.OPERATION_MODULE, a, s);
 export const getOperationAll: RequestFunc = (a, s) => apiClient.post(urls.OPERATION_ALL, a, s);
+export const getUv: RequestFunc = (a, s) => apiClient.get(urls.UV, a, s);
 export const getPv: RequestFunc = (a, s) => apiClient.get(urls.PV, a, s);
 export const searchProject: RequestFunc = (a, s) => apiClient.get(urls.SEARCH_PROJECT, a, s);
 export const sendUemRecord: RequestFunc = (a, s) => apiClient.post(urls.UEM_RECORD, a, s);
@@ -70,6 +71,9 @@ export const deleteOpretionPermission: RequestFunc = (a, s) => apiClient.post(ur
 export const getFullTaskResult: RequestFunc = (a, s) => apiClient.post(urls.GET_FULL_TASK_RESULT, a, s);
 export const getFullTaskResultHistory: RequestFunc = (a, s) => apiClient.post(urls.GET_FULL_TASK_RESULT_HISTORY, a, s);
 export const getSpaceSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_SPACE_SELECT, a, s);
+export const getCheckOpenUBMC: RequestFunc = (a, s) => apiClient.get(urls.GET_CHECK_OPENUBMC, a, s);
+export const getOpenUBMCResources: RequestFunc = (a, s) => apiClient.get(urls.GET_OPENUBMC_RESOURCES, a, s);
+export const syncOpenUBMCUser: RequestFunc = (a, s) => apiClient.get(urls.SYNC_OPENUBMC_USER, a, s);
 export const getRepoSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_SELECT, a, s);
 export const getRepoUser: RequestFunc = (a, s) => apiClient.post(urls.GET_REPO_USER, a, s);
 export const addRepoUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO_USER, a, s);
@@ -101,3 +105,6 @@ export const getPipelineExecLogsAxios: RequestFunc = (a, s) => apiClient.post(ur
 export const getRegion: RequestFunc = (a, s) => apiClient.get(urls.GET_REGION, a, s);
 export const getPipelineRunSummaryAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_SUMMARY, a, s);
 export const getPipelineGroupTreeAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_GROUP_TREE, a, s);
+export const checkPrivacyPolicy: RequestFunc = (a, s) => apiClient.post(urls.CHECK_PRIVACY_POLICY, a, s);
+export const deleteUserInfo:    RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_INFO, a, s);
+export const cancelSigningUserInfo: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_SIGNING_USER_INFO, a, s);

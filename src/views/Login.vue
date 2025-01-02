@@ -3,9 +3,11 @@ import { checkEmailCode, sendEmailCode } from '@/api/api';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Message, Paperclip, User } from '@element-plus/icons-vue'
 import { useAppStore } from '@/stores/app';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
 
 const router = useRouter();
+const route = useRoute();
 const app = useAppStore();
 let codeTimer = null;
 let time = 60;
@@ -21,22 +23,24 @@ const loginUrl = ref({
 });
 const codeButtonDisabled = computed(() => codeText.value !== '发送验证码' || !email.value || showErrorTip.value);
 const showErrorTip = ref(false);
+const showDialog = ref(false);
 
 onMounted(() => {
-    const el = document.querySelector('#usp_yan');
-
-    if (el) {
-        el.style.display = 'none';
-    }
+    init();
 });
 
-onUnmounted(() => {
-    const el = document.querySelector('#usp_yan');
+function jump(url: String) {
+    window.open(`${location.origin}/policy?activeName=${url}`)
+}
 
-    if (el) {
-        el.style.display = 'block';
+async function init() {
+    const { sign, update } = route.query
+    if ((sign && sign === 'false') || (update && update === 'false')) {
+        // sign为false 表示未签署隐私协议
+        // update为false 表示版本号已更改需要重新签署隐私协议
+        showDialog.value = true
     }
-});
+}
 
 function changeLogType(type) {
     currentLogType.value = type;
@@ -92,9 +96,7 @@ async function bindEmail() {
 <template>
     <div class="login-container">
         <div class="projectName">
-            <img style="width: 130px; height: auto"
-                 src="@/assets/img/login/logo.png"
-                 alt="logo"/>
+            <img style="width: 130px; height: auto" src="@/assets/img/login/logo.png" alt="logo" />
         </div>
         <div class="login-main">
             <div class="img">
@@ -108,48 +110,32 @@ async function bindEmail() {
                         首次登录需要绑定邮箱，请完成以下操作：
                     </div>
                     <div style="padding-bottom: 20px">
-                        <el-input
-                            size="large"
-                            v-model="email"
-                            style="width: 342px;"
-                            placeholder="请输入邮箱"
-                            :prefix-icon="Message"
-                        />
+                        <el-input size="large" v-model="email" style="width: 342px;" placeholder="请输入邮箱"
+                            :prefix-icon="Message" />
                     </div>
                     <div>
-                        <el-input
-                            size="large"
-                            v-model="emailCode"
-                            style="width: 232px; padding-right: 20px"
-                            placeholder="请输入验证码"
-                            :prefix-icon="Paperclip"
-                        />
-                        <el-button type="primary"
-                                   :disabled="codeButtonDisabled"
-                                   plain
-                                   style="width: 110px"
-                                   @click="beginTimer"
-                                   size="large">{{ codeText }}</el-button>
+                        <el-input size="large" v-model="emailCode" style="width: 232px; padding-right: 20px"
+                            placeholder="请输入验证码" :prefix-icon="Paperclip" />
+                        <el-button type="primary" :disabled="codeButtonDisabled" plain style="width: 110px"
+                            @click="beginTimer" size="large">{{ codeText }}</el-button>
                     </div>
                     <div class="loginText" style="padding-top: 70px">
-                        <el-button style="width: 342px"
-                                   :disabled="!email || !emailCode || showErrorTip"
-                                   @click="changeEmail"
-                                   type="primary">绑定并登录</el-button>
+                        <el-button style="width: 342px" :disabled="!email || !emailCode || showErrorTip"
+                            @click="changeEmail" type="primary">绑定并登录</el-button>
                     </div>
                 </div>
                 <div v-else>
                     <div class="image">
-                        <img v-show="currentLogType === 'gitee'" src="@/assets/img/login/gitee-l.png" alt=""/>
-                        <img v-show="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-l.png" alt=""/>
-                        <img v-show="currentLogType === 'u'" src="@/assets/img/login/u_l.png" alt=""/>
-                        <img v-show="currentLogType === 'uniport'" src="@/assets/img/login/uniport_l.png" alt=""/>
+                        <img v-show="currentLogType === 'gitee'" src="@/assets/img/login/gitee-l.png" alt="" />
+                        <img v-show="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-l.png" alt="" />
+                        <img v-show="currentLogType === 'u'" src="@/assets/img/login/u_l.png" alt="" />
+                        <img v-show="currentLogType === 'uniport'" src="@/assets/img/login/uniport_l.png" alt="" />
                     </div>
                     <div class="loginText">
                         <el-button @click="goLogin" type="primary">登录</el-button>
                     </div>
                     <div class="tips">
-                        <img src="@/assets/img/login/gitee-s.png" alt=""/>
+                        <img src="@/assets/img/login/gitee-s.png" alt="" />
                         本平台默认使用码云账号登录
                     </div>
                     <div class="chose-login">
@@ -159,56 +145,44 @@ async function bindEmail() {
                     </div>
                     <div class="third-party">
                         <el-tooltip :hide-after="0" content="gitee" effect="dark" placement="top">
-                            <div
-                                :class="{'border': currentLogType === 'gitee'}"
-                                @click="changeLogType('gitee')"
-                            >
-                                <img v-if="currentLogType === 'gitee'" src="@/assets/img/login/gitee-active.png" alt=""/>
-                                <img v-else src="@/assets/img/login/gitee.png" alt=""/>
+                            <div :class="{ 'border': currentLogType === 'gitee' }" @click="changeLogType('gitee')">
+                                <img v-if="currentLogType === 'gitee'" src="@/assets/img/login/gitee-active.png"
+                                    alt="" />
+                                <img v-else src="@/assets/img/login/gitee.png" alt="" />
                             </div>
                         </el-tooltip>
                         <el-tooltip :hide-after="0" content="gitcode" effect="dark" placement="top">
-                            <div
-                                :class="{'border': currentLogType === 'gitlib'}"
-                                @click="changeLogType('gitlib')"
-                            >
-                                <img v-if="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-active.png" alt=""/>
-                                <img v-else src="@/assets/img/login/gitlib.png" alt=""/>
+                            <div :class="{ 'border': currentLogType === 'gitlib' }" @click="changeLogType('gitlib')">
+                                <img v-if="currentLogType === 'gitlib'" src="@/assets/img/login/gitlib-active.png"
+                                    alt="" />
+                                <img v-else src="@/assets/img/login/gitlib.png" alt="" />
                             </div>
                         </el-tooltip>
                         <el-tooltip :hide-after="0" content="uniportal" effect="dark" placement="top">
-                            <div
-                                :class="{'border': currentLogType === 'uniport'}"
-                                @click="changeLogType('uniport')"
-                            >
-                                <img v-if="currentLogType === 'uniport'" src="@/assets/img/login/uniport_active.png" alt=""/>
-                                <img v-else src="@/assets/img/login/uniport.png" alt=""/>
+                            <div :class="{ 'border': currentLogType === 'uniport' }" @click="changeLogType('uniport')">
+                                <img v-if="currentLogType === 'uniport'" src="@/assets/img/login/uniport_active.png"
+                                    alt="" />
+                                <img v-else src="@/assets/img/login/uniport.png" alt="" />
                             </div>
                         </el-tooltip>
                         <el-tooltip :hide-after="0" content="openubmc" effect="dark" placement="top">
-                            <div
-                                :class="{'border': currentLogType === 'u'}"
-                                @click="changeLogType('u')"
-                            >
-                                <img v-if="currentLogType === 'u'" src="@/assets/img/login/u_active.png" alt=""/>
-                                <img v-else src="@/assets/img/login/u.png" alt=""/>
+                            <div :class="{ 'border': currentLogType === 'u' }" @click="changeLogType('u')">
+                                <img v-if="currentLogType === 'u'" src="@/assets/img/login/u_active.png" alt="" />
+                                <img v-else src="@/assets/img/login/u.png" alt="" />
                             </div>
                         </el-tooltip>
                     </div>
-                    <div class="checkbox">
-                        <div class="p-btn">
-                            <!--                        <el-link :underline="false">隐私声明</el-link>-->
-                            <!--                        <el-link :underline="false">Cookie政策</el-link>-->
-                            <!--                        <span class="setting">Cookie设置</span>-->
-                        </div>
+                    <div class="link">
+                        <el-link :underline="false" @click="jump('policyStatement')"
+                            target="_blank">OpenLibing隐私政策</el-link>
                     </div>
                 </div>
             </div>
         </div>
         <div class="bgIcon2">
-<!--            <img src="@/assets/images/login/bar.png" alt="logo"/>-->
+            <!--            <img src="@/assets/images/login/bar.png" alt="logo"/>-->
         </div>
-        <!--        <privacy-policy-dialog ref="privacyPolicyDialog" />-->
+        <privacy-policy-dialog v-model="showDialog" />
     </div>
 </template>
 
@@ -289,12 +263,13 @@ async function bindEmail() {
                 color: #7D8087;
                 padding-bottom: 70px;
             }
-            .error-tip{
-              font-size: 12px;
-              color: #f56c6c;
-              position: absolute;
-              left: 30px;
-              margin-top: 4px;
+
+            .error-tip {
+                font-size: 12px;
+                color: #f56c6c;
+                position: absolute;
+                left: 30px;
+                margin-top: 4px;
             }
         }
 
@@ -330,11 +305,11 @@ async function bindEmail() {
             justify-content: center;
             align-items: center;
 
-            > div {
+            >div {
                 margin: 0 10px;
             }
 
-            > p {
+            >p {
                 height: 1px;
                 width: 50px;
                 background: #444;
@@ -347,7 +322,7 @@ async function bindEmail() {
             align-items: center;
             margin: 20px 0 10px 0;
 
-            > div {
+            >div {
                 margin: 0 8px;
                 padding: 3px;
                 background: #ffffff2c;
@@ -367,21 +342,24 @@ async function bindEmail() {
                 }
             }
 
-            .openeuler-login:hover + .gitee-login {
+            .openeuler-login:hover+.gitee-login {
                 border: none !important;
             }
         }
 
-        .checkbox {
+        .link {
             text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
 
-            .el-link, .setting {
-                color: #b5c5ff;
+            .el-link {
+                color: #4971FF;
                 font-size: 14px;
                 margin: 0 3px;
 
                 &:hover {
-                    color: #b5c5ff;
+                    color: #7993f1;
                 }
             }
 
