@@ -34,7 +34,7 @@ const router = useRouter();
 
 function confirm() {
   if (!checked.value) {
-    ElMessage.error('请阅读并同意OpenLibing《隐私政策》')
+    ElMessage.error('请阅读并同意openLiBing《隐私政策》')
     return;
   }
   checkPrivacyPolicy({params:{status:true}}).then(res => {
