@@ -14,7 +14,7 @@ function go(name) {
     <div class="login-permission">
         <div class="p-r">
             <h1>
-                OpenLiBing蓝区研发作业平台
+                openLiBing蓝区研发作业平台
             </h1>
             <span style="font-size: 16px">
                 为计算产品线蓝区研发用户提供承载项目管理、开发、构建、测试、漏洞管理、发布、运营等活动的蓝区研发作业平台
