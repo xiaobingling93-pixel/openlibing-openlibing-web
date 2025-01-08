@@ -1,101 +1,139 @@
 import axios from 'axios';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { parseRestfulUrl } from '@/utils/tools';
-import { ElMessage } from 'element-plus';
-import router from '@/router/index';
+import { ElMessage, ElLoading } from 'element-plus';
+import { useAppStore } from '@/stores/app';
 
-const methods = ['get', 'post', 'put', 'patch', 'delete'];
+const methods = [ 'get', 'post', 'put', 'patch', 'delete' ];
 const sourceTokenMap: any = {};
+let loadingCount = 0;
+let loading = null;
+let timer = null;
 
 export interface ApiClientSetting {
-    canCancel?: boolean; // 连续调用可中断上次请求
-    fullRes?: boolean; // 需要获取响应得所有数据请配置
-    restfulParams?: any; // restfull接口的替换映射对象
-    enabledErrorMsg?: boolean; // 屏蔽错误提示
-    disableToken?: boolean; // 屏蔽鉴权，接口401也不会跳转到登录
+  canCancel?: boolean; // 连续调用可中断上次请求
+  fullRes?: boolean; // 需要获取响应得所有数据请配置
+  restfulParams?: any; // restfull接口的替换映射对象
+  enabledErrorMsg?: boolean; // 显示错误提示
+  disableToken?: boolean; // 屏蔽鉴权，接口401也不会跳转到登录
+  disabledLoading?: boolean; // 屏蔽全局loading
 }
 
+const errorCodeMap = {
+  403: '暂无权限'
+};
+
 type ApiRequestFunc = (
-    p: string,
-    a?: AxiosRequestConfig,
-    s?: ApiClientSetting,
+  p: string,
+  a?: AxiosRequestConfig,
+  s?: ApiClientSetting,
 ) => AxiosResponse<any, any> | any;
 
 export default class ApiClient {
-    get: ApiRequestFunc = () => {};
-    post: ApiRequestFunc = () => {};
-    put: ApiRequestFunc = () => {};
-    patch: ApiRequestFunc = () => {};
-    delete: ApiRequestFunc = () => {};
+  get: ApiRequestFunc = () => {
+  };
+  post: ApiRequestFunc = () => {
+  };
+  put: ApiRequestFunc = () => {
+  };
+  patch: ApiRequestFunc = () => {
+  };
+  delete: ApiRequestFunc = () => {
+  };
 
-    constructor() {
-        methods.forEach((method: any) => {
-            (this as any)[method] = async (
-                path: string,
-                axiosConfig: AxiosRequestConfig,
-                setting: ApiClientSetting = {},
-            ) => {
-                const { canCancel = false, fullRes = false, restfulParams, enabledErrorMsg = true, disableToken } = setting;
+  constructor() {
+    methods.forEach((method: any) => {
+      (this as ApiClient)[method] = async (
+        path: string,
+        axiosConfig: AxiosRequestConfig,
+        setting: ApiClientSetting = {},
+      ) => {
+        const { canCancel, fullRes, restfulParams, enabledErrorMsg = true, disableToken, disabledLoading } = setting;
+        const requestConfig: any = { ...axiosConfig };
+        const app = useAppStore();
 
-                const requestConfig: any = { ...axiosConfig };
+        if (!disabledLoading) {
+          loadingCount += 1;
+          app.loading = loadingCount;
+        }
 
-                if (canCancel) {
-                    sourceTokenMap[path]?.cancel();
+        this.loadControl();
 
-                    sourceTokenMap[path] = axios.CancelToken.source();
-                    requestConfig.cancelToken = sourceTokenMap[path].token;
-                }
+        if (canCancel) {
+          sourceTokenMap[path]?.cancel();
 
-                requestConfig.headers = {
-                    'Content-Type': 'application/json; charset=UTF-8',
-                    ...requestConfig.headers,
-                };
+          sourceTokenMap[path] = axios.CancelToken.source();
+          requestConfig.cancelToken = sourceTokenMap[path].token;
+        }
 
-                const config = {
-                    url: restfulParams ? parseRestfulUrl(path, restfulParams) : path,
-                    method,
-                    withCredentials: true,
-                    ...requestConfig,
-                };
+        requestConfig.headers = {
+          'Content-Type': 'application/json; charset=UTF-8',
+          ...requestConfig.headers,
+        };
 
-                return axios(config)
-                    .then(res => {
-                        const { data } = res;
+        const config = {
+          url: restfulParams ? parseRestfulUrl(path, restfulParams) : path,
+          method,
+          withCredentials: true,
+          ...requestConfig,
+        };
 
-                        if (data?.code && data?.code === 401 && !disableToken) ApiClient.logout();
+        return axios(config)
+          .then(res => {
+            const { data } = res;
+            const code = data?.code;
 
-                        if (data?.code && data?.code !== 200 && enabledErrorMsg) {
-                            ElMessage.closeAll();
-                            ElMessage.error(data?.msg || '未知错误');
-                        }
+            if (code !== undefined && code !== 200) {
+              return Promise.reject(data);
+            }
 
-                        if (data?.code && data?.code !== 200 && data?.code && data?.code !== 403) {
-                            return Promise.reject(data?.msg || '未知错误');
-                        }
+            return fullRes ? res : data;
+          })
+          .catch(error => {
+            const code = error?.response?.status || error?.code || 500;
+            const msg = error?.msg || errorCodeMap[code] || error?.response?.statusText || '系统错误';
 
-                        return fullRes ? res : data;
-                    })
-                    .catch(error => {
-                        const msg = typeof error === 'string' ? error : (error?.response?.statusText || '网络错误')
+            if (code === 401 && !disableToken) {
+              ApiClient.logout();
+            }
 
-                        if (error?.response?.status === 401 && !disableToken) {
-                            ApiClient.logout();
-                        }
+            if (enabledErrorMsg) {
+              ElMessage.closeAll();
+              ElMessage.error(msg);
+            }
 
-                        if (enabledErrorMsg) {
-                            ElMessage.closeAll();
-                            ElMessage.error(msg);
-                        }
+            return Promise.reject(error);
+          })
+          .finally(() => {
+            if (!disabledLoading) {
+              loadingCount -= 1;
+              app.loading = loadingCount;
+            }
 
-                        return Promise.reject(error);
-                    });
-            };
+            if (loadingCount === 0) {
+              loading?.close();
+            }
+          });
+      };
+    });
+  }
+
+  loadControl() {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      if (loadingCount) {
+        loading = ElLoading.service({
+          lock: true,
+          text: 'Loading...',
+          fullscreen: true,
+          background: 'rgba(0, 0, 0, 0)',
         });
-    }
+      }
+    }, 300);
+  }
 
-    static async logout() {
-        await router.push({ name: 'login' })
-
-        window.location.reload();
-    }
+  static logout() {
+    window.location.href = '/';
+  }
 }
