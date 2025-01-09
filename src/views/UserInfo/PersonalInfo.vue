@@ -22,6 +22,7 @@ function initData() {
 
 function nextPage() {
     page.value.page = page.value.page + 1;
+    getAccountList();
 }
 
 getAccountList();
