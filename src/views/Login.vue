@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { checkEmailCode, sendEmailCode } from '@/api/api';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { Message, Paperclip, User } from '@element-plus/icons-vue'
+import { Message, Paperclip, Back } from '@element-plus/icons-vue'
 import { useAppStore } from '@/stores/app';
 import { useRoute, useRouter } from 'vue-router';
 import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
@@ -91,6 +91,10 @@ async function bindEmail() {
     window.location.reload();
 }
 
+function goBack() {
+    app.needEmail = false;
+}
+
 </script>
 
 <template>
@@ -103,6 +107,12 @@ async function bindEmail() {
             </div>
             <div class="loginCenter">
                 <div v-if="app.needEmail" class="email-c">
+                    <div class="t-back">
+                        <el-link @click="goBack" type="primary">
+                            <el-icon><Back /></el-icon>
+                            <span style="padding-left: 8px">选择登录方式</span>
+                        </el-link>
+                    </div>
                     <div class="title-l">
                         绑定邮箱
                     </div>
@@ -251,6 +261,14 @@ async function bindEmail() {
 
         .email-c {
             text-align: center;
+
+            .t-back {
+                padding-bottom: 18px;
+                text-align: left;
+                display: flex;
+                align-items: center;
+                padding-left: 28px;
+            }
 
             .title-l {
                 font-size: 24px;

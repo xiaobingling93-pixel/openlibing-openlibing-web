@@ -20,6 +20,7 @@ export const SEND_EMAIL_CODE = USER + '/enter-identity';
 export const CHECK_EMAIL_CODE = USER + '/check-verification-code';
 export const UNBIND_ACCOUNT = USER + `/unbind-identity`;
 
+export const USER_ROLE = FRAME_WORK + '/user/get-user-role';
 export const OPERATION_ALL = FRAME_WORK + '/logging/find/moudle/operation/{logType}';
 export const OPERATION_MODULE = FRAME_WORK + '/logging/get/log/operationModule/{logType}';
 export const SEARCH_PROJECT = FRAME_WORK + '/select/get-project-by-name';
