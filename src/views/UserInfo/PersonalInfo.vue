@@ -28,33 +28,41 @@ getAccountList();
 </script>
 
 <template>
-    <div class="account-bind">
+    <div class="personal-info">
         <el-table stripe border :data="tableData" style="width: 100%">
             <el-table-column type="index" label="序号" width="80" />
-            <el-table-column prop="accountName" label="角色" />
-            <el-table-column prop="accountPlatform" label="产线" />
-            <el-table-column prop="createTime" label="产品" />
-            <el-table-column prop="createTime" label="项目" />
-            <el-table-column prop="createTime" label="仓库" />
+            <el-table-column prop="roleName" label="角色" />
+            <el-table-column prop="productlineName" label="产线" />
+            <el-table-column prop="productName" label="产品" />
+            <el-table-column prop="projectName" label="项目" />
+            <el-table-column prop="repoName" label="仓库" />
             <el-table-column prop="createTime" label="创建时间" />
         </el-table>
-        <el-pagination
-            v-model:current-page="page.page"
-            v-model:page-size="page.pageSize"
-            :page-sizes="[10, 20, 30, 40]"
-            :size="page.pageSize"
-            background
-            layout="total, sizes, prev, pager, next, jumper"
-            :total="page.total"
-            @size-change="getAccountList"
-            @current-change="nextPage"
-        />
+        <div class="p-p">
+            <el-pagination
+                v-model:current-page="page.page"
+                v-model:page-size="page.pageSize"
+                :page-sizes="[10, 20, 30, 40]"
+                size="small"
+                background
+                layout="total, sizes, prev, pager, next, jumper"
+                :total="page.total"
+                @size-change="getAccountList"
+                @current-change="nextPage"
+            />
+        </div>
     </div>
 </template>
 
 <style lang="scss" scoped>
-.account-bind {
+.personal-info {
     padding: 32px;
+
+    .p-p {
+        padding: 8px 0;
+        display: flex;
+        flex-direction: row-reverse;
+    }
 
     h4 {
         margin: 20px 0;
