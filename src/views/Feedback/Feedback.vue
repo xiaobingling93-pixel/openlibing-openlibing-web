@@ -1,7 +1,7 @@
 <template>
     <div v-if="!app.user.haveUniportal">
         <div class="feedback" v-drag>
-            <div @click="go('feedback')" class="feedback-feedback" :class="{active: applyShow}">
+            <div @click="openFeedBack" class="feedback-feedback" :class="{active: applyShow}">
                 <img v-undrag src="@/majun/src/assets/images/menu/反馈图标.png" />
                 <p>反馈</p>
             </div>
@@ -22,6 +22,7 @@
                 <el-icon style="color: #666"><ArrowDownBold /></el-icon>
             </div>
         </div>
+        <feedback-content v-if="applyShow" @close="applyShow = false" v-model="applyShow"/>
     </div>
 </template>
 
@@ -29,6 +30,7 @@
 import { ArrowDownBold, ArrowUpBold } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app.ts';
 import { useRouter } from 'vue-router';
+import FeedbackContent from './FeedbackContent.vue';
 
 let isDrag = false
 export default {
@@ -40,7 +42,8 @@ export default {
     },
     components: {
         ArrowDownBold,
-        ArrowUpBold
+        ArrowUpBold,
+        FeedbackContent
     },
     data () {
         return {
@@ -126,11 +129,13 @@ export default {
         }
     },
     methods: {
+        openFeedBack() {
+            this.applyShow = true
+        },
         go (name) {
             if (!isDrag) {
                 const route = this.router.resolve({ name });
 
-                window.open(route.fullPath);
             }
         },
         getActive () {
