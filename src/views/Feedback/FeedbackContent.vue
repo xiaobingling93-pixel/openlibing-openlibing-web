@@ -14,7 +14,7 @@
                                 <el-select v-model="form.serviceModule" :placeholder="$t('common.pleaseSlect')"
                                     style="width: 230px" :popper-append-to-body="false">
                                     <el-option :label="item.name" :value="item.name" v-for="item in serviceList"
-                                        :key="item.value">
+                                        :key="item.name">
                                     </el-option>
                                 </el-select>
                             </el-form-item>
