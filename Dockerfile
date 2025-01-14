@@ -4,7 +4,6 @@ FROM swr.cn-north-4.myhuaweicloud.com/opensourceway/openeuler/nginx:1.24.0-22.03
 #获取openeuler基础镜像
 FROM openeuler/openeuler:22.03-lts-sp3
 
-ENV NGINX_CONFIG_FILE /etc/nginx/nginx.conf
 ENV NGINX_CONFIG_PATH /etc/nginx/
 ENV NGINX_PID /var/run/nginx.pid
 ENV NGINX_USER nginx
@@ -19,7 +18,7 @@ COPY --from=NginxBuilder /usr/share/nginx/sbin/nginx /usr/share/nginx/sbin/nginx
 COPY --from=NginxBuilder /etc/nginx/modules /etc/nginx/modules
 COPY --from=NginxBuilder /etc/nginx/geoip  /etc/nginx/geoip
 COPY --from=NginxBuilder /etc/nginx/mime.types  /etc/nginx/mime.types
-COPY ./nginx.conf ./monitor.sh ./entrypoint.sh /etc/nginx/
+COPY ./nginx/*.conf ./monitor.sh ./entrypoint.sh /etc/nginx/
 COPY ./dist /usr/share/nginx/www/
 
 RUN  yum install -y findutils passwd shadow
@@ -128,7 +127,6 @@ RUN touch /var/run/nginx.pid \
     && chmod 440 /etc/nginx/geoip/* \
     && chmod 500 /etc/nginx/modules \
     && chmod 440 /etc/nginx/modules/* \
-    && chmod 440 /etc/nginx/nginx.conf \
     && chmod 440 /etc/nginx/mime.types \
     && chmod 700 /var/lib/nginx/tmp/client_body \
     && chmod 640 /usr/share/nginx/logs/nginx.pid \
