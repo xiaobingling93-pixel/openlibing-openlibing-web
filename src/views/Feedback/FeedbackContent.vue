@@ -22,7 +22,7 @@
                                 prop="managerId">
                                 <el-select v-model="form.managerId" :placeholder="$t('common.pleaseSlect')"
                                     @change="managerChange" style="width: 230px">
-                                    <el-option :label="item.supportIdName" :value="item.supportId"
+                                    <el-option :label="item.userName" :value="item.userId"
                                         v-for="item in supportList" :key="item.id">
                                     </el-option>
                                 </el-select>
@@ -62,7 +62,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, defineModel, defineProps } from 'vue'
 import WangEditor from '@/components/WangEditor.vue'
-import { addFeedBack, updateFeedBack } from '@/api/api';
+import { addFeedBack, updateFeedBack, getFeedBackManager } from '@/api/api';
 import { ElMessage } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router';
 const props = defineProps({
@@ -77,7 +77,7 @@ const props = defineProps({
 const router = useRouter();
 const route = useRoute();
 const formatString = '<p>【背景】</p><p>&nbsp; &nbsp;&nbsp;<br/></p><p>【详情】<br/></p><p>&nbsp;&nbsp;</p>'
-const supportList = ref([{ supportIdName: "chentao194", supportId: "100005" }, { supportIdName: "zhaoyanzhen6", supportId: "100012" }, { supportIdName: "李斯腾", supportId: "44e7063ade664a76b1eb107d331f79b3" }])
+const supportList = ref([])
 const serviceList = ref([{ name: "项目管理" }, { name: "版本级检查" }, { name: "门禁检查" }, { name: "规则集" }, { name: "检测中心" }, { name: "代码仓管理" }, { name: "流水线" }, { name: "合法合规" }])
 const feedbackTypeList = ref([{ name: "新需求", value: "新需求" }, { name: "问题修复", value: "问题修复" }, { name: "优化建议", value: "优化建议" }])
 const contactReg = ref(/^([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|1[3-9]\d{9})$/)
@@ -112,6 +112,11 @@ onMounted(() => {
 })
 
 const init = () => {
+    getFeedBackManager().then(res => {
+        if(res.code === 200){
+            supportList.value = res.data
+        }
+    })
     if (props.optionType === 'edit' || props.optionType === 'read') {
         form.title = props.row.title
         form.content = props.row.content

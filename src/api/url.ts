@@ -119,5 +119,7 @@ export const PIPELINE_GROUP_TREE = CICD + `/project/{projectId}/pipeline/pipelin
 export const GET_FEEDBACK = FRAME_WORK + '/feedback/getfeedback'
 export const ADD_FEEDBACK = FRAME_WORK + '/feedback/addfeedback'
 export const UPDATE_FEEDBACK = FRAME_WORK + '/feedback/updatefeedback'
+export const GET_FEEDBACK_MANAGER = FRAME_WORK + '/feedback/getfeedbackmanager'
+export const GET_FEEDBACK_MAINTAINER = FRAME_WORK + '/feedback/getfeedbackmaintainer'
 
 export const ADD_EVALUATION = FRAME_WORK + '/evaluation/addevaluation'

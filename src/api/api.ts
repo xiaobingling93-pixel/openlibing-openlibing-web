@@ -112,5 +112,7 @@ export const cancelSigningUserInfo: RequestFunc = (a, s) => apiClient.post(urls.
 export const getFeedBack: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK, a, s);
 export const addFeedBack: RequestFunc = (a, s) => apiClient.post(urls.ADD_FEEDBACK, a, s);
 export const updateFeedBack: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_FEEDBACK, a, s);
+export const getFeedBackManager: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_MANAGER, a, s);
+export const getFeedBackMaintainer: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_MAINTAINER, a, s);
 
 export const addEvaluation: RequestFunc = (a, s) => apiClient.post(urls.ADD_EVALUATION, a, s);
