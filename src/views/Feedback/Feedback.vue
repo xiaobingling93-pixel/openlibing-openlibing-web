@@ -10,6 +10,19 @@
                     <img v-undrag src="@/majun/src/assets/images/menu/进度.png" />
                     <p>进展</p>
                 </div>
+                <div @click="go('approve')" class="feedback-progress" :class="{ active: active === 'approve' }">
+                    <el-icon :size="25">
+                        <Stamp />
+                    </el-icon>
+                    <p>审核</p>
+                </div>
+                <div @click="go('myorder')" class="feedback-progress" :class="{ active: active === 'myorder' }">
+                    <el-icon :size="25">
+                        <Dish />
+                    </el-icon>
+                    <p class="alarm">10</p>
+                    <p>处理</p>
+                </div>
                 <el-popover placement="left" title="" trigger="manual" :visible="visible" popper-class="commentPopover"
                     ref="elPopver">
                     <div class="commentMain">
@@ -127,7 +140,7 @@ const openFeedBack = () => {
 
 const go = (name) => {
     if (!isDrag.value) {
-        const route = router.resolve({ name });
+        router.replace({ name: name });
     }
 };
 
@@ -154,7 +167,7 @@ const submit = () => {
         useFluency: evaluateForm.value.useFluency,
         anonymous: evaluateForm.value.anonymous
     };
-    addEvaluation({data}).then(res => {
+    addEvaluation({ data }).then(res => {
         if (res.code === 200) {
             ElMessage({
                 message: '评论成功',
@@ -309,6 +322,20 @@ onMounted(() => {
         border-radius: 12px;
         margin-top: 11px;
         color: #fff;
+        position: relative;
+
+        .alarm {
+            min-width: 16px;
+            line-height: 12px;
+            font-size: 12px;
+            position: absolute;
+            top: -7px;
+            right: -6px;
+            padding: 2px 3px;
+            background: #fd1c00;
+            color: white;
+            border-radius: 8px;
+        }
 
         p {
             margin-top: 5px;

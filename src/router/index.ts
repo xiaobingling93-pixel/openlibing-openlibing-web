@@ -29,8 +29,9 @@ const LoginPermission = () => import('../views/LoginPermission/LoginPermission.v
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
 const Policy = () => import('../views/Policy/index.vue');
 const FeedbackContent = () => import('../views/Feedback/FeedbackContent.vue');
-const Evaluate = () => import('../views/Feedback/Evaluate.vue');
 const Progress = () => import('../views/Feedback/Progress.vue');
+const Approve = () => import('../views/Feedback/Approve.vue');
+const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -43,21 +44,6 @@ const router = createRouter({
                     path: '',
                     name: 'login',
                     component: Login,
-                },
-                {
-                    path: 'feedback',
-                    name: 'feedback',
-                    component: FeedbackContent,
-                },
-                {
-                    path: 'evaluate',
-                    name: 'evaluate',
-                    component: Evaluate,
-                },
-                {
-                    path: 'progress',
-                    name: 'progress',
-                    component: Progress,
                 },
                 {
                     path: '',
@@ -80,6 +66,30 @@ const router = createRouter({
                             component: Apps,
                             redirect: '/apps/versionCheck',
                             children: [
+                                {
+                                    path: 'progress',
+                                    name: 'progress',
+                                    component: Progress,
+                                    meta: {
+                                        title: '服务单进展',
+                                    },
+                                },
+                                {
+                                    path: 'approve',
+                                    name: 'approve',
+                                    component: Approve,
+                                    meta: {
+                                        title: '审核服务单',
+                                    },
+                                },
+                                {
+                                    path: 'myorder',
+                                    name: 'myorder',
+                                    component: MyOrder,
+                                    meta: {
+                                        title: '我的服务单',
+                                    },
+                                },
                                 {
                                     path: 'inspection',
                                     name: 'inspection',
