@@ -332,11 +332,11 @@ const repoList = ref([]);
 
 watch(isUbmc, async () => {
     if (isUbmc.value) {
-        const res = await getRepoList({}, {
-            restfulParams: {
-                projectId: app.projectInfo?.projectId,
-            },
-        })
+        // const res = await getRepoList({}, {
+        //     restfulParams: {
+        //         projectId: app.projectInfo?.projectId,
+        //     },
+        // })
     }
 }, { immediate: true });
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { checkEmailCode, sendEmailCode } from '@/api/api';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { Message, Paperclip, Back } from '@element-plus/icons-vue'
+import { Message, Paperclip, ArrowLeft } from '@element-plus/icons-vue'
 import { useAppStore } from '@/stores/app';
 import { useRoute, useRouter } from 'vue-router';
 import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
@@ -108,8 +108,8 @@ function goBack() {
             <div class="loginCenter">
                 <div v-if="app.needEmail" class="email-c">
                     <div class="t-back">
-                        <el-link @click="goBack" type="primary">
-                            <el-icon><Back /></el-icon>
+                        <el-link @click="goBack" type="primary" :underline="false">
+                            <el-icon><ArrowLeft /></el-icon>
                             <span style="padding-left: 8px">选择登录方式</span>
                         </el-link>
                     </div>
