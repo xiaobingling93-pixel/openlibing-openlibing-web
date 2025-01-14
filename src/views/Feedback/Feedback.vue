@@ -6,10 +6,6 @@
                 <p>反馈</p>
             </div>
             <template v-if="extend">
-                <div @click="go('progress')" class="feedback-progress" :class="{ active: active === 'progress' }">
-                    <img v-undrag src="@/majun/src/assets/images/menu/进度.png" />
-                    <p>进展</p>
-                </div>
                 <div @click="go('approve')" class="feedback-progress" :class="{ active: active === 'approve' }">
                     <el-icon :size="25">
                         <Stamp />
@@ -22,6 +18,10 @@
                     </el-icon>
                     <p class="alarm">10</p>
                     <p>处理</p>
+                </div>
+                <div @click="go('progress')" class="feedback-progress" :class="{ active: active === 'progress' }">
+                    <img v-undrag src="@/majun/src/assets/images/menu/进度.png" />
+                    <p>进展</p>
                 </div>
                 <el-popover placement="left" title="" trigger="manual" :visible="visible" popper-class="commentPopover"
                     ref="elPopver">
