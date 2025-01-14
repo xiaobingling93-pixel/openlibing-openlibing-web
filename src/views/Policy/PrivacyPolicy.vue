@@ -2,7 +2,7 @@
     <div class="privacyPolicy-container">
         <h1>
             <img src="@/assets/images/next.png" alt="" />
-            <span> OpenLibing网站隐私政策</span>
+            <span> openLiBing网站隐私政策</span>
             <img src="@/assets/images/pre.png" alt="" />
         </h1>
         <el-divider></el-divider>

@@ -184,7 +184,7 @@ function goBack() {
                     </div>
                     <div class="link">
                         <el-link :underline="false" @click="jump('policyStatement')"
-                            target="_blank">OpenLibing隐私政策</el-link>
+                            target="_blank">openLiBing隐私政策</el-link>
                     </div>
                 </div>
             </div>
