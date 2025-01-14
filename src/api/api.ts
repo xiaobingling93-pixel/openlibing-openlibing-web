@@ -109,10 +109,12 @@ export const checkPrivacyPolicy: RequestFunc = (a, s) => apiClient.post(urls.CHE
 export const deleteUserInfo:    RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_INFO, a, s);
 export const cancelSigningUserInfo: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_SIGNING_USER_INFO, a, s);
 
-export const getFeedBack: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK, a, s);
+export const getFeedBack: RequestFunc = (a, s) => apiClient.post(urls.GET_FEEDBACK, a, s);
 export const addFeedBack: RequestFunc = (a, s) => apiClient.post(urls.ADD_FEEDBACK, a, s);
 export const updateFeedBack: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_FEEDBACK, a, s);
 export const getFeedBackManager: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_MANAGER, a, s);
 export const getFeedBackMaintainer: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_MAINTAINER, a, s);
+export const cancelFeedBack: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_FEEDBACK, a, s);
+export const closeFeedBack: RequestFunc = (a, s) => apiClient.post(urls.CLOSE_FEEDBACK, a, s);
 
 export const addEvaluation: RequestFunc = (a, s) => apiClient.post(urls.ADD_EVALUATION, a, s);
