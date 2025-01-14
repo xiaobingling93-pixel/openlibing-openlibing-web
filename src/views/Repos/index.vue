@@ -8,21 +8,16 @@
       <div v-else>
         <div class="top">
           <h3>仓库</h3>
-          <el-button
-            v-if="canHandle('repo_manage:add')"
-            type="primary"
-            @click="openDialog('create', {})"
-            :icon="Plus"
-          >
+          <el-button v-if="canHandle('repo_manage:add')" type="primary" @click="openDialog('create', {})" :icon="Plus">
             新增仓库
           </el-button>
         </div>
         <el-table :data="tableData" stripe border>
-<!--          <el-table-column type="expand">-->
-<!--            <template #default="props">-->
-<!--              <branches @freshData="getRepos" :repo="props.row"></branches>-->
-<!--            </template>-->
-<!--          </el-table-column>-->
+          <!--          <el-table-column type="expand">-->
+          <!--            <template #default="props">-->
+          <!--              <branches @freshData="getRepos" :repo="props.row"></branches>-->
+          <!--            </template>-->
+          <!--          </el-table-column>-->
           <el-table-column label="仓库名称">
             <template #default="props">
               <a :href="props.row.repoUrl" target="_blank">{{ props.row.repoName }}</a>
@@ -44,71 +39,38 @@
           </el-table-column>
           <el-table-column label="操作" width="120">
             <template #default="scope">
-                <el-tooltip
-                    :hide-after="0"
-                    class="box-item"
-                    effect="dark"
-                    content="编辑代码仓"
-                    placement="top"
-                >
-                    <el-button style="padding: 2px"
-                               :disabled="!canHandle('repo_manage:update')"
-                               @click="openDialog('edit', scope.row)"
-                               :icon="Edit"
-                               link
-                    />
-                </el-tooltip>
-                <el-tooltip
-                    :hide-after="0"
-                    class="box-item"
-                    effect="dark"
-                    content="删除代码仓"
-                    placement="top"
-                >
-                    <el-button style="padding: 2px; margin-left: 4px;" @click="deleteRow(scope.row)" :icon="Delete" link />
-                </el-tooltip>
-                <el-tooltip
-                    :hide-after="0"
-                    class="box-item"
-                    effect="dark"
-                    content="仓库成员管理"
-                    placement="top"
-                >
-                    <el-button style="padding: 2px; margin-left: 4px;"
-                               :disabled="!canHandle('repo_user_manage')"
-                               link
-                               @click="handleShowUserManage(scope.row)"
-                    >
-                        <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
-                    </el-button>
-                </el-tooltip>
-                <el-tooltip
-                    :hide-after="0"
-                    class="box-item"
-                    effect="dark"
-                    content="仓库分支管理"
-                    placement="top"
-                >
-                    <el-button style="padding: 2px; margin-left: 4px;" @click="goBranch(scope.row)" :icon="Share" link />
-                </el-tooltip>
+              <el-tooltip :hide-after="0" class="box-item" effect="dark" content="编辑代码仓" placement="top">
+                <el-button style="padding: 2px" :disabled="!canHandle('repo_manage:update')"
+                  @click="openDialog('edit', scope.row)" :icon="Edit" link />
+              </el-tooltip>
+              <el-tooltip :hide-after="0" class="box-item" effect="dark" content="删除代码仓" placement="top">
+                <el-button style="padding: 2px; margin-left: 4px;" @click="deleteRow(scope.row)" :icon="Delete" link />
+              </el-tooltip>
+              <el-tooltip :hide-after="0" class="box-item" effect="dark" content="仓库成员管理" placement="top">
+                <el-button style="padding: 2px; margin-left: 4px;" :disabled="!canHandle('repo_user_manage')" link
+                  @click="handleShowUserManage(scope.row)">
+                  <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
+                </el-button>
+              </el-tooltip>
+              <el-tooltip :hide-after="0" class="box-item" effect="dark" content="仓库分支管理" placement="top">
+                <el-button style="padding: 2px; margin-left: 4px;" @click="goBranch(scope.row)" :icon="Share" link />
+              </el-tooltip>
             </template>
           </el-table-column>
         </el-table>
-        <el-pagination
-          style="margin-top: 20px; float: right"
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 40, 50]"
-          :size="size"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination style="margin-top: 20px; float: right" v-model:current-page="currentPage"
+          v-model:page-size="pageSize" :page-sizes="[10, 20, 40, 50]" :size="size"
+          layout="total, sizes, prev, pager, next, jumper" :total="total" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
         <el-dialog :title="title" v-model="showDialog" :before-close="resetFormData">
-          <el-form :model="formData" ref="formRef" label-width="120px">
+          <el-form :model="formData" ref="formRef" label-width="200px">
             <el-form-item label="仓库名称" required prop="repoName">
-              <el-input :disabled="operateType == 'edit'" v-model="formData.repoName" />
+              <el-input v-if="!isUBMC || operateType == 'edit'" :disabled="operateType == 'edit'"
+                v-model="formData.repoName" />
+              <el-select v-else v-model="formData.repoName" filterable remote remote-show-suffix
+                :remote-method="goSearch" :loading="searchLoading">
+                <el-option v-for="item in searchList" :key="item" :label="item" :value="item" />
+              </el-select>
             </el-form-item>
             <el-form-item label="仓库链接" required prop="repoUrl">
               <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl" />
@@ -124,12 +86,7 @@
             </el-form-item>
             <el-form-item label="用途" required prop="purpose">
               <el-select v-model="formData.purpose">
-                <el-option
-                  v-for="item in purposeList"
-                  :key="item"
-                  :label="item"
-                  :value="item"
-                ></el-option>
+                <el-option v-for="item in purposeList" :key="item" :label="item" :value="item"></el-option>
               </el-select>
             </el-form-item>
             <el-form-item label="可见性" required prop="visibility">
@@ -141,13 +98,14 @@
             </el-form-item>
             <el-form-item label="语言" required prop="repoLanguage">
               <el-select multiple v-model="formData.repoLanguage">
-                <el-option
-                  v-for="item in languageList"
-                  :key="item"
-                  :labal="item"
-                  :value="item"
-                ></el-option>
+                <el-option v-for="item in languageList" :key="item" :labal="item" :value="item"></el-option>
               </el-select>
+            </el-form-item>
+            <el-form-item v-if="isUBMC" label="是否同步UBMC成员" required prop="syncUbmcUser">
+              <el-radio-group v-model="formData.syncUbmcUser">
+                <el-radio value="1">是</el-radio>
+                <el-radio value="0">否</el-radio>
+              </el-radio-group>
             </el-form-item>
             <el-form-item>
               <el-button type="primary" @click="submit">确定</el-button>
@@ -157,17 +115,17 @@
         </el-dialog>
       </div>
     </div>
-      <div v-else-if="showBranch" style="background-color: #fff; width: 100%; height: 100%; padding-top: 20px">
-          <div class="flex-center back-icon pointer">
-              <el-icon @click="branchBack" size="20" style="margin-right: 5px; cursor: pointer">
-                  <Back />
-              </el-icon>
-              <span @click="branchBack" style="cursor: pointer">
-                  返回
-              </span>
-          </div>
-          <branches @freshData="getRepos" :repo="branchData"></branches>
+    <div v-else-if="showBranch" style="background-color: #fff; width: 100%; height: 100%; padding-top: 20px">
+      <div class="flex-center back-icon pointer">
+        <el-icon @click="branchBack" size="20" style="margin-right: 5px; cursor: pointer">
+          <Back />
+        </el-icon>
+        <span @click="branchBack" style="cursor: pointer">
+          返回
+        </span>
       </div>
+      <branches @freshData="getRepos" :repo="branchData"></branches>
+    </div>
     <repoUserManage v-else :currentRepo="currentRepo" @returnRepo="returnRepo"></repoUserManage>
   </div>
 </template>
@@ -189,6 +147,8 @@ import {
   invalidRepo,
   deleteProjectRepo,
   addRepoBranch,
+  getCheckOpenUBMC,
+  getOpenUBMCResources
 } from '@/api/api';
 import { ElMessageBox, ElMessage } from 'element-plus';
 
@@ -218,7 +178,7 @@ const size = ref(1);
 watch(
   () => useApp.projectInfo,
   newValue => {
-      project.value = useApp.projectInfo;
+    project.value = useApp.projectInfo;
     if (project.value.projectId) {
       getRepos();
       showEmpty.value = false;
@@ -226,8 +186,8 @@ watch(
       showEmpty.value = true;
     }
   }, {
-      immediate: true
-    }
+  immediate: true
+}
 );
 
 // onMounted(() => {
@@ -242,14 +202,14 @@ watch(
 const hasPermission = ref(true);
 
 function branchBack() {
-    showUserManage.value = false;
-    showBranch.value = false;
+  showUserManage.value = false;
+  showBranch.value = false;
 }
 
 function goBranch(row) {
-    branchData.value = row;
-    showUserManage.value = true;
-    showBranch.value = true;
+  branchData.value = row;
+  showUserManage.value = true;
+  showBranch.value = true;
 }
 
 function getRepos() {
@@ -280,12 +240,32 @@ const formData = reactive({
   purpose: '',
   visibility: '',
   repoLanguage: [],
+  syncUbmcUser: "0"
 });
 const tableData = ref([]);
 const showDialog = ref(false);
 const operateType = ref('create');
 const operateTypeRow = ref({});
+const isUBMC = ref(false);
+const searchList = ref([])
+const searchLoading = ref(false)
 const openDialog = (type: string, row: any) => {
+  try {
+    getCheckOpenUBMC({ params: { projectId: project.value?.projectId } }).then(res => {
+      if (res.code === 200) {
+        isUBMC.value = res.data;
+      }
+      else {
+        ElMessage.error("校验是否UBMC项目失败")
+        isUBMC.value = false;
+      }
+    })
+  }
+  catch (e) {
+    ElMessage.error("校验是否UBMC项目失败")
+    isUBMC.value = false;
+  }
+
   operateType.value = type;
   operateTypeRow.value = row;
   title.value = type == 'edit' ? '编辑代码仓' : '新增代码仓';
@@ -293,15 +273,16 @@ const openDialog = (type: string, row: any) => {
     Object.assign(formData, row);
     formData.repoLanguage = formData.repoLanguage.split(',');
   } else {
-      Object.assign(formData, {
-          repoName: '',
-          repoUrl: '',
-          repoOwner: '',
-          platform: '',
-          purpose: '',
-          visibility: '',
-          repoLanguage: [],
-      });
+    Object.assign(formData, {
+      repoName: '',
+      repoUrl: '',
+      repoOwner: '',
+      platform: '',
+      purpose: '',
+      visibility: '',
+      repoLanguage: [],
+      syncUbmcUser: "0"
+    });
   }
   showDialog.value = true;
 };
@@ -393,20 +374,39 @@ const handleShowUserManage = row => {
 const returnRepo = () => {
   showUserManage.value = false;
 };
+
+const goSearch = async (query: string) => {
+  searchLoading.value = true;
+  try {
+    const res = await getOpenUBMCResources({
+      params: {
+        resource: query,
+        pageNum: 1,
+        pageSize: 50
+      }
+    }, { canCancel: true, enabledErrorMsg: true });
+
+    searchList.value = res?.data?.list || [];
+  } catch (e) {
+    console.log(e);
+  } finally {
+    searchLoading.value = false;
+  }
+}
 </script>
 
 <style lang="less" scoped>
 @import '@/assets/css/backend.less';
 
 .back-icon {
-    margin: 0 0 20px 15px;
-    font-size: 18px;
-    font-weight: 700;
+  margin: 0 0 20px 15px;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .flex-center {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
 }
 
 .repo-container {

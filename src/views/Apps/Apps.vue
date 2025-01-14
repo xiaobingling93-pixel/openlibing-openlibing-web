@@ -1,10 +1,10 @@
 <template>
   <div class="apps">
     <div class="left-part">
-      <div class="dir-change ow-flex-center">
-        <div class="ow-flex-center" @click="openProjectBox">
+      <div class="dir-change ow-flex-center" @click="openProjectBox">
+        <div class="ow-flex-center">
           <span>
-            {{ project.projectName || project.productName || '-' }}
+            {{ project.projectName || project.productName || '请选择项目' }}
           </span>
           <i
             style="font-size: 18px; padding-left: 4px; color: #999"
