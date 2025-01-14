@@ -1,8 +1,8 @@
 <template>
     <div v-if="!app.user.haveUniportal">
-        <div class="feedback" v-drag>
+        <div class="feedback">
             <div @click="openFeedBack" class="feedback-feedback" :class="{ active: applyShow }">
-                <img v-undrag src="@/majun/src/assets/images/menu/反馈图标.png" />
+                <img src="@/majun/src/assets/images/menu/反馈图标.png" />
                 <p>反馈</p>
             </div>
             <template v-if="extend">
@@ -20,7 +20,7 @@
                     <p>处理</p>
                 </div>
                 <div @click="go('progress')" class="feedback-progress" :class="{ active: active === 'progress' }">
-                    <img v-undrag src="@/majun/src/assets/images/menu/进度.png" />
+                    <img src="@/majun/src/assets/images/menu/进度.png" />
                     <p>进展</p>
                 </div>
                 <el-popover placement="left" title="" trigger="manual" :visible="visible" popper-class="commentPopover"
@@ -63,8 +63,8 @@
                                 </el-input>
                             </div>
                             <div class="anonymous">
-                                <el-checkbox v-model="evaluateForm.anonymous" :true-value="anonymousTrue"
-                                    :false-value="anonymousFalse">{{ $t('feedBack.anonymous') }}</el-checkbox>
+                                <el-checkbox v-model="evaluateForm.anonymous" :true-value="1"
+                                    :false-value="0">{{ $t('feedBack.anonymous') }}</el-checkbox>
                                 <p class="txt">
                                     <i class="el-icon-warning-outline"></i>
                                     {{ $t('feedBack.anonymousPh') }}
@@ -82,7 +82,7 @@
                     </div>
                     <template #reference>
                         <div @click="linkConmment" class="feedback-progress" :class="{ active: visible }">
-                            <img v-undrag src="@/majun/src/assets/images/menu/评价图标.png" />
+                            <img src="@/majun/src/assets/images/menu/评价图标.png" />
                             <p style="color: #fff">评价</p>
                         </div>
                     </template>
@@ -118,14 +118,12 @@ const extend = ref(false);
 const visible = ref(false);
 const applyShow = ref(false);
 const serviceList = ref([{ name: "项目管理" }, { name: "版本级检查" }, { name: "门禁检查" }, { name: "规则集" }, { name: "检测中心" }, { name: "代码仓管理" }, { name: "流水线" }, { name: "合法合规" }])
-const anonymousTrue = ref(1)
-const anonymousFalse = ref(0)
 const evaluateForm = ref({
     serviceModule: '',
     content: '',
     serviceLevel: 0,
     useFluency: 0,
-    anonymous: ''
+    anonymous: 0
 });
 const active = ref('');
 
@@ -186,7 +184,7 @@ const cancel = () => {
 const clearForm = () => {
     evaluateForm.value.serviceModule = '';
     evaluateForm.value.content = '';
-    evaluateForm.value.anonymous = '';
+    evaluateForm.value.anonymous = 0;
     evaluateForm.value.useFluency = 0;
     evaluateForm.value.serviceLevel = 0;
 };
