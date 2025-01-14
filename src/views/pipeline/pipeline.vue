@@ -298,7 +298,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, nextTick, reactive } from 'vue';
+import { ref, onMounted, onUnmounted, watch, nextTick, reactive, computed } from 'vue';
 import Empty from '@/components/Empty.vue';
 import pipelineDetail from './pipelineDetail.vue';
 import pipelineGroupTree from './pipelineGroupTree.vue';
@@ -321,8 +321,25 @@ import {
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
 import { useAppStore } from '@/stores/app';
+import { getRepoList } from '../../api/api.ts';
 
 const app = useAppStore();
+const ubmcProjectId = import.meta.env.MODE === 'production' ? 2 : 100141;
+const isUbmc = computed(() => {
+    return app.projectInfo.projectId === ubmcProjectId;
+});
+const repoList = ref([]);
+
+watch(isUbmc, async () => {
+    if (isUbmc.value) {
+        const res = await getRepoList({}, {
+            restfulParams: {
+                projectId: app.projectInfo?.projectId,
+            },
+        })
+    }
+}, { immediate: true });
+
 // 获取仓库名
 const extractRepoName = (url = '') => {
   const match = url.match(/\/([^/]+)\.git$/);
