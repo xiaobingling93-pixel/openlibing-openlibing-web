@@ -116,7 +116,9 @@ export const PIPELINE_RUN_SUMMARY = CICD + `/project/{projectId}/pipeline/pipeli
 export const PIPELINE_GROUP_TREE = CICD + `/project/{projectId}/pipeline/pipeline-group/tree`;
 
 
-export const GET_FEEDBACK = FRAME_WORK + '/feedback/getfeedback'
+export const GET_FEEDBACK_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackformanager'
+export const GET_FEEDBACK_FOR_HANDLER = FRAME_WORK + '/feedback/getfeedbackforhandler'
+export const GET_FEEDBACK_FOR_CREATOR = FRAME_WORK + '/feedback/getfeedbackforcreator'
 export const ADD_FEEDBACK = FRAME_WORK + '/feedback/addfeedback'
 export const UPDATE_FEEDBACK = FRAME_WORK + '/feedback/updatefeedback'
 export const GET_FEEDBACK_MANAGER = FRAME_WORK + '/feedback/getfeedbackmanager'

@@ -23,7 +23,7 @@
                                 <el-select v-model="form.managerId" :placeholder="$t('common.pleaseSlect')"
                                     @change="managerChange" style="width: 230px">
                                     <el-option :label="item.userName" :value="item.userId"
-                                        v-for="item in supportList" :key="item.id">
+                                        v-for="item in supportList" :key="item.userId">
                                     </el-option>
                                 </el-select>
                             </el-form-item>
@@ -141,8 +141,8 @@ const init = () => {
     }
 }
 const managerChange = (val) => {
-    let obj = supportList.value.find(item => item.supportId === val)
-    form.manager = obj.supportIdName
+    let obj = supportList.value.find(item => item.userId === val)
+    form.manager = obj.userName
 }
 const closeForm = () => {
     dialogVisible.value = false
