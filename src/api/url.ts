@@ -125,5 +125,6 @@ export const GET_FEEDBACK_MANAGER = FRAME_WORK + '/feedback/getfeedbackmanager'
 export const GET_FEEDBACK_MAINTAINER = FRAME_WORK + '/feedback/getfeedbackmaintainer'
 export const CANCEL_FEEDBACK = FRAME_WORK + '/feedback/cancel'
 export const CLOSE_FEEDBACK = FRAME_WORK + '/feedback/close'
+export const GET_FEEDBACK_BY_ID = FRAME_WORK + '/feedback/getfeedbackbyid'
 
 export const ADD_EVALUATION = FRAME_WORK + '/evaluation/addevaluation'

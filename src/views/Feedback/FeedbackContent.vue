@@ -30,7 +30,7 @@
                             <el-form-item :label="$t('workbench.questionType') + '：'" prop="problemType"
                                 class="service">
                                 <el-radio-group v-model="form.problemType" :disabled="optionType === 'read'">
-                                    <el-radio v-for="item in feedbackTypeList" :key="item.value" :label="item.name"
+                                    <el-radio v-for="item in feedbackTypeList" :key="item.value" :value="item.value" :label="item.name"
                                         border>{{ item.name }}</el-radio>
                                 </el-radio-group>
                             </el-form-item>
@@ -112,7 +112,7 @@ onMounted(() => {
 })
 
 const init = () => {
-    getFeedBackManager().then(res => {
+    getFeedBackManager({params: { userId: '44e7063ade664a76b1eb107d331f79b3'}}).then(res => {
         if(res.code === 200){
             supportList.value = res.data
         }
@@ -174,7 +174,7 @@ const submit = () => {
 }
 
 const applyBill = (data) => {
-    addFeedBack({ data })
+    addFeedBack({ data ,params: { userId: '44e7063ade664a76b1eb107d331f79b3'}})
         .then((res) => {
             if (res.code === 200) {
                 ElMessage({
@@ -282,18 +282,6 @@ const updateBill = (data) => {
                         width: 0;
                         flex-shrink: 0;
                     }
-                }
-            }
-
-            .upload-file {
-                .upload-title {
-                    font-size: 14px;
-                    font-weight: 550px;
-                    margin-top: 26px;
-                }
-
-                .upload {
-                    width: 100%;
                 }
             }
 

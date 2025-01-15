@@ -118,5 +118,6 @@ export const getFeedBackManager: RequestFunc = (a, s) => apiClient.get(urls.GET_
 export const getFeedBackMaintainer: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_MAINTAINER, a, s);
 export const cancelFeedBack: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_FEEDBACK, a, s);
 export const closeFeedBack: RequestFunc = (a, s) => apiClient.post(urls.CLOSE_FEEDBACK, a, s);
+export const getFeedBackById: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_BY_ID, a, s); 
 
 export const addEvaluation: RequestFunc = (a, s) => apiClient.post(urls.ADD_EVALUATION, a, s);
