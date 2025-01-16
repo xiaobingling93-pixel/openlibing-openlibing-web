@@ -268,8 +268,7 @@
                                 :key="index"
                             >
                                 <el-form-item :rules="itemRules"
-                                              :label="' '"
-                                              required
+                                              :label="''"
                                               style="margin: 0"
                                               :prop="'executionParams.' + index + '.name'">
                                     <el-input v-model="item.name" class="name-content-column" />
@@ -534,13 +533,7 @@ const ruleForm = ref({
 });
 
 const itemRules = [{
-        required: true,
         validator: (rule, value, callback) => {
-            if (!value) {
-                callback(new Error('必填项'));
-                return;
-            }
-
             const len = executionParams.value.filter(i => i.name === value).length;
 
             if (len > 1) {
