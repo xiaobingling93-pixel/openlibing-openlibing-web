@@ -4,6 +4,7 @@ const FRAME_WORK = GATEWAY + '/openlibing-framework';
 const SCA = GATEWAY + '/openlibing-sca';
 const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
 const CICD = GATEWAY + '/openlibing-cicd'
+const LOCAL = '/local'
 
 export const PV = GATEWAY + '/openlibing-framework/pv-uv/get-pv-statistics';
 export const UV = GATEWAY + '/openlibing-framework/pv-uv/get-uv-statistics';
@@ -95,7 +96,7 @@ export const UPDATE_ACCOUNT_SECRET_KEY = FRAME_WORK + '/manage/machine-interface
 export const UPDATE_INTERFACE_PERMISSION = FRAME_WORK + '/manage/machine-interface/updateInterfacePermission';
 export const QUERY_MACHINE_INTERFACE_LOG = FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceLog';
 export const LOGGING_FIND_LOGGING = FRAME_WORK + `/logging/find/logging/{logType}`;
-export const GET_REGION = FRAME_WORK+ '/project/get-region';
+export const GET_REGION = FRAME_WORK + '/project/get-region';
 export const DELETE_USER_INFO = FRAME_WORK + '/manage/user/delete-user';
 export const CHECK_PRIVACY_POLICY = FRAME_WORK + '/privacy/profile/agree';
 export const CANCEL_SIGNING_USER_INFO = FRAME_WORK + '/privacy/profile/cancel';
@@ -114,4 +115,24 @@ export const PIPELINE_LOGS = CICD + `/project/{projectId}/pipeline/logs`;
 export const PIPELINE_EXEC_LOGS = CICD + `/project/{projectId}/pipeline/exec-log`;
 export const PIPELINE_RUN_SUMMARY = CICD + `/project/{projectId}/pipeline/pipeline-run/summary`;
 export const PIPELINE_GROUP_TREE = CICD + `/project/{projectId}/pipeline/pipeline-group/tree`;
+
+export const GET_FEEDBACK_BY_ID = FRAME_WORK + '/feedback/getfeedbackbyid'
+export const GET_FEEDBACK_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackformanager'
+export const GET_FEEDBACK_FOR_HANDLER = FRAME_WORK + '/feedback/getfeedbackforhandler'
+export const GET_FEEDBACK_FOR_CREATOR = FRAME_WORK + '/feedback/getfeedbackforcreator'
+export const ADD_FEEDBACK = FRAME_WORK + '/feedback/addfeedback'
+export const UPDATE_FEEDBACK = FRAME_WORK + '/feedback/updatefeedback'
+export const GET_FEEDBACK_MANAGER = FRAME_WORK + '/feedback/getfeedbackmanager'
+export const GET_FEEDBACK_MAINTAINER = FRAME_WORK + '/feedback/getfeedbackmaintainer'
+export const CANCEL_FEEDBACK = FRAME_WORK + '/feedback/cancel'
+export const CLOSE_FEEDBACK = FRAME_WORK + '/feedback/close'
+export const ASSIGN_FEEDBACK = FRAME_WORK + '/feedback/assign'
+export const UPDATE_FEEDBACK_PROGRESS = FRAME_WORK + '/feedback/updateprogress'
+export const GET_FEEDBACK_COUNT_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackcountformanager'
+export const GET_FEEDBACK_COUNT_FOR_HANDLER = FRAME_WORK + '/feedback/getfeedbackcountforhandler'
+export const CHECK_MANAGER = FRAME_WORK + '/feedback/checkmanager'
+export const CHECK_MAINTAINER = FRAME_WORK + '/feedback/checkhandler'
+
+export const ADD_EVALUATION = FRAME_WORK + '/evaluation/addevaluation'
 export const REPO_LIST = CICD + `/project/{projectId}/ubmc/getRepoUrls`;
+
