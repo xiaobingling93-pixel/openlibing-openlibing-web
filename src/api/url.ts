@@ -64,6 +64,12 @@ export const GET_REPO_USER_ROLE_LIST = FRAME_WORK + '/repo/user/query-repo-user-
 
 export const UPDATE_SYSTEM_USER = FRAME_WORK + '/manage/system/user/update-system-user';
 export const UPDATE_PRODUCT_USER = FRAME_WORK + '/manage/product/user/update-product-user';
+export const DELETE_PRODUCT_LINE_CHECK = FRAME_WORK + '/manage/product/check-delete-product-line';
+export const DELETE_PRODUCT_LINE = FRAME_WORK + '/manage/product/delete-product-line';
+export const DELETE_PRODUCT_CHECK = FRAME_WORK + '/manage/product/check-delete-product';
+export const DELETE_PRODUCT = FRAME_WORK + '/manage/product/delete-product';
+export const DELETE_PROJECT_CHECK = FRAME_WORK + '/project/check-delete-project';
+export const DELETE_PROJECT = FRAME_WORK + '/project/delete-project';
 
 export const GET_BLACK_USER = FRAME_WORK + '/manage/system/user/query-blacklist-user';
 export const ADD_BLACK_USER = FRAME_WORK + '/manage/system/user/add-blacklist-user';

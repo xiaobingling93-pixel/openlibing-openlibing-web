@@ -58,6 +58,12 @@ export const deleteProductUser: RequestFunc = (a, s) => apiClient.post(urls.DELE
 
 export const updateSystemUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_SYSTEM_USER, a, s);
 export const updateProductUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PRODUCT_USER, a, s);
+export const deleteProductLine: RequestFunc = (a, s) => apiClient.get(urls.DELETE_PRODUCT_LINE_CHECK, a, s);
+export const deleteProductLineAll: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PRODUCT_LINE, a, s);
+export const deleteProduct: RequestFunc = (a, s) => apiClient.get(urls.DELETE_PRODUCT_CHECK, a, s);
+export const deleteProductAll: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PRODUCT, a, s);
+export const deleteProject: RequestFunc = (a, s) => apiClient.get(urls.DELETE_PROJECT_CHECK, a, s);
+export const deleteProjectAll: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PROJECT, a, s);
 
 export const getSystemUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_SYSTEM_USER_ROLE_LIST, a, s);
 export const getProductUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_PRODUCT_USER_ROLE_LIST, a, s);
