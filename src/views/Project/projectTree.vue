@@ -89,7 +89,7 @@ const toggle = (node => {
                 scene: 'project',
                 projectId: node.projectId
             }
-        })
+        }, { enabledErrorMsg: false })
         projectInfo.setProjectInfo(node);
     }
 })
