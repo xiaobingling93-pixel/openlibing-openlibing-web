@@ -47,8 +47,11 @@
             >
               <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
             </el-button>
-            <!-- 暂时隐藏删除功能 -->
-            <!-- <el-button @click="deleteRow(scope.row)" :icon="Delete" link /> -->
+              <el-popconfirm title="确定要删除吗?" @confirm="deleteRow(scope.row)">
+                  <template #reference>
+                      <el-button :icon="Delete" link />
+                  </template>
+              </el-popconfirm>
           </template>
         </el-table-column>
       </el-table>

@@ -327,7 +327,6 @@ const stageList = computed(() => {
         tmp.sort((a, b) => a[0].__index - b[0].__index);
 
         item.calcJobs = tmp;
-      // item.calcJobs = item.calcJobs.concat([].concat(tmp))
     });
 
     return pipelineRunIdDetail.value?.stages?.filter(i => i.status !== 'UNSELECTED') || [];
