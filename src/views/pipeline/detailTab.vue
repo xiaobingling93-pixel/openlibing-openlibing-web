@@ -143,44 +143,59 @@
                         class="line before-line show-background"
                         :class="getClassName(stageItem.status)"
                       ></div>
-                        <div v-for="(i, iIndex) in stageItem.calcJobs"
+                        <div v-if="!stageItem.calcJobs.length"
                              style="margin: 0px 25px 6px 25px; padding: 18px 25px 6px 25px;
-                             background-color: rgba(0, 0, 0, 0.04); border-radius: 8px"
-                             :key="iIndex">
-                            <div v-for="(j, jIndex) in i"
-                                 :key="jIndex"
+                             background-color: rgba(0, 0, 0, 0.04); border-radius: 8px">
+                            <div
                                  style="margin-bottom: 12px;"
-                                class="running-job-content is-last-job"
-                                :class="getClassName(j.status)"
-                                @click="handleShowLogDrawer(j)"
+                                 class="running-job-content is-last-job"
+                                 :class="getClassName('init')"
                             >
                                 <div class="content content-circle show-time">
-                                    <i
-                                        v-if="j.status === 'COMPLETED'"
-                                        class="icon icon-right-o content-icon"
-                                        :class="getClassName(j.status)"
-                                    ></i>
-                                    <i
-                                        v-else-if="j.status === 'FAILED' || j.status === 'CANCELED'"
-                                        class="icon icon-error-o content-icon"
-                                        :class="getClassName(j.status)"
-                                    ></i>
-                                    <i
-                                        v-else-if="j.status === 'RUNNING'"
-                                        class="icon icon-running-o icon-is-loading content-icon"
-                                        :class="getClassName(j.status)"
-                                    ></i>
-                                    <span class="content-title">{{ j.name }}</span>
-                                    <span
-                                        v-if="!!convertSecondsToHMS(j.start_time, j.end_time)"
-                                        class="job-time"
-                                    >{{
-                                            convertSecondsToHMS(j.start_time, j.end_time)
-                                        }}</span
-                                    >
+                                    <span class="content-title">暂无任务</span>
                                 </div>
                             </div>
                         </div>
+                        <template v-else>
+                            <div v-for="(i, iIndex) in stageItem.calcJobs"
+                                 style="margin: 0px 25px 6px 25px; padding: 18px 25px 6px 25px;
+                             background-color: rgba(0, 0, 0, 0.04); border-radius: 8px"
+                                 :key="iIndex">
+                                <div v-for="(j, jIndex) in i"
+                                     :key="jIndex"
+                                     style="margin-bottom: 12px;"
+                                     class="running-job-content is-last-job"
+                                     :class="getClassName(j.status)"
+                                     @click="handleShowLogDrawer(j)"
+                                >
+                                    <div class="content content-circle show-time">
+                                        <i
+                                            v-if="j.status === 'COMPLETED'"
+                                            class="icon icon-right-o content-icon"
+                                            :class="getClassName(j.status)"
+                                        ></i>
+                                        <i
+                                            v-else-if="j.status === 'FAILED' || j.status === 'CANCELED'"
+                                            class="icon icon-error-o content-icon"
+                                            :class="getClassName(j.status)"
+                                        ></i>
+                                        <i
+                                            v-else-if="j.status === 'RUNNING'"
+                                            class="icon icon-running-o icon-is-loading content-icon"
+                                            :class="getClassName(j.status)"
+                                        ></i>
+                                        <span class="content-title">{{ j.name }}</span>
+                                        <span
+                                            v-if="!!convertSecondsToHMS(j.start_time, j.end_time)"
+                                            class="job-time"
+                                        >{{
+                                                convertSecondsToHMS(j.start_time, j.end_time)
+                                            }}</span
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
                       <div
                         class="line after-line show-background"
                         :class="getClassName(stageItem.status)"
