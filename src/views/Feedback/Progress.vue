@@ -4,8 +4,8 @@
     <el-form class="form" label-width="140px" v-model="formInline">
       <el-form-item label="问题类型" class="select-item">
         <el-radio-group v-model="formInline.type" :disabled="disabledForm">
-          <el-radio v-for="item in feedbackTypeList" @click="handleChanged" :key="item.value"
-                    :label="item.name" :value="item.value" border>{{ item.name }}
+          <el-radio v-for="item in feedbackTypeList" @change="handleChanged" :key="item.value"
+                    :value="item.value" border>{{ item.name }}
           </el-radio>
         </el-radio-group>
       </el-form-item>
