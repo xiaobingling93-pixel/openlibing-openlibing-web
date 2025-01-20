@@ -138,12 +138,21 @@
                 ></el-table-column>
                 <el-table-column label="文件" show-overflow-tooltip>
                   <template v-slot="scope">
-                    <div @click="handleNodeClick(scope.row)"
-                         style="display:flex;overflow:hidden; text-overflow:ellipsis;cursor:pointer">
-                      <img src="@/assets/images/management/file.png" alt=""
-                           style="width:22px;height:25px;margin-right:10px" />
-                      <span style="overflow:hidden; text-overflow:ellipsis">{{scope.row.fileName || '--' }}</span>
-                    </div>
+                    <template v-if="source === 'documentation'">
+                      <div @click="handleNodeClick(scope.row)"
+                           style="display:flex;overflow:hidden; text-overflow:ellipsis;cursor:pointer">
+                        <img src="@/assets/images/management/file.png" alt=""
+                             style="width:22px;height:25px;margin-right:10px" />
+                        <span style="overflow:hidden; text-overflow:ellipsis">{{scope.row.fileName || '--' }}</span>
+                      </div>
+                    </template>
+                    <template v-else>
+                      <div style="display:flex;overflow:hidden; text-overflow:ellipsis;cursor:pointer">
+                        <img src="@/assets/images/management/file.png" alt=""
+                             style="width:22px;height:25px;margin-right:10px" />
+                        <span style="overflow:hidden; text-overflow:ellipsis">{{scope.row.fileName || '--' }}</span>
+                      </div>
+                    </template>
                   </template>
                 </el-table-column>
                 <el-table-column label="创建时间">
@@ -350,7 +359,7 @@ let recycleBinData = reactive(
       label: '回收站',
       value: 'public',
       fileName: '回收站',
-      id: '回收站',
+      id: 'recycleBin',
       children: []
     }
   ]
@@ -361,7 +370,7 @@ let recentData = reactive(
       label: '最近浏览',
       value: 'public',
       fileName: '最近浏览',
-      id: '最近浏览',
+      id: 'recent',
       children: []
     }
   ]
@@ -372,7 +381,7 @@ let myCreateData = reactive(
       label: '我创建的',
       value: 'public',
       fileName: '我创建的',
-      id: '我创建的',
+      id: 'myCreate',
       children: []
     }
   ]
@@ -494,7 +503,11 @@ const lineClick = async (row) => {
       break
     }
     case 'recent': {
-      await queryWikiById(row.id)
+      if(row?.id === 'recent') {
+        await getSearchList('recent')
+      }else {
+        await queryWikiById(row.id)
+      }
       data = recentData
     }
   }
