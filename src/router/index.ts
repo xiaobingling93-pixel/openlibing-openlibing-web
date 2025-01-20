@@ -34,6 +34,7 @@ const Progress = () => import('../views/Feedback/Progress.vue');
 const HelpCenter = () => import('../views/HelpCenter/helpCenter.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
 const BuildEfficiency = () => import('../views/digitalOperation/buildEfficiency/buildEfficiency.vue')
+const EmailControl = () => import('../views/UserInfo/EmailControl.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -298,6 +299,11 @@ const router = createRouter({
                                     path: 'personalInfo',
                                     name: 'personalInfo',
                                     component: PersonalInfo,
+                                },
+                                {
+                                    path: 'email',
+                                    name: 'email',
+                                    component: EmailControl,
                                 }
                             ]
                         }

@@ -17,7 +17,11 @@ function goLogin(key) {
 async function getAccountList() {
     const res = await getAccountBindList();
 
-    tableData.value = res.data;
+    if (res?.data?.currentUserInfo?.[0]) {
+        res.data.currentUserInfo[0].current = true;
+    }
+
+    tableData.value = [...res?.data?.currentUserInfo, ...res?.data?.userInfos];
 }
 
 async function unbindAccount(scope) {
@@ -39,7 +43,7 @@ getAccountList();
             <el-table-column prop="createTime" label="绑定时间" width="180" />
             <el-table-column label="操作" min-width="120">
                 <template #default="scope">
-                    <el-button type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
+                    <el-button :disabled="scope.row.current" type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
                 </template>
             </el-table-column>
         </el-table>
