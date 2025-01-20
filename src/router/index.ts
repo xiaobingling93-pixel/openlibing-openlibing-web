@@ -30,6 +30,7 @@ const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
 const Policy = () => import('../views/Policy/index.vue');
 const FeedbackContent = () => import('../views/Feedback/FeedbackContent.vue');
 const Progress = () => import('../views/Feedback/Progress.vue');
+const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
 const Approve = () => import('../views/Feedback/Approve.vue');
 const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 
@@ -292,6 +293,11 @@ const router = createRouter({
                                     path: 'accountSecurity',
                                     name: 'accountSecurity',
                                     component: AccountSecurity,
+                                },
+                                {
+                                    path: 'personalInfo',
+                                    name: 'personalInfo',
+                                    component: PersonalInfo,
                                 }
                             ]
                         }

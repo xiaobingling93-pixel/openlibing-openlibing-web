@@ -21,6 +21,7 @@ export const SEND_EMAIL_CODE = USER + '/enter-identity';
 export const CHECK_EMAIL_CODE = USER + '/check-verification-code';
 export const UNBIND_ACCOUNT = USER + `/unbind-identity`;
 
+export const USER_ROLE = FRAME_WORK + '/user/get-user-role';
 export const OPERATION_ALL = FRAME_WORK + '/logging/find/moudle/operation/{logType}';
 export const OPERATION_MODULE = FRAME_WORK + '/logging/get/log/operationModule/{logType}';
 export const SEARCH_PROJECT = FRAME_WORK + '/select/get-project-by-name';
@@ -114,6 +115,7 @@ export const PIPELINE_LOGS = CICD + `/project/{projectId}/pipeline/logs`;
 export const PIPELINE_EXEC_LOGS = CICD + `/project/{projectId}/pipeline/exec-log`;
 export const PIPELINE_RUN_SUMMARY = CICD + `/project/{projectId}/pipeline/pipeline-run/summary`;
 export const PIPELINE_GROUP_TREE = CICD + `/project/{projectId}/pipeline/pipeline-group/tree`;
+export const REPO_LIST = CICD + `/project/{projectId}/ubmc/getRepoUrls`;
 
 
 export const GET_FEEDBACK_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackformanager'

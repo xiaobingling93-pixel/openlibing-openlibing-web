@@ -13,10 +13,10 @@ export const useAppStore = defineStore('app', () => {
             csrfToken: ''
         }
     });
+    const loading = ref(0);
     const needEmail = ref(false);
     const initApp = ref(false);
     const projectInfo = ref({});
-
     const addProjectStatus = ref(false); // 用于更新项目管理页面数据
 
     function setAddProjectStatus(val: boolean) {
@@ -64,10 +64,12 @@ export const useAppStore = defineStore('app', () => {
         projectInfo,
         addProjectStatus,
         appTokenInfo,
+        updateProjectStatus,
+        loading,
+
         setAddProjectStatus,
         setProjectInfo,
         initAppToken,
-        updateProjectStatus,
         setUpdateProjectStatus
     };
 });

@@ -22,6 +22,7 @@ export default defineConfig({
     }
   },
   server: {
+    host: 'localhost.beta.openlibing.com',
     proxy: {
       // '/gateway/openlibing-framework/PrTask': {
       //   target: 'http://192.168.0.88:8074',
