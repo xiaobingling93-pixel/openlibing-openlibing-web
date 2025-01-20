@@ -29,11 +29,6 @@ export default defineConfig({
       //   changeOrigin: true,
       //   rewrite: (path) => path.replace(/^\/gateway\/openlibing-framework/, ''),
       // },
-      '/local': {
-        target: 'http://192.168.0.165:8071',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/local\//, ''),
-      },
       '/gateway': {
         target: 'https://beta.openlibing.com',
         changeOrigin: true,
