@@ -13,10 +13,10 @@ export const useAppStore = defineStore('app', () => {
             csrfToken: ''
         }
     });
+    const loading = ref(0);
     const needEmail = ref(false);
     const initApp = ref(false);
     const projectInfo = ref({});
-
     const addProjectStatus = ref(false); // 用于更新项目管理页面数据
 
     function setAddProjectStatus(val: boolean) {
@@ -38,6 +38,7 @@ export const useAppStore = defineStore('app', () => {
         const res = await getOpenLibingToken();
 
         if (res?.data?.message) {
+            ElMessageBox.close();
             ElMessageBox.alert('该功能需绑定代码托管平台账号，确认是否跳转绑定？', '通知', {
                 confirmButtonText: '确认',
                 callback: action => {
@@ -63,10 +64,12 @@ export const useAppStore = defineStore('app', () => {
         projectInfo,
         addProjectStatus,
         appTokenInfo,
+        updateProjectStatus,
+        loading,
+
         setAddProjectStatus,
         setProjectInfo,
         initAppToken,
-        updateProjectStatus,
         setUpdateProjectStatus
     };
 });

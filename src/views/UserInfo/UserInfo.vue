@@ -8,10 +8,14 @@
                 >
                     <el-sub-menu index="2">
                         <template #title>
-                            <el-icon><Clock color="#333"/></el-icon>
+                            <div class="menu-img">
+                                <img :src="build" />
+                            </div>
                             <span>个人中心</span>
                         </template>
                         <el-menu-item index="accountBind">账号绑定</el-menu-item>
+                        <el-menu-item index="accountSecurity">账号安全</el-menu-item>
+                        <el-menu-item index="personalInfo">账号角色</el-menu-item>
                     </el-sub-menu>
                 </el-menu>
             </div>
@@ -26,6 +30,7 @@
 import { Clock } from '@element-plus/icons-vue';
 import { ref, onMounted, computed } from 'vue';
 import { useRoute, useRouter, RouterView } from 'vue-router';
+import build from '@/assets/images/home/build.png';
 
 const menuData = ref('');
 const router = useRouter();
@@ -52,6 +57,33 @@ function menuSelect(e) {
         .l-menu {
             height: calc(100% - 78px);
             overflow: auto;
+
+            &:deep .el-menu {
+                padding: 0 2px;
+
+                .el-menu-item {
+                    height: 40px;
+                    border-radius: 6px;
+                    margin-bottom: 1px;
+
+                    &.is-active {
+                        color: #444;
+                    }
+                }
+            }
+
+            &:deep .menu-img {
+                width: 34px;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                img {
+                    height: 50%;
+                    margin-right: 12px;
+                }
+            }
         }
 
         .dir-change {

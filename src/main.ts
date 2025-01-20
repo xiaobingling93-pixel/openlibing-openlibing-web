@@ -35,7 +35,7 @@ app.config.globalProperties.canHandle = function (auth: string) {
   const user: any = app.user;
   return user.permissions && user.permissions.includes(auth);
 }
-
+app.config.globalProperties.$t = i18n.global.t;
 app.use(i18n); // 使用 i18n
 app.use(stores);
 app.use(router);

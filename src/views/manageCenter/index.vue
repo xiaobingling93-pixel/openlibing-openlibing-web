@@ -5,9 +5,9 @@
                 <el-menu :default-active="defaultName" @select="menuSelect">
                     <el-sub-menu index="1">
                         <template #title>
-                            <el-icon>
-                                <Setting color="#333" />
-                            </el-icon>
+                            <div class="menu-img">
+                                <img :src="projectManagement" />
+                            </div>
                             <span>项目管理</span>
                         </template>
                         <el-menu-item index="productLine">产品线管理</el-menu-item>
@@ -15,7 +15,9 @@
                     </el-sub-menu>
                     <el-sub-menu index="2">
                         <template #title>
-                            <el-icon><Lock color="#333"/></el-icon>
+                            <div class="menu-img">
+                                <img :src="versionLevel" />
+                            </div>
                             <span>权限管理</span>
                         </template>
                         <el-menu-item index="userManagement">用户管理</el-menu-item>
@@ -24,7 +26,9 @@
                     </el-sub-menu>
                     <el-sub-menu index="3">
                         <template #title>
-                            <el-icon><img src="@/assets/images/management/system.png" /></el-icon>
+                            <div class="menu-img">
+                                <img :src="development" />
+                            </div>
                             <span>机机管理</span>
                         </template>
                         <el-menu-item index="machineInterface">机机接口管理</el-menu-item>
@@ -33,7 +37,9 @@
                     </el-sub-menu>
                     <el-sub-menu index="4">
                         <template #title>
-                            <el-icon><img src="@/assets/images/management/log.png" /></el-icon>
+                            <div class="menu-img">
+                                <img :src="accessInspection" />
+                            </div>
                             <span>日志管理</span>
                         </template>
                         <el-menu-item index="businessLog">业务日志</el-menu-item>
@@ -41,7 +47,9 @@
                     </el-sub-menu>
                     <el-sub-menu index="5">
                         <template #title>
-                            <el-icon><img src="@/assets/images/management/log.png" /></el-icon>
+                            <div class="menu-img">
+                                <img :src="codeRepository" />
+                            </div>
                             <span>运营运维</span>
                         </template>
                         <el-menu-item index="pv">运维看板</el-menu-item>
@@ -72,6 +80,16 @@ import {
 import { ref } from 'vue';
 import { useRoute, useRouter, RouterView } from 'vue-router';
 import Project from "@/views/Project/versionSpace.vue";
+import development from '@/assets/images/home/development.png';
+import versionLevel from '@/assets/images/home/versionLevel.png';
+import accessInspection from '@/assets/images/home/accessInspection.png';
+import projectManagement from '@/assets/images/home/projectManagement.png';
+import codeRepository from '@/assets/images/home/codeRepository.png';
+import build from '@/assets/images/home/build.png';
+import continuouslyBuilding from '@/assets/images/home/continuouslyBuilding.png';
+import operate from '@/assets/images/home/operate.png';
+import crossTesting from '@/assets/images/home/crossTesting.png';
+import communityOperations from '@/assets/images/home/communityOperations.png';
 
 const menuData = ref('');
 const router = useRouter();
@@ -106,6 +124,33 @@ function menuSelect(e) {
         .l-menu {
             height: calc(100% - 78px);
             overflow: auto;
+
+            &:deep .el-menu {
+                padding: 0 2px;
+
+                .el-menu-item {
+                    height: 40px;
+                    border-radius: 6px;
+                    margin-bottom: 1px;
+
+                    &.is-active {
+                        color: #444;
+                    }
+                }
+            }
+
+            &:deep .menu-img {
+                width: 34px;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                img {
+                    height: 50%;
+                    margin-right: 12px;
+                }
+            }
         }
 
         .dir-change {
