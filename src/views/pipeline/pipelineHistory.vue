@@ -362,6 +362,10 @@ watch(
 );
 
 onMounted(() => {});
+
+defineExpose({
+  searchTable,
+});
 </script>
 
 <style lang="less" scoped>
