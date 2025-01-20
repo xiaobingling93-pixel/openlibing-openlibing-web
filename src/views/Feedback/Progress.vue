@@ -143,9 +143,9 @@ import { cancelFeedBack, closeFeedBack, getFeedBackById, getFeedBackForCreator, 
 import { ElMessage } from 'element-plus';
 
 const feedbackTypeList = [
-  { value: 'newDemand', name: '新需求' },
-  { value: 'problemRepair', name: '问题修复' },
-  { value: 'counsel', name: '咨询类' },
+  { value: '新需求', name: '新需求' },
+  { value: '问题修复', name: '问题修复' },
+  { value: '咨询类', name: '咨询类' },
 ];
 const serviceList = [
   { name: '项目管理' },
@@ -291,12 +291,12 @@ const repealRecord = (row) => {
       id: row.id,
     }
   }).then(res => {
-    const { code, data, msg } = res;
+    const { code, msg } = res;
     if (code === 200) {
       ElMessage.success('撤销提单成功');
       getBill()
     } else {
-      ElMessage.success('撤销提单失败');
+      ElMessage.success(msg || '撤销提单失败');
     }
   });
 
@@ -307,12 +307,12 @@ const delRecord = (row) => {
       id: row.id,
     },
   }).then(res => {
-    const { code, data, msg } = res;
+    const { code, msg } = res;
     if (code === 200) {
       ElMessage.success('关闭提单成功');
       getBill()
     } else {
-      ElMessage.success('关闭提单失败');
+      ElMessage.success(msg || '关闭提单失败');
     }
   });
 };
