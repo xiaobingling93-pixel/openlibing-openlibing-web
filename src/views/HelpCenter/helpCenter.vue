@@ -429,9 +429,7 @@ onMounted(async () => {
   await getFileTree()
   let id = route.query.id || (treeData.value[0] && treeData.value[0].id) || 0
   formatNode(treeData.value, Number(id))
-  if(id !== 0){
-    handleNodeClick(currentReadInfo.value)
-  }
+  handleNodeClick(currentReadInfo)
   defaultExpanded.value.push(currentReadInfo.value.parentId)
   treeData.value.forEach(item => {
     defaultExpanded.value.push(item.id)
@@ -781,17 +779,18 @@ function handleNodeClick(data) {
   source.value = 'documentation'
   if (data && data.id) {
     formatNode(treeData.value, data.id)
-  }
-  // 最近访问缓存
-  browseHelpCenterHistory(
-    {},
-    {
-      restfulParams: {
-        wikiId: data.id,
+    // 最近访问缓存
+    browseHelpCenterHistory(
+      {},
+      {
+        restfulParams: {
+          wikiId: data.id,
+        },
       },
-    },
-  )
-  getTocs()
+    )
+    getTocs()
+  }
+
 }
 
 // 获取右侧导航
