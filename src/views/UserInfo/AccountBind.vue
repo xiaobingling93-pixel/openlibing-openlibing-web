@@ -6,6 +6,8 @@ const tableData = ref([]);
 const loginUrl = ref({
     gitee: '/gateway/platform/account/bind/gitee',
     gitlib: '/gateway/platform/account/bind/gitcode',
+    uniportal: '/gateway/platform/account/bind/uniportal',
+    ubmc: '/gateway/platform/account/bind/openubmc',
 });
 
 function goLogin(key) {
@@ -56,6 +58,16 @@ getAccountList();
                 <img src="@/assets/img/login/gitlib-active.png" alt=""/>
                 <br />
                 <span>gitcode</span>
+            </div>
+            <div @click="goLogin('uniportal')">
+                <img src="@/assets/img/login/uniport_active.png" alt=""/>
+                <br />
+                <span>uniportal</span>
+            </div>
+            <div @click="goLogin('ubmc')">
+                <img src="@/assets/img/login/u_active.png" alt=""/>
+                <br />
+                <span>openubmc</span>
             </div>
         </div>
     </div>
