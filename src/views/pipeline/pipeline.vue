@@ -207,6 +207,8 @@
       ref="pipelineDetailRef"
       :pipelineRowDetailData="pipelineRowDetailData"
       @returnPipeline="returnPipeline"
+      @emitExecute="executeDetail"
+      @emitStop="stopDetail"
     ></pipelineDetail>
     <el-drawer v-model="showDrawer" size="600px" destroy-on-close @close="closeDrawer">
       <template #header>
@@ -373,6 +375,8 @@ const extractRepoName = (url = '') => {
   return match ? match[1] : '';
 };
 
+const detailExecute = ref(false)
+
 const pipelineTableRef = ref(null);
 const pipelineTableColumn = ref([
   {
@@ -504,6 +508,7 @@ const showPipelineDetail = row => {
 
 const returnPipeline = () => {
   showDetail.value = false;
+  handleSizeChange(10)
 };
 
 const showDrawer = ref(false);
@@ -557,11 +562,11 @@ const pipelineDetailData = ref({}); // 流水线详情
 const drawerLoading = ref(false);
 
 // 执行流水线
-const executePipeline = rowData => {
+const executePipeline = async rowData => {
   showDrawer.value = true;
   drawerLoading.value = true;
 
-  getPipelineDetailAxios(
+  await getPipelineDetailAxios(
     {},
     {
       restfulParams: {
@@ -587,6 +592,19 @@ const executePipeline = rowData => {
       drawerLoading.value = false;
     });
 };
+
+const executeDetail = async (val) => {
+   await executePipeline({ pipeline_id: val })
+   detailExecute.value = true
+}
+
+const refreshDetail = () => {
+  if(pipelineDetailRef.value.activeName !== 'history') {
+    pipelineDetailRef.value.activeName = 'history';
+  } else {
+    pipelineDetailRef.value.refreshList()
+  }
+}
 
 const addIp = index => {
   const tmp = {
@@ -643,6 +661,10 @@ const confirmClick = async () => {
     if (res.code === 200) {
       closeDrawer();
       getPipelineListData();
+      if(detailExecute.value){
+        refreshDetail()
+      }
+      detailExecute.value = false
     } else {
       ElMessage.error(res.msg || '未知错误');
     }
@@ -653,8 +675,14 @@ const cancelClick = () => {
   closeDrawer();
 };
 
-const stopPipeline = row => {
-  postPipelineStop(
+
+const stopDetail =  async detail => {
+  await  stopPipeline(detail)
+  refreshDetail()
+}
+
+const stopPipeline =  async (row) => {
+  await  postPipelineStop(
     {
       params: {
         pipelineId: row.pipeline_id,

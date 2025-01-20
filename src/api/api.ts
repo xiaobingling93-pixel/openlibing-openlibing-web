@@ -110,6 +110,7 @@ export const getPipelineGroupTreeAxios: RequestFunc = (a, s) => apiClient.get(ur
 export const checkPrivacyPolicy: RequestFunc = (a, s) => apiClient.post(urls.CHECK_PRIVACY_POLICY, a, s);
 export const deleteUserInfo: RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_INFO, a, s);
 export const cancelSigningUserInfo: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_SIGNING_USER_INFO, a, s);
+export const pipelineRetry: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RETRY, a, s);
 export const queryHelpCenterFile: RequestFunc = (a, s) => apiClient.get(urls.HELPCENTER_QUERY_FILE, a, s);
 export const addHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HELPCENTER_ADD_FILE, a, s);
 export const deleteHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HELPCENTER_DELETE_FILE, a, s);
