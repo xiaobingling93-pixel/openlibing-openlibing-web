@@ -30,9 +30,12 @@ const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
 const Policy = () => import('../views/Policy/index.vue');
 const FeedbackContent = () => import('../views/Feedback/FeedbackContent.vue');
 const Progress = () => import('../views/Feedback/Progress.vue');
+const Approve = () => import('../views/Feedback/Approve.vue');
+const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
 const Approve = () => import('../views/Feedback/Approve.vue');
 const MyOrder = () => import('../views/Feedback/MyOrder.vue')
+
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),

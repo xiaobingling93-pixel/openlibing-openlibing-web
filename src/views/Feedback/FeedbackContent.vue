@@ -112,7 +112,7 @@ onMounted(() => {
 })
 
 const init = () => {
-    getFeedBackManager({params: { userId: '44e7063ade664a76b1eb107d331f79b3'}}).then(res => {
+    getFeedBackManager().then(res => {
         if(res.code === 200){
             supportList.value = res.data
         }
@@ -174,7 +174,7 @@ const submit = () => {
 }
 
 const applyBill = (data) => {
-    addFeedBack({ data ,params: { userId: '44e7063ade664a76b1eb107d331f79b3'}})
+    addFeedBack({ data })
         .then((res) => {
             if (res.code === 200) {
                 ElMessage({
@@ -191,6 +191,7 @@ const applyBill = (data) => {
 }
 
 const updateBill = (data) => {
+    data.id = props.row.id
     updateFeedBack(
         { data }
     ).then((res) => {

@@ -6,17 +6,18 @@
                 <p>反馈</p>
             </div>
             <template v-if="extend">
-                <div @click="go('approve')" class="feedback-progress" :class="{ active: active === 'approve' }">
+                <div v-if="isManager" @click="go('approve')" class="feedback-progress" :class="{ active: active === 'approve' }">
                     <el-icon :size="25">
                         <Stamp />
                     </el-icon>
+                    <p v-if="alarmManager > 0" class="alarm">{{ alarmManager }}</p>
                     <p>审核</p>
                 </div>
-                <div @click="go('myorder')" class="feedback-progress" :class="{ active: active === 'myorder' }">
+                <div  v-if="isMaintainer" @click="go('myorder')" class="feedback-progress" :class="{ active: active === 'myorder' }">
                     <el-icon :size="25">
                         <Dish />
                     </el-icon>
-                    <p class="alarm">10</p>
+                    <p v-if="alarmMaintainer > 0" class="alarm">{{ alarmMaintainer }}</p>
                     <p>处理</p>
                 </div>
                 <div @click="go('progress')" class="feedback-progress" :class="{ active: active === 'progress' }">
@@ -63,8 +64,8 @@
                                 </el-input>
                             </div>
                             <div class="anonymous">
-                                <el-checkbox v-model="evaluateForm.anonymous" :true-value="1"
-                                    :false-value="0">{{ $t('feedBack.anonymous') }}</el-checkbox>
+                                <el-checkbox v-model="evaluateForm.anonymous" :true-value="1" :false-value="0">{{
+                                    $t('feedBack.anonymous') }}</el-checkbox>
                                 <p class="txt">
                                     <i class="el-icon-warning-outline"></i>
                                     {{ $t('feedBack.anonymousPh') }}
@@ -104,12 +105,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { ArrowDownBold, ArrowUpBold } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app.ts';
 import { useRouter } from 'vue-router';
 import FeedbackContent from './FeedbackContent.vue';
-import { addEvaluation } from '@/api/api';
+import { addEvaluation, getFeedBackCountForManager, getFeedBackCountForHandler,checkManager,checkMaintainer } from '@/api/api';
 import { ElMessage } from 'element-plus'
 
 const app = useAppStore();
@@ -126,6 +127,12 @@ const evaluateForm = ref({
     anonymous: 0
 });
 const active = ref('');
+
+const isManager = ref(false);
+const isMaintainer = ref(false);
+const timer = ref(null);
+const alarmManager = ref(0);
+const alarmMaintainer = ref(0);
 
 const canSubmit = computed(() => {
     return evaluateForm.value.serviceModule === '' ||
@@ -284,8 +291,48 @@ const undrag = (el) => {
 };
 
 onMounted(() => {
+    checkUser();
+    startTimer();
     getActive();
 });
+onBeforeUnmount(() => {
+    clearInterval(timer.value);
+})
+
+const checkUser = ()=>{
+    checkManager().then(res => {
+        if (res.code == 200) {
+            isManager.value = res.data;
+        }
+    })
+    checkMaintainer().then(res => {
+        if (res.code == 200) {
+            isMaintainer.value = res.data;
+        }
+    })
+}
+const getCount = () => {
+    if (isManager.value) {
+        getFeedBackCountForManager().then(res => {
+            if (res.code == 200) {
+                alarmManager.value = res.data;
+            }
+        })
+    }
+    if (isMaintainer.value) {
+        getFeedBackCountForHandler().then(res => {
+            if (res.code == 200) {
+                alarmMaintainer.value = res.data;
+            }
+        })
+    }
+}
+const startTimer = () => {
+    timer.value = setInterval(() => {
+        checkUser();
+        getCount();
+    }, 60000)
+}
 </script>
 <style lang="less" scoped>
 .feedback {

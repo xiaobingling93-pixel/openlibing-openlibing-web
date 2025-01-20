@@ -115,9 +115,8 @@ export const PIPELINE_LOGS = CICD + `/project/{projectId}/pipeline/logs`;
 export const PIPELINE_EXEC_LOGS = CICD + `/project/{projectId}/pipeline/exec-log`;
 export const PIPELINE_RUN_SUMMARY = CICD + `/project/{projectId}/pipeline/pipeline-run/summary`;
 export const PIPELINE_GROUP_TREE = CICD + `/project/{projectId}/pipeline/pipeline-group/tree`;
-export const REPO_LIST = CICD + `/project/{projectId}/ubmc/getRepoUrls`;
 
-
+export const GET_FEEDBACK_BY_ID = FRAME_WORK + '/feedback/getfeedbackbyid'
 export const GET_FEEDBACK_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackformanager'
 export const GET_FEEDBACK_FOR_HANDLER = FRAME_WORK + '/feedback/getfeedbackforhandler'
 export const GET_FEEDBACK_FOR_CREATOR = FRAME_WORK + '/feedback/getfeedbackforcreator'
@@ -127,6 +126,13 @@ export const GET_FEEDBACK_MANAGER = FRAME_WORK + '/feedback/getfeedbackmanager'
 export const GET_FEEDBACK_MAINTAINER = FRAME_WORK + '/feedback/getfeedbackmaintainer'
 export const CANCEL_FEEDBACK = FRAME_WORK + '/feedback/cancel'
 export const CLOSE_FEEDBACK = FRAME_WORK + '/feedback/close'
-export const GET_FEEDBACK_BY_ID = FRAME_WORK + '/feedback/getfeedbackbyid'
+export const ASSIGN_FEEDBACK = FRAME_WORK + '/feedback/assign'
+export const UPDATE_FEEDBACK_PROGRESS = FRAME_WORK + '/feedback/updateprogress'
+export const GET_FEEDBACK_COUNT_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackcountformanager'
+export const GET_FEEDBACK_COUNT_FOR_HANDLER = FRAME_WORK + '/feedback/getfeedbackcountforhandler'
+export const CHECK_MANAGER = FRAME_WORK + '/feedback/checkmanager'
+export const CHECK_MAINTAINER = FRAME_WORK + '/feedback/checkhandler'
 
 export const ADD_EVALUATION = FRAME_WORK + '/evaluation/addevaluation'
+export const REPO_LIST = CICD + `/project/{projectId}/ubmc/getRepoUrls`;
+

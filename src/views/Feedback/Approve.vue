@@ -6,31 +6,31 @@
             </div>
             <el-form label-width="auto" :model="issueInForm">
                 <el-form-item label="服务模块">
-                    <el-select placeholder="请选择服务模块" clearable v-model="issueInForm.serviceModule"
+                    <el-select placeholder="请选择服务模块" clearable v-model="issueInForm.serviceModule" style="width: 200px"
                         @change="getIssueList">
                         <el-option v-for="item in serviceList" :key="item.value" :label="item.name" :value="item.name">
                         </el-option>
                     </el-select>
                 </el-form-item>
                 <el-form-item label="问题类型">
-                    <el-select placeholder="请选择问题类型" clearable v-model="issueInForm.problemType" @change="getIssueList">
+                    <el-select placeholder="请选择问题类型" clearable v-model="issueInForm.problemType" @change="getIssueList"
+                        style="width: 200px">
                         <el-option v-for="item in feedbackTypeList" :key="item.value" :label="item.label"
                             :value="item.name">
                         </el-option>
                     </el-select>
                 </el-form-item>
                 <el-form-item label="任务状态">
-                    <el-select placeholder="请选择任务状态" clearable v-model="issueInForm.status" @change="getIssueList">
-                        <el-option label="待分配" :value="0"></el-option>
-                        <el-option label="进行中" :value="1"></el-option>
-                        <el-option label="待验证" :value="2"></el-option>
-                        <el-option label="已完成" :value="3"></el-option>
+                    <el-select placeholder="请选择任务状态" clearable v-model="issueInForm.status" @change="getIssueList"
+                        style="width: 200px">
+                        <el-option v-for="(item, index) in level" :label="item.value" :value="item.num"></el-option>
                     </el-select>
                 </el-form-item>
                 <el-form-item label="责任人">
-                    <el-select placeholder="请选择责任人" clearable v-model="issueInForm.handleId" @change="getIssueList">
-                        <el-option v-for="item in supportList" :key="item.id" :label="item.supportIdName"
-                            :value="item.supportId">
+                    <el-select placeholder="请选择责任人" clearable v-model="issueInForm.handlerId" @change="getIssueList"
+                        style="width: 200px">
+                        <el-option v-for="item in supportList" :key="item.userId" :label="item.userName"
+                            :value="item.userId">
                         </el-option>
                     </el-select>
                 </el-form-item>
@@ -61,9 +61,9 @@
                 </el-table-column>
                 <el-table-column label="任务状态" min-width="100">
                     <template #default="scope">
-                        <div :class="['statusResult', 'statusResult_' + scope.row.status]">
-                            {{ scope.row.status | formatStatus({ '0': '待处理', '1': '进行中', '2': '待验证', '3': '已完成' }) }}
-                        </div>
+                        <el-tag :type="statusFormat(scope.row.status).color" size="small">
+                            {{ statusFormat(scope.row.status).value }}
+                        </el-tag>
                     </template>
                 </el-table-column>
                 <el-table-column label="任务进度" min-width="100">
@@ -75,21 +75,22 @@
                 </el-table-column>
                 <el-table-column label="是否超时" min-width="100" fixed="right">
                     <template #default="scope">
-                        <div class="check-result" :class="scope.row.timeoutClass" v-if="scope.row.expectDate">
-                            <img :src="handleCheckResultIcon(row)" />
-                            <span>{{ row.isTimeOut }}</span>
-                        </div>
+                        <el-tag
+                            :type="checkTimeout(scope.row.expectDate) && (scope.row.status == 1) ? 'danger' : 'success'"
+                            size="small">
+                            {{ checkTimeout(scope.row.expectDate) && (scope.row.status == 1) ?
+                                '已超时' : '未超时' }} </el-tag>
                     </template>
                 </el-table-column>
                 <el-table-column label="操作" width="220" fixed="right">
                     <template #default="scope">
-                        <el-button @click="handleClick(scope.row)" type="text" size="small">查看详情</el-button>
+                        <el-button @click="handleClick(scope.row.id)" type="text" size="small">查看详情</el-button>
                         <el-button :disabled="scope.row.status !== 0"
                             @click="scope.row.status === 0 && closeServiceList(scope.row)" type="text"
                             size="small">关闭服务单</el-button>
-                        <el-button :disabled="scope.row.status !== 0"
+                        <!-- <el-button :disabled="scope.row.status !== 0"
                             @click="scope.row.status === 0 && handleDeleted(scope.row.id)" type="text"
-                            size="small">删除</el-button>
+                            size="small">删除</el-button> -->
                     </template>
                 </el-table-column>
             </el-table>
@@ -115,35 +116,30 @@
                                     <img src="@/majun/src/assets/images/management/createrName.png" alt="">
                                     <span class="font-color">提单人</span>
                                 </div>
-                                <div class="service-ds-cn">{{ serviceListDetails.createrName || '--' }}</div>
+                                <div class="service-ds-cn">{{ serviceListDetails.creator || '--' }}</div>
                             </div>
                             <div class="des-item">
                                 <div class="des-label">
                                     <img src="@/majun/src/assets/images/management/createDate.png" alt="">
                                     <span class="font-color">提单时间</span>
                                 </div>
-                                <div class="service-ds-cn">{{ serviceListDetails.createDate || '--' }}</div>
+                                <div class="service-ds-cn">{{ serviceListDetails.createTime || '--' }}</div>
                             </div>
                             <div class="des-item">
                                 <div class="des-label">
                                     <img src="@/majun/src/assets/images/management/contactWay.png" alt="">
                                     <span class="font-color">联系方式</span>
                                 </div>
-                                <div class="service-ds-cn">{{ serviceListDetails.contactWay || '--' }}</div>
+                                <div class="service-ds-cn">{{ serviceListDetails.contact || '--' }}</div>
                             </div>
                             <div class="des-item">
                                 <div class="des-label">
                                     <img src="@/majun/src/assets/images/management/status.png" alt="">
                                     <span class="font-color">状态</span>
                                 </div>
-                                <div class="statusResult" :class="'statusResult_' + serviceListDetails.status">
-                                    {{
-                                        serviceListDetails.status
-                                        | formatStatus({
-                                            '0': '待处理', '1': '进行中', '2': '待验证', '3': '已完成'
-                                        })
-                                    }}
-                                </div>
+                                <el-tag :type="statusFormat(serviceListDetails.status).color" size="small">
+                                    {{ statusFormat(serviceListDetails.status).value }}
+                                </el-tag>
                             </div>
                             <div class="des-item">
                                 <div class="des-label">
@@ -195,29 +191,51 @@
                                 <el-rate v-model="serviceListDetails.serviceLevel" disabled></el-rate>
                             </div>
                         </div>
-                        <template>
+                        <template v-if="serviceListDetails.status == 0 || serviceListDetails.status == 1">
                             <div class="des-item elForm">
                                 <div class="des-label">
                                     <img src="@/majun/src/assets/images/management/expectDate.png" alt="">
                                     <span class="font-color">服务单分配</span>
                                 </div>
-                                <el-form label-width="124px" :model="dutyInForm" :rules="dutyInRule" ref="dutyInForm">
-                                    <el-form-item label="开发责任人" prop="headerId">
-                                        <el-select v-model="dutyInForm.headerId" placeholder="请选择开发责任人" size="mini"
-                                            filterable>
-                                            <el-option v-for="item in supports" :key="item.id"
-                                                :label="item.supportIdName" :value="item.supportId"></el-option>
+                                <el-form label-width="124px" :model="dutyInForm" :rules="dutyInRule">
+                                    <el-form-item label="开发责任人" prop="handlerId">
+                                        <el-select v-model="dutyInForm.handlerId" placeholder="请选择开发责任人" filterable>
+                                            <el-option v-for="item in supportList" :key="item.userId"
+                                                :label="item.userName" :value="item.userId"></el-option>
                                         </el-select>
                                     </el-form-item>
                                     <el-form-item label="期望结束时间" prop="expectDate">
-                                        <el-date-picker size="mini" type="date" placeholder="请选择期望结束时间"
-                                            style="width: 100%" value-format="yyyy-MM-dd" :picker-options="handleDate"
+                                        <el-date-picker type="date" placeholder="请选择期望结束时间" style="width: 100%"
+                                            value-format="YYYY-MM-DD" format="YYYY-MM-DD"
                                             v-model="dutyInForm.expectDate">
                                         </el-date-picker>
                                     </el-form-item>
-                                    <el-button size="mini" type="primary"
+                                    <el-button type="primary"
                                         @click="assignResponsibility(serviceListDetails.id)">保存</el-button>
                                 </el-form>
+                            </div>
+                        </template>
+                        <template v-else>
+                            <div class="des-item">
+                                <div class="des-label">
+                                    <img src="@/majun/src/assets/images/management/header.png" alt="">
+                                    <span class="font-color">开发责任人</span>
+                                </div>
+                                <div class="service-ds-cn">{{ serviceListDetails.handler || '--' }}</div>
+                            </div>
+                            <div class="des-item">
+                                <div class="des-label">
+                                    <img src="@/majun/src/assets/images/management/expectDate.png" alt="">
+                                    <span class="font-color">期望结束时间</span>
+                                </div>
+                                <div class="service-ds-cn">{{ serviceListDetails.expectDate || '--' }}</div>
+                            </div>
+                            <div class="des-item">
+                                <div class="des-label">
+                                    <img src="@/majun/src/assets/images/management/expectDate.png" alt="">
+                                    <span class="font-color">实际完成时间</span>
+                                </div>
+                                <div class="service-ds-cn">{{ serviceListDetails.endDate || '--' }}</div>
                             </div>
                         </template>
                     </div>
@@ -227,20 +245,58 @@
     </div>
 </template>
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import Empty from '@/components/Empty.vue';
-const supportList = ref([{ supportIdName: "chentao194", supportId: "100005" }, { supportIdName: "zhaoyanzhen6", supportId: "100012" }, { supportIdName: "李斯腾", supportId: "44e7063ade664a76b1eb107d331f79b3" }])
+import { getFeedBackMaintainer, getFeedBackForManager, getFeedBackById, assignFeedBack, closeFeedBack } from '@/api/api';
+import { handleContent } from '@/utils/until'
+import { ElMessage } from 'element-plus'
+const supportList = ref([])
 const serviceList = ref([{ name: "项目管理" }, { name: "版本级检查" }, { name: "门禁检查" }, { name: "规则集" }, { name: "检测中心" }, { name: "代码仓管理" }, { name: "流水线" }, { name: "合法合规" }])
 const feedbackTypeList = ref([{ name: "新需求", value: "新需求" }, { name: "问题修复", value: "问题修复" }, { name: "优化建议", value: "优化建议" }])
 const issueInForm = reactive({
     serviceModule: '',
     problemType: '',
     status: '',
-    handleId: '',
+    handlerId: '',
     pageNum: 1,
     pageSize: 10
 })
+const level = [
+    {
+        num: -1,
+        value: '已撤销',
+        color: 'info',
+    },
+    {
+        num: 0,
+        value: '待受理',
+        color: 'danger',
+    },
+    {
+        num: 1,
+        value: '处理中',
+        color: 'primary',
+    },
+    {
+        num: 2,
+        value: '待验证',
+        color: 'warning',
+    },
+    {
+        num: 3,
+        value: '已关闭',
+        color: 'success',
+    },
+];
 
+onMounted(() => {
+    getFeedBackMaintainer().then(res => {
+        if (res.code == 200) {
+            supportList.value = res.data
+        }
+    })
+    getIssueList()
+})
 // 表格数据
 const issueList = ref([])
 
@@ -253,15 +309,28 @@ const isOpenDrawer = ref(false)
 // 服务单详情
 const serviceListDetails = ref({})
 
+const checkTimeout = (expectDate) => {
+    // 将 expectDate 转换为 Date 对象
+    const expectedDateObj = new Date(expectDate);
+
+    // 获取当前日期
+    const currentDateObj = new Date();
+
+    // 清除当前日期的时间部分，只保留日期部分
+    currentDateObj.setHours(0, 0, 0, 0);
+
+    // 比较两个日期
+    return expectedDateObj <= currentDateObj;
+}
 // 分配责任人表单数据
 const dutyInForm = reactive({
-    headerId: '',
+    handlerId: '',
     expectDate: ''
 })
 
 // 分配责任人表单规则
 const dutyInRule = reactive({
-    headerId: [
+    handlerId: [
         { required: true, message: '请选择开发责任人', trigger: 'change' }
     ],
     expectDate: [
@@ -271,11 +340,29 @@ const dutyInRule = reactive({
 
 // 获取问题列表
 const getIssueList = () => {
-    // 发起请求获取问题列表数据
-    // 假设请求成功后返回的数据格式为 { list: [], total: 0 }
-    const res = { list: [], total: 0 } // 模拟请求返回的数据
-    issueList.value = res.list
-    total.value = res.total
+    let postData = {
+        serviceModule: issueInForm.serviceModule,
+        problemType: issueInForm.problemType,
+        status: issueInForm.status,
+        handlerId: issueInForm.handlerId,
+
+    }
+    getFeedBackForManager({
+        data: postData, params: {
+            pageNum: issueInForm.pageNum,
+            pageSize: issueInForm.pageSize
+        }
+    }).then(res => {
+        if (res.code == 200) {
+            issueList.value = res.data.feedBackData
+            total.value = res.data.count
+        }
+    })
+}
+
+const handleBillDes = (des) => {
+    const filterHtml = handleContent(des)
+    return filterHtml
 }
 
 // 处理分页每页显示条数变化
@@ -296,16 +383,22 @@ const handleClose = () => {
 }
 
 // 点击查看详情
-const handleClick = (row) => {
-    // 获取服务单详情数据
-    // 假设请求成功后返回的数据格式为 { ... }
-    const res = {} // 模拟请求返回的数据
-    serviceListDetails.value = res
-    isOpenDrawer.value = true
+const handleClick = (id) => {
+    getFeedBackById({ params: { id: id } }).then(res => {
+        if (res.code == 200) {
+            serviceListDetails.value = res.data
+            isOpenDrawer.value = true
+        }
+    })
 }
 
 // 关闭服务单
 const closeServiceList = (row) => {
+    closeFeedBack({ data: { id: row.id } }).then(res => {
+        if (res.code == 200) {
+            ElMessage.success('关闭成功')
+        }
+    })
     // 发起请求关闭服务单
     // 请求成功后重新获取问题列表
     getIssueList()
@@ -320,6 +413,11 @@ const handleDeleted = (id) => {
 
 // 分配责任人
 const assignResponsibility = (id) => {
+    assignFeedBack({ data: { id: id, handlerId: dutyInForm.handlerId, expectDate: dutyInForm.expectDate } }).then(res => {
+        if (res.code == 200) {
+            ElMessage.success('分配成功')
+        }
+    })
     // 发起请求分配责任人
     // 请求成功后重新获取问题列表并关闭抽屉
     getIssueList()
@@ -327,10 +425,13 @@ const assignResponsibility = (id) => {
 }
 
 // 格式化任务状态
-const formatStatus = (status, statusMap) => {
-    return statusMap[status]
+const statusFormat = (num) => {
+    let data = level.find(item => item.num === num);
+    return {
+        value: data ? data.value : '--',
+        color: data ? data.color : 'black',
+    };
 }
-
 // 处理图片放大
 const enlargeImages = (event) => {
     // 实现图片放大的逻辑
@@ -342,10 +443,7 @@ const handleCheckResultIcon = (row) => {
     return ''
 }
 
-// 日期选择器的选项
-const handleDate = {
-    // 可以在这里定义日期选择器的相关选项，如 disabledDate 等
-}
+
 </script>
 <style lang="less" scoped>
 .issue {
@@ -364,7 +462,6 @@ const handleDate = {
 
             .el-form-item {
                 margin: 0 20px 16px;
-                width: 200px;
 
                 &:first-child {
                     margin-left: 0;
@@ -398,32 +495,6 @@ const handleDate = {
             &.overtime {
                 color: #EF124B;
             }
-        }
-    }
-
-    .statusResult {
-        padding: 2px 7px;
-        font-size: 14px;
-        border-radius: 11px;
-
-        &.statusResult_0 {
-            background-color: rgba(255, 201, 54, 0.1);
-            color: #FFC936;
-        }
-
-        &.statusResult_1 {
-            background-color: rgba(0, 156, 255, 0.1);
-            color: #009CFF;
-        }
-
-        &.statusResult_2 {
-            background-color: rgba(215, 166, 218, 0.1);
-            color: #D7A6DA;
-        }
-
-        &.statusResult_3 {
-            background-color: rgba(26, 183, 103, 0.1);
-            color: #1AB767;
         }
     }
 
@@ -560,6 +631,7 @@ const handleDate = {
 
                         :deep(.el-form-item__content) {
                             line-height: 36px;
+                            width: 180px;
 
                             .el-input__inner {
                                 background-color: #ffffff;

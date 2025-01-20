@@ -108,9 +108,10 @@ export const getRegion: RequestFunc = (a, s) => apiClient.get(urls.GET_REGION, a
 export const getPipelineRunSummaryAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_SUMMARY, a, s);
 export const getPipelineGroupTreeAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_GROUP_TREE, a, s);
 export const checkPrivacyPolicy: RequestFunc = (a, s) => apiClient.post(urls.CHECK_PRIVACY_POLICY, a, s);
-export const deleteUserInfo:    RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_INFO, a, s);
+export const deleteUserInfo: RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_INFO, a, s);
 export const cancelSigningUserInfo: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_SIGNING_USER_INFO, a, s);
 
+export const getFeedBackById: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_BY_ID, a, s);
 export const getFeedBackForManager: RequestFunc = (a, s) => apiClient.post(urls.GET_FEEDBACK_FOR_MANAGER, a, s);
 export const getFeedBackForHandler: RequestFunc = (a, s) => apiClient.post(urls.GET_FEEDBACK_FOR_HANDLER, a, s);
 export const getFeedBackForCreator: RequestFunc = (a, s) => apiClient.post(urls.GET_FEEDBACK_FOR_CREATOR, a, s);
@@ -120,6 +121,11 @@ export const getFeedBackManager: RequestFunc = (a, s) => apiClient.get(urls.GET_
 export const getFeedBackMaintainer: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_MAINTAINER, a, s);
 export const cancelFeedBack: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_FEEDBACK, a, s);
 export const closeFeedBack: RequestFunc = (a, s) => apiClient.post(urls.CLOSE_FEEDBACK, a, s);
-export const getFeedBackById: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_BY_ID, a, s); 
+export const assignFeedBack: RequestFunc = (a, s) => apiClient.post(urls.ASSIGN_FEEDBACK, a, s);
+export const updateFeedBackProgress: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_FEEDBACK_PROGRESS, a, s);
+export const getFeedBackCountForManager: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_COUNT_FOR_MANAGER, a, s);
+export const getFeedBackCountForHandler: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_COUNT_FOR_HANDLER, a, s);
+export const checkManager: RequestFunc = (a, s) => apiClient.get(urls.CHECK_MANAGER, a, s);
+export const checkMaintainer: RequestFunc = (a, s) => apiClient.get(urls.CHECK_MAINTAINER, a, s);
 
 export const addEvaluation: RequestFunc = (a, s) => apiClient.post(urls.ADD_EVALUATION, a, s);
