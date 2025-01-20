@@ -33,8 +33,6 @@ const Progress = () => import('../views/Feedback/Progress.vue');
 const Approve = () => import('../views/Feedback/Approve.vue');
 const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
-const Approve = () => import('../views/Feedback/Approve.vue');
-const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 
 
 const router = createRouter({
