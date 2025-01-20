@@ -45,11 +45,16 @@
                 convertSecondsToHMS(
                 currentPipelineRunDetail?.start_time,
                 currentPipelineRunDetail?.end_time,
-                )
-                }}</span>
-              <el-divider direction="vertical" />
-            </div>
+              )
+            }}</span>
+            <el-divider direction="vertical" />
           </div>
+          <div class="subTitle-item">
+            <span>参数：</span>
+            <a class="show-param" @click="showParams">查看详情</a>
+            <el-divider direction="vertical" />
+          </div>
+        </div>
         </div>
         <div class="header-right">
           <el-button v-if="activeName === 'detail' && (currentPipelineRunDetail?.status === 'FAILED' || currentPipelineRunDetail?.status === 'CANCELED')" @click="reExecute">重试</el-button>
@@ -69,12 +74,54 @@
           @showPipelineRunDetail="showPipelineRunDetail"></pipelineHistory>
       </el-main>
     </el-container>
+    <el-dialog
+      title="参数列表"
+      v-model="showDialog"
+      destroy-on-close
+      append-to-body
+      :before-close="beforeCloseDialog"
+      width="800">
+      <div>
+        <el-tabs v-model="activeParamName" type="card" class="pipeline-tab">
+          <el-tab-pane name="define" label="自定义参数"> </el-tab-pane>
+          <el-tab-pane name="system" label="系统预定参数"></el-tab-pane>
+          <el-tab-pane name="common" label="通用参数组"></el-tab-pane>
+        </el-tabs>
+        <el-table
+          ref="paramTable"
+          :data="paramData[activeParamName]"
+          stripe
+          style="width: 100%"
+          :header-cell-style="{
+            background: '#eff3f8',
+            height: '48px',
+          }"
+          :row-style="{
+            height: '48px',
+            borderColor: '#DFE1E6',
+          }"
+          height="450px"
+          >
+          <template #empty>
+            <Empty />
+          </template>
+
+          <el-table-column label="名称" prop="name" show-overflow-tooltip />
+          <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
+          <el-table-column label="值" prop="value" show-overflow-tooltip />
+          <el-table-column label="描述" prop="description" show-overflow-tooltip />
+        </el-table>
+      </div>
+      <template #footer>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, toRefs, onMounted} from 'vue';
+import { ref, toRefs, onMounted, reactive } from 'vue';
 import { Back } from '@element-plus/icons-vue';
+import Empty from '@/components/Empty.vue';
 import detailTab from './detailTab.vue';
 import pipelineHistory from './pipelineHistory.vue';
 import dayjs from 'dayjs';
@@ -90,6 +137,12 @@ const currentPipelineId = ref(pipelineRowDetailData.value.pipeline_id);
 const currentPipelineRunId = ref(pipelineRowDetailData.value.latest_run.pipeline_run_id);
 const currentPipelineRunDetail = ref(pipelineRowDetailData.value.latest_run);
 const pipelineHistoryRef = ref()
+const paramData = reactive({
+  define: [],
+  system: [],
+  common: []
+})
+const activeParamName = ref('define')
 
 const returnPipeline = () => {
   emits('returnPipeline');
@@ -186,6 +239,35 @@ const showPipelineRunDetail = data => {
 
 const activeName = ref('detail');
 
+const showDialog = ref(false)
+
+const showParams = async () => {
+  activeParamName.value = 'define'
+  await getPipelineVars(
+    {
+      params: {
+        pipelineId: currentPipelineId.value,
+        pipelineRunId: currentPipelineRunId.value,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const {code ,data, msg} = res
+    if(code === 200){
+      paramData.common = data.common || []
+      paramData.define = data.define || []
+      paramData.system = data.system || []
+    }else {
+      ElMessage({ message: msg || '获取流水线参数信息失败', type: 'error' })
+    }
+  })
+  showDialog.value = true
+}
+
 defineExpose({
   activeName,
   refreshList,
@@ -254,6 +336,10 @@ onMounted(() => {});
         height: 12px;
         margin: 0 5px;
         vertical-align: middle;
+      }
+      .show-param {
+        color: #526ecc;
+        cursor: pointer;
       }
     }
   }
