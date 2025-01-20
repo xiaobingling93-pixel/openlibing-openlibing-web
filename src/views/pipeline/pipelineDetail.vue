@@ -126,7 +126,7 @@ import detailTab from './detailTab.vue';
 import pipelineHistory from './pipelineHistory.vue';
 import dayjs from 'dayjs';
 import { useAppStore } from '@/stores/app';
-import { pipelineRetry } from '@/api/api';
+import { getPipelineVars, pipelineRetry } from '@/api/api';
 
 const app = useAppStore();
 const props = defineProps(['pipelineRowDetailData']);
