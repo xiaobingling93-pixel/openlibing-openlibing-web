@@ -145,9 +145,9 @@ async function deleteRow(row) {
         await deleteProductLineAll({ params: { productlineId: currentDeleteItem.value.productlineId } });
 
         await getProductLineData(true);
+        window.location.reload();
     }
 
-    window.location.reload();
 }
 
 async function confirmDelete() {

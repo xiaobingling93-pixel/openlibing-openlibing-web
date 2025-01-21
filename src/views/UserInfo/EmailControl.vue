@@ -1,107 +1,157 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { unbindAccountPlatform, getUserEmail } from '@/api/api';
+import { ref, computed } from 'vue';
+import { getUserEmail, getEmailCode, updateEmail, unbindEmail } from '@/api/api';
+import {
+    Edit,
+    CloseBold,
+    WarnTriangleFilled,
+    Message,
+    Paperclip
+} from '@element-plus/icons-vue';
 
-const tableData = ref([]);
-const loginUrl = ref({
-    gitee: '/gateway/platform/account/bind/gitee',
-    gitlib: '/gateway/platform/account/bind/gitcode',
-    uniportal: '/gateway/platform/account/bind/uniportal',
-    ubmc: '/gateway/platform/account/bind/openubmc',
+const codeText = ref('发送验证码');
+const email = ref('');
+const emailForm = ref({
+    email: '',
+    code: ''
 });
-
-function goLogin(key) {
-    window.location.href = loginUrl.value[key];
-}
+const emailFormRef = ref(null);
+const showConfirm = ref(false);
+const codeButtonDisabled = computed(() => codeText.value !== '发送验证码' || !emailForm.value.email);
+let time = 60;
+let codeTimer = null;
 
 async function getEmail() {
     const res = await getUserEmail();
 
-    if (res?.data?.currentUserInfo?.[0]) {
-        res.data.currentUserInfo[0].current = true;
-    }
-
-    tableData.value = [...res?.data?.currentUserInfo, ...res?.data?.userInfos];
+    email.value = res?.data;
 }
 
-async function unbindAccount(scope) {
-    const platform = scope.row.accountPlatform;
-    await unbindAccountPlatform({ params: { platform } })
+async function confirmEmail() {
+    await emailFormRef.value.validate();
+
+    await updateEmail({
+        params: {
+            verificationCode: emailForm.value.code
+        }
+    });
+
+    emailForm.value.email = '';
+    emailForm.value.code = '';
+    showConfirm.value = false;
 
     getEmail();
+}
+
+async function unbindCurrentEmail() {
+    await unbindEmail();
+
+    window.location.reload();
+}
+
+function beginTimer() {
+    getEmailCode({
+        data: {
+            email: emailForm.value.email
+        }
+    });
+
+    codeText.value = 60 + '';
+    time = 60;
+
+    clearInterval(codeTimer);
+
+    codeTimer = setInterval(() => {
+        if (time <= 0) {
+            clearInterval(codeTimer);
+
+            codeText.value = '发送验证码';
+            time = 60;
+        } else {
+            time -= 1;
+
+            codeText.value = time + '';
+        }
+    }, 1000);
 }
 
 getEmail();
 </script>
 
 <template>
-    <div class="account-bind">
-        <el-table stripe border :data="tableData" style="width: 100%">
-            <el-table-column type="index" label="序号" width="80" />
-            <el-table-column prop="accountName" label="绑定账号信息" width="180" />
-            <el-table-column prop="accountPlatform" label="详情" width="150" />
-            <el-table-column prop="createTime" label="绑定时间" width="180" />
-            <el-table-column label="操作" min-width="120">
-                <template #default="scope">
-                    <el-button :disabled="scope.row.current" type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
-                </template>
-            </el-table-column>
-        </el-table>
-
-        <h4>
-            你还可以绑定以下第三方账号
-        </h4>
-
-        <div class="account-list">
-            <div @click="goLogin('gitee')">
-                <img src="@/assets/img/login/gitee-active.png" alt=""/>
-                <br />
-                <span>gitee</span>
-            </div>
-            <div @click="goLogin('gitlib')">
-                <img src="@/assets/img/login/gitlib-active.png" alt=""/>
-                <br />
-                <span>gitcode</span>
-            </div>
-            <div @click="goLogin('uniportal')">
-                <img src="@/assets/img/login/uniport_active.png" alt=""/>
-                <br />
-                <span>uniportal</span>
-            </div>
-            <div @click="goLogin('ubmc')">
-                <img src="@/assets/img/login/u_active.png" alt=""/>
-                <br />
-                <span>openubmc</span>
+    <div class="email-bind">
+        <div class="email-c">
+            <div class="e-t">{{ email || '--'}}</div>
+            <div class="e-c">
+                <el-link @click="showConfirm = true" style="margin-right: 16px" :underline="false" type="primary">
+                    <el-icon style="margin-right: 3px"><Edit /></el-icon>
+                    修改
+                </el-link>
+                <el-popconfirm width="200" @confirm="unbindCurrentEmail" title="确定要解除绑定吗?">
+                    <template #reference>
+                        <el-link :underline="false" type="danger">
+                            <el-icon style="margin-right: 3px"><CloseBold /></el-icon>
+                            解除绑定
+                        </el-link>
+                    </template>
+                </el-popconfirm>
             </div>
         </div>
+
+        <el-dialog v-model="showConfirm" title="修改邮箱" width="374">
+            <el-form :model="emailForm" ref="emailFormRef">
+                <div style="padding-top: 10px">
+                    <el-form-item required prop="email">
+                        <el-input size="large" v-model="emailForm.email" style="width: 342px;" placeholder="请输入邮箱"
+                                  :prefix-icon="Message" />
+                        <template #error>
+                            <span style="color: red; font-size: 12px">请输入邮箱</span>
+                        </template>
+                    </el-form-item>
+                </div>
+                <div>
+                    <el-form-item required prop="code">
+                        <el-input size="large" v-model="emailForm.code" style="width: 232px; padding-right: 20px"
+                                  placeholder="请输入验证码" :prefix-icon="Paperclip" />
+                        <template #error>
+                            <span style="color: red; font-size: 12px">请输入验证码</span>
+                        </template>
+
+                        <el-button type="primary" :disabled="codeButtonDisabled" plain style="width: 110px"
+                                   @click="beginTimer" size="large">{{ codeText }}</el-button>
+                    </el-form-item>
+                </div>
+            </el-form>
+            <template #footer>
+                <div style="text-align: center;">
+                    <el-button @click="showConfirm = false">取消</el-button>
+                    <el-button type="primary" @click="confirmEmail">
+                        确定
+                    </el-button>
+                </div>
+            </template>
+        </el-dialog>
     </div>
 </template>
 
 <style lang="scss" scoped>
-.account-bind {
+.email-bind {
     padding: 32px;
 
-    h4 {
-        margin: 20px 0;
-    }
-
-    .account-list {
+    .email-c {
         display: flex;
+        border-radius: 6px;
+        padding: 12px;
+        border: 1px solid #eee;
 
-        & > div {
-            text-align: center;
-            padding: 0 20px;
-            cursor: pointer;
+        .e-t {
+            border-right: 1px solid #ccc;
+            padding-right: 20px;
+        }
 
-            &:hover {
-                span {
-                    color: #5e7ce0;
-                }
-            }
-
-            img {
-                width: 30px;
-            }
+        .e-c {
+            display: flex;
+            padding-left: 20px;
         }
     }
 }
