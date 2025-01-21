@@ -3,38 +3,41 @@
     <div class="page-title">历史服务</div>
     <el-form class="form" label-width="140px" v-model="formInline">
       <el-form-item label="问题类型" class="select-item">
-        <el-radio-group v-model="formInline.type" :disabled="disabledForm">
-          <el-radio v-for="item in feedbackTypeList" @click="handleChanged" :key="item.value" :label="item.name"
-            :value="item.value" border>{{ item.name }}
-          </el-radio>
-        </el-radio-group>
+        <el-select :disabled="disabledForm" @change="handleChanged" style="width: 200px"
+                   v-model="formInline.type" placeholder="请选择问题类型" clearable>
+          <el-option v-for="(item, index) in feedbackTypeList" :key="`${item.value}/${index}`" :label="item.name"
+                     :value="item.name">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item label="服务名称" class="select-item">
         <el-select filterable :disabled="disabledForm" @change="handleChanged" style="width: 200px"
-          v-model="formInline.service" placeholder="请选择操作模块" clearable>
+                   v-model="formInline.service" placeholder="请选择操作模块" clearable>
           <el-option v-for="(item, index) in serviceList" :key="`${item.value}/${index}`" :label="item.name"
-            :value="item.name">
+                     :value="item.name">
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="评审人" class="select-item">
-        <el-select :disabled="disabledForm" @change="handleChanged" style="width: 200px" v-model="formInline.managerId"
-          placeholder="请选择" clearable>
-          <el-option v-for="item in managerList" :key="item.value" :label="item.userName" :value="item.userId">
+        <el-select :disabled="disabledForm" @change="handleChanged" style="width: 200px"
+                   v-model="formInline.managerId" placeholder="请选择" clearable>
+          <el-option v-for="item in managerList" :key="item.value" :label="item.userName"
+                     :value="item.userId">
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="状态" class="select-item">
-        <el-select filterable @change="handleChanged" style="width: 200px" v-model="formInline.status" placeholder="请选择"
-          clearable>
-          <el-option v-for="item in statusList" :key="item.label" :label="item.label" :value="item.value"></el-option>
+        <el-select filterable @change="handleChanged" style="width: 200px" v-model="formInline.status"
+                   placeholder="请选择" clearable>
+          <el-option v-for="item in statusList" :key="item.label" :label="item.label"
+                     :value="item.value"></el-option>
         </el-select>
       </el-form-item>
     </el-form>
     <div class="cve-table">
       <el-table :data="recordData" ref="recordTableRef" stripe style="width: 100%"
-        :header-cell-style="{ background: '#eff3f8', height: '48px', }"
-        :row-style="{ height: '48px', borderColor: '#DFE1E6', }" height="auto">
+                :header-cell-style="{ background: '#eff3f8', height: '48px', }"
+                :row-style="{ height: '48px', borderColor: '#DFE1E6', }" height="auto">
         <template v-slot:empty>
           <Empty />
         </template>
@@ -103,16 +106,18 @@
               <span @click="readDetail(scope.row)" style="color:#4971ff;cursor:pointer">详情</span>
               <el-tooltip effect="dark" content="修改" placement="top">
                 <img v-if="scope.row.status < 1" src="@/assets/images/feedback/editBill.png"
-                  @click="updateDetail(scope.row, 'edit')" style="height:14px;padding-left:14px;cursor:pointer"
-                  alt="" />
+                     @click="updateDetail(scope.row, 'edit')"
+                     style="height:14px;padding-left:14px;cursor:pointer" alt="" />
               </el-tooltip>
               <el-tooltip effect="dark" content="撤销提单" placement="top">
                 <img v-if="scope.row.status === 0" src="@/assets/images/feedback/revocationBill.png"
-                  @click="repealRecord(scope.row)" style="height:14px;padding-left:14px;cursor:pointer" alt="" />
+                     @click="repealRecord(scope.row)"
+                     style="height:14px;padding-left:14px;cursor:pointer" alt="" />
               </el-tooltip>
               <el-tooltip effect="dark" content="关闭提单" placement="top">
                 <img v-if="scope.row.status === 2" src="@/assets/images/feedback/closeBill.png"
-                  @click="delRecord(scope.row)" style="height:14px;padding-left:14px;cursor:pointer" alt="" />
+                     @click="delRecord(scope.row)" style="height:14px;padding-left:14px;cursor:pointer"
+                     alt="" />
               </el-tooltip>
             </div>
           </template>
@@ -121,14 +126,13 @@
     </div>
     <div class="pagination-progress">
       <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="pageNum"
-        :page-sizes="[10, 20, 50, 100]" :page-size="pageSize" :total="total" background
-        layout="total, sizes, prev, pager, next, jumper">
+                     :page-sizes="[10, 20, 50, 100]" :page-size="pageSize" :total="total" background
+                     layout="total, sizes, prev, pager, next, jumper">
       </el-pagination>
     </div>
-    <FeedBackDetail v-if="detailDialog" :detail-dialog="detailDialog" @close="detailDialog = false"
-      :current-record="detailRow"></FeedBackDetail>
+    <FeedBackDetail v-if="detailDialog" :detail-dialog="detailDialog" @close="detailDialog = false" :current-record="detailRow"></FeedBackDetail>
     <FeedbackContent v-if="contentDilog" v-model="contentDilog" @close="contentDilog = false" :optionType="contentType"
-      :row="contentRow"></FeedbackContent>
+                     :row="contentRow"></FeedbackContent>
   </div>
 </template>
 <script setup>
@@ -155,7 +159,6 @@ const serviceList = [
   { name: '合法合规' },
 ];
 const statusList = [
-  { label: '已撤销', value: '-1' },
   { label: '待分配', value: '0' },
   { label: '处理中', value: '1' },
   { label: '待验证', value: '2' },
@@ -275,7 +278,7 @@ const updateDetail = async (row, type) => {
 };
 const querySingeBill = async (row) => {
   let result;
-  const res = await getFeedBackById({ params: { id: row.id } });
+  const res = await getFeedBackById({ params: { id: row.id} });
   if (res.code === 200) {
     result = res.data;
   } else {
@@ -289,12 +292,12 @@ const repealRecord = (row) => {
       id: row.id,
     }
   }).then(res => {
-    const { code, data, msg } = res;
+    const { code, msg } = res;
     if (code === 200) {
       ElMessage.success('撤销提单成功');
       getBill()
     } else {
-      ElMessage.success('撤销提单失败');
+      ElMessage.success(msg || '撤销提单失败');
     }
   });
 
@@ -305,12 +308,12 @@ const delRecord = (row) => {
       id: row.id,
     },
   }).then(res => {
-    const { code, data, msg } = res;
+    const { code, msg } = res;
     if (code === 200) {
       ElMessage.success('关闭提单成功');
       getBill()
     } else {
-      ElMessage.success('关闭提单失败');
+      ElMessage.success(msg || '关闭提单失败');
     }
   });
 };
