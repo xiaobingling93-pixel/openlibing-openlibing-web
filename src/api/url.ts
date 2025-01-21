@@ -20,6 +20,9 @@ export const SEND_EMAIL_CODE = USER + '/enter-identity';
 export const CHECK_EMAIL_CODE = USER + '/check-verification-code';
 export const UNBIND_ACCOUNT = USER + '/unbind-identity';
 export const USER_EMAIL = USER + '/query-email-info';
+export const EMAIL_CODE = USER + '/send-update-email-code';
+export const UPDATE_EMAIL = USER + '/modify-email';
+export const UNBIND_EMAIL = USER + '/unbind-email';
 
 export const USER_ROLE = FRAME_WORK + '/user/get-user-role';
 export const OPERATION_ALL = FRAME_WORK + '/logging/find/moudle/operation/{logType}';

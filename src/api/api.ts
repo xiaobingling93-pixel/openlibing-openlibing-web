@@ -2,7 +2,6 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
-import { GET_PR_ORG } from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
@@ -19,6 +18,9 @@ export const sendUemRecord: RequestFunc = (a, s) => apiClient.post(urls.UEM_RECO
 export const getOpenLibingToken: RequestFunc = (a, s) => apiClient.get(urls.OPENLIBING_TOKEN, a, s);
 export const unbindAccountPlatform: RequestFunc = (a, s) => apiClient.get(urls.UNBIND_ACCOUNT, a, s);
 export const getUserEmail: RequestFunc = (a, s) => apiClient.get(urls.USER_EMAIL, a, s);
+export const getEmailCode: RequestFunc = (a, s) => apiClient.post(urls.EMAIL_CODE, a, s);
+export const updateEmail: RequestFunc = (a, s) => apiClient.get(urls.UPDATE_EMAIL, a, s);
+export const unbindEmail: RequestFunc = (a, s) => apiClient.get(urls.UNBIND_EMAIL, a, s);
 export const getAccountBindList: RequestFunc = (a, s) => apiClient.get(urls.BIND_ACCOUNT, a, s);
 export const getPrTask: RequestFunc = (a, s) => apiClient.post(urls.PR_TASK, a, s);
 export const sendEmailCode: RequestFunc = (a, s) => apiClient.post(urls.SEND_EMAIL_CODE, a, s);

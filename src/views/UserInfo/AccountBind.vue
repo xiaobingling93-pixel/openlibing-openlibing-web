@@ -26,7 +26,9 @@ async function getAccountList() {
 
 async function unbindAccount(scope) {
     const platform = scope.row.accountPlatform;
-    await unbindAccountPlatform({ params: { platform } })
+    const unbindAccountId = scope.row.accountId;
+
+    await unbindAccountPlatform({ params: { platform, unbindAccountId } });
 
     getAccountList();
 }
