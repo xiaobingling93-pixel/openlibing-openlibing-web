@@ -107,9 +107,23 @@ export const getPipelineExecLogsAxios: RequestFunc = (a, s) => apiClient.post(ur
 export const getRegion: RequestFunc = (a, s) => apiClient.get(urls.GET_REGION, a, s);
 export const getPipelineRunSummaryAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_SUMMARY, a, s);
 export const getPipelineGroupTreeAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_GROUP_TREE, a, s);
+export const getPipelineVars: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_QUERY_VARS, a, s);
 export const checkPrivacyPolicy: RequestFunc = (a, s) => apiClient.post(urls.CHECK_PRIVACY_POLICY, a, s);
 export const deleteUserInfo: RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_INFO, a, s);
 export const cancelSigningUserInfo: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_SIGNING_USER_INFO, a, s);
+export const pipelineRetry: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RETRY, a, s);
+export const queryHelpCenterFile: RequestFunc = (a, s) => apiClient.get(urls.HELPCENTER_QUERY_FILE, a, s);
+export const addHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HELPCENTER_ADD_FILE, a, s);
+export const deleteHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HELPCENTER_DELETE_FILE, a, s);
+export const updateHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HELPCENTER_UPDATE_FILE, a, s);
+export const sortHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_SORT_FILE, a, s);
+export const uploadHelpCenterImage: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_UPLOAD_IMAGE, a, s);
+export const updateHelpCenterParentId: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_UPDATE_PARENTID, a, s);
+export const browseHelpCenterHistory: RequestFunc = (a, s) => apiClient.get(urls.HEFPCNETER_BROWSE_HISTORY, a, s);
+export const queryHelpCenterHistory: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_QUERY_HISTORY, a, s);
+export const queryRecycleBinCreated: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_QUERY_RECYCLEBIN_CRAETED, a, s);
+export const deleteComplete: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_DELETE_COMPLETE, a, s);
+export const restoreHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_RESTORE_FILE, a, s);
 
 export const getFeedBackById: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_BY_ID, a, s);
 export const getFeedBackForManager: RequestFunc = (a, s) => apiClient.post(urls.GET_FEEDBACK_FOR_MANAGER, a, s);
@@ -127,5 +141,4 @@ export const getFeedBackCountForManager: RequestFunc = (a, s) => apiClient.get(u
 export const getFeedBackCountForHandler: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_COUNT_FOR_HANDLER, a, s);
 export const checkManager: RequestFunc = (a, s) => apiClient.get(urls.CHECK_MANAGER, a, s);
 export const checkMaintainer: RequestFunc = (a, s) => apiClient.get(urls.CHECK_MAINTAINER, a, s);
-
 export const addEvaluation: RequestFunc = (a, s) => apiClient.post(urls.ADD_EVALUATION, a, s);

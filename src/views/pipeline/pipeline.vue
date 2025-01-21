@@ -207,6 +207,8 @@
       ref="pipelineDetailRef"
       :pipelineRowDetailData="pipelineRowDetailData"
       @returnPipeline="returnPipeline"
+      @emitExecute="executeDetail"
+      @emitStop="stopDetail"
     ></pipelineDetail>
     <el-drawer v-model="showDrawer" size="600px" destroy-on-close @close="closeDrawer">
       <template #header>
@@ -256,31 +258,54 @@
                     <div class="type-column">类型</div>
                     <div class="value-column">默认值</div>
                   </div>
-                  <div>
-                    <div
-                      class="execution-content-row"
-                      v-for="(item, index) in executionParams"
-                      :key="index"
+                    <el-form
+                        ref="ruleFormRef"
+                        :model="ruleForm"
+                        label-width="auto"
                     >
-                      <el-input v-model="item.name" class="name-content-column" />
-                      <el-select v-model="item.type" disabled class="type-content-column">
-                        <el-option
-                          v-for="typeItem in executionTypeOptions"
-                          :key="typeItem.value"
-                          :label="typeItem.label"
-                          :value="typeItem.value"
-                        />
-                      </el-select>
-                      <el-input v-model="item.value" class="value-content-column" />
-                      <el-icon
-                        style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
-                        ><CirclePlus @click="addIp(index)"
-                      /></el-icon>
-                      <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
-                        ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
-                      /></el-icon>
-                    </div>
-                  </div>
+                        <div>
+                            <div
+                                class="execution-content-row"
+                                v-for="(item, index) in executionParams"
+                                :key="index"
+                            >
+                                <el-form-item :rules="itemRules"
+                                              :label="''"
+                                              style="margin: 0"
+                                              :prop="'executionParams.' + index + '.name'">
+                                    <el-input v-model="item.name" class="name-content-column" />
+                                </el-form-item>
+                                <el-select v-model="item.type" disabled class="type-content-column">
+                                    <el-option
+                                        v-for="typeItem in executionTypeOptions"
+                                        :key="typeItem.value"
+                                        :label="typeItem.label"
+                                        :value="typeItem.value"
+                                    />
+                                </el-select>
+
+                                <el-select v-if="item.name === 'repo' && isUbmc" v-model="item.value" class="value-content-column">
+                                    <el-option
+                                        v-for="typeItem in repoList"
+                                        :key="typeItem"
+                                        :label="typeItem"
+                                        :value="typeItem"
+                                    />
+                                </el-select>
+                                <el-input v-else v-model="item.value" class="value-content-column" />
+
+
+
+                                <el-icon
+                                    style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
+                                ><CirclePlus @click="addIp(index)"
+                                /></el-icon>
+                                <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
+                                ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
+                                /></el-icon>
+                            </div>
+                        </div>
+                    </el-form>
                 </div>
               </template>
             </el-collapse-item>
@@ -329,14 +354,18 @@ const isUbmc = computed(() => {
     return app.projectInfo.projectId === ubmcProjectId;
 });
 const repoList = ref([]);
+const ruleFormRef = ref(null);
+const rules = ref([]);
 
 watch(isUbmc, async () => {
     if (isUbmc.value) {
-        // const res = await getRepoList({}, {
-        //     restfulParams: {
-        //         projectId: app.projectInfo?.projectId,
-        //     },
-        // })
+        const res = await getRepoList({}, {
+            restfulParams: {
+                projectId: app.projectInfo?.projectId,
+            },
+        })
+
+        repoList.value = res?.data || [];
     }
 }, { immediate: true });
 
@@ -345,6 +374,8 @@ const extractRepoName = (url = '') => {
   const match = url.match(/\/([^/]+)\.git$/);
   return match ? match[1] : '';
 };
+
+const detailExecute = ref(false)
 
 const pipelineTableRef = ref(null);
 const pipelineTableColumn = ref([
@@ -477,6 +508,7 @@ const showPipelineDetail = row => {
 
 const returnPipeline = () => {
   showDetail.value = false;
+  handleSizeChange(10)
 };
 
 const showDrawer = ref(false);
@@ -501,6 +533,22 @@ const executionParams = ref([
     value: '',
   },
 ]);
+const ruleForm = ref({
+    executionParams
+});
+
+const itemRules = [{
+        validator: (rule, value, callback) => {
+            const len = executionParams.value.filter(i => i.name === value).length;
+
+            if (len > 1) {
+                callback(new Error('重复名称'));
+            } else {
+                callback();
+            }
+        },
+        trigger: 'change'
+    }];
 
 const executionTypeOptions = ref([
   {
@@ -514,11 +562,11 @@ const pipelineDetailData = ref({}); // 流水线详情
 const drawerLoading = ref(false);
 
 // 执行流水线
-const executePipeline = rowData => {
+const executePipeline = async rowData => {
   showDrawer.value = true;
   drawerLoading.value = true;
 
-  getPipelineDetailAxios(
+  await getPipelineDetailAxios(
     {},
     {
       restfulParams: {
@@ -545,6 +593,19 @@ const executePipeline = rowData => {
     });
 };
 
+const executeDetail = async (val) => {
+   await executePipeline({ pipeline_id: val })
+   detailExecute.value = true
+}
+
+const refreshDetail = () => {
+  if(pipelineDetailRef.value.activeName !== 'history') {
+    pipelineDetailRef.value.activeName = 'history';
+  } else {
+    pipelineDetailRef.value.refreshList()
+  }
+}
+
 const addIp = index => {
   const tmp = {
     name: '',
@@ -570,7 +631,9 @@ const closeDrawer = () => {
   ];
 };
 
-const confirmClick = () => {
+const confirmClick = async () => {
+    await ruleFormRef.value.validate();
+
   let variables = executionParams.value.map(item => {
     return {
       name: item.name,
@@ -598,6 +661,10 @@ const confirmClick = () => {
     if (res.code === 200) {
       closeDrawer();
       getPipelineListData();
+      if(detailExecute.value){
+        refreshDetail()
+      }
+      detailExecute.value = false
     } else {
       ElMessage.error(res.msg || '未知错误');
     }
@@ -608,8 +675,14 @@ const cancelClick = () => {
   closeDrawer();
 };
 
-const stopPipeline = row => {
-  postPipelineStop(
+
+const stopDetail =  async detail => {
+  await  stopPipeline(detail)
+  refreshDetail()
+}
+
+const stopPipeline =  async (row) => {
+  await  postPipelineStop(
     {
       params: {
         pipelineId: row.pipeline_id,
@@ -1027,11 +1100,11 @@ onMounted(() => {});
     border-bottom: 1px solid #dfe1e6;
 
     .name-content-column {
-      padding: 10px;
+      padding: 0px;
       flex: 3;
     }
     .type-content-column {
-      padding: 10px;
+      padding: 20px;
       flex: 2;
     }
 

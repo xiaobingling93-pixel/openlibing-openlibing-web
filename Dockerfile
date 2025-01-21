@@ -3,7 +3,11 @@ FROM swr.cn-north-4.myhuaweicloud.com/opensourceway/openeuler/nginx:1.24.0-22.03
 
 #获取openeuler基础镜像
 FROM openeuler/openeuler:22.03-lts-sp3
-
+# 使用 sed 命令修改 Yum 源文件
+RUN sed -i 's/^metalink/#metalink/' /etc/yum.repos.d/openEuler.repo && \
+    sed -i 's/^#baseurl/baseurl/' /etc/yum.repos.d/openEuler.repo && \
+    sed -i 's#repo.openeuler.org#repo.huaweicloud.com/openeuler#' /etc/yum.repos.d/openEuler.repo
+   
 ENV NGINX_CONFIG_PATH /etc/nginx/
 ENV NGINX_PID /var/run/nginx.pid
 ENV NGINX_USER nginx

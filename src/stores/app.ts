@@ -17,6 +17,12 @@ export const useAppStore = defineStore('app', () => {
     const needEmail = ref(false);
     const initApp = ref(false);
     const projectInfo = ref({});
+    const tagList = ref([])
+
+    function setTagList(val: []) {
+        tagList.value = val;
+    }
+
     const addProjectStatus = ref(false); // 用于更新项目管理页面数据
 
     function setAddProjectStatus(val: boolean) {
@@ -66,10 +72,12 @@ export const useAppStore = defineStore('app', () => {
         appTokenInfo,
         updateProjectStatus,
         loading,
+        tagList,
 
         setAddProjectStatus,
         setProjectInfo,
         initAppToken,
-        setUpdateProjectStatus
+        setUpdateProjectStatus,
+        setTagList,
     };
 });

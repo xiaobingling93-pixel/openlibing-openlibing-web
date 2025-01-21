@@ -122,12 +122,15 @@ const project = computed(() => {
   return projectInfo.projectInfo;
 });
 
+const tagsList = computed(() => {
+  return projectInfo.tagList
+})
+
 const router = useRouter();
 const route = useRoute();
 const activeMenuName = computed(() => {
   return route.name;
 });
-const tagsList = ref([]);
 const defaultTag = { name: 'versionCheck', label: '版本级检查' };
 
 const currentMenuList = computed(() => {
@@ -167,7 +170,7 @@ function handleMenuClick(tag) {
 function getTagsList() {
   const appTagsStr = sessionStorage.getItem('appTags');
   const appTags = appTagsStr ? JSON.parse(appTagsStr) : {};
-  tagsList.value = appTags.tagsList || [];
+  projectInfo.setTagList(appTags.tagsList || [])
   const currentRoute = tagsList.value.find(tag => tag.name === route.name);
   if (!currentRoute && route.name !== 'noAppsPermission') {
     tagsList.value.push({ name: route.name, label: route.meta.title });
@@ -176,7 +179,7 @@ function getTagsList() {
 
 function setTagsList() {
   if (tagsList.value.length === 0) {
-    tagsList.value = [defaultTag];
+    projectInfo.setTagList([defaultTag])
   }
   sessionStorage.setItem(
     'appTags',
@@ -202,7 +205,7 @@ function deleteTag(tag) {
 }
 
 function deleteAllTags() {
-  tagsList.value = [];
+  projectInfo.setTagList([])
   setTagsList();
   router.push({ name: defaultTag.name });
   saveMenuLastMemory(defaultTag.name);

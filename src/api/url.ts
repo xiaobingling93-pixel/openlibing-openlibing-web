@@ -4,7 +4,6 @@ const FRAME_WORK = GATEWAY + '/openlibing-framework';
 const SCA = GATEWAY + '/openlibing-sca';
 const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
 const CICD = GATEWAY + '/openlibing-cicd'
-const LOCAL = '/local'
 
 export const PV = GATEWAY + '/openlibing-framework/pv-uv/get-pv-statistics';
 export const UV = GATEWAY + '/openlibing-framework/pv-uv/get-uv-statistics';
@@ -115,7 +114,22 @@ export const PIPELINE_LOGS = CICD + `/project/{projectId}/pipeline/logs`;
 export const PIPELINE_EXEC_LOGS = CICD + `/project/{projectId}/pipeline/exec-log`;
 export const PIPELINE_RUN_SUMMARY = CICD + `/project/{projectId}/pipeline/pipeline-run/summary`;
 export const PIPELINE_GROUP_TREE = CICD + `/project/{projectId}/pipeline/pipeline-group/tree`;
+export const PIPELINE_RETRY = CICD + `/project/{projectId}/pipeline/retry`;
+export const PIPELINE_QUERY_VARS = CICD + `/project/{projectId}/pipeline/list-runtime-vars`;
+export const REPO_LIST = CICD + `/project/{projectId}/ubmc/getRepoUrls`;
 
+export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
+export const HELPCENTER_ADD_FILE = FRAME_WORK + '/manage/wiki/add/file';
+export const HELPCENTER_UPDATE_FILE = FRAME_WORK + '/manage/wiki/update/file';
+export const HELPCENTER_DELETE_FILE = FRAME_WORK + '/manage/wiki/delete/file';
+export const HEFPCNETER_SORT_FILE = FRAME_WORK + '/manage/wiki/serial/number';
+export const HEFPCNETER_UPLOAD_IMAGE = FRAME_WORK + '/manage/wiki/summary/upload/images';
+export const HEFPCNETER_UPDATE_PARENTID = FRAME_WORK + '/manage/wiki/update/parent';
+export const HEFPCNETER_BROWSE_HISTORY = FRAME_WORK + '/manage/wiki/browsing/history/{wikiId}';
+export const HEFPCNETER_QUERY_HISTORY = FRAME_WORK + '/manage/wiki/query/browsing/history';
+export const HEFPCNETER_QUERY_RECYCLEBIN_CRAETED = FRAME_WORK + '/manage/wiki/query/wiki';
+export const HEFPCNETER_DELETE_COMPLETE = FRAME_WORK + '/manage/wiki/delete/file/complete';
+export const HEFPCNETER_RESTORE_FILE = FRAME_WORK + '/manage/wiki/restore/file';
 export const GET_FEEDBACK_BY_ID = FRAME_WORK + '/feedback/getfeedbackbyid'
 export const GET_FEEDBACK_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackformanager'
 export const GET_FEEDBACK_FOR_HANDLER = FRAME_WORK + '/feedback/getfeedbackforhandler'
@@ -134,5 +148,3 @@ export const CHECK_MANAGER = FRAME_WORK + '/feedback/checkmanager'
 export const CHECK_MAINTAINER = FRAME_WORK + '/feedback/checkhandler'
 
 export const ADD_EVALUATION = FRAME_WORK + '/evaluation/addevaluation'
-export const REPO_LIST = CICD + `/project/{projectId}/ubmc/getRepoUrls`;
-
