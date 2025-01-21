@@ -4,6 +4,7 @@
       v-model="drawerShow"
       size="1000px"
       :destroy-on-close="true"
+      :show-close="false"
       @close="close">
       <template v-slot:header>
         <div class="drawer-header">
@@ -23,7 +24,7 @@
         <div class="detail">
           <div class="step">
             <p class="title">服务进度</p>
-            <el-steps class="step-content" :active="currentRecord.status + 1" align-center finish-status="success">
+            <el-steps class="step-content" :active="currentRecord.status" align-center finish-status="success">
               <el-step title="待处理" :description="currentRecord.createTime"></el-step>
               <el-step title="处理中" :description="currentRecord.startTime"></el-step>
               <el-step title="待验证" :description="currentRecord.waitVerifyTime"></el-step>
@@ -225,6 +226,7 @@ onMounted(() => {
     color: #000;
   }
   .notice {
+    margin-top: 10px;
     > div {
       display: flex;
       align-items: center;

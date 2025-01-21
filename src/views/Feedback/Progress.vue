@@ -37,7 +37,7 @@
     <div class="cve-table">
       <el-table :data="recordData" ref="recordTableRef" stripe style="width: 100%"
                 :header-cell-style="{ background: '#eff3f8', height: '48px', }"
-                :row-style="{ height: '48px', borderColor: '#DFE1E6', }" height="auto">
+                :row-style="{ height: '48px', borderColor: '#DFE1E6', }" height="auto" class="record-table">
         <template v-slot:empty>
           <Empty />
         </template>
@@ -346,6 +346,9 @@ onMounted(async () => {
     margin-top: 20px;
     display: flex;
     flex-direction: row-reverse;
+  }
+  .record-table {
+    min-height: 300px;
   }
 }
 </style>
