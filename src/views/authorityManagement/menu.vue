@@ -2,35 +2,20 @@
   <div class="authorrity-management">
     <div class="header">
       <div class="txt">{{ $t('management.menuManagement') }}</div>
-      <el-button
-        v-if="canHandle('menu_manage:add')"
-        size="small"
-        type="primary"
-        @click="addRow()"
-        ><i class="el-icon-plus"></i> {{ $t('CVETable.add') }} </el-button
-      >
+      <el-button v-if="canHandle('menu_manage:add')" size="small" type="primary" @click="addRow()"><i
+          class="el-icon-plus"></i> {{ $t('CVETable.add') }} </el-button>
     </div>
     <div class="cl-table">
-      <el-table
-        :data="authManageData"
-        border
-        row-key="id"
-        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-      >
+      <el-table :data="authManageData" border row-key="id"
+        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }">
         <template #empty>
           <Empty />
         </template>
         <el-table-column prop="menuName" :label="$t('platformRelease.name')" width="320">
           <template #default="{ row }">
-            <img
-              src="@/majun/src/assets/images/management/frontIcon.png" alt=""
-              v-if="row.menuName === '前台界面'"
-            >
-            <img
-              src="@/majun/src/assets/images/management/backendIcon.png" alt=""
-              style="margin-right: 10px"
-              v-if="row.menuName === '管理中心'"
-            >
+            <img src="@/majun/src/assets/images/management/frontIcon.png" alt="" v-if="row.menuName === '前台界面'">
+            <img src="@/majun/src/assets/images/management/backendIcon.png" alt="" style="margin-right: 10px"
+              v-if="row.menuName === '管理中心'">
             <div class="thImg" v-if="row.menuName === '通用配置'">
               <i class="iconfont icon-a-tongyongpeizhi2"></i>
             </div>
@@ -41,9 +26,9 @@
         <el-table-column prop="identification" :label="$t('management.identification')" width="300"> </el-table-column>
         <el-table-column prop="menuType" :label="$t('cve.type')" width="100px">
           <template #default="{ row }">
-            <img v-if="row.menuType === 0" src="@/majun/src/assets/images/菜单.png" alt="" />
-            <img v-if="row.menuType === 1" src="@/majun/src/assets/images/按钮.png" alt="" />
-            {{ row.menuType === 0 ? $t('common.menu') : $t('management.button') }}
+            <img v-if="row.menuType === '0'" src="@/majun/src/assets/images/菜单.png" alt="" />
+            <img v-if="row.menuType === '1'" src="@/majun/src/assets/images/按钮.png" alt="" />
+            {{ row.menuType === '0' ? $t('common.menu') : $t('management.button') }}
           </template>
         </el-table-column>
         <el-table-column prop="urls" :label="$t('management.AssociatedUrl')" minWidth="300" class-name="urlList">
@@ -60,30 +45,15 @@
         </el-table-column>
         <el-table-column :label="$t('platformRelease.operation')" width="150px">
           <template #default="scope">
-            <el-button
-              v-if="canHandle('menu_manage:add')"
-              type="text"
-              class="buttonIcon"
-              @click="addRow(scope.row)"
-            >
+            <el-button v-if="canHandle('menu_manage:add')" type="text" class="buttonIcon" @click="addRow(scope.row)">
               <i class="iconfont icon-xinzeng"></i>
             </el-button>
-            <el-button
-              v-if="canHandle('menu_manage:update')"
-              type="text"
-              class="buttonIcon"
-              :disabled="isDisabled(scope.row)"
-              @click="updateRow(scope.row)"
-            >
+            <el-button v-if="canHandle('menu_manage:update')" type="text" class="buttonIcon"
+              :disabled="isDisabled(scope.row)" @click="updateRow(scope.row)">
               <i class="iconfont icon-bianji1-copy"></i>
             </el-button>
-            <el-button
-              v-if="canHandle('menu_manage:delete')"
-              type="text"
-              class="buttonIcon"
-              :disabled="isDisabled(scope.row)"
-              @click="deleteRow(scope.row)"
-            >
+            <el-button v-if="canHandle('menu_manage:delete')" type="text" class="buttonIcon"
+              :disabled="isDisabled(scope.row)" @click="deleteRow(scope.row)">
               <i class="iconfont icon-shanchu"></i>
             </el-button>
           </template>
@@ -91,101 +61,58 @@
       </el-table>
     </div>
     <div class="majun-dialog">
-      <el-dialog
-        v-if="dialogVisible"
-        v-model="dialogVisible"
-        @close="closeForm"
-        :title="dialogInfo.operationType === 'add' ? $t('CVETable.add') : $t('platformRelease.modify')"
-        width="40%"
-        :close-on-click-modal="false"
-        custom-class="backendDialog"
-      >
-        <el-form
-          class="form"
-          :model="dialogInfo"
-          label-width="auto"
-          label-position="left"
-          :rules="rules"
-          ref="menuElForm"
-        >
+      <el-dialog v-if="dialogVisible" v-model="dialogVisible" @close="closeForm"
+        :title="dialogInfo.operationType === 'add' ? $t('CVETable.add') : $t('platformRelease.modify')" width="40%"
+        :close-on-click-modal="false" custom-class="backendDialog">
+        <el-form class="form" :model="dialogInfo" label-width="auto" label-position="left" :rules="rules"
+          ref="menuElForm">
           <el-form-item :label="$t('management.PreviousMenu')">
-            <treeselect
-              v-model="dialogInfo.parentId"
-              :options="menuOptions()"
-              :placeholder="$t('management.plzSelectPreviousMenu')"
-              :normalizer="normalizer"
-              :show-count="true"
-              class="treeselect-main"
-            />
+            <treeselect v-model="dialogInfo.parentId" :options="menuOptions()"
+              :placeholder="$t('management.plzSelectPreviousMenu')" :normalizer="normalizer" :show-count="true"
+              class="treeselect-main" />
           </el-form-item>
           <el-form-item :label="$t('platformRelease.name')" prop="menuName">
-            <el-input
-              v-model="dialogInfo.menuName"
-              :placeholder="$t('daily.plzIptUser')"
-            >
+            <el-input v-model="dialogInfo.menuName" :placeholder="$t('daily.plzIptUser')">
             </el-input>
           </el-form-item>
           <el-form-item :label="$t('management.identification')" prop="identification">
-            <el-input
-              v-model="dialogInfo.identification"
-              :placeholder="$t('management.plzEnterPermissionIdentifier')"
-              :disabled="dialogInfo.identification === 'general_config'"
-            >
+            <el-input v-model="dialogInfo.identification" :placeholder="$t('management.plzEnterPermissionIdentifier')"
+              :disabled="dialogInfo.identification === 'general_config'">
             </el-input>
           </el-form-item>
           <el-form-item :label="$t('management.AssociatedUrl')">
             <div v-for="(item, index) in urlList" :key="index" class="con-item">
-              <el-input
-                size="small"
-                v-model="item.url"
-                :placeholder="$t('management.plzEnterAssociatedUrl')"
-              >
+              <el-input size="small" v-model="item.url" :placeholder="$t('management.plzEnterAssociatedUrl')">
               </el-input>
-              <el-icon
-                style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
-                @click="addUrl(index)"
-              >
+              <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer" @click="addUrl(index)">
                 <CirclePlus />
               </el-icon>
-              <el-icon
-                style="color: #f78686; font-size: 18px; cursor: pointer"
-                @click="subUrl(index)"
-              >
+              <el-icon style="color: #f78686; font-size: 18px; cursor: pointer" @click="subUrl(index)">
                 <Remove />
               </el-icon>
             </div>
           </el-form-item>
-            <el-form-item label="功能级别" prop="menuLevel">
-                <el-radio-group v-model="dialogInfo.menuLevel">
-                    <el-radio value="menu_system" label="平台" />
-                    <el-radio value="menu_product" label="产品" />
-                    <el-radio value="menu_project" label="项目" />
-                    <el-radio value="menu_repo" label="仓库" />
-                    <el-radio value="menu_general" label="通用" />
-                </el-radio-group>
-            </el-form-item>
+          <el-form-item label="功能级别" prop="menuLevel">
+            <el-radio-group v-model="dialogInfo.menuLevel">
+              <el-radio value="menu_system" label="平台" />
+              <el-radio value="menu_product" label="产品" />
+              <el-radio value="menu_project" label="项目" />
+              <el-radio value="menu_repo" label="仓库" />
+              <el-radio value="menu_general" label="通用" />
+            </el-radio-group>
+          </el-form-item>
           <el-form-item :label="$t('cve.type')" prop="menuType">
-            <el-radio
-              v-model="dialogInfo.menuType"
-              v-for="item in typeList"
-              :key="item.value"
-              :label="item.value"
-              >{{ $t(item.label) }}</el-radio
-            >
+            <el-radio-group v-model="dialogInfo.menuType">
+              <el-radio v-for="item in typeList" :key="item.value" :label="item.value">{{ $t(item.label) }}</el-radio>
+            </el-radio-group>
           </el-form-item>
           <el-form-item :label="$t('platformRelease.number')" prop="menuNumber">
-            <el-input-number
-              v-model="dialogInfo.menuNumber"
-              :min="0"
-              controls-position="right"
-              :placeholder="$t('management.plzEnterNumber')"
-            ></el-input-number>
+            <el-input-number v-model="dialogInfo.menuNumber" :min="0" controls-position="right"
+              :placeholder="$t('management.plzEnterNumber')"></el-input-number>
           </el-form-item>
         </el-form>
         <div class="dialogBtns">
-          <el-button type="primary" @click="submit"
-            >{{ $t('platformRelease.confirm') }}</el-button
-          >
+          <el-button type="primary" @click="submit">{{ $t('platformRelease.confirm') }}</el-button>
           <el-button type="info" @click="closeForm">{{ $t('feedBack.cancel') }}</el-button>
         </div>
       </el-dialog>
@@ -403,7 +330,7 @@ export default {
         operationType: 'add',
         pName: '',
         parentId: 0,
-        menuType: 0,
+        menuType: '0',
         menuName: '',
         identification: '',
         menuNumber: '',
