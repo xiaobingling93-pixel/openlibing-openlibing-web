@@ -4,6 +4,7 @@ const FRAME_WORK = GATEWAY + '/openlibing-framework';
 const SCA = GATEWAY + '/openlibing-sca';
 const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
 const CICD = GATEWAY + '/openlibing-cicd'
+const LOCAL = '/local'
 
 export const PV = GATEWAY + '/openlibing-framework/pv-uv/get-pv-statistics';
 export const UV = GATEWAY + '/openlibing-framework/pv-uv/get-uv-statistics';
@@ -113,7 +114,7 @@ export const UPDATE_ACCOUNT_SECRET_KEY = FRAME_WORK + '/manage/machine-interface
 export const UPDATE_INTERFACE_PERMISSION = FRAME_WORK + '/manage/machine-interface/updateInterfacePermission';
 export const QUERY_MACHINE_INTERFACE_LOG = FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceLog';
 export const LOGGING_FIND_LOGGING = FRAME_WORK + `/logging/find/logging/{logType}`;
-export const GET_REGION = FRAME_WORK+ '/project/get-region';
+export const GET_REGION = FRAME_WORK + '/project/get-region';
 export const DELETE_USER_INFO = FRAME_WORK + '/manage/user/delete-user';
 export const CHECK_PRIVACY_POLICY = FRAME_WORK + '/privacy/profile/agree';
 export const CANCEL_SIGNING_USER_INFO = FRAME_WORK + '/privacy/profile/cancel';
@@ -132,8 +133,8 @@ export const PIPELINE_LOGS = CICD + `/project/{projectId}/pipeline/logs`;
 export const PIPELINE_EXEC_LOGS = CICD + `/project/{projectId}/pipeline/exec-log`;
 export const PIPELINE_RUN_SUMMARY = CICD + `/project/{projectId}/pipeline/pipeline-run/summary`;
 export const PIPELINE_GROUP_TREE = CICD + `/project/{projectId}/pipeline/pipeline-group/tree`;
-export const PIPELINE_RETRY = CICD + `/project/{projectId}/pipeline/retry`;
 export const PIPELINE_QUERY_VARS = CICD + `/project/{projectId}/pipeline/list-runtime-vars`;
+export const PIPELINE_RETRY = CICD + `/project/{projectId}/pipeline/retry`;
 export const REPO_LIST = CICD + `/project/{projectId}/ubmc/getRepoUrls`;
 
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
