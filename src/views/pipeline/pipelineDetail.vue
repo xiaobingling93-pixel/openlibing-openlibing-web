@@ -1,60 +1,65 @@
 <template>
   <div class="pipeline-detail-container">
     <el-container>
-      <el-header
-        ><div class="header-title flex-center">
-          <el-icon class="back-icon" size="18" @click="returnPipeline"><Back /></el-icon>
-          <i
-            class="icon icon-right-o header-status-icon"
-            style="color: #50d4ab"
-            v-if="currentPipelineRunDetail?.status === 'COMPLETED'"
-          ></i>
-          <i
-            class="icon icon-error-o header-status-icon"
-            style="color: #f66f6a"
-            v-else-if="currentPipelineRunDetail?.status === 'FAILED'"
-          ></i>
-          <i
-            class="icon icon-running-o icon-is-loading header-status-icon"
-            style="color: #5e7ce0"
-            v-else-if="currentPipelineRunDetail?.status === 'RUNNING'"
-          ></i>
-          <i class="icon icon-forbidding-o header-status-icon" style="color: #d7d8da" v-else></i>
-          <span class="ml-5 header-title-txt">{{
-            `#${currentPipelineRunDetail?.run_number} ${pipelineRowDetailData?.name}`
-          }}</span>
-        </div>
-        <div class="header-subTitle flex-center">
-          <div class="subTitle-item">
-            <span>仓库和分支：</span>
-            <span>{{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}</span>
-            <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" />
-            <span>{{ currentPipelineRunDetail?.build_params?.target_branch }}</span>
-            <el-divider direction="vertical" />
+      <el-header style="display: flex; justify-content: space-between;align-items: center;">
+        <div class="header-left">
+          <div class="header-title flex-center">
+            <el-icon class="back-icon" size="18" @click="returnPipeline">
+              <Back />
+            </el-icon>
+            <i class="icon icon-right-o header-status-icon" style="color: #50d4ab"
+              v-if="currentPipelineRunDetail?.status === 'COMPLETED'"></i>
+            <i class="icon icon-error-o header-status-icon" style="color: #f66f6a"
+              v-else-if="currentPipelineRunDetail?.status === 'FAILED'"></i>
+            <i class="icon icon-running-o icon-is-loading header-status-icon" style="color: #5e7ce0"
+              v-else-if="currentPipelineRunDetail?.status === 'RUNNING'"></i>
+            <i class="icon icon-forbidding-o header-status-icon" style="color: #d7d8da" v-else></i>
+            <span class="ml-5 header-title-txt">{{
+              `#${currentPipelineRunDetail?.run_number} ${pipelineRowDetailData?.name}`
+              }}</span>
           </div>
-          <div class="subTitle-item">
-            <span>触发来源：</span>
-            <span>{{ getEventType(currentPipelineRunDetail?.build_params?.event_type) }}</span>
-            <span class="ml-5">{{ currentPipelineRunDetail?.executor_name }}</span>
-            <el-divider direction="vertical" />
-          </div>
-          <div class="subTitle-item">
-            <span>开始时间：</span>
-            <span>{{
-              dayjs(currentPipelineRunDetail?.start_time).format('YYYY-MM-DD HH:mm:ss')
-            }}</span>
-            <el-divider direction="vertical" />
-          </div>
-          <div class="subTitle-item">
-            <span>执行时长：</span>
-            <span>{{
-              convertSecondsToHMS(
+          <div class="header-subTitle flex-center">
+            <div class="subTitle-item">
+              <span>仓库和分支：</span>
+              <span>{{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}</span>
+              <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
+              <span>{{ currentPipelineRunDetail?.build_params?.target_branch }}</span>
+              <el-divider direction="vertical" />
+            </div>
+            <div class="subTitle-item">
+              <span>触发来源：</span>
+              <span>{{ getEventType(currentPipelineRunDetail?.build_params?.event_type) }}</span>
+              <span class="ml-5">{{ currentPipelineRunDetail?.executor_name }}</span>
+              <el-divider direction="vertical" />
+            </div>
+            <div class="subTitle-item">
+              <span>开始时间：</span>
+              <span>{{
+                dayjs(currentPipelineRunDetail?.start_time).format('YYYY-MM-DD HH:mm:ss')
+                }}</span>
+              <el-divider direction="vertical" />
+            </div>
+            <div class="subTitle-item">
+              <span>执行时长：</span>
+              <span>{{
+                convertSecondsToHMS(
                 currentPipelineRunDetail?.start_time,
                 currentPipelineRunDetail?.end_time,
               )
             }}</span>
             <el-divider direction="vertical" />
           </div>
+          <div class="subTitle-item">
+            <span>参数：</span>
+            <a class="show-param" @click="showParams">查看详情</a>
+            <el-divider direction="vertical" />
+          </div>
+        </div>
+        </div>
+        <div class="header-right">
+          <el-button v-if="activeName === 'detail' && (currentPipelineRunDetail?.status === 'FAILED' || currentPipelineRunDetail?.status === 'CANCELED')" @click="reExecute">重试</el-button>
+          <el-button v-if="activeName === 'detail' && currentPipelineRunDetail?.status === 'RUNNING'" @click="stopEmit">停止</el-button>
+          <el-button type="primary" @click="executeEmit">执行</el-button>
         </div>
       </el-header>
       <el-main style="margin-top: -20px">
@@ -63,39 +68,114 @@
           <el-tab-pane name="history" label="执行历史"></el-tab-pane>
           <!-- <el-tab-pane name="queue" label="排队列表">排队列表</el-tab-pane> -->
         </el-tabs>
-        <detailTab
-          v-if="activeName === 'detail'"
-          :pipelineId="currentPipelineId"
-          :pipelineRunId="currentPipelineRunId"
-        ></detailTab>
-        <pipelineHistory
-          v-else-if="activeName === 'history'"
-          :pipelineRowDetailData="pipelineRowDetailData"
-          @showPipelineRunDetail="showPipelineRunDetail"
-        ></pipelineHistory>
+        <detailTab v-if="activeName === 'detail'" :pipelineId="currentPipelineId" :pipelineRunId="currentPipelineRunId">
+        </detailTab>
+        <pipelineHistory v-else-if="activeName === 'history'" ref="pipelineHistoryRef" :pipelineRowDetailData="pipelineRowDetailData"
+          @showPipelineRunDetail="showPipelineRunDetail"></pipelineHistory>
       </el-main>
     </el-container>
+    <el-dialog
+      title="参数列表"
+      v-model="showDialog"
+      destroy-on-close
+      append-to-body
+      :before-close="beforeCloseDialog"
+      width="800">
+      <div>
+        <el-tabs v-model="activeParamName" type="card" class="pipeline-tab">
+          <el-tab-pane name="define" label="自定义参数"> </el-tab-pane>
+          <el-tab-pane name="system" label="系统预定参数"></el-tab-pane>
+          <el-tab-pane name="common" label="通用参数组"></el-tab-pane>
+        </el-tabs>
+        <el-table
+          ref="paramTable"
+          :data="paramData[activeParamName]"
+          stripe
+          style="width: 100%"
+          :header-cell-style="{
+            background: '#eff3f8',
+            height: '48px',
+          }"
+          :row-style="{
+            height: '48px',
+            borderColor: '#DFE1E6',
+          }"
+          height="450px"
+          >
+          <template #empty>
+            <Empty />
+          </template>
+
+          <el-table-column label="名称" prop="name" show-overflow-tooltip />
+          <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
+          <el-table-column label="值" prop="value" show-overflow-tooltip />
+          <el-table-column label="描述" prop="description" show-overflow-tooltip />
+        </el-table>
+      </div>
+      <template #footer>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, toRefs, onMounted, watch, computed, onUnmounted } from 'vue';
+import { ref, toRefs, onMounted, reactive } from 'vue';
 import { Back } from '@element-plus/icons-vue';
+import Empty from '@/components/Empty.vue';
 import detailTab from './detailTab.vue';
 import pipelineHistory from './pipelineHistory.vue';
 import dayjs from 'dayjs';
+import { useAppStore } from '@/stores/app';
+import { getPipelineVars, pipelineRetry } from '@/api/api';
 
+const app = useAppStore();
 const props = defineProps(['pipelineRowDetailData']);
 const { pipelineRowDetailData } = toRefs(props);
-const emits = defineEmits(['returnPipeline']);
+const emits = defineEmits(['returnPipeline','emitExecute','emitStop']);
 
 const currentPipelineId = ref(pipelineRowDetailData.value.pipeline_id);
 const currentPipelineRunId = ref(pipelineRowDetailData.value.latest_run.pipeline_run_id);
 const currentPipelineRunDetail = ref(pipelineRowDetailData.value.latest_run);
+const pipelineHistoryRef = ref()
+const paramData = reactive({
+  define: [],
+  system: [],
+  common: []
+})
+const activeParamName = ref('define')
 
 const returnPipeline = () => {
   emits('returnPipeline');
 };
+
+const executeEmit = () => {
+  emits('emitExecute', currentPipelineId.value);
+}
+
+const stopEmit = () => {
+  const detail = {pipeline_id: currentPipelineId.value, latest_run: currentPipelineRunDetail.value }
+  emits('emitStop', detail);
+}
+
+const refreshList = () => {
+  pipelineHistoryRef.value.searchTable()
+}
+
+const reExecute = async () => {
+  await pipelineRetry(
+    {
+      params: {
+        pipelineId: currentPipelineId.value,
+        pipelineRunId: currentPipelineRunId.value
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },)
+    activeName.value = 'history';
+}
 
 // 获取仓库名
 const extractRepoName = (url = '') => {
@@ -159,8 +239,38 @@ const showPipelineRunDetail = data => {
 
 const activeName = ref('detail');
 
+const showDialog = ref(false)
+
+const showParams = async () => {
+  activeParamName.value = 'define'
+  await getPipelineVars(
+    {
+      params: {
+        pipelineId: currentPipelineId.value,
+        pipelineRunId: currentPipelineRunId.value,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const {code ,data, msg} = res
+    if(code === 200){
+      paramData.common = data.common || []
+      paramData.define = data.define || []
+      paramData.system = data.system || []
+    }else {
+      ElMessage({ message: msg || '获取流水线参数信息失败', type: 'error' })
+    }
+  })
+  showDialog.value = true
+}
+
 defineExpose({
   activeName,
+  refreshList,
 });
 
 onMounted(() => {});
@@ -226,6 +336,10 @@ onMounted(() => {});
         height: 12px;
         margin: 0 5px;
         vertical-align: middle;
+      }
+      .show-param {
+        color: #526ecc;
+        cursor: pointer;
       }
     }
   }

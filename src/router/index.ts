@@ -31,6 +31,7 @@ const Policy = () => import('../views/Policy/index.vue');
 const FeedbackContent = () => import('../views/Feedback/FeedbackContent.vue');
 const Evaluate = () => import('../views/Feedback/Evaluate.vue');
 const Progress = () => import('../views/Feedback/Progress.vue');
+const HelpCenter = () => import('../views/HelpCenter/helpCenter.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
 const EmailControl = () => import('../views/UserInfo/EmailControl.vue');
 
@@ -150,6 +151,14 @@ const router = createRouter({
                                     component: () => import('@/views/pipeline/pipeline.vue'),
                                     meta: {
                                         title: '流水线',
+                                    },
+                                },
+                                {
+                                    path: '/helpCenter',
+                                    name: 'helpCenter',
+                                    component: HelpCenter,
+                                    meta: {
+                                        title: '帮助中心',
                                     },
                                 },
                             ]

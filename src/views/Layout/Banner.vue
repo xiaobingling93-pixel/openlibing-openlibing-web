@@ -24,11 +24,11 @@
               class="search"
           /> -->
           <!-- <div class="icon-img">
-            <img src="@/assets/images/home/help.png" alt="">
-          </div> -->
-          <!-- <div class="icon-img">
             <img src="@/assets/images/home/message.png" alt="">
           </div> -->
+          <div class="icon-img" title="帮助中心" @click="goToHelpCenter">
+            <img src="@/assets/images/home/helpCenter.png" alt="">
+          </div>
           <div class="user-name ow-flex-center">
             <span>{{ app.user.userName || '' }}</span>
           </div>
@@ -72,28 +72,51 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Search } from '@element-plus/icons-vue'
 import { goLogout } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import managerCenter from '@/assets/images/home/managerCenter.png';
 import personalCenter from '@/assets/images/home/personalCenter.png';
+import { saveMenuLastMemory } from '@/utils/tools';
 
 const router = useRouter();
 const route = useRoute();
-const currentRole = ref('开发');
-const routeName = computed(() => route.name);
 const isActive = (name) => {
   return route.matched.find(i => i.name === name);
 }
-const searchValue = ref('');
 const app = useAppStore();
 const managementConfigList = ref([
   { label: '管理中心', name: 'manageCenter', auth: 'manage_config', imgSrc: managerCenter },
   { label: '个人中心', name: 'userInfo', auth: '', imgSrc: personalCenter },
 ]);
+const projectInfo = useAppStore();
+
+const tagsList = computed(() => {
+  return projectInfo.tagList
+})
+
 
 function go(name) {
     router.push({ name });
+}
+
+function goToHelpCenter() {
+  const tag = {name: 'helpCenter', label: '帮助中心'}
+  const index = tagsList.value.findIndex(item => item.name === tag.name);
+  if (index < 0) {
+    tagsList.value.push(tag);
+  }
+  setTagsList();
+  router.push({ name: tag.name });
+  saveMenuLastMemory(tag.name);
+}
+
+function setTagsList() {
+  sessionStorage.setItem(
+    'appTags',
+    JSON.stringify({
+      tagsList: tagsList.value,
+    }),
+  );
 }
 
 async function goOut() {
@@ -117,7 +140,7 @@ async function goOut() {
     align-items: center;
     justify-content: space-between;
     background: linear-gradient(90deg, rgba(255,255,255,1) 55%, rgba(242,254,255,1) 100%);
-    box-shadow: 0px 0px 6px 0px #F0F0E5;
+    box-shadow: 0 0 6px 0 #F0F0E5;
     border-bottom: 1px solid #F0F0E5;
     img.logo{
       height: 22px;
@@ -203,7 +226,7 @@ async function goOut() {
 .el-popper.popper-avatar{
   width: 340px !important;
   height: auto;
-  box-shadow: 0px 0px 46px 0px #E1E1E5;
+  box-shadow: 0 0 46px 0 #E1E1E5;
   border-radius: 25px;
   padding: 0;
   border: none;
@@ -254,10 +277,10 @@ async function goOut() {
           margin-top: 5px;
         }
         &:hover{
-          box-shadow: 1px 0px 4px 2px rgba(140, 140, 140, 0.25);
+          box-shadow: 1px 0 4px 2px rgba(140, 140, 140, 0.25);
         }
         &:nth-child(3n){
-          margin-right: 0px;
+          margin-right: 0;
         }
       }
     }
