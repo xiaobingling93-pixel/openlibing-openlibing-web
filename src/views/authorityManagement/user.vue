@@ -3,8 +3,8 @@
     <div class="left-tree">
         <div
             class="tree-tab cursor"
-            :class="{active: currentData.type === 'user'}"
-            @click="tabChange('user', false, 1)"
+            :class="{active: currentData.type === 'user' && !isTree}"
+            @click="userChange"
         >
             <img src="@/majun/src/assets/images/management/treeNode.png" alt="">
             {{ $t('management.productUsers') }}
@@ -282,7 +282,8 @@ export default {
         userEmail:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
         accountLogin:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
         role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
-      }
+      },
+        isTree: false
     }
   },
   methods: {
@@ -294,7 +295,11 @@ export default {
         return '--'
       }
     },
-    tabChange(type, notReset, level) {
+      userChange() {
+        this.isTree = false;
+        this.tabChange('user', false, 1);
+      },
+    tabChange(type, notReset, level, notResetTree) {
       this.currentData = { ...this.currentData, type }
 
         if (level) {
@@ -306,23 +311,24 @@ export default {
           this.productlineId = '';
           this.productId = '';
       }
-      if (type !== 'user') {
+      if (!notResetTree) {
           this.$refs.userTree.setCurrentKey()
       }
       this.getRoleList();
       this.searchUser()
     },
       treeSelect(data) {
+        this.isTree = true;
           this.currentData = { ...data };
 
           if (data.level === 1) {
               this.productlineId = data.key;
               this.productId = '';
-              this.tabChange('user', true);
+              this.tabChange('user', true, null, true);
           } else {
               this.productlineId = '';
               this.productId = data.key;
-              this.tabChange('user', true);
+              this.tabChange('user', true, null, true);
           }
       },
     clearForm () {
