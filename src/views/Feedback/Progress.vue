@@ -3,11 +3,12 @@
     <div class="page-title">历史服务</div>
     <el-form class="form" label-width="140px" v-model="formInline">
       <el-form-item label="问题类型" class="select-item">
-        <el-radio-group v-model="formInline.type" :disabled="disabledForm">
-          <el-radio v-for="item in feedbackTypeList" @change="handleChanged" :key="item.value"
-                    :value="item.value" border>{{ item.name }}
-          </el-radio>
-        </el-radio-group>
+        <el-select :disabled="disabledForm" @change="handleChanged" style="width: 200px"
+                   v-model="formInline.type" placeholder="请选择问题类型" clearable>
+          <el-option v-for="(item, index) in feedbackTypeList" :key="`${item.value}/${index}`" :label="item.name"
+                     :value="item.name">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item label="服务名称" class="select-item">
         <el-select filterable :disabled="disabledForm" @change="handleChanged" style="width: 200px"
