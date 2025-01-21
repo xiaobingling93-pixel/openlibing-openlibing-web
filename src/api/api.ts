@@ -17,6 +17,7 @@ export const searchProject: RequestFunc = (a, s) => apiClient.get(urls.SEARCH_PR
 export const sendUemRecord: RequestFunc = (a, s) => apiClient.post(urls.UEM_RECORD, a, s);
 export const getOpenLibingToken: RequestFunc = (a, s) => apiClient.get(urls.OPENLIBING_TOKEN, a, s);
 export const unbindAccountPlatform: RequestFunc = (a, s) => apiClient.get(urls.UNBIND_ACCOUNT, a, s);
+export const getUserEmail: RequestFunc = (a, s) => apiClient.get(urls.USER_EMAIL, a, s);
 export const getAccountBindList: RequestFunc = (a, s) => apiClient.get(urls.BIND_ACCOUNT, a, s);
 export const getPrTask: RequestFunc = (a, s) => apiClient.post(urls.PR_TASK, a, s);
 export const sendEmailCode: RequestFunc = (a, s) => apiClient.post(urls.SEND_EMAIL_CODE, a, s);
@@ -49,15 +50,33 @@ export const getProjectSelect: RequestFunc = (a, s) => apiClient.post(urls.GET_P
 export const addProjectSelectMemory: RequestFunc = (a, s) => apiClient.post(urls.ADD_PROJECT_SELECT_MEMORY, a, s);
 export const getProductSelect: RequestFunc = (a, s) => apiClient.get(urls.GET_PRODUCT_SELECT, a, s);
 export const getSystemUser: RequestFunc = (a, s) => apiClient.post(urls.GET_SYSTEM_USER, a, s);
+export const getSystemUserAll: RequestFunc = (a, s) => apiClient.post(urls.GET_SYSTEM_USER_ALL, a, s);
 export const addSystemUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_SYSTEM_USER, a, s);
+export const addProductUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_PRODUCT_USER, a, s);
 export const deleteSystemUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_SYSTEM_USER, a, s);
+export const deleteProductUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PRODUCT_USER, a, s);
+
 export const updateSystemUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_SYSTEM_USER, a, s);
+export const updateProductUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PRODUCT_USER, a, s);
+export const deleteProductLine: RequestFunc = (a, s) => apiClient.get(urls.DELETE_PRODUCT_LINE_CHECK, a, s);
+export const deleteProductLineAll: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PRODUCT_LINE, a, s);
+export const deleteProduct: RequestFunc = (a, s) => apiClient.get(urls.DELETE_PRODUCT_CHECK, a, s);
+export const deleteProductAll: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PRODUCT, a, s);
+export const deleteProject: RequestFunc = (a, s) => apiClient.get(urls.DELETE_PROJECT_CHECK, a, s);
+export const deleteProjectAll: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PROJECT, a, s);
+
 export const getSystemUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_SYSTEM_USER_ROLE_LIST, a, s);
+export const getProductUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_PRODUCT_USER_ROLE_LIST, a, s);
+export const getProjectUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_USER_ROLE_LIST, a, s);
+export const getRepoUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_USER_ROLE_LIST, a, s);
+
 export const getCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.GET_CUMMUNITY_USER, a, s);
 export const addCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_CUMMUNITY_USER, a, s);
 export const deleteCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_CUMMUNITY_USER, a, s);
 export const updateCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_CUMMUNITY_USER, a, s);
 export const getCommunityRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_CUMMUNITY_USER_ROLE_LIST, a, s);
+export const getCommunityRoleListAll: RequestFunc = (a, s) => apiClient.get(urls.GET_CUMMUNITY_USER_ROLE_LIST_ALL, a, s);
+
 export const getBlackUser: RequestFunc = (a, s) => apiClient.post(urls.GET_BLACK_USER, a, s);
 export const addBlackUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_BLACK_USER, a, s);
 export const deleteBlackUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_BLACK_USER, a, s);

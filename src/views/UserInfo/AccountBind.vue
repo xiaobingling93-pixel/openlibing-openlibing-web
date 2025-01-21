@@ -6,6 +6,8 @@ const tableData = ref([]);
 const loginUrl = ref({
     gitee: '/gateway/platform/account/bind/gitee',
     gitlib: '/gateway/platform/account/bind/gitcode',
+    uniportal: '/gateway/platform/account/bind/uniportal',
+    ubmc: '/gateway/platform/account/bind/openubmc',
 });
 
 function goLogin(key) {
@@ -15,7 +17,11 @@ function goLogin(key) {
 async function getAccountList() {
     const res = await getAccountBindList();
 
-    tableData.value = res.data;
+    if (res?.data?.currentUserInfo?.[0]) {
+        res.data.currentUserInfo[0].current = true;
+    }
+
+    tableData.value = [...res?.data?.currentUserInfo, ...res?.data?.userInfos];
 }
 
 async function unbindAccount(scope) {
@@ -37,7 +43,7 @@ getAccountList();
             <el-table-column prop="createTime" label="绑定时间" width="180" />
             <el-table-column label="操作" min-width="120">
                 <template #default="scope">
-                    <el-button type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
+                    <el-button :disabled="scope.row.current" type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -56,6 +62,16 @@ getAccountList();
                 <img src="@/assets/img/login/gitlib-active.png" alt=""/>
                 <br />
                 <span>gitcode</span>
+            </div>
+            <div @click="goLogin('uniportal')">
+                <img src="@/assets/img/login/uniport_active.png" alt=""/>
+                <br />
+                <span>uniportal</span>
+            </div>
+            <div @click="goLogin('ubmc')">
+                <img src="@/assets/img/login/u_active.png" alt=""/>
+                <br />
+                <span>openubmc</span>
             </div>
         </div>
     </div>

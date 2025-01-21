@@ -236,7 +236,7 @@ const getDefaultProject = (() => {
         params: {
             scene: 'project'
         }
-    }).then(res => {
+    }, { enabledErrorMsg: false }).then(res => {
         const haveProject = !!res?.data?.[0];
 
         if (haveProject) {

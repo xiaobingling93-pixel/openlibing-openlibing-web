@@ -47,8 +47,11 @@
             >
               <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
             </el-button>
-            <!-- 暂时隐藏删除功能 -->
-            <!-- <el-button @click="deleteRow(scope.row)" :icon="Delete" link /> -->
+              <el-popconfirm title="确定要删除吗?" @confirm="deleteRow(scope.row)">
+                  <template #reference>
+                      <el-button :icon="Delete" link />
+                  </template>
+              </el-popconfirm>
           </template>
         </el-table-column>
       </el-table>
@@ -82,13 +85,43 @@
       :currentProject="currentProject"
       @returnProject="returnProject"
     ></projectUserManage>
+
+      <el-dialog v-model="showConfirm" title="删除项目" width="500">
+          <el-form :model="deleteForm" ref="deleteFormRef">
+              <div>
+                  <div style="background-color: #fff3e8; border-radius: 4px; padding: 16px; line-height: 18px">
+                      <el-icon color="#fa9841" size="16"><WarnTriangleFilled /></el-icon>
+                      该项目下存在仓库等信息，删除操作会将其下仓库等信息全部清除，该操作不可逆，无法重新激活
+                  </div>
+              </div>
+              <div style="padding: 16px 0">· 如您确定要删除，请输入<span style="font-weight: bold">DELETE</span></div>
+              <el-form-item :rules="deleteRule" prop="deleteText">
+                  <el-input placeholder="DELETE" v-model="deleteForm.deleteText" autocomplete="off" />
+              </el-form-item>
+          </el-form>
+          <template #footer>
+              <div style="text-align: center; padding-bottom: 24px">
+                  <el-button @click="showConfirm = false">取消</el-button>
+                  <el-button type="primary" @click="confirmDelete">
+                      确定
+                  </el-button>
+              </div>
+          </template>
+      </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Plus, Edit, Delete } from '@element-plus/icons-vue';
+import { Plus, Edit, Delete, WarnTriangleFilled } from '@element-plus/icons-vue';
 import { onMounted, reactive, ref, watch, nextTick } from 'vue';
-import { getProductLine, getProduct, queryProject, invalidProject } from '@/api/api';
+import {
+    getProductLine,
+    getProduct,
+    queryProject,
+    invalidProject,
+    deleteProject,
+    deleteProjectAll
+} from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
@@ -135,33 +168,52 @@ onMounted(() => {
     getProjectData();
   }
 });
+
+const showConfirm = ref(false);
+const deleteForm = ref({
+    deleteText: ''
+});
+const currentDeleteItem = ref({});
+const deleteFormRef = ref(null);
+const deleteRule = [{
+    validator: (rule, value, callback) => {
+        if (value !== 'DELETE') {
+            callback(new Error('请输入DELETE'));
+        } else {
+            callback();
+        }
+    },
+    trigger: 'change'
+}];
+
+async function deleteRow(row) {
+    currentDeleteItem.value = row;
+    const checkRes = await deleteProject({ params: { projectId: row.projectId } });
+
+    if (!checkRes?.data) {
+        showConfirm.value = true;
+    } else {
+        await deleteProjectAll({ params: { projectId: currentDeleteItem.value.projectId } });
+
+        await getProjectData(true);
+    }
+
+    window.location.reload();
+}
+
+async function confirmDelete() {
+    await deleteFormRef.value.validate();
+
+    await deleteProjectAll({ params: { projectId: currentDeleteItem.value.projectId } });
+    showConfirm.value = false;
+
+    await getProjectData(true);
+    window.location.reload();
+}
+
+
 const productLine = ref('');
 const options = ref([]);
-
-const getProductLineData = () => {
-  // 获取产品线数据
-  getProductLine({
-    params: {
-      pageNum: currentPage.value,
-      pageSize: pageSize.value,
-    },
-  })
-    .then(res => {
-      options.value = res.data.data;
-      productLine.value = res.data.data[0]?.productlineId;
-      getProductData();
-    })
-    .catch(() => {
-      options.value = [];
-      productLine.value = '';
-    });
-};
-
-// const changeProdctLine = (value => {
-//   console.log(value);
-//   productLine.value = value;
-//   getProductData();
-// })
 
 let product = ref('');
 const productList = ref([]);
@@ -189,7 +241,9 @@ const getProductData = () => {
 let tableData = ref<ProductLine[]>([]);
 const hasPermission = ref(true);
 
-const getProjectData = () => {
+const getProjectData = reset => {
+    if (reset) currentPage.value = 1;
+
   // 获取项目数据
   queryProject({
     data: {
@@ -245,34 +299,6 @@ const closeDialog = flag => {
 const openDialog = (row: ProductLine) => {
   showDialog.value = true;
   Object.assign(editFormData.value, row);
-};
-
-const deleteRow = row => {
-  ElMessageBox.confirm('确定废弃该项目吗，废弃操作不可逆，无法重新激活', 'Warning', {
-    confirmButtonText: 'OK',
-    cancelButtonText: 'Cancel',
-    type: 'warning',
-  }).then(() => {
-    invalidProject({
-      data: {
-        projectId: row.projectId,
-      },
-    })
-      .then(() => {
-        ElMessage({
-          type: 'success',
-          message: '删除成功',
-        });
-        currentPage.value = 1;
-        getProjectData();
-      })
-      .catch(() => {
-        ElMessage({
-          type: 'error',
-          message: '删除失败',
-        });
-      });
-  });
 };
 
 const currentPage = ref(1);

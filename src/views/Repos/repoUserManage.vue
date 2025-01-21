@@ -13,8 +13,8 @@
               <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
             </el-form-item>
             <el-form-item label="角色">
-              <el-select v-model="formInline.userRole" size="small" placeholder="请选择角色" clearable @change="searchUser">
-                <el-option v-for="item in roleList['repo'] || []" :key="item.id" :label="item.roleName"
+              <el-select style="width: 180px" v-model="formInline.userRole" placeholder="请选择角色" clearable @change="searchUser">
+                <el-option v-for="item in roleList || []" :key="item.id" :label="item.roleName"
                   :value="item.role"></el-option>
               </el-select>
             </el-form-item>
@@ -90,7 +90,7 @@
               </el-form-item>
               <el-form-item label="角色" prop="role">
                 <el-select v-model="userForm.role" placeholder="请选择角色">
-                  <el-option v-for="item in roleList['repo']" :key="item.id" :label="item.roleName"
+                  <el-option v-for="item in roleList" :key="item.id" :label="item.roleName"
                     :value="item.role"></el-option>
                 </el-select>
               </el-form-item>
@@ -137,7 +137,7 @@ const formInline = ref({
   accountPlatform: 'email',
   accountLogin: '',
 });
-const roleList = ref({});
+const roleList = ref([]);
 
 const getRoleList = async () => {
   const { code, data } = await getCommunityRoleList();
@@ -225,7 +225,7 @@ const searchUser = () => {
 };
 
 const getDsc = name => {
-  let data = roleList.value['repo'].find(item => item.role === name);
+  let data = roleList.value.find(item => item.role === name);
   return data ? data.roleName : name;
 };
 
