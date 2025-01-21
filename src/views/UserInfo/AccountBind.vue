@@ -43,7 +43,16 @@ getAccountList();
             <el-table-column prop="createTime" label="绑定时间" width="180" />
             <el-table-column label="操作" min-width="120">
                 <template #default="scope">
-                    <el-button :disabled="scope.row.current" type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
+                    <el-tooltip
+                        v-if="scope.row.current"
+                        class="box-item"
+                        effect="dark"
+                        content="当前登录账号不支持解除绑定"
+                        placement="top"
+                    >
+                        <el-button disabled="" type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
+                    </el-tooltip>
+                    <el-button v-else type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
                 </template>
             </el-table-column>
         </el-table>

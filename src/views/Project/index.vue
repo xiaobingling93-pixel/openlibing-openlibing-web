@@ -196,9 +196,8 @@ async function deleteRow(row) {
         await deleteProjectAll({ params: { projectId: currentDeleteItem.value.projectId } });
 
         await getProjectData(true);
+        window.location.reload();
     }
-
-    window.location.reload();
 }
 
 async function confirmDelete() {
