@@ -45,16 +45,16 @@
                 convertSecondsToHMS(
                 currentPipelineRunDetail?.start_time,
                 currentPipelineRunDetail?.end_time,
-              )
-            }}</span>
-            <el-divider direction="vertical" />
+                )
+                }}</span>
+              <el-divider direction="vertical" />
+            </div>
           </div>
           <div class="subTitle-item">
             <span>参数：</span>
             <a class="show-param" @click="showParams">查看详情</a>
             <el-divider direction="vertical" />
           </div>
-        </div>
         </div>
         <div class="header-right">
           <el-button v-if="activeName === 'detail' && (currentPipelineRunDetail?.status === 'FAILED' || currentPipelineRunDetail?.status === 'CANCELED')" @click="reExecute">重试</el-button>
@@ -127,6 +127,7 @@ import pipelineHistory from './pipelineHistory.vue';
 import dayjs from 'dayjs';
 import { useAppStore } from '@/stores/app';
 import { getPipelineVars, pipelineRetry } from '@/api/api';
+import { ElMessage } from 'element-plus';
 
 const app = useAppStore();
 const props = defineProps(['pipelineRowDetailData']);
