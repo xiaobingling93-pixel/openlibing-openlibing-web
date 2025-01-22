@@ -4,7 +4,6 @@ import { getUserEmail, getEmailCode, updateEmail, unbindEmail } from '@/api/api'
 import {
     Edit,
     CloseBold,
-    WarnTriangleFilled,
     Message,
     Paperclip
 } from '@element-plus/icons-vue';
