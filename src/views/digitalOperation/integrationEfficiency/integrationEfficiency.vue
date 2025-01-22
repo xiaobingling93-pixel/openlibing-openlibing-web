@@ -29,7 +29,6 @@
       <el-table
         :data="tableData"
         ref="tableRef"
-        v-loading="tableLoading"
         stripe
         @sort-change="sortChange"
         :header-cell-style="{
