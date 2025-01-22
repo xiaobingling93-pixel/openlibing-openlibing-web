@@ -106,11 +106,11 @@ export const digitalOperationMenuList = [
       {
         label: '持续集成',
         children: [
-          // {
-          //   label: '构建效率',
-          //   name: 'buildEfficiency',
-          //   imgUrl: versionLevel,
-          // },
+          {
+            label: '构建效率',
+            name: 'buildEfficiency',
+            imgUrl: versionLevel,
+          },
           {
             label: '持续集成效率',
             name: 'integrationEfficiency',
