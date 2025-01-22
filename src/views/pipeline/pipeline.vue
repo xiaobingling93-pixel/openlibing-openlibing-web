@@ -35,7 +35,6 @@
           </div>
         </div>
         <el-table
-          v-loading="pipelineTableLoading"
           ref="pipelineTableRef"
           :data="pipelineTableData"
           stripe
