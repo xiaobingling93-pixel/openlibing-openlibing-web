@@ -27,6 +27,7 @@
             type="primary"
             style="margin-left: 20px"
             :icon="Plus"
+            v-uem-record="{ operationModule: '新建项目' }"
             @click="createProject"
             >新建项目</el-button
           >
@@ -44,6 +45,7 @@
           :key="index"
           class="select-item"
           @click="choseProject(item)"
+          v-uem-record="{ operationModule: item.projectName }"
         >
           {{ item.projectName }}
         </div>
