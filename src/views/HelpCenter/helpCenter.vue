@@ -199,7 +199,7 @@
             <img src="@/assets/images/common/no-data.png" alt="" />
             <p>资源不存在，该文档已删除！</p>
           </div>
-          <div class="file-navigation-back" v-if="parentNode.length > 1 && tocs.length && currentReadInfo.id">
+          <div class="file-navigation-back" v-if="(source === 'documentation' || parentNode.length > 1) && tocs.length && currentReadInfo.id">
             <div class="file-navigation">
               <div v-for="toc in tocs" :key="toc.href" :style="computedStyle(toc.pNodeName)">
                 <span :class="{'navigation-item': true,'elipsis': true,'current-navigation': false}"
@@ -232,8 +232,8 @@
         </div>
         <template #footer>
           <div class="dialog-footer">
-            <el-button @click="closeContentDialog">取消</el-button>
             <el-button type="primary" @click="sureSubmit">确定</el-button>
+            <el-button @click="closeContentDialog">取消</el-button>
           </div>
         </template>
       </el-dialog>
@@ -247,8 +247,8 @@
         </div>
         <template #footer>
           <div class="dialog-footer">
-            <el-button @click="recycleDialog = false">取消</el-button>
             <el-button type="primary" @click="sureRecycle">确定</el-button>
+            <el-button @click="recycleDialog = false">取消</el-button>
           </div>
         </template>
       </el-dialog>
@@ -262,8 +262,8 @@
         </div>
         <template #footer>
           <div class="dialog-footer">
-            <el-button @click="deleteDialog = false">取消</el-button>
             <el-button type="primary" @click="sureDelete">确定</el-button>
+            <el-button @click="deleteDialog = false">取消</el-button>
           </div>
         </template>
       </el-dialog>
@@ -298,8 +298,8 @@
         </div>
         <template #footer>
           <div class="dialog-footer">
-            <el-button @click="cancelRecover">取消</el-button>
             <el-button type="primary" @click="sureRecover">确定</el-button>
+            <el-button @click="cancelRecover">取消</el-button>
           </div>
         </template>
       </el-dialog>
@@ -982,6 +982,7 @@ async function updateFile() {
       message: '修改成功',
       type: 'success'
     })
+    getTocs()
   } catch (err) {
     throw new Error(err)
   }
