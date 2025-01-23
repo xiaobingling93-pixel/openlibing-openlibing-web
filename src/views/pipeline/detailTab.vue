@@ -529,10 +529,12 @@ const getBeforeSygStyle = (column, iIndex) => {
 const getSvgStroke = (list, parentStatus) => {
   let color;
   let status = ''
-  for(let item of list){
-    status = item.status
-    if(status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING'){
-      break
+  if(list?.length > 0) {
+    for(let item of list){
+      status = item.status
+      if(status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING'){
+        break
+      }
     }
   }
   switch (status) {
