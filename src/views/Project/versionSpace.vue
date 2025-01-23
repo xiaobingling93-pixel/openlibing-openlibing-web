@@ -32,7 +32,7 @@
           >
         </div>
         <div class="all-tree">
-          <ProjectTree :treeData="treeData"></ProjectTree>
+          <ProjectTree :tree-data="treeData" :tree-depth="0"></ProjectTree>
         </div>
       </div>
     </el-col>
