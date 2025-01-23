@@ -427,6 +427,7 @@ const getPipelineListData = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      disabledLoading: showDetail.value
     },
   )
     .then(res => {
@@ -600,7 +601,7 @@ const executeDetail = async (val) => {
 
 const refreshDetail = () => {
   if(pipelineDetailRef.value.activeName !== 'history') {
-    pipelineDetailRef.value.activeName = 'history';
+    showPipelineDetail(pipelineTableData.value[0])
   } else {
     pipelineDetailRef.value.refreshList()
   }
