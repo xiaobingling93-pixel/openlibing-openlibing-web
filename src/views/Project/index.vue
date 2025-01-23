@@ -37,19 +37,21 @@
             <el-button
               :disabled="!canHandle('project_manage:update')"
               :icon="Edit"
+              v-uem-record="{ operationModule: '编辑' }"
               link
               @click="openDialog(scope.row)"
             />
             <el-button
               :disabled="!canHandle('project_user_manage')"
               link
+              v-uem-record="{ operationModule: '成员管理' }"
               @click="handleShowUserManage(scope.row)"
             >
               <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
             </el-button>
               <el-popconfirm title="确定要删除吗?" @confirm="deleteRow(scope.row)">
                   <template #reference>
-                      <el-button :icon="Delete" link />
+                      <el-button v-uem-record="{ operationModule: '删除' }" :icon="Delete" link />
                   </template>
               </el-popconfirm>
           </template>
