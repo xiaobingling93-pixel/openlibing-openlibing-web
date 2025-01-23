@@ -2,7 +2,7 @@
   <div class="container-build-efficiency">
     <div class="header">
       <el-form v-model="formData" :inline="true" label-width="100px" class="header-form">
-        <el-form-item label="迭代项目空间" prop="project">
+        <el-form-item label="组织" prop="project">
           <el-select size="small" style="width: 200px;line-height: 32px">
             <el-option v-for="(item, index) in projectList" :label="item.name" :value="item.value" :key="index + item.value"></el-option>
           </el-select>
@@ -75,6 +75,7 @@ let averageCharts = null
 
 const changeTimes = () => {
   [formData.startTime, formData.endTime] = formData.times
+  initAverage()
 }
 
 const initDuration = () => {
