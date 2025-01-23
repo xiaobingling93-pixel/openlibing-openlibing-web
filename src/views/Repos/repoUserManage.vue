@@ -13,8 +13,8 @@
               <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
             </el-form-item>
             <el-form-item label="角色">
-              <el-select v-model="formInline.userRole" size="small" placeholder="请选择角色" clearable @change="searchUser">
-                <el-option v-for="item in roleList['repo'] || []" :key="item.id" :label="item.roleName"
+              <el-select style="width: 180px" v-model="formInline.userRole" placeholder="请选择角色" clearable @change="searchUser">
+                <el-option v-for="item in roleList || []" :key="item.id" :label="item.roleName"
                   :value="item.role"></el-option>
               </el-select>
             </el-form-item>
@@ -29,7 +29,9 @@
           </div>
         </div>
         <div class="cl-table">
-          <el-table :data="repoUserData" class="list" ref="userTableRef">
+          <el-table :data="repoUserData" class="list" ref="userTableRef"
+            :header-cell-style="{ background: '#eff3f8', height: '48px' }"
+            :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
             <template #empty>
               <Empty />
             </template>
@@ -43,9 +45,9 @@
             <el-table-column prop="createTime" label="创建时间">
               <template #default="scope">
                 {{
-                (scope.row.createTime &&
-                scope.row.createTime.split('.')[0].replace(/[A-Z]/, ' ')) ||
-                '--'
+                  (scope.row.createTime &&
+                    scope.row.createTime.split('.')[0].replace(/[A-Z]/, ' ')) ||
+                  '--'
                 }}
               </template>
             </el-table-column>
@@ -90,7 +92,7 @@
               </el-form-item>
               <el-form-item label="角色" prop="role">
                 <el-select v-model="userForm.role" placeholder="请选择角色">
-                  <el-option v-for="item in roleList['repo']" :key="item.id" :label="item.roleName"
+                  <el-option v-for="item in roleList" :key="item.id" :label="item.roleName"
                     :value="item.role"></el-option>
                 </el-select>
               </el-form-item>
@@ -117,7 +119,7 @@ import {
   syncOpenUBMCUser
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import Empty from '@/majun/src/components/Empty.vue';
+import Empty from '@/components/Empty.vue';
 import ContactInformation from '@/components/ContactInformation';
 import { Back } from '@element-plus/icons-vue';
 
@@ -137,7 +139,7 @@ const formInline = ref({
   accountPlatform: 'email',
   accountLogin: '',
 });
-const roleList = ref({});
+const roleList = ref([]);
 
 const getRoleList = async () => {
   const { code, data } = await getCommunityRoleList();
@@ -225,7 +227,7 @@ const searchUser = () => {
 };
 
 const getDsc = name => {
-  let data = roleList.value['repo'].find(item => item.role === name);
+  let data = roleList.value.find(item => item.role === name);
   return data ? data.roleName : name;
 };
 

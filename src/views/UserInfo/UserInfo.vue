@@ -16,6 +16,7 @@
                         <el-menu-item index="accountBind">账号绑定</el-menu-item>
                         <el-menu-item index="accountSecurity">账号安全</el-menu-item>
                         <el-menu-item index="personalInfo">账号角色</el-menu-item>
+                        <el-menu-item index="email">账号邮箱</el-menu-item>
                     </el-sub-menu>
                 </el-menu>
             </div>
