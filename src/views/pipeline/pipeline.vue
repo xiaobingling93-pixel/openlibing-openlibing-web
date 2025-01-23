@@ -35,7 +35,6 @@
           </div>
         </div>
         <el-table
-          v-loading="pipelineTableLoading"
           ref="pipelineTableRef"
           :data="pipelineTableData"
           stripe
@@ -215,7 +214,7 @@
         <div class="execute-config-title">执行配置</div>
       </template>
       <template #default>
-        <div v-loading="drawerLoading">
+        <div>
           <div class="source-setting">
             <div class="source-txt">代码源</div>
             <div class="source-code-table">

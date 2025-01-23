@@ -1,5 +1,5 @@
 <template>
-  <div class="detail-tab-container" v-loading="contentLoading">
+  <div class="detail-tab-container">
     <div class="flow-sketch-content">
       <div class="flow-source" v-if="!contentLoading">
         <div class="flow-source-header">

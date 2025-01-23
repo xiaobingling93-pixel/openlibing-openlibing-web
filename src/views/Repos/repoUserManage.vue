@@ -28,7 +28,7 @@
 
           </div>
         </div>
-        <div class="cl-table" v-loading="tableLoading">
+        <div class="cl-table">
           <el-table :data="repoUserData" class="list" ref="userTableRef">
             <template #empty>
               <Empty />
