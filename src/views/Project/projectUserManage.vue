@@ -2,7 +2,7 @@
   <div class="user-side-container backend-main">
     <div class="user-side-main">
       <div class="flex-center back-icon pointer" @click="returnProject">
-        <el-icon size="20" style="margin-right: 5px"><Back /></el-icon>返回
+        <el-icon v-uem-record="{ operationModule: '返回' }" size="20" style="margin-right: 5px"><Back /></el-icon>返回
       </div>
       <div class="right-table">
         <div class="header">
@@ -33,6 +33,7 @@
             <el-button
               v-if="canHandle('project_user_manage:add')"
               type="primary"
+              v-uem-record="{ operationModule: '添加项目成员' }"
               @click="openDialog('add', null)"
               >添加项目成员</el-button
             >
@@ -67,6 +68,7 @@
                     type="text"
                     size="small"
                     class="buttonIcon"
+                    v-uem-record="{ operationModule: '编辑' }"
                     :disabled="!canHandle('project_user_manage:update')"
                   >
                     <i class="iconfont icon-bianji1-copy"></i>
@@ -75,6 +77,7 @@
                     size="small"
                     type="text"
                     class="buttonIcon"
+                    v-uem-record="{ operationModule: '删除' }"
                     @click="deleteUser(scope.row)"
                     :disabled="!canHandle('project_user_manage:delete')"
                   >
@@ -129,7 +132,7 @@
               </el-form-item>
             </el-form>
             <div class="dialogBtns">
-              <el-button type="primary" size="small" @click="saveInfo()">确认</el-button>
+              <el-button v-uem-record="{ operationModule: '添加项目成员' }" type="primary" size="small" @click="saveInfo()">确认</el-button>
               <el-button size="small" plain @click="closeDialog()">关闭</el-button>
             </div>
           </el-dialog>
