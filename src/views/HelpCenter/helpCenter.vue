@@ -510,6 +510,7 @@ const lineClick = async (row) => {
     }
   }
   formatNode(data, row.id)
+  getTocs()
 }
 // 查询单文件
 const queryWikiById = async (id) => {
