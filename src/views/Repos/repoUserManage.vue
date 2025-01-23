@@ -20,10 +20,10 @@
             </el-form-item>
           </el-form>
           <div>
-            <el-button type="primary" @click="searchUser()">刷新</el-button>
-            <el-button v-if="currentRepo.syncUbmcUser == '1'" type="primary"
+            <el-button v-uem-record="{ operationModule: '刷新' }" type="primary" @click="searchUser()">刷新</el-button>
+            <el-button v-uem-record="{ operationModule: '同步Ubmc成员' }" v-if="currentRepo.syncUbmcUser == '1'" type="primary"
               @click="syncUbmcuser()">同步Ubmc成员</el-button>
-            <el-button v-if="canHandle('repo_user_manage:add')" type="primary"
+            <el-button v-uem-record="{ operationModule: '添加仓库成员' }" v-if="canHandle('repo_user_manage:add')" type="primary"
               @click="openDialog('add', null)">添加仓库成员</el-button>
 
           </div>
@@ -54,14 +54,14 @@
                 <div class="center" style="color: #1387ff; cursor: pointer">
                   <el-tooltip :disabled="canHandle('repo_user_manage:update') && scope.row.syncFlag !== '1'"
                     content="同步于ubmc的成员, 不可操作" placement="top" effect="light">
-                    <el-button @click="openDialog('update', scope.row)" type="text" size="small" class="buttonIcon"
+                    <el-button v-uem-record="{ operationModule: '编辑仓库' }" @click="openDialog('update', scope.row)" type="text" size="small" class="buttonIcon"
                       :disabled="!canHandle('repo_user_manage:update') || scope.row.syncFlag == '1'">
                       <i class="iconfont icon-bianji1-copy"></i>
                     </el-button>
                   </el-tooltip>
                   <el-tooltip :disabled="canHandle('repo_user_manage:update') && scope.row.syncFlag !== '1'"
                     content="同步于ubmc的成员, 不可操作" placement="top" effect="light">
-                    <el-button size="small" type="text" class="buttonIcon" @click="deleteUser(scope.row)"
+                    <el-button v-uem-record="{ operationModule: '删除仓库' }" size="small" type="text" class="buttonIcon" @click="deleteUser(scope.row)"
                       :disabled="!canHandle('repo_user_manage:delete') || scope.row.syncFlag === '1'">
                       <i class="iconfont icon-shanchu"></i>
                     </el-button>
@@ -96,7 +96,7 @@
               </el-form-item>
             </el-form>
             <div class="dialogBtns">
-              <el-button type="primary" size="small" @click="saveInfo()">确认</el-button>
+              <el-button v-uem-record="{ operationModule: '添加仓库' }" type="primary" size="small" @click="saveInfo()">确认</el-button>
               <el-button size="small" plain @click="closeDialog()">关闭</el-button>
             </div>
           </el-dialog>
