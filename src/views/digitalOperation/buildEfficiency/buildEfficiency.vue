@@ -13,6 +13,7 @@
                           range-separator="至"
                           start-placeholder=请选择开始时间
                           end-placeholder=请选择结束时间
+                          :clearable="false"
                           :shortcuts="shortcuts"
                           @change="queryData" />
         </el-form-item>
