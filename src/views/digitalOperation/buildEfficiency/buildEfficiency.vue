@@ -3,7 +3,7 @@
     <div class="header">
       <el-form v-model="formData" :inline="true" label-width="100px" class="header-form">
         <el-form-item label="组织" prop="project">
-          <el-select size="small" style="width: 200px;line-height: 32px">
+          <el-select size="small" style="width: 200px" v-model="formData.project" @change="queryData">
             <el-option v-for="(item, index) in projectList" :label="item.name" :value="item.value" :key="index + item.value"></el-option>
           </el-select>
         </el-form-item>
@@ -13,7 +13,8 @@
                           range-separator="至"
                           start-placeholder=请选择开始时间
                           end-placeholder=请选择结束时间
-                          @change="changeTimes" />
+                          :shortcuts="shortcuts"
+                          @change="queryData" />
         </el-form-item>
       </el-form>
     </div>
@@ -27,20 +28,39 @@
         <div class="table-title" >
           <span>MR级时长分布详情</span>
         </div>
-        <el-table class="statistic-table" :data="tableData" fit stripe>
+        <el-table class="statistic-table" max-height="400" :data="tableData" header-cell-class-name="center-cell" fit stripe>
           <template #empty>
             <Empty />
           </template>
-          <el-table-column label="模板名称"></el-table-column>
-          <el-table-column label="任务链接"></el-table-column>
-          <el-table-column label="源分支"></el-table-column>
-          <el-table-column label="目标分支"></el-table-column>
-          <el-table-column label="构建状态"></el-table-column>
-          <el-table-column label="构建时长"></el-table-column>
-          <el-table-column label="启动时间"></el-table-column>
-          <el-table-column label="启动人"></el-table-column>
-          <el-table-column label="MR ID"></el-table-column>
-          <el-table-column label="备注"></el-table-column>
+          <el-table-column label="组织名称" show-overflow-tooltip align="center">
+            <template #default="{ row }">
+              <span>{{ row.pr.orgName }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="任务链接" prop="taskUrl" show-overflow-tooltip align="center">
+            <template #default="{ row }">
+              <el-link type="primary" :href="row.taskUrl" target="_blank">{{ row.pr.orgName }}/{{ row.pr.repoName }}-{{ row.prId }}</el-link>
+            </template>
+          </el-table-column>
+          <el-table-column label="源分支" show-overflow-tooltip align="center">
+            <template #default="{ row }">
+              <span>{{ row.pr.sourceBranch }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="目标分支" show-overflow-tooltip align="center">
+            <template #default="{ row }">
+              <span>{{ row.pr.targetBranch }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="构建状态" show-overflow-tooltip align="center">
+            <template #default="{ row }">
+              <span>{{ statusMap[row.status] }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="构建时长" prop="duration" show-overflow-tooltip align="center"></el-table-column>
+          <el-table-column label="启动时间" prop="startTime" show-overflow-tooltip align="center"></el-table-column>
+          <el-table-column label="启动人" prop="execUser" show-overflow-tooltip align="center"></el-table-column>
+          <el-table-column label="MR ID" prop="prId" show-overflow-tooltip align="center"></el-table-column>
         </el-table>
         <el-pagination background style="margin-top: 20px; float: right;" :current-page="currentPage"
                        :page-size="pageSize" :page-sizes="[10, 20, 30, 50]"
@@ -56,31 +76,120 @@ import { onMounted, reactive, ref } from 'vue';
 import * as echarts from 'echarts';
 import Empty from '@/components/Empty.vue';
 import dayjs from 'dayjs';
+import { getPrDetail, getPrDuration, getPrOrg } from '@/api/api';
+import { ElMessage } from 'element-plus';
 
 const formData = reactive({
   project: '',
   times: [dayjs().subtract(7,'day'), dayjs()],
-  startTime: dayjs().subtract(7,'day'),
-  endTime:  dayjs()
+  startTime: dayjs().subtract(7,'day').format('YYYY-MM-DD'),
+  endTime:  dayjs().format('YYYY-MM-DD')
 })
+let chartsData = reactive({
+  durationCounts: [], // MR级时长分布统计
+  totalAvgDuration: 0, // 平均时长
+  failCounts: [], // 工程失败统计
+  avgDurationPoints: [], // 平均时长
+  successRatePoints: [], // 成功率
+})
+const durationMap = {
+  0:'0-5min',
+  1:'5-15min',
+  2:'15-30min',
+  3:'30min-1h',
+  4:'1h以上',
+}
+const statusMap = {
+  'success': '成功',
+  'failure': '失败',
+  'running': '运行中'
+}
 const projectList = ref([])
 const tableData = ref([])
 const pageSize = ref(10)
 const currentPage = ref(1)
 const total = ref(0)
 
+
 let durationCharts = null
 let failedCharts = null
 let averageCharts = null
 
-const changeTimes = () => {
-  [formData.startTime, formData.endTime] = formData.times
-  initAverage()
+const shortcuts = [
+  {
+    text: '最近一周',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
+      return [start, end]
+    },
+  },
+  {
+    text: '最近一个月',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
+      return [start, end]
+    },
+  },
+  {
+    text: '最近三个月',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
+      return [start, end]
+    },
+  },
+  {
+    text: '最近三个月',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
+      return [start, end]
+    },
+  },
+  {
+    text: '最近半年',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 182)
+      return [start, end]
+    },
+  },
+  {
+    text: '最近一年',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 365)
+      return [start, end]
+    },
+  },
+]
+
+const queryData = async () => {
+  const [startTime, endTime] = formData.times
+  formData.startTime = dayjs(startTime).format('YYYY-MM-DD')
+  formData.endTime = dayjs(endTime).format('YYYY-MM-DD')
+  await queryPrDuration()
+  queryTable()
+  initCharts()
 }
 
 const initDuration = () => {
   durationCharts && durationCharts.clear()
   durationCharts = echarts.init(document.querySelector('#duration'))
+  const data = chartsData.durationCounts.map((item, index) => {
+    return {
+      value: item,
+      name: durationMap[index]
+    }
+  })
   const durationOptions = {
     title: {
       text: 'MR级时长统计',
@@ -89,28 +198,35 @@ const initDuration = () => {
     tooltip: {
       trigger: 'item'
     },
+    graphic: {
+      left: 'center',
+      type: 'text',
+      top: 'center',
+      style: {
+        text: `平均时长\n\n${chartsData.totalAvgDuration}min`,
+        textAlign: 'center',
+        fill: '#333',
+        fontSize: 20,
+        fontWeight: 600
+      }
+    },
     legend: {
       orient: 'vertical',
       left: 'left',
-      top: '30',icon: 'circle'
-
+      top: '30',
+      icon: 'circle',
+      formatter: (name) => {
+        return `${name}  ${data.find(item => item.name === name)?.value || 0}`
+      }
     },
     series: [
       {
-        left: '100',
         type: 'pie',
         radius: ['40%', '70%'],
         label: {
           show: false
         },
-        data: [
-          { value: 10, name: '0-5min', tooltip: { valueFormatter: (value) => value + ' 个' } },
-          { value: 10, name: '5-15min', tooltip: { valueFormatter: (value) => value + ' 个'} },
-          { value: 10, name: '15-30min', tooltip: { valueFormatter: (value) => value + ' 个'}  },
-          { value: 10, name: '30min-1h', tooltip: { valueFormatter: (value) => value + ' 个'}  },
-          { value: 10, name: '1h以上', tooltip: { valueFormatter: (value) => value + ' 个'}  }
-        ],
-        color: ['#5470c6','#91cc75','#ee6666','#73c0de','#9a60b4']
+        data: data
       }
     ]
   }
@@ -119,6 +235,12 @@ const initDuration = () => {
 const initFailed = () => {
   failedCharts && failedCharts.clear()
   failedCharts = echarts.init(document.querySelector('#failed'))
+  const data = chartsData.failCounts.map(item => {
+    return {
+      ...item,
+      value: item.count,
+    }
+  })
   const failedOptions = {
     title: {
       text: '工程失败统计',
@@ -131,29 +253,28 @@ const initFailed = () => {
       orient: 'vertical',
       left: 'left',
       top: '30',
-      icon: 'circle'
+      icon: 'circle',
+      formatter: (name) => {
+        return `${name}  ${data.find(item => item.name === name)?.value || 0}`
+      }
     },
     series: [
       {
-        left: '100',
         type: 'pie',
         radius: ['40%', '70%'],
         label: {
           show: false
         },
-        data: [
-          { value: 10, name: '未知问题', tooltip: { valueFormatter: (value) => value + ' 个'}  }
-        ],
-        color: ['#fac858']
+        data: data,
       }
     ]
   }
   failedCharts.setOption(failedOptions)
 }
-function getDaysList() {
+const getDaysList = () => {
   const days = [];
   let current = dayjs(formData.startTime).clone()
-  let end = dayjs(formData.endTime).clone()
+  let end = dayjs(formData.endTime).subtract(1,'day').clone()
   while (current.isBefore(end) || current.isSame(end, 'day')) {
     days.push(current.format('MM-DD'));
     current = current.add(1, 'day');
@@ -209,14 +330,14 @@ const initAverage = () => {
         top: '30',
         type: 'line',
         yAxisIndex: 0,
-        data: [120, 200, 150, 80, 70, 110, 130]
+        data: chartsData.avgDurationPoints
       },
       {
         name: '成功率',
         top: '30',
         type: 'line',
         yAxisIndex: 1,
-        data: [0, 15, 35, 22, 67, 92, 34]
+        data: chartsData.successRatePoints
       }
     ]
   };
@@ -230,12 +351,76 @@ const initCharts = () => {
 const handleSizeChange = (val) => {
   pageSize.value = val
   currentPage.value = 1
+  queryTable()
 }
 const handleCurrentChange = (val) => {
   currentPage.value = val
+  queryTable()
 }
-onMounted(() => {
+
+const getProjectList = async () => {
+  await getPrOrg().then(res => {
+    const { code, data, msg } = res
+    if(code === 200){
+      projectList.value = (data || []).map(item => {
+        return {
+          name: item,
+          value: item
+        }
+      })
+      formData.project = data[0]
+    } else {
+      ElMessage({
+        message: msg || '获取组织信息失败'
+      })
+    }
+  })
+}
+
+const queryPrDuration = async () => {
+  const param = {
+    orgName: formData.project || '',
+    startTime: formData.startTime,
+    endTime: formData.endTime
+  }
+  await getPrDuration({params: {...param}}).then(res => {
+    const { code, data, msg } = res
+    if(code === 200){
+      chartsData = {...data.data}
+    }else {
+      ElMessage({
+        message: msg || '获取统计数据失败',
+        type: 'error'
+      })
+    }
+  })
+}
+
+const queryTable = () => {
+  const param = {
+    startTime: formData.startTime,
+    endTime: formData.endTime,
+    pageSize: pageSize.value,
+    pageNumber: currentPage.value,
+  }
+  getPrDetail({data: {...param}, params: {orgName: formData.project}}).then(res => {
+    const { code, data, msg } = res
+    if(code === 200){
+      tableData.value = data.list || []
+      total.value = data.totalCount || 0
+    }else {
+      ElMessage({
+        message: msg || '获取分布详情失败',
+        type: 'error'
+      })
+    }
+  })
+}
+onMounted(async () => {
+  await getProjectList()
+  await queryPrDuration()
   initCharts()
+  queryTable()
   window.addEventListener('resize', () => {
     averageCharts && averageCharts.resize()
     failedCharts && failedCharts.resize()
@@ -280,7 +465,7 @@ onMounted(() => {
         height: 400px;
       }
       .average-duration {
-        width: 40%;
+        width: 45%;
         height: 400px;
       }
     }
@@ -292,8 +477,12 @@ onMounted(() => {
       }
       .statistic-table {
         margin-top: 20px;
-        max-height: 400px;
-        min-height: 260px;
+      }
+      :deep(.center-cell) {
+        .cell {
+          display: flex;
+          justify-content: center;
+        }
       }
     }
   }
