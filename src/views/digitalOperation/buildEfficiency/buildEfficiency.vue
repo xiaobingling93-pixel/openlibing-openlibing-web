@@ -144,15 +144,6 @@ const shortcuts = [
     },
   },
   {
-    text: '最近三个月',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
-      return [start, end]
-    },
-  },
-  {
     text: '最近半年',
     value: () => {
       const end = new Date()
