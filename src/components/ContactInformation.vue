@@ -19,14 +19,21 @@
       prop="userEmail"
       class="input"
     >
-      <el-input v-model="userForm.userEmail" @change="getFormInfor" />
+      <el-input v-model="userForm.userEmail" @change="getFormInfor" placeholder="示例：example@xxx.com"/>
+    </el-form-item>
+    <el-form-item
+      v-else-if="userForm.accountPlatform === 'uniportal'"
+      prop="accountLogin"
+      class="input"
+    >
+      <el-input v-model="userForm.accountLogin" @change="getFormInfor" placeholder="示例：x00123456"/>
     </el-form-item>
     <el-form-item
       v-else
       prop="accountLogin"
       class="input"
     >
-      <el-input v-model="userForm.accountLogin" @change="getFormInfor" />
+      <el-input v-model="userForm.accountLogin" @change="getFormInfor" placeholder="示例：xxx"/>
     </el-form-item>
   </div>
 </template>

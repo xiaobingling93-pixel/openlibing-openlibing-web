@@ -24,7 +24,7 @@
         />
       </div>
 
-      <div class="contentBox" v-infinite-scroll="load" v-loading="loading">
+      <div class="contentBox" v-infinite-scroll="load">
         <template v-if="type === 'radio'">
           <el-radio-group v-model="radioOption">
             <el-radio

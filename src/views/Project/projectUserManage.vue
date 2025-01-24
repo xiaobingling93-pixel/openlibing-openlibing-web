@@ -20,7 +20,7 @@
                   @change="searchUser"
                 >
                   <el-option
-                    v-for="item in roleList[checkType]"
+                    v-for="item in roleList"
                     :key="item.id"
                     :label="item.roleName"
                     :value="item.role"
@@ -123,7 +123,7 @@
               <el-form-item label="角色" prop="role">
                 <el-select v-model="userForm.role" placeholder="请选择角色">
                   <el-option
-                    v-for="item in roleList[checkType]"
+                    v-for="item in roleList"
                     :key="item.id"
                     :label="item.roleName"
                     :value="item.role"
@@ -149,6 +149,7 @@ import {
   deleteCommunityUser,
   updateCommunityUser,
   getCommunityRoleList,
+  getCommunityRoleListAll,
   getSpaceSelectApi,
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
@@ -173,7 +174,7 @@ export default {
       pageSize: 10,
       total: 0,
       showDialog: false,
-      roleList: {},
+      roleList: [],
       checkType: 'project',
       userForm: {
         userEmail: '',
@@ -198,12 +199,12 @@ export default {
   },
   methods: {
     getDsc(name) {
-      let tempRoleList = this.roleList[this.checkType] || [];
+      let tempRoleList = this.roleList || [];
       let data = tempRoleList.find(item => item.role === name);
       return data ? data.roleName : name;
     },
     async getRoleList() {
-      const { code, data } = await getCommunityRoleList();
+      const { code, data } = await getCommunityRoleListAll();
       if (code == 200) {
         this.roleList = data;
       }

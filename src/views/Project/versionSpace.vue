@@ -33,7 +33,7 @@
           >
         </div>
         <div class="all-tree">
-          <ProjectTree :treeData="treeData"></ProjectTree>
+          <ProjectTree :tree-data="treeData" :tree-depth="0"></ProjectTree>
         </div>
       </div>
     </el-col>
@@ -84,7 +84,7 @@ const searchChange = value => {
             scene: 'project',
             projectId: searchValue.value
         }
-    });
+    }, { enabledErrorMsg: false });
     projectInfo.setProjectInfo(
         searchList.value.find(i => i.projectId === searchValue.value)
     );
@@ -134,7 +134,7 @@ const getLastSelectList = () => {
     params: {
       scene: 'project',
     },
-  }).then(res => {
+  }, { enabledErrorMsg: false }).then(res => {
     lastSelectProject.value = res.data;
   });
 };
@@ -145,7 +145,7 @@ const choseProject = project => {
       scene: 'project',
       projectId: project.projectId,
     },
-  });
+  }, { enabledErrorMsg: false });
   projectInfo.setProjectInfo(project);
 };
 
