@@ -8,16 +8,20 @@
       <div v-else>
         <div class="top">
           <h3>仓库</h3>
-          <el-button v-if="canHandle('repo_manage:add')" type="primary" @click="openDialog('create', {})" :icon="Plus">
+          <el-button v-uem-record="{ operationModule: '新增仓库' }" v-if="canHandle('repo_manage:add')" type="primary" @click="openDialog('create', {})" :icon="Plus">
             新增仓库
           </el-button>
         </div>
-        <el-table :data="tableData" stripe border>
+        <el-table :data="tableData" stripe border :header-cell-style="{ background: '#eff3f8', height: '48px' }"
+        :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
           <!--          <el-table-column type="expand">-->
           <!--            <template #default="props">-->
           <!--              <branches @freshData="getRepos" :repo="props.row"></branches>-->
           <!--            </template>-->
           <!--          </el-table-column>-->
+          <template #empty>
+              <Empty />
+            </template>
           <el-table-column label="仓库名称">
             <template #default="props">
               <a :href="props.row.repoUrl" target="_blank">{{ props.row.repoName }}</a>
@@ -41,19 +45,21 @@
             <template #default="scope">
               <el-tooltip :hide-after="0" class="box-item" effect="dark" content="编辑代码仓" placement="top">
                 <el-button style="padding: 2px" :disabled="!canHandle('repo_manage:update')"
+                           v-uem-record="{ operationModule: '编辑代码仓' }"
                   @click="openDialog('edit', scope.row)" :icon="Edit" link />
               </el-tooltip>
               <el-tooltip :hide-after="0" class="box-item" effect="dark" content="删除代码仓" placement="top">
-                <el-button style="padding: 2px; margin-left: 4px;" @click="deleteRow(scope.row)" :icon="Delete" link />
+                <el-button v-uem-record="{ operationModule: '删除代码仓' }"
+                    style="padding: 2px; margin-left: 4px;" @click="deleteRow(scope.row)" :icon="Delete" link />
               </el-tooltip>
               <el-tooltip :hide-after="0" class="box-item" effect="dark" content="仓库成员管理" placement="top">
-                <el-button style="padding: 2px; margin-left: 4px;" :disabled="!canHandle('repo_user_manage')" link
+                <el-button  v-uem-record="{ operationModule: '仓库成员管理' }" style="padding: 2px; margin-left: 4px;" :disabled="!canHandle('repo_user_manage')" link
                   @click="handleShowUserManage(scope.row)">
                   <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
                 </el-button>
               </el-tooltip>
               <el-tooltip :hide-after="0" class="box-item" effect="dark" content="仓库分支管理" placement="top">
-                <el-button style="padding: 2px; margin-left: 4px;" @click="goBranch(scope.row)" :icon="Share" link />
+                <el-button v-uem-record="{ operationModule: '仓库分支管理' }" style="padding: 2px; margin-left: 4px;" @click="goBranch(scope.row)" :icon="Share" link />
               </el-tooltip>
             </template>
           </el-table-column>
@@ -108,7 +114,7 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" @click="submit">确定</el-button>
+              <el-button v-uem-record="{ operationModule: '编辑代码仓' }" type="primary" @click="submit">确定</el-button>
               <el-button @click="cancle">取消</el-button>
             </el-form-item>
           </el-form>
@@ -137,7 +143,7 @@ import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
 import repoUserManage from './repoUserManage';
-
+import Empty from '@/components/Empty.vue';
 const useApp = useAppStore();
 
 import {

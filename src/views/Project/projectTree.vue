@@ -3,25 +3,20 @@
         <li v-for="item in treeList" :key="item" :style="!item.productlineName ? 'margin-left: 18px' : ''">
             <div class="parent-node">
                 <div class="icon">
-                  <img
-                    v-if="item.children && !item.expand"
-                    src="@/assets/images/management/treeUp.png"
-                    alt=""
-                    @click="toggleIcon(item)"
-                  />
-                  <img
-                    v-else-if="item.children && item.expand"
-                    src="@/assets/images/management/treeDown.png"
-                    alt=""
-                    @click="toggleIcon(item)"
-                  />
-                  <i v-else></i>
+                    <img v-if="item.children && !item.expand" src="@/assets/images/management/treeUp.png" alt=""
+                        @click="toggleIcon(item)" />
+                    <img v-else-if="item.children && item.expand" src="@/assets/images/management/treeDown.png" alt=""
+                        @click="toggleIcon(item)" />
+                    <i v-else></i>
                 </div>
+                <span class="title-type">
+                    {{ getTitleType() }}
+                </span>
                 <span class="title" @click="toggle(item)">
                     <span>{{ item.label }}</span>
                 </span>
             </div>
-            <ProjectTree :tree-data="item.children" v-if="item.expand"></ProjectTree>
+            <ProjectTree :tree-data="item.children" :tree-depth="treeDepth + 1" v-if="item.expand"></ProjectTree>
         </li>
     </ul>
 </template>
@@ -35,24 +30,24 @@ export default {
 import { ref, watch } from 'vue';
 import { getProjectSelect, addProjectSelectMemory } from '@/api/api';
 import { useAppStore } from "@/stores/app";
-const  projectInfo = useAppStore();
+const projectInfo = useAppStore();
 
-const props = defineProps(['treeData']);
+const props = defineProps(['treeData', 'treeDepth']);
 
 const treeList = ref([]);
 const formatList = ((value) => {
     let tempData = [];
     value.forEach(item => {
-      const {
-          productlineName,
-          productName,
-          projectName,
-          productlineId,
-          productId,
-          projectId,
-          childExist,
-          productCount,
-          projectTotal
+        const {
+            productlineName,
+            productName,
+            projectName,
+            productlineId,
+            productId,
+            projectId,
+            childExist,
+            productCount,
+            projectTotal
         } = item
         tempData.push({
             ...item,
@@ -73,23 +68,13 @@ const toggleIcon = (node => {
     getChildNode(node);
 })
 const toggle = (node => {
-    // 如果是产品线和产品，则获取子节点，如果是产品，则选中，全局设置，如果是项目层级，则选中，记忆选中版本及全局设置
-    if (node.productlineName) {
-      if(node.productCount > 0) {
-        node.expand = !node.expand;
-        getChildNode(node);
-      }
-    } else if(node.productName) {
-      if(node.projectTotal > 0) {
-        projectInfo.setProjectInfo(node);
-      }
-    } else {
+    if (node.projectName) {
         addProjectSelectMemory({
             data: {
                 scene: 'project',
                 projectId: node.projectId
             }
-        })
+        }, { enabledErrorMsg: false })
         projectInfo.setProjectInfo(node);
     }
 })
@@ -113,6 +98,16 @@ const getChildNode = (node => {
         node.children = res.data;
     })
 })
+
+const getTitleType = () => {
+    if (props.treeDepth === 0) {
+        return '产品线';
+    }
+    else if (props.treeDepth === 1) {
+        return '产品';
+    }
+    return '项目'
+};
 </script>
 
 <style scoped lang="less">
@@ -123,8 +118,10 @@ li {
 
 #plugin-tree {
     padding: 0;
+
     li {
         position: relative;
+
         &::before {
             content: '';
             position: absolute;
@@ -142,6 +139,7 @@ li {
         display: flex;
         align-items: center;
         margin-bottom: 15px;
+
         &::before {
             content: '';
             position: absolute;
@@ -152,23 +150,35 @@ li {
             top: 9px;
             border-bottom: 1px dotted #e4e4e4;
         }
-      .title {
-        margin-left: 8px;
-        color: #333333;
-        cursor: pointer;
-        font-size: 14px;
-        &:hover{
-          color: #4971ff;
+
+        .title-type {
+            color: #999;
+            padding: 2px 5px;
+            cursor: pointer;
+            margin-left: 8px;
+            border: 1px solid #999;
         }
-      }
-      .icon {
-        z-index: 99;
-        img{
-          width: 20px;
-          height: 20px;
-          cursor: pointer;
+
+        .title {
+            margin-left: 8px;
+            color: #333333;
+            cursor: pointer;
+            font-size: 14px;
+
+            &:hover {
+                color: #4971ff;
+            }
         }
-      }
+
+        .icon {
+            z-index: 99;
+
+            img {
+                width: 20px;
+                height: 20px;
+                cursor: pointer;
+            }
+        }
     }
 }
 </style>

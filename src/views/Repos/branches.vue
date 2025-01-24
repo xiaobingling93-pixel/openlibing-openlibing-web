@@ -25,10 +25,12 @@
             :disabled="!canHandle('repo_branch_manage:edit')"
             @click="openDialog('edit', scope.row)"
             :icon="Edit"
+            v-uem-record="{ operationModule: '编辑' }"
             link
           />
           <el-button
             :disabled="!canHandle('repo_branch_manage:delete')"
+            v-uem-record="{ operationModule: '删除' }"
             @click="deleteRow(scope.row)"
             :icon="Delete"
             link
@@ -59,7 +61,7 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item>
-          <el-button v-if="operateType === 'create'" type="primary" @click="addBranch"
+          <el-button v-uem-record="{ operationModule: '创建分支' }" v-if="operateType === 'create'" type="primary" @click="addBranch"
             >确定</el-button
           >
           <el-button v-else type="primary" @click="editBranch">确定</el-button>

@@ -13,9 +13,13 @@ import App from './App.vue';
 import router from './router';
 import { useAppStore } from '@/stores/app';
 import uemRecord from '@/directive/uemRecord';
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+
 
 const app = createApp(App);
-
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  app.component(key, component)
+}
 app.directive('uemRecord', {
   mounted(el, binding) {
     el.onclick = () => {
@@ -25,7 +29,7 @@ app.directive('uemRecord', {
 })
 
 app.config.globalProperties.$ebus = {
-    '$on': function () {}
+  '$on': function () { }
 };
 
 app.config.globalProperties.canHandle = function (auth: string) {
