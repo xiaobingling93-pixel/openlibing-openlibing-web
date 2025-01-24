@@ -34,8 +34,8 @@ const HelpCenter = () => import('../views/HelpCenter/helpCenter.vue');
 const Approve = () => import('../views/Feedback/Approve.vue');
 const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
+const BuildEfficiency = () => import('../views/digitalOperation/buildEfficiency/buildEfficiency.vue')
 const EmailControl = () => import('../views/UserInfo/EmailControl.vue');
-
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -188,14 +188,14 @@ const router = createRouter({
                                         title: '持续集成效率',
                                     },
                                 },
-                                // {
-                                //     path: 'buildEfficiency',
-                                //     name: 'buildEfficiency',
-                                //     component: () => import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue'),
-                                //     meta: {
-                                //       title: '构建效率',
-                                //     },
-                                // },
+                                {
+                                    path: 'buildEfficiency',
+                                    name: 'buildEfficiency',
+                                    component: BuildEfficiency,
+                                    meta: {
+                                      title: '构建效率',
+                                    },
+                                },
                                 {
                                     path: 'noPermission',
                                     name: 'noAppsPermission',
