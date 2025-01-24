@@ -117,6 +117,9 @@ export const PIPELINE_GROUP_TREE = CICD + `/project/{projectId}/pipeline/pipelin
 export const PIPELINE_RETRY = CICD + `/project/{projectId}/pipeline/retry`;
 export const PIPELINE_QUERY_VARS = CICD + `/project/{projectId}/pipeline/list-runtime-vars`;
 export const REPO_LIST = CICD + `/project/{projectId}/ubmc/getRepoUrls`;
+export const GET_PR_ORG = CICD + `/pr/get-org`;
+export const GET_PR_DETAIL = CICD + `/pr/detail`;
+export const GET_PR_DURATION = CICD + `/pr/duration-summary`;
 
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
 export const HELPCENTER_ADD_FILE = FRAME_WORK + '/manage/wiki/add/file';
