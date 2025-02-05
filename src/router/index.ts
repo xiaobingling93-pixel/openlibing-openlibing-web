@@ -33,6 +33,7 @@ const Evaluate = () => import('../views/Feedback/Evaluate.vue');
 const Progress = () => import('../views/Feedback/Progress.vue');
 const HelpCenter = () => import('../views/HelpCenter/helpCenter.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
+const JumpIntermediate = () => import('../views/noticeBlank/index.vue')
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -306,6 +307,11 @@ const router = createRouter({
                     path: '/about',
                     name: 'about',
                     component: About,
+                },
+                {
+                    path: '/jumpIntermediate',
+                    name: 'jumpIntermediate',
+                    component: JumpIntermediate,
                 },
             ]
         },
