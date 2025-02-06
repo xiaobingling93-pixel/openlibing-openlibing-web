@@ -4,7 +4,6 @@ import { getUserEmail, getEmailCode, updateEmail, unbindEmail } from '@/api/api'
 import {
     Edit,
     CloseBold,
-    WarnTriangleFilled,
     Message,
     Paperclip
 } from '@element-plus/icons-vue';
@@ -41,6 +40,7 @@ async function confirmEmail() {
     showConfirm.value = false;
 
     getEmail();
+    window.location.reload();
 }
 
 async function unbindCurrentEmail() {
