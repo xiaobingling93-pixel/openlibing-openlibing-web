@@ -120,16 +120,27 @@
           <div class="flow-stage-content">
             <div class="flow-stage-driven">
               <div class="flow-stage-driven-wrapper">
-                <div class="detail-driven-content" :class="getClassName(stageItem.status)">
+                <div class="detail-driven-content" :class="getClassName(stageItem.pre[0].status, stageItem.status)">
                   <div class="driven-content">
-                    <div class="dv-icon__container" :class="getClassName(stageItem.status)">
-                      <i
-                        class="icon icon-access-new"
-                        style="font-size: inherit; color: inherit"
-                      ></i>
+                    <div :id="'dv-icon__container_'+index" class="dv-icon__container" :class="getClassName(stageItem.pre[0].status, stageItem.status)">
+                      <i class="icon icon-access-new" style="font-size: inherit; color: inherit"></i>
                     </div>
                   </div>
                 </div>
+                <template v-if="showCircle(stageItem)">
+                  <div class="before-driven-circle">
+                    <svg class="svg-circle">
+                      <circle cx="0" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageItem.calcJobs[1], stageItem.status)" stroke-width="3" />
+                    </svg>
+                  </div>
+                  <template v-if="index > 0">
+                    <div class="after-driven-circle">
+                      <svg class="svg-circle">
+                        <circle cx="23" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageList[index - 1].calcJobs[1], stageItem.status)" stroke-width="3" />
+                      </svg>
+                    </div>
+                  </template>
+                </template>
               </div>
             </div>
             <div class="flow-group-container">
@@ -137,57 +148,78 @@
                 <div class="flow-group-content">
                   <div class="flow-job">
                     <div class="flow-job-wrapper">
-                      <div class="before-arc"></div>
-                      <div class="line before-line-fill"></div>
-                      <div
-                        class="line before-line show-background"
-                        :class="getClassName(stageItem.status)"
-                      ></div>
-                        <div v-for="(i, iIndex) in stageItem.calcJobs"
-                             style="margin: 0px 25px 6px 25px; padding: 18px 25px 6px 25px;
-                             background-color: rgba(0, 0, 0, 0.04); border-radius: 8px"
-                             :key="iIndex">
-                            <div v-for="(j, jIndex) in i"
-                                 :key="jIndex"
-                                 style="margin-bottom: 12px;"
-                                class="running-job-content is-last-job"
-                                :class="getClassName(j.status)"
-                                @click="handleShowLogDrawer(j)"
-                            >
-                                <div class="content content-circle show-time">
-                                    <i
-                                        v-if="j.status === 'COMPLETED'"
-                                        class="icon icon-right-o content-icon"
-                                        :class="getClassName(j.status)"
-                                    ></i>
-                                    <i
-                                        v-else-if="j.status === 'FAILED' || j.status === 'CANCELED'"
-                                        class="icon icon-error-o content-icon"
-                                        :class="getClassName(j.status)"
-                                    ></i>
-                                    <i
-                                        v-else-if="j.status === 'RUNNING'"
-                                        class="icon icon-running-o icon-is-loading content-icon"
-                                        :class="getClassName(j.status)"
-                                    ></i>
-                                    <span class="content-title">{{ j.name }}</span>
-                                    <span
-                                        v-if="!!convertSecondsToHMS(j.start_time, j.end_time)"
-                                        class="job-time"
-                                    >{{
-                                            convertSecondsToHMS(j.start_time, j.end_time)
-                                        }}</span
-                                    >
-                                </div>
+                      <div v-for="(i, iIndex) in stageItem.calcJobs"
+                           class="calc-job" :style="{'z-index': stageItem.calcJobs.length - iIndex}" :class="getBackground(i, stageItem.status)" :key="iIndex">
+                        <div v-for="(j, jIndex) in i"
+                             :key="jIndex"
+                             style="margin-bottom: 12px;"
+                             class="running-job-content is-last-job"
+                             :class="getIconShow(j.status, stageItem.status)"
+                             @click="handleShowLogDrawer(j)"
+                        >
+                          <div class="line before-line-fill" :class="getIconShow(j.status, stageItem.status)"></div>
+                          <template v-if="iIndex === 0 && jIndex === 0">
+                            <div class="line before-line show-background" :class="getClassName(j.status, stageItem.status)"></div>
+                          </template>
+                          <template v-else-if="jIndex !== 0">
+                            <div class="line inside-line show-background" :class="getIconShow(j.status, stageItem.status)"></div>
+                          </template>
+                          <template v-else-if="iIndex !== 0 && jIndex === 0">
+                            <div class="before-svg" :style="getBeforeSygStyle(stageItem, iIndex)">
+                              <svg class="svg-line" :style="getSvgHeight(stageItem, iIndex)">
+                                <line x1="0" y1="0" x2="0" :y2="getLineHeight(stageItem, iIndex)" :stroke="getSvgStroke(i, stageItem.status)" stroke-width="6" />
+                              </svg>
                             </div>
+                            <div class="before-circle">
+                              <svg class="svg-circle">
+                                <circle cx="23" cy="0" r="20" fill="none" :stroke="getSvgStroke(i, stageItem.status)" stroke-width="3" />
+                              </svg>
+                            </div>
+                          </template>
+                          <div class="content content-circle show-time">
+                            <i
+                              v-if="getIconShow(j.status, stageItem.status) === 'completed'"
+                              class="icon icon-right-o content-icon"
+                              :class="getClassName(j.status, stageItem.status)"
+                            ></i>
+                            <i
+                              v-else-if="getIconShow(j.status, stageItem.status) === 'failed'"
+                              class="icon icon-error-o content-icon"
+                              :class="getClassName(j.status, stageItem.status)"
+                            ></i>
+                            <i
+                              v-else-if="getIconShow(j.status, stageItem.status) === 'running'"
+                              class="icon icon-running-o icon-is-loading content-icon"
+                              :class="getClassName(j.status, stageItem.status)"
+                            ></i>
+                            <span class="content-title">{{ j.name }}</span>
+                            <span
+                              v-if="!!convertSecondsToHMS(j.start_time, j.end_time)"
+                              class="job-time"
+                            >{{
+                                convertSecondsToHMS(j.start_time, j.end_time)
+                              }}</span
+                            >
+                          </div>
+                          <template v-if="iIndex === 0 && jIndex === 0">
+                            <div class="line after-line show-background" :class="getClassName(j.status, stageItem.status)"></div>
+                          </template>
+                          <template v-else-if="iIndex !== 0 && jIndex === 0">
+                            <div class="after-svg" :style="getBeforeSygStyle(stageItem, iIndex)">
+                              <svg class="svg-line" :style="getSvgHeight(stageItem, iIndex)">
+                                <line x1="0" y1="0" x2="0" :y2="getLineHeight(stageItem, iIndex)" :stroke="getSvgStroke(i, stageItem.status)" stroke-width="6" />
+                              </svg>
+                            </div>
+                            <div class="after-circle">
+                              <svg class="svg-circle">
+                                <circle cx="0" cy="0" r="20" fill="none" :stroke="getSvgStroke(i, stageItem.status)" stroke-width="3" />
+                              </svg>
+                            </div>
+                          </template>
+                          <div class="line after-line-fill" :class="getIconShow(j.status, stageItem.status)"></div>
                         </div>
-                      <div
-                        class="line after-line show-background"
-                        :class="getClassName(stageItem.status)"
-                      ></div>
-                      <div class="after-arc"></div>
-                      <div class="line after-line-fill"></div>
-                      <div class="line after-content-line show-background"></div>
+                        <div class="line after-content-line show-background"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -198,6 +230,13 @@
       </div>
       <div class="end-stage">
         <div class="end-icon">End</div>
+        <template v-if="stageList.length !== 0">
+          <div class="end-circle">
+            <svg class="svg-circle">
+              <circle cx="23" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageList[stageList.length - 1].calcJobs[1], stageList[stageList.length -1].status)" stroke-width="3" />
+            </svg>
+          </div>
+        </template>
       </div>
     </div>
     <jobDrawer
@@ -209,7 +248,7 @@
 </template>
 
 <script setup>
-import { ref, toRefs, onMounted, computed, watch, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted, ref, toRefs, watch } from 'vue';
 import dayjs from 'dayjs';
 import jobDrawer from './jobDrawer.vue';
 import { getPipelineRunDetail } from '@/api/api';
@@ -235,6 +274,7 @@ const getPipelineRunDetailData = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      disabledLoading: true
     },
   )
     .then(res => {
@@ -265,14 +305,19 @@ watch(
 const stageList = computed(() => {
     pipelineRunIdDetail.value?.stages?.forEach(item => {
         const stageMap = {};
-
+        let preIdentifier;
         item.jobs.forEach((item2, index) => {
             item2.__index = index;
 
             if (item2.depends_on.length) {
-                stageMap[item2.depends_on[0]].push(item2);
+              if(!stageMap[item2.depends_on[0]]){
+                stageMap[preIdentifier].push(item2)
+              }else {
+                stageMap[item2.depends_on[0]].push(item2)
+              }
             } else {
                 stageMap[item2.identifier] = [item2];
+                preIdentifier = item2.identifier
             }
         });
 
@@ -341,8 +386,48 @@ const extractRepoName = (url = '') => {
   return match ? match[1] : '';
 };
 
-const getClassName = status => {
+const showCircle = (stageItem) => {
+  return stageItem.calcJobs.length > 1 && stageItem.calcJobs[1].length > 0
+}
+
+const getIconShow = (status, parentStatus) => {
   let name = '';
+  name = getStatusName(status)
+  if(parentStatus === 'RUNNING' && status === 'QUEUED'){
+    name = 'running'
+  }
+  return name;
+}
+
+const getClassName = (status, parentStatus) => {
+  let name = '';
+  name = getStatusName(status)
+  name = checkParentStatus(status, parentStatus, name)
+  return name;
+};
+
+const getBackground = (list, parentStatus) => {
+  let status = ''
+  for(let item of list){
+    status = item.status
+    if(status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING'){
+      break
+    }
+  }
+  let name = getStatusName(status)
+  name = checkParentStatus(status, parentStatus, name)
+  return name;
+}
+
+const checkParentStatus = (status, parentStatus, name) => {
+  if(parentStatus === 'RUNNING' && (status === 'INIT' || status === 'QUEUED')){
+    name = 'running'
+  }
+  return  name
+}
+
+const getStatusName = (status) => {
+  let name = ''
   switch (status) {
     case 'FAILED':
       name = 'failed';
@@ -362,8 +447,8 @@ const getClassName = status => {
     default:
       name = 'init';
   }
-  return name;
-};
+  return name
+}
 
 const getDetail = status => {
   let str = '';
@@ -411,6 +496,73 @@ const handleShowLogDrawer = data => {
   currentJobData.value = data;
   jobDrawerRef.value.showDrawer();
 };
+
+const getLineHeight = (column, iIndex) => {
+  let index = iIndex - 1
+  let length = 0
+  let height
+  while(index < iIndex){
+    length += column.calcJobs[index].length
+    index ++
+  }
+  height = length * 52
+  if(iIndex > 1) {
+    height = length * 52 + 34
+  }
+  return height
+}
+
+const getSvgHeight = (column, iIndex) => {
+  const height = getLineHeight(column, iIndex)
+  return {
+    height: `${height}px`
+  }
+}
+
+const getBeforeSygStyle = (column, iIndex) => {
+  let top = getLineHeight(column, iIndex) - 2
+  return {
+    top: `-${top}px`
+  }
+}
+
+const getSvgStroke = (list, parentStatus) => {
+  let color;
+  let status = ''
+  if(list?.length > 0) {
+    for(let item of list){
+      status = item.status
+      if(status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING'){
+        break
+      }
+    }
+  }
+  switch (status) {
+    case 'FAILED':
+      color = '#f66f6a';
+      break;
+    case 'CANCELED':
+      color = '#f66f6a';
+      break;
+    case 'COMPLETED':
+      color = '#50d4ab';
+      break;
+    case 'RUNNING':
+      color = '#5e7ce0';
+      break;
+    case 'INIT':
+      color = '#0000001a';
+      break;
+    default:
+      color = '#0000001a';
+  }
+  if(parentStatus === 'RUNNING' && (status === 'INIT' || status === 'QUEUED')){
+    color = '#5e7ce0'
+  }
+  return color;
+}
+
+
 
 onMounted(() => {});
 </script>
@@ -910,6 +1062,17 @@ onMounted(() => {});
                 position: relative;
                 z-index: 1;
                 border: 3px solid transparent;
+                &.completed {
+                  border-color: #50d4ab;
+                }
+
+                &.failed {
+                  border-color: #f66f6a;
+                }
+
+                &.running {
+                  border-color: #5e7ce0;
+                }
 
                 .driven-content {
                   display: flex;
@@ -932,6 +1095,27 @@ onMounted(() => {});
                 }
               }
 
+              .before-driven-circle{
+                position: absolute;
+                left: 20px;
+                top: 15px;
+                .svg-circle {
+                  height: 20px;
+                  width: 30px;
+                }
+              }
+
+              .after-driven-circle{
+                position: absolute;
+                left: -10px;
+                top: 15px;
+                .svg-circle {
+                  height: 20px;
+                  width: 30px;
+                }
+              }
+
+
               .completed {
                 border-color: #50d4ab;
                 color: #50d4ab;
@@ -941,7 +1125,6 @@ onMounted(() => {});
 
           .flow-group-container {
             position: relative;
-            overflow: auto;
             padding-top: 3px;
             scrollbar-width: none;
             max-height: calc(-325px + 100vh);
@@ -978,6 +1161,25 @@ onMounted(() => {});
                   .flow-job-wrapper {
                     position: relative;
 
+                    .calc-job {
+                      position: relative;
+                      margin: 0 35px 6px 35px;
+                      padding: 18px 15px 6px 15px;
+                      background-color: rgba(0, 0, 0, 0.1);
+                      border-radius: 8px;
+                      &.completed {
+                        background-color: rgba(80,212,171,0.1)
+                      }
+
+                      &.failed {
+                        background-color: rgba(246,111,106,0.1);
+                      }
+
+                      &.running {
+                        background-color: rgba(94,124,224,0.1);
+                      }
+                    }
+
                     .line {
                       position: absolute;
                       height: 0;
@@ -991,12 +1193,9 @@ onMounted(() => {});
                       border-top: none;
                       width: 50px;
                       border-radius: 0;
-                      left: 0px;
-                      top: 37px;
-                      border-bottom: 3px solid #575d6c;
+                      left: -45px;
+                      top: 19px;
                       border-color: #adb0b8;
-                      height: 0px;
-
                       &.completed {
                         border-color: #50d4ab;
                       }
@@ -1010,13 +1209,71 @@ onMounted(() => {});
                       }
                     }
 
+                    .inside-line {
+                      border-left: 3px solid;
+                      height: 12px;
+                      width: 3px;
+                      border-radius: 0;
+                      left: 22px;
+                      top: -12px;
+                      border-color: #adb0b8;
+                      &.completed {
+                        border-color: #50d4ab;
+                      }
+
+                      &.failed {
+                        border-color: #f66f6a;
+                      }
+
+                      &.running {
+                        border-color: #5e7ce0;
+                      }
+                    }
+
+                    .before-svg {
+                      position: absolute;
+                      display: flex;
+                      flex-direction: column;
+                      width: 30px;
+                      left: -29px;
+                      top: -100px;
+                    }
+
+                    .after-svg {
+                      position: absolute;
+                      display: flex;
+                      flex-direction: column;
+                      width: 30px;
+                      left: 245px;
+                      top: -100px;
+                    }
+
+                    .before-circle {
+                      position: absolute;
+                      left: -30px;
+                      top: 2px;
+                      .svg-circle {
+                        height: 23px;
+                        width: 30px;
+                      }
+                    }
+
+                    .after-circle {
+                      position: absolute;
+                      left: 226px;
+                      top: 2px;
+                      .svg-circle {
+                        height: 23px;
+                        width: 30px;
+                      }
+                    }
+
                     .after-line {
                       width: 50px;
-                      border-left: 3px solid #575d6c;
                       border-color: #adb0b8;
-                      height: 0px;
-                      right: 0px;
-                      top: 37px;
+                      height: 0;
+                      right: -58px;
+                      top: 19px;
 
                       &.completed {
                         border-color: #50d4ab;
@@ -1054,6 +1311,7 @@ onMounted(() => {});
                         border: 1px solid #f2f5fc;
                         cursor: pointer;
                         box-shadow: 0 2px 4px #2a3c8514;
+                        z-index: 1;
 
                         .content-icon {
                           font-size: 16px;
@@ -1167,6 +1425,17 @@ onMounted(() => {});
         font-size: 12px;
         background: #ffffff;
         box-shadow: 0 2px 6px 0 rgba(37, 43, 58, 0.12);
+        z-index: 1;
+      }
+
+      .end-circle{
+        position: relative;
+        left: -27px;
+        top: 122px;
+        .svg-circle {
+          height: 20px;
+          width: 30px;
+        }
       }
     }
   }
