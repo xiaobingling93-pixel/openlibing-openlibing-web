@@ -71,7 +71,7 @@
         <detailTab v-if="activeName === 'detail'" :pipelineId="currentPipelineId" :pipelineRunId="currentPipelineRunId">
         </detailTab>
         <pipelineHistory v-else-if="activeName === 'history'" ref="pipelineHistoryRef" :pipelineRowDetailData="pipelineRowDetailData"
-          @showPipelineRunDetail="showPipelineRunDetail"></pipelineHistory>
+          @showPipelineRunDetail="showPipelineRunDetail" @change-list="historyChange"></pipelineHistory>
       </el-main>
     </el-container>
     <el-dialog
@@ -236,6 +236,15 @@ const showPipelineRunDetail = data => {
   currentPipelineRunId.value = data.pipeline_run_id;
   currentPipelineRunDetail.value = data;
 };
+
+const historyChange = data => {
+  if(!data) {
+    return
+  }
+  currentPipelineId.value = data.pipeline_id;
+  currentPipelineRunId.value = data.pipeline_run_id;
+  currentPipelineRunDetail.value = data;
+}
 
 const activeName = ref('detail');
 

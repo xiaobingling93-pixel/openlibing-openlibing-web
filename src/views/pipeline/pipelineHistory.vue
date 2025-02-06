@@ -164,7 +164,7 @@ import { getClassName, getStatusName, convertSecondsToHMS } from '@/utils/tools'
 const app = useAppStore();
 const props = defineProps(['pipelineRowDetailData']);
 const { pipelineRowDetailData } = toRefs(props);
-const emit = defineEmits(['showPipelineRunDetail']);
+const emit = defineEmits(['showPipelineRunDetail','changeList']);
 
 // 默认最近一个月
 const searchDateValue = ref([
@@ -266,10 +266,10 @@ const sortChange = data => {
     sortField.value = '';
   }
 
-  getPipelineRunHistory();
+  getPipelineRunHistory('noEmit');
 };
 
-const getPipelineRunHistory = () => {
+const getPipelineRunHistory = (tag) => {
   tableLoading.value = true;
   getPipelineRunListAxios(
     {
@@ -293,6 +293,9 @@ const getPipelineRunHistory = () => {
       if (res.code === 200) {
         tableData.value = res.data.pipeline_runs;
         pagination.value.total = res.data.total;
+        if(!tag){
+          emit('changeList',tableData.value[0])
+        }
       }
     })
     .finally(() => {
@@ -303,12 +306,12 @@ const getPipelineRunHistory = () => {
 const handleSizeChange = val => {
   pagination.value.pageSize = val;
   pagination.value.pageNum = 1;
-  getPipelineRunHistory();
+  getPipelineRunHistory('noEmit');
 };
 
 const handleCurrentChange = val => {
   pagination.value.pageNum = val;
-  getPipelineRunHistory();
+  getPipelineRunHistory('noEmit');
 };
 
 // 触发来源
