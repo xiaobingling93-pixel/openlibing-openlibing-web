@@ -19,7 +19,7 @@
           />
           <div v-else class="empty-icon"></div>
         </div>
-        <span class="title" @click="toggle(item)">
+        <span class="title" v-uem-record="{ operationModule: item.name }" @click="toggle(item)">
           <i class="icon-file-close"></i>
           <span class="ellipsis title-name" :title="item.name">{{ item.name }}</span>
         </span>
