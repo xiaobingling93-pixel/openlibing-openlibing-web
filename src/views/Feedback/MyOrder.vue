@@ -162,7 +162,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import Empty from '@/components/Empty.vue';
-import { getFeedBackById, getFeedBackForCreator,updateFeedBackProgress } from '@/api/api';
+import { getFeedBackById, getFeedBackForHandler,updateFeedBackProgress } from '@/api/api';
 import { handleContent } from '@/utils/until'
 import { ElMessage } from 'element-plus'
 const serviceList = ref([{ name: "项目管理" }, { name: "版本级检查" }, { name: "门禁检查" }, { name: "规则集" }, { name: "检测中心" }, { name: "代码仓管理" }, { name: "流水线" }, { name: "合法合规" }])
@@ -299,7 +299,7 @@ const getIssueList = () => {
         problemType: issueInForm.problemType,
         status: issueInForm.status
     }
-    getFeedBackForCreator({
+    getFeedBackForHandler({
         data: postData, params: {
             pageNum: issueInForm.pageNum,
             pageSize: issueInForm.pageSize
