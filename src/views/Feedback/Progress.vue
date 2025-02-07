@@ -84,7 +84,7 @@
         <el-table-column label="责任人">
           <template v-slot="scope">
             <div>
-              {{ scope.row.header || '--' }}
+              {{ scope.row.handler || '--' }}
             </div>
           </template>
         </el-table-column>
