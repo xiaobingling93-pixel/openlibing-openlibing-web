@@ -12,12 +12,16 @@
             新增仓库
           </el-button>
         </div>
-        <el-table :data="tableData" stripe border>
+        <el-table :data="tableData" stripe border :header-cell-style="{ background: '#eff3f8', height: '48px' }"
+        :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
           <!--          <el-table-column type="expand">-->
           <!--            <template #default="props">-->
           <!--              <branches @freshData="getRepos" :repo="props.row"></branches>-->
           <!--            </template>-->
           <!--          </el-table-column>-->
+          <template #empty>
+              <Empty />
+            </template>
           <el-table-column label="仓库名称">
             <template #default="props">
               <a :href="props.row.repoUrl" target="_blank">{{ props.row.repoName }}</a>
@@ -139,7 +143,7 @@ import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
 import repoUserManage from './repoUserManage';
-
+import Empty from '@/components/Empty.vue';
 const useApp = useAppStore();
 
 import {
