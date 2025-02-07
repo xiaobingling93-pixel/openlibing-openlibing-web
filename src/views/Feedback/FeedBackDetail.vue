@@ -55,7 +55,7 @@
               </div>
               <div>
                 <p>责任人</p>
-                <p>{{ currentRecord.header || '--' }}</p>
+                <p>{{ currentRecord.handler || '--' }}</p>
               </div>
             </div>
             <div>
