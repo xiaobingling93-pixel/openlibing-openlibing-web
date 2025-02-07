@@ -290,8 +290,8 @@ const undrag = (el) => {
     };
 };
 
-onMounted(() => {
-    checkUser();
+onMounted(async () => {
+    await checkUser();
     getCount();
     startTimer();
     getActive();
@@ -329,8 +329,8 @@ const getCount = () => {
     }
 }
 const startTimer = () => {
-    timer.value = setInterval(() => {
-        checkUser();
+    timer.value = setInterval(async () => {
+        await checkUser();
         getCount();
     }, 60000)
 }
