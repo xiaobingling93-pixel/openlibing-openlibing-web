@@ -300,13 +300,13 @@ onBeforeUnmount(() => {
     clearInterval(timer.value);
 })
 
-const checkUser = ()=>{
-    checkManager().then(res => {
+const checkUser = async () => {
+    await checkManager().then(res => {
         if (res.code == 200) {
             isManager.value = res.data;
         }
     })
-    checkMaintainer().then(res => {
+    await checkMaintainer().then(res => {
         if (res.code == 200) {
             isMaintainer.value = res.data;
         }
