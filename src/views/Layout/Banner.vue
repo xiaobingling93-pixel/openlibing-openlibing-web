@@ -7,11 +7,16 @@
                 <img src="@/assets/images/home/workbench.png" alt="">
                 <span class="txt">工作台</span>
             </div> -->
-            <div :class="{ active: isActive('apps') }" class="menu-hover" @click="go('apps')">
+            <div v-uem-record="{ operationModule: '数字化作业' }"
+                 :class="{ active: isActive('apps') }"
+                 class="menu-hover"
+                 @click="go('apps')">
                 <img src="@/assets/images/home/digitization.png" alt="">
                 <span class="txt">数字化作业</span>
             </div>
-            <div :class="{ active: isActive('digitalOperation') }" class="menu-hover" @click="go('digitalOperation')">
+            <div :class="{ active: isActive('digitalOperation') }"
+                 v-uem-record="{ operationModule: '数字化运营' }"
+                 class="menu-hover" @click="go('digitalOperation')">
                 <img src="@/assets/images/home/digitization.png" alt="">
                 <span class="txt">数字化运营</span>
             </div>
@@ -26,7 +31,10 @@
           <!-- <div class="icon-img">
             <img src="@/assets/images/home/message.png" alt="">
           </div> -->
-          <div class="icon-img" title="帮助中心" @click="goToHelpCenter">
+          <div class="icon-img"
+               v-uem-record="{ operationModule: '帮助中心' }"
+               title="帮助中心"
+               @click="goToHelpCenter">
             <img src="@/assets/images/home/helpCenter.png" alt="">
           </div>
           <div class="user-name ow-flex-center">
@@ -55,6 +63,7 @@
                     v-if="!item.auth || canHandle(item.auth)"
                     :key="item.name"
                     class="tab"
+                    v-uem-record="{ operationModule: item.label }"
                     @click="go(item.name)"
                   >
                     <img :src="item.imgSrc" alt="">

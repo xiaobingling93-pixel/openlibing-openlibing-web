@@ -1,10 +1,14 @@
 <template>
   <div class="management-user-card">
     <div class="left-tree">
-      <div class="tree-tab">
-        <img src="@/majun/src/assets/images/management/treeNode.png" alt="">
-        {{ $t('management.productUsers') }}
-      </div>
+        <div
+            class="tree-tab cursor"
+            :class="{active: currentData.type === 'user' && !isTree}"
+            @click="userChange"
+        >
+            <img src="@/majun/src/assets/images/management/treeNode.png" alt="">
+            {{ $t('management.productUsers') }}
+        </div>
       <el-tree
         ref="userTree"
         accordion
@@ -70,7 +74,7 @@
               @change="searchUser"
             >
               <el-option
-                v-for="item in roleList[currentData.type]"
+                v-for="item in roleList"
                 :key="item.role"
                 :label="item.roleName"
                 :value="item.role"
@@ -80,7 +84,7 @@
         </el-form>
         <p>
           <el-button
-            v-if="currentData.level !== 1"
+            v-if="(currentData.level !== 1 && currentData.type === 'user') || currentData.type === 'system' || currentData.type === 'black'"
             type="primary"
             @click="openDialog('add', null)"
             :disabled="getAddStatus()"
@@ -99,6 +103,10 @@
             <Empty />
           </template>
           <el-table-column prop="userName" :label="$t('platformRelease.userName')"> </el-table-column>
+
+          <el-table-column v-if="currentData.type === 'user'" prop="productlineName" label="产品线"> </el-table-column>
+          <el-table-column v-if="currentData.type === 'user'" prop="productName" label="产品"> </el-table-column>
+
           <el-table-column prop="userEmail" :label="$t('platformRelease.email')"> </el-table-column>
           <el-table-column v-if="currentData.type !== 'black'" :label="$t('common.userGroupManage')">
             <template #default="scope">
@@ -192,7 +200,7 @@
                 :placeholder="$t('management.plzSelectRole')"
               >
                 <el-option
-                  v-for="item in roleList[this.currentData.type]"
+                  v-for="item in roleList"
                   :key="item.id"
                   :label="item.roleName"
                   :value="item.role"
@@ -218,13 +226,20 @@
 import { 
   getProductSelect,
   getSystemUser,
+  getSystemUserAll,
   addSystemUser,
+  addProductUser,
   deleteSystemUser,
+  deleteProductUser,
   updateSystemUser,
+  updateProductUser,
   getSystemUserRoleList,
   getBlackUser,
   addBlackUser,
-  deleteBlackUser
+  deleteBlackUser,
+  getProductUserRoleList,
+  getProjectUserRoleList,
+  getRepoUserRoleList
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
@@ -244,9 +259,11 @@ export default {
       total: 0,
       showDialog: false,
       currentData: {
-        type: 'system'
+        type: 'system', // user black system
       },
-      roleList: {},
+      productlineId: '',
+      productId: '',
+      roleList: [],
       userForm: {
         userEmail: '',
         role: '',
@@ -265,37 +282,70 @@ export default {
         userEmail:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
         accountLogin:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
         role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
-      }
+      },
+        isTree: false
     }
   },
   methods: {
     getDsc (name) {
       if(name) {
-        const data = this.roleList[this.currentData.type].find(item => item.role === name)
+        const data = this.roleList.find(item => item.role === name)
         return data ? data.roleName : name
       } else {
         return '--'
       }
     },
-    tabChange(type) {
-      this.currentData = { key: '', type }
-      this.$refs.userTree.setCurrentKey()
+      userChange() {
+        this.isTree = false;
+        this.tabChange('user', false, 1);
+      },
+    tabChange(type, notReset, level, notResetTree) {
+      this.currentData = { ...this.currentData, type }
+
+        if (level) {
+            this.currentData.level = level;
+        }
+
+      this.formInline.userRole = '';
+      if (!notReset) {
+          this.productlineId = '';
+          this.productId = '';
+      }
+      if (!notResetTree) {
+          this.$refs.userTree.setCurrentKey()
+      }
+      this.getRoleList();
       this.searchUser()
     },
-    treeSelect (data) {
-      if(data.level !== 1) {
-        this.currentData = { ...data }
-        this.searchUser()
-      }
-    },
+      treeSelect(data) {
+        this.isTree = true;
+          this.currentData = { ...data };
+
+          if (data.level === 1) {
+              this.productlineId = data.key;
+              this.productId = '';
+              this.tabChange('user', true, null, true);
+          } else {
+              this.productlineId = '';
+              this.productId = data.key;
+              this.tabChange('user', true, null, true);
+          }
+      },
     clearForm () {
       this.userForm.userEmail = ''
       this.userForm.role = ''
     },
     async getRoleList () {
-      const { code, data } = await getSystemUserRoleList()
+        const resMap = {
+            user: getProductUserRoleList,
+            system: getSystemUserRoleList
+        };
+
+        if (!resMap[this.currentData.type]) return;
+
+      const { code, data } = await resMap[this.currentData.type]();
       if(code === 200) {
-        this.roleList = data || {}
+        this.roleList = data || []
       }
     },
     async openDialog (type, row) {
@@ -309,6 +359,12 @@ export default {
       this.showDialog = true
     },
     deleteUser (row) {
+        const delMap = {
+            user: deleteProductUser,
+            system: deleteSystemUser
+        };
+        const delFunc = delMap[this.currentData.type];
+
       this.$alert(this.$t('ruleConfigure.confirmDelete'), this.$t('ruleConfigure.tipTitle'), {
         confirmButtonText: this.$t('platformRelease.confirm'),
         callback: async action => {
@@ -318,7 +374,7 @@ export default {
               params: {
                 id: row.id
               }
-            }) : res = await deleteSystemUser({
+            }) : res = await delFunc({
               params: {
                 id: row.id
               }
@@ -341,11 +397,14 @@ export default {
     searchUser () {
       this.pageNum = 1
       this.usersData = []
-      if(this.currentData.type === 'black') {
-        this.getBlackUsers()
-      } else {
-        this.getUsers()
-      }
+
+        const resMap = {
+          black: this.getBlackUsers,
+          system: this.getUsers,
+          user: this.getUsersAll,
+        };
+
+      resMap[this.currentData.type]();
     },
     saveInfo() {
       this.$refs.userElForm.validate((valid) => {
@@ -362,9 +421,19 @@ export default {
       const { userEmail, role, id, accountPlatform, accountLogin } = this.userForm
       let res = {}
       let message = ''
+
+        const addMap = {
+          user: addProductUser,
+            system: addSystemUser
+        };
+
+        const updateMap = {
+            user: updateProductUser,
+            system: updateSystemUser
+        };
       if(this.dialogType === 'add') {
         message = this.$t('ruleConfigure.AddedSuccessfully')
-        res = await addSystemUser({
+        res = await addMap[this.currentData.type]({
           data: { 
             userEmail,
             userRole: role,
@@ -375,7 +444,7 @@ export default {
         })
       } else {
         message = this.$t('ruleConfigure.ModifiedSuccessfully')
-        res = await updateSystemUser({ 
+        res = await updateMap[this.currentData.type]({
           params: {
             id,
             userRole: role
@@ -429,13 +498,31 @@ export default {
         this.getUsers()
       }
     },
+      async getUsersAll () {
+          const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline
+          const { code, data } = await getSystemUserAll({
+              data: {
+                  pageSize: this.pageSize,
+                  pageNum: this.pageNum,
+                  productlineId: this.productlineId,
+                  productId: this.productId,
+                  userEmail,
+                  userRole,
+                  accountLogin,
+                  accountPlatform,
+              }
+          })
+          if(code === 200) {
+              this.total = data.total || 0
+              this.usersData = data.data || []
+          }
+      },
     async getUsers () {
       const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline
       const { code, data } = await getSystemUser({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          productId: this.currentData.key || '',
           userEmail,
           userRole,
           accountLogin,

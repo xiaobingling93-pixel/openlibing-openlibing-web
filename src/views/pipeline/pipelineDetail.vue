@@ -10,7 +10,7 @@
             <i class="icon icon-right-o header-status-icon" style="color: #50d4ab"
               v-if="currentPipelineRunDetail?.status === 'COMPLETED'"></i>
             <i class="icon icon-error-o header-status-icon" style="color: #f66f6a"
-              v-else-if="currentPipelineRunDetail?.status === 'FAILED'"></i>
+              v-else-if="currentPipelineRunDetail?.status === 'FAILED' || currentPipelineRunDetail?.status === 'CANCELED'"></i>
             <i class="icon icon-running-o icon-is-loading header-status-icon" style="color: #5e7ce0"
               v-else-if="currentPipelineRunDetail?.status === 'RUNNING'"></i>
             <i class="icon icon-forbidding-o header-status-icon" style="color: #d7d8da" v-else></i>

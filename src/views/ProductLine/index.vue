@@ -15,21 +15,15 @@
               <Empty />
             </template>
             <el-table-column label="产品线" prop="productlineName"></el-table-column>
-            <el-table-column label="状态" prop="status">
-                <template #default="scope">{{ scope.row.productlineStatus === '1' ? '在用' : '废弃' }}</template>
-            </el-table-column>
             <el-table-column label="创建人" prop="createBy"></el-table-column>
             <el-table-column label="创建时间" prop="createTime"></el-table-column>
-            <el-table-column label="更新人" prop="updateBy">
-                <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
-            </el-table-column>
-            <el-table-column label="更新时间" prop="updateTime">
-                <template #default="scope">{{ scope.row.updateTime || '--' }}</template>
-            </el-table-column>
             <el-table-column label="操作">
                 <template #default="scope">
-                    <el-button :disabled="scope.row.productlineStatus === '0'" @click="openDialog('edit', scope.row)"
-                        :icon="Edit" link />
+                    <el-popconfirm title="确定要删除吗?" @confirm="deleteRow(scope.row)">
+                        <template #reference>
+                            <el-button :icon="Delete" link />
+                        </template>
+                    </el-popconfirm>
                 </template>
             </el-table-column>
         </el-table>
@@ -51,15 +45,40 @@
                 </el-form-item>
             </el-form>
         </el-dialog>
+
+        <el-dialog v-model="showConfirm" title="删除产线" width="500">
+            <el-form :model="deleteForm" ref="deleteFormRef">
+                <div>
+                    <div style="background-color: #fff3e8; border-radius: 4px; padding: 16px; line-height: 18px">
+                        <el-icon color="#fa9841" size="16"><WarnTriangleFilled /></el-icon>
+                        该产线下存在产品等信息，删除操作会将其下产品等信息全部清除，该操作不可逆，无法重新激活
+                    </div>
+                </div>
+                <div style="padding: 16px 0">· 如您确定要删除，请输入<span style="font-weight: bold">DELETE</span></div>
+                <el-form-item :rules="deleteRule" prop="deleteText">
+                    <el-input placeholder="DELETE" v-model="deleteForm.deleteText" autocomplete="off" />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <div style="text-align: center; padding-bottom: 24px">
+                    <el-button @click="showConfirm = false">取消</el-button>
+                    <el-button type="primary" @click="confirmDelete">
+                        确定
+                    </el-button>
+                </div>
+            </template>
+        </el-dialog>
     </div>
 </template>
 
 <script setup lang="ts">
 import {
-    Edit
+    Edit,
+    Delete,
+    WarnTriangleFilled
 } from '@element-plus/icons-vue';
 import { onMounted, reactive, ref } from 'vue';
-import { getProductLine, addProductLine, invalidProductLine } from '@/api/api';
+import { getProductLine, addProductLine, invalidProductLine, deleteProductLine, deleteProductLineAll } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import Empty from '@/majun/src/components/Empty.vue';
@@ -99,7 +118,53 @@ onMounted(() => {
     getProductLineData();
 })
 
-const getProductLineData = (() => {
+const showConfirm = ref(false);
+const deleteForm = ref({
+    deleteText: ''
+});
+const currentDeleteItem = ref({});
+const deleteFormRef = ref(null);
+const deleteRule = [{
+    validator: (rule, value, callback) => {
+        if (value !== 'DELETE') {
+            callback(new Error('请输入DELETE'));
+        } else {
+            callback();
+        }
+    },
+    trigger: 'change'
+}];
+
+async function deleteRow(row) {
+    currentDeleteItem.value = row;
+    const checkRes = await deleteProductLine({ params: { productlineId: row.productlineId } });
+
+    if (!checkRes?.data) {
+        showConfirm.value = true;
+    } else {
+        await deleteProductLineAll({ params: { productlineId: currentDeleteItem.value.productlineId } });
+
+        await getProductLineData(true);
+        window.location.reload();
+    }
+
+}
+
+async function confirmDelete() {
+    await deleteFormRef.value.validate();
+
+    await deleteProductLineAll({ params: { productlineId: currentDeleteItem.value.productlineId } });
+
+    showConfirm.value = false;
+    await getProductLineData(true);
+    window.location.reload();
+}
+
+function getProductLineData(reset) {
+    if (reset) {
+        currentPage.value = 1;
+    }
+
     // 获取产品线数据
     getProductLine({
         params: {
@@ -114,7 +179,9 @@ const getProductLineData = (() => {
         tableData.value = [];
         total.value = 0;
     })
-})
+}
+
+
 const openDialog = (type: string, row: ProductLine = { productlineName: '',
     productlineId: '',
     productlineStatus: ''}) => {

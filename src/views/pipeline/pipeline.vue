@@ -5,7 +5,7 @@
         <div class="pipeline-groups-container">
           <div class="pipeline-groups-header">
             <span class="title">分组</span>
-            <span class="operate-container" @click="handleShowGroupTree">
+            <span class="operate-container" v-uem-record="{ operationModule: '分组' }" @click="handleShowGroupTree">
               <i class="icon-nav-collapse"></i>
             </span>
           </div>
@@ -427,6 +427,7 @@ const getPipelineListData = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      disabledLoading: showDetail.value
     },
   )
     .then(res => {
@@ -600,7 +601,7 @@ const executeDetail = async (val) => {
 
 const refreshDetail = () => {
   if(pipelineDetailRef.value.activeName !== 'history') {
-    pipelineDetailRef.value.activeName = 'history';
+    showPipelineDetail(pipelineTableData.value[0])
   } else {
     pipelineDetailRef.value.refreshList()
   }
