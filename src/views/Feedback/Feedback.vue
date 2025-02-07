@@ -292,6 +292,7 @@ const undrag = (el) => {
 
 onMounted(() => {
     checkUser();
+    getCount();
     startTimer();
     getActive();
 });
