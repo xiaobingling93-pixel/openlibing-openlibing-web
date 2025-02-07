@@ -174,8 +174,8 @@ function getProductLineData(reset) {
     // 获取产品线数据
     getProductLine({
         params: {
-            pageNum: currentPage.value,
-            pageSize: pageSize.value
+            pageNum: 1,
+            pageSize: 10000
         }
     }).then(res => {
         options.value = res.data.data;
