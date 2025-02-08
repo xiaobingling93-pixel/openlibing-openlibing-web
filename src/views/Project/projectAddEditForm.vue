@@ -92,7 +92,7 @@
         </el-form-item>
       </div>
       <el-form-item>
-        <el-button type="primary" @click="submit" :loading="submitLoading">确定</el-button>
+        <el-button v-uem-record="{ operationModule: '编辑项目' }" type="primary" @click="submit" :loading="submitLoading">确定</el-button>
         <el-button @click="cancle">取消</el-button>
       </el-form-item>
     </el-form>

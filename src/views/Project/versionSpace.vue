@@ -27,12 +27,13 @@
             type="primary"
             style="margin-left: 20px"
             :icon="Plus"
+            v-uem-record="{ operationModule: '新建项目' }"
             @click="createProject"
             >新建项目</el-button
           >
         </div>
         <div class="all-tree">
-          <ProjectTree :treeData="treeData"></ProjectTree>
+          <ProjectTree :tree-data="treeData" :tree-depth="0"></ProjectTree>
         </div>
       </div>
     </el-col>
@@ -44,6 +45,7 @@
           :key="index"
           class="select-item"
           @click="choseProject(item)"
+          v-uem-record="{ operationModule: item.projectName }"
         >
           {{ item.projectName }}
         </div>
@@ -82,7 +84,7 @@ const searchChange = value => {
             scene: 'project',
             projectId: searchValue.value
         }
-    });
+    }, { enabledErrorMsg: false });
     projectInfo.setProjectInfo(
         searchList.value.find(i => i.projectId === searchValue.value)
     );
@@ -132,7 +134,7 @@ const getLastSelectList = () => {
     params: {
       scene: 'project',
     },
-  }).then(res => {
+  }, { enabledErrorMsg: false }).then(res => {
     lastSelectProject.value = res.data;
   });
 };
@@ -143,7 +145,7 @@ const choseProject = project => {
       scene: 'project',
       projectId: project.projectId,
     },
-  });
+  }, { enabledErrorMsg: false });
   projectInfo.setProjectInfo(project);
 };
 
