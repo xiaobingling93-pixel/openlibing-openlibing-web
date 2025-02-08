@@ -40,6 +40,7 @@ async function confirmEmail() {
     showConfirm.value = false;
 
     getEmail();
+    window.location.reload();
 }
 
 async function unbindCurrentEmail() {

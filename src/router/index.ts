@@ -37,6 +37,7 @@ const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
 const BuildEfficiency = () => import('../views/digitalOperation/buildEfficiency/buildEfficiency.vue')
 const EmailControl = () => import('../views/UserInfo/EmailControl.vue');
 
+
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [

@@ -353,10 +353,8 @@ const getIssueList = () => {
             pageSize: issueInForm.pageSize
         }
     }).then(res => {
-        if (res.code == 200) {
-            issueList.value = res.data.feedBackData
-            total.value = res.data.count
-        }
+        issueList.value = res.data.feedBackData
+        total.value = res.data.count
     })
 }
 
@@ -413,16 +411,12 @@ const handleDeleted = (id) => {
 
 // 分配责任人
 const assignResponsibility = (id) => {
-    assignFeedBack({ data: { id: id, handlerId: dutyInForm.handlerId, expectDate: dutyInForm.expectDate } }).then(res => {
-        if (res.code == 200) {
-            ElMessage.success('分配成功')
-        }
-    })
-    // 发起请求分配责任人
-    // 请求成功后重新获取问题列表并关闭抽屉
-    getIssueList()
-    isOpenDrawer.value = false
-}
+  assignFeedBack({ data: { id: id, handlerId: dutyInForm.handlerId, expectDate: dutyInForm.expectDate } }).then(() => {
+    ElMessage.success('分配成功');
+    getIssueList();
+    isOpenDrawer.value = false;
+  });
+};
 
 // 格式化任务状态
 const statusFormat = (num) => {

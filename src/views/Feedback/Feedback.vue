@@ -24,7 +24,7 @@
                     <img src="@/majun/src/assets/images/menu/进度.png" />
                     <p>进展</p>
                 </div>
-                <el-popover placement="left" title="" trigger="manual" :visible="visible" popper-class="commentPopover"
+                <el-popover placement="left" title="" trigger="manual" :visible="visible" :width="560"
                     ref="elPopver">
                     <div class="commentMain">
                         <div class="title">{{ $t('feedBack.OnlineEvaluation') }}</div>
@@ -290,8 +290,9 @@ const undrag = (el) => {
     };
 };
 
-onMounted(() => {
-    checkUser();
+onMounted(async () => {
+    await checkUser();
+    getCount();
     startTimer();
     getActive();
 });
@@ -299,13 +300,13 @@ onBeforeUnmount(() => {
     clearInterval(timer.value);
 })
 
-const checkUser = ()=>{
-    checkManager().then(res => {
+const checkUser = async () => {
+    await checkManager().then(res => {
         if (res.code == 200) {
             isManager.value = res.data;
         }
     })
-    checkMaintainer().then(res => {
+    await checkMaintainer().then(res => {
         if (res.code == 200) {
             isMaintainer.value = res.data;
         }
@@ -328,8 +329,8 @@ const getCount = () => {
     }
 }
 const startTimer = () => {
-    timer.value = setInterval(() => {
-        checkUser();
+    timer.value = setInterval(async () => {
+        await checkUser();
         getCount();
     }, 60000)
 }
@@ -436,162 +437,147 @@ const startTimer = () => {
     z-index: 20000 !important;
 }
 
-.el-popover.commentPopover {
-    top: 0;
-    left: 0;
-    bottom: -10px;
-    right: 0;
-    width: 100% !important;
-    height: 100%;
-    background-color: rgba(51, 71, 98, 0.5) !important;
+.popper__arrow {
+  right: 67px !important;
+}
 
-    .popper__arrow {
-        right: 67px !important;
-    }
+.commentMain {
+  height: auto;
+  border-radius: 16px;
+  padding: 20px;
+  background-color: #fff;
 
-    .commentMain {
-        min-width: 400px;
-        height: auto;
-        box-shadow: 0px 5px 16px 0px rgba(140, 140, 140, 0.18);
-        border-radius: 16px;
-        padding: 20px;
-        position: absolute;
-        bottom: 50px;
-        right: 73px;
-        background-color: #fff;
+  .title {
+    font-size: 18px;
+    color: #000000;
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
 
-        .title {
-            font-size: 18px;
-            color: #000000;
-            font-weight: 500;
-            margin-bottom: 20px;
-        }
+  .tips {
+    height: 40px;
+    line-height: 40px;
+    background-color: rgba(250, 182, 35, 0.1);
+    color: #fab623;
+    font-size: 14px;
+    text-align: center;
+  }
 
-        .tips {
-            height: 40px;
+  .evaluate-pop-content {
+    height: auto;
+
+    .star-content {
+      margin-top: 20px;
+
+      .line {
+        display: flex;
+        flex-wrap: nowrap;
+        margin-bottom: 30px;
+
+        .labelTxt {
+          width: 105px;
+          text-align: left;
+          font-size: 14px;
+          font-weight: 400;
+          color: #666666;
+          line-height: 20px;
+
+          &.input {
             line-height: 40px;
-            background-color: rgba(250, 182, 35, 0.1);
-            color: #fab623;
-            font-size: 14px;
-            text-align: center;
+          }
         }
 
-        .evaluate-pop-content {
-            height: auto;
+        .el-select {
+          width: 230px;
 
-            .star-content {
-                margin-top: 20px;
+          .el-input__inner {
+            border: 1px solid #eeeeee;
+            background-color: #f5f6f8;
 
-                .line {
-                    display: flex;
-                    flex-wrap: nowrap;
-                    margin-bottom: 30px;
-
-                    .labelTxt {
-                        width: 105px;
-                        text-align: left;
-                        font-size: 14px;
-                        font-weight: 400;
-                        color: #666666;
-                        line-height: 20px;
-
-                        &.input {
-                            line-height: 40px;
-                        }
-                    }
-
-                    .el-select {
-                        width: 230px;
-
-                        .el-input__inner {
-                            border: 1px solid #eeeeee;
-                            background-color: #f5f6f8;
-
-                            &::placeholder {
-                                color: #000;
-                                font-weight: 500;
-                                font-size: 14px;
-                            }
-                        }
-                    }
-
-                    .el-rate {
-                        width: 230px;
-
-                        .el-rate__item {
-                            .el-rate__icon {
-                                font-size: 22px;
-                                margin-right: 14px;
-                            }
-                        }
-
-                        .el-rate__text {
-                            margin-left: 18px;
-                        }
-                    }
-                }
+            &::placeholder {
+              color: #000;
+              font-weight: 500;
+              font-size: 14px;
             }
-
-            .line .el-textarea {
-                margin-top: 15px;
-
-                .el-textarea__inner {
-                    background-color: #f5f6f8;
-
-                    &::placeholder {
-                        font-size: 14px;
-                        font-weight: 500;
-                        color: #979fa7;
-                    }
-                }
-            }
-
-            .anonymous {
-                display: flex;
-                flex-wrap: nowrap;
-                margin-top: 20px;
-                height: 20px;
-                line-height: 20px;
-                color: #666666;
-
-                .el-checkbox__label {
-                    font-size: 12px;
-                }
-
-                .txt {
-                    color: #999999;
-                    font-size: 12px;
-                    margin-left: 60px;
-                }
-            }
-
-            .foot {
-                margin-top: 40px;
-                display: flex;
-                justify-content: space-between;
-                height: 40px;
-                line-height: 40px;
-
-                .btns {
-                    .el-button {
-                        padding: 12px 41px;
-                        font-size: 14px;
-                        border-radius: 8px;
-
-                        &.submit {
-                            border: 1px solid #f0f4f5;
-                        }
-                    }
-                }
-
-                .txt {
-                    font-size: 14px;
-                    font-weight: 400;
-                    color: #4971ff;
-                    cursor: pointer;
-                }
-            }
+          }
         }
+
+        .el-rate {
+          width: 230px;
+
+          .el-rate__item {
+            .el-rate__icon {
+              font-size: 22px;
+              margin-right: 14px;
+            }
+          }
+
+          .el-rate__text {
+            margin-left: 18px;
+          }
+        }
+      }
     }
+
+    .line .el-textarea {
+      margin-top: 15px;
+
+      .el-textarea__inner {
+        background-color: #f5f6f8;
+
+        &::placeholder {
+          font-size: 14px;
+          font-weight: 500;
+          color: #979fa7;
+        }
+      }
+    }
+
+    .anonymous {
+      display: flex;
+      flex-wrap: nowrap;
+      margin-top: 20px;
+      height: 20px;
+      line-height: 20px;
+      color: #666666;
+
+      .el-checkbox__label {
+        font-size: 12px;
+      }
+
+      .txt {
+        color: #999999;
+        font-size: 12px;
+        margin-left: 60px;
+      }
+    }
+
+    .foot {
+      margin-top: 40px;
+      display: flex;
+      justify-content: space-between;
+      height: 40px;
+      line-height: 40px;
+
+      .btns {
+        .el-button {
+          padding: 12px 41px;
+          font-size: 14px;
+          border-radius: 8px;
+
+          &.submit {
+            border: 1px solid #f0f4f5;
+          }
+        }
+      }
+
+      .txt {
+        font-size: 14px;
+        font-weight: 400;
+        color: #4971ff;
+        cursor: pointer;
+      }
+    }
+  }
 }
 </style>
