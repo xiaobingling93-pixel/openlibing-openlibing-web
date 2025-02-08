@@ -148,9 +148,11 @@ watch(() => route, () => {
     if (route.name === 'integrationEfficiency') {
         handleMenuClick({ name: 'integrationEfficiency', label: '持续集成效率' });
     }
-
-    if (route.name === 'versionCheck') {
+    else if (route.name === 'versionCheck') {
         handleMenuClick({ name: 'versionCheck', label: '版本级检查' });
+    }
+    else{
+      handleMenuClick({ name: route.name, label: route.meta.title });
     }
 }, { immediate: true, deep: true })
 
