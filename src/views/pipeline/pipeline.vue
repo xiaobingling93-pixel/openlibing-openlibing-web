@@ -87,18 +87,25 @@
               </div>
               <div v-else-if="columnItem.prop === 'latest_run'">
                 <div class="executed-content-container">
-                  <div class="executed-content-title">
-                    <el-link
-                      v-if="row?.latest_run?.run_number"
-                      @click="showPipelineDetail(row)"
-                      class="title"
-                      :title="`# ${row?.latest_run.run_number} ${extractRepoName(row?.latest_run.build_params?.git_url)} ${row?.latest_run?.build_params?.message}`"
-                    >
-                      {{
-                        `# ${row?.latest_run.run_number} ${extractRepoName(row?.latest_run.build_params?.git_url)} ${row?.latest_run?.build_params?.message}`
-                      }}
-                    </el-link>
-                    <div v-else>该任务尚未执行</div>
+                  <template v-if="row?.latest_run?.run_number">
+                    <div class="executed-content-title">
+                      <el-link
+                        @click="showPipelineDetail(row)"
+                        class="title"
+                        :title="`# ${row?.latest_run.run_number} ${extractRepoName(row?.latest_run.build_params?.git_url)} ${row?.latest_run?.build_params?.message}`"
+                      >
+                        {{
+                          `# ${row?.latest_run.run_number} ${extractRepoName(row?.latest_run.build_params?.git_url)} ${row?.latest_run?.build_params?.message}`
+                        }}
+                      </el-link>
+                    </div>
+                    <div class="executor" :title="`执行人：${row?.latest_run.executor_name}`">
+                      <el-icon class="mr-5"><Pointer /></el-icon>
+                      <span>{{ `${row?.latest_run.executor_name}` }}</span>
+                    </div>
+                  </template>
+                  <div v-else class="executed-content-title">
+                    <div>该任务尚未执行</div>
                   </div>
                 </div>
               </div>
@@ -334,6 +341,7 @@ import {
   Clock,
   CirclePlus,
   Remove,
+  Pointer
 } from '@element-plus/icons-vue';
 import {
   getPipelineList,
@@ -806,6 +814,9 @@ onMounted(() => {});
 </script>
 
 <style scoped lang="less">
+.mr-5 {
+  margin-right: 5px;
+}
 .ellipsis {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -965,6 +976,12 @@ onMounted(() => {});
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+    }
+
+    .executor {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
     }
 
     // .executed-content-hub {
