@@ -28,7 +28,7 @@
 
           </div>
         </div>
-        <div class="cl-table" v-loading="tableLoading">
+        <div class="cl-table">
           <el-table :data="repoUserData" class="list" ref="userTableRef"
             :header-cell-style="{ background: '#eff3f8', height: '48px' }"
             :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
