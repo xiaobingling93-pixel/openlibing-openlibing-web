@@ -127,6 +127,7 @@ import pipelineHistory from './pipelineHistory.vue';
 import dayjs from 'dayjs';
 import { useAppStore } from '@/stores/app';
 import { getPipelineVars, pipelineRetry } from '@/api/api';
+import { ElMessage } from 'element-plus';
 
 const app = useAppStore();
 const props = defineProps(['pipelineRowDetailData']);

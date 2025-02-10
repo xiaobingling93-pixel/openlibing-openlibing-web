@@ -600,9 +600,7 @@ const executeDetail = async (val) => {
 }
 
 const refreshDetail = () => {
-  if(pipelineDetailRef.value.activeName !== 'history') {
-    showPipelineDetail(pipelineTableData.value[0])
-  } else {
+  if(pipelineDetailRef.value.activeName === 'history') {
     pipelineDetailRef.value.refreshList()
   }
 }
