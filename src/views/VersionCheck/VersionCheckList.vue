@@ -2,7 +2,6 @@
     <div class="container-version-check-list">
         <majun-table
             v-if="tableCol && tableCol.length"
-            v-loading="historyLoading"
             :tableData="versionCheckList"
             ref="versionTableRef"
         >
@@ -131,7 +130,6 @@
             @close="historyDialogClose"
         >
             <majun-table
-                v-loading="dialogHistoryLoading"
                 :tableData="historyResultList"
                 ref="historyTableRef"
             >

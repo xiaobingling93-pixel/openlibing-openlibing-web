@@ -28,8 +28,10 @@
 
           </div>
         </div>
-        <div class="cl-table" v-loading="tableLoading">
-          <el-table :data="repoUserData" class="list" ref="userTableRef">
+        <div class="cl-table">
+          <el-table :data="repoUserData" class="list" ref="userTableRef"
+            :header-cell-style="{ background: '#eff3f8', height: '48px' }"
+            :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
             <template #empty>
               <Empty />
             </template>
@@ -43,9 +45,9 @@
             <el-table-column prop="createTime" label="创建时间">
               <template #default="scope">
                 {{
-                (scope.row.createTime &&
-                scope.row.createTime.split('.')[0].replace(/[A-Z]/, ' ')) ||
-                '--'
+                  (scope.row.createTime &&
+                    scope.row.createTime.split('.')[0].replace(/[A-Z]/, ' ')) ||
+                  '--'
                 }}
               </template>
             </el-table-column>
@@ -117,7 +119,7 @@ import {
   syncOpenUBMCUser
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import Empty from '@/majun/src/components/Empty.vue';
+import Empty from '@/components/Empty.vue';
 import ContactInformation from '@/components/ContactInformation';
 import { Back } from '@element-plus/icons-vue';
 
