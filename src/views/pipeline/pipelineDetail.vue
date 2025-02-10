@@ -149,7 +149,7 @@ const stopEmit = () => {
 }
 
 const refreshList = () => {
-  pipelineHistoryRef.value.searchTable()
+  pipelineHistoryRef.value.searchTable('emitChange')
 }
 
 const reExecute = async () => {

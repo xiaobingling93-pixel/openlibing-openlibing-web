@@ -133,13 +133,13 @@
                       <circle cx="0" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageItem.calcJobs[1], stageItem.status)" stroke-width="3" />
                     </svg>
                   </div>
-                  <template v-if="index > 0">
-                    <div class="after-driven-circle">
-                      <svg class="svg-circle">
-                        <circle cx="23" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageList[index - 1].calcJobs[1], stageItem.status)" stroke-width="3" />
-                      </svg>
-                    </div>
-                  </template>
+                </template>
+                <template v-if="showCircle(stageList[index - 1]) && index > 0">
+                  <div class="after-driven-circle">
+                    <svg class="svg-circle">
+                      <circle cx="23" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageList[index - 1].calcJobs[1], stageList[index - 1].status)" stroke-width="3" />
+                    </svg>
+                  </div>
                 </template>
               </div>
             </div>
@@ -159,7 +159,7 @@
                         >
                           <div class="line before-line-fill" :class="getIconShow(j.status, stageItem.status)"></div>
                           <template v-if="iIndex === 0 && jIndex === 0">
-                            <div class="line before-line show-background" :class="getClassName(j.status, stageItem.status)"></div>
+                            <div class="line before-line show-background" :class="getBackground(i, stageItem.status)"></div>
                           </template>
                           <template v-else-if="jIndex !== 0">
                             <div class="line inside-line show-background" :class="getIconShow(j.status, stageItem.status)"></div>
@@ -202,7 +202,7 @@
                             >
                           </div>
                           <template v-if="iIndex === 0 && jIndex === 0">
-                            <div class="line after-line show-background" :class="getClassName(j.status, stageItem.status)"></div>
+                            <div class="line after-line show-background" :class="getBackground(i, stageItem.status)"></div>
                           </template>
                           <template v-else-if="iIndex !== 0 && jIndex === 0">
                             <div class="after-svg" :style="getBeforeSygStyle(stageItem, iIndex)">
@@ -394,7 +394,7 @@ const extractRepoName = (url = '') => {
 };
 
 const showCircle = (stageItem) => {
-  return stageItem.calcJobs.length > 1 && stageItem.calcJobs[1].length > 0
+  return stageItem?.calcJobs.length > 1 && stageItem.calcJobs[1].length > 0
 }
 
 const getIconShow = (status, parentStatus) => {
@@ -1182,6 +1182,7 @@ onMounted(() => {});
                         &.content-circle::before,
                         &.content-circle::after {
                           background: #50d4ab;
+                          z-index: 10;
                         }
                       }
 
@@ -1190,6 +1191,7 @@ onMounted(() => {});
                         &.content-circle::before,
                         &.content-circle::after {
                           background: rgb(246, 111, 106);
+                          z-index: 10;
                         }
                       }
 
@@ -1198,6 +1200,7 @@ onMounted(() => {});
                         &.content-circle::before,
                         &.content-circle::after {
                           background: #5e7ce0;
+                          z-index: 10;
                         }
                       }
 

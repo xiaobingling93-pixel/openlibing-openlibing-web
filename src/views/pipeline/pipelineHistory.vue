@@ -13,7 +13,7 @@
           size="default"
           :clearable="false"
           value-format="YYYY-MM-DD"
-          @change="searchTable"
+          @change="() => searchTable()"
         />
       </div>
     </div>
@@ -201,9 +201,9 @@ const shortcuts = [
   },
 ];
 
-const searchTable = () => {
+const searchTable = (emitChange) => {
   pagination.value.pageNum = 1;
-  getPipelineRunHistory();
+  getPipelineRunHistory(emitChange);
 };
 
 const tableData = ref([]);
@@ -265,10 +265,10 @@ const sortChange = data => {
     sortField.value = '';
   }
 
-  getPipelineRunHistory('noEmit');
+  getPipelineRunHistory();
 };
 
-const getPipelineRunHistory = (tag) => {
+const getPipelineRunHistory = (emitChange) => {
   tableLoading.value = true;
   getPipelineRunListAxios(
     {
@@ -292,7 +292,7 @@ const getPipelineRunHistory = (tag) => {
       if (res.code === 200) {
         tableData.value = res.data.pipeline_runs;
         pagination.value.total = res.data.total;
-        if(!tag){
+        if(emitChange){
           emit('changeList',tableData.value[0])
         }
       }
@@ -305,12 +305,12 @@ const getPipelineRunHistory = (tag) => {
 const handleSizeChange = val => {
   pagination.value.pageSize = val;
   pagination.value.pageNum = 1;
-  getPipelineRunHistory('noEmit');
+  getPipelineRunHistory();
 };
 
 const handleCurrentChange = val => {
   pagination.value.pageNum = val;
-  getPipelineRunHistory('noEmit');
+  getPipelineRunHistory();
 };
 
 // 触发来源
