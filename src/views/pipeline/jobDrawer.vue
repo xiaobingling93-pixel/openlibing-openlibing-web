@@ -10,7 +10,7 @@
       <div class="task-name">{{ jobData.name }}</div>
     </template>
     <template #default>
-      <div v-loading="drawerLoading">
+      <div>
         <el-tabs v-model="activeName">
           <el-tab-pane label="任务日志" name="log">
             <div class="log-container">
