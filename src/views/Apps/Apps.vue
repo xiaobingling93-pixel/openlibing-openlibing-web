@@ -25,11 +25,11 @@
           </div>
           <el-popover
             v-else
+            :offset="6"
             placement="right-start"
             :width="160"
             trigger="hover"
             :hide-after="0"
-            transition="aa"
             popper-class="popper-menu"
           >
             <template #reference>
