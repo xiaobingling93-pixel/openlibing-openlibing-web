@@ -599,7 +599,7 @@ const executeDetail = async (val) => {
 }
 
 const refreshDetail = () => {
-  if(pipelineDetailRef.value.activeName === 'history') {
+  if (pipelineDetailRef.value.activeName === 'history') {
     pipelineDetailRef.value.refreshList()
   }
 }
@@ -675,7 +675,7 @@ const cancelClick = () => {
 
 
 const stopDetail =  async detail => {
-  await  stopPipeline(detail)
+  await stopPipeline(detail)
   refreshDetail()
 }
 

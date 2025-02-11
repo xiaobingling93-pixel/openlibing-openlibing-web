@@ -292,8 +292,8 @@ const getPipelineRunHistory = (emitChange) => {
       if (res.code === 200) {
         tableData.value = res.data.pipeline_runs;
         pagination.value.total = res.data.total;
-        if(emitChange){
-          emit('changeList',tableData.value[0])
+        if (emitChange) {
+          emit('changeList', tableData.value[0])
         }
       }
     })

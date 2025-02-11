@@ -228,9 +228,9 @@
           </div>
         </div>
       </div>
-      <div class="end-stage">
+      <div class="end-stage" v-if="stageList.length > 0">
         <div class="end-icon">End</div>
-        <template v-if="stageList.length > 0 && stageList[stageList.length - 1].calcJobs.length > 1">
+        <template v-if="stageList[stageList.length - 1].calcJobs.length > 1">
           <div class="end-circle">
             <svg class="svg-circle">
               <circle cx="23" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageList[stageList.length - 1].calcJobs[1], stageList[stageList.length -1].status)" stroke-width="3" />
