@@ -13,7 +13,7 @@
           size="default"
           :clearable="false"
           value-format="YYYY-MM-DD"
-          @change="() => searchTable()"
+          @change="searchTable"
         />
       </div>
     </div>
@@ -201,9 +201,9 @@ const shortcuts = [
   },
 ];
 
-const searchTable = (emitChange) => {
+const searchTable = () => {
   pagination.value.pageNum = 1;
-  getPipelineRunHistory(emitChange);
+  getPipelineRunHistory();
 };
 
 const tableData = ref([]);
@@ -268,7 +268,7 @@ const sortChange = data => {
   getPipelineRunHistory();
 };
 
-const getPipelineRunHistory = (emitChange) => {
+const getPipelineRunHistory = () => {
   tableLoading.value = true;
   getPipelineRunListAxios(
     {
@@ -292,9 +292,6 @@ const getPipelineRunHistory = (emitChange) => {
       if (res.code === 200) {
         tableData.value = res.data.pipeline_runs;
         pagination.value.total = res.data.total;
-        if (emitChange) {
-          emit('changeList', tableData.value[0])
-        }
       }
     })
     .finally(() => {

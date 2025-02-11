@@ -599,9 +599,7 @@ const executeDetail = async (val) => {
 }
 
 const refreshDetail = () => {
-  if (pipelineDetailRef.value.activeName === 'history') {
-    pipelineDetailRef.value.refreshList()
-  }
+  pipelineDetailRef.value.refresh()
 }
 
 const addIp = index => {

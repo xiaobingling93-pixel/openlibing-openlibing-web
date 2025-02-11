@@ -575,6 +575,10 @@ const getSvgStroke = (list, parentStatus) => {
 
 
 onMounted(() => {});
+
+defineExpose({
+  getPipelineRunDetailData,
+});
 </script>
 
 <style lang="less" scoped>
