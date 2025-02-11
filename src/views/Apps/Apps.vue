@@ -151,9 +151,6 @@ watch(() => route, () => {
     else if (route.name === 'versionCheck') {
         handleMenuClick({ name: 'versionCheck', label: '版本级检查' });
     }
-    else{
-      handleMenuClick({ name: route.name, label: route.meta.title });
-    }
 }, { immediate: true, deep: true })
 
 function handleMenuClick(tag) {
