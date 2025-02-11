@@ -163,7 +163,7 @@ import { getClassName, getStatusName, convertSecondsToHMS } from '@/utils/tools'
 const app = useAppStore();
 const props = defineProps(['pipelineRowDetailData']);
 const { pipelineRowDetailData } = toRefs(props);
-const emit = defineEmits(['showPipelineRunDetail']);
+const emit = defineEmits(['showPipelineRunDetail','changeList']);
 
 // 默认最近一个月
 const searchDateValue = ref([
