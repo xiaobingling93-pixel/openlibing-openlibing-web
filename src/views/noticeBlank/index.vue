@@ -21,14 +21,14 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { safeOpen } from '@/utils/until.js';
+import { safeOpenValidate } from '@/utils/until.js';
 
 const url = computed(() => {
   return decodeURIComponent(useRoute().query.url) || '';
 });
 
 const continueJump = () => {
-  safeOpen(url.value, '_self');
+  safeOpenValidate(url.value)
 }
 </script>
 <style lang="less" scoped>
