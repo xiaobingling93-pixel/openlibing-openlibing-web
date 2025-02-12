@@ -69,7 +69,7 @@
           layout="total, sizes, prev, pager, next, jumper" :total="total" @size-change="handleSizeChange"
           @current-change="handleCurrentChange" />
         <el-dialog :title="title" v-model="showDialog" :before-close="resetFormData">
-          <el-form :model="formData" ref="formRef" label-width="200px">
+          <el-form :model="formData" ref="formRef" label-width="200px" :rules="rules">
             <el-form-item label="仓库名称" required prop="repoName">
               <el-input v-if="!isUBMC || operateType == 'edit'" :disabled="operateType == 'edit'"
                 v-model="formData.repoName" />
@@ -137,28 +137,19 @@
 </template>
 
 <script setup lang="ts">
-import { Edit, Plus, Delete, Share, Back } from '@element-plus/icons-vue';
-import { onMounted, reactive, ref, watch } from 'vue';
+import { Back, Delete, Edit, Plus, Share } from '@element-plus/icons-vue';
+import { reactive, ref, watch } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
 import repoUserManage from './repoUserManage';
 import Empty from '@/components/Empty.vue';
-const useApp = useAppStore();
-
-import {
-  queryRepo,
-  addRepo,
-  updateRepo,
-  invalidRepo,
-  deleteProjectRepo,
-  addRepoBranch,
-  getCheckOpenUBMC,
-  getOpenUBMCResources
-} from '@/api/api';
-import { ElMessageBox, ElMessage } from 'element-plus';
+import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo } from '@/api/api';
+import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
-import { isExternalLink, safeOpen } from '@/utils/until';
+import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
+
+const useApp = useAppStore();
 
 const purposeList = [
   '工程&配置文件',
@@ -207,6 +198,20 @@ watch(
 //     showEmpty.value = true;
 //   }
 // });
+
+const validateUrl = (rule: any, value: any, callback: any) => {
+  const result = validateSafeUrl(value)
+  if(!result.validate) {
+    callback(new Error(result.message))
+  }else {
+    callback()
+  }
+
+}
+
+const rules = reactive({
+  repoUrl: [{ validator: validateUrl, trigger: 'blur' }]
+})
 
 const hasPermission = ref(true);
 

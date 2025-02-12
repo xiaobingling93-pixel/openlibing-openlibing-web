@@ -1,5 +1,15 @@
 import xss from 'xss'
 import router from '../router'
+import { ElMessage } from 'element-plus';
+import {
+  CVE_NVD_BASE_URL,
+  GITEE_BASE_URL,
+  GITCODE_BASE_URL,
+  OPENEULER_REPO,
+  TESTING_REPO_URL
+} from '@/assets/js/config.json';
+
+
 function sortDataHelper(data, current, length, property, value) {
   for (let j = current + 1; j < length; j++) {
     if (data[j][property] === value) {
@@ -149,6 +159,49 @@ export function isExternalLink(href) {
 export function safeOpen(url, targer) {
   const newWin = window.open(url, (targer || '_blank'))
   newWin.opener = null;
+}
+
+export function safeOpenValidate(url) {
+  if (url.includes('@')) {
+    ElMessage.error("无效链接：链接中不能包含 @ 符号！")
+    return
+  }
+  const whiteLinks = [
+    CVE_NVD_BASE_URL,
+    GITEE_BASE_URL,
+    OPENEULER_REPO,
+    TESTING_REPO_URL,
+    GITCODE_BASE_URL
+  ]
+  const flag = whiteLinks.some(link => url.trim().startsWith(link));
+  if(flag) {
+    safeOpen(url, '_self');
+  } else {
+    ElMessage.error("此链接非白名单网站，禁止跳转！")
+  }
+}
+
+export function validateSafeUrl(url) {
+  let result = {
+    validate: true,
+    message: ''
+  }
+  const whiteLinks = [
+    CVE_NVD_BASE_URL,
+    GITEE_BASE_URL,
+    OPENEULER_REPO,
+    TESTING_REPO_URL,
+    GITCODE_BASE_URL
+  ]
+  const flag = whiteLinks.some(link => url.trim().startsWith(link));
+  if (url.includes('@')) {
+    result.message = '无效链接：链接中不能包含 @ 符号！'
+    result.validate = false
+  } else if(!flag) {
+    result.message = '无效链接：此链接非白名单网站！'
+    result.validate = false
+  }
+  return result
 }
 
 const whiteList = {
