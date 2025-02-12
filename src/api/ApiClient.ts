@@ -23,6 +23,10 @@ const errorCodeMap = {
   403: '暂无权限'
 };
 
+const whiteError = {
+  404: 1
+};
+
 type ApiRequestFunc = (
   p: string,
   a?: AxiosRequestConfig,
@@ -97,7 +101,7 @@ export default class ApiClient {
               ApiClient.logout();
             }
 
-            if (enabledErrorMsg) {
+            if (enabledErrorMsg && !whiteError[code]) {
               ElMessage.closeAll();
               ElMessage.error(msg);
             }
