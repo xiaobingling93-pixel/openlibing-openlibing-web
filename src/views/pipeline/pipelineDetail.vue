@@ -71,11 +71,10 @@
           <el-tab-pane name="history" label="执行历史"></el-tab-pane>
           <!-- <el-tab-pane name="queue" label="排队列表">排队列表</el-tab-pane> -->
         </el-tabs>
-        <detailTab v-if="activeName === 'detail'" :pipelineId="currentPipelineId" :pipelineRunId="currentPipelineRunId">
+        <detailTab v-if="activeName === 'detail'" ref="detailTabRef" :pipelineId="currentPipelineId" :pipelineRunId="currentPipelineRunId">
         </detailTab>
-        <pipelineHistory v-else-if="activeName === 'history'" ref="pipelineHistoryRef"
-          :pipelineRowDetailData="pipelineRowDetailData" @showPipelineRunDetail="showPipelineRunDetail">
-        </pipelineHistory>
+        <pipelineHistory v-else-if="activeName === 'history'" ref="pipelineHistoryRef" :pipelineRowDetailData="pipelineRowDetailData"
+          @showPipelineRunDetail="showPipelineRunDetail"></pipelineHistory>
       </el-main>
     </el-container>
     <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body :before-close="beforeCloseDialog"
@@ -117,7 +116,7 @@ import detailTab from './detailTab.vue';
 import pipelineHistory from './pipelineHistory.vue';
 import dayjs from 'dayjs';
 import { useAppStore } from '@/stores/app';
-import { getPipelineVars, pipelineRetry } from '@/api/api';
+import { getPipelineRunListAxios, getPipelineVars, pipelineRetry } from '@/api/api';
 import { ElMessage } from 'element-plus';
 
 const app = useAppStore();
@@ -135,6 +134,7 @@ const paramData = reactive({
   common: []
 })
 const activeParamName = ref('define')
+const detailTabRef = ref()
 
 const returnPipeline = () => {
   emits('returnPipeline');
@@ -149,8 +149,28 @@ const stopEmit = () => {
   emits('emitStop', detail);
 }
 
-const refreshList = () => {
-  pipelineHistoryRef.value.searchTable()
+const refresh = async () => {
+  await getPipelineRunListAxios(
+    {
+      data: {
+        pipelineId: currentPipelineId.value,
+        offset: 0,
+        limit: 1,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    if (res?.data?.pipeline_runs.length > 0) {
+      showPipelineRunDetail(res.data.pipeline_runs[0])
+    }
+  })
+  if (activeName.value !== 'history') {
+    detailTabRef.value.getPipelineRunDetailData()
+  }
 }
 
 const reExecute = async () => {
@@ -158,15 +178,15 @@ const reExecute = async () => {
     {
       params: {
         pipelineId: currentPipelineId.value,
-        pipelineRunId: currentPipelineRunId.value
+        pipelineRunId: currentPipelineRunId.value,
       },
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
-    },)
-  activeName.value = 'history';
+    });
+  await refresh()
 }
 
 // 获取仓库名
@@ -262,7 +282,7 @@ const showParams = async () => {
 
 defineExpose({
   activeName,
-  refreshList,
+  refresh,
 });
 
 onMounted(() => { });

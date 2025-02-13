@@ -133,13 +133,13 @@
                       <circle cx="0" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageItem.calcJobs[1], stageItem.status)" stroke-width="3" />
                     </svg>
                   </div>
-                  <template v-if="index > 0">
-                    <div class="after-driven-circle">
-                      <svg class="svg-circle">
-                        <circle cx="23" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageList[index - 1].calcJobs[1], stageItem.status)" stroke-width="3" />
-                      </svg>
-                    </div>
-                  </template>
+                </template>
+                <template v-if="showCircle(stageList[index - 1]) && index > 0">
+                  <div class="after-driven-circle">
+                    <svg class="svg-circle">
+                      <circle cx="23" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageList[index - 1].calcJobs[1], stageList[index - 1].status)" stroke-width="3" />
+                    </svg>
+                  </div>
                 </template>
               </div>
             </div>
@@ -149,7 +149,7 @@
                   <div class="flow-job">
                     <div class="flow-job-wrapper">
                       <div v-for="(i, iIndex) in stageItem.calcJobs"
-                           class="calc-job" :style="{'z-index': stageItem.calcJobs.length - iIndex}" :class="getBackground(i, stageItem.status)" :key="iIndex">
+                           class="calc-job content-circle" :style="{'z-index': stageItem.calcJobs.length - iIndex}" :class="getBackground(i, stageItem.status)" :key="iIndex">
                         <div v-for="(j, jIndex) in i"
                              :key="jIndex"
                              style="margin-bottom: 12px;"
@@ -159,7 +159,7 @@
                         >
                           <div class="line before-line-fill" :class="getIconShow(j.status, stageItem.status)"></div>
                           <template v-if="iIndex === 0 && jIndex === 0">
-                            <div class="line before-line show-background" :class="getClassName(j.status, stageItem.status)"></div>
+                            <div class="line before-line show-background" :class="getBackground(i, stageItem.status)"></div>
                           </template>
                           <template v-else-if="jIndex !== 0">
                             <div class="line inside-line show-background" :class="getIconShow(j.status, stageItem.status)"></div>
@@ -176,7 +176,7 @@
                               </svg>
                             </div>
                           </template>
-                          <div class="content content-circle show-time">
+                          <div class="content show-time">
                             <i
                               v-if="getIconShow(j.status, stageItem.status) === 'completed'"
                               class="icon icon-right-o content-icon"
@@ -202,7 +202,7 @@
                             >
                           </div>
                           <template v-if="iIndex === 0 && jIndex === 0">
-                            <div class="line after-line show-background" :class="getClassName(j.status, stageItem.status)"></div>
+                            <div class="line after-line show-background" :class="getBackground(i, stageItem.status)"></div>
                           </template>
                           <template v-else-if="iIndex !== 0 && jIndex === 0">
                             <div class="after-svg" :style="getBeforeSygStyle(stageItem, iIndex)">
@@ -228,9 +228,9 @@
           </div>
         </div>
       </div>
-      <div class="end-stage">
+      <div class="end-stage" v-if="stageList.length > 0">
         <div class="end-icon">End</div>
-        <template v-if="stageList.length !== 0">
+        <template v-if="stageList[stageList.length - 1].calcJobs.length > 1">
           <div class="end-circle">
             <svg class="svg-circle">
               <circle cx="23" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageList[stageList.length - 1].calcJobs[1], stageList[stageList.length -1].status)" stroke-width="3" />
@@ -306,10 +306,17 @@ const stageList = computed(() => {
     pipelineRunIdDetail.value?.stages?.forEach(item => {
         const stageMap = {};
         let preIdentifier;
+        if(item.jobs.length === 0){
+          item.jobs.push({
+            flag: false,
+            name: '当前阶段无任务',
+            identifier: 'self'
+          })
+        }
         item.jobs.forEach((item2, index) => {
             item2.__index = index;
 
-            if (item2.depends_on.length) {
+            if (item2?.depends_on?.length) {
               if(!stageMap[item2.depends_on[0]]){
                 stageMap[preIdentifier].push(item2)
               }else {
@@ -387,7 +394,7 @@ const extractRepoName = (url = '') => {
 };
 
 const showCircle = (stageItem) => {
-  return stageItem.calcJobs.length > 1 && stageItem.calcJobs[1].length > 0
+  return stageItem?.calcJobs.length > 1 && stageItem.calcJobs[1].length > 0
 }
 
 const getIconShow = (status, parentStatus) => {
@@ -493,6 +500,9 @@ const currentJobData = ref({});
 const jobDrawerRef = ref(null);
 
 const handleShowLogDrawer = data => {
+  if(!data.fleg){
+    return
+  }
   currentJobData.value = data;
   jobDrawerRef.value.showDrawer();
 };
@@ -507,7 +517,7 @@ const getLineHeight = (column, iIndex) => {
   }
   height = length * 52
   if(iIndex > 1) {
-    height = length * 52 + 34
+    height = length * 52 + 44
   }
   return height
 }
@@ -565,6 +575,10 @@ const getSvgStroke = (list, parentStatus) => {
 
 
 onMounted(() => {});
+
+defineExpose({
+  getPipelineRunDetailData,
+});
 </script>
 
 <style lang="less" scoped>
@@ -1168,15 +1182,54 @@ onMounted(() => {});
                       background-color: rgba(0, 0, 0, 0.1);
                       border-radius: 8px;
                       &.completed {
-                        background-color: rgba(80,212,171,0.1)
+                        background-color: rgba(80, 212, 171, 0.1);
+                        &.content-circle::before,
+                        &.content-circle::after {
+                          background: #50d4ab;
+                          z-index: 10;
+                        }
                       }
 
                       &.failed {
                         background-color: rgba(246,111,106,0.1);
+                        &.content-circle::before,
+                        &.content-circle::after {
+                          background: rgb(246, 111, 106);
+                          z-index: 10;
+                        }
                       }
 
                       &.running {
                         background-color: rgba(94,124,224,0.1);
+                        &.content-circle::before,
+                        &.content-circle::after {
+                          background: #5e7ce0;
+                          z-index: 10;
+                        }
+                      }
+
+                      &.content-circle::before {
+                        content: '';
+                        width: 16px;
+                        height: 16px;
+                        background: #575d6c;
+                        border: 4px solid #ffffff;
+                        border-radius: 50%;
+                        position: absolute;
+                        top: 30px;
+                        left: -8px;
+                      }
+
+                      &.content-circle::after {
+                        content: '';
+                        width: 16px;
+                        height: 16px;
+                        background: #575d6c;
+                        border: 4px solid #ffffff;
+                        border-radius: 50%;
+                        position: absolute;
+                        top: 30px;
+                        right: -8px;
                       }
                     }
 
@@ -1191,7 +1244,7 @@ onMounted(() => {});
                     .before-line {
                       border-left: none;
                       border-top: none;
-                      width: 50px;
+                      width: 23px;
                       border-radius: 0;
                       left: -45px;
                       top: 19px;
@@ -1254,22 +1307,22 @@ onMounted(() => {});
                       top: 2px;
                       .svg-circle {
                         height: 23px;
-                        width: 30px;
+                        width: 15px;
                       }
                     }
 
                     .after-circle {
                       position: absolute;
                       left: 226px;
-                      top: 2px;
+                      top: 0;
                       .svg-circle {
-                        height: 23px;
+                        height: 17px;
                         width: 30px;
                       }
                     }
 
                     .after-line {
-                      width: 50px;
+                      width: 35px;
                       border-color: #adb0b8;
                       height: 0;
                       right: -58px;
@@ -1346,44 +1399,6 @@ onMounted(() => {});
                         }
                       }
 
-                      &.completed .content-circle::before,
-                      &.completed .content-circle::after {
-                        background: #50d4ab;
-                      }
-
-                      &.failed .content-circle::before,
-                      &.failed .content-circle::after {
-                        background: rgb(246, 111, 106);
-                      }
-
-                      &.running .content-circle::before,
-                      &.running .content-circle::after {
-                        background: #5e7ce0;
-                      }
-
-                      .content-circle::before {
-                        content: '';
-                        width: 16px;
-                        height: 16px;
-                        background: #575d6c;
-                        border: 4px solid #ffffff;
-                        border-radius: 50%;
-                        position: absolute;
-                        top: 13px;
-                        left: -8px;
-                      }
-
-                      .content-circle::after {
-                        content: '';
-                        width: 16px;
-                        height: 16px;
-                        background: #575d6c;
-                        border: 4px solid #ffffff;
-                        border-radius: 50%;
-                        position: absolute;
-                        top: 13px;
-                        right: -8px;
-                      }
 
                       &.completed .content-icon {
                         color: #50d4ab;
