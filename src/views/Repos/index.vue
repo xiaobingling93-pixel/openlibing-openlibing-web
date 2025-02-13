@@ -69,7 +69,7 @@
           layout="total, sizes, prev, pager, next, jumper" :total="total" @size-change="handleSizeChange"
           @current-change="handleCurrentChange" />
         <el-dialog :title="title" v-model="showDialog" :before-close="resetFormData">
-          <el-form :model="formData" ref="formRef" label-width="200px">
+          <el-form :model="formData" ref="formRef" label-width="200px" :rules="rules">
             <el-form-item label="仓库名称" required prop="repoName">
               <el-input v-if="!isUBMC || operateType == 'edit'" :disabled="operateType == 'edit'"
                 v-model="formData.repoName" />
@@ -78,7 +78,7 @@
                 <el-option v-for="item in searchList" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
-            <el-form-item label="仓库链接" :rules="rules" required prop="repoUrl">
+            <el-form-item label="仓库链接" required prop="repoUrl">
               <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl" />
             </el-form-item>
             <el-form-item label="仓库责任人" required prop="repoOwner">
@@ -201,15 +201,24 @@ watch(
 
 const validateUrl = (rule: any, value: any, callback: any) => {
   const result = validateSafeUrl(value)
-  if(!result.validate) {
+  if(!value) {
+    callback(new Error('仓库链接不可为空！'))
+  } else if(!result.validate) {
     callback(new Error(result.message))
-  }else {
+  } else {
     callback()
   }
-
 }
 
-const rules = ref([{ validator: validateUrl, trigger: 'blur' }])
+const rules = reactive({
+  repoName: [{ required: true, message: '仓库名称不可为空', trigger: 'blur' }],
+  repoUrl: [{ validator: validateUrl, trigger: 'blur' }],
+  repoOwner: [{ required: true, message: '仓库责任人不可为空', trigger: 'blur' }],
+  platform: [{ required: true, message: '代码托管平台不可为空', trigger: 'change' }],
+  purpose: [{ required: true, message: '用途不可为空', trigger: 'change' }],
+  visibility: [{ required: true, message: '可见性不可为空', trigger: 'change' }],
+  repoLanguage: [{ required: true, message: '语言不可为空', trigger: 'change' }],
+})
 
 const hasPermission = ref(true);
 
