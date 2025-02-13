@@ -257,12 +257,6 @@ const addProjectSubmit = () => {
       projectInfo.setAddProjectStatus(true);
       router.push({ name: 'project' });
     })
-    .catch(() => {
-      ElMessage({
-        type: 'error',
-        message: '添加失败',
-      });
-    })
     .finally(() => {
       resetFormData();
       emits('closeDialog', true);
@@ -302,10 +296,6 @@ const updateProjectSubmit = () => {
     })
     .catch(() => {
       emits('closeDialog');
-      ElMessage({
-        type: 'error',
-        message: '修改失败',
-      });
     })
     .finally(() => {
       resetFormData();
