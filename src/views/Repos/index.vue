@@ -69,7 +69,7 @@
           layout="total, sizes, prev, pager, next, jumper" :total="total" @size-change="handleSizeChange"
           @current-change="handleCurrentChange" />
         <el-dialog :title="title" v-model="showDialog" :before-close="resetFormData">
-          <el-form :model="formData" ref="formRef" label-width="200px" :rules="rules">
+          <el-form :model="formData" ref="formRef" label-width="200px">
             <el-form-item label="仓库名称" required prop="repoName">
               <el-input v-if="!isUBMC || operateType == 'edit'" :disabled="operateType == 'edit'"
                 v-model="formData.repoName" />
@@ -78,7 +78,7 @@
                 <el-option v-for="item in searchList" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
-            <el-form-item label="仓库链接" required prop="repoUrl">
+            <el-form-item label="仓库链接" :rules="rules" required prop="repoUrl">
               <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl" />
             </el-form-item>
             <el-form-item label="仓库责任人" required prop="repoOwner">
@@ -209,9 +209,7 @@ const validateUrl = (rule: any, value: any, callback: any) => {
 
 }
 
-const rules = reactive({
-  repoUrl: [{ validator: validateUrl, trigger: 'blur' }]
-})
+const rules = ref([{ validator: validateUrl, trigger: 'blur' }])
 
 const hasPermission = ref(true);
 
