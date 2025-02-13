@@ -27,6 +27,7 @@ const Rule = () => import('../views/Rule/Rule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
+const PipelineManage = () => import('../views/manageCenter/PipelineManage/PipelineManage.vue');
 const Policy = () => import('../views/Policy/index.vue');
 const FeedbackContent = () => import('../views/Feedback/FeedbackContent.vue');
 const Progress = () => import('../views/Feedback/Progress.vue');
@@ -287,6 +288,11 @@ const router = createRouter({
                                     path: 'pv',
                                     name: 'pv',
                                     component: Pv,
+                                },
+                                {
+                                    path: 'pipelineManage',
+                                    name: 'pipelineManage',
+                                    component: PipelineManage,
                                 },
                             ]
                         },

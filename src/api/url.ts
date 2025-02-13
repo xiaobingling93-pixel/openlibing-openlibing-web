@@ -3,8 +3,8 @@ const USER = GATEWAY + '/user';
 const FRAME_WORK = GATEWAY + '/openlibing-framework';
 const SCA = GATEWAY + '/openlibing-sca';
 const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
-const CICD = GATEWAY + '/openlibing-cicd'
-const LOCAL = '/local'
+const CICD = GATEWAY + '/openlibing-cicd';
+const LOCAL = '/local';
 
 export const PV = GATEWAY + '/openlibing-framework/pv-uv/get-pv-statistics';
 export const UV = GATEWAY + '/openlibing-framework/pv-uv/get-uv-statistics';
@@ -63,7 +63,8 @@ export const DELETE_SYSTEM_USER = FRAME_WORK + '/manage/system/user/delete-syste
 export const DELETE_PRODUCT_USER = FRAME_WORK + '/manage/product/user/delete-product-user';
 
 export const GET_SYSTEM_USER_ROLE_LIST = FRAME_WORK + '/manage/system/user/query-system-user-role';
-export const GET_PRODUCT_USER_ROLE_LIST = FRAME_WORK + '/manage/product/user/query-product-user-role';
+export const GET_PRODUCT_USER_ROLE_LIST =
+  FRAME_WORK + '/manage/product/user/query-product-user-role';
 export const GET_PROJECT_USER_ROLE_LIST = FRAME_WORK + '/project/user/query-project-user-role';
 export const GET_REPO_USER_ROLE_LIST = FRAME_WORK + '/repo/user/query-repo-user-role';
 
@@ -85,7 +86,8 @@ export const ADD_CUMMUNITY_USER = FRAME_WORK + '/project/user/add-project-user';
 export const DELETE_CUMMUNITY_USER = FRAME_WORK + '/project/user/delete-project-user';
 export const UPDATE_CUMMUNITY_USER = FRAME_WORK + '/project/user/update-project-user';
 export const GET_CUMMUNITY_USER_ROLE_LIST = FRAME_WORK + '/repo/user/query-repo-user-role';
-export const GET_CUMMUNITY_USER_ROLE_LIST_ALL = FRAME_WORK + '/project/user/query-project-user-role';
+export const GET_CUMMUNITY_USER_ROLE_LIST_ALL =
+  FRAME_WORK + '/project/user/query-project-user-role';
 export const GET_ROLES = FRAME_WORK + '/manage/role/query-role';
 export const UPDATE_USER_GROUP = FRAME_WORK + '/manage/role/update-role';
 export const ADD_USER_GROUP = FRAME_WORK + '/manage/role/add-role';
@@ -105,17 +107,28 @@ export const ADD_REPO_USER = FRAME_WORK + '/repo/user/add-repo-user';
 export const UPDATE_REPO_USER = FRAME_WORK + '/repo/user/update-repo-user';
 export const DELETE_REPO_USER = FRAME_WORK + '/repo/user/delete-repo-user';
 export const ADD_MACHINE_INTERFACE = FRAME_WORK + '/manage/machine-interface/addMachineInterface';
-export const QUERY_MACHINE_INTERFACE_LIST = FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceList';
-export const UPDATE_MACHINE_INTERFACE = FRAME_WORK + '/manage/machine-interface/updateMachineInterface';
-export const BATCH_DELETE_MACHINE_INTERFACE = FRAME_WORK + '/manage/machine-interface/batchDeleteMachineInterface';
-export const ADD_MACHINE_INTERFACE_ACCOUNT = FRAME_WORK + '/manage/machine-interface/addMachineInterfaceAccount';
-export const QUERY_MACHINE_INTERFACE_ACCOUNT_LIST = FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceAccountList';
-export const QUERY_INTERFACE_LIST_BY_ACCOUNT = FRAME_WORK + '/manage/machine-interface/queryInterfaceListByAccount';
-export const UPDATE_MACHINE_INTERFACE_ACCOUNT = FRAME_WORK + '/manage/machine-interface/updateMachineInterfaceAccount';
-export const BATCH_DELETE_MACHINE_INTERFACE_ACCOUNT = FRAME_WORK + '/manage/machine-interface/batchDeleteMachineInterfaceAccount';
-export const UPDATE_ACCOUNT_SECRET_KEY = FRAME_WORK + '/manage/machine-interface/updateAccountSecretKey';
-export const UPDATE_INTERFACE_PERMISSION = FRAME_WORK + '/manage/machine-interface/updateInterfacePermission';
-export const QUERY_MACHINE_INTERFACE_LOG = FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceLog';
+export const QUERY_MACHINE_INTERFACE_LIST =
+  FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceList';
+export const UPDATE_MACHINE_INTERFACE =
+  FRAME_WORK + '/manage/machine-interface/updateMachineInterface';
+export const BATCH_DELETE_MACHINE_INTERFACE =
+  FRAME_WORK + '/manage/machine-interface/batchDeleteMachineInterface';
+export const ADD_MACHINE_INTERFACE_ACCOUNT =
+  FRAME_WORK + '/manage/machine-interface/addMachineInterfaceAccount';
+export const QUERY_MACHINE_INTERFACE_ACCOUNT_LIST =
+  FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceAccountList';
+export const QUERY_INTERFACE_LIST_BY_ACCOUNT =
+  FRAME_WORK + '/manage/machine-interface/queryInterfaceListByAccount';
+export const UPDATE_MACHINE_INTERFACE_ACCOUNT =
+  FRAME_WORK + '/manage/machine-interface/updateMachineInterfaceAccount';
+export const BATCH_DELETE_MACHINE_INTERFACE_ACCOUNT =
+  FRAME_WORK + '/manage/machine-interface/batchDeleteMachineInterfaceAccount';
+export const UPDATE_ACCOUNT_SECRET_KEY =
+  FRAME_WORK + '/manage/machine-interface/updateAccountSecretKey';
+export const UPDATE_INTERFACE_PERMISSION =
+  FRAME_WORK + '/manage/machine-interface/updateInterfacePermission';
+export const QUERY_MACHINE_INTERFACE_LOG =
+  FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceLog';
 export const LOGGING_FIND_LOGGING = FRAME_WORK + `/logging/find/logging/{logType}`;
 export const GET_REGION = FRAME_WORK + '/project/get-region';
 export const DELETE_USER_INFO = FRAME_WORK + '/manage/user/delete-user';
@@ -142,6 +155,8 @@ export const REPO_LIST = CICD + `/project/{projectId}/ubmc/getRepoUrls`;
 export const GET_PR_ORG = CICD + `/pr/get-org`;
 export const GET_PR_DETAIL = CICD + `/pr/detail`;
 export const GET_PR_DURATION = CICD + `/pr/duration-summary`;
+export const PIPELINE_WHITELIST = CICD + `/project/{projectId}/pipeline/whitelist`;
+export const PIPELINE_WHITELIST_STATUS = CICD + `/project/{projectId}/pipeline/whitelist/status`;
 
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
 export const HELPCENTER_ADD_FILE = FRAME_WORK + '/manage/wiki/add/file';
@@ -155,21 +170,21 @@ export const HEFPCNETER_QUERY_HISTORY = FRAME_WORK + '/manage/wiki/query/browsin
 export const HEFPCNETER_QUERY_RECYCLEBIN_CRAETED = FRAME_WORK + '/manage/wiki/query/wiki';
 export const HEFPCNETER_DELETE_COMPLETE = FRAME_WORK + '/manage/wiki/delete/file/complete';
 export const HEFPCNETER_RESTORE_FILE = FRAME_WORK + '/manage/wiki/restore/file';
-export const GET_FEEDBACK_BY_ID = FRAME_WORK + '/feedback/getfeedbackbyid'
-export const GET_FEEDBACK_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackformanager'
-export const GET_FEEDBACK_FOR_HANDLER = FRAME_WORK + '/feedback/getfeedbackforhandler'
-export const GET_FEEDBACK_FOR_CREATOR = FRAME_WORK + '/feedback/getfeedbackforcreator'
-export const ADD_FEEDBACK = FRAME_WORK + '/feedback/addfeedback'
-export const UPDATE_FEEDBACK = FRAME_WORK + '/feedback/updatefeedback'
-export const GET_FEEDBACK_MANAGER = FRAME_WORK + '/feedback/getfeedbackmanager'
-export const GET_FEEDBACK_MAINTAINER = FRAME_WORK + '/feedback/getfeedbackmaintainer'
-export const CANCEL_FEEDBACK = FRAME_WORK + '/feedback/cancel'
-export const CLOSE_FEEDBACK = FRAME_WORK + '/feedback/close'
-export const ASSIGN_FEEDBACK = FRAME_WORK + '/feedback/assign'
-export const UPDATE_FEEDBACK_PROGRESS = FRAME_WORK + '/feedback/updateprogress'
-export const GET_FEEDBACK_COUNT_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackcountformanager'
-export const GET_FEEDBACK_COUNT_FOR_HANDLER = FRAME_WORK + '/feedback/getfeedbackcountforhandler'
-export const CHECK_MANAGER = FRAME_WORK + '/feedback/checkmanager'
-export const CHECK_MAINTAINER = FRAME_WORK + '/feedback/checkhandler'
-
-export const ADD_EVALUATION = FRAME_WORK + '/evaluation/addevaluation'
+export const GET_FEEDBACK_BY_ID = FRAME_WORK + '/feedback/getfeedbackbyid';
+export const GET_FEEDBACK_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackformanager';
+export const GET_FEEDBACK_FOR_HANDLER = FRAME_WORK + '/feedback/getfeedbackforhandler';
+export const GET_FEEDBACK_FOR_CREATOR = FRAME_WORK + '/feedback/getfeedbackforcreator';
+export const ADD_FEEDBACK = FRAME_WORK + '/feedback/addfeedback';
+export const UPDATE_FEEDBACK = FRAME_WORK + '/feedback/updatefeedback';
+export const GET_FEEDBACK_MANAGER = FRAME_WORK + '/feedback/getfeedbackmanager';
+export const GET_FEEDBACK_MAINTAINER = FRAME_WORK + '/feedback/getfeedbackmaintainer';
+export const CANCEL_FEEDBACK = FRAME_WORK + '/feedback/cancel';
+export const CLOSE_FEEDBACK = FRAME_WORK + '/feedback/close';
+export const ASSIGN_FEEDBACK = FRAME_WORK + '/feedback/assign';
+export const UPDATE_FEEDBACK_PROGRESS = FRAME_WORK + '/feedback/updateprogress';
+export const GET_FEEDBACK_COUNT_FOR_MANAGER = FRAME_WORK + '/feedback/getfeedbackcountformanager';
+export const GET_FEEDBACK_COUNT_FOR_HANDLER = FRAME_WORK + '/feedback/getfeedbackcountforhandler';
+export const CHECK_MANAGER = FRAME_WORK + '/feedback/checkmanager';
+export const CHECK_MAINTAINER = FRAME_WORK + '/feedback/checkhandler';
+export const GET_HW_PROJECT = FRAME_WORK + '/project/get-hw-project';
+export const ADD_EVALUATION = FRAME_WORK + '/evaluation/addevaluation';

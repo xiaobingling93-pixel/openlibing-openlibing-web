@@ -54,6 +54,15 @@
                         </template>
                         <el-menu-item index="pv">运维看板</el-menu-item>
                     </el-sub-menu>
+                    <el-sub-menu index="6">
+                        <template #title>
+                            <div class="menu-img">
+                                <img :src="continuouslyBuilding" />
+                            </div>
+                            <span>持续集成</span>
+                        </template>
+                        <el-menu-item index="pipelineManage">流水线管理</el-menu-item>
+                    </el-sub-menu>
                 </el-menu>
             </div>
         </div>
