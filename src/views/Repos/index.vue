@@ -24,7 +24,7 @@
             </template>
           <el-table-column label="仓库名称">
             <template #default="props">
-              <a :href="props.row.repoUrl" target="_blank">{{ props.row.repoName }}</a>
+              <a @click="goToNotice(props.row)" target="_blank">{{ props.row.repoName }}</a>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner"></el-table-column>
@@ -78,7 +78,7 @@
                 <el-option v-for="item in searchList" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
-            <el-form-item label="仓库链接" required prop="repoUrl">
+            <el-form-item label="仓库链接" :rules="rules" required prop="repoUrl">
               <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl" />
             </el-form-item>
             <el-form-item label="仓库责任人" required prop="repoOwner">
@@ -137,26 +137,19 @@
 </template>
 
 <script setup lang="ts">
-import { Edit, Plus, Delete, Share, Back } from '@element-plus/icons-vue';
-import { onMounted, reactive, ref, watch } from 'vue';
+import { Back, Delete, Edit, Plus, Share } from '@element-plus/icons-vue';
+import { reactive, ref, watch } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
 import repoUserManage from './repoUserManage';
 import Empty from '@/components/Empty.vue';
-const useApp = useAppStore();
+import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo } from '@/api/api';
+import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
+import { useRouter } from 'vue-router';
+import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
 
-import {
-  queryRepo,
-  addRepo,
-  updateRepo,
-  invalidRepo,
-  deleteProjectRepo,
-  addRepoBranch,
-  getCheckOpenUBMC,
-  getOpenUBMCResources
-} from '@/api/api';
-import { ElMessageBox, ElMessage } from 'element-plus';
+const useApp = useAppStore();
 
 const purposeList = [
   '工程&配置文件',
@@ -171,6 +164,7 @@ const purposeList = [
 ];
 const languageList = ['C', 'C++', 'GO', 'JAVA', 'Lua', 'Python', '其他'];
 
+const router = useRouter();
 const total = ref(0);
 const formRef = ref();
 const project = ref(useApp.projectInfo);
@@ -204,6 +198,18 @@ watch(
 //     showEmpty.value = true;
 //   }
 // });
+
+const validateUrl = (rule: any, value: any, callback: any) => {
+  const result = validateSafeUrl(value)
+  if(!result.validate) {
+    callback(new Error(result.message))
+  }else {
+    callback()
+  }
+
+}
+
+const rules = ref([{ validator: validateUrl, trigger: 'blur' }])
 
 const hasPermission = ref(true);
 
@@ -397,6 +403,21 @@ const goSearch = async (query: string) => {
     console.log(e);
   } finally {
     searchLoading.value = false;
+  }
+}
+
+const goToNotice = (row: any) => {
+  const url = row.repoUrl
+  const resultUrl = router.resolve({
+    path: '/jumpIntermediate',
+    query: {
+      url: encodeURIComponent(url)
+    }
+  })
+  if (!isExternalLink(url)) {
+    safeOpen(resultUrl.href)
+  } else {
+    safeOpen(url)
   }
 }
 </script>
