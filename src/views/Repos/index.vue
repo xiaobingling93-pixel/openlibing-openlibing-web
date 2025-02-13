@@ -78,7 +78,7 @@
                 <el-option v-for="item in searchList" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
-            <el-form-item label="仓库链接" required prop="repoUrl">
+            <el-form-item label="仓库链接" prop="repoUrl">
               <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl" />
             </el-form-item>
             <el-form-item label="仓库责任人" prop="repoOwner">
@@ -212,7 +212,10 @@ const validateUrl = (rule: any, value: any, callback: any) => {
 
 const rules = reactive({
   repoName: [{ required: true, message: '仓库名称不可为空', trigger: 'blur' }],
-  repoUrl: [{ validator: validateUrl, trigger: 'blur' }],
+  repoUrl: [
+    { required: true, message: '仓库链接不可为空', trigger: 'blur' },
+    { validator: validateUrl, trigger: 'blur' }
+  ],
   repoOwner: [{ required: true, message: '仓库责任人不可为空', trigger: 'blur' }],
   platform: [{ required: true, message: '代码托管平台不可为空', trigger: 'change' }],
   purpose: [{ required: true, message: '用途不可为空', trigger: 'change' }],
