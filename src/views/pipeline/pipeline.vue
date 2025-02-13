@@ -607,11 +607,7 @@ const executeDetail = async (val) => {
 }
 
 const refreshDetail = () => {
-  if(pipelineDetailRef.value.activeName !== 'history') {
-    showPipelineDetail(pipelineTableData.value[0])
-  } else {
-    pipelineDetailRef.value.refreshList()
-  }
+  pipelineDetailRef.value.refresh()
 }
 
 const addIp = index => {
@@ -685,7 +681,7 @@ const cancelClick = () => {
 
 
 const stopDetail =  async detail => {
-  await  stopPipeline(detail)
+  await stopPipeline(detail)
   refreshDetail()
 }
 
