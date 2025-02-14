@@ -74,10 +74,16 @@
           <el-input v-model="formData.hwProjectId" placeholder="请输入华为云项目ID"></el-input>
         </el-form-item>
         <el-form-item label="AK" :required="type === 'create'" prop="ak">
-          <el-input v-model="formData.ak" placeholder="请输入华为云项目AK" show-password></el-input>
+          <template v-if="type === 'edit' && !akInput ">
+            <el-button @click="akInput = true">修改AK</el-button>
+          </template>
+          <el-input v-else v-model="formData.ak" placeholder="请输入华为云项目AK" show-password></el-input>
         </el-form-item>
         <el-form-item label="SK" :required="type === 'create'" prop="sk">
-          <el-input v-model="formData.sk" placeholder="请输入华为云项目SK" show-password></el-input>
+          <template v-if="type === 'edit' && !skInput ">
+            <el-button @click="skInput = true">修改SK</el-button>
+          </template>
+          <el-input v-else v-model="formData.sk" placeholder="请输入华为云项目SK" show-password></el-input>
         </el-form-item>
         <el-form-item label="租户名称" :required="type === 'create'" prop="accountName">
           <el-input v-model="formData.accountName" placeholder="请输入华为云租户名称"></el-input>
@@ -142,6 +148,9 @@ const formData = ref({
   userName: '',
   region: '',
 });
+
+const akInput = ref(false)
+const skInput = ref(false)
 
 const regionOptions = ref([]);
 
