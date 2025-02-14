@@ -40,7 +40,7 @@
           </el-table-column>
           <el-table-column label="任务链接" prop="taskUrl" show-overflow-tooltip align="center">
             <template #default="{ row }">
-              <el-link type="primary" :href="row.taskUrl" target="_blank">{{ row.pr.orgName }}/{{ row.pr.repoName }}-{{ row.prId }}</el-link>
+              <el-link type="primary" @click="goToTask(row.taskUrl)" target="_blank">{{ row.pr.orgName }}/{{ row.pr.repoName }}-{{ row.prId }}</el-link>
             </template>
           </el-table-column>
           <el-table-column label="源分支" show-overflow-tooltip align="center">
@@ -74,12 +74,15 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import * as echarts from 'echarts';
 import Empty from '@/components/Empty.vue';
 import dayjs from 'dayjs';
 import { getPrDetail, getPrDuration, getPrOrg } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import { isExternalLink, safeOpen } from '@/utils/until.js';
 
+const router = useRouter()
 const formData = reactive({
   project: '',
   times: [dayjs().subtract(7,'day'), dayjs()],
@@ -407,6 +410,20 @@ const queryTable = () => {
       })
     }
   })
+}
+
+const goToTask = url => {
+  const resultUrl = router.resolve({
+    path: '/jumpIntermediate',
+    query: {
+      url: encodeURIComponent(url)
+    }
+  })
+  if (!isExternalLink(url)) {
+    safeOpen(resultUrl.href)
+  } else {
+    safeOpen(url)
+  }
 }
 onMounted(async () => {
   await getProjectList()

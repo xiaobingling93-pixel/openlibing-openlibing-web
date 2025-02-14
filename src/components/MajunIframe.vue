@@ -11,6 +11,7 @@
 import { defineProps, watch, nextTick, onUnmounted, onMounted, computed } from 'vue';
 import { useAppStore } from '@/stores/app.ts';
 import { ElMessageBox } from 'element-plus';
+import { useRouter } from "vue-router";
 
 const host = import.meta.env.VITE_APP_IFRAME_URL;
 const props = defineProps(['url']);
@@ -18,6 +19,7 @@ const app = useAppStore();
 const hideFeedback = computed(() => {
     return app?.user?.accountPlatform === 'uniportal' ? '&hideFeedback=1' : ''
 });
+const router = useRouter();
 
 app.initAppToken();
 
@@ -33,6 +35,12 @@ function readMsg(e) {
             }
         });
     }
+
+  if (e.data?.type === 'jumpWiki') {
+    const wikiId = e.data.wikiId;
+
+    router.push({ name: 'helpCenter', query: { id: wikiId } });
+  }
 }
 
 onMounted(() => {

@@ -147,7 +147,8 @@ export const queryHelpCenterHistory: RequestFunc = (a, s) => apiClient.post(urls
 export const queryRecycleBinCreated: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_QUERY_RECYCLEBIN_CRAETED, a, s);
 export const deleteComplete: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_DELETE_COMPLETE, a, s);
 export const restoreHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_RESTORE_FILE, a, s);
-
+export const getPipelineWhitelistAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_WHITELIST, a, s);
+export const postPipelineWhitelistStatusAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_WHITELIST_STATUS, a, s);
 export const getFeedBackById: RequestFunc = (a, s) => apiClient.get(urls.GET_FEEDBACK_BY_ID, a, s);
 export const getFeedBackForManager: RequestFunc = (a, s) => apiClient.post(urls.GET_FEEDBACK_FOR_MANAGER, a, s);
 export const getFeedBackForHandler: RequestFunc = (a, s) => apiClient.post(urls.GET_FEEDBACK_FOR_HANDLER, a, s);
@@ -168,3 +169,4 @@ export const addEvaluation: RequestFunc = (a, s) => apiClient.post(urls.ADD_EVAL
 export const getPrOrg: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_ORG, a, s);
 export const getPrDetail: RequestFunc = (a, s) => apiClient.post(urls.GET_PR_DETAIL, a, s);
 export const getPrDuration: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_DURATION, a, s);
+export const getHwProjectAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_HW_PROJECT, a, s);
