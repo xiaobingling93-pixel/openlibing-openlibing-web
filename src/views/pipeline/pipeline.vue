@@ -11,6 +11,7 @@
           </div>
           <div class="group-tree-layout">
             <pipelineGroupTree
+              :currentPipelineGroup="currentPipelineGroup"
               :treeData="groupTreeData"
               @chosePipelineGroup="chosePipelineGroup"
             ></pipelineGroupTree>
