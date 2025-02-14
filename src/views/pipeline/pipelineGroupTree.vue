@@ -5,7 +5,7 @@
       :key="index"
       :style="item.name !== '全部分组' ? 'margin-left: 18px' : ''"
     >
-      <div class="parent-node">
+      <div class="parent-node" :class="{ active: item.name === currentPipelineGroup.name }">
         <div class="icon">
           <img
             v-if="item.children && !item.expand"
@@ -26,6 +26,7 @@
       </div>
       <pipelineGroupTree
         :tree-data="item.children"
+        :currentPipelineGroup="currentPipelineGroup"
         v-if="item.expand"
         @chosePipelineGroup="chosePipelineGroup"
       ></pipelineGroupTree>
@@ -37,8 +38,8 @@
 import { ref, watch, toRefs } from 'vue';
 import pipelineGroupTree from './pipelineGroupTree';
 
-const props = defineProps(['treeData']);
-const { treeData } = toRefs(props);
+const props = defineProps(['treeData', 'currentPipelineGroup']);
+const { treeData, currentPipelineGroup } = toRefs(props);
 const emit = defineEmits(['chosePipelineGroup']);
 
 const toggleIcon = node => {
@@ -81,6 +82,13 @@ li {
     display: flex;
     align-items: center;
     margin-bottom: 15px;
+    padding-left: 5px;
+    border-radius: 2px;
+
+    &.active {
+      background-color: #e9edfa;
+    }
+
     &::before {
       content: '';
       position: absolute;
