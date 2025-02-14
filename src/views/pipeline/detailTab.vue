@@ -308,7 +308,7 @@ const stageList = computed(() => {
         let preIdentifier;
         if(item.jobs.length === 0){
           item.jobs.push({
-            flag: false,
+            noTask: true,
             name: '当前阶段无任务',
             identifier: 'self'
           })
@@ -500,7 +500,7 @@ const currentJobData = ref({});
 const jobDrawerRef = ref(null);
 
 const handleShowLogDrawer = data => {
-  if(!data.fleg){
+  if(data.noTask){
     return
   }
   currentJobData.value = data;

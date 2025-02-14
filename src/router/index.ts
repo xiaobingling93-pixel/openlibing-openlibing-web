@@ -198,11 +198,6 @@ const router = createRouter({
                                       title: '构建效率',
                                     },
                                 },
-                                {
-                                    path: 'noPermission',
-                                    name: 'noAppsPermission',
-                                    component: NoPermission,
-                                },
                             ]
                         },
                         {

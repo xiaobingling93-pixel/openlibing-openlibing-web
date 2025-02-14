@@ -3,7 +3,7 @@
   "REPO_URL_EXAMPLE": "https://gitee.com/openeuler/radiaTest.git",
   "ISSUE_URL_EXAMPLE": "https://gitee.com/src-openeuler/dpdk/pulls/278",
   "GITEE_BASE_URL": "https://gitee.com/",
-  "GITCODE_BASE_URL": "https://gitCode.com/",
+  "GITCODE_BASE_URL": "https://gitcode.com/",
   "GITLAB_BASE_URL": "https://source.openeuler.sh",
   "MATERIAL_URL_EXAMPLE": "https://XXXX",
   "OPENEULER_BASE_URL": "repo.openeuler.org/",
