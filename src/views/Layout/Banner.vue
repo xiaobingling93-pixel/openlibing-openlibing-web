@@ -178,11 +178,11 @@ async function goOut() {
         }
     }
     .icon-img{
+      margin-right: 20px;
       img{
         height: 17px;
         width: auto;
         cursor: pointer;
-        margin-right: 20px;
       }
     }
     .user-name{
