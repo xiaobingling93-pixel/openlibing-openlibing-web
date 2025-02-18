@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build-back": "run-p type-check \"build-only {@}\" --",
-    "beta": "vite build --mode beta ",
-    "build": "run-p \"build-only {@}\" --",
+    "beta": "node build/buildPre.js && vite build --mode beta ",
+    "build": "node build/buildPre.js && vite build",
     "preview": "vite preview",
     "test:unit": "vitest",
     "build-only": "vite build",

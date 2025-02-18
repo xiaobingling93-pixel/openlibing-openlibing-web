@@ -6,6 +6,7 @@ const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
 const CICD = GATEWAY + '/openlibing-cicd'
 const LOCAL = '/local'
 
+export const VERSION = '/version.json';
 export const PV = GATEWAY + '/openlibing-framework/pv-uv/get-pv-statistics';
 export const UV = GATEWAY + '/openlibing-framework/pv-uv/get-uv-statistics';
 export const OPENLIBING_TOKEN = GATEWAY + '/query/valid/token';

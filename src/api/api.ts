@@ -8,6 +8,7 @@ export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => Axio
 
 const apiClient = new ApiClient();
 
+export const getAppVersion: RequestFunc = (a, s) => apiClient.get(urls.VERSION, a, s);
 export const getOperationModule: RequestFunc = (a, s) => apiClient.get(urls.OPERATION_MODULE, a, s);
 export const getOperationAll: RequestFunc = (a, s) => apiClient.post(urls.OPERATION_ALL, a, s);
 export const getRepoList: RequestFunc = (a, s) => apiClient.get(urls.REPO_LIST, a, s);
