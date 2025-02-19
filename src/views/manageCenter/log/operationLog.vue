@@ -14,6 +14,7 @@
               style="width: 200px"
               v-model="formInline.model"
               placeholder="请选择操作模块"
+              clearable
             >
               <el-option v-for="item in modleList" :key="item" :label="item" :value="item">
               </el-option>
@@ -144,7 +145,12 @@
 
 <script>
 import Empty from '@/components/Empty.vue';
-import { getLoggingFindLogging, getOperationModule, getOperationAll } from '@/api/api.ts';
+import {
+  getLoggingFindLogging,
+  getOperationModule,
+  getOperationAll,
+  getAllLogAxios,
+} from '@/api/api.ts';
 import dayjs from 'dayjs';
 
 export default {
@@ -175,8 +181,8 @@ export default {
       activeName: 'operationLog',
       flag: '',
       moduleMap: {
-        '角色': 'TableShard'
-      }
+        角色: 'TableShard',
+      },
     };
   },
   computed: {
@@ -196,14 +202,6 @@ export default {
     async getOperationModule() {
       const { data } = await getOperationModule({}, { restfulParams: { logType: this.flag } });
       this.modleList = data || [];
-
-      //todo
-      // if (this.flag === '2') {
-      //   this.modleList = ['仓库管理'];
-      // } else {
-      //   this.modleList = ['角色'];
-      // }
-      this.formInline.model = this.modleList[0] || '';
     },
     // 获取操作类型
     async handleModuleChanged() {
@@ -214,21 +212,22 @@ export default {
       this.logList = [];
       const operationModule = this.formInline.model;
 
-      const { data } = await getOperationAll({ data: { operationModule } }, { restfulParams: { logType: this.flag } });
+      if (this.formInline.model) {
+        const { data } = await getOperationAll(
+          { data: { operationModule } },
+          { restfulParams: { logType: this.flag } },
+        );
+        this.actionList = data;
+      }
 
-      this.actionList = data;
-
-      // getOperationType({ operationModule }, this.flag).then(res => {
-      //   res.result &&
-      //     (this.actionList = res.result.map(item => {
-      //       return {
-      //         label: item._id,
-      //         value: item._id,
-      //       };
-      //     }));
-      // });
-
-      this.getLog();
+      this.getLogJudge();
+    },
+    getLogJudge() {
+      if (this.formInline.model) {
+        this.getLog();
+      } else {
+        this.getAllLog();
+      }
     },
     getLog() {
       let operationStartDate = '';
@@ -252,7 +251,7 @@ export default {
         operation,
         pageNum,
         pageSize,
-        designModule: 'TableShard'
+        designModule: 'TableShard',
       };
 
       getLoggingFindLogging(
@@ -268,28 +267,65 @@ export default {
         this.logList = data ? data.rows : [];
       });
     },
+    getAllLog() {
+      let operationStartDate = '';
+      let operationEndDate = '';
+      if (this.isTimeExit) {
+        operationStartDate = this.timeData.startTime;
+        operationEndDate = this.timeData.endTime;
+      } else {
+        operationStartDate = this.formInline.time ? this.formInline.time[0] : '';
+        operationEndDate = this.formInline.time ? this.formInline.time[1] : '';
+      }
+
+      const operationModule = '';
+      const operation = '';
+      const pageNum = this.pageNum;
+      const pageSize = this.pageSize;
+      const loggingModel = {
+        operationStartDate,
+        operationEndDate,
+        operationModule,
+        operation,
+        pageNum,
+        pageSize,
+        designModule: 'TableShard',
+      };
+      getAllLogAxios(
+        { data: loggingModel },
+        {
+          restfulParams: {
+            logType: this.flag,
+          },
+        },
+      ).then(res => {
+        const { data } = res;
+        this.total = data ? data.total : 0;
+        this.logList = data ? data.rows : [];
+      });
+    },
     handleSizeChange(val) {
       this.pageNum = 1;
       this.pageSize = val;
-      this.getLog();
+      this.getLogJudge();
     },
     handleCurrentChange(val) {
       this.pageNum = val;
-      this.getLog();
+      this.getLogJudge();
     },
     handleOperationChanged() {
       this.pageNum = 1;
-      this.getLog();
+      this.getLogJudge();
     },
     handleTimeChange() {
       this.pageNum = 1;
-      this.getLog();
+      this.getLogJudge();
     },
   },
   async mounted() {
     this.flag = this.$route.path.includes('businessLog') ? '2' : '1';
+    this.getLogJudge();
     await this.getOperationModule();
-    this.handleModuleChanged();
   },
 };
 </script>

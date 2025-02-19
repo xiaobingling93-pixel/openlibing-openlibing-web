@@ -28,6 +28,7 @@ export const UNBIND_EMAIL = USER + '/unbind-email';
 export const USER_ROLE = FRAME_WORK + '/user/get-user-role';
 export const OPERATION_ALL = FRAME_WORK + '/logging/find/moudle/operation/{logType}';
 export const OPERATION_MODULE = FRAME_WORK + '/logging/get/log/operationModule/{logType}';
+export const GET_ALL_LOGGING = FRAME_WORK + '/logging/find/all/logging/{logType}';
 export const SEARCH_PROJECT = FRAME_WORK + '/select/get-project-by-name';
 export const GET_USER_INFOR = FRAME_WORK + '/user/get-user-permission';
 export const JUDGE_ACCOUNT_IS_VISITOR = FRAME_WORK + '/user/judge-account-visitor';
