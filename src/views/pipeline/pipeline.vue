@@ -509,7 +509,6 @@ const showPipelineDetail = row => {
 
 const returnPipeline = () => {
   showDetail.value = false;
-  handleSizeChange(10)
 };
 
 const showDrawer = ref(false);
