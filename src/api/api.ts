@@ -10,6 +10,7 @@ const apiClient = new ApiClient();
 
 export const getOperationModule: RequestFunc = (a, s) => apiClient.get(urls.OPERATION_MODULE, a, s);
 export const getOperationAll: RequestFunc = (a, s) => apiClient.post(urls.OPERATION_ALL, a, s);
+export const getAllLogAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_ALL_LOGGING, a, s);
 export const getRepoList: RequestFunc = (a, s) => apiClient.get(urls.REPO_LIST, a, s);
 export const getUserRole: RequestFunc = (a, s) => apiClient.get(urls.USER_ROLE, a, s);
 export const getUv: RequestFunc = (a, s) => apiClient.get(urls.UV, a, s);
