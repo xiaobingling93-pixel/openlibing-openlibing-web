@@ -782,6 +782,7 @@ const chosePipelineGroup = data => {
   } else {
     byGroup.value = true;
   }
+  pagination.value.pageNum = 1;
   currentPipelineGroup.value = data;
   pipelineTableLoading.value = true;
   getPipelineListData();
