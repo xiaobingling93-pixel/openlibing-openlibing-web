@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { RouterView, useRoute, useRouter } from 'vue-router';
-import { checkAppStatus, getUserInfor, judgeAccountIsVisitor } from '@/api/api';
+import {checkAppStatus, getAppVersion, getUserInfor, judgeAccountIsVisitor} from '@/api/api';
 import { useAppStore } from '@/stores/app';
+import { ElNotification, ElButton } from 'element-plus'
+import { VERSION } from '@/api/url';
+import { h } from 'vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -72,7 +75,43 @@ async function init() {
     }
 }
 
+let preVersion = '';
+let versionTimer;
+
+async function checkVersion() {
+  const version = await getAppVersion({ url: `${VERSION}?_=${new Date().valueOf()}` }, { enabledErrorMsg: false });
+  const closeCb = () => window.location.reload();
+
+  if (preVersion) {
+    if (preVersion !== version?.version) {
+      preVersion = version?.version;
+
+      ElNotification({
+        title: '版本更新',
+        message: h('div', null, [
+            h('div', { style: 'font-size: 14px' }, '版本已更新，为保证服务质量，请刷新页面！'),
+            h('div', { style: 'text-align: right' }, [
+                h(ElButton, { type: 'primary', onClick: closeCb }, '刷新页面')
+            ])
+        ]),
+        type: 'warning',
+        duration: 0
+      })
+    }
+  } else {
+    preVersion = version?.version;
+  }
+}
+
+function startVersionTimer() {
+  clearInterval(versionTimer);
+
+  checkVersion();
+  versionTimer = setInterval(checkVersion, 20000);
+}
+
 init();
+startVersionTimer();
 </script>
 
 <template>

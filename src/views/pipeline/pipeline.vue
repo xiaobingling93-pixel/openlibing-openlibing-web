@@ -11,6 +11,7 @@
           </div>
           <div class="group-tree-layout">
             <pipelineGroupTree
+              :currentPipelineGroup="currentPipelineGroup"
               :treeData="groupTreeData"
               @chosePipelineGroup="chosePipelineGroup"
             ></pipelineGroupTree>
@@ -516,7 +517,6 @@ const showPipelineDetail = row => {
 
 const returnPipeline = () => {
   showDetail.value = false;
-  handleSizeChange(10)
 };
 
 const showDrawer = ref(false);
@@ -786,6 +786,7 @@ const chosePipelineGroup = data => {
   } else {
     byGroup.value = true;
   }
+  pagination.value.pageNum = 1;
   currentPipelineGroup.value = data;
   pipelineTableLoading.value = true;
   getPipelineListData();
