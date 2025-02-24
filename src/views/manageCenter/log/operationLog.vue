@@ -120,8 +120,15 @@
           </el-table-column>
           <el-table-column label="数据详情">
             <template #default="scope">
-              <div v-if="scope.row.isDetail === 'true'">是</div>
-              <div v-else="scope.row.isDetail">否</div>
+              <el-button
+                v-if="scope.row.isDetail === 'true'"
+                class="show-detail"
+                type="text"
+                @click="showDetail(scope.row)"
+              >
+                展示详情
+              </el-button>
+              <div v-else="scope.row.isDetail">--</div>
             </template>
           </el-table-column>
         </el-table>
@@ -135,12 +142,34 @@
           :page-size="pageSize"
           :total="total"
           background
-          layout="total , prev, pager, next , jumper"
+          layout="total, sizes, prev, pager, next , jumper"
         >
         </el-pagination>
       </div>
     </div>
   </div>
+  <el-dialog v-model="dialogVisible" title="数据详情对比" width="900" class="my-dialog">
+    <div class="top-content">
+      <div class="item">
+        <div class="item-label">操作模块：</div>
+        <div class="item-value">{{ logDetails.operationModule }}</div>
+      </div>
+      <div class="item">
+        <div class="item-label">触发人员：</div>
+        <div class="item-value">{{ logDetails.userName }}</div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="row title">
+        <div>操作前数据</div>
+        <div>操作后数据</div>
+      </div>
+      <div class="row content">
+        <pre class="pre">{{ logDetails.oldData }}</pre>
+        <pre>{{ logDetails.newData }}</pre>
+      </div>
+    </div>
+  </el-dialog>
 </template>
 
 <script>
@@ -183,6 +212,8 @@ export default {
       moduleMap: {
         角色: 'TableShard',
       },
+      dialogVisible: false,
+      logDetails: {},
     };
   },
   computed: {
@@ -320,6 +351,14 @@ export default {
     handleTimeChange() {
       this.pageNum = 1;
       this.getLogJudge();
+    },
+    showDetail(row) {
+      this.dialogVisible = true;
+      this.logDetails = {
+        ...row,
+        oldData: row?.oldData ? JSON.parse(row.oldData) : null,
+        newData: row?.newData ? JSON.parse(row.newData) : null,
+      };
     },
   },
   async mounted() {
