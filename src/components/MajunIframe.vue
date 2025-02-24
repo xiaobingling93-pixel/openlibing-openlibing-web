@@ -12,6 +12,7 @@ import { defineProps, watch, nextTick, onUnmounted, onMounted, computed } from '
 import { useAppStore } from '@/stores/app.ts';
 import { ElMessageBox } from 'element-plus';
 import { useRouter } from "vue-router";
+import { saveMenuLastMemory } from '@/utils/tools.ts';
 
 const host = import.meta.env.VITE_APP_IFRAME_URL;
 const props = defineProps(['url']);
@@ -39,8 +40,30 @@ function readMsg(e) {
   if (e.data?.type === 'jumpWiki') {
     const wikiId = e.data.wikiId;
 
+    goToHelpCenter();
     router.push({ name: 'helpCenter', query: { id: wikiId } });
   }
+}
+
+function goToHelpCenter() {
+  const tag = { name: 'helpCenter', label: '帮助中心' };
+  const index = app.tagList.findIndex(item => item.name === tag.name);
+
+  if (index < 0) {
+    app.tagList.push(tag);
+  }
+
+  setTagsList();
+  saveMenuLastMemory(tag.name);
+}
+
+function setTagsList() {
+  sessionStorage.setItem(
+      'appTags',
+      JSON.stringify({
+        tagsList: app.tagList,
+      }),
+  );
 }
 
 onMounted(() => {
