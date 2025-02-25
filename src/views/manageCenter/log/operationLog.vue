@@ -55,7 +55,7 @@
         </el-form>
       </div>
       <div class="cl-table">
-        <el-table :data="logList" border ref="logsRef">
+        <el-table :data="logList" border ref="logsRef" max-height="calc(100vh - 350px)">
           <template #empty>
             <Empty />
           </template>
@@ -442,9 +442,6 @@ export default {
 }
 </style>
 <style lang="less">
-.backend-main .container-log .el-table .el-table__body-wrapper {
-  max-height: calc(100vh - 400px);
-}
 .ops-view {
   .container-OperationLog {
     .el-tab {
