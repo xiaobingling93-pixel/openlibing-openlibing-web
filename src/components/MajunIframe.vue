@@ -2,7 +2,7 @@
     <div style="width: 100%; height: 100%; overflow: hidden;">
         <iframe :key="app.projectInfo.projectName + app.appTokenInfo.initToken"
                 id="majun-iframe"
-                :src="`${host}${props.url}?openlibing=1&p=${app.projectInfo.projectName}${hideFeedback}`"
+                :src="finalUrl"
                 style="border: none; width: 100%; height: 100%"></iframe>
     </div>
 </template>
@@ -15,12 +15,19 @@ import { useRouter } from "vue-router";
 import { saveMenuLastMemory } from '@/utils/tools.ts';
 
 const host = import.meta.env.VITE_APP_IFRAME_URL;
-const props = defineProps(['url']);
+const props = defineProps(['url', 'isFull']);
 const app = useAppStore();
 const hideFeedback = computed(() => {
     return app?.user?.accountPlatform === 'uniportal' ? '&hideFeedback=1' : ''
 });
 const router = useRouter();
+const finalUrl = computed(() => {
+  if (props.isFull) {
+    return props.url;
+  } else {
+    return `${host}${props.url}?openlibing=1&p=${app.projectInfo.projectName}${hideFeedback.value}`
+  }
+});
 
 app.initAppToken();
 

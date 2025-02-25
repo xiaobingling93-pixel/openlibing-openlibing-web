@@ -169,7 +169,7 @@ function getTagsList() {
   const appTags = appTagsStr ? JSON.parse(appTagsStr) : {};
   projectInfo.setTagList(appTags.tagsList || [])
   const currentRoute = tagsList.value.find(tag => tag.name === route.name);
-  if (!currentRoute && route.name !== 'noAppsPermission') {
+  if (!currentRoute && route.name !== 'noAppsPermission' && route.name !== 'majun') {
     tagsList.value.push({ name: route.name, label: route.meta.title });
   }
 }
