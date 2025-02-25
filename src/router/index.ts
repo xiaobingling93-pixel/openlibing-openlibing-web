@@ -37,7 +37,9 @@ const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
 const BuildEfficiency = () => import('../views/digitalOperation/buildEfficiency/buildEfficiency.vue')
 const EmailControl = () => import('../views/UserInfo/EmailControl.vue');
-const JumpIntermediate = () => import('../views/noticeBlank/index.vue')
+const JumpIntermediate = () => import('../views/noticeBlank/index.vue');
+const PRManage = () => import('@/views/PRManage/list.vue')
+const PRDetail = () => import('@/views/PRManage/prDetail.vue')
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -142,6 +144,14 @@ const router = createRouter({
                                     component: Repos,
                                     meta: {
                                         title: '代码仓管理',
+                                    },
+                                },
+                                {
+                                    path: 'prManage',
+                                    name: 'prManage',
+                                    component: PRManage,
+                                    meta: {
+                                        title: 'PR管理列表',
                                     },
                                 },
                                 {

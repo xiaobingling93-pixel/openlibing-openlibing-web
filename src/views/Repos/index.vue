@@ -30,6 +30,9 @@
           <el-table-column label="仓库责任人" prop="repoOwner"></el-table-column>
           <el-table-column label="分支数量" prop="branchCount"></el-table-column>
           <el-table-column label="代码托管平台" prop="platform"></el-table-column>
+          <el-table-column label="接管gitee PR管理" prop="assumePr">
+            <template #default="scope">{{ scope.row.assumePr === '1' ? '是' : '否' }}</template>
+          </el-table-column>
           <el-table-column label="用途" prop="purpose"></el-table-column>
           <el-table-column label="可见性" prop="visibility"></el-table-column>
           <el-table-column label="语言" prop="repoLanguage"></el-table-column>
@@ -89,6 +92,12 @@
                 <el-option label="gitcode" value="gitcode"></el-option>
                 <el-option label="gitee" value="gitee"></el-option>
               </el-select>
+            </el-form-item>
+            <el-form-item label="接管gitee PR管理" prop="assumePr">
+              <el-radio-group v-model="formData.assumePr">
+                <el-radio value="1">是</el-radio>
+                <el-radio value="0">否</el-radio>
+              </el-radio-group>
             </el-form-item>
             <el-form-item label="用途" prop="purpose">
               <el-select v-model="formData.purpose">
@@ -222,9 +231,18 @@ const rules = reactive({
   visibility: [{ required: true, message: '可见性不可为空', trigger: 'change' }],
   repoLanguage: [{ required: true, message: '语言不可为空', trigger: 'change' }],
   isUBMC: [{ required: true, message: '同步UBMC成员选项不可为空', trigger: 'change' }],
+  assumePr: [{ validator: validateAssumePr, trigger: 'change' }]
 })
 
 const hasPermission = ref(true);
+
+function validateAssumePr(rule: any, value: any, callback: any) {
+  if(value === '1' && formData.platform !== 'gitee'){
+    callback(new Error('仅支持对gitee代码仓进行PR管理'))
+  }else {
+    callback()
+  }
+}
 
 function branchBack() {
   showUserManage.value = false;
@@ -265,7 +283,8 @@ const formData = reactive({
   purpose: '',
   visibility: '',
   repoLanguage: [],
-  syncUbmcUser: "0"
+  syncUbmcUser: "0",
+  assumePr: '0'
 });
 const tableData = ref([]);
 const showDialog = ref(false);
@@ -306,7 +325,8 @@ const openDialog = (type: string, row: any) => {
       purpose: '',
       visibility: '',
       repoLanguage: [],
-      syncUbmcUser: "0"
+      syncUbmcUser: "0",
+      assumePr: '0'
     });
   }
   showDialog.value = true;

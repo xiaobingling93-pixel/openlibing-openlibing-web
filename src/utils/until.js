@@ -133,9 +133,10 @@ export function furionSetConfig(config) {
   }catch(e){}
 }
 
-export function windowOpenNewTab(url, targer) {
+// 外部链接跳转提示
+export function goToNotice(url) {
   const resultUrl = router.resolve({
-    name: 'intermediate',
+    path: '/jumpIntermediate',
     query: {
       url: encodeURIComponent(url)
     }
@@ -146,7 +147,6 @@ export function windowOpenNewTab(url, targer) {
     safeOpen(url)
   }
 }
-
 
 
 export function isExternalLink(href) {

@@ -30,7 +30,7 @@ async function unbindAccount(scope) {
 
     await unbindAccountPlatform({ params: { platform, unbindAccountId } });
 
-    getAccountList();
+    window.location.reload()
 }
 
 getAccountList();
