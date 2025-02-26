@@ -63,6 +63,21 @@ export const useAppStore = defineStore('app', () => {
         };
     }
 
+    function checkGitee() {
+        if(user.value?.giteeLogin.length > 0) {
+            return true;
+        }
+        ElMessageBox.alert('该功能需绑定Gitee平台账号，确认是否跳转绑定？', '通知', {
+            confirmButtonText: '确认',
+            callback: action => {
+                if (action === 'confirm') {
+                    router.push({ name: 'accountBind' });
+                }
+            }
+        });
+        return false
+    }
+
     return {
         user,
         needEmail,
@@ -79,5 +94,6 @@ export const useAppStore = defineStore('app', () => {
         initAppToken,
         setUpdateProjectStatus,
         setTagList,
+        checkGitee,
     };
 });

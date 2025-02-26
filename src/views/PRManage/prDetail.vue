@@ -4,10 +4,11 @@
       <el-breadcrumb-item @click="goBack" :to="{}">Pull Requests</el-breadcrumb-item>
       <el-breadcrumb-item @click="getDetail">详情</el-breadcrumb-item>
     </el-breadcrumb>
-    <template v-if="detail">
+    <div class="center-content" v-if="detail">
       <div class="title">
-              <span class="id">{{ detail.number }}</span>
-              <strong>{{ detail.title }}</strong>
+        <span class="id">{{ detail.number }}</span>
+        <strong>{{ detail.title }}</strong>
+        <el-button type="primary" size="small" :icon="Refresh" class="ml-10" @click="queryData"></el-button>
       </div>
       <div class="dis-flex mt-10">
         <div class="state-icon" :class="detail.state">
@@ -29,6 +30,17 @@
             </div>
           </el-tag>
         </div>
+        <div class="dis-flex">
+          <el-alert type="error" show-icon class="blank-alert ml-10" :closable="false">
+            <template #title>
+              <div style="background: white;padding: 0 5px;">
+                PR状态不满足合入要求
+              </div>
+            </template>
+          </el-alert>
+          <span class="ml-10">不满足原因： {{}}</span>
+        </div>
+
       </div>
       <div class="creator dis-flex">
         <div class="tag" :style="{'background-color': getRandomColor(detail?.user?.name)}">
@@ -52,7 +64,7 @@
       </div>
       <div class="operate-button">
         <el-button :disabled="detail.state !== 'open'" type="info" class="ml-10">关闭</el-button>
-        <el-button type="primary" :icon="Refresh" @click="getDetail"></el-button>
+        <el-button v-if="detail.state === 'open'" type="success" class="ml-10">合并代码</el-button>
       </div>
       <div class="audit-access">
         <detail-table>
@@ -86,21 +98,21 @@
               <el-table-column align="center" width="100px">
                 <template #default="scope">
                   <template v-if="scope.row.name === 'testers'">
-                    <el-button v-if="getBtnStatus(scope.row.members, scope.row.name, scope.row.numbers).status"
-                               :type="getBtnStatus(scope.row.members, scope.row.name, scope.row.numbers).btnText === '测试通过' ? 'success' : 'warning'"
-                               @click="changeTestStatus(getBtnStatus(scope.row.members, scope.row.name, scope.row.numbers).btnText)" >
-                      {{ getBtnStatus(scope.row.members, scope.row.name, scope.row.numbers).btnText }}
+                    <el-button v-if="getBtnStatus(scope.row).status"
+                               :type="getBtnStatus(scope.row).btnText === '测试通过' ? 'success' : 'warning'"
+                               @click="changeTestStatus(getBtnStatus(scope.row).btnText)" >
+                      {{ getBtnStatus(scope.row).btnText }}
                     </el-button>
                   </template>
                   <template v-else>
-                    <el-button v-if="getBtnStatus(scope.row.members, scope.row.name, scope.row.numbers).status" type="primary" @click="goToNotice(detail.html_url)">去捡视</el-button>
+                    <el-button v-if="getBtnStatus(scope.row).status" type="primary" @click="goToNotice(detail.html_url)">去捡视</el-button>
                   </template>
                 </template>
               </el-table-column>
-              <el-table-column label="状态" align="center" width="300px">
+              <el-table-column label="状态" align="center" width="200px">
                 <template #default="scope">
                   <div>
-                    <template v-if="getAcceptStatus(scope.row.members, scope.row.name, scope.row.numbers)">
+                    <template v-if="getAcceptStatus(scope.row)">
                       <el-icon class="success-icon"><circle-check /></el-icon>
                       <span class="ml-10">已完成</span>
                     </template>
@@ -133,6 +145,7 @@
               <el-table-column label="耗时" align="center"/>
               <el-table-column label="未解决问题数" align="center"/>
               <el-table-column label="问题总数" align="center"/>
+              <el-table-column label="检查结果" align="center"/>
             </el-table>
           </template>
         </detail-table>
@@ -142,22 +155,35 @@
           </template>
           <template #main>
             <el-table :data="collaborationData" header-cell-class-name="center-cell" fit stripe>
-              <el-table-column label="操作" prop="type" align="center" width="200px">
+              <el-table-column label="操作" prop="type" align="center" width="150px">
                 <template #default="scope">
-                  <a @click="synchronousPr(scope.row.type)">{{ scope.row.btnName }}</a>
+                  <a @click="updateCrossRegionInfo(scope.row.type)">{{ scope.row.btnName }}</a>
                 </template>
               </el-table-column>
-              <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip />
+              <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
+                <template #default="scope">
+                  <div v-if="scope.row.state === 'success'">
+                    <span>任务创建成功，任务链接-</span>
+                    <a @click="goToNotice(scope.row.taskUrl)">{{ scope.row.taskUrl }}</a>
+                  </div>
+                  <div v-else-if="scope.row.state === 'failed'">
+                    <span>{{ `任务创建失败，失败原因:${scope.row.failReason}` }}</span>
+                  </div>
+                  <div v-else>
+                    <span>任务创建中</span>
+                  </div>
+                </template>
+              </el-table-column>
               <el-table-column label="结果" align="center" width="200px">
                 <template #default="scope">
-                  {{ collaborationStatus[scope.row.status] }}
+                  <span class="cross-state" :class="scope.row.state">{{ collaborationStatus[scope.row.state] }}</span>
                 </template>
               </el-table-column>
             </el-table>
           </template>
         </detail-table>
       </div>
-    </template>
+    </div>
     <image-preview v-if="imgPreview.show" :url="imgPreview.imgUrl" v-model:show="imgPreview.show"
                    @close="(value) => imgPreview.show = value"></image-preview>
   </div>
@@ -168,7 +194,7 @@ import { computed, defineEmits, onMounted, ref } from 'vue';
 import { mavonEditor } from 'mavon-editor';
 import { CopyDocument, CaretRight, Refresh, CircleCheck, PieChart } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
-import { queryPrDetail, updatePrTestStatus } from '@/api/api';
+import { queryCrossInfo, queryPrDetail, updateCrossRegion, updatePrTestStatus } from '@/api/api';
 import { goToNotice, whiteListObj } from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
 import ImagePreview from '@/components/ImagePreview.vue';
@@ -224,11 +250,16 @@ const collaborationData = ref([
   {
     type: 'compile',
     btnName: '同步黄区PR',
-    message: '',
-    state: ''
+    taskUrl: '',
+    state: '',
+    failReason: ''
   }
 ])
-const giteeAccount = 'gzsll'
+
+async function queryData() {
+  await getDetail()
+  queryCrossRegionInfo();
+}
 
 function imgClick(img) {
   imgPreview.value.imgUrl = img.src
@@ -250,8 +281,9 @@ function getRandomColor(item) {
   return colors[index];
 }
 
-function getAcceptStatus(list, key, numbers) {
-  const acceptList = list.filter(item => item.accept)
+function getAcceptStatus(row) {
+  const { members, numbers } = row
+  const acceptList = members.filter(item => item.accept)
   return acceptList.length >= numbers
 }
 
@@ -266,18 +298,19 @@ function getAuditStatus() {
   }
 }
 
-function getBtnStatus(list, key, numbers) {
+function getBtnStatus(row) {
+  const { members, name } = row
   const result = {
     status: false,
     btnText: ''
   }
-  const acceptStatus = getAcceptStatus(list, key, numbers)
-  const personAccept = list.find(item => item.name === giteeAccount)
+  const acceptStatus = getAcceptStatus(row)
+  const personAccept = members.find(item => item.name === detail.value.giteeAccount)
   if(!personAccept) {
     return result
   }else {
     result.status = !acceptStatus && !personAccept.accept
-    if(key === 'testers') {
+    if(name === 'testers') {
       result.btnText = result.status ? '测试通过' : '取消测试'
       result.status = true
     }
@@ -301,11 +334,11 @@ async function changeTestStatus(btnText) {
       },
     }
   )
-  getDetail()
+  await getDetail()
 }
 
-function getDetail() {
-  queryPrDetail(
+async function getDetail() {
+  await queryPrDetail(
     {
       data: {
         owner: detailRow.value.owner,
@@ -326,13 +359,42 @@ function getDetail() {
   })
 }
 
-function synchronousPr(type) {
-  console.log(type)
-  return type
+function queryCrossRegionInfo() {
+  queryCrossInfo(
+    {
+      data: {
+        org_name: detailRow.value.owner,
+        repo_name: detailRow.value.repo,
+        pr_id: detail.value.number
+      }
+    }
+  ).then(res => {
+    const { code, data, msg } = res
+    if(code === 200) {
+      collaborationData.value[0].state = data.status
+      collaborationData.value[0].taskUrl = data.taskUrl
+      collaborationData.value[0].failReason = data.failReason
+    }
+  })
 }
 
-onMounted(() => {
-  getDetail()
+async function updateCrossRegionInfo(type) {
+  await updateCrossRegion(
+    {
+      data: {
+        org_name: detailRow.value.owner,
+        repo_name: detailRow.value.repo,
+        pr_id: detail.value.number,
+        br_name: detail.value.base.ref,
+        req_type: type
+      }
+    }
+  )
+  queryCrossRegionInfo()
+}
+
+onMounted(async () => {
+  await queryData()
 })
 </script>
 
@@ -351,9 +413,14 @@ onMounted(() => {
   padding: 10px;
   background-color: white;
   height: 100%;
+  .center-content {
+    margin-left: 14%;
+    margin-right: 14%;
+  }
   .title {
     margin-top: 10px;
     font-size: 24px;
+    display: flex;
     .id {
       margin-right: 20px;
       &:before {
@@ -465,6 +532,19 @@ onMounted(() => {
       &:hover {
         cursor: pointer;
         text-decoration: underline;
+      }
+    }
+    .cross-state {
+      &.success {
+        color: #50d4ab;
+      }
+
+      &.failed {
+        color: #f66f6a;
+      }
+
+      &.running {
+        color: #5e7ce0;
       }
     }
   }

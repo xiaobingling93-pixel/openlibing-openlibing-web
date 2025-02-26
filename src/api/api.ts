@@ -3,7 +3,7 @@ import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
 import {
-  GET_PR_ORG, PR_TEST_UPDATE,
+  GET_PR_ORG, PR_TEST_UPDATE, QUERY_CROSS_INFO,
   QUERY_GITEE_PR,
   QUERY_PLATFORM_OWNER,
   QUERY_PR_DETAIL,
@@ -182,5 +182,6 @@ export const queryRepoMember: RequestFunc = (a, s) => apiClient.get(urls.QUERY_R
 export const queryGiteePr: RequestFunc = (a, s) => apiClient.post(urls.QUERY_GITEE_PR, a, s);
 export const queryPrDetail: RequestFunc = (a, s) => apiClient.post(urls.QUERY_PR_DETAIL, a, s);
 export const updateCrossRegion: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_CROSS_REGION, a, s);
+export const queryCrossInfo: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CROSS_INFO, a, s);
 export const updatePr: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PR, a, s);
 export const updatePrTestStatus: RequestFunc = (a, s) => apiClient.post(urls.PR_TEST_UPDATE, a, s);

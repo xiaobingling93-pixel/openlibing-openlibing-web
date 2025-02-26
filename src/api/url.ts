@@ -160,6 +160,7 @@ export const PIPELINE_WHITELIST_STATUS = CICD + `/project/{projectId}/pipeline/w
 export const QUERY_GITEE_PR = CICD + '/project/{projectId}/pr/pulls';
 export const QUERY_PR_DETAIL = CICD + '/project/{projectId}/pr/pulls/{number}';
 export const UPDATE_CROSS_REGION = CICD + '/cross-region/update';
+export const QUERY_CROSS_INFO = CICD + '/cross-region/info';
 export const UPDATE_PR = CICD + '/project/{projectId}/pr/pulls/{number}/update';
 export const PR_TEST_UPDATE = CICD + '/project/{projectId}/pr/pulls/{number}/test';
 

@@ -171,7 +171,7 @@
 
 <script setup>
 
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeMount, onMounted, reactive, ref, watch } from 'vue';
 import { CircleCheckFilled, Search, WarnTriangleFilled, Refresh, CircleCheck, PieChart } from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
@@ -179,6 +179,7 @@ import { queryGiteePr, queryPlatformOwner, queryRepo, queryRepoMember } from '@/
 import { goToNotice } from '@/utils/until.js';
 import PrDetail from '@/views/PRManage/prDetail.vue';
 
+const app = useAppStore();
 const stateMap = {
   'open': '开启的',
   'merged': '已合并',
@@ -203,7 +204,6 @@ const stateList = [
   },
 ]
 
-const app = useAppStore();
 const projectId = computed(() => {
   return app.projectInfo?.projectId;
 });
@@ -366,7 +366,7 @@ function toDetail(row) {
 }
 
 onMounted(async () => {
-  if(app.projectInfo?.projectId) {
+  if(app.projectInfo?.projectId && app.checkGitee()) {
     await queryOwners()
     await queryRepoList()
     await queryMember()
