@@ -217,7 +217,7 @@
       @emitExecute="executeDetail"
       @emitStop="stopDetail"
     ></pipelineDetail>
-    <el-drawer v-model="showDrawer" size="600px" destroy-on-close @close="closeDrawer">
+    <el-drawer v-model="showDrawer" size="800px" destroy-on-close @close="closeDrawer">
       <template #header>
         <div class="execute-config-title">执行配置</div>
       </template>
@@ -1096,14 +1096,14 @@ onMounted(() => {});
     }
 
     .name-column {
-      flex: 3;
+      flex: 2;
     }
     .type-column {
       flex: 2;
     }
 
     .value-column {
-      flex: 4;
+      flex: 6;
     }
   }
 
@@ -1114,17 +1114,19 @@ onMounted(() => {});
     border-bottom: 1px solid #dfe1e6;
 
     .name-content-column {
-      padding: 0px;
-      flex: 3;
+      padding: 0;
+      flex: 2;
+      width: 158px;
     }
     .type-content-column {
       padding: 20px;
       flex: 2;
+      width: 158px;
     }
 
     .value-content-column {
       padding: 10px;
-      flex: 4;
+      flex: 6;
     }
   }
 }
