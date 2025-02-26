@@ -1121,7 +1121,6 @@ onMounted(() => {});
     .type-content-column {
       padding: 20px;
       flex: 2;
-      width: 158px;
     }
 
     .value-content-column {
