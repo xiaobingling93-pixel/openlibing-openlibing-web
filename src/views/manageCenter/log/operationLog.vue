@@ -14,6 +14,7 @@
               style="width: 200px"
               v-model="formInline.model"
               placeholder="请选择操作模块"
+              clearable
             >
               <el-option v-for="item in modleList" :key="item" :label="item" :value="item">
               </el-option>
@@ -54,7 +55,7 @@
         </el-form>
       </div>
       <div class="cl-table">
-        <el-table :data="logList" border ref="logsRef">
+        <el-table :data="logList" border ref="logsRef" max-height="calc(100vh - 350px)">
           <template #empty>
             <Empty />
           </template>
@@ -119,8 +120,15 @@
           </el-table-column>
           <el-table-column label="数据详情">
             <template #default="scope">
-              <div v-if="scope.row.isDetail === 'true'">是</div>
-              <div v-else="scope.row.isDetail">否</div>
+              <el-button
+                v-if="scope.row.isDetail === 'true'"
+                class="show-detail"
+                type="text"
+                @click="showDetail(scope.row)"
+              >
+                展示详情
+              </el-button>
+              <div v-else="scope.row.isDetail">--</div>
             </template>
           </el-table-column>
         </el-table>
@@ -134,17 +142,44 @@
           :page-size="pageSize"
           :total="total"
           background
-          layout="total , prev, pager, next , jumper"
+          layout="total, sizes, prev, pager, next , jumper"
         >
         </el-pagination>
       </div>
     </div>
   </div>
+  <el-dialog v-model="dialogVisible" title="数据详情对比" width="900" class="my-dialog">
+    <div class="top-content">
+      <div class="item">
+        <div class="item-label">操作模块：</div>
+        <div class="item-value">{{ logDetails.operationModule }}</div>
+      </div>
+      <div class="item">
+        <div class="item-label">触发人员：</div>
+        <div class="item-value">{{ logDetails.userName }}</div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="row title">
+        <div>操作前数据</div>
+        <div>操作后数据</div>
+      </div>
+      <div class="row content">
+        <pre class="pre">{{ logDetails.oldData }}</pre>
+        <pre>{{ logDetails.newData }}</pre>
+      </div>
+    </div>
+  </el-dialog>
 </template>
 
 <script>
 import Empty from '@/components/Empty.vue';
-import { getLoggingFindLogging, getOperationModule, getOperationAll } from '@/api/api.ts';
+import {
+  getLoggingFindLogging,
+  getOperationModule,
+  getOperationAll,
+  getAllLogAxios,
+} from '@/api/api.ts';
 import dayjs from 'dayjs';
 
 export default {
@@ -175,8 +210,10 @@ export default {
       activeName: 'operationLog',
       flag: '',
       moduleMap: {
-        '角色': 'TableShard'
-      }
+        角色: 'TableShard',
+      },
+      dialogVisible: false,
+      logDetails: {},
     };
   },
   computed: {
@@ -196,14 +233,6 @@ export default {
     async getOperationModule() {
       const { data } = await getOperationModule({}, { restfulParams: { logType: this.flag } });
       this.modleList = data || [];
-
-      //todo
-      // if (this.flag === '2') {
-      //   this.modleList = ['仓库管理'];
-      // } else {
-      //   this.modleList = ['角色'];
-      // }
-      this.formInline.model = this.modleList[0] || '';
     },
     // 获取操作类型
     async handleModuleChanged() {
@@ -214,21 +243,22 @@ export default {
       this.logList = [];
       const operationModule = this.formInline.model;
 
-      const { data } = await getOperationAll({ data: { operationModule } }, { restfulParams: { logType: this.flag } });
+      if (this.formInline.model) {
+        const { data } = await getOperationAll(
+          { data: { operationModule } },
+          { restfulParams: { logType: this.flag } },
+        );
+        this.actionList = data;
+      }
 
-      this.actionList = data;
-
-      // getOperationType({ operationModule }, this.flag).then(res => {
-      //   res.result &&
-      //     (this.actionList = res.result.map(item => {
-      //       return {
-      //         label: item._id,
-      //         value: item._id,
-      //       };
-      //     }));
-      // });
-
-      this.getLog();
+      this.getLogJudge();
+    },
+    getLogJudge() {
+      if (this.formInline.model) {
+        this.getLog();
+      } else {
+        this.getAllLog();
+      }
     },
     getLog() {
       let operationStartDate = '';
@@ -252,7 +282,7 @@ export default {
         operation,
         pageNum,
         pageSize,
-        designModule: 'TableShard'
+        designModule: 'TableShard',
       };
 
       getLoggingFindLogging(
@@ -268,28 +298,73 @@ export default {
         this.logList = data ? data.rows : [];
       });
     },
+    getAllLog() {
+      let operationStartDate = '';
+      let operationEndDate = '';
+      if (this.isTimeExit) {
+        operationStartDate = this.timeData.startTime;
+        operationEndDate = this.timeData.endTime;
+      } else {
+        operationStartDate = this.formInline.time ? this.formInline.time[0] : '';
+        operationEndDate = this.formInline.time ? this.formInline.time[1] : '';
+      }
+
+      const operationModule = '';
+      const operation = '';
+      const pageNum = this.pageNum;
+      const pageSize = this.pageSize;
+      const loggingModel = {
+        operationStartDate,
+        operationEndDate,
+        operationModule,
+        operation,
+        pageNum,
+        pageSize,
+        designModule: 'TableShard',
+      };
+      getAllLogAxios(
+        { data: loggingModel },
+        {
+          restfulParams: {
+            logType: this.flag,
+          },
+        },
+      ).then(res => {
+        const { data } = res;
+        this.total = data ? data.total : 0;
+        this.logList = data ? data.rows : [];
+      });
+    },
     handleSizeChange(val) {
       this.pageNum = 1;
       this.pageSize = val;
-      this.getLog();
+      this.getLogJudge();
     },
     handleCurrentChange(val) {
       this.pageNum = val;
-      this.getLog();
+      this.getLogJudge();
     },
     handleOperationChanged() {
       this.pageNum = 1;
-      this.getLog();
+      this.getLogJudge();
     },
     handleTimeChange() {
       this.pageNum = 1;
-      this.getLog();
+      this.getLogJudge();
+    },
+    showDetail(row) {
+      this.dialogVisible = true;
+      this.logDetails = {
+        ...row,
+        oldData: row?.oldData ? JSON.parse(row.oldData) : null,
+        newData: row?.newData ? JSON.parse(row.newData) : null,
+      };
     },
   },
   async mounted() {
     this.flag = this.$route.path.includes('businessLog') ? '2' : '1';
+    this.getLogJudge();
     await this.getOperationModule();
-    this.handleModuleChanged();
   },
 };
 </script>
@@ -367,9 +442,6 @@ export default {
 }
 </style>
 <style lang="less">
-.backend-main .container-log .el-table .el-table__body-wrapper {
-  max-height: calc(100vh - 400px);
-}
 .ops-view {
   .container-OperationLog {
     .el-tab {

@@ -17,7 +17,7 @@ export const useAppStore = defineStore('app', () => {
     const needEmail = ref(false);
     const initApp = ref(false);
     const projectInfo = ref({});
-    const tagList = ref([])
+    const tagList = ref([]);
 
     function setTagList(val: []) {
         tagList.value = val;
