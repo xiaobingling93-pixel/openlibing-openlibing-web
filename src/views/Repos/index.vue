@@ -73,10 +73,9 @@
             <el-form-item label="仓库名称" prop="repoName">
               <el-input v-if="!isUBMC || operateType == 'edit'" :disabled="operateType == 'edit'"
                 v-model="formData.repoName" />
-              <el-select v-else v-model="formData.repoName" filterable remote remote-show-suffix
-                :remote-method="goSearch" :loading="searchLoading">
-                <el-option v-for="item in searchList" :key="item" :label="item" :value="item" />
-              </el-select>
+              <el-autocomplete v-else v-model="formData.repoName" clearable placeholder="请选择"
+                :fetch-suggestions="goSearch">
+              </el-autocomplete>
             </el-form-item>
             <el-form-item label="仓库链接" prop="repoUrl">
               <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl" />
@@ -272,8 +271,6 @@ const showDialog = ref(false);
 const operateType = ref('create');
 const operateTypeRow = ref({});
 const isUBMC = ref(false);
-const searchList = ref([])
-const searchLoading = ref(false)
 const openDialog = (type: string, row: any) => {
   try {
     getCheckOpenUBMC({ params: { projectId: project.value?.projectId } }).then(res => {
@@ -400,22 +397,23 @@ const returnRepo = () => {
   showUserManage.value = false;
 };
 
-const goSearch = async (query: string) => {
-  searchLoading.value = true;
-  try {
-    const res = await getOpenUBMCResources({
-      params: {
-        resource: query,
-        pageNum: 1,
-        pageSize: 50
+const goSearch = async (query: string, cb: any) => {
+  const res = await getOpenUBMCResources({
+    params: {
+      reousrce: query,
+      pageNum: 1,
+      pageSize: 10
+    }
+  });
+  let results: any[] = [];
+  if (res?.data?.list) {
+    results = res.data.list.map((item: any) => {
+      return {
+        value: item,
+        label: item
       }
-    }, { canCancel: true, enabledErrorMsg: true });
-
-    searchList.value = res?.data?.list || [];
-  } catch (e) {
-    console.log(e);
-  } finally {
-    searchLoading.value = false;
+    })
+    cb(results)
   }
 }
 
