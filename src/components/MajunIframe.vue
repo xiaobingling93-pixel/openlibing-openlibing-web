@@ -15,18 +15,18 @@ import { useRouter } from "vue-router";
 import { saveMenuLastMemory } from '@/utils/tools.ts';
 
 const host = import.meta.env.VITE_APP_IFRAME_URL;
-const props = defineProps(['url', 'isFull']);
+const props = defineProps(['url']);
 const app = useAppStore();
 const hideFeedback = computed(() => {
     return app?.user?.accountPlatform === 'uniportal' ? '&hideFeedback=1' : ''
 });
 const router = useRouter();
 const finalUrl = computed(() => {
-  if (props.isFull) {
-    return props.url;
-  } else {
-    return `${host}${props.url}?openlibing=1&p=${app.projectInfo.projectName}${hideFeedback.value}`
-  }
+  const tmpUrl = `${host}${decodeURIComponent(props.url)}`;
+  const parsedUrl = new URL(tmpUrl);
+  const addQuery = (parsedUrl.search ? '&' : '?') + `openlibing=1&p=${app.projectInfo.projectName}${hideFeedback.value}`;
+
+  return tmpUrl + addQuery;
 });
 
 app.initAppToken();
