@@ -24,7 +24,7 @@
             </template>
           <el-table-column label="仓库名称">
             <template #default="props">
-              <a :href="props.row.repoUrl" target="_blank">{{ props.row.repoName }}</a>
+              <a @click="goToNotice(props.row)" target="_blank">{{ props.row.repoName }}</a>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner"></el-table-column>
@@ -68,9 +68,9 @@
           v-model:page-size="pageSize" :page-sizes="[10, 20, 40, 50]" :size="size"
           layout="total, sizes, prev, pager, next, jumper" :total="total" @size-change="handleSizeChange"
           @current-change="handleCurrentChange" />
-        <el-dialog :title="title" v-model="showDialog" :before-close="resetFormData">
-          <el-form :model="formData" ref="formRef" label-width="200px">
-            <el-form-item label="仓库名称" required prop="repoName">
+        <el-dialog v-if="showDialog" :title="title" v-model="showDialog" :before-close="resetFormData">
+          <el-form :model="formData" ref="formRef" label-width="200px" :rules="rules">
+            <el-form-item label="仓库名称" prop="repoName">
               <el-input v-if="!isUBMC || operateType == 'edit'" :disabled="operateType == 'edit'"
                 v-model="formData.repoName" />
               <el-select v-else v-model="formData.repoName" filterable remote remote-show-suffix
@@ -78,36 +78,36 @@
                 <el-option v-for="item in searchList" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
-            <el-form-item label="仓库链接" required prop="repoUrl">
+            <el-form-item label="仓库链接" prop="repoUrl">
               <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl" />
             </el-form-item>
-            <el-form-item label="仓库责任人" required prop="repoOwner">
+            <el-form-item label="仓库责任人" prop="repoOwner">
               <el-input v-model="formData.repoOwner" />
             </el-form-item>
-            <el-form-item label="代码托管平台" required prop="platform">
+            <el-form-item label="代码托管平台" prop="platform">
               <el-select v-model="formData.platform" :disabled="operateType === 'edit'">
                 <el-option label="gitcode" value="gitcode"></el-option>
                 <el-option label="gitee" value="gitee"></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item label="用途" required prop="purpose">
+            <el-form-item label="用途" prop="purpose">
               <el-select v-model="formData.purpose">
                 <el-option v-for="item in purposeList" :key="item" :label="item" :value="item"></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item label="可见性" required prop="visibility">
+            <el-form-item label="可见性" prop="visibility">
               <el-select v-model="formData.visibility">
                 <el-option label="私有" value="私有"></el-option>
                 <el-option label="内部开源" value="内部开源"></el-option>
                 <el-option label="外部开源" value="外部开源"></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item label="语言" required prop="repoLanguage">
+            <el-form-item label="语言" prop="repoLanguage">
               <el-select multiple v-model="formData.repoLanguage">
                 <el-option v-for="item in languageList" :key="item" :labal="item" :value="item"></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item v-if="isUBMC" label="是否同步UBMC成员" required prop="syncUbmcUser">
+            <el-form-item v-if="isUBMC" label="是否同步UBMC成员" prop="syncUbmcUser">
               <el-radio-group v-model="formData.syncUbmcUser">
                 <el-radio value="1">是</el-radio>
                 <el-radio value="0">否</el-radio>
@@ -137,26 +137,19 @@
 </template>
 
 <script setup lang="ts">
-import { Edit, Plus, Delete, Share, Back } from '@element-plus/icons-vue';
-import { onMounted, reactive, ref, watch } from 'vue';
+import { Back, Delete, Edit, Plus, Share } from '@element-plus/icons-vue';
+import { reactive, ref, watch } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
 import repoUserManage from './repoUserManage';
 import Empty from '@/components/Empty.vue';
-const useApp = useAppStore();
+import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo } from '@/api/api';
+import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
+import { useRouter } from 'vue-router';
+import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
 
-import {
-  queryRepo,
-  addRepo,
-  updateRepo,
-  invalidRepo,
-  deleteProjectRepo,
-  addRepoBranch,
-  getCheckOpenUBMC,
-  getOpenUBMCResources
-} from '@/api/api';
-import { ElMessageBox, ElMessage } from 'element-plus';
+const useApp = useAppStore();
 
 const purposeList = [
   '工程&配置文件',
@@ -171,6 +164,7 @@ const purposeList = [
 ];
 const languageList = ['C', 'C++', 'GO', 'JAVA', 'Lua', 'Python', '其他'];
 
+const router = useRouter();
 const total = ref(0);
 const formRef = ref();
 const project = ref(useApp.projectInfo);
@@ -204,6 +198,31 @@ watch(
 //     showEmpty.value = true;
 //   }
 // });
+
+const validateUrl = (rule: any, value: any, callback: any) => {
+  const result = validateSafeUrl(value)
+  if(!value) {
+    callback(new Error('仓库链接不可为空！'))
+  } else if(!result.validate) {
+    callback(new Error(result.message))
+  } else {
+    callback()
+  }
+}
+
+const rules = reactive({
+  repoName: [{ required: true, message: '仓库名称不可为空', trigger: 'blur' }],
+  repoUrl: [
+    { required: true, message: '仓库链接不可为空', trigger: 'blur' },
+    { validator: validateUrl, trigger: 'blur' }
+  ],
+  repoOwner: [{ required: true, message: '仓库责任人不可为空', trigger: 'blur' }],
+  platform: [{ required: true, message: '代码托管平台不可为空', trigger: 'change' }],
+  purpose: [{ required: true, message: '用途不可为空', trigger: 'change' }],
+  visibility: [{ required: true, message: '可见性不可为空', trigger: 'change' }],
+  repoLanguage: [{ required: true, message: '语言不可为空', trigger: 'change' }],
+  isUBMC: [{ required: true, message: '同步UBMC成员选项不可为空', trigger: 'change' }],
+})
 
 const hasPermission = ref(true);
 
@@ -294,24 +313,23 @@ const openDialog = (type: string, row: any) => {
 };
 
 const submit = () => {
-  if (operateType.value == 'edit') {
-    updateRepo({
-      data: {
-        ...formData,
-        repoLanguage: formData.repoLanguage?.join(','),
-        projectId: project.value?.projectId,
-      },
-    }).then(res => {
-      showDialog.value = false;
-      getRepos();
-    });
-  } else {
-    if (!formRef.value) {
-      return;
-    }
-    formRef.value.validate((valid: boolean) => {
-      if (valid) {
-        showDialog.value = false;
+  if (!formRef.value) {
+    return;
+  }
+  formRef.value.validate((valid: boolean) => {
+    if (valid) {
+      if (operateType.value == 'edit') {
+        updateRepo({
+          data: {
+            ...formData,
+            repoLanguage: formData.repoLanguage?.join(','),
+            projectId: project.value?.projectId,
+          },
+        }).then(res => {
+          showDialog.value = false;
+          getRepos();
+        });
+      } else {
         addRepo({
           data: {
             ...formData,
@@ -319,12 +337,13 @@ const submit = () => {
             projectId: project.value?.projectId,
           },
         }).then(res => {
-          getRepos();
+          showDialog.value = false;
           resetFormData();
+          getRepos();
         });
       }
-    });
-  }
+    }
+  });
 };
 const resetFormData = () => {
   if (formRef.value) {
@@ -397,6 +416,21 @@ const goSearch = async (query: string) => {
     console.log(e);
   } finally {
     searchLoading.value = false;
+  }
+}
+
+const goToNotice = (row: any) => {
+  const url = row.repoUrl
+  const resultUrl = router.resolve({
+    path: '/jumpIntermediate',
+    query: {
+      url: encodeURIComponent(url)
+    }
+  })
+  if (!isExternalLink(url)) {
+    safeOpen(resultUrl.href)
+  } else {
+    safeOpen(url)
   }
 }
 </script>

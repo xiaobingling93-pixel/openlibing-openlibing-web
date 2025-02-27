@@ -1,0 +1,13 @@
+{
+  "CVE_NVD_BASE_URL": "https://nvd.nist.gov/vuln/detail/",
+  "REPO_URL_EXAMPLE": "https://gitee.com/openeuler/radiaTest.git",
+  "ISSUE_URL_EXAMPLE": "https://gitee.com/src-openeuler/dpdk/pulls/278",
+  "GITEE_BASE_URL": "https://gitee.com/",
+  "GITCODE_BASE_URL": "https://gitcode.com/",
+  "GITLAB_BASE_URL": "https://source.openeuler.sh",
+  "MATERIAL_URL_EXAMPLE": "https://XXXX",
+  "OPENEULER_BASE_URL": "repo.openeuler.org/",
+  "FURION_URL": "https://res.hc-cdn.com/FurionSdkStatic/3.6.10/furion-cdn.min.js",
+  "OPENEULER_REPO": "https://repo.openeuler.org/",
+  "TESTING_REPO_URL": "http://121.36.84.172/"
+}

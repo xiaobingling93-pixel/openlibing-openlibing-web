@@ -319,12 +319,6 @@ const deleteUser = row => {
           });
         }
       });
-    })
-    .catch(() => {
-      ElMessage({
-        type: 'info',
-        message: '删除失败',
-      });
     });
 };
 

@@ -311,7 +311,7 @@
 
 <script setup>
 import { nextTick, onMounted, reactive, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
 import imagePreview from '@/components/ImagePreview.vue';
@@ -388,6 +388,7 @@ let myCreateData = reactive(
 )
 
 const route = useRoute()
+const router = useRouter()
 const treeData = ref([])
 const oldTreeData = ref([])
 const defaultExpanded = ref([])
@@ -790,8 +791,8 @@ function handleNodeClick(data) {
       },
     )
     getTocs()
+    router.push({ name: 'helpCenter', query: { id: data.id } })
   }
-
 }
 
 // 获取右侧导航

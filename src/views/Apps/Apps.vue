@@ -25,11 +25,11 @@
           </div>
           <el-popover
             v-else
+            :offset="6"
             placement="right-start"
             :width="160"
             trigger="hover"
             :hide-after="0"
-            transition="aa"
             popper-class="popper-menu"
           >
             <template #reference>
@@ -150,9 +150,6 @@ watch(() => route, () => {
     }
     else if (route.name === 'versionCheck') {
         handleMenuClick({ name: 'versionCheck', label: '版本级检查' });
-    }
-    else{
-      handleMenuClick({ name: route.name, label: route.meta.title });
     }
 }, { immediate: true, deep: true })
 

@@ -37,7 +37,7 @@ const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
 const BuildEfficiency = () => import('../views/digitalOperation/buildEfficiency/buildEfficiency.vue')
 const EmailControl = () => import('../views/UserInfo/EmailControl.vue');
-
+const JumpIntermediate = () => import('../views/noticeBlank/index.vue')
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -198,11 +198,6 @@ const router = createRouter({
                                       title: '构建效率',
                                     },
                                 },
-                                {
-                                    path: 'noPermission',
-                                    name: 'noAppsPermission',
-                                    component: NoPermission,
-                                },
                             ]
                         },
                         {
@@ -330,6 +325,11 @@ const router = createRouter({
                     path: '/about',
                     name: 'about',
                     component: About,
+                },
+                {
+                    path: '/jumpIntermediate',
+                    name: 'jumpIntermediate',
+                    component: JumpIntermediate,
                 },
             ]
         },

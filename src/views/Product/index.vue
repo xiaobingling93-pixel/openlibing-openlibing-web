@@ -3,6 +3,7 @@
         <div class="top">
             <h3>产品</h3>
             <div>
+              <span style="padding-right: 10px">产品线</span>
                 <el-select @change="changeProdctLine" v-model="productLine" placeholder="请选择产品线" style="width: 240px">
                     <el-option v-for="item in options" :key="item.productlineId" :label="item.productlineName"
                         :value="item.productlineId" />

@@ -126,6 +126,15 @@ const evaluateForm = ref({
     useFluency: 0,
     anonymous: 0
 });
+const routerMap = {
+    'approve': '审核服务单',
+    'progress': '服务单进展',
+    'myorder': '我的服务单'
+}
+
+const tagsList = computed(() => {
+  return app.tagList
+})
 const active = ref('');
 
 const isManager = ref(false);
@@ -145,8 +154,24 @@ const openFeedBack = () => {
 
 const go = (name) => {
     if (!isDrag.value) {
-        router.replace({ name: name });
+        const tag = { name: name, label: routerMap[name] }
+        const index = tagsList.value.findIndex(item => item.name === tag.name);
+        if (index < 0) {
+            tagsList.value.push(tag);
+        }
+        setTagsList();
+        router.push({ name: tag.name });
+        saveMenuLastMemory(tag.name);
     }
+};
+
+function setTagsList() {
+  sessionStorage.setItem(
+    'appTags',
+    JSON.stringify({
+      tagsList: tagsList.value,
+    }),
+  );
 };
 
 const getActive = () => {
