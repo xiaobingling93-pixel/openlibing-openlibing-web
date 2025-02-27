@@ -30,7 +30,13 @@
       </div>
     </div>
     <div class="cl-table">
-      <el-table border :data="tableData" @selection-change="selectionChange" style="width: 100%">
+      <el-table
+        border
+        :data="tableData"
+        @selection-change="selectionChange"
+        style="width: 100%"
+        max-height="calc(100vh - 280px)"
+      >
         <template #empty>
           <Empty />
         </template>
@@ -183,7 +189,7 @@ export default {
       this.dialogVisible = true;
     },
     resetForm() {
-      if(this.$refs['formInfor']){
+      if (this.$refs['formInfor']) {
         this.$refs['formInfor'].resetFields();
       }
       this.formInfor = {
@@ -306,8 +312,8 @@ export default {
       this.selectedRows = val;
     },
     submitSuccessful() {
-      this.handleCloseDialog()
-      this.search()
+      this.handleCloseDialog();
+      this.search();
     },
     cellClick(row) {
       this.$refs.permissionDrawer.getMachineAccount(row);
@@ -355,21 +361,17 @@ export default {
   display: flex;
   justify-content: flex-end;
 }
-</style>
-<style lang="less">
-.backend-main .account-container .el-table .el-table__body-wrapper {
-  max-height: calc(100vh - 320px);
-  .icon-btn {
-    padding: 2px 7px;
-    font-size: 14px;
-    border-radius: 12px;
-    color: #fff;
-    &.use-bg {
-      background-color: #6ecc82;
-    }
-    &.not-use-bg {
-      background-color: #bfc4d3;
-    }
+
+.icon-btn {
+  padding: 2px 7px;
+  font-size: 14px;
+  border-radius: 12px;
+  color: #fff;
+  &.use-bg {
+    background-color: #6ecc82;
+  }
+  &.not-use-bg {
+    background-color: #bfc4d3;
   }
 }
 </style>
