@@ -8,7 +8,7 @@
       <div class="title">
         <span class="id">{{ detail.number }}</span>
         <strong>{{ detail.title }}</strong>
-        <el-button type="primary" size="small" :icon="Refresh" class="ml-10" @click="queryData"></el-button>
+        <el-button type="primary" :icon="Refresh" class="ml-10" @click="queryData" circle></el-button>
       </div>
       <div class="dis-flex mt-10">
         <div class="state-icon" :class="detail.state">
@@ -31,16 +31,17 @@
           </el-tag>
         </div>
         <div class="dis-flex">
-          <el-alert type="error" show-icon class="blank-alert ml-10" :closable="false">
+          <el-alert :type="getMergeStatus().status" show-icon class="blank-alert ml-10" :closable="false">
             <template #title>
               <div style="background: white;padding: 0 5px;">
-                PR状态不满足合入要求
+                {{ getMergeStatus().text }}
               </div>
             </template>
           </el-alert>
-          <span class="ml-10">不满足原因： {{}}</span>
+          <div v-if="getMergeStatus().failedReason" class="ml-10">
+            不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
+          </div>
         </div>
-
       </div>
       <div class="creator dis-flex">
         <div class="tag" :style="{'background-color': getRandomColor(detail?.user?.name)}">
@@ -62,9 +63,9 @@
           <span>暂无描述。</span>
         </div>
       </div>
-      <div class="operate-button">
-        <el-button :disabled="detail.state !== 'open'" type="info" class="ml-10">关闭</el-button>
-        <el-button v-if="detail.state === 'open'" type="success" class="ml-10">合并代码</el-button>
+      <div class="operate-button" v-if="detail.state === 'open'">
+        <el-button type="info" class="ml-10" @click="closePr">关闭</el-button>
+        <el-button :disabled="getMergeStatus().status !== 'success'" type="success" class="ml-10" @click="merge">合并代码</el-button>
       </div>
       <div class="audit-access">
         <detail-table>
@@ -98,7 +99,7 @@
               <el-table-column align="center" width="100px">
                 <template #default="scope">
                   <template v-if="scope.row.name === 'testers'">
-                    <el-button v-if="getBtnStatus(scope.row).status"
+                    <el-button v-if="getBtnStatus(scope.row).status && detail.state === 'open'"
                                :type="getBtnStatus(scope.row).btnText === '测试通过' ? 'success' : 'warning'"
                                @click="changeTestStatus(getBtnStatus(scope.row).btnText)" >
                       {{ getBtnStatus(scope.row).btnText }}
@@ -130,22 +131,34 @@
         <detail-table class="mt-10">
           <template #header>
             <span class="ml-10">流水线门禁信息</span>
-            <el-alert type="error" show-icon class="blank-alert ml-10" :closable="false">
+            <el-alert :type="getBuildState().status" show-icon class="blank-alert ml-10" :closable="false">
               <template #title>
                 <div style="background: white;padding: 0 5px;">
-                  流水线门禁未通过
+                  {{ getBuildState().text }}
                 </div>
               </template>
             </el-alert>
           </template>
           <template #main>
-            <el-table :data="accessData" header-cell-class-name="center-cell" fit stripe>
-              <el-table-column label="流水线" prop="type" align="center"/>
-              <el-table-column label="任务状态" align="center" show-overflow-tooltip/>
-              <el-table-column label="耗时" align="center"/>
-              <el-table-column label="未解决问题数" align="center"/>
-              <el-table-column label="问题总数" align="center"/>
-              <el-table-column label="检查结果" align="center"/>
+            <el-table :data="detail.buildChecks || []" header-cell-class-name="center-cell" fit stripe>
+              <el-table-column label="流水线" prop="title" align="center"/>
+              <el-table-column label="任务状态" align="center">
+                <template #default="scope">
+                  <span>{{ scope.row.taskStatus === 'success' ? '成功' : '失败' }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="耗时" prop="time" align="center"/>
+              <el-table-column label="未解决问题数" prop="issueCount" align="center"/>
+              <el-table-column label="问题总数" prop="total" align="center"/>
+              <el-table-column label="检查结果" align="center">
+                <template #default="scope">
+                  <el-icon>
+                    <circle-check-filled v-if="scope.row.state === 'success'" class="success-icon" />
+                    <circle-close-filled v-else class="failed-icon" />
+                  </el-icon>
+                  <span class="build-status ml-10" :class="scope.row.state">{{ scope.row.state === 'success' ? '通过' : '不通过' }}</span>
+                </template>
+              </el-table-column>
             </el-table>
           </template>
         </detail-table>
@@ -162,21 +175,21 @@
               </el-table-column>
               <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
                 <template #default="scope">
-                  <div v-if="scope.row.state === 'success'">
-                    <span>任务创建成功，任务链接-</span>
-                    <a @click="goToNotice(scope.row.taskUrl)">{{ scope.row.taskUrl }}</a>
+                  <div v-if="scope.row.status === 'success'">
+                    <span>任务创建成功，请前往黄区查看</span>
                   </div>
-                  <div v-else-if="scope.row.state === 'failed'">
+                  <div v-if="scope.row.status === 'failed'">
                     <span>{{ `任务创建失败，失败原因:${scope.row.failReason}` }}</span>
                   </div>
-                  <div v-else>
+                  <div v-if="scope.row.status === 'running'">
                     <span>任务创建中</span>
                   </div>
                 </template>
               </el-table-column>
+              <el-table-column label="最近一次同步时间" align="center" prop="startTime" width="200px"></el-table-column>
               <el-table-column label="结果" align="center" width="200px">
                 <template #default="scope">
-                  <span class="cross-state" :class="scope.row.state">{{ collaborationStatus[scope.row.state] }}</span>
+                  <span class="cross-state" :class="scope.row.status">{{ collaborationStatus[scope.row.status] }}</span>
                 </template>
               </el-table-column>
             </el-table>
@@ -192,13 +205,22 @@
 <script setup>
 import { computed, defineEmits, onMounted, ref } from 'vue';
 import { mavonEditor } from 'mavon-editor';
-import { CopyDocument, CaretRight, Refresh, CircleCheck, PieChart } from '@element-plus/icons-vue';
+import {
+  CopyDocument,
+  CaretRight,
+  Refresh,
+  CircleCheck,
+  PieChart,
+  CircleCheckFilled,
+  CircleCloseFilled
+} from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
-import { queryCrossInfo, queryPrDetail, updateCrossRegion, updatePrTestStatus } from '@/api/api';
+import { mergePr, queryCrossInfo, queryPrDetail, updateCrossRegion, updatePr, updatePrTestStatus } from '@/api/api';
 import { goToNotice, whiteListObj } from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
+import { ElMessage } from 'element-plus';
 
 const stateMap = {
   'open': '开启的',
@@ -245,14 +267,14 @@ const auditData = computed(() => {
   )
   return result
 })
-const accessData = ref([])
 const collaborationData = ref([
   {
     type: 'compile',
     btnName: '同步黄区PR',
     taskUrl: '',
-    state: '',
-    failReason: ''
+    status: '',
+    failReason: '',
+    startTime: ''
   }
 ])
 
@@ -298,6 +320,44 @@ function getAuditStatus() {
   }
 }
 
+function getBuildState() {
+  const result = {
+    status: 'warning',
+    text: '无流水线门禁信息',
+    failedReason: '',
+  }
+  if(!detail.value?.buildChecks || detail.value?.buildChecks.length === 0) {
+    return result
+  }
+  let hasFailed = detail.value.buildChecks.find(item => item.state !== 'success')
+  if(!hasFailed){
+    result.status = 'success'
+    result.text = '流水线门禁已通过'
+  } else {
+    result.status = 'error'
+    result.text = '流水线门禁未通过'
+    result.failedReason = `${hasFailed.title}检验未通过`
+  }
+  return result
+}
+
+function getMergeStatus() {
+  const auditResult = getAuditStatus()
+  const buildResult = getBuildState()
+  const result = {
+    status: 'success',
+    text: 'PR状态满足合入要求',
+    failedReason: ''
+  }
+  if(auditResult.status === 'error' || buildResult.status === 'error'){
+    result.status = 'error'
+    result.text = 'PR状态不满足合入要求'
+    result.failedReason += auditResult.status === 'error' ? auditResult.msg : ''
+    result.failedReason += buildResult.status === 'error' ? buildResult.failedReason : ''
+  }
+  return result
+}
+
 function getBtnStatus(row) {
   const { members, name } = row
   const result = {
@@ -316,6 +376,48 @@ function getBtnStatus(row) {
     }
   }
   return result
+}
+
+async function closePr() {
+  await updatePr(
+    {
+      owner: detailRow.value.owner,
+      repo: detailRow.value.repo,
+      state: 'closed'
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+        number: detail.value.number
+      },
+    }
+  )
+  await queryData()
+}
+
+async function merge() {
+  await mergePr(
+    {
+      data: {
+        owner: detailRow.value.owner,
+        repo: detailRow.value.repo,
+      }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+        number: detail.value.number
+      },
+    }
+  ).then(res => {
+    if(res.code === 200){
+      ElMessage({
+        message: '合并成功',
+        type: 'success'
+      })
+    }
+  })
+  await queryData()
 }
 
 async function changeTestStatus(btnText) {
@@ -371,9 +473,10 @@ function queryCrossRegionInfo() {
   ).then(res => {
     const { code, data, msg } = res
     if(code === 200) {
-      collaborationData.value[0].state = data.status
-      collaborationData.value[0].taskUrl = data.taskUrl
-      collaborationData.value[0].failReason = data.failReason
+      collaborationData.value[0] = {
+        ...collaborationData.value[0],
+        ...data
+      }
     }
   })
 }
@@ -408,6 +511,9 @@ onMounted(async () => {
 }
 .mt-10 {
   margin-top: 10px;
+}
+.error-text {
+  color: #f14333;
 }
 .pr-detail-container {
   padding: 10px;
@@ -518,7 +624,7 @@ onMounted(async () => {
       font-size: 16px;
     }
     .failed-icon {
-      color: #c9bc2a;
+      color: #f14333;
       vertical-align: middle;
       font-size: 16px;
     }
@@ -565,6 +671,14 @@ onMounted(async () => {
     height: 25px;
     border-radius: 5px;
     padding: 8px 5px 8px 8px;
+  }
+  .build-status {
+    &.success {
+      color: #43d03c;
+    }
+    &.failed {
+      color: #f14333;
+    }
   }
 }
 </style>

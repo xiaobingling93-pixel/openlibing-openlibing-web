@@ -1,4 +1,4 @@
-<template xmlns="http://www.w3.org/1999/html">
+<template>
   <template v-if="routeType === 'table'">
     <div class="pr-manage-container">
       <div class="filter">
@@ -15,7 +15,7 @@
               </el-select>
             </el-form-item>
             <el-form-item label="状态" prop="state">
-              <el-select size="default" style="width: 250px" v-model="formData.state" @change="searchPr">
+              <el-select size="default" style="width: 250px" v-model="formData.state" @change="changeState">
                 <el-option v-for="item in stateList" :key="item" :value="item.value" :label="item.label"></el-option>
               </el-select>
             </el-form-item>
@@ -48,39 +48,41 @@
               <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
             </template>
           </el-table-column>
-          <el-table-column label="创建人" column-key="author" :filters="memberList" :filter-multiple="false">
+          <el-table-column label="创建人" column-key="author" width="180px" :filters="memberList" :filter-multiple="false">
             <template #default="scope">
               <span>{{ scope.row?.user?.name }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" prop="created_at"></el-table-column>
-          <el-table-column label="门禁检查项">
+          <el-table-column label="创建时间" prop="created_at" width="180px"></el-table-column>
+          <el-table-column label="门禁检查项" width="150px">
             <template #default="scope">
-              <el-tooltip placement="right" effect="light" popper-class="cooperate-table">
+              <el-tooltip placement="right" effect="light" trigger="click"
+                          popper-class="cooperate-table"
+                          :disabled="getBuildStatus(scope.row).status === 'none'">
                 <template #content>
-                  <el-table :data="scope.row.checkList" fit stripe header-cell-class-name="sub-center-cell">
-                    <el-table-column label="检查项" prop="productName" align="center" show-overflow-tooltip></el-table-column>
-                    <el-table-column label="状态" prop="status" align="center">
+                  <el-table :data="scope.row.buildChecks" fit stripe header-cell-class-name="sub-center-cell">
+                    <el-table-column label="检查项" prop="title" align="center" width="100px" show-overflow-tooltip></el-table-column>
+                    <el-table-column label="状态" prop="state" align="center">
                       <template #default="subScope">
-                        <el-icon :class="{'success-icon': subScope.row.status === 'success', 'failed-icon': subScope.row.status !== 'success'}">
-                          <circle-check-filled v-if="subScope.row.status === 'success'" />
+                        <el-icon :class="{'success-icon': subScope.row.state === 'success', 'failed-icon': subScope.row.state !== 'success'}">
+                          <circle-check-filled v-if="subScope.row.state === 'success'" />
                           <warn-triangle-filled v-else />
                         </el-icon>
                       </template>
                     </el-table-column>
                     <el-table-column label="操作" align="center">
                       <template #default="subScope">
-                        <el-link type="primary">链接</el-link>
+                        <a @click="goToNotice(subScope.row.url)" type="primary">链接</a>
                       </template>
                     </el-table-column>
                   </el-table>
                 </template>
-                <span>{{ scope.row.productName }}</span>
+                <span class="build-status" :class="getBuildStatus(scope.row).status">{{ getBuildStatus(scope.row).text }}</span>
               </el-tooltip>
             </template>
           </el-table-column>
           <el-table-column label="评审">
-            <el-table-column label="Committer">
+            <el-table-column label="Committer" width="350px">
               <template #default="scope">
                 <div class="dis-flex">
                   <el-tooltip placement="top" effect="light">
@@ -112,7 +114,7 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="Tester">
+            <el-table-column label="Tester" width="350px">
               <template #default="scope">
                 <div class="dis-flex">
                   <el-tooltip placement="top" effect="light">
@@ -146,7 +148,7 @@
               </template>
             </el-table-column>
           </el-table-column>
-          <el-table-column label="状态" prop="state">
+          <el-table-column label="状态" prop="state" width="150px">
             <template #default="scope">
               <span>{{ stateMap[scope.row.state] }}</span>
             </template>
@@ -165,19 +167,20 @@
     </div>
   </template>
   <template v-else>
-    <pr-detail :detail-row="detailRow" @go-back="routeType = 'table'"></pr-detail>
+    <pr-detail :detail-row="detailRow" @go-back="backToList"></pr-detail>
   </template>
 </template>
 
 <script setup>
 
-import { computed, onBeforeMount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { CircleCheckFilled, Search, WarnTriangleFilled, Refresh, CircleCheck, PieChart } from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
-import { queryGiteePr, queryPlatformOwner, queryRepo, queryRepoMember } from '@/api/api';
+import { getAccountBindList, queryGiteePr, queryPlatformOwner, queryRepo, queryRepoMember } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import PrDetail from '@/views/PRManage/prDetail.vue';
+import { ElMessageBox } from 'element-plus';
 
 const app = useAppStore();
 const stateMap = {
@@ -210,7 +213,7 @@ const projectId = computed(() => {
 const total = computed(() => {
   let total = Number(pageInfo.page) * Number(pageInfo.per_page) + 1
   if(tableData.value.length < pageInfo.per_page) {
-    total = Number(pageInfo.page - 1) * Number(pageInfo.per_page)
+    total = Number(pageInfo.page - 1) * Number(pageInfo.per_page) + tableData.value.length
   }
   return total
 })
@@ -225,8 +228,7 @@ const formData = reactive({
 const tableData = ref([])
 const pageInfo = reactive({
   page: 1,
-  per_page: 10,
-  total: 0
+  per_page: 10
 })
 const ownerList = ref([])
 const repoList = ref([])
@@ -235,9 +237,7 @@ const routeType = ref('table')
 const detailRow = ref({})
 
 watch(projectId, async () => {
-  await queryOwners()
-  await queryRepoList()
-  await queryMember()
+  await queryAllData()
 })
 
 function searchPr() {
@@ -293,6 +293,30 @@ function getRandomColor(item) {
 function getAcceptStatus(row, key) {
   const acceptList = row[key].filter(item => item.accept)
   return acceptList.length >= row[`${key}_number`]
+}
+
+function getBuildStatus(row) {
+  const result = {
+    status: 'none',
+    text: '无流水线门禁信息'
+  }
+  if(!row?.buildChecks || row?.buildChecks.length === 0) {
+    return result
+  }
+  let hasFailed = row.buildChecks.find(item => item.state !== 'success')
+  if(!hasFailed){
+    result.status = 'success'
+    result.text = '成功'
+  } else {
+    result.status = 'failed'
+    result.text = '失败'
+  }
+  return result
+}
+
+function changeState() {
+  formData.search = ''
+  searchPr()
 }
 
 async function queryOwners() {
@@ -365,12 +389,31 @@ function toDetail(row) {
   routeType.value = 'detail'
 }
 
-onMounted(async () => {
-  if(app.projectInfo?.projectId && app.checkGitee()) {
+function backToList() {
+  routeType.value = 'table'
+  searchPr()
+}
+
+async function checkGiteeLogin() {
+  const res = await getAccountBindList();
+  if (res.data.currentUserInfo[0].accountPlatform !== 'gitee') {
+    await ElMessageBox.alert('该功能目前仅支持Gitee账号登陆使用？')
+    return false
+  }
+  return true
+}
+
+async function queryAllData() {
+  const checkGiteeLoginsStatus = await checkGiteeLogin()
+  if(app.projectInfo?.projectId && checkGiteeLoginsStatus) {
     await queryOwners()
     await queryRepoList()
     await queryMember()
   }
+}
+
+onMounted(() => {
+  queryAllData()
 })
 
 
@@ -448,13 +491,17 @@ onMounted(async () => {
         }
       }
     }
+    .build-status {
+      cursor: pointer;
+      &.success {
+        color: #43d03c;
+      }
+      &.failed {
+        color: #f14333;
+      }
+    }
     .success-icon {
       color: #43d03c;
-      vertical-align: middle;
-      font-size: 16px;
-    }
-    .failed-icon {
-      color: #c9bc2a;
       vertical-align: middle;
       font-size: 16px;
     }
@@ -481,5 +528,23 @@ onMounted(async () => {
       display: block !important;
     }
   }
+  .success-icon {
+    color: #43d03c;
+    vertical-align: middle;
+    font-size: 16px;
+  }
+  .failed-icon {
+    color: #f14333;
+    vertical-align: middle;
+    font-size: 16px;
+  }
+  a {
+    color: #5e7ce0;
+    &:hover {
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  }
+
 }
 </style>

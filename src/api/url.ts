@@ -162,6 +162,7 @@ export const QUERY_PR_DETAIL = CICD + '/project/{projectId}/pr/pulls/{number}';
 export const UPDATE_CROSS_REGION = CICD + '/cross-region/update';
 export const QUERY_CROSS_INFO = CICD + '/cross-region/info';
 export const UPDATE_PR = CICD + '/project/{projectId}/pr/pulls/{number}/update';
+export const MERGE_PR = CICD + '/project/{projectId}/pr/pulls/{number}/merge';
 export const PR_TEST_UPDATE = CICD + '/project/{projectId}/pr/pulls/{number}/test';
 
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';

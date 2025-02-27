@@ -6,8 +6,25 @@ import {
   GITEE_BASE_URL,
   GITCODE_BASE_URL,
   OPENEULER_REPO,
-  TESTING_REPO_URL
+  TESTING_REPO_URL,
+  ANTI_TEST_URL,
+  ANTI_PRO_URL,
+  MAJUN_TEST_URL,
+  MAJUN_PRO_URL
 } from '@/assets/js/config.json';
+
+
+const whiteLinks = [
+  CVE_NVD_BASE_URL,
+  GITEE_BASE_URL,
+  OPENEULER_REPO,
+  TESTING_REPO_URL,
+  GITCODE_BASE_URL,
+  ANTI_TEST_URL,
+  ANTI_PRO_URL,
+  MAJUN_TEST_URL,
+  MAJUN_PRO_URL
+]
 
 
 function sortDataHelper(data, current, length, property, value) {
@@ -166,13 +183,6 @@ export function safeOpenValidate(url) {
     ElMessage.error("无效链接：链接中不能包含 @ 符号！")
     return
   }
-  const whiteLinks = [
-    CVE_NVD_BASE_URL,
-    GITEE_BASE_URL,
-    OPENEULER_REPO,
-    TESTING_REPO_URL,
-    GITCODE_BASE_URL
-  ]
   const flag = whiteLinks.some(link => url.trim().startsWith(link));
   if(flag) {
     safeOpen(url, '_self');
@@ -186,13 +196,6 @@ export function validateSafeUrl(url) {
     validate: true,
     message: ''
   }
-  const whiteLinks = [
-    CVE_NVD_BASE_URL,
-    GITEE_BASE_URL,
-    OPENEULER_REPO,
-    TESTING_REPO_URL,
-    GITCODE_BASE_URL
-  ]
   const flag = whiteLinks.some(link => url.trim().startsWith(link));
   if (url.includes('@')) {
     result.message = '无效链接：链接中不能包含 @ 符号！'
