@@ -38,6 +38,7 @@ const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
 const BuildEfficiency = () => import('../views/digitalOperation/buildEfficiency/buildEfficiency.vue')
 const EmailControl = () => import('../views/UserInfo/EmailControl.vue');
 const JumpIntermediate = () => import('../views/noticeBlank/index.vue');
+const Majun = () => import('../views/Majun/Majun.vue');
 const PRManage = () => import('@/views/PRManage/list.vue')
 const PRDetail = () => import('@/views/PRManage/prDetail.vue')
 
@@ -74,6 +75,14 @@ const router = createRouter({
                             component: Apps,
                             redirect: '/apps/versionCheck',
                             children: [
+                                {
+                                    path: 'majun',
+                                    name: 'majun',
+                                    component: Majun,
+                                    meta: {
+                                        title: 'majun',
+                                    },
+                                },
                                 {
                                     path: 'progress',
                                     name: 'progress',
