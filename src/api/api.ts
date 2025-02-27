@@ -2,14 +2,6 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
-import {
-  GET_PR_ORG, MERGE_PR, PR_TEST_UPDATE, QUERY_CROSS_INFO,
-  QUERY_GITEE_PR,
-  QUERY_PLATFORM_OWNER,
-  QUERY_PR_DETAIL,
-  QUERY_REPO_MEMBER,
-  UPDATE_CROSS_REGION,
-} from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
