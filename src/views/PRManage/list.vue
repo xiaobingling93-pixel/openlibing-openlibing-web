@@ -57,11 +57,11 @@
           <el-table-column label="门禁检查项" width="150px" align="center">
             <template #default="scope">
               <el-tooltip placement="right" effect="light" trigger="hover"
-                          popper-class="cooperate-table" show-after="200"
+                          popper-class="cooperate-table" :show-after="200"
                           :disabled="getBuildStatus(scope.row).status === 'none'">
                 <template #content>
                   <el-table :data="scope.row.buildChecks" fit stripe header-cell-class-name="sub-center-cell">
-                    <el-table-column label="检查项" prop="title" align="center" width="100px" show-overflow-tooltip></el-table-column>
+                    <el-table-column label="检查项" prop="title" align="center" width="120px" show-overflow-tooltip></el-table-column>
                     <el-table-column label="状态" prop="state" align="center">
                       <template #default="subScope">
                         <el-icon :class="{'success-icon': subScope.row.state === 'success', 'failed-icon': subScope.row.state !== 'success'}">
@@ -85,7 +85,7 @@
             <el-table-column label="Committer" width="350px">
               <template #default="scope">
                 <div class="dis-flex">
-                  <el-tooltip placement="top" effect="light" show-after="200">
+                  <el-tooltip placement="top" effect="light" :show-after="200">
                     <template #content>
                       <div style="max-height: 100px">
                         <div v-for="item in scope.row.assignees" :key="item.name"> {{ item.name }}</div>
@@ -117,7 +117,7 @@
             <el-table-column label="Tester" width="350px">
               <template #default="scope">
                 <div class="dis-flex">
-                  <el-tooltip placement="top" effect="light" show-after="200">
+                  <el-tooltip placement="top" effect="light" :show-after="200">
                     <template #content>
                       <div style="max-height: 100px">
                         <div v-for="item in scope.row.testers" :key="item.name"> {{ item.name }}</div>
@@ -238,7 +238,7 @@ const detailRow = ref({})
 
 watch(projectId, async () => {
   await queryAllData()
-})
+},{ immediate: true })
 
 function searchPr() {
   const param = {
@@ -411,10 +411,6 @@ async function queryAllData() {
     await queryMember()
   }
 }
-
-onMounted(() => {
-  queryAllData()
-})
 
 
 </script>
