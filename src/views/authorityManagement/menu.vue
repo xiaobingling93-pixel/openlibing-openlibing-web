@@ -87,7 +87,7 @@
               <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer" @click="addUrl(index)">
                 <CirclePlus />
               </el-icon>
-              <el-icon style="color: #f78686; font-size: 18px; cursor: pointer" @click="subUrl(index)">
+              <el-icon v-if="urlList.length > 1" style="color: #f78686; font-size: 18px; cursor: pointer" @click="subUrl(index)">
                 <Remove />
               </el-icon>
             </div>
@@ -134,8 +134,6 @@ import {
   Remove,
 } from '@element-plus/icons-vue';
 
-const initUrl = [{ url: '' }]
-
 export default {
   components: {
     Treeselect,
@@ -174,7 +172,7 @@ export default {
         identification: [{ required: true, message: this.$t('management.plzEnterIdentification'), trigger: 'blur' }],
         menuType: [{ required: true, message: this.$t('management.plzSelectType'), trigger: 'change' }]
       },
-      urlList: initUrl
+      urlList: [{ url: '' }]
     }
   },
   methods: {
@@ -250,7 +248,7 @@ export default {
         return {
           url: url
         }
-      }) : initUrl
+      }) : [{ url: '' }]
       this.dialogVisible = true
     },
     addRow (row) {
@@ -337,7 +335,7 @@ export default {
         id: '',
         urls: ''
       })
-      this.urlList = initUrl
+      this.urlList = [{ url: '' }];
     },
     addUrl (index) {
       const tmp = { url: '' }

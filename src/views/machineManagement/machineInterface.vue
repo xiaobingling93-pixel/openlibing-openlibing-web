@@ -39,7 +39,7 @@
       </div>
     </div>
     <div class="cl-table">
-      <el-table border :data="tableData" @selection-change="selectionChange" style="width: 100%">
+      <el-table border :data="tableData" @selection-change="selectionChange" style="width: 100%" max-height="calc(100vh - 280px)">
         <template #empty>
           <Empty />
         </template>
@@ -407,10 +407,5 @@ export default {
 .cl-pagenation {
   display: flex;
   justify-content: flex-end;
-}
-</style>
-<style lang="less">
-.backend-main .interface-container .el-table .el-table__body-wrapper {
-  max-height: calc(100vh - 320px);
 }
 </style>

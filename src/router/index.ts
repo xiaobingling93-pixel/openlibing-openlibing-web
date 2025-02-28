@@ -37,7 +37,8 @@ const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
 const BuildEfficiency = () => import('../views/digitalOperation/buildEfficiency/buildEfficiency.vue')
 const EmailControl = () => import('../views/UserInfo/EmailControl.vue');
-const JumpIntermediate = () => import('../views/noticeBlank/index.vue')
+const JumpIntermediate = () => import('../views/noticeBlank/index.vue');
+const Majun = () => import('../views/Majun/Majun.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -72,6 +73,14 @@ const router = createRouter({
                             component: Apps,
                             redirect: '/apps/versionCheck',
                             children: [
+                                {
+                                    path: 'majun',
+                                    name: 'majun',
+                                    component: Majun,
+                                    meta: {
+                                        title: 'majun',
+                                    },
+                                },
                                 {
                                     path: 'progress',
                                     name: 'progress',
