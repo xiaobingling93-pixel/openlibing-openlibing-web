@@ -98,15 +98,17 @@
               </el-table-column>
               <el-table-column align="center" width="100px">
                 <template #default="scope">
-                  <template v-if="scope.row.name === 'testers'">
-                    <el-button v-if="getBtnStatus(scope.row).status && detail.state === 'open'"
-                               :type="getBtnStatus(scope.row).btnText === '测试通过' ? 'warning' : 'info'"
-                               @click="changeTestStatus(getBtnStatus(scope.row).btnText)" >
-                      {{ getBtnStatus(scope.row).btnText }}
-                    </el-button>
-                  </template>
-                  <template v-else>
-                    <el-button v-if="getBtnStatus(scope.row).status" type="primary" @click="goToNotice(detail.html_url)">去捡视</el-button>
+                  <template v-if="detail.state === 'open'">
+                    <template v-if="scope.row.name === 'testers'">
+                      <el-button v-if="getBtnStatus(scope.row).status"
+                                 :type="getBtnStatus(scope.row).btnText === '测试通过' ? 'warning' : 'info'"
+                                 @click="changeTestStatus(getBtnStatus(scope.row).btnText)" >
+                        {{ getBtnStatus(scope.row).btnText }}
+                      </el-button>
+                    </template>
+                    <template v-else>
+                      <el-button v-if="getBtnStatus(scope.row).status" type="primary" @click="goToNotice(detail.html_url)">去捡视</el-button>
+                    </template>
                   </template>
                 </template>
               </el-table-column>
