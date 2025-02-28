@@ -468,7 +468,7 @@ onMounted(() => {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      flex-direction: row-reverse;
+      justify-content: flex-end;
       cursor: pointer;
       .tag {
         display: flex;
