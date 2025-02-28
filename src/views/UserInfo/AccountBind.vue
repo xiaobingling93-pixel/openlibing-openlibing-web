@@ -30,7 +30,7 @@ async function unbindAccount(scope) {
 
     await unbindAccountPlatform({ params: { platform, unbindAccountId } });
 
-    getAccountList();
+    window.location.reload()
 }
 
 getAccountList();
@@ -46,15 +46,14 @@ getAccountList();
             <el-table-column label="操作" min-width="120">
                 <template #default="scope">
                     <el-tooltip
-                        v-if="scope.row.current"
+                        :disabled="!scope.row.current"
                         class="box-item"
                         effect="dark"
                         content="当前登录账号不支持解除绑定"
                         placement="top"
                     >
-                        <el-button disabled="" type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
+                        <el-button :disabled="scope.row.current" type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
                     </el-tooltip>
-                    <el-button v-else type="warning" size="small" @click="unbindAccount(scope)">解除绑定</el-button>
                 </template>
             </el-table-column>
         </el-table>
