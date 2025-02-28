@@ -61,7 +61,7 @@
                           :disabled="getBuildStatus(scope.row).status === 'none'">
                 <template #content>
                   <el-table :data="scope.row.buildChecks" fit stripe header-cell-class-name="sub-center-cell">
-                    <el-table-column label="检查项" prop="title" align="center" width="100px" show-overflow-tooltip></el-table-column>
+                    <el-table-column label="检查项" prop="title" align="center" width="120px" show-overflow-tooltip></el-table-column>
                     <el-table-column label="状态" prop="state" align="center">
                       <template #default="subScope">
                         <el-icon :class="{'success-icon': subScope.row.state === 'success', 'failed-icon': subScope.row.state !== 'success'}">
