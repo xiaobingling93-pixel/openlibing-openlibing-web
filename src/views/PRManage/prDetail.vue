@@ -100,7 +100,7 @@
                 <template #default="scope">
                   <template v-if="scope.row.name === 'testers'">
                     <el-button v-if="getBtnStatus(scope.row).status && detail.state === 'open'"
-                               :type="getBtnStatus(scope.row).btnText === '测试通过' ? 'success' : 'warning'"
+                               :type="getBtnStatus(scope.row).btnText === '测试通过' ? 'warning' : 'info'"
                                @click="changeTestStatus(getBtnStatus(scope.row).btnText)" >
                       {{ getBtnStatus(scope.row).btnText }}
                     </el-button>
@@ -152,11 +152,13 @@
               <el-table-column label="问题总数" prop="total" align="center"/>
               <el-table-column label="检查结果" align="center">
                 <template #default="scope">
-                  <el-icon>
-                    <circle-check-filled v-if="scope.row.state === 'success'" class="success-icon" />
-                    <circle-close-filled v-else class="failed-icon" />
-                  </el-icon>
-                  <span class="build-status ml-10" :class="scope.row.state">{{ scope.row.state === 'success' ? '通过' : '不通过' }}</span>
+                  <div class="dis-flex" style="justify-content: center">
+                    <el-icon>
+                      <circle-check-filled v-if="scope.row.state === 'success'" class="success-icon" />
+                      <circle-close-filled v-else class="failed-icon" />
+                    </el-icon>
+                    <span class="build-status ml-10" :class="scope.row.state">{{ scope.row.state === 'success' ? '通过' : '不通过' }}</span>
+                  </div>
                 </template>
               </el-table-column>
             </el-table>
@@ -168,7 +170,7 @@
           </template>
           <template #main>
             <el-table :data="collaborationData" header-cell-class-name="center-cell" fit stripe>
-              <el-table-column label="操作" prop="type" align="center" width="150px">
+              <el-table-column label="操作" prop="type" align="center" width="200px">
                 <template #default="scope">
                   <a @click="updateCrossRegionInfo(scope.row.type)">{{ scope.row.btnName }}</a>
                 </template>
@@ -186,7 +188,7 @@
                   </div>
                 </template>
               </el-table-column>
-              <el-table-column label="最近一次同步时间" align="center" prop="startTime" width="200px"></el-table-column>
+              <el-table-column label="最近一次同步时间" align="center" prop="startTime"></el-table-column>
               <el-table-column label="结果" align="center" width="200px">
                 <template #default="scope">
                   <span class="cross-state" :class="scope.row.status">{{ collaborationStatus[scope.row.status] }}</span>
@@ -605,6 +607,7 @@ onMounted(async () => {
         border-radius: 50%;
         color: white;
         margin-left: 10px;
+        cursor: pointer;
       }
       .success {
         &:after {

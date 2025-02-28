@@ -4,7 +4,7 @@
       <div class="filter">
         <div class="select-filter">
           <el-form ref="formRef" :model="formData" inline>
-            <el-form-item label="组织" prop="owner">
+            <el-form-item label="仓库所属空间" prop="owner">
               <el-select size="default" style="width: 250px" v-model="formData.owner">
                 <el-option v-for="item in ownerList" :key="item" :value="item.value" :label="item.label"></el-option>
               </el-select>
@@ -54,10 +54,10 @@
             </template>
           </el-table-column>
           <el-table-column label="创建时间" prop="created_at" width="180px"></el-table-column>
-          <el-table-column label="门禁检查项" width="150px">
+          <el-table-column label="门禁检查项" width="150px" align="center">
             <template #default="scope">
-              <el-tooltip placement="right" effect="light" trigger="click"
-                          popper-class="cooperate-table"
+              <el-tooltip placement="right" effect="light" trigger="hover"
+                          popper-class="cooperate-table" show-after="200"
                           :disabled="getBuildStatus(scope.row).status === 'none'">
                 <template #content>
                   <el-table :data="scope.row.buildChecks" fit stripe header-cell-class-name="sub-center-cell">
@@ -85,7 +85,7 @@
             <el-table-column label="Committer" width="350px">
               <template #default="scope">
                 <div class="dis-flex">
-                  <el-tooltip placement="top" effect="light">
+                  <el-tooltip placement="top" effect="light" show-after="200">
                     <template #content>
                       <div style="max-height: 100px">
                         <div v-for="item in scope.row.assignees" :key="item.name"> {{ item.name }}</div>
@@ -117,7 +117,7 @@
             <el-table-column label="Tester" width="350px">
               <template #default="scope">
                 <div class="dis-flex">
-                  <el-tooltip placement="top" effect="light">
+                  <el-tooltip placement="top" effect="light" show-after="200">
                     <template #content>
                       <div style="max-height: 100px">
                         <div v-for="item in scope.row.testers" :key="item.name"> {{ item.name }}</div>
@@ -148,9 +148,9 @@
               </template>
             </el-table-column>
           </el-table-column>
-          <el-table-column label="状态" prop="state" width="150px">
+          <el-table-column label="状态" prop="state" width="150px" align="center">
             <template #default="scope">
-              <span>{{ stateMap[scope.row.state] }}</span>
+              <span class="state-text" :class="scope.row.state">{{ stateMap[scope.row.state] }}</span>
             </template>
           </el-table-column>
         </el-table>
@@ -469,6 +469,7 @@ onMounted(() => {
       text-overflow: ellipsis;
       white-space: nowrap;
       flex-direction: row-reverse;
+      cursor: pointer;
       .tag {
         display: flex;
         align-items: center;
@@ -509,6 +510,17 @@ onMounted(() => {
       color: #dc935c;
       vertical-align: middle;
       font-size: 16px;
+    }
+    .state-text {
+      &.open {
+        color: #409eff;
+      }
+      &.merged {
+        color: #43d03c;
+      }
+      &.closed {
+        color: #f14333;
+      }
     }
     a {
       color: #5e7ce0;
