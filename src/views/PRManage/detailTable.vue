@@ -3,8 +3,8 @@
     <el-container class="container">
       <el-header class="header" @click="showMain = !showMain">
         <el-icon>
-          <caret-right v-if="showMain" />
-          <caret-bottom v-else />
+          <caret-bottom v-if="showMain" />
+          <caret-right v-else />
         </el-icon>
         <slot name="header"></slot>
       </el-header>
