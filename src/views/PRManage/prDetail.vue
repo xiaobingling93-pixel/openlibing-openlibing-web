@@ -385,9 +385,12 @@ function getBtnStatus(row) {
 async function closePr() {
   await updatePr(
     {
-      owner: detailRow.value.owner,
-      repo: detailRow.value.repo,
-      state: 'closed'
+      data: {
+        owner: detailRow.value.owner,
+        repo: detailRow.value.repo,
+        brName: detail.value.base.ref,
+        state: 'closed'
+      }
     },
     {
       restfulParams: {
@@ -405,6 +408,7 @@ async function merge() {
       data: {
         owner: detailRow.value.owner,
         repo: detailRow.value.repo,
+        brName: detail.value.base.ref
       }
     },
     {
