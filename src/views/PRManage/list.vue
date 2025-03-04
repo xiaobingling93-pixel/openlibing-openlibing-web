@@ -5,12 +5,12 @@
         <div class="select-filter">
           <el-form ref="formRef" :model="formData" inline>
             <el-form-item label="仓库所属空间" prop="owner">
-              <el-select size="default" style="width: 250px" v-model="formData.owner">
+              <el-select size="default" style="width: 250px" v-model="formData.owner" @change="changeOwner">
                 <el-option v-for="item in ownerList" :key="item" :value="item.value" :label="item.label"></el-option>
               </el-select>
             </el-form-item>
             <el-form-item label="代码仓" prop="repo">
-              <el-select size="default" style="width: 250px" v-model="formData.repo" @change="queryMember">
+              <el-select size="default" style="width: 250px" v-model="formData.repo" @change="changeRepo">
                 <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoName" :label="item.repoName"></el-option>
               </el-select>
             </el-form-item>
@@ -23,7 +23,7 @@
               <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover" :disabled="formData.state === 'open'">
                 <el-input v-model="formData.search" :disabled="formData.state !== 'open'"
                           placeholder="搜索 pull request" style="width: 300px" clearable
-                          :suffix-icon="Search" @keyup.enter="searchPr" @clear="searchPr"></el-input>
+                          :suffix-icon="Search" @keyup.enter="handleSizeChange(10)" @clear="handleSizeChange(10)"></el-input>
               </el-tooltip>
             </el-form-item>
           </el-form>
@@ -314,8 +314,21 @@ function getBuildStatus(row) {
   return result
 }
 
+async function changeOwner() {
+  await queryRepoList()
+  queryMember()
+  changeState()
+}
+
+function changeRepo() {
+  queryMember()
+  changeState()
+}
+
 function changeState() {
   formData.search = ''
+  pageInfo.page = 1
+  pageInfo.per_page = 10
   searchPr()
 }
 
@@ -361,7 +374,6 @@ async function queryRepoList() {
 }
 
 function queryMember() {
-  searchPr()
   queryRepoMember({
     params: {
       projectId: app.projectInfo?.projectId,
@@ -408,7 +420,8 @@ async function queryAllData() {
   if(app.projectInfo?.projectId && checkGiteeLoginsStatus) {
     await queryOwners()
     await queryRepoList()
-    await queryMember()
+    searchPr()
+    queryMember()
   }
 }
 
