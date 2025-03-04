@@ -8,7 +8,7 @@
         <img src="@/assets/images/common/warning.png" alt />
         <span>请注意你的财产和账号安全</span>
       </div>
-      <div class="link-warn ellipsis">
+      <div class="link-warn">
         您即将离开openLiBing,去往:<span class="link" :title="url">{{url}}</span>
       </div>
       <div class="jump-button">
@@ -62,6 +62,7 @@ const continueJump = () => {
     .link-warn {
       margin: 20px 0 18px;
       max-width: 500px;
+      word-wrap: break-word;
     }
     .link {
       color: #4971ff;
