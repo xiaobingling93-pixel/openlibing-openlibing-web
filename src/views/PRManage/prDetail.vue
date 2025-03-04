@@ -8,7 +8,9 @@
       <div class="title">
         <span class="id">{{ detail.number }}</span>
         <strong>{{ detail.title }}</strong>
-        <el-button type="primary" :icon="Refresh" class="ml-10" @click="queryData" circle></el-button>
+        <el-tooltip content="刷新PR信息" effect="light" trigger="hover" placement="top" :show-after="200">
+          <el-button type="primary" :icon="Refresh" class="ml-10" @click="queryData" circle></el-button>
+        </el-tooltip>
       </div>
       <div class="dis-flex mt-10">
         <div class="state-icon" :class="detail.state">
@@ -154,7 +156,7 @@
               <el-table-column label="问题总数" prop="total" align="center"/>
               <el-table-column label="检查结果" align="center">
                 <template #default="scope">
-                  <div class="dis-flex" style="justify-content: center">
+                  <div class="dis-flex" style="justify-content: center;cursor: pointer" @click="goToNotice(scope.row.url)">
                     <el-icon>
                       <circle-check-filled v-if="scope.row.state === 'success'" class="success-icon" />
                       <circle-close-filled v-else class="failed-icon" />
