@@ -54,15 +54,6 @@
                         </template>
                         <el-menu-item index="pv">运维看板</el-menu-item>
                     </el-sub-menu>
-                    <el-sub-menu index="6">
-                        <template #title>
-                            <div class="menu-img">
-                                <img :src="continuouslyBuilding" />
-                            </div>
-                            <span>持续集成</span>
-                        </template>
-                        <el-menu-item index="pipelineManage">流水线管理</el-menu-item>
-                    </el-sub-menu>
                 </el-menu>
             </div>
         </div>
@@ -95,7 +86,6 @@ import accessInspection from '@/assets/images/home/accessInspection.png';
 import projectManagement from '@/assets/images/home/projectManagement.png';
 import codeRepository from '@/assets/images/home/codeRepository.png';
 import build from '@/assets/images/home/build.png';
-import continuouslyBuilding from '@/assets/images/home/continuouslyBuilding.png';
 import operate from '@/assets/images/home/operate.png';
 import crossTesting from '@/assets/images/home/crossTesting.png';
 import communityOperations from '@/assets/images/home/communityOperations.png';
