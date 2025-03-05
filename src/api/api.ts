@@ -2,7 +2,6 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
-import { GET_PR_ORG } from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
@@ -172,3 +171,12 @@ export const getPrOrg: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_ORG, a,
 export const getPrDetail: RequestFunc = (a, s) => apiClient.post(urls.GET_PR_DETAIL, a, s);
 export const getPrDuration: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_DURATION, a, s);
 export const getHwProjectAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_HW_PROJECT, a, s);
+export const queryPlatformOwner: RequestFunc = (a, s) => apiClient.get(urls.QUERY_PLATFORM_OWNER, a, s);
+export const queryRepoMember: RequestFunc = (a, s) => apiClient.get(urls.QUERY_REPO_MEMBER, a, s);
+export const queryGiteePr: RequestFunc = (a, s) => apiClient.post(urls.QUERY_GITEE_PR, a, s);
+export const queryPrDetail: RequestFunc = (a, s) => apiClient.post(urls.QUERY_PR_DETAIL, a, s);
+export const updateCrossRegion: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_CROSS_REGION, a, s);
+export const queryCrossInfo: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CROSS_INFO, a, s);
+export const updatePr: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PR, a, s);
+export const mergePr: RequestFunc = (a, s) => apiClient.post(urls.MERGE_PR, a, s);
+export const updatePrTestStatus: RequestFunc = (a, s) => apiClient.post(urls.PR_TEST_UPDATE, a, s);

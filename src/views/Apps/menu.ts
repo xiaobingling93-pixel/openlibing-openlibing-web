@@ -7,6 +7,7 @@ import build from '@/assets/images/home/build.png';
 import continuouslyBuilding from '@/assets/images/home/continuouslyBuilding.png';
 import operate from '@/assets/images/home/operate.png';
 import crossTesting from '@/assets/images/home/crossTesting.png';
+import mergeRequest from '@/assets/images/home/mergeRequest.png'
 import communityOperations from '@/assets/images/home/communityOperations.png';
 
 export const menuList = [
@@ -64,6 +65,11 @@ export const menuList = [
             label: '代码仓管理',
             name: 'repos',
             imgUrl: codeRepository,
+          },
+          {
+            label: 'PR管理列表',
+            name: 'prManage',
+            imgUrl: mergeRequest,
           },
         ],
       },

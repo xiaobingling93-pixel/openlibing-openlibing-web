@@ -9,5 +9,9 @@
   "OPENEULER_BASE_URL": "repo.openeuler.org/",
   "FURION_URL": "https://res.hc-cdn.com/FurionSdkStatic/3.6.10/furion-cdn.min.js",
   "OPENEULER_REPO": "https://repo.openeuler.org/",
-  "TESTING_REPO_URL": "http://121.36.84.172/"
+  "TESTING_REPO_URL": "http://121.36.84.172/",
+  "ANTI_TEST_URL": "https://anti-poison.test.osinfra.cn/",
+  "ANTI_PRO_URL": "https://anti-poison.osinfra.cn/",
+  "MAJUN_TEST_URL": "https://majun-beta.test.osinfra.cn/",
+  "MAJUN_PRO_URL": "https://majun.osinfra.cn/"
 }
