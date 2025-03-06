@@ -78,11 +78,29 @@ const logout = async () => {
     await goLogout();
     location.replace('/')
 };
+
+function handleExport() {
+
+}
 </script>
 
 <template>
     <div class="accountSecurity-container">
         <div class="content">
+          <div class="card exportInfor">
+            <div class="card-top">
+              <div class="left-txt">
+                <div class="txt1">导出信息</div>
+                <div class="txt2">导出个人信息</div>
+              </div>
+              <div class="right-img">
+                <img src="@/assets/images/home/userExport.png" alt="">
+              </div>
+            </div>
+            <div class="card-btn">
+              <el-button type="primary" @click="handleExport">导出信息</el-button>
+            </div>
+          </div>
             <div class="card cancelSigning">
                 <div class="card-top">
                     <div class="left-txt">
