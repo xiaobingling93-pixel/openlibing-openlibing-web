@@ -159,7 +159,7 @@ export function goToNotice(url) {
     }
   })
   if (!isExternalLink(url)) {
-    safeOpen(resultUrl.href)
+    safeOpen(resultUrl.href, '_self')
   } else {
     safeOpen(url)
   }

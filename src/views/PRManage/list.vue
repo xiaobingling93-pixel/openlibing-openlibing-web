@@ -33,7 +33,7 @@
         </div>
       </div>
       <div class="result-table">
-        <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 240px)"
+        <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 200px)"
                   header-cell-class-name="center-cell" fit stripe @filter-change="filterCreator">
           <template #empty>
             <Empty />
@@ -44,6 +44,18 @@
             </template>
           </el-table-column>
           <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
+            <template #header>
+              <div class="dis-flex">
+                <span>PR链接</span>
+                <el-tooltip effect="light" trigger="click" placement="bottom">
+                  <template #content>
+                    <el-input v-model="prId" style="width: 130px" size="small"
+                              placeholder="输入PR ID进行检索" @keyup.enter="searchById"/>
+                  </template>
+                  <el-icon class="ml-10 cu-pointer"><search /></el-icon>
+                </el-tooltip>
+              </div>
+            </template>
             <template #default="scope">
               <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
             </template>
@@ -159,6 +171,7 @@
                        layout="sizes, prev, next, slot" :total="total" @size-change="handleSizeChange"
                        @current-change="handleCurrentChange">
           <template #default>
+            <a @click="handleSizeChange(pageInfo.per_page)" class="ml-10">返回首页</a>
             <span style="margin-left: 10px; margin-right: 20px">页码</span>
             <el-input disabled v-model="pageInfo.page" style="width: 50px"></el-input>
           </template>
@@ -173,11 +186,18 @@
 
 <script setup>
 
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { CircleCheckFilled, Search, WarnTriangleFilled, Refresh, CircleCheck, PieChart } from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
-import { getAccountBindList, queryGiteePr, queryPlatformOwner, queryRepo, queryRepoMember } from '@/api/api';
+import {
+  getAccountBindList,
+  queryGiteePr,
+  queryPlatformOwner,
+  queryPrDetail,
+  queryRepo,
+  queryRepoMember,
+} from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import PrDetail from '@/views/PRManage/prDetail.vue';
 import { ElMessageBox } from 'element-plus';
@@ -235,10 +255,33 @@ const repoList = ref([])
 const memberList = ref([])
 const routeType = ref('table')
 const detailRow = ref({})
+const prId = ref()
 
 watch(projectId, async () => {
   await queryAllData()
 },{ immediate: true })
+
+async function searchById() {
+  await queryPrDetail(
+    {
+      data: {
+        owner: formData.owner,
+        repo: formData.repo,
+      }
+    },
+    {
+      restfulParams: {
+        projectId: projectId.value,
+        number: prId.value
+      },
+    }
+  ).then(res => {
+    const { code, data, msg } = res
+    if (code === 200) {
+      tableData.value = [{...data}]
+    }
+  })
+}
 
 function searchPr() {
   const param = {
@@ -432,12 +475,16 @@ async function queryAllData() {
 .dis-flex {
   display: flex;
   justify-content: space-evenly;
+  align-items: center;
 }
 .ml-5 {
   margin-left: 5px;
 }
 .ml-10 {
   margin-left: 10px;
+}
+.cu-pointer {
+  cursor: pointer;
 }
 .pr-manage-container {
   padding: 10px;
@@ -566,6 +613,5 @@ async function queryAllData() {
       text-decoration: underline;
     }
   }
-
 }
 </style>
