@@ -449,18 +449,8 @@ function backToList() {
   searchPr()
 }
 
-async function checkGiteeLogin() {
-  const res = await getAccountBindList();
-  if (res.data.currentUserInfo[0].accountPlatform !== 'gitee') {
-    await ElMessageBox.alert('该功能目前仅支持Gitee账号登陆使用？')
-    return false
-  }
-  return true
-}
-
 async function queryAllData() {
-  const checkGiteeLoginsStatus = await checkGiteeLogin()
-  if(app.projectInfo?.projectId && checkGiteeLoginsStatus) {
+  if(app.projectInfo?.projectId && app.checkGitee()) {
     await queryOwners()
     await queryRepoList()
     searchPr()

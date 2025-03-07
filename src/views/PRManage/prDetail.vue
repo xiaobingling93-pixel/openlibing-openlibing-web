@@ -43,6 +43,7 @@
           <div v-if="getMergeStatus().failedReason" class="ml-10">
             不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
           </div>
+          <a v-if="!detail.mergeable" class="ml-10 to-gitee" @click="goToNotice(detail.html_url)">请前往Gitee查看或解决</a>
         </div>
       </div>
       <div class="creator dis-flex">
@@ -361,6 +362,11 @@ function getMergeStatus() {
     result.failedReason += auditResult.status === 'error' ? auditResult.msg : ''
     result.failedReason += buildResult.status === 'error' ? buildResult.failedReason : ''
   }
+  if(!detail.value.mergeable) {
+    result.status = 'error'
+    result.text = 'PR状态不满足合入要求'
+    result.failedReason += (result.failedReason ? '，' : '') + '代码存在冲突。'
+  }
   return result
 }
 
@@ -529,6 +535,13 @@ onMounted(async () => {
   padding: 10px;
   background-color: white;
   height: 100%;
+  a {
+    color: #5e7ce0;
+    &:hover {
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  }
   .center-content {
     margin-left: 14%;
     margin-right: 14%;
@@ -643,13 +656,6 @@ onMounted(async () => {
       color: #dc935c;
       vertical-align: middle;
       font-size: 16px;
-    }
-    a {
-      color: #5e7ce0;
-      &:hover {
-        cursor: pointer;
-        text-decoration: underline;
-      }
     }
     .cross-state {
       &.success {
