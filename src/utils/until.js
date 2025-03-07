@@ -290,3 +290,15 @@ export function getSecurityRandom(){
 export function getParamType(param) {
   return Object.prototype.toString.call(param).slice(8, -1);
 }
+
+export function exportFile (file, fileName) {
+  const url = window.URL.createObjectURL(new Blob([file]))
+  const aLink = document.createElement('a')
+  aLink.style.display = 'none'
+  aLink.href = url
+  aLink.setAttribute('download', fileName)
+  document.body.appendChild(aLink)
+  aLink.click()
+  document.body.removeChild(aLink)
+  window.URL.revokeObjectURL(url)
+}

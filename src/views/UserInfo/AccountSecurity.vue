@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
-import { cancelSigningUserInfo, deleteUserInfo, goLogout } from '@/api/api';
+import { cancelSigningUserInfo, deleteUserInfo, exportUserInfo, goLogout } from '@/api/api';
 import { useRoute, useRouter } from 'vue-router';
+import { exportFile } from '@/utils/until.js'
 const router = useRouter();
 const showDialog = ref(false);
 const deleteMsg = ref('');
@@ -80,7 +81,15 @@ const logout = async () => {
 };
 
 function handleExport() {
-
+  exportUserInfo({
+    responseType: 'blob'
+  }).then(res => {
+    if(res.size > 0) {
+      exportFile(res, '个人信息.csv')
+    } else {
+      ElMessage.error('导出个人信息失败')
+    }
+  })
 }
 </script>
 
