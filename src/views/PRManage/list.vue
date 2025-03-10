@@ -23,7 +23,11 @@
               <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover" :disabled="formData.state === 'open'">
                 <el-input v-model="formData.search" :disabled="formData.state !== 'open'"
                           placeholder="搜索 pull request" style="width: 300px" clearable
-                          :suffix-icon="Search" @keyup.enter="handleSizeChange(10)" @clear="handleSizeChange(10)"></el-input>
+                          @keyup.enter="handleSizeChange(10)" @clear="handleSizeChange(10)">
+                  <template #suffix>
+                    <el-icon class="cu-pointer" @click="handleSizeChange(10)"><Search /></el-icon>
+                  </template>
+                </el-input>
               </el-tooltip>
             </el-form-item>
           </el-form>
@@ -50,7 +54,7 @@
                 <el-tooltip effect="light" trigger="click" placement="bottom">
                   <template #content>
                     <el-input v-model="prId" style="width: 130px" size="small"
-                              placeholder="输入PR ID进行检索" @keyup.enter="searchById"/>
+                              placeholder="输入PR ID进行检索" @change="searchById" @keyup.enter="searchById"/>
                   </template>
                   <el-icon class="ml-10 cu-pointer"><search /></el-icon>
                 </el-tooltip>
@@ -60,7 +64,7 @@
               <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
             </template>
           </el-table-column>
-          <el-table-column label="创建人" column-key="author" width="180px" :filters="memberList" :filter-multiple="false">
+          <el-table-column label="创建人" column-key="author" width="180px" :filters="memberList" filter-class-name="limit-filter" :filter-multiple="false">
             <template #default="scope">
               <span>{{ scope.row?.user?.name }}</span>
             </template>
@@ -603,5 +607,9 @@ async function queryAllData() {
       text-decoration: underline;
     }
   }
+}
+.limit-filter {
+  max-height: 250px;
+  overflow: auto;
 }
 </style>

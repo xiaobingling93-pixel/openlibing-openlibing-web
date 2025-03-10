@@ -17,6 +17,7 @@
           <img :src="pullRequest" alt=""/>
           <span>{{ stateMap[detail.state] }}</span>
         </div>
+        <el-alert v-if="!detail.mergeable" effect="dark" type="error" class="blank-alert ml-10" title="存在冲突" :closable="false"/>
         <div class="branch dis-flex">
           <el-tag type="info" :closable="false">
             <div class="dis-flex">
@@ -33,9 +34,9 @@
           </el-tag>
         </div>
         <div class="dis-flex">
-          <el-alert :type="getMergeStatus().status" show-icon class="blank-alert ml-10" :closable="false">
+          <el-alert :type="getMergeStatus().status" show-icon class="blank-alert ml-10" effect="dark" :closable="false">
             <template #title>
-              <div style="background: white;padding: 0 5px;">
+              <div class="blank-text">
                 {{ getMergeStatus().text }}
               </div>
             </template>
@@ -43,8 +44,8 @@
           <div v-if="getMergeStatus().failedReason" class="ml-10">
             不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
           </div>
-          <a v-if="!detail.mergeable" class="ml-10 to-gitee" @click="goToNotice(detail.html_url)">请前往Gitee查看或解决</a>
         </div>
+        <a class="ml-10 to-gitee" @click="goToNotice(detail.html_url)">前往Gitee</a>
       </div>
       <div class="creator dis-flex">
         <div class="tag" :style="{'background-color': getRandomColor(detail?.user?.name)}">
@@ -74,9 +75,9 @@
         <detail-table>
           <template #header>
             <span class="ml-10">此 Pull Request 需要通过一些审核项</span>
-            <el-alert :type="getAuditStatus().status" show-icon class="blank-alert ml-10" :closable="false">
+            <el-alert :type="getAuditStatus().status" show-icon class="blank-alert ml-10" effect="dark" :closable="false">
               <template #title>
-                <div style="background: white;padding: 0 5px;">
+                <div class="blank-text">
                   {{ getAuditStatus().msg }}
                 </div>
               </template>
@@ -136,9 +137,9 @@
         <detail-table class="mt-10">
           <template #header>
             <span class="ml-10">流水线门禁信息</span>
-            <el-alert :type="getBuildState().status" show-icon class="blank-alert ml-10" :closable="false">
+            <el-alert :type="getBuildState().status" show-icon class="blank-alert ml-10" effect="dark" :closable="false">
               <template #title>
-                <div style="background: white;padding: 0 5px;">
+                <div class="blank-text">
                   {{ getBuildState().text }}
                 </div>
               </template>
@@ -569,7 +570,7 @@ onMounted(async () => {
       background-color: #8c92a4;
     }
     &.closed {
-      background-color: #f14333;
+      background-color: #f56c6c;
     }
     img {
       width: 15px;
@@ -592,6 +593,9 @@ onMounted(async () => {
       margin-right: 5px;
       font-size: 16px;
     }
+  }
+  .to-gitee {
+    margin-left: auto;
   }
   .pr-editor {
     margin-top: 10px;
@@ -685,9 +689,16 @@ onMounted(async () => {
   }
   .blank-alert {
     width: auto;
-    height: 25px;
+    height: 26px;
     border-radius: 5px;
     padding: 8px 5px 8px 8px;
+    :deep(.el-alert__title) {
+      .blank-text {
+        color: #909399;
+        background: white;
+        padding: 0 5px;
+      }
+    }
   }
   .build-status {
     &.success {
