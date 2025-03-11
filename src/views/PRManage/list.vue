@@ -38,7 +38,7 @@
       </div>
       <div class="result-table">
         <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 200px)"
-                  header-cell-class-name="center-cell" fit stripe @filter-change="filterCreator">
+                  header-cell-class-name="center-cell" fit stripe>
           <template #empty>
             <Empty />
           </template>
@@ -64,7 +64,23 @@
               <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
             </template>
           </el-table-column>
-          <el-table-column label="创建人" column-key="author" width="180px" :filters="memberList" filter-class-name="limit-filter" :filter-multiple="false">
+          <el-table-column label="创建人" column-key="author" width="180px">
+            <template #header>
+              <div class="dis-flex" :class="{ 'hasFilter': !!formData.author }">
+                <span>创建人</span>
+                <el-popover ref="memberPopover" placement="bottom" trigger="click">
+                  <template #reference>
+                    <el-icon class="ml-10"><Filter /></el-icon>
+                  </template>
+                  <el-input v-model="filterKey" size="small" placeholder="请输入内容"/>
+                  <div class="custom-filter">
+                    <div v-for="member in filterMemberList" :key="member.value" class="custom-member"
+                         :class="{ 'checked': formData.author === member.value }" :title="member.text"
+                         @click="filterCreator(member)">{{ member.text }}</div>
+                  </div>
+                </el-popover>
+              </div>
+            </template>
             <template #default="scope">
               <span>{{ scope.row?.user?.name }}</span>
             </template>
@@ -191,11 +207,18 @@
 <script setup>
 
 import { computed, reactive, ref, watch } from 'vue';
-import { CircleCheckFilled, Search, WarnTriangleFilled, Refresh, CircleCheck, PieChart } from '@element-plus/icons-vue';
+import {
+  CircleCheckFilled,
+  Search,
+  WarnTriangleFilled,
+  Refresh,
+  CircleCheck,
+  PieChart,
+  Filter
+} from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
 import {
-  getAccountBindList,
   queryGiteePr,
   queryPlatformOwner,
   queryPrDetail,
@@ -204,7 +227,6 @@ import {
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import PrDetail from '@/views/PRManage/prDetail.vue';
-import { ElMessageBox } from 'element-plus';
 
 const app = useAppStore();
 const stateMap = {
@@ -260,6 +282,17 @@ const memberList = ref([])
 const routeType = ref('table')
 const detailRow = ref({})
 const prId = ref()
+const showMemberFilter = ref(false)
+const filterKey = ref()
+const memberPopover = ref()
+
+const filterMemberList = computed(() => {
+  if(filterKey.value) {
+    return memberList.value.filter(item => item.value.includes(filterKey.value))
+  }else {
+    return memberList.value
+  }
+})
 
 watch(projectId, async () => {
   await queryAllData()
@@ -319,10 +352,11 @@ function handleCurrentChange(val) {
   searchPr()
 }
 
-function filterCreator(column) {
-  formData.author = column.author[0]
+function filterCreator(member) {
+  formData.author = member.value === formData.author ? '' : member.value
   pageInfo.per_page = 10
   pageInfo.page = 1
+  memberPopover.value.hide()
   searchPr()
 }
 
@@ -436,6 +470,7 @@ function queryMember() {
           value: item.name
         }
       })
+      formData.author = ''
     }
   })
 }
@@ -572,6 +607,9 @@ async function queryAllData() {
         color: #f14333;
       }
     }
+    .hasFilter {
+      color: #5e7ce0;
+    }
     a {
       color: #5e7ce0;
       &:hover {
@@ -608,8 +646,25 @@ async function queryAllData() {
     }
   }
 }
-.limit-filter {
+.custom-filter {
+  margin-top: 10px;
   max-height: 250px;
   overflow: auto;
+  .custom-member {
+    padding: 5px 5px;
+    max-width: 130px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    &:hover {
+      color: #000000d9;
+      background-color: #fe73000d;
+    }
+    &.checked {
+      color: #000000d9;
+      background-color: #fe73000d;
+    }
+  }
 }
+
 </style>
