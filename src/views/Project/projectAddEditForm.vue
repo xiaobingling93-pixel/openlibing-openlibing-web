@@ -38,6 +38,24 @@
           clearable
         />
       </el-form-item>
+      <el-form-item label="Gitee登录Login" prop="giteeLogin" :required="!!formData.giteeToken && type !== 'edit'">
+        <el-input v-model="formData.giteeLogin" placeholder="请输入Gitee登录Login" @change="(value) => clearValidate(value,'giteeToken')"></el-input>
+      </el-form-item>
+      <el-form-item label="Gitee令牌Token" prop="giteeToken" :required="!!formData.giteeLogin && type !== 'edit'">
+        <template v-if="type === 'edit' && !giteeInput ">
+          <el-button @click="giteeInput = true">修改Gitee令牌Token</el-button>
+        </template>
+        <el-input v-else v-model="formData.giteeToken" placeholder="请输入Gitee令牌Token" @change="(value) => clearValidate(value,'giteeLogin')"></el-input>
+      </el-form-item>
+      <el-form-item label="gitcode登录Login" prop="gitcodeLogin" :required="!!formData.gitcodeLogin && type !== 'edit'">
+        <el-input v-model="formData.gitcodeLogin" placeholder="请输入gitcode登录Login" @change="(value) => clearValidate(value,'gitcodeToken')"></el-input>
+      </el-form-item>
+      <el-form-item label="gitcode令牌Token" prop="gitcodeToken" :required="!!formData.gitcodeToken && type !== 'edit'">
+        <template v-if="type === 'edit' && !gitCodeInput ">
+          <el-button @click="gitCodeInput = true">修改GitCode令牌Token</el-button>
+        </template>
+        <el-input v-else v-model="formData.gitcodeToken" placeholder="请输入gitcode令牌Token" @change="(value) => clearValidate(value,'gitcodeLogin')"></el-input>
+      </el-form-item>
       <!-- <el-form-item label="是否接入漏洞试图">
         <el-radio-group v-model="formData.isCve">
           <el-radio value="1" size="large">是</el-radio>
@@ -121,18 +139,6 @@ const formRef = ref(null);
 const submitLoading = ref(false);
 const projectInfo = useAppStore();
 
-const formRules = ref({
-  projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
-  productlineId: [{ required: true, message: '请选择产品线', trigger: 'change' }],
-  productId: [{ required: true, message: '请选择产品', trigger: 'change' }],
-  hwProjectId: [{ required: true, message: '请输入华为云项目ID', trigger: 'blur' }],
-  ak: [{ required: true, message: '请输入华为云项目AK', trigger: 'blur' }],
-  sk: [{ required: true, message: '请输入华为云项目SK', trigger: 'blur' }],
-  accountName: [{ required: true, message: '请输入华为云租户名称', trigger: 'blur' }],
-  userName: [{ required: true, message: '请输入华为云IAM用户名', trigger: 'blur' }],
-  region: [{ required: true, message: '请选择项目区域', trigger: 'select' }],
-});
-
 const formData = ref({
   projectName: '',
   productlineId: '',
@@ -147,10 +153,32 @@ const formData = ref({
   accountName: '',
   userName: '',
   region: '',
+  giteeLogin: '',
+  giteeToken: '',
+  gitcodeLogin: '',
+  gitcodeToken: '',
+});
+
+const formRules = ref( {
+  projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
+  productlineId: [{ required: true, message: '请选择产品线', trigger: 'change' }],
+  productId: [{ required: true, message: '请选择产品', trigger: 'change' }],
+  hwProjectId: [{ required: true, message: '请输入华为云项目ID', trigger: 'blur' }],
+  ak: [{ required: true, message: '请输入华为云项目AK', trigger: 'blur' }],
+  sk: [{ required: true, message: '请输入华为云项目SK', trigger: 'blur' }],
+  accountName: [{ required: true, message: '请输入华为云租户名称', trigger: 'blur' }],
+  userName: [{ required: true, message: '请输入华为云IAM用户名', trigger: 'blur' }],
+  region: [{ required: true, message: '请选择项目区域', trigger: 'select' }],
+  giteeLogin: [{ required: true, message: '请输入Gitee登录Login', trigger: 'blur' }],
+  giteeToken: [{ required: true, message: '请输入Gitee令牌Token', trigger: 'blur' }],
+  gitcodeLogin: [{ required: true, message: '请输入GitCode登录Login', trigger: 'blur' }],
+  gitcodeToken: [{ required: true, message: '请输入GitCode令牌Token', trigger: 'blur' }],
 });
 
 const akInput = ref(false)
 const skInput = ref(false)
+const giteeInput = ref(false)
+const gitCodeInput = ref(false)
 
 const regionOptions = ref([]);
 
@@ -230,6 +258,12 @@ const resetFormData = () => {
     formRef.value.resetFields();
   }
 };
+
+const clearValidate = (value, type) => {
+  if(!value) {
+    formRef.value.clearValidate(type)
+  }
+}
 
 const addProjectSubmit = () => {
   submitLoading.value = true;
