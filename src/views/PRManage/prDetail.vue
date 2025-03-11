@@ -417,7 +417,8 @@ async function merge() {
       data: {
         owner: detailRow.value.owner,
         repo: detailRow.value.repo,
-        brName: detail.value.base.ref
+        brName: detail.value.base.ref,
+        title: detail.value.title
       }
     },
     {

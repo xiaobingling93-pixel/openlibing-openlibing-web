@@ -219,6 +219,7 @@ import {
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
 import {
+  getAccountBindList,
   queryGiteePr,
   queryPlatformOwner,
   queryPrDetail,
@@ -299,6 +300,10 @@ watch(projectId, async () => {
 },{ immediate: true })
 
 async function searchById() {
+  if(!prId.value) {
+    await searchPr()
+    return
+  }
   await queryPrDetail(
     {
       data: {
@@ -488,12 +493,22 @@ function backToList() {
   searchPr()
 }
 
+async function checkGiteeLogin() {
+  const res = await getAccountBindList();
+  if (res.data.currentUserInfo[0].accountPlatform !== 'gitee') {
+    return false
+  }
+  return true
+}
+
 async function queryAllData() {
-  if(app.projectInfo?.projectId && app.checkGitee()) {
+  if(app.projectInfo?.projectId && app.checkGitee() && await checkGiteeLogin()) {
     await queryOwners()
     await queryRepoList()
     searchPr()
     queryMember()
+  }else {
+    window.location.href = '/gateway/oauth2/authorization/gitee'
   }
 }
 
