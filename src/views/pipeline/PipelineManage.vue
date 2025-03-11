@@ -136,7 +136,7 @@ watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
-      getPipelineWhiteData();
+      getPipelineWhiteData(true);
     }
   },
   {
