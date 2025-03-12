@@ -5,7 +5,11 @@
         <div class="pipeline-groups-container">
           <div class="pipeline-groups-header">
             <span class="title">分组</span>
-            <span class="operate-container" v-uem-record="{ operationModule: '分组' }" @click="handleShowGroupTree">
+            <span
+              class="operate-container"
+              v-uem-record="{ operationModule: '分组' }"
+              @click="handleShowGroupTree"
+            >
               <i class="icon-nav-collapse"></i>
             </span>
           </div>
@@ -21,7 +25,7 @@
       <div class="right-content-wrap">
         <div class="toolbar">
           <div
-            v-if="!showGroupTree"
+            :style="{ visibility: showGroupTree ? 'hidden' : 'visible' }"
             class="pipeline-group-header flex-center"
             @click="handleShowGroupTree"
           >
@@ -34,6 +38,13 @@
               </div>
             </div>
           </div>
+          <el-button
+            v-if="canHandle('pipeline_whitelist')"
+            type="primary"
+            @click="handleShowPipelineManage"
+          >
+            白名单管理
+          </el-button>
           <div class="ml-10 flex-center">
             <label>标题检索:</label>
             <el-input style="width: 300px" class="ml-10" v-model="queryParam.name"
@@ -275,54 +286,54 @@
                     <div class="type-column">类型</div>
                     <div class="value-column">默认值</div>
                   </div>
-                    <el-form
-                        ref="ruleFormRef"
-                        :model="ruleForm"
-                        label-width="auto"
-                    >
-                        <div>
-                            <div
-                                class="execution-content-row"
-                                v-for="(item, index) in executionParams"
-                                :key="index"
-                            >
-                                <el-form-item :rules="itemRules"
-                                              :label="''"
-                                              style="margin: 0"
-                                              :prop="'executionParams.' + index + '.name'">
-                                    <el-input v-model="item.name" class="name-content-column" />
-                                </el-form-item>
-                                <el-select v-model="item.type" disabled class="type-content-column">
-                                    <el-option
-                                        v-for="typeItem in executionTypeOptions"
-                                        :key="typeItem.value"
-                                        :label="typeItem.label"
-                                        :value="typeItem.value"
-                                    />
-                                </el-select>
+                  <el-form ref="ruleFormRef" :model="ruleForm" label-width="auto">
+                    <div>
+                      <div
+                        class="execution-content-row"
+                        v-for="(item, index) in executionParams"
+                        :key="index"
+                      >
+                        <el-form-item
+                          :rules="itemRules"
+                          :label="''"
+                          style="margin: 0"
+                          :prop="'executionParams.' + index + '.name'"
+                        >
+                          <el-input v-model="item.name" class="name-content-column" />
+                        </el-form-item>
+                        <el-select v-model="item.type" disabled class="type-content-column">
+                          <el-option
+                            v-for="typeItem in executionTypeOptions"
+                            :key="typeItem.value"
+                            :label="typeItem.label"
+                            :value="typeItem.value"
+                          />
+                        </el-select>
 
-                                <el-select v-if="item.name === 'repo' && isUbmc" v-model="item.value" class="value-content-column">
-                                    <el-option
-                                        v-for="typeItem in repoList"
-                                        :key="typeItem"
-                                        :label="typeItem"
-                                        :value="typeItem"
-                                    />
-                                </el-select>
-                                <el-input v-else v-model="item.value" class="value-content-column" />
+                        <el-select
+                          v-if="item.name === 'repo' && isUbmc"
+                          v-model="item.value"
+                          class="value-content-column"
+                        >
+                          <el-option
+                            v-for="typeItem in repoList"
+                            :key="typeItem"
+                            :label="typeItem"
+                            :value="typeItem"
+                          />
+                        </el-select>
+                        <el-input v-else v-model="item.value" class="value-content-column" />
 
-
-
-                                <el-icon
-                                    style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
-                                ><CirclePlus @click="addIp(index)"
-                                /></el-icon>
-                                <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
-                                ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
-                                /></el-icon>
-                            </div>
-                        </div>
-                    </el-form>
+                        <el-icon
+                          style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
+                          ><CirclePlus @click="addIp(index)"
+                        /></el-icon>
+                        <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
+                          ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
+                        /></el-icon>
+                      </div>
+                    </div>
+                  </el-form>
                 </div>
               </template>
             </el-collapse-item>
@@ -366,27 +377,37 @@ import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
 import { useAppStore } from '@/stores/app';
 import { getRepoList } from '../../api/api.ts';
+import { useRoute, useRouter } from 'vue-router';
 
+const router = useRouter();
+const route = useRoute();
 const app = useAppStore();
 const ubmcProjectId = import.meta.env.MODE === 'production' ? 2 : 100141;
 const isUbmc = computed(() => {
-    return app.projectInfo.projectId === ubmcProjectId;
+  return app.projectInfo.projectId === ubmcProjectId;
 });
 const repoList = ref([]);
 const ruleFormRef = ref(null);
 const rules = ref([]);
 
-watch(isUbmc, async () => {
+watch(
+  isUbmc,
+  async () => {
     if (isUbmc.value) {
-        const res = await getRepoList({}, {
-            restfulParams: {
-                projectId: app.projectInfo?.projectId,
-            },
-        })
+      const res = await getRepoList(
+        {},
+        {
+          restfulParams: {
+            projectId: app.projectInfo?.projectId,
+          },
+        },
+      );
 
-        repoList.value = res?.data || [];
+      repoList.value = res?.data || [];
     }
-}, { immediate: true });
+  },
+  { immediate: true },
+);
 
 // 获取仓库名
 const extractRepoName = (url = '') => {
@@ -394,7 +415,7 @@ const extractRepoName = (url = '') => {
   return match ? match[1] : '';
 };
 
-const detailExecute = ref(false)
+const detailExecute = ref(false);
 
 const pipelineTableRef = ref(null);
 const pipelineTableColumn = ref([
@@ -492,7 +513,7 @@ const getPipelineListData = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
-      disabledLoading: showDetail.value
+      disabledLoading: showDetail.value,
     },
   )
     .then(res => {
@@ -599,21 +620,23 @@ const executionParams = ref([
   },
 ]);
 const ruleForm = ref({
-    executionParams
+  executionParams,
 });
 
-const itemRules = [{
-        validator: (rule, value, callback) => {
-            const len = executionParams.value.filter(i => i.name === value).length;
+const itemRules = [
+  {
+    validator: (rule, value, callback) => {
+      const len = executionParams.value.filter(i => i.name === value).length;
 
-            if (len > 1) {
-                callback(new Error('重复名称'));
-            } else {
-                callback();
-            }
-        },
-        trigger: 'change'
-    }];
+      if (len > 1) {
+        callback(new Error('重复名称'));
+      } else {
+        callback();
+      }
+    },
+    trigger: 'change',
+  },
+];
 
 const executionTypeOptions = ref([
   {
@@ -658,14 +681,14 @@ const executePipeline = async rowData => {
     });
 };
 
-const executeDetail = async (val) => {
-   await executePipeline({ pipeline_id: val })
-   detailExecute.value = true
-}
+const executeDetail = async val => {
+  await executePipeline({ pipeline_id: val });
+  detailExecute.value = true;
+};
 
 const refreshDetail = () => {
-  pipelineDetailRef.value.refresh()
-}
+  pipelineDetailRef.value.refresh();
+};
 
 const addIp = index => {
   const tmp = {
@@ -693,7 +716,7 @@ const closeDrawer = () => {
 };
 
 const confirmClick = async () => {
-    await ruleFormRef.value.validate();
+  await ruleFormRef.value.validate();
 
   let variables = executionParams.value.map(item => {
     return {
@@ -722,10 +745,10 @@ const confirmClick = async () => {
     if (res.code === 200) {
       closeDrawer();
       getPipelineListData();
-      if(detailExecute.value){
-        refreshDetail()
+      if (detailExecute.value) {
+        refreshDetail();
       }
-      detailExecute.value = false
+      detailExecute.value = false;
     } else {
       ElMessage.error(res.msg || '未知错误');
     }
@@ -736,14 +759,13 @@ const cancelClick = () => {
   closeDrawer();
 };
 
+const stopDetail = async detail => {
+  await stopPipeline(detail);
+  refreshDetail();
+};
 
-const stopDetail =  async detail => {
-  await stopPipeline(detail)
-  refreshDetail()
-}
-
-const stopPipeline =  async (row) => {
-  await  postPipelineStop(
+const stopPipeline = async row => {
+  await postPipelineStop(
     {
       params: {
         pipelineId: row.pipeline_id,
@@ -847,6 +869,10 @@ const chosePipelineGroup = data => {
   currentPipelineGroup.value = data;
   pipelineTableLoading.value = true;
   getPipelineListData();
+};
+
+const handleShowPipelineManage = () => {
+  router.push({ name: 'pipelineManage' });
 };
 
 watch(
