@@ -19,6 +19,7 @@ export const searchProject: RequestFunc = (a, s) => apiClient.get(urls.SEARCH_PR
 export const sendUemRecord: RequestFunc = (a, s) => apiClient.post(urls.UEM_RECORD, a, s);
 export const getOpenLibingToken: RequestFunc = (a, s) => apiClient.get(urls.OPENLIBING_TOKEN, a, s);
 export const unbindAccountPlatform: RequestFunc = (a, s) => apiClient.get(urls.UNBIND_ACCOUNT, a, s);
+export const checkGiteeToken: RequestFunc = (a, s) => apiClient.get(urls.CHECK_GITEE_TOKEN, a, s);
 export const getUserEmail: RequestFunc = (a, s) => apiClient.get(urls.USER_EMAIL, a, s);
 export const getEmailCode: RequestFunc = (a, s) => apiClient.post(urls.EMAIL_CODE, a, s);
 export const updateEmail: RequestFunc = (a, s) => apiClient.get(urls.UPDATE_EMAIL, a, s);
@@ -180,4 +181,4 @@ export const queryCrossInfo: RequestFunc = (a, s) => apiClient.post(urls.QUERY_C
 export const updatePr: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PR, a, s);
 export const mergePr: RequestFunc = (a, s) => apiClient.post(urls.MERGE_PR, a, s);
 export const updatePrTestStatus: RequestFunc = (a, s) => apiClient.post(urls.PR_TEST_UPDATE, a, s);
-export const checkGiteeToken: RequestFunc = (a, s) => apiClient.get(urls.CHECK_GITEE_TOKEN, a, s);
+
