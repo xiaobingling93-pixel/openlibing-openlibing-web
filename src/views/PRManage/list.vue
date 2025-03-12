@@ -219,7 +219,7 @@ import {
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
 import {
-  getAccountBindList,
+  checkGiteeToken,
   queryGiteePr,
   queryPlatformOwner,
   queryPrDetail,
@@ -283,7 +283,6 @@ const memberList = ref([])
 const routeType = ref('table')
 const detailRow = ref({})
 const prId = ref()
-const showMemberFilter = ref(false)
 const filterKey = ref()
 const memberPopover = ref()
 
@@ -295,8 +294,10 @@ const filterMemberList = computed(() => {
   }
 })
 
-watch(projectId, async () => {
-  await queryAllData()
+watch(projectId, async (value) => {
+  if(value) {
+    await queryAllData()
+  }
 },{ immediate: true })
 
 async function searchById() {
@@ -494,22 +495,21 @@ function backToList() {
 }
 
 async function checkGiteeLogin() {
-  const res = await getAccountBindList();
-  if (res.data.currentUserInfo[0].accountPlatform !== 'gitee') {
-    return false
-  }
-  return true
+  return await checkGiteeToken();
 }
 
 async function queryAllData() {
-  if(app.projectInfo?.projectId && app.checkGitee() && await checkGiteeLogin()) {
-    await queryOwners()
-    await queryRepoList()
-    searchPr()
-    queryMember()
-  }else {
-    window.location.href = '/gateway/oauth2/authorization/gitee'
+  if(!app.checkGitee()) {
+    return
   }
+  if(!await checkGiteeLogin()) {
+    window.location.href = '/gateway/oauth2/authorization/gitee'
+    return
+  }
+  await queryOwners()
+  await queryRepoList()
+  searchPr()
+  queryMember()
 }
 
 

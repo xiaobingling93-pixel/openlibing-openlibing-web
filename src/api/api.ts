@@ -180,3 +180,4 @@ export const queryCrossInfo: RequestFunc = (a, s) => apiClient.post(urls.QUERY_C
 export const updatePr: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PR, a, s);
 export const mergePr: RequestFunc = (a, s) => apiClient.post(urls.MERGE_PR, a, s);
 export const updatePrTestStatus: RequestFunc = (a, s) => apiClient.post(urls.PR_TEST_UPDATE, a, s);
+export const checkGiteeToken: RequestFunc = (a, s) => apiClient.get(urls.CHECK_GITEE_TOKEN, a, s);

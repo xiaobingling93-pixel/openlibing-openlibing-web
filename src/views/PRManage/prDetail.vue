@@ -183,11 +183,14 @@
               </el-table-column>
               <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
                 <template #default="scope">
+                  <div v-if="scope.row.status === 'start'">
+                    <span>消息已同步发送黄区，任务待创建</span>
+                  </div>
                   <div v-if="scope.row.status === 'success'">
                     <span>任务创建成功，请前往黄区查看</span>
                   </div>
-                  <div v-if="scope.row.status === 'failed'">
-                    <span>{{ `任务创建失败，失败原因:${scope.row.failReason}` }}</span>
+                  <div v-if="scope.row.status === 'failure'">
+                    <span>{{ `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}` }}</span>
                   </div>
                   <div v-if="scope.row.status === 'running'">
                     <span>任务创建中</span>
@@ -237,9 +240,10 @@ const stateMap = {
 }
 
 const collaborationStatus = {
+  'start': '待创建',
   'running': '进行中',
   'success': '成功',
-  'failed': '失败'
+  'failure': '失败'
 }
 
 const app = useAppStore()
@@ -511,7 +515,9 @@ async function updateCrossRegionInfo(type) {
       }
     }
   )
-  queryCrossRegionInfo()
+  setTimeout(() => {
+    queryCrossRegionInfo()
+  }, 2000)
 }
 
 onMounted(async () => {
@@ -667,7 +673,7 @@ onMounted(async () => {
         color: #50d4ab;
       }
 
-      &.failed {
+      &.failure {
         color: #f66f6a;
       }
 
