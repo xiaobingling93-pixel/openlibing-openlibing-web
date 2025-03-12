@@ -228,6 +228,8 @@ import {
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import PrDetail from '@/views/PRManage/prDetail.vue';
+import { ElMessageBox } from 'element-plus';
+import router from '@/router/index.js';
 
 const app = useAppStore();
 const stateMap = {
@@ -503,7 +505,14 @@ async function queryAllData() {
     return
   }
   if(!await checkGiteeLogin()) {
-    window.location.href = `/gateway/platform/account/bind/gitee?redirect=${window.location.href}`
+    await ElMessageBox.alert('该功能需要前往gitee授权，是否前往？', '通知', {
+      confirmButtonText: '确认',
+      callback: action => {
+        if (action === 'confirm') {
+          window.location.href = `/gateway/platform/account/bind/gitee?redirect=${window.location.href}`
+        }
+      }
+    });
     return
   }
   await queryOwners()
