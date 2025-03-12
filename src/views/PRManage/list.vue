@@ -503,7 +503,7 @@ async function queryAllData() {
     return
   }
   if(!await checkGiteeLogin()) {
-    window.location.href = '/gateway/oauth2/authorization/gitee'
+    window.location.href = '/gateway/platform/account/bind/gitee'
     return
   }
   await queryOwners()
