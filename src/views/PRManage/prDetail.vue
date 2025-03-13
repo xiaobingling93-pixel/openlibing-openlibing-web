@@ -17,6 +17,7 @@
           <img :src="pullRequest" alt=""/>
           <span>{{ stateMap[detail.state] }}</span>
         </div>
+        <el-alert v-if="!detail.mergeable" effect="dark" type="error" class="blank-alert ml-10" title="存在冲突" :closable="false"/>
         <div class="branch dis-flex">
           <el-tag type="info" :closable="false">
             <div class="dis-flex">
@@ -33,9 +34,9 @@
           </el-tag>
         </div>
         <div class="dis-flex">
-          <el-alert :type="getMergeStatus().status" show-icon class="blank-alert ml-10" :closable="false">
+          <el-alert :type="getMergeStatus().status" show-icon class="blank-alert ml-10" effect="dark" :closable="false">
             <template #title>
-              <div style="background: white;padding: 0 5px;">
+              <div class="blank-text">
                 {{ getMergeStatus().text }}
               </div>
             </template>
@@ -44,6 +45,7 @@
             不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
           </div>
         </div>
+        <a class="ml-10 to-gitee" @click="goToNotice(detail.html_url)">前往Gitee</a>
       </div>
       <div class="creator dis-flex">
         <div class="tag" :style="{'background-color': getRandomColor(detail?.user?.name)}">
@@ -73,9 +75,9 @@
         <detail-table>
           <template #header>
             <span class="ml-10">此 Pull Request 需要通过一些审核项</span>
-            <el-alert :type="getAuditStatus().status" show-icon class="blank-alert ml-10" :closable="false">
+            <el-alert :type="getAuditStatus().status" show-icon class="blank-alert ml-10" effect="dark" :closable="false">
               <template #title>
-                <div style="background: white;padding: 0 5px;">
+                <div class="blank-text">
                   {{ getAuditStatus().msg }}
                 </div>
               </template>
@@ -135,9 +137,9 @@
         <detail-table class="mt-10">
           <template #header>
             <span class="ml-10">流水线门禁信息</span>
-            <el-alert :type="getBuildState().status" show-icon class="blank-alert ml-10" :closable="false">
+            <el-alert :type="getBuildState().status" show-icon class="blank-alert ml-10" effect="dark" :closable="false">
               <template #title>
-                <div style="background: white;padding: 0 5px;">
+                <div class="blank-text">
                   {{ getBuildState().text }}
                 </div>
               </template>
@@ -181,11 +183,14 @@
               </el-table-column>
               <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
                 <template #default="scope">
+                  <div v-if="scope.row.status === 'start'">
+                    <span>消息已同步发送黄区，任务待创建</span>
+                  </div>
                   <div v-if="scope.row.status === 'success'">
                     <span>任务创建成功，请前往黄区查看</span>
                   </div>
-                  <div v-if="scope.row.status === 'failed'">
-                    <span>{{ `任务创建失败，失败原因:${scope.row.failReason}` }}</span>
+                  <div v-if="scope.row.status === 'failure'">
+                    <span>{{ `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}` }}</span>
                   </div>
                   <div v-if="scope.row.status === 'running'">
                     <span>任务创建中</span>
@@ -235,9 +240,10 @@ const stateMap = {
 }
 
 const collaborationStatus = {
+  'start': '待创建',
   'running': '进行中',
   'success': '成功',
-  'failed': '失败'
+  'failure': '失败'
 }
 
 const app = useAppStore()
@@ -361,6 +367,11 @@ function getMergeStatus() {
     result.failedReason += auditResult.status === 'error' ? auditResult.msg : ''
     result.failedReason += buildResult.status === 'error' ? buildResult.failedReason : ''
   }
+  if(!detail.value.mergeable) {
+    result.status = 'error'
+    result.text = 'PR状态不满足合入要求'
+    result.failedReason += (result.failedReason ? '，' : '') + '代码存在冲突。'
+  }
   return result
 }
 
@@ -410,7 +421,8 @@ async function merge() {
       data: {
         owner: detailRow.value.owner,
         repo: detailRow.value.repo,
-        brName: detail.value.base.ref
+        brName: detail.value.base.ref,
+        title: detail.value.title
       }
     },
     {
@@ -503,7 +515,9 @@ async function updateCrossRegionInfo(type) {
       }
     }
   )
-  queryCrossRegionInfo()
+  setTimeout(() => {
+    queryCrossRegionInfo()
+  }, 2000)
 }
 
 onMounted(async () => {
@@ -529,6 +543,13 @@ onMounted(async () => {
   padding: 10px;
   background-color: white;
   height: 100%;
+  a {
+    color: #5e7ce0;
+    &:hover {
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  }
   .center-content {
     margin-left: 14%;
     margin-right: 14%;
@@ -556,7 +577,7 @@ onMounted(async () => {
       background-color: #8c92a4;
     }
     &.closed {
-      background-color: #f14333;
+      background-color: #f56c6c;
     }
     img {
       width: 15px;
@@ -579,6 +600,9 @@ onMounted(async () => {
       margin-right: 5px;
       font-size: 16px;
     }
+  }
+  .to-gitee {
+    margin-left: auto;
   }
   .pr-editor {
     margin-top: 10px;
@@ -644,19 +668,12 @@ onMounted(async () => {
       vertical-align: middle;
       font-size: 16px;
     }
-    a {
-      color: #5e7ce0;
-      &:hover {
-        cursor: pointer;
-        text-decoration: underline;
-      }
-    }
     .cross-state {
       &.success {
         color: #50d4ab;
       }
 
-      &.failed {
+      &.failure {
         color: #f66f6a;
       }
 
@@ -679,9 +696,16 @@ onMounted(async () => {
   }
   .blank-alert {
     width: auto;
-    height: 25px;
+    height: 26px;
     border-radius: 5px;
     padding: 8px 5px 8px 8px;
+    :deep(.el-alert__title) {
+      .blank-text {
+        color: #909399;
+        background: white;
+        padding: 0 5px;
+      }
+    }
   }
   .build-status {
     &.success {
