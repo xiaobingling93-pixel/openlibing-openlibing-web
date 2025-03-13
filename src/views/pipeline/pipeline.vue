@@ -45,9 +45,16 @@
           >
             白名单管理
           </el-button>
+          <div class="ml-10 flex-center">
+            <label>标题检索:</label>
+            <el-input style="width: 300px" class="ml-10" v-model="queryParam.name"
+                      :prefix-icon="Search" @change="query"
+                      placeholder="请输入流水线名称" clearable></el-input>
+          </div>
         </div>
         <el-table
           ref="pipelineTableRef"
+          class="pipelineTable"
           :data="pipelineTableData"
           stripe
           style="width: 100%"
@@ -60,6 +67,7 @@
             borderColor: '#DFE1E6',
           }"
           max-height="calc(100vh - 200px)"
+          @filter-change="filterChange"
         >
           <template #empty>
             <Empty />
@@ -67,9 +75,11 @@
 
           <el-table-column
             v-for="columnItem in pipelineTableColumn"
+            :column-key="columnItem.prop"
             :label="columnItem.label"
             :prop="columnItem.prop"
             :min-width="columnItem.width"
+            :filters="columnItem.filters"
           >
             <template #default="{ row }">
               <div
@@ -354,6 +364,7 @@ import {
   CirclePlus,
   Remove,
   Pointer,
+  Search
 } from '@element-plus/icons-vue';
 import {
   getPipelineList,
@@ -412,6 +423,36 @@ const pipelineTableColumn = ref([
     label: '名称',
     prop: 'name',
     width: '350px',
+    filters: [
+      {
+        text: '已完成',
+        value: 'COMPLETED'
+      },
+      {
+        text: '进行中',
+        value: 'RUNNING'
+      },
+      {
+        text: '失败',
+        value: 'FAILED'
+      },
+      {
+        text: '已停止',
+        value: 'CANCELED'
+      },
+      {
+        text: '暂停',
+        value: 'PAUSED'
+      },
+      {
+        text: '挂起',
+        value: 'SUSPEND'
+      },
+      {
+        text: '忽略',
+        value: 'IGNORED'
+      },
+    ]
   },
   {
     label: '最近一次执行',
@@ -441,11 +482,27 @@ const currentPipelineGroup = ref({
   name: '全部分组',
   children: [],
 });
+const queryParam = reactive({
+  name: '',
+  status: []
+})
+
+function query() {
+  pagination.value.pageNum = 1;
+  pagination.value.pageSize = 10;
+  getPipelineListData();
+}
+
+function filterChange(filters) {
+  queryParam.status = filters.name
+  query()
+}
 
 const getPipelineListData = () => {
   getPipelineList(
     {
       data: {
+        ...queryParam,
         offset: (pagination.value.pageNum - 1) * pagination.value.pageSize,
         limit: pagination.value.pageSize,
         byGroup: byGroup.value,
@@ -840,6 +897,9 @@ onMounted(() => {});
 .mr-5 {
   margin-right: 5px;
 }
+.ml-10 {
+  margin-left: 10px;
+}
 .ellipsis {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -932,7 +992,6 @@ onMounted(() => {});
     .toolbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       margin-bottom: 10px;
 
       .pipeline-group-header {
@@ -974,6 +1033,11 @@ onMounted(() => {});
           line-height: 22px;
           max-width: 240px;
         }
+      }
+    }
+    :deep(.pipelineTable) {
+      .el-table__column-filter-trigger {
+        margin-left: 10px;
       }
     }
   }
