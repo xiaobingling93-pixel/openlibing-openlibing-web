@@ -332,6 +332,7 @@ function searchPr() {
     ...formData,
     ...pageInfo,
   };
+  prId.value = ''
   queryGiteePr(
     {
       data: { ...param },
