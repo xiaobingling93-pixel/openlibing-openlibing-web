@@ -38,19 +38,20 @@
               </div>
             </div>
           </div>
-          <el-button
-            v-if="canHandle('pipeline_whitelist')"
-            type="primary"
-            @click="handleShowPipelineManage"
-          >
-            白名单管理
-          </el-button>
           <div class="ml-10 flex-center">
             <label>标题检索:</label>
             <el-input style="width: 300px" class="ml-10" v-model="queryParam.name"
                       :prefix-icon="Search" @change="query"
                       placeholder="请输入流水线名称" clearable></el-input>
           </div>
+          <el-button
+            v-if="canHandle('pipeline_whitelist')"
+            type="primary"
+            class="manage-btn"
+            @click="handleShowPipelineManage"
+          >
+            白名单管理
+          </el-button>
         </div>
         <el-table
           ref="pipelineTableRef"
@@ -1033,6 +1034,9 @@ onMounted(() => {});
           line-height: 22px;
           max-width: 240px;
         }
+      }
+      .manage-btn {
+        margin-left: auto;
       }
     }
     :deep(.pipelineTable) {
