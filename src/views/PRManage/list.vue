@@ -456,7 +456,7 @@ async function queryRepoList() {
     const { code, data, msg } = res
     if(code === 200) {
       repoList.value = data.list
-      formData.repo = data.list?.[0].repoName
+      formData.repo = data.list?.[0]?.repoName
     }
   })
 }
