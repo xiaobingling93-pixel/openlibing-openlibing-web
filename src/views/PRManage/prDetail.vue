@@ -45,7 +45,7 @@
             不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
           </div>
         </div>
-        <a class="ml-10 to-gitee" @click="goToNotice(detail.html_url)">前往Gitee</a>
+        <el-button class="ml-10 to-gitee" type="primary" @click="goToNotice(detail.html_url)">前往Gitee</el-button>
       </div>
       <div class="creator dis-flex">
         <div class="tag" :style="{'background-color': getRandomColor(detail?.user?.name)}">
