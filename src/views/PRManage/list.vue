@@ -51,10 +51,10 @@
             <template #header>
               <div class="dis-flex">
                 <span>PR链接</span>
-                <el-tooltip effect="light" trigger="click" placement="bottom">
+                <el-tooltip effect="light" trigger="click" placement="right">
                   <template #content>
                     <el-input v-model="prId" style="width: 130px" size="small"
-                              placeholder="输入PR ID进行检索" @change="searchById"/>
+                              placeholder="输入PR ID进行检索" @change="searchById" clearable/>
                   </template>
                   <el-icon class="ml-10 cu-pointer"><search /></el-icon>
                 </el-tooltip>
@@ -64,23 +64,7 @@
               <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
             </template>
           </el-table-column>
-          <el-table-column label="创建人" column-key="author" width="180px">
-            <template #header>
-              <div class="dis-flex" :class="{ 'hasFilter': !!formData.author }">
-                <span>创建人</span>
-                <el-popover ref="memberPopover" placement="bottom" trigger="click">
-                  <template #reference>
-                    <el-icon class="ml-10"><Filter /></el-icon>
-                  </template>
-                  <el-input v-model="filterKey" size="small" placeholder="请输入内容"/>
-                  <div class="custom-filter">
-                    <div v-for="member in filterMemberList" :key="member.value" class="custom-member"
-                         :class="{ 'checked': formData.author === member.value }" :title="member.text"
-                         @click="filterCreator(member)">{{ member.text }}</div>
-                  </div>
-                </el-popover>
-              </div>
-            </template>
+          <el-table-column label="创建人" width="180px">
             <template #default="scope">
               <span>{{ scope.row?.user?.name }}</span>
             </template>
@@ -214,7 +198,6 @@ import {
   Refresh,
   CircleCheck,
   PieChart,
-  Filter
 } from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
@@ -224,7 +207,6 @@ import {
   queryPlatformOwner,
   queryPrDetail,
   queryRepo,
-  queryRepoMember,
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import PrDetail from '@/views/PRManage/prDetail.vue';
@@ -280,20 +262,9 @@ const pageInfo = reactive({
 })
 const ownerList = ref([])
 const repoList = ref([])
-const memberList = ref([])
 const routeType = ref('table')
 const detailRow = ref({})
 const prId = ref()
-const filterKey = ref()
-const memberPopover = ref()
-
-const filterMemberList = computed(() => {
-  if(filterKey.value) {
-    return memberList.value.filter(item => item.value.includes(filterKey.value))
-  }else {
-    return memberList.value
-  }
-})
 
 watch(projectId, async (value) => {
   if(value) {
@@ -360,14 +331,6 @@ function handleCurrentChange(val) {
   searchPr()
 }
 
-function filterCreator(member) {
-  formData.author = member.value === formData.author ? '' : member.value
-  pageInfo.per_page = 10
-  pageInfo.page = 1
-  memberPopover.value.hide()
-  searchPr()
-}
-
 function getNameTag(name) {
   return name.charAt(0).toUpperCase()
 }
@@ -405,12 +368,10 @@ function getBuildStatus(row) {
 
 async function changeOwner() {
   await queryRepoList()
-  queryMember()
   changeState()
 }
 
 function changeRepo() {
-  queryMember()
   changeState()
 }
 
@@ -462,31 +423,6 @@ async function queryRepoList() {
   })
 }
 
-function queryMember() {
-  if(!formData.repo || !formData.owner) {
-    memberList.value = []
-    return
-  }
-  queryRepoMember({
-    params: {
-      projectId: app.projectInfo?.projectId,
-      repoName: formData.repo,
-      owner: formData.owner,
-    }
-  }).then(res => {
-    const { code, data, msg } = res
-    if(code === 200){
-      memberList.value = data?.map(item => {
-        return {
-          text: item.name,
-          value: item.name
-        }
-      })
-      formData.author = ''
-    }
-  })
-}
-
 function toDetail(row) {
   detailRow.value = {
     ...formData,
@@ -522,7 +458,6 @@ async function queryAllData() {
   await queryOwners()
   await queryRepoList()
   searchPr()
-  queryMember()
 }
 
 
