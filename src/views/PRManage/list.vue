@@ -462,6 +462,10 @@ async function queryRepoList() {
 }
 
 function queryMember() {
+  if(!formData.repo || !formData.owner) {
+    memberList.value = []
+    return
+  }
   queryRepoMember({
     params: {
       projectId: app.projectInfo?.projectId,
