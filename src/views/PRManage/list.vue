@@ -229,7 +229,6 @@ import {
 import { goToNotice } from '@/utils/until.js';
 import PrDetail from '@/views/PRManage/prDetail.vue';
 import { ElMessageBox } from 'element-plus';
-import router from '@/router/index.js';
 
 const app = useAppStore();
 const stateMap = {
