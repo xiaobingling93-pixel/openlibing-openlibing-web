@@ -23,7 +23,11 @@
               <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover" :disabled="formData.state === 'open'">
                 <el-input v-model="formData.search" :disabled="formData.state !== 'open'"
                           placeholder="搜索 pull request" style="width: 300px" clearable
-                          :suffix-icon="Search" @keyup.enter="handleSizeChange(10)" @clear="handleSizeChange(10)"></el-input>
+                          @keyup.enter="handleSizeChange(10)" @clear="handleSizeChange(10)">
+                  <template #suffix>
+                    <el-icon class="cu-pointer" @click="handleSizeChange(10)"><Search /></el-icon>
+                  </template>
+                </el-input>
               </el-tooltip>
             </el-form-item>
           </el-form>
@@ -33,8 +37,8 @@
         </div>
       </div>
       <div class="result-table">
-        <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 240px)"
-                  header-cell-class-name="center-cell" fit stripe @filter-change="filterCreator">
+        <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 200px)"
+                  header-cell-class-name="center-cell" fit stripe>
           <template #empty>
             <Empty />
           </template>
@@ -44,11 +48,39 @@
             </template>
           </el-table-column>
           <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
+            <template #header>
+              <div class="dis-flex">
+                <span>PR链接</span>
+                <el-tooltip effect="light" trigger="click" placement="bottom">
+                  <template #content>
+                    <el-input v-model="prId" style="width: 130px" size="small"
+                              placeholder="输入PR ID进行检索" @change="searchById" @keyup.enter="searchById"/>
+                  </template>
+                  <el-icon class="ml-10 cu-pointer"><search /></el-icon>
+                </el-tooltip>
+              </div>
+            </template>
             <template #default="scope">
               <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
             </template>
           </el-table-column>
-          <el-table-column label="创建人" column-key="author" width="180px" :filters="memberList" :filter-multiple="false">
+          <el-table-column label="创建人" column-key="author" width="180px">
+            <template #header>
+              <div class="dis-flex" :class="{ 'hasFilter': !!formData.author }">
+                <span>创建人</span>
+                <el-popover ref="memberPopover" placement="bottom" trigger="click">
+                  <template #reference>
+                    <el-icon class="ml-10"><Filter /></el-icon>
+                  </template>
+                  <el-input v-model="filterKey" size="small" placeholder="请输入内容"/>
+                  <div class="custom-filter">
+                    <div v-for="member in filterMemberList" :key="member.value" class="custom-member"
+                         :class="{ 'checked': formData.author === member.value }" :title="member.text"
+                         @click="filterCreator(member)">{{ member.text }}</div>
+                  </div>
+                </el-popover>
+              </div>
+            </template>
             <template #default="scope">
               <span>{{ scope.row?.user?.name }}</span>
             </template>
@@ -159,6 +191,7 @@
                        layout="sizes, prev, next, slot" :total="total" @size-change="handleSizeChange"
                        @current-change="handleCurrentChange">
           <template #default>
+            <a @click="handleSizeChange(pageInfo.per_page)" class="ml-10">返回首页</a>
             <span style="margin-left: 10px; margin-right: 20px">页码</span>
             <el-input disabled v-model="pageInfo.page" style="width: 50px"></el-input>
           </template>
@@ -173,14 +206,30 @@
 
 <script setup>
 
-import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { CircleCheckFilled, Search, WarnTriangleFilled, Refresh, CircleCheck, PieChart } from '@element-plus/icons-vue';
+import { computed, reactive, ref, watch } from 'vue';
+import {
+  CircleCheckFilled,
+  Search,
+  WarnTriangleFilled,
+  Refresh,
+  CircleCheck,
+  PieChart,
+  Filter
+} from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
-import { getAccountBindList, queryGiteePr, queryPlatformOwner, queryRepo, queryRepoMember } from '@/api/api';
+import {
+  checkGiteeToken,
+  queryGiteePr,
+  queryPlatformOwner,
+  queryPrDetail,
+  queryRepo,
+  queryRepoMember,
+} from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import PrDetail from '@/views/PRManage/prDetail.vue';
 import { ElMessageBox } from 'element-plus';
+import router from '@/router/index.js';
 
 const app = useAppStore();
 const stateMap = {
@@ -235,10 +284,49 @@ const repoList = ref([])
 const memberList = ref([])
 const routeType = ref('table')
 const detailRow = ref({})
+const prId = ref()
+const filterKey = ref()
+const memberPopover = ref()
 
-watch(projectId, async () => {
-  await queryAllData()
+const filterMemberList = computed(() => {
+  if(filterKey.value) {
+    return memberList.value.filter(item => item.value.includes(filterKey.value))
+  }else {
+    return memberList.value
+  }
+})
+
+watch(projectId, async (value) => {
+  if(value) {
+    await queryAllData()
+  }
 },{ immediate: true })
+
+async function searchById() {
+  if(!prId.value) {
+    await searchPr()
+    return
+  }
+  await queryPrDetail(
+    {
+      data: {
+        owner: formData.owner,
+        repo: formData.repo,
+      }
+    },
+    {
+      restfulParams: {
+        projectId: projectId.value,
+        number: prId.value
+      },
+    }
+  ).then(res => {
+    const { code, data, msg } = res
+    if (code === 200) {
+      tableData.value = [{...data}]
+    }
+  })
+}
 
 function searchPr() {
   const param = {
@@ -272,10 +360,11 @@ function handleCurrentChange(val) {
   searchPr()
 }
 
-function filterCreator(column) {
-  formData.author = column.author[0]
+function filterCreator(member) {
+  formData.author = member.value === formData.author ? '' : member.value
   pageInfo.per_page = 10
   pageInfo.page = 1
+  memberPopover.value.hide()
   searchPr()
 }
 
@@ -389,6 +478,7 @@ function queryMember() {
           value: item.name
         }
       })
+      formData.author = ''
     }
   })
 }
@@ -407,22 +497,28 @@ function backToList() {
 }
 
 async function checkGiteeLogin() {
-  const res = await getAccountBindList();
-  if (res.data.currentUserInfo[0].accountPlatform !== 'gitee') {
-    await ElMessageBox.alert('该功能目前仅支持Gitee账号登陆使用？')
-    return false
-  }
-  return true
+  return await checkGiteeToken();
 }
 
 async function queryAllData() {
-  const checkGiteeLoginsStatus = await checkGiteeLogin()
-  if(app.projectInfo?.projectId && checkGiteeLoginsStatus) {
-    await queryOwners()
-    await queryRepoList()
-    searchPr()
-    queryMember()
+  if(!app.checkGitee()) {
+    return
   }
+  if(!await checkGiteeLogin()) {
+    await ElMessageBox.alert('该功能需要前往gitee授权，是否前往？', '通知', {
+      confirmButtonText: '确认',
+      callback: action => {
+        if (action === 'confirm') {
+          window.location.href = `/gateway/platform/account/bind/gitee?redirect=${window.location.href}`
+        }
+      }
+    });
+    return
+  }
+  await queryOwners()
+  await queryRepoList()
+  searchPr()
+  queryMember()
 }
 
 
@@ -432,12 +528,16 @@ async function queryAllData() {
 .dis-flex {
   display: flex;
   justify-content: space-evenly;
+  align-items: center;
 }
 .ml-5 {
   margin-left: 5px;
 }
 .ml-10 {
   margin-left: 10px;
+}
+.cu-pointer {
+  cursor: pointer;
 }
 .pr-manage-container {
   padding: 10px;
@@ -531,6 +631,9 @@ async function queryAllData() {
         color: #f14333;
       }
     }
+    .hasFilter {
+      color: #5e7ce0;
+    }
     a {
       color: #5e7ce0;
       &:hover {
@@ -566,6 +669,26 @@ async function queryAllData() {
       text-decoration: underline;
     }
   }
-
 }
+.custom-filter {
+  margin-top: 10px;
+  max-height: 250px;
+  overflow: auto;
+  .custom-member {
+    padding: 5px 5px;
+    max-width: 130px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    &:hover {
+      color: #000000d9;
+      background-color: #fe73000d;
+    }
+    &.checked {
+      color: #000000d9;
+      background-color: #fe73000d;
+    }
+  }
+}
+
 </style>
