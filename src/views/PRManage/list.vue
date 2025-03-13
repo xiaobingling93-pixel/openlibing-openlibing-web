@@ -23,7 +23,7 @@
               <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover" :disabled="formData.state === 'open'">
                 <el-input v-model="formData.search" :disabled="formData.state !== 'open'"
                           placeholder="搜索 pull request" style="width: 300px" clearable
-                          @keyup.enter="handleSizeChange(10)" @clear="handleSizeChange(10)">
+                          @change="handleSizeChange(10)" @clear="handleSizeChange(10)">
                   <template #suffix>
                     <el-icon class="cu-pointer" @click="handleSizeChange(10)"><Search /></el-icon>
                   </template>
@@ -54,7 +54,7 @@
                 <el-tooltip effect="light" trigger="click" placement="bottom">
                   <template #content>
                     <el-input v-model="prId" style="width: 130px" size="small"
-                              placeholder="输入PR ID进行检索" @change="searchById" @keyup.enter="searchById"/>
+                              placeholder="输入PR ID进行检索" @change="searchById"/>
                   </template>
                   <el-icon class="ml-10 cu-pointer"><search /></el-icon>
                 </el-tooltip>
@@ -191,7 +191,7 @@
                        layout="sizes, prev, next, slot" :total="total" @size-change="handleSizeChange"
                        @current-change="handleCurrentChange">
           <template #default>
-            <a @click="handleSizeChange(pageInfo.per_page)" class="ml-10">返回首页</a>
+            <a @click="handleSizeChange(pageInfo.per_page)" class="ml-10">首页</a>
             <span style="margin-left: 10px; margin-right: 20px">页码</span>
             <el-input disabled v-model="pageInfo.page" style="width: 50px"></el-input>
           </template>
@@ -322,7 +322,7 @@ async function searchById() {
   ).then(res => {
     const { code, data, msg } = res
     if (code === 200) {
-      tableData.value = [{...data}]
+      tableData.value = data ? [{...data}] : []
     }
   })
 }
