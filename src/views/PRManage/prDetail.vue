@@ -383,7 +383,7 @@ function getBtnStatus(row) {
   }
   const acceptStatus = getAcceptStatus(row)
   const personAccept = members.find(item => item.name === detail.value.giteeAccount)
-  if(!personAccept) {
+  if(!personAccept || acceptStatus) {
     return result
   }else {
     result.status = !acceptStatus && !personAccept.accept
