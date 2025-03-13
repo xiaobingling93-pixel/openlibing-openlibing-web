@@ -229,7 +229,6 @@ import {
 import { goToNotice } from '@/utils/until.js';
 import PrDetail from '@/views/PRManage/prDetail.vue';
 import { ElMessageBox } from 'element-plus';
-import router from '@/router/index.js';
 
 const app = useAppStore();
 const stateMap = {
@@ -457,7 +456,7 @@ async function queryRepoList() {
     const { code, data, msg } = res
     if(code === 200) {
       repoList.value = data.list
-      formData.repo = data.list?.[0].repoName
+      formData.repo = data.list?.[0]?.repoName
     }
   })
 }
