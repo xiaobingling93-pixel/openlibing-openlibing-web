@@ -282,7 +282,7 @@ const auditData = computed(() => {
 const collaborationData = ref([
   {
     type: 'compile',
-    btnName: '同步黄区PR',
+    btnName: '同步黄区MR',
     taskUrl: '',
     status: '',
     failReason: '',
@@ -515,6 +515,7 @@ async function updateCrossRegionInfo(type) {
       }
     }
   )
+  ElMessage.success('同步黄区MR任务触发成功')
   setTimeout(() => {
     queryCrossRegionInfo()
   }, 2000)
