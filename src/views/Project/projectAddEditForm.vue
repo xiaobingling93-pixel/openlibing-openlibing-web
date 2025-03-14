@@ -421,7 +421,7 @@ onMounted(() => {
       ...formData.value,
       ...editFormData.value,
       ...editFormData.value?.hwProjectEntity,
-      ...editFormData.value?.projectCommonAccountInfoDTO,
+      ...editFormData.value?.projectCommonAccountInfoEntity,
     };
   }
 });
