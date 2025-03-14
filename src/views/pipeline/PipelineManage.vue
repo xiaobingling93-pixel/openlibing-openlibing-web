@@ -1,27 +1,9 @@
 <template>
   <div class="pipeline-container">
-    <div class="top">
-      <h3>流水线</h3>
+    <div class="top back-icon pointer" @click="returnPipeline">
+      <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
     </div>
-    <div style="margin-bottom: 10px">
-      <el-form :model="form" label-width="auto" inline>
-        <el-form-item label="项目">
-          <el-select
-            v-model="form.projectId"
-            placeholder="请选择项目"
-            filterable
-            @change="getPipelineWhiteData"
-          >
-            <el-option
-              v-for="(item, index) in projectOptions"
-              :label="item.projectName"
-              :value="item.projectId"
-            />
-          </el-select>
-        </el-form-item>
-      </el-form>
-    </div>
-    <el-table :data="tableData" stripe max-height="calc(100vh - 280px)" style="width: 100%">
+    <el-table :data="tableData" stripe max-height="calc(100vh - 220px)" style="width: 100%">
       <template #empty>
         <Empty />
       </template>
@@ -36,12 +18,15 @@
           <div>{{ scope.row.updateTime || '--' }}</div>
         </template>
       </el-table-column>
-      <el-table-column label="状态">
+      <el-table-column label="流水线白名单">
         <template #default="scope">
           <el-switch
             v-model="scope.row.status"
             :active-value="1"
             :inactive-value="0"
+            inline-prompt
+            active-text="开启"
+            inactive-text="关闭"
             @change="changeStatus($event, scope.row)"
           />
         </template>
@@ -62,33 +47,23 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
-import {
-  getHwProjectAxios,
-  getPipelineWhitelistAxios,
-  postPipelineWhitelistStatusAxios,
-} from '@/api/api';
+import { ref, onMounted, onUnmounted, watch, nextTick, reactive, computed } from 'vue';
+import { getPipelineWhitelistAxios, postPipelineWhitelistStatusAxios } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import Empty from '@/majun/src/components/Empty.vue';
+import { Back } from '@element-plus/icons-vue';
+import { useAppStore } from '@/stores/app';
+import { useRoute, useRouter } from 'vue-router';
 
+const router = useRouter();
+const route = useRoute();
+const app = useAppStore();
 const tableData = ref([]);
 const currentPage = ref(1);
 const pageSize = ref(10);
 const total = ref(0);
-const form = ref({
-  projectId: '',
-});
-const projectOptions = ref([]);
 
-onMounted(() => {
-  getHwProject();
-});
-
-const getHwProject = () => {
-  getHwProjectAxios().then(res => {
-    projectOptions.value = res.data || [];
-  });
-};
+onMounted(() => {});
 
 const getPipelineWhiteData = reset => {
   if (reset) {
@@ -104,7 +79,7 @@ const getPipelineWhiteData = reset => {
     },
     {
       restfulParams: {
-        projectId: form.value.projectId,
+        projectId: app.projectInfo?.projectId,
       },
     },
   )
@@ -128,7 +103,7 @@ const changeStatus = (status, row) => {
     },
     {
       restfulParams: {
-        projectId: form.value.projectId,
+        projectId: app.projectInfo?.projectId,
       },
     },
   )
@@ -152,6 +127,22 @@ const handleCurrentChange = val => {
   currentPage.value = val;
   getPipelineWhiteData();
 };
+
+const returnPipeline = () => {
+  router.push({ name: 'pipeline' });
+};
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      getPipelineWhiteData(true);
+    }
+  },
+  {
+    immediate: true,
+  },
+);
 </script>
 
 <style lang="less" scoped>
@@ -161,9 +152,24 @@ const handleCurrentChange = val => {
   height: 100%;
   .top {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     margin-bottom: 16px;
   }
+
+  .back-icon {
+    margin: 0 0 20px 15px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+}
+
+.pointer {
+  cursor: pointer;
 }
 </style>
