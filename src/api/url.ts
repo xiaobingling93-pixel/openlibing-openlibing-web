@@ -13,6 +13,7 @@ export const OPENLIBING_TOKEN = GATEWAY + '/query/valid/token';
 export const LOGOUT = GATEWAY + '/logout';
 export const BIND_ACCOUNT = GATEWAY + '/platform/query/already/bind/accounts';
 export const UEM_RECORD = GATEWAY + '/pv-record/record';
+export const CHECK_GITEE_TOKEN = GATEWAY + '/oauth2/authorization/callback/checkGiteeAccessToken';
 
 export const SCAN_QUERY = SCA + '/open/person/scan/query';
 export const SCAN_ISSUE = SCA + '/open/person/scanonlytry/query';
@@ -199,3 +200,4 @@ export const GET_HW_PROJECT = FRAME_WORK + '/project/get-hw-project';
 export const ADD_EVALUATION = FRAME_WORK + '/evaluation/addevaluation';
 export const QUERY_PLATFORM_OWNER = FRAME_WORK + '/project-repo/query-platform-owner';
 export const QUERY_REPO_MEMBER = FRAME_WORK + '/project-repo/query-member';
+export const EXPORT_USER_INFO = FRAME_WORK + '/privacy/profile/export';

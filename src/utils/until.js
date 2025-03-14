@@ -163,7 +163,7 @@ export function goToNotice(url) {
   if (!isExternalLink(url)) {
     safeOpen(resultUrl.href)
   } else {
-    safeOpen(url)
+    safeOpen(url,'_self')
   }
 }
 
