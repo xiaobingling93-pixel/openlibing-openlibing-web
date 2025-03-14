@@ -13,6 +13,7 @@ export const OPENLIBING_TOKEN = GATEWAY + '/query/valid/token';
 export const LOGOUT = GATEWAY + '/logout';
 export const BIND_ACCOUNT = GATEWAY + '/platform/query/already/bind/accounts';
 export const UEM_RECORD = GATEWAY + '/pv-record/record';
+export const CHECK_GITEE_TOKEN = GATEWAY + '/oauth2/authorization/callback/checkGiteeAccessToken';
 
 export const SCAN_QUERY = SCA + '/open/person/scan/query';
 export const SCAN_ISSUE = SCA + '/open/person/scanonlytry/query';
