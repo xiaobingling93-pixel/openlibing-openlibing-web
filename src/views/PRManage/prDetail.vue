@@ -45,7 +45,7 @@
             不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
           </div>
         </div>
-        <a class="ml-10 to-gitee" @click="goToNotice(detail.html_url)">前往Gitee</a>
+        <el-button class="ml-10 to-gitee" type="primary" @click="goToNotice(detail.html_url)">前往Gitee</el-button>
       </div>
       <div class="creator dis-flex">
         <div class="tag" :style="{'background-color': getRandomColor(detail?.user?.name)}">
@@ -282,7 +282,7 @@ const auditData = computed(() => {
 const collaborationData = ref([
   {
     type: 'compile',
-    btnName: '同步黄区PR',
+    btnName: '同步黄区MR',
     taskUrl: '',
     status: '',
     failReason: '',
@@ -383,7 +383,7 @@ function getBtnStatus(row) {
   }
   const acceptStatus = getAcceptStatus(row)
   const personAccept = members.find(item => item.name === detail.value.giteeAccount)
-  if(!personAccept) {
+  if(!personAccept || acceptStatus) {
     return result
   }else {
     result.status = !acceptStatus && !personAccept.accept
@@ -515,6 +515,7 @@ async function updateCrossRegionInfo(type) {
       }
     }
   )
+  ElMessage.success('同步黄区MR任务触发成功')
   setTimeout(() => {
     queryCrossRegionInfo()
   }, 2000)
