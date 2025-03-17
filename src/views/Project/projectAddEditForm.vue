@@ -89,7 +89,7 @@
         <el-form-item label="租户名称" :required="type === 'create'" prop="accountName">
           <el-input v-model="formData.accountName" placeholder="请输入华为云租户名称"></el-input>
         </el-form-item>
-        <el-form-item label="IAM用户名" :required="type === 'create'" prop="userName">
+        <el-form-item label="IAM用户名" prop="userName">
           <el-input v-model="formData.userName" placeholder="请输入华为云IAM用户名"></el-input>
         </el-form-item>
         <el-form-item label="项目区域" :required="type === 'create'" prop="region">
@@ -188,7 +188,6 @@ const formRules = ref( {
   ak: [{ required: true, message: '请输入华为云项目AK', trigger: 'blur' }],
   sk: [{ required: true, message: '请输入华为云项目SK', trigger: 'blur' }],
   accountName: [{ required: true, message: '请输入华为云租户名称', trigger: 'blur' }],
-  userName: [{ required: true, message: '请输入华为云IAM用户名', trigger: 'blur' }],
   region: [{ required: true, message: '请选择项目区域', trigger: 'select' }],
   giteeLogin: [{ required: true, message: '请输入Gitee登录Login', trigger: 'blur' }],
   giteeToken: [{ required: true, message: '请输入Gitee令牌Token', trigger: 'blur' }],
