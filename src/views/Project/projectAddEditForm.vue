@@ -6,6 +6,7 @@
       :model="formData"
       label-width="160"
       :before-close="resetFormData"
+      class="project-form"
     >
       <el-form-item label="项目名称" required prop="projectName">
         <el-input
@@ -88,7 +89,7 @@
         <el-form-item label="租户名称" :required="type === 'create'" prop="accountName">
           <el-input v-model="formData.accountName" placeholder="请输入华为云租户名称"></el-input>
         </el-form-item>
-        <el-form-item label="IAM用户名" :required="type === 'create'" prop="userName">
+        <el-form-item label="IAM用户名" prop="userName">
           <el-input v-model="formData.userName" placeholder="请输入华为云IAM用户名"></el-input>
         </el-form-item>
         <el-form-item label="项目区域" :required="type === 'create'" prop="region">
@@ -97,6 +98,41 @@
           </el-select>
         </el-form-item>
       </div>
+      <el-form-item label="是否维护平台公共账户">
+        <el-radio-group v-model="formData.isHaveCommonAccount">
+          <el-radio value="1" size="large">是</el-radio>
+          <el-radio value="0" size="large">否</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <template v-if="formData.isHaveCommonAccount === '1'">
+        <el-form-item label="Gitee登录Login" prop="giteeLogin" :required="!!formData.giteeToken && type !== 'edit'">
+          <el-input v-model="formData.giteeLogin" placeholder="请输入Gitee登录Login" @change="(value) => clearValidate(value,'giteeToken')"></el-input>
+        </el-form-item>
+        <el-form-item label="Gitee令牌Token" prop="giteeToken" :required="!!formData.giteeLogin && type !== 'edit'">
+          <template v-if="type === 'edit' && !giteeInput ">
+            <el-button @click="giteeInput = true">修改Gitee令牌Token</el-button>
+          </template>
+          <el-input v-else v-model="formData.giteeToken" placeholder="请输入Gitee令牌Token" @change="(value) => clearValidate(value,'giteeLogin')"></el-input>
+        </el-form-item>
+        <el-form-item label="gitcode登录Login" prop="gitcodeLogin" :required="!!formData.gitcodeLogin && type !== 'edit'">
+          <el-input v-model="formData.gitcodeLogin" placeholder="请输入gitcode登录Login" @change="(value) => clearValidate(value,'gitcodeToken')"></el-input>
+        </el-form-item>
+        <el-form-item label="gitcode令牌Token" prop="gitcodeToken" :required="!!formData.gitcodeToken && type !== 'edit'">
+          <template v-if="type === 'edit' && !gitCodeInput ">
+            <el-button @click="gitCodeInput = true">修改GitCode令牌Token</el-button>
+          </template>
+          <el-input v-else v-model="formData.gitcodeToken" placeholder="请输入gitcode令牌Token" @change="(value) => clearValidate(value,'gitcodeLogin')"></el-input>
+        </el-form-item>
+        <el-form-item label="gitlab登录Login" prop="gitlabLogin" :required="!!formData.gitlabLogin && type !== 'edit'">
+          <el-input v-model="formData.gitlabLogin" placeholder="请输入GitLab登录Login" @change="(value) => clearValidate(value,'gitlabToken')"></el-input>
+        </el-form-item>
+        <el-form-item label="gitlab令牌Token" prop="gitlabToken" :required="!!formData.gitlabToken && type !== 'edit'">
+          <template v-if="type === 'edit' && !gitLabInput ">
+            <el-button @click="gitLabInput = true">修改GitLab令牌Token</el-button>
+          </template>
+          <el-input v-else v-model="formData.gitlabToken" placeholder="请输入GitLab令牌Token" @change="(value) => clearValidate(value,'gitlabLogin')"></el-input>
+        </el-form-item>
+      </template>
       <el-form-item>
         <el-button v-uem-record="{ operationModule: '编辑项目' }" type="primary" @click="submit" :loading="submitLoading">确定</el-button>
         <el-button @click="cancle">取消</el-button>
@@ -121,18 +157,6 @@ const formRef = ref(null);
 const submitLoading = ref(false);
 const projectInfo = useAppStore();
 
-const formRules = ref({
-  projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
-  productlineId: [{ required: true, message: '请选择产品线', trigger: 'change' }],
-  productId: [{ required: true, message: '请选择产品', trigger: 'change' }],
-  hwProjectId: [{ required: true, message: '请输入华为云项目ID', trigger: 'blur' }],
-  ak: [{ required: true, message: '请输入华为云项目AK', trigger: 'blur' }],
-  sk: [{ required: true, message: '请输入华为云项目SK', trigger: 'blur' }],
-  accountName: [{ required: true, message: '请输入华为云租户名称', trigger: 'blur' }],
-  userName: [{ required: true, message: '请输入华为云IAM用户名', trigger: 'blur' }],
-  region: [{ required: true, message: '请选择项目区域', trigger: 'select' }],
-});
-
 const formData = ref({
   projectName: '',
   productlineId: '',
@@ -147,10 +171,37 @@ const formData = ref({
   accountName: '',
   userName: '',
   region: '',
+  isHaveCommonAccount: '0',
+  giteeLogin: '',
+  giteeToken: '',
+  gitcodeLogin: '',
+  gitcodeToken: '',
+  gitlabLogin: '',
+  gitlabToken: ''
+});
+
+const formRules = ref( {
+  projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
+  productlineId: [{ required: true, message: '请选择产品线', trigger: 'change' }],
+  productId: [{ required: true, message: '请选择产品', trigger: 'change' }],
+  hwProjectId: [{ required: true, message: '请输入华为云项目ID', trigger: 'blur' }],
+  ak: [{ required: true, message: '请输入华为云项目AK', trigger: 'blur' }],
+  sk: [{ required: true, message: '请输入华为云项目SK', trigger: 'blur' }],
+  accountName: [{ required: true, message: '请输入华为云租户名称', trigger: 'blur' }],
+  region: [{ required: true, message: '请选择项目区域', trigger: 'select' }],
+  giteeLogin: [{ required: true, message: '请输入Gitee登录Login', trigger: 'blur' }],
+  giteeToken: [{ required: true, message: '请输入Gitee令牌Token', trigger: 'blur' }],
+  gitcodeLogin: [{ required: true, message: '请输入GitCode登录Login', trigger: 'blur' }],
+  gitcodeToken: [{ required: true, message: '请输入GitCode令牌Token', trigger: 'blur' }],
+  gitlabLogin: [{ required: true, message: '请输入GitLab登录Login', trigger: 'blur' }],
+  gitlabToken: [{ required: true, message: '请输入GitLab令牌Token', trigger: 'blur' }],
 });
 
 const akInput = ref(false)
 const skInput = ref(false)
+const giteeInput = ref(false)
+const gitCodeInput = ref(false)
+const gitLabInput = ref(false)
 
 const regionOptions = ref([]);
 
@@ -231,6 +282,12 @@ const resetFormData = () => {
   }
 };
 
+const clearValidate = (value, type) => {
+  if(!value) {
+    formRef.value.clearValidate(type)
+  }
+}
+
 const addProjectSubmit = () => {
   submitLoading.value = true;
   let data = {
@@ -239,6 +296,7 @@ const addProjectSubmit = () => {
     isCve: formData.value.isCve,
     isRelease: formData.value.isRelease,
     isHwProject: formData.value.isHwProject,
+    isHaveCommonAccount: formData.value.isHaveCommonAccount,
   };
   if (formData.value.projectId) {
     data.parentId = formData.value.projectId[formData.value.projectId.length - 1];
@@ -253,6 +311,17 @@ const addProjectSubmit = () => {
       userName: formData.value.userName,
       region: formData.value.region,
     };
+  }
+
+  if(formData.value.isHaveCommonAccount === '1') {
+    data.projectCommonAccountInfoDTO = {
+      giteeLogin: formData.value.giteeLogin,
+      giteeToken: formData.value.giteeToken,
+      gitcodeLogin: formData.value.gitcodeLogin,
+      gitcodeToken: formData.value.gitcodeToken,
+      gitlabLogin: formData.value.gitlabLogin,
+      gitlabToken: formData.value.gitlabToken,
+    }
   }
 
   addProject({
@@ -281,6 +350,7 @@ const updateProjectSubmit = () => {
     isCve: formData.value.isCve,
     isRelease: formData.value.isRelease,
     isHwProject: formData.value.isHwProject,
+    isHaveCommonAccount: formData.value.isHaveCommonAccount,
   };
 
   if (formData.value.isHwProject === '1') {
@@ -292,6 +362,16 @@ const updateProjectSubmit = () => {
       userName: formData.value.userName,
       region: formData.value.region,
     };
+  }
+  if(formData.value.isHaveCommonAccount === '1') {
+    data.projectCommonAccountInfoDTO = {
+      giteeLogin: formData.value.giteeLogin,
+      giteeToken: formData.value.giteeToken,
+      gitcodeLogin: formData.value.gitcodeLogin,
+      gitcodeToken: formData.value.gitcodeToken,
+      gitlabLogin: formData.value.gitlabLogin,
+      gitlabToken: formData.value.gitlabToken
+    }
   }
   updateProject({
     data,
@@ -340,6 +420,7 @@ onMounted(() => {
       ...formData.value,
       ...editFormData.value,
       ...editFormData.value?.hwProjectEntity,
+      ...editFormData.value?.projectCommonAccountInfoEntity,
     };
   }
 });
@@ -367,5 +448,12 @@ onMounted(() => {
 .m-flex-center {
   display: flex;
   align-items: center;
+}
+
+:deep(.project-form) {
+  .el-form-item {
+    align-items: center;
+    margin-bottom: 15px;
+  }
 }
 </style>

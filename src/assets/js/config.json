@@ -13,5 +13,6 @@
   "ANTI_TEST_URL": "https://anti-poison.test.osinfra.cn/",
   "ANTI_PRO_URL": "https://anti-poison.osinfra.cn/",
   "MAJUN_TEST_URL": "https://majun-beta.test.osinfra.cn/",
-  "MAJUN_PRO_URL": "https://majun.osinfra.cn/"
+  "MAJUN_PRO_URL": "https://majun.osinfra.cn/",
+  "MAJUN_GITLAB_PRO": "https://source.openeuler.sh/"
 }
