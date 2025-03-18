@@ -206,6 +206,45 @@
             </el-table>
           </template>
         </detail-table>
+        <detail-table class="mt-10">
+          <template #header>
+            <span class="ml-10">评论列表</span>
+          </template>
+          <template #main>
+            <div class="pr-comment">
+              <el-timeline>
+                <el-timeline-item v-for="(item, index) in totalCommentList" :key="item.userName + index">
+                  <template #dot>
+                    <div class="tag"
+                         :style="{'background-color': getRandomColor(item.userName)}">
+                      {{ getNameTag(item.userName) }}
+                    </div>
+                  </template>
+                  <template #default>
+                    <div class="comment-content">
+                      <div class="userInfo dis-flex">
+                        {{ item.userName }}
+                        <span class="ml-10">{{ item.createdAt }}</span>
+                        <el-tooltip effect="light" trigger="click" placement="bottom">
+                          <template #content>
+                            <div>
+                              <el-button link @click="editComment(item, true)">编辑</el-button>
+                            </div>
+                            <el-button link class="mt-10" @click="deleteComment(item)">删除</el-button>
+                          </template>
+                          <el-icon style="margin-left: auto;"><More /></el-icon>
+                        </el-tooltip>
+                      </div>
+                      <pr-comment-editor :key="item.id + index" :comment-data="item" @cancelEdit="editComment(item, false)"></pr-comment-editor>
+                    </div>
+                  </template>
+                </el-timeline-item>
+              </el-timeline>
+              <div v-if="commentList.length === commentPage.pageSize" class="show-more">加载更多</div>
+              <pr-comment-editor key="addComment" class="mt-10" :comment-data="addComment" type="add"></pr-comment-editor>
+            </div>
+          </template>
+        </detail-table>
       </div>
     </div>
     <image-preview v-if="imgPreview.show" :url="imgPreview.imgUrl" v-model:show="imgPreview.show"
@@ -214,8 +253,9 @@
 </template>
 
 <script setup>
-import { computed, defineEmits, onMounted, ref } from 'vue';
+import { computed, defineEmits, onMounted, reactive, ref } from 'vue';
 import { mavonEditor } from 'mavon-editor';
+import 'mavon-editor/dist/css/index.css';
 import {
   CopyDocument,
   CaretRight,
@@ -223,7 +263,7 @@ import {
   CircleCheck,
   PieChart,
   CircleCheckFilled,
-  CircleCloseFilled
+  CircleCloseFilled, More,
 } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { mergePr, queryCrossInfo, queryPrDetail, updateCrossRegion, updatePr, updatePrTestStatus } from '@/api/api';
@@ -232,6 +272,7 @@ import pullRequest from '@/assets/images/home/mr.png'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
+import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
 
 const stateMap = {
   'open': '开启的',
@@ -289,10 +330,71 @@ const collaborationData = ref([
     startTime: ''
   }
 ])
+const totalCommentList = ref([
+  {
+    userName: 'gzsll'
+  },
+  {
+    userName: 'gzsll',
+    createdAt: '2024年11月29日',
+    body: '暂无权限',
+    edit: false
+  },
+  {
+    userName: 'gzsll',
+    createdAt: '2024年11月29日',
+    body: '暂无权限aaa',
+    edit: false
+  },
+  {
+    userName: 'gzsll',
+    createdAt: '2024年11月29日',
+    body: '暂无权限'
+  },
+  {
+    userName: 'gzsll',
+    createdAt: '2024年11月29日',
+    body: '暂无权限'
+  },
+  {
+    userName: 'ssss',
+    createdAt: '2024年11月29日'
+  },
+  {
+    userName: 'gzsll',
+    createdAt: '2024年11月29日'
+  },
+  {
+    userName: 'gzsll'
+  },
+  {
+    userName: 'gzsll'
+  },
+  {
+    userName: 'gzsll'
+  }
+])
+const commentList = ref([])
+const addComment = computed( () => {
+  return {
+    owner: detailRow.value.owner,
+    repo: detailRow.value.repo,
+    number: detail.value.number,
+    body: ''
+  }
+})
+const commentPage = reactive({
+  pageNum: 1,
+  pageSize: 10
+})
 
 async function queryData() {
   await getDetail()
   queryCrossRegionInfo();
+}
+
+function imgAdd() {
+
 }
 
 function imgClick(img) {
@@ -521,6 +623,17 @@ async function updateCrossRegionInfo(type) {
   }, 2000)
 }
 
+function editComment(item, editable) {
+  commentList.value.forEach(comment => {
+    comment.edit = false
+  })
+  item.edit = editable
+}
+
+function deleteComment(item) {
+
+}
+
 onMounted(async () => {
   await queryData()
 })
@@ -541,9 +654,8 @@ onMounted(async () => {
   color: #f14333;
 }
 .pr-detail-container {
-  padding: 10px;
+  padding: 10px 10px 20px 10px;
   background-color: white;
-  height: 100%;
   a {
     color: #5e7ce0;
     &:hover {
@@ -680,6 +792,38 @@ onMounted(async () => {
 
       &.running {
         color: #5e7ce0;
+      }
+    }
+    .pr-comment {
+      display: flex;
+      flex-direction: column;
+      max-height: 600px;
+      padding: 10px 20px 20px 20px;
+      overflow: auto;
+      :deep(.el-timeline-item) {
+        padding-bottom: 10px;
+      }
+      .tag {
+        display: flex;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        color: white;
+        margin-left: -7px;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+      }
+      .comment-content {
+        display: flex;
+        flex-direction: column;
+      }
+      .show-more {
+        width: 30%;
+        margin-left: 35%;
+        line-height: 30px;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        text-align: center;
       }
     }
   }
