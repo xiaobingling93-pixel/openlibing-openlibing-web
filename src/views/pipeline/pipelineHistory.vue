@@ -161,8 +161,8 @@ import { useAppStore } from '@/stores/app';
 import { getClassName, getStatusName, convertSecondsToHMS } from '@/utils/tools';
 
 const app = useAppStore();
-const props = defineProps(['pipelineRowDetailData']);
-const { pipelineRowDetailData } = toRefs(props);
+const props = defineProps(['pipelineId']);
+const { pipelineId } = toRefs(props);
 const emit = defineEmits(['showPipelineRunDetail','changeList']);
 
 // 默认最近一个月
@@ -273,7 +273,7 @@ const getPipelineRunHistory = () => {
   getPipelineRunListAxios(
     {
       data: {
-        pipelineId: pipelineRowDetailData.value.pipeline_id,
+        pipelineId: pipelineId.value,
         offset: (pagination.value.pageNum - 1) * pagination.value.pageSize,
         limit: pagination.value.pageSize,
         startTime: searchDateValue.value ? dayjs(searchDateValue.value[0]).valueOf() : '',

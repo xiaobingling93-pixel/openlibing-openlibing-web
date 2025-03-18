@@ -132,6 +132,7 @@ const activeMenuName = computed(() => {
   return route.name;
 });
 const defaultTag = { name: 'versionCheck', label: '版本级检查' };
+const noMenuTags = ['noAppsPermission', 'majun' ,'pipelineDetail']
 
 const currentMenuList = computed(() => {
   if (route.matched.find(i => i.name === 'apps')) {
@@ -169,7 +170,7 @@ function getTagsList() {
   const appTags = appTagsStr ? JSON.parse(appTagsStr) : {};
   projectInfo.setTagList(appTags.tagsList || [])
   const currentRoute = tagsList.value.find(tag => tag.name === route.name);
-  if (!currentRoute && route.name !== 'noAppsPermission' && route.name !== 'majun') {
+  if (!currentRoute && !noMenuTags.includes(route.name)) {
     tagsList.value.push({ name: route.name, label: route.meta.title });
   }
 }
