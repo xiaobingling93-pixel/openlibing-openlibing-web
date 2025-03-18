@@ -1,6 +1,6 @@
 <template>
   <div class="pipeline-detail-container">
-    <el-container>
+    <el-container v-if="currentPipelineId">
       <el-header style="display: flex; justify-content: space-between;align-items: center;">
         <div class="header-left">
           <div class="header-title flex-center">
