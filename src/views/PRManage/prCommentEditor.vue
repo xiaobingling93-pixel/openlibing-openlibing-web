@@ -1,9 +1,9 @@
 <template>
   <div class="comment-body">
-    <mavon-editor ref="commentMd" language="zh" style="max-height:300px;width: 100%;" :toolbarsFlag="editable"
+    <mavon-editor ref="commentMd" language="zh" style="width: 100%;" :toolbarsFlag="editable"
                   v-model="commentData.body" :editable="editable" :defaultOpen="editable ? 'edit': 'preview'"
-                  :subfield="false" :boxShadow="false" toolbarsBackground="#fbfbfb"
-                  :toolbars="toolbars" font-size="16px" @imgAdd="imgAdd" :ishljs="true"
+                  :subfield="false" :boxShadow="false" toolbarsBackground="#fbfbfb" codeStyle="vs2015"
+                  :toolbars="toolbars" font-size="16px" @imgAdd="imgAdd" :ishljs="true" :html="true"
                   :imageClick="imgClick"
                   :xssOptions="{
                                         whiteList: whiteListObj,
@@ -11,11 +11,11 @@
                                         stripIgnoreTagBody: ['script']
                                       }" />
     <div v-if="commentData.edit" class="operate-btn">
-      <el-button type="primary">保存</el-button>
+      <el-button type="primary" @click="saveComment">保存</el-button>
       <el-button @click="cancelEdit">取消</el-button>
     </div>
     <div v-else-if="type === 'add'" class="operate-btn">
-      <el-button type="primary">评论</el-button>
+      <el-button type="primary" @click="addComment">评论</el-button>
     </div>
     <image-preview v-if="imgPreview.show" :url="imgPreview.imgUrl" v-model:show="imgPreview.show"
                    @close="(value) => imgPreview.show = value"></image-preview>
@@ -29,8 +29,11 @@ import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
 import { whiteListObj } from '@/utils/until.js';
 import ImagePreview from '@/components/ImagePreview.vue';
+import * as imageConversion from 'image-conversion';
+import { ElMessage } from 'element-plus';
+import { uploadCommentImage } from '@/api/api';
 
-const emits = defineEmits(['cancelEdit']);
+const emits = defineEmits(['cancelEdit', 'editComment', 'addComment']);
 const props = defineProps({
   commentData: {
     type: Object
@@ -55,26 +58,66 @@ const toolbars = {
   superscript: true, // 上角标
   quote: true, // 引用
   ol: true, // 有序列表
-  link: false, // 链接
+  link: true, // 链接
   imagelink: true, // 图片链接
   help: true, // 帮助
   code: true, // code
   subfield: true, // 是否需要分栏
   undo: true, // 上一步
   trash: true, // 清空
-  navigation: true // 导航目录
+  navigation: true, // 导航目录
+  table: true //
 }
 
 const commentMd = ref()
 const imgPreview = ref({ imgUrl: '', show: false })
 
-function imgAdd() {
-
+// 图片上传
+async function imgAdd(pos, $file) {
+  // 第一步.将图片上传到服务器.
+  imageConversion.compressAccurately($file, 500).then((file) => {
+    file = new File([file], $file.name, {
+      type: file.type,
+      lastModified: Date.now()
+    })
+    let formdata = new FormData()
+    formdata.append('imageFile', file)
+    // 上传图片
+    uploadCommentImage({ data: formdata, headers: { 'Content-Type': 'mutipart/form-data' } }).then(res => {
+      let url = ''
+      const { data, msg, code } = res
+      if (code === 200) {
+        url = data
+      } else {
+        ElMessage({
+          message: msg,
+          type: 'error'
+        })
+      }
+      commentMd.value.$img2Url(
+        pos, url
+      )
+    })
+  })
 }
 
 function imgClick(img) {
   imgPreview.value.imgUrl = img.src
   imgPreview.value.show = true
+}
+
+function saveComment() {
+  if(!commentData.value.body) {
+    ElMessage.warning('评论内容不可为空')
+  }
+  emits('editComment', commentData.value)
+}
+
+function addComment() {
+  if(!commentData.value.body) {
+    ElMessage.warning('评论内容不可为空')
+  }
+  emits('addComment', commentData.value)
 }
 
 function cancelEdit() {
@@ -90,6 +133,9 @@ function cancelEdit() {
     min-height: 0;
     .v-show-content {
       padding: 8px;
+    }
+    .md-div-a {
+      max-width: 600px;
     }
   }
   .operate-btn {

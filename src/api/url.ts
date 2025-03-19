@@ -167,6 +167,11 @@ export const QUERY_CROSS_INFO = CICD + '/cross-region/info';
 export const UPDATE_PR = CICD + '/project/{projectId}/pr/pulls/{number}/update';
 export const MERGE_PR = CICD + '/project/{projectId}/pr/pulls/{number}/merge';
 export const PR_TEST_UPDATE = CICD + '/project/{projectId}/pr/pulls/{number}/test';
+export const GET_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/all';
+export const ADD_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/add';
+export const EDIT_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/edit';
+export const DELETE_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/delete';
+export const UPLOAD_COMMENT_IMAGE = CICD + '/project/{projectId}/pr/comments/upload/images';
 
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
 export const HELPCENTER_ADD_FILE = FRAME_WORK + '/manage/wiki/add/file';
