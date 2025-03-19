@@ -103,7 +103,7 @@
                 <div class="dis-flex">
                   <el-tooltip placement="top" effect="light" :show-after="200">
                     <template #content>
-                      <div style="max-height: 100px">
+                      <div style="max-height: 100px;overflow: auto">
                         <div v-for="item in scope.row.assignees" :key="item.name"> {{ item.name }}</div>
                       </div>
                     </template>
@@ -135,7 +135,7 @@
                 <div class="dis-flex">
                   <el-tooltip placement="top" effect="light" :show-after="200">
                     <template #content>
-                      <div style="max-height: 100px">
+                      <div style="max-height: 100px;overflow: auto">
                         <div v-for="item in scope.row.testers" :key="item.name"> {{ item.name }}</div>
                       </div>
                     </template>
@@ -512,7 +512,7 @@ async function queryAllData() {
     }
     .committer-tag {
       display: flex;
-      width: 25%;
+      width: 20%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
