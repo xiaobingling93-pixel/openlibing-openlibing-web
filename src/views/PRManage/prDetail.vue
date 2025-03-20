@@ -359,7 +359,7 @@ const addComment = computed( () => {
 })
 const commentPage = reactive({
   pageNum: 1,
-  pageSize: 10
+  pageSize: 20
 })
 
 watch(
