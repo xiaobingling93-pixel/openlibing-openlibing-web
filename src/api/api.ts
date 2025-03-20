@@ -61,6 +61,7 @@ export const addSystemUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_SYST
 export const addProductUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_PRODUCT_USER, a, s);
 export const deleteSystemUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_SYSTEM_USER, a, s);
 export const deleteProductUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PRODUCT_USER, a, s);
+export const getProjectName: RequestFunc = (a, s) => apiClient.get(urls.PROJECT_NAME, a, s);
 
 export const updateSystemUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_SYSTEM_USER, a, s);
 export const updateProductUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PRODUCT_USER, a, s);

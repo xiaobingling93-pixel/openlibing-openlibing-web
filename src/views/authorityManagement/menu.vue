@@ -24,6 +24,8 @@
         </el-table-column>
         <el-table-column prop="menuNumber" :label="$t('management.sort')"> </el-table-column>
         <el-table-column prop="identification" :label="$t('management.identification')" width="300"> </el-table-column>
+        <el-table-column prop="menuLevel" label="功能级别" width="300"> </el-table-column>
+        
         <el-table-column prop="menuType" :label="$t('cve.type')" width="100px">
           <template #default="{ row }">
             <img v-if="row.menuType === '0'" src="@/majun/src/assets/images/菜单.png" alt="" />
