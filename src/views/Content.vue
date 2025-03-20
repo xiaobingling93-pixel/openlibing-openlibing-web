@@ -28,7 +28,7 @@ async function init() {
                 const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
                 if (entryCache) {
-                  router.replace({ path: entryCache });
+                  router.replace(entryCache);
 
                   localStorage.removeItem('openlibing_route_entry_cache');
                 } else {
