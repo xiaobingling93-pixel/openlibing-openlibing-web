@@ -14,6 +14,7 @@ export const LOGOUT = GATEWAY + '/logout';
 export const BIND_ACCOUNT = GATEWAY + '/platform/query/already/bind/accounts';
 export const UEM_RECORD = GATEWAY + '/pv-record/record';
 export const CHECK_GITEE_TOKEN = GATEWAY + '/oauth2/authorization/callback/checkGiteeAccessToken';
+export const PROJECT_NAME = GATEWAY + '/adapt/majun/query/majun/projectName';
 
 export const SCAN_QUERY = SCA + '/open/person/scan/query';
 export const SCAN_ISSUE = SCA + '/open/person/scanonlytry/query';
