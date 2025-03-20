@@ -114,23 +114,14 @@
           </template>
           <el-input v-else v-model="formData.giteeToken" placeholder="请输入Gitee公共账号令牌" @change="(value) => clearValidate(value,'giteeLogin')"></el-input>
         </el-form-item>
-        <el-form-item label="gitcode公共账号Login" prop="gitcodeLogin" :required="!!formData.gitcodeLogin && type !== 'edit'">
-          <el-input v-model="formData.gitcodeLogin" placeholder="请输入gitcode公共账号Login" @change="(value) => clearValidate(value,'gitcodeToken')"></el-input>
+        <el-form-item label="Gitcode公共账号Login" prop="gitcodeLogin" :required="!!formData.gitcodeLogin && type !== 'edit'">
+          <el-input v-model="formData.gitcodeLogin" placeholder="请输入Gitcode公共账号Login" @change="(value) => clearValidate(value,'gitcodeToken')"></el-input>
         </el-form-item>
-        <el-form-item label="gitcode公共账号令牌" prop="gitcodeToken" :required="!!formData.gitcodeToken && type !== 'edit'">
+        <el-form-item label="Gitcode公共账号令牌" prop="gitcodeToken" :required="!!formData.gitcodeToken && type !== 'edit'">
           <template v-if="type === 'edit' && !gitCodeInput ">
             <el-button @click="gitCodeInput = true">修改GitCode公共账号令牌</el-button>
           </template>
-          <el-input v-else v-model="formData.gitcodeToken" placeholder="请输入gitcode公共账号令牌" @change="(value) => clearValidate(value,'gitcodeLogin')"></el-input>
-        </el-form-item>
-        <el-form-item label="gitlab公共账号Login" prop="gitlabLogin" :required="!!formData.gitlabLogin && type !== 'edit'">
-          <el-input v-model="formData.gitlabLogin" placeholder="请输入GitLab公共账号Login" @change="(value) => clearValidate(value,'gitlabToken')"></el-input>
-        </el-form-item>
-        <el-form-item label="gitlab公共账号令牌" prop="gitlabToken" :required="!!formData.gitlabToken && type !== 'edit'">
-          <template v-if="type === 'edit' && !gitLabInput ">
-            <el-button @click="gitLabInput = true">修改GitLab公共账号令牌</el-button>
-          </template>
-          <el-input v-else v-model="formData.gitlabToken" placeholder="请输入GitLab公共账号令牌" @change="(value) => clearValidate(value,'gitlabLogin')"></el-input>
+          <el-input v-else v-model="formData.gitcodeToken" placeholder="请输入Gitcode公共账号令牌" @change="(value) => clearValidate(value,'gitcodeLogin')"></el-input>
         </el-form-item>
       </template>
       <el-form-item>
@@ -176,8 +167,6 @@ const formData = ref({
   giteeToken: '',
   gitcodeLogin: '',
   gitcodeToken: '',
-  gitlabLogin: '',
-  gitlabToken: ''
 });
 
 const formRules = ref( {
@@ -193,15 +182,11 @@ const formRules = ref( {
   giteeToken: [{ required: true, message: '请输入Gitee公共账号令牌', trigger: 'blur' }],
   gitcodeLogin: [{ required: true, message: '请输入GitCode公共账号Login', trigger: 'blur' }],
   gitcodeToken: [{ required: true, message: '请输入GitCode公共账号令牌', trigger: 'blur' }],
-  gitlabLogin: [{ required: true, message: '请输入GitLab公共账号Login', trigger: 'blur' }],
-  gitlabToken: [{ required: true, message: '请输入GitLab公共账号令牌', trigger: 'blur' }],
 });
 
 const akInput = ref(false)
 const skInput = ref(false)
 const giteeInput = ref(false)
-const gitCodeInput = ref(false)
-const gitLabInput = ref(false)
 
 const regionOptions = ref([]);
 
@@ -319,8 +304,6 @@ const addProjectSubmit = () => {
       giteeToken: formData.value.giteeToken,
       gitcodeLogin: formData.value.gitcodeLogin,
       gitcodeToken: formData.value.gitcodeToken,
-      gitlabLogin: formData.value.gitlabLogin,
-      gitlabToken: formData.value.gitlabToken,
     }
   }
 
@@ -369,8 +352,6 @@ const updateProjectSubmit = () => {
       giteeToken: formData.value.giteeToken,
       gitcodeLogin: formData.value.gitcodeLogin,
       gitcodeToken: formData.value.gitcodeToken,
-      gitlabLogin: formData.value.gitlabLogin,
-      gitlabToken: formData.value.gitlabToken
     }
   }
   updateProject({
