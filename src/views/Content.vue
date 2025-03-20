@@ -75,6 +75,10 @@ async function init() {
             router.replace({ name: 'login' });
         }
     } catch (e) {
+        if (routeName !== 'login') {
+          localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
+        }
+
         router.replace({
             name: 'login'
         });
