@@ -25,13 +25,15 @@ async function init() {
 
         if (passed) {
             if (routeName === 'login') {
-                if (localStorage.getItem('openlibing_route_entry_cache')) {
-                  router.replace({ path: localStorage.getItem('openlibing_route_entry_cache') });
+                const entryCache = localStorage.getItem('openlibing_route_entry_cache');
+
+                if (entryCache) {
+                  router.replace({ path: entryCache });
 
                   localStorage.removeItem('openlibing_route_entry_cache');
+                } else {
+                  router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
                 }
-
-                router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
             }
 
             judgeAccountIsVisitor();
