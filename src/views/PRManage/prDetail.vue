@@ -206,6 +206,52 @@
             </el-table>
           </template>
         </detail-table>
+        <detail-table class="mt-10">
+          <template #header>
+            <span class="ml-10">评论列表</span>
+            <span class="back-to-comment" @click.stop="goTop">回到顶部</span>
+          </template>
+          <template #main>
+            <div id="commentsList" class="pr-comment">
+              <pr-comment-editor key="addComment" class="add-comment-md" :comment-data="addComment" type="add"
+                                 @add-comment="addCommentCallBack"></pr-comment-editor>
+              <el-timeline>
+                <el-timeline-item v-for="(item, index) in totalCommentList" :key="item.userName + index">
+                  <template #dot>
+                    <div class="tag"
+                         :style="{'background-color': getRandomColor(item.userName)}">
+                      {{ getNameTag(item.userName) }}
+                    </div>
+                  </template>
+                  <template #default>
+                    <div class="comment-content">
+                      <div class="userInfo dis-flex">
+                        {{ item.userName }}
+                        <span class="ml-10">{{ item.createdAt }}</span>
+                        <div v-if="item.commentType === 'diff_comment'" class="ml-10">
+                          对<span class="comment-file">{{ item.path }}</span>文件进行了评论
+                        </div>
+                        <el-tooltip effect="light" trigger="click" placement="bottom" :disabled="item.userName !== detail.giteeAccount">
+                          <template #content>
+                            <div>
+                              <el-button link @click="editComment(item, true)">编辑</el-button>
+                            </div>
+                            <el-button link class="mt-10" @click="deleteComment(item)">删除</el-button>
+                          </template>
+                          <el-icon style="margin-left: auto;"><More /></el-icon>
+                        </el-tooltip>
+                      </div>
+                      <pr-comment-editor :key="item.id + index" :comment-data="item"
+                                         @cancelEdit="editComment(item, false)"
+                                         @edit-comment="updateComment(item)"></pr-comment-editor>
+                    </div>
+                  </template>
+                </el-timeline-item>
+              </el-timeline>
+              <div v-if="commentList.length === commentPage.pageSize" class="show-more" @click="getMoreComments">加载更多</div>
+            </div>
+          </template>
+        </detail-table>
       </div>
     </div>
     <image-preview v-if="imgPreview.show" :url="imgPreview.imgUrl" v-model:show="imgPreview.show"
@@ -214,8 +260,9 @@
 </template>
 
 <script setup>
-import { computed, defineEmits, onMounted, ref } from 'vue';
+import { computed, defineEmits, reactive, ref, watch } from 'vue';
 import { mavonEditor } from 'mavon-editor';
+import 'mavon-editor/dist/css/index.css';
 import {
   CopyDocument,
   CaretRight,
@@ -223,15 +270,26 @@ import {
   CircleCheck,
   PieChart,
   CircleCheckFilled,
-  CircleCloseFilled
+  CircleCloseFilled, More,
 } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
-import { mergePr, queryCrossInfo, queryPrDetail, updateCrossRegion, updatePr, updatePrTestStatus } from '@/api/api';
-import { goToNotice, whiteListObj } from '@/utils/until.js';
+import {
+  addPullComment,
+  deletePullComment, editPullComment,
+  getPullComments,
+  mergePr,
+  queryCrossInfo,
+  queryPrDetail,
+  updateCrossRegion,
+  updatePr,
+  updatePrTestStatus,
+} from '@/api/api';
+import { goToNotice, whiteListObj, xssFilter } from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
+import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
 
 const stateMap = {
   'open': '开启的',
@@ -289,10 +347,37 @@ const collaborationData = ref([
     startTime: ''
   }
 ])
+const totalCommentList = ref([])
+const commentList = ref([])
+const addComment = computed( () => {
+  return {
+    owner: detailRow.value.owner,
+    repo: detailRow.value.repo,
+    number: detail.value.number,
+    body: ''
+  }
+})
+const commentPage = reactive({
+  pageNum: 1,
+  pageSize: 20
+})
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      queryData();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
 
 async function queryData() {
   await getDetail()
   queryCrossRegionInfo();
+  queryAllComments('add')
 }
 
 function imgClick(img) {
@@ -521,9 +606,134 @@ async function updateCrossRegionInfo(type) {
   }, 2000)
 }
 
-onMounted(async () => {
-  await queryData()
-})
+function getMoreComments() {
+  commentPage.pageNum += 1
+  queryAllComments('add')
+}
+
+function queryAllComments(queryType) {
+  getPullComments(
+    {
+      params: {
+        owner: detailRow.value.owner,
+        repo: detailRow.value.repo,
+        number: detail.value.number,
+        pageNumber: commentPage.pageNum,
+        pageSize: commentPage.pageSize
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId
+      },
+    }
+  ).then(res => {
+    const { code, data, msg } = res
+    if(code === 200) {
+      data.forEach(item => {
+        item.body = replaceHtml(item.body)
+      })
+      commentList.value = data
+      if(queryType === 'refresh') {
+        totalCommentList.value = data
+      }else {
+        totalCommentList.value = totalCommentList.value.concat(commentList.value || [])
+      }
+    }
+  })
+}
+
+function goTop() {
+  document.getElementById('commentsList').scrollTo(0,0);
+}
+
+function replaceHtml(htmlString) {
+  let div = document.createElement('div'); // 创建一个临时的div元素
+  div.innerHTML = htmlString; // 将HTML字符串设置到div的innerHTML中，这样它就变成了一个DOM
+  let links = div.querySelectorAll('a');
+  links.forEach(link => {
+    link.textContent = ''
+    const spanTag = document.createElement('div');
+    spanTag.textContent = link.href
+    spanTag.className = 'md-div-a'
+    while (link.firstChild) {
+      spanTag.appendChild(link.firstChild);
+    }
+    // 替换原<a>标签为<span>标签
+    link.parentNode.replaceChild(spanTag, link);
+  });
+  return div.innerHTML
+}
+
+function editComment(item, editable) {
+  commentList.value.forEach(comment => {
+    comment.edit = false
+  })
+  item.edit = editable
+}
+
+async function addCommentCallBack(comment) {
+  await addPullComment(
+    {
+      data: {
+        body: comment.body,
+      },
+      params: {
+        owner: detailRow.value.owner,
+        repo: detailRow.value.repo,
+        number: detailRow.value.number,
+      }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    }
+  )
+  ElMessage.success('新增评论成功')
+  queryAllComments('refresh')
+}
+
+async function updateComment(item) {
+  await editPullComment(
+    {
+      data: {
+        body: item.body,
+      },
+      params: {
+        owner: detailRow.value.owner,
+        repo: detailRow.value.repo,
+        commentId: item.id,
+      }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    }
+  )
+  ElMessage.success('修改评论成功')
+  editComment(item, false)
+}
+
+async function deleteComment(item) {
+  await deletePullComment(
+    {
+      params: {
+        owner: detailRow.value.owner,
+        repo: detailRow.value.repo,
+        commentId: item.id,
+      }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    }
+  );
+  ElMessage.success('删除评论成功')
+  queryAllComments('refresh')
+}
 </script>
 
 <style scoped lang="less">
@@ -541,9 +751,8 @@ onMounted(async () => {
   color: #f14333;
 }
 .pr-detail-container {
-  padding: 10px;
+  padding: 10px 10px 20px 10px;
   background-color: white;
-  height: 100%;
   a {
     color: #5e7ce0;
     &:hover {
@@ -681,6 +890,55 @@ onMounted(async () => {
       &.running {
         color: #5e7ce0;
       }
+    }
+    .pr-comment {
+      display: flex;
+      flex-direction: column;
+      max-height: 800px;
+      padding: 10px 20px 20px 20px;
+      overflow: auto;
+      .add-comment-md {
+        margin-bottom: 20px;
+      }
+      :deep(.el-timeline-item) {
+        padding-bottom: 10px;
+      }
+      .tag {
+        display: flex;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        color: white;
+        margin-left: -7px;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+      }
+      .comment-content {
+        display: flex;
+        flex-direction: column;
+        .comment-file {
+          padding: 0 5px;
+          color: #3ac295;
+        }
+      }
+      .show-more {
+        width: 30%;
+        margin-left: 35%;
+        line-height: 30px;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        text-align: center;
+        cursor: pointer;
+        color: #005980;
+        &:hover {
+          background-color: #f4f4f4;
+        }
+      }
+    }
+    .back-to-comment {
+      cursor: pointer;
+      margin-left: auto;
+      color: #2fa4e7;
     }
   }
   .creator {

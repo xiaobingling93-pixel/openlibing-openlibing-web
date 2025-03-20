@@ -183,3 +183,9 @@ export const updatePr: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PR, a,
 export const mergePr: RequestFunc = (a, s) => apiClient.post(urls.MERGE_PR, a, s);
 export const updatePrTestStatus: RequestFunc = (a, s) => apiClient.post(urls.PR_TEST_UPDATE, a, s);
 export const exportUserInfo: RequestFunc = (a, s) => apiClient.get(urls.EXPORT_USER_INFO, a, s);
+export const getPullComments: RequestFunc = (a, s) => apiClient.get(urls.GET_PULL_COMMENT, a, s);
+export const addPullComment: RequestFunc = (a, s) => apiClient.post(urls.ADD_PULL_COMMENT, a, s);
+export const editPullComment: RequestFunc = (a, s) => apiClient.post(urls.EDIT_PULL_COMMENT, a, s);
+export const deletePullComment: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PULL_COMMENT, a, s);
+export const uploadCommentImage: RequestFunc = (a, s) => apiClient.post(urls.UPLOAD_COMMENT_IMAGE, a, s);
+
