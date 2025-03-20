@@ -11,14 +11,14 @@
 import { defineProps, watch, nextTick, onUnmounted, onMounted, computed } from 'vue';
 import { useAppStore } from '@/stores/app.ts';
 import { ElMessageBox } from 'element-plus';
-import { useRouter } from "vue-router";
+import { useRouter } from 'vue-router';
 import { saveMenuLastMemory } from '@/utils/tools.ts';
 
 const host = import.meta.env.VITE_APP_IFRAME_URL;
 const props = defineProps(['url']);
 const app = useAppStore();
 const hideFeedback = computed(() => {
-    return app?.user?.accountPlatform === 'uniportal' ? '&hideFeedback=1' : '';
+  return app?.user?.accountPlatform === 'uniportal' ? '&hideFeedback=1' : '';
 });
 const router = useRouter();
 const finalUrl = computed(() => {
@@ -35,17 +35,17 @@ watch(() => app.projectInfo.projectName, projectName => {
 }, { immediate: true });
 
 function readMsg(e) {
-    if (e.data?.type === 'login') {
-        ElMessageBox.close();
-        ElMessageBox.alert('页面已失效，请确认刷新页面！', '通知', {
-            confirmButtonText: '确认',
-            callback: action => {
-                if (action === 'confirm') {
-                    app.initAppToken();
-                }
-            }
-        });
-    }
+  if (e.data?.type === 'login') {
+    ElMessageBox.close();
+    ElMessageBox.alert('页面已失效，请确认刷新页面！', '通知', {
+      confirmButtonText: '确认',
+      callback: action => {
+        if (action === 'confirm') {
+          app.initAppToken();
+        }
+      },
+    });
+  }
 
   if (e.data?.type === 'jumpWiki') {
     const wikiId = e.data.wikiId;
@@ -69,34 +69,36 @@ function goToHelpCenter() {
 
 function setTagsList() {
   sessionStorage.setItem(
-      'appTags',
-      JSON.stringify({
-        tagsList: app.tagList,
-      }),
+    'appTags',
+    JSON.stringify({
+      tagsList: app.tagList,
+    }),
   );
 }
 
 onMounted(() => {
-    window.addEventListener('message', readMsg);
+  window.addEventListener('message', readMsg);
 });
 
 onUnmounted(() => {
-    window.removeEventListener('message', readMsg);
+  window.removeEventListener('message', readMsg);
 });
 
-watch([() => app.projectInfo.projectName, () => app.appTokenInfo.initToken], () => {
+watch(
+  [() => app.projectInfo.projectName, () => app.appTokenInfo.initToken],
+  () => {
     nextTick(() => {
-        if (app.appTokenInfo.initToken) {
-            const dom = document.querySelector('#majun-iframe');
+      if (app.appTokenInfo.initToken) {
+        const dom = document.querySelector('#majun-iframe');
 
-            dom.onload = function () {
-                dom.contentWindow.postMessage({ ...app.appTokenInfo.token }, '*');
-            };
-        }
+        dom.onload = function () {
+          dom.contentWindow.postMessage({ ...app.appTokenInfo.token }, '*');
+        };
+      }
     });
-}, { immediate: true, deep: true })
+  },
+  { immediate: true, deep: true },
+);
 </script>
 
-<style lang="less" scoped>
-
-</style>
+<style lang="less" scoped></style>
