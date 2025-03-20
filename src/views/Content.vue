@@ -25,6 +25,12 @@ async function init() {
 
         if (passed) {
             if (routeName === 'login') {
+                if (localStorage.getItem('openlibing_route_entry_cache')) {
+                  router.replace({ path: localStorage.getItem('openlibing_route_entry_cache') });
+
+                  localStorage.removeItem('openlibing_route_entry_cache');
+                }
+
                 router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
             }
 
@@ -64,6 +70,8 @@ async function init() {
         }
 
         if (!passed && routeName !== 'login') {
+            localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
+
             router.replace({ name: 'login' });
         }
     } catch (e) {

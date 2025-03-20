@@ -1,6 +1,6 @@
 <template>
     <div style="width: 100%; height: 100%; overflow: hidden;">
-        <iframe :key="app.projectInfo.projectName + app.appTokenInfo.initToken"
+        <iframe :key="app.projectInfo.projectName + app.appTokenInfo.initToken + app.appTokenInfo.projectName"
                 id="majun-iframe"
                 :src="finalUrl"
                 style="border: none; width: 100%; height: 100%"></iframe>
@@ -18,18 +18,21 @@ const host = import.meta.env.VITE_APP_IFRAME_URL;
 const props = defineProps(['url']);
 const app = useAppStore();
 const hideFeedback = computed(() => {
-    return app?.user?.accountPlatform === 'uniportal' ? '&hideFeedback=1' : ''
+    return app?.user?.accountPlatform === 'uniportal' ? '&hideFeedback=1' : '';
 });
 const router = useRouter();
 const finalUrl = computed(() => {
   const tmpUrl = `${host}${decodeURIComponent(props.url)}`;
   const parsedUrl = new URL(tmpUrl);
-  const addQuery = (parsedUrl.search ? '&' : '?') + `openlibing=1&p=${app.projectInfo.projectName}${hideFeedback.value}`;
+
+  const addQuery = (parsedUrl.search ? '&' : '?') + `openlibing=1&p=${app.appTokenInfo.projectName}${hideFeedback.value}`;
 
   return tmpUrl + addQuery;
 });
 
-app.initAppToken();
+watch(() => app.projectInfo.projectName, projectName => {
+  if (projectName) app.initAppToken();
+}, { immediate: true });
 
 function readMsg(e) {
     if (e.data?.type === 'login') {
