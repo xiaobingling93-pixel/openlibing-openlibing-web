@@ -11,7 +11,6 @@ import {
   ANTI_PRO_URL,
   MAJUN_TEST_URL,
   MAJUN_PRO_URL,
-  MAJUN_GITLAB_PRO,
 } from '@/assets/js/config.json';
 
 
@@ -25,7 +24,6 @@ const whiteLinks = [
   ANTI_PRO_URL,
   MAJUN_TEST_URL,
   MAJUN_PRO_URL,
-  MAJUN_GITLAB_PRO,
 ]
 
 

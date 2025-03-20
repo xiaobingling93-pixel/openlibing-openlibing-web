@@ -90,7 +90,6 @@
               <el-select v-model="formData.platform" :disabled="operateType === 'edit'">
                 <el-option label="gitcode" value="gitcode"></el-option>
                 <el-option label="gitee" value="gitee"></el-option>
-                <el-option label="gitlab" value="gitlab"></el-option>
               </el-select>
             </el-form-item>
             <el-form-item label="接管gitee PR管理" prop="assumePr">
