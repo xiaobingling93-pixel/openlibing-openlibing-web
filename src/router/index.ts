@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAppStore } from '@/stores/app';
-import { addProjectSelectMemory, queryProject, searchProjectByName } from '@/api/api';
 
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
