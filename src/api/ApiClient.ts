@@ -24,7 +24,8 @@ const errorCodeMap = {
 };
 
 const whiteError = {
-  404: 1
+  404: 1,
+  401: 1,
 };
 
 type ApiRequestFunc = (
