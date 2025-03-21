@@ -36,11 +36,11 @@ async function init() {
                 const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
                 if (entryCache) {
-                  router.replace(entryCache);
+                  await router.replace(entryCache);
 
                   localStorage.removeItem('openlibing_route_entry_cache');
                 } else {
-                  router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
+                  await router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
                 }
             }
 
