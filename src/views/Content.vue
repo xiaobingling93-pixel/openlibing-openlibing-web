@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { RouterView, useRoute, useRouter } from 'vue-router';
-import {checkAppStatus, getAppVersion, getUserInfor, judgeAccountIsVisitor} from '@/api/api';
+import {
+  addProjectSelectMemory,
+  checkAppStatus,
+  getAppVersion,
+  getUserInfor,
+  judgeAccountIsVisitor,
+  queryProject,
+  searchProjectByName,
+} from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { ElNotification, ElButton } from 'element-plus'
 import { VERSION } from '@/api/url';
@@ -35,6 +43,8 @@ async function init() {
                   router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
                 }
             }
+
+            await getProjectInfo()
 
             judgeAccountIsVisitor();
 
@@ -122,6 +132,53 @@ function startVersionTimer() {
 
   checkVersion();
   versionTimer = setInterval(checkVersion, 20000);
+}
+
+async function getProjectInfo() {
+  const tempQuery = { ...route.query };
+  await getProject(tempQuery)
+  delete tempQuery.projectName; // 移除route query上的projectName，避免url影响项目选择
+  delete tempQuery.projectId; // 移除route query上的projectId，避免url影响项目选择
+  router.replace({ name: route.name, query: tempQuery });
+}
+
+/**
+ * route query带projectName或projectId时，获取projectInfo，并更新缓存
+ * @params { routeQuery }
+ */
+async function getProject(routeQuery: object ) {
+  let projectInfo = {
+    projectId: import.meta.env.MODE === 'production' ? 1 : 100129
+  }
+  if (routeQuery.projectName) {
+    const res = await searchProjectByName(
+      {
+        params: {
+          projectName: routeQuery.projectName
+        }
+      }
+    )
+    if(res.code === 200 && res.data?.list?.length > 0) {
+      projectInfo = res.data.list[0]
+    }
+  } else if (routeQuery.projectId) {
+    const res = await queryProject({
+      data: {
+        projectId: routeQuery.projectId,
+        pageNum: 1,
+        pageSize: 10,
+      },
+    })
+    if(res.code === 200 && res.data?.list?.length > 0) {
+      projectInfo = res.data.list[0]
+    }
+  }
+  await addProjectSelectMemory({
+    data: {
+      scene: 'project',
+      projectId: projectInfo.projectId
+    }
+  }, { enabledErrorMsg: false });
 }
 
 init();
