@@ -187,6 +187,7 @@ const formRules = ref( {
 const akInput = ref(false)
 const skInput = ref(false)
 const giteeInput = ref(false)
+const gitCodeInput = ref(false)
 
 const regionOptions = ref([]);
 
