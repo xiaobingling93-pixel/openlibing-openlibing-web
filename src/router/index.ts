@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAppStore } from '@/stores/app';
+import { addProjectSelectMemory, queryProject, searchProjectByName } from '@/api/api';
 
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
@@ -383,7 +384,15 @@ router.beforeEach(async (to, from, next) => {
         next();
     } else {
         if (!to.meta || !to.meta.auth) {
-            next();
+            if (to.query.projectName || to.query.projectId) {
+                const tempQuery = { ...to.query };
+                await getProject(tempQuery)
+                delete tempQuery.projectName; // 移除route query上的projectName，避免url影响项目选择
+                delete tempQuery.projectId; // 移除route query上的projectId，避免url影响项目选择
+                next({ ...to, query: tempQuery, replace: true });
+            } else {
+                next();
+            }
         } else {
             if (to.meta && to.meta.auth &&
                 (!permissions.length || permissions.includes(to.meta.auth))
@@ -395,5 +404,44 @@ router.beforeEach(async (to, from, next) => {
         }
     }
 })
+
+/**
+ * route query带projectName或projectId时，获取projectInfo，并更新缓存
+ * @params { routeQuery }
+ */
+async function getProject(routeQuery: object ) {
+    let projectInfo = {
+        projectId: import.meta.env.MODE === 'production' ? 1 : 100129
+    }
+    if (routeQuery.projectName) {
+        const res = await searchProjectByName(
+          {
+              params: {
+                  projectName: routeQuery.projectName
+              }
+          }
+        )
+        if(res.code === 200 && res.data?.list?.length > 0) {
+            projectInfo = res.data.list[0]
+        }
+    } else if (routeQuery.projectId) {
+        const res = await queryProject({
+            data: {
+                projectId: routeQuery.projectId,
+                pageNum: 1,
+                pageSize: 10,
+            },
+        })
+        if(res.code === 200 && res.data?.list?.length > 0) {
+            projectInfo = res.data.list[0]
+        }
+    }
+    await addProjectSelectMemory({
+        data: {
+            scene: 'project',
+            projectId: projectInfo.projectId
+        }
+    }, { enabledErrorMsg: false });
+}
 
 export default router;

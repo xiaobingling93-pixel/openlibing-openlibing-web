@@ -144,6 +144,11 @@ const currentMenuList = computed(() => {
   }
 });
 
+const projectSelectable = computed(() => {
+  return route.name !== 'majun';
+
+})
+
 // 数字化作业 数字化运营 切换，如果菜单没点击是不会生成历史菜单列表，此方法修复此问题（虽重复push路由，没问题）
 watch(() => route, () => {
     if (route.name === 'integrationEfficiency') {
@@ -247,6 +252,9 @@ const getDefaultProject = (() => {
 
 const showProject = ref(false);
 const openProjectBox = () => {
+  if(!projectSelectable.value) {
+    return
+  }
   showProject.value = true;
 };
 const closeDialog = () => {
