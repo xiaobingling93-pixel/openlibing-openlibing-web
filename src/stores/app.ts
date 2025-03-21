@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
-import { getOpenLibingToken } from '@/api/api';
+import { getOpenLibingToken, getProjectName } from '@/api/api';
 import { ElMessageBox } from 'element-plus';
 import router from '@/router/index';
 
@@ -10,8 +10,9 @@ export const useAppStore = defineStore('app', () => {
         initToken: false,
         token: {
             token: '',
-            csrfToken: ''
-        }
+            csrfToken: '',
+        },
+        projectName: ''
     });
     const loading = ref(0);
     const needEmail = ref(false);
@@ -41,7 +42,7 @@ export const useAppStore = defineStore('app', () => {
     async function initAppToken() {
         appTokenInfo.value.initToken = false;
 
-        const res = await getOpenLibingToken();
+        const res = await Promise.all([getOpenLibingToken(), getProjectName({ params: { projectName: projectInfo.value.projectName } })]);
 
         if (res?.data?.message) {
             ElMessageBox.close();
@@ -59,7 +60,8 @@ export const useAppStore = defineStore('app', () => {
 
         appTokenInfo.value = {
             initToken: true,
-            token: res.data
+            token: res[0].data,
+            projectName: res[1].data || projectInfo.value.projectName
         };
     }
 

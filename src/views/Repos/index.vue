@@ -105,9 +105,9 @@
             </el-form-item>
             <el-form-item label="可见性" prop="visibility">
               <el-select v-model="formData.visibility">
-                <el-option label="私有" value="私有"></el-option>
-                <el-option label="内部开源" value="内部开源"></el-option>
-                <el-option label="外部开源" value="外部开源"></el-option>
+                <el-option label="私有" value="private"></el-option>
+                <el-option label="内部开源" value="internal_source"></el-option>
+                <el-option label="外部开源" value="public"></el-option>
               </el-select>
             </el-form-item>
             <el-form-item label="语言" prop="repoLanguage">
