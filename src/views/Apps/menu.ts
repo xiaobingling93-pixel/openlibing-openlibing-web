@@ -9,6 +9,8 @@ import operate from '@/assets/images/home/operate.png';
 import crossTesting from '@/assets/images/home/crossTesting.png';
 import mergeRequest from '@/assets/images/home/mergeRequest.png'
 import communityOperations from '@/assets/images/home/communityOperations.png';
+import publish from '@/assets/images/home/publish.png';
+import publishReview from '@/assets/images/home/publishReview.png';
 
 export const menuList = [
   {
@@ -90,6 +92,17 @@ export const menuList = [
         ],
       },
     ],
+  },
+  {
+    label: '发布',
+    imgUrl: publish,
+    children: [
+      {
+        label: '发布评审',
+        name: 'publishReview',
+        imgUrl: publishReview,
+      }
+    ]
   },
   {
     label: '合法合规',

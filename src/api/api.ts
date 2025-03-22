@@ -182,3 +182,5 @@ export const updatePr: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PR, a,
 export const mergePr: RequestFunc = (a, s) => apiClient.post(urls.MERGE_PR, a, s);
 export const updatePrTestStatus: RequestFunc = (a, s) => apiClient.post(urls.PR_TEST_UPDATE, a, s);
 export const exportUserInfo: RequestFunc = (a, s) => apiClient.get(urls.EXPORT_USER_INFO, a, s);
+export const getPublishReviewTreeData: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_TREE_DATA, a, s);
+export const getPublishReviewTableData: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_TABLE_DATA, a, s);

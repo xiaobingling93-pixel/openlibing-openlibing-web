@@ -201,3 +201,5 @@ export const ADD_EVALUATION = FRAME_WORK + '/evaluation/addevaluation';
 export const QUERY_PLATFORM_OWNER = FRAME_WORK + '/project-repo/query-platform-owner';
 export const QUERY_REPO_MEMBER = FRAME_WORK + '/project-repo/query-member';
 export const EXPORT_USER_INFO = FRAME_WORK + '/privacy/profile/export';
+export const GET_PUBLISH_REVIEW_TREE_DATA = FRAME_WORK + '/base/queryReleaseGroupTree';
+export const GET_PUBLISH_REVIEW_TABLE_DATA = FRAME_WORK + '/base/queryReleaseTemplatePage';
