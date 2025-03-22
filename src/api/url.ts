@@ -203,3 +203,5 @@ export const QUERY_REPO_MEMBER = FRAME_WORK + '/project-repo/query-member';
 export const EXPORT_USER_INFO = FRAME_WORK + '/privacy/profile/export';
 export const GET_PUBLISH_REVIEW_TREE_DATA = FRAME_WORK + '/base/queryReleaseGroupTree';
 export const GET_PUBLISH_REVIEW_TABLE_DATA = FRAME_WORK + '/base/queryReleaseTemplatePage';
+export const GET_PUBLISH_REVIEW_HISTORY_BY_ID = FRAME_WORK + '/base/xxx';
+export const getPublishReviewDetailById = FRAME_WORK + '/base/xxx';
