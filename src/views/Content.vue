@@ -136,6 +136,9 @@ function startVersionTimer() {
 
 async function getProjectInfo() {
   const tempQuery = { ...route.query };
+  if(!tempQuery.projectName && !tempQuery.projectId) {
+    return
+  }
   await getProject(tempQuery)
   delete tempQuery.projectName; // 移除route query上的projectName，避免url影响项目选择
   delete tempQuery.projectId; // 移除route query上的projectId，避免url影响项目选择
