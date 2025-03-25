@@ -1104,7 +1104,6 @@ const sureRecover = async () => {
 function share() {
   let domUrl = document.createElement('input')
   domUrl.value = location.origin + location.pathname + `?id=${currentReadInfo.value.id}`
-  console.log(domUrl.value)
   domUrl.id = 'creatDom'
   document.body.appendChild(domUrl)
   domUrl.select() // 选择对象

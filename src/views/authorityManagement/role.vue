@@ -281,6 +281,7 @@ export default {
             res =  await updateUserGroup({
               data: {
                 id,
+                roleName,
                 type,
                 menuIds
               }
