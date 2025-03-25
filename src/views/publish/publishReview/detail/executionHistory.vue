@@ -1,6 +1,9 @@
 <template>
   <div class="execution-history-container">
     <div class="query-list">
+      <reposPulldown
+        @change="getRepoValue"
+      />
       <div class="query-item">
         <label>创建时间:</label>
         <el-date-picker
@@ -23,18 +26,23 @@
         :data-list="tableData"
         :columns="columns"
         :pagination="pagination"
+        @currentPageChange="currentPageChange"
+        @sizeChange="sizeChange"
       />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, toRefs } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useAppStore } from '@/stores/app';
 const router = useRouter();
 const route = useRoute();
+const app = useAppStore();
 import dayjs from 'dayjs';
 import publishTable from '../components/publishTable.vue';
+import reposPulldown from '../components/reposPulldown.vue';
 import {
   getPublishReviewHistoryById,
 } from '@/api/api';
@@ -73,14 +81,26 @@ const dateRange = ref([
   dayjs().format('YYYY-MM-DD'),
 ]);
 const columns = ref([
-  { label: '执行信息', prop: 'infor' },
-  { label: '仓库', prop: 'repo' },
-  { label: '分支', prop: 'branch' },
-  { label: '创建人', prop: 'creator' },
-  { label: '创建时间', prop: 'createTime' },
-  { label: '状态', prop: 'status' },
+  { label: '执行信息', prop: 'executionInfor' },
+  { label: '仓库', prop: 'repoName' },
+  { label: '分支', prop: 'targetBranch' },
+  { label: '创建人', prop: 'creatorName' },
+  { label: '创建时间', prop: 'createTime', type: 'date' },
+  { label: '状态', prop: 'status', type: 'txtColored', className: 'statusColor' },
 ])
-const currentReviewId = ref('');
+const statusColors = ref({
+  评审中: 'lightBlue',
+  完成: 'lightGreen'
+});
+const repo = ref('');
+const currentReview = ref({
+  id: null,
+  runNumber: null,
+  templateName: '',
+  repoName: '',
+  targetBranch: '',
+  type: ''
+});
 const tableData = ref([]);
 
 const pagination = ref({
@@ -90,19 +110,42 @@ const pagination = ref({
   total: 0,
 });
 
+const getRepoValue = (value) => {
+  repo.value = value;
+  search();
+};
+
 const search = () => {
   pagination.value.pageNum = 1;
   getTableData();
 };
 
+const currentPageChange = (val) => {
+  pagination.value.pageNum = val;
+  getTableData();
+};
+
+const sizeChange = (val) => {
+  pagination.value.pageSize = val;
+  search();
+};
+
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
+  const createTimeStart = dateRange.value[0];
+  const createTimeEnd = dateRange.value[1];
   getPublishReviewHistoryById(
     {
+      params: {
+        projectId: '100141' || app.projectInfo?.projectId,
+      },
       data: {
         pageNum,
         pageSize,
-        dateRange: dateRange.value
+        createTimeStart,
+        createTimeEnd,
+        repoId: repo.value,
+        templateId: currentReview.value.id
       }
     },
     {},
@@ -110,6 +153,11 @@ const getTableData = () => {
     const { code, data } = res;
     if(code === 200) {
       const { list, total } = data;
+      list.forEach(item => {
+        item.executionInfor = `# ${item.runNumber}`,
+        item.status = item.reviewStatus === 1 ? '完成' : item.reviewStatus === 0 ? '评审中' : item.reviewStatus,
+        item.statusColor = statusColors.value[item.status] || 'lightBlue'
+      });
       tableData.value = list || [];
       pagination.value.total = total || 0;
     } else {
@@ -123,8 +171,10 @@ const getTableData = () => {
 };
 
 onMounted(() => {
-  const { id } = route.query;
-  currentReviewId.value = Array.isArray(id) ? id[0] : id || '';
+  const { query } = route.query;
+  const tmp = Array.isArray(query) ? query[0] : query || '';
+  currentReview.value = JSON.parse(decodeURIComponent(tmp));
+  search();
 });
 
 </script>
@@ -139,6 +189,7 @@ onMounted(() => {
     .query-item{
       display: flex;
       align-items: center;
+      margin-left: 20px;
       label{
         margin-right: 12px;
       }

@@ -28,8 +28,10 @@
         :column-key="column.prop"
         :label="column.label"
         :prop="column.prop"
-        :min-width="column.width"
+        :width="column.width"
+        :min-width="column.minWidth"
         :filters="column.filters"
+        :show-overflow-tooltip="column.showToolTip"
       >
         <template #default="{ row }">
           <div
@@ -37,7 +39,47 @@
             class="link"
             @click="handleCellClick(column, row)"
           >
-           <span>{{ row[column.prop] }}</span>
+            <div v-if="column.prop === 'lastExecution'">
+              <div>{{ row[column.prop][0] }}</div>
+              <div>
+                <el-icon class="mr-5"><Pointer /></el-icon>
+                {{ row[column.prop][1] }}
+              </div>
+            </div>
+            <span v-else>{{ row[column.prop] }}</span>
+          </div>
+          <div v-else-if="column.type && (row[column.prop] || row[column.prop] === 0)">
+            <span
+              v-if="column.type === 'txtColored'"
+              class="txtColor"
+              :class="[
+                row[column.className]
+              ]"
+            >
+              {{ row[column.prop] }}
+            </span>
+            <template v-else-if="column.type === 'date'">
+              <el-icon
+                size="14"
+                style="margin-right: 5px;"
+              >
+                <Calendar />
+              </el-icon>
+              <span>{{ row[column.prop] }}</span>
+            </template>
+          </div>
+          <div v-else-if="column.icons && column.icons.length">
+            <template v-for="(icon, iconIndex) in column.icons">
+              <el-tooltip
+                v-if="icon.type==='icon'"
+                :key="iconIndex"
+                effect="dark"
+                :content="icon.label"
+                placement="top"
+              >
+                <i :class="icon.icon" class="icon" @click="handleIconClck(icon, column, row)"></i>
+              </el-tooltip>
+            </template>
           </div>
           <div v-else>
             <span>{{ row[column.prop] || '--' }}</span>
@@ -64,6 +106,10 @@
 <script setup lang="ts">
 import { ref, toRefs } from 'vue';
 import Empty from '@/components/Empty.vue';
+import {
+  Pointer,
+  Calendar,
+} from '@element-plus/icons-vue';
 
 const props = defineProps([
   'dataList',
@@ -96,7 +142,11 @@ const filterChange = (filters) => {
 }
 
 const handleCellClick = (column, rowInfo) => {
-  emit(column.fnName, column.prop, rowInfo)
+  emit('handleCellClick', column.fnName, { prop: column.prop, data: rowInfo })
+}
+
+const handleIconClck = (icon, column, rowInfo) => {
+  emit('handleCellClick', icon.fnName, { prop: column.prop, data: rowInfo })
 }
 
 const handleCurrentChange = (val) => {
@@ -114,6 +164,50 @@ const handleSizeChange = (val) => {
   .link:hover{
     cursor: pointer;
     color: #4971ff;
+  }
+  .txtColor {
+    padding: 3px 8px;
+    border-radius: 25px;
+    display: inline-block;
+    &.lightBlue {
+      color: #38c9ff;
+      background-color: rgba(56, 201, 255, 0.1);
+    }
+    &.darkBlue {
+      color: #4971ff;
+      background-color: rgba(73, 113, 255, 0.1);
+    }
+    &.red {
+      color: #F06077;
+      background-color: rgba(240, 96, 119, 0.1);
+    }
+    &.lightGreen {
+      color: #41cf78;
+      background-color: rgba(65, 207, 120, 0.1);
+    }
+    &.yellow {
+      color: #fab623;
+      background-color: rgba(250, 182, 35, 0.1);
+    }
+    &.orange {
+      color: #fa6f23;
+      background-color: rgba(250, 111, 35, 0.1);
+    }
+    &.lightGray {
+      color: #8594A8;
+      background-color: rgba(133, 148, 168, 0.2)
+    }
+    &.canClick {
+      cursor: pointer;
+    }
+  }
+  .icon {
+    cursor: pointer;
+    margin-right: 25px;
+    color: #333662;
+    &:hover{
+      color: #4971ff;
+    }
   }
  .cl-pagination {
     display: flex;

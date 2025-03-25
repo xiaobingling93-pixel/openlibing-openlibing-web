@@ -9,14 +9,15 @@
           <div class="flex-center">
             <i class="icon icon-right-o header-status-icon" style="color: #50d4ab"></i>
             <span class="title">
-              {{ currentReview.name }}
+              #{{ currentReview.runNumber }}
+              {{ currentReview.templateName }}
             </span>
           </div>
           <div class="flex-center" style="margin-top: 12px">
             <span class="txt1">仓库和分支：</span>
-            <span class="txt2">{{ currentReview.repo }}</span>
+            <span class="txt2">{{ currentReview.repoName }}</span>
             <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
-            <span class="txt2">{{ currentReview.branch }}</span>
+            <span class="txt2">{{ currentReview.targetBranch }}</span>
           </div>
         </div>
       </div>
@@ -30,10 +31,14 @@
       class="review-detail-tab"
     >
       <el-tab-pane name="detail" label="发布评审详情">
-        <reviewDetail />
+        <reviewDetail
+          :currentReview="currentReview"
+        />
       </el-tab-pane>
       <el-tab-pane name="history" label="执行历史">
-        <executionHistory />
+        <executionHistory
+          :currentReview="currentReview"
+        />
       </el-tab-pane>
     </el-tabs>
   </div>
@@ -50,9 +55,12 @@ const route = useRoute();
 
 const activeName = ref('');
 const currentReview = ref({
-  name: '#365 PublishComponent',
-  repo: 'infrastructure',
-  branch: 'main'
+  id: null,
+  runNumber: null,
+  templateName: '',
+  repoName: '',
+  targetBranch: '',
+  type: ''
 });
 
 const goBack = () => {
@@ -62,8 +70,10 @@ const goBack = () => {
 };
 
 onMounted(() => {
-  const { type } = route.query;
-  activeName.value = Array.isArray(type) ? type[0] : type || 'detail';
+  const { query } = route.query;
+  const tmp = Array.isArray(query) ? query[0] : query || '';
+  currentReview.value = JSON.parse(decodeURIComponent(tmp));
+  activeName.value = currentReview.value.type;
 });
 
 </script>

@@ -56,7 +56,9 @@
             :data-list="tableData"
             :columns="columns"
             :pagination="pagination"
-            @goDetail="goDetail"
+            @handleCellClick="handleCellClick"
+            @currentPageChange="currentPageChange"
+            @sizeChange="sizeChange"
           />
         </div>
       </div>
@@ -82,35 +84,42 @@ const app = useAppStore();
 const router = useRouter();
 const showTree = ref(true);
 const currentReview = ref({
-  "id": 6,
-  "projectId": 100141,
-  "groupName": "测试1",
-  "parentId": 0,
-  "child": []
+  id: '',
+  groupName: '全部分组',
+  child: [],
 });
 const treeData = ref([
   {
-    "id": 6,
-    "projectId": 100141,
-    "groupName": "测试1",
-    "parentId": 0,
-    "child": []
+    id: '',
+    groupName: '全部分组',
+    child: [],
   }
 ])
 const columns = ref([
   { label: '发布模版名称', prop: 'templateName', fnName: 'goDetail' },
-  { label: '最近一次执行', prop: 'obsBucketName', fnName: 'goDetail' },
-  { label: '最后一次执行时间', prop: 'lastestTime' },
-]);
-const tableData = ref([
+  { label: '最近一次执行', prop: 'lastExecution', fnName: 'goDetail' },
+  { label: '最后一次执行时间', prop: 'createTime', type: 'date' },
   {
-    "id": 4,
-    "projectId": 100141,
-    "groupId": 4,
-    "templateName": "PublishOpensource",
-    "obsBucketName": "codearts-repo",
-  },
+    label: '操作',
+    prop: 'operation',
+    width: '200',
+    icons: [
+      {
+        label: '添加',
+        icon: 'iconfont icon-xinzeng',
+        fnName: 'handleAdd',
+        type: 'icon',
+      },
+      {
+        label: '配置',
+        icon: 'iconfont icon-shezhi',
+        fnName: 'handleConfig',
+        type: 'icon',
+      }
+    ]
+  }
 ]);
+const tableData = ref([]);
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,
@@ -127,13 +136,13 @@ const getTreeData = () => {
   getPublishReviewTreeData(
     {
       params: {
-        projectId: app.projectInfo?.projectId,
+        projectId: '100141' || app.projectInfo?.projectId,
       }
     },
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {
-      treeData.value = data || [];
+      treeData.value[0].child = data || [];
     }
   });
 };
@@ -147,16 +156,27 @@ const search = () => {
   getTableData();
 };
 
+const currentPageChange = (val) => {
+  pagination.value.pageNum = val;
+  getTableData();
+};
+
+const sizeChange = (val) => {
+  pagination.value.pageSize = val;
+  search();
+};
+
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
   getPublishReviewTableData(
     {
       params: {
-        projectId: currentReview.value.projectId,
+        projectId: '100141' || app.projectInfo?.projectId,
       },
       data: {
         pageNum,
         pageSize,
+        groupId: currentReview.value.id,
         templateName: templateName.value
       }
     },
@@ -165,6 +185,12 @@ const getTableData = () => {
     const { code, data } = res;
     if(code === 200) {
       const { list, total } = data;
+      list.forEach(item => {
+        const { releaseReviewVo } = item;
+        const { runNumber, repoName, creatorName, createTime } = releaseReviewVo || {};
+        item.lastExecution = releaseReviewVo ? [`# ${runNumber} ${repoName}`, `${creatorName}`] : null;
+        item.createTime = createTime
+      });
       tableData.value = list || [];
       pagination.value.total = total || 0;
     } else {
@@ -177,27 +203,51 @@ const getTableData = () => {
   });
 };
 
-const goDetail = (prop, row) => {
-  router.push({
-    name: 'publishReviewDetail',
-    query: {
-      id: row.id,
-      type: prop === 'lastestOperation' ? 'detail' : 'history'
-    }
-  })
+const functionsMap = {
+  goDetail: (prop, row) => {
+    const { id, templateName, releaseReviewVo } = row;
+    const { runNumber, repoName, targetBranch } = releaseReviewVo || {};
+    const query = {
+      id,
+      templateName,
+      runNumber,
+      repoName,
+      targetBranch,
+      type: prop === 'lastExecution' ? 'detail' : 'history'
+    };
+    router.push({
+      name: 'publishReviewDetail',
+      query: { query: encodeURIComponent(JSON.stringify(query)) }
+    })
+  },
+  handleAdd: (prop, row) => {
+    
+  },
+  handleConfig: (prop, row) => {
+
+  },
 };
-// watch(
-//   () => app.projectInfo,
-//   () => {
-//     if (app.projectInfo?.projectId) {
-//       getTreeData();
-//       search();
-//     }
-//   },
-//   {
-//     immediate: true,
-//   },
-// );
+
+const handleCellClick = (fnName, { prop, data }) => {
+  const func = functionsMap[fnName];
+  if (typeof func === 'function') {
+    func(prop, data);
+  }
+};
+
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      getTreeData();
+      search();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
 
 </script>
 
@@ -236,6 +286,7 @@ const goDetail = (prop, row) => {
       width: 260px;
       height: 100%;
       padding: 12px;
+      overflow: auto;
       .tree-header {
         justify-content: space-between;
         margin-bottom: 6px;
