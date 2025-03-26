@@ -1,37 +1,34 @@
 <template>
-  <div class="query-item">
-    <label style="margin-right: 12px;">仓库:</label>
-    <el-select
-      v-model="value"
-      :multiple="multiple"
-      filterable
-      remote
-      reserve-keyword
-      :remote-method="searchOptions"
-      collapse-tags
-      style="width: 300px"
-      v-select-scroll="loadMore"
-      :data-class="className"
-      :popper-class="className"
-      @change="handleChange"
-      @visible-change="visibleChange"
+  <el-select
+    v-model="value"
+    :multiple="multiple"
+    filterable
+    remote
+    reserve-keyword
+    :remote-method="searchOptions"
+    collapse-tags
+    clearable
+    v-select-scroll="loadMore"
+    :data-class="className"
+    :popper-class="className"
+    @change="handleChange"
+    @visible-change="visibleChange"
+  >
+    <el-option
+      v-for="(item, index) in options"
+      :key="index"
+      :label="item.repoName"
+      :value="item.repoId"
     >
-      <el-option
-        v-for="(item, index) in options"
-        :key="index"
-        :label="item.repoName"
-        :value="item.repoId"
-      >
-      </el-option>
-      <el-option
-        v-if="searchLoading"
-        disabled
-        label="加载中..."
-        value="加载中..."
-        style="text-align: center; color: #000; cursor: default"
-      ></el-option>
-    </el-select>
-  </div>
+    </el-option>
+    <el-option
+      v-if="searchLoading"
+      disabled
+      label="加载中..."
+      value="加载中..."
+      style="text-align: center; color: #000; cursor: default"
+    ></el-option>
+  </el-select>
 </template>
 <script setup lang="ts">
 import { ref, toRefs } from 'vue';
@@ -46,11 +43,22 @@ const props = defineProps({
   },
   multiple: {
     default: false
+  },
+  needLabel: {
+    default: false
+  },
+  currentReview: {
+    default: {
+      id: null
+    }
   }
 });
 
 const {
   className,
+  multiple,
+  needLabel,
+  currentReview,
 } = toRefs(props);
 
 import {
@@ -77,26 +85,26 @@ const searchOptions = (val) => {
   filterTxt.value = val;
   pagination.value.total = 0;
   pagination.value.currentPage = 1;
-  getSigOptions();
+  getOptions();
 };
     
 const loadMore = () => {
   const { currentPage, pageSize, total } = pagination.value
   if(currentPage * pageSize < total) {
     pagination.value.currentPage++;
-    getSigOptions();
+    getOptions();
   }
 };
-const getSigOptions = () => {
+const getOptions = () => {
   searchLoading.value = true;
   const { currentPage, pageSize } = pagination.value;
   getPublishReviewRepoList(
     {
       params: {
-        projectId: '100141' || app.projectInfo?.projectId,
+        projectId: app.projectInfo?.projectId,
       },
       data: {
-        templateId: '',
+        templateId: currentReview.value.id || '',
         repoName: filterTxt.value,
         pageNum: currentPage,
         pageSize
@@ -123,7 +131,12 @@ const getSigOptions = () => {
     })
 };
 const handleChange = (value) => {
-  emit('change', value);
+  if(needLabel.value) {
+    const label = options.value.find(item => item.repoId === value).repoName;
+    emit('change', value, label);
+  } else {
+    emit('change', value);
+  }
 };
 
 </script>

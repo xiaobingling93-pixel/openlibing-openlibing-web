@@ -161,7 +161,7 @@ const getDetailData = () => {
   getPublishReviewDetailById(
     {
       params: {
-        projectId: '100141' || app.projectInfo?.projectId,
+        projectId: app.projectInfo?.projectId,
         reviewId: 5 || currentReview.value.id,
       }
     },

@@ -161,7 +161,7 @@ const handleSizeChange = (val) => {
 
 <style lang="less" scoped>
 .publish-table-container{
-  .link:hover{
+  .link{
     cursor: pointer;
     color: #4971ff;
   }

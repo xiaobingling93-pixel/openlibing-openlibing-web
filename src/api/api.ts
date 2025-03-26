@@ -187,3 +187,7 @@ export const getPublishReviewTableData: RequestFunc = (a, s) => apiClient.post(u
 export const getPublishReviewHistoryById: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_HISTORY_BY_ID, a, s);
 export const getPublishReviewDetailById: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_DETAIL_BY_ID, a, s);
 export const getPublishReviewRepoList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_REPO_LIST, a, s);
+export const addPublishReview: RequestFunc = (a, s) => apiClient.post(urls.ADD_PUBLISH_REVIEW, a, s);
+export const configPublishReview: RequestFunc = (a, s) => apiClient.post(urls.CONFIG_PUBLISH_REVIEW, a, s);
+export const getPublishReviewConfigRepoList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_REPO_LIST, a, s);
+export const getPublishReviewConfigUserList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_USER_LIST, a, s);

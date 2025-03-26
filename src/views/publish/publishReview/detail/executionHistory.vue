@@ -1,9 +1,13 @@
 <template>
   <div class="execution-history-container">
     <div class="query-list">
-      <reposPulldown
-        @change="getRepoValue"
-      />
+      <div class="query-item">
+        <label>仓库:</label>
+        <repoSelect
+          :currentReview="currentReview"
+          @change="getRepoValue"
+        />
+      </div>
       <div class="query-item">
         <label>创建时间:</label>
         <el-date-picker
@@ -42,7 +46,7 @@ const route = useRoute();
 const app = useAppStore();
 import dayjs from 'dayjs';
 import publishTable from '../components/publishTable.vue';
-import reposPulldown from '../components/reposPulldown.vue';
+import repoSelect from '../components/repoSelect.vue';
 import {
   getPublishReviewHistoryById,
 } from '@/api/api';
@@ -137,7 +141,7 @@ const getTableData = () => {
   getPublishReviewHistoryById(
     {
       params: {
-        projectId: '100141' || app.projectInfo?.projectId,
+        projectId: app.projectInfo?.projectId,
       },
       data: {
         pageNum,
@@ -190,7 +194,10 @@ onMounted(() => {
       display: flex;
       align-items: center;
       margin-left: 20px;
+      width: 400px;
+      text-align: right;
       label{
+      width: 70px;
         margin-right: 12px;
       }
     }

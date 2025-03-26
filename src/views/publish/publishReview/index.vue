@@ -64,6 +64,28 @@
       </div>
     </div>
   </div>
+  <el-dialog
+    :title="dialogTitle"
+    v-model="showDialog"
+    destroy-on-close
+    append-to-body
+    width="700px"
+  >
+    <div v-if="dialogType === 'add'">
+      <addReview
+        :currentReview="dialogInfo"
+        @refresh="refresh"
+        @cancel="closeDialog"
+      />
+    </div>
+    <div v-if="dialogType === 'config'">
+      <configReview
+        :currentReview="dialogInfo"
+        @refresh="refresh"
+        @cancel="closeDialog"
+      />
+    </div>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -72,6 +94,8 @@ import { useAppStore } from '@/stores/app';
 import { useRouter } from 'vue-router';
 import publishGroupTree from './components/publishGroupTree.vue';
 import publishTable from './components/publishTable.vue';
+import addReview from './addReview.vue';
+import configReview from './configReview.vue';
 import {
   Search
 } from '@element-plus/icons-vue';
@@ -128,6 +152,10 @@ const pagination = ref({
 });
 
 const templateName = ref('');
+const showDialog = ref(false);
+const dialogTitle = ref('');
+const dialogType = ref('');
+const dialogInfo = ref({});
 
 const handleShowTree = () => {
   showTree.value = !showTree.value
@@ -136,7 +164,7 @@ const getTreeData = () => {
   getPublishReviewTreeData(
     {
       params: {
-        projectId: '100141' || app.projectInfo?.projectId,
+        projectId: app.projectInfo?.projectId,
       }
     },
   ).then(res => {
@@ -171,7 +199,7 @@ const getTableData = () => {
   getPublishReviewTableData(
     {
       params: {
-        projectId: '100141' || app.projectInfo?.projectId,
+        projectId: app.projectInfo?.projectId,
       },
       data: {
         pageNum,
@@ -221,10 +249,16 @@ const functionsMap = {
     })
   },
   handleAdd: (prop, row) => {
-    
+    dialogTitle.value = '添加发布评审单';
+    dialogType.value = 'add';
+    dialogInfo.value = row || {};
+    showDialog.value = true;
   },
   handleConfig: (prop, row) => {
-
+    dialogTitle.value = '配置发布评审单';
+    dialogType.value = 'config';
+    dialogInfo.value = row || {};
+    showDialog.value = true;
   },
 };
 
@@ -233,6 +267,15 @@ const handleCellClick = (fnName, { prop, data }) => {
   if (typeof func === 'function') {
     func(prop, data);
   }
+};
+
+const refresh = () => {
+  search();
+  showDialog.value = false;
+};
+
+const closeDialog = () => {
+  showDialog.value = false;
 };
 
 

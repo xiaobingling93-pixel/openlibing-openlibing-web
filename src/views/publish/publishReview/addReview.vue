@@ -1,0 +1,124 @@
+<template>
+  <div class="add-review-container">
+    <el-form
+      ref="addReviewFormRef"
+      style="max-width: 600px"
+      :model="formInfo"
+      :rules="formRules"
+      label-width="auto"
+      class="demo-ruleForm"
+      status-icon
+    >
+      <el-form-item label="流水线编号" prop="runNumber">
+        <el-input v-model="formInfo.runNumber" placeholder="请输入" />
+      </el-form-item>
+      <el-form-item label="仓库" prop="repoId">
+        <repoSelect
+          className="repo-lazy-select"
+          :currentReview="currentReview"
+          :needLabel="true"
+          @change="getRepoValue"
+        />
+      </el-form-item>
+      <el-form-item label="分支" prop="targetBranch">
+        <el-input v-model="formInfo.targetBranch" placeholder="请输入" />
+      </el-form-item>
+      <el-form-item>
+        <div class="buttons">
+          <el-button type="primary" @click="saveInfo">
+            确定
+          </el-button>
+          <el-button @click="cancel">
+            取消
+          </el-button>
+        </div>
+      </el-form-item>
+    </el-form>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, toRefs, reactive } from 'vue';
+import { useAppStore } from '@/stores/app';
+const props = defineProps(['currentReview']);
+const { currentReview } = toRefs(props);
+const emit = defineEmits(['refresh', 'cancel']);
+import { addPublishReview } from '@/api/api';
+const app = useAppStore();
+import repoSelect from './components/repoSelect.vue';
+import { ElMessage } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
+
+const formInfo = ref({
+  runNumber: '',
+  repoName: '',
+  targetBranch: '',
+  repoId: ''
+});
+const addReviewFormRef = ref<FormInstance>();
+const formRules = reactive<FormRules<any>>({
+  runNumber: [
+    { required: true, message: '请输入', trigger: 'blur' }
+  ],
+  repoId: [
+    { required: true, message: '请选择', trigger: 'change' }
+  ],
+  targetBranch: [
+    { required: true, message: '请输入', trigger: 'blur' }
+  ],
+});
+
+const cancel = () => {
+  emit('cancel');
+};
+
+const getRepoValue = (value, label) => {
+  formInfo.value.repoId = value;
+  formInfo.value.repoName = label;
+};
+
+const saveInfo = () => {
+  if (!addReviewFormRef.value) {
+    return;
+  }
+  addReviewFormRef.value.validate((valid) => {
+    if (valid) {
+      const { id } = currentReview.value;
+      const { runNumber, targetBranch, repoId, repoName } = formInfo.value;
+      addPublishReview(
+        {
+          params: {
+            projectId: app.projectInfo?.projectId,
+          },
+          data: {
+            templateId: id,
+            runNumber,
+            targetBranch,
+            repoId,
+            repoName
+          }
+        },
+      ).then(res => {
+        if(res.code === 200) {
+          ElMessage({
+            type: 'success',
+            message: '添加成功',
+          });
+          emit('refresh');
+        }
+      })
+    }
+  })
+};
+
+</script>
+
+<style lang="less" scoped>
+.add-review-container{
+  .buttons{
+    width: 100%;
+    text-align: center;
+    margin-top: 20px;
+  }
+}
+</style>
