@@ -118,7 +118,7 @@ export const digitalOperationMenuList = [
             imgUrl: accessInspection,
           },
           {
-            label: '构建效率',
+            label: '黄蓝协同效率',
             name: 'buildEfficiency',
             imgUrl: versionLevel,
           },
