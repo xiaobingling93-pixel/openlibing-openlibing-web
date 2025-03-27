@@ -118,7 +118,7 @@
                         v-if="option.label !== '通用' || (option.label === '通用' && userGroupForm.type === 'general')"
                         :label="option.value"
                         :value="option.value"
-                        :disabled="!!option.isDisabled"
+                        :disabled="!!option.isDisabled || userGroupForm.isDefault === 1"
                     >
                         {{ option.label }}
                     </el-radio>

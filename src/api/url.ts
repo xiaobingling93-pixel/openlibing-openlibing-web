@@ -14,6 +14,7 @@ export const LOGOUT = GATEWAY + '/logout';
 export const BIND_ACCOUNT = GATEWAY + '/platform/query/already/bind/accounts';
 export const UEM_RECORD = GATEWAY + '/pv-record/record';
 export const CHECK_GITEE_TOKEN = GATEWAY + '/oauth2/authorization/callback/checkGiteeAccessToken';
+export const PROJECT_NAME = GATEWAY + '/adapt/majun/query/majun/projectName';
 
 export const SCAN_QUERY = SCA + '/open/person/scan/query';
 export const SCAN_ISSUE = SCA + '/open/person/scanonlytry/query';
@@ -167,6 +168,11 @@ export const QUERY_CROSS_INFO = CICD + '/cross-region/info';
 export const UPDATE_PR = CICD + '/project/{projectId}/pr/pulls/{number}/update';
 export const MERGE_PR = CICD + '/project/{projectId}/pr/pulls/{number}/merge';
 export const PR_TEST_UPDATE = CICD + '/project/{projectId}/pr/pulls/{number}/test';
+export const GET_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/all';
+export const ADD_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/add';
+export const EDIT_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/edit';
+export const DELETE_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/delete';
+export const UPLOAD_COMMENT_IMAGE = CICD + '/project/{projectId}/pr/comments/upload/images';
 
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
 export const HELPCENTER_ADD_FILE = FRAME_WORK + '/manage/wiki/add/file';
