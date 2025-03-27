@@ -197,4 +197,7 @@ export const addPublishReview: RequestFunc = (a, s) => apiClient.post(urls.ADD_P
 export const configPublishReview: RequestFunc = (a, s) => apiClient.post(urls.CONFIG_PUBLISH_REVIEW, a, s);
 export const getPublishReviewConfigRepoList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_REPO_LIST, a, s);
 export const getPublishReviewConfigUserList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_USER_LIST, a, s);
+export const triggerPublishVirusScan: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_PUBLISH_VIRUS_SCAN, a, s);
+export const triggerReleaseDecision: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_RELEASE_DECISION, a, s);
+export const reTriggerReleasePipeline: RequestFunc = (a, s) => apiClient.post(urls.RE_TRIGGER_RELEASE_PIPELINE, a, s);
 

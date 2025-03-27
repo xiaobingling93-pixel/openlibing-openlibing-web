@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, toRefs } from 'vue';
+import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 const router = useRouter();
@@ -174,12 +174,24 @@ const getTableData = () => {
   });
 };
 
-onMounted(() => {
+const getParams = () => {
   const { query } = route.query;
   const tmp = Array.isArray(query) ? query[0] : query || '';
   currentReview.value = JSON.parse(decodeURIComponent(tmp));
-  search();
-});
+};
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      getParams();
+      search();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
 
 </script>
 

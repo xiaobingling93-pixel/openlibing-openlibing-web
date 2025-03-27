@@ -218,6 +218,7 @@ const router = createRouter({
                                     component: PublishReview,
                                     meta: {
                                         title: '发布评审',
+                                        auth: 'platform_release_base'
                                     },
                                 },
                                 {
@@ -226,6 +227,7 @@ const router = createRouter({
                                     component: PublishReviewDetail,
                                     meta: {
                                         title: '发布评审详情',
+                                        auth: 'platform_release_base'
                                     },
                                 },
                             ]

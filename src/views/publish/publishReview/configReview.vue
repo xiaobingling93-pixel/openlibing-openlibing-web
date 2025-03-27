@@ -25,12 +25,6 @@
             <el-radio :value="1">华为云OBS</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="公钥" prop="obsAk">
-          <el-input v-model="formInfo.obsAk" placeholder="请输入" />
-        </el-form-item>
-        <el-form-item label="私钥" prop="obsSk">
-          <el-input v-model="formInfo.obsSk" placeholder="请输入" />
-        </el-form-item>
         <el-form-item label="终端节点" prop="obsEndpoint">
           <el-input v-model="formInfo.obsEndpoint" placeholder="请输入" />
         </el-form-item>
@@ -42,6 +36,9 @@
         <configUserSelect
           @change="getDecisionUserInfo"
         />
+      </el-form-item>
+      <el-form-item label="发布流水线名称" prop="pipelineId">
+        <el-input v-model="formInfo.pipelineId" placeholder="请输入" />
       </el-form-item>
       <el-form-item>
         <div class="buttons">
@@ -58,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, toRefs, reactive } from 'vue';
+import { ref, toRefs, reactive, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
 const props = defineProps(['currentReview']);
 const { currentReview } = toRefs(props);
@@ -76,10 +73,9 @@ const formInfo = ref({
   repoIdSet: [],
   qualityInfo: ['virusScan'],
   softwareDownloadType: 1,
-  obsAk: '',
-  obsSk: '',
   obsEndpoint: '',
   obsBucketName: '',
+  pipelineId: '',
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -89,12 +85,6 @@ const formRules = reactive<FormRules<any>>({
   softwareDownloadType: [
     { required: true, message: '请选择', trigger: 'change' }
   ],
-  obsAk: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  obsSk: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
   obsEndpoint: [
     { required: true, message: '请输入', trigger: 'blur' }
   ],
@@ -103,6 +93,9 @@ const formRules = reactive<FormRules<any>>({
   ],
   decisionUserId: [
     { required: true, message: '请选择', trigger: 'change' }
+  ],
+  pipelineId: [
+    { required: true, message: '请输入', trigger: 'blur' }
   ],
 });
 
@@ -132,18 +125,15 @@ const saveInfo = () => {
         repoIdSet,
         qualityInfo,
         softwareDownloadType,
-        obsAk,
-        obsSk,
         obsEndpoint,
-        obsBucketName
+        obsBucketName,
+        pipelineId
       } = formInfo.value;
       let data = {};
       if(qualityInfo && qualityInfo.includes('virusScan')) {
         data = {
           haveVirusScan: 1,
           softwareDownloadType,
-          obsAk,
-          obsSk,
           obsEndpoint,
           obsBucketName
         };
@@ -163,6 +153,7 @@ const saveInfo = () => {
             decisionUserName,
             repoIdSet,
             haveReview: 1,
+            pipelineId,
             ...data
           }
         },
@@ -178,6 +169,17 @@ const saveInfo = () => {
     }
   })
 };
+
+onMounted(() => {
+  const { haveVirusScan } = currentReview.value;
+  if(haveVirusScan && haveVirusScan === 1) {
+    formInfo.value.qualityInfo.push('virusScan');
+  }
+  formInfo.value = {
+    ...formInfo.value,
+    ...currentReview.value
+  };
+});
 
 </script>
 

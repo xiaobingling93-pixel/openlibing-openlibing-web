@@ -29,7 +29,7 @@
         <fieldset v-if="dataList.haveVirusScan === 1" class="fieldset">
           <legend class="legend">
             <div class="legend-label">病毒扫描</div>
-            <div class="legend-value">
+            <div v-if="canHandle('platform_release_safeScan')" class="legend-value">
               <el-button
                 type="primary"
                 @click="handleVirusScanning"
@@ -49,9 +49,9 @@
     </div>
     <div class="detail-part">
       <reviewPartHeader 
-        label="评审信息"
-        prop="reviewInfo"
-        :isHide="isPartHide.reviewInfo"
+        label="发布信息"
+        prop="publishInfo"
+        :isHide="isPartHide.publishInfo"
         @togglePart="togglePartShow"
       />
       <div v-if="!isPartHide.reviewInfo" class="part">
@@ -72,23 +72,21 @@
             ></el-input>
             <el-button
               type="primary"
-              @click="handleDecisionMake"
+              @click="handlePublishDecision"
             >同意发布</el-button>
           </div>
         </fieldset>
       </div>
-    </div>
-    <div class="detail-part">
-      <reviewPartHeader 
-        label="发布信息"
-        prop="publishInfo"
-        :isHide="isPartHide.publishInfo"
-        @togglePart="togglePartShow"
-      />
       <div v-if="!isPartHide.publishInfo" class="part">
         <fieldset class="fieldset">
           <legend class="legend">
-            <div class="legend-label">发布仓地址</div>
+            <div class="legend-label">发布软件包</div>
+            <div v-if="dataList.reviewStatus === 2" class="legend-value">
+              <el-button
+                type="primary"
+                @click="handlePublishReDecision"
+              >重新触发</el-button>
+            </div>
           </legend>
           <div class="fieldset-content">
             <publishTable 
@@ -118,12 +116,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, toRefs } from 'vue';
+import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
+import { ElMessage } from 'element-plus';
 import reviewPartHeader from './components/reviewPartHeader.vue';
 import publishTable from '../components/publishTable.vue';
 import {
@@ -135,6 +134,9 @@ import {
 } from './config.ts';
 import { 
   getPublishReviewDetailById,
+  triggerPublishVirusScan,
+  triggerReleaseDecision,
+  reTriggerReleasePipeline,
 } from '@/api/api';
 const isPartHide = ref({
   baseInfo: false
@@ -162,7 +164,7 @@ const getDetailData = () => {
     {
       params: {
         projectId: app.projectInfo?.projectId,
-        reviewId: 5 || currentReview.value.id,
+        reviewId: currentReview.value.id,
       }
     },
   ).then(res => {
@@ -186,14 +188,63 @@ const formatObjectToArray = (data) => {
 
 // 病毒扫描
 const handleVirusScanning = () => {
-  //
+  triggerPublishVirusScan(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+        reviewId: currentReview.value.id,
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '执行成功',
+      });
+      getDetailData();
+    }
+  })
 };
 // 发布决策
-const handleDecisionMake = () => {
-  //
+const handlePublishDecision = () => {
+  triggerReleaseDecision(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        decisionContent: dataList.value.decisionContent || '',
+        reviewId: currentReview.value.id || '',
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '发布成功',
+      });
+      getDetailData();
+    }
+  })
 };
-const goPath = () => {
-  //
+// 发布软件包重新触发
+const handlePublishReDecision = () => {
+  reTriggerReleasePipeline(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+        reviewId: currentReview.value.id || '',
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '发布成功',
+      });
+      getDetailData();
+    }
+  })
 };
 
 const functionsMap = {
@@ -215,13 +266,24 @@ const handleCellClick = (fnName, { prop, data }) => {
   }
 };
 
-
-onMounted(() => {
+const getParams = () => {
   const { query } = route.query;
   const tmp = Array.isArray(query) ? query[0] : query || '';
   currentReview.value = JSON.parse(decodeURIComponent(tmp));
-  getDetailData();
-});
+};
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      getParams();
+      getDetailData();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
 
 </script>
 
@@ -234,6 +296,7 @@ onMounted(() => {
     }
     .part{
       padding-left: 28px;
+      margin-bottom: 25px;
     }
     .fieldset{
       width: 100%;

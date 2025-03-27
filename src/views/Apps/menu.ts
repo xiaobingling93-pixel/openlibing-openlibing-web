@@ -96,11 +96,13 @@ export const menuList = [
   {
     label: '发布',
     imgUrl: publish,
+    auth: 'platform_release',
     children: [
       {
         label: '发布评审',
         name: 'publishReview',
         imgUrl: publishReview,
+        auth: 'platform_release_base'
       }
     ]
   },

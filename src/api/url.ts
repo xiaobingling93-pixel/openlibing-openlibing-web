@@ -217,3 +217,6 @@ export const ADD_PUBLISH_REVIEW = PLATFORM_RELEASE + '/base/addReleaseReview';
 export const CONFIG_PUBLISH_REVIEW = PLATFORM_RELEASE + '/config/configTemplate';
 export const GET_PUBLISH_REVIEW_CONFIG_REPO_LIST = PLATFORM_RELEASE + '/config/queryRepoList';
 export const GET_PUBLISH_REVIEW_CONFIG_USER_LIST = PLATFORM_RELEASE + '/config/queryUserList';
+export const TRIGGER_PUBLISH_VIRUS_SCAN = PLATFORM_RELEASE + '/safeScan/virusScan';
+export const TRIGGER_RELEASE_DECISION = PLATFORM_RELEASE + '/decision/releaseDecision';
+export const RE_TRIGGER_RELEASE_PIPELINE = PLATFORM_RELEASE + '/decision/reRunRelsesePipeline';

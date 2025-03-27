@@ -48,7 +48,7 @@ const {
 import {
   getPublishReviewConfigUserList,
 } from '@/api/api';
-const value = ref([]);
+const value = ref('');
 const options = ref([]);
 const pagination = ref({
   currentPage: 1,
