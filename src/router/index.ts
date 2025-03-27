@@ -165,6 +165,14 @@ const router = createRouter({
                                     },
                                 },
                                 {
+                                    path: 'prDetail',
+                                    name: 'prDetail',
+                                    component: PRDetail,
+                                    meta: {
+                                        title: 'PR详情',
+                                    },
+                                },
+                                {
                                     path: 'project',
                                     name: 'project',
                                     component: Project,

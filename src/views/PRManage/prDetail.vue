@@ -22,14 +22,14 @@
           <el-tag type="info" :closable="false">
             <div class="dis-flex">
               <span>{{ `${detail.head.user.name}:${detail.head.label}` }}</span>
-              <el-icon class="branch-icon"><copy-document /></el-icon>
+              <el-icon class="branch-icon" @click.stop="copyBranch(detail.head.label)"><copy-document /></el-icon>
             </div>
           </el-tag>
           <el-icon class="caret-right"><caret-right /></el-icon>
           <el-tag type="info" :closable="false">
             <div class="dis-flex">
               <span>{{ `${detail.base.user.name}:${detail.base.label}` }}</span>
-              <el-icon class="branch-icon"><copy-document /></el-icon>
+              <el-icon class="branch-icon" @click.stop="copyBranch(detail.base.label)"><copy-document /></el-icon>
             </div>
           </el-tag>
         </div>
@@ -260,7 +260,8 @@
 </template>
 
 <script setup>
-import { computed, defineEmits, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
 import {
@@ -284,7 +285,7 @@ import {
   updatePr,
   updatePrTestStatus,
 } from '@/api/api';
-import { goToNotice, whiteListObj, xssFilter } from '@/utils/until.js';
+import { goToNotice, whiteListObj } from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
@@ -305,17 +306,14 @@ const collaborationStatus = {
 }
 
 const app = useAppStore()
-const props = defineProps({
-  detailRow: {
-    type: Object,
-    default: () => {}
+const route = useRoute()
+const router = useRouter()
+const repoInfo = computed(() => {
+  return {
+    ...route.query
   }
 })
-const detailRow = computed(() => {
-  return props.detailRow
-})
 const detail = ref()
-const emits = defineEmits(['goBack']);
 const imgPreview = ref({ imgUrl: '', show: false })
 const auditData = computed(() => {
   const result = []
@@ -351,8 +349,8 @@ const totalCommentList = ref([])
 const commentList = ref([])
 const addComment = computed( () => {
   return {
-    owner: detailRow.value.owner,
-    repo: detailRow.value.repo,
+    owner: repoInfo.value.owner,
+    repo: repoInfo.value.repo,
     number: detail.value.number,
     body: ''
   }
@@ -386,7 +384,18 @@ function imgClick(img) {
 }
 
 function goBack() {
-  emits('goBack')
+  router.push({ name: 'prManage' })
+}
+
+async function copyBranch(branchName) {
+  let domUrl = document.createElement('input')
+  domUrl.value = branchName
+  domUrl.id = 'creatDom'
+  document.body.appendChild(domUrl)
+  domUrl.select() // 选择对象
+  document.execCommand('Copy') // 执行浏览器复制命令
+  let creatDom = document.getElementById('creatDom')
+  creatDom?.parentNode?.removeChild(creatDom)
 }
 
 function getNameTag(name) {
@@ -484,8 +493,8 @@ async function closePr() {
   await updatePr(
     {
       data: {
-        owner: detailRow.value.owner,
-        repo: detailRow.value.repo,
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
         brName: detail.value.base.ref,
         state: 'closed'
       }
@@ -504,8 +513,8 @@ async function merge() {
   await mergePr(
     {
       data: {
-        owner: detailRow.value.owner,
-        repo: detailRow.value.repo,
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
         brName: detail.value.base.ref,
         title: detail.value.title
       }
@@ -531,8 +540,8 @@ async function changeTestStatus(btnText) {
   await updatePrTestStatus(
     {
       data: {
-        owner: detailRow.value.owner,
-        repo: detailRow.value.repo,
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
         state: btnText === '测试通过'
       }
     },
@@ -550,14 +559,14 @@ async function getDetail() {
   await queryPrDetail(
     {
       data: {
-        owner: detailRow.value.owner,
-        repo: detailRow.value.repo,
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
       }
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
-        number: detailRow.value.number
+        number: repoInfo.value.number
       },
     }
   ).then(res => {
@@ -572,8 +581,8 @@ function queryCrossRegionInfo() {
   queryCrossInfo(
     {
       data: {
-        org_name: detailRow.value.owner,
-        repo_name: detailRow.value.repo,
+        org_name: repoInfo.value.owner,
+        repo_name: repoInfo.value.repo,
         pr_id: detail.value.number
       }
     }
@@ -592,8 +601,8 @@ async function updateCrossRegionInfo(type) {
   await updateCrossRegion(
     {
       data: {
-        org_name: detailRow.value.owner,
-        repo_name: detailRow.value.repo,
+        org_name: repoInfo.value.owner,
+        repo_name: repoInfo.value.repo,
         pr_id: detail.value.number,
         br_name: detail.value.base.ref,
         req_type: type
@@ -612,11 +621,15 @@ function getMoreComments() {
 }
 
 function queryAllComments(queryType) {
+  if (queryType === 'refresh') {
+    commentPage.pageNum = 1
+    commentPage.pageSize = 20
+  }
   getPullComments(
     {
       params: {
-        owner: detailRow.value.owner,
-        repo: detailRow.value.repo,
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
         number: detail.value.number,
         pageNumber: commentPage.pageNum,
         pageSize: commentPage.pageSize
@@ -626,6 +639,7 @@ function queryAllComments(queryType) {
       restfulParams: {
         projectId: app.projectInfo?.projectId
       },
+      disabledLoading: true,
     }
   ).then(res => {
     const { code, data, msg } = res
@@ -679,9 +693,9 @@ async function addCommentCallBack(comment) {
         body: comment.body,
       },
       params: {
-        owner: detailRow.value.owner,
-        repo: detailRow.value.repo,
-        number: detailRow.value.number,
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
+        number: repoInfo.value.number,
       }
     },
     {
@@ -701,8 +715,8 @@ async function updateComment(item) {
         body: item.body,
       },
       params: {
-        owner: detailRow.value.owner,
-        repo: detailRow.value.repo,
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
         commentId: item.id,
       }
     },
@@ -720,8 +734,8 @@ async function deleteComment(item) {
   await deletePullComment(
     {
       params: {
-        owner: detailRow.value.owner,
-        repo: detailRow.value.repo,
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
         commentId: item.id,
       }
     },
