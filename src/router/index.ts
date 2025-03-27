@@ -28,6 +28,7 @@ const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
 const PipelineManage = () => import('../views/pipeline/PipelineManage.vue');
+const PipelineDetail = () => import('@/views/pipeline/pipelineDetail.vue');
 const Policy = () => import('../views/Policy/index.vue');
 const FeedbackContent = () => import('../views/Feedback/FeedbackContent.vue');
 const Progress = () => import('../views/Feedback/Progress.vue');
@@ -39,8 +40,8 @@ const BuildEfficiency = () => import('../views/digitalOperation/buildEfficiency/
 const EmailControl = () => import('../views/UserInfo/EmailControl.vue');
 const JumpIntermediate = () => import('../views/noticeBlank/index.vue');
 const Majun = () => import('../views/Majun/Majun.vue');
-const PRManage = () => import('@/views/PRManage/list.vue')
-const PRDetail = () => import('@/views/PRManage/prDetail.vue')
+const PRManage = () => import('@/views/PRManage/list.vue');
+const PRDetail = () => import('@/views/PRManage/prDetail.vue');
 const PublishReview = () => import('@/views/publish/publishReview/index.vue');
 const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/index.vue');
 
@@ -193,6 +194,14 @@ const router = createRouter({
                                     component: PipelineManage,
                                     meta: {
                                         title: '流水线白名单管理',
+                                    },
+                                },
+                                {
+                                    path: 'pipelineDetail',
+                                    name: 'pipelineDetail',
+                                    component: PipelineDetail,
+                                    meta: {
+                                        title: '流水线详情',
                                     },
                                 },
                                 {

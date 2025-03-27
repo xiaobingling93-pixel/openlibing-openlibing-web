@@ -25,7 +25,15 @@ async function init() {
 
         if (passed) {
             if (routeName === 'login') {
-                router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
+                const entryCache = localStorage.getItem('openlibing_route_entry_cache');
+
+                if (entryCache) {
+                  router.replace(entryCache);
+
+                  localStorage.removeItem('openlibing_route_entry_cache');
+                } else {
+                  router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
+                }
             }
 
             judgeAccountIsVisitor();
@@ -64,9 +72,15 @@ async function init() {
         }
 
         if (!passed && routeName !== 'login') {
+            localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
+
             router.replace({ name: 'login' });
         }
     } catch (e) {
+        if (routeName !== 'login') {
+          localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
+        }
+
         router.replace({
             name: 'login'
         });

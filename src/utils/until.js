@@ -10,7 +10,7 @@ import {
   ANTI_TEST_URL,
   ANTI_PRO_URL,
   MAJUN_TEST_URL,
-  MAJUN_PRO_URL
+  MAJUN_PRO_URL,
 } from '@/assets/js/config.json';
 
 
@@ -23,7 +23,7 @@ const whiteLinks = [
   ANTI_TEST_URL,
   ANTI_PRO_URL,
   MAJUN_TEST_URL,
-  MAJUN_PRO_URL
+  MAJUN_PRO_URL,
 ]
 
 
@@ -289,4 +289,16 @@ export function getSecurityRandom(){
 // 返回值："Number"、"String"、"Boolean"、"Array"、"Object"、"Function"、"Null"、"Undefined"等
 export function getParamType(param) {
   return Object.prototype.toString.call(param).slice(8, -1);
+}
+
+export function exportFile (file, fileName) {
+  const url = window.URL.createObjectURL(new Blob([file]))
+  const aLink = document.createElement('a')
+  aLink.style.display = 'none'
+  aLink.href = url
+  aLink.setAttribute('download', fileName)
+  document.body.appendChild(aLink)
+  aLink.click()
+  document.body.removeChild(aLink)
+  window.URL.revokeObjectURL(url)
 }

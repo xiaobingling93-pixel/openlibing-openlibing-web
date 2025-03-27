@@ -1,6 +1,6 @@
 <template>
   <div class="pipeline-detail-container">
-    <el-container>
+    <el-container v-if="currentPipelineId">
       <el-header style="display: flex; justify-content: space-between;align-items: center;">
         <div class="header-left">
           <div class="header-title flex-center">
@@ -15,7 +15,7 @@
               v-else-if="currentPipelineRunDetail?.status === 'RUNNING'"></i>
             <i class="icon icon-forbidding-o header-status-icon" style="color: #d7d8da" v-else></i>
             <span class="ml-5 header-title-txt">{{
-              `#${currentPipelineRunDetail?.run_number} ${pipelineRowDetailData?.name}`
+              `#${currentPipelineRunDetail?.run_number} ${currentPipelineRunDetail?.name}`
             }}</span>
           </div>
           <div class="header-subTitle flex-center">
@@ -61,8 +61,8 @@
             v-if="activeName === 'detail' && (currentPipelineRunDetail?.status === 'FAILED' || currentPipelineRunDetail?.status === 'CANCELED')"
             @click="reExecute">重试</el-button>
           <el-button v-if="activeName === 'detail' && currentPipelineRunDetail?.status === 'RUNNING'"
-            @click="stopEmit">停止</el-button>
-          <el-button type="primary" @click="executeEmit">执行</el-button>
+            @click="stopPipeline">停止</el-button>
+          <el-button type="primary" @click="runPipeline">执行</el-button>
         </div>
       </el-header>
       <el-main style="margin-top: -20px">
@@ -73,12 +73,11 @@
         </el-tabs>
         <detailTab v-if="activeName === 'detail'" ref="detailTabRef" :pipelineId="currentPipelineId" :pipelineRunId="currentPipelineRunId">
         </detailTab>
-        <pipelineHistory v-else-if="activeName === 'history'" ref="pipelineHistoryRef" :pipelineRowDetailData="pipelineRowDetailData"
+        <pipelineHistory v-else-if="activeName === 'history'" ref="pipelineHistoryRef" :pipeline-id="currentPipelineId"
           @showPipelineRunDetail="showPipelineRunDetail"></pipelineHistory>
       </el-main>
     </el-container>
-    <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body :before-close="beforeCloseDialog"
-      width="800">
+    <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body width="800">
       <div>
         <el-tabs v-model="activeParamName" type="card" class="pipeline-tab">
           <el-tab-pane name="define" label="自定义参数"> </el-tab-pane>
@@ -105,28 +104,35 @@
       <template #footer>
       </template>
     </el-dialog>
+    <pipeline-run-dialog v-if="showDrawer" :visible="showDrawer" @close-drawer="closeDrawer"
+                         :pipelineId="currentPipelineId"/>
   </div>
 </template>
 
 <script setup>
-import { ref, toRefs, onMounted, reactive } from 'vue';
+import { ref, onMounted, reactive, watch, computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { Back } from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import detailTab from './detailTab.vue';
 import pipelineHistory from './pipelineHistory.vue';
 import dayjs from 'dayjs';
 import { useAppStore } from '@/stores/app';
-import { getPipelineRunListAxios, getPipelineVars, pipelineRetry } from '@/api/api';
+import {
+  getPipelineRunDetail,
+  getPipelineRunListAxios,
+  getPipelineVars,
+  pipelineRetry,
+  postPipelineStop,
+} from '@/api/api';
 import { ElMessage } from 'element-plus';
+import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
 
 const app = useAppStore();
-const props = defineProps(['pipelineRowDetailData']);
-const { pipelineRowDetailData } = toRefs(props);
-const emits = defineEmits(['returnPipeline', 'emitExecute', 'emitStop']);
 
-const currentPipelineId = ref(pipelineRowDetailData.value.pipeline_id);
-const currentPipelineRunId = ref(pipelineRowDetailData.value.latest_run.pipeline_run_id);
-const currentPipelineRunDetail = ref(pipelineRowDetailData.value.latest_run);
+const router = useRouter()
+const queryParam = useRoute().query
+const currentPipelineRunDetail = ref({})
 const pipelineHistoryRef = ref()
 const paramData = reactive({
   define: [],
@@ -135,18 +141,34 @@ const paramData = reactive({
 })
 const activeParamName = ref('define')
 const detailTabRef = ref()
+const activeName = ref('');
+const showDialog = ref(false)
+const showDrawer = ref(false)
+const currentPipelineId = computed(() => {
+  return currentPipelineRunDetail.value?.pipeline_id
+})
+const currentPipelineRunId = computed(() => {
+  return currentPipelineRunDetail.value?.id
+})
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      queryDetail()
+    }
+  },
+  {
+    immediate: true,
+  },
+);
 
 const returnPipeline = () => {
-  emits('returnPipeline');
-};
-
-const executeEmit = () => {
-  emits('emitExecute', currentPipelineId.value);
-}
-
-const stopEmit = () => {
-  const detail = { pipeline_id: currentPipelineId.value, latest_run: currentPipelineRunDetail.value }
-  emits('emitStop', detail);
+  router.push(
+    {
+      name: 'pipeline'
+    }
+  )
 }
 
 const refresh = async () => {
@@ -171,6 +193,43 @@ const refresh = async () => {
   if (activeName.value !== 'history') {
     detailTabRef.value.getPipelineRunDetailData()
   }
+}
+
+const stopPipeline = async () => {
+  await postPipelineStop(
+    {
+      params: {
+        pipelineId: currentPipelineId.value,
+        pipelineRunId: currentPipelineRunId.value,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    if (res.code === 200) {
+      refresh()
+      ElMessage({
+        message: '流水线已停止',
+        type: 'success',
+      });
+    } else {
+      ElMessage.error(res.msg || '未知错误');
+    }
+  });
+}
+
+const runPipeline = () => {
+  showDrawer.value = true
+}
+
+const closeDrawer = (querrList) => {
+  if(querrList) {
+    refresh()
+  }
+  showDrawer.value = false
 }
 
 const reExecute = async () => {
@@ -243,15 +302,13 @@ const getEventType = type => {
 };
 
 const showPipelineRunDetail = data => {
+  currentPipelineRunDetail.value = {
+    ...data,
+    id: data.pipeline_run_id,
+    name: currentPipelineRunDetail.value.name
+  };
   activeName.value = 'detail';
-  currentPipelineId.value = data.pipeline_id;
-  currentPipelineRunId.value = data.pipeline_run_id;
-  currentPipelineRunDetail.value = data;
 };
-
-const activeName = ref('detail');
-
-const showDialog = ref(false)
 
 const showParams = async () => {
   activeParamName.value = 'define'
@@ -280,10 +337,40 @@ const showParams = async () => {
   showDialog.value = true
 }
 
-defineExpose({
-  activeName,
-  refresh,
-});
+async function queryDetail() {
+  if(!queryParam.pipelineId) {
+    ElMessage({ message: '流水线ID不存在，请输入正确的流水线ID', type: 'error' })
+    return
+  }
+  await getPipelineRunDetail(
+    {
+      params: {
+        pipelineId: queryParam.pipelineId,
+        pipelineRunId: '',
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    if (res.code === 200) {
+      currentPipelineRunDetail.value = res.data;
+      currentPipelineRunDetail.value.build_params = {
+        ...res.data?.sources?.[0]?.params,
+        ...res.data?.sources?.[0]?.params?.build_params,
+      };
+    } else {
+      ElMessage.error(res.msg || '未知错误');
+    }
+  });
+  if (queryParam.pipelineType === 'detail') {
+    activeName.value = 'detail'
+  } else {
+    activeName.value = 'history'
+  }
+};
 
 onMounted(() => { });
 </script>
@@ -316,6 +403,7 @@ onMounted(() => { });
 .pipeline-detail-container {
   height: 100%;
   width: 100%;
+  background-color: #fff;
 
   .header-title {
     .back-icon {
