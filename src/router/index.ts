@@ -391,7 +391,7 @@ router.beforeEach(async (to, from, next) => {
         next();
     } else {
         if (!to.meta || !to.meta.auth) {
-            next();
+            next()
         } else {
             if (to.meta && to.meta.auth &&
                 (!permissions.length || permissions.includes(to.meta.auth))
