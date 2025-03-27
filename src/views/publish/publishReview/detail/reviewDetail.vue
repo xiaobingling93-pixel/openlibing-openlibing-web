@@ -54,12 +54,14 @@
         :isHide="isPartHide.publishInfo"
         @togglePart="togglePartShow"
       />
-      <div v-if="!isPartHide.reviewInfo" class="part">
+      <div v-if="!isPartHide.publishInfo" class="part">
         <fieldset class="fieldset">
           <legend class="legend">
             <div class="legend-label">发布决策</div>
             <div class="legend-value">
-              <div class="decision-user">决策人：<span>{{ dataList.decisionUserName }}</span></div>
+              <div v-if="dataList.decisionUserName" class="decision-user">
+                决策人：<span>{{ dataList.decisionUserName }}</span>
+              </div>
             </div>
           </legend>
           <div class="fieldset-content">
@@ -76,8 +78,6 @@
             >同意发布</el-button>
           </div>
         </fieldset>
-      </div>
-      <div v-if="!isPartHide.publishInfo" class="part">
         <fieldset class="fieldset">
           <legend class="legend">
             <div class="legend-label">发布软件包</div>
@@ -143,7 +143,7 @@ const isPartHide = ref({
 });
 
 const currentReview = ref({
-  id: null,
+  reviewId: null,
   runNumber: null,
   templateName: '',
   repoName: '',
@@ -164,7 +164,7 @@ const getDetailData = () => {
     {
       params: {
         projectId: app.projectInfo?.projectId,
-        reviewId: currentReview.value.id,
+        reviewId: currentReview.value.reviewId,
       }
     },
   ).then(res => {
@@ -192,7 +192,7 @@ const handleVirusScanning = () => {
     {
       params: {
         projectId: app.projectInfo?.projectId,
-        reviewId: currentReview.value.id,
+        reviewId: currentReview.value.reviewId,
       }
     }
   ).then(res => {
@@ -214,7 +214,7 @@ const handlePublishDecision = () => {
       },
       data: {
         decisionContent: dataList.value.decisionContent || '',
-        reviewId: currentReview.value.id || '',
+        reviewId: currentReview.value.reviewId,
       }
     }
   ).then(res => {
@@ -233,7 +233,7 @@ const handlePublishReDecision = () => {
     {
       params: {
         projectId: app.projectInfo?.projectId,
-        reviewId: currentReview.value.id || '',
+        reviewId: currentReview.value.reviewId,
       }
     }
   ).then(res => {
@@ -270,6 +270,8 @@ const getParams = () => {
   const { query } = route.query;
   const tmp = Array.isArray(query) ? query[0] : query || '';
   currentReview.value = JSON.parse(decodeURIComponent(tmp));
+  const { reviewId } = currentReview.value;
+  currentReview.value.reviewId = (reviewId || reviewId === 0) ? reviewId : ''
 };
 
 watch(
@@ -296,13 +298,13 @@ watch(
     }
     .part{
       padding-left: 28px;
-      margin-bottom: 25px;
     }
     .fieldset{
       width: 100%;
       padding: 15px 20px;
       border: 1px solid #d9d9d9;
       border-radius: 4px;
+      margin-bottom: 25px;
       .legend{
         display: flex;
         align-items: center;

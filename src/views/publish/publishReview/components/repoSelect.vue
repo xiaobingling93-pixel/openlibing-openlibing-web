@@ -49,6 +49,7 @@ const props = defineProps({
   },
   currentReview: {
     default: {
+      templateId: null,
       id: null
     }
   }
@@ -98,13 +99,15 @@ const loadMore = () => {
 const getOptions = () => {
   searchLoading.value = true;
   const { currentPage, pageSize } = pagination.value;
+  const { templateId, id } = currentReview.value;
+  const tmpId = (templateId === 0 || id === 0) ? 0 : '';
   getPublishReviewRepoList(
     {
       params: {
         projectId: app.projectInfo?.projectId,
       },
       data: {
-        templateId: currentReview.value.id || '',
+        templateId: templateId || id || tmpId,
         repoName: filterTxt.value,
         pageNum: currentPage,
         pageSize

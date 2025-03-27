@@ -233,10 +233,11 @@ const getTableData = () => {
 
 const functionsMap = {
   goDetail: (prop, row) => {
-    const { id, templateName, releaseReviewVo } = row;
-    const { runNumber, repoName, targetBranch } = releaseReviewVo || {};
+    const { templateName, releaseReviewVo } = row;
+    const { id, runNumber, repoName, targetBranch } = releaseReviewVo || {};
     const query = {
-      id,
+      templateId: row.id,
+      reviewId: id,
       templateName,
       runNumber,
       repoName,

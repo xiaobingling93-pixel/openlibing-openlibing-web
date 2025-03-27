@@ -98,7 +98,7 @@ const statusColors = ref({
 });
 const repo = ref('');
 const currentReview = ref({
-  id: null,
+  templateId: null,
   runNumber: null,
   templateName: '',
   repoName: '',
@@ -149,7 +149,7 @@ const getTableData = () => {
         createTimeStart,
         createTimeEnd,
         repoId: repo.value,
-        templateId: currentReview.value.id
+        templateId: currentReview.value.templateId
       }
     },
     {},
@@ -178,6 +178,8 @@ const getParams = () => {
   const { query } = route.query;
   const tmp = Array.isArray(query) ? query[0] : query || '';
   currentReview.value = JSON.parse(decodeURIComponent(tmp));
+  const { templateId } = currentReview.value;
+  currentReview.value.templateId = (templateId || templateId === 0) ? templateId : ''
 };
 
 watch(

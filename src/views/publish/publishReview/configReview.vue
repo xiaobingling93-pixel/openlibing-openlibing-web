@@ -10,9 +10,19 @@
       status-icon
     >
       <el-form-item label="仓库" prop="repoIdSet">
-        <configRepoSelect
-          @change="getRepoValue"
-        />
+        <el-select
+          v-model="formInfo.repoIdSet"
+          multiple
+          filterable
+          placeholder="请选择"
+        >
+          <el-option
+            v-for="item in repoList"
+            :key="item.repoId"
+            :label="item.repoName"
+            :value="item.repoId"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="质量信息">
         <el-checkbox-group v-model="formInfo.qualityInfo">
@@ -33,11 +43,20 @@
         </el-form-item>
       </div>
       <el-form-item label="发布决策人" prop="decisionUserId">
-        <configUserSelect
-          @change="getDecisionUserInfo"
-        />
+        <el-select
+          v-model="formInfo.decisionUserId"
+          filterable
+          placeholder="请选择"
+        >
+          <el-option
+            v-for="item in userList"
+            :key="item.userId"
+            :label="item.userName"
+            :value="item.userId"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="发布流水线名称" prop="pipelineId">
+      <el-form-item label="发布流水线编号" prop="pipelineId">
         <el-input v-model="formInfo.pipelineId" placeholder="请输入" />
       </el-form-item>
       <el-form-item>
@@ -60,9 +79,11 @@ import { useAppStore } from '@/stores/app';
 const props = defineProps(['currentReview']);
 const { currentReview } = toRefs(props);
 const emit = defineEmits(['refresh', 'cancel']);
-import { configPublishReview } from '@/api/api';
-import configRepoSelect from './components/configRepoSelect.vue';
-import configUserSelect from './components/configUserSelect.vue';
+import {
+  configPublishReview,
+  getPublishReviewConfigRepoList,
+  getPublishReviewConfigUserList
+} from '@/api/api';
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 const app = useAppStore();
@@ -98,18 +119,63 @@ const formRules = reactive<FormRules<any>>({
     { required: true, message: '请输入', trigger: 'blur' }
   ],
 });
+const repoList = ref([]);
+const userList = ref([]);
+
+const getRepoOptions = () => {
+  getPublishReviewConfigRepoList(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        repoName: '',
+      },
+    },
+    {
+      disabledLoading: true
+    }
+  ).then(res => {
+    const { code, data } = res;
+      if (code === 200) {
+        repoList.value = data;
+      } else {
+        repoList.value = [];
+      }
+  })
+    .catch(() => {
+      repoList.value = [];
+    })
+};
+
+const getUserOptions = () => {
+  getPublishReviewConfigUserList(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        userName: '',
+      },
+    },
+    {
+      disabledLoading: true
+    }
+  ).then(res => {
+    const { code, data } = res;
+      if (code === 200) {
+        userList.value = data;
+      } else {
+        userList.value = [];
+      }
+  })
+    .catch(() => {
+      userList.value = [];
+    })
+};
 
 const cancel = () => {
   emit('cancel');
-};
-
-const getRepoValue = (value) => {
-  formInfo.value.repoIdSet = value;
-};
-
-const getDecisionUserInfo = (value, label) => {
-  formInfo.value.decisionUserId = value;
-  formInfo.value.decisionUserName = label;
 };
 
 const saveInfo = () => {
@@ -171,13 +237,16 @@ const saveInfo = () => {
 };
 
 onMounted(() => {
+  getUserOptions();
+  getRepoOptions();
   const { haveVirusScan } = currentReview.value;
   if(haveVirusScan && haveVirusScan === 1) {
     formInfo.value.qualityInfo.push('virusScan');
   }
   formInfo.value = {
     ...formInfo.value,
-    ...currentReview.value
+    ...currentReview.value,
+    repoIdSet: currentReview.value.repoIdList
   };
 });
 

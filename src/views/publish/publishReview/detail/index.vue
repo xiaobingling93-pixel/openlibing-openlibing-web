@@ -21,26 +21,25 @@
           </div>
         </div>
       </div>
-      <div>
-        <el-button type="primary">执行</el-button>
-      </div>
     </div>
     <el-tabs
       v-model="activeName"
       type="card"
       class="review-detail-tab"
     >
-      <el-tab-pane name="detail" label="发布评审详情">
-        <reviewDetail
-          :currentReview="currentReview"
-        />
-      </el-tab-pane>
-      <el-tab-pane name="history" label="执行历史">
-        <executionHistory
-          :currentReview="currentReview"
-        />
-      </el-tab-pane>
+      <el-tab-pane name="detail" label="发布评审详情" />
+      <el-tab-pane name="history" label="执行历史" />
     </el-tabs>
+    <div class="detail-content">
+      <reviewDetail
+        v-if="activeName === 'detail'"
+        :currentReview="currentReview"
+      />
+      <executionHistory
+        v-if="activeName === 'history'"
+        :currentReview="currentReview"
+      />
+    </div>
   </div>
 </template>
 
@@ -120,6 +119,11 @@ onMounted(() => {
       }
     }
   }
+  .detail-content{
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 4px;
+  }
 }
 </style>
 <style lang="less">
@@ -152,11 +156,6 @@ onMounted(() => {
           border-color: #4971ff;
         }
       }
-    }
-    .el-tabs__content{
-      padding: 20px;
-      background-color: #ffffff;
-      border-radius: 4px;
     }
   }
 }
