@@ -26,33 +26,25 @@
       v-model="activeName"
       type="card"
       class="review-detail-tab"
+      @tab-change="goPath"
     >
-      <el-tab-pane name="detail" label="发布评审详情" />
-      <el-tab-pane name="history" label="执行历史" />
+      <el-tab-pane name="publishReviewDetail" label="发布评审详情" />
+      <el-tab-pane name="publishReviewHistory" label="执行历史" />
     </el-tabs>
     <div class="detail-content">
-      <reviewDetail
-        v-if="activeName === 'detail'"
-        :currentReview="currentReview"
-      />
-      <executionHistory
-        v-if="activeName === 'history'"
-        :currentReview="currentReview"
-      />
+      <RouterView />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { ref, watch } from 'vue';
+import { useRoute, useRouter, RouterView } from 'vue-router';
 import { Back } from '@element-plus/icons-vue';
-import executionHistory from './executionHistory.vue';
-import reviewDetail from './reviewDetail.vue';
 const router = useRouter();
 const route = useRoute();
 
-const activeName = ref('');
+const activeName = ref(route.name || 'publishReviewDetail');
 const currentReview = ref({
   id: null,
   runNumber: null,
@@ -68,12 +60,21 @@ const goBack = () => {
   })
 };
 
-onMounted(() => {
+const goPath = () => {
+  router.push({
+    name: activeName.value,
+    query: {
+      query: encodeURIComponent(JSON.stringify(currentReview.value))
+    }
+  })
+};
+
+watch(() => route, () => {
   const { query } = route.query;
   const tmp = Array.isArray(query) ? query[0] : query || '';
-  currentReview.value = JSON.parse(decodeURIComponent(tmp));
-  activeName.value = currentReview.value.type;
-});
+  currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
+  activeName.value = route.name || 'publishReviewDetail';
+}, { immediate: true, deep: true })
 
 </script>
 

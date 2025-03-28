@@ -272,7 +272,7 @@ const handleCellClick = (fnName, { prop, data }) => {
 const getParams = () => {
   const { query } = route.query;
   const tmp = Array.isArray(query) ? query[0] : query || '';
-  currentReview.value = JSON.parse(decodeURIComponent(tmp));
+  currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
   const { reviewId } = currentReview.value;
   currentReview.value.reviewId = (reviewId || reviewId === 0) ? reviewId : ''
 };

@@ -242,10 +242,9 @@ const functionsMap = {
       runNumber,
       repoName,
       targetBranch,
-      type: prop === 'lastExecution' ? 'detail' : 'history'
     };
     router.push({
-      name: 'publishReviewDetail',
+      name: prop === 'lastExecution' ? 'publishReviewDetail' : 'publishReviewHistory',
       query: { query: encodeURIComponent(JSON.stringify(query)) }
     })
   },

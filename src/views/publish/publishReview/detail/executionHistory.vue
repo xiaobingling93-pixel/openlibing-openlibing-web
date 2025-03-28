@@ -32,6 +32,7 @@
         :pagination="pagination"
         @currentPageChange="currentPageChange"
         @sizeChange="sizeChange"
+        @handleCellClick="handleCellClick"
       />
     </div>
   </div>
@@ -85,7 +86,7 @@ const dateRange = ref([
   dayjs().format('YYYY-MM-DD'),
 ]);
 const columns = ref([
-  { label: '执行信息', prop: 'executionInfor' },
+  { label: '执行信息', prop: 'executionInfor', fnName: 'goDetail' },
   { label: '仓库', prop: 'repoName' },
   { label: '分支', prop: 'targetBranch' },
   { label: '创建人', prop: 'creatorName' },
@@ -177,9 +178,29 @@ const getTableData = () => {
 const getParams = () => {
   const { query } = route.query;
   const tmp = Array.isArray(query) ? query[0] : query || '';
-  currentReview.value = JSON.parse(decodeURIComponent(tmp));
+  currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
   const { templateId } = currentReview.value;
   currentReview.value.templateId = (templateId || templateId === 0) ? templateId : ''
+};
+
+const handleCellClick = (fnName, { prop, data }) => {
+  const func = functionsMap[fnName];
+  if (typeof func === 'function') {
+    func(prop, data);
+  }
+};
+
+const functionsMap = {
+  goDetail: (prop, data) => {
+    const tmpQuery = {
+      ...currentReview.value,
+      reviewId: data.id,
+    }
+    router.push({
+      name: 'publishReviewDetail',
+      query: { query: encodeURIComponent(JSON.stringify(tmpQuery)) }
+    })
+  }
 };
 
 watch(
