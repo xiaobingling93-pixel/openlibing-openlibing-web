@@ -13,6 +13,7 @@ import App from './App.vue';
 import router from './router';
 import { useAppStore } from '@/stores/app';
 import uemRecord from '@/directive/uemRecord';
+import selectScroll from '@/directive/selectScroll';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
 
@@ -27,6 +28,7 @@ app.directive('uemRecord', {
     }
   },
 })
+app.directive('select-scroll', selectScroll);
 
 app.config.globalProperties.$ebus = {
   '$on': function () { }

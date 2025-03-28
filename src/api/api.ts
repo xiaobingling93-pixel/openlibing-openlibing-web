@@ -189,4 +189,16 @@ export const addPullComment: RequestFunc = (a, s) => apiClient.post(urls.ADD_PUL
 export const editPullComment: RequestFunc = (a, s) => apiClient.post(urls.EDIT_PULL_COMMENT, a, s);
 export const deletePullComment: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PULL_COMMENT, a, s);
 export const uploadCommentImage: RequestFunc = (a, s) => apiClient.post(urls.UPLOAD_COMMENT_IMAGE, a, s);
+export const getPublishReviewTreeData: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_TREE_DATA, a, s);
+export const getPublishReviewTableData: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_TABLE_DATA, a, s);
+export const getPublishReviewHistoryById: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_HISTORY_BY_ID, a, s);
+export const getPublishReviewDetailById: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_DETAIL_BY_ID, a, s);
+export const getPublishReviewRepoList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_REPO_LIST, a, s);
+export const addPublishReview: RequestFunc = (a, s) => apiClient.post(urls.ADD_PUBLISH_REVIEW, a, s);
+export const configPublishReview: RequestFunc = (a, s) => apiClient.post(urls.CONFIG_PUBLISH_REVIEW, a, s);
+export const getPublishReviewConfigRepoList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_REPO_LIST, a, s);
+export const getPublishReviewConfigUserList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_USER_LIST, a, s);
+export const triggerPublishVirusScan: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_PUBLISH_VIRUS_SCAN, a, s);
+export const triggerReleaseDecision: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_RELEASE_DECISION, a, s);
+export const reTriggerReleasePipeline: RequestFunc = (a, s) => apiClient.post(urls.RE_TRIGGER_RELEASE_PIPELINE, a, s);
 
