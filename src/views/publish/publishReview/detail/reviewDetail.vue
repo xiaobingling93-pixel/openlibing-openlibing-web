@@ -71,9 +71,11 @@
               v-model="dataList.decisionContent"
               :rows="4"
               maxlength="200"
+              :disabled="dataList.decisionStatus === 1"
               placeholder="请输入决策内容"
             ></el-input>
             <el-button
+              v-if="dataList.decisionStatus !== 1" 
               type="primary"
               v-uem-record="{ operationModule: '发布决策内容' }"
               @click="handlePublishDecision"
@@ -175,18 +177,21 @@ const getDetailData = () => {
     if(code === 200) {
       const { scanVirusScanVoSum, releaseUrl } = data;
       data.virusScanTableData = scanVirusScanVoSum ? [scanVirusScanVoSum] : [];
-      data.publishWarehouseTableData = releaseUrl ? formatObjectToArray(JSON.parse(releaseUrl)) : [];
+      data.publishWarehouseTableData = releaseUrl ? formatReleaseUrl(releaseUrl) : [];
       dataList.value = data || {};
     }
   });
 };
 
-const formatObjectToArray = (data) => {
-  let result = [];
-  for (const [key, value] of Object.entries(data)) {
-    result.push({ label: key, url: value });
-  }
-  return result;
+const formatReleaseUrl = (data) => {
+  let res = [];
+  const arr = data.split(',');
+  arr.forEach(item => {
+    res.push({
+      url: item
+    })
+  })
+  return res;
 };
 
 // 病毒扫描
@@ -258,7 +263,7 @@ const functionsMap = {
     });
   },
   goPath: (prop, data) => {
-    
+    window.open(data.url)
   }
 };
 

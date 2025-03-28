@@ -135,7 +135,7 @@ const activeMenuName = computed(() => {
   return route.name;
 });
 const defaultTag = { name: 'versionCheck', label: '版本级检查' };
-const noMenuTags = ['noAppsPermission', 'majun' ,'pipelineDetail']
+const noMenuTags = ['noAppsPermission', 'majun' , 'pipelineDetail', 'publishReviewDetail', 'publishReviewHistory']
 
 const currentMenuList = computed(() => {
   if (route.matched.find(i => i.name === 'apps')) {
