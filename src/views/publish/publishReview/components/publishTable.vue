@@ -216,3 +216,10 @@ const handleSizeChange = (val) => {
   }
 }
 </style>
+
+<style lang="less">
+.el-popper.is-dark{
+  max-width: 700px;
+  line-height: 24px;
+}
+</style>

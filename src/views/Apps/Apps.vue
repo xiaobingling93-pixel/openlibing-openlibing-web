@@ -18,6 +18,7 @@
             v-if="!menu.children || !menu.children.length"
             class="menu-item"
             :class="{ active: getMenuStatus(menu) }"
+            v-uem-record="{ operationModule: menu.label }"
             @click="handleMenuClick(menu)"
           >
             <img class="menu-img" :src="menu.imgUrl" alt="" />
@@ -49,6 +50,7 @@
                   v-if="!subMenu.children || !subMenu.children.length"
                   class="menu-item"
                   :class="{ active: getMenuStatus(subMenu) }"
+                  v-uem-record="{ operationModule: subMenu.label }"
                   @click="handleMenuClick(subMenu)"
                 >
                   <img class="subMenu-img" :src="subMenu.imgUrl" alt="" />
@@ -81,6 +83,7 @@
           class="tag"
           :key="tag.name"
           :class="{ active: tag.name === activeMenuName }"
+          v-uem-record="{ operationModule: tag.label }"
           @click="handleMenuClick(tag)"
         >
           <span>{{ tag.label }}</span>

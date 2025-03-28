@@ -61,7 +61,11 @@
       </el-form-item>
       <el-form-item>
         <div class="buttons">
-          <el-button type="primary" @click="saveInfo">
+          <el-button
+            type="primary"
+            v-uem-record="{ operationModule: '配置发布模版' }"
+            @click="saveInfo"
+          >
             确定
           </el-button>
           <el-button @click="cancel">

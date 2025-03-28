@@ -25,7 +25,11 @@
       </el-form-item>
       <el-form-item>
         <div class="buttons">
-          <el-button type="primary" @click="saveInfo">
+          <el-button
+            type="primary"
+            v-uem-record="{ operationModule: '添加发布评审单' }"
+            @click="saveInfo"
+          >
             确定
           </el-button>
           <el-button @click="cancel">

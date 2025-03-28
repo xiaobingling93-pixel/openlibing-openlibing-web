@@ -21,6 +21,7 @@
         </div>
         <span
           class="title"
+          v-uem-record="{ operationModule: item.groupName }"
           @click="handleClick(item)"
         >
           <i class="icon-file-close"></i>

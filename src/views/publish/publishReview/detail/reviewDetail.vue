@@ -32,6 +32,7 @@
             <div v-if="canHandle('platform_release_safeScan')" class="legend-value">
               <el-button
                 type="primary"
+                v-uem-record="{ operationModule: '执行病毒扫描' }"
                 @click="handleVirusScanning"
               >执行</el-button>
             </div>
@@ -74,6 +75,7 @@
             ></el-input>
             <el-button
               type="primary"
+              v-uem-record="{ operationModule: '发布决策内容' }"
               @click="handlePublishDecision"
             >同意发布</el-button>
           </div>
@@ -84,6 +86,7 @@
             <div v-if="dataList.reviewStatus === 2" class="legend-value">
               <el-button
                 type="primary"
+                v-uem-record="{ operationModule: '重新发布软件包' }"
                 @click="handlePublishReDecision"
               >重新触发</el-button>
             </div>
