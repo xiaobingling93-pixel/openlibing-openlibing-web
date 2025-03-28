@@ -2,9 +2,14 @@
   <div class="container-build-efficiency">
     <div class="header">
       <el-form v-model="formData" :inline="true" label-width="100px" class="header-form">
-        <el-form-item label="组织" prop="project">
-          <el-select size="small" style="width: 200px" v-model="formData.project" @change="queryData">
-            <el-option v-for="(item, index) in projectList" :label="item.name" :value="item.value" :key="index + item.value"></el-option>
+        <el-form-item label="组织" prop="platformOwner">
+          <el-select size="small" style="width: 200px" v-model="formData.platformOwner" @change="changeOwner">
+            <el-option v-for="item in platformOwnerList" :key="item" :value="item.value" :label="item.label"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="仓库" prop="repo">
+          <el-select size="small" style="width: 200px" v-model="formData.repo" @change="queryData">
+            <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoName" :label="item.repoName"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="选择时间">
@@ -40,7 +45,7 @@
           </el-table-column>
           <el-table-column label="任务链接" prop="taskUrl" show-overflow-tooltip align="center">
             <template #default="{ row }">
-              <el-link type="primary" @click="goToTask(row.taskUrl)" target="_blank">{{ row.pr.orgName }}/{{ row.pr.repoName }}-{{ row.prId }}</el-link>
+              <el-link type="primary" @click="goToNotice(row.taskUrl)" target="_blank">{{ row.pr.orgName }}/{{ row.pr.repoName }}-{{ row.prId }}</el-link>
             </template>
           </el-table-column>
           <el-table-column label="源分支" show-overflow-tooltip align="center">
@@ -55,7 +60,7 @@
           </el-table-column>
           <el-table-column label="构建状态" show-overflow-tooltip align="center">
             <template #default="{ row }">
-              <span>{{ statusMap[row.status] }}</span>
+              <span :class="row.status">{{ statusMap[row.status] }}</span>
             </template>
           </el-table-column>
           <el-table-column label="构建时长" prop="duration" show-overflow-tooltip align="center"></el-table-column>
@@ -73,18 +78,22 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, reactive, ref, watch } from 'vue';
 import * as echarts from 'echarts';
 import Empty from '@/components/Empty.vue';
 import dayjs from 'dayjs';
-import { getPrDetail, getPrDuration, getPrOrg } from '@/api/api';
+import { getPrDetail, getPrDuration, queryPlatformOwner, queryRepo } from '@/api/api';
 import { ElMessage } from 'element-plus';
-import { isExternalLink, safeOpen } from '@/utils/until.js';
+import { goToNotice } from '@/utils/until.js';
+import { useAppStore } from '@/stores/app';
 
-const router = useRouter()
+const app = useAppStore();
+const projectId = computed(() => {
+  return app.projectInfo?.projectId;
+});
 const formData = reactive({
-  project: '',
+  platformOwner: '',
+  repo: '',
   times: [dayjs().subtract(7,'day'), dayjs()],
   startTime: dayjs().subtract(7,'day').format('YYYY-MM-DD'),
   endTime:  dayjs().format('YYYY-MM-DD')
@@ -106,9 +115,11 @@ const durationMap = {
 const statusMap = {
   'success': '成功',
   'failure': '失败',
-  'running': '运行中'
+  'running': '运行中',
+  'start': '运行中'
 }
-const projectList = ref([])
+const platformOwnerList = ref([])
+const repoList = ref([])
 const tableData = ref([])
 const pageSize = ref(10)
 const currentPage = ref(1)
@@ -118,6 +129,12 @@ const total = ref(0)
 let durationCharts = null
 let failedCharts = null
 let averageCharts = null
+
+watch(projectId, async (value) => {
+  if(value) {
+    await queryAllData()
+  }
+},{ immediate: true })
 
 const shortcuts = [
   {
@@ -238,7 +255,7 @@ const initFailed = () => {
   })
   const failedOptions = {
     title: {
-      text: '工程失败统计',
+      text: '失败统计',
       left: 'left',
     },
     tooltip: {
@@ -282,13 +299,13 @@ const initAverage = () => {
   averageCharts = echarts.init(document.querySelector('#average'))
   const averageOptions = {
     title: {
-      text: 'MR级平均时长与成功率趋势图',
+      text: 'MR级平均时长与触发成功率趋势图',
     },
     tooltip: {
       trigger: 'axis'
     },
     legend: {
-      data: ['平均时长', '成功率'],
+      data: ['平均时长', '触发成功率'],
       top: '30'
     },
     xAxis: {
@@ -309,7 +326,7 @@ const initAverage = () => {
       },
       {
         type: 'value',
-        name: '成功率',
+        name: '触发成功率',
         position: 'right',
         axisLabel: {
           formatter: '{value} %'
@@ -328,7 +345,7 @@ const initAverage = () => {
         data: chartsData.avgDurationPoints
       },
       {
-        name: '成功率',
+        name: '触发成功率',
         top: '30',
         type: 'line',
         yAxisIndex: 1,
@@ -353,42 +370,33 @@ const handleCurrentChange = (val) => {
   queryTable()
 }
 
-const getProjectList = async () => {
-  await getPrOrg().then(res => {
-    const { code, data, msg } = res
-    if(code === 200){
-      projectList.value = (data || []).map(item => {
-        return {
-          name: item,
-          value: item
-        }
-      })
-      formData.project = data[0]
-    } else {
-      ElMessage({
-        message: msg || '获取组织信息失败'
-      })
-    }
-  })
-}
-
 const queryPrDuration = async () => {
   const param = {
-    orgName: formData.project || '',
+    platformOwner: formData.platformOwner || '',
+    repo: formData.repo || '',
     startTime: formData.startTime,
     endTime: formData.endTime
   }
-  await getPrDuration({params: {...param}}).then(res => {
-    const { code, data, msg } = res
-    if(code === 200){
-      chartsData = {...data.data}
-    }else {
+  await getPrDuration(
+    {
+      params: { ...param },
+    },
+    {
+      restfulParams: {
+        projectId: projectId.value,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      chartsData = { ...data.data };
+    } else {
       ElMessage({
         message: msg || '获取统计数据失败',
-        type: 'error'
-      })
+        type: 'error',
+      });
     }
-  })
+  });
 }
 
 const queryTable = () => {
@@ -398,44 +406,92 @@ const queryTable = () => {
     pageSize: pageSize.value,
     pageNumber: currentPage.value,
   }
-  getPrDetail({data: {...param}, params: {orgName: formData.project}}).then(res => {
-    const { code, data, msg } = res
-    if(code === 200){
-      tableData.value = data.list || []
-      total.value = data.totalCount || 0
-    }else {
+  getPrDetail(
+    {
+      data: { ...param },
+      params: {
+        platformOwner: formData.platformOwner,
+        repo: formData.repo
+      },
+    },
+    {
+      restfulParams: {
+        projectId: projectId.value,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      tableData.value = data.list || [];
+      total.value = data.totalCount || 0;
+    } else {
       ElMessage({
         message: msg || '获取分布详情失败',
-        type: 'error'
+        type: 'error',
+      });
+    }
+  });
+}
+
+async function changeOwner() {
+  await queryRepoList()
+  await queryData()
+}
+
+async function queryOwners() {
+  await queryPlatformOwner(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res
+    if(code === 200){
+      platformOwnerList.value = data.map(item => {
+        return {
+          value: item,
+          label: item
+        }
       })
+      formData.platformOwner = data[0]
+    }
+  });
+  await queryRepoList()
+}
+
+async function queryRepoList() {
+  await queryRepo(
+    {
+      data: {
+        projectId: app.projectInfo?.projectId,
+        platformOwner: formData.platformOwner,
+        pageSize: 200,
+        pageNum: 1,
+        assumePr: '1'
+      }
+    }
+  ).then(res => {
+    const { code, data, msg } = res
+    if(code === 200) {
+      repoList.value = data.list
+      formData.repo = data.list?.[0]?.repoName || ''
     }
   })
 }
 
-const goToTask = url => {
-  const resultUrl = router.resolve({
-    path: '/jumpIntermediate',
-    query: {
-      url: encodeURIComponent(url)
-    }
-  })
-  if (!isExternalLink(url)) {
-    safeOpen(resultUrl.href)
-  } else {
-    safeOpen(url)
-  }
-}
-onMounted(async () => {
-  await getProjectList()
+async function queryAllData() {
+  await queryOwners()
   await queryPrDuration()
   initCharts()
   queryTable()
+  window.removeEventListener('resize', () => {})
   window.addEventListener('resize', () => {
     averageCharts && averageCharts.resize()
     failedCharts && failedCharts.resize()
     durationCharts && durationCharts.resize()
   })
-})
+}
 </script>
 
 <style scoped lang="less">
@@ -484,8 +540,20 @@ onMounted(async () => {
         font-size: 16px;
         font-weight: 700;
       }
-      .statistic-table {
+      :deep(.statistic-table) {
         margin-top: 20px;
+        .running {
+          color: #409eff;
+        }
+        .start {
+          color: #409eff;
+        }
+        .success {
+          color: #43d03c;
+        }
+        .failure {
+          color: #f14333;
+        }
       }
       :deep(.center-cell) {
         .cell {

@@ -117,7 +117,9 @@ function addComment() {
   if(!commentData.value.body) {
     ElMessage.warning('评论内容不可为空')
   }
-  emits('addComment', commentData.value)
+  const emitData = { ...commentData.value }
+  emits('addComment', emitData)
+  commentMd.value.d_value = ''
 }
 
 function cancelEdit() {
