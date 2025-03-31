@@ -5,6 +5,7 @@ import { Message, Paperclip, ArrowLeft } from '@element-plus/icons-vue'
 import { useAppStore } from '@/stores/app';
 import { useRoute, useRouter } from 'vue-router';
 import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
+import FeedbackLogin from '@/views/Feedback/FeedbackLogin.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -194,6 +195,7 @@ function goBack() {
         </div>
         <privacy-policy-dialog v-model="showDialog" />
     </div>
+    <FeedbackLogin></FeedbackLogin>
 </template>
 
 <style lang="less" scoped>

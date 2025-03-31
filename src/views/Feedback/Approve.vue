@@ -391,15 +391,15 @@ const handleClick = (id) => {
 }
 
 // 关闭服务单
-const closeServiceList = (row) => {
-    closeFeedBack({ data: { id: row.id } }).then(res => {
-        if (res.code == 200) {
-            ElMessage.success('关闭成功')
-        }
-    })
-    // 发起请求关闭服务单
-    // 请求成功后重新获取问题列表
-    getIssueList()
+const closeServiceList = async (row) => {
+  await closeFeedBack({ data: { id: row.id } }).then(res => {
+    if (res.code == 200) {
+      ElMessage.success('关闭成功')
+    }
+  })
+  // 发起请求关闭服务单
+  // 请求成功后重新获取问题列表
+  getIssueList()
 }
 
 // 删除服务单
@@ -429,12 +429,6 @@ const statusFormat = (num) => {
 // 处理图片放大
 const enlargeImages = (event) => {
     // 实现图片放大的逻辑
-}
-
-// 获取处理结果图标
-const handleCheckResultIcon = (row) => {
-    // 根据 row 数据返回对应的图标路径
-    return ''
 }
 
 

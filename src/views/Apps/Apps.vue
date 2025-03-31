@@ -135,7 +135,7 @@ const activeMenuName = computed(() => {
   return route.name;
 });
 const defaultTag = { name: 'versionCheck', label: '版本级检查' };
-const noMenuTags = ['noAppsPermission', 'majun' , 'pipelineDetail', 'publishReviewDetail', 'publishReviewHistory']
+const noMenuTags = ['noAppsPermission', 'majun' , 'pipelineDetail', 'prDetail', 'publishReviewDetail', 'publishReviewHistory']
 
 const currentMenuList = computed(() => {
   if (route.matched.find(i => i.name === 'apps')) {
@@ -146,6 +146,11 @@ const currentMenuList = computed(() => {
     return [];
   }
 });
+
+const projectSelectable = computed(() => {
+  return route.name !== 'majun';
+
+})
 
 // 数字化作业 数字化运营 切换，如果菜单没点击是不会生成历史菜单列表，此方法修复此问题（虽重复push路由，没问题）
 watch(() => route, () => {
@@ -250,6 +255,9 @@ const getDefaultProject = (() => {
 
 const showProject = ref(false);
 const openProjectBox = () => {
+  if(!projectSelectable.value) {
+    return
+  }
   showProject.value = true;
 };
 const closeDialog = () => {

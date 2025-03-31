@@ -169,6 +169,14 @@ const router = createRouter({
                                     },
                                 },
                                 {
+                                    path: 'prDetail',
+                                    name: 'prDetail',
+                                    component: PRDetail,
+                                    meta: {
+                                        title: 'PR详情',
+                                    },
+                                },
+                                {
                                     path: 'project',
                                     name: 'project',
                                     component: Project,
@@ -424,7 +432,7 @@ router.beforeEach(async (to, from, next) => {
         next();
     } else {
         if (!to.meta || !to.meta.auth) {
-            next();
+            next()
         } else {
             if (to.meta && to.meta.auth &&
                 (!permissions.length || permissions.includes(to.meta.auth))

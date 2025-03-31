@@ -47,13 +47,13 @@
           >
             <template #reference>
               <div class="user-avatar">
-              <el-avatar :size="24" src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png" />
+              <el-avatar :size="24" :src="userIcon" />
             </div>
             </template>
             <div class="content">
               <div class="top">
                 <div class="avatar">
-                  <img src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png" alt="">
+                  <img :src="userIcon" alt="">
                 </div>
                 <div class="txt">{{ app.user.userName || '' }}</div>
               </div>
@@ -85,6 +85,7 @@ import { goLogout } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import managerCenter from '@/assets/images/home/managerCenter.png';
 import personalCenter from '@/assets/images/home/personalCenter.png';
+import userIcon from '@/assets/images/home/userIcon.png'
 import { saveMenuLastMemory } from '@/utils/tools';
 
 const router = useRouter();
