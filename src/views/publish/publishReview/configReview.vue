@@ -47,6 +47,7 @@
           v-model="formInfo.decisionUserId"
           filterable
           placeholder="请选择"
+          @change="getDecisionUserName"
         >
           <el-option
             v-for="item in userList"
@@ -176,6 +177,11 @@ const getUserOptions = () => {
     .catch(() => {
       userList.value = [];
     })
+};
+
+const getDecisionUserName = () => {
+  const tmp = userList.value.find(item => item.userId === formInfo.value.decisionUserId);
+  formInfo.value.decisionUserName = tmp ? tmp.userName : '';
 };
 
 const cancel = () => {

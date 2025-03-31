@@ -233,7 +233,7 @@ const router = createRouter({
                                 },
                                 {
                                     path: 'publishReviewDetail',
-                                    name: 'publishReviewDetail',
+                                    name: 'publishReviewDetailLayout',
                                     component: PublishReviewDetailLayout,
                                     redirect: '/apps/publishReviewDetail/detail',
                                     meta: {

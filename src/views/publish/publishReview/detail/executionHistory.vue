@@ -93,9 +93,17 @@ const columns = ref([
   { label: '创建时间', prop: 'createTime', type: 'date' },
   { label: '状态', prop: 'status', type: 'txtColored', className: 'statusColor' },
 ])
+const statusZh = ref({
+  0: '评审中',
+  1: '发布中',
+  2: '失败',
+  3: '成功',
+});
 const statusColors = ref({
   评审中: 'lightBlue',
-  完成: 'lightGreen'
+  发布中: 'darkBlue',
+  失败: 'red',
+  成功: 'lightGreen'
 });
 const repo = ref('');
 const currentReview = ref({
@@ -160,7 +168,7 @@ const getTableData = () => {
       const { list, total } = data;
       list.forEach(item => {
         item.executionInfor = `# ${item.runNumber}`,
-        item.status = item.reviewStatus === 1 ? '完成' : item.reviewStatus === 0 ? '评审中' : item.reviewStatus,
+        item.status = statusZh.value[item.reviewStatus] || item.reviewStatus,
         item.statusColor = statusColors.value[item.status] || 'lightBlue'
       });
       tableData.value = list || [];
