@@ -85,7 +85,7 @@
         <fieldset class="fieldset">
           <legend class="legend">
             <div class="legend-label">发布软件包</div>
-            <div v-if="dataList.reviewStatus === 2" class="legend-value">
+            <div v-if="dataList.reviewStatus === 1 || dataList.reviewStatus === 2" class="legend-value">
               <el-button
                 type="primary"
                 v-uem-record="{ operationModule: '重新发布软件包' }"
