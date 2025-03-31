@@ -4,7 +4,7 @@
       <div class="left-tree" :class="{ 'is-expand': showTree }">
         <div class="tree-main">
           <div class="tree-header flex-center">
-            <span class="header-name">分组</span>
+            <span class="header-name">发布模版分组</span>
             <span
               class="header-icon"
               @click="handleShowTree"
@@ -328,7 +328,7 @@ watch(
       top: 0;
       width: 260px;
       height: 100%;
-      padding: 12px;
+      padding: 12px 18px 12px 12px;
       overflow: auto;
       .tree-header {
         justify-content: space-between;
