@@ -42,6 +42,10 @@ const JumpIntermediate = () => import('../views/noticeBlank/index.vue');
 const Majun = () => import('../views/Majun/Majun.vue');
 const PRManage = () => import('@/views/PRManage/list.vue');
 const PRDetail = () => import('@/views/PRManage/prDetail.vue');
+const PublishReview = () => import('@/views/publish/publishReview/index.vue');
+const PublishReviewDetailLayout = () => import('@/views/publish/publishReview/detail/index.vue');
+const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/reviewDetail.vue');
+const PublishReviewHistory = () => import('@/views/publish/publishReview/detail/executionHistory.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -217,6 +221,43 @@ const router = createRouter({
                                     meta: {
                                         title: '帮助中心',
                                     },
+                                },
+                                {
+                                    path: 'publishReview',
+                                    name: 'publishReview',
+                                    component: PublishReview,
+                                    meta: {
+                                        title: '发布评审',
+                                        auth: 'platform_release_base'
+                                    },
+                                },
+                                {
+                                    path: 'publishReviewDetail',
+                                    name: 'publishReviewDetailLayout',
+                                    component: PublishReviewDetailLayout,
+                                    redirect: '/apps/publishReviewDetail/detail',
+                                    meta: {
+                                        title: '发布评审详情',
+                                        auth: 'platform_release_base'
+                                    },
+                                    children: [
+                                      {
+                                        path: 'detail',
+                                        name: 'publishReviewDetail',
+                                        component: PublishReviewDetail,
+                                        meta: {
+                                            auth: 'platform_release_base'
+                                        },
+                                      },
+                                      {
+                                        path: 'history',
+                                        name: 'publishReviewHistory',
+                                        component: PublishReviewHistory,
+                                        meta: {
+                                            auth: 'platform_release_base'
+                                        },
+                                      }
+                                    ]
                                 },
                             ]
                         },

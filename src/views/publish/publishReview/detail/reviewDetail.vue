@@ -1,0 +1,371 @@
+<template>
+  <div class="review-detail-container">
+    <div class="detail-part">
+      <reviewPartHeader 
+        label="基本信息"
+        prop="baseInfo"
+        :isHide="isPartHide.baseInfo"
+        @togglePart="togglePartShow"
+      />
+      <div v-if="!isPartHide.baseInfo" class="part baseinfo-content">
+        <div
+          v-for="(item, index) in baseInfoConfig"
+          :key="index"
+          class="baseinfo-item"
+        >
+          <div class="item-label">{{ item.label }}：</div>
+          <div class="item-value">{{ dataList[item.prop] || '--' }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-part">
+      <reviewPartHeader 
+        label="质量信息"
+        prop="quality"
+        :isHide="isPartHide.quality"
+        @togglePart="togglePartShow"
+      />
+      <div v-if="!isPartHide.quality" class="part">
+        <fieldset v-if="dataList.haveVirusScan === 1" class="fieldset">
+          <legend class="legend">
+            <div class="legend-label">病毒扫描</div>
+            <div v-if="canHandle('platform_release_safeScan')" class="legend-value">
+              <el-button
+                type="primary"
+                v-uem-record="{ operationModule: '执行病毒扫描' }"
+                @click="handleVirusScanning"
+              >执行</el-button>
+            </div>
+          </legend>
+          <div class="fieldset-content">
+            <publishTable 
+              :data-list="dataList.virusScanTableData"
+              :columns="virusScanColumns"
+              :hidePagination="true"
+              @handleCellClick="handleCellClick"
+            />
+          </div>
+        </fieldset>
+      </div>
+    </div>
+    <div class="detail-part">
+      <reviewPartHeader 
+        label="发布信息"
+        prop="publishInfo"
+        :isHide="isPartHide.publishInfo"
+        @togglePart="togglePartShow"
+      />
+      <div v-if="!isPartHide.publishInfo" class="part">
+        <fieldset class="fieldset">
+          <legend class="legend">
+            <div class="legend-label">发布决策</div>
+            <div class="legend-value">
+              <div v-if="dataList.decisionUserName" class="decision-user">
+                决策人：<span>{{ dataList.decisionUserName }}</span>
+              </div>
+            </div>
+          </legend>
+          <div class="fieldset-content">
+            <el-input
+              type="textarea"
+              v-model="dataList.decisionContent"
+              :rows="4"
+              maxlength="200"
+              :disabled="dataList.decisionStatus === 1"
+              placeholder="请输入决策内容"
+            ></el-input>
+            <el-button
+              v-if="dataList.decisionStatus !== 1" 
+              type="primary"
+              v-uem-record="{ operationModule: '发布决策内容' }"
+              @click="handlePublishDecision"
+            >同意发布</el-button>
+          </div>
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend class="legend">
+            <div class="legend-label">发布软件包</div>
+            <div v-if="dataList.reviewStatus === 1 || dataList.reviewStatus === 2" class="legend-value">
+              <el-button
+                type="primary"
+                v-uem-record="{ operationModule: '重新发布软件包' }"
+                @click="handlePublishReDecision"
+              >重新触发</el-button>
+            </div>
+          </legend>
+          <div class="fieldset-content">
+            <publishTable 
+              :data-list="dataList.publishWarehouseTableData"
+              :columns="publishWarehouseColumns"
+              :hidePagination="true"
+              @handleCellClick="handleCellClick"
+            />
+          </div>
+        </fieldset>
+      </div>
+    </div>
+    <el-dialog
+      title="病毒扫描结果"
+      v-model="showVirusScanDialog"
+      destroy-on-close
+      append-to-body
+      width="1100px"
+    >
+      <publishTable
+        :data-list="dataList.scanVirusScanVoList"
+        :columns="virusScanDialogColumns"
+        :hidePagination="true"
+      ></publishTable>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useAppStore } from '@/stores/app';
+const router = useRouter();
+const route = useRoute();
+const app = useAppStore();
+import { ElMessage } from 'element-plus';
+import reviewPartHeader from './components/reviewPartHeader.vue';
+import publishTable from '../components/publishTable.vue';
+import { goToNotice } from '@/utils/until.js';
+import {
+  baseInfoConfig,
+  virusScanColumns,
+  virusScanDialogColumns,
+  publishWarehouseColumns,
+  virusScanResultColors,
+} from './config.ts';
+import { 
+  getPublishReviewDetailById,
+  triggerPublishVirusScan,
+  triggerReleaseDecision,
+  reTriggerReleasePipeline,
+} from '@/api/api';
+const isPartHide = ref({
+  baseInfo: false
+});
+
+const currentReview = ref({
+  reviewId: null,
+  runNumber: null,
+  templateName: '',
+  repoName: '',
+  targetBranch: '',
+  type: ''
+});
+const dataList = ref({
+  decisionContent: '',
+  scanVirusScanVoList: []
+});
+const showVirusScanDialog = ref(false);
+
+const togglePartShow = (prop) => {
+  isPartHide.value[prop] = !isPartHide.value[prop];
+};
+const getDetailData = () => {
+  getPublishReviewDetailById(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+        reviewId: currentReview.value.reviewId,
+      }
+    },
+  ).then(res => {
+    const { code, data } = res;
+    if(code === 200) {
+      const { scanVirusScanVoSum, releaseUrl } = data;
+      data.virusScanTableData = scanVirusScanVoSum ? [scanVirusScanVoSum] : [];
+      data.publishWarehouseTableData = releaseUrl ? formatReleaseUrl(releaseUrl) : [];
+      dataList.value = data || {};
+    }
+  });
+};
+
+const formatReleaseUrl = (data) => {
+  let res = [];
+  const arr = data.split(',');
+  arr.forEach(item => {
+    res.push({
+      url: item
+    })
+  })
+  return res;
+};
+
+// 病毒扫描
+const handleVirusScanning = () => {
+  triggerPublishVirusScan(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+        reviewId: currentReview.value.reviewId,
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '执行成功',
+      });
+      getDetailData();
+    }
+  })
+};
+// 发布决策
+const handlePublishDecision = () => {
+  triggerReleaseDecision(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        decisionContent: dataList.value.decisionContent || '',
+        reviewId: currentReview.value.reviewId,
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '发布成功',
+      });
+      getDetailData();
+    }
+  })
+};
+// 发布软件包重新触发
+const handlePublishReDecision = () => {
+  reTriggerReleasePipeline(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+        reviewId: currentReview.value.reviewId,
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '发布成功',
+      });
+      getDetailData();
+    }
+  })
+};
+
+const functionsMap = {
+  openVirusScanDialog: (prop, data) => {
+    showVirusScanDialog.value = true;
+    dataList.value.scanVirusScanVoList.forEach(item => {
+      item.virusScanResultColor = virusScanResultColors.value[item.scanResult] || 'white';
+    });
+  },
+  goPath: (prop, data) => {
+    if(data.url) {
+      goToNotice(data.url);
+    };
+  }
+};
+
+const handleCellClick = (fnName, { prop, data }) => {
+  const func = functionsMap[fnName];
+  if (typeof func === 'function') {
+    func(prop, data);
+  }
+};
+
+const getParams = () => {
+  const { query } = route.query;
+  const tmp = Array.isArray(query) ? query[0] : query || '';
+  currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
+  const { reviewId } = currentReview.value;
+  currentReview.value.reviewId = (reviewId || reviewId === 0) ? reviewId : ''
+};
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      getParams();
+      getDetailData();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+</script>
+
+<style lang="less" scoped>
+.review-detail-container{
+  .detail-part{
+    margin-bottom: 20px;
+    &:last-child{
+      margin-bottom: 0;
+    }
+    .part{
+      padding-left: 28px;
+    }
+    .fieldset{
+      width: 100%;
+      padding: 15px 20px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      margin-bottom: 25px;
+      .legend{
+        display: flex;
+        align-items: center;
+        padding: 0 15px;
+        .legend-label{
+          color: #333333;
+          font-weight: 700;
+        }
+        .legend-value{
+          margin-left: 12px;
+          .decision-user{
+            color: #666666;
+            background-color: #f2f4fc;
+            border-radius: 4px;
+            padding: 8px 13px;
+            span{
+              color: #333333;
+            }
+          }
+        }
+      }
+      .fieldset-content{
+        .el-textarea{
+          margin-bottom: 12px;
+        }
+      }
+    }
+  }
+  .baseinfo-content{
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    .baseinfo-item{
+      height: 40px;
+      width: calc(50% - 10px);
+      display: flex;
+      align-items: center;
+      .item-label{
+        color: #666666;
+        width: 70px;
+        text-align: right;
+      }
+      .item-value{
+        color: #333333;
+        &.link{
+          cursor: pointer;
+          color: #4971ff;
+        }
+      }
+    }
+  }
+}
+</style>
