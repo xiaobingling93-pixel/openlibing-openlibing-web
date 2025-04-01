@@ -82,7 +82,7 @@
             </template>
           </div>
           <div v-else>
-            <span>{{ row[column.prop] || '--' }}</span>
+            <span>{{ row[column.prop] || row[column.prop] === 0 ? row[column.prop] : '--' }}</span>
           </div>
         </template>
       </el-table-column>

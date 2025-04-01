@@ -130,6 +130,7 @@ const app = useAppStore();
 import { ElMessage } from 'element-plus';
 import reviewPartHeader from './components/reviewPartHeader.vue';
 import publishTable from '../components/publishTable.vue';
+import { goToNotice } from '@/utils/until.js';
 import {
   baseInfoConfig,
   virusScanColumns,
@@ -263,7 +264,9 @@ const functionsMap = {
     });
   },
   goPath: (prop, data) => {
-    window.open(data.url)
+    if(data.url) {
+      goToNotice(data.url);
+    };
   }
 };
 
