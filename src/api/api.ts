@@ -201,4 +201,11 @@ export const getPublishReviewConfigUserList: RequestFunc = (a, s) => apiClient.p
 export const triggerPublishVirusScan: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_PUBLISH_VIRUS_SCAN, a, s);
 export const triggerReleaseDecision: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_RELEASE_DECISION, a, s);
 export const reTriggerReleasePipeline: RequestFunc = (a, s) => apiClient.post(urls.RE_TRIGGER_RELEASE_PIPELINE, a, s);
+export const addCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD_CMC, a, s);
+export const updateCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE_CMC, a, s);
+export const addCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD, a, s);
+export const queryCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_QUERY, a, s);
+export const getCmcByName: RequestFunc = (a, s) => apiClient.get(urls.COMMITTER_QUERY_CMC, a, s);
+export const getCmcPermission: RequestFunc = (a, s) => apiClient.get(urls.COMMITTER_QUERY_PERMISSION, a, s);
+export const queryCommitterInfo: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_QUERY_COMMITTER_INFO, a, s);
 

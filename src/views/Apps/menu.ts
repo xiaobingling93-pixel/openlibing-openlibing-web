@@ -11,6 +11,7 @@ import mergeRequest from '@/assets/images/home/mergeRequest.png'
 import communityOperations from '@/assets/images/home/communityOperations.png';
 import publish from '@/assets/images/home/publish.png';
 import publishReview from '@/assets/images/home/publishReview.png';
+import committer from '@/assets/images/home/committer.png'
 
 export const menuList = [
   {
@@ -67,6 +68,11 @@ export const menuList = [
             label: '代码仓管理',
             name: 'repos',
             imgUrl: codeRepository,
+          },
+          {
+            label: 'Committer管理',
+            name: 'committerManage',
+            imgUrl: committer,
           },
           {
             label: 'PR管理列表',

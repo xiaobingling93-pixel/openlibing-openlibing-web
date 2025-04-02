@@ -41,7 +41,19 @@
 <script setup lang="ts">
 import { ref, toRefs } from 'vue';
 
-const props = defineProps(['userForm']);
+const props = defineProps({
+  userForm: {
+    type: Object,
+    default: () => {
+      return {
+        userEmail: '',
+        userRole: '',
+        accountLogin: '',
+        accountPlatform: 'email',
+      }
+    }
+  }
+});
 const { userForm } = toRefs(props);
 const emit = defineEmits(['getFormInfor']);
 
