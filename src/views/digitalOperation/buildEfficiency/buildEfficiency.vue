@@ -34,7 +34,12 @@
         <div class="table-title" >
           <span>MR级时长分布详情</span>
         </div>
-        <el-table class="statistic-table" max-height="400" :data="tableData" header-cell-class-name="center-cell" fit stripe>
+        <el-table class="statistic-table" max-height="400" :data="tableData"
+                  header-cell-class-name="center-cell" fit stripe
+                  :tooltip-options="{
+                    popperClass: 'max-popper',
+                    effect: 'light'
+                  }">
           <template #empty>
             <Empty />
           </template>
@@ -68,7 +73,7 @@
           <el-table-column label="启动人" prop="execUser" show-overflow-tooltip align="center" />
           <el-table-column label="问题分类" prop="questionType" show-overflow-tooltip align="center" />
           <el-table-column label="详细分析" prop="detailAnalyse" show-overflow-tooltip align="center" min-width="100px"/>
-          <el-table-column label="MR ID" prop="prId" show-overflow-tooltip align="center" />
+          <el-table-column label="MR ID" prop="prId" show-overflow-tooltip align="center"/>
           <el-table-column label="操作" align="center" width="80px">
             <template #default="{ row }">
               <el-button link @click="editPr(row)" type="primary">编辑</el-button>
@@ -657,6 +662,15 @@ function submitAnalyse() {
         }
         .failure {
           color: #f14333;
+        }
+        .max-popper {
+          max-width: 300px;
+          max-height: 300px;
+          overflow-y: scroll;
+          &::-webkit-scrollbar {
+            height: 0;
+            width: 0;
+          }
         }
       }
       :deep(.center-cell) {
