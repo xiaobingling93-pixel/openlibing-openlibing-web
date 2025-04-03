@@ -4,6 +4,9 @@ import { getOpenLibingToken, getProjectName } from '@/api/api';
 import { ElMessageBox } from 'element-plus';
 import router from '@/router/index';
 
+
+const defaultTag = { name: 'versionCheck', label: '版本级检查', fullPath: '/apps/versionCheck' };
+
 export const useAppStore = defineStore('app', () => {
     const user = ref({});
     const appTokenInfo = ref({
@@ -20,8 +23,27 @@ export const useAppStore = defineStore('app', () => {
     const projectInfo = ref({});
     const tagList = ref([]);
 
-    function setTagList(val: []) {
+    function setTagList(val: any) {
+        if (val?.length === 0) {
+            val.push(defaultTag)
+        }
         tagList.value = val;
+        saveTagListStorage()
+    }
+
+    function initTagList() {
+        const appTagsStr = sessionStorage.getItem('appTags');
+        const appTags = appTagsStr ? JSON.parse(appTagsStr) : {};
+        setTagList(appTags.tagsList || [])
+    }
+
+    function addTag(tag: any) {
+        tagList.value.push(tag)
+        saveTagListStorage()
+    }
+
+    function deleteTag(index) {
+        tagList.value.splice(index, 1);
     }
 
     const addProjectStatus = ref(false); // 用于更新项目管理页面数据
@@ -80,6 +102,15 @@ export const useAppStore = defineStore('app', () => {
         return false
     }
 
+    function saveTagListStorage() {
+        sessionStorage.setItem(
+          'appTags',
+          JSON.stringify({
+              tagsList: tagList.value,
+          }),
+        );
+    }
+
     return {
         user,
         needEmail,
@@ -97,5 +128,8 @@ export const useAppStore = defineStore('app', () => {
         setUpdateProjectStatus,
         setTagList,
         checkGitee,
+        initTagList,
+        addTag,
+        deleteTag,
     };
 });

@@ -85,7 +85,7 @@ const router = createRouter({
                                     name: 'majun',
                                     component: Majun,
                                     meta: {
-                                        title: 'majun',
+                                        title: '门禁扫描详情',
                                     },
                                 },
                                 {
