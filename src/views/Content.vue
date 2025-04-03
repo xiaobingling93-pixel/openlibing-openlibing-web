@@ -40,7 +40,8 @@ async function init() {
 
                   localStorage.removeItem('openlibing_route_entry_cache');
                 } else {
-                  await router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
+                  const routeLast = JSON.parse(localStorage.getItem('openlibing_route_last_name') || '')?.fullPath || ''
+                  await router.replace(routeLast ? routeLast : { name: 'guest' });
                 }
             }
 
@@ -68,8 +69,8 @@ async function init() {
                 }
             } catch (e) {
                 console.log(e);
-
-                await router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
+                const routeLast = JSON.parse(localStorage.getItem('openlibing_route_last_name') || '')?.fullPath || ''
+                await router.replace(routeLast ? routeLast : { name: 'guest' });
             } finally {
                 app.user = data;
             }
