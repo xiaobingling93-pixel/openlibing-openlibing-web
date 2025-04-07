@@ -2,6 +2,7 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
+import { ANALYSE_PR_DETAIL } from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
@@ -172,6 +173,7 @@ export const checkMaintainer: RequestFunc = (a, s) => apiClient.get(urls.CHECK_M
 export const addEvaluation: RequestFunc = (a, s) => apiClient.post(urls.ADD_EVALUATION, a, s);
 export const getPrOrg: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_ORG, a, s);
 export const getPrDetail: RequestFunc = (a, s) => apiClient.post(urls.GET_PR_DETAIL, a, s);
+export const analysePrDetail: RequestFunc = (a, s) => apiClient.post(urls.ANALYSE_PR_DETAIL, a, s);
 export const getPrDuration: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_DURATION, a, s);
 export const getHwProjectAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_HW_PROJECT, a, s);
 export const queryPlatformOwner: RequestFunc = (a, s) => apiClient.get(urls.QUERY_PLATFORM_OWNER, a, s);

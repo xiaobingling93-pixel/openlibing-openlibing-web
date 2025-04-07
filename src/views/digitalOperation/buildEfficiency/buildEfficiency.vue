@@ -34,7 +34,12 @@
         <div class="table-title" >
           <span>MR级时长分布详情</span>
         </div>
-        <el-table class="statistic-table" max-height="400" :data="tableData" header-cell-class-name="center-cell" fit stripe>
+        <el-table class="statistic-table" max-height="400" :data="tableData"
+                  header-cell-class-name="center-cell" fit stripe
+                  :tooltip-options="{
+                    popperClass: 'max-popper',
+                    effect: 'light'
+                  }">
           <template #empty>
             <Empty />
           </template>
@@ -63,10 +68,17 @@
               <span :class="row.status">{{ statusMap[row.status] }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="构建时长" prop="duration" show-overflow-tooltip align="center"></el-table-column>
-          <el-table-column label="启动时间" prop="startTime" show-overflow-tooltip align="center"></el-table-column>
-          <el-table-column label="启动人" prop="execUser" show-overflow-tooltip align="center"></el-table-column>
-          <el-table-column label="MR ID" prop="prId" show-overflow-tooltip align="center"></el-table-column>
+          <el-table-column label="构建时长" prop="duration" show-overflow-tooltip align="center" />
+          <el-table-column label="启动时间" prop="startTime" show-overflow-tooltip align="center" />
+          <el-table-column label="启动人" prop="execUser" show-overflow-tooltip align="center" />
+          <el-table-column label="问题分类" prop="questionType" show-overflow-tooltip align="center" />
+          <el-table-column label="详细分析" prop="detailAnalyse" show-overflow-tooltip align="center" min-width="100px"/>
+          <el-table-column label="MR ID" prop="prId" show-overflow-tooltip align="center"/>
+          <el-table-column label="操作" align="center" width="80px">
+            <template #default="{ row }">
+              <el-button link @click="editPr(row)" type="primary">编辑</el-button>
+            </template>
+          </el-table-column>
         </el-table>
         <el-pagination background style="margin-top: 20px; float: right;" :current-page="currentPage"
                        :page-size="pageSize" :page-sizes="[10, 20, 30, 50]"
@@ -74,6 +86,61 @@
                        @current-change="handleCurrentChange" />
       </div>
     </div>
+    <el-drawer
+      v-model="showDrawer"
+      size="800px"
+      destroy-on-close
+      title="编辑"
+      footer-class="text-center"
+      @close="closeDrawer"
+    >
+      <div class="ml-10">
+        <div class="detail-info">
+          <el-descriptions title="详细信息" column="1" size="large"
+                           label-width="120px" :border="true">
+            <el-descriptions-item label="任务链接">
+              <el-link type="primary" @click="goToNotice(detailData.taskUrl)">
+                {{ detailData.pr.orgName }}/{{ detailData.pr.repoName }}-{{ detailData.prId }}
+              </el-link>
+            </el-descriptions-item>
+            <el-descriptions-item label="源分支">
+              {{ detailData.pr.sourceBranch }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目标分支">
+              {{ detailData.pr.targetBranch }}
+            </el-descriptions-item>
+            <el-descriptions-item label="构建状态">
+              <span :class="detailData.status">{{ statusMap[detailData.status] }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="构建时长">
+              {{ detailData.duration }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启动时间">
+              {{ detailData.startTime }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启动人">
+              {{ detailData.execUser }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
+        <div class="problem-analyze mt-20">
+          <el-descriptions title="问题分析" column="1" size="large"
+                           label-width="120px" direction="vertical">
+            <el-descriptions-item label="问题分类">
+              <el-input v-model="detailData.questionType" placeholder="请输入问题分类"></el-input>
+            </el-descriptions-item>
+            <el-descriptions-item label="详细分析" rowspan="3">
+              <el-input v-model="detailData.detailAnalyse" :rows="3" maxlength="1000"
+                        type="textarea" autosize show-word-limit placeholder="请输入详细分析"></el-input>
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
+      </div>
+      <template #footer>
+        <el-button type="primary" @click="submitAnalyse">确 定</el-button>
+        <el-button @click="closeDrawer">取 消</el-button>
+      </template>
+    </el-drawer>
   </div>
 </template>
 
@@ -82,7 +149,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import * as echarts from 'echarts';
 import Empty from '@/components/Empty.vue';
 import dayjs from 'dayjs';
-import { getPrDetail, getPrDuration, queryPlatformOwner, queryRepo } from '@/api/api';
+import { analysePrDetail, getPrDetail, getPrDuration, queryPlatformOwner, queryRepo } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import { goToNotice } from '@/utils/until.js';
 import { useAppStore } from '@/stores/app';
@@ -124,6 +191,8 @@ const tableData = ref([])
 const pageSize = ref(10)
 const currentPage = ref(1)
 const total = ref(0)
+const showDrawer = ref(false)
+const detailData = ref()
 
 
 let durationCharts = null
@@ -196,7 +265,7 @@ const queryData = async () => {
 const initDuration = () => {
   durationCharts && durationCharts.clear()
   durationCharts = echarts.init(document.querySelector('#duration'))
-  const data = chartsData.durationCounts.map((item, index) => {
+  const data = chartsData.durationCounts?.map((item, index) => {
     return {
       value: item,
       name: durationMap[index]
@@ -247,7 +316,7 @@ const initDuration = () => {
 const initFailed = () => {
   failedCharts && failedCharts.clear()
   failedCharts = echarts.init(document.querySelector('#failed'))
-  const data = chartsData.failCounts.map(item => {
+  const data = chartsData.failCounts?.map(item => {
     return {
       ...item,
       value: item.count,
@@ -371,9 +440,12 @@ const handleCurrentChange = (val) => {
 }
 
 const queryPrDuration = async () => {
+  if (!formData.platformOwner || !formData.repo) {
+    return
+  }
   const param = {
-    platformOwner: formData.platformOwner || '',
-    repo: formData.repo || '',
+    platformOwner: formData.platformOwner,
+    repo: formData.repo,
     startTime: formData.startTime,
     endTime: formData.endTime
   }
@@ -400,6 +472,9 @@ const queryPrDuration = async () => {
 }
 
 const queryTable = () => {
+  if (!formData.platformOwner || !formData.repo) {
+    return
+  }
   const param = {
     startTime: formData.startTime,
     endTime: formData.endTime,
@@ -492,9 +567,43 @@ async function queryAllData() {
     durationCharts && durationCharts.resize()
   })
 }
+
+function editPr(row) {
+  detailData.value = { ...row }
+  showDrawer.value = true
+}
+
+function closeDrawer() {
+  showDrawer.value = false
+}
+
+function submitAnalyse() {
+  const params = {
+    id: detailData.value.id,
+    questionType: detailData.value.questionType,
+    detailAnalyse: detailData.value.detailAnalyse
+  }
+  analysePrDetail({
+    data: { ...params },
+    params: { projectId: app.projectInfo?.projectId, },
+  }).then(res => {
+    const { code, data, msg } = res
+    if(code === 200) {
+      ElMessage.success('问题分析提交成功')
+      closeDrawer()
+      queryTable()
+    }
+  })
+}
 </script>
 
 <style scoped lang="less">
+.ml-10 {
+  margin-left: 10px;
+}
+.mt-20 {
+  margin-top: 20px;
+}
 .container-build-efficiency {
   background: #f5f5f5;
   height: 100%;
@@ -554,6 +663,15 @@ async function queryAllData() {
         .failure {
           color: #f14333;
         }
+        .max-popper {
+          max-width: 300px;
+          max-height: 300px;
+          overflow-y: scroll;
+          &::-webkit-scrollbar {
+            height: 0;
+            width: 0;
+          }
+        }
       }
       :deep(.center-cell) {
         .cell {
@@ -562,6 +680,9 @@ async function queryAllData() {
         }
       }
     }
+  }
+  :deep(.text-center) {
+    text-align: center;
   }
 }
 
