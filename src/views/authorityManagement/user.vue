@@ -485,11 +485,13 @@ export default {
     },
     handleCurrentChange(val) {
       this.pageNum = val;
-      if (this.currentData.type === 'black') {
-        this.getBlackUsers();
-      } else {
-        this.getUsers();
-      }
+      this.usersData = [];
+      const resMap = {
+        black: this.getBlackUsers,
+        system: this.getUsers,
+        user: this.getUsersAll,
+      };
+      resMap[this.currentData.type]();
     },
     async getUsersAll() {
       const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline;
@@ -506,10 +508,11 @@ export default {
         },
       });
       if (code === 200) {
-        this.total = data.total || 0;
-        this.usersData = data.data || [];
+        this.total = data?.total || 0;
+        this.usersData = data?.data || [];
       }
     },
+    // 获取平台用户列表
     async getUsers() {
       const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline;
       const { code, data } = await getSystemUser({
@@ -527,6 +530,7 @@ export default {
         this.usersData = data.data || [];
       }
     },
+    // 点击黑名单用户
     searchBlackUsers() {
       this.$refs.userTree.setCurrentKey();
       this.currentData = { type: 'black' };
@@ -535,6 +539,7 @@ export default {
       this.usersData = [];
       this.getBlackUsers();
     },
+    // 获取黑名单用户列表
     async getBlackUsers() {
       const { userEmail, accountLogin, accountPlatform } = this.formInline;
       const { code, data } = await getBlackUser({
