@@ -40,7 +40,7 @@
           </div>
         </div>
         <div class="cl-table">
-          <el-table :data="usersData" class="list">
+          <el-table :data="usersData" class="list" max-height='calc(100vh - 320px)'>
             <template #empty>
               <Empty />
             </template>

@@ -71,6 +71,7 @@
     "eslint-plugin-vue": "^9.23.0",
     "jsdom": "^24.1.0",
     "less": "^4.2.0",
+    "mockjs": "^1.1.0",
     "npm-run-all2": "^6.2.0",
     "prettier": "^3.2.5",
     "sass-embedded": "^1.79.3",
