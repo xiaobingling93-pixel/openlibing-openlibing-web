@@ -1,14 +1,14 @@
 <template>
   <div class="management-user-card">
     <div class="left-tree">
-        <div
-            class="tree-tab cursor"
-            :class="{active: currentData.type === 'user' && !isTree}"
-            @click="userChange"
-        >
-            <img src="@/majun/src/assets/images/management/treeNode.png" alt="">
-            {{ $t('management.productUsers') }}
-        </div>
+      <div
+        class="tree-tab cursor"
+        :class="{ active: currentData.type === 'user' && !isTree }"
+        @click="userChange"
+      >
+        <img src="@/majun/src/assets/images/management/treeNode.png" alt="" />
+        {{ $t('management.productUsers') }}
+      </div>
       <el-tree
         ref="userTree"
         accordion
@@ -18,55 +18,41 @@
         @node-click="treeSelect"
       >
         <template #default="{ node, data }">
-          <div
-            :title="data.label"
-            class="tree-line"
-          >
+          <div :title="data.label" class="tree-line">
             <img
               v-if="node.level === 1"
               src="@/majun/src/assets/images/management/treeOrg.png"
               alt=""
             />
-            <img
-              v-else
-              src="@/majun/src/assets/images/management/treeCode.png"
-              alt=""
-            />
+            <img v-else src="@/majun/src/assets/images/management/treeCode.png" alt="" />
             <span>{{ data.label }}</span>
           </div>
         </template>
       </el-tree>
       <div
         class="tree-tab cursor"
-        :class="{active: currentData.type === 'system'}"
+        :class="{ active: currentData.type === 'system' }"
         @click="tabChange('system')"
       >
-        <img src="@/majun/src/assets/images/management/treeNode.png" alt="">
+        <img src="@/majun/src/assets/images/management/treeNode.png" alt="" />
         平台用户
       </div>
       <div
         class="tree-tab cursor"
-        :class="{active: currentData.type === 'black'}"
+        :class="{ active: currentData.type === 'black' }"
         @click="searchBlackUsers()"
       >
-        <img src="@/majun/src/assets/images/management/treeNode.png" alt="">
+        <img src="@/majun/src/assets/images/management/treeNode.png" alt="" />
         黑名单用户
       </div>
     </div>
     <div class="right-table">
       <div class="header">
         <el-form class="user-form" :inline="true" :model="formInline">
-          <el-form-item :label="$t('issueTrack.accountType')" style="width: 500px;">
-            <ContactInformation 
-              :userForm="formInline"
-              @getFormInfor="getFormInline"
-            />
-          </el-form-item
-          >
-          <el-form-item
-            v-if="currentData.type !== 'black'"
-            :label="$t('common.userGroupManage')"
-          >
+          <el-form-item :label="$t('issueTrack.accountType')" style="width: 500px">
+            <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
+          </el-form-item>
+          <el-form-item v-if="currentData.type !== 'black'" :label="$t('common.userGroupManage')">
             <el-select
               v-model="formInline.userRole"
               :placeholder="$t('management.plzSelectRole')"
@@ -84,7 +70,11 @@
         </el-form>
         <p>
           <el-button
-            v-if="(currentData.level !== 1 && currentData.type === 'user') || currentData.type === 'system' || currentData.type === 'black'"
+            v-if="
+              (currentData.level !== 1 && currentData.type === 'user') ||
+              currentData.type === 'system' ||
+              currentData.type === 'black'
+            "
             type="primary"
             @click="openDialog('add', null)"
             :disabled="getAddStatus()"
@@ -93,22 +83,23 @@
         </p>
       </div>
       <div class="cl-table">
-        <el-table
-          :data="usersData"
-          border
-          class="list"
-          ref="buildsRef"
-        >
+        <el-table :data="usersData" border class="list" ref="buildsRef">
           <template #empty>
             <Empty />
           </template>
-          <el-table-column prop="userName" :label="$t('platformRelease.userName')"> </el-table-column>
+          <el-table-column prop="userName" :label="$t('platformRelease.userName')">
+          </el-table-column>
 
-          <el-table-column v-if="currentData.type === 'user'" prop="productlineName" label="产品线"> </el-table-column>
-          <el-table-column v-if="currentData.type === 'user'" prop="productName" label="产品"> </el-table-column>
+          <el-table-column v-if="currentData.type === 'user'" prop="productlineName" label="产品线">
+          </el-table-column>
+          <el-table-column v-if="currentData.type === 'user'" prop="productName" label="产品">
+          </el-table-column>
 
           <el-table-column prop="userEmail" :label="$t('platformRelease.email')"> </el-table-column>
-          <el-table-column v-if="currentData.type !== 'black'" :label="$t('common.userGroupManage')">
+          <el-table-column
+            v-if="currentData.type !== 'black'"
+            :label="$t('common.userGroupManage')"
+          >
             <template #default="scope">
               {{ getDsc(scope.row.role) }}
             </template>
@@ -118,7 +109,7 @@
               {{
                 (scope.row.createTime &&
                   scope.row.createTime.split('.')[0].replace(/[A-Z]/, ' ')) ||
-                  '--'
+                '--'
               }}
             </template>
           </el-table-column>
@@ -128,7 +119,7 @@
             width="100"
           >
             <template #default="scope">
-              <div class="center" style="color:#1387FF;cursor: pointer;">
+              <div class="center" style="color: #1387ff; cursor: pointer">
                 <el-button
                   v-if="currentData.type !== 'black'"
                   type="text"
@@ -163,31 +154,32 @@
           :total="total"
           background
           layout="total ,sizes, prev, pager, next , jumper"
-          class="pagination "
+          class="pagination"
         >
         </el-pagination>
       </div>
       <div class="majun-dialog">
         <el-dialog
-          :title="dialogType === 'add' ? $t('management.AddUser') : $t('management.ModifyUserInfor')"
+          :title="
+            dialogType === 'add' ? $t('management.AddUser') : $t('management.ModifyUserInfor')
+          "
           v-model="showDialog"
           v-if="showDialog"
           width="40%"
         >
-          <el-form
-            :model="userForm"
-            :rules="rules"
-            ref="userElForm"
-            label-width="100px"
-          >
+          <el-form :model="userForm" :rules="rules" ref="userElForm" label-width="100px">
             <el-form-item
               v-if="dialogType === 'add'"
               :label="$t('issueTrack.accountType')"
               :required="true"
             >
-              <ContactInformation 
+              <ContactInformation
                 :userForm="userForm"
-                @getFormInfor="(value) => { userForm = value }"
+                @getFormInfor="
+                  value => {
+                    userForm = value;
+                  }
+                "
               />
             </el-form-item>
             <el-form-item
@@ -195,10 +187,7 @@
               :label="$t('common.userGroupManage')"
               prop="role"
             >
-              <el-select
-                v-model="userForm.role"
-                :placeholder="$t('management.plzSelectRole')"
-              >
+              <el-select v-model="userForm.role" :placeholder="$t('management.plzSelectRole')">
                 <el-option
                   v-for="item in roleList"
                   :key="item.id"
@@ -209,12 +198,10 @@
             </el-form-item>
           </el-form>
           <div class="dialogBtns">
-            <el-button type="primary" @click="saveInfo()"
-              >{{ $t('platformRelease.confirm') }}</el-button
-            >
-            <el-button plain @click="closeDialog()"
-              >{{ $t('feedBack.cancel') }}</el-button
-            >
+            <el-button type="primary" @click="saveInfo()">{{
+              $t('platformRelease.confirm')
+            }}</el-button>
+            <el-button plain @click="closeDialog()">{{ $t('feedBack.cancel') }}</el-button>
           </div>
         </el-dialog>
       </div>
@@ -223,7 +210,7 @@
 </template>
 
 <script>
-import { 
+import {
   getProductSelect,
   getSystemUser,
   getSystemUserAll,
@@ -239,7 +226,7 @@ import {
   deleteBlackUser,
   getProductUserRoleList,
   getProjectUserRoleList,
-  getRepoUserRoleList
+  getRepoUserRoleList,
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
@@ -251,7 +238,7 @@ export default {
     Search,
     ContactInformation,
   },
-  data () {
+  data() {
     return {
       treeData: [],
       pageNum: 1,
@@ -279,246 +266,252 @@ export default {
       usersData: [],
       dialogType: '',
       rules: {
-        userEmail:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
-        accountLogin:[{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
-        role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
+        userEmail: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
+        accountLogin: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
+        role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
       },
-        isTree: false
-    }
+      isTree: false,
+    };
   },
   methods: {
-    getDsc (name) {
-      if(name) {
-        const data = this.roleList.find(item => item.role === name)
-        return data ? data.roleName : name
+    getDsc(name) {
+      if (name) {
+        const data = this.roleList.find(item => item.role === name);
+        return data ? data.roleName : name;
       } else {
-        return '--'
+        return '--';
       }
     },
-      userChange() {
-        this.isTree = false;
-        this.tabChange('user', false, 1);
-      },
+    userChange() {
+      this.isTree = false;
+      this.tabChange('user', false, 1);
+    },
     tabChange(type, notReset, level, notResetTree) {
-      this.currentData = { ...this.currentData, type }
+      this.currentData = { ...this.currentData, type };
 
-        if (level) {
-            this.currentData.level = level;
-        }
+      if (level) {
+        this.currentData.level = level;
+      }
 
       this.formInline.userRole = '';
       if (!notReset) {
-          this.productlineId = '';
-          this.productId = '';
+        this.productlineId = '';
+        this.productId = '';
       }
       if (!notResetTree) {
-          this.$refs.userTree.setCurrentKey()
+        this.$refs.userTree.setCurrentKey();
       }
       this.getRoleList();
-      this.searchUser()
+      this.searchUser();
     },
-      treeSelect(data) {
-        this.isTree = true;
-          this.currentData = { ...data };
+    treeSelect(data) {
+      this.isTree = true;
+      this.currentData = { ...data };
 
-          if (data.level === 1) {
-              this.productlineId = data.key;
-              this.productId = '';
-              this.tabChange('user', true, null, true);
-          } else {
-              this.productlineId = '';
-              this.productId = data.key;
-              this.tabChange('user', true, null, true);
-          }
-      },
-    clearForm () {
-      this.userForm.userEmail = ''
-      this.userForm.role = ''
+      if (data.level === 1) {
+        this.productlineId = data.key;
+        this.productId = '';
+        this.tabChange('user', true, null, true);
+      } else {
+        this.productlineId = '';
+        this.productId = data.key;
+        this.tabChange('user', true, null, true);
+      }
     },
-    async getRoleList () {
-        const resMap = {
-            user: getProductUserRoleList,
-            system: getSystemUserRoleList
-        };
+    clearForm() {
+      this.userForm.userEmail = '';
+      this.userForm.role = '';
+    },
+    async getRoleList() {
+      const resMap = {
+        user: getProductUserRoleList,
+        system: getSystemUserRoleList,
+      };
 
-        if (!resMap[this.currentData.type]) return;
+      if (!resMap[this.currentData.type]) return;
 
       const { code, data } = await resMap[this.currentData.type]();
-      if(code === 200) {
-        this.roleList = data || []
+      if (code === 200) {
+        this.roleList = data || [];
       }
     },
-    async openDialog (type, row) {
-      this.dialogType = type
-      this.userForm = row ? { ...row } : {
-        userEmail: '',
-        role: '',
-        accountPlatform: 'email',
-        accountLogin: '',
-      }
-      this.showDialog = true
+    async openDialog(type, row) {
+      this.dialogType = type;
+      this.userForm = row
+        ? { ...row }
+        : {
+            userEmail: '',
+            role: '',
+            accountPlatform: 'email',
+            accountLogin: '',
+          };
+      this.showDialog = true;
     },
-    deleteUser (row) {
-        const delMap = {
-            user: deleteProductUser,
-            system: deleteSystemUser
-        };
-        const delFunc = delMap[this.currentData.type];
+    deleteUser(row) {
+      const delMap = {
+        user: deleteProductUser,
+        system: deleteSystemUser,
+      };
+      const delFunc = delMap[this.currentData.type];
 
       this.$alert(this.$t('ruleConfigure.confirmDelete'), this.$t('ruleConfigure.tipTitle'), {
         confirmButtonText: this.$t('platformRelease.confirm'),
         callback: async action => {
-          if(action === 'confirm') {
-            let res = {}
-            this.currentData.type === 'black' ? res = await deleteBlackUser({
-              params: {
-                id: row.id
-              }
-            }) : res = await delFunc({
-              params: {
-                id: row.id
-              }
-            })
-            if(res.code === 200) {
-              this.searchUser()
+          if (action === 'confirm') {
+            let res = {};
+            this.currentData.type === 'black'
+              ? (res = await deleteBlackUser({
+                  params: {
+                    id: row.id,
+                  },
+                }))
+              : (res = await delFunc({
+                  params: {
+                    id: row.id,
+                  },
+                }));
+            if (res.code === 200) {
+              this.searchUser();
               this.$message({
                 type: 'success',
-                message: this.$t('ruleConfigure.DeleteSuccessfully')
-              })
+                message: this.$t('ruleConfigure.DeleteSuccessfully'),
+              });
             }
           }
-        }
-      })
+        },
+      });
     },
     getFormInline(value) {
       this.formInline = value;
       this.searchUser();
     },
-    searchUser () {
-      this.pageNum = 1
-      this.usersData = []
+    searchUser() {
+      this.pageNum = 1;
+      this.usersData = [];
 
-        const resMap = {
-          black: this.getBlackUsers,
-          system: this.getUsers,
-          user: this.getUsersAll,
-        };
+      const resMap = {
+        black: this.getBlackUsers,
+        system: this.getUsers,
+        user: this.getUsersAll,
+      };
 
       resMap[this.currentData.type]();
     },
     saveInfo() {
-      this.$refs.userElForm.validate((valid) => {
+      this.$refs.userElForm.validate(valid => {
         if (valid) {
-          if(this.currentData.type === 'black') {
-            this.saveBlackUserInfo()
+          if (this.currentData.type === 'black') {
+            this.saveBlackUserInfo();
           } else {
-            this.saveUserInfo()
+            this.saveUserInfo();
           }
         }
-      })
+      });
     },
-    async saveUserInfo () {
-      const { userEmail, role, id, accountPlatform, accountLogin } = this.userForm
-      let res = {}
-      let message = ''
+    async saveUserInfo() {
+      const { userEmail, role, id, accountPlatform, accountLogin } = this.userForm;
+      let res = {};
+      let message = '';
 
-        const addMap = {
-          user: addProductUser,
-            system: addSystemUser
-        };
+      const addMap = {
+        user: addProductUser,
+        system: addSystemUser,
+      };
 
-        const updateMap = {
-            user: updateProductUser,
-            system: updateSystemUser
-        };
-      if(this.dialogType === 'add') {
-        message = this.$t('ruleConfigure.AddedSuccessfully')
+      const updateMap = {
+        user: updateProductUser,
+        system: updateSystemUser,
+      };
+      if (this.dialogType === 'add') {
+        message = this.$t('ruleConfigure.AddedSuccessfully');
         res = await addMap[this.currentData.type]({
-          data: { 
+          data: {
             userEmail,
             userRole: role,
             productId: this.currentData.key,
             accountPlatform,
             accountLogin,
-          }
-        })
+          },
+        });
       } else {
-        message = this.$t('ruleConfigure.ModifiedSuccessfully')
+        message = this.$t('ruleConfigure.ModifiedSuccessfully');
         res = await updateMap[this.currentData.type]({
           params: {
             id,
-            userRole: role
-          }
-        })
+            userRole: role,
+          },
+        });
       }
-      if(res.code === 200) {
-        this.showDialog = false
+      if (res.code === 200) {
+        this.showDialog = false;
         this.$message({
           type: 'success',
-          message
-        })
-        this.clearForm()
-        this.searchUser()
+          message,
+        });
+        this.clearForm();
+        this.searchUser();
       }
     },
-    closeDialog () {
-      this.showDialog = false
+    closeDialog() {
+      this.showDialog = false;
     },
     formatTreeData(data) {
       return data.map(d => {
-        let children = d.productList ? d.productList.map(item => {
-          return {
-            label: item.productName,
-            product: d.productlineName,
-            productline: item.productName,
-            key: item.productId,
-            level: 2,
-            type: 'product'
-          }
-        }) : []
+        let children = d.productList
+          ? d.productList.map(item => {
+              return {
+                label: item.productName,
+                product: d.productlineName,
+                productline: item.productName,
+                key: item.productId,
+                level: 2,
+                type: 'product',
+              };
+            })
+          : [];
         return {
           label: d.productlineName,
           product: d.productlineName,
           children,
           key: d.productlineId,
           level: 1,
-          type: 'product'
-        }
-      })
+          type: 'product',
+        };
+      });
     },
-    handleSizeChange (val) {
-      this.pageSize = val
-      this.searchUser()
+    handleSizeChange(val) {
+      this.pageSize = val;
+      this.searchUser();
     },
-    handleCurrentChange (val) {
-      this.pageNum = val
-      if(this.currentData.type === 'black') {
-        this.getBlackUsers()
+    handleCurrentChange(val) {
+      this.pageNum = val;
+      if (this.currentData.type === 'black') {
+        this.getBlackUsers();
       } else {
-        this.getUsers()
+        this.getUsers();
       }
     },
-      async getUsersAll () {
-          const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline
-          const { code, data } = await getSystemUserAll({
-              data: {
-                  pageSize: this.pageSize,
-                  pageNum: this.pageNum,
-                  productlineId: this.productlineId,
-                  productId: this.productId,
-                  userEmail,
-                  userRole,
-                  accountLogin,
-                  accountPlatform,
-              }
-          })
-          if(code === 200) {
-              this.total = data.total || 0
-              this.usersData = data.data || []
-          }
-      },
-    async getUsers () {
-      const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline
+    async getUsersAll() {
+      const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline;
+      const { code, data } = await getSystemUserAll({
+        data: {
+          pageSize: this.pageSize,
+          pageNum: this.pageNum,
+          productlineId: this.productlineId,
+          productId: this.productId,
+          userEmail,
+          userRole,
+          accountLogin,
+          accountPlatform,
+        },
+      });
+      if (code === 200) {
+        this.total = data.total || 0;
+        this.usersData = data.data || [];
+      }
+    },
+    async getUsers() {
+      const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline;
       const { code, data } = await getSystemUser({
         data: {
           pageSize: this.pageSize,
@@ -527,20 +520,20 @@ export default {
           userRole,
           accountLogin,
           accountPlatform,
-        }
-      })
-      if(code === 200) {
-        this.total = data.total || 0
-        this.usersData = data.data || []
+        },
+      });
+      if (code === 200) {
+        this.total = data.total || 0;
+        this.usersData = data.data || [];
       }
     },
     searchBlackUsers() {
-      this.$refs.userTree.setCurrentKey()
-      this.currentData = { type: 'black' }
-      this.pageNum = 1
-      this.userForm.userEmail = ''
-      this.usersData = []
-      this.getBlackUsers()
+      this.$refs.userTree.setCurrentKey();
+      this.currentData = { type: 'black' };
+      this.pageNum = 1;
+      this.userForm.userEmail = '';
+      this.usersData = [];
+      this.getBlackUsers();
     },
     async getBlackUsers() {
       const { userEmail, accountLogin, accountPlatform } = this.formInline;
@@ -551,55 +544,55 @@ export default {
           userEmail,
           accountLogin,
           accountPlatform,
-        }
-      })
-      if(code === 200) {
-        this.total = data.total || 0
-        this.usersData = data.data || []
+        },
+      });
+      if (code === 200) {
+        this.total = data.total || 0;
+        this.usersData = data.data || [];
       }
     },
     saveBlackUserInfo() {
-      const { userEmail, accountLogin, accountPlatform } = this.userForm
+      const { userEmail, accountLogin, accountPlatform } = this.userForm;
       addBlackUser({
-        data: { 
+        data: {
           userEmail,
           accountLogin,
           accountPlatform,
-        }
+        },
       }).then(res => {
-        if(res.code === 200) {
-          this.showDialog = false
+        if (res.code === 200) {
+          this.showDialog = false;
           this.$message({
             type: 'success',
-            message: this.$t('ruleConfigure.AddedSuccessfully')
-          })
-          this.clearForm()
-          this.searchUser()
+            message: this.$t('ruleConfigure.AddedSuccessfully'),
+          });
+          this.clearForm();
+          this.searchUser();
         }
-      })
+      });
     },
     getAddStatus() {
-      if(this.currentData.type === 'black') {
-        return !this.canHandle('blacklist_user:add')
+      if (this.currentData.type === 'black') {
+        return !this.canHandle('blacklist_user:add');
       } else {
-        return !this.canHandle('user_manage:add')
+        return !this.canHandle('user_manage:add');
       }
     },
     getDeleteStatus() {
-      if(this.currentData.type === 'black') {
-        return !this.canHandle('blacklist_user:delete')
+      if (this.currentData.type === 'black') {
+        return !this.canHandle('blacklist_user:delete');
       } else {
-        return !this.canHandle('user_manage:delete')
+        return !this.canHandle('user_manage:delete');
       }
     },
   },
-  async mounted () {
-    this.getRoleList()
-    const { data } = await getProductSelect()
-    this.treeData = this.formatTreeData(data)
-    this.searchUser()
-  }
-}
+  async mounted() {
+    this.getRoleList();
+    const { data } = await getProductSelect();
+    this.treeData = this.formatTreeData(data);
+    this.searchUser();
+  },
+};
 </script>
 
 <style lang="less" scoped>
@@ -613,28 +606,28 @@ export default {
   .left-tree {
     overflow-y: auto;
     width: 280px;
-    border-right: 1px solid #CFD5E3;
+    border-right: 1px solid #cfd5e3;
     padding: 0 20px;
-    .tree-tab{
+    .tree-tab {
       font-size: 16px;
-      color:#333333;
+      color: #333333;
       display: flex;
       align-items: center;
-      margin: 10px 0 10px 30px ;
-      img{
+      margin: 10px 0 10px 30px;
+      img {
         margin-right: 10px;
       }
-      &.cursor{
+      &.cursor {
         cursor: pointer;
         margin-top: 30px;
       }
-      &.active{
-        color: #4971FF;
+      &.active {
+        color: #4971ff;
       }
     }
   }
-  .right-table{
-    width:calc(100% - 300px);
+  .right-table {
+    width: calc(100% - 300px);
   }
 }
 .pointer {
@@ -659,7 +652,7 @@ export default {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  img{
+  img {
     margin-left: 6px;
     margin-right: 12px;
   }
@@ -714,30 +707,30 @@ export default {
 }
 </style>
 <style lang="less">
-.management-user-card{
+.management-user-card {
   .el-tree {
-    .el-tree-node{
-      .el-tree-node__content{
+    .el-tree-node {
+      .el-tree-node__content {
         height: 40px;
         border-radius: 4px;
         color: #333333;
-        &:hover{
-          background-color: #EDF0FF;
-          color: #4971FF;
+        &:hover {
+          background-color: #edf0ff;
+          color: #4971ff;
         }
       }
-      &.is-current{
-        &>.el-tree-node__content{
-          background-color: #EDF0FF;
-          color: #4971FF;
-          .treeNode{
-            color: #4971FF;
+      &.is-current {
+        & > .el-tree-node__content {
+          background-color: #edf0ff;
+          color: #4971ff;
+          .treeNode {
+            color: #4971ff;
           }
         }
       }
     }
   }
-  .cl-table .el-table .el-table__body-wrapper{
+  .cl-table .el-table .el-table__body-wrapper {
     max-height: calc(100vh - 320px);
     overflow: auto;
   }
