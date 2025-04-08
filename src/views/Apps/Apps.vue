@@ -82,7 +82,7 @@
           v-for="tag in tagsList"
           class="tag"
           :key="tag.fullPath"
-          :class="{ active: tag.fullPath === activeMenuPath }"
+          :class="{ active: (tag.fullPath === activeMenu.fullPath || tag.name === activeMenu.name) }"
           v-uem-record="{ operationModule: tag.label }"
           @click="handleMenuClick(tag)"
         >
@@ -130,8 +130,11 @@ const tagsList = computed(() => {
 
 const router = useRouter();
 const route = useRoute();
-const activeMenuPath = computed(() => {
-  return route.fullPath;
+const activeMenu = computed(() => {
+  return {
+    fullPath: route.fullPath,
+    name: route.name
+  };
 });
 const defaultTag = { name: 'versionCheck', label: '版本级检查', fullPath: '/apps/versionCheck' };
 const noMenuTags = ['noAppsPermission']
@@ -172,14 +175,16 @@ function routeChange(route) {
 }
 
 function handleMenuClick(tag) {
-  let targetTag = tag
   if (!tag.fullPath) {
-    targetTag.fullPath = router.resolve({ name: tag.name }).fullPath
+    tag.fullPath = router.resolve({ name: tag.name }).fullPath
   }
-  const index = tagsList.value.findIndex(item => item.fullPath === targetTag.fullPath);
-  if (index < 0) {
-    const currentTag = { label: tag.label, fullPath: tag.fullPath };
-    projectInfo.addTag(currentTag);
+  const storageTag = tagsList.value.find(item => item.fullPath === tag.fullPath || item.label === tag.label);
+  const currentTag = { name: tag.name, label: tag.label, fullPath: tag.fullPath };
+  if (!storageTag) {
+    projectInfo.addMenuTag(currentTag);
+  }
+  if(storageTag && storageTag.fullPath !== tag.fullPath) {
+    projectInfo.replaceMenuTag(currentTag);
   }
   router.replace(tag.fullPath)
   saveMenuLastMemory(tag);
@@ -189,22 +194,22 @@ function getTagsList() {
   projectInfo.initTagList()
   const currentRoute = tagsList.value.find(tag => tag.fullPath === route.fullPath);
   if (!currentRoute && !noMenuTags.includes(route.name)) {
-    projectInfo.addTag({ label: route.query.tagName || route.meta.title, fullPath: route.fullPath })
+    projectInfo.addMenuTag({ name: route.name, label: route.query.tagName || route.meta.title, fullPath: route.fullPath })
   }
 }
 
 function deleteTag(tag) {
   if (tagsList.value?.length <= 1) return;
+  const { fullPath, name } = activeMenu.value
   const index = tagsList.value.findIndex(item => item.fullPath === tag.fullPath);
-  projectInfo.deleteTag(index)
-  if (tag.fullPath === activeMenuPath.value) {
+  projectInfo.deleteMenuTag(index)
+  if (tag.fullPath === fullPath || tag.name === name) {
     const nextTag = tagsList.value[index] ? tagsList.value[index] : '';
     const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1] : '';
     const targetTag = nextTag || preTag || defaultTag;
     router.replace(targetTag.fullPath);
     saveMenuLastMemory(targetTag);
   }
-  projectInfo.setTagList(tagsList.value)
 }
 
 function deleteAllTags() {
@@ -214,11 +219,12 @@ function deleteAllTags() {
 }
 
 function getMenuStatus(menu) {
-  const activePath = activeMenuPath.value;
-  if (menu.fullPath && menu.fullPath === activePath) {
+  const { fullPath, name } = activeMenu.value
+  if ((menu.fullPath && menu.fullPath === fullPath) ||
+    (menu.name && menu.name === name)) {
     return true;
   }
-  const subMenu = menu.children ? menu.children.find(item => item.fullPath === activePath) : null;
+  const subMenu = menu.children ? menu.children.find(item => item.fullPath === fullPath || item.name === name) : null;
   if (subMenu) {
     return true;
   }
@@ -227,7 +233,7 @@ function getMenuStatus(menu) {
     menu.children.forEach(item => {
       item.children &&
         item.children.forEach(subItem => {
-          if (subItem.fullPath === activePath) {
+          if (subItem.fullPath === fullPath || subItem.name === name) {
             flag = true;
           }
         });

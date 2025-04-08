@@ -161,7 +161,7 @@ export function goToNotice(url) {
   if (!isExternalLink(url)) {
     safeOpen(resultUrl.href)
   } else {
-    safeOpen(url,'_self')
+    router.replace(url)
   }
 }
 

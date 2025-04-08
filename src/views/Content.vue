@@ -105,7 +105,10 @@ let versionTimer;
 
 async function checkVersion() {
   const version = await getAppVersion({ url: `${VERSION}?_=${new Date().valueOf()}` }, { enabledErrorMsg: false });
-  const closeCb = () => window.location.reload();
+  const closeCb = () => {
+    window.location.reload();
+    app.setTagList([])
+  };
 
   if (preVersion) {
     if (preVersion !== version?.version) {

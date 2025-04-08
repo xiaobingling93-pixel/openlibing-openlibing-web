@@ -37,13 +37,23 @@ export const useAppStore = defineStore('app', () => {
         setTagList(appTags.tagsList || [])
     }
 
-    function addTag(tag: any) {
+    function addMenuTag(tag: any) {
         tagList.value.push(tag)
         saveTagListStorage()
     }
 
-    function deleteTag(index) {
+    function deleteMenuTag(index) {
         tagList.value.splice(index, 1);
+        saveTagListStorage()
+    }
+
+    function replaceMenuTag(menuTag) {
+        tagList.value.forEach(item => {
+            if(item.label === menuTag.label) {
+                item.fullPath = menuTag.fullPath
+            }
+        })
+        saveTagListStorage()
     }
 
     const addProjectStatus = ref(false); // 用于更新项目管理页面数据
@@ -129,7 +139,8 @@ export const useAppStore = defineStore('app', () => {
         setTagList,
         checkGitee,
         initTagList,
-        addTag,
-        deleteTag,
+        addMenuTag,
+        deleteMenuTag,
+        replaceMenuTag,
     };
 });
