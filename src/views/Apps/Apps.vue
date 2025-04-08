@@ -84,7 +84,7 @@
           :key="tag.fullPath"
           :class="{ active: (tag.fullPath === activeMenu.fullPath || tag.name === activeMenu.name) }"
           v-uem-record="{ operationModule: tag.label }"
-          @click="handleMenuClick(tag)"
+          @click="handleMenuClick(tag, 'tag')"
         >
           <span>{{ tag.label }}</span>
           <div class="tagImg" @click.stop.prevent="deleteTag(tag)"></div>
@@ -159,7 +159,7 @@ watch(() => route, () => {
 }, { immediate: true, deep: true })
 
 function routeChange(route) {
-  getTagsList()
+  projectInfo.initTagList()
   const tag = {
     name: route.name,
     fullPath: route.fullPath,
@@ -171,31 +171,34 @@ function routeChange(route) {
   if (route.name === 'versionCheck') {
     tag.label = '版本级检查'
   }
-  handleMenuClick(tag)
+  doRouteChange(tag)
 }
 
-function handleMenuClick(tag) {
+function doRouteChange(tag) {
   if (!tag.fullPath) {
     tag.fullPath = router.resolve({ name: tag.name }).fullPath
   }
   const storageTag = tagsList.value.find(item => item.fullPath === tag.fullPath || item.label === tag.label);
   const currentTag = { name: tag.name, label: tag.label, fullPath: tag.fullPath };
-  if (!storageTag) {
-    projectInfo.addMenuTag(currentTag);
+  if (!storageTag && !noMenuTags.includes(tag.name)) {
+    projectInfo.addMenuTag(currentTag)
   }
   if(storageTag && storageTag.fullPath !== tag.fullPath) {
     projectInfo.replaceMenuTag(currentTag);
   }
-  router.replace(tag.fullPath)
   saveMenuLastMemory(tag.name);
 }
 
-function getTagsList() {
-  projectInfo.initTagList()
-  const currentRoute = tagsList.value.find(tag => tag.fullPath === route.fullPath);
-  if (!currentRoute && !noMenuTags.includes(route.name)) {
-    projectInfo.addMenuTag({ name: route.name, label: route.query.tagName || route.meta.title, fullPath: route.fullPath })
+function handleMenuClick(tag, clickType) {
+  if (!tag.fullPath) {
+    tag.fullPath = router.resolve({ name: tag.name }).fullPath
   }
+  if (clickType === 'tag') {
+    router.replace(tag.fullPath)
+  } else {
+    router.push(tag.name)
+  }
+
 }
 
 function deleteTag(tag) {
@@ -207,14 +210,14 @@ function deleteTag(tag) {
     const nextTag = tagsList.value[index] ? tagsList.value[index] : '';
     const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1] : '';
     const targetTag = nextTag || preTag || defaultTag;
-    router.replace(targetTag.fullPath);
+    router.replace(targetTag.fullPath)
     saveMenuLastMemory(targetTag.name);
   }
 }
 
 function deleteAllTags() {
   projectInfo.setTagList([])
-  router.replace(defaultTag.fullPath);
+  router.push({ name: defaultTag.name })
   saveMenuLastMemory(defaultTag.name);
 }
 

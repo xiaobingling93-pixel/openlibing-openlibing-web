@@ -158,10 +158,11 @@ export function goToNotice(url) {
       url: encodeURIComponent(url)
     }
   })
+  const windowUrl = new URL(url)
   if (!isExternalLink(url)) {
     safeOpen(resultUrl.href)
   } else {
-    router.replace(url)
+    router.push({ path: windowUrl.pathname + windowUrl.search })
   }
 }
 
