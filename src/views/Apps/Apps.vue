@@ -187,7 +187,7 @@ function handleMenuClick(tag) {
     projectInfo.replaceMenuTag(currentTag);
   }
   router.replace(tag.fullPath)
-  saveMenuLastMemory(tag);
+  saveMenuLastMemory(tag.name);
 }
 
 function getTagsList() {
@@ -208,14 +208,14 @@ function deleteTag(tag) {
     const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1] : '';
     const targetTag = nextTag || preTag || defaultTag;
     router.replace(targetTag.fullPath);
-    saveMenuLastMemory(targetTag);
+    saveMenuLastMemory(targetTag.name);
   }
 }
 
 function deleteAllTags() {
   projectInfo.setTagList([])
   router.replace(defaultTag.fullPath);
-  saveMenuLastMemory(defaultTag);
+  saveMenuLastMemory(defaultTag.name);
 }
 
 function getMenuStatus(menu) {

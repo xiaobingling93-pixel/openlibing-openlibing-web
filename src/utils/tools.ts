@@ -79,5 +79,5 @@ export const getStatusName = status => {
 };
 
 export const saveMenuLastMemory = tag => {
-  localStorage.setItem('openlibing_route_last_name', JSON.stringify(tag));
+  localStorage.setItem('openlibing_route_last_name', tag);
 };
