@@ -84,7 +84,7 @@
           :key="tag.fullPath"
           :class="{ active: (tag.fullPath === activeMenu.fullPath || tag.name === activeMenu.name) }"
           v-uem-record="{ operationModule: tag.label }"
-          @click="handleMenuClick(tag, 'tag')"
+          @click="handleMenuClick(tag)"
         >
           <span>{{ tag.label }}</span>
           <div class="tagImg" @click.stop.prevent="deleteTag(tag)"></div>
@@ -189,16 +189,11 @@ function doRouteChange(tag) {
   saveMenuLastMemory(tag.name);
 }
 
-function handleMenuClick(tag, clickType) {
+function handleMenuClick(tag) {
   if (!tag.fullPath) {
     tag.fullPath = router.resolve({ name: tag.name }).fullPath
   }
-  if (clickType === 'tag') {
-    router.replace(tag.fullPath)
-  } else {
-    router.push(tag.name)
-  }
-
+  router.push(tag.fullPath)
 }
 
 function deleteTag(tag) {
@@ -210,7 +205,7 @@ function deleteTag(tag) {
     const nextTag = tagsList.value[index] ? tagsList.value[index] : '';
     const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1] : '';
     const targetTag = nextTag || preTag || defaultTag;
-    router.replace(targetTag.fullPath)
+    router.push(targetTag.fullPath)
     saveMenuLastMemory(targetTag.name);
   }
 }
