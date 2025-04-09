@@ -162,7 +162,7 @@ export function goToNotice(url) {
     safeOpen(resultUrl.href)
   } else {
     const windowUrl = new URL(url)
-    router.replace(windowUrl.pathname + windowUrl.search)
+    router.push(windowUrl.pathname + windowUrl.search)
   }
 }
 
