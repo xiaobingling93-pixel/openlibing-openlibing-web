@@ -41,15 +41,10 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="标题" prop="title" show-overflow-tooltip>
-          <template #default="scope">
-            <a @click="toDetail(scope.row)">{{ scope.row.title }}</a>
-          </template>
-        </el-table-column>
-        <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
+        <el-table-column label="pr_number" prop="number" show-overflow-tooltip width="180">
           <template #header>
             <div class="dis-flex">
-              <span>PR链接</span>
+              <span style="line-height: 18px">pr_number</span>
               <el-tooltip effect="light" trigger="click" placement="right">
                 <template #content>
                   <el-input v-model="prId" style="width: 130px" size="small"
@@ -59,6 +54,13 @@
               </el-tooltip>
             </div>
           </template>
+        </el-table-column>
+        <el-table-column label="标题" prop="title" show-overflow-tooltip>
+          <template #default="scope">
+            <a @click="toDetail(scope.row)">{{ scope.row.title }}</a>
+          </template>
+        </el-table-column>
+        <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
           <template #default="scope">
             <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
           </template>

@@ -1,4 +1,4 @@
-import xss from 'xss'
+import xss, { parseAttr } from 'xss';
 import router from '../router'
 import { ElMessage } from 'element-plus';
 import {
@@ -262,7 +262,18 @@ const xssObj = new xss.FilterXSS({
     }
 
     return `${name}="${value}"`;
-  }
+  },
+  onTag: (tag, html) => {
+    if (tag === 'a') {
+      let href = ''
+      parseAttr(html, (name, value) => {
+        if (name === 'href') {
+          href = value
+        }
+      });
+      return href
+    }
+  },
 })
 
 export function xssFilter(htmlStr) {
