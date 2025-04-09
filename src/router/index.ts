@@ -280,7 +280,7 @@ const router = createRouter({
                                     name: 'buildEfficiency',
                                     component: BuildEfficiency,
                                     meta: {
-                                      title: '构建效率',
+                                      title: '黄蓝协同PR',
                                     },
                                 },
                             ]
