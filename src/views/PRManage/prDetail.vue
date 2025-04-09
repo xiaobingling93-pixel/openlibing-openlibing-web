@@ -285,7 +285,7 @@ import {
   updatePr,
   updatePrTestStatus,
 } from '@/api/api';
-import { goToNotice, whiteListObj } from '@/utils/until.js';
+import { goToNotice, whiteListObj, xssFilter } from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
@@ -645,11 +645,11 @@ function queryAllComments(queryType) {
     const { code, data, msg } = res
     if(code === 200) {
       data.forEach(item => {
-        item.body = replaceHtml(item.body)
+        item.body = xssFilter(replaceHtml(item.body))
       })
       commentList.value = data
       if(queryType === 'refresh') {
-        totalCommentList.value = data
+        totalCommentList.value = commentList.value
       }else {
         totalCommentList.value = totalCommentList.value.concat(commentList.value || [])
       }
@@ -657,26 +657,12 @@ function queryAllComments(queryType) {
   })
 }
 
-function goTop() {
-  document.getElementById('commentsList').scrollTo(0,0);
+function replaceHtml(htmlString) {
+  return htmlString.replaceAll('>链接</a>', '></a>')
 }
 
-function replaceHtml(htmlString) {
-  let div = document.createElement('div'); // 创建一个临时的div元素
-  div.innerHTML = htmlString; // 将HTML字符串设置到div的innerHTML中，这样它就变成了一个DOM
-  let links = div.querySelectorAll('a');
-  links.forEach(link => {
-    link.textContent = ''
-    const spanTag = document.createElement('div');
-    spanTag.textContent = link.href
-    spanTag.className = 'md-div-a'
-    while (link.firstChild) {
-      spanTag.appendChild(link.firstChild);
-    }
-    // 替换原<a>标签为<span>标签
-    link.parentNode.replaceChild(spanTag, link);
-  });
-  return div.innerHTML
+function goTop() {
+  document.getElementById('commentsList').scrollTo(0,0);
 }
 
 function editComment(item, editable) {
