@@ -16,7 +16,7 @@
           </el-select> -->
         </div>
       </div>
-      <el-table :data="tableData" fit stripe row-key="projectId" lazy :load="loadProject">
+      <el-table :data="tableData" fit stripe row-key="projectId" lazy :load="loadProject" max-height='calc(100vh - 220px)'>
         <el-table-column label="项目名称" prop="projectName"></el-table-column>
         <!-- <el-table-column label="是否接入漏洞试图" prop="status">
           <template #default="scope">{{ scope.row.isCve === '1' ? '是' : '否' }}</template>
