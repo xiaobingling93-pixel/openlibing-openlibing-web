@@ -44,7 +44,7 @@
         <el-table-column label="pr序号" prop="number" show-overflow-tooltip width="180">
           <template #header>
             <div class="dis-flex">
-              <span style="line-height: 18px">pr_number</span>
+              <span style="line-height: 18px">pr序号</span>
               <el-tooltip effect="light" trigger="click" placement="right">
                 <template #content>
                   <el-input v-model="prId" style="width: 130px" size="small"
