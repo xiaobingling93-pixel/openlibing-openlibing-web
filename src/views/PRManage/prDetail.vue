@@ -1,7 +1,7 @@
 <template>
   <div class="pr-detail-container">
     <el-breadcrumb separator="/">
-      <el-breadcrumb-item @click="goBack" :to="{}">Pull Requests</el-breadcrumb-item>
+      <el-breadcrumb-item :to="{ name: 'prManage' }">Pull Requests</el-breadcrumb-item>
       <el-breadcrumb-item @click="getDetail">详情</el-breadcrumb-item>
     </el-breadcrumb>
     <div class="center-content" v-if="detail">
@@ -381,10 +381,6 @@ async function queryData() {
 function imgClick(img) {
   imgPreview.value.imgUrl = img.src
   imgPreview.value.show = true
-}
-
-function goBack() {
-  router.push({ name: 'prManage' })
 }
 
 async function copyBranch(branchName) {
