@@ -14,9 +14,17 @@
             </el-select>
           </el-form-item>
           <el-form-item label="状态" prop="state">
-            <el-select size="default" style="width: 250px" v-model="formData.state" @change="changeState">
+            <el-select size="default" style="width: 120px" v-model="formData.state" @change="changeState">
               <el-option v-for="item in stateList" :key="item" :value="item.value" :label="item.label"></el-option>
             </el-select>
+          </el-form-item>
+          <el-form-item label="PR序号检索" prop="prId">
+            <el-input v-model="prId" style="width: 140px" size="default"
+                      placeholder="输入PR序号" @change="searchById" clearable>
+              <template #suffix>
+                <el-icon class="cu-pointer" @click="searchById"><Search /></el-icon>
+              </template>
+            </el-input>
           </el-form-item>
           <el-form-item label="标题检索" prop="search">
             <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover" :disabled="formData.state === 'open'">
@@ -41,24 +49,14 @@
         <template #empty>
           <Empty />
         </template>
+        <el-table-column label="pr序号" prop="number" show-overflow-tooltip width="100">
+        </el-table-column>
         <el-table-column label="标题" prop="title" show-overflow-tooltip>
           <template #default="scope">
             <a @click="toDetail(scope.row)">{{ scope.row.title }}</a>
           </template>
         </el-table-column>
         <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
-          <template #header>
-            <div class="dis-flex">
-              <span>PR链接</span>
-              <el-tooltip effect="light" trigger="click" placement="right">
-                <template #content>
-                  <el-input v-model="prId" style="width: 130px" size="small"
-                            placeholder="输入PR ID进行检索" @change="searchById" clearable/>
-                </template>
-                <el-icon class="ml-10 cu-pointer"><search /></el-icon>
-              </el-tooltip>
-            </div>
-          </template>
           <template #default="scope">
             <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
           </template>
