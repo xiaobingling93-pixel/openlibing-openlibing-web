@@ -14,13 +14,13 @@
             </el-select>
           </el-form-item>
           <el-form-item label="状态" prop="state">
-            <el-select size="default" style="width: 150px" v-model="formData.state" @change="changeState">
+            <el-select size="default" style="width: 120px" v-model="formData.state" @change="changeState">
               <el-option v-for="item in stateList" :key="item" :value="item.value" :label="item.label"></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="PR序号检索" prop="prId">
-            <el-input v-model="prId" style="width: 130px" size="default"
-                      placeholder="输入PR ID进行检索" @change="searchById" clearable>
+            <el-input v-model="prId" style="width: 140px" size="default"
+                      placeholder="输入PR序号" @change="searchById" clearable>
               <template #suffix>
                 <el-icon class="cu-pointer" @click="searchById"><Search /></el-icon>
               </template>
