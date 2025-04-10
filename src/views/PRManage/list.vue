@@ -41,7 +41,7 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="pr_number" prop="number" show-overflow-tooltip width="180">
+        <el-table-column label="pr序号" prop="number" show-overflow-tooltip width="180">
           <template #header>
             <div class="dis-flex">
               <span style="line-height: 18px">pr_number</span>
