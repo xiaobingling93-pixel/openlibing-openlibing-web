@@ -2,7 +2,6 @@
 import './assets/main.css';
 import '@/assets/reset.scss';
 import '@/utils/jqueryMiddle';
-import '@/uem/uem';
 import { createApp } from 'vue';
 import stores from '@/stores';
 import ElementPlus from 'element-plus';
