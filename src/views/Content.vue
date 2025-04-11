@@ -40,7 +40,9 @@ async function init() {
 
                   localStorage.removeItem('openlibing_route_entry_cache');
                 } else {
-                  await router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
+                  const lastRoute = localStorage.getItem('openlibing_route_last_name')
+                  const routeLast = lastRoute ? app?.tagList?.value?.find(item => item.name === lastRoute) : ''
+                  await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
                 }
             }
 
@@ -68,8 +70,9 @@ async function init() {
                 }
             } catch (e) {
                 console.log(e);
-
-                await router.replace({ name: localStorage.getItem('openlibing_route_last_name') || 'guest' });
+                const lastRoute = localStorage.getItem('openlibing_route_last_name')
+                const routeLast = lastRoute ? app?.tagList?.value?.find(item => item.name === lastRoute) : ''
+                await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
             } finally {
                 app.user = data;
             }
@@ -104,7 +107,10 @@ let versionTimer;
 
 async function checkVersion() {
   const version = await getAppVersion({ url: `${VERSION}?_=${new Date().valueOf()}` }, { enabledErrorMsg: false });
-  const closeCb = () => window.location.reload();
+  const closeCb = () => {
+    app.setTagList([])
+    window.location.reload();
+  };
 
   if (preVersion) {
     if (preVersion !== version?.version) {

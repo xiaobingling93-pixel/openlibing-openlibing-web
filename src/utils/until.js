@@ -1,4 +1,4 @@
-import xss from 'xss'
+import xss, { parseAttr } from 'xss';
 import router from '../router'
 import { ElMessage } from 'element-plus';
 import {
@@ -161,7 +161,8 @@ export function goToNotice(url) {
   if (!isExternalLink(url)) {
     safeOpen(resultUrl.href)
   } else {
-    safeOpen(url,'_self')
+    const windowUrl = new URL(url)
+    router.push(windowUrl.pathname + windowUrl.search)
   }
 }
 
@@ -262,7 +263,18 @@ const xssObj = new xss.FilterXSS({
     }
 
     return `${name}="${value}"`;
-  }
+  },
+  onTag: (tag, html) => {
+    if (tag === 'a') {
+      let href = ''
+      parseAttr(html, (name, value) => {
+        if (name === 'href') {
+          href = value
+        }
+      });
+      return href
+    }
+  },
 })
 
 export function xssFilter(htmlStr) {

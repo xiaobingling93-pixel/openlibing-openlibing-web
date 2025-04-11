@@ -81,8 +81,8 @@
         <div
           v-for="tag in tagsList"
           class="tag"
-          :key="tag.name"
-          :class="{ active: tag.name === activeMenuName }"
+          :key="tag.fullPath"
+          :class="{ active: (tag.fullPath === activeMenu.fullPath || tag.name === activeMenu.name) }"
           v-uem-record="{ operationModule: tag.label }"
           @click="handleMenuClick(tag)"
         >
@@ -116,7 +116,6 @@ import { saveMenuLastMemory } from '@/utils/tools';
 const projectInfo = useAppStore();
 onMounted(() => {
   getDefaultProject();
-  getTagsList();
 });
 
 const project = computed(() => {
@@ -131,11 +130,14 @@ const tagsList = computed(() => {
 
 const router = useRouter();
 const route = useRoute();
-const activeMenuName = computed(() => {
-  return route.name;
+const activeMenu = computed(() => {
+  return {
+    fullPath: route.fullPath,
+    name: route.name
+  };
 });
-const defaultTag = { name: 'versionCheck', label: '版本级检查' };
-const noMenuTags = ['noAppsPermission', 'majun' , 'pipelineDetail', 'prDetail', 'publishReviewDetail', 'publishReviewHistory']
+const defaultTag = { name: 'versionCheck', label: '版本级检查', fullPath: '/apps/versionCheck' };
+const noMenuTags = ['noAppsPermission']
 
 const currentMenuList = computed(() => {
   if (route.matched.find(i => i.name === 'apps')) {
@@ -149,80 +151,78 @@ const currentMenuList = computed(() => {
 
 const projectSelectable = computed(() => {
   return route.name !== 'majun';
-
 })
 
 // 数字化作业 数字化运营 切换，如果菜单没点击是不会生成历史菜单列表，此方法修复此问题（虽重复push路由，没问题）
 watch(() => route, () => {
-    if (route.name === 'integrationEfficiency') {
-        handleMenuClick({ name: 'integrationEfficiency', label: '持续集成效率' });
-    }
-    else if (route.name === 'versionCheck') {
-        handleMenuClick({ name: 'versionCheck', label: '版本级检查' });
-    }
+  routeChange(route)
 }, { immediate: true, deep: true })
 
-function handleMenuClick(tag) {
-  const index = tagsList.value.findIndex(item => item.name === tag.name);
-  if (index < 0) {
-    const currentTag = { name: tag.name, label: tag.label };
-    tagsList.value.push(currentTag);
+function routeChange(route) {
+  projectInfo.initTagList()
+  const tag = {
+    name: route.name,
+    fullPath: route.fullPath,
+    label: route.query.tagName || route.meta.title,
   }
-  setTagsList();
-  router.push({ name: tag.name });
+  if (route.name === 'integrationEfficiency') {
+    tag.label = '持续集成效率'
+  }
+  if (route.name === 'versionCheck') {
+    tag.label = '版本级检查'
+  }
+  doRouteChange(tag)
+}
+
+function doRouteChange(tag) {
+  if (!tag.fullPath) {
+    tag.fullPath = router.resolve({ name: tag.name }).fullPath
+  }
+  const storageTag = tagsList.value.find(item => item.fullPath === tag.fullPath || item.label === tag.label);
+  const currentTag = { name: tag.name, label: tag.label, fullPath: tag.fullPath };
+  if (!storageTag && !noMenuTags.includes(tag.name)) {
+    projectInfo.addMenuTag(currentTag)
+  }
+  if(storageTag && storageTag.fullPath !== tag.fullPath) {
+    projectInfo.replaceMenuTag(currentTag);
+  }
   saveMenuLastMemory(tag.name);
 }
 
-function getTagsList() {
-  const appTagsStr = sessionStorage.getItem('appTags');
-  const appTags = appTagsStr ? JSON.parse(appTagsStr) : {};
-  projectInfo.setTagList(appTags.tagsList || [])
-  const currentRoute = tagsList.value.find(tag => tag.name === route.name);
-  if (!currentRoute && !noMenuTags.includes(route.name)) {
-    tagsList.value.push({ name: route.name, label: route.meta.title });
+function handleMenuClick(tag) {
+  if (!tag.fullPath) {
+    tag.fullPath = router.resolve({ name: tag.name }).fullPath
   }
-}
-
-function setTagsList() {
-  if (tagsList.value.length === 0) {
-    projectInfo.setTagList([defaultTag])
-  }
-  sessionStorage.setItem(
-    'appTags',
-    JSON.stringify({
-      tagsList: tagsList.value,
-    }),
-  );
+  router.push(tag.fullPath)
 }
 
 function deleteTag(tag) {
-    if (tagsList.value?.length <= 1) return;
-
-  const index = tagsList.value.findIndex(item => item.name === tag.name);
-  tagsList.value.splice(index, 1);
-  if (tag.name === activeMenuName.value) {
-    const nextTag = tagsList.value[index] ? tagsList.value[index].name : '';
-    const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1].name : '';
-    const targetTagName = nextTag || preTag || defaultTag.name;
-    router.push({ name: targetTagName });
-    saveMenuLastMemory(targetTagName);
+  if (tagsList.value?.length <= 1) return;
+  const { fullPath, name } = activeMenu.value
+  const index = tagsList.value.findIndex(item => item.fullPath === tag.fullPath);
+  projectInfo.deleteMenuTag(index)
+  if (tag.fullPath === fullPath || tag.name === name) {
+    const nextTag = tagsList.value[index] ? tagsList.value[index] : '';
+    const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1] : '';
+    const targetTag = nextTag || preTag || defaultTag;
+    router.push(targetTag.fullPath)
+    saveMenuLastMemory(targetTag.name);
   }
-  setTagsList();
 }
 
 function deleteAllTags() {
   projectInfo.setTagList([])
-  setTagsList();
-  router.push({ name: defaultTag.name });
+  router.push({ name: defaultTag.name })
   saveMenuLastMemory(defaultTag.name);
 }
 
 function getMenuStatus(menu) {
-  const activeName = activeMenuName.value;
-  if (menu.name && menu.name === activeName) {
+  const { fullPath, name } = activeMenu.value
+  if ((menu.fullPath && menu.fullPath === fullPath) ||
+    (menu.name && menu.name === name)) {
     return true;
   }
-  const subMenu = menu.children ? menu.children.find(item => item.name === activeName) : null;
+  const subMenu = menu.children ? menu.children.find(item => item.fullPath === fullPath || item.name === name) : null;
   if (subMenu) {
     return true;
   }
@@ -231,7 +231,7 @@ function getMenuStatus(menu) {
     menu.children.forEach(item => {
       item.children &&
         item.children.forEach(subItem => {
-          if (subItem.name === activeName) {
+          if (subItem.fullPath === fullPath || subItem.name === name) {
             flag = true;
           }
         });

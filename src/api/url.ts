@@ -160,6 +160,7 @@ export const PIPELINE_RETRY = CICD + `/project/{projectId}/pipeline/retry`;
 export const REPO_LIST = CICD + `/project/{projectId}/ubmc/getRepoUrls`;
 export const GET_PR_ORG = CICD + `/pr/get-org`;
 export const GET_PR_DETAIL = CICD + `/project/{projectId}/pr/detail`;
+export const ANALYSE_PR_DETAIL = CICD + `/project/{projectId}/pr/analyse-pr-detail`;
 export const GET_PR_DURATION = CICD + `/project/{projectId}/pr/duration-summary`;
 export const PIPELINE_WHITELIST = CICD + `/project/{projectId}/pipeline/whitelist`;
 export const PIPELINE_WHITELIST_STATUS = CICD + `/project/{projectId}/pipeline/whitelist/status`;
