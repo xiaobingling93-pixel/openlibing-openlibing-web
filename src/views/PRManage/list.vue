@@ -504,12 +504,13 @@ async function queryAllData() {
     }
     .committer-tag {
       display: flex;
-      width: 20%;
+      width: 30%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       justify-content: flex-end;
       cursor: pointer;
+      position: relative;
       .tag {
         display: flex;
         align-items: center;
@@ -518,7 +519,7 @@ async function queryAllData() {
         height: 25px;
         border-radius: 50%;
         color: white;
-        margin-left: 10px;
+        margin-right: 7px;
       }
       .success {
         &:after {
@@ -527,7 +528,7 @@ async function queryAllData() {
           font-family: "iconfont",serif;
           position: absolute;
           font-size: 14px;
-          margin-top: 20px;
+          margin-top: 14px;
           margin-left: 20px;
         }
       }
