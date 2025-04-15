@@ -374,19 +374,6 @@ watch(stageList, () => {
   flag ? startPolling() : stopPolling();
 });
 
-// watch(stageList, () => {
-//     let flag = false;
-//     stageList.value.forEach(mainItem => {
-//         mainItem.forEach(item => {
-//             if (item.status === 'RUNNING') {
-//                 flag = true;
-//             }
-//         });
-//     });
-//
-//     flag ? startPolling() : stopPolling();
-// });
-
 // 获取仓库名
 const extractRepoName = (url = '') => {
   const match = url.match(/\/([^/]+)\.git$/);
