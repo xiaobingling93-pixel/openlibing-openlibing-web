@@ -137,25 +137,25 @@ const app = useAppStore();
 const router = useRouter();
 const showTree = ref(true);
 const currentReview = ref({
-  id: 0,
+  id: '',
   groupName: '全部分组',
   child: [],
 });
 const currentTreeData = ref({
-  id: 0,
+  id: '',
   groupName: '全部分组',
   child: [],
 });
 const treeData = ref([
   {
-    id: 0,
+    id: '',
     groupName: '全部分组',
     child: [],
   }
 ])
 const treeConfigData = ref([
   {
-    id: 0,
+    id: '',
     groupName: '全部分组',
     child: [],
   }

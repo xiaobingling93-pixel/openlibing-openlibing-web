@@ -222,7 +222,7 @@ const addNode = (node) => {
     canEdit: true,
     tmpGroupName: '',
     groupName: '',
-    parentId: node.id,
+    parentId: node.id || 0,
     projectId: app.projectInfo?.projectId,
     id: `tmp_${node.id}`,
     type: 'add',
