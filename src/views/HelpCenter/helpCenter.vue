@@ -509,6 +509,9 @@ const lineClick = async (row) => {
       }
       data = recentData
     }
+    default: {
+      break;
+    }
   }
   formatNode(data, row.id)
   getTocs()
@@ -910,6 +913,9 @@ async function sureSubmit() {
     case 'updateFile': {
       await updateFile()
     }
+    default: {
+      break;
+    }
   }
 }
 
@@ -922,15 +928,21 @@ async function addFile() {
     })
     return
   }
+  let tempNumber;
+  if (currentEditorData.value.id) {
+    if (currentEditorData.value.children) {
+      tempNumber = currentEditorData.value.children.length;
+    } else {
+      tempNumber = '0';
+    }
+  } else {
+    tempNumber = treeData.value.length;
+  }
   const params = {
     fileName: contentDialogInfo.value.fileName,
     fileContent: contentDialogInfo.value.fileContent,
     parentId: currentEditorData.value.id || '',
-    number: currentEditorData.value.id
-      ? currentEditorData.value.children
-        ? currentEditorData.value.children.length
-        : '0'
-      : treeData.value.length,
+    number: tempNumber,
     type: 1,
   }
   try {
