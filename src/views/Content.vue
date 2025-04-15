@@ -25,7 +25,7 @@ async function init() {
         if ((sign && sign === 'false') || (update && update === 'false')) {
             return
         }
-
+        app.initTagList()
         const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true });
         const passed = res.data;
 
@@ -40,7 +40,6 @@ async function init() {
 
                   localStorage.removeItem('openlibing_route_entry_cache');
                 } else {
-                  app.initTagList()
                   const lastRoute = localStorage.getItem('openlibing_route_last_name')
                   const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
                   await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
