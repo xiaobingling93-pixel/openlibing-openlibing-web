@@ -71,7 +71,7 @@
           <div v-else-if="column.icons && column.icons.length">
             <template v-for="(icon, iconIndex) in column.icons">
               <el-tooltip
-                v-if="icon.type==='icon'"
+                v-if="icon.type==='icon' && (!icon.auth || canHandle(icon.auth))"
                 :key="iconIndex"
                 effect="dark"
                 :content="icon.label"

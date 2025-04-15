@@ -5,12 +5,28 @@
         <div class="tree-main">
           <div class="tree-header flex-center">
             <span class="header-name">发布模版分组</span>
-            <span
-              class="header-icon"
-              @click="handleShowTree"
-            >
-              <i class="icon-nav-collapse"></i>
-            </span>
+            <div class="header-icons flex-center">
+              <el-tooltip
+                v-if="canHandle('platform_release_config')"
+                class="box-item"
+                effect="dark"
+                content="分组管理"
+                placement="top"
+              >
+                <span
+                  class="header-icon"
+                  @click="openDialog"
+                >
+                  <i class="icon-local-variable"></i>
+                </span>
+              </el-tooltip>
+              <span
+                class="header-icon"
+                @click="handleShowTree"
+              >
+                <i class="icon-nav-collapse"></i>
+              </span>
+            </div>
           </div>
           <div class="tree-content">
             <publishGroupTree
@@ -69,7 +85,8 @@
     v-model="showDialog"
     destroy-on-close
     append-to-body
-    width="700px"
+    :width="dialogType === 'groupManagement' ? '600px' : '700px'"
+    :close-on-click-modal="false"
   >
     <div v-if="dialogType === 'add'">
       <addReview
@@ -84,6 +101,17 @@
         @refresh="refresh"
         @cancel="closeDialog"
       />
+    </div>
+    <div v-if="dialogType === 'groupManagement'">
+      <publishGroupTree
+        :treeData="treeConfigData"
+        :manageable="true"
+        :currentReview="currentTreeData"
+        :hasEditing="hasEditing"
+        @choseReview="changeCurrentTreeData"
+        @treeDataChange="configTreeDataChange"
+        @refresh="refreshTreeData"
+      ></publishGroupTree>
     </div>
   </el-dialog>
 </template>
@@ -101,20 +129,33 @@ import {
 } from '@element-plus/icons-vue';
 import {
   getPublishReviewTreeData,
-  getPublishReviewTableData
+  getPublishReviewTableData,
+  sortPublishTreeNode
 } from '@/api/api';
 
 const app = useAppStore();
 const router = useRouter();
 const showTree = ref(true);
 const currentReview = ref({
-  id: '',
+  id: 0,
+  groupName: '全部分组',
+  child: [],
+});
+const currentTreeData = ref({
+  id: 0,
   groupName: '全部分组',
   child: [],
 });
 const treeData = ref([
   {
-    id: '',
+    id: 0,
+    groupName: '全部分组',
+    child: [],
+  }
+])
+const treeConfigData = ref([
+  {
+    id: 0,
     groupName: '全部分组',
     child: [],
   }
@@ -138,6 +179,7 @@ const columns = ref([
         label: '配置',
         icon: 'iconfont icon-shezhi',
         fnName: 'handleConfig',
+        auth: 'platform_release_config',
         type: 'icon',
       }
     ]
@@ -156,6 +198,7 @@ const showDialog = ref(false);
 const dialogTitle = ref('');
 const dialogType = ref('');
 const dialogInfo = ref({});
+const hasEditing = ref(false);
 
 const handleShowTree = () => {
   showTree.value = !showTree.value
@@ -171,12 +214,30 @@ const getTreeData = () => {
     const { code, data } = res;
     if(code === 200) {
       treeData.value[0].child = data || [];
+      treeConfigData.value = getTreeConfigData(JSON.parse(JSON.stringify(treeData.value)));
     }
   });
 };
+
+const getTreeConfigData = (tree) => {
+  tree.forEach(node => {
+    node.tmpGroupName = node.groupName;
+    node.canEdit = false;
+    node.expand = node.child && node.child.length;
+    if (node.child && node.child.length > 0) {
+      getTreeConfigData(node.child);
+    }
+  });
+  return tree;
+};
+
 const choseReview = (data) => {
   currentReview.value = data;
   search();
+};
+
+const changeCurrentTreeData = (data) => {
+  currentTreeData.value = data;
 };
 
 const search = () => {
@@ -278,6 +339,111 @@ const closeDialog = () => {
   showDialog.value = false;
 };
 
+const openDialog = () => {
+  dialogTitle.value = '发布模板分组管理';
+  dialogType.value = 'groupManagement';
+  showDialog.value = true;
+};
+
+const configTreeDataChange = (operation, node, data, addNode) => {
+  const res = modifyTreeData(treeConfigData.value, operation, node, data, addNode);
+  treeConfigData.value = res;
+  hasEditing.value = data.canEdit || (addNode && addNode.canEdit);
+  if(operation === 'move') {
+    sortPublishTreeData(null);
+  }
+};
+
+const modifyTreeData = (tree, operation, node, data, addNode) => {
+  for (let i = 0; i < tree.length; i++) {
+    let tmp = tree[i];
+    if (tmp.id === node.id) {
+      if(operation === 'add') {
+        tmp = handleAddNode(tmp, addNode);
+        currentTreeData.value = addNode;
+      } else if(operation === 'cancel') {
+        if(!data.tmpGroupName && node.id.includes('tmp')) {
+          tree.splice(i, 1);
+          return;
+        }
+      } else if(operation === 'move') {
+        if(data.moveType === 'up') {
+          if(i > 0) {
+            tree.splice(i, 1);
+            tree.splice(i - 1, 0, tmp);
+          }
+        } else {
+          if(i < tree.length - 1) {
+            tree.splice(i, 1);
+            tree.splice(i + 1, 0, tmp);
+          }
+        }
+        return;
+      }
+      tmp = {
+        ...tmp,
+        ...data,
+      };
+      tree.splice(i, 1, tmp);
+    }
+    if (tmp.child && tmp.child.length > 0) {
+      modifyTreeData(tmp.child, operation, node, data, addNode);
+    }
+  }
+  return tree;  
+};
+
+const handleAddNode = (node, addNode) => {
+  if(!node.child) {
+    node.child = [];
+  }
+  node.child.unshift(addNode);
+  return node;
+};
+
+const sortPublishTreeData = (id) => {
+  const data = formatTreeDataSort(treeConfigData.value, id);
+  sortPublishTreeNode(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: data[0].child
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      getTreeData();
+    }
+  })
+};
+
+const formatTreeDataSort = (tree, id) => {
+  const len = tree ? tree.length : null;
+   tree.forEach((node, index) => {
+    node.sortOrder = len - index;
+    node.groupName = node.tmpGroupName;
+    if(typeof(node.id) === 'string' && node.id.includes('tmp')) {
+      node.id = id;
+    }
+    delete node.tmpGroupName;
+    delete node.canEdit;
+    // delete node.expand;
+    delete node.type;
+    if (node.child && node.child.length > 0) {
+      formatTreeDataSort(node.child, id);
+    }
+  });
+  return tree;
+};
+
+const refreshTreeData = (type, id) => {
+  hasEditing.value = false;
+  if(type !== 'update') {
+    sortPublishTreeData(id);
+  } else {
+    getTreeData();
+  }
+};
 
 watch(
   () => app.projectInfo,
