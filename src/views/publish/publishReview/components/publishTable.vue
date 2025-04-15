@@ -37,6 +37,7 @@
           <div
             v-if="column.fnName && (row[column.prop] || row[column.prop] === 0)"
             class="link"
+            v-uem-record="{ operationModule: column.operationModule || '' }"
             @click="handleCellClick(column, row)"
           >
             <div v-if="column.prop === 'lastExecution'">

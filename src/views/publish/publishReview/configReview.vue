@@ -67,7 +67,7 @@
         <div class="buttons">
           <el-button
             type="primary"
-            v-uem-record="{ operationModule: '配置发布模版' }"
+            v-uem-record="{ operationModule: currentReview.id ? '配置发布模版' : '新建发布模板'}"
             @click="saveInfo"
           >
             确定

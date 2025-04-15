@@ -70,13 +70,17 @@
           </div>
           <div class="flex-center">
             <el-button
+              v-if="canHandle('platform_release_config')"
               type="primary"
+              v-uem-record="{ operationModule: '新建发布模板' }"
               @click="addPublishConfig"
             >
               新建发布模板
             </el-button>
             <el-button
+              v-if="canHandle('platform_release_config')"
               type=""
+              v-uem-record="{ operationModule: '批量删除发布模板' }"
               @click="deleteTableData(null)"
             >
               批量删除
@@ -182,8 +186,8 @@ const treeConfigData = ref([
   }
 ])
 const columns = ref([
-  { label: '发布模版名称', prop: 'templateName', fnName: 'goDetail' },
-  { label: '最近一次执行', prop: 'lastExecution', fnName: 'goDetail' },
+  { label: '发布模版名称', prop: 'templateName', fnName: 'goDetail', operationModule: '查看发布执行历史' },
+  { label: '最近一次执行', prop: 'lastExecution', fnName: 'goDetail', operationModule: '查看发布评审详情' },
   { label: '最后一次执行时间', prop: 'createTime', type: 'date' },
   {
     label: '操作',
@@ -195,6 +199,7 @@ const columns = ref([
         icon: 'iconfont icon-xinzeng',
         fnName: 'handleAdd',
         type: 'icon',
+        operationModule: '添加发布评审单'
       },
       {
         label: '配置',
@@ -202,6 +207,7 @@ const columns = ref([
         fnName: 'handleConfig',
         auth: 'platform_release_config',
         type: 'icon',
+        operationModule: '配置发布模版'
       },
       {
         label: '删除',
@@ -209,6 +215,7 @@ const columns = ref([
         fnName: 'handleDelete',
         auth: 'platform_release_config',
         type: 'icon',
+        operationModule: '删除发布模版'
       }
     ]
   }
