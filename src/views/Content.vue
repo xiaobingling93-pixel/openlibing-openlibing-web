@@ -42,7 +42,7 @@ async function init() {
                 } else {
                   app.initTagList()
                   const lastRoute = localStorage.getItem('openlibing_route_last_name')
-                  const routeLast = lastRoute ? app?.tagList?.value?.find(item => item.name === lastRoute) : ''
+                  const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
                   await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
                 }
             }
@@ -72,7 +72,7 @@ async function init() {
             } catch (e) {
                 console.log(e);
                 const lastRoute = localStorage.getItem('openlibing_route_last_name')
-                const routeLast = lastRoute ? app?.tagList?.value?.find(item => item.name === lastRoute) : ''
+                const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
                 await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
             } finally {
                 app.user = data;
