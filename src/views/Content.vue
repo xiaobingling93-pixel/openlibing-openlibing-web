@@ -71,7 +71,6 @@ async function init() {
                 }
             } catch (e) {
                 console.log(e);
-                app.initTagList()
                 const lastRoute = localStorage.getItem('openlibing_route_last_name')
                 const routeLast = lastRoute ? app?.tagList?.value?.find(item => item.name === lastRoute) : ''
                 await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
