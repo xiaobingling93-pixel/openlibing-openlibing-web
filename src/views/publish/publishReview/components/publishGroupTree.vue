@@ -7,7 +7,7 @@
     >
       <div
         class="parent-node"
-        :class="{ active: item.id === currentReview.id }"
+        :class="{ active: item.id === currentGroup.id }"
         v-uem-record="!manageable ? { operationModule: item.groupName } : {}"
         @click="handleClick(item)"
       >
@@ -161,10 +161,10 @@
       <publishGroupTree
         v-if="item.expand"
         :tree-data="item.child"
-        :currentReview="currentReview"
+        :currentGroup="currentGroup"
         :manageable="manageable"
         :hasEditing="hasEditing"
-        @choseReview="choseReview"
+        @handleCheckedGroup="handleClick"
         @treeDataChange="handleTreeDataChange"
         @refresh="refresh"
       ></publishGroupTree>
@@ -190,7 +190,7 @@ const props = defineProps({
       return []
     }
   },
-  currentReview: {
+  currentGroup: {
     default: () => {
       return {}
     }
@@ -202,19 +202,15 @@ const props = defineProps({
     default: false
   }
 });
-const { treeData, currentReview, manageable } = toRefs(props);
-const emit = defineEmits(['choseReview', 'treeDataChange', 'refresh']);
+const { treeData, currentGroup, manageable } = toRefs(props);
+const emit = defineEmits(['handleCheckedGroup', 'treeDataChange', 'refresh']);
 
 const toggleIcon = node => {
   node.expand = !node.expand;
 };
 
-const choseReview = data => {
-  emit('choseReview', data);
-};
-
 const handleClick = data => {
-  emit('choseReview', data);
+  emit('handleCheckedGroup', data);
 };
 
 const addNode = (node) => {

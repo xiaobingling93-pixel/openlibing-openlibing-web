@@ -21,7 +21,7 @@
       <template #empty>
         <Empty />
       </template>
-
+      <el-table-column v-if="multiple" type="selection" width="55" />
       <el-table-column
         v-for="column in columns"
         :key="column.prop"
@@ -115,14 +115,16 @@ const props = defineProps([
   'dataList',
   'columns',
   'pagination',
-  'hidePagination'
+  'hidePagination',
+  'multiple',
 ]);
 
 const {
   dataList,
   columns,
   pagination,
-  hidePagination
+  hidePagination,
+  multiple,
 } = toRefs(props);
 
 const emit = defineEmits([

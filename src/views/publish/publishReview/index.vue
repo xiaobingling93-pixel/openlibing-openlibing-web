@@ -30,51 +30,69 @@
           </div>
           <div class="tree-content">
             <publishGroupTree
-              :currentReview="currentReview"
+              :currentGroup="currentGroup"
               :treeData="treeData"
-              @choseReview="choseReview"
+              @handleCheckedGroup="handleCheckedGroup"
             ></publishGroupTree>
           </div>
         </div>
       </div>
       <div class="right-content">
         <div class="right-top flex-center">
-          <div
-            :style="{ visibility: showTree ? 'hidden' : 'visible' }"
-            class="icons flex-center"
-            @click="handleShowTree"
-          >
-            <i class="icon-list-view"></i>
-            <i class="icon-nav-expand"></i>
-            <div class="label flex-center">
-              <i class="icon-file-close"></i>
-              <div class="txt" :title="currentReview.name">
-                {{ currentReview.groupName }}
+          <div class="flex-center">
+            <div
+              :style="{ display: showTree ? 'none' : 'flex' }"
+              class="icons flex-center"
+              @click="handleShowTree"
+            >
+              <i class="icon-list-view"></i>
+              <i class="icon-nav-expand"></i>
+              <div class="label flex-center">
+                <i class="icon-file-close"></i>
+                <div class="txt" :title="currentGroup.name">
+                  {{ currentGroup.groupName }}
+                </div>
               </div>
             </div>
+            <div class="input">
+              <label>发布模版名称:</label>
+              <el-input
+                v-model="templateName"
+                style="width: 300px"
+                class="ml-10"
+                :prefix-icon="Search"
+                @change="search"
+                placeholder="请输入发布模版名称"
+                clearable
+              >
+              </el-input>
+            </div>
           </div>
-          <div class="input">
-            <label>发布模版名称:</label>
-            <el-input
-              v-model="templateName"
-              style="width: 300px"
-              class="ml-10"
-              :prefix-icon="Search"
-              @change="search"
-              placeholder="请输入发布模版名称"
-              clearable
+          <div class="flex-center">
+            <el-button
+              type="primary"
+              @click="addPublishConfig"
             >
-            </el-input>
+              新建发布模板
+            </el-button>
+            <el-button
+              type=""
+              @click="deleteTableData(null)"
+            >
+              批量删除
+            </el-button>
           </div>
         </div>
         <div class="right-table">
-          <publishTable 
+          <publishTable
+            :multiple="true"
             :data-list="tableData"
             :columns="columns"
             :pagination="pagination"
             @handleCellClick="handleCellClick"
             @currentPageChange="currentPageChange"
             @sizeChange="sizeChange"
+            @selectionChange="selectionChange"
           />
         </div>
       </div>
@@ -98,6 +116,7 @@
     <div v-if="dialogType === 'config'">
       <configReview
         :currentReview="dialogInfo"
+        :currentGroup="currentGroup"
         @refresh="refresh"
         @cancel="closeDialog"
       />
@@ -106,9 +125,9 @@
       <publishGroupTree
         :treeData="treeConfigData"
         :manageable="true"
-        :currentReview="currentTreeData"
+        :currentGroup="currentTreeData"
         :hasEditing="hasEditing"
-        @choseReview="changeCurrentTreeData"
+        @handleCheckedGroup="changeCurrentTreeData"
         @treeDataChange="configTreeDataChange"
         @refresh="refreshTreeData"
       ></publishGroupTree>
@@ -124,19 +143,21 @@ import publishGroupTree from './components/publishGroupTree.vue';
 import publishTable from './components/publishTable.vue';
 import addReview from './addReview.vue';
 import configReview from './configReview.vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import {
   Search
 } from '@element-plus/icons-vue';
 import {
   getPublishReviewTreeData,
   getPublishReviewTableData,
-  sortPublishTreeNode
+  sortPublishTreeNode,
+  deleteConfigTemplate,
 } from '@/api/api';
 
 const app = useAppStore();
 const router = useRouter();
 const showTree = ref(true);
-const currentReview = ref({
+const currentGroup = ref({
   id: '',
   groupName: '全部分组',
   child: [],
@@ -181,11 +202,19 @@ const columns = ref([
         fnName: 'handleConfig',
         auth: 'platform_release_config',
         type: 'icon',
+      },
+      {
+        label: '删除',
+        icon: 'iconfont icon-shanchu',
+        fnName: 'handleDelete',
+        auth: 'platform_release_config',
+        type: 'icon',
       }
     ]
   }
 ]);
 const tableData = ref([]);
+const selectedTableData = ref([]);
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,
@@ -231,8 +260,8 @@ const getTreeConfigData = (tree) => {
   return tree;
 };
 
-const choseReview = (data) => {
-  currentReview.value = data;
+const handleCheckedGroup = (data) => {
+  currentGroup.value = data;
   search();
 };
 
@@ -255,6 +284,10 @@ const sizeChange = (val) => {
   search();
 };
 
+const selectionChange = (val) => {
+  selectedTableData.value = val;
+};
+
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
   getPublishReviewTableData(
@@ -265,7 +298,7 @@ const getTableData = () => {
       data: {
         pageNum,
         pageSize,
-        groupId: currentReview.value.id,
+        groupId: currentGroup.value.id,
         templateName: templateName.value
       }
     },
@@ -316,10 +349,13 @@ const functionsMap = {
     showDialog.value = true;
   },
   handleConfig: (prop, row) => {
-    dialogTitle.value = '配置发布评审单';
+    dialogTitle.value = '配置发布模板';
     dialogType.value = 'config';
     dialogInfo.value = row || {};
     showDialog.value = true;
+  },
+  handleDelete: (prop, row) => {
+    deleteTableData(row);
   },
 };
 
@@ -328,6 +364,57 @@ const handleCellClick = (fnName, { prop, data }) => {
   if (typeof func === 'function') {
     func(prop, data);
   }
+};
+
+const addPublishConfig = () => {
+  dialogTitle.value = '新建发布模板';
+  dialogType.value = 'config';
+  dialogInfo.value = {};
+  showDialog.value = true;
+};
+
+const deleteTableData = (data) => {
+  if(!data && !selectedTableData.value.length) {
+    ElMessage({
+      type: 'warning',
+      message: '请选择数据',
+    });
+    return;
+  }
+  ElMessageBox.confirm(
+    '是否确定删除？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  )
+    .then(() => {
+      const ids = data ? [data.id] : selectedTableData.value.map(item => item.id);
+      deleteConfigTemplate(
+        {
+          params: {
+            projectId: app.projectInfo?.projectId,
+          },
+          data: ids
+        }
+      ).then(res => {
+        if(res.code === 200) {
+          ElMessage({
+            type: 'success',
+            message: '删除成功',
+          });
+          search();
+        }
+      })
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      })
+    })
 };
 
 const refresh = () => {
@@ -536,6 +623,7 @@ watch(
       .icons {
         padding: 0 8px;
         border-radius: 4px;
+        margin-right: 20px;
         &:hover {
           background-color: #ebebeb;
           cursor: pointer;
