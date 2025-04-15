@@ -4,11 +4,7 @@
       <div class="left">
         <div class="navigation">
           <div class="search">
-            <el-input
-              size="small"
-              placeholder="请输入关键字搜索"
-              v-model="searchText"
-            >
+            <el-input size="small" placeholder="请输入关键字搜索" v-model="searchText">
               <template v-slot:append>
                 <el-button @click="search" :icon="Search"></el-button>
               </template>
@@ -38,13 +34,25 @@
         </div>
         <div class="left-tree">
           <p v-if="canHandle('helpCenter:add')" class="add-button" @click="addTopFile">+添加</p>
-          <el-tree ref="myFileTree" :allow-drop="() => true" :allow-drag="() => true" :draggable="true" :data="treeData"
-                   node-key="id" :current-node-key="currentReadInfo.id" :expand-on-click-node="false"
-                   :default-expanded-keys="defaultExpanded" :filter-node-method="filterNode"
-                   @node-drop="treeDrop" class="el-tree">
-            <template v-slot="{ data, node } ">
-              <div :class="['node',isCurrentNode(data),node?.level === 1 ? 'is-Top' : '']"
-                   @click="handleNodeClick(data)">
+          <el-tree
+            ref="myFileTree"
+            :allow-drop="() => true"
+            :allow-drag="() => true"
+            :draggable="true"
+            :data="treeData"
+            node-key="id"
+            :current-node-key="currentReadInfo.id"
+            :expand-on-click-node="false"
+            :default-expanded-keys="defaultExpanded"
+            :filter-node-method="filterNode"
+            @node-drop="treeDrop"
+            class="el-tree"
+          >
+            <template v-slot="{ data, node }">
+              <div
+                :class="['node', isCurrentNode(data), node?.level === 1 ? 'is-Top' : '']"
+                @click="handleNodeClick(data)"
+              >
                 <div :title="data.label" class="node-label">
                   <i v-if="node.level === 1" class="iconfont icon-gongneng"></i>
                   <i v-else class="iconfont icon-wenjian1"></i>
@@ -53,7 +61,7 @@
                 <div v-if="canHandle('helpCenter:addSub')" class="handle" @click.stop>
                   <el-dropdown trigger="click" class="action-more">
                     <el-icon>
-                      <MoreFilled style="line-height:40px;transform: rotate(90deg);" />
+                      <MoreFilled style="line-height: 40px; transform: rotate(90deg)" />
                     </el-icon>
                     <template #dropdown>
                       <el-dropdown-menu>
@@ -70,17 +78,26 @@
       </div>
       <div class="right" :key="currentReadInfo.id">
         <div class="right-header">
-          <el-breadcrumb :separator-icon="ArrowRight" style="margin-top:10px">
+          <el-breadcrumb :separator-icon="ArrowRight" style="margin-top: 10px">
             <el-breadcrumb-item v-for="item in parentNode" :key="item.id">
-              <span :title="item.fileName"
-                    :class="['breadcrumb-button', item.id === currentReadInfo.id ? 'active' : '']"
-                    @click="lineClick(item)">{{ item.fileName }}</span>
+              <span
+                :title="item.fileName"
+                :class="['breadcrumb-button', item.id === currentReadInfo.id ? 'active' : '']"
+                @click="lineClick(item)"
+                >{{ item.fileName }}</span
+              >
             </el-breadcrumb-item>
           </el-breadcrumb>
           <div class="operation">
             <template v-if="source === 'documentation'">
-              <el-button v-if="canHandle('helpCenter:editor')" type="primary" @click="editFile">编辑</el-button>
-              <p v-if="canHandle('helpCenter:delete')" class="operation-button" @click="deleteCurrentFile(currentReadInfo)">
+              <el-button v-if="canHandle('helpCenter:editor')" type="primary" @click="editFile"
+                >编辑</el-button
+              >
+              <p
+                v-if="canHandle('helpCenter:delete')"
+                class="operation-button"
+                @click="deleteCurrentFile(currentReadInfo)"
+              >
                 <i class="iconfont icon-shanchu"></i>
                 <span>删除</span>
               </p>
@@ -90,16 +107,22 @@
               </p>
             </template>
             <el-button
-              v-if="source === 'recycleBin' && parentNode.length <= 1 && canHandle('helpCenter:recover')"
+              v-if="
+                source === 'recycleBin' && parentNode.length <= 1 && canHandle('helpCenter:recover')
+              "
               type="primary"
               @click="multipleRecover"
               :disabled="!multipleSelection.length"
-            >批量恢复</el-button>
+              >批量恢复</el-button
+            >
             <el-button
-              v-if="source === 'recycleBin' && parentNode.length <= 1 && canHandle('helpCenter:delete')"
+              v-if="
+                source === 'recycleBin' && parentNode.length <= 1 && canHandle('helpCenter:delete')
+              "
               @click="multipleDelete"
               :disabled="!multipleSelection.length"
-            >批量删除</el-button>
+              >批量删除</el-button
+            >
           </div>
         </div>
         <div class="file-content">
@@ -112,22 +135,44 @@
                 <p>{{ currentReadInfo.createName }}创建于{{ currentReadInfo.createTime }}</p>
               </div>
               <div class="read-editor">
-                <mavon-editor class="md" v-model="currentReadInfo.fileContent" :subfield="false" defaultOpen="preview"
-                              :toolbarsFlag="false" :editable="false" :scrollStyle="false" :navigation="false" :boxShadow="false"
-                              :ishljs="true" :imageClick="imgClick" :xssOptions="{
+                <mavon-editor
+                  class="md"
+                  v-model="currentReadInfo.fileContent"
+                  :subfield="false"
+                  defaultOpen="preview"
+                  :toolbarsFlag="false"
+                  :editable="false"
+                  :scrollStyle="false"
+                  :navigation="false"
+                  :boxShadow="false"
+                  :ishljs="true"
+                  :imageClick="imgClick"
+                  :xssOptions="{
                     whiteList: whiteListObj,
                     stripIgnoreTag: true,
-                    stripIgnoreTagBody: ['script']
-                  }" ref="markdown"></mavon-editor>
+                    stripIgnoreTagBody: ['script'],
+                  }"
+                  ref="markdown"
+                ></mavon-editor>
               </div>
             </template>
-            <div v-if="(Array.isArray(currentReadInfo.children) && currentReadInfo.children.length ) || source !== 'documentation'" class="child-table">
+            <div
+              v-if="
+                (Array.isArray(currentReadInfo.children) && currentReadInfo.children.length) ||
+                source !== 'documentation'
+              "
+              class="child-table"
+            >
               <div v-if="source === 'documentation'" class="file-count">
                 <img src="@/assets/images/management/treeFile.png" alt="" />
                 <span>文件下的子文件({{ currentReadInfo.children.length }})</span>
               </div>
-              <el-table v-if="parentNode.length === 1 || source === 'documentation'" border :data="currentReadInfo.children"
-                        @selection-change="handleSelectionChange">
+              <el-table
+                v-if="parentNode.length === 1 || source === 'documentation'"
+                border
+                :data="currentReadInfo.children"
+                @selection-change="handleSelectionChange"
+              >
                 <template v-slot:empty>
                   <Empty />
                 </template>
@@ -139,18 +184,42 @@
                 <el-table-column label="文件" show-overflow-tooltip>
                   <template v-slot="scope">
                     <template v-if="source === 'documentation'">
-                      <div @click="handleNodeClick(scope.row)"
-                           style="display:flex;overflow:hidden; text-overflow:ellipsis;cursor:pointer">
-                        <img src="@/assets/images/management/file.png" alt=""
-                             style="width:22px;height:25px;margin-right:10px" />
-                        <span style="overflow:hidden; text-overflow:ellipsis">{{scope.row.fileName || '--' }}</span>
+                      <div
+                        @click="handleNodeClick(scope.row)"
+                        style="
+                          display: flex;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                          cursor: pointer;
+                        "
+                      >
+                        <img
+                          src="@/assets/images/management/file.png"
+                          alt=""
+                          style="width: 22px; height: 25px; margin-right: 10px"
+                        />
+                        <span style="overflow: hidden; text-overflow: ellipsis">{{
+                          scope.row.fileName || '--'
+                        }}</span>
                       </div>
                     </template>
                     <template v-else>
-                      <div style="display:flex;overflow:hidden; text-overflow:ellipsis;cursor:pointer">
-                        <img src="@/assets/images/management/file.png" alt=""
-                             style="width:22px;height:25px;margin-right:10px" />
-                        <span style="overflow:hidden; text-overflow:ellipsis">{{scope.row.fileName || '--' }}</span>
+                      <div
+                        style="
+                          display: flex;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                          cursor: pointer;
+                        "
+                      >
+                        <img
+                          src="@/assets/images/management/file.png"
+                          alt=""
+                          style="width: 22px; height: 25px; margin-right: 10px"
+                        />
+                        <span style="overflow: hidden; text-overflow: ellipsis">{{
+                          scope.row.fileName || '--'
+                        }}</span>
                       </div>
                     </template>
                   </template>
@@ -167,13 +236,29 @@
                 </el-table-column>
                 <el-table-column v-if="source !== 'documentation'" label="操作">
                   <template v-slot="scope">
-                    <el-button link type="primary" @click="lineClick(scope.row, scope.$index)">详情</el-button>
+                    <el-button link type="primary" @click="lineClick(scope.row, scope.$index)"
+                      >详情</el-button
+                    >
                     <template v-if="source === 'myCreate' && canHandle('helpCenter:delete')">
-                      <el-button link type="primary" @click="lineRecycle(scope.row)">删除</el-button>
+                      <el-button link type="primary" @click="lineRecycle(scope.row)"
+                        >删除</el-button
+                      >
                     </template>
                     <template v-if="source === 'recycleBin'">
-                      <el-button link v-if="canHandle('helpCenter:recover')" type="primary" @click="lineRecover(scope.row)">恢复</el-button>
-                      <el-button link v-if="canHandle('helpCenter:delete')" type="primary" @click="lineDelete(scope.row)">彻底删除</el-button>
+                      <el-button
+                        link
+                        v-if="canHandle('helpCenter:recover')"
+                        type="primary"
+                        @click="lineRecover(scope.row)"
+                        >恢复</el-button
+                      >
+                      <el-button
+                        link
+                        v-if="canHandle('helpCenter:delete')"
+                        type="primary"
+                        @click="lineDelete(scope.row)"
+                        >彻底删除</el-button
+                      >
                     </template>
                   </template>
                 </el-table-column>
@@ -193,17 +278,28 @@
               >
               </el-pagination>
             </div>
-            <div style="height:30px;width:100%"></div>
+            <div style="height: 30px; width: 100%"></div>
           </div>
           <div v-else-if="!currentReadInfo.id" class="empty">
             <img src="@/assets/images/common/no-data.png" alt="" />
             <p>资源不存在，该文档已删除！</p>
           </div>
-          <div class="file-navigation-back" v-if="(source === 'documentation' || parentNode.length > 1) && tocs.length && currentReadInfo.id">
+          <div
+            class="file-navigation-back"
+            v-if="
+              (source === 'documentation' || parentNode.length > 1) &&
+              tocs.length &&
+              currentReadInfo.id
+            "
+          >
             <div class="file-navigation">
               <div v-for="toc in tocs" :key="toc.href" :style="computedStyle(toc.pNodeName)">
-                <span :class="{'navigation-item': true,'elipsis': true,'current-navigation': false}"
-                      @click="scrollToPosition(toc.href)" :title="toc.npme" v-html="xssFilter(toc.name)"></span>
+                <span
+                  :class="{ 'navigation-item': true, elipsis: true, 'current-navigation': false }"
+                  @click="scrollToPosition(toc.href)"
+                  :title="toc.npme"
+                  v-html="xssFilter(toc.name)"
+                ></span>
               </div>
             </div>
           </div>
@@ -211,22 +307,48 @@
       </div>
     </div>
     <div class="content-dialog">
-      <el-dialog top="15vh" key="contentDialog" v-model="contentDialog" width="1400px" @close="closeContentDialog"
-                 :title="currentHandle === 'updateFile' ? '修改文档': '新建文档'">
+      <el-dialog
+        top="15vh"
+        key="contentDialog"
+        v-model="contentDialog"
+        width="1400px"
+        @close="closeContentDialog"
+        :title="currentHandle === 'updateFile' ? '修改文档' : '新建文档'"
+      >
         <div class="content-dialog">
-          <el-form label-position="left" label-width="auto" class="title" ref="mdForm" title="添加子页面">
+          <el-form
+            label-position="left"
+            label-width="auto"
+            class="title"
+            ref="mdForm"
+            title="添加子页面"
+          >
             <el-form-item label="标题">
-              <el-input maxlength="30" show-word-limit v-model="contentDialogInfo.fileName" placeholder="修改文档">
+              <el-input
+                maxlength="30"
+                show-word-limit
+                v-model="contentDialogInfo.fileName"
+                placeholder="修改文档"
+              >
               </el-input>
             </el-form-item>
             <el-form-item label="内容">
-              <mavon-editor language="zh" style="height:600px;width: 100%;" v-model="contentDialogInfo.fileContent"
-                            :toolbars="toolbars" font-size="16px" ref="md" @imgAdd="imgAdd" :ishljs="true" :imageClick="imgClick"
-                            :xssOptions="{
+              <mavon-editor
+                language="zh"
+                style="height: 600px; width: 100%"
+                v-model="contentDialogInfo.fileContent"
+                :toolbars="toolbars"
+                font-size="16px"
+                ref="md"
+                @imgAdd="imgAdd"
+                :ishljs="true"
+                :imageClick="imgClick"
+                :xssOptions="{
                   whiteList: whiteListObj,
                   stripIgnoreTag: true,
-                  stripIgnoreTagBody: ['script']
-                }" />
+                  stripIgnoreTagBody: ['script'],
+                }"
+              />
             </el-form-item>
           </el-form>
         </div>
@@ -239,9 +361,15 @@
       </el-dialog>
     </div>
     <div class="recycle-dialog">
-      <el-dialog top="15vh" key="recycleDialog" v-model="recycleDialog" width="400px" title="删除文档提示"
-                 @close="recycleDialog = false">
-        <div style="display:flex;align-items:center;justify-content:center;height: 80px;">
+      <el-dialog
+        top="15vh"
+        key="recycleDialog"
+        v-model="recycleDialog"
+        width="400px"
+        title="删除文档提示"
+        @close="recycleDialog = false"
+      >
+        <div style="display: flex; align-items: center; justify-content: center; height: 80px">
           <img src="@/assets/images/release/tip.png" alt="" />
           <span class="txt">是否确认删除？</span>
         </div>
@@ -254,9 +382,15 @@
       </el-dialog>
     </div>
     <div class="delete-dialog">
-      <el-dialog top="15vh" key="recycleDialog" v-model="deleteDialog" width="400px" title="删除文档提示"
-                 @close="deleteDialog = false">
-        <div style="display:flex;align-items:center;justify-content:center;height: 80px;">
+      <el-dialog
+        top="15vh"
+        key="recycleDialog"
+        v-model="deleteDialog"
+        width="400px"
+        title="删除文档提示"
+        @close="deleteDialog = false"
+      >
+        <div style="display: flex; align-items: center; justify-content: center; height: 80px">
           <img src="@/assets/images/release/tip.png" alt="" />
           <span class="txt">确认永久删除？</span>
         </div>
@@ -277,7 +411,7 @@
         :destroy-on-close="true"
         @close="cancelRecover"
       >
-        <div class="tree" style="height:300px;overflow-y: auto;">
+        <div class="tree" style="height: 300px; overflow-y: auto">
           <el-tree
             :data="recoverTreeData()"
             node-key="id"
@@ -286,11 +420,12 @@
             ref="recoverTree"
           >
             <template v-slot="{ data }">
-              <div
-                class="node"
-                :style="{ display: 'flex', alignItems: 'center' }"
-              >
-                <img style="height: 18px;margin:0 6px 2px 0" src="@/assets/images/management/resetFolder.svg" alt="" />
+              <div class="node" :style="{ display: 'flex', alignItems: 'center' }">
+                <img
+                  style="height: 18px; margin: 0 6px 2px 0"
+                  src="@/assets/images/management/resetFolder.svg"
+                  alt=""
+                />
                 <span>{{ data.label }}</span>
               </div>
             </template>
@@ -304,8 +439,12 @@
         </template>
       </el-dialog>
     </div>
-    <image-preview v-if="imgPreview.show" :url="imgPreview.imgUrl" v-model:show="imgPreview.show"
-                   @close="(value) => imgPreview.show = value"></image-preview>
+    <image-preview
+      v-if="imgPreview.show"
+      :url="imgPreview.imgUrl"
+      v-model:show="imgPreview.show"
+      @close="value => (imgPreview.show = value)"
+    ></image-preview>
   </div>
 </template>
 
@@ -351,47 +490,41 @@ const toolbars = {
   subfield: true, // 是否需要分栏
   undo: true, // 上一步
   trash: true, // 清空
-  navigation: true // 导航目录
-}
-let recycleBinData = reactive(
-  [
-    {
-      label: '回收站',
-      value: 'public',
-      fileName: '回收站',
-      id: 'recycleBin',
-      children: []
-    }
-  ]
-)
-let recentData = reactive(
-  [
-    {
-      label: '最近浏览',
-      value: 'public',
-      fileName: '最近浏览',
-      id: 'recent',
-      children: []
-    }
-  ]
-)
-let myCreateData = reactive(
-  [
-    {
-      label: '我创建的',
-      value: 'public',
-      fileName: '我创建的',
-      id: 'myCreate',
-      children: []
-    }
-  ]
-)
+  navigation: true, // 导航目录
+};
+let recycleBinData = reactive([
+  {
+    label: '回收站',
+    value: 'public',
+    fileName: '回收站',
+    id: 'recycleBin',
+    children: [],
+  },
+]);
+let recentData = reactive([
+  {
+    label: '最近浏览',
+    value: 'public',
+    fileName: '最近浏览',
+    id: 'recent',
+    children: [],
+  },
+]);
+let myCreateData = reactive([
+  {
+    label: '我创建的',
+    value: 'public',
+    fileName: '我创建的',
+    id: 'myCreate',
+    children: [],
+  },
+]);
 
-const route = useRoute()
-const router = useRouter()
-const treeData = ref([])
-const oldTreeData = ref([])
-const defaultExpanded = ref([])
+const route = useRoute();
+const router = useRouter();
+const treeData = ref([]);
+const oldTreeData = ref([]);
+const defaultExpanded = ref([]);
 const currentReadInfo = ref({
   id: '',
   parentId: '',
@@ -400,268 +533,264 @@ const currentReadInfo = ref({
   fileName: '',
   createName: '',
   createDate: '',
-})
-const contentDialogInfo = ref({})
-const currentEditorData = ref({})
-const currentHandle = ref('')
-const contentDialog = ref(false)
-const recycleDialog = ref(false)
-const parentNode = ref([])
-const tocs = ref([])
-const imgPreview = ref({ imgUrl: '', show: false })
-const markdown = ref()
-const md = ref()
-const searchText = ref()
-const confirmSearchText = ref()
-const myFileTree = ref()
-const source = ref('documentation')
-const total = ref(0)
-const pageSize = ref(10)
-const pageNum = ref(1)
-const multipleSelection = ref([])
-const recoverDialog = ref(false)
-let recoverDialogInfo = reactive({ fileIds: [], parentId: '' })
-const deleteDialog = ref(false)
-const deleteDialogInfo = ref([])
-const recoverTree = ref()
-
+});
+const contentDialogInfo = ref({});
+const currentEditorData = ref({});
+const currentHandle = ref('');
+const contentDialog = ref(false);
+const recycleDialog = ref(false);
+const parentNode = ref([]);
+const tocs = ref([]);
+const imgPreview = ref({ imgUrl: '', show: false });
+const markdown = ref();
+const md = ref();
+const searchText = ref();
+const confirmSearchText = ref();
+const myFileTree = ref();
+const source = ref('documentation');
+const total = ref(0);
+const pageSize = ref(10);
+const pageNum = ref(1);
+const multipleSelection = ref([]);
+const recoverDialog = ref(false);
+let recoverDialogInfo = reactive({ fileIds: [], parentId: '' });
+const deleteDialog = ref(false);
+const deleteDialogInfo = ref([]);
+const recoverTree = ref();
 
 onMounted(async () => {
-  await getFileTree()
-  let id = route.query.id || (treeData.value[0] && treeData.value[0].id) || 0
-  formatNode(treeData.value, Number(id))
-  handleNodeClick(currentReadInfo)
-  defaultExpanded.value.push(currentReadInfo.value.parentId)
+  await getFileTree();
+  let id = route.query.id || (treeData.value[0] && treeData.value[0].id) || 0;
+  formatNode(treeData.value, Number(id));
+  handleNodeClick(currentReadInfo);
+  defaultExpanded.value.push(currentReadInfo.value.parentId);
   treeData.value.forEach(item => {
-    defaultExpanded.value.push(item.id)
-  })
-})
+    defaultExpanded.value.push(item.id);
+  });
+});
 
 // 搜索
 const search = () => {
-  myFileTree.value.filter(searchText.value)
-  confirmSearchText.value = searchText.value
-}
-const formatText = (text) => {
+  myFileTree.value.filter(searchText.value);
+  confirmSearchText.value = searchText.value;
+};
+const formatText = text => {
   let str = confirmSearchText.value
     ? text.replace(
-      confirmSearchText.value,
-      `<span style="color:#4971ff;font-weight:bold">${confirmSearchText.value}</span>`
-    )
-    : text
-  return `<span>${str}</span>`
-}
+        confirmSearchText.value,
+        `<span style="color:#4971ff;font-weight:bold">${confirmSearchText.value}</span>`,
+      )
+    : text;
+  return `<span>${str}</span>`;
+};
 // 分页
-const handleSizeChange = (val) => {
-  pageNum.value = 1
-  pageSize.value = val
-  openTag(source.value)
-}
-const handleCurrentChange = (val) => {
-  pageNum.value = val
-  openTag(source.value)
-}
+const handleSizeChange = val => {
+  pageNum.value = 1;
+  pageSize.value = val;
+  openTag(source.value);
+};
+const handleCurrentChange = val => {
+  pageNum.value = val;
+  openTag(source.value);
+};
 // 最近浏览或我的创建
-const openTag = async (type) => {
-  source.value === type || resetPage()
-  source.value = type
-  let currData = recentData
+const openTag = async type => {
+  source.value === type || resetPage();
+  source.value = type;
+  let currData = recentData;
   try {
     if (type === 'myCreate') {
-      currData = myCreateData
+      currData = myCreateData;
     } else if (type === 'recycleBin') {
-      currData = recycleBinData
+      currData = recycleBinData;
     }
-    await getSearchList(type)
+    await getSearchList(type);
   } catch (error) {
-    throw new Error(error)
+    throw new Error(error);
   } finally {
-    formatNode(currData, currData[0].id)
+    formatNode(currData, currData[0].id);
   }
-}
+};
 const resetPage = () => {
-  pageSize.value = 10
-  pageNum.value = 1
-  total.value = 0
-}
+  pageSize.value = 10;
+  pageNum.value = 1;
+  total.value = 0;
+};
 // 面包屑点击
-const lineClick = async (row) => {
-  let data
+const lineClick = async row => {
+  let data;
   switch (source.value) {
     case 'documentation': {
-      data = treeData.value
-      handleNodeClick(row)
-      break
+      data = treeData.value;
+      handleNodeClick(row);
+      break;
     }
     case 'myCreate': {
-      data = myCreateData
-      break
+      data = myCreateData;
+      break;
     }
     case 'recycleBin': {
-      data = recycleBinData
-      break
+      data = recycleBinData;
+      break;
     }
     case 'recent': {
-      if(row?.id === 'recent') {
-        await getSearchList('recent')
-      }else {
-        await queryWikiById(row.id)
+      if (row?.id === 'recent') {
+        await getSearchList('recent');
+      } else {
+        await queryWikiById(row.id);
       }
-      data = recentData
+      data = recentData;
+      break;
     }
     default: {
       break;
     }
   }
-  formatNode(data, row.id)
-  getTocs()
-}
+  formatNode(data, row.id);
+  getTocs();
+};
 // 查询单文件
-const queryWikiById = async (id) => {
+const queryWikiById = async id => {
   const param = {
     pageSize: 10,
     pageNum: 1,
     id,
-  }
-  const res = await queryRecycleBinCreated({data: {...param}})
-  const { code, data } = res
+  };
+  const res = await queryRecycleBinCreated({ data: { ...param } });
+  const { code, data } = res;
   if (code === 200) {
-    recentData[0].children = data.list || []
+    recentData[0].children = data.list || [];
   }
-}
+};
 // 表格操作
-const lineRecycle = async (row) => {
-  let node = getId(treeData.value, row.id)
-  if(!node){
-    ElMessage({ message: '未查询到需要删除的文档', type: 'error' })
-    return true
+const lineRecycle = async row => {
+  let node = getId(treeData.value, row.id);
+  if (!node) {
+    ElMessage({ message: '未查询到需要删除的文档', type: 'error' });
+    return true;
   }
-  currentEditorData.value = node[0]
-  recycleDialog.value = true
-}
-const lineRecover = (row) => {
-  recoverDialogInfo.fileIds = [row.id]
-  recoverDialog.value = true
-}
-const lineDelete = (row) => {
-  deleteDialogInfo.value = [row]
-  deleteDialog.value = true
-}
+  currentEditorData.value = node[0];
+  recycleDialog.value = true;
+};
+const lineRecover = row => {
+  recoverDialogInfo.fileIds = [row.id];
+  recoverDialog.value = true;
+};
+const lineDelete = row => {
+  deleteDialogInfo.value = [row];
+  deleteDialog.value = true;
+};
 // 批量操作
-const handleSelectionChange = (val) => {
-  multipleSelection.value = val
-}
+const handleSelectionChange = val => {
+  multipleSelection.value = val;
+};
 const multipleRecover = () => {
-  recoverDialogInfo.fileIds = multipleSelection.value.map(
-    item => item.id
-  )
-  recoverDialog.value = true
-}
+  recoverDialogInfo.fileIds = multipleSelection.value.map(item => item.id);
+  recoverDialog.value = true;
+};
 const multipleDelete = () => {
-  deleteDialogInfo.value = multipleSelection.value
-  deleteDialog.value = true
-}
-const getSearchList = async (type) => {
+  deleteDialogInfo.value = multipleSelection.value;
+  deleteDialog.value = true;
+};
+const getSearchList = async type => {
   const loading = ElLoading.service({
     lock: true,
     text: 'Loading...',
     fullscreen: true,
     background: 'rgba(0, 0, 0, 0.3)',
   });
-  let message = '获取最近浏览失败'
-  let api = queryHelpCenterHistory
+  let message = '获取最近浏览失败';
+  let api = queryHelpCenterHistory;
   const param = {
     pageSize: pageSize.value,
     pageNum: pageNum.value,
-  }
+  };
   if (type === 'recycleBin') {
-    message = '获取回收站数据失败'
-    api = queryRecycleBinCreated
-    param.condition = 'recycleBin'
+    message = '获取回收站数据失败';
+    api = queryRecycleBinCreated;
+    param.condition = 'recycleBin';
   } else if (type === 'myCreate') {
-    message = '获取我创建的数据失败'
-    api = queryRecycleBinCreated
-    param.condition = 'myCreated'
+    message = '获取我创建的数据失败';
+    api = queryRecycleBinCreated;
+    param.condition = 'myCreated';
   }
-  const res = await api({ data: { ...param }})
-  const { code, data, msg } = res
+  const res = await api({ data: { ...param } });
+  const { code, data, msg } = res;
   if (code === 200) {
     if (type === 'recent') {
-      recentData[0].children = data.list || []
+      recentData[0].children = data.list || [];
     } else if (type === 'recycleBin') {
-      recycleBinData[0].children = data.list || []
+      recycleBinData[0].children = data.list || [];
     } else {
-      myCreateData[0].children = data.list || []
+      myCreateData[0].children = data.list || [];
     }
-    total.value = data.total
+    total.value = data.total;
   } else {
-    total.value = 0
-    ElMessage({ message: msg || message, type: 'error' })
+    total.value = 0;
+    ElMessage({ message: msg || message, type: 'error' });
   }
-  loading.close()
-}
+  loading.close();
+};
 
 // 获取文件树数据
 async function getFileTree() {
-  const { data } = await queryHelpCenterFile()
-  treeData.value = formatTreeData(data)
-  sortTreeData(treeData.value)
-  oldTreeData.value = JSON.parse(JSON.stringify(treeData.value))
+  const { data } = await queryHelpCenterFile();
+  treeData.value = formatTreeData(data);
+  sortTreeData(treeData.value);
+  oldTreeData.value = JSON.parse(JSON.stringify(treeData.value));
 }
 
 function sortTreeData(data) {
-  data.sort((a, b) => a.number - b.number)
-  data.forEach((item) => item.children && sortTreeData(item.children))
+  data.sort((a, b) => a.number - b.number);
+  data.forEach(item => item.children && sortTreeData(item.children));
 }
 
 function computedStyle(type) {
   const commonStyle = {
     lineHeight: '24px',
     fontSize: '14px',
-    marginBottom: '8px'
-  }
+    marginBottom: '8px',
+  };
   const styles = {
     H1: { textIndent: '1em' },
     H2: { textIndent: '2em' },
     H3: { textIndent: '3em' },
     H4: { textIndent: '4em' },
     H5: { textIndent: '5em' },
-    H6: { textIndent: '6em' }
-  }
+    H6: { textIndent: '6em' },
+  };
   let style;
-  style = styles[type]
-    ? Object.assign(styles[type], commonStyle)
-    : commonStyle;
-  return style
+  style = styles[type] ? Object.assign(styles[type], commonStyle) : commonStyle;
+  return style;
 }
 
 function scrollToPosition(id) {
-  let position = offsetDomTop(document.getElementById(id))
-  position.top = position.top - 82
-  document.getElementById(id)?.scrollIntoView(true)
+  let position = offsetDomTop(document.getElementById(id));
+  position.top = position.top - 82;
+  document.getElementById(id)?.scrollIntoView(true);
 }
 
 // 格式化父节点，子节点
 function formatNode(data, id) {
-  let currentNode = getId(data, id)
+  let currentNode = getId(data, id);
   if (!currentNode) {
-    return true
+    return true;
   }
-  parentNode.value = getParentId(data, id).reverse()
+  parentNode.value = getParentId(data, id).reverse();
   currentReadInfo.value = parentNode.value.length
     ? JSON.parse(JSON.stringify(parentNode.value[parentNode.value.length - 1]))
-    : {}
+    : {};
 }
 
 function getParentId(list, id) {
   for (let i = 0; i < list.length; i++) {
     if (list[i].id === id) {
-      return [list[i]]
+      return [list[i]];
     }
     if (list[i].children) {
-      let node = getParentId(list[i].children, id)
+      let node = getParentId(list[i].children, id);
       if (node) {
-        return node.concat(list[i])
+        return node.concat(list[i]);
       }
     }
   }
@@ -670,12 +799,12 @@ function getParentId(list, id) {
 function getId(list, id) {
   for (let i = 0; i < list.length; i++) {
     if (list[i].id === id) {
-      return [list[i]]
+      return [list[i]];
     }
     if (list[i].children) {
-      let node = getParentId(list[i].children, id)
+      let node = getParentId(list[i].children, id);
       if (node !== undefined) {
-        return node
+        return node;
       }
     }
   }
@@ -683,107 +812,105 @@ function getId(list, id) {
 
 // 格式化文件树
 function formatTreeData(data) {
-  return data.map((item) => {
+  return data.map(item => {
     return {
       ...item,
       label: item.fileName,
-      children: (item?.children && item?.children.length > 0) ? formatTreeData(item.children) : ''
-    }
-  })
+      children: item?.children && item?.children.length > 0 ? formatTreeData(item.children) : '',
+    };
+  });
 }
 
 function isCurrentNode(data) {
-  return data.id === currentReadInfo.value.id ? 'current-node' : ''
+  return data.id === currentReadInfo.value.id ? 'current-node' : '';
 }
 
 function filterNode(value, data) {
-  if (!value) return true
-  return data.label.indexOf(value) !== -1
+  if (!value) return true;
+  return data.label.indexOf(value) !== -1;
 }
 
 // 拖动
 function treeDrop(draggingNode, dropNode, dropType) {
   if (dropType === 'inner') {
-    draggingNode.data.parentId = dropNode.data.id
-    defaultExpanded.value.push(dropNode.data.id)
+    draggingNode.data.parentId = dropNode.data.id;
+    defaultExpanded.value.push(dropNode.data.id);
   } else {
-    draggingNode.data.parentId = dropNode.parent.data.id || '0'
+    draggingNode.data.parentId = dropNode.parent.data.id || '0';
   }
-  moveFile()
+  moveFile();
 }
 
 // 移动文件
 async function moveFile() {
-  localSetNumber(treeData.value)
-  const { sortData, updateIdData } = compareNodes()
+  localSetNumber(treeData.value);
+  const { sortData, updateIdData } = compareNodes();
   if (updateIdData.length) {
     const params = {
       id: updateIdData[0].id,
-      parentId: updateIdData[0].parentId
-    }
+      parentId: updateIdData[0].parentId,
+    };
     await updateHelpCenterParentId({
-      data: { ...params }
-    }).catch(() => [
-      getFileTree()
-    ])
+      data: { ...params },
+    }).catch(() => [getFileTree()]);
   }
-  await setNumber(sortData)
-  oldTreeData.value = JSON.parse(JSON.stringify(treeData.value))
+  await setNumber(sortData);
+  oldTreeData.value = JSON.parse(JSON.stringify(treeData.value));
 }
 
 // 树结构扁平化
 function readNodes(nodes = [], arr = []) {
   for (let item of nodes) {
-    arr.push(item)
+    arr.push(item);
     if (item.children && item.children.length) {
-      readNodes(item.children, arr)
+      readNodes(item.children, arr);
     }
   }
-  return arr
+  return arr;
 }
 
 // 数据比较
 function compareNodes() {
-  let selfTreeData = readNodes(treeData.value)
-  let selfOldTreeData = readNodes(oldTreeData.value)
-  let sortData = []
-  let updateIdData = []
+  let selfTreeData = readNodes(treeData.value);
+  let selfOldTreeData = readNodes(oldTreeData.value);
+  let sortData = [];
+  let updateIdData = [];
   selfOldTreeData.forEach(item => {
-    let sameIdData = selfTreeData.find(element => element.id === item.id)
+    let sameIdData = selfTreeData.find(element => element.id === item.id);
     if (sameIdData && item.number !== sameIdData.number) {
-      sortData.push(sameIdData)
+      sortData.push(sameIdData);
     }
     if (sameIdData && item.parentId !== sameIdData.parentId) {
-      updateIdData.push(sameIdData)
+      updateIdData.push(sameIdData);
     }
-  })
-  return { sortData, updateIdData }
+  });
+  return { sortData, updateIdData };
 }
 
 // 数据重给序号
 function localSetNumber(data = []) {
   data.forEach((item, index) => {
-    item.number = `${index}`
-    item.children && localSetNumber(item.children)
-  })
+    item.number = `${index}`;
+    item.children && localSetNumber(item.children);
+  });
 }
 
 // 后台排序
 async function setNumber(data) {
   if (data.length < 1) {
-    return
+    return;
   }
   let ids = data.map(item => {
-    return { id: item.id, number: item.number }
-  })
-  await sortHelpCenterFile({ data: ids })
+    return { id: item.id, number: item.number };
+  });
+  await sortHelpCenterFile({ data: ids });
 }
 
 // 菜单点击
 function handleNodeClick(data) {
-  source.value = 'documentation'
+  source.value = 'documentation';
   if (data && data.id) {
-    formatNode(treeData.value, data.id)
+    formatNode(treeData.value, data.id);
     // 最近访问缓存
     browseHelpCenterHistory(
       {},
@@ -792,126 +919,125 @@ function handleNodeClick(data) {
           wikiId: data.id,
         },
       },
-    )
-    getTocs()
-    router.push({ name: 'helpCenter', query: { id: data.id } })
+    );
+    getTocs();
+    router.push({ name: 'helpCenter', query: { id: data.id } });
   }
 }
 
 // 获取右侧导航
 function getTocs() {
   nextTick(() => {
-    const aArr = markdown.value.$refs?.vShowContent?.querySelectorAll('a') || []
-    const selfTocs = []
+    const aArr = markdown.value.$refs?.vShowContent?.querySelectorAll('a') || [];
+    const selfTocs = [];
     for (let i = 0; i < aArr.length; i++) {
       if (aArr[i].id) {
-        const href = aArr[i].id
-        const name = aArr[i].parentNode.innerText
-        const pNodeName = aArr[i].parentNode.nodeName
+        const href = aArr[i].id;
+        const name = aArr[i].parentNode.innerText;
+        const pNodeName = aArr[i].parentNode.nodeName;
         selfTocs.push({
           href: href,
           name: name,
           node: aArr[i].parentNode,
-          pNodeName
-        })
+          pNodeName,
+        });
       }
     }
-    tocs.value = selfTocs
-  })
+    tocs.value = selfTocs;
+  });
 }
 
 // 图片上传
 async function imgAdd(pos, $file) {
   // 第一步.将图片上传到服务器.
-  imageConversion.compressAccurately($file, 500).then((file) => {
+  imageConversion.compressAccurately($file, 500).then(file => {
     file = new File([file], $file.name, {
       type: file.type,
-      lastModified: Date.now()
-    })
-    let formdata = new FormData()
-    formdata.append('imageFile', file)
+      lastModified: Date.now(),
+    });
+    let formdata = new FormData();
+    formdata.append('imageFile', file);
     // 上传图片
-    uploadHelpCenterImage({ data: formdata, headers: { 'Content-Type': 'mutipart/form-data' } }).then(res => {
-      let url = ''
-      const { data, msg, code } = res
+    uploadHelpCenterImage({
+      data: formdata,
+      headers: { 'Content-Type': 'mutipart/form-data' },
+    }).then(res => {
+      let url = '';
+      const { data, msg, code } = res;
       if (code === 200) {
-        url = data
+        url = data;
       } else {
         ElMessage({
           message: msg,
-          type: 'error'
-        })
+          type: 'error',
+        });
       }
-      const origin = location.origin
+      const origin = location.origin;
       md.value.$img2Url(
         pos,
-        `${origin}/gateway/openlibing-framework/manage/wiki/image/detail?url=${url}`
-      )
-    })
-  })
+        `${origin}/gateway/openlibing-framework/manage/wiki/image/detail?url=${url}`,
+      );
+    });
+  });
 }
 
 function imgClick(img) {
-  imgPreview.value.imgUrl = img.src
-  imgPreview.value.show = true
+  imgPreview.value.imgUrl = img.src;
+  imgPreview.value.show = true;
 }
 
 function listenScroll(e) {
   if (tocs.value.length > 0) {
     tocs.value.forEach((item, index, list) => {
-      let scrollTop = e.target.scrollTop
-      if (
-        index === 0 &&
-        scrollTop >= item.node.screenY &&
-        scrollTop < list[index + 1].scrollTop
-      ) {
-        item.isActive = true
+      let scrollTop = e.target.scrollTop;
+      if (index === 0 && scrollTop >= item.node.screenY && scrollTop < list[index + 1].scrollTop) {
+        item.isActive = true;
       } else if (
         index > 0 &&
         index < list.length - 1 &&
         scrollTop >= item.nodescrollTop &&
         scrollTop < list[index + 1].scrollTop
       ) {
-        item.isActive = true
-      } else item.isActive = index === list.length - 1 &&
-          scrollTop >= item.node.offsetTop;
-    })
+        item.isActive = true;
+      } else item.isActive = index === list.length - 1 && scrollTop >= item.node.offsetTop;
+    });
   }
 }
 
 // 添加文件
 function addTopFile(data) {
-  currentEditorData.value = data ? data : {}
-  currentHandle.value = !data ? 'addTopFile' : 'addChildFile'
-  contentDialog.value = true
+  currentEditorData.value = data ? data : {};
+  currentHandle.value = !data ? 'addTopFile' : 'addChildFile';
+  contentDialog.value = true;
 }
 
 // 编辑文件
 function editFile() {
-  currentHandle.value = 'updateFile'
-  contentDialogInfo.value = JSON.parse(JSON.stringify(currentReadInfo.value))
-  contentDialog.value = true
+  currentHandle.value = 'updateFile';
+  contentDialogInfo.value = JSON.parse(JSON.stringify(currentReadInfo.value));
+  contentDialog.value = true;
 }
 
 // 关闭富文本编辑弹框
 function closeContentDialog() {
-  contentDialogInfo.value = {}
-  contentDialog.value = false
+  contentDialogInfo.value = {};
+  contentDialog.value = false;
 }
 
 // 提交文件编辑
 async function sureSubmit() {
   switch (currentHandle.value) {
     case 'addChildFile': {
-      await addFile()
-      break
+      await addFile();
+      break;
     }
     case 'addTopFile': {
-      await addFile()
-      break
+      await addFile();
+      break;
     }
     case 'updateFile': {
-      await updateFile()
+      await updateFile();
+      break;
     }
     default: {
       break;
@@ -924,9 +1050,9 @@ async function addFile() {
   if (deduplication(contentDialogInfo.value.fileName, currentEditorData.value)) {
     ElMessage({
       message: '文件名已存在，请重新输入',
-      type: 'error'
-    })
-    return
+      type: 'error',
+    });
+    return;
   }
   let tempNumber;
   if (currentEditorData.value.id) {
@@ -944,188 +1070,187 @@ async function addFile() {
     parentId: currentEditorData.value.id || '',
     number: tempNumber,
     type: 1,
-  }
+  };
   try {
     // 新增文件请求
-    await addHelpCenterFile({ data: { ...params } })
-    closeContentDialog()
-    await getFileTree()
+    await addHelpCenterFile({ data: { ...params } });
+    closeContentDialog();
+    await getFileTree();
     ElMessage({
       message: '修改成功',
-      type: 'success'
-    })
-    defaultExpanded.value = []
-    defaultExpanded.value.push(currentEditorData.value.id)
+      type: 'success',
+    });
+    defaultExpanded.value = [];
+    defaultExpanded.value.push(currentEditorData.value.id);
   } catch (error) {
-    throw new Error(error)
+    throw new Error(error);
   }
 }
 
 // 文件名去重
 function deduplication(name, currentData) {
   if (currentData.id) {
-    let arr = Array.isArray(currentData.children)
-      ? currentData.children
-      : []
-    return arr.find((item) => item.fileName === name)
+    let arr = Array.isArray(currentData.children) ? currentData.children : [];
+    return arr.find(item => item.fileName === name);
   } else {
-    return treeData.value.find((item) => item.fileName === name)
+    return treeData.value.find(item => item.fileName === name);
   }
 }
 
 // 更新页面
 async function updateFile() {
-  if (isRepeat(contentDialogInfo.value.fileName) && contentDialogInfo.value.fileName !== currentReadInfo.value.fileName) {
+  if (
+    isRepeat(contentDialogInfo.value.fileName) &&
+    contentDialogInfo.value.fileName !== currentReadInfo.value.fileName
+  ) {
     ElMessage({
       message: '存在同名文件，请重新输入',
-      type: 'error'
-    })
+      type: 'error',
+    });
   }
   let data = {
     updateDate: dayjs(new Date()).format('YYYY-MM-DD HH:mm:ss'),
-  }
+  };
   try {
     // 提交修改
-    await updateHelpCenterFile({ data: { ...contentDialogInfo.value, ...data } })
-    currentReadInfo.value = JSON.parse(
-      JSON.stringify(contentDialogInfo.value)
-    )
-    closeContentDialog()
-    await getFileTree()
+    await updateHelpCenterFile({ data: { ...contentDialogInfo.value, ...data } });
+    currentReadInfo.value = JSON.parse(JSON.stringify(contentDialogInfo.value));
+    closeContentDialog();
+    await getFileTree();
     ElMessage({
       message: '修改成功',
-      type: 'success'
-    })
-    getTocs()
+      type: 'success',
+    });
+    getTocs();
   } catch (err) {
-    throw new Error(err)
+    throw new Error(err);
   }
 }
 
 // 判断修改是否重名
 function isRepeat(name) {
-  let data
+  let data;
   if (parentNode.value.length > 1) {
     data = parentNode.value[parentNode.value.length - 2].children.find(
-      (item) => item.fileName === name
-    )
+      item => item.fileName === name,
+    );
   } else {
-    data = treeData.value.find(item => item.fileName === name)
+    data = treeData.value.find(item => item.fileName === name);
   }
-  return data
+  return data;
 }
 
 // 删除当前页面
 function deleteCurrentFile(data) {
-  currentEditorData.value = data
-  recycleDialog.value = true
+  currentEditorData.value = data;
+  recycleDialog.value = true;
 }
 
 // 回收文件
 async function sureRecycle() {
-  let data = currentEditorData.value
-  let ids = getChildrenId(data)
-  ids.push(currentEditorData.value.id)
+  let data = currentEditorData.value;
+  let ids = getChildrenId(data);
+  ids.push(currentEditorData.value.id);
   try {
-    await deleteHelpCenterFile({ data: ids })
-    recycleDialog.value = false
-    await getFileTree()
-    await moveFile()
-    formatNode(treeData.value, treeData.value[0].id)
+    await deleteHelpCenterFile({ data: ids });
+    recycleDialog.value = false;
+    await getFileTree();
+    await moveFile();
+    formatNode(treeData.value, treeData.value[0].id);
     ElMessage({
       message: '删除成功',
-      type: 'success'
-    })
+      type: 'success',
+    });
   } catch (err) {
-    throw new Error(err)
+    throw new Error(err);
   }
 }
 
 function getChildrenId(data) {
-  let ids = []
-  for (let child of (data?.children || [])) {
-    ids.push(child.id)
+  let ids = [];
+  for (let child of data?.children || []) {
+    ids.push(child.id);
     if (child.children.length > 0) {
-      ids = ids.concat(getChildrenId(child))
+      ids = ids.concat(getChildrenId(child));
     }
   }
-  return ids
+  return ids;
 }
 
 // 彻底删除文件
 const sureDelete = async () => {
-  let ids = deleteDialogInfo.value.map(item => item.id)
+  let ids = deleteDialogInfo.value.map(item => item.id);
   try {
-    await deleteComplete({ data: ids })
-    await openTag('recycleBin')
-    deleteDialog.value = false
+    await deleteComplete({ data: ids });
+    await openTag('recycleBin');
+    deleteDialog.value = false;
     ElMessage({
       message: '删除成功',
-      type: 'success'
-    })
+      type: 'success',
+    });
   } catch (error) {
-    throw new Error(error)
+    throw new Error(error);
   }
-}
+};
 // 文件恢复目录
 const recoverTreeData = () => {
   return [
     {
       label: '知识库',
       id: '0',
-      children: treeData.value
-    }
-  ]
-}
+      children: treeData.value,
+    },
+  ];
+};
 // 取消分享
 const cancelRecover = () => {
-  recoverDialogInfo = {}
-  recoverDialog.value = false
-}
+  recoverDialogInfo = {};
+  recoverDialog.value = false;
+};
 // 确认恢复
 const sureRecover = async () => {
-  const node = recoverTree.value.getCurrentNode()
+  const node = recoverTree.value.getCurrentNode();
   if (node) {
     try {
-      await restoreHelpCenterFile({ data: { ids: recoverDialogInfo.fileIds, parentId: node.id } })
-      await openTag('recycleBin')
-      let index = node.children ? node.children.length : 0
+      await restoreHelpCenterFile({ data: { ids: recoverDialogInfo.fileIds, parentId: node.id } });
+      await openTag('recycleBin');
+      let index = node.children ? node.children.length : 0;
       let sortData = recoverDialogInfo.fileIds.map(item => {
-        return { id: item, number: index++ }
-      })
-      await setNumber(sortData)
-      await getFileTree()
+        return { id: item, number: index++ };
+      });
+      await setNumber(sortData);
+      await getFileTree();
       ElMessage({
         message: '恢复成功',
-        type: 'success'
-      })
+        type: 'success',
+      });
     } catch (error) {
-      throw new Error(error)
+      throw new Error(error);
     } finally {
-      cancelRecover()
+      cancelRecover();
     }
   } else {
     ElMessage({
       message: '请先选择要恢复到的路径',
-      type: 'success'
-    })
+      type: 'success',
+    });
   }
-}
+};
 
 // 分享
 function share() {
-  let domUrl = document.createElement('input')
-  domUrl.value = location.origin + location.pathname + `?id=${currentReadInfo.value.id}`
-  domUrl.id = 'creatDom'
-  document.body.appendChild(domUrl)
-  domUrl.select() // 选择对象
-  document.execCommand('Copy') // 执行浏览器复制命令
-  let creatDom = document.getElementById('creatDom')
-  creatDom?.parentNode?.removeChild(creatDom)
+  let domUrl = document.createElement('input');
+  domUrl.value = location.origin + location.pathname + `?id=${currentReadInfo.value.id}`;
+  domUrl.id = 'creatDom';
+  document.body.appendChild(domUrl);
+  domUrl.select(); // 选择对象
+  document.execCommand('Copy'); // 执行浏览器复制命令
+  let creatDom = document.getElementById('creatDom');
+  creatDom?.parentNode?.removeChild(creatDom);
   ElMessage({
     message: '分享链接已成功复制到剪切板',
-    type: 'success'
-  })
+    type: 'success',
+  });
 }
 </script>
 
