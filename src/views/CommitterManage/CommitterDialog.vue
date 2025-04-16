@@ -25,8 +25,9 @@
         </el-form-item>
         <el-form-item label="责任田" prop="fieldIdList">
           <el-select size="default" v-model="formData.fieldIdList" multiple
-                     filterable remote reserve-keyword placeholder="请选择代码仓"
+                     filterable remote reserve-keyword placeholder="请选择责任田"
                      collapse-tags collapse-tags-tooltip :max-collapse-tags="2"
+                     no-data-text="暂无责任田数据"
                      :remote-method="queryFieldList">
             <el-option v-for="item in fieldList" :key="item.field_id" :value="item.field_id" :label="item.field_name"/>
           </el-select>
@@ -80,7 +81,7 @@ const formData = ref({
   useEmail: '',
   name: '',
   language: '',
-  role: '普通Committer',
+  role: '普通committer',
   description: '',
   committerId: '',
   cmcId: '',

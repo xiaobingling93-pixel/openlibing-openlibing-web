@@ -15,6 +15,7 @@
         <el-select size="default" v-model="formData.repoIdList" multiple
                    filterable remote reserve-keyword placeholder="请选择代码仓"
                    collapse-tags collapse-tags-tooltip :max-collapse-tags="2"
+                   no-data-text="暂无代码仓数据"
                    :remote-method="queryRepoList">
           <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoId" :label="getFieldLabel(item)"/>
         </el-select>
