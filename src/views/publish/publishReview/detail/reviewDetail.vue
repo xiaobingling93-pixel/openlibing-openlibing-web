@@ -28,7 +28,10 @@
       <div v-if="!isPartHide.quality" class="part">
         <fieldset v-if="dataList.haveVirusScan === 1" class="fieldset">
           <legend class="legend">
-            <div class="legend-label">病毒扫描</div>
+            <div class="legend-label">
+              <statusIcon :status="getStatus('virusScanStatus')" />
+              病毒扫描
+            </div>
             <div v-if="canHandle('platform_release_safeScan')" class="legend-value">
               <el-button
                 type="primary"
@@ -84,7 +87,10 @@
         </fieldset>
         <fieldset class="fieldset">
           <legend class="legend">
-            <div class="legend-label">发布软件包</div>
+            <div class="legend-label">
+              <statusIcon :status="getStatus('reviewStatus')" />
+              发布软件包
+            </div>
             <div v-if="dataList.reviewStatus === 1 || dataList.reviewStatus === 2" class="legend-value">
               <el-button
                 type="primary"
@@ -121,7 +127,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 const router = useRouter();
@@ -129,6 +135,7 @@ const route = useRoute();
 const app = useAppStore();
 import { ElMessage } from 'element-plus';
 import reviewPartHeader from './components/reviewPartHeader.vue';
+import statusIcon from './components/statusIcon.vue';
 import publishTable from '../components/publishTable.vue';
 import { goToNotice } from '@/utils/until.js';
 import {
@@ -137,6 +144,8 @@ import {
   virusScanDialogColumns,
   publishWarehouseColumns,
   virusScanResultColors,
+  virusScanStatusConfig,
+  reviewStatusConfig,
 } from './config.ts';
 import { 
   getPublishReviewDetailById,
@@ -158,9 +167,11 @@ const currentReview = ref({
 });
 const dataList = ref({
   decisionContent: '',
-  scanVirusScanVoList: []
+  scanVirusScanVoList: [],
+  statusList: {}
 });
 const showVirusScanDialog = ref(false);
+const releaseTimer = ref(null);
 
 const togglePartShow = (prop) => {
   isPartHide.value[prop] = !isPartHide.value[prop];
@@ -180,8 +191,57 @@ const getDetailData = () => {
       data.virusScanTableData = scanVirusScanVoSum ? [scanVirusScanVoSum] : [];
       data.publishWarehouseTableData = releaseUrl ? formatReleaseUrl(releaseUrl) : [];
       dataList.value = data || {};
+      formatTimer();
     }
   });
+};
+
+const getStatus = (prop) => {
+  const statusList = dataList.value?.statusList;
+  return statusList?.[prop];
+};
+
+const formatTimer = () => {
+  let statusList = {};
+  const showStatusArray = [
+    'virusScanStatus', 'reviewStatus'
+  ];
+  showStatusArray.forEach(arr => {
+    const val = dataList.value?.[arr];
+    statusList[arr] = getStatusValue(arr, val) || 'can_execute';
+  });
+  dataList.value.statusList = statusList;
+  if(Object.values(statusList).includes('executing')) {
+    startReleaseInterval();
+  } else {
+    clearReleaseInterval();
+  }
+};
+
+const getStatusValue = (prop, val) => {
+  if(prop === 'virusScanStatus') {
+    return virusScanStatusConfig.value[val];
+  } else if(prop === 'reviewStatus') {
+    return reviewStatusConfig.value[val];
+  } else {
+    return '';
+  }
+};
+
+// 开启定时器
+const startReleaseInterval = () => {
+  clearReleaseInterval();
+  releaseTimer.value = setInterval(() => {
+    getDetailData();
+  }, 60 * 1000);
+};
+
+// 关闭定时器
+const clearReleaseInterval = () => {
+  if (releaseTimer.value) {
+    clearInterval(releaseTimer.value);
+    releaseTimer.value = null;
+  }
 };
 
 const formatReleaseUrl = (data) => {
@@ -298,6 +358,10 @@ watch(
   },
 );
 
+onBeforeUnmount(() => {
+  clearReleaseInterval();
+});
+
 </script>
 
 <style lang="less" scoped>
@@ -323,6 +387,8 @@ watch(
         .legend-label{
           color: #333333;
           font-weight: 700;
+          display: flex;
+          align-items: center;
         }
         .legend-value{
           margin-left: 12px;
