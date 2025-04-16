@@ -47,7 +47,6 @@ const props = defineProps({
     default: () => {
       return {
         userEmail: '',
-        userRole: '',
         accountLogin: '',
         accountPlatform: 'email',
       }
