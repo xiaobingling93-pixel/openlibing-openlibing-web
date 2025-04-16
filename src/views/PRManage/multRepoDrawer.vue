@@ -18,39 +18,56 @@
                   <div class="pr-column">PR序号</div>
                 </div>
                 <div>
-                  <div
-                    class="execution-content-row"
-                    v-for="(item, index) in executionParams"
-                    :key="index"
-                  >
-                    <el-select
-                      v-model="item.owner"
-                      class="owner-content-column"
-                      @change="handleOwnerChange(item, index)"
+                  <el-form ref="ruleFormRef" :model="ruleForm">
+                    <div
+                      class="execution-content-row"
+                      v-for="(item, index) in executionParams"
+                      :key="index"
                     >
-                      <el-option
-                        v-for="ownerItem in ownerList"
-                        :key="ownerItem.value"
-                        :label="ownerItem.label"
-                        :value="ownerItem.value"
-                      />
-                    </el-select>
-                    <el-select v-model="item.repo" class="repo-content-column">
-                      <el-option
-                        v-for="repoItem in item.repoList"
-                        :key="repoItem.repoId"
-                        :value="repoItem.repoName"
-                        :label="repoItem.repoName"
-                      />
-                    </el-select>
-                    <el-input v-model="item.prId" class="pr-content-column" />
-                    <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
-                      ><CirclePlus @click="addIp(index)"
-                    /></el-icon>
-                    <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
-                      ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
-                    /></el-icon>
-                  </div>
+                      <el-form-item
+                        :prop="'executionParams.' + index + '.owner'"
+                        :rules="itemRules"
+                        class="owner-content-column"
+                      >
+                        <el-select v-model="item.owner" @change="handleOwnerChange(item, index)">
+                          <el-option
+                            v-for="ownerItem in ownerList"
+                            :key="ownerItem.value"
+                            :label="ownerItem.label"
+                            :value="ownerItem.value"
+                          />
+                        </el-select>
+                      </el-form-item>
+                      <el-form-item
+                        :prop="'executionParams.' + index + '.repo'"
+                        :rules="itemRules"
+                        class="repo-content-column"
+                      >
+                        <el-select v-model="item.repo">
+                          <el-option
+                            v-for="repoItem in item.repoList"
+                            :key="repoItem.repoId"
+                            :value="repoItem.repoName"
+                            :label="repoItem.repoName"
+                          />
+                        </el-select>
+                      </el-form-item>
+                      <el-form-item
+                        :prop="'executionParams.' + index + '.prId'"
+                        :rules="itemRules"
+                        class="pr-content-column"
+                      >
+                        <el-input v-model="item.prId" />
+                      </el-form-item>
+                      <el-icon
+                        style="color: #409eff; font-size: 18px; margin: 0 5px 5px 0; cursor: pointer"
+                        ><CirclePlus @click="addIp(index)"
+                      /></el-icon>
+                      <el-icon style="color: #f78686; font-size: 18px; margin: 0 0 5px 0; cursor: pointer"
+                        ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
+                      /></el-icon>
+                    </div>
+                  </el-form>
                 </div>
               </div>
             </template>
@@ -71,7 +88,7 @@
 import { CirclePlus, Remove } from '@element-plus/icons-vue';
 import { computed, onMounted, ref, toRefs, defineModel, watch } from 'vue';
 import { useAppStore } from '@/stores/app';
-import { queryPlatformOwner, queryRepo } from '@/api/api';
+import { queryPlatformOwner, queryRepo, multiRepoBuildAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
 
 const app = useAppStore();
@@ -87,6 +104,18 @@ const executionParams = ref([
     repoList: [],
   },
 ]);
+const ruleFormRef = ref(null);
+const ruleForm = ref({
+  executionParams,
+});
+
+const itemRules = [
+  {
+    required: true,
+    message: '请配置对应参数',
+    trigger: ['blur', 'change'],
+  },
+];
 
 const projectId = computed(() => {
   return app.projectInfo?.projectId;
@@ -166,12 +195,26 @@ const subIp = index => {
 
 // 提交执行结果
 const confirmClick = async () => {
-  // let variables = executionParams.value.map(item => {
-  //   return {
-  //     name: item.name,
-  //     value: item.value,
-  //   };
-  // });
+  await ruleFormRef.value.validate((valid, fields) => {
+    if (valid) {
+      let variables = executionParams.value.map(item => {
+        return {
+          org_name: item.owner,
+          repo_name: item.repo,
+          pr_id: item.prId,
+        };
+      });
+      multiRepoBuildAxios({
+        data: variables,
+      }).then(res => {
+        const { code, data, msg } = res;
+        if (code === 200) {
+          ElMessage.success('执行成功');
+          closeDrawer();
+        }
+      });
+    }
+  });
 };
 
 const cancelClick = () => {
@@ -187,6 +230,7 @@ const closeDrawer = () => {
       repoList: [],
     },
   ];
+  showMultRepoDrawer.value = false;
 };
 
 onMounted(async () => {});
@@ -246,16 +290,16 @@ onMounted(async () => {});
     padding: 10px 0;
 
     .owner-content-column {
-      margin-right: 20px;
+      margin: 0 20px 5px 0;
       flex: 4;
     }
     .repo-content-column {
-      margin-right: 20px;
+      margin: 0 20px 5px 0;
       flex: 4;
     }
 
     .pr-content-column {
-      margin-right: 20px;
+      margin: 0 20px 5px 0;
       flex: 3;
     }
   }
