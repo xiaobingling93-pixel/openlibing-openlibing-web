@@ -81,6 +81,7 @@ function closeDialog(refresh) {
 
 onMounted(() => {
   queryCommitterAll()
+  checkedList.value = fieldRowData.value?.committers?.map(committer => committer.committerId) || []
 })
 </script>
 
