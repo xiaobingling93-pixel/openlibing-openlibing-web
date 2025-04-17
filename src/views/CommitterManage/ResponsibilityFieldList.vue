@@ -1,0 +1,228 @@
+<template>
+  <div class="field-list">
+    <div class="tabs-button">
+      <el-button v-if="departmentData?.cmcId && editPermission"
+                 v-uem-record="{ operationModule: '新增责任田' }"
+                 type="primary" @click="initField">新增责任田</el-button>
+    </div>
+    <el-table ref="fieldList" :data="fieldsList"
+              max-height="calc(100vh - 300px)" fit stripe
+              :tooltip-options="{
+                 popperClass: 'max-popper',
+              }">
+      <template #empty>
+        <Empty />
+      </template>
+      <el-table-column label="责任田" prop="fieldName" show-overflow-tooltip />
+      <el-table-column label="关联代码库" show-overflow-tooltip>
+        <template #default="scope">
+          {{ getRepoString(scope.row) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="关联Committer" width="600" show-overflow-tooltip>
+        <template #default="scope">
+          {{ getCommittersLabel(scope.row.committers) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="代码库类型" prop="platform" show-overflow-tooltip />
+      <el-table-column label="描述" prop="description" show-overflow-tooltip />
+      <el-table-column label="操作" show-overflow-tooltip width="120">
+        <template v-if="editPermission" #default="scope">
+          <el-tooltip :hide-after="0" effect="dark" content="编辑责任田" placement="top">
+            <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑责任田' }"
+                       :icon="Edit" link @click="editField(scope.row)" />
+          </el-tooltip>
+          <el-tooltip :hide-after="0" effect="dark" content="关联Committer" placement="top">
+            <el-button link v-uem-record="{ operationModule: '关联Committer' }" @click="associateCommitter(scope.row)">
+              <img src="@/assets/images/home/userManagement.png" style="width: 14px"  alt=""/>
+            </el-button>
+          </el-tooltip>
+          <el-tooltip :hide-after="0" effect="dark" content="删除责任田" placement="top">
+            <el-button v-uem-record="{ operationModule: '删除责任田' }" style="padding: 2px; margin-left: 10px;"
+                       @click="deleteCurrentField(scope.row)" :icon="Delete" link />
+          </el-tooltip>
+        </template>
+      </el-table-column>
+    </el-table>
+    <div class="pagination">
+      <el-pagination
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+        :current-page="pageInfo.pageNum"
+        :page-size="pageInfo.pageSize"
+        :total="pageInfo.total"
+        background
+        layout="total, sizes , prev, pager, next , jumper"
+      >
+      </el-pagination>
+    </div>
+    <field-dialog v-if="fieldDialogVisible" :visible="fieldDialogVisible"
+                  :department-data="departmentData" :field-row-data="fieldDialogData"
+                  @close="closeFieldDialog"></field-dialog>
+    <field-committer-dialog v-if="fieldCommitterDialog" :visible="fieldCommitterDialog"
+                            :department-data="departmentData" :field-row-data="fieldDialogData"
+                            @close="closeFieldCommitterDialog"/>
+  </div>
+</template>
+
+<script setup>
+
+import { reactive, ref, toRefs, watch } from 'vue';
+import Empty from '@/components/Empty.vue';
+import { Delete, Edit } from '@element-plus/icons-vue';
+import { deleteField, queryField } from '@/api/api';
+import FieldDialog from '@/views/CommitterManage/FieldDialog.vue';
+import FieldCommitterDialog from '@/views/CommitterManage/FieldCommitterDialog.vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+
+const props = defineProps({
+  departmentData: {
+    type: Object
+  },
+  editPermission: {
+    type: Boolean,
+    default: false,
+  }
+})
+const { departmentData } = toRefs(props)
+const fieldsList = ref([])
+const fieldDialogVisible = ref(false)
+const pageInfo = reactive({
+  pageSize: 10,
+  pageNum: 1,
+  total: 0
+})
+const fieldDialogData = ref()
+
+const fieldCommitterDialog = ref(false)
+
+watch(departmentData, (newValue) => {
+  if(newValue?.cmcId) {
+    handleSizeChange(10)
+  } else {
+    fieldsList.value = []
+    pageInfo.total = 0
+  }
+}, {immediate: true, deep: true})
+
+
+function handleSizeChange(val) {
+  pageInfo.pageSize = val
+  pageInfo.pageNum = 1
+  queryFieldList()
+}
+
+function handleCurrentChange(val) {
+  pageInfo.pageNum = val
+  queryFieldList()
+}
+
+function initField() {
+  fieldDialogVisible.value = true
+  fieldDialogData.value = {}
+}
+
+function editField(row) {
+  fieldDialogData.value = row
+  fieldDialogVisible.value = true
+}
+
+function deleteCurrentField(field) {
+  ElMessageBox.alert(`确定删除责任田  ${field.fieldName}`, '通知', {
+    cancelButtonText: '取消',
+    confirmButtonText: '确认',
+    callback: action => {
+      if (action === 'confirm') {
+        doDelete(field)
+      }
+    }
+  });
+}
+
+function doDelete(field) {
+  deleteField(
+    {
+      params: {
+        fieldId: field.fieldId
+      }
+    }
+  ).then(res => {
+    if (res.code === 200) {
+      ElMessage.success('删除责任田成功')
+      queryFieldList()
+    }
+  })
+}
+
+function closeFieldDialog(refresh) {
+  if (refresh) {
+    queryFieldList()
+  }
+  fieldDialogVisible.value = false
+}
+
+function queryFieldList() {
+  queryField(
+    {
+      params: {
+        cmcId: departmentData.value.cmcId,
+        pageSize: pageInfo.pageSize,
+        pageNum: pageInfo.pageNum
+      }
+    }
+  ).then(res => {
+    if (res.code === 200) {
+      fieldsList.value = res?.data?.resultList || []
+      pageInfo.total = res?.data?.total || 0
+    }
+  })
+}
+
+function getCommittersLabel(committers) {
+  const showCommitters =  committers.map(committer => {
+    return committer.userName + (committer.name ? `（${committer.name}）` : '')
+  }) || []
+  return showCommitters.join('，')
+}
+
+function getRepoString(row) {
+  return row?.repos?.map(item => item.repoName)?.join('，')
+}
+
+function associateCommitter(row) {
+  fieldDialogData.value = row
+  fieldCommitterDialog.value = true
+}
+
+function closeFieldCommitterDialog(refresh) {
+  if (refresh) {
+    queryFieldList()
+  }
+  fieldCommitterDialog.value = false
+}
+
+</script>
+
+<style scoped lang="less">
+.field-list {
+  margin-top: 10px;
+  .tabs-button {
+    text-align: right;
+    margin-bottom: 10px;
+  }
+  .pagination {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: row-reverse;
+  }
+  :deep(.max-popper) {
+    max-width: 300px;
+    max-height: 300px;
+    overflow-y: scroll;
+    &::-webkit-scrollbar {
+      height: 0;
+      width: 0;
+    }
+  }
+}
+</style>
