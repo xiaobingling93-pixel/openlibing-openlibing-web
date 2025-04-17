@@ -49,9 +49,15 @@ const { status } = toRefs(props);
   }
   &.executing {
     background-color: #47ba89;
+    animation: rotate 2s linear infinite;
   }
   &.execute_failed {
     background-color: #df6979;
   }
+}
+
+@keyframes rotate{
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 </style>

@@ -233,7 +233,7 @@ const startReleaseInterval = () => {
   clearReleaseInterval();
   releaseTimer.value = setInterval(() => {
     getDetailData();
-  }, 60 * 1000);
+  }, 30 * 1000);
 };
 
 // 关闭定时器
