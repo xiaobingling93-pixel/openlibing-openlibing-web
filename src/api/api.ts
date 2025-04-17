@@ -191,6 +191,8 @@ export const addPullComment: RequestFunc = (a, s) => apiClient.post(urls.ADD_PUL
 export const editPullComment: RequestFunc = (a, s) => apiClient.post(urls.EDIT_PULL_COMMENT, a, s);
 export const deletePullComment: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PULL_COMMENT, a, s);
 export const uploadCommentImage: RequestFunc = (a, s) => apiClient.post(urls.UPLOAD_COMMENT_IMAGE, a, s);
+export const getRepoAllLabel: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_ALL_LABEL, a, s);
+export const updatePrLabel: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PR_LABEL, a, s);
 export const getPublishReviewTreeData: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_TREE_DATA, a, s);
 export const getPublishReviewTableData: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_TABLE_DATA, a, s);
 export const getPublishReviewHistoryById: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_HISTORY_BY_ID, a, s);
