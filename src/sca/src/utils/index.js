@@ -55,10 +55,10 @@ export function parseTime(time, cFormat) {
  * @returns {string}
  */
 export function formatTime(time, option) {
-  if (('' + time).length === 10) {
+  if (String(time).length === 10) {
     time = parseInt(time) * 1000
   } else {
-    time = +time
+    time = Number(time)
   }
   const d = new Date(time)
   const now = Date.now()

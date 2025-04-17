@@ -2,7 +2,9 @@
   <div class="user-side-container backend-main">
     <div class="user-side-main">
       <div class="flex-center back-icon pointer" @click="returnProject">
-        <el-icon v-uem-record="{ operationModule: '返回' }" size="20" style="margin-right: 5px"><Back /></el-icon>返回
+        <el-icon v-uem-record="{ operationModule: '返回' }" size="20" style="margin-right: 5px"
+          ><Back /></el-icon
+        >返回
       </div>
       <div class="right-table">
         <div class="header">
@@ -40,7 +42,7 @@
           </div>
         </div>
         <div class="cl-table">
-          <el-table :data="usersData" class="list" max-height='calc(100vh - 320px)'>
+          <el-table :data="usersData" class="list" max-height="calc(100vh - 320px)">
             <template #empty>
               <Empty />
             </template>
@@ -132,7 +134,13 @@
               </el-form-item>
             </el-form>
             <div class="dialogBtns">
-              <el-button v-uem-record="{ operationModule: '添加项目成员' }" type="primary" size="small" @click="saveInfo()">确认</el-button>
+              <el-button
+                v-uem-record="{ operationModule: '添加项目成员' }"
+                type="primary"
+                size="small"
+                @click="saveInfo()"
+                >确认</el-button
+              >
               <el-button size="small" plain @click="closeDialog()">关闭</el-button>
             </div>
           </el-dialog>
@@ -155,6 +163,7 @@ import {
 import Empty from '@/majun/src/components/Empty.vue';
 import ContactInformation from '@/components/ContactInformation';
 import { Back } from '@element-plus/icons-vue';
+import { useAppStore } from '@/stores/app';
 
 export default {
   components: {
@@ -195,6 +204,7 @@ export default {
         accountLogin: [{ required: true, message: '请输入', trigger: 'blur' }],
         role: [{ required: true, message: '请选择', trigger: 'change' }],
       },
+      appStore: useAppStore(),
     };
   },
   methods: {
@@ -323,6 +333,14 @@ export default {
   mounted() {
     this.getRoleList();
     this.searchUser();
+  },
+  watch: {
+    'appStore.projectInfo': {
+      handler(newValue) {
+        this.returnProject();
+      },
+      deep: true,
+    },
   },
 };
 </script>
