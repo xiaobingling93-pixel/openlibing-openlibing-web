@@ -6,7 +6,7 @@
         <el-input v-model="formData.fieldName" placeholder="请输入责任田名称"></el-input>
       </el-form-item>
       <el-form-item label="代码库类型" prop="platform">
-        <el-select size="default" v-model="formData.platform" :disabled="!!fieldRowData?.fieldId" @change="queryRepoList">
+        <el-select size="default" v-model="formData.platform" :disabled="!!fieldRowData?.fieldId" @change="queryRepoList('')">
           <el-option value="gitcode" label="gitcode"></el-option>
           <el-option value="gitee" label="gitee"></el-option>
         </el-select>
@@ -58,6 +58,10 @@ const formData = ref({
 })
 const rules = ref( {
   fieldName: [{ required: true, message: '请输入责任田名称', trigger: 'blur' }],
+  repoIdList: [
+    { required: true, message: '请选择代码库', trigger: 'blur' },
+    { validator: validateRepo, trigger: 'blur' }
+  ],
   platform: [{ required: true, message: '请选择责任田代码库类型', trigger: 'blur' }],
 });
 const dialogTitle = computed(() => {
@@ -66,6 +70,13 @@ const dialogTitle = computed(() => {
 const repoList = ref([])
 const form = ref()
 
+function validateRepo(rule, value, callback) {
+  if(!value || value.length === 0){
+    callback(new Error('请选择代码库'))
+  }else {
+    callback()
+  }
+}
 function queryRepoList(value) {
   if (!formData.value.platform) {
     ElMessage.warning('请先选择代码库类型')
