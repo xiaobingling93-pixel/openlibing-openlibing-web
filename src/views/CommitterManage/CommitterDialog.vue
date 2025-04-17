@@ -190,7 +190,7 @@ onMounted(async () => {
     }
   }
 }
-.el-dialog__footer {
+.dialog-footer {
   text-align: center;
 }
 </style>

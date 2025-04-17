@@ -146,5 +146,7 @@ onMounted(() => {
 </script>
 
 <style scoped lang="less">
-
+.dialog-footer {
+  text-align: center;
+}
 </style>

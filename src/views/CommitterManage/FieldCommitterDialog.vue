@@ -2,7 +2,7 @@
   <el-dialog v-if="visible" v-model="visible" :close-on-click-modal="false"
              title="分配Committer" width="800px" @close="closeDialog(false)">
     <el-transfer v-model="checkedList" :data="committers" class="field-transfer"
-                 filterable filter-placeholder="请输入用户名信息">
+                 filterable filter-placeholder="请输入用户名信息" :titles="['待选择Committer','已选择Committer']">
       <template #default="{ option }">
         <el-tooltip :content="option.label" trigger="hover" effect="light"
                     :show-after="200" placement="top">
@@ -92,5 +92,8 @@ onMounted(async () => {
     width: auto;
     max-width: 290px;
   }
+}
+.dialog-footer {
+  text-align: center;
 }
 </style>

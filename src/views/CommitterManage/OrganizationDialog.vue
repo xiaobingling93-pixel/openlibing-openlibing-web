@@ -96,4 +96,7 @@ onMounted(() => {
 .dialog-form {
   padding: 0 20px;
 }
+.dialog-footer {
+  text-align: center;
+}
 </style>
