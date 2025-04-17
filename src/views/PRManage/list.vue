@@ -39,16 +39,16 @@
           </el-form-item>
         </el-form>
       </div>
-      <el-dropdown placement="bottom" @command="handleCommand">
-        <el-button> 操作 </el-button>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="multRepo">多仓联调</el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
       <div class="refresh-btn">
         <el-button type="primary" :icon="Refresh" @click="searchPr" circle></el-button>
+        <el-dropdown style="margin-left: 10px;" placement="bottom-end" @command="handleCommand">
+          <el-button :icon="More"></el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="multRepo">多仓联调</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
     </div>
     <div class="result-table">
@@ -201,6 +201,7 @@ import {
   Refresh,
   CircleCheck,
   PieChart,
+  More,
 } from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
