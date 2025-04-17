@@ -26,7 +26,6 @@ import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus'
 import PrivacyPolicy from './PrivacyPolicy.vue';
 import { checkPrivacyPolicy } from '@/api/api.ts';
-// const showDialog = ref(false)
 const checked = ref(false)
 const showDialog = defineModel()
 const router = useRouter();

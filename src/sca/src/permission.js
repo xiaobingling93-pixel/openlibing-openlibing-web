@@ -32,8 +32,6 @@ async function getCurrentUserInfor() {
     store.commit('user/SET_CSRF_TOKEN', csrf)
   }
 
-  // await systemConfigAPI.getCsrfToken()
-
   // 获取链接上是否带有参数authentication的值
   if (util.getUrlFieldValue('authentication')) {
     const authentication = util.getUrlFieldValue('authentication')

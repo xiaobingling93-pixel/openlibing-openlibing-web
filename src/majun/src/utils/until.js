@@ -41,10 +41,10 @@ export function mergeTableRowMethod(data, property) {
     let temp = {}
     data = data.map((k, index) => {
       const propertyName = k[p]
-      if (Object.keys(temp).length !== 0 && temp['colValue'] === propertyName) {
+      if (Object.keys(temp).length !== 0 && temp.colValue === propertyName) {
         // 判断下一行和上一行的值是否一致
-        temp['count']++
-        data[temp['index']][p + '-expand'].rowspan++
+        temp.count++;
+        data[temp.index][p + '-expand'].rowspan++;
         k[p + '-expand'] = {
           rowspan: 0,
           colspan: 0
@@ -67,10 +67,10 @@ export function mergeTableRowMethod(data, property) {
 }
 
 export const offsetDomTop = element => {
-  var offest = {
+  let offest = {
     top: 0
   }
-  var _position
+  let _position
 
   // 递归获取 offset, 可以考虑使用 getBoundingClientRect
   function getOffset(node, init) {
@@ -78,7 +78,7 @@ export const offsetDomTop = element => {
     if (node.nodeType !== 1) {
       return
     }
-    _position = window.getComputedStyle(node)['position']
+    _position = window.getComputedStyle(node).position;
 
     // position=static: 继续递归父节点
     if (typeof init === 'undefined' && _position === 'static') {

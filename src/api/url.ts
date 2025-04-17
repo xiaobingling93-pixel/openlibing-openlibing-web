@@ -176,6 +176,9 @@ export const ADD_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/add';
 export const EDIT_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/edit';
 export const DELETE_PULL_COMMENT = CICD + '/project/{projectId}/pr/comments/delete';
 export const UPLOAD_COMMENT_IMAGE = CICD + '/project/{projectId}/pr/comments/upload/images';
+export const GET_REPO_ALL_LABEL = CICD + '/project/{projectId}/labels/all';
+export const UPDATE_PR_LABEL = CICD + '/project/{projectId}/pr/pulls/{number}/labels';
+export const MULTI_REPO_BUILD = CICD + '/cross-region/multi-repo-build';
 
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
 export const HELPCENTER_ADD_FILE = FRAME_WORK + '/manage/wiki/add/file';
