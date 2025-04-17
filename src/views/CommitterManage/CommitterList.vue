@@ -16,7 +16,7 @@
       <el-table-column label="账号名" prop="userName" show-overflow-tooltip />
       <el-table-column label="唯一标识" prop="useEmail" show-overflow-tooltip />
       <el-table-column label="真实姓名" prop="name" show-overflow-tooltip />
-      <el-table-column label="任命CMC" prop="operator" show-overflow-tooltip />
+      <el-table-column label="任命人" prop="operator" show-overflow-tooltip />
       <el-table-column label="任命时间" prop="operation_time" show-overflow-tooltip />
       <el-table-column label="工作语言" prop="language" show-overflow-tooltip />
       <el-table-column label="角色" prop="role" show-overflow-tooltip />
@@ -121,13 +121,13 @@ function queryCommitterList() {
 }
 
 function addCommitter() {
-  committerVisible.value = true
   committerData.value = {}
+  committerVisible.value = true
 }
 
 function editCommitter(committer) {
-  committerVisible.value = true
   committerData.value = committer
+  committerVisible.value = true
 }
 
 function deleteCommitterNotice(committer) {

@@ -6,17 +6,15 @@
         <el-input v-model="formData.fieldName" placeholder="请输入责任田名称"></el-input>
       </el-form-item>
       <el-form-item label="代码库类型" prop="platform">
-        <el-select size="default" v-model="formData.platform" :disabled="!!fieldRowData?.fieldId" >
+        <el-select size="default" v-model="formData.platform" :disabled="!!fieldRowData?.fieldId" @change="queryRepoList">
           <el-option value="gitcode" label="gitcode"></el-option>
           <el-option value="gitee" label="gitee"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="代码库" prop="repoIdList">
         <el-select size="default" v-model="formData.repoIdList" multiple
-                   filterable remote reserve-keyword placeholder="请选择代码仓"
-                   collapse-tags collapse-tags-tooltip :max-collapse-tags="2"
-                   no-data-text="暂无代码仓数据"
-                   :remote-method="queryRepoList">
+                   filterable placeholder="请选择代码仓" no-data-text="暂无代码仓数据"
+                   collapse-tags collapse-tags-tooltip :max-collapse-tags="2">
           <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoId" :label="getFieldLabel(item)"/>
         </el-select>
       </el-form-item>
@@ -78,8 +76,6 @@ function queryRepoList(value) {
     repoName: value,
     platform: formData.value.platform,
     cmcId: departmentData.value.cmcId,
-    pageSize: 50,
-    pageNum: 1
   }
   queryCmcAllRepo(
     {

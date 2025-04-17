@@ -1,6 +1,6 @@
 <template>
   <el-dialog v-if="visible" v-model="visible" :close-on-click-modal="false"
-             title="分配Committer" width="600px" @close="closeDialog(false)">
+             title="分配Committer" width="800px" @close="closeDialog(false)">
     <el-transfer v-model="checkedList" :data="committers" class="field-transfer"
                  filterable filter-placeholder="请输入用户名信息">
       <template #default="{ option }">
@@ -79,12 +79,18 @@ function closeDialog(refresh) {
   emits('close', refresh)
 }
 
-onMounted(() => {
-  queryCommitterAll()
+onMounted(async () => {
+  await queryCommitterAll()
   checkedList.value = fieldRowData.value?.committers?.map(committer => committer.committerId) || []
 })
 </script>
 
 <style scoped lang="less">
-
+.field-transfer {
+  text-align: center;
+  :deep(.el-transfer-panel) {
+    width: auto;
+    max-width: 290px;
+  }
+}
 </style>

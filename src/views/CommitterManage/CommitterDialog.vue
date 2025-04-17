@@ -25,10 +25,8 @@
         </el-form-item>
         <el-form-item label="责任田" prop="fieldIdList">
           <el-select size="default" v-model="formData.fieldIdList" multiple
-                     filterable remote reserve-keyword placeholder="请选择责任田"
-                     collapse-tags collapse-tags-tooltip :max-collapse-tags="2"
-                     no-data-text="暂无责任田数据"
-                     :remote-method="queryFieldList">
+                     filterable placeholder="请选择责任田" no-data-text="暂无责任田数据"
+                     collapse-tags collapse-tags-tooltip :max-collapse-tags="2">
             <el-option v-for="item in fieldList" :key="item.field_id" :value="item.field_id" :label="item.field_name"/>
           </el-select>
         </el-form-item>
@@ -48,7 +46,7 @@
 
 <script setup>
 
-import { computed, onMounted, ref, toRefs } from 'vue';
+import { computed, nextTick, onMounted, ref, toRefs } from 'vue';
 import ContactInformation from '@/components/ContactInformation.vue';
 import {
   addCommitter,
@@ -86,7 +84,7 @@ const formData = ref({
   committerId: '',
   cmcId: '',
   userId: '',
-  fieldIdList: ''
+  fieldIdList: []
 })
 const rules = ref( {
   userName: [{ required: true, message: '请输入Committer用户账户名', trigger: 'blur' }],
@@ -153,9 +151,7 @@ function queryFieldList(value) {
   fieldList.value = []
   const param = {
     cmcId: props.departmentData.cmcId,
-    fieldName: value,
-    pageNum: 1,
-    pageSize: 50
+    fieldName: value
   }
   queryFieldCommitter(
     {
@@ -168,13 +164,15 @@ function queryFieldList(value) {
   })
 }
 
-onMounted(() => {
-  formData.value = {
-    ...formData.value,
-    ...committerData.value,
-    fieldIdList: committerData.value?.fieldInfoList?.map(item => item.fieldId)
-  }
-  queryFieldList('')
+onMounted(async () => {
+  await queryFieldList('')
+  await nextTick(() => {
+    formData.value = {
+      ...formData.value,
+      ...committerData.value,
+      fieldIdList: committerData.value?.fieldInfoList?.map(item => item.fieldId)
+    }
+  })
 })
 </script>
 

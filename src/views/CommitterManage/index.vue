@@ -4,11 +4,10 @@
       <div class="left-select">
         <div class="dis-flex">
           <label>产品部门:</label>
-          <el-cascader ref="cascader" v-model="departmentKey" :options="departmentList"
+          <el-cascader ref="cascader" class="cmc-cascader" v-model="departmentKey" :options="departmentList"
                        :props="cascaderProps" style="width: 350px;"
                        placeholder="请选择产品部门" popper-class="disable-parent"
-                       @change="changeDepartment" @clear="clearDepartment" clearable filterable>
-          </el-cascader>
+                       @change="changeDepartment" @clear="clearDepartment" clearable filterable />
         </div>
         <div class="ml-20 dis-flex">
           <label>CMC名称:</label>
@@ -17,7 +16,7 @@
                            @select="selectCmcData"
                            @clear="clearDepartment"
                            placeholder="请选择CMC组织" style="width: 250px"
-                           clearable></el-autocomplete>
+                           clearable />
         </div>
       </div>
       <div class="right-btn">
@@ -224,6 +223,7 @@ onMounted(async () => {
   background-color: #ffffff;
   height: 100%;
   .top-btn {
+    height: 40px;
     display: flex;
     align-items: center;
     .left-select {
@@ -231,6 +231,15 @@ onMounted(async () => {
       align-items: center;
       label {
         width: 80px;
+      }
+      :deep(.cmc-cascader) {
+        .el-input__suffix {
+          .icon-arrow-down {
+            &:before {
+              content: "\e6df" !important;
+            }
+          }
+        }
       }
     }
     .right-btn {
