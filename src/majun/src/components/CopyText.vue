@@ -28,7 +28,7 @@ export default {
   },
   methods: {
     copy () {
-      var domUrl = document.createElement('input')
+      let domUrl = document.createElement('input')
       domUrl.value = this.text
       domUrl.id = 'creatDom'
       document.body.appendChild(domUrl)

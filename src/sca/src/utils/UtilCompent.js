@@ -9,7 +9,7 @@ import {
 
 const Utils = {
   isEmptyValue: function(value) { // 判断数据是否为空值
-    var type
+    let type
     if (value === null || value === undefined) { // 等同于 value === undefined || value === null
       return true
     }
@@ -34,13 +34,13 @@ const Utils = {
   },
   formatDate: function(now, type) {
     now = new Date(now)
-    var year = now.getFullYear()
-    var month = now.getMonth() + 1
-    var date = now.getDate()
+    let year = now.getFullYear()
+    let month = now.getMonth() + 1
+    let date = now.getDate()
 
-    var hour = now.getHours()
-    var minute = now.getMinutes()
-    var second = now.getSeconds()
+    let hour = now.getHours()
+    let minute = now.getMinutes()
+    let second = now.getSeconds()
     if (month < 10) {
       month = '0' + month
     }

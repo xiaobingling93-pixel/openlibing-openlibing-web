@@ -1,0 +1,268 @@
+<template>
+  <div class="committer-container">
+    <div class="top-btn">
+      <div class="left-select">
+        <div class="dis-flex">
+          <label>产品部门:</label>
+          <el-cascader ref="cascader" class="cmc-cascader" v-model="departmentKey" :options="departmentList"
+                       :props="cascaderProps" style="width: 350px;"
+                       placeholder="请选择产品部门" popper-class="disable-parent"
+                       @change="changeDepartment" @clear="clearDepartment" clearable filterable />
+        </div>
+        <div class="ml-20 dis-flex">
+          <label>CMC名称:</label>
+          <el-autocomplete v-model="cmcName"
+                           :fetch-suggestions="querySearch"
+                           @select="selectCmcData"
+                           @clear="clearDepartment"
+                           placeholder="请选择CMC组织" style="width: 250px"
+                           clearable />
+        </div>
+      </div>
+      <div class="right-btn">
+        <el-button v-if="canHandle('cmc:init') && !departmentData?.cmcId && initPermission()"
+                   v-uem-record="{ operationModule: '初始化CMC' }"
+                   type="primary" @click="editDepartment('init')">初始化CMC</el-button>
+        <el-button v-else-if="canHandle('cmc:edit') && departmentData?.cmcId && editPermission('editor')"
+                   v-uem-record="{ operationModule: '编辑CMC' }"
+                   type="primary" @click="editDepartment('edit')">编辑CMC</el-button>
+      </div>
+    </div>
+    <div class="list-content">
+      <el-tabs v-model="activeName" type="card">
+        <el-tab-pane label="Committer管理" name="committer">
+          <committer-list v-if="activeName === 'committer'" :department-data="departmentData"
+                          :edit-permission="editPermission('committer')" />
+        </el-tab-pane>
+        <el-tab-pane label="责任田管理" name="responsibility">
+          <responsibility-field-list v-if="activeName === 'responsibility'" :department-data="departmentData"
+                                     :edit-permission="editPermission('committer')"/>
+        </el-tab-pane>
+      </el-tabs>
+    </div>
+    <organization-dialog v-if="dialogVisible" :visible="dialogVisible" :department-data="departmentData"
+                         :dialog-type="dialogType" @close="closeCmc"/>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, ref, watch } from 'vue';
+import CommitterList from '@/views/CommitterManage/CommitterList.vue';
+import OrganizationDialog from '@/views/CommitterManage/OrganizationDialog.vue';
+import { getCmcByName, getCmcPermission, getDepartment } from '@/api/api';
+import ResponsibilityFieldList from '@/views/CommitterManage/ResponsibilityFieldList.vue';
+import { ElMessage } from 'element-plus';
+
+const cmcName = ref('')
+const departmentKey = ref([])
+const departmentData = ref()
+const departmentList = ref([])
+const dialogVisible = ref(false)
+const dialogType = ref('init')
+const roleList = ref([])
+const activeName = ref('committer')
+const cascaderProps = ref(
+  {
+    label: 'departmentName',
+    value: 'key',
+    checkStrictly: true
+  }
+)
+const cascader = ref()
+
+const permissionRoles = computed(() => {
+  return roleList.value.filter(item => {
+    if (item.role === 'admin') {
+      return item
+    }
+    if (departmentData.value.level === 'project' &&
+      (item.projectId === departmentData.value.departmentId || item.productId === departmentData.value.productId)) {
+      return item
+    }
+    if (departmentData.value.level === 'product' && item.productId === departmentData.value.departmentId){
+      return item
+    }
+  })
+})
+
+function editDepartment(type) {
+  if (!departmentData.value?.departmentId) {
+    ElMessage.warning('请先选择产品部门')
+    return
+  }
+  dialogType.value = type
+  dialogVisible.value = true
+}
+
+function initPermission() {
+  const permissionList = ['admin', 'product_manage']
+  if (departmentData.value?.level === 'project') {
+    permissionList.push('product_cmc')
+  }
+  const hasInit = permissionRoles.value?.find(item => permissionList.includes(item.role))
+  return !!hasInit
+}
+
+function editPermission(type) {
+  const permissionList = ['admin', 'product_manage', 'product_cmc']
+  if(type === 'committer') {
+    permissionList.push('project_cmc')
+  }
+  const hasEdit = permissionRoles.value?.find(item => permissionList.includes(item.role))
+  return !!hasEdit
+}
+
+
+async function getCommitterRolePermission() {
+  await getCmcPermission().then(res => {
+    const { code, data, msg } = res
+    roleList.value = code === 200 ? data : []
+  })
+}
+
+async function querySearch(value, cb) {
+  try {
+    const param = {
+      name: name || '',
+      pageNum: 1,
+      pageSize: 50,
+    };
+    const res = await getCmcByName({
+      params: { ...param },
+    })
+    const resultList = res?.data?.list || []
+    resultList.forEach(item => {
+      item.value = item.cmcName
+    })
+    cb(resultList || [])
+  } catch (error) {
+    cb([])
+  }
+}
+
+function selectCmcData(value) {
+  departmentData.value = value
+  const key = `${value.level}${value.departmentId}`
+  const tree = [{
+    key: 'root',
+    children: [...departmentList.value]
+  }]
+  const result = findDepartmentKey(tree, key, [])
+  if(result) {
+    result.shift()
+    departmentKey.value = result
+  }
+}
+
+function findDepartmentKey(tree, key, path) {
+  for (let i = 0; i < tree.length; i++ ) {
+    let tempPath = [...path]
+    tempPath.push(tree[i].key)
+    if (tree[i].key === key) {
+      return tempPath
+    }
+    if (tree[i].children) {
+      const result = findDepartmentKey(tree[i].children, key, tempPath)
+      if (result) {
+        return result
+      }
+    }
+  }
+}
+
+async function queryDepartment() {
+  await getDepartment().then(res => {
+    const { code, data, msg } = res
+    departmentList.value = res.code === 200 ? data : []
+  })
+}
+
+function changeDepartment() {
+  const checkNodes = cascader.value.getCheckedNodes()?.[0]
+  if(!checkNodes) {
+    return
+  }
+  departmentData.value = checkNodes.data
+  cmcName.value = checkNodes.data.cmcName
+}
+
+function clearDepartment() {
+  departmentData.value = {}
+  cmcName.value = ''
+  departmentKey.value = []
+}
+
+async function closeCmc(refresh) {
+  dialogVisible.value = false
+  if (!refresh) {
+    return
+  }
+  await queryDepartment()
+  changeDepartment()
+}
+
+onMounted(async () => {
+  await getCommitterRolePermission()
+  await queryDepartment()
+})
+</script>
+
+<style scoped lang="less">
+.ml-20 {
+  margin-left: 20px;
+}
+.ml-10 {
+  margin-left: 10px;
+}
+.dis-flex {
+  display: flex;
+  align-items: center;
+}
+.committer-container {
+  padding: 20px;
+  background-color: #ffffff;
+  height: 100%;
+  .top-btn {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    .left-select {
+      display: flex;
+      align-items: center;
+      label {
+        width: 80px;
+      }
+      :deep(.cmc-cascader) {
+        .el-input__suffix {
+          .icon-arrow-down {
+            &:before {
+              content: "\e6df" !important;
+            }
+          }
+        }
+      }
+    }
+    .right-btn {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+    }
+  }
+  .list-content {
+    margin-top: 20px;
+  }
+}
+</style>
+<style lang="less">
+.disable-parent {
+  .el-cascader-panel {
+    .el-scrollbar {
+      &:first-child {
+        .el-radio {
+          display: none !important;
+        }
+      }
+    }
+  }
+}
+</style>

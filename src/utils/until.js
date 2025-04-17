@@ -1,5 +1,5 @@
 import xss, { parseAttr } from 'xss';
-import router from '../router'
+import router from '../router';
 import { ElMessage } from 'element-plus';
 import {
   CVE_NVD_BASE_URL,
@@ -13,7 +13,6 @@ import {
   REPO_URL,
 } from '@/assets/js/config.json';
 
-
 const whiteLinks = [
   CVE_NVD_BASE_URL,
   GITEE_BASE_URL,
@@ -24,33 +23,32 @@ const whiteLinks = [
   MAJUN_TEST_URL,
   MAJUN_PRO_URL,
   REPO_URL,
-]
-
+];
 
 function sortDataHelper(data, current, length, property, value) {
   for (let j = current + 1; j < length; j++) {
     if (data[j][property] === value) {
-      [data[current + 1], data[j]] = [data[j], data[current + 1]]
-      current++
+      [data[current + 1], data[j]] = [data[j], data[current + 1]];
+      current++;
     }
   }
 
-  return current
+  return current;
 }
 
 function sorts(data, property) {
-  let length = data.length
+  let length = data.length;
 
   for (let i = 0; i < length - 1; i++) {
-    let currentValue = data[i][property]
-    let nextValue = data[i + 1][property]
+    let currentValue = data[i][property];
+    let nextValue = data[i + 1][property];
 
     if (currentValue !== nextValue) {
-      i = sortDataHelper(data, i, length, property, currentValue)
+      i = sortDataHelper(data, i, length, property, currentValue);
     }
   }
 
-  return data
+  return data;
 }
 
 /**
@@ -61,93 +59,90 @@ function sorts(data, property) {
  */
 export function mergeTableRowMethod(data, property) {
   if (!property || property.length === 0) {
-    return data
+    return data;
   }
-  data = sorts(data, property[0])
+  data = sorts(data, property[0]);
 
   property.forEach(p => {
-    let temp = {}
+    let temp = {};
     data = data.map((k, index) => {
-      const propertyName = k[p]
+      const propertyName = k[p];
       if (Object.keys(temp).length !== 0 && temp.colValue === propertyName) {
         // 判断下一行和上一行的值是否一致
-        temp.count++
-        data[temp.index][p + '-expand'].rowspan++
+        temp.count++;
+        data[temp.index][p + '-expand'].rowspan++;
         k[p + '-expand'] = {
           rowspan: 0,
-          colspan: 0
-        }
+          colspan: 0,
+        };
       } else {
         temp = {
           count: 1,
           index: index,
-          colValue: propertyName
-        } // 记录相同行的次数，第一次出现的下标和合并行的值。
+          colValue: propertyName,
+        }; // 记录相同行的次数，第一次出现的下标和合并行的值。
         k[p + '-expand'] = {
           rowspan: 1,
-          colspan: 1
-        }
+          colspan: 1,
+        };
       }
-      return k
-    })
-  })
-  return data
+      return k;
+    });
+  });
+  return data;
 }
 
 export const offsetDomTop = element => {
   const offest = {
-    top: 0
-  }
-  let _position
+    top: 0,
+  };
+  let _position;
 
   // 递归获取 offset, 可以考虑使用 getBoundingClientRect
   function getOffset(node, init) {
     // 非Element 终止递归
     if (node.nodeType !== 1) {
-      return
+      return;
     }
-    _position = window.getComputedStyle(node).position
+    _position = window.getComputedStyle(node).position;
 
     // position=static: 继续递归父节点
     if (typeof init === 'undefined' && _position === 'static') {
-      getOffset(node.parentNode)
-      return
+      getOffset(node.parentNode);
+      return;
     }
-    offest.top = node.offsetTop + offest.top - node.scrollTop
+    offest.top = node.offsetTop + offest.top - node.scrollTop;
     // position = fixed: 获取值后退出递归
     if (_position === 'fixed') {
-      return
+      return;
     }
-    getOffset(node.parentNode)
+    getOffset(node.parentNode);
   }
 
-  getOffset(element, true)
-  return offest
-}
+  getOffset(element, true);
+  return offest;
+};
 export const scrolltoToc = position => {
   // scrollTop:设置或获取位于对象最顶端和窗口中可见内容的最顶端之间的距离
-  let currTop =
-    document.documentElement.scrollTop ||
-    window.pageYOffset ||
-    document.body.scrollTop
-  currTop += 50
+  let currTop = document.documentElement.scrollTop || window.pageYOffset || document.body.scrollTop;
+  currTop += 50;
   let timeId = setInterval(() => {
-    currTop += 10
+    currTop += 10;
     // 网页被卷去的高： document.body.scrollTop;
-    document.body.scollTop = currTop
+    document.body.scollTop = currTop;
     // document.documentElement.scrollTop(获取或设置滚动条位置)
-    document.documentElement.scrollTop = currTop
+    document.documentElement.scrollTop = currTop;
     if (currTop >= position) {
-      clearInterval(timeId)
+      clearInterval(timeId);
     }
-  }, 10)
-}
+  }, 10);
+};
 
 // 埋点配置函数
 export function furionSetConfig(config) {
-  try{
+  try {
     window.__fr.setConfig(config);
-  }catch(e){}
+  } catch (e) {}
 }
 
 // 外部链接跳转提示
@@ -155,57 +150,56 @@ export function goToNotice(url) {
   const resultUrl = router.resolve({
     path: '/jumpIntermediate',
     query: {
-      url: encodeURIComponent(url)
-    }
-  })
+      url: encodeURIComponent(url),
+    },
+  });
   if (!isExternalLink(url)) {
-    safeOpen(resultUrl.href)
+    safeOpen(resultUrl.href);
   } else {
-    const windowUrl = new URL(url)
-    router.push(windowUrl.pathname + windowUrl.search)
+    const windowUrl = new URL(url);
+    router.push(windowUrl.pathname + windowUrl.search);
   }
 }
 
-
 export function isExternalLink(href) {
-  const safeUrl = []
+  const safeUrl = [];
   const currentPath = window.location.origin;
   const absoluteUrl = new URL(href, window.location);
-  return safeUrl.includes(absoluteUrl.origin) || absoluteUrl.origin === currentPath
+  return safeUrl.includes(absoluteUrl.origin) || absoluteUrl.origin === currentPath;
 }
 
 export function safeOpen(url, targer) {
-  const newWin = window.open(url, (targer || '_blank'))
+  const newWin = window.open(url, targer || '_blank');
   newWin.opener = null;
 }
 
 export function safeOpenValidate(url) {
   if (url.includes('@')) {
-    ElMessage.error("无效链接：链接中不能包含 @ 符号！")
-    return
+    ElMessage.error('无效链接：链接中不能包含 @ 符号！');
+    return;
   }
   const flag = whiteLinks.some(link => url.trim().startsWith(link));
-  if(flag) {
+  if (flag) {
     safeOpen(url, '_self');
   } else {
-    ElMessage.error("此链接非白名单网站，禁止跳转！")
+    ElMessage.error('此链接非白名单网站，禁止跳转！');
   }
 }
 
 export function validateSafeUrl(url) {
   let result = {
     validate: true,
-    message: ''
-  }
+    message: '',
+  };
   const flag = whiteLinks.some(link => url.trim().startsWith(link));
   if (url.includes('@')) {
-    result.message = '无效链接：链接中不能包含 @ 符号！'
-    result.validate = false
-  } else if(!flag) {
-    result.message = '无效链接：此链接非白名单网站！'
-    result.validate = false
+    result.message = '无效链接：链接中不能包含 @ 符号！';
+    result.validate = false;
+  } else if (!flag) {
+    result.message = '无效链接：此链接非白名单网站！';
+    result.validate = false;
   }
-  return result
+  return result;
 }
 
 const whiteList = {
@@ -239,13 +233,13 @@ const whiteList = {
   th: ['class', 'bgcolor', 'align'],
   td: ['class', 'bgcolor', 'align'],
   pre: ['class'],
-  code: ['class']
+  code: ['class'],
 };
 
 delete whiteList.a;
 delete whiteList.video;
 
-Object.keys(whiteList).forEach(key => whiteList[key] = whiteList[key].filter(i => i !== 'style'));
+Object.keys(whiteList).forEach(key => (whiteList[key] = whiteList[key].filter(i => i !== 'style')));
 
 export const whiteListObj = whiteList;
 
@@ -257,7 +251,8 @@ const xssObj = new xss.FilterXSS({
     if (!isWhiteAttr) return '';
 
     if (tag === 'img' && name === 'src') {
-      const canPass = value.startsWith('data:image/') || value.startsWith(window.location.origin + '/');
+      const canPass =
+        value.startsWith('data:image/') || value.startsWith(window.location.origin + '/');
 
       return canPass ? `${name}="${value}"` : '';
     }
@@ -266,16 +261,17 @@ const xssObj = new xss.FilterXSS({
   },
   onTag: (tag, html) => {
     if (tag === 'a') {
-      let href = ''
+      let href = '';
       parseAttr(html, (name, value) => {
         if (name === 'href') {
-          href = value
+          href = value;
         }
       });
-      return href
+      return href;
     }
+    return html;
   },
-})
+});
 
 export function xssFilter(htmlStr) {
   return xssObj.process(htmlStr);
@@ -286,16 +282,17 @@ export function handleContent(html) {
 }
 
 const CSV_RULE = {
-  'pattern': /^[^\s=＝+＋\-－&＆\\＼@＠"＂](.+)?$/,
-  'message': '禁止以=+-&@\\"等符号以及空格开头',
-  'trigger': 'blur'
-}
+  pattern: /^[^\s=＝+＋\-－&＆\\＼@＠"＂](.+)?$/,
+  message: '禁止以=+-&@\\"等符号以及空格开头',
+  trigger: 'blur',
+};
 
-export { CSV_RULE }
+export { CSV_RULE };
 
-export function getSecurityRandom(){
-  const crypto = window.crypto || window.webkitCrypto || window.mozCrypto || window.oCrypto || window.msCrypto;
-  return crypto.getRandomValues(new Uint32Array(1))[0]/(0xFFFFFFFF + 1);
+export function getSecurityRandom() {
+  const crypto =
+    window.crypto || window.webkitCrypto || window.mozCrypto || window.oCrypto || window.msCrypto;
+  return crypto.getRandomValues(new Uint32Array(1))[0] / (0xffffffff + 1);
 }
 
 // 返回值："Number"、"String"、"Boolean"、"Array"、"Object"、"Function"、"Null"、"Undefined"等
@@ -303,14 +300,14 @@ export function getParamType(param) {
   return Object.prototype.toString.call(param).slice(8, -1);
 }
 
-export function exportFile (file, fileName) {
-  const url = window.URL.createObjectURL(new Blob([file]))
-  const aLink = document.createElement('a')
-  aLink.style.display = 'none'
-  aLink.href = url
-  aLink.setAttribute('download', fileName)
-  document.body.appendChild(aLink)
-  aLink.click()
-  document.body.removeChild(aLink)
-  window.URL.revokeObjectURL(url)
+export function exportFile(file, fileName) {
+  const url = window.URL.createObjectURL(new Blob([file]));
+  const aLink = document.createElement('a');
+  aLink.style.display = 'none';
+  aLink.href = url;
+  aLink.setAttribute('download', fileName);
+  document.body.appendChild(aLink);
+  aLink.click();
+  document.body.removeChild(aLink);
+  window.URL.revokeObjectURL(url);
 }
