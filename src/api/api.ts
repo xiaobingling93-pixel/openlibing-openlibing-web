@@ -2,7 +2,6 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
-import { ANALYSE_PR_DETAIL } from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
@@ -203,4 +202,22 @@ export const getPublishReviewConfigUserList: RequestFunc = (a, s) => apiClient.p
 export const triggerPublishVirusScan: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_PUBLISH_VIRUS_SCAN, a, s);
 export const triggerReleaseDecision: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_RELEASE_DECISION, a, s);
 export const reTriggerReleasePipeline: RequestFunc = (a, s) => apiClient.post(urls.RE_TRIGGER_RELEASE_PIPELINE, a, s);
+export const addCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD_CMC, a, s);
+export const updateCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE_CMC, a, s);
+export const addCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD, a, s);
+export const updateCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE, a, s);
+export const deleteCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_DELETE, a, s);
+export const queryCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_QUERY, a, s);
+export const getCmcByName: RequestFunc = (a, s) => apiClient.get(urls.COMMITTER_QUERY_CMC, a, s);
+export const getDepartment: RequestFunc = (a, s) => apiClient.get(urls.GET_DEPARTMENT, a, s);
+export const getCmcPermission: RequestFunc = (a, s) => apiClient.get(urls.COMMITTER_QUERY_PERMISSION, a, s);
+export const queryCommitterInfo: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_QUERY_COMMITTER_USER_INFO, a, s);
+export const addField: RequestFunc = (a, s) => apiClient.post(urls.ADD_FIELD, a, s);
+export const queryField: RequestFunc = (a, s) => apiClient.post(urls.QUERY_FIELD, a, s);
+export const updateField: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_FIELD, a, s);
+export const deleteField: RequestFunc = (a, s) => apiClient.post(urls.DELETE_FIELD, a, s);
+export const fieldAssociateCommitter: RequestFunc = (a, s) => apiClient.post(urls.ASSOCIATE_COMMITTER, a, s);
+export const queryCmcAllCommitter: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CMC_ALL_COMMITTER, a, s);
+export const queryCmcAllRepo: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CMC_ALL_REPO, a, s);
+export const queryFieldCommitter: RequestFunc = (a, s) => apiClient.post(urls.QUERY_FIELD_COMMITTER, a, s);
 
