@@ -108,7 +108,7 @@ export default {
 
       editor.$textElem.attr('contenteditable', !this.ableEdit) // true 开启编辑功能
 
-      var dom = document.getElementById(editor.textElemId)
+      let dom = document.getElementById(editor.textElemId)
       if (this.height) {
         dom.parentElement.style.height = this.height + 'px'
       } else {

@@ -180,7 +180,7 @@ export default {
       }
     },
     filterOptions() {
-      return this.options.filter(item => (item.label + '').indexOf(this.searchInfo) !== -1)
+      return this.options.filter(item => String(item.label).indexOf(this.searchInfo) !== -1);
     },
     setEmpty() {
       this.count = 1
