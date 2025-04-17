@@ -1,0 +1,196 @@
+<template>
+  <el-dialog v-model="visible" :title="dialogTitle" :close-on-click-modal="false"
+             width="600" @close="closeDialog(false)">
+    <div class="dialog-form">
+      <ContactInformation v-if="!committerData?.committerId" :user-form="userForm" @getFormInfor="getFormInline"/>
+      <el-form ref="form" :model="formData" class="mt-10" label-width="auto" :rules="rules">
+        <el-form-item label="账号名" prop="userName">
+          <el-input v-model="formData.userName" disabled></el-input>
+        </el-form-item>
+        <el-form-item label="唯一标识" prop="userEmail">
+          <el-input v-model="formData.useEmail" disabled></el-input>
+        </el-form-item>
+        <el-form-item label="真实姓名" prop="name">
+          <el-input v-model="formData.name" placeholder="请输入真实姓名"></el-input>
+        </el-form-item>
+        <el-form-item label="工作语言" prop="language">
+          <el-input v-model="formData.language" placeholder="请输入工作语言"></el-input>
+        </el-form-item>
+        <el-form-item label="角色" prop="role">
+          <el-select v-model="formData.role" placeholder="请选择角色">
+            <el-option v-if="departmentData.level === 'project'" value="项目CMC主任" label="项目CMC主任"></el-option>
+            <el-option v-else value="产品CMC主任" label="产品CMC主任"></el-option>
+            <el-option value="普通committer" label="普通committer"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="责任田" prop="fieldIdList">
+          <el-select size="default" v-model="formData.fieldIdList" multiple
+                     filterable placeholder="请选择责任田" no-data-text="暂无责任田数据"
+                     collapse-tags collapse-tags-tooltip :max-collapse-tags="2">
+            <el-option v-for="item in fieldList" :key="item.field_id" :value="item.field_id" :label="item.field_name"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="描述" prop="remark">
+          <el-input v-model="formData.description" placeholder="请输入描述内容"></el-input>
+        </el-form-item>
+      </el-form>
+    </div>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button type="primary" @click="confirm">确定</el-button>
+        <el-button @click="closeDialog(false)">关闭</el-button>
+      </div>
+    </template>
+  </el-dialog>
+</template>
+
+<script setup>
+
+import { computed, nextTick, onMounted, ref, toRefs } from 'vue';
+import ContactInformation from '@/components/ContactInformation.vue';
+import {
+  addCommitter,
+  queryCommitterInfo,
+  queryFieldCommitter,
+  updateCommitter,
+} from '@/api/api';
+import { ElMessage } from 'element-plus';
+
+const emits = defineEmits(['close']);
+const props = defineProps({
+  visible: {
+    type: Boolean,
+    default: false
+  },
+  committerData: {
+    type: Object
+  },
+  departmentData: {
+    type: Object
+  },
+})
+
+const { visible, committerData } = toRefs(props)
+const dialogTitle = computed(() => {
+  return committerData.value?.committerId ? '修改Committer' : '新增Committer'
+})
+const formData = ref({
+  userName: '',
+  useEmail: '',
+  name: '',
+  language: '',
+  role: '普通committer',
+  description: '',
+  committerId: '',
+  cmcId: '',
+  userId: '',
+  fieldIdList: []
+})
+const rules = ref( {
+  userName: [{ required: true, message: '请输入Committer用户账户名', trigger: 'blur' }],
+  useEmail: [{ required: true, message: '请输入Committer用户标识', trigger: 'blur' }],
+  language: [{ required: true, message: '请输入Committer工作语言', trigger: 'change' }],
+  role: [{ required: true, message: '请选择Committer角色', trigger: 'change' }]
+});
+const fieldList = ref([])
+const userForm = ref({
+  userEmail: '',
+  accountLogin: '',
+  accountPlatform: 'email',
+})
+const form = ref()
+
+function getFormInline(value) {
+  userForm.value = value;
+  getUsersAll()
+}
+async function getUsersAll() {
+  const { userEmail, accountLogin, accountPlatform } = userForm.value;
+  const { code, data } = await queryCommitterInfo({
+    data: {
+      userEmail,
+      accountLogin,
+      accountPlatform,
+    },
+  });
+  if (code === 200) {
+    formData.value.userName = data.userName
+    formData.value.useEmail = data.useEmail
+    formData.value.name = data.name
+    formData.value.userId = data.userId
+  }
+}
+
+async function confirm() {
+  await form.value.validate()
+  const param = {
+    ...formData.value,
+    cmcId: props.departmentData.cmcId,
+    departmentId: props.departmentData.departmentId,
+    departmentName: props.departmentData.departmentName,
+    level: props.departmentData.level,
+  }
+  const api = committerData.value?.committerId ? updateCommitter : addCommitter
+  const message = committerData.value?.committerId ? '修改Committer信息成功' : '新增Committer成功'
+  api({
+    data: { ...param }
+  }).then(res => {
+    const { code, data, msg } = res
+    if (code === 200) {
+      ElMessage.success(message)
+      closeDialog(true)
+    }
+  })
+}
+
+function closeDialog(refresh) {
+  emits('close', refresh)
+}
+
+function queryFieldList(value) {
+  fieldList.value = []
+  const param = {
+    cmcId: props.departmentData.cmcId,
+    fieldName: value
+  }
+  queryFieldCommitter(
+    {
+      params: { ...param }
+    }
+  ).then(res => {
+    if (res.code === 200) {
+      fieldList.value = res?.data?.list || []
+    }
+  })
+}
+
+onMounted(async () => {
+  await queryFieldList('')
+  await nextTick(() => {
+    formData.value = {
+      ...formData.value,
+      ...committerData.value,
+      fieldIdList: committerData.value?.fieldInfoList?.map(item => item.fieldId)
+    }
+  })
+})
+</script>
+
+<style scoped lang="less">
+.mt-10 {
+  margin-top: 10px;
+}
+.dialog-form {
+  padding: 0 20px;
+  :deep(.contact-container) {
+    .input {
+      &.el-form-item {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+.el-dialog__footer {
+  text-align: center;
+}
+</style>

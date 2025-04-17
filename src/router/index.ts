@@ -46,6 +46,7 @@ const PublishReview = () => import('@/views/publish/publishReview/index.vue');
 const PublishReviewDetailLayout = () => import('@/views/publish/publishReview/detail/index.vue');
 const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/reviewDetail.vue');
 const PublishReviewHistory = () => import('@/views/publish/publishReview/detail/executionHistory.vue');
+const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -158,6 +159,14 @@ const router = createRouter({
                                     component: Repos,
                                     meta: {
                                         title: '代码仓管理',
+                                    },
+                                },
+                                {
+                                    path: 'committerManage',
+                                    name: 'committerManage',
+                                    component: CommitterManage,
+                                    meta: {
+                                        title: 'Committer管理',
                                     },
                                 },
                                 {

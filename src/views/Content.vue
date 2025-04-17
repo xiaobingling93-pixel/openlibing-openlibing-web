@@ -25,7 +25,6 @@ async function init() {
         if ((sign && sign === 'false') || (update && update === 'false')) {
             return
         }
-
         const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true });
         const passed = res.data;
 
@@ -40,8 +39,9 @@ async function init() {
 
                   localStorage.removeItem('openlibing_route_entry_cache');
                 } else {
+                  app.initTagList()
                   const lastRoute = localStorage.getItem('openlibing_route_last_name')
-                  const routeLast = lastRoute ? app?.tagList?.value?.find(item => item.name === lastRoute) : ''
+                  const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
                   await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
                 }
             }
@@ -70,8 +70,9 @@ async function init() {
                 }
             } catch (e) {
                 console.log(e);
+                app.initTagList()
                 const lastRoute = localStorage.getItem('openlibing_route_last_name')
-                const routeLast = lastRoute ? app?.tagList?.value?.find(item => item.name === lastRoute) : ''
+                const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
                 await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
             } finally {
                 app.user = data;
@@ -108,7 +109,6 @@ let versionTimer;
 async function checkVersion() {
   const version = await getAppVersion({ url: `${VERSION}?_=${new Date().valueOf()}` }, { enabledErrorMsg: false });
   const closeCb = () => {
-    app.setTagList([])
     window.location.reload();
   };
 
