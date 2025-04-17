@@ -21,7 +21,7 @@
       <template #empty>
         <Empty />
       </template>
-
+      <el-table-column v-if="multiple" type="selection" width="55" />
       <el-table-column
         v-for="column in columns"
         :key="column.prop"
@@ -37,6 +37,7 @@
           <div
             v-if="column.fnName && (row[column.prop] || row[column.prop] === 0)"
             class="link"
+            v-uem-record="{ operationModule: column.operationModule || '' }"
             @click="handleCellClick(column, row)"
           >
             <div v-if="column.prop === 'lastExecution'">
@@ -71,7 +72,7 @@
           <div v-else-if="column.icons && column.icons.length">
             <template v-for="(icon, iconIndex) in column.icons">
               <el-tooltip
-                v-if="icon.type==='icon'"
+                v-if="icon.type==='icon' && (!icon.auth || canHandle(icon.auth))"
                 :key="iconIndex"
                 effect="dark"
                 :content="icon.label"
@@ -115,14 +116,16 @@ const props = defineProps([
   'dataList',
   'columns',
   'pagination',
-  'hidePagination'
+  'hidePagination',
+  'multiple',
 ]);
 
 const {
   dataList,
   columns,
   pagination,
-  hidePagination
+  hidePagination,
+  multiple,
 } = toRefs(props);
 
 const emit = defineEmits([
