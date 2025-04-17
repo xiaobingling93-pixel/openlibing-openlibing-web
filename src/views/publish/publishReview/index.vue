@@ -5,60 +5,98 @@
         <div class="tree-main">
           <div class="tree-header flex-center">
             <span class="header-name">发布模版分组</span>
-            <span
-              class="header-icon"
-              @click="handleShowTree"
-            >
-              <i class="icon-nav-collapse"></i>
-            </span>
+            <div class="header-icons flex-center">
+              <el-tooltip
+                v-if="canHandle('platform_release_config')"
+                class="box-item"
+                effect="dark"
+                content="分组管理"
+                placement="top"
+              >
+                <span
+                  class="header-icon"
+                  @click="openDialog"
+                >
+                  <i class="icon-local-variable"></i>
+                </span>
+              </el-tooltip>
+              <span
+                class="header-icon"
+                @click="handleShowTree"
+              >
+                <i class="icon-nav-collapse"></i>
+              </span>
+            </div>
           </div>
           <div class="tree-content">
             <publishGroupTree
-              :currentReview="currentReview"
+              :currentGroup="currentGroup"
               :treeData="treeData"
-              @choseReview="choseReview"
+              @handleCheckedGroup="handleCheckedGroup"
             ></publishGroupTree>
           </div>
         </div>
       </div>
       <div class="right-content">
         <div class="right-top flex-center">
-          <div
-            :style="{ visibility: showTree ? 'hidden' : 'visible' }"
-            class="icons flex-center"
-            @click="handleShowTree"
-          >
-            <i class="icon-list-view"></i>
-            <i class="icon-nav-expand"></i>
-            <div class="label flex-center">
-              <i class="icon-file-close"></i>
-              <div class="txt" :title="currentReview.name">
-                {{ currentReview.groupName }}
+          <div class="flex-center">
+            <div
+              :style="{ display: showTree ? 'none' : 'flex' }"
+              class="icons flex-center"
+              @click="handleShowTree"
+            >
+              <i class="icon-list-view"></i>
+              <i class="icon-nav-expand"></i>
+              <div class="label flex-center">
+                <i class="icon-file-close"></i>
+                <div class="txt" :title="currentGroup.name">
+                  {{ currentGroup.groupName }}
+                </div>
               </div>
             </div>
+            <div class="input">
+              <label>发布模版名称:</label>
+              <el-input
+                v-model="templateName"
+                style="width: 300px"
+                class="ml-10"
+                :prefix-icon="Search"
+                @change="search"
+                placeholder="请输入发布模版名称"
+                clearable
+              >
+              </el-input>
+            </div>
           </div>
-          <div class="input">
-            <label>发布模版名称:</label>
-            <el-input
-              v-model="templateName"
-              style="width: 300px"
-              class="ml-10"
-              :prefix-icon="Search"
-              @change="search"
-              placeholder="请输入发布模版名称"
-              clearable
+          <div class="flex-center">
+            <el-button
+              v-if="canHandle('platform_release_config')"
+              type="primary"
+              v-uem-record="{ operationModule: '新建发布模板' }"
+              @click="addPublishConfig"
             >
-            </el-input>
+              新建发布模板
+            </el-button>
+            <el-button
+              v-if="canHandle('platform_release_config')"
+              type=""
+              v-uem-record="{ operationModule: '批量删除发布模板' }"
+              @click="deleteTableData(null)"
+            >
+              批量删除
+            </el-button>
           </div>
         </div>
         <div class="right-table">
-          <publishTable 
+          <publishTable
+            :multiple="true"
             :data-list="tableData"
             :columns="columns"
             :pagination="pagination"
             @handleCellClick="handleCellClick"
             @currentPageChange="currentPageChange"
             @sizeChange="sizeChange"
+            @selectionChange="selectionChange"
           />
         </div>
       </div>
@@ -69,7 +107,8 @@
     v-model="showDialog"
     destroy-on-close
     append-to-body
-    width="700px"
+    :width="dialogType === 'groupManagement' ? '600px' : '700px'"
+    :close-on-click-modal="false"
   >
     <div v-if="dialogType === 'add'">
       <addReview
@@ -81,9 +120,21 @@
     <div v-if="dialogType === 'config'">
       <configReview
         :currentReview="dialogInfo"
+        :currentGroup="currentGroup"
         @refresh="refresh"
         @cancel="closeDialog"
       />
+    </div>
+    <div v-if="dialogType === 'groupManagement'">
+      <publishGroupTree
+        :treeData="treeConfigData"
+        :manageable="true"
+        :currentGroup="currentTreeData"
+        :hasEditing="hasEditing"
+        @handleCheckedGroup="changeCurrentTreeData"
+        @treeDataChange="configTreeDataChange"
+        @refresh="refreshTreeData"
+      ></publishGroupTree>
     </div>
   </el-dialog>
 </template>
@@ -96,18 +147,26 @@ import publishGroupTree from './components/publishGroupTree.vue';
 import publishTable from './components/publishTable.vue';
 import addReview from './addReview.vue';
 import configReview from './configReview.vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import {
   Search
 } from '@element-plus/icons-vue';
 import {
   getPublishReviewTreeData,
-  getPublishReviewTableData
+  getPublishReviewTableData,
+  sortPublishTreeNode,
+  deleteConfigTemplate,
 } from '@/api/api';
 
 const app = useAppStore();
 const router = useRouter();
 const showTree = ref(true);
-const currentReview = ref({
+const currentGroup = ref({
+  id: '',
+  groupName: '全部分组',
+  child: [],
+});
+const currentTreeData = ref({
   id: '',
   groupName: '全部分组',
   child: [],
@@ -119,9 +178,16 @@ const treeData = ref([
     child: [],
   }
 ])
+const treeConfigData = ref([
+  {
+    id: '',
+    groupName: '全部分组',
+    child: [],
+  }
+])
 const columns = ref([
-  { label: '发布模版名称', prop: 'templateName', fnName: 'goDetail' },
-  { label: '最近一次执行', prop: 'lastExecution', fnName: 'goDetail' },
+  { label: '发布模版名称', prop: 'templateName', fnName: 'goDetail', operationModule: '查看发布执行历史' },
+  { label: '最近一次执行', prop: 'lastExecution', fnName: 'goDetail', operationModule: '查看发布评审详情' },
   { label: '最后一次执行时间', prop: 'createTime', type: 'date' },
   {
     label: '操作',
@@ -133,17 +199,29 @@ const columns = ref([
         icon: 'iconfont icon-xinzeng',
         fnName: 'handleAdd',
         type: 'icon',
+        operationModule: '添加发布评审单'
       },
       {
         label: '配置',
         icon: 'iconfont icon-shezhi',
         fnName: 'handleConfig',
+        auth: 'platform_release_config',
         type: 'icon',
+        operationModule: '配置发布模版'
+      },
+      {
+        label: '删除',
+        icon: 'iconfont icon-shanchu',
+        fnName: 'handleDelete',
+        auth: 'platform_release_config',
+        type: 'icon',
+        operationModule: '删除发布模版'
       }
     ]
   }
 ]);
 const tableData = ref([]);
+const selectedTableData = ref([]);
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,
@@ -156,6 +234,7 @@ const showDialog = ref(false);
 const dialogTitle = ref('');
 const dialogType = ref('');
 const dialogInfo = ref({});
+const hasEditing = ref(false);
 
 const handleShowTree = () => {
   showTree.value = !showTree.value
@@ -171,12 +250,30 @@ const getTreeData = () => {
     const { code, data } = res;
     if(code === 200) {
       treeData.value[0].child = data || [];
+      treeConfigData.value = getTreeConfigData(JSON.parse(JSON.stringify(treeData.value)));
     }
   });
 };
-const choseReview = (data) => {
-  currentReview.value = data;
+
+const getTreeConfigData = (tree) => {
+  tree.forEach(node => {
+    node.tmpGroupName = node.groupName;
+    node.canEdit = false;
+    node.expand = node.child && node.child.length;
+    if (node.child && node.child.length > 0) {
+      getTreeConfigData(node.child);
+    }
+  });
+  return tree;
+};
+
+const handleCheckedGroup = (data) => {
+  currentGroup.value = data;
   search();
+};
+
+const changeCurrentTreeData = (data) => {
+  currentTreeData.value = data;
 };
 
 const search = () => {
@@ -194,6 +291,10 @@ const sizeChange = (val) => {
   search();
 };
 
+const selectionChange = (val) => {
+  selectedTableData.value = val;
+};
+
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
   getPublishReviewTableData(
@@ -204,7 +305,7 @@ const getTableData = () => {
       data: {
         pageNum,
         pageSize,
-        groupId: currentReview.value.id,
+        groupId: currentGroup.value.id,
         templateName: templateName.value
       }
     },
@@ -255,10 +356,13 @@ const functionsMap = {
     showDialog.value = true;
   },
   handleConfig: (prop, row) => {
-    dialogTitle.value = '配置发布评审单';
+    dialogTitle.value = '配置发布模板';
     dialogType.value = 'config';
     dialogInfo.value = row || {};
     showDialog.value = true;
+  },
+  handleDelete: (prop, row) => {
+    deleteTableData(row);
   },
 };
 
@@ -267,6 +371,57 @@ const handleCellClick = (fnName, { prop, data }) => {
   if (typeof func === 'function') {
     func(prop, data);
   }
+};
+
+const addPublishConfig = () => {
+  dialogTitle.value = '新建发布模板';
+  dialogType.value = 'config';
+  dialogInfo.value = {};
+  showDialog.value = true;
+};
+
+const deleteTableData = (data) => {
+  if(!data && !selectedTableData.value.length) {
+    ElMessage({
+      type: 'warning',
+      message: '请选择数据',
+    });
+    return;
+  }
+  ElMessageBox.confirm(
+    '是否确定删除？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  )
+    .then(() => {
+      const ids = data ? [data.id] : selectedTableData.value.map(item => item.id);
+      deleteConfigTemplate(
+        {
+          params: {
+            projectId: app.projectInfo?.projectId,
+          },
+          data: ids
+        }
+      ).then(res => {
+        if(res.code === 200) {
+          ElMessage({
+            type: 'success',
+            message: '删除成功',
+          });
+          search();
+        }
+      })
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      })
+    })
 };
 
 const refresh = () => {
@@ -278,6 +433,111 @@ const closeDialog = () => {
   showDialog.value = false;
 };
 
+const openDialog = () => {
+  dialogTitle.value = '发布模板分组管理';
+  dialogType.value = 'groupManagement';
+  showDialog.value = true;
+};
+
+const configTreeDataChange = (operation, node, data, addNode) => {
+  const res = modifyTreeData(treeConfigData.value, operation, node, data, addNode);
+  treeConfigData.value = res;
+  hasEditing.value = data.canEdit || (addNode && addNode.canEdit);
+  if(operation === 'move') {
+    sortPublishTreeData(null);
+  }
+};
+
+const modifyTreeData = (tree, operation, node, data, addNode) => {
+  for (let i = 0; i < tree.length; i++) {
+    let tmp = tree[i];
+    if (tmp.id === node.id) {
+      if(operation === 'add') {
+        tmp = handleAddNode(tmp, addNode);
+        currentTreeData.value = addNode;
+      } else if(operation === 'cancel') {
+        if(!data.tmpGroupName && node.id.includes('tmp')) {
+          tree.splice(i, 1);
+          return;
+        }
+      } else if(operation === 'move') {
+        if(data.moveType === 'up') {
+          if(i > 0) {
+            tree.splice(i, 1);
+            tree.splice(i - 1, 0, tmp);
+          }
+        } else {
+          if(i < tree.length - 1) {
+            tree.splice(i, 1);
+            tree.splice(i + 1, 0, tmp);
+          }
+        }
+        return;
+      }
+      tmp = {
+        ...tmp,
+        ...data,
+      };
+      tree.splice(i, 1, tmp);
+    }
+    if (tmp.child && tmp.child.length > 0) {
+      modifyTreeData(tmp.child, operation, node, data, addNode);
+    }
+  }
+  return tree;  
+};
+
+const handleAddNode = (node, addNode) => {
+  if(!node.child) {
+    node.child = [];
+  }
+  node.child.unshift(addNode);
+  return node;
+};
+
+const sortPublishTreeData = (id) => {
+  const data = formatTreeDataSort(treeConfigData.value, id);
+  sortPublishTreeNode(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: data[0].child
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      getTreeData();
+    }
+  })
+};
+
+const formatTreeDataSort = (tree, id) => {
+  const len = tree ? tree.length : null;
+   tree.forEach((node, index) => {
+    node.sortOrder = len - index;
+    node.groupName = node.tmpGroupName;
+    if(typeof(node.id) === 'string' && node.id.includes('tmp')) {
+      node.id = id;
+    }
+    delete node.tmpGroupName;
+    delete node.canEdit;
+    // delete node.expand;
+    delete node.type;
+    if (node.child && node.child.length > 0) {
+      formatTreeDataSort(node.child, id);
+    }
+  });
+  return tree;
+};
+
+const refreshTreeData = (type, id) => {
+  hasEditing.value = false;
+  if(type !== 'update') {
+    sortPublishTreeData(id);
+  } else {
+    getTreeData();
+  }
+};
 
 watch(
   () => app.projectInfo,
@@ -370,6 +630,7 @@ watch(
       .icons {
         padding: 0 8px;
         border-radius: 4px;
+        margin-right: 20px;
         &:hover {
           background-color: #ebebeb;
           cursor: pointer;
