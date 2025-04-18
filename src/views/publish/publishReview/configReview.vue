@@ -9,6 +9,9 @@
       class="demo-ruleForm"
       status-icon
     >
+      <el-form-item label="模板名称" prop="templateName">
+        <el-input v-model="formInfo.templateName" placeholder="请输入" />
+      </el-form-item>
       <el-form-item label="仓库" prop="repoIdSet">
         <el-select
           v-model="formInfo.repoIdSet"
@@ -64,7 +67,7 @@
         <div class="buttons">
           <el-button
             type="primary"
-            v-uem-record="{ operationModule: '配置发布模版' }"
+            v-uem-record="{ operationModule: currentReview.id ? '配置发布模版' : '新建发布模板'}"
             @click="saveInfo"
           >
             确定
@@ -81,19 +84,21 @@
 <script setup lang="ts">
 import { ref, toRefs, reactive, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
-const props = defineProps(['currentReview']);
-const { currentReview } = toRefs(props);
+const props = defineProps(['currentReview', 'currentGroup']);
+const { currentReview, currentGroup } = toRefs(props);
 const emit = defineEmits(['refresh', 'cancel']);
 import {
-  configPublishReview,
+  updateConfigTemplate,
   getPublishReviewConfigRepoList,
-  getPublishReviewConfigUserList
+  getPublishReviewConfigUserList,
+  addConfigTemplate,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 const app = useAppStore();
 
 const formInfo = ref({
+  id: '',
   decisionUserName: '',
   decisionUserId: '',
   repoIdSet: [],
@@ -102,9 +107,13 @@ const formInfo = ref({
   obsEndpoint: '',
   obsBucketName: '',
   pipelineId: '',
+  templateName: ''
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
+  templateName: [
+    { required: true, message: '请输入', trigger: 'blur' }
+  ],
   repoIdSet: [
     { required: true, message: '请选择', trigger: 'change' }
   ],
@@ -194,56 +203,96 @@ const saveInfo = () => {
   }
   configReviewFormRef.value.validate((valid) => {
     if (valid) {
-      const { id } = currentReview.value;
-      const {
-        decisionUserId,
-        decisionUserName,
-        repoIdSet,
-        qualityInfo,
-        softwareDownloadType,
-        obsEndpoint,
-        obsBucketName,
-        pipelineId
-      } = formInfo.value;
-      let data = {};
-      if(qualityInfo && qualityInfo.includes('virusScan')) {
-        data = {
-          haveVirusScan: 1,
-          softwareDownloadType,
-          obsEndpoint,
-          obsBucketName
-        };
+      if(currentReview.value.id) {
+        handleUpdateConfig();
       } else {
-        data = {
-          haveVirusScan: 0
-        };
+        handleAddConfig();
       }
-      configPublishReview(
-        {
-          params: {
-            projectId: app.projectInfo?.projectId,
-          },
-          data: {
-            id,
-            decisionUserId,
-            decisionUserName,
-            repoIdSet,
-            haveReview: 1,
-            pipelineId,
-            ...data
-          }
-        },
-      ).then(res => {
-        if(res.code === 200) {
-          ElMessage({
-            type: 'success',
-            message: '配置成功',
-          });
-          emit('refresh');
-        }
-      })
     }
   })
+};
+
+const handleUpdateConfig = () => {
+  const data = getParams();
+  updateConfigTemplate(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        ...data,
+        id: currentReview.value.id
+      }
+    },
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '配置成功',
+      });
+      emit('refresh');
+    }
+  })
+};
+
+const handleAddConfig = () => {
+  const data = getParams();
+  addConfigTemplate(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        ...data,
+        groupId: currentGroup.value.id
+      }
+    },
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '配置成功',
+      });
+      emit('refresh');
+    }
+  })
+};
+
+const getParams = () => {
+  let data = {};
+  const {
+    templateName,
+    decisionUserId,
+    decisionUserName,
+    repoIdSet,
+    qualityInfo,
+    softwareDownloadType,
+    obsEndpoint,
+    obsBucketName,
+    pipelineId
+  } = formInfo.value;
+  if(qualityInfo && qualityInfo.includes('virusScan')) {
+    data = {
+      haveVirusScan: 1,
+      softwareDownloadType,
+      obsEndpoint,
+      obsBucketName
+    };
+  } else {
+    data = {
+      haveVirusScan: 0
+    };
+  }
+
+  return {
+    templateName,
+    decisionUserId,
+    decisionUserName,
+    repoIdSet,
+    haveReview: 1,
+    pipelineId,
+    ...data
+  };
 };
 
 onMounted(() => {

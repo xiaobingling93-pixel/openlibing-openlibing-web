@@ -96,7 +96,7 @@ export default class ApiClient {
           })
           .catch(error => {
             const code = error?.response?.status || error?.code || 500;
-            const msg = error?.msg || errorCodeMap[code] || error?.response?.statusText || '系统错误';
+            const msg = error?.msg || errorCodeMap[code] || error?.response?.statusText || error?.message || '系统错误';
 
             if (code === 401 && !disableToken) {
               ApiClient.logout();

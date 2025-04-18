@@ -1,14 +1,6 @@
 <template>
   <div class="container-integration-efficiency">
     <div class="search-wrap">
-      <!-- <el-input
-        v-model="searchPipelineNameValue"
-        style="width: 240px"
-        placeholder="请输入流水线名称"
-        :suffix-icon="Search"
-        clearable
-        @change="searchTable"
-      /> -->
       <div class="m-date-picker">
         <el-date-picker
           v-model="searchDateValue"
@@ -93,7 +85,6 @@ import { getPipelineRunSummaryAxios } from '@/api/api.ts';
 import { useAppStore } from '@/stores/app';
 
 const app = useAppStore();
-// const searchPipelineNameValue = ref('');
 const searchDateValue = ref([dayjs().format('YYYY-MM-DD'), dayjs().format('YYYY-MM-DD')]);
 const shortcuts = [
   {
@@ -204,7 +195,6 @@ const getPipelineRunSummary = () => {
   getPipelineRunSummaryAxios(
     {
       data: {
-        // pipelineName: searchPipelineNameValue.value,
         pageNumber: pagination.value.pageNum,
         pageSize: pagination.value.pageSize,
         startTime: searchDateValue.value ? searchDateValue.value[0] : '',

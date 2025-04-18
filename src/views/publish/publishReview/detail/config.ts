@@ -34,6 +34,21 @@ const publishWarehouseColumns = ref([
   { label: 'URL', prop: 'url', fnName: 'goPath' },
 ]);
 
+// 状态配置-病毒扫描
+const virusScanStatusConfig = ref({
+  0: 'can_execute', //待执行
+  1: 'executing', //执行中
+  2: 'execute_success', //执行成功
+  3: 'execute_failed' //执行失败
+})
+
+// 状态配置-发布软件包
+const reviewStatusConfig = ref({
+  0: 'can_execute', //评审中
+  1: 'executing', //发布中
+  2: 'execute_success', //发布失败
+  3: 'execute_failed' //发布成功
+})
 
 
 export {
@@ -42,4 +57,6 @@ export {
   virusScanDialogColumns,
   publishWarehouseColumns,
   virusScanResultColors,
+  virusScanStatusConfig,
+  reviewStatusConfig,
 }

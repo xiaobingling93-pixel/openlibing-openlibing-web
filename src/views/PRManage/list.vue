@@ -41,6 +41,14 @@
       </div>
       <div class="refresh-btn">
         <el-button type="primary" :icon="Refresh" @click="searchPr" circle></el-button>
+        <el-dropdown style="margin-left: 10px;" placement="bottom-end" @command="handleCommand">
+          <el-button :icon="More"></el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="multRepo">多仓联调</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
     </div>
     <div class="result-table">
@@ -178,6 +186,7 @@
         </template>
       </el-pagination>
     </div>
+    <multRepoDrawer v-model="showMultRepoDrawer" ref="multRepoDrawerRef" />
   </div>
 </template>
 
@@ -192,6 +201,7 @@ import {
   Refresh,
   CircleCheck,
   PieChart,
+  More,
 } from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
@@ -204,6 +214,7 @@ import {
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import { ElMessageBox } from 'element-plus';
+import multRepoDrawer from './multRepoDrawer.vue';
 
 const app = useAppStore();
 const router = useRouter();
@@ -453,6 +464,14 @@ async function queryAllData() {
 }
 
 
+const showMultRepoDrawer = ref(false)
+
+function handleCommand(command){
+  if(command === 'multRepo') {
+    showMultRepoDrawer.value = true
+  }
+}
+
 </script>
 
 <style scoped lang="less">
@@ -504,12 +523,13 @@ async function queryAllData() {
     }
     .committer-tag {
       display: flex;
-      width: 20%;
+      width: 30%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       justify-content: flex-end;
       cursor: pointer;
+      position: relative;
       .tag {
         display: flex;
         align-items: center;
@@ -518,7 +538,7 @@ async function queryAllData() {
         height: 25px;
         border-radius: 50%;
         color: white;
-        margin-left: 10px;
+        margin-right: 7px;
       }
       .success {
         &:after {
@@ -527,7 +547,7 @@ async function queryAllData() {
           font-family: "iconfont",serif;
           position: absolute;
           font-size: 14px;
-          margin-top: 20px;
+          margin-top: 14px;
           margin-left: 20px;
         }
       }
