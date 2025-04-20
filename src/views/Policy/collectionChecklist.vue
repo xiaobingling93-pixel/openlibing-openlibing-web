@@ -1,0 +1,54 @@
+<template>
+  <div class="collectionChecklist-container">
+    <h1>
+      <img src="@/assets/images/next.png" alt="" />
+      <span> 个人信息收集清单</span>
+      <img src="@/assets/images/pre.png" alt="" />
+    </h1>
+    <el-divider></el-divider>
+    <div class="content" v-html="compiledMarkdown"></div>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import MarkdownIt from 'markdown-it';
+import markdownContent from '@/assets/md/collectionChecklist.md?raw';
+
+const compiledMarkdown = ref('');
+
+const md = new MarkdownIt();
+compiledMarkdown.value = md.render(markdownContent);
+</script>
+<style lang="less" scoped>
+.collectionChecklist-container {
+  width: 100%;
+  margin: 0 auto;
+  color: #000;
+  font-size: 14px;
+  line-height: 24px;
+
+  h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    line-height: 24px;
+    margin: 28px 0 42px 0;
+
+    img {
+      margin: 0 10px;
+    }
+  }
+
+  .content {
+    margin-top: 32px;
+    padding-bottom: 20px;
+    line-height: 28px;
+
+    /deep/h2 {
+      margin: 20px 0;
+    }
+  }
+}
+</style>
