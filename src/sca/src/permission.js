@@ -41,7 +41,7 @@ async function getCurrentUserInfor() {
       const url = new URL(window.location.href);
       url.search = '';
       window.location.href = url.origin + url.pathname + url.hash;
-    } 
+    }
     store.dispatch('user/setAuthToken', authentication)
   }
 
