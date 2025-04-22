@@ -1,4 +1,3 @@
-// import 'element-plus/dist/index.css';
 import './assets/main.css';
 import '@/assets/reset.scss';
 import '@/utils/jqueryMiddle';

@@ -108,7 +108,7 @@ export function trendLine(
   }
   TrendOptions.color = color ? color : ColorList
   TrendOptions.legend.data =
-    (ySeries.length >= 2 && ySeries.map(item => item['name'])) || []
+    (ySeries.length >= 2 && ySeries.map(item => item.name)) || []
   TrendOptions.yAxis = yData.map((item, index) => {
     let yItem: any = {
       name: item,
@@ -135,11 +135,15 @@ export function trendLine(
     yItem.axisLabel = isTime
       ? { formatter: '{value}' }
       : { formatter: '{value}min' }
-    yItem.max = yData.length >= 2
-      ? MaxNumber[index]
-      : isTime
-        ? Math.ceil(Math.max(...MaxNumber))
-        : Math.ceil(Math.max(...MaxNumber) / 60)
+    if (yData.length >= 2) {
+      yItem.max = MaxNumber[index];
+    } else {
+      if (isTime) {
+        yItem.max = Math.ceil(Math.max(...MaxNumber));
+      } else {
+        yItem.max = Math.ceil(Math.max(...MaxNumber) / 60);
+      }
+    }
     yItem.interval =
       yData.length >= 2
         ? Math.ceil(MaxNumber[index] / 5)
@@ -175,7 +179,7 @@ export function trendLine(
           ])
         })
       : ''
-    yData.length === 1 ? '' : (kItem['yAxisIndex'] = index)
+    yData.length === 1 ? '' : (kItem.yAxisIndex = index)
     return kItem
   })
   return JSON.parse(JSON.stringify(TrendOptions))
@@ -370,7 +374,7 @@ export function barChart(
           }
         })
       item.stack && (kItem.stack = item.stack)
-      yData.length === 1 ? '' : (kItem['yAxisIndex'] = index)
+      yData.length === 1 ? '' : (kItem.yAxisIndex = index)
       if (isData) {
         kItem.markPoint = {
           data: [],
@@ -766,7 +770,7 @@ export function fullChart(
       }
     }
     item.type === 'bar' && (kItem.barWidth = 20)
-    yData.length === 1 ? '' : (kItem['yAxisIndex'] = index)
+    yData.length === 1 ? '' : (kItem.yAxisIndex = index)
     return kItem
   })
 

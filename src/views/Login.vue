@@ -48,7 +48,6 @@ function changeLogType(type) {
 }
 
 function changeEmail() {
-    // needEmail.value = !needEmail.value;
     bindEmail();
 }
 
@@ -59,7 +58,7 @@ function beginTimer() {
         }
     });
 
-    codeText.value = 60 + '';
+    codeText.value = String(60);
     time = 60;
 
     clearInterval(codeTimer);
@@ -73,7 +72,7 @@ function beginTimer() {
         } else {
             time -= 1;
 
-            codeText.value = time + '';
+            codeText.value = String(time);
         }
     }, 1000);
 }
