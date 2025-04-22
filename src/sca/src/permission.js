@@ -38,13 +38,10 @@ async function getCurrentUserInfor() {
 
     // 去除链接带有的authentication的值避免外泄
     if (window.location.search) {
-      // 解析 URL 对象
       const url = new URL(window.location.href);
-      // 清除所有查询参数
       url.search = '';
-      // 更新 URL
-      window.location.href = url.toString();
-  } 
+      window.location.href = url.origin + url.pathname + url.hash;
+    } 
     store.dispatch('user/setAuthToken', authentication)
   }
 
