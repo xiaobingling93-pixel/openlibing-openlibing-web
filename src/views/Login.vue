@@ -33,10 +33,13 @@ onMounted(() => {
 });
 
 function jump(event: any, url: String) {
-  console.log(event);
   event.preventDefault();
   event.stopPropagation();
   window.open(`${location.origin}/policy?activeName=${url}`);
+}
+
+function cookieSetting() {
+  app.setShowCookiePolicy(true);
 }
 
 async function init() {
