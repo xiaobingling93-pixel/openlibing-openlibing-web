@@ -45,6 +45,7 @@ export const addProject: RequestFunc = (a, s) => apiClient.post(urls.ADD_PROJECT
 export const updateProject: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PROJECT, a, s);
 export const invalidProject: RequestFunc = (a, s) => apiClient.post(urls.INVALID_PROJECT, a, s);
 export const queryRepo: RequestFunc = (a, s) => apiClient.post(urls.QUERY_REPO, a, s);
+export const getRepoLanguageAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_LANGUAGE_SELECT, a, s);
 export const addRepo: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO, a, s);
 export const updateRepo: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_REPO, a, s);
 export const invalidRepo: RequestFunc = (a, s) => apiClient.post(urls.INVALID_REPO, a, s);

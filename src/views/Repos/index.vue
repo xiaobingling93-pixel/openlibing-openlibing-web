@@ -152,7 +152,7 @@ import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
 import repoUserManage from './repoUserManage';
 import Empty from '@/components/Empty.vue';
-import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo } from '@/api/api';
+import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo, getRepoLanguageAxios } from '@/api/api';
 import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
@@ -170,7 +170,7 @@ const purposeList = [
   '运维部署',
   '预研&技术',
 ];
-const languageList = ['C', 'C++', 'GO', 'JAVA', 'Lua', 'Python', '其他'];
+const languageList = ref([]);
 
 const router = useRouter();
 const total = ref(0);
@@ -306,6 +306,12 @@ const openDialog = (type: string, row: any) => {
     ElMessage.error("校验是否UBMC项目失败")
     isUBMC.value = false;
   }
+
+  getRepoLanguageAxios().then(res => {
+    if (res.code === 200) {
+      languageList.value = res.data;
+    }
+  })
 
   operateType.value = type;
   operateTypeRow.value = row;
