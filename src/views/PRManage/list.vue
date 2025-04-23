@@ -41,6 +41,7 @@
       </div>
       <div class="refresh-btn">
         <el-button type="primary" :icon="Refresh" @click="searchPr" circle></el-button>
+        <el-button type="primary" @click="toCommentInstruction">评论指令管理</el-button>
         <el-dropdown style="margin-left: 10px;" placement="bottom-end" @command="handleCommand">
           <el-button :icon="More"></el-button>
           <template #dropdown>
@@ -86,8 +87,9 @@
                   <el-table-column label="状态" prop="state" align="center">
                     <template #default="subScope">
                       <el-icon :class="{'success-icon': subScope.row.state === 'success', 'failed-icon': subScope.row.state !== 'success'}">
-                        <circle-check-filled v-if="subScope.row.state === 'success'" />
-                        <warn-triangle-filled v-else />
+                        <circle-check-filled v-if="subScope.row.state === 'success'" class="success-icon" />
+                        <warning-filled v-else-if="subScope.row.state === 'processing'" class="progress-icon" />
+                        <circle-close-filled v-else class="failed-icon" />
                       </el-icon>
                     </template>
                   </el-table-column>
@@ -176,7 +178,7 @@
         </el-table-column>
       </el-table>
       <el-pagination background style="margin-top: 20px; float: right;" :current-page="pageInfo.page"
-                     :page-size="pageInfo.per_page" :page-sizes="[10, 20, 30, 50]"
+                     :page-size="pageInfo.per_page" :page-sizes="[10, 20]"
                      layout="sizes, prev, next, slot" :total="total" @size-change="handleSizeChange"
                      @current-change="handleCurrentChange">
         <template #default>
@@ -201,7 +203,7 @@ import {
   Refresh,
   CircleCheck,
   PieChart,
-  More,
+  More, CircleCloseFilled, WarningFilled,
 } from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
@@ -358,7 +360,7 @@ function getBuildStatus(row) {
   if(!row?.buildChecks || row?.buildChecks.length === 0) {
     return result
   }
-  let hasFailed = row.buildChecks.find(item => item.state !== 'success')
+  let hasFailed = row.buildChecks.find(item => item.state === 'failed')
   if(!hasFailed){
     result.status = 'success'
     result.text = '成功'
@@ -470,6 +472,10 @@ function handleCommand(command){
   if(command === 'multRepo') {
     showMultRepoDrawer.value = true
   }
+}
+
+function toCommentInstruction() {
+
 }
 
 </script>
@@ -610,6 +616,11 @@ function handleCommand(command){
   }
   .failed-icon {
     color: #f14333;
+    vertical-align: middle;
+    font-size: 16px;
+  }
+  .progress-icon {
+    color: #dc935c;
     vertical-align: middle;
     font-size: 16px;
   }

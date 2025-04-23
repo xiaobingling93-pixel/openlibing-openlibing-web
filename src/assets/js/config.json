@@ -12,5 +12,6 @@
   "ANTI_PRO_URL": "https://anti-poison.osinfra.cn/",
   "MAJUN_TEST_URL": "https://majun-beta.test.osinfra.cn/",
   "MAJUN_PRO_URL": "https://majun.osinfra.cn/",
-  "REPO_URL": "https://repo"
+  "REPO_URL": "https://repo",
+  "OBS_CI": "https://mindie.obs.cn-north-4.myhuaweicloud.com/"
 }
