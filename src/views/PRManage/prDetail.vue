@@ -169,7 +169,7 @@
                     <div class="dis-flex" style="justify-content: center;cursor: pointer" @click="goToNotice(scope.row.url)">
                       <el-icon>
                         <circle-check-filled v-if="scope.row.state === 'success'" class="success-icon" />
-                        <warning-filled v-else-if="scope.row.state === 'warning'" class="warning-icon" />
+                        <warning-filled v-else-if="scope.row.state === 'warn'" class="warning-icon" />
                         <loading v-else-if="scope.row.state === 'processing'" class="progress-icon" />
                         <circle-close-filled v-else class="failed-icon" />
                       </el-icon>
@@ -355,7 +355,7 @@ const collaborationStatus = {
 }
 
 const buildCheckState = {
-  'warning': '告警',
+  'warn': '告警',
   'success': '通过',
   'failed': '不通过',
   'processing': '处理中',

@@ -88,7 +88,7 @@
                       <el-icon :class="{'success-icon': subScope.row.state === 'success', 'failed-icon': subScope.row.state !== 'success'}">
                         <circle-check-filled v-if="subScope.row.state === 'success'" class="success-icon" />
                         <loading v-else-if="subScope.row.state === 'processing'" class="progress-icon" />
-                        <warning-filled v-else-if="subScope.row.state === 'warning'" class="warning-icon" />
+                        <warning-filled v-else-if="subScope.row.state === 'warn'" class="warning-icon" />
                         <circle-close-filled v-else class="failed-icon" />
                       </el-icon>
                     </template>
