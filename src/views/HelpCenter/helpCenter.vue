@@ -473,6 +473,7 @@ import {
   updateHelpCenterParentId,
   uploadHelpCenterImage,
 } from '@/api/api';
+import { initSpecSkip } from '@/utils/until.js';
 
 const toolbars = {
   bold: true, // 粗体
@@ -567,6 +568,8 @@ onMounted(async () => {
   treeData.value.forEach(item => {
     defaultExpanded.value.push(item.id);
   });
+  initSpecSkip(markdown)
+  initSpecSkip(md)
 });
 
 // 搜索
@@ -949,6 +952,11 @@ function getTocs() {
 
 // 图片上传
 async function imgAdd(pos, $file) {
+  const fileSize = $file.size
+  if (fileSize > 1024 * 1024 * 16) {
+    ElMessage.warning('仅支持上传16M以内的图片')
+    return
+  }
   // 第一步.将图片上传到服务器.
   imageConversion.compressAccurately($file, 500).then(file => {
     file = new File([file], $file.name, {

@@ -311,3 +311,17 @@ export function exportFile(file, fileName) {
   document.body.removeChild(aLink);
   window.URL.revokeObjectURL(url);
 }
+
+// 页面跳转特殊监听，针对md内的链接跳转
+export function initSpecSkip(container) {
+  const goLink = (event) => {
+    const link = event.target.closest('a')
+    if (link && container.contains(link)) {
+      event.preventDefault()
+      const href = link.href
+      goToNotice(href)
+    }
+  }
+  container.removeEventListener('click', goLink)
+  container.addEventListener('click', goLink)
+}
