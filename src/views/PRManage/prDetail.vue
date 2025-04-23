@@ -169,7 +169,8 @@
                     <div class="dis-flex" style="justify-content: center;cursor: pointer" @click="goToNotice(scope.row.url)">
                       <el-icon>
                         <circle-check-filled v-if="scope.row.state === 'success'" class="success-icon" />
-                        <warning-filled v-else-if="scope.row.state === 'processing'" class="progress-icon" />
+                        <warning-filled v-else-if="scope.row.state === 'warning'" class="warning-icon" />
+                        <loading v-else-if="scope.row.state === 'processing'" class="progress-icon" />
                         <circle-close-filled v-else class="failed-icon" />
                       </el-icon>
                       <span class="build-status ml-10" :class="scope.row.state">{{ buildCheckState[scope.row.state] }}</span>
@@ -316,7 +317,10 @@ import {
   CircleCheck,
   PieChart,
   CircleCheckFilled,
-  CircleCloseFilled, More, Edit, Search, PriceTag, WarningFilled,
+  CircleCloseFilled,
+  More, Edit, Search,
+  PriceTag, WarningFilled,
+  Loading,
 } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import {
@@ -351,9 +355,10 @@ const collaborationStatus = {
 }
 
 const buildCheckState = {
-  'processing': '告警',
+  'warning': '告警',
   'success': '通过',
-  'failed': '不通过'
+  'failed': '不通过',
+  'processing': '处理中',
 }
 
 const app = useAppStore()
@@ -489,7 +494,7 @@ function getBuildState() {
   if(!detail.value?.buildChecks || detail.value?.buildChecks.length === 0) {
     return result
   }
-  let hasFailed = detail.value.buildChecks.find(item => item.state === 'failed')
+  let hasFailed = detail.value.buildChecks.find(item => item.state === 'failed' || item.state === 'processing')
   if(!hasFailed){
     result.status = 'success'
     result.text = '流水线门禁已通过'
@@ -986,8 +991,13 @@ function updateLabels() {
       vertical-align: middle;
       font-size: 16px;
     }
-    .progress-icon {
+    .warning-icon {
       color: #dc935c;
+      vertical-align: middle;
+      font-size: 16px;
+    }
+    .progress-icon {
+      color: #5e7ce0;
       vertical-align: middle;
       font-size: 16px;
     }
@@ -1087,6 +1097,9 @@ function updateLabels() {
       color: #f14333;
     }
     &.processing {
+      color: #5e7ce0;
+    }
+    &.warning {
       color: #dc935c;
     }
   }
