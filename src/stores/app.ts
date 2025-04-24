@@ -120,6 +120,12 @@ export const useAppStore = defineStore('app', () => {
           }),
         );
     }
+    
+    const showCookiePolicyDrawer = ref(false);
+
+    function setShowCookiePolicy(val: boolean) {
+        showCookiePolicyDrawer.value = val;
+    }
 
     return {
         user,
@@ -131,7 +137,8 @@ export const useAppStore = defineStore('app', () => {
         updateProjectStatus,
         loading,
         tagList,
-
+        showCookiePolicyDrawer,
+        setShowCookiePolicy,
         setAddProjectStatus,
         setProjectInfo,
         initAppToken,

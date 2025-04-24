@@ -25,6 +25,8 @@ export const getUserEmail: RequestFunc = (a, s) => apiClient.get(urls.USER_EMAIL
 export const getEmailCode: RequestFunc = (a, s) => apiClient.post(urls.EMAIL_CODE, a, s);
 export const updateEmail: RequestFunc = (a, s) => apiClient.get(urls.UPDATE_EMAIL, a, s);
 export const unbindEmail: RequestFunc = (a, s) => apiClient.get(urls.UNBIND_EMAIL, a, s);
+export const sendDeleteAccountCodeAxios: RequestFunc = (a, s) => apiClient.post(urls.SEND_DELETE_ACCOUNT_CODE, a, s);
+export const deleteAccountAxios: RequestFunc = (a, s) => apiClient.get(urls.DELETE_ACCOUNT, a, s);
 export const getAccountBindList: RequestFunc = (a, s) => apiClient.get(urls.BIND_ACCOUNT, a, s);
 export const getPrTask: RequestFunc = (a, s) => apiClient.post(urls.PR_TASK, a, s);
 export const sendEmailCode: RequestFunc = (a, s) => apiClient.post(urls.SEND_EMAIL_CODE, a, s);
@@ -139,6 +141,7 @@ export const checkPrivacyPolicy: RequestFunc = (a, s) => apiClient.post(urls.CHE
 export const deleteUserInfo: RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_INFO, a, s);
 export const cancelSigningUserInfo: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_SIGNING_USER_INFO, a, s);
 export const pipelineRetry: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RETRY, a, s);
+export const privacyCookieConsent: RequestFunc = (a, s) => apiClient.post(urls.PRIVACY_COOKIE_CONSENT, a, s);
 export const queryHelpCenterFile: RequestFunc = (a, s) => apiClient.get(urls.HELPCENTER_QUERY_FILE, a, s);
 export const addHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HELPCENTER_ADD_FILE, a, s);
 export const deleteHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HELPCENTER_DELETE_FILE, a, s);

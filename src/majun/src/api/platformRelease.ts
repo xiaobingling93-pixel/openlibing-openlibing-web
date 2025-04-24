@@ -13,7 +13,7 @@ export function getLtsReviewList (data: any): AxiosPromise<any> {
 
 // 新建/修改LTS评审单
 export function addOrModifyLtsReview (data: any, flag: string): AxiosPromise<any> {
-  const url = flag == 'add' ? 'addLtsReview' : 'modifyLtsReview'
+  const url = flag === 'add' ? 'addLtsReview' : 'modifyLtsReview'
   return request({
     url: `${platformRelease}/publish/ltsBaseInfo/${url}`,
     method: 'post',
@@ -280,7 +280,7 @@ export function getMultiArchReviewList (data: any): AxiosPromise<any> {
 
 // update - 新建/修改多架构评审单
 export function addOrModifyMultiArchReview (data: any, flag: string): AxiosPromise<any> {
-  const url = flag == 'add' ? 'addManyFrameworkReviews' : 'updateManyFrameworkReviews'
+  const url = flag === 'add' ? 'addManyFrameworkReviews' : 'updateManyFrameworkReviews'
   return request({
     url: `${platformRelease}/publish/manyframeworkrelease/${url}`,
     method: 'post',

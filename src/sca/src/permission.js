@@ -38,11 +38,9 @@ async function getCurrentUserInfor() {
 
     // 去除链接带有的authentication的值避免外泄
     if (window.location.search) {
-      const oldUrl = window.location.href
-      const new1 = oldUrl.substring(0, oldUrl.indexOf('?'))
-      const new2 = oldUrl.substring(oldUrl.indexOf('#/'))
-      const newUrl = new1 + new2
-      window.location.href = newUrl
+      const url = new URL(window.location.href);
+      url.search = '';
+      window.location.href = url.origin + url.pathname + url.hash;
     }
     store.dispatch('user/setAuthToken', authentication)
   }

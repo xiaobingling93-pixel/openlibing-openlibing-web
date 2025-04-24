@@ -142,9 +142,7 @@ export function getFiles(fileNode: any, targetFiles: FileItem[]): FileItem[] {
 }
 
 export function firstUpperCase(str: string): string {
-  return str.replace(/\b(\w)(\w*)/g, function($0, $1, $2) {
-    return $1.toUpperCase() + $2.toLowerCase();
-  });
+  return str.replace(/\b(\w)(\w*)/g, ($0, $1, $2) => $1.toUpperCase() + $2.toLowerCase());
 }
 
 export function toRaw(target: any): string {
@@ -159,7 +157,7 @@ export function getHost(target: string): string {
   return url ? url[0] : '';
 }
 export function getUrlPrefix(href: string) {
-  var reg = new RegExp(/(\w+):\/\/([^/:]+)(:\d*)?/);
+  let reg = new RegExp(/(\w+):\/\/([^/:]+)(:\d*)?/);
   let matchObj = href.match(reg);
   return matchObj ? matchObj[0] : '';
 }

@@ -13,6 +13,7 @@ import { useAppStore } from '@/stores/app';
 import { ElNotification, ElButton } from 'element-plus'
 import { VERSION } from '@/api/url';
 import { h } from 'vue';
+import CookiePolicy from "@/views/cookiePolicy/cookiePolicy";
 
 const router = useRouter();
 const route = useRoute();
@@ -196,4 +197,5 @@ startVersionTimer();
 
 <template>
     <RouterView v-if="app.initApp" />
+    <CookiePolicy></CookiePolicy>
 </template>
