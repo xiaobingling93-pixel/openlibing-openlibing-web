@@ -6,87 +6,95 @@ const tableData = ref([]);
 const page = ref(initData());
 
 async function getAccountList() {
-    const res = await getUserRole({ params: { pageNum: page.value.page, pageSize: page.value.pageSize } });
+  const res = await getUserRole({
+    params: { pageNum: page.value.page, pageSize: page.value.pageSize },
+  });
 
-    tableData.value = res?.data?.list || [];
-    page.value.total = res?.data?.total;
+  tableData.value = res?.data?.list || [];
+  page.value.total = res?.data?.total || 0;
 }
 
 function initData() {
-    return {
-        page: 1,
-        total: 0,
-        pageSize: 10
-    };
+  return {
+    page: 1,
+    total: 0,
+    pageSize: 10,
+  };
 }
 
-function nextPage() {
-    page.value.page = page.value.page + 1;
-    getAccountList();
+function handleCurrentChange(val) {
+  page.value.page = val;
+  getAccountList();
+}
+
+function handleSizeChange(val) {
+  page.value.pageSize = val;
+  page.value.page = 1;
+  getAccountList();
 }
 
 getAccountList();
 </script>
 
 <template>
-    <div class="personal-info">
-        <el-table stripe border :data="tableData" style="width: 100%">
-            <el-table-column type="index" label="序号" width="80" />
-            <el-table-column prop="roleName" label="角色" />
-            <el-table-column prop="productlineName" label="产线" />
-            <el-table-column prop="productName" label="产品" />
-            <el-table-column prop="projectName" label="项目" />
-            <el-table-column prop="repoName" label="仓库" />
-            <el-table-column prop="createTime" label="创建时间" />
-        </el-table>
-        <div class="p-p">
-            <el-pagination
-                v-model:current-page="page.page"
-                v-model:page-size="page.pageSize"
-                :page-sizes="[10, 20, 30, 40]"
-                size="small"
-                background
-                layout="total, sizes, prev, pager, next, jumper"
-                :total="page.total"
-                @size-change="getAccountList"
-                @current-change="nextPage"
-            />
-        </div>
+  <div class="personal-info">
+    <el-table stripe border :data="tableData" style="width: 100%">
+      <el-table-column type="index" label="序号" width="80" />
+      <el-table-column prop="roleName" label="角色" />
+      <el-table-column prop="productlineName" label="产线" />
+      <el-table-column prop="productName" label="产品" />
+      <el-table-column prop="projectName" label="项目" />
+      <el-table-column prop="repoName" label="仓库" />
+      <el-table-column prop="createTime" label="创建时间" />
+    </el-table>
+    <div class="p-p">
+      <el-pagination
+        v-model:current-page="page.page"
+        v-model:page-size="page.pageSize"
+        :page-sizes="[10, 20, 30, 40]"
+        size="small"
+        background
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="page.total"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
     </div>
+  </div>
 </template>
 
 <style lang="scss" scoped>
 .personal-info {
-    padding: 32px;
+  padding: 32px;
 
-    .p-p {
-        padding: 8px 0;
-        display: flex;
-        flex-direction: row-reverse;
-    }
+  .p-p {
+    padding: 8px 0;
+    display: flex;
+    flex-direction: row-reverse;
+  }
 
-    h4 {
-        margin: 20px 0;
-    }
+  h4 {
+    margin: 20px 0;
+  }
 
-    .account-list {
-        display: flex;
+  .account-list {
+    display: flex;
 
-        & > div {
-            text-align: center;
-            padding: 0 20px;
-            cursor: pointer;
+    & > div {
+      text-align: center;
+      padding: 0 20px;
+      cursor: pointer;
 
-            &:hover {
-                span {
-                    color: #5e7ce0;
-                }
-            }
-
-            img {
-                width: 30px;
-            }
+      &:hover {
+        span {
+          color: #5e7ce0;
         }
+      }
+
+      img {
+        width: 30px;
+      }
     }
+  }
 }
 </style>
