@@ -34,7 +34,9 @@
             <template #default="scope">{{ scope.row.assumePr === '1' ? '是' : '否' }}</template>
           </el-table-column>
           <el-table-column label="用途" prop="purpose"></el-table-column>
-          <el-table-column label="可见性" prop="visibility"></el-table-column>
+          <el-table-column label="可见性" prop="visibility">
+            <template #default="scope">{{ visibilityMap[scope.row.visibility] }}</template>
+          </el-table-column>
           <el-table-column label="语言" prop="repoLanguage"></el-table-column>
           <el-table-column label="创建时间" prop="createTime" width="250"></el-table-column>
           <el-table-column label="创建人" prop="createBy"></el-table-column>
@@ -170,6 +172,12 @@ const purposeList = [
   '运维部署',
   '预研&技术',
 ];
+
+const visibilityMap = {
+  private: '私有',
+  internal_source: '内部开源',
+  public: '外部开源',
+}
 const languageList = ref([]);
 
 const router = useRouter();
