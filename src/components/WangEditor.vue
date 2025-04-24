@@ -7,7 +7,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, watch, defineProps, defineModel, defineExpose } from 'vue'
 import WangEditor from 'wangeditor'
-import { handleContent } from '@/utils/until.js'
+import { handleContent, initSpecSkip } from '@/utils/until.js';
 const content = defineModel()
 const props = defineProps({
   // content: {
@@ -35,6 +35,7 @@ const editor = ref(null)
 const wangEditorInit = () => {
   const editorInstance = new WangEditor(`#${props.id}`)
   editorInstance.config.uploadImgShowBase64 = true
+  editorInstance.config.uploadImgMaxSize = 1024 * 1024 * 16
   editorInstance.config.menus = [
     'head', // 标题
     'bold', // 粗体
@@ -76,6 +77,7 @@ onMounted(() => {
   if (props.disabled) {
     editor.value.disable()
   }
+  initSpecSkip(editor.value)
 })
 
 watch(content, (newValue, oldValue) => {

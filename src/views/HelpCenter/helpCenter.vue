@@ -1,6 +1,6 @@
 <template>
   <div class="documentation cve-container">
-    <div class="wiki-main">
+    <div class="wiki-main" ref="wikiMain">
       <div class="left">
         <div class="navigation">
           <div class="search">
@@ -455,7 +455,7 @@ import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
 import imagePreview from '@/components/ImagePreview.vue';
 import * as imageConversion from 'image-conversion';
-import { offsetDomTop, whiteListObj, xssFilter } from '@/majun/src/utils/until.js';
+import { offsetDomTop, whiteListObj, xssFilter } from '@/utils/until.js';
 import { ArrowRight, MoreFilled, Search } from '@element-plus/icons-vue';
 import { dayjs, ElLoading, ElMessage } from 'element-plus';
 import Empty from '@/sca/src/components/Empty.vue';
@@ -473,6 +473,7 @@ import {
   updateHelpCenterParentId,
   uploadHelpCenterImage,
 } from '@/api/api';
+import { initSpecSkip } from '@/utils/until.js';
 
 const toolbars = {
   bold: true, // 粗体
@@ -557,6 +558,7 @@ let recoverDialogInfo = reactive({ fileIds: [], parentId: '' });
 const deleteDialog = ref(false);
 const deleteDialogInfo = ref([]);
 const recoverTree = ref();
+const wikiMain = ref()
 
 onMounted(async () => {
   await getFileTree();
@@ -567,6 +569,8 @@ onMounted(async () => {
   treeData.value.forEach(item => {
     defaultExpanded.value.push(item.id);
   });
+  initSpecSkip(wikiMain.value)
+  initSpecSkip(md.value)
 });
 
 // 搜索
@@ -780,6 +784,7 @@ function formatNode(data, id) {
   currentReadInfo.value = parentNode.value.length
     ? JSON.parse(JSON.stringify(parentNode.value[parentNode.value.length - 1]))
     : {};
+  currentReadInfo.value.fileContent = xssFilter(currentReadInfo.value.fileContent)
 }
 
 function getParentId(list, id) {
@@ -949,6 +954,11 @@ function getTocs() {
 
 // 图片上传
 async function imgAdd(pos, $file) {
+  const fileSize = $file.size
+  if (fileSize > 1024 * 1024 * 16) {
+    ElMessage.warning('仅支持上传16M以内的图片')
+    return
+  }
   // 第一步.将图片上传到服务器.
   imageConversion.compressAccurately($file, 500).then(file => {
     file = new File([file], $file.name, {
@@ -1015,6 +1025,7 @@ function addTopFile(data) {
 function editFile() {
   currentHandle.value = 'updateFile';
   contentDialogInfo.value = JSON.parse(JSON.stringify(currentReadInfo.value));
+  currentReadInfo.value.fileContent = xssFilter(currentReadInfo.value.fileContent)
   contentDialog.value = true;
 }
 
