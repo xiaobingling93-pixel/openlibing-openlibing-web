@@ -282,7 +282,7 @@ const xssObj = new xss.FilterXSS({
       }
       return `<img src="${src}" alt="" />`
     }
-    return html;
+    return undefined
   },
 });
 
