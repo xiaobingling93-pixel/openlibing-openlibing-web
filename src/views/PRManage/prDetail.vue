@@ -154,24 +154,33 @@
                     <span>{{ scope.row.taskStatus === 'success' ? '成功' : '失败' }}</span>
                   </template>
                 </el-table-column>
-                <el-table-column label="耗时" prop="time" align="center"/>
-                <el-table-column label="未解决问题数" prop="issueCount" align="center"/>
-                <el-table-column label="问题总数" prop="total" align="center"/>
+                <el-table-column label="未解决问题数" prop="issueCount" align="center">
+                  <template #default="scope">
+                    <span>{{ (scope.row.issueCount || scope.row.issueCount === 0) ? scope.row.issueCount : '--' }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="问题总数" prop="total" align="center">
+                  <template #default="scope">
+                    <span>{{ (scope.row.total || scope.row.total === 0) ? scope.row.total : '--' }}</span>
+                  </template>
+                </el-table-column>
                 <el-table-column label="检查结果" align="center">
                   <template #default="scope">
                     <div class="dis-flex" style="justify-content: center;cursor: pointer" @click="goToNotice(scope.row.url)">
                       <el-icon>
                         <circle-check-filled v-if="scope.row.state === 'success'" class="success-icon" />
+                        <warning-filled v-else-if="scope.row.state === 'warn'" class="warning-icon" />
+                        <loading v-else-if="scope.row.state === 'processing'" class="progress-icon" />
                         <circle-close-filled v-else class="failed-icon" />
                       </el-icon>
-                      <span class="build-status ml-10" :class="scope.row.state">{{ scope.row.state === 'success' ? '通过' : '不通过' }}</span>
+                      <span class="build-status ml-10" :class="scope.row.state">{{ buildCheckState[scope.row.state] }}</span>
                     </div>
                   </template>
                 </el-table-column>
               </el-table>
             </template>
           </detail-table>
-          <detail-table class="mt-10">
+          <detail-table class="mt-10" v-if="app.user.haveUniportal">
             <template #header>
               <span class="ml-10">黄蓝协同</span>
             </template>
@@ -308,7 +317,10 @@ import {
   CircleCheck,
   PieChart,
   CircleCheckFilled,
-  CircleCloseFilled, More, Edit, Search, PriceTag,
+  CircleCloseFilled,
+  More, Edit, Search,
+  PriceTag, WarningFilled,
+  Loading,
 } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import {
@@ -328,7 +340,6 @@ import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
-import Label from '@/assets/images/management/label.png'
 
 const stateMap = {
   'open': '开启的',
@@ -341,6 +352,13 @@ const collaborationStatus = {
   'running': '进行中',
   'success': '成功',
   'failure': '失败'
+}
+
+const buildCheckState = {
+  'warn': '告警',
+  'success': '通过',
+  'failed': '不通过',
+  'processing': '处理中',
 }
 
 const app = useAppStore()
@@ -476,7 +494,7 @@ function getBuildState() {
   if(!detail.value?.buildChecks || detail.value?.buildChecks.length === 0) {
     return result
   }
-  let hasFailed = detail.value.buildChecks.find(item => item.state !== 'success')
+  let hasFailed = detail.value.buildChecks.find(item => item.state === 'failed' || item.state === 'processing')
   if(!hasFailed){
     result.status = 'success'
     result.text = '流水线门禁已通过'
@@ -973,8 +991,13 @@ function updateLabels() {
       vertical-align: middle;
       font-size: 16px;
     }
-    .progress-icon {
+    .warning-icon {
       color: #dc935c;
+      vertical-align: middle;
+      font-size: 16px;
+    }
+    .progress-icon {
+      color: #5e7ce0;
       vertical-align: middle;
       font-size: 16px;
     }
@@ -1072,6 +1095,12 @@ function updateLabels() {
     }
     &.failed {
       color: #f14333;
+    }
+    &.processing {
+      color: #5e7ce0;
+    }
+    &.warning {
+      color: #dc935c;
     }
   }
 }
