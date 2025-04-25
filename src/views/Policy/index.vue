@@ -17,9 +17,12 @@
         <template v-if="activeName === 'policyStatement'">
           <privacy-policy />
         </template>
-        <!-- <template v-if="activeName === 'cookieProtocol'">
+        <template v-if="activeName === 'cookieProtocol'">
           <cookie-protocol />
-        </template> -->
+        </template>
+        <template v-if="activeName === 'collectionChecklist'">
+          <collection-checklist />
+        </template>
       </div>
     </div>
   </div>
@@ -28,11 +31,14 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router';
 import PrivacyPolicy from './PrivacyPolicy.vue'
+import cookieProtocol from './cookieProtocol.vue'
+import collectionChecklist from './collectionChecklist.vue'
 const router = useRouter();
 const route = useRoute();
 const tabs = [
   { label: 'userCenter.policyStatement', prop: 'policyStatement' },
-  // { label: 'userCenter.cookieProtocol', prop: 'cookieProtocol' },
+  { label: 'userCenter.cookieProtocol', prop: 'cookieProtocol' },
+  { label: 'userCenter.collectionChecklist', prop: 'collectionChecklist' },
 ]
 const activeName = ref('policyStatement')
 const showTabs = ref(true)

@@ -198,15 +198,6 @@ watch(
 }
 );
 
-// onMounted(() => {
-//   if (project.value.projectId) {
-//     getRepos();
-//     showEmpty.value = false;
-//   } else {
-//     showEmpty.value = true;
-//   }
-// });
-
 const validateUrl = (rule: any, value: any, callback: any) => {
   const result = validateSafeUrl(value)
   if(!value) {

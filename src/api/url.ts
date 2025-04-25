@@ -28,6 +28,8 @@ export const USER_EMAIL = USER + '/query-email-info';
 export const EMAIL_CODE = USER + '/send-update-email-code';
 export const UPDATE_EMAIL = USER + '/modify-email';
 export const UNBIND_EMAIL = USER + '/unbind-email';
+export const SEND_DELETE_ACCOUNT_CODE = USER + '/send-delete-account-code';
+export const DELETE_ACCOUNT = USER + '/delete-account';
 
 export const USER_ROLE = FRAME_WORK + '/user/get-user-role';
 export const OPERATION_ALL = FRAME_WORK + '/logging/find/moudle/operation/{logType}';
@@ -180,6 +182,7 @@ export const GET_REPO_ALL_LABEL = CICD + '/project/{projectId}/labels/all';
 export const UPDATE_PR_LABEL = CICD + '/project/{projectId}/pr/pulls/{number}/labels';
 export const MULTI_REPO_BUILD = CICD + '/cross-region/multi-repo-build';
 
+export const PRIVACY_COOKIE_CONSENT = FRAME_WORK + '/privacy/cookie/consent';
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
 export const HELPCENTER_ADD_FILE = FRAME_WORK + '/manage/wiki/add/file';
 export const HELPCENTER_UPDATE_FILE = FRAME_WORK + '/manage/wiki/update/file';

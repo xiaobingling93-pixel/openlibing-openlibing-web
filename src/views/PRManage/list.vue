@@ -86,8 +86,10 @@
                   <el-table-column label="状态" prop="state" align="center">
                     <template #default="subScope">
                       <el-icon :class="{'success-icon': subScope.row.state === 'success', 'failed-icon': subScope.row.state !== 'success'}">
-                        <circle-check-filled v-if="subScope.row.state === 'success'" />
-                        <warn-triangle-filled v-else />
+                        <circle-check-filled v-if="subScope.row.state === 'success'" class="success-icon" />
+                        <loading v-else-if="subScope.row.state === 'processing'" class="progress-icon" />
+                        <warning-filled v-else-if="subScope.row.state === 'warn'" class="warning-icon" />
+                        <circle-close-filled v-else class="failed-icon" />
                       </el-icon>
                     </template>
                   </el-table-column>
@@ -176,7 +178,7 @@
         </el-table-column>
       </el-table>
       <el-pagination background style="margin-top: 20px; float: right;" :current-page="pageInfo.page"
-                     :page-size="pageInfo.per_page" :page-sizes="[10, 20, 30, 50]"
+                     :page-size="pageInfo.per_page" :page-sizes="[10, 20]"
                      layout="sizes, prev, next, slot" :total="total" @size-change="handleSizeChange"
                      @current-change="handleCurrentChange">
         <template #default>
@@ -186,7 +188,8 @@
         </template>
       </el-pagination>
     </div>
-    <multRepoDrawer v-model="showMultRepoDrawer" ref="multRepoDrawerRef" />
+    <multRepoDrawer v-if="showMultRepoDrawer" v-model="showMultRepoDrawer"
+                    ref="multRepoDrawerRef" :owner-list="ownerList" @close="showMultRepoDrawer = false"/>
   </div>
 </template>
 
@@ -197,11 +200,11 @@ import { useRouter } from 'vue-router';
 import {
   CircleCheckFilled,
   Search,
-  WarnTriangleFilled,
+  Loading,
   Refresh,
   CircleCheck,
   PieChart,
-  More,
+  More, CircleCloseFilled, WarningFilled,
 } from '@element-plus/icons-vue';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
@@ -358,7 +361,7 @@ function getBuildStatus(row) {
   if(!row?.buildChecks || row?.buildChecks.length === 0) {
     return result
   }
-  let hasFailed = row.buildChecks.find(item => item.state !== 'success')
+  let hasFailed = row.buildChecks.find(item => item.state === 'failed' || item.state === 'processing')
   if(!hasFailed){
     result.status = 'success'
     result.text = '成功'
@@ -407,12 +410,15 @@ async function queryOwners() {
 }
 
 async function queryRepoList() {
+  if (!formData.owner) {
+    return
+  }
   await queryRepo(
     {
       data: {
         projectId: app.projectInfo?.projectId,
         platformOwner: formData.owner,
-        pageSize: 200,
+        pageSize: 100,
         pageNum: 1,
         assumePr: '1'
       }
@@ -470,6 +476,10 @@ function handleCommand(command){
   if(command === 'multRepo') {
     showMultRepoDrawer.value = true
   }
+}
+
+function toCommentInstruction() {
+
 }
 
 </script>
@@ -610,6 +620,16 @@ function handleCommand(command){
   }
   .failed-icon {
     color: #f14333;
+    vertical-align: middle;
+    font-size: 16px;
+  }
+  .progress-icon {
+    color: #409eff;
+    vertical-align: middle;
+    font-size: 16px;
+  }
+  .warning-icon {
+    color: #dc935c;
     vertical-align: middle;
     font-size: 16px;
   }

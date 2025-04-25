@@ -1,15 +1,15 @@
 <template>
-  <div class="comment-body">
+  <div class="comment-body" ref="commentBody">
     <mavon-editor ref="commentMd" language="zh" style="width: 100%;" :toolbarsFlag="editable"
                   v-model="commentData.body" :editable="editable" :defaultOpen="editable ? 'edit': 'preview'"
-                  :subfield="false" :boxShadow="false" toolbarsBackground="#fbfbfb" codeStyle="vs2015"
+                  :subfield="false" :boxShadow="false" toolbarsBackground="#fbfbfb"
                   :toolbars="toolbars" font-size="16px" @imgAdd="imgAdd" :ishljs="true" :html="true"
                   :imageClick="imgClick"
                   :xssOptions="{
-                                        whiteList: whiteListObj,
-                                        stripIgnoreTag: true,
-                                        stripIgnoreTagBody: ['script']
-                                      }" />
+                    whiteList: whiteListObj,
+                    stripIgnoreTag: true,
+                    stripIgnoreTagBody: ['script']
+                  }" />
     <div v-if="commentData.edit" class="operate-btn">
       <el-button type="primary" @click="saveComment">保存</el-button>
       <el-button @click="cancelEdit">取消</el-button>
@@ -24,10 +24,10 @@
 </template>
 
 <script setup>
-import { computed, ref, toRefs } from 'vue';
+import { computed, onMounted, ref, toRefs } from 'vue';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
-import { whiteListObj } from '@/utils/until.js';
+import { goToNotice, initSpecSkip, whiteListObj } from '@/utils/until.js';
 import ImagePreview from '@/components/ImagePreview.vue';
 import * as imageConversion from 'image-conversion';
 import { ElMessage } from 'element-plus';
@@ -66,14 +66,19 @@ const toolbars = {
   undo: true, // 上一步
   trash: true, // 清空
   navigation: true, // 导航目录
-  table: true //
-}
+};
 
 const commentMd = ref()
 const imgPreview = ref({ imgUrl: '', show: false })
+const commentBody = ref()
 
 // 图片上传
 async function imgAdd(pos, $file) {
+  const fileSize = $file.size
+  if (fileSize > 1024 * 1024 * 16) {
+    ElMessage.warning('仅支持上传16M以内的图片')
+    return
+  }
   // 第一步.将图片上传到服务器.
   imageConversion.compressAccurately($file, 500).then((file) => {
     file = new File([file], $file.name, {
@@ -125,6 +130,10 @@ function addComment() {
 function cancelEdit() {
   emits('cancelEdit')
 }
+
+onMounted(() => {
+  initSpecSkip(commentBody.value)
+})
 </script>
 
 

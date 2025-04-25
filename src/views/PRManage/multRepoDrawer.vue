@@ -29,7 +29,7 @@
                         :rules="itemRules"
                         class="owner-content-column"
                       >
-                        <el-select v-model="item.owner" @change="handleOwnerChange(item, index)">
+                        <el-select v-model="item.owner" @change="changeOwner(item)">
                           <el-option
                             v-for="ownerItem in ownerList"
                             :key="ownerItem.value"
@@ -43,14 +43,8 @@
                         :rules="itemRules"
                         class="repo-content-column"
                       >
-                        <el-select v-model="item.repo">
-                          <el-option
-                            v-for="repoItem in item.repoList"
-                            :key="repoItem.repoId"
-                            :value="repoItem.repoName"
-                            :label="repoItem.repoName"
-                          />
-                        </el-select>
+                        <el-autocomplete v-model="item.repo" placeholder="请选择仓库"
+                                         :fetch-suggestions="(queryString, cb) => queryRepoList(queryString, cb, item)"/>
                       </el-form-item>
                       <el-form-item
                         :prop="'executionParams.' + index + '.prId'"
@@ -93,8 +87,6 @@ import { ElMessage } from 'element-plus';
 
 const app = useAppStore();
 const showMultRepoDrawer = defineModel();
-const ownerList = ref([]);
-const repoList = ref([]);
 const activeDrawerNames = ref(['1']);
 const executionParams = ref([
   {
@@ -108,6 +100,13 @@ const ruleFormRef = ref(null);
 const ruleForm = ref({
   executionParams,
 });
+const props = defineProps({
+  ownerList: {
+    type: Array
+  }
+})
+const { ownerList } = toRefs(props)
+const emits = defineEmits(['close']);
 
 const itemRules = [
   {
@@ -121,63 +120,37 @@ const projectId = computed(() => {
   return app.projectInfo?.projectId;
 });
 
-async function queryOwners() {
-  await queryPlatformOwner({
-    params: {
-      projectId: app.projectInfo?.projectId,
-    },
-  }).then(res => {
-    const { code, data, msg } = res;
-    if (code === 200) {
-      ownerList.value = data.map(item => {
-        return {
-          value: item,
-          label: item,
-        };
-      });
-    }
-  });
-}
-
-async function queryRepoList() {
-  await queryRepo({
+async function queryRepoList(queryString, cb, item) {
+  if (!item.owner) {
+    cb([])
+  }
+  const res = await queryRepo({
     data: {
       projectId: app.projectInfo?.projectId,
-      pageSize: 1000,
+      repoName: queryString,
+      pageSize: 50,
       pageNum: 1,
       assumePr: '1',
+      platformOwner: item.owner,
     },
-  }).then(res => {
-    const { code, data, msg } = res;
-    if (code === 200) {
-      repoList.value = data.list;
-    }
-  });
+  })
+  if (res.code === 200) {
+    const result = res?.data?.list?.map(item => {
+      return {
+        value: item.repoName,
+        ...item,
+      }
+    }) || []
+    cb(result);
+  } else {
+    cb([])
+  }
 }
 
-function handleOwnerChange(item, index) {
-  executionParams.value[index].repo = '';
-  executionParams.value[index].repoList = getRepoListByOwner(item.owner);
+function changeOwner(item) {
+  item.repo = ''
+  item.prId = ''
 }
-
-function getRepoListByOwner(owner) {
-  return repoList.value.filter(item => item.platformOwner === owner);
-}
-
-async function queryAllData() {
-  await queryOwners();
-  await queryRepoList();
-}
-
-watch(
-  projectId,
-  async value => {
-    if (value) {
-      await queryAllData();
-    }
-  },
-  { immediate: true },
-);
 
 const addIp = index => {
   const tmp = {
@@ -222,15 +195,7 @@ const cancelClick = () => {
 };
 
 const closeDrawer = () => {
-  executionParams.value = [
-    {
-      owner: '',
-      repo: '',
-      prId: '',
-      repoList: [],
-    },
-  ];
-  showMultRepoDrawer.value = false;
+  emits('close')
 };
 
 onMounted(async () => {});
