@@ -20,10 +20,10 @@
           placeholder="请选择"
         >
           <el-option
-            v-for="item in repoList"
-            :key="item.repoId"
-            :label="item.repoName"
-            :value="item.repoId"
+            v-for="(item, index) in repoList"
+            :key="index"
+            :label="item.repoUrl"
+            :value="item.repoUrl"
           />
         </el-select>
       </el-form-item>
@@ -143,7 +143,7 @@ const getRepoOptions = () => {
         projectId: app.projectInfo?.projectId,
       },
       data: {
-        repoName: '',
+        repoUrl: '',
       },
     },
     {
