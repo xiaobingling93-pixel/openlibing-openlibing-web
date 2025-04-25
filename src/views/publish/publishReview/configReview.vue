@@ -23,7 +23,7 @@
             v-for="(item, index) in repoList"
             :key="index"
             :label="item.repoUrl"
-            :value="item.repoUrl"
+            :value="item.repoId"
           />
         </el-select>
       </el-form-item>
