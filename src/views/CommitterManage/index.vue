@@ -95,7 +95,7 @@ function editDepartment(type) {
 }
 
 function initPermission() {
-  const permissionList = ['admin', 'product_manage']
+  const permissionList = ['admin', 'product_manager']
   if (departmentData.value?.level === 'project') {
     permissionList.push('product_cmc')
   }
@@ -104,7 +104,7 @@ function initPermission() {
 }
 
 function editPermission(type) {
-  const permissionList = ['admin', 'product_manage', 'product_cmc']
+  const permissionList = ['admin', 'product_manager', 'product_cmc']
   if(type === 'committer') {
     permissionList.push('project_cmc')
   }
