@@ -10,6 +10,9 @@
         <el-form-item label="唯一标识" prop="userEmail">
           <el-input v-model="formData.useEmail" disabled></el-input>
         </el-form-item>
+        <el-form-item label="已绑定三方平台" prop="userPlatform">
+          <el-input v-model="formData.userPlatform" disabled></el-input>
+        </el-form-item>
         <el-form-item label="真实姓名" prop="name">
           <el-input v-model="formData.name" placeholder="请输入真实姓名"></el-input>
         </el-form-item>
@@ -84,7 +87,8 @@ const formData = ref({
   committerId: '',
   cmcId: '',
   userId: '',
-  fieldIdList: []
+  fieldIdList: [],
+  userPlatform: ''
 })
 const rules = ref( {
   userName: [{ required: true, message: '请输入Committer用户账户名', trigger: 'blur' }],
@@ -99,6 +103,10 @@ const userForm = ref({
   accountPlatform: 'email',
 })
 const form = ref()
+const selectField = computed(() => {
+  return fieldList.value.filter(item => formData.value.fieldIdList.includes(item.field_id))
+})
+const userPlatform = ref([])
 
 function getFormInline(value) {
   userForm.value = value;
@@ -118,17 +126,27 @@ async function getUsersAll() {
     formData.value.useEmail = data.useEmail
     formData.value.name = data.name
     formData.value.userId = data.userId
+    formData.value.userPlatform = (data?.userPlatform || []).join(',')
+    userPlatform.value = data?.userPlatform || []
   }
 }
 
 async function confirm() {
   await form.value.validate()
+  const noPlatformField = validateFieldPlatForm()
+  if (noPlatformField?.length > 0) {
+    const platForm = noPlatformField[0].platform
+    const fieldNames = noPlatformField.map(item => item.field_name).slice(0.3).join(',')
+    ElMessage.warning(`Committer无${platForm}平台账号，无法分配${fieldNames}等责任田`)
+    return false
+  }
   const param = {
     ...formData.value,
     cmcId: props.departmentData.cmcId,
     departmentId: props.departmentData.departmentId,
     departmentName: props.departmentData.departmentName,
     level: props.departmentData.level,
+    userPlatform: userPlatform.value
   }
   const api = committerData.value?.committerId ? updateCommitter : addCommitter
   const message = committerData.value?.committerId ? '修改Committer信息成功' : '新增Committer成功'
@@ -164,14 +182,20 @@ function queryFieldList(value) {
   })
 }
 
+function validateFieldPlatForm() {
+  return selectField.value.filter(field => !userPlatform.value.includes(field.platform))
+}
+
 onMounted(async () => {
   await queryFieldList('')
   await nextTick(() => {
     formData.value = {
       ...formData.value,
       ...committerData.value,
-      fieldIdList: committerData.value?.fieldInfoList?.map(item => item.fieldId)
+      fieldIdList: committerData.value?.fieldInfoList?.map(item => item.fieldId),
+      userPlatform: (committerData.value?.userPlatform || []).join(',')
     }
+    userPlatform.value = committerData.value?.userPlatform || []
   })
 })
 </script>
