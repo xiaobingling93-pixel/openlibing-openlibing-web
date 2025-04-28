@@ -26,7 +26,9 @@
               >管理Cookie</el-button
             >
           </div>
-          <i class="el-icon-close cookie-notice-close" @click="closeCookieNotice"></i>
+          <i class="cookie-notice-close" @click="closeCookieNotice">
+            <el-icon><Close /></el-icon>
+          </i>
         </div>
       </div>
     </div>
@@ -82,8 +84,10 @@ import { privacyCookieConsent } from '@/api/api.ts';
 import dayjs from 'dayjs';
 import { useAppStore } from '@/stores/app';
 import { v4 as uuidv4 } from 'uuid';
+import { Close } from '@element-plus/icons-vue';
 
 export default {
+  components: { Close },
   data() {
     return {
       cookieLinkUrl: '',

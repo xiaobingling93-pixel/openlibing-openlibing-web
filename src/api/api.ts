@@ -232,4 +232,9 @@ export const fieldAssociateCommitter: RequestFunc = (a, s) => apiClient.post(url
 export const queryCmcAllCommitter: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CMC_ALL_COMMITTER, a, s);
 export const queryCmcAllRepo: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CMC_ALL_REPO, a, s);
 export const queryFieldCommitter: RequestFunc = (a, s) => apiClient.post(urls.QUERY_FIELD_COMMITTER, a, s);
+export const queryInstructionAll: RequestFunc = (a, s) => apiClient.get(urls.INSTRUCTION_ALL, a, s);
+export const addInstruction: RequestFunc = (a, s) => apiClient.post(urls.ADD_INSTRUCTION, a, s);
+export const editInstruction: RequestFunc = (a, s) => apiClient.post(urls.EDIT_INSTRUCTION, a, s);
+export const deleteInstruction: RequestFunc = (a, s) => apiClient.post(urls.DELETE_INSTRUCTION, a, s);
+export const queryProductByProject: RequestFunc = (a, s) => apiClient.get(urls.QUERY_PRODUCT_BY_PROJECT, a, s);
 
