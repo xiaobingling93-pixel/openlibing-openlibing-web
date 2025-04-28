@@ -178,11 +178,7 @@ function queryInstruction() {
         pageNumber: 1,
         pageSize: 50,
         name: instructionName.value,
-        repoName: repoName.value
-      }
-    },
-    {
-      restfulParams: {
+        repoName: repoName.value,
         projectId: projectId.value,
       }
     }

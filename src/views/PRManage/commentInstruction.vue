@@ -3,7 +3,7 @@
     <div class="top back-icon pointer" @click="backToList">
       <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
     </div>
-    <el-button v-if="canHandle('instruction:add')" type="primary" class="add-btn" @click="addInstructionDialog">新增评论指令</el-button>
+    <el-button v-if="canHandle('instruction:add') && getAddPermission" type="primary" class="add-btn" @click="addInstructionDialog">新增评论指令</el-button>
     <el-table :data="instructionList" fit stripe
               max-height="calc(100vh - 300px)">
       <template #empty>
@@ -63,7 +63,7 @@
         <el-form-item label="作用范围类型" prop="regionActionType">
           <el-radio-group v-model="formData.regionActionType">
             <el-radio v-for="item in regionActionTypes" :value="item.value"
-                      :key="item.value" :disabled="!getEditPermission(item)">{{ item.label }}</el-radio>
+                      :disabled="!getEditPermission(item)" @change="changeRegionAction">{{ item.label }}</el-radio>
           </el-radio-group>
           <el-tooltip content="本项目以及本产品通过左上角项目空间切换" effect="light" trigger="hover" placement="top">
             <el-icon class="type-notice"><opportunity /></el-icon>
@@ -139,6 +139,7 @@ const formData = ref({
   regionActionType: 2,
   regionAction: '',
 })
+const productInfo = ref()
 const formRules = ref( {
   instruction: [{ required: true, message: '请输入指令代码', trigger: 'blur' }],
   instructionName: [{ required: true, message: '请输入指令名称', trigger: 'blur' }],
@@ -152,13 +153,9 @@ watch(projectId, (value) => {
   if(value) {
     handleSizeChange(10)
     queryUserRole()
+    queryProductInfo()
   }
 },{ immediate: true })
-watch(() => formData.value.regionActionType, value => {
-  if (value || value === 0) {
-    queryRegionAction(value)
-  }
-}, { immediate: true, deep: true })
 
 function backToList() {
   router.push({
@@ -176,42 +173,51 @@ async function queryUserRole() {
     }
   )
   if (res.code === 200) {
-    roleList.value = (res?.data || []).filter(item => filterRoleList.includes(item.role))
+    roleList.value = (res?.data?.list || []).filter(item => filterRoleList.includes(item.role))
   } else {
     roleList.value = []
   }
 }
 
-function getEditPermission(row) {
-  let permission = ['product_manager','product_cmc']
-  if (row.scopeType === 1 || row.scopeType === 0) {
-    permission = permission.concat(['project_manager','project_cmc'])
-  }
-  const hasPermission = roleList.value.filter(item => item.role === 'admin' ||
-    (permission.includes(item.role) && (item.productId === row.productId || item.projectId === row.projectId)))
-  return !!hasPermission
-}
-
-function queryRegionAction(value) {
-  if (value === 2) {
-    formData.value.regionAction = dialogData?.value?.scope || ''
-    return false
-  } else if (value === 1) {
-    formData.value.regionAction = app.projectInfo.projectName
-    return false
-  }
-  queryProductByProject(
-    {},
-    {
-      restfulParams: {
-        projectId: projectId.value,
-      },
-    }
-  ).then(res => {
-    if(res.code === 200) {
-      formData.value.regionAction = res?.data || ''
+function getAddPermission() {
+  const productPermission = ['product_manager','product_cmc']
+  const projectPermission = ['project_manager','project_cmc']
+  const hasPermission = roleList.value.filter(item => {
+    if (item.role === 'admin') {
+      return true
+    } else {
+      return (productPermission.includes(item.role) && productInfo.value.productId === item.productId) ||
+        (projectPermission.includes(item.role) && projectId.value === item.projectId)
     }
   })
+  return hasPermission.length > 0
+}
+
+function getEditPermission(row) {
+  const productPermission = ['product_manager','product_cmc']
+  let projectPermission = []
+  if (row.scopeType === 1 || row.scopeType === 2) {
+    projectPermission = projectPermission.concat(['project_manager','project_cmc'])
+  }
+  const hasPermission = roleList.value.filter(item => {
+    if (item.role === 'admin') {
+      return true
+    } else {
+      return (productPermission.includes(item.role) && productInfo.value.productId === item.productId) ||
+      (projectPermission.includes(item.role) && projectId.value === item.projectId)
+    }
+  })
+  return hasPermission.length > 0
+}
+
+function changeRegionAction(value) {
+  if (value === 2) {
+    formData.value.regionAction = dialogData?.value?.scope || ''
+  } else if (value === 1) {
+    formData.value.regionAction = app.projectInfo.projectName
+  } else {
+    formData.value.regionAction = productInfo.value?.productName
+  }
 }
 
 function handleSizeChange(val) {
@@ -267,13 +273,9 @@ function doDelete(row) {
   deleteInstruction(
     {
       params: {
-        id: row.id
-      }
-    },
-    {
-      restfulParams: {
+        id: row.id,
         projectId: projectId.value,
-      },
+      }
     }
   ).then(res => {
     if (res.code === 200) {
@@ -298,12 +300,8 @@ function submitInstruction() {
       data: {...param},
       params: {
         id: dialogData?.value?.id,
-      }
-    },
-    {
-      restfulParams: {
         projectId: projectId.value,
-      },
+      }
     }
   ).then(res => {
     if (res.code === 200) {
@@ -342,11 +340,7 @@ function queryInstruction() {
     {
       params: {
         pageNumber: pageInfo.pageNum,
-        pageSize: pageInfo.pageSize
-      }
-    },
-    {
-      restfulParams: {
+        pageSize: pageInfo.pageSize,
         projectId: projectId.value,
       }
     }
@@ -360,6 +354,21 @@ function queryInstruction() {
     }
   })
 }
+
+function queryProductInfo() {
+  queryProductByProject(
+    {
+      params: {
+        projectId: projectId.value,
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      productInfo.value = res?.data || {}
+    }
+  })
+}
+
 </script>
 
 <style scoped lang="less">
