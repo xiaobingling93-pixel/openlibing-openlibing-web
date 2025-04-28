@@ -118,12 +118,13 @@ export const useAppStore = defineStore('app', () => {
             return
         }
         if(!await checkGiteeToken()) {
+            const href = window.location.href.replaceAll('&','-SPLIT-')
             ElMessageBox.close();
             await ElMessageBox.alert('该功能需要前往gitee授权，是否前往？', '通知', {
                 confirmButtonText: '确认',
                 callback: action => {
                     if (action === 'confirm') {
-                        window.location.href = `/gateway/platform/account/bind/gitee?redirect=${window.location.href}`
+                        window.location.href = `/gateway/platform/account/bind/gitee?redirect=${href}`
                     }
                 }
             });
