@@ -51,6 +51,7 @@ export const ADD_PROJECT = FRAME_WORK + '/project/add-project';
 export const UPDATE_PROJECT = FRAME_WORK + '/project/update-project';
 export const INVALID_PROJECT = FRAME_WORK + '/project/invalid-project';
 export const QUERY_REPO = FRAME_WORK + '/project-repo/query-repo';
+export const GET_REPO_LANGUAGE_SELECT = FRAME_WORK + '/project-repo/get-repo-language-select';
 export const ADD_REPO = FRAME_WORK + '/project-repo/add-repo';
 export const UPDATE_REPO = FRAME_WORK + '/project-repo/update-repo';
 export const UPDATE_REPO_BRANCH = FRAME_WORK + '/project-repo/update-repo-branch';

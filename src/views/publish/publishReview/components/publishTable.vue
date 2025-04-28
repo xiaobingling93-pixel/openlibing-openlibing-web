@@ -49,6 +49,14 @@
             </div>
             <span v-else>{{ row[column.prop] }}</span>
           </div>
+          <div v-else-if="column.prop === 'scanDetails' && row[column.prop]">
+            <el-tooltip effect="dark" placement="top">
+              <template #content>
+                <div v-html="xssFilter(formatContent(row[column.prop]))"></div>
+              </template>
+              <span class="inline-txt">{{ row[column.prop] }}</span>
+            </el-tooltip>
+          </div>
           <div v-else-if="column.type && (row[column.prop] || row[column.prop] === 0)">
             <span
               v-if="column.type === 'txtColored'"
@@ -107,6 +115,7 @@
 <script setup lang="ts">
 import { ref, toRefs } from 'vue';
 import Empty from '@/components/Empty.vue';
+import { xssFilter } from '@/utils/until.js';
 import {
   Pointer,
   Calendar,
@@ -160,6 +169,10 @@ const handleSizeChange = (val) => {
   emit('sizeChange', val)
 }
 
+const formatContent = (label) => {
+  return label.replace(/\n/g, '<br/>');
+}
+
 </script>
 
 <style lang="less" scoped>
@@ -211,6 +224,12 @@ const handleSizeChange = (val) => {
     &:hover{
       color: #4971ff;
     }
+  }
+  .inline-txt{
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    width: 100%;
   }
  .cl-pagination {
     display: flex;

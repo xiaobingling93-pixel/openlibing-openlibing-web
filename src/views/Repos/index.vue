@@ -34,7 +34,9 @@
             <template #default="scope">{{ scope.row.assumePr === '1' ? '是' : '否' }}</template>
           </el-table-column>
           <el-table-column label="用途" prop="purpose"></el-table-column>
-          <el-table-column label="可见性" prop="visibility"></el-table-column>
+          <el-table-column label="可见性" prop="visibility">
+            <template #default="scope">{{ visibilityMap[scope.row.visibility] }}</template>
+          </el-table-column>
           <el-table-column label="语言" prop="repoLanguage"></el-table-column>
           <el-table-column label="创建时间" prop="createTime" width="250"></el-table-column>
           <el-table-column label="创建人" prop="createBy"></el-table-column>
@@ -152,7 +154,7 @@ import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
 import repoUserManage from './repoUserManage';
 import Empty from '@/components/Empty.vue';
-import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo } from '@/api/api';
+import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo, getRepoLanguageAxios } from '@/api/api';
 import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
@@ -170,7 +172,13 @@ const purposeList = [
   '运维部署',
   '预研&技术',
 ];
-const languageList = ['C', 'C++', 'GO', 'JAVA', 'Lua', 'Python', '其他'];
+
+const visibilityMap = {
+  private: '私有',
+  internal_source: '内部开源',
+  public: '外部开源',
+}
+const languageList = ref([]);
 
 const router = useRouter();
 const total = ref(0);
@@ -297,6 +305,12 @@ const openDialog = (type: string, row: any) => {
     ElMessage.error("校验是否UBMC项目失败")
     isUBMC.value = false;
   }
+
+  getRepoLanguageAxios().then(res => {
+    if (res.code === 200) {
+      languageList.value = res.data;
+    }
+  })
 
   operateType.value = type;
   operateTypeRow.value = row;
