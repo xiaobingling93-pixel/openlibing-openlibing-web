@@ -324,7 +324,7 @@ import {
 } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import {
-  addPullComment,
+  addPullComment, checkGiteeToken,
   deletePullComment, editPullComment,
   getPullComments, getRepoAllLabel,
   mergePr,
@@ -338,7 +338,7 @@ import { goToNotice, whiteListObj, xssFilter } from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
 
 const stateMap = {
@@ -435,6 +435,14 @@ watch(
 );
 
 async function queryData() {
+  await queryAllData()
+}
+
+async function queryAllData() {
+  const giteeResult = await app.checkGiteeLogin()
+  if(!giteeResult) {
+    return
+  }
   await getDetail()
   await getLabels()
   queryCrossRegionInfo();
