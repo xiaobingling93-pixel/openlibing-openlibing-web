@@ -20,7 +20,7 @@ const virusScanColumns = ref([
 const virusScanDialogColumns = ref([
   { label: '文件名称', prop: 'fileName', showToolTip: true, },
   { label: '扫描结果', prop: 'scanResult', type: 'txtColored', className: 'virusScanResultColor' },
-  { label: '扫描详情', prop: 'scanDetails', showToolTip: true, },
+  { label: '扫描详情', prop: 'scanDetails' },
 ]);
 
 //病毒扫描结果颜色配置

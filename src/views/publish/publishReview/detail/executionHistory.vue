@@ -51,6 +51,7 @@ import repoSelect from '../components/repoSelect.vue';
 import {
   getPublishReviewHistoryById,
 } from '@/api/api';
+import { goToNotice } from '@/utils/until.js';
 
 const shortcuts = [
   {
@@ -87,7 +88,7 @@ const dateRange = ref([
 ]);
 const columns = ref([
   { label: '执行信息', prop: 'executionInfor', fnName: 'goDetail' },
-  { label: '仓库', prop: 'repoName' },
+  { label: '仓库', prop: 'repoName', fnName: 'goPath' },
   { label: '分支', prop: 'targetBranch' },
   { label: '创建人', prop: 'creatorName' },
   { label: '创建时间', prop: 'createTime', type: 'date' },
@@ -208,6 +209,11 @@ const functionsMap = {
       name: 'publishReviewDetail',
       query: { query: encodeURIComponent(JSON.stringify(tmpQuery)) }
     })
+  },
+  goPath: (prop, data) => {
+    if(data.repoUrl) {
+      goToNotice(data.repoUrl);
+    }
   }
 };
 
