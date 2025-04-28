@@ -224,7 +224,7 @@
             <template #main>
               <div id="commentsList" class="pr-comment">
                 <pr-comment-editor key="addComment" class="add-comment-md" :comment-data="addComment" type="add"
-                                   @add-comment="addCommentCallBack"></pr-comment-editor>
+                                   @add-comment="addCommentCallBack" :repo-name="repoInfo.repo"></pr-comment-editor>
                 <el-timeline>
                   <el-timeline-item v-for="(item, index) in totalCommentList" :key="item.userName + index">
                     <template #dot>

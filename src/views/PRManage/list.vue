@@ -46,6 +46,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="multRepo">多仓联调</el-dropdown-item>
+              <el-dropdown-item command="commentInstruction">评论指令管理</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -476,10 +477,15 @@ function handleCommand(command){
   if(command === 'multRepo') {
     showMultRepoDrawer.value = true
   }
+  if (command === 'commentInstruction') {
+    toCommentInstruction()
+  }
 }
 
 function toCommentInstruction() {
-
+  router.push({
+    name: 'commentInstruction'
+  })
 }
 
 </script>
