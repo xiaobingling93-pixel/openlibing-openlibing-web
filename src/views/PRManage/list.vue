@@ -306,6 +306,9 @@ async function searchById() {
 }
 
 function searchPr() {
+  if (!formData.owner || !formData.repo) {
+    return
+  }
   const param = {
     ...formData,
     ...pageInfo,
@@ -412,6 +415,7 @@ async function queryOwners() {
 
 async function queryRepoList() {
   if (!formData.owner) {
+    formData.repo = ''
     return
   }
   await queryRepo(
