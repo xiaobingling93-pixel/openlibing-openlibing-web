@@ -435,6 +435,14 @@ watch(
 );
 
 async function queryData() {
+  await queryAllData()
+}
+
+async function queryAllData() {
+  const giteeResult = await app.checkGiteeLogin()
+  if(!giteeResult) {
+    return
+  }
   await getDetail()
   await getLabels()
   queryCrossRegionInfo();
@@ -615,10 +623,6 @@ async function changeTestStatus(btnText) {
 }
 
 async function getDetail() {
-  const giteeResult = await app.checkGiteeLogin()
-  if(!giteeResult) {
-    return
-  }
   await queryPrDetail(
     {
       data: {
