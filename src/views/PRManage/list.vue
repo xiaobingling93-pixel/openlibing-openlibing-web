@@ -444,7 +444,8 @@ function toDetail(row) {
 }
 
 async function queryAllData() {
-  if(!await app.checkGiteeLogin()) {
+  const giteeResult = await app.checkGiteeLogin()
+  if(!giteeResult) {
     return
   }
   await queryOwners()

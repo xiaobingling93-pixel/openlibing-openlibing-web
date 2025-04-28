@@ -615,7 +615,8 @@ async function changeTestStatus(btnText) {
 }
 
 async function getDetail() {
-  if(!await app.checkGiteeLogin()) {
+  const giteeResult = await app.checkGiteeLogin()
+  if(!giteeResult) {
     return
   }
   await queryPrDetail(
