@@ -118,6 +118,7 @@ export const useAppStore = defineStore('app', () => {
             return
         }
         if(!await checkGiteeToken()) {
+            // 前后端约定url中&的分隔符替换
             const href = window.location.href.replaceAll('&','-SPLIT-')
             ElMessageBox.close();
             await ElMessageBox.alert('该功能需要前往gitee授权，是否前往？', '通知', {
