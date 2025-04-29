@@ -104,7 +104,7 @@ const userForm = ref({
 })
 const form = ref()
 const selectField = computed(() => {
-  return fieldList.value.filter(item => formData.value.fieldIdList.includes(item.field_id))
+  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.field_id))
 })
 const userPlatform = ref([])
 
@@ -183,7 +183,7 @@ function queryFieldList(value) {
 }
 
 function validateFieldPlatForm() {
-  return selectField.value.filter(field => !userPlatform.value.includes(field.platform))
+  return selectField.value?.filter(field => !userPlatform.value.includes(field.platform))
 }
 
 onMounted(async () => {

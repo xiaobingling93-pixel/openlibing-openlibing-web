@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
-import { getOpenLibingToken, getProjectName } from '@/api/api';
+import { checkGiteeToken, getOpenLibingToken, getProjectName } from '@/api/api';
 import { ElMessageBox } from 'element-plus';
 import router from '@/router/index';
 
@@ -101,6 +101,7 @@ export const useAppStore = defineStore('app', () => {
         if(user.value?.giteeLogin.length > 0) {
             return true;
         }
+        ElMessageBox.close();
         ElMessageBox.alert('该功能需绑定Gitee平台账号，确认是否跳转绑定？', '通知', {
             confirmButtonText: '确认',
             callback: action => {
@@ -110,6 +111,27 @@ export const useAppStore = defineStore('app', () => {
             }
         });
         return false
+    }
+
+    async function checkGiteeLogin() {
+        if(!checkGitee()) {
+            return
+        }
+        if(!await checkGiteeToken()) {
+            // 前后端约定url中&的分隔符替换
+            ElMessageBox.close();
+            await ElMessageBox.alert('该功能需要前往gitee授权，是否前往？', '通知', {
+                confirmButtonText: '确认',
+                callback: action => {
+                    if (action === 'confirm') {
+                        const href = window.location.href.replaceAll('&','-SPLIT-')
+                        window.location.href = `/gateway/platform/account/bind/gitee?redirect=${href}`
+                    }
+                }
+            });
+            return false
+        }
+        return true
     }
 
     function saveTagListStorage() {
@@ -149,5 +171,6 @@ export const useAppStore = defineStore('app', () => {
         addMenuTag,
         deleteMenuTag,
         replaceMenuTag,
+        checkGiteeLogin,
     };
 });

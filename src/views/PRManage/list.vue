@@ -46,6 +46,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="multRepo">多仓联调</el-dropdown-item>
+              <el-dropdown-item command="commentInstruction">评论指令管理</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -209,14 +210,12 @@ import {
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
 import {
-  checkGiteeToken,
   queryGiteePr,
   queryPlatformOwner,
   queryPrDetail,
   queryRepo,
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
-import { ElMessageBox } from 'element-plus';
 import multRepoDrawer from './multRepoDrawer.vue';
 
 const app = useAppStore();
@@ -305,6 +304,9 @@ async function searchById() {
 }
 
 function searchPr() {
+  if (!formData.owner || !formData.repo) {
+    return
+  }
   const param = {
     ...formData,
     ...pageInfo,
@@ -411,6 +413,7 @@ async function queryOwners() {
 
 async function queryRepoList() {
   if (!formData.owner) {
+    formData.repo = ''
     return
   }
   await queryRepo(
@@ -445,23 +448,9 @@ function toDetail(row) {
   )
 }
 
-async function checkGiteeLogin() {
-  return await checkGiteeToken();
-}
-
 async function queryAllData() {
-  if(!app.checkGitee()) {
-    return
-  }
-  if(!await checkGiteeLogin()) {
-    await ElMessageBox.alert('该功能需要前往gitee授权，是否前往？', '通知', {
-      confirmButtonText: '确认',
-      callback: action => {
-        if (action === 'confirm') {
-          window.location.href = `/gateway/platform/account/bind/gitee?redirect=${window.location.href}`
-        }
-      }
-    });
+  const giteeResult = await app.checkGiteeLogin()
+  if(!giteeResult) {
     return
   }
   await queryOwners()
@@ -476,10 +465,15 @@ function handleCommand(command){
   if(command === 'multRepo') {
     showMultRepoDrawer.value = true
   }
+  if (command === 'commentInstruction') {
+    toCommentInstruction()
+  }
 }
 
 function toCommentInstruction() {
-
+  router.push({
+    name: 'commentInstruction'
+  })
 }
 
 </script>

@@ -182,6 +182,11 @@ export const UPLOAD_COMMENT_IMAGE = CICD + '/project/{projectId}/pr/comments/upl
 export const GET_REPO_ALL_LABEL = CICD + '/project/{projectId}/labels/all';
 export const UPDATE_PR_LABEL = CICD + '/project/{projectId}/pr/pulls/{number}/labels';
 export const MULTI_REPO_BUILD = CICD + '/cross-region/multi-repo-build';
+export const INSTRUCTION_ALL = CICD + '/project/pr/shortcut/all';
+export const ADD_INSTRUCTION = CICD + '/project/pr/shortcut/add';
+export const EDIT_INSTRUCTION = CICD + '/project/pr/shortcut/edit';
+export const DELETE_INSTRUCTION = CICD + '/project/pr/shortcut/delete';
+export const QUERY_PRODUCT_BY_PROJECT = CICD + '/project/pr/shortcut/product-name';
 
 export const PRIVACY_COOKIE_CONSENT = FRAME_WORK + '/privacy/cookie/consent';
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
