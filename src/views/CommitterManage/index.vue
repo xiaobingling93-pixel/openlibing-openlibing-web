@@ -46,7 +46,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import CommitterList from '@/views/CommitterManage/CommitterList.vue';
 import OrganizationDialog from '@/views/CommitterManage/OrganizationDialog.vue';
 import { getCmcByName, getCmcPermission, getDepartment } from '@/api/api';
@@ -69,6 +69,12 @@ const cascaderProps = ref(
   }
 )
 const cascader = ref()
+
+watch(departmentKey, (value) => {
+  if (value) {
+    setDepartmentStorage(value)
+  }
+}, { deep: true })
 
 const permissionRoles = computed(() => {
   return roleList.value.filter(item => {
@@ -201,9 +207,22 @@ async function closeCmc(refresh) {
   changeDepartment()
 }
 
+function setDepartmentStorage(value) {
+  localStorage.setItem('committer-departmentKey', JSON.stringify(value))
+}
+
+function getDepartmentStorage() {
+  const key = JSON.parse(localStorage.getItem('committer-departmentKey'))
+  departmentKey.value = [...key]
+  nextTick(() => {
+    changeDepartment()
+  })
+}
+
 onMounted(async () => {
   await getCommitterRolePermission()
   await queryDepartment()
+  getDepartmentStorage()
 })
 </script>
 
