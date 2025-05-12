@@ -176,7 +176,7 @@ const router = createRouter({
                                     name: 'prManage',
                                     component: PRManage,
                                     meta: {
-                                        title: 'PR管理列表',
+                                        title: 'PR管理',
                                     },
                                 },
                                 {

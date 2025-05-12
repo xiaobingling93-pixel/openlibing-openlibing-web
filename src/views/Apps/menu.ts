@@ -75,7 +75,7 @@ export const menuList = [
             imgUrl: committer,
           },
           {
-            label: 'PR管理列表',
+            label: 'PR管理',
             name: 'prManage',
             imgUrl: mergeRequest,
           },
