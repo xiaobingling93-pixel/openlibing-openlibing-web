@@ -228,10 +228,19 @@ const rules = reactive({
   purpose: [{ required: true, message: '用途不可为空', trigger: 'change' }],
   visibility: [{ required: true, message: '可见性不可为空', trigger: 'change' }],
   repoLanguage: [{ required: true, message: '语言不可为空', trigger: 'change' }],
-  isUBMC: [{ required: true, message: '同步UBMC成员选项不可为空', trigger: 'change' }]
+  isUBMC: [{ required: true, message: '同步UBMC成员选项不可为空', trigger: 'change' }],
+  assumePr: [{ validator: validateAssumePr, trigger: 'change' }]
 })
 
 const hasPermission = ref(true);
+
+function validateAssumePr(rule: any, value: any, callback: any) {
+  if(value === '1' && formData.platform !== 'gitee'){
+    callback(new Error('仅支持对gitee代码仓进行PR管理'))
+  }else {
+    callback()
+  }
+}
 
 function branchBack() {
   showUserManage.value = false;

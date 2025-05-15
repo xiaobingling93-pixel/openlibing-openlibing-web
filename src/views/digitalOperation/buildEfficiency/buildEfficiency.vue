@@ -555,7 +555,6 @@ async function queryRepoList() {
         platform: formData.platform,
         pageSize: 200,
         pageNum: 1,
-        assumePr: '1'
       }
     }
   ).then(res => {
