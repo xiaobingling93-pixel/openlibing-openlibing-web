@@ -528,8 +528,7 @@ async function queryOwners() {
     {
       params: {
         projectId: app.projectInfo?.projectId,
-        platform: formData.platform,
-        assumePr: '0',
+        platform: formData.platform
       },
     },
   ).then(res => {
