@@ -397,6 +397,7 @@ async function queryOwners() {
       params: {
         projectId: app.projectInfo?.projectId,
         platform: platform.value,
+        assumePr: '1',
       },
     },
   ).then(res => {
