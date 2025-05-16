@@ -26,8 +26,9 @@ async function init() {
         if ((sign && sign === 'false') || (update && update === 'false')) {
             return
         }
-        const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true });
-        const passed = res.data;
+        const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true, fullRes:true });
+        app.setOpenLibingCsrfToken(res.headers['csrf-token-open-li-bing'] || '');
+        const passed = res.data.data;
 
         if (!passed) app.needEmail = true;
 

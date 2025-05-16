@@ -149,7 +149,15 @@ export const useAppStore = defineStore('app', () => {
         showCookiePolicyDrawer.value = val;
     }
 
+    const openLibingCsrfToken = ref('')
+
+    function setOpenLibingCsrfToken(val: string) {
+        openLibingCsrfToken.value = val;
+    }
+
     return {
+        openLibingCsrfToken,
+        setOpenLibingCsrfToken,
         user,
         needEmail,
         initApp,

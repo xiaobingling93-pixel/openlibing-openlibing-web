@@ -73,6 +73,7 @@ export default class ApiClient {
 
         requestConfig.headers = {
           'Content-Type': 'application/json; charset=UTF-8',
+          'Csrf-Token-Open-Li-Bing': app.openLibingCsrfToken,
           ...requestConfig.headers,
         };
 
