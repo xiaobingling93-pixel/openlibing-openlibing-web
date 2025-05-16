@@ -30,7 +30,7 @@ function go(name) {
                             <span @click="go('rule')">规则集</span><br/>
                             <span @click="go('inspection')">检测中心</span><br/>
                             <span @click="go('repos')">代码仓管理</span><br/>
-                            <span @click="go('prManage')">PR管理列表</span><br/>
+                            <span @click="go('prManage')">PR管理</span><br/>
                         </div>
                     </div>
                 </div>

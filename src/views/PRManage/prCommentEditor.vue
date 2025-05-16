@@ -28,7 +28,7 @@
             </ul>
           </div>
           <div v-else>
-            当前无自定义快捷指令，可前往pr管理列表-
+            当前无自定义快捷指令，可前往pr管理-
             <a @click="toInstruction" style="cursor: pointer;color: #4971ff">评论指令管理</a>维护
           </div>
         </template>
