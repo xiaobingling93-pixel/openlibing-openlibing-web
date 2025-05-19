@@ -142,7 +142,9 @@ export default class ApiClient {
   }
 
   static logout() {
-    localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath);
+    if (router.currentRoute.value.name !== 'login') {
+      localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath);
+    }
 
     router.replace({ name: 'login' });
   }
