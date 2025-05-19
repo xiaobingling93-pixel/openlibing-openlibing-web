@@ -14,6 +14,7 @@ import { ElNotification, ElButton } from 'element-plus'
 import { VERSION } from '@/api/url';
 import { h } from 'vue';
 import CookiePolicy from "@/views/cookiePolicy/cookiePolicy";
+import * as Cookies from "js-cookie"
 
 const router = useRouter();
 const route = useRoute();
@@ -29,7 +30,7 @@ async function init() {
 
         if (route.path === '/' && loginFlag) {
           const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true, fullRes:true });
-          app.setOpenLibingCsrfToken(res.headers['csrf-token-open-li-bing'] || '');
+          Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
           const passed = res.data.data;
 
           if (!passed) app.needEmail = true;

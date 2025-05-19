@@ -4,6 +4,7 @@ import { parseRestfulUrl } from '@/utils/tools';
 import { ElMessage, ElLoading } from 'element-plus';
 import { useAppStore } from '@/stores/app';
 import { useRoute, useRouter } from 'vue-router';
+import * as Cookies from 'js-cookie';
 
 const methods = [ 'get', 'post', 'put', 'patch', 'delete' ];
 const sourceTokenMap: any = {};
@@ -76,7 +77,7 @@ export default class ApiClient {
 
         requestConfig.headers = {
           'Content-Type': 'application/json; charset=UTF-8',
-          'Csrf-Token-Open-Li-Bing': app.openLibingCsrfToken,
+          'Csrf-Token-Open-Li-Bing': Cookies.get('csrf-token-open-li-bing'),
           ...requestConfig.headers,
         };
 
