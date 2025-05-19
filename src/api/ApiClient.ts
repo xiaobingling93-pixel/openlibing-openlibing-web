@@ -8,7 +8,6 @@ import router from '@/router/index';
 
 const methods = [ 'get', 'post', 'put', 'patch', 'delete' ];
 const sourceTokenMap: any = {};
-const csrfTokenOpenLiBing = Cookies.get('csrf-token-open-li-bing') || ''
 let loadingCount = 0;
 let loading = null;
 let timer = null;
@@ -76,7 +75,7 @@ export default class ApiClient {
 
         requestConfig.headers = {
           'Content-Type': 'application/json; charset=UTF-8',
-          'Csrf-Token-Open-Li-Bing': csrfTokenOpenLiBing,
+          'Csrf-Token-Open-Li-Bing': Cookies.get('csrf-token-open-li-bing') || '',
           ...requestConfig.headers,
         };
 
