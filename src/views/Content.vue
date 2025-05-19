@@ -51,7 +51,7 @@ async function init() {
 
         await getProjectInfo()
 
-        await judgeAccountIsVisitor();
+        judgeAccountIsVisitor();
 
         let data = {
           permissions: [],
