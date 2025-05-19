@@ -117,6 +117,12 @@ export const menuList = [
         name: 'publishReview',
         imgUrl: publishReview,
         auth: 'platform_release_base'
+      },
+      {
+        label: '评审设置',
+        name: 'publishSetting',
+        imgUrl: communityOperations,
+        auth: ''
       }
     ]
   },

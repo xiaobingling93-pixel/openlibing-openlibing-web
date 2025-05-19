@@ -47,6 +47,7 @@ const PRDetail = () => import('@/views/PRManage/prDetail.vue');
 const PublishReview = () => import('@/views/publish/publishReview/index.vue');
 const PublishReviewDetailLayout = () => import('@/views/publish/publishReview/detail/index.vue');
 const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/reviewDetail.vue');
+const PublishSetting = () => import('@/views/publish/publishSetting/index.vue');
 const PublishReviewHistory = () => import('@/views/publish/publishReview/detail/executionHistory.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue')
@@ -286,6 +287,15 @@ const router = createRouter({
                                         },
                                       }
                                     ]
+                                },
+                                {
+                                    path: 'publishSetting',
+                                    name: 'publishSetting',
+                                    component: PublishSetting,
+                                    meta: {
+                                        title: '评审设置',
+                                        auth: ''
+                                    },
                                 },
                             ]
                         },

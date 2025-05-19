@@ -215,6 +215,10 @@ export const addPublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.ADD
 export const updatePublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PUBLISH_TREE_NODE, a, s);
 export const deletePublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PUBLISH_TREE_NODE, a, s);
 export const sortPublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.SORT_PUBLISH_TREE_NODE, a, s);
+export const getPublishReviewField: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_FIELD, a, s);
+export const addPublishReviewField: RequestFunc = (a, s) => apiClient.post(urls.ADD_PUBLISH_REVIEW_FIELD, a, s);
+export const updatePublishReviewField: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PUBLISH_REVIEW_FIELD, a, s);
+export const deletePublishReviewField: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PUBLISH_REVIEW_FIELD, a, s);
 export const addCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD_CMC, a, s);
 export const updateCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE_CMC, a, s);
 export const addCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD, a, s);
