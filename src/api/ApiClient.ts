@@ -77,7 +77,7 @@ export default class ApiClient {
 
         requestConfig.headers = {
           'Content-Type': 'application/json; charset=UTF-8',
-          'Csrf-Token-Open-Li-Bing': Cookies.get('csrf-token-open-li-bing'),
+          'Csrf-Token-Open-Li-Bing': Cookies.get('csrf-token-open-li-bing') || '',
           ...requestConfig.headers,
         };
 
