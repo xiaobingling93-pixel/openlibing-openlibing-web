@@ -3,9 +3,12 @@ import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { parseRestfulUrl } from '@/utils/tools';
 import { ElMessage, ElLoading } from 'element-plus';
 import { useAppStore } from '@/stores/app';
+import { useRoute, useRouter } from 'vue-router';
 
 const methods = [ 'get', 'post', 'put', 'patch', 'delete' ];
 const sourceTokenMap: any = {};
+const router = useRouter();
+const route = useRoute();
 let loadingCount = 0;
 let loading = null;
 let timer = null;
@@ -140,6 +143,8 @@ export default class ApiClient {
   }
 
   static logout() {
-    window.location.href = '/';
+    localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
+
+    router.replace({ name: 'login' });
   }
 }
