@@ -29,11 +29,10 @@ async function init() {
         }
 
         if (route.path === '/' && loginFlag) {
-          const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true, fullRes:true });
-          Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
-          const passed = res.data.data;
-
-          if (!passed) app.needEmail = true;
+          await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true, fullRes:true }).then(res => {
+            Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
+            if (!res.data.data) app.needEmail = true;
+          });
         }
         if (routeName === 'login') {
           const entryCache = localStorage.getItem('openlibing_route_entry_cache');
@@ -52,7 +51,7 @@ async function init() {
 
         await getProjectInfo()
 
-        judgeAccountIsVisitor();
+        await judgeAccountIsVisitor();
 
         let data = {
           permissions: [],
