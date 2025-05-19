@@ -14,7 +14,7 @@ import { ElNotification, ElButton } from 'element-plus'
 import { VERSION } from '@/api/url';
 import { h } from 'vue';
 import CookiePolicy from "@/views/cookiePolicy/cookiePolicy";
-import * as Cookies from "js-cookie"
+import Cookies from "js-cookie"
 
 const router = useRouter();
 const route = useRoute();
