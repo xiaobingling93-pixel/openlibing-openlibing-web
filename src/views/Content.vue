@@ -31,7 +31,10 @@ async function init() {
         if (route.path === '/' && loginFlag) {
           await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true, fullRes:true }).then(res => {
             Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
-            if (!res.data.data) app.needEmail = true;
+            if (!res.data.data) {
+              app.needEmail = true;
+              return
+            }
           });
         }
         if (routeName === 'login') {
