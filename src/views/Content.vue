@@ -33,10 +33,14 @@ async function init() {
             Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
             if (!res.data.data) {
               app.needEmail = true;
-              return
             }
           });
+
+          if (app.needEmail) {
+            return
+          }
         }
+
         if (routeName === 'login') {
           const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
