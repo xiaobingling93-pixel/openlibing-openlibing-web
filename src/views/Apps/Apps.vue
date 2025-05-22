@@ -158,8 +158,8 @@ watch(() => route, () => {
   routeChange(route)
 }, { immediate: true, deep: true })
 
-function routeChange(route) {
-  projectInfo.initTagList()
+async function routeChange(route) {
+  await projectInfo.initTagList()
   const tag = {
     name: route.name,
     fullPath: route.fullPath,
@@ -171,20 +171,20 @@ function routeChange(route) {
   if (route.name === 'versionCheck') {
     tag.label = '版本级检查'
   }
-  doRouteChange(tag)
+  await doRouteChange(tag)
 }
 
-function doRouteChange(tag) {
+async function doRouteChange(tag) {
   if (!tag.fullPath) {
     tag.fullPath = router.resolve({ name: tag.name }).fullPath
   }
   const storageTag = tagsList.value.find(item => item.fullPath === tag.fullPath || item.label === tag.label);
   const currentTag = { name: tag.name, label: tag.label, fullPath: tag.fullPath };
   if (!storageTag && !noMenuTags.includes(tag.name)) {
-    projectInfo.addMenuTag(currentTag)
+    await projectInfo.addMenuTag(currentTag)
   }
-  if(storageTag && storageTag.fullPath !== tag.fullPath) {
-    projectInfo.replaceMenuTag(currentTag);
+  if (storageTag && storageTag.fullPath !== tag.fullPath) {
+    await projectInfo.replaceMenuTag(currentTag);
   }
   saveMenuLastMemory(tag.name);
 }
@@ -196,16 +196,16 @@ function handleMenuClick(tag) {
   router.push(tag.fullPath)
 }
 
-function deleteTag(tag) {
+async function deleteTag(tag) {
   if (tagsList.value?.length <= 1) return;
   const { fullPath, name } = activeMenu.value
   const index = tagsList.value.findIndex(item => item.fullPath === tag.fullPath);
-  projectInfo.deleteMenuTag(index)
+  await projectInfo.deleteMenuTag(index)
   if (tag.fullPath === fullPath || tag.name === name) {
     const nextTag = tagsList.value[index] ? tagsList.value[index] : '';
     const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1] : '';
     const targetTag = nextTag || preTag || defaultTag;
-    router.push(targetTag.fullPath)
+    await router.push(targetTag.fullPath)
     saveMenuLastMemory(targetTag.name);
   }
 }

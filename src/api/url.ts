@@ -258,3 +258,5 @@ export const ASSOCIATE_COMMITTER = FRAME_WORK + '/field/associate-committer';
 export const QUERY_CMC_ALL_COMMITTER = FRAME_WORK + '/select/query-committer-by-cmc';
 export const QUERY_CMC_ALL_REPO = FRAME_WORK + '/select/query-repo-by-cmc';
 export const QUERY_FIELD_COMMITTER = FRAME_WORK + '/select/query-field-by-committer';
+export const UPDATE_USER_MENU_TAGS = FRAME_WORK + '/user/save/tags';
+export const GET_USER_MENU_TAGS = FRAME_WORK + '/user/get/tags';

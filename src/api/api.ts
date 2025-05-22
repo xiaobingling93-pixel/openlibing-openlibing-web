@@ -238,4 +238,6 @@ export const addInstruction: RequestFunc = (a, s) => apiClient.post(urls.ADD_INS
 export const editInstruction: RequestFunc = (a, s) => apiClient.post(urls.EDIT_INSTRUCTION, a, s);
 export const deleteInstruction: RequestFunc = (a, s) => apiClient.post(urls.DELETE_INSTRUCTION, a, s);
 export const queryProductByProject: RequestFunc = (a, s) => apiClient.get(urls.QUERY_PRODUCT_BY_PROJECT, a, s);
+export const updateUserMenuTags: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_USER_MENU_TAGS, a, s);
+export const getUserMenuTags: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_MENU_TAGS, a, s);
 
