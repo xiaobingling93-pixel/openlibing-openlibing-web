@@ -51,7 +51,7 @@
         </div>
       </div>
       <div class="right-content">
-        
+        <reviewItemTable />
       </div>
     </div>
   </div>
@@ -107,6 +107,7 @@ import {
   updatePublishReviewField,
   deletePublishReviewField,
 } from '@/api/api';
+import reviewItemTable from './reviewItemTable.vue';
 
 const app = useAppStore();
 const router = useRouter();
@@ -280,7 +281,6 @@ watch(
   .left-part {
     height: 100%;
     width: 260px;
-    padding-right: 20px;
     background-color: #ffffff;
     padding: 15px;
     border-radius: 4px;
@@ -347,7 +347,11 @@ watch(
     }
   }
   .right-content{
-   
+    height: 100%;
+    width: calc(100% - 280px);
+    background-color: #ffffff;
+    padding: 15px;
+    border-radius: 4px;
   }
   .dialogBtns{
     text-align: center;
