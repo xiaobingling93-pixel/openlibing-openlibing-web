@@ -14,82 +14,84 @@ import { ElNotification, ElButton } from 'element-plus'
 import { VERSION } from '@/api/url';
 import { h } from 'vue';
 import CookiePolicy from "@/views/cookiePolicy/cookiePolicy";
+import Cookies from "js-cookie"
 
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
 const routeName = route.name;
-const { sign, update } = route.query
+const { sign, update, loginFlag } = route.query
 
 async function init() {
     try {
         if ((sign && sign === 'false') || (update && update === 'false')) {
             return
         }
-        const res = await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true });
-        const passed = res.data;
 
-        if (!passed) app.needEmail = true;
-
-        if (passed) {
-            if (routeName === 'login') {
-                const entryCache = localStorage.getItem('openlibing_route_entry_cache');
-
-                if (entryCache) {
-                  await router.replace(entryCache);
-
-                  localStorage.removeItem('openlibing_route_entry_cache');
-                } else {
-                  app.initTagList()
-                  const lastRoute = localStorage.getItem('openlibing_route_last_name')
-                  const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
-                  await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
-                }
+        if (route.path === '/' && loginFlag) {
+          await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true, fullRes:true }).then(res => {
+            Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
+            if (!res.data.data) {
+              app.needEmail = true;
             }
+          });
 
-            await getProjectInfo()
-
-            judgeAccountIsVisitor();
-
-            let data = {
-                permissions: [],
-                userName: '访客',
-                haveUniportal: false
-            };
-
-            try {
-                const res = await getUserInfor({}, { enabledErrorMsg: false, disableToken: true });
-
-                data = res.data;
-
-                if (data.haveUniportal) {
-                    const el = document.querySelector('#usp_yan');
-
-                    if (el) {
-                        el.style = 'display: block !important';
-                    }
-                }
-            } catch (e) {
-                console.log(e);
-                app.initTagList()
-                const lastRoute = localStorage.getItem('openlibing_route_last_name')
-                const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
-                await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
-            } finally {
-                app.user = data;
-            }
-
-            if (route.meta && route.meta.auth && !data.permissions.includes(route.meta.auth)) {
-                const name = route.path.includes('manageCenter') ? 'noManagementPermission' : 'noAppsPermission';
-
-                router.replace({ name });
-            }
+          if (app.needEmail) {
+            return
+          }
         }
 
-        if (!passed && routeName !== 'login') {
-            localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
+        if (routeName === 'login') {
+          const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
-            router.replace({ name: 'login' });
+          if (entryCache) {
+            await router.replace(entryCache);
+
+            localStorage.removeItem('openlibing_route_entry_cache');
+          } else {
+            app.initTagList()
+            const lastRoute = localStorage.getItem('openlibing_route_last_name')
+            const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
+            await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
+          }
+        }
+
+        await getProjectInfo()
+
+        judgeAccountIsVisitor();
+
+        let data = {
+          permissions: [],
+          userName: '访客',
+          haveUniportal: false
+        };
+
+        try {
+          const res = await getUserInfor({}, { enabledErrorMsg: false, disableToken: true });
+
+          data = res.data;
+
+          if (data.haveUniportal) {
+            const el = document.querySelector('#usp_yan');
+
+            if (el) {
+              el.style = 'display: block !important';
+            }
+          }
+        } catch (e) {
+          console.log(e);
+          app.initTagList()
+          const lastRoute = localStorage.getItem('openlibing_route_last_name')
+          const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
+          await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
+        } finally {
+          app.user = data;
+        }
+
+        if (route.meta && route.meta.auth && !data.permissions.includes(route.meta.auth)) {
+          const name = route.path.includes('manageCenter') ? 'noManagementPermission' : 'noAppsPermission';
+
+          router.replace({ name });
         }
     } catch (e) {
         if (routeName !== 'login') {

@@ -31,6 +31,12 @@ export default defineConfig({
       '/gateway': {
         target: 'https://beta.openlibing.com',
         changeOrigin: true,
+        secure: false,
+        headers: {
+          Host: 'beta.openlibing.com',
+          Referer: 'https://beta.openlibing.com',
+          'Csrf-Token-Open-Li-Bing': ''
+        }
       },
     }
   }
