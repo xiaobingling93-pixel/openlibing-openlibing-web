@@ -23,7 +23,7 @@
     "babel-polyfill": "6.26.0",
     "dayjs": "1.11.10",
     "echarts": "5.4.3",
-    "element-plus": "2.8.2",
+    "element-plus": "^2.9.10",
     "element-ui": "2.15.12",
     "file-saver": "2.0.4",
     "html2canvas": "1.4.1",

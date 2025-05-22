@@ -142,6 +142,7 @@ export const checkPrivacyPolicy: RequestFunc = (a, s) => apiClient.post(urls.CHE
 export const deleteUserInfo: RequestFunc = (a, s) => apiClient.post(urls.DELETE_USER_INFO, a, s);
 export const cancelSigningUserInfo: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_SIGNING_USER_INFO, a, s);
 export const pipelineRetry: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RETRY, a, s);
+export const getUserInfoAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_INFO, a, s);
 export const privacyCookieConsent: RequestFunc = (a, s) => apiClient.post(urls.PRIVACY_COOKIE_CONSENT, a, s);
 export const queryHelpCenterFile: RequestFunc = (a, s) => apiClient.get(urls.HELPCENTER_QUERY_FILE, a, s);
 export const addHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HELPCENTER_ADD_FILE, a, s);
