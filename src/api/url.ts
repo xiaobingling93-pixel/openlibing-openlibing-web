@@ -31,6 +31,7 @@ export const UNBIND_EMAIL = USER + '/unbind-email';
 export const SEND_DELETE_ACCOUNT_CODE = USER + '/send-delete-account-code';
 export const DELETE_ACCOUNT = USER + '/delete-account';
 
+export const GET_USER_INFO = FRAME_WORK + '/user/get-user-info';
 export const USER_ROLE = FRAME_WORK + '/user/get-user-role';
 export const OPERATION_ALL = FRAME_WORK + '/logging/find/moudle/operation/{logType}';
 export const OPERATION_MODULE = FRAME_WORK + '/logging/get/log/operationModule/{logType}';
