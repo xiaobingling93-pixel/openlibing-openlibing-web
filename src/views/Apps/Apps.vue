@@ -210,9 +210,9 @@ async function deleteTag(tag) {
   }
 }
 
-function deleteAllTags() {
-  projectInfo.setTagList([])
-  router.push({ name: defaultTag.name })
+async function deleteAllTags() {
+  await projectInfo.setTagList([])
+  await router.push({ name: defaultTag.name })
   saveMenuLastMemory(defaultTag.name);
 }
 
