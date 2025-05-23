@@ -270,6 +270,7 @@ const pageInfo = reactive({
 const ownerList = ref([])
 const repoList = ref([])
 const prId = ref()
+const platform = ref('gitee')
 
 watch(projectId, async (value) => {
   if(value) {
@@ -395,6 +396,8 @@ async function queryOwners() {
     {
       params: {
         projectId: app.projectInfo?.projectId,
+        platform: platform.value,
+        assumePr: '1',
       },
     },
   ).then(res => {
@@ -423,7 +426,8 @@ async function queryRepoList() {
         platformOwner: formData.owner,
         pageSize: 100,
         pageNum: 1,
-        assumePr: '1'
+        assumePr: '1',
+        platform: platform.value,
       }
     }
   ).then(res => {

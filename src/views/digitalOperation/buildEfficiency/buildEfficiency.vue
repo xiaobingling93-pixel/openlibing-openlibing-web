@@ -2,14 +2,20 @@
   <div class="container-build-efficiency">
     <div class="header">
       <el-form v-model="formData" :inline="true" label-width="100px" class="header-form">
+        <el-form-item label="平台" prop="platform">
+          <el-select size="small" style="width: 200px" v-model="formData.platform" @change="changePlatform">
+            <el-option value="gitee" label="gitee"></el-option>
+            <el-option value="gitcode" label="gitcode"></el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item label="组织" prop="platformOwner">
           <el-select size="small" style="width: 200px" v-model="formData.platformOwner" @change="changeOwner">
             <el-option v-for="item in platformOwnerList" :key="item" :value="item.value" :label="item.label"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="仓库" prop="repo">
-          <el-select size="small" style="width: 200px" v-model="formData.repo" @change="queryData">
-            <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoName" :label="item.repoName"></el-option>
+          <el-select size="small" style="width: 200px" v-model="formData.repoId" @change="queryData">
+            <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoId" :label="item.repoName"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="选择时间">
@@ -160,10 +166,11 @@ const projectId = computed(() => {
 });
 const formData = reactive({
   platformOwner: '',
-  repo: '',
+  repoId: '',
   times: [dayjs().subtract(7,'day'), dayjs()],
   startTime: dayjs().subtract(7,'day').format('YYYY-MM-DD'),
-  endTime:  dayjs().format('YYYY-MM-DD')
+  endTime:  dayjs().format('YYYY-MM-DD'),
+  platform: 'gitee',
 })
 let chartsData = reactive({
   durationCounts: [], // MR级时长分布统计
@@ -440,12 +447,11 @@ const handleCurrentChange = (val) => {
 }
 
 const queryPrDuration = async () => {
-  if (!formData.platformOwner || !formData.repo) {
+  if (!formData.platformOwner || !formData.repoId) {
     return
   }
   const param = {
-    platformOwner: formData.platformOwner,
-    repo: formData.repo,
+    repoId: formData.repoId,
     startTime: formData.startTime,
     endTime: formData.endTime
   }
@@ -461,7 +467,7 @@ const queryPrDuration = async () => {
   ).then(res => {
     const { code, data, msg } = res;
     if (code === 200) {
-      chartsData = { ...data.data };
+      chartsData = { ...data };
     } else {
       ElMessage({
         message: msg || '获取统计数据失败',
@@ -472,21 +478,20 @@ const queryPrDuration = async () => {
 }
 
 const queryTable = () => {
-  if (!formData.platformOwner || !formData.repo) {
+  if (!formData.platformOwner || !formData.repoId) {
     return
   }
   const param = {
     startTime: formData.startTime,
     endTime: formData.endTime,
     pageSize: pageSize.value,
-    pageNumber: currentPage.value,
+    pageNumber: currentPage.value
   }
   getPrDetail(
     {
       data: { ...param },
       params: {
-        platformOwner: formData.platformOwner,
-        repo: formData.repo
+        repoId: formData.repoId,
       },
     },
     {
@@ -508,6 +513,11 @@ const queryTable = () => {
   });
 }
 
+async function changePlatform() {
+  await queryOwners()
+  await queryData()
+}
+
 async function changeOwner() {
   await queryRepoList()
   await queryData()
@@ -518,6 +528,7 @@ async function queryOwners() {
     {
       params: {
         projectId: app.projectInfo?.projectId,
+        platform: formData.platform
       },
     },
   ).then(res => {
@@ -541,16 +552,16 @@ async function queryRepoList() {
       data: {
         projectId: app.projectInfo?.projectId,
         platformOwner: formData.platformOwner,
+        platform: formData.platform,
         pageSize: 200,
         pageNum: 1,
-        assumePr: '1'
       }
     }
   ).then(res => {
     const { code, data, msg } = res
     if(code === 200) {
       repoList.value = data.list
-      formData.repo = data.list?.[0]?.repoName || ''
+      formData.repoId = data.list?.[0]?.repoId || ''
     }
   })
 }

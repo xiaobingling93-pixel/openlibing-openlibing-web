@@ -5,7 +5,6 @@ import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
@@ -24,11 +23,6 @@ export default defineConfig({
   server: {
     host: 'localhost.beta.openlibing.com',
     proxy: {
-      // '/gateway/openlibing-framework/PrTask': {
-      //   target: 'http://192.168.0.88:8074',
-      //   changeOrigin: true,
-      //   rewrite: (path) => path.replace(/^\/gateway\/openlibing-framework/, ''),
-      // },
       '/local': {
         target: 'http://192.168.0.74:8077',
         changeOrigin: true,
@@ -37,6 +31,12 @@ export default defineConfig({
       '/gateway': {
         target: 'https://beta.openlibing.com',
         changeOrigin: true,
+        secure: false,
+        headers: {
+          Host: 'beta.openlibing.com',
+          Referer: 'https://beta.openlibing.com',
+          'Csrf-Token-Open-Li-Bing': ''
+        }
       },
     }
   }

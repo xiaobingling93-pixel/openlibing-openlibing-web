@@ -1,5 +1,6 @@
 import development from '@/assets/images/home/development.png';
 import versionLevel from '@/assets/images/home/versionLevel.png';
+import vulnerabilityManagement from '@/assets/images/home/vulnerabilityManagement.png';
 import accessInspection from '@/assets/images/home/accessInspection.png';
 import projectManagement from '@/assets/images/home/projectManagement.png';
 import codeRepository from '@/assets/images/home/codeRepository.png';
@@ -42,7 +43,7 @@ export const menuList = [
           {
             label: '版本级检查',
             name: 'versionCheck',
-            imgUrl: versionLevel,
+            imgUrl: accessInspection,
           },
           {
             label: '门禁检查',
@@ -53,11 +54,18 @@ export const menuList = [
             label: '规则集',
             name: 'rule',
             imgUrl: versionLevel,
+            auth: 'project_manage',
+          },
+          {
+            label: '防投毒规则集',
+            name: 'poisoningRule',
+            imgUrl: versionLevel,
+            auth: 'project_manage',
           },
           {
             label: '检测中心',
             name: 'inspection',
-            imgUrl: accessInspection,
+            imgUrl: vulnerabilityManagement,
           },
         ],
       },
@@ -75,7 +83,7 @@ export const menuList = [
             imgUrl: committer,
           },
           {
-            label: 'PR管理列表',
+            label: 'PR管理',
             name: 'prManage',
             imgUrl: mergeRequest,
           },
