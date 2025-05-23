@@ -125,7 +125,7 @@
                   type="text"
                   size="small"
                   class="buttonIcon"
-                  :disabled="!canHandle('user_manage:update')"
+                  :disabled="!canHandle('user_manage:update') || committerList.includes(scope.row.role)"
                   @click="openDialog('update', scope.row)"
                 >
                   <i class="iconfont icon-bianji1-copy"></i>
@@ -135,7 +135,7 @@
                   type="text"
                   class="buttonIcon"
                   @click="deleteUser(scope.row)"
-                  :disabled="getDeleteStatus()"
+                  :disabled="getDeleteStatus() || committerList.includes(scope.row.role)"
                 >
                   <i class="iconfont icon-shanchu"></i>
                 </el-button>
@@ -189,7 +189,7 @@
             >
               <el-select v-model="userForm.role" :placeholder="$t('management.plzSelectRole')">
                 <el-option
-                  v-for="item in roleList"
+                  v-for="item in addRoleList"
                   :key="item.id"
                   :label="item.roleName"
                   :value="item.role"
@@ -232,6 +232,8 @@ import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
 import ContactInformation from '@/components/ContactInformation';
 
+const committerList = ['product_cmc', 'committer_product']
+
 export default {
   components: {
     Empty,
@@ -240,6 +242,7 @@ export default {
   },
   data() {
     return {
+      committerList,
       treeData: [],
       pageNum: 1,
       pageSize: 10,
@@ -272,6 +275,15 @@ export default {
       },
       isTree: false,
     };
+  },
+  computed: {
+    addRoleList() {
+      let filterList = []
+      if (this.currentData.type === 'user') {
+        filterList = ['product_cmc', 'committer_product']
+      }
+      return this.roleList.filter(item => !filterList.includes(item.role))
+    }
   },
   methods: {
     getDsc(name) {
