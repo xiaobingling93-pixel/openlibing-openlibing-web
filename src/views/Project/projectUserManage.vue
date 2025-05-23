@@ -71,7 +71,7 @@
                     size="small"
                     class="buttonIcon"
                     v-uem-record="{ operationModule: '编辑' }"
-                    :disabled="!canHandle('project_user_manage:update')"
+                    :disabled="!canHandle('project_user_manage:update') || committerList.includes(scope.row.role)"
                   >
                     <i class="iconfont icon-bianji1-copy"></i>
                   </el-button>
@@ -81,7 +81,7 @@
                     class="buttonIcon"
                     v-uem-record="{ operationModule: '删除' }"
                     @click="deleteUser(scope.row)"
-                    :disabled="!canHandle('project_user_manage:delete')"
+                    :disabled="!canHandle('project_user_manage:delete') || committerList.includes(scope.row.role)"
                   >
                     <i class="iconfont icon-shanchu"></i>
                   </el-button>
@@ -125,7 +125,7 @@
               <el-form-item label="角色" prop="role">
                 <el-select v-model="userForm.role" placeholder="请选择角色">
                   <el-option
-                    v-for="item in roleList"
+                    v-for="item in addRoleList"
                     :key="item.id"
                     :label="item.roleName"
                     :value="item.role"
@@ -165,6 +165,7 @@ import ContactInformation from '@/components/ContactInformation';
 import { Back } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 
+const committerList = ['project_cmc', 'committer_project']
 export default {
   components: {
     Empty,
@@ -176,9 +177,14 @@ export default {
       type: Object,
     },
   },
-  computed: {},
+  computed: {
+    addRoleList() {
+      return this.roleList.filter(item => !committerList.includes(item.role))
+    }
+  },
   data() {
     return {
+      committerList,
       pageNum: 1,
       pageSize: 10,
       total: 0,

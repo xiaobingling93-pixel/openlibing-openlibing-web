@@ -3,6 +3,8 @@ import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { parseRestfulUrl } from '@/utils/tools';
 import { ElMessage, ElLoading } from 'element-plus';
 import { useAppStore } from '@/stores/app';
+import Cookies from 'js-cookie';
+import router from '@/router/index';
 
 const methods = [ 'get', 'post', 'put', 'patch', 'delete' ];
 const sourceTokenMap: any = {};
@@ -73,6 +75,7 @@ export default class ApiClient {
 
         requestConfig.headers = {
           'Content-Type': 'application/json; charset=UTF-8',
+          'Csrf-Token-Open-Li-Bing': Cookies.get('csrf-token-open-li-bing') || '',
           ...requestConfig.headers,
         };
 
@@ -139,6 +142,10 @@ export default class ApiClient {
   }
 
   static logout() {
-    window.location.href = '/';
+    if (router.currentRoute.value.name !== 'login') {
+      localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath);
+    }
+
+    router.replace({ name: 'login' });
   }
 }

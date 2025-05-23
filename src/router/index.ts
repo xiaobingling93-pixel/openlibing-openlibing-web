@@ -25,6 +25,7 @@ const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const AccountSecurity = () => import('../views/UserInfo/AccountSecurity.vue');
 const Rule = () => import('../views/Rule/Rule.vue');
+const PoisoningRule = () => import('../views/Rule/PoisoningRule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
@@ -132,6 +133,14 @@ const router = createRouter({
                                     },
                                 },
                                 {
+                                    path: 'poisoningRule',
+                                    name: 'poisoningRule',
+                                    component: PoisoningRule,
+                                    meta: {
+                                        title: '防投毒规则集',
+                                    },
+                                },
+                                {
                                     path: 'versionCheck',
                                     name: 'versionCheck',
                                     component: EntryCheck,
@@ -176,7 +185,7 @@ const router = createRouter({
                                     name: 'prManage',
                                     component: PRManage,
                                     meta: {
-                                        title: 'PR管理列表',
+                                        title: 'PR管理',
                                     },
                                 },
                                 {

@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
-import { checkGiteeToken, getOpenLibingToken, getProjectName } from '@/api/api';
+import { checkGiteeToken, getOpenLibingToken, getProjectName, getUserMenuTags, updateUserMenuTags } from '@/api/api';
 import { ElMessageBox } from 'element-plus';
 import router from '@/router/index';
 
@@ -23,37 +23,40 @@ export const useAppStore = defineStore('app', () => {
     const projectInfo = ref({});
     const tagList = ref([]);
 
-    function setTagList(val: any) {
+    async function initTagList() {
+        const res = await getUserMenuTags()
+        let appTags = []
+        if (res.code === 200) {
+            appTags = res?.data?.tagsList || []
+        }
+        tagList.value = appTags;
+    }
+
+    async function setTagList(val: any) {
         if (val?.length === 0) {
             val.push(defaultTag)
         }
-        tagList.value = val;
-        saveTagListStorage()
+        tagList.value = val
+        await saveTagListStorage()
     }
 
-    function initTagList() {
-        const appTagsStr = sessionStorage.getItem('appTags');
-        const appTags = appTagsStr ? JSON.parse(appTagsStr) : {};
-        setTagList(appTags.tagsList || [])
-    }
-
-    function addMenuTag(tag: any) {
+    async function addMenuTag(tag: any) {
         tagList.value.push(tag)
-        saveTagListStorage()
+        await saveTagListStorage()
     }
 
-    function deleteMenuTag(index) {
+    async function deleteMenuTag(index) {
         tagList.value.splice(index, 1);
-        saveTagListStorage()
+        await saveTagListStorage()
     }
 
-    function replaceMenuTag(menuTag) {
+    async function replaceMenuTag(menuTag) {
         tagList.value.forEach(item => {
             if(item.label === menuTag.label) {
                 item.fullPath = menuTag.fullPath
             }
         })
-        saveTagListStorage()
+        await saveTagListStorage()
     }
 
     const addProjectStatus = ref(false); // 用于更新项目管理页面数据
@@ -134,13 +137,15 @@ export const useAppStore = defineStore('app', () => {
         return true
     }
 
-    function saveTagListStorage() {
-        sessionStorage.setItem(
-          'appTags',
-          JSON.stringify({
-              tagsList: tagList.value,
-          }),
-        );
+    async function saveTagListStorage() {
+        const appTags = {
+            tagsList: tagList.value
+        }
+        await updateUserMenuTags(
+          {
+              data: { ...appTags }
+          }
+        )
     }
     
     const showCookiePolicyDrawer = ref(false);
@@ -149,7 +154,15 @@ export const useAppStore = defineStore('app', () => {
         showCookiePolicyDrawer.value = val;
     }
 
+    const openLibingCsrfToken = ref('')
+
+    function setOpenLibingCsrfToken(val: string) {
+        openLibingCsrfToken.value = val;
+    }
+
     return {
+        openLibingCsrfToken,
+        setOpenLibingCsrfToken,
         user,
         needEmail,
         initApp,
@@ -166,7 +179,6 @@ export const useAppStore = defineStore('app', () => {
         initAppToken,
         setUpdateProjectStatus,
         setTagList,
-        checkGitee,
         initTagList,
         addMenuTag,
         deleteMenuTag,

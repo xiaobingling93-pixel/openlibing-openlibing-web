@@ -192,7 +192,9 @@
                               class="icon icon-running-o icon-is-loading content-icon"
                               :class="getClassName(j.status, stageItem.status)"
                             ></i>
-                            <span class="content-title">{{ j.name }}</span>
+                            <el-tooltip :content="j.name" placement="top" effect="light" show-after="500">
+                              <span class="content-title">{{ j.name }}</span>
+                            </el-tooltip>
                             <span
                               v-if="!!convertSecondsToHMS(j.start_time, j.end_time)"
                               class="job-time"
