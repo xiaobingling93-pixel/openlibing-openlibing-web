@@ -77,7 +77,7 @@
                                         $t('feedBack.submit') }}</el-button>
                                     <el-button class="cancel" @click="cancel">{{ $t('feedBack.cancel') }}</el-button>
                                 </div>
-                                <!-- <p class="txt" @click="linkEvaluation">{{ $t('feedBack.allComments') }}</p> -->
+                                 <p class="txt" @click="linkEvaluation">{{ $t('feedBack.allComments') }}</p>
                             </div>
                         </div>
                     </div>
@@ -222,7 +222,7 @@ const clearForm = () => {
 };
 
 const linkEvaluation = () => {
-    router.push('/evaluation');
+    router.push({name: 'allEvaluation'});
     visible.value = false;
     applyShow.value = false;
 };
@@ -498,7 +498,7 @@ const startTimer = () => {
         display: flex;
         flex-wrap: nowrap;
         margin-bottom: 30px;
-
+        align-items: center;
         .labelTxt {
           width: 105px;
           text-align: left;
@@ -565,7 +565,7 @@ const startTimer = () => {
       height: 20px;
       line-height: 20px;
       color: #666666;
-
+      align-items: center;
       .el-checkbox__label {
         font-size: 12px;
       }
