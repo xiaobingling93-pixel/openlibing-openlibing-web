@@ -21,6 +21,7 @@ export const sendUemRecord: RequestFunc = (a, s) => apiClient.post(urls.UEM_RECO
 export const getOpenLibingToken: RequestFunc = (a, s) => apiClient.get(urls.OPENLIBING_TOKEN, a, s);
 export const unbindAccountPlatform: RequestFunc = (a, s) => apiClient.get(urls.UNBIND_ACCOUNT, a, s);
 export const checkGiteeToken: RequestFunc = (a, s) => apiClient.get(urls.CHECK_GITEE_TOKEN, a, s);
+export const checkGitcodeToken: RequestFunc = (a, s) => apiClient.get(urls.CHECK_GITCODE_TOKEN, a, s);
 export const getUserEmail: RequestFunc = (a, s) => apiClient.get(urls.USER_EMAIL, a, s);
 export const getEmailCode: RequestFunc = (a, s) => apiClient.post(urls.EMAIL_CODE, a, s);
 export const updateEmail: RequestFunc = (a, s) => apiClient.get(urls.UPDATE_EMAIL, a, s);

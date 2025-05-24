@@ -3,13 +3,19 @@
     <div class="filter">
       <div class="select-filter">
         <el-form ref="formRef" :model="formData" inline>
+          <el-form-item label="所属平台" prop="platform">
+            <el-select size="default" style="width: 140px" v-model="platform" @change="queryAllData">
+              <el-option value="gitee" label="gitee"></el-option>
+              <el-option value="gitcode" label="gitcode"></el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item label="仓库所属空间" prop="owner">
-            <el-select size="default" style="width: 250px" v-model="formData.owner" @change="changeOwner">
+            <el-select size="default" style="width: 200px" v-model="formData.owner" @change="changeOwner">
               <el-option v-for="item in ownerList" :key="item" :value="item.value" :label="item.label"></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="代码仓" prop="repo">
-            <el-select size="default" style="width: 250px" v-model="formData.repo" @change="changeRepo">
+            <el-select size="default" style="width: 200px" v-model="formData.repo" @change="changeRepo">
               <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoName" :label="item.repoName"></el-option>
             </el-select>
           </el-form-item>
@@ -19,7 +25,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="PR序号检索" prop="prId">
-            <el-input v-model="prId" style="width: 140px" size="default"
+            <el-input v-model="prId" style="width: 120px" size="default"
                       placeholder="输入PR序号" @change="searchById" clearable>
               <template #suffix>
                 <el-icon class="cu-pointer" @click="searchById"><Search /></el-icon>
@@ -29,7 +35,7 @@
           <el-form-item label="标题检索" prop="search">
             <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover" :disabled="formData.state === 'open'">
               <el-input v-model="formData.search" :disabled="formData.state !== 'open'"
-                        placeholder="搜索 pull request" style="width: 300px" clearable
+                        placeholder="搜索 pull request" style="width: 250px" clearable
                         @change="handleSizeChange(10)" @clear="handleSizeChange(10)">
                 <template #suffix>
                   <el-icon class="cu-pointer" @click="handleSizeChange(10)"><Search /></el-icon>
@@ -46,7 +52,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="multRepo">多仓联调</el-dropdown-item>
-              <el-dropdown-item command="commentInstruction">评论指令管理</el-dropdown-item>
+              <el-dropdown-item v-if="platform === 'gitee'" command="commentInstruction">评论指令管理</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -453,13 +459,26 @@ function toDetail(row) {
 }
 
 async function queryAllData() {
-  const giteeResult = await app.checkGiteeLogin()
-  if(!giteeResult) {
+  resetFromData()
+  const api = platform.value === 'gitee' ? app.checkGiteeLogin : app.checkGitcodeLogin
+  const checkPlatFormResult = await api()
+  if(!checkPlatFormResult) {
     return
   }
   await queryOwners()
   await queryRepoList()
   searchPr()
+}
+
+function resetFromData() {
+  Object.keys(formData).forEach(key => {
+    if (key === 'state') {
+      formData[key] = 'open'
+    } else {
+      formData[key] = ''
+    }
+  })
+  tableData.value = []
 }
 
 
@@ -500,9 +519,9 @@ function toCommentInstruction() {
 .pr-manage-container {
   padding: 10px;
   .filter {
-    display: flex;
-    justify-content: space-between;
     .select-filter {
+      display: flex;
+      align-items: center;
       :deep(.el-form-item) {
         margin-bottom: 0;
       }
@@ -518,6 +537,11 @@ function toCommentInstruction() {
           margin-right: 5px;
         }
       }
+    }
+    .refresh-btn {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
     }
   }
   :deep(.result-table) {
