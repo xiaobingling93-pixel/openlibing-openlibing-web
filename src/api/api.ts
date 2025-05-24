@@ -223,6 +223,10 @@ export const getPublishReviewItem: RequestFunc = (a, s) => apiClient.post(urls.G
 export const addPublishReviewItem: RequestFunc = (a, s) => apiClient.post(urls.ADD_PUBLISH_REVIEW_ITEM, a, s);
 export const updatePublishReviewItem: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PUBLISH_REVIEW_ITEM, a, s);
 export const deletePublishReviewItem: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PUBLISH_REVIEW_ITEM, a, s);
+export const getPublishReviewExpertList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_EXPERT_LIST, a, s);
+export const getPublishReviewFieldList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_FIELD_LIST, a, s);
+export const getPublishFieldItemComment: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_FIELD_ITEM_COMMENT, a, s);
+export const savePublishFieldItemComment: RequestFunc = (a, s) => apiClient.post(urls.SAVE_PUBLISH_FIELD_ITEM_COMMENT, a, s);
 export const addCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD_CMC, a, s);
 export const updateCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE_CMC, a, s);
 export const addCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD, a, s);

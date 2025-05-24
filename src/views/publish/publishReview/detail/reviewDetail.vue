@@ -51,6 +51,18 @@
         </fieldset>
       </div>
     </div>
+    <!-- <div v-if="dataList.enablePersonReview === 1" class="detail-part"> -->
+    <div class="detail-part">
+      <reviewPartHeader 
+        label="评审领域"
+        prop="field"
+        :isHide="isPartHide.field"
+        @togglePart="togglePartShow"
+      />
+      <div v-if="!isPartHide.field" class="part">
+        <reviewField />
+      </div>
+    </div>
     <div class="detail-part">
       <reviewPartHeader 
         label="发布信息"
@@ -137,6 +149,7 @@ import { ElMessage } from 'element-plus';
 import reviewPartHeader from './components/reviewPartHeader.vue';
 import statusIcon from './components/statusIcon.vue';
 import publishTable from '../components/publishTable.vue';
+import reviewField from './components/reviewField.vue';
 import { goToNotice } from '@/utils/until.js';
 import {
   baseInfoConfig,

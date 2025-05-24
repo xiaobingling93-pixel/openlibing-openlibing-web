@@ -2,7 +2,6 @@
   <div class="config-review-container">
     <el-form
       ref="configReviewFormRef"
-      style="max-width: 600px"
       :model="formInfo"
       :rules="formRules"
       label-width="auto"
@@ -45,6 +44,16 @@
           <el-input v-model="formInfo.obsBucketName" placeholder="请输入" />
         </el-form-item>
       </div>
+      <el-form-item label="启用多人评审" prop="enablePersonReview">
+        <el-radio-group v-model="formInfo.enablePersonReview">
+          <el-radio :value="1">是</el-radio>
+          <el-radio :value="0">否</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <reviewField
+        v-if="formInfo.enablePersonReview === 1"
+        @seleceChange="fieldSeleceChange"
+      />
       <el-form-item label="发布决策人" prop="decisionUserId">
         <el-select
           v-model="formInfo.decisionUserId"
@@ -95,6 +104,7 @@ import {
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
+import reviewField from './reviewField.vue';
 const app = useAppStore();
 
 const formInfo = ref({
@@ -107,7 +117,8 @@ const formInfo = ref({
   obsEndpoint: '',
   obsBucketName: '',
   pipelineId: '',
-  templateName: ''
+  templateName: '',
+  enablePersonReview: 0
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -132,9 +143,13 @@ const formRules = reactive<FormRules<any>>({
   pipelineId: [
     { required: true, message: '请输入', trigger: 'blur' }
   ],
+  enablePersonReview: [
+    { required: true, message: '请选择', trigger: 'change' }
+  ],
 });
 const repoList = ref([]);
 const userList = ref([]);
+const fieldData = ref([]);
 
 const getRepoOptions = () => {
   getPublishReviewConfigRepoList(
@@ -291,8 +306,13 @@ const getParams = () => {
     repoIdSet,
     haveReview: 1,
     pipelineId,
+    field: fieldData.value,
     ...data
   };
+};
+
+const fieldSeleceChange = (data) => {
+  fieldData.value = data;
 };
 
 onMounted(() => {
