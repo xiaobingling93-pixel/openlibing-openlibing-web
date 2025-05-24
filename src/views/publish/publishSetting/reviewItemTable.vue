@@ -53,21 +53,6 @@
       label-position="left"
       ref="reviewItemForm"
     >
-      <el-form-item label="版本类型" prop="versionType">
-        <el-select
-          v-model="dialogFormInfor.versionType"
-          multiple
-          placeholder="版本类型"
-          :disabled="dialogType === 'update'"
-        >
-          <el-option
-            v-for="option in versionList"
-            :key="option.value"
-            :label="option.label"
-            :value="option.value"
-          ></el-option>
-        </el-select>
-      </el-form-item>
       <el-form-item
         label="评审内容"
         prop="content"
@@ -96,12 +81,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, reactive } from 'vue';
+import { ref, watch, reactive, toRefs } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
+const props = defineProps(['currentField']);
+const { currentField } = toRefs(props);
 import publishTable from '../publishReview/components/publishTable.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
@@ -114,7 +101,8 @@ import {
 
 const columns = ref([
   { label: '评审内容', prop: 'content' },
-  { label: '版本类型', prop: 'type' },
+  { label: '创建人', prop: 'person' },
+  { label: '创建时间', prop: 'createTime', type: 'date' },
   {
     label: '操作',
     prop: 'operation',
@@ -137,14 +125,8 @@ const columns = ref([
     ]
   }
 ])
-const versionList = [
-  { label: '补丁', value: '补丁' },
-  { label: '完整', value: '完整' }
-];
 const keyword = ref('');
-const tableData = ref([
-  {}
-]);
+const tableData = ref();
 const selectedTableData = ref([]);
 const dialogFormInfor = ref({});
 const dialogType = ref('');
@@ -153,9 +135,6 @@ const reviewItemForm = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
   content: [
     { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  versionType: [
-    { required: true, message: '请选择', trigger: 'change' }
   ],
 });
 
@@ -191,7 +170,8 @@ const getTableData = () => {
       data: {
         pageNum,
         pageSize,
-        keyword: keyword.value,
+        itemContent: keyword.value,
+        fieldId: currentField.value.id
       }
     },
     {},
@@ -342,14 +322,15 @@ const cancel = () => {
 };
 
 watch(
-  () => app.projectInfo,
+  () => currentField,
   () => {
-    if (app.projectInfo?.projectId) {
+    if (currentField.value?.id) {
       search();
     }
   },
   {
     immediate: true,
+    deep: true
   },
 );
 

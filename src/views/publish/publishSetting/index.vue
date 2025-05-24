@@ -38,7 +38,7 @@
                         </span>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <span @click="handleDelete">
+                        <span @click="handleDelete(item)">
                           删除
                         </span>
                       </el-dropdown-item>
@@ -51,7 +51,9 @@
         </div>
       </div>
       <div class="right-content">
-        <reviewItemTable />
+        <reviewItemTable
+          :currentField="checkedField"
+        />
       </div>
     </div>
   </div>
@@ -59,7 +61,6 @@
     :title="dialogType === 'add' ? '新建评审领域' : '修改评审领域'"
     v-model="showDialog"
     destroy-on-close
-    :append-to-body="false"
     width="600px"
     :close-on-click-modal="false"
   >
@@ -81,7 +82,7 @@
         ></el-input>
       </el-form-item>
     </el-form>
-    <div class="dialogBtns">
+    <div style="text-align: center; margin-top: 40px;">
       <el-button type="primary" @click="saveInfo">
         确定
       </el-button>
@@ -108,6 +109,7 @@ import {
   deletePublishReviewField,
 } from '@/api/api';
 import reviewItemTable from './reviewItemTable.vue';
+import { curry } from 'lodash';
 
 const app = useAppStore();
 const router = useRouter();
@@ -119,11 +121,11 @@ const formRules = reactive<FormRules<any>>({
   ],
 });
 
-const fieldList = ref([
-  { id: 1, fieldName: '测试领域' },
-  { id: 2, fieldName: '安全领域' },
-]);
-const checkedField = ref({});
+const fieldList = ref([]);
+const checkedField = ref({
+  id: '',
+  fieldName: ''
+});
 const dialogFormInfor = ref({});
 const dialogType = ref('');
 const showDialog = ref(false);
@@ -131,7 +133,7 @@ const showDialog = ref(false);
 const openDialog = (type, value) => {
   dialogType.value = type;
   showDialog.value = true;
-  dialogFormInfor.value = value || {};
+  dialogFormInfor.value = { ...value } || {};
 };
 
 const getFieldList = () => {
@@ -145,6 +147,9 @@ const getFieldList = () => {
   ).then(res => {
     if(res.code === 200) {
       fieldList.value = res.data;
+      if(res.data && res.data.length && !checkedField.value.id) {
+        checkedField.value = res.data[0];
+      }
     }
   })
 };
@@ -183,6 +188,7 @@ const addField = () => {
         message: '添加成功',
       });
       showDialog.value = false;
+      getFieldList();
     }
   })
 };
@@ -202,6 +208,7 @@ const updateField = () => {
         message: '修改成功',
       });
       showDialog.value = false;
+      getFieldList();
     }
   })
 };
@@ -221,10 +228,8 @@ const handleDelete = (item) => {
         {
           params: {
             projectId: app.projectInfo?.projectId,
-          },
-          data: {
             id: item.id
-          }
+          },
         }
       ).then(res => {
         if(res.code === 200) {
@@ -232,6 +237,10 @@ const handleDelete = (item) => {
             type: 'success',
             message: '删除成功',
           });
+          checkedField.value = {
+            id: '',
+            fieldName: ''
+          };
           getFieldList();
         }
       })
@@ -352,10 +361,6 @@ watch(
     background-color: #ffffff;
     padding: 15px;
     border-radius: 4px;
-  }
-  .dialogBtns{
-    text-align: center;
-    margin-top: 20px;
   }
 }
 </style>
