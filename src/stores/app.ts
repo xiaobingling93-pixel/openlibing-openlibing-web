@@ -145,7 +145,7 @@ export const useAppStore = defineStore('app', () => {
     }
 
     function checkGitcode() {
-        if(!user.value?.gitcodeLogin || user.value?.gitcodeLogin?.length === 0) {
+        if(user.value?.gitcodeLogin?.length > 0) {
             return true;
         }
         ElMessageBox.close();

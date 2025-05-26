@@ -4,7 +4,7 @@
       <div class="select-filter">
         <el-form ref="formRef" :model="formData" inline>
           <el-form-item label="所属平台" prop="platform">
-            <el-select size="default" style="width: 140px" v-model="platform" @change="queryAllData">
+            <el-select size="default" style="width: 140px" v-model="platform" @change="changePlatform">
               <el-option value="gitee" label="gitee"></el-option>
               <el-option value="gitcode" label="gitcode"></el-option>
             </el-select>
@@ -202,8 +202,8 @@
 
 <script setup>
 
-import { computed, reactive, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import {
   CircleCheckFilled,
   Search,
@@ -226,6 +226,7 @@ import multRepoDrawer from './multRepoDrawer.vue';
 
 const app = useAppStore();
 const router = useRouter();
+const route = useRoute();
 const stateMap = {
   'open': '开启的',
   'merged': '已合并',
@@ -458,6 +459,11 @@ function toDetail(row) {
   )
 }
 
+function changePlatform(val) {
+  router.replace({ name: "/prManage", query: { platform: val } })
+  queryAllData()
+}
+
 async function queryAllData() {
   resetFromData()
   const api = platform.value === 'gitee' ? app.checkGiteeLogin : app.checkGitcodeLogin
@@ -498,6 +504,10 @@ function toCommentInstruction() {
     name: 'commentInstruction'
   })
 }
+
+onMounted(() => {
+  platform.value = route.query.platform || 'gitee'
+})
 
 </script>
 
