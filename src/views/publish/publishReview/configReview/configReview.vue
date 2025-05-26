@@ -44,12 +44,12 @@
           <el-input v-model="formInfo.obsBucketName" placeholder="请输入" />
         </el-form-item>
       </div>
-      <el-form-item label="启用多人评审" prop="enablePersonReview">
+      <!-- <el-form-item label="启用多人评审" prop="enablePersonReview">
         <el-radio-group v-model="formInfo.enablePersonReview">
           <el-radio :value="1">是</el-radio>
           <el-radio :value="0">否</el-radio>
         </el-radio-group>
-      </el-form-item>
+      </el-form-item> -->
       <reviewField
         v-if="formInfo.enablePersonReview === 1"
         @seleceChange="fieldSeleceChange"

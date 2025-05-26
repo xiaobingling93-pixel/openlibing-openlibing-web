@@ -51,8 +51,7 @@
         </fieldset>
       </div>
     </div>
-    <!-- <div v-if="dataList.enablePersonReview === 1" class="detail-part"> -->
-    <div class="detail-part">
+    <div v-if="dataList.enablePersonReview === 1" class="detail-part">
       <reviewPartHeader 
         label="评审领域"
         prop="field"
