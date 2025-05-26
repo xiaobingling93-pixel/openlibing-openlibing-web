@@ -9,12 +9,20 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="用户" prop="number" show-overflow-tooltip />
-        <el-table-column label="服务名称" prop="number" show-overflow-tooltip />
-        <el-table-column label="评价内容" prop="number" show-overflow-tooltip />
-        <el-table-column label="服务满意度" prop="number" show-overflow-tooltip />
-        <el-table-column label="页面流畅度" prop="number" show-overflow-tooltip />
-        <el-table-column label="评价时间" prop="number" show-overflow-tooltip />
+        <el-table-column label="用户" prop="creator" show-overflow-tooltip />
+        <el-table-column label="服务名称" prop="serviceModule" show-overflow-tooltip />
+        <el-table-column label="评价内容" prop="content" show-overflow-tooltip />
+        <el-table-column label="服务满意度" show-overflow-tooltip>
+          <template #default="scope">
+            <el-rate disabled class="star" v-model="scope.row.serviceLevel" void-icon-class="el-icon-star-on" />
+          </template>
+        </el-table-column>
+        <el-table-column label="页面流畅度" show-overflow-tooltip>
+          <template #default="scope">
+            <el-rate disabled class="star" v-model="scope.row.useFluency" void-icon-class="el-icon-star-on" />
+          </template>
+        </el-table-column>
+        <el-table-column label="评价时间" prop="createTime" show-overflow-tooltip />
       </el-table>
     </div>
     <el-pagination background style="margin-top: 20px; float: right;" :current-page="pageInfo.pageNum"
@@ -27,8 +35,9 @@
 
 <script setup>
 
-import { reactive, ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import Empty from '@/components/Empty.vue';
+import { queryEvaluation } from '@/api/api';
 
 const tableData = ref([])
 const pageInfo = reactive({
@@ -49,8 +58,27 @@ function handleCurrentChange(val) {
 }
 
 function searchList() {
-
+  queryEvaluation(
+    {
+      data: {
+        pageNum: pageInfo.pageNum,
+        pageSize: pageInfo.pageSize
+      }
+    }
+  ).then(res => {
+    const { code, msg, data } = res
+    if (code === 200) {
+      pageInfo.total = data?.count || 0
+      tableData.value = data?.evaluationContentList || []
+    } else {
+      tableData.value = []
+    }
+  })
 }
+
+onMounted(() => {
+  searchList()
+})
 </script>
 
 <style scoped lang="less">

@@ -2,6 +2,7 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
+import { QUERY_EVALUATION } from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
@@ -175,6 +176,7 @@ export const getFeedBackCountForHandler: RequestFunc = (a, s) => apiClient.get(u
 export const checkManager: RequestFunc = (a, s) => apiClient.get(urls.CHECK_MANAGER, a, s);
 export const checkMaintainer: RequestFunc = (a, s) => apiClient.get(urls.CHECK_MAINTAINER, a, s);
 export const addEvaluation: RequestFunc = (a, s) => apiClient.post(urls.ADD_EVALUATION, a, s);
+export const queryEvaluation: RequestFunc = (a, s) => apiClient.post(urls.QUERY_EVALUATION, a, s);
 export const getPrOrg: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_ORG, a, s);
 export const getPrDetail: RequestFunc = (a, s) => apiClient.post(urls.GET_PR_DETAIL, a, s);
 export const analysePrDetail: RequestFunc = (a, s) => apiClient.post(urls.ANALYSE_PR_DETAIL, a, s);
