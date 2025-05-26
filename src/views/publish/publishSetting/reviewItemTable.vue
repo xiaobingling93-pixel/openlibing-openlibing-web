@@ -55,10 +55,10 @@
     >
       <el-form-item
         label="评审内容"
-        prop="content"
+        prop="itemContent"
       >
         <el-input
-          v-model="dialogFormInfor.content"
+          v-model="dialogFormInfor.itemContent"
           placeholder="请输入评审内容"
           type="textarea"
           :rows="6"
@@ -100,8 +100,8 @@ import {
 } from '@/api/api';
 
 const columns = ref([
-  { label: '评审内容', prop: 'content' },
-  { label: '创建人', prop: 'person' },
+  { label: '评审内容', prop: 'itemContent' },
+  { label: '创建人', prop: 'creatorName' },
   { label: '创建时间', prop: 'createTime', type: 'date' },
   {
     label: '操作',
@@ -128,12 +128,15 @@ const columns = ref([
 const keyword = ref('');
 const tableData = ref();
 const selectedTableData = ref([]);
-const dialogFormInfor = ref({});
+const dialogFormInfor = ref({
+  id: '',
+  itemContent: ''
+});
 const dialogType = ref('');
 const showDialog = ref(false);
 const reviewItemForm = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
-  content: [
+  itemContent: [
     { required: true, message: '请输入', trigger: 'blur' }
   ],
 });
@@ -198,8 +201,7 @@ const selectionChange = (val) => {
 const openDialog = (type, value) => {
   dialogType.value = type;
   showDialog.value = true;
-  dialogFormInfor.value = value || {};
-
+  dialogFormInfor.value = { ...value } || {};
 };
 
 const confirmDelete = (data) => {
@@ -284,7 +286,10 @@ const addField = () => {
       params: {
         projectId: app.projectInfo?.projectId,
       },
-      data: dialogFormInfor.value
+      data: {
+        itemContent: dialogFormInfor.value.itemContent,
+        fieldId: currentField.value.id
+      }
     },
   ).then(res => {
     if(res.code === 200) {
@@ -293,17 +298,23 @@ const addField = () => {
         message: '添加成功',
       });
       showDialog.value = false;
+      search();
     }
   })
 };
 
 const updateField = () => {
+  const { itemContent, id } = dialogFormInfor.value;
   updatePublishReviewItem(
     {
       params: {
         projectId: app.projectInfo?.projectId,
       },
-      data: dialogFormInfor.value
+      data: {
+        id,
+        itemContent,
+        fieldId: currentField.value.id
+      }
     },
   ).then(res => {
     if(res.code === 200) {
@@ -312,13 +323,17 @@ const updateField = () => {
         message: '修改成功',
       });
       showDialog.value = false;
+      search();
     }
   })
 };
 
 const cancel = () => {
   showDialog.value = false;
-  dialogFormInfor.value =  {};
+  dialogFormInfor.value =  {
+    id: '',
+    itemContent: ''
+  };
 };
 
 watch(

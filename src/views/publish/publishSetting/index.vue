@@ -109,7 +109,6 @@ import {
   deletePublishReviewField,
 } from '@/api/api';
 import reviewItemTable from './reviewItemTable.vue';
-import { curry } from 'lodash';
 
 const app = useAppStore();
 const router = useRouter();
