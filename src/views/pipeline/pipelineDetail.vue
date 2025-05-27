@@ -8,15 +8,15 @@
               <Back />
             </el-icon>
             <i class="icon icon-right-o header-status-icon" style="color: #50d4ab"
-              v-if="currentPipelineRunDetail?.status === 'COMPLETED'"></i>
+               v-if="currentPipelineRunDetail?.status === 'COMPLETED'"></i>
             <i class="icon icon-error-o header-status-icon" style="color: #f66f6a"
-              v-else-if="currentPipelineRunDetail?.status === 'FAILED' || currentPipelineRunDetail?.status === 'CANCELED'"></i>
+               v-else-if="currentPipelineRunDetail?.status === 'FAILED' || currentPipelineRunDetail?.status === 'CANCELED'"></i>
             <i class="icon icon-running-o icon-is-loading header-status-icon" style="color: #5e7ce0"
-              v-else-if="currentPipelineRunDetail?.status === 'RUNNING'"></i>
+               v-else-if="currentPipelineRunDetail?.status === 'RUNNING'"></i>
             <i class="icon icon-forbidding-o header-status-icon" style="color: #d7d8da" v-else></i>
             <span class="ml-5 header-title-txt">{{
-              `#${currentPipelineRunDetail?.run_number} ${currentPipelineRunDetail?.name}`
-            }}</span>
+                `#${currentPipelineRunDetail?.run_number} ${currentPipelineRunDetail?.name}`
+              }}</span>
           </div>
           <div class="header-subTitle flex-center">
             <div class="subTitle-item">
@@ -35,18 +35,18 @@
             <div class="subTitle-item">
               <span>开始时间：</span>
               <span>{{
-                dayjs(currentPipelineRunDetail?.start_time).format('YYYY-MM-DD HH:mm:ss')
-              }}</span>
+                  dayjs(currentPipelineRunDetail?.start_time).format('YYYY-MM-DD HH:mm:ss')
+                }}</span>
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
               <span>执行时长：</span>
               <span>{{
-                convertSecondsToHMS(
-                  currentPipelineRunDetail?.start_time,
-                  currentPipelineRunDetail?.end_time,
-                )
-              }}</span>
+                  convertSecondsToHMS(
+                    currentPipelineRunDetail?.start_time,
+                    currentPipelineRunDetail?.end_time,
+                  )
+                }}</span>
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
@@ -61,7 +61,7 @@
             v-if="activeName === 'detail' && (currentPipelineRunDetail?.status === 'FAILED' || currentPipelineRunDetail?.status === 'CANCELED')"
             @click="reExecute">重试</el-button>
           <el-button v-if="activeName === 'detail' && currentPipelineRunDetail?.status === 'RUNNING'"
-            @click="stopPipeline">停止</el-button>
+                     @click="stopPipeline">停止</el-button>
           <el-button type="primary" @click="runPipeline">执行</el-button>
         </div>
       </el-header>
@@ -74,7 +74,7 @@
         <detailTab v-if="activeName === 'detail'" ref="detailTabRef" :pipelineId="currentPipelineId" :pipelineRunId="currentPipelineRunId">
         </detailTab>
         <pipelineHistory v-else-if="activeName === 'history'" ref="pipelineHistoryRef" :pipeline-id="currentPipelineId"
-          @showPipelineRunDetail="showPipelineRunDetail"></pipelineHistory>
+                         @showPipelineRunDetail="showPipelineRunDetail"></pipelineHistory>
       </el-main>
     </el-container>
     <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body width="800">
@@ -131,6 +131,7 @@ import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
 const app = useAppStore();
 
 const router = useRouter()
+const route = useRoute()
 const queryParam = useRoute().query
 const currentPipelineRunDetail = ref({})
 const pipelineHistoryRef = ref()
@@ -226,7 +227,7 @@ const runPipeline = () => {
 }
 
 const closeDrawer = (querrList) => {
-  if(querrList) {
+  if (querrList) {
     refresh()
   }
   showDrawer.value = false
@@ -307,6 +308,7 @@ const showPipelineRunDetail = data => {
     id: data.pipeline_run_id,
     name: currentPipelineRunDetail.value.name
   };
+  router.replace({ path: route.path, query: { ...route.query, pipelineRunId: data.pipeline_run_id } })
   activeName.value = 'detail';
 };
 
@@ -338,7 +340,7 @@ const showParams = async () => {
 }
 
 async function queryDetail() {
-  if(!queryParam.pipelineId) {
+  if (!queryParam.pipelineId) {
     ElMessage({ message: '流水线ID不存在，请输入正确的流水线ID', type: 'error' })
     return
   }
@@ -346,7 +348,7 @@ async function queryDetail() {
     {
       params: {
         pipelineId: queryParam.pipelineId,
-        pipelineRunId: '',
+        pipelineRunId: queryParam?.pipelineRunId || '',
       },
     },
     {
@@ -365,14 +367,12 @@ async function queryDetail() {
       ElMessage.error(res.msg || '未知错误');
     }
   });
-  if (queryParam.pipelineType === 'detail') {
+  if (queryParam.pipelineRunId) {
     activeName.value = 'detail'
   } else {
     activeName.value = 'history'
   }
-};
-
-onMounted(() => { });
+}
 </script>
 
 <style lang="less" scoped>
