@@ -38,7 +38,7 @@ function confirm() {
   }
   checkPrivacyPolicy({params:{status:true}}).then(res => {
     if (res.code === 200) {
-      location.replace('/')
+      location.replace('/?loginFlag=true')
     } else {
       ElMessage.error(res.message)
     }
