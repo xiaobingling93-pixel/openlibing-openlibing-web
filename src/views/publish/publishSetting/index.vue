@@ -1,5 +1,11 @@
 <template>
   <div class="publish-setting-container">
+    <div class="goback" @click="goBack">
+      <el-icon class="back-icon" size="18">
+        <Back /> 
+      </el-icon>
+      返回
+    </div>
     <div class="main">
       <div class="left-part">
         <div class="listBox">
@@ -101,6 +107,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import {
   Plus,
+  Back,
 } from '@element-plus/icons-vue';
 import {
   getPublishReviewField,
@@ -128,6 +135,12 @@ const checkedField = ref({
 const dialogFormInfor = ref({});
 const dialogType = ref('');
 const showDialog = ref(false);
+
+const goBack = () => {
+  router.push({
+    name: 'publishReview'
+  })
+};
 
 const openDialog = (type, value) => {
   dialogType.value = type;
@@ -276,6 +289,18 @@ watch(
   height: 100%;
   width: 100%;
   padding: 16px;
+  .goback{
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    margin-bottom: 15px;
+    .back-icon{
+      margin-right: 6px;
+    }
+    &:hover{
+      color: #4971ff;
+    }
+  }
   .main{
     height: 100%;
     display: flex;

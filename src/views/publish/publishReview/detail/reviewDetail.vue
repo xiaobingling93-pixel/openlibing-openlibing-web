@@ -51,15 +51,28 @@
         </fieldset>
       </div>
     </div>
-    <div v-if="dataList.enablePersonReview === 1" class="detail-part">
+    <div v-if="dataList.haveReview === 1" class="detail-part">
       <reviewPartHeader 
-        label="评审领域"
+        label="评审信息"
         prop="field"
         :isHide="isPartHide.field"
         @togglePart="togglePartShow"
       />
       <div v-if="!isPartHide.field" class="part">
-        <reviewField />
+        <fieldset class="fieldset">
+          <legend class="legend">
+            <div class="legend-label">
+              <statusIcon :status="getStatus('releaseReviewStatus')" />
+              评审领域
+            </div>
+          </legend>
+          <div class="fieldset-content">
+            <reviewField
+              :dataList="dataList.fieldReviewDTOList"
+              @refresh="getDetailData"
+            />
+          </div>
+        </fieldset>
       </div>
     </div>
     <div class="detail-part">
@@ -216,7 +229,7 @@ const getStatus = (prop) => {
 const formatTimer = () => {
   let statusList = {};
   const showStatusArray = [
-    'virusScanStatus', 'reviewStatus'
+    'virusScanStatus', 'reviewStatus', 'releaseReviewStatus'
   ];
   showStatusArray.forEach(arr => {
     const val = dataList.value?.[arr];

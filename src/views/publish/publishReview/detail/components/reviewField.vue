@@ -1,22 +1,17 @@
 <template>
   <div class="review-field-container">
     <div
-      v-for="(field, index) in dataList"
+      v-for="(field, index) in fieldList"
       :key="index"
       class="field"
     >
       <fieldset class="fieldset">
         <legend class="legend">
           <div class="legend-label">{{ field.fieldName }}</div>
-          <div class="legend-value">
-            <div class="decision-user">
-              评审专家：<span>{{ field.expertId || 'aaa' }}</span>
-            </div>
-          </div>
         </legend>
         <div class="fieldset-content">
           <publishTable
-            :data-list="field.items"
+            :data-list="field.fieldItemsReviewList"
             :columns="fieldColumns"
             :hidePagination="true"
             @handleCellClick="handleCellClick"
@@ -25,36 +20,42 @@
       </fieldset>
     </div>
     <el-dialog
-      v-model="dialogVisible"
-      :title="currentFieldItem.content"
+      v-model="showDialog"
+      :title="currentFieldItem.itemContent"
     >
-      <el-table :data="currentFieldItem.comments" style="width: 100%">
-        <el-table-column prop="userName" label="用户名" width="150" />
-        <el-table-column label="评审意见">
-          <template #default="scope">
-            <el-input
-              type="textarea"
-              v-model="scope.row.comment"
-            ></el-input>
-          </template>
-        </el-table-column>
-        <el-table-column label="评审结果" width="180">
-          <template #default="scope">
-            <el-select
-              v-model="scope.row.status"
-              clearable
-              size="mini"
-            >
-              <el-option
-                v-for="(option, key) in reviewStatusList"
-                :key="key"
-                :label="option"
-                :value="key"
-              ></el-option>
-            </el-select>
-          </template>
-        </el-table-column>
-      </el-table>
+      <el-form
+        :model="currentFieldItem"
+        label-width="auto"
+        label-position="left"
+        ref="reviewFieldItemCommnetForm"
+      >
+        <el-form-item
+          label="评审意见"
+          prop="itemComment"
+        >
+          <el-input
+            v-model="currentFieldItem.itemComment"
+            placeholder="请输入评审意见"
+          ></el-input>
+        </el-form-item>
+        <el-form-item
+          label="评审结果"
+          prop="itemComment"
+        >
+          <el-select
+            v-model="currentFieldItem.itemStatus"
+            clearable
+            placeholder="请选择评审结果"
+          >
+            <el-option
+              v-for="(option, key) in reviewStatusList"
+              :key="key"
+              :label="option"
+              :value="parseInt(key)"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
       <div class="btns">
         <el-button
           type="primary"
@@ -67,79 +68,71 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, ref, toRefs, nextTick } from 'vue';
+import { onMounted, ref, toRefs, watch } from 'vue';
 import { useAppStore } from '@/stores/app';
 import publishTable from '../../components/publishTable.vue';
 import { ElMessage } from 'element-plus';
 const emit = defineEmits(['refresh']);
 const app = useAppStore();
 const props = defineProps({
-  currentReview: {
-    default: {
-      templateId: null,
-      id: null
-    }
+  dataList: {
+    default: []
   }
 });
 
 const {
-  currentReview,
+  dataList,
 } = toRefs(props);
 import {
-  getPublishFieldItemComment,
   savePublishFieldItemComment
 } from '@/api/api';
 
 const fieldColumns = ref([
   {
-    label: '评审项',
-    prop: 'content'
+    label: '序号',
+    prop: 'num'
   },
   {
-    label: '评审意见',
-    prop: 'comment',
-    fnName: 'openDialog'
+    label: '评审项',
+    prop: 'itemContent'
+  },
+  {
+    label: '评审专家',
+    prop: 'reviewerName'
   },
   {
     label: '评审结果',
-    prop: 'status'
-  },
-]);
-const dataList = ref([
-  {
-    id: 1,
-    fieldName: '测试领域',
-    items: [
-      { id: 1, content: 'AT测试用例', comment: '查看',
-        comments: [
-          { userName: 'llll', }
-        ]
-      },
-      { id: 2, content: '版本测试', comment: '查看',
-        comments: [
-          { userName: 'llll', }
-        ]
-       }
-    ]
+    prop: 'status',
+    type: 'txtColored',
+    className: 'statusColor'
   },
   {
-    id: 2,
-    fieldName: '安全领域',
-    items: [
-      { id: 1, content: 'AT测试用例', comment: '查看' },
-      { id: 2, content: '版本测试', comment: '查看' }
-    ]
+    label: '评审意见',
+    prop: 'itemComment',
   },
+  {
+    label: '操作',
+    prop: 'operation',
+    fnName: 'openDialog'
+  },
+  
 ]);
-
-const dialogVisible = ref(false);
-const currentFieldItem = ref({});
+const fieldList = ref([]);
+const showDialog = ref(false);
+const currentFieldItem = ref({
+  id: null,
+  itemComment: '',
+  itemStatus: null
+});
 const reviewStatusList = ref({
-  '00': '评审中', 
-  '01': '通过',
-  '02': '不通过',
-  '03': '不涉及',
-  '04': '大部分通过',
+  0: '评审中', 
+  1: '通过',
+  2: '驳回',
+});
+const statusColors = ref({
+  评审中: 'lightBlue',
+  驳回: 'red',
+  通过: 'lightGreen'
 });
 
 const handleCellClick = (fnName, { prop, data }) => {
@@ -152,39 +145,62 @@ const handleCellClick = (fnName, { prop, data }) => {
 const functionsMap = {
   openDialog: (prop, data) => {
     currentFieldItem.value = { ...data };
-    dialogVisible.value = true;
-    // getPublishFieldItemComment(
-    //   {
-    //     params: {
-    //       id: data.id
-    //     }
-    //   }
-    // ).then(res => {
-    //   if(res.code === 200) {
-    //     currentFieldItem.value = res.result;
-    //     dialogVisible.value = true;
-
-    //   }
-    // })
+    showDialog.value = true;
   }
 };
 
 const submitComment = () => {
+  const { id, itemComment, itemStatus } = currentFieldItem.value;
   savePublishFieldItemComment(
     {
-      data: currentFieldItem.value
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        id,
+        itemComment,
+        itemStatus
+      }
     }
   ).then(res => {
     if(res.code === 200) {
       ElMessage({
         type: 'success',
-        message: '添加成功',
+        message: '已评审！',
       });
+      showDialog.value = false;
       emit('refresh');
     }
   })
 };
 
+const formatDataList = () => {
+  const data = dataList.value;
+  data.forEach(field => {
+    if(field.fieldItemsReviewList) {
+      field.fieldItemsReviewList.forEach((item, index) => {
+        item.num = index + 1;
+        item.operation = (item.itemStatus === 0 || item.itemStatus === 2) && app.user.userName === item.reviewerName ? '评审' : null;
+        item.status = reviewStatusList.value[item.itemStatus] || item.itemStatus;
+        item.statusColor = statusColors.value[item.status] || 'lightBlue';
+      })
+    }
+  })
+  fieldList.value = data;
+};
+
+watch(
+  () => dataList,
+  () => {
+    formatDataList();
+  },
+  {
+    immediate: true,
+    deep: true
+  },
+);
+
+onMounted(() => {});
 
 </script>
 
@@ -205,18 +221,6 @@ const submitComment = () => {
         font-weight: 700;
         display: flex;
         align-items: center;
-      }
-      .legend-value{
-        margin-left: 12px;
-        .decision-user{
-          color: #666666;
-          background-color: #f2f4fc;
-          border-radius: 4px;
-          padding: 8px 13px;
-          span{
-            color: #333333;
-          }
-        }
       }
     }
   }

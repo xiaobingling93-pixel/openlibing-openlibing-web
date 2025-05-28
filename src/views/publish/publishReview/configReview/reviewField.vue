@@ -10,9 +10,11 @@
         <div class="top-expert flex-center">
           <div class="label">评审专家</div>
           <el-select
-            v-model="field.expertId"
+            v-model="field.reviewerIdList"
             filterable
+            :multiple="true"
             placeholder="请选择"
+            @change="expertChange"
           >
             <el-option
               v-for="item in expertList"
@@ -27,10 +29,10 @@
           <span class="iconfont icon-zhankai" :class="{ rotate: isPartHidden[field.id] }"></span>
         </div>
       </div>
-      <div v-if="!isPartHidden[field.id]" class="field-table">
+      <div v-show="!isPartHidden[field.id]" class="field-table">
         <publishTable
           :multiple="true"
-          :data-list="field.items"
+          :data-list="field.releaseFieldItemsList"
           :columns="fieldColumns"
           :hidePagination="true"
           :ref="(el) => { setTableRef(el, field.id) }"
@@ -52,92 +54,49 @@ const emit = defineEmits([
 const props = defineProps({
   currentReview: {
     default: {
-      templateId: null,
       id: null
     }
+  },
+  expertList: {
+    default: []
   }
 });
 
 const {
   currentReview,
+  expertList,
 } = toRefs(props);
 
 import {
-  getPublishReviewExpertList,
   getPublishReviewFieldList,
 } from '@/api/api';
 
 const fieldColumns = ref([
-  { label: '评审项', prop: 'content' }
+  { label: '评审项', prop: 'itemContent' }
 ]);
-const dataList = ref([
-  {
-    id: 1,
-    fieldName: '测试领域',
-    items: [
-      { id: 1, content: 'AT测试用例', checked: false },
-      { id: 2, content: '版本测试', checked: true }
-    ]
-  },
-  {
-    id: 2,
-    fieldName: '安全领域',
-    items: [
-      { id: 1, content: 'AT测试用例', checked: true },
-      { id: 2, content: '版本测试', checked: false }
-    ]
-  },
-]);
-const expertList = ref([]);
+const dataList = ref([]);
 const isPartHidden = ref({});
-const changedFieldList = ref([
-  {
-    id: 1,
-    fieldName: '测试领域',
-    items: [
-      { id: 1, content: 'AT测试用例', checked: false },
-      { id: 2, content: '版本测试', checked: false }
-    ]
-  },
-  {
-    id: 2,
-    fieldName: '安全领域',
-    items: [
-      { id: 1, content: 'AT测试用例', checked: false },
-      { id: 2, content: '版本测试', checked: false }
-    ]
-  },
-]);
 const fieldTableRef = ref({});
-
-const getExpertList = () => {
-  getPublishReviewExpertList(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {},
-    },
-  ).then(res => {
-    if(res.code === 200) {
-      expertList.value = res.result;
-    }
-  })
-};
 
 const getDataList = () => {
   getPublishReviewFieldList(
     {
       params: {
         projectId: app.projectInfo?.projectId,
+        templateId: currentReview.value.id || ''
       },
       data: {},
     },
   ).then(res => {
-    if(res.code === 200) {
-      dataList.value = res.result;
-      changedFieldList.value = res.result;
-      formatReviewTableSelection(res.result);
+    const { code, data } = res;
+    if(code === 200) {
+      dataList.value = data;
+      data.forEach(item => {
+        item.reviewerIdList = item.reviewerIds ? item.reviewerIds.split(',') : [];
+      })
+      nextTick(() => {
+        formatReviewTableSelection(data);
+      })
     }
   })
 };
@@ -148,14 +107,18 @@ const togglePartShow = (prop) => {
 };
 
 const selectionChange = (data, field) => {
-  changedFieldList.value.forEach(item => {
+  dataList.value.forEach(item => {
     if(item.id === field.id) {
-      item.items.forEach(subItem => {
-        subItem.checked = !!data.find(d => d.id === subItem.id);
+      item.releaseFieldItemsList.forEach(subItem => {
+        subItem.enableStatus = !!data.find(d => d.id === subItem.id);
       })
     }
   })
-  emit('seleceChange', changedFieldList.value);
+  emit('seleceChange', dataList.value);
+};
+
+const expertChange = () => {
+  emit('seleceChange', dataList.value);
 };
 
 const setTableRef = (el, id) => {
@@ -165,16 +128,14 @@ const setTableRef = (el, id) => {
 const formatReviewTableSelection = (field) => {
   if(field && field.length) {
     field.forEach(item => {
-      const rows = item.items.filter(d => d.checked === true);
+      const rows = item.releaseFieldItemsList.filter(d => d.enableStatus === true);
       fieldTableRef.value[item.id].toggleSelection(rows, true);
     })
   }
 };
 
 onMounted(() => {
-  nextTick(() => {
-    formatReviewTableSelection(dataList.value);
-  })
+  getDataList();
 })
 
 </script>

@@ -44,14 +44,16 @@
           <el-input v-model="formInfo.obsBucketName" placeholder="请输入" />
         </el-form-item>
       </div>
-      <!-- <el-form-item label="启用多人评审" prop="enablePersonReview">
-        <el-radio-group v-model="formInfo.enablePersonReview">
+      <el-form-item label="启用多人评审" prop="haveReview">
+        <el-radio-group v-model="formInfo.haveReview">
           <el-radio :value="1">是</el-radio>
           <el-radio :value="0">否</el-radio>
         </el-radio-group>
-      </el-form-item> -->
+      </el-form-item>
       <reviewField
-        v-if="formInfo.enablePersonReview === 1"
+        v-if="formInfo.haveReview === 1"
+        :expertList="userList"
+        :currentReview="currentReview"
         @seleceChange="fieldSeleceChange"
       />
       <el-form-item label="发布决策人" prop="decisionUserId">
@@ -118,7 +120,7 @@ const formInfo = ref({
   obsBucketName: '',
   pipelineId: '',
   templateName: '',
-  enablePersonReview: 0
+  haveReview: 0
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -143,7 +145,7 @@ const formRules = reactive<FormRules<any>>({
   pipelineId: [
     { required: true, message: '请输入', trigger: 'blur' }
   ],
-  enablePersonReview: [
+  haveReview: [
     { required: true, message: '请选择', trigger: 'change' }
   ],
 });
@@ -298,6 +300,11 @@ const getParams = () => {
       haveVirusScan: 0
     };
   }
+  const fieldList = JSON.parse(JSON.stringify(fieldData.value));
+  fieldList.forEach(item => {
+    item.reviewerIds = item.reviewerIdList ? item.reviewerIdList.join(',') : '';
+    delete item.reviewerIdList;
+  })
 
   return {
     templateName,
@@ -306,7 +313,7 @@ const getParams = () => {
     repoIdSet,
     haveReview: 1,
     pipelineId,
-    field: fieldData.value,
+    fieldVoList: fieldList,
     ...data
   };
 };
