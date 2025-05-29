@@ -2,14 +2,6 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
-import {
-  ADD_GIECODE_PULL_COMMENT, DELETE_GIECODE_PULL_COMMENT, EDIT_GIECODE_PULL_COMMENT,
-  GET_GIECODE_PULL_COMMENT, GET_GITCODE_REPO_ALL_LABEL,
-  GITCODE_PR_TEST_UPDATE,
-  MERGE_GITCODE_PR,
-  QUERY_FITCODE_PR_DETAIL,
-  UPDATE_GITCODE_PR, UPDATE_GITCODE_PR_LABEL,
-} from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
