@@ -2,6 +2,7 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
+import { QUERY_EVALUATION } from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
@@ -175,6 +176,7 @@ export const getFeedBackCountForHandler: RequestFunc = (a, s) => apiClient.get(u
 export const checkManager: RequestFunc = (a, s) => apiClient.get(urls.CHECK_MANAGER, a, s);
 export const checkMaintainer: RequestFunc = (a, s) => apiClient.get(urls.CHECK_MAINTAINER, a, s);
 export const addEvaluation: RequestFunc = (a, s) => apiClient.post(urls.ADD_EVALUATION, a, s);
+export const queryEvaluation: RequestFunc = (a, s) => apiClient.post(urls.QUERY_EVALUATION, a, s);
 export const getPrOrg: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_ORG, a, s);
 export const getPrDetail: RequestFunc = (a, s) => apiClient.post(urls.GET_PR_DETAIL, a, s);
 export const analysePrDetail: RequestFunc = (a, s) => apiClient.post(urls.ANALYSE_PR_DETAIL, a, s);
@@ -216,6 +218,16 @@ export const addPublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.ADD
 export const updatePublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PUBLISH_TREE_NODE, a, s);
 export const deletePublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PUBLISH_TREE_NODE, a, s);
 export const sortPublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.SORT_PUBLISH_TREE_NODE, a, s);
+export const getPublishReviewField: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_FIELD, a, s);
+export const addPublishReviewField: RequestFunc = (a, s) => apiClient.post(urls.ADD_PUBLISH_REVIEW_FIELD, a, s);
+export const updatePublishReviewField: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PUBLISH_REVIEW_FIELD, a, s);
+export const deletePublishReviewField: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PUBLISH_REVIEW_FIELD, a, s);
+export const getPublishReviewItem: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_ITEM, a, s);
+export const addPublishReviewItem: RequestFunc = (a, s) => apiClient.post(urls.ADD_PUBLISH_REVIEW_ITEM, a, s);
+export const updatePublishReviewItem: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PUBLISH_REVIEW_ITEM, a, s);
+export const deletePublishReviewItem: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PUBLISH_REVIEW_ITEM, a, s);
+export const getPublishReviewFieldList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_FIELD_LIST, a, s);
+export const savePublishFieldItemComment: RequestFunc = (a, s) => apiClient.post(urls.SAVE_PUBLISH_FIELD_ITEM_COMMENT, a, s);
 export const addCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD_CMC, a, s);
 export const updateCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE_CMC, a, s);
 export const addCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD, a, s);

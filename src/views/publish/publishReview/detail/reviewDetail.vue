@@ -51,6 +51,30 @@
         </fieldset>
       </div>
     </div>
+    <div v-if="dataList.haveReview === 1" class="detail-part">
+      <reviewPartHeader 
+        label="评审信息"
+        prop="field"
+        :isHide="isPartHide.field"
+        @togglePart="togglePartShow"
+      />
+      <div v-if="!isPartHide.field" class="part">
+        <fieldset class="fieldset">
+          <legend class="legend">
+            <div class="legend-label">
+              <statusIcon :status="getStatus('releaseReviewStatus')" />
+              发布评审
+            </div>
+          </legend>
+          <div class="fieldset-content">
+            <reviewField
+              :dataList="dataList.fieldReviewDTOList"
+              @refresh="getDetailData"
+            />
+          </div>
+        </fieldset>
+      </div>
+    </div>
     <div class="detail-part">
       <reviewPartHeader 
         label="发布信息"
@@ -137,6 +161,7 @@ import { ElMessage } from 'element-plus';
 import reviewPartHeader from './components/reviewPartHeader.vue';
 import statusIcon from './components/statusIcon.vue';
 import publishTable from '../components/publishTable.vue';
+import reviewField from './components/reviewField.vue';
 import { goToNotice } from '@/utils/until.js';
 import {
   baseInfoConfig,
@@ -146,6 +171,7 @@ import {
   virusScanResultColors,
   virusScanStatusConfig,
   reviewStatusConfig,
+  releaseReviewStatusConfig,
 } from './config.ts';
 import { 
   getPublishReviewDetailById,
@@ -204,7 +230,7 @@ const getStatus = (prop) => {
 const formatTimer = () => {
   let statusList = {};
   const showStatusArray = [
-    'virusScanStatus', 'reviewStatus'
+    'virusScanStatus', 'reviewStatus', 'releaseReviewStatus'
   ];
   showStatusArray.forEach(arr => {
     const val = dataList.value?.[arr];
@@ -223,6 +249,8 @@ const getStatusValue = (prop, val) => {
     return virusScanStatusConfig.value[val];
   } else if(prop === 'reviewStatus') {
     return reviewStatusConfig.value[val];
+  } else if(prop === 'releaseReviewStatus') {
+    return releaseReviewStatusConfig.value[val];
   } else {
     return '';
   }

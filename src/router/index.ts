@@ -47,9 +47,11 @@ const PRDetail = () => import('@/views/PRManage/prDetail.vue');
 const PublishReview = () => import('@/views/publish/publishReview/index.vue');
 const PublishReviewDetailLayout = () => import('@/views/publish/publishReview/detail/index.vue');
 const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/reviewDetail.vue');
+const PublishSetting = () => import('@/views/publish/publishSetting/index.vue');
 const PublishReviewHistory = () => import('@/views/publish/publishReview/detail/executionHistory.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
-const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue')
+const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
+const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -114,6 +116,14 @@ const router = createRouter({
                                     component: MyOrder,
                                     meta: {
                                         title: '我的服务单',
+                                    },
+                                },
+                                {
+                                    path: 'allEvaluation',
+                                    name: 'allEvaluation',
+                                    component: AllEvaluation,
+                                    meta: {
+                                        title: '全部评价',
                                     },
                                 },
                                 {
@@ -287,6 +297,15 @@ const router = createRouter({
                                       }
                                     ]
                                 },
+                                {
+                                    path: 'publishSetting',
+                                    name: 'publishSetting',
+                                    component: PublishSetting,
+                                    meta: {
+                                        title: '评审设置',
+                                        auth: 'platform_release_config'
+                                    },
+                                },
                             ]
                         },
                         {
@@ -363,41 +382,59 @@ const router = createRouter({
                                     },
                                 },
                                 {
-                                    path: 'noPermission',
-                                    name: 'noManagementPermission',
-                                    component: NoPermission,
-                                },
-                                {
                                     path: 'machineInterface',
                                     name: 'machineInterface',
                                     component: () => import('@/views/machineManagement/machineInterface.vue'),
+                                    meta: {
+                                        auth: 'interface_manager',
+                                    },
                                 },
                                 {
                                     path: 'machineAccount',
                                     name: 'machineAccount',
                                     component: () => import('@/views/machineManagement/account/machineAccount.vue'),
+                                    meta: {
+                                        auth: 'account_manager',
+                                    },
                                 },
                                 {
                                     path: 'machineLog',
                                     name: 'machineLog',
                                     component: () => import('@/views/machineManagement/machineLog.vue'),
+                                    meta: {
+                                        auth2: 'log_manager',
+                                    },
                                 },
                                 {
                                     path: 'businessLog',
                                     name: 'businessLog',
                                     component: () => import('@/views/manageCenter/log/operationLog.vue'),
+                                    meta: {
+                                        auth: 'log_manage',
+                                    },
                                 },
                                 {
                                     path: 'securityLog',
                                     name: 'securityLog',
                                     component: () => import('@/views/manageCenter/log/operationLog.vue'),
+                                    meta: {
+                                        auth: 'log_manage',
+                                    },
                                 },
                                 {
                                     path: 'pv',
                                     name: 'pv',
                                     component: Pv,
+                                    meta: {
+                                        auth: 'operations _maintenance',
+                                    },
                                 },
                             ]
+                        },
+                        {
+                            path: 'noPermission',
+                            name: 'noManagementPermission',
+                            component: NoPermission,
                         },
                         {
                             path: 'userInfo',
@@ -467,7 +504,7 @@ router.beforeEach(async (to, from, next) => {
             ) {
                 next();
             } else {
-                next(to.path.includes('manageCenter') ? '/manageCenter/noPermission' : '/apps/noPermission');
+                next(to.path.includes('manageCenter') ? '/noPermission' : '/apps/noPermission');
             }
         }
     }
