@@ -38,7 +38,15 @@
             </el-tooltip>
           </el-form-item>
         </el-form>
-        <el-button size="default" :type="formData.author ? 'primary': 'info'" @click="searchMyPull">我的PR</el-button>
+        <el-dropdown placement="bottom-end" @command="authorCommand">
+          <el-button style="width: 80px">{{ formData.author ? '我创建的' : '全部' }}</el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="all">全部</el-dropdown-item>
+              <el-dropdown-item command="mine">我创建的</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
       <div class="refresh-btn">
         <el-button type="primary" :icon="Refresh" @click="searchPr" circle></el-button>
@@ -305,8 +313,8 @@ async function searchById() {
   })
 }
 
-function searchMyPull() {
-  if (formData.author) {
+function authorCommand(command) {
+  if (command === 'all') {
     formData.author = ''
   } else {
     formData.author = (platform.value === 'gitee' ?
