@@ -3,14 +3,14 @@ const env = import.meta.env.MODE;
 // 只在生产环境引入
 if (env !== 'beta') {
   (function (config) {
-    var namespace = config.namespace || 'hwa';
+    let namespace = config.namespace || 'hwa';
     if (self[namespace] || document.querySelector('script#uem_f')) {
       return;
     }
     self[namespace] = function (...args) {
       (self[namespace].q = self[namespace].q || []).push(args);
     };
-    var element = document.createElement('script');
+    let element = document.createElement('script');
     element.TRACKER_CONFIG = config;
     element.async = true;
     element.id = 'uem_f';
