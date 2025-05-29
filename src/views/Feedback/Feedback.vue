@@ -118,7 +118,21 @@ const router = useRouter();
 const extend = ref(false);
 const visible = ref(false);
 const applyShow = ref(false);
-const serviceList = ref([{ name: "项目管理" }, { name: "版本级检查" }, { name: "门禁检查" }, { name: "规则集" }, { name: "检测中心" }, { name: "代码仓管理" }, { name: "流水线" }, { name: "合法合规" }])
+const serviceList = ref([
+    { name: "项目管理" },
+    { name: "版本级检查" },
+    { name: "门禁检查" },
+    { name: "规则集" },
+    { name: "检测中心" },
+    { name: "代码仓管理" },
+    { name: "Committer管理" },
+    { name: "PR管理列表" },
+    { name: "流水线" },
+    { name: "发布评审" },
+    { name: "合法合规" },
+    { name: "持续集成效率" },
+    { name: "黄蓝协同PR" }
+])
 const evaluateForm = ref({
     serviceModule: '',
     content: '',
