@@ -303,6 +303,7 @@ const getParams = () => {
     softwareDownloadType,
     obsEndpoint,
     obsBucketName,
+    haveReview,
     pipelineId
   } = formInfo.value;
   if(qualityInfo && qualityInfo.includes('virusScan')) {
@@ -329,7 +330,7 @@ const getParams = () => {
     decisionUserId,
     decisionUserName,
     repoIdSet,
-    haveReview: 1,
+    haveReview,
     pipelineId,
     fieldVoList: fieldList,
     ...data
