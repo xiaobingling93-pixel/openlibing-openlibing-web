@@ -363,41 +363,59 @@ const router = createRouter({
                                     },
                                 },
                                 {
-                                    path: 'noPermission',
-                                    name: 'noManagementPermission',
-                                    component: NoPermission,
-                                },
-                                {
                                     path: 'machineInterface',
                                     name: 'machineInterface',
                                     component: () => import('@/views/machineManagement/machineInterface.vue'),
+                                    meta: {
+                                        auth: 'interface_manager',
+                                    },
                                 },
                                 {
                                     path: 'machineAccount',
                                     name: 'machineAccount',
                                     component: () => import('@/views/machineManagement/account/machineAccount.vue'),
+                                    meta: {
+                                        auth: 'account_manager',
+                                    },
                                 },
                                 {
                                     path: 'machineLog',
                                     name: 'machineLog',
                                     component: () => import('@/views/machineManagement/machineLog.vue'),
+                                    meta: {
+                                        auth2: 'log_manager',
+                                    },
                                 },
                                 {
                                     path: 'businessLog',
                                     name: 'businessLog',
                                     component: () => import('@/views/manageCenter/log/operationLog.vue'),
+                                    meta: {
+                                        auth: 'log_manage',
+                                    },
                                 },
                                 {
                                     path: 'securityLog',
                                     name: 'securityLog',
                                     component: () => import('@/views/manageCenter/log/operationLog.vue'),
+                                    meta: {
+                                        auth: 'log_manage',
+                                    },
                                 },
                                 {
                                     path: 'pv',
                                     name: 'pv',
                                     component: Pv,
+                                    meta: {
+                                        auth: 'operations _maintenance',
+                                    },
                                 },
                             ]
+                        },
+                        {
+                            path: 'noPermission',
+                            name: 'noManagementPermission',
+                            component: NoPermission,
                         },
                         {
                             path: 'userInfo',
@@ -467,7 +485,7 @@ router.beforeEach(async (to, from, next) => {
             ) {
                 next();
             } else {
-                next(to.path.includes('manageCenter') ? '/manageCenter/noPermission' : '/apps/noPermission');
+                next(to.path.includes('manageCenter') ? '/noPermission' : '/apps/noPermission');
             }
         }
     }
