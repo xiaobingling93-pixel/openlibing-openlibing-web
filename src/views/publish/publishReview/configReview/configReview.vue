@@ -152,6 +152,7 @@ const formRules = reactive<FormRules<any>>({
 const repoList = ref([]);
 const userList = ref([]);
 const fieldData = ref([]);
+const expertFlag = ref(false);
 
 const getRepoOptions = () => {
   getPublishReviewConfigRepoList(
@@ -231,6 +232,14 @@ const saveInfo = () => {
 
 const handleUpdateConfig = () => {
   const data = getParams();
+  if(expertFlag.value) {
+    ElMessage({
+      type: 'warning',
+      message: '请选择评审专家！',
+    });
+    expertFlag.value = false;
+    return;
+  }
   updateConfigTemplate(
     {
       params: {
@@ -254,6 +263,14 @@ const handleUpdateConfig = () => {
 
 const handleAddConfig = () => {
   const data = getParams();
+  if(expertFlag.value) {
+    ElMessage({
+      type: 'warning',
+      message: '请选择评审专家！',
+    });
+    expertFlag.value = false;
+    return;
+  }
   addConfigTemplate(
     {
       params: {
@@ -301,6 +318,7 @@ const getParams = () => {
     };
   }
   const fieldList = JSON.parse(JSON.stringify(fieldData.value));
+  formatFieldExpert(fieldList);
   fieldList.forEach(item => {
     item.reviewerIds = item.reviewerIdList ? item.reviewerIdList.join(',') : '';
     delete item.reviewerIdList;
@@ -320,6 +338,18 @@ const getParams = () => {
 
 const fieldSeleceChange = (data) => {
   fieldData.value = data;
+};
+
+const formatFieldExpert = (data) => {
+  if(data && data.length) {
+    data.forEach(field => {
+      const { reviewerIdList, releaseFieldItemsList } = field;
+      const tmp = releaseFieldItemsList.find(item => item.enableStatus === true);
+      if(tmp && (!reviewerIdList || !reviewerIdList.length)) {
+        expertFlag.value = true;
+      }
+    })
+  }
 };
 
 onMounted(() => {

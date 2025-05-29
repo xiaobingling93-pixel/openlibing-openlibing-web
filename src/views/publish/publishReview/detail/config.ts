@@ -50,6 +50,13 @@ const reviewStatusConfig = ref({
   3: 'execute_failed' //发布成功
 })
 
+// 状态配置-发布评审
+const releaseReviewStatusConfig = ref({
+  0: 'can_execute', //待执行
+  1: 'executing', //执行中
+  2: 'execute_success', //执行成功
+  3: 'execute_failed' //执行失败
+})
 
 export {
   baseInfoConfig,
@@ -59,4 +66,5 @@ export {
   virusScanResultColors,
   virusScanStatusConfig,
   reviewStatusConfig,
+  releaseReviewStatusConfig,
 }

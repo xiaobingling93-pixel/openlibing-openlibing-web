@@ -22,6 +22,7 @@
     <el-dialog
       v-model="showDialog"
       :title="currentFieldItem.itemContent"
+      width="600px"
     >
       <el-form
         :model="currentFieldItem"
@@ -35,7 +36,9 @@
         >
           <el-input
             v-model="currentFieldItem.itemComment"
+            type="textarea"
             placeholder="请输入评审意见"
+            :row="4"
           ></el-input>
         </el-form-item>
         <el-form-item
@@ -47,12 +50,14 @@
             clearable
             placeholder="请选择评审结果"
           >
-            <el-option
-              v-for="(option, key) in reviewStatusList"
-              :key="key"
-              :label="option"
-              :value="parseInt(key)"
-            ></el-option>
+            <template v-for="(option, key) in reviewStatusList">
+              <el-option
+                v-if="parseInt(key) > 0"
+                :key="key"
+                :label="option"
+                :value="parseInt(key)"
+              ></el-option>
+            </template>
           </el-select>
         </el-form-item>
       </el-form>
@@ -62,6 +67,9 @@
           @click="submitComment"
         >
           保存
+        </el-button>
+        <el-button @click="showDialog = false">
+          取消
         </el-button>
       </div>
     </el-dialog>
@@ -90,7 +98,8 @@ import {
 const fieldColumns = ref([
   {
     label: '序号',
-    prop: 'num'
+    prop: 'num',
+    width: 100
   },
   {
     label: '评审项',

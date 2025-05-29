@@ -63,7 +63,7 @@
           <legend class="legend">
             <div class="legend-label">
               <statusIcon :status="getStatus('releaseReviewStatus')" />
-              评审领域
+              发布评审
             </div>
           </legend>
           <div class="fieldset-content">
@@ -171,6 +171,7 @@ import {
   virusScanResultColors,
   virusScanStatusConfig,
   reviewStatusConfig,
+  releaseReviewStatusConfig,
 } from './config.ts';
 import { 
   getPublishReviewDetailById,
@@ -248,6 +249,8 @@ const getStatusValue = (prop, val) => {
     return virusScanStatusConfig.value[val];
   } else if(prop === 'reviewStatus') {
     return reviewStatusConfig.value[val];
+  } else if(prop === 'releaseReviewStatus') {
+    return releaseReviewStatusConfig.value[val];
   } else {
     return '';
   }
