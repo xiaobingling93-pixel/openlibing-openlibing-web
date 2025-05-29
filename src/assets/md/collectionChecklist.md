@@ -10,7 +10,7 @@
 
 **收集方式:** 用户输入/第三方平台授权获取
 
-**个人信息字段:** openLiBing用户ID，邮箱，邮箱验证码，gitee用户ID、gitee登录名、gitee用户名、gitcode用户ID、gitcode登录名、gitcode用户名、uniportal用户ID、uniportal登录名、uniportal用户名、openubmc用户ID、openubmc登录名、openubmc用户名
+**个人信息字段:** openLiBing用户ID，邮箱，邮箱验证码，gitee用户ID、gitee登录名、gitee用户名、gitee角色信息、gitcode用户ID、gitcode登录名、gitcode用户名、uniportal用户ID、uniportal登录名、uniportal用户名、openubmc用户ID、openubmc登录名、openubmc用户名
 
 ### 2. 项目管理
 
@@ -50,7 +50,7 @@
 
 **收集方式:** 用户输入
 
-**个人信息字段:** 手机号码、电子邮箱、反馈内容、服务满意度、使用流畅度、评价意见
+**个人信息字段:** 手机号码、邮箱、反馈内容、服务满意度、使用流畅度、评价意见
 
 ### 6. 服务日志
 
