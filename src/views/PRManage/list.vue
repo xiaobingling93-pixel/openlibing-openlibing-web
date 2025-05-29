@@ -44,6 +44,7 @@
             </el-tooltip>
           </el-form-item>
         </el-form>
+        <el-button size="default" :type="formData.author ? 'primary': 'info'" @click="searchMyPull">我的PR</el-button>
       </div>
       <div class="refresh-btn">
         <el-button type="primary" :icon="Refresh" @click="searchPr" circle></el-button>
@@ -309,6 +310,17 @@ async function searchById() {
       tableData.value = data ? [{...data}] : []
     }
   })
+}
+
+function searchMyPull() {
+  if (formData.author) {
+    formData.author = ''
+  } else {
+    formData.author = (platform.value === 'gitee' ?
+        app.user?.giteeLogin?.[0] : app.user?.gitcodeLogin?.[0]) ||
+      ''
+  }
+  searchPr()
 }
 
 function searchPr() {
