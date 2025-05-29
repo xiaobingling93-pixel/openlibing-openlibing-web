@@ -21,11 +21,14 @@
     </div>
     <el-dialog
       v-model="showDialog"
+      :destroy-on-close="true"
       :title="currentFieldItem.itemContent"
+      :close-on-click-modal="false"
       width="600px"
     >
       <el-form
         :model="currentFieldItem"
+        :rules="formRules"
         label-width="auto"
         label-position="left"
         ref="reviewFieldItemCommnetForm"
@@ -43,7 +46,7 @@
         </el-form-item>
         <el-form-item
           label="评审结果"
-          prop="itemComment"
+          prop="itemStatus"
         >
           <el-select
             v-model="currentFieldItem.itemStatus"
@@ -76,10 +79,11 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, ref, toRefs, watch } from 'vue';
+import { onMounted, ref, toRefs, watch, reactive } from 'vue';
 import { useAppStore } from '@/stores/app';
 import publishTable from '../../components/publishTable.vue';
 import { ElMessage } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 const emit = defineEmits(['refresh']);
 const app = useAppStore();
 const props = defineProps({
@@ -134,6 +138,15 @@ const currentFieldItem = ref({
   itemComment: '',
   itemStatus: null
 });
+const reviewFieldItemCommnetForm = ref<FormInstance>();
+const formRules = reactive<FormRules<any>>({
+  itemComment: [
+    { required: true, message: '请输入', trigger: 'blur' }
+  ],
+  itemStatus: [
+    { required: true, message: '请选择', trigger: 'change' }
+  ],
+});
 const reviewStatusList = ref({
   0: '评审中', 
   1: '通过',
@@ -155,31 +168,39 @@ const handleCellClick = (fnName, { prop, data }) => {
 const functionsMap = {
   openDialog: (prop, data) => {
     currentFieldItem.value = { ...data };
+    currentFieldItem.value.itemStatus = currentFieldItem.value.itemStatus || null;
     showDialog.value = true;
   }
 };
 
 const submitComment = () => {
-  const { id, itemComment, itemStatus } = currentFieldItem.value;
-  savePublishFieldItemComment(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        id,
-        itemComment,
-        itemStatus
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
-      ElMessage({
-        type: 'success',
-        message: '已评审！',
-      });
-      showDialog.value = false;
-      emit('refresh');
+  if (!reviewFieldItemCommnetForm.value) {
+    return;
+  }
+  reviewFieldItemCommnetForm.value.validate((valid) => {
+    if (valid) {
+      const { id, itemComment, itemStatus } = currentFieldItem.value;
+      savePublishFieldItemComment(
+        {
+          params: {
+            projectId: app.projectInfo?.projectId,
+          },
+          data: {
+            id,
+            itemComment,
+            itemStatus
+          }
+        }
+      ).then(res => {
+        if(res.code === 200) {
+          ElMessage({
+            type: 'success',
+            message: '已评审！',
+          });
+          showDialog.value = false;
+          emit('refresh');
+        }
+      })
     }
   })
 };
