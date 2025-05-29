@@ -94,7 +94,12 @@
         </div>
       </div>
       <div class="right-content">
-        <RouterView />
+        <RouterView v-slot="{ Component }">
+          <keep-alive :max="10">
+            <component v-if="!route?.meta?.noKeepAlive" :key="route.name" :is="Component"/>
+          </keep-alive>
+          <component v-if="route.meta.noKeepAlive" :key="route.name" :is="Component"/>
+        </RouterView>
       </div>
     </div>
   </div>

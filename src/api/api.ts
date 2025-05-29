@@ -2,6 +2,14 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
+import {
+  ADD_GIECODE_PULL_COMMENT, DELETE_GIECODE_PULL_COMMENT, EDIT_GIECODE_PULL_COMMENT,
+  GET_GIECODE_PULL_COMMENT, GET_GITCODE_REPO_ALL_LABEL,
+  GITCODE_PR_TEST_UPDATE,
+  MERGE_GITCODE_PR,
+  QUERY_FITCODE_PR_DETAIL,
+  UPDATE_GITCODE_PR, UPDATE_GITCODE_PR_LABEL,
+} from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
@@ -198,6 +206,18 @@ export const deletePullComment: RequestFunc = (a, s) => apiClient.post(urls.DELE
 export const uploadCommentImage: RequestFunc = (a, s) => apiClient.post(urls.UPLOAD_COMMENT_IMAGE, a, s);
 export const getRepoAllLabel: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_ALL_LABEL, a, s);
 export const updatePrLabel: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PR_LABEL, a, s);
+export const queryGitCodePr: RequestFunc = (a, s) => apiClient.post(urls.QUERY_GITCODE_PR, a, s);
+export const queryGitCodePrDetail: RequestFunc = (a, s) => apiClient.post(urls.QUERY_FITCODE_PR_DETAIL, a, s);
+export const updateGitCodePr: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_GITCODE_PR, a, s);
+export const mergeGitCodePr: RequestFunc = (a, s) => apiClient.post(urls.MERGE_GITCODE_PR, a, s);
+export const updateGitCodePrTestStatus: RequestFunc = (a, s) => apiClient.post(urls.GITCODE_PR_TEST_UPDATE, a, s);
+export const getGitCodePullComments: RequestFunc = (a, s) => apiClient.get(urls.GET_GIECODE_PULL_COMMENT, a, s);
+export const addGitCodePullComment: RequestFunc = (a, s) => apiClient.post(urls.ADD_GIECODE_PULL_COMMENT, a, s);
+export const editGitCodePullComment: RequestFunc = (a, s) => apiClient.post(urls.EDIT_GIECODE_PULL_COMMENT, a, s);
+export const deleteGitCodePullComment: RequestFunc = (a, s) => apiClient.post(urls.DELETE_GIECODE_PULL_COMMENT, a, s);
+export const getGitCodeRepoAllLabel: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_REPO_ALL_LABEL, a, s);
+export const updateGitCodePrLabel: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_GITCODE_PR_LABEL, a, s);
+
 export const multiRepoBuildAxios: RequestFunc = (a, s) => apiClient.post(urls.MULTI_REPO_BUILD, a, s);
 export const getPublishReviewTreeData: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_TREE_DATA, a, s);
 export const getPublishReviewTableData: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_TABLE_DATA, a, s);

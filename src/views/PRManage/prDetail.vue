@@ -1,7 +1,7 @@
 <template>
   <div class="pr-detail-container">
     <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ name: 'prManage' }">Pull Requests</el-breadcrumb-item>
+      <el-breadcrumb-item :to="{ name: 'prManage', query: { platform: 'gitee' } }">Pull Requests</el-breadcrumb-item>
       <el-breadcrumb-item @click="getDetail">详情</el-breadcrumb-item>
     </el-breadcrumb>
     <div class="content-layout" v-if="detail">
@@ -241,7 +241,7 @@
                           <div v-if="item.commentType === 'diff_comment'" class="ml-10">
                             对<span class="comment-file">{{ item.path }}</span>文件进行了评论
                           </div>
-                          <el-tooltip effect="light" trigger="click" placement="bottom" :disabled="item.userName !== detail.giteeAccount">
+                          <el-tooltip effect="light" trigger="click" placement="bottom" :disabled="item.userName !== giteeLogin">
                             <template #content>
                               <div>
                                 <el-button link @click="editComment(item, true)">编辑</el-button>
@@ -324,7 +324,7 @@ import {
 } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import {
-  addPullComment, checkGiteeToken,
+  addPullComment,
   deletePullComment, editPullComment,
   getPullComments, getRepoAllLabel,
   mergePr,
@@ -338,7 +338,7 @@ import { goToNotice, whiteListObj, xssFilter } from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
 
 const stateMap = {
@@ -420,6 +420,10 @@ const prTagList = ref([])
 
 const filterTagList = computed(() => {
   return prTagList.value.filter(item => item.name.includes(filterTagKey.value))
+})
+
+const giteeLogin = computed(() => {
+  return app.user?.giteeName?.[0]
 })
 
 watch(
@@ -543,7 +547,7 @@ function getBtnStatus(row) {
     btnText: ''
   }
   const acceptStatus = getAcceptStatus(row)
-  const personAccept = members.find(item => item.name === detail.value.giteeAccount)
+  const personAccept = members.find(item => item.name === giteeLogin.value)
   if(!personAccept || acceptStatus) {
     return result
   }else {
@@ -583,7 +587,8 @@ async function merge() {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
         brName: detail.value.base.ref,
-        title: detail.value.title
+        title: detail.value.title,
+        merge_method: 'merge'
       }
     },
     {
@@ -651,7 +656,8 @@ function queryCrossRegionInfo() {
       data: {
         org_name: repoInfo.value.owner,
         repo_name: repoInfo.value.repo,
-        pr_id: detail.value.number
+        pr_id: detail.value.number,
+        platform: 'gitee'
       }
     }
   ).then(res => {
@@ -673,7 +679,8 @@ async function updateCrossRegionInfo(type) {
         repo_name: repoInfo.value.repo,
         pr_id: detail.value.number,
         br_name: detail.value.base.ref,
-        req_type: type
+        req_type: type,
+        platform: 'gitee'
       }
     }
   )

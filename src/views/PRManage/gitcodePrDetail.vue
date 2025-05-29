@@ -1,7 +1,7 @@
 <template>
   <div class="pr-detail-container">
     <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ name: 'prManage' }">Pull Requests</el-breadcrumb-item>
+      <el-breadcrumb-item :to="{ name: 'prManage', query: { platform: 'gitcode' } }">Pull Requests</el-breadcrumb-item>
       <el-breadcrumb-item @click="getDetail">详情</el-breadcrumb-item>
     </el-breadcrumb>
     <div class="content-layout" v-if="detail">
@@ -29,7 +29,7 @@
             <el-icon class="caret-right"><caret-right /></el-icon>
             <el-tag type="info" :closable="false">
               <div class="dis-flex">
-                <span>{{ `${detail.base.user.name}:${detail.base.label}` }}</span>
+                <span>{{ detail.base.label }}</span>
                 <el-icon class="branch-icon" @click.stop="copyBranch(detail.base.label)"><copy-document /></el-icon>
               </div>
             </el-tag>
@@ -46,7 +46,7 @@
               不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
             </div>
           </div>
-          <el-button class="ml-10 to-gitee" type="primary" @click="goToNotice(detail.html_url)">前往Gitee</el-button>
+          <el-button class="ml-10 to-gitee" type="primary" @click="goToNotice(detail.html_url)">前往GitCode</el-button>
         </div>
         <div class="creator dis-flex">
           <div class="tag" :style="{'background-color': getRandomColor(detail?.user?.name)}">
@@ -241,7 +241,7 @@
                           <div v-if="item.commentType === 'diff_comment'" class="ml-10">
                             对<span class="comment-file">{{ item.path }}</span>文件进行了评论
                           </div>
-                          <el-tooltip effect="light" trigger="click" placement="bottom" :disabled="item.userName !== detail.giteeAccount">
+                          <el-tooltip effect="light" trigger="click" placement="bottom" :disabled="item.userName !== gitcodeLogin">
                             <template #content>
                               <div>
                                 <el-button link @click="editComment(item, true)">编辑</el-button>
@@ -324,21 +324,24 @@ import {
 } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import {
-  addPullComment, checkGiteeToken,
-  deletePullComment, editPullComment,
-  getPullComments, getRepoAllLabel,
-  mergePr,
+  addGitCodePullComment,
+  deleteGitCodePullComment,
+  editGitCodePullComment,
+  getGitCodePullComments,
+  getGitCodeRepoAllLabel,
+  mergeGitCodePr,
   queryCrossInfo,
-  queryPrDetail,
+  queryGitCodePrDetail,
   updateCrossRegion,
-  updatePr, updatePrLabel,
-  updatePrTestStatus,
+  updateGitCodePr,
+  updateGitCodePrLabel,
+  updateGitCodePrTestStatus,
 } from '@/api/api';
 import { goToNotice, whiteListObj, xssFilter } from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
 
 const stateMap = {
@@ -422,6 +425,10 @@ const filterTagList = computed(() => {
   return prTagList.value.filter(item => item.name.includes(filterTagKey.value))
 })
 
+const gitcodeLogin = computed(() => {
+  return app.user?.gitcodeName?.[0]
+})
+
 watch(
   () => app.projectInfo,
   () => {
@@ -434,17 +441,18 @@ watch(
   },
 );
 
+
 async function queryData() {
   await queryAllData()
 }
 
 async function queryAllData() {
-  const giteeResult = await app.checkGiteeLogin()
+  const giteeResult = await app.checkGitcodeLogin()
   if(!giteeResult) {
     return
   }
   await getDetail()
-  await getLabels()
+  // await getLabels()
   queryCrossRegionInfo();
   queryAllComments('refresh')
 }
@@ -543,7 +551,7 @@ function getBtnStatus(row) {
     btnText: ''
   }
   const acceptStatus = getAcceptStatus(row)
-  const personAccept = members.find(item => item.name === detail.value.giteeAccount)
+  const personAccept = members.find(item => item.name === gitcodeLogin.value)
   if(!personAccept || acceptStatus) {
     return result
   }else {
@@ -557,7 +565,7 @@ function getBtnStatus(row) {
 }
 
 async function closePr() {
-  await updatePr(
+  await updateGitCodePr(
     {
       data: {
         owner: repoInfo.value.owner,
@@ -577,13 +585,14 @@ async function closePr() {
 }
 
 async function merge() {
-  await mergePr(
+  await mergeGitCodePr(
     {
       data: {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
         brName: detail.value.base.ref,
-        title: detail.value.title
+        title: detail.value.title,
+        merge_method: 'merge'
       }
     },
     {
@@ -604,7 +613,7 @@ async function merge() {
 }
 
 async function changeTestStatus(btnText) {
-  await updatePrTestStatus(
+  await updateGitCodePrTestStatus(
     {
       data: {
         owner: repoInfo.value.owner,
@@ -623,7 +632,7 @@ async function changeTestStatus(btnText) {
 }
 
 async function getDetail() {
-  await queryPrDetail(
+  await queryGitCodePrDetail(
     {
       data: {
         owner: repoInfo.value.owner,
@@ -651,7 +660,8 @@ function queryCrossRegionInfo() {
       data: {
         org_name: repoInfo.value.owner,
         repo_name: repoInfo.value.repo,
-        pr_id: detail.value.number
+        pr_id: detail.value.number,
+        platform: 'gitcode'
       }
     }
   ).then(res => {
@@ -673,7 +683,8 @@ async function updateCrossRegionInfo(type) {
         repo_name: repoInfo.value.repo,
         pr_id: detail.value.number,
         br_name: detail.value.base.ref,
-        req_type: type
+        req_type: type,
+        platform: 'gitcode'
       }
     }
   )
@@ -693,7 +704,7 @@ function queryAllComments(queryType) {
     commentPage.pageNum = 1
     commentPage.pageSize = 20
   }
-  getPullComments(
+  getGitCodePullComments(
     {
       params: {
         owner: repoInfo.value.owner,
@@ -741,7 +752,7 @@ function editComment(item, editable) {
 }
 
 async function addCommentCallBack(comment) {
-  await addPullComment(
+  await addGitCodePullComment(
     {
       data: {
         body: comment.body,
@@ -763,7 +774,7 @@ async function addCommentCallBack(comment) {
 }
 
 async function updateComment(item) {
-  await editPullComment(
+  await editGitCodePullComment(
     {
       data: {
         body: item.body,
@@ -785,7 +796,7 @@ async function updateComment(item) {
 }
 
 async function deleteComment(item) {
-  await deletePullComment(
+  await deleteGitCodePullComment(
     {
       params: {
         owner: repoInfo.value.owner,
@@ -804,7 +815,7 @@ async function deleteComment(item) {
 }
 
 async function getLabels() {
-  await getRepoAllLabel(
+  await getGitCodeRepoAllLabel(
     {
       params: {
         owner: repoInfo.value.owner,
@@ -830,7 +841,7 @@ function getCheckedLabel(item) {
 function updateLabels() {
   const checkedTagsList = prTagList.value.filter(label => checkedTags.value.includes(label.id))
   const checkedTagsName = checkedTagsList.map(tag => tag.name)
-  updatePrLabel(
+  updateGitCodePrLabel(
     {
       data: {
         owner: repoInfo.value.owner,

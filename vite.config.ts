@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
+import axios from 'axios';
 
 export default defineConfig({
   plugins: [
@@ -35,7 +36,7 @@ export default defineConfig({
         headers: {
           Host: 'beta.openlibing.com',
           Referer: 'https://beta.openlibing.com',
-          'Csrf-Token-Open-Li-Bing': 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhY2NvdW50SWQiOiI4NzU0MDcyIiwiZXhwIjoxNzQ4MTA2MDUwfQ.cG1qlbZ34WSwCoI78mwwthV-vOJtV_tMbzQ7yrKW7A8'
+          'Csrf-Token-Open-Li-Bing': 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhY2NvdW50SWQiOiI4NzU0MDcyIiwiZXhwIjoxNzQ4NTYxNTkzfQ.aLDwRYUuDT7c3Ovuydr49cRz8KyVdSxxnCZdQJCA4Gw'
         }
       },
     }

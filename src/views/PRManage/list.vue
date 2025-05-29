@@ -44,7 +44,15 @@
             </el-tooltip>
           </el-form-item>
         </el-form>
-        <el-button size="default" :type="formData.author ? 'primary': 'info'" @click="searchMyPull">我的PR</el-button>
+        <el-dropdown placement="bottom-end" @command="authorCommand">
+          <el-button style="width: 80px">{{ formData.author ? '我创建的' : '全部' }}</el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="all">全部</el-dropdown-item>
+              <el-dropdown-item command="mine">我创建的</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
       <div class="refresh-btn">
         <el-button type="primary" :icon="Refresh" @click="searchPr" circle></el-button>
@@ -52,8 +60,8 @@
           <el-button :icon="More"></el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="multRepo">多仓联调</el-dropdown-item>
-              <el-dropdown-item v-if="platform === 'gitee'" command="commentInstruction">评论指令管理</el-dropdown-item>
+              <el-dropdown-item v-if="platform === 'gitee'" command="multRepo">多仓联调</el-dropdown-item>
+              <el-dropdown-item command="commentInstruction">评论指令管理</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -217,6 +225,7 @@ import {
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
 import {
+  queryGitCodePr, queryGitCodePrDetail,
   queryGiteePr,
   queryPlatformOwner,
   queryPrDetail,
@@ -291,7 +300,8 @@ async function searchById() {
     await searchPr()
     return
   }
-  await queryPrDetail(
+  const api = platform.value === 'gitee' ? queryPrDetail : queryGitCodePrDetail
+  await api(
     {
       data: {
         owner: formData.owner,
@@ -312,8 +322,8 @@ async function searchById() {
   })
 }
 
-function searchMyPull() {
-  if (formData.author) {
+function authorCommand(command) {
+  if (command === 'all') {
     formData.author = ''
   } else {
     formData.author = (platform.value === 'gitee' ?
@@ -332,7 +342,8 @@ function searchPr() {
     ...pageInfo,
   };
   prId.value = ''
-  queryGiteePr(
+  const api = platform.value === 'gitee' ? queryGiteePr : queryGitCodePr
+  api(
     {
       data: { ...param },
     },
@@ -461,7 +472,7 @@ async function queryRepoList() {
 function toDetail(row) {
   router.push(
     {
-      name: 'prDetail',
+      name: platform.value === 'gitee' ? 'prDetail' : 'gitcodePrDetail',
       query: {
         owner: formData.owner,
         repo: formData.repo,
@@ -472,7 +483,7 @@ function toDetail(row) {
 }
 
 function changePlatform(val) {
-  router.replace({ name: "/prManage", query: { platform: val } })
+  router.replace({ path: route.path, query: { platform: val } })
   queryAllData()
 }
 

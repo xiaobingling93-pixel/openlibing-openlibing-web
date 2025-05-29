@@ -194,7 +194,8 @@ const router = createRouter({
                                     name: 'prDetail',
                                     component: PRDetail,
                                     meta: {
-                                        title: 'PR详情(gitee)',
+                                        title: 'PR详情-gitee',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -202,7 +203,8 @@ const router = createRouter({
                                     name: 'gitcodePrDetail',
                                     component: GitcodePrDetail,
                                     meta: {
-                                        title: 'PR详情(gitcode)',
+                                        title: 'PR详情-gitcode',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -249,6 +251,7 @@ const router = createRouter({
                                     component: PipelineDetail,
                                     meta: {
                                         title: '流水线详情',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -275,7 +278,8 @@ const router = createRouter({
                                     redirect: '/apps/publishReviewDetail/detail',
                                     meta: {
                                         title: '发布评审详情',
-                                        auth: 'platform_release_base'
+                                        auth: 'platform_release_base',
+                                        noKeepAlive: true
                                     },
                                     children: [
                                       {
@@ -283,7 +287,8 @@ const router = createRouter({
                                         name: 'publishReviewDetail',
                                         component: PublishReviewDetail,
                                         meta: {
-                                            auth: 'platform_release_base'
+                                            auth: 'platform_release_base',
+                                            noKeepAlive: true
                                         },
                                       },
                                       {
