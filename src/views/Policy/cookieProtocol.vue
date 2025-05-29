@@ -67,4 +67,9 @@ onMounted(() => {
   color: #5e7ce0;
   cursor: pointer;
 }
+
+:deep li{
+  list-style: initial;
+  margin-left:25px
+}
 </style>
