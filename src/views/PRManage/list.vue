@@ -3,6 +3,12 @@
     <div class="filter">
       <div class="select-filter">
         <el-form ref="formRef" :model="formData" inline>
+          <el-form-item label="所属平台" prop="platform">
+            <el-select size="default" style="width: 140px" v-model="platform" @change="changePlatform">
+              <el-option value="gitee" label="gitee"></el-option>
+              <el-option value="gitcode" label="gitcode"></el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item label="仓库所属空间" prop="owner">
             <el-select size="default" style="width: 200px" v-model="formData.owner" @change="changeOwner">
               <el-option v-for="item in ownerList" :key="item" :value="item.value" :label="item.label"></el-option>
@@ -54,7 +60,7 @@
           <el-button :icon="More"></el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="multRepo">多仓联调</el-dropdown-item>
+              <el-dropdown-item v-if="platform === 'gitee'" command="multRepo">多仓联调</el-dropdown-item>
               <el-dropdown-item command="commentInstruction">评论指令管理</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -205,8 +211,8 @@
 
 <script setup>
 
-import { computed, reactive, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import {
   CircleCheckFilled,
   Search,
@@ -219,6 +225,7 @@ import {
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
 import {
+  queryGitCodePr, queryGitCodePrDetail,
   queryGiteePr,
   queryPlatformOwner,
   queryPrDetail,
@@ -229,6 +236,7 @@ import multRepoDrawer from './multRepoDrawer.vue';
 
 const app = useAppStore();
 const router = useRouter();
+const route = useRoute();
 const stateMap = {
   'open': '开启的',
   'merged': '已合并',
@@ -292,7 +300,8 @@ async function searchById() {
     await searchPr()
     return
   }
-  await queryPrDetail(
+  const api = platform.value === 'gitee' ? queryPrDetail : queryGitCodePrDetail
+  await api(
     {
       data: {
         owner: formData.owner,
@@ -333,7 +342,8 @@ function searchPr() {
     ...pageInfo,
   };
   prId.value = ''
-  queryGiteePr(
+  const api = platform.value === 'gitee' ? queryGiteePr : queryGitCodePr
+  api(
     {
       data: { ...param },
     },
@@ -462,7 +472,7 @@ async function queryRepoList() {
 function toDetail(row) {
   router.push(
     {
-      name: 'prDetail',
+      name: platform.value === 'gitee' ? 'prDetail' : 'gitcodePrDetail',
       query: {
         owner: formData.owner,
         repo: formData.repo,
@@ -472,14 +482,32 @@ function toDetail(row) {
   )
 }
 
+function changePlatform(val) {
+  router.replace({ path: route.path, query: { platform: val } })
+  queryAllData()
+}
+
 async function queryAllData() {
-  const giteeResult = await app.checkGiteeLogin()
-  if(!giteeResult) {
+  resetFromData()
+  const api = platform.value === 'gitee' ? app.checkGiteeLogin : app.checkGitcodeLogin
+  const checkPlatFormResult = await api()
+  if(!checkPlatFormResult) {
     return
   }
   await queryOwners()
   await queryRepoList()
   searchPr()
+}
+
+function resetFromData() {
+  Object.keys(formData).forEach(key => {
+    if (key === 'state') {
+      formData[key] = 'open'
+    } else {
+      formData[key] = ''
+    }
+  })
+  tableData.value = []
 }
 
 
@@ -499,6 +527,10 @@ function toCommentInstruction() {
     name: 'commentInstruction'
   })
 }
+
+onMounted(() => {
+  platform.value = route.query.platform || 'gitee'
+})
 
 </script>
 

@@ -44,6 +44,7 @@ const JumpIntermediate = () => import('../views/noticeBlank/index.vue');
 const Majun = () => import('../views/Majun/Majun.vue');
 const PRManage = () => import('@/views/PRManage/list.vue');
 const PRDetail = () => import('@/views/PRManage/prDetail.vue');
+const GitcodePrDetail = () => import('@/views/PRManage/gitcodePrDetail.vue');
 const PublishReview = () => import('@/views/publish/publishReview/index.vue');
 const PublishReviewDetailLayout = () => import('@/views/publish/publishReview/detail/index.vue');
 const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/reviewDetail.vue');
@@ -203,7 +204,17 @@ const router = createRouter({
                                     name: 'prDetail',
                                     component: PRDetail,
                                     meta: {
-                                        title: 'PR详情',
+                                        title: 'PR详情-gitee',
+                                        noKeepAlive: true
+                                    },
+                                },
+                                {
+                                    path: 'gitcodePrDetail',
+                                    name: 'gitcodePrDetail',
+                                    component: GitcodePrDetail,
+                                    meta: {
+                                        title: 'PR详情-gitcode',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -250,6 +261,7 @@ const router = createRouter({
                                     component: PipelineDetail,
                                     meta: {
                                         title: '流水线详情',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -276,7 +288,8 @@ const router = createRouter({
                                     redirect: '/apps/publishReviewDetail/detail',
                                     meta: {
                                         title: '发布评审详情',
-                                        auth: 'platform_release_base'
+                                        auth: 'platform_release_base',
+                                        noKeepAlive: true
                                     },
                                     children: [
                                       {
@@ -284,7 +297,8 @@ const router = createRouter({
                                         name: 'publishReviewDetail',
                                         component: PublishReviewDetail,
                                         meta: {
-                                            auth: 'platform_release_base'
+                                            auth: 'platform_release_base',
+                                            noKeepAlive: true
                                         },
                                       },
                                       {
