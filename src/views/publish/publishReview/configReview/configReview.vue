@@ -114,7 +114,7 @@ const formInfo = ref({
   decisionUserName: '',
   decisionUserId: '',
   repoIdSet: [],
-  qualityInfo: ['virusScan'],
+  qualityInfo: [],
   softwareDownloadType: 1,
   obsEndpoint: '',
   obsBucketName: '',
