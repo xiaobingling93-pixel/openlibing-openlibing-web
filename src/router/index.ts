@@ -50,7 +50,8 @@ const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/r
 const PublishSetting = () => import('@/views/publish/publishSetting/index.vue');
 const PublishReviewHistory = () => import('@/views/publish/publishReview/detail/executionHistory.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
-const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue')
+const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
+const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -115,6 +116,14 @@ const router = createRouter({
                                     component: MyOrder,
                                     meta: {
                                         title: '我的服务单',
+                                    },
+                                },
+                                {
+                                    path: 'allEvaluation',
+                                    name: 'allEvaluation',
+                                    component: AllEvaluation,
+                                    meta: {
+                                        title: '全部评价',
                                     },
                                 },
                                 {

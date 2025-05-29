@@ -220,6 +220,7 @@ export const CHECK_MANAGER = FRAME_WORK + '/feedback/checkmanager';
 export const CHECK_MAINTAINER = FRAME_WORK + '/feedback/checkhandler';
 export const GET_HW_PROJECT = FRAME_WORK + '/project/get-hw-project';
 export const ADD_EVALUATION = FRAME_WORK + '/evaluation/addevaluation';
+export const QUERY_EVALUATION = FRAME_WORK + '/evaluation/query/evaluation';
 export const QUERY_PLATFORM_OWNER = FRAME_WORK + '/project-repo/query-platform-owner';
 export const QUERY_REPO_MEMBER = FRAME_WORK + '/project-repo/query-member';
 export const EXPORT_USER_INFO = FRAME_WORK + '/privacy/profile/export';
