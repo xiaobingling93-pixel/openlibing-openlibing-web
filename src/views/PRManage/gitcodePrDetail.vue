@@ -452,7 +452,7 @@ async function queryAllData() {
     return
   }
   await getDetail()
-  // await getLabels()
+  await getLabels()
   queryCrossRegionInfo();
   queryAllComments('refresh')
 }
