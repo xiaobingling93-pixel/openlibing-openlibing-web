@@ -117,7 +117,7 @@ export const menuList = [
         name: 'publishReview',
         imgUrl: publishReview,
         auth: 'platform_release_base'
-      }
+      },
     ]
   },
   {

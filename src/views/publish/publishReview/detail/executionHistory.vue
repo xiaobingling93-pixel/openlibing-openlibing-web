@@ -87,8 +87,8 @@ const dateRange = ref([
   dayjs().format('YYYY-MM-DD'),
 ]);
 const columns = ref([
-  { label: '执行信息', prop: 'executionInfor', fnName: 'goDetail' },
-  { label: '仓库', prop: 'repoName', fnName: 'goPath' },
+  { label: '执行信息', prop: 'executionInfor', fnName: 'goDetail', operationModule: '查看评审详情' },
+  { label: '仓库', prop: 'repoName', fnName: 'goPath', operationModule: '查看远程仓库详情' },
   { label: '分支', prop: 'targetBranch' },
   { label: '创建人', prop: 'creatorName' },
   { label: '创建时间', prop: 'createTime', type: 'date' },
