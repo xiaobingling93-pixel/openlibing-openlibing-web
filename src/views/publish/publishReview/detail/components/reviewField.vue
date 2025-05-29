@@ -113,7 +113,8 @@ const fieldColumns = ref([
   {
     label: '操作',
     prop: 'operation',
-    fnName: 'openDialog'
+    fnName: 'openDialog',
+    operationModule: '评审评审项'
   },
   
 ]);

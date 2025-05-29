@@ -17,6 +17,7 @@
             <el-button
               type="primary"
               :icon="Plus"
+              v-uem-record="{ operationModule: '新建评审领域' }"
               @click="openDialog('add')"
             ></el-button>
           </div>
@@ -28,7 +29,11 @@
               :class="{ active: checkedField.id === item.id }"
             >
               <span class="dot"></span>
-              <span class="txt" @click="handleCheck(item)">
+              <span
+                class="txt"
+                @click="handleCheck(item)" 
+                v-uem-record="{ operationModule: `查看${item.fieldName}评审项` }"
+              >
                 {{ item.fieldName }}
               </span>
               <div class="icons flex-center" v-if="checkedField.id === item.id">
@@ -39,12 +44,18 @@
                   <template #dropdown>
                     <el-dropdown-menu>
                       <el-dropdown-item>
-                        <span @click="openDialog('update', item)">
+                        <span
+                          @click="openDialog('update', item)"
+                          v-uem-record="{ operationModule: '修改评审领域' }"
+                        >
                           编辑
                         </span>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <span @click="handleDelete(item)">
+                        <span
+                          @click="handleDelete(item)"
+                          v-uem-record="{ operationModule: '删除评审领域' }"
+                        >
                           删除
                         </span>
                       </el-dropdown-item>

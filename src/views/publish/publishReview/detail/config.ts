@@ -11,7 +11,7 @@ const baseInfoConfig = ref([
 
 //病毒扫描表格
 const virusScanColumns = ref([
-  { label: '总数', prop: 'total', fnName: 'openVirusScanDialog' },
+  { label: '总数', prop: 'total', fnName: 'openVirusScanDialog', operationModule: '查看病毒扫描详情' },
   { label: '成功', prop: 'success' },
   { label: '失败', prop: 'fail' },
 ]);
@@ -31,7 +31,7 @@ const virusScanResultColors = ref({
 
 //发布仓地址表格
 const publishWarehouseColumns = ref([
-  { label: 'URL', prop: 'url', fnName: 'goPath' },
+  { label: 'URL', prop: 'url', fnName: 'goPath', operationModule: '查看发布仓详情' },
 ]);
 
 // 状态配置-病毒扫描

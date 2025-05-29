@@ -16,11 +16,13 @@
         <el-button
           type="primary"
           @click="openDialog('add')"
+          v-uem-record="{ operationModule: '新建评审项' }"
         >
           新建
         </el-button>
         <el-button
           @click="confirmDelete(null)"
+          v-uem-record="{ operationModule: '批量删除评审项' }"
         >
           批量删除
         </el-button>
@@ -113,14 +115,14 @@ const columns = ref([
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        operationModule: '添加发布评审单'
+        operationModule: '修改评审项'
       },
       {
         label: '删除',
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-        operationModule: '删除发布模版'
+        operationModule: '删除评审项'
       }
     ]
   }
