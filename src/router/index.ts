@@ -294,7 +294,7 @@ const router = createRouter({
                                     component: PublishSetting,
                                     meta: {
                                         title: '评审设置',
-                                        auth: ''
+                                        auth: 'platform_release_config'
                                     },
                                 },
                             ]

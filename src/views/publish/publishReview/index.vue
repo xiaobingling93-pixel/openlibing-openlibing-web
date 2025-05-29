@@ -86,6 +86,7 @@
               批量删除
             </el-button>
             <el-button
+              v-if="canHandle('platform_release_config')"
               type=""
               v-uem-record="{ operationModule: '评审设置' }"
               @click="goPath"
