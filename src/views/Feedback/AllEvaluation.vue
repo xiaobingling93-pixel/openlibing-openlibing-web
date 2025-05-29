@@ -9,7 +9,11 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="用户" prop="creator" show-overflow-tooltip />
+        <el-table-column label="用户" prop="creator" show-overflow-tooltip >
+          <template #default="scope">
+            {{ scope.row.anonymous === 1 ? '匿名' : scope.row.creator }}
+          </template>
+        </el-table-column>
         <el-table-column label="服务名称" prop="serviceModule" show-overflow-tooltip />
         <el-table-column label="评价内容" prop="content" show-overflow-tooltip />
         <el-table-column label="服务满意度" show-overflow-tooltip>
