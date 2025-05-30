@@ -1,0 +1,401 @@
+<template>
+  <div class="publish-setting-container">
+    <div class="goback" @click="goBack">
+      <el-icon class="back-icon" size="18">
+        <Back /> 
+      </el-icon>
+      返回
+    </div>
+    <div class="main">
+      <div class="left-part">
+        <div class="listBox">
+          <div class="left-top">
+            <div class="txt flex-center">
+              <img src="@/assets/images/release/review.png" alt="" />
+              <span>评审领域</span>
+            </div>
+            <el-button
+              type="primary"
+              :icon="Plus"
+              v-uem-record="{ operationModule: '新建评审领域' }"
+              @click="openDialog('add')"
+            ></el-button>
+          </div>
+          <div class="left-list" v-if="fieldList && fieldList.length">
+            <div
+              class="left-item flex-center"
+              v-for="(item, itemIndex) in fieldList"
+              :key="itemIndex"
+              :class="{ active: checkedField.id === item.id }"
+            >
+              <span class="dot"></span>
+              <span
+                class="txt"
+                @click="handleCheck(item)" 
+                v-uem-record="{ operationModule: `查看${item.fieldName}评审项` }"
+              >
+                {{ item.fieldName }}
+              </span>
+              <div class="icons flex-center" v-if="checkedField.id === item.id">
+                <el-dropdown>
+                  <span class="el-dropdown-link">
+                    <i class="iconfont icon-disanfangjicheng"></i>
+                  </span>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item>
+                        <span
+                          @click="openDialog('update', item)"
+                          v-uem-record="{ operationModule: '修改评审领域' }"
+                        >
+                          编辑
+                        </span>
+                      </el-dropdown-item>
+                      <el-dropdown-item>
+                        <span
+                          @click="handleDelete(item)"
+                          v-uem-record="{ operationModule: '删除评审领域' }"
+                        >
+                          删除
+                        </span>
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="right-content">
+        <reviewItemTable
+          :currentField="checkedField"
+        />
+      </div>
+    </div>
+  </div>
+  <el-dialog
+    :title="dialogType === 'add' ? '新建评审领域' : '修改评审领域'"
+    v-model="showDialog"
+    destroy-on-close
+    width="600px"
+    :close-on-click-modal="false"
+  >
+    <el-form
+      :model="dialogFormInfor"
+      label-width="auto"
+      :rules="formRules"
+      label-position="left"
+      ref="reviewFieldForm"
+    >
+      <el-form-item
+        label="评审领域"
+        prop="fieldName"
+      >
+        <el-input
+          v-model="dialogFormInfor.fieldName"
+          placeholder="请输入领域名称"
+          maxlength="50"
+        ></el-input>
+      </el-form-item>
+    </el-form>
+    <div style="text-align: center; margin-top: 40px;">
+      <el-button type="primary" @click="saveInfo">
+        确定
+      </el-button>
+      <el-button type="" class="cancel" @click="cancel">
+        取消
+      </el-button>
+    </div>
+  </el-dialog>
+</template>
+
+<script setup lang="ts">
+import { ref, watch, reactive } from 'vue';
+import { useAppStore } from '@/stores/app';
+import { useRouter } from 'vue-router';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
+import {
+  Plus,
+  Back,
+} from '@element-plus/icons-vue';
+import {
+  getPublishReviewField,
+  addPublishReviewField,
+  updatePublishReviewField,
+  deletePublishReviewField,
+} from '@/api/api';
+import reviewItemTable from './reviewItemTable.vue';
+
+const app = useAppStore();
+const router = useRouter();
+
+const reviewFieldForm = ref<FormInstance>();
+const formRules = reactive<FormRules<any>>({
+  fieldName: [
+    { required: true, message: '请输入', trigger: 'blur' }
+  ],
+});
+
+const fieldList = ref([]);
+const checkedField = ref({
+  id: '',
+  fieldName: ''
+});
+const dialogFormInfor = ref({});
+const dialogType = ref('');
+const showDialog = ref(false);
+
+const goBack = () => {
+  router.push({
+    name: 'publishReview'
+  })
+};
+
+const openDialog = (type, value) => {
+  dialogType.value = type;
+  showDialog.value = true;
+  dialogFormInfor.value = { ...value } || {};
+};
+
+const getFieldList = () => {
+  getPublishReviewField(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {}
+    },
+  ).then(res => {
+    if(res.code === 200) {
+      fieldList.value = res.data;
+      if(res.data && res.data.length && !checkedField.value.id) {
+        checkedField.value = res.data[0];
+      }
+    }
+  })
+};
+
+const handleCheck = (item) => {
+  checkedField.value = item;
+};
+
+const saveInfo = () => {
+  if (!reviewFieldForm.value) {
+    return;
+  }
+  reviewFieldForm.value.validate((valid) => {
+    if (valid) {
+      if(dialogType.value === 'add') {
+        addField();
+      } else {
+        updateField();
+      }
+    }
+  })
+};
+
+const addField = () => {
+  addPublishReviewField(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: dialogFormInfor.value
+    },
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '添加成功',
+      });
+      showDialog.value = false;
+      getFieldList();
+    }
+  })
+};
+
+const updateField = () => {
+  updatePublishReviewField(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: dialogFormInfor.value
+    },
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '修改成功',
+      });
+      showDialog.value = false;
+      getFieldList();
+    }
+  })
+};
+
+const handleDelete = (item) => {
+  ElMessageBox.confirm(
+    '是否确定删除？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  )
+    .then(() => {
+      deletePublishReviewField(
+        {
+          params: {
+            projectId: app.projectInfo?.projectId,
+            id: item.id
+          },
+        }
+      ).then(res => {
+        if(res.code === 200) {
+          ElMessage({
+            type: 'success',
+            message: '删除成功',
+          });
+          checkedField.value = {
+            id: '',
+            fieldName: ''
+          };
+          getFieldList();
+        }
+      })
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      })
+    })
+};
+
+const cancel = () => {
+  showDialog.value = false;
+  dialogFormInfor.value =  {};
+};
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      getFieldList();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+</script>
+
+<style lang="less" scoped>
+.publish-setting-container{
+  height: 100%;
+  width: 100%;
+  padding: 16px;
+  .goback{
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    margin-bottom: 15px;
+    .back-icon{
+      margin-right: 6px;
+    }
+    &:hover{
+      color: #4971ff;
+    }
+  }
+  .main{
+    height: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+  .flex-center {
+    display: flex;
+    align-items: center;
+  }
+  
+  .left-part {
+    height: 100%;
+    width: 260px;
+    background-color: #ffffff;
+    padding: 15px;
+    border-radius: 4px;
+    .listBox{
+      margin-bottom: 30px;
+      &:last-child{
+        margin-bottom: 0;
+      }
+    }
+    .left-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      .txt {
+        color: #333333;
+        font-weight: bold;
+        font-size: 16px;
+        img {
+          margin-right: 8px;
+        }
+      }
+      .el-button {
+        padding: 6px;
+      }
+    }
+    .left-list {
+      .left-item {
+        font-size: 16px;
+        color: #333333;
+        height: 45px;
+        line-height: 45px;
+        cursor: pointer;
+        .dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          display: inline-block;
+          background-color: #191a35;
+          margin-right: 13px;
+          margin-left: 4px;
+        }
+        .txt {
+          width: 183px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          display: inline-block;
+        }
+        .icons {
+          i {
+            font-size: 14px;
+            margin-left: 4px;
+            color: #4971ff;
+          }
+        }
+        &:hover,
+        &.active {
+          color: #4971ff;
+          .dot {
+            background-color: #4971ff;
+          }
+        }
+      }
+    }
+  }
+  .right-content{
+    height: 100%;
+    width: calc(100% - 280px);
+    background-color: #ffffff;
+    padding: 15px;
+    border-radius: 4px;
+  }
+}
+</style>

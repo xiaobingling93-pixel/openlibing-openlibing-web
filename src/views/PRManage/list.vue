@@ -3,13 +3,19 @@
     <div class="filter">
       <div class="select-filter">
         <el-form ref="formRef" :model="formData" inline>
+          <el-form-item label="所属平台" prop="platform">
+            <el-select size="default" style="width: 140px" v-model="platform" @change="changePlatform">
+              <el-option value="gitee" label="gitee"></el-option>
+              <el-option value="gitcode" label="gitcode"></el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item label="仓库所属空间" prop="owner">
-            <el-select size="default" style="width: 250px" v-model="formData.owner" @change="changeOwner">
+            <el-select size="default" style="width: 200px" v-model="formData.owner" @change="changeOwner">
               <el-option v-for="item in ownerList" :key="item" :value="item.value" :label="item.label"></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="代码仓" prop="repo">
-            <el-select size="default" style="width: 250px" v-model="formData.repo" @change="changeRepo">
+            <el-select size="default" style="width: 200px" v-model="formData.repo" @change="changeRepo">
               <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoName" :label="item.repoName"></el-option>
             </el-select>
           </el-form-item>
@@ -19,7 +25,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="PR序号检索" prop="prId">
-            <el-input v-model="prId" style="width: 140px" size="default"
+            <el-input v-model="prId" style="width: 120px" size="default"
                       placeholder="输入PR序号" @change="searchById" clearable>
               <template #suffix>
                 <el-icon class="cu-pointer" @click="searchById"><Search /></el-icon>
@@ -29,7 +35,7 @@
           <el-form-item label="标题检索" prop="search">
             <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover" :disabled="formData.state === 'open'">
               <el-input v-model="formData.search" :disabled="formData.state !== 'open'"
-                        placeholder="搜索 pull request" style="width: 300px" clearable
+                        placeholder="搜索 pull request" style="width: 250px" clearable
                         @change="handleSizeChange(10)" @clear="handleSizeChange(10)">
                 <template #suffix>
                   <el-icon class="cu-pointer" @click="handleSizeChange(10)"><Search /></el-icon>
@@ -38,6 +44,15 @@
             </el-tooltip>
           </el-form-item>
         </el-form>
+        <el-dropdown placement="bottom-end" @command="authorCommand">
+          <el-button style="width: 80px">{{ formData.author ? '我创建的' : '全部' }}</el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="all">全部</el-dropdown-item>
+              <el-dropdown-item command="mine">我创建的</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
       <div class="refresh-btn">
         <el-button type="primary" :icon="Refresh" @click="searchPr" circle></el-button>
@@ -45,7 +60,7 @@
           <el-button :icon="More"></el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="multRepo">多仓联调</el-dropdown-item>
+              <el-dropdown-item v-if="platform === 'gitee'" command="multRepo">多仓联调</el-dropdown-item>
               <el-dropdown-item command="commentInstruction">评论指令管理</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -196,8 +211,8 @@
 
 <script setup>
 
-import { computed, reactive, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import {
   CircleCheckFilled,
   Search,
@@ -210,6 +225,7 @@ import {
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
 import {
+  queryGitCodePr, queryGitCodePrDetail,
   queryGiteePr,
   queryPlatformOwner,
   queryPrDetail,
@@ -220,6 +236,7 @@ import multRepoDrawer from './multRepoDrawer.vue';
 
 const app = useAppStore();
 const router = useRouter();
+const route = useRoute();
 const stateMap = {
   'open': '开启的',
   'merged': '已合并',
@@ -283,7 +300,8 @@ async function searchById() {
     await searchPr()
     return
   }
-  await queryPrDetail(
+  const api = platform.value === 'gitee' ? queryPrDetail : queryGitCodePrDetail
+  await api(
     {
       data: {
         owner: formData.owner,
@@ -304,6 +322,17 @@ async function searchById() {
   })
 }
 
+function authorCommand(command) {
+  if (command === 'all') {
+    formData.author = ''
+  } else {
+    formData.author = (platform.value === 'gitee' ?
+        app.user?.giteeLogin?.[0] : app.user?.gitcodeLogin?.[0]) ||
+      ''
+  }
+  searchPr()
+}
+
 function searchPr() {
   if (!formData.owner || !formData.repo) {
     return
@@ -313,7 +342,8 @@ function searchPr() {
     ...pageInfo,
   };
   prId.value = ''
-  queryGiteePr(
+  const api = platform.value === 'gitee' ? queryGiteePr : queryGitCodePr
+  api(
     {
       data: { ...param },
     },
@@ -442,7 +472,7 @@ async function queryRepoList() {
 function toDetail(row) {
   router.push(
     {
-      name: 'prDetail',
+      name: platform.value === 'gitee' ? 'prDetail' : 'gitcodePrDetail',
       query: {
         owner: formData.owner,
         repo: formData.repo,
@@ -452,14 +482,32 @@ function toDetail(row) {
   )
 }
 
+function changePlatform(val) {
+  router.replace({ path: route.path, query: { platform: val } })
+  queryAllData()
+}
+
 async function queryAllData() {
-  const giteeResult = await app.checkGiteeLogin()
-  if(!giteeResult) {
+  resetFromData()
+  const api = platform.value === 'gitee' ? app.checkGiteeLogin : app.checkGitcodeLogin
+  const checkPlatFormResult = await api()
+  if(!checkPlatFormResult) {
     return
   }
   await queryOwners()
   await queryRepoList()
   searchPr()
+}
+
+function resetFromData() {
+  Object.keys(formData).forEach(key => {
+    if (key === 'state') {
+      formData[key] = 'open'
+    } else {
+      formData[key] = ''
+    }
+  })
+  tableData.value = []
 }
 
 
@@ -479,6 +527,10 @@ function toCommentInstruction() {
     name: 'commentInstruction'
   })
 }
+
+onMounted(() => {
+  platform.value = route.query.platform || 'gitee'
+})
 
 </script>
 
@@ -500,9 +552,9 @@ function toCommentInstruction() {
 .pr-manage-container {
   padding: 10px;
   .filter {
-    display: flex;
-    justify-content: space-between;
     .select-filter {
+      display: flex;
+      align-items: center;
       :deep(.el-form-item) {
         margin-bottom: 0;
       }
@@ -518,6 +570,11 @@ function toCommentInstruction() {
           margin-right: 5px;
         }
       }
+    }
+    .refresh-btn {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
     }
   }
   :deep(.result-table) {

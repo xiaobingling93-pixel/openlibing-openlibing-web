@@ -11,14 +11,25 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import MarkdownIt from 'markdown-it';
 import markdownContent from '@/assets/md/cookie.md?raw';
+import { useAppStore } from '@/stores/app';
 
 const compiledMarkdown = ref('');
+const app = useAppStore();
 
 const md = new MarkdownIt();
+md.set({
+  html: true,
+});
 compiledMarkdown.value = md.render(markdownContent);
+
+onMounted(() => {
+  document.getElementById('cookie-set').addEventListener('click', () => {
+    app.setShowCookiePolicy(true);
+  });
+});
 </script>
 <style lang="less" scoped>
 .cookie-container {
@@ -50,5 +61,15 @@ compiledMarkdown.value = md.render(markdownContent);
       margin: 20px 0;
     }
   }
+}
+
+:deep .m-cookie-set {
+  color: #5e7ce0;
+  cursor: pointer;
+}
+
+:deep li{
+  list-style: initial;
+  margin-left:25px
 }
 </style>

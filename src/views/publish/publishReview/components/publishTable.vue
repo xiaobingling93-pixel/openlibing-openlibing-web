@@ -1,7 +1,7 @@
 <template>
   <div class="publish-table-container">
     <el-table
-      ref="pipelineTableRef"
+      ref="publishTableRef"
       class="pipelineTable"
       :data="dataList"
       stripe
@@ -14,6 +14,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
+      :row-key="rowKey"
       max-height="calc(100vh - 200px)"
       @filter-change="filterChange"
       @selection-change="handleSelectionChange"
@@ -113,13 +114,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, toRefs } from 'vue';
+import { ref, toRefs, defineExpose } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { xssFilter } from '@/utils/until.js';
 import {
   Pointer,
   Calendar,
 } from '@element-plus/icons-vue';
+import type { TableInstance } from 'element-plus'
 
 const props = defineProps([
   'dataList',
@@ -127,6 +129,7 @@ const props = defineProps([
   'pagination',
   'hidePagination',
   'multiple',
+  'rowKey'
 ]);
 
 const {
@@ -135,6 +138,7 @@ const {
   pagination,
   hidePagination,
   multiple,
+  rowKey
 } = toRefs(props);
 
 const emit = defineEmits([
@@ -144,35 +148,53 @@ const emit = defineEmits([
   'currentPageChange',
   'sizeChange'
 ]);
+const publishTableRef = ref<TableInstance>();
 
 const handleSelectionChange = (data) => {
   emit('selectionChange', data)
-}
+};
 
 const filterChange = (filters) => {
   emit('filterChange', filters)
-}
+};
 
 const handleCellClick = (column, rowInfo) => {
   emit('handleCellClick', column.fnName, { prop: column.prop, data: rowInfo })
-}
+};
 
 const handleIconClck = (icon, column, rowInfo) => {
   emit('handleCellClick', icon.fnName, { prop: column.prop, data: rowInfo })
-}
+};
 
 const handleCurrentChange = (val) => {
   emit('currentPageChange', val)
-}
+};
 
 const handleSizeChange = (val) => {
   emit('sizeChange', val)
-}
+};
 
 const formatContent = (label) => {
   return label.replace(/\n/g, '<br/>');
-}
+};
 
+const toggleSelection = (rows, ignoreSelectable) => {
+  if (rows) {
+    rows.forEach((row) => {
+      publishTableRef.value!.toggleRowSelection(
+        row,
+        undefined,
+        ignoreSelectable
+      )
+    })
+  } else {
+    publishTableRef.value!.clearSelection()
+  }
+};
+
+defineExpose({
+  toggleSelection
+});
 </script>
 
 <style lang="less" scoped>

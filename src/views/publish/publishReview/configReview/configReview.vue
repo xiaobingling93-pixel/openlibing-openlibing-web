@@ -2,7 +2,6 @@
   <div class="config-review-container">
     <el-form
       ref="configReviewFormRef"
-      style="max-width: 600px"
       :model="formInfo"
       :rules="formRules"
       label-width="auto"
@@ -45,6 +44,18 @@
           <el-input v-model="formInfo.obsBucketName" placeholder="请输入" />
         </el-form-item>
       </div>
+      <el-form-item label="启用多人评审" prop="haveReview">
+        <el-radio-group v-model="formInfo.haveReview">
+          <el-radio :value="1">是</el-radio>
+          <el-radio :value="0">否</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <reviewField
+        v-if="formInfo.haveReview === 1"
+        :expertList="userList"
+        :currentReview="currentReview"
+        @seleceChange="fieldSeleceChange"
+      />
       <el-form-item label="发布决策人" prop="decisionUserId">
         <el-select
           v-model="formInfo.decisionUserId"
@@ -95,6 +106,7 @@ import {
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
+import reviewField from './reviewField.vue';
 const app = useAppStore();
 
 const formInfo = ref({
@@ -102,12 +114,13 @@ const formInfo = ref({
   decisionUserName: '',
   decisionUserId: '',
   repoIdSet: [],
-  qualityInfo: ['virusScan'],
+  qualityInfo: [],
   softwareDownloadType: 1,
   obsEndpoint: '',
   obsBucketName: '',
   pipelineId: '',
-  templateName: ''
+  templateName: '',
+  haveReview: 0
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -132,9 +145,14 @@ const formRules = reactive<FormRules<any>>({
   pipelineId: [
     { required: true, message: '请输入', trigger: 'blur' }
   ],
+  haveReview: [
+    { required: true, message: '请选择', trigger: 'change' }
+  ],
 });
 const repoList = ref([]);
 const userList = ref([]);
+const fieldData = ref([]);
+const expertFlag = ref(false);
 
 const getRepoOptions = () => {
   getPublishReviewConfigRepoList(
@@ -214,6 +232,14 @@ const saveInfo = () => {
 
 const handleUpdateConfig = () => {
   const data = getParams();
+  if(expertFlag.value) {
+    ElMessage({
+      type: 'warning',
+      message: '请选择评审专家！',
+    });
+    expertFlag.value = false;
+    return;
+  }
   updateConfigTemplate(
     {
       params: {
@@ -237,6 +263,14 @@ const handleUpdateConfig = () => {
 
 const handleAddConfig = () => {
   const data = getParams();
+  if(expertFlag.value) {
+    ElMessage({
+      type: 'warning',
+      message: '请选择评审专家！',
+    });
+    expertFlag.value = false;
+    return;
+  }
   addConfigTemplate(
     {
       params: {
@@ -269,6 +303,7 @@ const getParams = () => {
     softwareDownloadType,
     obsEndpoint,
     obsBucketName,
+    haveReview,
     pipelineId
   } = formInfo.value;
   if(qualityInfo && qualityInfo.includes('virusScan')) {
@@ -283,16 +318,39 @@ const getParams = () => {
       haveVirusScan: 0
     };
   }
+  const fieldList = JSON.parse(JSON.stringify(fieldData.value));
+  formatFieldExpert(fieldList);
+  fieldList.forEach(item => {
+    item.reviewerIds = item.reviewerIdList ? item.reviewerIdList.join(',') : '';
+    delete item.reviewerIdList;
+  })
 
   return {
     templateName,
     decisionUserId,
     decisionUserName,
     repoIdSet,
-    haveReview: 1,
+    haveReview,
     pipelineId,
+    fieldVoList: fieldList,
     ...data
   };
+};
+
+const fieldSeleceChange = (data) => {
+  fieldData.value = data;
+};
+
+const formatFieldExpert = (data) => {
+  if(data && data.length) {
+    data.forEach(field => {
+      const { reviewerIdList, releaseFieldItemsList } = field;
+      const tmp = releaseFieldItemsList.find(item => item.enableStatus === true);
+      if(tmp && (!reviewerIdList || !reviewerIdList.length)) {
+        expertFlag.value = true;
+      }
+    })
+  }
 };
 
 onMounted(() => {

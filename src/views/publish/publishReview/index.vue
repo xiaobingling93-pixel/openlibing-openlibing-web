@@ -85,6 +85,14 @@
             >
               批量删除
             </el-button>
+            <el-button
+              v-if="canHandle('platform_release_config')"
+              type=""
+              v-uem-record="{ operationModule: '评审设置' }"
+              @click="goPath"
+            >
+              评审设置
+            </el-button>
           </div>
         </div>
         <div class="right-table">
@@ -107,8 +115,9 @@
     v-model="showDialog"
     destroy-on-close
     append-to-body
-    :width="dialogType === 'groupManagement' ? '600px' : '700px'"
+    :width="dialogType === 'groupManagement' ? '600px' : '800px'"
     :close-on-click-modal="false"
+    class="publishDialog"
   >
     <div v-if="dialogType === 'add'">
       <addReview
@@ -146,7 +155,7 @@ import { useRouter } from 'vue-router';
 import publishGroupTree from './components/publishGroupTree.vue';
 import publishTable from './components/publishTable.vue';
 import addReview from './addReview.vue';
-import configReview from './configReview.vue';
+import configReview from './configReview/configReview.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import {
   Search
@@ -539,6 +548,10 @@ const refreshTreeData = (type, id) => {
   }
 };
 
+const goPath = () => {
+  router.push({ name: 'publishSetting' });
+};
+
 watch(
   () => app.projectInfo,
   () => {
@@ -671,5 +684,22 @@ watch(
       }
     }
   }
+}
+</style>
+
+<style lang="less">
+.el-dialog.publishDialog{
+  display: flex;
+  display: -ms-flex;
+  flex-direction: column;
+  -ms-flex-direction: column;
+  margin: 0 !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 8px;
+  max-height: calc(100% - 30px);
+  overflow: auto;
 }
 </style>
