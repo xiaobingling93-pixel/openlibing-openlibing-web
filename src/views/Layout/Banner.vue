@@ -27,10 +27,13 @@
               placeholder="搜索"
               :prefix-icon="Search"
               class="search"
-          /> -->
-          <!-- <div class="icon-img">
+          />
+          <div class="icon-img">
             <img src="@/assets/images/home/message.png" alt="">
           </div> -->
+          <div class="icon-img" title="权限审批" @click="go('permissionExamine')">
+            <el-icon size="17" class="m-icon"><DocumentChecked /></el-icon>
+          </div>
           <div class="icon-img"
                v-uem-record="{ operationModule: '帮助中心' }"
                title="帮助中心"
@@ -183,6 +186,10 @@ async function goOut() {
       img{
         height: 17px;
         width: auto;
+        cursor: pointer;
+      }
+
+      .m-icon{
         cursor: pointer;
       }
     }

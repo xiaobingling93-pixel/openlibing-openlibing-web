@@ -1,0 +1,54 @@
+<template>
+  <div class="notification-content">
+    <el-tabs v-model="activeName" type="card" class="notificationModule">
+      <el-tab-pane v-for="item in tabList" :key="item.props" :label="item.label" :name="item.props">
+        <PermissionApplication v-if="activeName === 'confirm'"></PermissionApplication>
+        <PermissionReview v-else-if="activeName === 'review'"></PermissionReview>
+      </el-tab-pane>
+    </el-tabs>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted, watch, reactive } from 'vue';
+import PermissionApplication from './PermissionApplication.vue';
+import PermissionReview from './PermissionReview.vue';
+
+const tabList = ref([
+  { label: '我的申请', props: 'confirm' },
+  { label: '待我审批', props: 'review' },
+]);
+const activeName = ref('confirm');
+</script>
+
+<style lang="less" scoped>
+.notification-content {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding: 15px 20px;
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.notificationModule {
+  :deep .el-tabs__header {
+    height: auto;
+  }
+  :deep .el-tabs__item {
+    height: 50px;
+    line-height: 48px;
+    padding: 0 25px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #000000;
+    border-color: #eef0f1;
+    border-top: 3px solid #fff;
+    &.is-active {
+      border-top: 3px solid #4971ff;
+      color: #4971ff;
+      border-bottom-color: #fff;
+    }
+  }
+}
+</style>
