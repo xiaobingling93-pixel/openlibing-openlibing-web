@@ -36,12 +36,14 @@
                   <div class="source-icon">
                     <div class="icon-codehub-tag60" />
                   </div>
-                  <el-link class="title-name">{{ extractRepoName(item.params.git_url) }}</el-link>
+                  <el-tooltip :content="extractRepoName(item.params.git_url)" placement="top" effect="light" show-after="500">
+                     <span class="title-name">{{ extractRepoName(item.params.git_url) }}</span>
+                  </el-tooltip>
                 </div>
                 <div class="source-branch">
-                  <img src="@/assets/images/pipeline/Branches.svg" style="width: 16px" /><el-link
+                  <img src="@/assets/images/pipeline/Branches.svg" style="width: 16px" /><span
                     class="branch-name"
-                    >{{ item.params.build_params.target_branch }}</el-link
+                    >{{ item.params.build_params.target_branch }}</span
                   >
                 </div>
                 <div class="source-alias"></div>
@@ -779,7 +781,7 @@ defineExpose({
                   line-height: 22px;
                   font-size: 14px;
                   font-weight: 700;
-                  //   width: calc(100% - 30px);
+                  width: calc(100% - 30px);
                   white-space: nowrap;
                   overflow: hidden;
                   text-overflow: ellipsis;

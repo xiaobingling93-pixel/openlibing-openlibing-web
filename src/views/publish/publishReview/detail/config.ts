@@ -11,7 +11,7 @@ const baseInfoConfig = ref([
 
 //病毒扫描表格
 const virusScanColumns = ref([
-  { label: '总数', prop: 'total', fnName: 'openVirusScanDialog' },
+  { label: '总数', prop: 'total', fnName: 'openVirusScanDialog', operationModule: '查看病毒扫描详情' },
   { label: '成功', prop: 'success' },
   { label: '失败', prop: 'fail' },
 ]);
@@ -31,7 +31,7 @@ const virusScanResultColors = ref({
 
 //发布仓地址表格
 const publishWarehouseColumns = ref([
-  { label: 'URL', prop: 'url', fnName: 'goPath' },
+  { label: 'URL', prop: 'url', fnName: 'goPath', operationModule: '查看发布仓详情' },
 ]);
 
 // 状态配置-病毒扫描
@@ -50,6 +50,13 @@ const reviewStatusConfig = ref({
   3: 'execute_failed' //发布成功
 })
 
+// 状态配置-发布评审
+const releaseReviewStatusConfig = ref({
+  0: 'can_execute', //待执行
+  1: 'executing', //执行中
+  2: 'execute_success', //执行成功
+  3: 'execute_failed' //执行失败
+})
 
 export {
   baseInfoConfig,
@@ -59,4 +66,5 @@ export {
   virusScanResultColors,
   virusScanStatusConfig,
   reviewStatusConfig,
+  releaseReviewStatusConfig,
 }

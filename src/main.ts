@@ -1,6 +1,7 @@
 import './assets/main.css';
 import '@/assets/reset.scss';
 import '@/utils/jqueryMiddle';
+import "@/utils/uem.js"
 import { createApp } from 'vue';
 import stores from '@/stores';
 import ElementPlus from 'element-plus';
@@ -13,7 +14,6 @@ import { useAppStore } from '@/stores/app';
 import uemRecord from '@/directive/uemRecord';
 import selectScroll from '@/directive/selectScroll';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
-
 
 const app = createApp(App);
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
