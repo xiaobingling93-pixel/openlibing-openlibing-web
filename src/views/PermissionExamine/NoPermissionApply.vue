@@ -360,7 +360,7 @@ const handleApply = rowData => {
   applyForm.value = { ...rowData };
   showApplyDialog.value = true;
   reviewerOptions.value = {};
-  applyFormRef.value.resetFields();
+  applyFormRef.value?.resetFields();
   getRoleOptions();
 };
 
