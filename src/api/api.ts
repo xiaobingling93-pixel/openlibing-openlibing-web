@@ -67,6 +67,17 @@ export const deleteSystemUser: RequestFunc = (a, s) => apiClient.post(urls.DELET
 export const deleteProductUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PRODUCT_USER, a, s);
 export const getProjectName: RequestFunc = (a, s) => apiClient.get(urls.PROJECT_NAME, a, s);
 
+export const queryProductAxios: RequestFunc = (a, s) => apiClient.get(urls.PERMISSION_QUERY_PRODUCT, a, s);
+export const getProjectSelectAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_GET_PROJECT_SELECT, a, s);
+export const getRepoSelectAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_GET_REPO_SELECT, a, s);
+export const getRoleAxios: RequestFunc = (a, s) => apiClient.get(urls.PERMISSION_GET_ROLE, a, s);
+export const getReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_GET_REVIEWER, a, s);
+export const applyPermissionAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_APPLY_PERMISSION, a, s);
+export const reviewPermissionAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_REVIEW_PERMISSION, a, s);
+export const refreshPermissionAxios: RequestFunc = (a, s) => apiClient.get(urls.PERMISSION_REFRESH_PERMISSION, a, s);
+export const applyListAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_APPLY_LIST, a, s);
+export const reviewListAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_REVIEW_LIST, a, s);
+
 export const updateSystemUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_SYSTEM_USER, a, s);
 export const updateProductUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PRODUCT_USER, a, s);
 export const deleteProductLine: RequestFunc = (a, s) => apiClient.get(urls.DELETE_PRODUCT_LINE_CHECK, a, s);
