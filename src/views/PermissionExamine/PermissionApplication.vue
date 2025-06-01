@@ -14,6 +14,8 @@
         borderColor: '#DFE1E6',
       }"
       max-height="calc(100vh - 250px)"
+      show-overflow-tooltip
+      v-loading="tableLoading"
     >
       <template #empty>
         <Empty />
@@ -35,6 +37,15 @@
                 </el-icon>
               </el-button>
             </el-tooltip>
+          </div>
+          <div v-if="columnItem.prop === 'reviewResult'">
+            <el-tag
+              :style="{ width: '60px' }"
+              :type="reviewResultMap[row.reviewResult].type"
+              effect="light"
+            >
+              {{ reviewResultMap[row.reviewResult].label }}
+            </el-tag>
           </div>
         </template>
       </el-table-column>
@@ -58,36 +69,83 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
 import Empty from '@/components/Empty.vue';
+import { applyListAxios, getRoleAxios } from '@/api/api';
 
 const applyTableRef = ref(null);
 const applyTableData = ref([]);
+const tableLoading = ref(false);
 const applyTableColumn = ref([
   {
-    label: '名称',
-    prop: 'name',
-    width: '350px',
+    label: '产线',
+    prop: 'productlineName',
+    width: '50px',
   },
   {
-    label: '最近一次执行',
-    prop: 'latest_run',
-    width: '350px',
+    label: '产品',
+    prop: 'productName',
+    width: '50px',
   },
   {
-    label: '工作流',
-    prop: 'process',
-    width: '200px',
+    label: '项目',
+    prop: 'projectName',
+    width: '80px',
   },
   {
-    label: '开始时间&执行时长',
-    prop: 'startTime',
-    width: '200px',
+    label: '仓库',
+    prop: 'repoName',
+    width: '120px',
   },
   {
-    label: '操作',
-    prop: 'operate',
-    width: '150px',
+    label: '角色',
+    prop: 'roleName',
+    width: '80px',
   },
+  {
+    label: '申请日期',
+    prop: 'applyDate',
+    width: '80px',
+  },
+  {
+    label: '审批人',
+    prop: 'reviewerName',
+    width: '80px',
+  },
+  {
+    label: '审批日期',
+    prop: 'reviewDate',
+    width: '80px',
+  },
+  {
+    label: '审批结果',
+    prop: 'reviewResult',
+    width: '60px',
+  },
+  {
+    label: '审批意见',
+    prop: 'reviewComments',
+    width: '120px',
+  },
+  // {
+  //   label: '操作',
+  //   prop: 'operate',
+  //   width: '40px',
+  // },
 ]);
+
+const reviewResultMap = ref({
+  0: {
+    label: '待审批',
+    type: 'info',
+  },
+  1: {
+    label: '通过',
+    type: 'success',
+  },
+  2: {
+    label: '未通过',
+    type: 'danger',
+  },
+});
 
 const pagination = ref({
   pageNum: 1,
@@ -108,21 +166,56 @@ const handleCurrentChange = val => {
 };
 
 const getApplyTableData = () => {
+  tableLoading.value = true;
   applyTableData.value = [];
-  // for (let i = 0; i < 21; i++) {
-  //   applyTableData.value.push({
-  //     name: `name${i}`,
-  //   });
-  // }
-  // pagination.value.total = applyTableData.value.length;
+  applyListAxios({
+    data: {
+      pageNum: pagination.value.pageNum,
+      pageSize: pagination.value.pageSize,
+    },
+  })
+    .then(res => {
+      applyTableData.value =
+        res?.data?.data?.map(item => {
+          return {
+            roleName: getRoleName(item.role),
+            ...item,
+          };
+        }) || [];
+      pagination.value.total = res?.data?.total || 0;
+    })
+    .finally(() => {
+      tableLoading.value = false;
+    });
 };
 
-const revokeApplication = row => {
-  console.log(row);
+// 撤销申请
+const revokeApplication = row => {};
+
+const roleOptions = ref([]);
+
+const getRoleOptions = () => {
+  getRoleAxios().then(res => {
+    if (res?.data) {
+      roleOptions.value = [...res.data?.projectRole, ...res.data?.repoRole];
+    } else {
+      roleOptions.value = [];
+    }
+    getApplyTableData();
+  });
+};
+
+const getRoleName = roleParam => {
+  const roleItem = roleOptions.value.find(item => item.role === roleParam);
+  if (roleItem) {
+    return roleItem.roleName;
+  } else {
+    return '';
+  }
 };
 
 onBeforeMount(() => {
-  getApplyTableData();
+  getRoleOptions();
 });
 </script>
 

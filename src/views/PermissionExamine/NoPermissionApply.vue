@@ -224,7 +224,7 @@ const jumpWiki = () => {
   router.push({
     name: tag.name,
     query: {
-      id: 42, // TODO
+      id: 84,
     },
   });
   saveMenuLastMemory(tag.name);

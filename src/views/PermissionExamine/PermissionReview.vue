@@ -14,6 +14,8 @@
         borderColor: '#DFE1E6',
       }"
       max-height="calc(100vh - 250px)"
+      show-overflow-tooltip
+      v-loading="tableLoading"
     >
       <template #empty>
         <Empty />
@@ -53,16 +55,22 @@
       </el-pagination>
     </div>
     <el-dialog v-model="showReviewDialog" width="500" center>
-      <el-form :model="reviewForm" label-width="auto" style="max-width: 500px">
+      <el-form
+        ref="reviewFormRef"
+        :rules="formRules"
+        :model="reviewForm"
+        label-width="auto"
+        style="max-width: 500px"
+      >
         <el-form-item label="审批结论">
           <el-radio-group v-model="reviewForm.result">
             <el-radio :value="1">同意</el-radio>
-            <el-radio :value="0">拒绝</el-radio>
+            <el-radio :value="2">拒绝</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="审批意见">
+        <el-form-item label="审批意见" prop="comment">
           <el-input
-            v-model="reviewForm.desc"
+            v-model="reviewForm.comment"
             type="textarea"
             :autosize="{ minRows: 2, maxRows: 4 }"
             maxlength="240"
@@ -82,34 +90,45 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
 import Empty from '@/components/Empty.vue';
+import { reviewListAxios, getRoleAxios, reviewPermissionAxios } from '@/api/api';
+import { ElMessage } from 'element-plus';
 
 const reviewTableRef = ref(null);
 const reviewTableData = ref([]);
+const tableLoading = ref(false);
 const reviewTableColumn = ref([
   {
-    label: '名称',
-    prop: 'name',
-    width: '350px',
+    label: '产线',
+    prop: 'productlineName',
   },
   {
-    label: '最近一次执行',
-    prop: 'latest_run',
-    width: '350px',
+    label: '产品',
+    prop: 'productName',
   },
   {
-    label: '工作流',
-    prop: 'process',
-    width: '200px',
+    label: '项目',
+    prop: 'projectName',
   },
   {
-    label: '开始时间&执行时长',
-    prop: 'startTime',
-    width: '200px',
+    label: '仓库',
+    prop: 'repoName',
+  },
+  {
+    label: '角色',
+    prop: 'roleName',
+  },
+  {
+    label: '申请人',
+    prop: 'applyUserName',
+  },
+  {
+    label: '申请日期',
+    prop: 'applyDate',
   },
   {
     label: '操作',
     prop: 'operate',
-    width: '150px',
+    width: '40px',
   },
 ]);
 
@@ -132,13 +151,50 @@ const handleCurrentChange = val => {
 };
 
 const getReviewTableData = () => {
+  tableLoading.value = true;
   reviewTableData.value = [];
-  // for (let i = 0; i < 21; i++) {
-  //   reviewTableData.value.push({
-  //     name: `name${i}`,
-  //   });
-  // }
-  // pagination.value.total = reviewTableData.value.length;
+  reviewListAxios({
+    data: {
+      pageNum: pagination.value.pageNum,
+      pageSize: pagination.value.pageSize,
+      reviewResult: '0', // 待我审批
+    },
+  })
+    .then(res => {
+      reviewTableData.value =
+        res?.data?.data?.map(item => {
+          return {
+            roleName: getRoleName(item.role),
+            ...item,
+          };
+        }) || [];
+      pagination.value.total = res?.data?.total || 0;
+    })
+    .finally(() => {
+      tableLoading.value = false;
+    });
+};
+
+const roleOptions = ref([]);
+
+const getRoleOptions = () => {
+  getRoleAxios().then(res => {
+    if (res?.data) {
+      roleOptions.value = [...res.data?.projectRole, ...res.data?.repoRole];
+    } else {
+      roleOptions.value = [];
+    }
+    getReviewTableData();
+  });
+};
+
+const getRoleName = roleParam => {
+  const roleItem = roleOptions.value.find(item => item.role === roleParam);
+  if (roleItem) {
+    return roleItem.roleName;
+  } else {
+    return '';
+  }
 };
 
 const currentReviewItem = ref({});
@@ -147,28 +203,51 @@ const showReviewDialog = ref(false);
 const reviewApplication = row => {
   currentReviewItem.value = row;
   showReviewDialog.value = true;
+  reviewFormRef.value?.resetFields();
 };
 
+const reviewFormRef = ref(null);
 const reviewForm = ref({
   result: 1,
-  desc: '',
+  comment: '',
+});
+
+const formRules = ref({
+  comment: [{ required: true, message: '请填写审批意见', trigger: 'blur' }],
 });
 
 const cancelReview = () => {
   showReviewDialog.value = false;
   reviewForm.value = {
     result: 1,
-    desc: '',
+    comment: '',
   };
 };
 
 const confirmReview = () => {
-  cancelReview();
-  console.log(reviewForm.value);
+  if (!reviewFormRef.value) return;
+  reviewFormRef.value.validate((valid, fields) => {
+    if (valid) {
+      reviewPermissionAxios({
+        data: {
+          id: currentReviewItem.value.id,
+          reviewResult: reviewForm.value.result,
+          reviewComments: reviewForm.value.comment,
+        },
+      }).then(res => {
+        if (res.code === 200) {
+          ElMessage.success('审批成功');
+          pagination.value.pageNum = 1;
+          getReviewTableData();
+        }
+        cancelReview();
+      });
+    }
+  });
 };
 
 onBeforeMount(() => {
-  getReviewTableData();
+  getRoleOptions();
 });
 </script>
 

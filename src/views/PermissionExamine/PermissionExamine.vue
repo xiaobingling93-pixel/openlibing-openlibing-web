@@ -2,9 +2,10 @@
   <div class="notification-content">
     <el-tabs v-model="activeName" type="card" class="notificationModule">
       <el-tab-pane v-for="item in tabList" :key="item.props" :label="item.label" :name="item.props">
-        <PermissionApplication v-if="activeName === 'confirm'"></PermissionApplication>
-        <PermissionReview v-else-if="activeName === 'review'"></PermissionReview>
       </el-tab-pane>
+      <PermissionApplication v-if="activeName === 'confirm'"></PermissionApplication>
+      <PermissionReview v-else-if="activeName === 'review'"></PermissionReview>
+      <PermissionReviewHistory v-else-if="activeName === 'history'"></PermissionReviewHistory>
     </el-tabs>
   </div>
 </template>
@@ -13,10 +14,12 @@
 import { ref, onMounted, onUnmounted, watch, reactive } from 'vue';
 import PermissionApplication from './PermissionApplication.vue';
 import PermissionReview from './PermissionReview.vue';
+import PermissionReviewHistory from './PermissionReviewHistory.vue';
 
 const tabList = ref([
   { label: '我的申请', props: 'confirm' },
   { label: '待我审批', props: 'review' },
+  { label: '审批历史', props: 'history' },
 ]);
 const activeName = ref('confirm');
 </script>
