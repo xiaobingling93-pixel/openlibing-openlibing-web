@@ -29,14 +29,25 @@
         :min-width="columnItem.width"
       >
         <template #default="{ row }">
-          <div v-if="columnItem.prop === 'operate'">
-            <el-tooltip effect="dark" content="撤销" placement="top" show-after="1000">
-              <el-button link @click="revokeApplication(row)">
-                <el-icon size="18">
-                  <CircleClose />
-                </el-icon>
-              </el-button>
-            </el-tooltip>
+          <div v-if="columnItem.prop === 'operate' && row.reviewResult === '0'">
+            <el-popconfirm
+              title="确定要撤销申请吗？"
+              width="200"
+              placement="left"
+              @confirm="revokeApplication(row)"
+            >
+              <template #reference>
+                <div>
+                  <el-tooltip effect="dark" content="撤销" placement="top" show-after="1000">
+                    <el-button link>
+                      <el-icon size="18">
+                        <CircleClose />
+                      </el-icon>
+                    </el-button>
+                  </el-tooltip>
+                </div>
+              </template>
+            </el-popconfirm>
           </div>
           <div v-if="columnItem.prop === 'reviewResult'">
             <el-tag
@@ -69,7 +80,8 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
 import Empty from '@/components/Empty.vue';
-import { applyListAxios, getRoleAxios } from '@/api/api';
+import { applyListAxios, getRoleAxios, cancelApplyAxios } from '@/api/api';
+import { ElMessage } from 'element-plus';
 
 const applyTableRef = ref(null);
 const applyTableData = ref([]);
@@ -125,11 +137,11 @@ const applyTableColumn = ref([
     prop: 'reviewComments',
     width: '120px',
   },
-  // {
-  //   label: '操作',
-  //   prop: 'operate',
-  //   width: '40px',
-  // },
+  {
+    label: '操作',
+    prop: 'operate',
+    width: '40px',
+  },
 ]);
 
 const reviewResultMap = ref({
@@ -190,7 +202,19 @@ const getApplyTableData = () => {
 };
 
 // 撤销申请
-const revokeApplication = row => {};
+const revokeApplication = row => {
+  cancelApplyAxios({
+    params: {
+      id: row.id,
+    },
+  }).then(res => {
+    if (res.code === 200) {
+      ElMessage.success('申请已撤销');
+      pagination.value.pageNum = 1;
+      getApplyTableData();
+    }
+  });
+};
 
 const roleOptions = ref([]);
 

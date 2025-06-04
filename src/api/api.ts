@@ -79,6 +79,9 @@ export const reviewPermissionAxios: RequestFunc = (a, s) => apiClient.post(urls.
 export const refreshPermissionAxios: RequestFunc = (a, s) => apiClient.get(urls.PERMISSION_REFRESH_PERMISSION, a, s);
 export const applyListAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_APPLY_LIST, a, s);
 export const reviewListAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_REVIEW_LIST, a, s);
+export const cancelApplyAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_CANCEL_APPLY, a, s);
+export const cancelReviewAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_CANCEL_REVIEW, a, s);
+export const getReviewCountAxios: RequestFunc = (a, s) => apiClient.get(urls.PERMISSION_REVIEW_COUNT, a, s);
 
 export const updateSystemUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_SYSTEM_USER, a, s);
 export const updateProductUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PRODUCT_USER, a, s);

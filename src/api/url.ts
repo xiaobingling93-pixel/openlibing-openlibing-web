@@ -83,6 +83,9 @@ export const PERMISSION_REVIEW_PERMISSION = FRAME_WORK + '/apply-permission/revi
 export const PERMISSION_REFRESH_PERMISSION = FRAME_WORK + '/apply-permission/refresh-permission';
 export const PERMISSION_APPLY_LIST = FRAME_WORK + '/apply-permission/get/apply-list';
 export const PERMISSION_REVIEW_LIST = FRAME_WORK + '/apply-permission/get/review-list';
+export const PERMISSION_CANCEL_APPLY = FRAME_WORK + '/apply-permission/cancel-apply';
+export const PERMISSION_CANCEL_REVIEW = FRAME_WORK + '/apply-permission/cancel-review';
+export const PERMISSION_REVIEW_COUNT = FRAME_WORK + '/apply-permission/get-pending-review-count';
 
 export const GET_SYSTEM_USER_ROLE_LIST = FRAME_WORK + '/manage/system/user/query-system-user-role';
 export const GET_PRODUCT_USER_ROLE_LIST =

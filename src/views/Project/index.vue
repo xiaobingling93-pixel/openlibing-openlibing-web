@@ -16,7 +16,15 @@
           </el-select> -->
         </div>
       </div>
-      <el-table :data="tableData" fit stripe row-key="projectId" lazy :load="loadProject" max-height='calc(100vh - 220px)'>
+      <el-table
+        :data="tableData"
+        fit
+        stripe
+        row-key="projectId"
+        lazy
+        :load="loadProject"
+        max-height="calc(100vh - 220px)"
+      >
         <el-table-column label="项目名称" prop="projectName"></el-table-column>
         <!-- <el-table-column label="是否接入漏洞试图" prop="status">
           <template #default="scope">{{ scope.row.isCve === '1' ? '是' : '否' }}</template>
@@ -49,11 +57,11 @@
             >
               <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
             </el-button>
-              <el-popconfirm title="确定要删除吗?" @confirm="deleteRow(scope.row)">
-                  <template #reference>
-                      <el-button v-uem-record="{ operationModule: '删除' }" :icon="Delete" link />
-                  </template>
-              </el-popconfirm>
+            <el-popconfirm title="确定要删除吗?" @confirm="deleteRow(scope.row)">
+              <template #reference>
+                <el-button v-uem-record="{ operationModule: '删除' }" :icon="Delete" link />
+              </template>
+            </el-popconfirm>
           </template>
         </el-table-column>
       </el-table>
@@ -88,28 +96,30 @@
       @returnProject="returnProject"
     ></projectUserManage>
 
-      <el-dialog v-model="showConfirm" title="删除项目" width="500">
-          <el-form :model="deleteForm" ref="deleteFormRef">
-              <div>
-                  <div style="background-color: #fff3e8; border-radius: 4px; padding: 16px; line-height: 18px">
-                      <el-icon color="#fa9841" size="16"><WarnTriangleFilled /></el-icon>
-                      该项目下存在仓库等信息，删除操作会将其下仓库等信息全部清除，该操作不可逆，无法重新激活
-                  </div>
-              </div>
-              <div style="padding: 16px 0">· 如您确定要删除，请输入<span style="font-weight: bold">DELETE</span></div>
-              <el-form-item :rules="deleteRule" prop="deleteText">
-                  <el-input placeholder="DELETE" v-model="deleteForm.deleteText" autocomplete="off" />
-              </el-form-item>
-          </el-form>
-          <template #footer>
-              <div style="text-align: center; padding-bottom: 24px">
-                  <el-button @click="showConfirm = false">取消</el-button>
-                  <el-button type="primary" @click="confirmDelete">
-                      确定
-                  </el-button>
-              </div>
-          </template>
-      </el-dialog>
+    <el-dialog v-model="showConfirm" title="删除项目" width="500">
+      <el-form :model="deleteForm" ref="deleteFormRef">
+        <div>
+          <div
+            style="background-color: #fff3e8; border-radius: 4px; padding: 16px; line-height: 18px"
+          >
+            <el-icon color="#fa9841" size="16"><WarnTriangleFilled /></el-icon>
+            该项目下存在仓库等信息，删除操作会将其下仓库等信息全部清除，该操作不可逆，无法重新激活
+          </div>
+        </div>
+        <div style="padding: 16px 0">
+          · 如您确定要删除，请输入<span style="font-weight: bold">DELETE</span>
+        </div>
+        <el-form-item :rules="deleteRule" prop="deleteText">
+          <el-input placeholder="DELETE" v-model="deleteForm.deleteText" autocomplete="off" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div style="text-align: center; padding-bottom: 24px">
+          <el-button @click="showConfirm = false">取消</el-button>
+          <el-button type="primary" @click="confirmDelete"> 确定 </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -117,12 +127,12 @@
 import { Plus, Edit, Delete, WarnTriangleFilled } from '@element-plus/icons-vue';
 import { onMounted, reactive, ref, watch, nextTick } from 'vue';
 import {
-    getProductLine,
-    getProduct,
-    queryProject,
-    invalidProject,
-    deleteProject,
-    deleteProjectAll
+  getProductLine,
+  getProduct,
+  queryProject,
+  invalidProject,
+  deleteProject,
+  deleteProjectAll,
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useAppStore } from '@/stores/app';
@@ -173,45 +183,48 @@ onMounted(() => {
 
 const showConfirm = ref(false);
 const deleteForm = ref({
-    deleteText: ''
+  deleteText: '',
 });
 const currentDeleteItem = ref({});
 const deleteFormRef = ref(null);
-const deleteRule = [{
+const deleteRule = [
+  {
     validator: (rule, value, callback) => {
-        if (value !== 'DELETE') {
-            callback(new Error('请输入DELETE'));
-        } else {
-            callback();
-        }
+      if (value !== 'DELETE') {
+        callback(new Error('请输入DELETE'));
+      } else {
+        callback();
+      }
     },
-    trigger: 'change'
-}];
+    trigger: 'change',
+  },
+];
 
+// 删除项目
 async function deleteRow(row) {
-    currentDeleteItem.value = row;
-    const checkRes = await deleteProject({ params: { projectId: row.projectId } });
+  currentDeleteItem.value = row;
+  const checkRes = await deleteProject({ params: { projectId: row.projectId } });
 
-    if (!checkRes?.data) {
-        showConfirm.value = true;
-    } else {
-        await deleteProjectAll({ params: { projectId: currentDeleteItem.value.projectId } });
-
-        await getProjectData(true);
-        window.location.reload();
-    }
-}
-
-async function confirmDelete() {
-    await deleteFormRef.value.validate();
-
+  if (!checkRes?.data) {
+    showConfirm.value = true;
+  } else {
     await deleteProjectAll({ params: { projectId: currentDeleteItem.value.projectId } });
-    showConfirm.value = false;
 
     await getProjectData(true);
     window.location.reload();
+  }
 }
 
+// 删除项目及项目下仓库等信息
+async function confirmDelete() {
+  await deleteFormRef.value.validate();
+
+  await deleteProjectAll({ params: { projectId: currentDeleteItem.value.projectId } });
+  showConfirm.value = false;
+
+  await getProjectData(true);
+  window.location.reload();
+}
 
 const productLine = ref('');
 const options = ref([]);
@@ -243,7 +256,7 @@ let tableData = ref<ProductLine[]>([]);
 const hasPermission = ref(true);
 
 const getProjectData = reset => {
-    if (reset) currentPage.value = 1;
+  if (reset) currentPage.value = 1;
 
   // 获取项目数据
   queryProject({
@@ -348,7 +361,7 @@ const returnProject = () => {
 };
 </script>
 
-<style lang="less">
+<style lang="less" scoped>
 @import '@/assets/css/backend.less';
 
 .project-container {
