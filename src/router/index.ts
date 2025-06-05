@@ -35,6 +35,8 @@ const Policy = () => import('../views/Policy/index.vue');
 const FeedbackContent = () => import('../views/Feedback/FeedbackContent.vue');
 const Progress = () => import('../views/Feedback/Progress.vue');
 const HelpCenter = () => import('../views/HelpCenter/helpCenter.vue');
+const PermissionExamine = () => import('../views/PermissionExamine/PermissionExamine.vue');
+const NoPermissionApply = () => import('../views/PermissionExamine/NoPermissionApply.vue');
 const Approve = () => import('../views/Feedback/Approve.vue');
 const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
@@ -271,6 +273,19 @@ const router = createRouter({
                                     meta: {
                                         title: '帮助中心',
                                     },
+                                },
+                                {
+                                    path: '/permissionExamine',
+                                    name: 'permissionExamine',
+                                    component: PermissionExamine,
+                                    meta: {
+                                        title: '权限审批',
+                                    },
+                                },
+                                {
+                                    path: '/noPermissionApply',
+                                    name: 'noPermissionApply',
+                                    component: NoPermissionApply,
                                 },
                                 {
                                     path: 'publishReview',

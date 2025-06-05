@@ -142,7 +142,7 @@ const activeMenu = computed(() => {
   };
 });
 const defaultTag = { name: 'versionCheck', label: '版本级检查', fullPath: '/apps/versionCheck' };
-const noMenuTags = ['noAppsPermission']
+const noMenuTags = ['noAppsPermission','noPermissionApply']
 
 const currentMenuList = computed(() => {
   if (route.matched.find(i => i.name === 'apps')) {

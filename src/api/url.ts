@@ -73,6 +73,20 @@ export const ADD_PRODUCT_USER = FRAME_WORK + '/manage/product/user/add-product-u
 export const DELETE_SYSTEM_USER = FRAME_WORK + '/manage/system/user/delete-system-user';
 export const DELETE_PRODUCT_USER = FRAME_WORK + '/manage/product/user/delete-product-user';
 
+export const PERMISSION_QUERY_PRODUCT = FRAME_WORK + '/apply-permission/query-product';
+export const PERMISSION_GET_PROJECT_SELECT = FRAME_WORK + '/apply-permission/get-project-select';
+export const PERMISSION_GET_REPO_SELECT = FRAME_WORK + '/apply-permission/get-repo-select';
+export const PERMISSION_GET_ROLE = FRAME_WORK + '/apply-permission/get-role';
+export const PERMISSION_GET_REVIEWER = FRAME_WORK + '/apply-permission/get-reviewer';
+export const PERMISSION_APPLY_PERMISSION = FRAME_WORK + '/apply-permission/apply-permission';
+export const PERMISSION_REVIEW_PERMISSION = FRAME_WORK + '/apply-permission/review-permission';
+export const PERMISSION_REFRESH_PERMISSION = FRAME_WORK + '/apply-permission/refresh-permission';
+export const PERMISSION_APPLY_LIST = FRAME_WORK + '/apply-permission/get/apply-list';
+export const PERMISSION_REVIEW_LIST = FRAME_WORK + '/apply-permission/get/review-list';
+export const PERMISSION_CANCEL_APPLY = FRAME_WORK + '/apply-permission/cancel-apply';
+export const PERMISSION_CANCEL_REVIEW = FRAME_WORK + '/apply-permission/cancel-review';
+export const PERMISSION_REVIEW_COUNT = FRAME_WORK + '/apply-permission/get-pending-review-count';
+
 export const GET_SYSTEM_USER_ROLE_LIST = FRAME_WORK + '/manage/system/user/query-system-user-role';
 export const GET_PRODUCT_USER_ROLE_LIST =
   FRAME_WORK + '/manage/product/user/query-product-user-role';

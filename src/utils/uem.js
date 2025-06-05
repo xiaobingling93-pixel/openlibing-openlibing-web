@@ -1,7 +1,7 @@
 const env = import.meta.env.MODE;
 
 // 只在生产环境引入
-if (env !== 'beta') {
+if (env === 'production') {
   (function (config) {
     let namespace = config.namespace || 'hwa';
     if (self[namespace] || document.querySelector('script#uem_f')) {

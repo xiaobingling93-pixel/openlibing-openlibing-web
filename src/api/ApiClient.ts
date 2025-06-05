@@ -105,6 +105,10 @@ export default class ApiClient {
               ApiClient.logout();
             }
 
+            if(code === 403){
+              router.replace({ name: 'noPermissionApply' });
+            }
+
             if (enabledErrorMsg && !whiteError[code]) {
               ElMessage.closeAll();
               ElMessage.error(msg);
