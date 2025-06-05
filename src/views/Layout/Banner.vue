@@ -36,12 +36,7 @@
           <div class="icon-img">
             <img src="@/assets/images/home/message.png" alt="">
           </div> -->
-      <el-badge
-        :value="pendingReviewCount"
-        :show-zero="false"
-        :max="9"
-        :offset="[-20, -1]"
-      >
+      <el-badge :value="app.pendingReviewCount" :show-zero="false" :max="9" :offset="[-20, -1]">
         <div class="icon-img m-icon-wrap" title="权限审批" @click="go('permissionExamine')">
           <el-icon size="17" class="m-icon"><DocumentChecked /></el-icon>
         </div>
@@ -149,12 +144,11 @@ async function goOut() {
 }
 
 const timer = ref(null);
-const pendingReviewCount = ref(0);
 
 const getCount = () => {
   getReviewCountAxios().then(res => {
     if (res.code == 200) {
-      pendingReviewCount.value = res?.data || 0;
+      app.setPendingReviewCount(res?.data || 0);
     }
   });
 };
