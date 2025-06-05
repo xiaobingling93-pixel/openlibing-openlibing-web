@@ -9,7 +9,10 @@
         </template>
       </el-tab-pane>
       <PermissionApplication v-if="activeName === 'confirm'"></PermissionApplication>
-      <PermissionReview v-else-if="activeName === 'review'"></PermissionReview>
+      <PermissionReview
+        v-else-if="activeName === 'review'"
+        @reviewSuccess="reviewSuccess"
+      ></PermissionReview>
       <PermissionReviewHistory v-else-if="activeName === 'history'"></PermissionReviewHistory>
     </el-tabs>
   </div>
@@ -29,6 +32,10 @@ const tabList = ref([
   { label: '审批历史', props: 'history' },
 ]);
 const activeName = ref('confirm');
+
+const reviewSuccess = () => {
+  app.setPendingReviewCount(app.pendingReviewCount - 1);
+};
 </script>
 
 <style lang="less" scoped>

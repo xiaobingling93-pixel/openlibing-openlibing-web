@@ -99,6 +99,7 @@ import { reviewListAxios, getRoleAxios, reviewPermissionAxios } from '@/api/api'
 import { ElMessage } from 'element-plus';
 import ContactInformation from '@/components/ContactInformation';
 
+const emits = defineEmits(['reviewSuccess']);
 const reviewTableRef = ref(null);
 const reviewTableData = ref([]);
 const tableLoading = ref(false);
@@ -260,6 +261,7 @@ const confirmReview = () => {
           ElMessage.success('审批成功');
           pagination.value.pageNum = 1;
           getReviewTableData();
+          emits('reviewSuccess');
         }
         cancelReview();
       });
