@@ -1,5 +1,41 @@
 <template>
   <div>
+    <div class="form-header">
+      <el-form :inline="true" :model="formInline">
+        <el-form-item label="申请角色">
+          <el-select
+            style="width: 180px"
+            v-model="formInline.role"
+            placeholder="请选择申请角色"
+            clearable
+            @change="handleSearch"
+          >
+            <el-option
+              v-for="(item, index) in roleOptions || []"
+              :key="index"
+              :label="item.roleName"
+              :value="item.role"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="审批结果">
+          <el-select
+            style="width: 180px"
+            v-model="formInline.reviewResult"
+            placeholder="请选择审批结果"
+            clearable
+            @change="handleSearch"
+          >
+            <el-option
+              v-for="(item, key, index) in reviewResultMap"
+              :key="index"
+              :label="item.label"
+              :value="key"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+    </div>
     <el-table
       ref="applyTableRef"
       :data="applyTableData"
@@ -13,7 +49,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 250px)"
+      max-height="calc(100vh - 300px)"
       show-overflow-tooltip
       v-loading="tableLoading"
     >
@@ -159,6 +195,11 @@ const reviewResultMap = ref({
   },
 });
 
+const formInline = ref({
+  role: '',
+  reviewResult: '',
+});
+
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,
@@ -177,6 +218,11 @@ const handleCurrentChange = val => {
   getApplyTableData();
 };
 
+const handleSearch = () => {
+  pagination.value.pageNum = 1;
+  getApplyTableData();
+};
+
 const getApplyTableData = () => {
   tableLoading.value = true;
   applyTableData.value = [];
@@ -184,6 +230,8 @@ const getApplyTableData = () => {
     data: {
       pageNum: pagination.value.pageNum,
       pageSize: pagination.value.pageSize,
+      role: formInline.value.role,
+      reviewResult: formInline.value.reviewResult,
     },
   })
     .then(res => {

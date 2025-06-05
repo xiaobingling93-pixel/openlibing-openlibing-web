@@ -1,5 +1,26 @@
 <template>
   <div>
+    <el-form class="user-form" :inline="true" :model="formInline">
+      <el-form-item label="申请人" style="width: 500px">
+        <ContactInformation :userForm="formInline" @getFormInfor="handleSearch" />
+      </el-form-item>
+      <el-form-item label="审批结果">
+        <el-select
+          style="width: 180px"
+          v-model="formInline.reviewResult"
+          placeholder="请选择审批结果"
+          clearable
+          @change="handleSearch"
+        >
+          <el-option
+            v-for="(item, key, index) in reviewResultMap"
+            :key="index"
+            :label="item.label"
+            :value="key"
+          ></el-option>
+        </el-select>
+      </el-form-item>
+    </el-form>
     <el-table
       ref="reviewTableRef"
       :data="reviewTableData"
@@ -13,7 +34,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 250px)"
+      max-height="calc(100vh - 300px)"
       show-overflow-tooltip
       v-loading="tableLoading"
     >
@@ -95,6 +116,7 @@ import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue
 import Empty from '@/components/Empty.vue';
 import { reviewListAxios, getRoleAxios, cancelReviewAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import ContactInformation from '@/components/ContactInformation';
 
 const reviewTableRef = ref(null);
 const reviewTableData = ref([]);
@@ -158,10 +180,6 @@ const reviewTableColumn = ref([
 ]);
 
 const reviewResultMap = ref({
-  0: {
-    label: '待审批',
-    type: 'info',
-  },
   1: {
     label: '通过',
     type: 'success',
@@ -170,6 +188,13 @@ const reviewResultMap = ref({
     label: '未通过',
     type: 'danger',
   },
+});
+
+const formInline = ref({
+  userEmail: '',
+  accountPlatform: '',
+  accountLogin: '',
+  reviewResultMap: '',
 });
 
 const pagination = ref({
@@ -190,13 +215,24 @@ const handleCurrentChange = val => {
   getReviewTableData();
 };
 
+const handleSearch = () => {
+  pagination.value.pageNum = 1;
+  getReviewTableData();
+};
+
 const getReviewTableData = () => {
   tableLoading.value = true;
   reviewTableData.value = [];
+  const { reviewResult, userEmail, accountPlatform, accountLogin } = formInline.value;
+
   reviewListAxios({
     data: {
       pageNum: pagination.value.pageNum,
       pageSize: pagination.value.pageSize,
+      reviewResult,
+      userEmail,
+      accountPlatform,
+      accountLogin,
     },
   })
     .then(res => {

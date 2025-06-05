@@ -1,5 +1,10 @@
 <template>
   <div>
+    <el-form class="user-form" :inline="true" :model="formInline">
+      <el-form-item label="申请人" style="width: 500px">
+        <ContactInformation :userForm="formInline" @getFormInfor="handleSearch" />
+      </el-form-item>
+    </el-form>
     <el-table
       ref="reviewTableRef"
       :data="reviewTableData"
@@ -13,7 +18,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 250px)"
+      max-height="calc(100vh - 300px)"
       show-overflow-tooltip
       v-loading="tableLoading"
     >
@@ -92,6 +97,7 @@ import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue
 import Empty from '@/components/Empty.vue';
 import { reviewListAxios, getRoleAxios, reviewPermissionAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import ContactInformation from '@/components/ContactInformation';
 
 const reviewTableRef = ref(null);
 const reviewTableData = ref([]);
@@ -131,6 +137,11 @@ const reviewTableColumn = ref([
     width: '40px',
   },
 ]);
+const formInline = ref({
+  userEmail: '',
+  accountPlatform: '',
+  accountLogin: '',
+});
 
 const pagination = ref({
   pageNum: 1,
@@ -150,14 +161,24 @@ const handleCurrentChange = val => {
   getReviewTableData();
 };
 
+const handleSearch = () => {
+  pagination.value.pageNum = 1;
+  getReviewTableData();
+};
+
 const getReviewTableData = () => {
   tableLoading.value = true;
   reviewTableData.value = [];
+  const { userEmail, accountPlatform, accountLogin } = formInline.value;
+
   reviewListAxios({
     data: {
       pageNum: pagination.value.pageNum,
       pageSize: pagination.value.pageSize,
       reviewResult: '0', // 待我审批
+      userEmail,
+      accountPlatform,
+      accountLogin,
     },
   })
     .then(res => {
