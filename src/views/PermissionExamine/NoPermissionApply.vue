@@ -176,7 +176,7 @@ const queryProduct = () => {
     if (res?.data) {
       const processedList = [];
       for (const productLineKey in res.data) {
-        if (res.data.hasOwnProperty(productLineKey)) {
+        if (res.data?.[productLineKey]) {
           const products = res.data[productLineKey];
 
           products.forEach(product => {
