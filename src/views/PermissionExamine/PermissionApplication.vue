@@ -76,9 +76,11 @@
                 <div>
                   <el-tooltip effect="dark" content="撤销" placement="top" show-after="1000">
                     <el-button link>
-                      <el-icon size="18">
-                        <CircleClose />
-                      </el-icon>
+                      <img
+                        src="@/assets/images/feedback/revocationBill.png"
+                        style="height: 14px;cursor: pointer"
+                        alt=""
+                      />
                     </el-button>
                   </el-tooltip>
                 </div>

@@ -59,15 +59,6 @@
               {{ reviewResultMap[row.reviewResult].label }}
             </el-tag>
           </div>
-          <div v-if="columnItem.prop === 'operate'">
-            <el-tooltip effect="dark" content="撤销" placement="top" show-after="1000">
-              <el-button link @click="revokeReview(row)">
-                <el-icon size="18">
-                  <CircleClose />
-                </el-icon>
-              </el-button>
-            </el-tooltip>
-          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -84,30 +75,6 @@
       >
       </el-pagination>
     </div>
-    <el-dialog v-model="showReviewDialog" width="500" center>
-      <el-form
-        ref="reviewFormRef"
-        :rules="formRules"
-        :model="reviewForm"
-        label-width="auto"
-        style="max-width: 500px"
-      >
-        <el-form-item label="撤销理由" prop="cancelReviewComments">
-          <el-input
-            v-model="reviewForm.cancelReviewComments"
-            type="textarea"
-            :autosize="{ minRows: 2, maxRows: 4 }"
-            maxlength="240"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div>
-          <el-button @click="cancelReview">取消</el-button>
-          <el-button type="primary" @click="confirmReview"> 确认 </el-button>
-        </div>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -171,11 +138,6 @@ const reviewTableColumn = ref([
     label: '审批意见',
     prop: 'reviewComments',
     width: '120px',
-  },
-  {
-    label: '操作',
-    prop: 'operate',
-    width: '40px',
   },
 ]);
 
@@ -270,49 +232,6 @@ const getRoleName = roleParam => {
   } else {
     return '';
   }
-};
-const showReviewDialog = ref(false);
-const currentReviewItem = ref({});
-const reviewFormRef = ref(null);
-const reviewForm = ref({
-  cancelReviewComments: '',
-});
-const formRules = ref({
-  cancelReviewComments: [{ required: true, message: '请填写撤销理由', trigger: 'blur' }],
-});
-
-const revokeReview = row => {
-  currentReviewItem.value = row;
-  showReviewDialog.value = true;
-  reviewFormRef.value?.resetFields();
-};
-
-const cancelReview = () => {
-  showReviewDialog.value = false;
-  reviewForm.value = {
-    cancelReviewComments: '',
-  };
-};
-
-const confirmReview = () => {
-  if (!reviewFormRef.value) return;
-  reviewFormRef.value.validate((valid, fields) => {
-    if (valid) {
-      cancelReviewAxios({
-        data: {
-          id: currentReviewItem.value.id,
-          cancelReviewComments: reviewForm.value.cancelReviewComments,
-        },
-      }).then(res => {
-        if (res.code === 200) {
-          ElMessage.success('撤销成功');
-          pagination.value.pageNum = 1;
-          getReviewTableData();
-        }
-        cancelReview();
-      });
-    }
-  });
 };
 
 onBeforeMount(() => {
