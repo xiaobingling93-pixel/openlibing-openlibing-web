@@ -192,7 +192,7 @@ const reviewResultMap = ref({
 
 const formInline = ref({
   userEmail: '',
-  accountPlatform: '',
+  accountPlatform: 'email',
   accountLogin: '',
   reviewResultMap: '',
 });
