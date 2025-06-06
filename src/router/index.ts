@@ -286,6 +286,10 @@ const router = createRouter({
                                     path: '/noPermissionApply',
                                     name: 'noPermissionApply',
                                     component: NoPermissionApply,
+                                    meta: {
+                                        title: '权限申请',
+                                        noKeepAlive: true
+                                    },
                                 },
                                 {
                                     path: 'publishReview',

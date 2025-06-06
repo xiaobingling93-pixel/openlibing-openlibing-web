@@ -34,7 +34,9 @@ const tabList = ref([
 const activeName = ref('confirm');
 
 const reviewSuccess = () => {
-  app.setPendingReviewCount(app.pendingReviewCount - 1);
+  if (app.pendingReviewCount > 0) {
+    app.setPendingReviewCount(app.pendingReviewCount - 1);
+  }
 };
 </script>
 
