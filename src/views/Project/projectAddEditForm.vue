@@ -78,13 +78,13 @@
           <template v-if="type === 'edit' && !akInput ">
             <el-button @click="akInput = true">修改AK</el-button>
           </template>
-          <el-input v-else v-model="formData.ak" placeholder="请输入华为云项目AK" show-password></el-input>
+          <el-input v-else v-disable-copy v-model="formData.ak" placeholder="请输入华为云项目AK" show-password></el-input>
         </el-form-item>
         <el-form-item label="SK" :required="type === 'create'" prop="sk">
           <template v-if="type === 'edit' && !skInput ">
             <el-button @click="skInput = true">修改SK</el-button>
           </template>
-          <el-input v-else v-model="formData.sk" placeholder="请输入华为云项目SK" show-password></el-input>
+          <el-input v-else v-disable-copy v-model="formData.sk" placeholder="请输入华为云项目SK" show-password></el-input>
         </el-form-item>
         <el-form-item label="租户名称" :required="type === 'create'" prop="accountName">
           <el-input v-model="formData.accountName" placeholder="请输入华为云租户名称"></el-input>
@@ -112,7 +112,7 @@
           <template v-if="type === 'edit' && !giteeInput ">
             <el-button @click="giteeInput = true">修改Gitee公共账号令牌</el-button>
           </template>
-          <el-input v-else v-model="formData.giteeToken" placeholder="请输入Gitee公共账号令牌" @change="(value) => clearValidate(value,'giteeLogin')"></el-input>
+          <el-input v-else v-disable-copy v-model="formData.giteeToken" placeholder="请输入Gitee公共账号令牌" @change="(value) => clearValidate(value,'giteeLogin')" show-password></el-input>
         </el-form-item>
         <el-form-item label="Gitcode公共账号Login" prop="gitcodeLogin" :required="!!formData.gitcodeLogin && type !== 'edit'">
           <el-input v-model="formData.gitcodeLogin" placeholder="请输入Gitcode公共账号Login" @change="(value) => clearValidate(value,'gitcodeToken')"></el-input>
@@ -121,7 +121,7 @@
           <template v-if="type === 'edit' && !gitCodeInput ">
             <el-button @click="gitCodeInput = true">修改GitCode公共账号令牌</el-button>
           </template>
-          <el-input v-else v-model="formData.gitcodeToken" placeholder="请输入Gitcode公共账号令牌" @change="(value) => clearValidate(value,'gitcodeLogin')"></el-input>
+          <el-input v-else v-disable-copy v-model="formData.gitcodeToken" placeholder="请输入Gitcode公共账号令牌" @change="(value) => clearValidate(value,'gitcodeLogin')" show-password></el-input>
         </el-form-item>
       </template>
       <el-form-item>
