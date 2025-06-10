@@ -176,7 +176,7 @@ function getProductLineData(reset) {
     getProductLine({
         params: {
             pageNum: 1,
-            pageSize: 10000
+            pageSize: 100
         }
     }).then(res => {
         options.value = res.data.data;
