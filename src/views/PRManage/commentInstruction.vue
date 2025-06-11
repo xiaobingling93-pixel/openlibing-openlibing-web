@@ -325,7 +325,6 @@ async function queryRepoList(queryString, cb) {
       pageSize: 50,
       pageNum: 1,
       assumePr: '1',
-      platform: "gitee",
     },
   })
   if (res.code === 200) {
