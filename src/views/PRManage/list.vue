@@ -290,6 +290,7 @@ const prId = ref()
 const platform = ref('gitee')
 
 watch(projectId, async (value) => {
+  platform.value = route?.query?.platform || 'gitee'
   if(value) {
     await queryAllData()
   }
@@ -527,10 +528,6 @@ function toCommentInstruction() {
     name: 'commentInstruction'
   })
 }
-
-onMounted(() => {
-  platform.value = route.query.platform || 'gitee'
-})
 
 </script>
 
