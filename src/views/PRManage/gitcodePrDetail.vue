@@ -503,9 +503,9 @@ function getAuditStatus() {
 
 function getBuildState() {
   const result = {
-    status: 'error',
-    text: '流水线门禁未通过',
-    failedReason: '',
+    status: detail.value?.base?.baseProtected ? 'error' : 'warning',
+    text: '无流水线门禁信息',
+    failedReason: detail.value?.base?.baseProtected ? '流水线门禁未通过' : 'warning',
   }
   if(!detail.value?.buildChecks || detail.value?.buildChecks.length === 0) {
     return result
