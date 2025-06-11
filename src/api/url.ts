@@ -92,6 +92,8 @@ export const GET_PRODUCT_USER_ROLE_LIST =
   FRAME_WORK + '/manage/product/user/query-product-user-role';
 export const GET_PROJECT_USER_ROLE_LIST = FRAME_WORK + '/project/user/query-project-user-role';
 export const GET_REPO_USER_ROLE_LIST = FRAME_WORK + '/repo/user/query-repo-user-role';
+export const GET_HUMAN_MACHINE_IMAGE = FRAME_WORK + '/human/machine/captcha/image';
+export const VERIFY_HUMAN_MACHINE = FRAME_WORK + '/human/machine/captcha/verify';
 
 export const UPDATE_SYSTEM_USER = FRAME_WORK + '/manage/system/user/update-system-user';
 export const UPDATE_PRODUCT_USER = FRAME_WORK + '/manage/product/user/update-product-user';
