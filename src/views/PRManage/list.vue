@@ -211,7 +211,7 @@
 
 <script setup>
 
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onActivated, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import {
   CircleCheckFilled,
@@ -289,8 +289,17 @@ const repoList = ref([])
 const prId = ref()
 const platform = ref('gitee')
 
+onActivated(() => {
+  watch(
+    () => route.query.platform,
+    (newValue) => {
+      platform.value = newValue || 'gitee'
+    },
+    { immediate: true }
+  )
+})
+
 watch(projectId, async (value) => {
-  platform.value = route?.query?.platform || 'gitee'
   if(value) {
     await queryAllData()
   }
