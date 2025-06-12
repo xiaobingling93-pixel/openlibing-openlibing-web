@@ -297,13 +297,14 @@ onActivated(() => {
     },
     { immediate: true }
   )
+
+  watch(projectId, async (value) => {
+    if(value) {
+      await queryAllData()
+    }
+  },{ immediate: true })
 })
 
-watch(projectId, async (value) => {
-  if(value) {
-    await queryAllData()
-  }
-},{ immediate: true })
 
 async function searchById() {
   if(!prId.value) {
