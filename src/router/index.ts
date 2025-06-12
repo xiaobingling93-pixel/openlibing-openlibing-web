@@ -135,6 +135,7 @@ const router = createRouter({
                                     component: Inspection,
                                     meta: {
                                         title: '检测中心',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -143,6 +144,7 @@ const router = createRouter({
                                     component: Rule,
                                     meta: {
                                         title: '规则集',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -151,6 +153,7 @@ const router = createRouter({
                                     component: PoisoningRule,
                                     meta: {
                                         title: '防投毒规则集',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -159,6 +162,7 @@ const router = createRouter({
                                     component: EntryCheck,
                                     meta: {
                                         title: '版本级检查',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -167,6 +171,7 @@ const router = createRouter({
                                     component: VersionCheck,
                                     meta: {
                                         title: '门禁检查',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -175,6 +180,7 @@ const router = createRouter({
                                     component: CommunityList,
                                     meta: {
                                         title: '开源合规',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
