@@ -211,7 +211,7 @@
 
 <script setup>
 
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onActivated, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import {
   CircleCheckFilled,
@@ -289,11 +289,22 @@ const repoList = ref([])
 const prId = ref()
 const platform = ref('gitee')
 
-watch(projectId, async (value) => {
-  if(value) {
-    await queryAllData()
-  }
-},{ immediate: true })
+onActivated(() => {
+  watch(
+    () => route.query.platform,
+    (newValue) => {
+      platform.value = newValue || 'gitee'
+    },
+    { immediate: true }
+  )
+
+  watch(projectId, async (value) => {
+    if(value) {
+      await queryAllData()
+    }
+  },{ immediate: true })
+})
+
 
 async function searchById() {
   if(!prId.value) {
@@ -527,10 +538,6 @@ function toCommentInstruction() {
     name: 'commentInstruction'
   })
 }
-
-onMounted(() => {
-  platform.value = route.query.platform || 'gitee'
-})
 
 </script>
 

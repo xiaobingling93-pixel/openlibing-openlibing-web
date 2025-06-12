@@ -13,7 +13,9 @@ import router from './router';
 import { useAppStore } from '@/stores/app';
 import uemRecord from '@/directive/uemRecord';
 import selectScroll from '@/directive/selectScroll';
+import { disableCopy } from '@/directive/disableCopy';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+
 
 const app = createApp(App);
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
@@ -27,6 +29,7 @@ app.directive('uemRecord', {
   },
 })
 app.directive('select-scroll', selectScroll);
+app.directive('disable-copy', disableCopy);
 
 app.config.globalProperties.$ebus = {
   '$on': function () { }

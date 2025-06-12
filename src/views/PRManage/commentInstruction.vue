@@ -3,7 +3,7 @@
     <div class="top back-icon pointer" @click="backToList">
       <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
     </div>
-    <el-button v-if="canHandle('instruction:add') && getAddPermission" type="primary" class="add-btn" @click="addInstructionDialog">新增评论指令</el-button>
+    <el-button v-if="canHandle('instruction:add') && getAddPermission()" type="primary" class="add-btn" @click="addInstructionDialog">新增评论指令</el-button>
     <el-table :data="instructionList" fit stripe
               max-height="calc(100vh - 300px)">
       <template #empty>
@@ -70,8 +70,8 @@
           </el-tooltip>
         </el-form-item>
         <el-form-item label="作用范围" prop="regionAction">
-          <el-autocomplete v-if="formData.regionActionType === 2" v-model="formData.regionAction" placeholder="请选择仓库"
-                           :fetch-suggestions="queryRepoList" clearable/>
+          <el-autocomplete v-if="formData.regionActionType === 2" v-model="formData.regionActionSearch" placeholder="请选择仓库"
+                           :fetch-suggestions="queryRepoList" @select="selectRepo" clearable/>
           <el-input v-else disabled v-model="formData.regionAction" />
         </el-form-item>
       </el-form>
@@ -138,6 +138,7 @@ const formData = ref({
   description: '',
   regionActionType: 2,
   regionAction: '',
+  regionActionSearch: '',
 })
 const productInfo = ref()
 const formRules = ref( {
@@ -285,6 +286,10 @@ function doDelete(row) {
   })
 }
 
+function selectRepo(item) {
+  formData.value.regionAction = item?.repoName || ''
+}
+
 function submitInstruction() {
   const param =  {
     code: formData.value.instruction,
@@ -320,7 +325,6 @@ async function queryRepoList(queryString, cb) {
       pageSize: 50,
       pageNum: 1,
       assumePr: '1',
-      platform: "gitee",
     },
   })
   if (res.code === 200) {
