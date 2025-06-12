@@ -70,7 +70,7 @@
         </div>
         <div class="operate-button" v-if="detail.state === 'open'">
           <el-button type="info" class="ml-10" @click="closePr">关闭</el-button>
-          <el-button :disabled="getMergeStatus().status !== 'success'" type="success" class="ml-10" @click="merge">合并代码</el-button>
+          <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success'" type="success" class="ml-10" @click="merge">合并代码</el-button>
         </div>
         <div class="audit-access">
           <detail-table>
@@ -507,9 +507,9 @@ function getAuditStatus() {
 
 function getBuildState() {
   const result = {
-    status: 'warning',
+    status: detail.value?.base?.baseProtected ? 'error' : 'warning',
     text: '无流水线门禁信息',
-    failedReason: '',
+    failedReason: detail.value?.base?.baseProtected ? '流水线门禁未通过' : 'warning',
   }
   if(!detail.value?.buildChecks || detail.value?.buildChecks.length === 0) {
     return result
