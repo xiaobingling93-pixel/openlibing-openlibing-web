@@ -564,7 +564,7 @@ onMounted(async () => {
   await getFileTree();
   let id = route.query.id || (treeData.value[0] && treeData.value[0].id) || 0;
   formatNode(treeData.value, Number(id));
-  handleNodeClick(currentReadInfo);
+  handleNodeClick(currentReadInfo.value);
   defaultExpanded.value.push(currentReadInfo.value.parentId);
   treeData.value.forEach(item => {
     defaultExpanded.value.push(item.id);
