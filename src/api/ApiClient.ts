@@ -106,7 +106,11 @@ export default class ApiClient {
             }
 
             if(code === 403){
-              router.replace({ name: 'noPermissionApply' });
+              // 如果已有权限申请的tag，则不重复跳转
+              const exists = app.tagList.some(item => item.name === "noPermissionApply");
+              if(!exists){
+                router.push({ name: 'noPermissionApply' });
+              }
             }
 
             if (enabledErrorMsg && !whiteError[code]) {

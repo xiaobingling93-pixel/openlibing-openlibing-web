@@ -5,7 +5,9 @@
     </div>
     <div class="content-main">
       <div>抱歉，您暂无权限访问，可通过以下方式进行权限申请：</div>
-      <div>1.请根据您所属的产品，申请加入下面对应空间，加入成功后，即可获得对应空间权限。因权限发生变化，系统会自动登出，请重新登录即可（首选）</div>
+      <div>
+        1.请根据您所属的产品，申请加入下面对应空间，加入成功后，即可获得对应空间权限。因权限发生变化，系统会自动登出，请重新登录即可（首选）
+      </div>
       <div>
         <el-table
           ref="applyTableRef"
@@ -136,7 +138,7 @@ import { saveMenuLastMemory } from '@/utils/tools';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 
-const projectInfo = useAppStore();
+const app = useAppStore();
 const router = useRouter();
 const route = useRoute();
 const applyTableRef = ref(null);
@@ -202,7 +204,7 @@ const handleRefresh = () => {
 };
 
 const tagsList = computed(() => {
-  return projectInfo.tagList;
+  return app.tagList;
 });
 
 const setTagsList = () => {
@@ -408,6 +410,13 @@ const confirmApply = () => {
     }
   });
 };
+
+watch(
+  () => app.projectInfo,
+  () => {
+    router.go(-1);
+  },
+);
 
 onBeforeMount(() => {
   queryProduct();
