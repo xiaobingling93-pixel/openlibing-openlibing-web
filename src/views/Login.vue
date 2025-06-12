@@ -6,6 +6,7 @@ import { useAppStore } from '@/stores/app';
 import { useRoute, useRouter } from 'vue-router';
 import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
 import FeedbackLogin from '@/views/Feedback/FeedbackLogin.vue';
+import HumanMachineVerification from '@/components/HumanMachineVerification.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -56,9 +57,20 @@ function changeLogType(type) {
 }
 
 function changeEmail() {
-    bindEmail();
+  bindEmail();
 }
 
+const showVerificationDialog = ref(false);
+
+function showHumanVerifyDialog() {
+  showVerificationDialog.value = true;
+}
+
+function verifySuccess() {
+  beginTimer();
+}
+
+// 发送邮箱验证码
 function beginTimer() {
   sendEmailCode({
     data: {
@@ -66,8 +78,8 @@ function beginTimer() {
     },
   });
 
-    codeText.value = String(60);
-    time = 60;
+  codeText.value = String(60);
+  time = 60;
 
   clearInterval(codeTimer);
 
@@ -80,9 +92,9 @@ function beginTimer() {
     } else {
       time -= 1;
 
-            codeText.value = String(time);
-        }
-    }, 1000);
+      codeText.value = String(time);
+    }
+  }, 1000);
 }
 
 function goLogin() {
@@ -143,7 +155,7 @@ function goBack() {
               :disabled="codeButtonDisabled"
               plain
               style="width: 110px"
-              @click="beginTimer"
+              @click="showHumanVerifyDialog"
               size="large"
               >{{ codeText }}</el-button
             >
@@ -237,11 +249,13 @@ function goBack() {
         </div>
       </div>
     </div>
-    <div class="bgIcon2">
-      <!--            <img src="@/assets/images/login/bar.png" alt="logo"/>-->
-    </div>
+    <div class="bgIcon2"></div>
     <privacy-policy-dialog v-model="showDialog" />
   </div>
+  <HumanMachineVerification
+    v-model="showVerificationDialog"
+    @verifySuccess="verifySuccess"
+  ></HumanMachineVerification>
   <FeedbackLogin></FeedbackLogin>
 </template>
 
