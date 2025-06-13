@@ -96,6 +96,8 @@ export const getSystemUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.G
 export const getProductUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_PRODUCT_USER_ROLE_LIST, a, s);
 export const getProjectUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_USER_ROLE_LIST, a, s);
 export const getRepoUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_USER_ROLE_LIST, a, s);
+export const getHumanMachineImageAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_HUMAN_MACHINE_IMAGE, a, s);
+export const verifyHumanMachineAxios: RequestFunc = (a, s) => apiClient.post(urls.VERIFY_HUMAN_MACHINE, a, s);
 
 export const getCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.GET_CUMMUNITY_USER, a, s);
 export const addCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_CUMMUNITY_USER, a, s);

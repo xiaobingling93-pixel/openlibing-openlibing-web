@@ -148,7 +148,7 @@
 
 <script setup lang="ts">
 import { Back, Delete, Edit, Plus, Share } from '@element-plus/icons-vue';
-import { reactive, ref, watch } from 'vue';
+import { reactive, ref, watch, onDeactivated, onActivated } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
 import NoPermission from '@/views/Apps/NoPermission.vue';
@@ -191,20 +191,29 @@ const currentPage = ref(1);
 const pageSize = ref(10);
 const size = ref(1);
 
-watch(
-  () => useApp.projectInfo,
-  newValue => {
-    project.value = useApp.projectInfo;
-    if (project.value.projectId) {
-      getRepos();
-      showEmpty.value = false;
-    } else {
-      showEmpty.value = true;
+let stopWatch;
+
+onActivated(() => {
+  stopWatch = watch(
+    () => useApp.projectInfo,
+    newValue => {
+      project.value = useApp.projectInfo;
+      if (project.value.projectId) {
+        getRepos();
+        showEmpty.value = false;
+      } else {
+        showEmpty.value = true;
+      }
+    },
+    {
+      immediate: true
     }
-  }, {
-  immediate: true
-}
-);
+  );
+});
+
+onDeactivated(() => {
+  stopWatch && stopWatch();
+});
 
 const validateUrl = (rule: any, value: any, callback: any) => {
   const result = validateSafeUrl(value)

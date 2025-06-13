@@ -237,7 +237,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive } from 'vue';
+import { ref, onMounted, onUnmounted, watch, reactive, onDeactivated, onActivated } from 'vue';
 import Empty from '@/components/Empty.vue';
 import pipelineGroupTree from './pipelineGroupTree.vue';
 import {
@@ -570,21 +570,27 @@ const handleShowPipelineManage = () => {
   router.push({ name: 'pipelineManage' });
 };
 
-watch(
-  () => app.projectInfo,
-  () => {
-    if (app.projectInfo?.projectId) {
-      pipelineTableLoading.value = true;
-      getPipelineListData();
-      getPipelineGroupTree();
-    }
-  },
-  {
-    immediate: true,
-  },
-);
+let stopWatch;
 
-onMounted(() => {});
+onActivated(() => {
+  stopWatch = watch(
+    () => app.projectInfo,
+    () => {
+      if (app.projectInfo?.projectId) {
+        pipelineTableLoading.value = true;
+        getPipelineListData();
+        getPipelineGroupTree();
+      }
+    },
+    {
+      immediate: true,
+    },
+  );
+});
+
+onDeactivated(() => {
+  stopWatch && stopWatch();
+});
 </script>
 
 <style scoped lang="less">

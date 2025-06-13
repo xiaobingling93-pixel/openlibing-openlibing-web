@@ -4,7 +4,7 @@
       <div class="select-filter">
         <el-form ref="formRef" :model="formData" inline>
           <el-form-item label="所属平台" prop="platform">
-            <el-select size="default" style="width: 140px" v-model="platform" @change="changePlatform">
+            <el-select size="default" style="width: 140px" v-model="platform" >
               <el-option value="gitee" label="gitee"></el-option>
               <el-option value="gitcode" label="gitcode"></el-option>
             </el-select>
@@ -211,7 +211,7 @@
 
 <script setup>
 
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onActivated, reactive, ref, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import {
   CircleCheckFilled,
@@ -288,12 +288,25 @@ const ownerList = ref([])
 const repoList = ref([])
 const prId = ref()
 const platform = ref('gitee')
+let timer = null
 
-watch(projectId, async (value) => {
-  if(value) {
-    await queryAllData()
-  }
-},{ immediate: true })
+onActivated(() => {
+  platform.value = route?.query?.platform || platform.value
+})
+
+watch([platform, projectId],
+  ([platformValue, projectValue], [oldPlatForm, oldProject]) => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      if (platformValue && platformValue !== oldPlatForm && projectId.value) {
+        platform.value = platformValue;
+        changePlatform(platformValue);
+      } else if (projectValue && projectValue !== oldProject) {
+        queryAllData();
+      }
+    }, 150)
+  }, { immediate: true });
+
 
 async function searchById() {
   if(!prId.value) {
@@ -527,10 +540,6 @@ function toCommentInstruction() {
     name: 'commentInstruction'
   })
 }
-
-onMounted(() => {
-  platform.value = route.query.platform || 'gitee'
-})
 
 </script>
 

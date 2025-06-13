@@ -70,7 +70,7 @@
         </div>
         <div class="operate-button" v-if="detail.state === 'open'">
           <el-button type="info" class="ml-10" @click="closePr">关闭</el-button>
-          <el-button :disabled="getMergeStatus().status !== 'success'" type="success" class="ml-10" @click="merge">合并代码</el-button>
+          <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success'" type="success" class="ml-10" @click="merge">合并代码</el-button>
         </div>
         <div class="audit-access">
           <detail-table>
@@ -307,7 +307,7 @@
 
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
 import {
@@ -363,6 +363,7 @@ const buildCheckState = {
 
 const app = useAppStore()
 const route = useRoute()
+const router = useRouter()
 const repoInfo = computed(() => {
   return {
     ...route.query
@@ -426,11 +427,17 @@ const giteeLogin = computed(() => {
   return app.user?.giteeName?.[0]
 })
 
-watch(
-  () => app.projectInfo,
-  () => {
-    if (app.projectInfo?.projectId) {
-      queryData();
+const projectId = computed(() => {
+  return app.projectInfo?.projectId || ''
+})
+
+watch(projectId, (value, oldValue) => {
+    if (value) {
+      if (oldValue) {
+        router.push({ name: 'prManage', query: { platform: 'gitee' } })
+      } else  {
+        queryData();
+      }
     }
   },
   {
@@ -467,6 +474,7 @@ async function copyBranch(branchName) {
   document.execCommand('Copy') // 执行浏览器复制命令
   let creatDom = document.getElementById('creatDom')
   creatDom?.parentNode?.removeChild(creatDom)
+  ElMessage.success('分支名称复制成功')
 }
 
 function getNameTag(name) {
@@ -499,9 +507,9 @@ function getAuditStatus() {
 
 function getBuildState() {
   const result = {
-    status: 'warning',
+    status: detail.value?.base?.baseProtected ? 'error' : 'warning',
     text: '无流水线门禁信息',
-    failedReason: '',
+    failedReason: detail.value?.base?.baseProtected ? '流水线门禁未通过' : 'warning',
   }
   if(!detail.value?.buildChecks || detail.value?.buildChecks.length === 0) {
     return result
@@ -886,9 +894,12 @@ function updateLabels() {
       margin-left: 15%;
     }
     .right-content {
-      padding: 124px 0 0 20px;
+      padding: 124px 0 0 10px;
       width: 10%;
       .description {
+        min-height: 200px;
+        padding: 5px;
+        box-shadow: 2px 2px 5px rgb(163 163 163 / 50%);
         :deep(.el-descriptions__body) {
           .el-descriptions__cell {
             padding-bottom: 5px;

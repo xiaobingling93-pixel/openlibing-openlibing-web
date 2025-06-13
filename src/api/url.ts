@@ -14,8 +14,8 @@ export const OPENLIBING_TOKEN = GATEWAY + '/query/valid/token';
 export const LOGOUT = GATEWAY + '/logout';
 export const BIND_ACCOUNT = GATEWAY + '/platform/query/already/bind/accounts';
 export const UEM_RECORD = GATEWAY + '/pv-record/record';
-export const CHECK_GITEE_TOKEN = GATEWAY + '/oauth2/authorization/callback/checkGiteeAccessToken';
-export const CHECK_GITCODE_TOKEN = GATEWAY + '/oauth2/authorization/callback/checkGitcodeAccessToken';
+export const CHECK_GITEE_TOKEN = GATEWAY + '/authorization/callback/checkGiteeAccessToken';
+export const CHECK_GITCODE_TOKEN = GATEWAY + '/authorization/callback/checkGitcodeAccessToken';
 export const PROJECT_NAME = GATEWAY + '/adapt/majun/query/majun/projectName';
 
 export const SCAN_QUERY = SCA + '/open/person/scan/query';
@@ -92,6 +92,8 @@ export const GET_PRODUCT_USER_ROLE_LIST =
   FRAME_WORK + '/manage/product/user/query-product-user-role';
 export const GET_PROJECT_USER_ROLE_LIST = FRAME_WORK + '/project/user/query-project-user-role';
 export const GET_REPO_USER_ROLE_LIST = FRAME_WORK + '/repo/user/query-repo-user-role';
+export const GET_HUMAN_MACHINE_IMAGE = FRAME_WORK + '/human/machine/captcha/image';
+export const VERIFY_HUMAN_MACHINE = FRAME_WORK + '/human/machine/captcha/verify';
 
 export const UPDATE_SYSTEM_USER = FRAME_WORK + '/manage/system/user/update-system-user';
 export const UPDATE_PRODUCT_USER = FRAME_WORK + '/manage/product/user/update-product-user';

@@ -65,17 +65,6 @@
           </template>
         </el-table-column>
       </el-table>
-      <el-pagination
-        style="margin-top: 20px; float: right"
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 30, 50]"
-        :size="size"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
       <el-dialog
         title="编辑项目"
         v-model="showDialog"
@@ -226,45 +215,17 @@ async function confirmDelete() {
   window.location.reload();
 }
 
-const productLine = ref('');
-const options = ref([]);
-
-let product = ref('');
-const productList = ref([]);
-const getProductData = () => {
-  currentPage.value = 1;
-  // 获取产品线数据
-  getProduct({
-    data: {
-      productlineId: productLine.value,
-      productId: '',
-      pageNum: currentPage.value,
-      pageSize: pageSize.value,
-    },
-  })
-    .then(res => {
-      product.value = res.data.data[0].productId;
-      productList.value = res.data.data;
-      getProjectData();
-    })
-    .catch(err => {
-      console.log(err);
-    });
-};
-
 let tableData = ref<ProductLine[]>([]);
 const hasPermission = ref(true);
 
 const getProjectData = reset => {
-  if (reset) currentPage.value = 1;
-
   // 获取项目数据
   queryProject({
     data: {
       productId: project.value.productId,
       projectId: project.value.projectId,
-      pageNum: currentPage.value,
-      pageSize: pageSize.value,
+      pageNum: 1,
+      pageSize: 100,
     },
   })
     .then(res => {
@@ -276,7 +237,6 @@ const getProjectData = reset => {
           item.hasChildren = item.childExist === '1' ? true : false;
           return item;
         });
-        total.value = res.data.total;
       }
     })
     .catch(err => {});
@@ -286,7 +246,7 @@ const loadProject = (row, treeNode, resolve) => {
   queryProject({
     data: {
       pageNum: 1,
-      pageSize: 9999,
+      pageSize: 300,
       parentId: row.projectId,
     },
   }).then(res => {
@@ -313,22 +273,6 @@ const closeDialog = flag => {
 const openDialog = (row: ProductLine) => {
   showDialog.value = true;
   Object.assign(editFormData.value, row);
-};
-
-const currentPage = ref(1);
-const pageSize = ref(10);
-const size = ref(1);
-const total = ref(0);
-
-const handleSizeChange = (val: number) => {
-  currentPage.value = 1;
-  pageSize.value = val;
-  getProjectData();
-};
-
-const handleCurrentChange = (val: number) => {
-  currentPage.value = val;
-  getProjectData();
 };
 
 // 创建、编辑分支时未绑定华为云跳转绑定华为云
