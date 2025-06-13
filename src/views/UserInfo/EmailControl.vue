@@ -98,6 +98,20 @@ function getUserInfo() {
 }
 
 getUserInfo();
+
+const showUnbindEmailDialog = ref(false);
+
+function handleShowUnbindEmailDialog() {
+  showUnbindEmailDialog.value = true;
+}
+
+function confirmUnbind() {
+  unbindCurrentEmail();
+}
+
+function handleDialogCancel() {
+  showUnbindEmailDialog.value = false;
+}
 </script>
 
 <template>
@@ -119,14 +133,10 @@ getUserInfo();
                   <el-icon style="margin-right: 3px"><Edit /></el-icon>
                   修改
                 </el-link>
-                <el-popconfirm width="200" @confirm="unbindCurrentEmail" title="确定要解除绑定吗?">
-                  <template #reference>
-                    <el-link :underline="false" type="danger">
-                      <el-icon style="margin-right: 3px"><CloseBold /></el-icon>
-                      解除绑定
-                    </el-link>
-                  </template>
-                </el-popconfirm>
+                <el-link :underline="false" type="danger" @click="handleShowUnbindEmailDialog">
+                  <el-icon style="margin-right: 3px"><CloseBold /></el-icon>
+                  解除绑定
+                </el-link>
               </div>
             </div>
           </el-descriptions-item>
@@ -180,10 +190,31 @@ getUserInfo();
     </el-form>
     <template #footer>
       <div style="text-align: center">
-        <el-button @click="showConfirm = false">取消</el-button>
         <el-button type="primary" @click="confirmEmail"> 确定 </el-button>
+        <el-button @click="showConfirm = false">取消</el-button>
       </div>
     </template>
+  </el-dialog>
+  <el-dialog
+    v-model="showUnbindEmailDialog"
+    v-if="showUnbindEmailDialog"
+    title="解除绑定"
+    width="450px"
+    class="accountSecurityDialog"
+    :close-on-click-modal="false"
+    @close="showUnbindEmailDialog = false"
+  >
+    <div class="deletePart">
+      <div class="img">
+        <img src="@/assets/images/release/tip.png" alt="" />
+        <span class="txt">是否确定解除绑定邮箱？</span>
+      </div>
+      <div class="tips">解除绑定邮箱 ，确定后将退出登录！</div>
+    </div>
+    <div class="dialogBtns">
+      <el-button type="primary" @click="confirmUnbind">确定</el-button>
+      <el-button type="" class="cancel" @click="handleDialogCancel">取消</el-button>
+    </div>
   </el-dialog>
 </template>
 
@@ -221,5 +252,118 @@ getUserInfo();
 
 :deep .el-descriptions__label {
   width: 150px;
+}
+
+.el-dialog.accountSecurityDialog {
+  display: flex;
+  display: -ms-flex;
+  flex-direction: column;
+  -ms-flex-direction: column;
+  margin: 0 !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 15px;
+  max-height: calc(100% - 30px);
+  overflow: auto;
+
+  .el-dialog__header {
+    .el-dialog__title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #191a36;
+    }
+
+    .el-dialog__headerbtn {
+      font-size: 16px;
+    }
+  }
+
+  .el-dialog__body {
+    padding: 27px 20px 0 20px;
+    height: calc(100% - 54px);
+    overflow: auto;
+
+    .dialogBtns {
+      padding-top: 40px;
+      padding-bottom: 20px;
+      text-align: center;
+
+      .el-button {
+        padding: 12px 19px;
+        border-radius: 4px;
+
+        &.cancel {
+          margin-left: 12px;
+          color: #000;
+        }
+      }
+    }
+
+    .deletePart {
+      margin-top: 10px;
+
+      .img {
+        height: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        img {
+          width: 35px;
+          height: 40px;
+        }
+
+        .txt {
+          font-size: 16px;
+          color: #000000;
+          margin-left: 16px;
+        }
+      }
+
+      .tips {
+        text-align: center;
+        color: #999999;
+        font-size: 14px;
+        margin-top: 16px;
+        line-height: 26px;
+
+        .link {
+          color: #4971ff;
+          cursor: pointer;
+        }
+      }
+
+      .input {
+        margin-top: 15px;
+
+        .el-input__inner {
+          height: 36px;
+
+          &::placeholder {
+            color: #cfd5e3;
+            font-size: 14px;
+          }
+        }
+
+        .deleteTip {
+          padding-top: 8px;
+          padding-left: 15px;
+          color: #ff1425;
+        }
+      }
+
+      .delete-wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .sent-btn {
+          margin-right: 10px;
+        }
+      }
+    }
+  }
 }
 </style>
