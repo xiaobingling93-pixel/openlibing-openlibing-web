@@ -1,6 +1,5 @@
 <template>
-  <NoPermission v-if="!hasPermission"></NoPermission>
-  <div v-else class="backend-main" style="height: 100%">
+  <div class="backend-main" style="height: 100%">
     <div v-if="!showUserManage" style="padding: 20px" class="project-container">
       <div class="top">
         <h3>项目</h3>
@@ -125,7 +124,6 @@ import {
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useAppStore } from '@/stores/app';
-import NoPermission from '@/views/Apps/NoPermission.vue';
 import projectUserManage from './projectUserManage';
 import projectAddEditForm from './projectAddEditForm';
 import { useRoute, useRouter } from 'vue-router';
@@ -216,7 +214,6 @@ async function confirmDelete() {
 }
 
 let tableData = ref<ProductLine[]>([]);
-const hasPermission = ref(true);
 
 const getProjectData = reset => {
   // 获取项目数据
@@ -229,15 +226,10 @@ const getProjectData = reset => {
     },
   })
     .then(res => {
-      if (res?.code && res?.code === 403) {
-        hasPermission.value = false;
-      } else {
-        hasPermission.value = true;
-        tableData.value = res.data.list.map(item => {
-          item.hasChildren = item.childExist === '1' ? true : false;
-          return item;
-        });
-      }
+      tableData.value = res.data.list.map(item => {
+        item.hasChildren = item.childExist === '1' ? true : false;
+        return item;
+      });
     })
     .catch(err => {});
 };

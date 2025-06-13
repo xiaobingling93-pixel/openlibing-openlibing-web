@@ -1,6 +1,5 @@
 <template>
-  <NoPermission v-if="!hasPermission"></NoPermission>
-  <div v-else class="backend-main" style="height: 100%">
+  <div class="backend-main" style="height: 100%">
     <div v-if="!showUserManage" class="repo-container">
       <div v-if="showEmpty">
         <el-empty description="仅支持展示项目下的代码仓"></el-empty>
@@ -240,8 +239,6 @@ const rules = reactive({
   isUBMC: [{ required: true, message: '同步UBMC成员选项不可为空', trigger: 'change' }]
 })
 
-const hasPermission = ref(true);
-
 function branchBack() {
   showUserManage.value = false;
   showBranch.value = false;
@@ -263,13 +260,8 @@ function getRepos() {
       branchCount: true,
     },
   }).then(res => {
-    if (res?.code && res?.code === 403) {
-      hasPermission.value = false;
-    } else {
-      hasPermission.value = true;
-      tableData.value = res.data.list;
-      total.value = res.data.total;
-    }
+    tableData.value = res.data.list;
+    total.value = res.data.total;
   });
 };
 let title = ref('新增代码仓');
