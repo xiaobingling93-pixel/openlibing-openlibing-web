@@ -40,9 +40,15 @@
           </div>
           <div class="ml-10 flex-center">
             <label>标题检索:</label>
-            <el-input style="width: 300px" class="ml-10" v-model="queryParam.name"
-                      :prefix-icon="Search" @change="query"
-                      placeholder="请输入流水线名称" clearable></el-input>
+            <el-input
+              style="width: 300px"
+              class="ml-10"
+              v-model="queryParam.name"
+              :prefix-icon="Search"
+              @change="query"
+              placeholder="请输入流水线名称"
+              clearable
+            ></el-input>
           </div>
           <el-button
             v-if="canHandle('pipeline_whitelist')"
@@ -231,8 +237,12 @@
         </div>
       </div>
     </div>
-    <pipeline-run-dialog v-if="showDrawer" :visible="showDrawer" @close-drawer="closeDrawer"
-                         :pipelineId="currentPipelineId"/>
+    <pipeline-run-dialog
+      v-if="showDrawer"
+      :visible="showDrawer"
+      @close-drawer="closeDrawer"
+      :pipelineId="currentPipelineId"
+    />
   </div>
 </template>
 
@@ -240,27 +250,18 @@
 import { ref, onMounted, onUnmounted, watch, reactive, onDeactivated, onActivated } from 'vue';
 import Empty from '@/components/Empty.vue';
 import pipelineGroupTree from './pipelineGroupTree.vue';
-import {
-  VideoPlay,
-  VideoPause,
-  Calendar,
-  Clock,
-  Pointer,
-  Search
-} from '@element-plus/icons-vue';
-import {
-  getPipelineList,
-  postPipelineStop,
-  getPipelineGroupTreeAxios,
-} from '@/api/api';
+import { VideoPlay, VideoPause, Calendar, Clock, Pointer, Search } from '@element-plus/icons-vue';
+import { getPipelineList, postPipelineStop, getPipelineGroupTreeAxios } from '@/api/api';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
 import { useAppStore } from '@/stores/app';
 import { useRouter } from 'vue-router';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
+import useRouterActive from '@/hooks/routerActive.js';
 
 const router = useRouter();
 const app = useAppStore();
+const active = useRouterActive();
 
 // 获取仓库名
 const extractRepoName = (url = '') => {
@@ -277,33 +278,33 @@ const pipelineTableColumn = ref([
     filters: [
       {
         text: '已完成',
-        value: 'COMPLETED'
+        value: 'COMPLETED',
       },
       {
         text: '进行中',
-        value: 'RUNNING'
+        value: 'RUNNING',
       },
       {
         text: '失败',
-        value: 'FAILED'
+        value: 'FAILED',
       },
       {
         text: '已停止',
-        value: 'CANCELED'
+        value: 'CANCELED',
       },
       {
         text: '暂停',
-        value: 'PAUSED'
+        value: 'PAUSED',
       },
       {
         text: '挂起',
-        value: 'SUSPEND'
+        value: 'SUSPEND',
       },
       {
         text: '忽略',
-        value: 'IGNORED'
+        value: 'IGNORED',
       },
-    ]
+    ],
   },
   {
     label: '最近一次执行',
@@ -335,10 +336,10 @@ const currentPipelineGroup = ref({
 });
 const queryParam = reactive({
   name: '',
-  status: []
-})
+  status: [],
+});
 
-const currentPipelineId = ref({})
+const currentPipelineId = ref({});
 const showDrawer = ref(false);
 
 function query() {
@@ -348,8 +349,8 @@ function query() {
 }
 
 function filterChange(filters) {
-  queryParam.status = filters.name
-  query()
+  queryParam.status = filters.name;
+  query();
 }
 
 const getPipelineListData = () => {
@@ -368,6 +369,7 @@ const getPipelineListData = () => {
         projectId: app.projectInfo?.projectId,
       },
       disabledLoading: true,
+      enabledAuth: active.value,
     },
   )
     .then(res => {
@@ -446,19 +448,19 @@ const showPipelineDetail = row => {
   router.push({
     name: 'pipelineDetail',
     query: {
-      pipelineId: row.pipeline_id
-    }
-  })
+      pipelineId: row.pipeline_id,
+    },
+  });
 };
 
-const runPipeline = (row) => {
-  currentPipelineId.value = row.pipeline_id
-  showDrawer.value = true
-}
+const runPipeline = row => {
+  currentPipelineId.value = row.pipeline_id;
+  showDrawer.value = true;
+};
 
-const closeDrawer = (queryList) => {
-  if(queryList) {
-    handleSizeChange(10)
+const closeDrawer = queryList => {
+  if (queryList) {
+    handleSizeChange(10);
   }
   showDrawer.value = false;
 };
@@ -526,7 +528,7 @@ onUnmounted(() => {
 
 // 执行历史
 const handleShowHistory = data => {
-  showPipelineDetail(data)
+  showPipelineDetail(data);
 };
 
 const showGroupTree = ref(false);
@@ -544,10 +546,15 @@ const getPipelineGroupTree = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     },
-  ).then(res => {
-    groupTreeData.value[0].children = res.data?.body || [];
-  });
+  )
+    .then(res => {
+      groupTreeData.value[0].children = res.data?.body || [];
+    })
+    .catch(() => {
+      groupTreeData.value[0].children = [];
+    });
 };
 
 const handleShowGroupTree = () => {
@@ -570,27 +577,19 @@ const handleShowPipelineManage = () => {
   router.push({ name: 'pipelineManage' });
 };
 
-let stopWatch;
-
-onActivated(() => {
-  stopWatch = watch(
-    () => app.projectInfo,
-    () => {
-      if (app.projectInfo?.projectId) {
-        pipelineTableLoading.value = true;
-        getPipelineListData();
-        getPipelineGroupTree();
-      }
-    },
-    {
-      immediate: true,
-    },
-  );
-});
-
-onDeactivated(() => {
-  stopWatch && stopWatch();
-});
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      pipelineTableLoading.value = true;
+      getPipelineListData();
+      getPipelineGroupTree();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
 </script>
 
 <style scoped lang="less">

@@ -127,9 +127,10 @@ import {
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
+import useRouterActive from '@/hooks/routerActive.js';
 
 const app = useAppStore();
-
+const active = useRouterActive();
 const router = useRouter()
 const route = useRoute()
 const queryParam = useRoute().query
@@ -355,6 +356,7 @@ async function queryDetail() {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     },
   ).then(res => {
     if (res.code === 200) {

@@ -156,8 +156,10 @@ import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, que
 import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
+import useRouterActive from '@/hooks/routerActive.js';
 
 const useApp = useAppStore();
+const active = useRouterActive();
 
 const purposeList = [
   '工程&配置文件',
@@ -189,29 +191,23 @@ const currentPage = ref(1);
 const pageSize = ref(10);
 const size = ref(1);
 
-let stopWatch;
 
-onActivated(() => {
-  stopWatch = watch(
-    () => useApp.projectInfo,
-    newValue => {
-      project.value = useApp.projectInfo;
-      if (project.value.projectId) {
-        getRepos();
-        showEmpty.value = false;
-      } else {
-        showEmpty.value = true;
-      }
-    },
-    {
-      immediate: true
+watch(
+  () => useApp.projectInfo,
+  newValue => {
+    project.value = useApp.projectInfo;
+    if (project.value.projectId) {
+      getRepos();
+      showEmpty.value = false;
+    } else {
+      showEmpty.value = true;
     }
-  );
-});
+  },
+  {
+    immediate: true
+  }
+);
 
-onDeactivated(() => {
-  stopWatch && stopWatch();
-});
 
 const validateUrl = (rule: any, value: any, callback: any) => {
   const result = validateSafeUrl(value)
@@ -251,16 +247,24 @@ function goBranch(row) {
 
 function getRepos() {
   // 获取产品线数据
-  queryRepo({
-    data: {
-      projectId: project.value?.projectId,
-      pageNum: currentPage.value,
-      pageSize: pageSize.value,
-      branchCount: true,
+  queryRepo(
+    {
+      data: {
+        projectId: project.value?.projectId,
+        pageNum: currentPage.value,
+        pageSize: pageSize.value,
+        branchCount: true,
+      },
     },
-  }).then(res => {
+    {
+      enabledAuth: active.value,
+    },
+  ).then(res => {
     tableData.value = res.data.list;
     total.value = res.data.total;
+  }).catch(() => {
+    tableData.value = [];
+    total.value = 0;
   });
 };
 let title = ref('新增代码仓');

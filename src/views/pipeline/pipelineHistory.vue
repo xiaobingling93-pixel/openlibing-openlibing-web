@@ -159,7 +159,9 @@ import dayjs from 'dayjs';
 import { getPipelineRunListAxios } from '@/api/api.ts';
 import { useAppStore } from '@/stores/app';
 import { getClassName, getStatusName, convertSecondsToHMS } from '@/utils/tools';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const app = useAppStore();
 const props = defineProps(['pipelineId']);
 const { pipelineId } = toRefs(props);
@@ -286,6 +288,7 @@ const getPipelineRunHistory = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     },
   )
     .then(res => {

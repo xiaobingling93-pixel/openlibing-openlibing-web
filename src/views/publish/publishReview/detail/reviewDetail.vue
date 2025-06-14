@@ -182,7 +182,9 @@ import {
 const isPartHide = ref({
   baseInfo: false
 });
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const currentReview = ref({
   reviewId: null,
   runNumber: null,
@@ -210,6 +212,9 @@ const getDetailData = () => {
         reviewId: currentReview.value.reviewId,
       }
     },
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {
@@ -219,6 +224,12 @@ const getDetailData = () => {
       dataList.value = data || {};
       formatTimer();
     }
+  }).catch(err => {
+    dataList.value = {
+      decisionContent: '',
+      scanVirusScanVoList: [],
+      statusList: {}
+    };
   });
 };
 

@@ -127,9 +127,11 @@ import { useAppStore } from '@/stores/app';
 import projectUserManage from './projectUserManage';
 import projectAddEditForm from './projectAddEditForm';
 import { useRoute, useRouter } from 'vue-router';
+import useRouterActive from '@/hooks/routerActive.js';
 
 const useApp = useAppStore();
 const route = useRoute();
+const active = useRouterActive();
 
 interface ProductLine {
   productName: string;
@@ -217,21 +219,28 @@ let tableData = ref<ProductLine[]>([]);
 
 const getProjectData = reset => {
   // 获取项目数据
-  queryProject({
-    data: {
-      productId: project.value.productId,
-      projectId: project.value.projectId,
-      pageNum: 1,
-      pageSize: 100,
+  queryProject(
+    {
+      data: {
+        productId: project.value.productId,
+        projectId: project.value.projectId,
+        pageNum: 1,
+        pageSize: 100,
+      },
     },
-  })
+    {
+      enabledAuth: active.value,
+    },
+  )
     .then(res => {
       tableData.value = res.data.list.map(item => {
         item.hasChildren = item.childExist === '1' ? true : false;
         return item;
       });
     })
-    .catch(err => {});
+    .catch(err => {
+      tableData.value = [];
+    });
 };
 
 const loadProject = (row, treeNode, resolve) => {

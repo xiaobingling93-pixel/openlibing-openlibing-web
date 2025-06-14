@@ -127,9 +127,11 @@ import {
   deletePublishReviewField,
 } from '@/api/api';
 import reviewItemTable from './reviewItemTable.vue';
+import useRouterActive from '@/hooks/routerActive.js';
 
 const app = useAppStore();
 const router = useRouter();
+const active = useRouterActive();
 
 const reviewFieldForm = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -167,6 +169,9 @@ const getFieldList = () => {
       },
       data: {}
     },
+    {
+      enabledAuth: active.value,
+    }
   ).then(res => {
     if(res.code === 200) {
       fieldList.value = res.data;
@@ -174,6 +179,8 @@ const getFieldList = () => {
         checkedField.value = res.data[0];
       }
     }
+  }).catch(() => {
+    fieldList.value = [];
   })
 };
 

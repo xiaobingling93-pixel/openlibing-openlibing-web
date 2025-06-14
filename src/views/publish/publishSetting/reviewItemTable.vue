@@ -100,7 +100,9 @@ import {
   updatePublishReviewItem,
   deletePublishReviewItem,
 } from '@/api/api';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const columns = ref([
   { label: '评审内容', prop: 'itemContent' },
   { label: '创建人', prop: 'creatorName' },
@@ -179,7 +181,9 @@ const getTableData = () => {
         fieldId: currentField.value.id
       }
     },
-    {},
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {
