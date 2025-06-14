@@ -228,6 +228,7 @@ export const HEFPCNETER_UPDATE_PARENTID = FRAME_WORK + '/manage/wiki/update/pare
 export const HEFPCNETER_BROWSE_HISTORY = FRAME_WORK + '/manage/wiki/browsing/history/{wikiId}';
 export const HEFPCNETER_QUERY_HISTORY = FRAME_WORK + '/manage/wiki/query/browsing/history';
 export const HEFPCNETER_QUERY_RECYCLEBIN_CRAETED = FRAME_WORK + '/manage/wiki/query/wiki';
+export const HEFPCNETER_QUERY_WIKI_DETAIL = FRAME_WORK + '/manage/wiki/query/wiki/details';
 export const HEFPCNETER_DELETE_COMPLETE = FRAME_WORK + '/manage/wiki/delete/file/complete';
 export const HEFPCNETER_RESTORE_FILE = FRAME_WORK + '/manage/wiki/restore/file';
 export const GET_FEEDBACK_BY_ID = FRAME_WORK + '/feedback/getfeedbackbyid';

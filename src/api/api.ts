@@ -172,6 +172,7 @@ export const updateHelpCenterParentId: RequestFunc = (a, s) => apiClient.post(ur
 export const browseHelpCenterHistory: RequestFunc = (a, s) => apiClient.get(urls.HEFPCNETER_BROWSE_HISTORY, a, s);
 export const queryHelpCenterHistory: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_QUERY_HISTORY, a, s);
 export const queryRecycleBinCreated: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_QUERY_RECYCLEBIN_CRAETED, a, s);
+export const queryWikiDetail: RequestFunc = (a, s) => apiClient.get(urls.HEFPCNETER_QUERY_WIKI_DETAIL, a, s);
 export const deleteComplete: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_DELETE_COMPLETE, a, s);
 export const restoreHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_RESTORE_FILE, a, s);
 export const getPipelineWhitelistAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_WHITELIST, a, s);
