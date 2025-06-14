@@ -150,7 +150,6 @@ import { Back, Delete, Edit, Plus, Share } from '@element-plus/icons-vue';
 import { reactive, ref, watch, onDeactivated, onActivated } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
-import NoPermission from '@/views/Apps/NoPermission.vue';
 import repoUserManage from './repoUserManage';
 import Empty from '@/components/Empty.vue';
 import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo, getRepoLanguageAxios } from '@/api/api';
