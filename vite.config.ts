@@ -35,7 +35,7 @@ export default defineConfig({
         headers: {
           Host: 'beta.openlibing.com',
           Referer: 'https://beta.openlibing.com',
-          'Csrf-Token-Open-Li-Bing': 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhY2NvdW50SWQiOiI4NzU0MDcyIiwiZXhwIjoxNzQ5ODkxMzQ4fQ.rHT8B--hfde22yHu_yNjzKTq8_SjaTtrbanRGLPP5FY'
+          'Csrf-Token-Open-Li-Bing': ''
         }
       },
     }
