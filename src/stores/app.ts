@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { defineStore } from 'pinia';
 import {
     checkGitcodeToken,
@@ -209,6 +209,10 @@ export const useAppStore = defineStore('app', () => {
     function setPendingReviewCount(val:number){
         pendingReviewCount.value = val;
     }
+
+    watch(() => projectInfo, info => {
+        if (info.value.projectName) initAppToken();
+    }, { deep: true });
 
     return {
         openLibingCsrfToken,

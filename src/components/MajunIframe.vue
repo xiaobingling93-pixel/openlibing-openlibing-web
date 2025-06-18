@@ -30,10 +30,6 @@ const finalUrl = computed(() => {
   return tmpUrl + addQuery;
 });
 
-watch(() => app.projectInfo.projectName, projectName => {
-  if (projectName) app.initAppToken();
-}, { immediate: true });
-
 function readMsg(e) {
   if (e.data?.type === 'login') {
     ElMessageBox.close();
