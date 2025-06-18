@@ -1,6 +1,6 @@
 import axios from 'axios';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
-import { parseRestfulUrl } from '@/utils/tools';
+import { parseRestfulUrl, savePermissionLastMemory } from '@/utils/tools';
 import { ElMessage, ElLoading } from 'element-plus';
 import { useAppStore } from '@/stores/app';
 import Cookies from 'js-cookie';
@@ -116,6 +116,7 @@ export default class ApiClient {
             }
 
             if (code === 403 && enabledAuth) {
+              savePermissionLastMemory(router.currentRoute.value.name)
               router.push({ name: 'noPermissionApply' });
             }
 
