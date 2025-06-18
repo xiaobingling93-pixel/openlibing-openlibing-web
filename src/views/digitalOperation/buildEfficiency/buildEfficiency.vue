@@ -68,6 +68,40 @@
         <div class="table-title">
           <span>MR级时长分布详情</span>
         </div>
+        <el-form v-model="tableFormData" :inline="true" label-width="auto">
+          <el-form-item label="MR级时长统计" prop="durationIndex">
+            <el-select
+              size="small"
+              style="width: 200px"
+              v-model="tableFormData.durationIndex"
+              clearable
+              @change="queryTable"
+            >
+              <el-option
+                v-for="(item, key, index) in durationIndexOptions"
+                :label="key"
+                :value="key"
+                :key="index"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="失败统计" prop="failReason">
+            <el-select
+              size="small"
+              style="width: 200px"
+              v-model="tableFormData.failReason"
+              clearable
+              @change="queryTable"
+            >
+              <el-option
+                v-for="(item, index) in failedNameList"
+                :key="index"
+                :value="item.name"
+                :label="item.name"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+        </el-form>
         <el-table
           class="statistic-table"
           max-height="400"
@@ -83,38 +117,70 @@
           <template #empty>
             <Empty />
           </template>
-          <el-table-column label="组织名称" show-overflow-tooltip align="center">
+          <el-table-column label="组织名称" min-width="140px" show-overflow-tooltip align="center">
             <template #default="{ row }">
               <span>{{ row.pr.orgName }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="任务链接" prop="taskUrl" show-overflow-tooltip align="center">
+          <el-table-column
+            label="任务链接"
+            min-width="300px"
+            prop="taskUrl"
+            show-overflow-tooltip
+            align="center"
+          >
             <template #default="{ row }">
               <el-link type="primary" @click="goToNotice(row.taskUrl)" target="_blank"
-                >{{ row.pr.orgName }}/{{ row.pr.repoName }}-{{ row.prId }}</el-link
+                >{{ row.pr.orgName }}/{{ row.pr.repoName }}-{{ row.pr.number }}</el-link
               >
             </template>
           </el-table-column>
-          <el-table-column label="源分支" show-overflow-tooltip align="center">
+          <el-table-column label="源分支" min-width="200px" show-overflow-tooltip align="center">
             <template #default="{ row }">
               <span>{{ row.pr.sourceBranch }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="目标分支" show-overflow-tooltip align="center">
+          <el-table-column label="目标分支" min-width="200px" show-overflow-tooltip align="center">
             <template #default="{ row }">
               <span>{{ row.pr.targetBranch }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="构建状态" show-overflow-tooltip align="center">
+          <el-table-column label="构建状态" min-width="120px" show-overflow-tooltip align="center">
             <template #default="{ row }">
               <span :class="row.status">{{ statusMap[row.status] }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="构建时长" prop="duration" show-overflow-tooltip align="center" />
-          <el-table-column label="启动时间" prop="startTime" show-overflow-tooltip align="center" />
-          <el-table-column label="启动人" prop="execUser" show-overflow-tooltip align="center" />
+          <el-table-column
+            label="失败原因"
+            min-width="240px"
+            prop="failReason"
+            show-overflow-tooltip
+            align="center"
+          />
+          <el-table-column
+            label="构建时长"
+            min-width="100px"
+            prop="duration"
+            show-overflow-tooltip
+            align="center"
+          />
+          <el-table-column
+            label="启动时间"
+            min-width="180px"
+            prop="startTime"
+            show-overflow-tooltip
+            align="center"
+          />
+          <el-table-column
+            label="启动人"
+            min-width="150px"
+            prop="execUser"
+            show-overflow-tooltip
+            align="center"
+          />
           <el-table-column
             label="问题分类"
+            min-width="120px"
             prop="questionType"
             show-overflow-tooltip
             align="center"
@@ -124,10 +190,16 @@
             prop="detailAnalyse"
             show-overflow-tooltip
             align="center"
-            min-width="100px"
+            min-width="200px"
           />
-          <el-table-column label="MR ID" prop="prId" show-overflow-tooltip align="center" />
-          <el-table-column label="操作" align="center" width="80px">
+          <el-table-column
+            label="PR 序号"
+            min-width="80px"
+            prop="pr.number"
+            show-overflow-tooltip
+            align="center"
+          />
+          <el-table-column label="操作" fixed="right" align="center" width="80px">
             <template #default="{ row }">
               <el-button link @click="editPr(row)" type="primary">编辑</el-button>
             </template>
@@ -165,7 +237,7 @@
           >
             <el-descriptions-item label="任务链接">
               <el-link type="primary" @click="goToNotice(detailData.taskUrl)">
-                {{ detailData.pr.orgName }}/{{ detailData.pr.repoName }}-{{ detailData.prId }}
+                {{ detailData.pr.orgName }}/{{ detailData.pr.repoName }}-{{ detailData.pr.number }}
               </el-link>
             </el-descriptions-item>
             <el-descriptions-item label="源分支">
@@ -242,7 +314,7 @@ const projectId = computed(() => {
   return app.projectInfo?.projectId;
 });
 const formData = reactive({
-  platformOwner: '',
+  platformOwner: '', // 组织
   repoId: '',
   times: [dayjs().subtract(7, 'day'), dayjs()],
   startTime: dayjs().subtract(7, 'day').format('YYYY-MM-DD'),
@@ -250,11 +322,11 @@ const formData = reactive({
   platform: 'gitee',
 });
 let chartsData = reactive({
-  durationCounts: [], // MR级时长分布统计
-  totalAvgDuration: 0, // 平均时长
-  failCounts: [], // 工程失败统计
-  avgDurationPoints: [], // 平均时长
-  successRatePoints: [], // 成功率
+  durationCounts: [], // MR级时长统计
+  totalAvgDuration: 0, // MR级时长统计平均时长（总计）
+  failCounts: [], // 失败统计
+  avgDurationPoints: [], // MR级时长统计平均时长（按日）
+  successRatePoints: [], // 触发成功率（按日）
 });
 const durationMap = {
   0: '0-5min',
@@ -278,6 +350,35 @@ const total = ref(0);
 const showDrawer = ref(false);
 const detailData = ref();
 
+const tableFormData = ref({
+  durationIndex: '',
+  failReason: '',
+});
+
+const durationIndexOptions = {
+  '0-5min': {
+    minDuration: 0,
+    maxDuration: 5,
+  },
+  '5-15min': {
+    minDuration: 5,
+    maxDuration: 15,
+  },
+  '15-30min': {
+    minDuration: 15,
+    maxDuration: 30,
+  },
+  '30min-1h': {
+    minDuration: 30,
+    maxDuration: 60,
+  },
+  '1h以上': {
+    minDuration: 60,
+  },
+};
+
+const failedNameList = ref([]);
+
 let durationCharts = null;
 let failedCharts = null;
 let averageCharts = null;
@@ -286,6 +387,10 @@ watch(
   projectId,
   async value => {
     if (value) {
+      tableFormData.value = {
+        durationIndex: '',
+        failReason: '',
+      };
       await queryAllData();
     }
   },
@@ -341,6 +446,10 @@ const shortcuts = [
 ];
 
 const queryData = async () => {
+  tableFormData.value = {
+    durationIndex: '',
+    failReason: '',
+  };
   const [startTime, endTime] = formData.times;
   formData.startTime = dayjs(startTime).format('YYYY-MM-DD');
   formData.endTime = dayjs(endTime).format('YYYY-MM-DD');
@@ -350,7 +459,7 @@ const queryData = async () => {
 };
 
 const initDuration = () => {
-  durationCharts && durationCharts.clear();
+  durationCharts && durationCharts.dispose();
   durationCharts = echarts.init(document.querySelector('#duration'));
   const data = chartsData.durationCounts?.map((item, index) => {
     return {
@@ -399,9 +508,14 @@ const initDuration = () => {
     ],
   };
   durationCharts.setOption(durationOptions);
+
+  durationCharts.on('click', function (params) {
+    tableFormData.value.durationIndex = params.name;
+    queryTable();
+  });
 };
 const initFailed = () => {
-  failedCharts && failedCharts.clear();
+  failedCharts && failedCharts.dispose();
   failedCharts = echarts.init(document.querySelector('#failed'));
   const data = chartsData.failCounts?.map(item => {
     return {
@@ -438,6 +552,11 @@ const initFailed = () => {
     ],
   };
   failedCharts.setOption(failedOptions);
+
+  failedCharts.on('click', function (params) {
+    tableFormData.value.failReason = params.name;
+    queryTable();
+  });
 };
 const getDaysList = () => {
   const days = [];
@@ -451,7 +570,7 @@ const getDaysList = () => {
 };
 const initAverage = () => {
   const days = getDaysList();
-  averageCharts && averageCharts.clear();
+  averageCharts && averageCharts.dispose();
   averageCharts = echarts.init(document.querySelector('#average'));
   const averageOptions = {
     title: {
@@ -548,6 +667,7 @@ const queryPrDuration = async () => {
     const { code, data, msg } = res;
     if (code === 200) {
       chartsData = { ...data };
+      failedNameList.value = [...data.failCounts];
     } else {
       ElMessage({
         message: msg || '获取统计数据失败',
@@ -561,11 +681,15 @@ const queryTable = () => {
   if (!formData.platformOwner || !formData.repoId) {
     return;
   }
+  let durationIndex = tableFormData.value.durationIndex;
   const param = {
     startTime: formData.startTime,
     endTime: formData.endTime,
     pageSize: pageSize.value,
     pageNumber: currentPage.value,
+    minDuration: durationIndexOptions?.[durationIndex]?.minDuration,
+    maxDuration: durationIndexOptions?.[durationIndex]?.maxDuration,
+    failReason: tableFormData.value.failReason,
   };
   getPrDetail(
     {
@@ -736,9 +860,9 @@ function submitAnalyse() {
       .table-title {
         font-size: 16px;
         font-weight: 700;
+        margin-bottom: 10px;
       }
       :deep(.statistic-table) {
-        margin-top: 20px;
         .running {
           color: #409eff;
         }
