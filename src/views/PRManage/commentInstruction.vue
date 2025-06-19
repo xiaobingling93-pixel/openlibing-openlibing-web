@@ -101,7 +101,9 @@ import {
 } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const regionActionTypes = [
   {
     value: 2,
@@ -348,7 +350,10 @@ function queryInstruction() {
         pageSize: pageInfo.pageSize,
         projectId: projectId.value,
       }
-    }
+    },
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     if (res.code === 200) {
       pageInfo.total = res?.data?.totalCount || 0
@@ -366,7 +371,10 @@ function queryProductInfo() {
       params: {
         projectId: projectId.value,
       }
-    }
+    },
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     if(res.code === 200) {
       productInfo.value = res?.data || {}

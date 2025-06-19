@@ -1,12 +1,12 @@
 import axios from 'axios';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
-import { parseRestfulUrl } from '@/utils/tools';
+import { parseRestfulUrl, savePermissionLastMemory } from '@/utils/tools';
 import { ElMessage, ElLoading } from 'element-plus';
 import { useAppStore } from '@/stores/app';
 import Cookies from 'js-cookie';
 import router from '@/router/index';
 
-const methods = [ 'get', 'post', 'put', 'patch', 'delete' ];
+const methods = ['get', 'post', 'put', 'patch', 'delete'];
 const sourceTokenMap: any = {};
 let loadingCount = 0;
 let loading = null;
@@ -19,15 +19,17 @@ export interface ApiClientSetting {
   enabledErrorMsg?: boolean; // 显示错误提示
   disableToken?: boolean; // 屏蔽鉴权，接口401也不会跳转到登录
   disabledLoading?: boolean; // 屏蔽全局loading
+  enabledAuth?: boolean; // 接口403跳转权限申请页面
 }
 
 const errorCodeMap = {
-  403: '暂无权限'
+  403: '暂无权限',
 };
 
 const whiteError = {
   404: 1,
   401: 1,
+  403: 1,
 };
 
 type ApiRequestFunc = (
@@ -37,16 +39,11 @@ type ApiRequestFunc = (
 ) => AxiosResponse<any, any> | any;
 
 export default class ApiClient {
-  get: ApiRequestFunc = () => {
-  };
-  post: ApiRequestFunc = () => {
-  };
-  put: ApiRequestFunc = () => {
-  };
-  patch: ApiRequestFunc = () => {
-  };
-  delete: ApiRequestFunc = () => {
-  };
+  get: ApiRequestFunc = () => {};
+  post: ApiRequestFunc = () => {};
+  put: ApiRequestFunc = () => {};
+  patch: ApiRequestFunc = () => {};
+  delete: ApiRequestFunc = () => {};
 
   constructor() {
     methods.forEach((method: any) => {
@@ -55,7 +52,15 @@ export default class ApiClient {
         axiosConfig: AxiosRequestConfig,
         setting: ApiClientSetting = {},
       ) => {
-        const { canCancel, fullRes, restfulParams, enabledErrorMsg = true, disableToken, disabledLoading } = setting;
+        const {
+          canCancel,
+          fullRes,
+          restfulParams,
+          enabledErrorMsg = true,
+          disableToken,
+          disabledLoading,
+          enabledAuth = true,
+        } = setting;
         const requestConfig: any = { ...axiosConfig };
         const app = useAppStore();
 
@@ -99,18 +104,20 @@ export default class ApiClient {
           })
           .catch(error => {
             const code = error?.response?.status || error?.code || 500;
-            const msg = error?.msg || errorCodeMap[code] || error?.response?.statusText || error?.message || '系统错误';
+            const msg =
+              error?.msg ||
+              errorCodeMap[code] ||
+              error?.response?.statusText ||
+              error?.message ||
+              '系统错误';
 
             if (code === 401 && !disableToken) {
               ApiClient.logout();
             }
 
-            if(code === 403){
-              // 如果已有权限申请的tag，则不重复跳转
-              const exists = app.tagList.some(item => item.name === "noPermissionApply");
-              if(!exists){
-                router.push({ name: 'noPermissionApply' });
-              }
+            if (code === 403 && enabledAuth) {
+              savePermissionLastMemory(router.currentRoute.value.name)
+              router.push({ name: 'noPermissionApply' });
             }
 
             if (enabledErrorMsg && !whiteError[code]) {

@@ -340,7 +340,9 @@ import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const stateMap = {
   'open': '开启的',
   'merged': '已合并',
@@ -648,6 +650,7 @@ async function getDetail() {
         projectId: app.projectInfo?.projectId,
         number: repoInfo.value.number
       },
+      enabledAuth: active.value,
     }
   ).then(res => {
     const { code, data, msg } = res
@@ -655,6 +658,9 @@ async function getDetail() {
       detail.value = data
       checkedTags.value = data?.labels?.map(item => item.id) || []
     }
+  }).catch(err => {
+    detail.value = {}
+    checkedTags.value = []
   })
 }
 
@@ -672,6 +678,7 @@ function queryCrossRegionInfo() {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     }
   ).then(res => {
     const { code, data, msg } = res
@@ -734,6 +741,7 @@ function queryAllComments(queryType) {
         projectId: app.projectInfo?.projectId
       },
       disabledLoading: true,
+      enabledAuth: active.value,
     }
   ).then(res => {
     const { code, data, msg } = res
@@ -748,7 +756,10 @@ function queryAllComments(queryType) {
         totalCommentList.value = totalCommentList.value.concat(commentList.value || [])
       }
     }
-  })
+  }).catch(err => {
+    commentList.value = [];
+    totalCommentList.value = [];
+  });
 }
 
 function replaceHtml(htmlString) {
@@ -841,12 +852,15 @@ async function getLabels() {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     }
   ).then(res => {
     if (res.code === 200) {
       prTagList.value = res?.data || []
     }
-  })
+  }).catch(err => {
+    prTagList.value = []
+  });
 }
 
 function getCheckedLabel(item) {

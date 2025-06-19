@@ -235,7 +235,9 @@ import {
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import multRepoDrawer from './multRepoDrawer.vue';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const app = useAppStore();
 const router = useRouter();
 const route = useRoute();
@@ -366,6 +368,7 @@ function searchPr() {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     }).then(res => {
     const { code, data, msg } = res;
     if(code === 200) {
@@ -445,6 +448,9 @@ async function queryOwners() {
         assumePr: '1',
       },
     },
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     const { code, data, msg } = res
     if(code === 200){
@@ -474,7 +480,10 @@ async function queryRepoList() {
         assumePr: '1',
         platform: platform.value,
       }
-    }
+    },
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     const { code, data, msg } = res
     if(code === 200) {
