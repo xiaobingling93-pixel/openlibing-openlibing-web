@@ -166,6 +166,7 @@ export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';
 export const GET_FULL_TASK_RESULT_HISTORY = CODE_CHECK + '/FullTask/getFullTaskResultHistory';
 
+export const GET_PROJECTID_FOR_USER = CICD + '/cross-region/getProjectId'
 export const PIPELINE_RUN = CICD + `/project/{projectId}/pipeline/run`;
 export const PIPELINE_STOP = CICD + `/project/{projectId}/pipeline/stop`;
 export const PIPELINE_RUN_DETAIL = CICD + `/project/{projectId}/pipeline/detail`;

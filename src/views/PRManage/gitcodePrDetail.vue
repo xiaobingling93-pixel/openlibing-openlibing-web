@@ -671,6 +671,11 @@ function queryCrossRegionInfo() {
         pr_id: detail.value.number,
         platform: 'gitcode'
       }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
     }
   ).then(res => {
     const { code, data, msg } = res
@@ -695,6 +700,11 @@ async function updateCrossRegionInfo(type) {
         title: detail.value.title,
         platform: 'gitcode'
       }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
     }
   )
   ElMessage.success('同步黄区MR任务触发成功')
