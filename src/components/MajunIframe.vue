@@ -30,10 +30,6 @@ const finalUrl = computed(() => {
   return tmpUrl + addQuery;
 });
 
-watch(() => app.projectInfo.projectName, projectName => {
-  if (projectName) app.initAppToken();
-}, { immediate: true });
-
 function readMsg(e) {
   if (e.data?.type === 'login') {
     ElMessageBox.close();
@@ -82,6 +78,20 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('message', readMsg);
+});
+
+watch(() => app.appTokenInfo.initToken, () => {
+  if (app.appTokenInfo.initToken && app.appTokenInfo?.token?.message) {
+    ElMessageBox.close();
+    ElMessageBox.alert('该功能需绑定代码托管平台账号，确认是否跳转绑定？', '通知', {
+      confirmButtonText: '确认',
+      callback: action => {
+        if (action === 'confirm') {
+          router.push({ name: 'accountBind' });
+        }
+      }
+    });
+  }
 });
 
 watch(
