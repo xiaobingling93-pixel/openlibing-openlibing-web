@@ -66,15 +66,12 @@ function showHumanVerifyDialog() {
   showVerificationDialog.value = true;
 }
 
-function verifySuccess() {
-  beginTimer();
-}
-
 // 发送邮箱验证码
-function beginTimer() {
+function beginTimer(emitData) {
   sendEmailCode({
     data: {
       email: email.value,
+      humanMachineCaptchaId: emitData.humanMachineCaptchaId,
     },
   });
 
@@ -254,7 +251,7 @@ function goBack() {
   </div>
   <HumanMachineVerification
     v-model="showVerificationDialog"
-    @verifySuccess="verifySuccess"
+    @verifySuccess="beginTimer"
   ></HumanMachineVerification>
   <FeedbackLogin></FeedbackLogin>
 </template>

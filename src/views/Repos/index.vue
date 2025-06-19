@@ -1,6 +1,5 @@
 <template>
-  <NoPermission v-if="!hasPermission"></NoPermission>
-  <div v-else class="backend-main" style="height: 100%">
+  <div class="backend-main" style="height: 100%">
     <div v-if="!showUserManage" class="repo-container">
       <div v-if="showEmpty">
         <el-empty description="仅支持展示项目下的代码仓"></el-empty>
@@ -151,15 +150,16 @@ import { Back, Delete, Edit, Plus, Share } from '@element-plus/icons-vue';
 import { reactive, ref, watch, onDeactivated, onActivated } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
-import NoPermission from '@/views/Apps/NoPermission.vue';
 import repoUserManage from './repoUserManage';
 import Empty from '@/components/Empty.vue';
 import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo, getRepoLanguageAxios } from '@/api/api';
 import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
+import useRouterActive from '@/hooks/routerActive.js';
 
 const useApp = useAppStore();
+const active = useRouterActive();
 
 const purposeList = [
   '工程&配置文件',
@@ -191,29 +191,23 @@ const currentPage = ref(1);
 const pageSize = ref(10);
 const size = ref(1);
 
-let stopWatch;
 
-onActivated(() => {
-  stopWatch = watch(
-    () => useApp.projectInfo,
-    newValue => {
-      project.value = useApp.projectInfo;
-      if (project.value.projectId) {
-        getRepos();
-        showEmpty.value = false;
-      } else {
-        showEmpty.value = true;
-      }
-    },
-    {
-      immediate: true
+watch(
+  () => useApp.projectInfo,
+  newValue => {
+    project.value = useApp.projectInfo;
+    if (project.value.projectId) {
+      getRepos();
+      showEmpty.value = false;
+    } else {
+      showEmpty.value = true;
     }
-  );
-});
+  },
+  {
+    immediate: true
+  }
+);
 
-onDeactivated(() => {
-  stopWatch && stopWatch();
-});
 
 const validateUrl = (rule: any, value: any, callback: any) => {
   const result = validateSafeUrl(value)
@@ -240,8 +234,6 @@ const rules = reactive({
   isUBMC: [{ required: true, message: '同步UBMC成员选项不可为空', trigger: 'change' }]
 })
 
-const hasPermission = ref(true);
-
 function branchBack() {
   showUserManage.value = false;
   showBranch.value = false;
@@ -255,21 +247,24 @@ function goBranch(row) {
 
 function getRepos() {
   // 获取产品线数据
-  queryRepo({
-    data: {
-      projectId: project.value?.projectId,
-      pageNum: currentPage.value,
-      pageSize: pageSize.value,
-      branchCount: true,
+  queryRepo(
+    {
+      data: {
+        projectId: project.value?.projectId,
+        pageNum: currentPage.value,
+        pageSize: pageSize.value,
+        branchCount: true,
+      },
     },
-  }).then(res => {
-    if (res?.code && res?.code === 403) {
-      hasPermission.value = false;
-    } else {
-      hasPermission.value = true;
-      tableData.value = res.data.list;
-      total.value = res.data.total;
-    }
+    {
+      enabledAuth: active.value,
+    },
+  ).then(res => {
+    tableData.value = res.data.list;
+    total.value = res.data.total;
+  }).catch(() => {
+    tableData.value = [];
+    total.value = 0;
   });
 };
 let title = ref('新增代码仓');

@@ -54,6 +54,7 @@ import Empty from '@/majun/src/components/Empty.vue';
 import { Back } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { useRoute, useRouter } from 'vue-router';
+import useRouterActive from '@/hooks/routerActive.js';
 
 const router = useRouter();
 const route = useRoute();
@@ -62,6 +63,7 @@ const tableData = ref([]);
 const currentPage = ref(1);
 const pageSize = ref(10);
 const total = ref(0);
+const active = useRouterActive();
 
 onMounted(() => {});
 
@@ -81,6 +83,7 @@ const getPipelineWhiteData = reset => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     },
   )
     .then(res => {
