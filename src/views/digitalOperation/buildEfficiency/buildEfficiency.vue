@@ -123,7 +123,7 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="任务链接"
+            label="蓝区链接"
             min-width="300px"
             prop="taskUrl"
             show-overflow-tooltip
@@ -133,6 +133,13 @@
               <el-link type="primary" @click="goToNotice(row.taskUrl)" target="_blank"
                 >{{ row.pr.orgName }}/{{ row.pr.repoName }}-{{ row.pr.number }}</el-link
               >
+            </template>
+          </el-table-column>
+          <el-table-column label="黄区链接" min-width="400px" show-overflow-tooltip align="center">
+            <template #default="{ row }">
+              <el-link type="primary" @click="goToNotice(row.pr.yellowUrl)" target="_blank">
+                {{ row.pr.yellowUrl }}
+              </el-link>
             </template>
           </el-table-column>
           <el-table-column label="源分支" min-width="200px" show-overflow-tooltip align="center">
@@ -235,9 +242,14 @@
             label-width="120px"
             :border="true"
           >
-            <el-descriptions-item label="任务链接">
+            <el-descriptions-item label="蓝区链接">
               <el-link type="primary" @click="goToNotice(detailData.taskUrl)">
                 {{ detailData.pr.orgName }}/{{ detailData.pr.repoName }}-{{ detailData.pr.number }}
+              </el-link>
+            </el-descriptions-item>
+            <el-descriptions-item label="黄区链接">
+              <el-link type="primary" @click="goToNotice(detailData.pr.yellowUrl)">
+                {{ detailData.pr.yellowUrl }}
               </el-link>
             </el-descriptions-item>
             <el-descriptions-item label="源分支">
