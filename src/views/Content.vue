@@ -19,7 +19,6 @@ import Cookies from "js-cookie"
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-const routeName = route.name;
 const { sign, update, loginFlag } = route.query
 
 async function init() {
@@ -47,7 +46,7 @@ async function init() {
           }
         }
 
-        if (routeName === 'login') {
+        if (route.name === 'login') {
           const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
           if (entryCache) {
@@ -100,7 +99,7 @@ async function init() {
           router.replace({ name });
         }
     } catch (e) {
-        if (routeName !== 'login') {
+        if (route.name !== 'login') {
           localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
         }
 
