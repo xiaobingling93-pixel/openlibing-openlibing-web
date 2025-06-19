@@ -58,7 +58,7 @@ const confirmVerify = () => {
         },
       }).then(res => {
         if (res.code === 200) {
-          emits('verifySuccess');
+          emits('verifySuccess',res?.data);
           closeDialog();
         }
       });

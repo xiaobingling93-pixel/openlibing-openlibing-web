@@ -30,7 +30,13 @@ async function init() {
 
         if (route.path === '/' && loginFlag) {
           await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true, fullRes:true }).then(res => {
-            Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
+            if (import.meta.env.MODE === 'production') {
+              Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
+            } else {
+              Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '', {
+                domain: `.${window.location.hostname}`
+              })
+            }
             if (!res.data.data) {
               app.needEmail = true;
             }

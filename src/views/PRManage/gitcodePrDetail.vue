@@ -343,7 +343,9 @@ import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const stateMap = {
   'open': '开启的',
   'merged': '已合并',
@@ -652,6 +654,7 @@ async function getDetail() {
         projectId: app.projectInfo?.projectId,
         number: repoInfo.value.number
       },
+      enabledAuth: active.value,
     }
   ).then(res => {
     const { code, data, msg } = res
@@ -671,7 +674,10 @@ function queryCrossRegionInfo() {
         pr_id: detail.value.number,
         platform: 'gitcode'
       }
-    }
+    },
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     const { code, data, msg } = res
     if(code === 200) {
@@ -727,6 +733,7 @@ function queryAllComments(queryType) {
         projectId: app.projectInfo?.projectId
       },
       disabledLoading: true,
+      enabledAuth: active.value,
     }
   ).then(res => {
     const { code, data, msg } = res
@@ -834,6 +841,7 @@ async function getLabels() {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     }
   ).then(res => {
     if (res.code === 200) {

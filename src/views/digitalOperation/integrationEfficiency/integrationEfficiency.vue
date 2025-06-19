@@ -83,7 +83,9 @@ import { Search } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
 import { getPipelineRunSummaryAxios } from '@/api/api.ts';
 import { useAppStore } from '@/stores/app';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const app = useAppStore();
 const searchDateValue = ref([dayjs().format('YYYY-MM-DD'), dayjs().format('YYYY-MM-DD')]);
 const shortcuts = [
@@ -207,6 +209,7 @@ const getPipelineRunSummary = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     },
   )
     .then(res => {
@@ -214,6 +217,10 @@ const getPipelineRunSummary = () => {
         tableData.value = res.data.data;
         pagination.value.total = res.data.total;
       }
+    })
+    .catch(err => {
+      tableData.value = [];
+      pagination.value.total = 0;
     })
     .finally(() => {
       tableLoading.value = false;

@@ -320,8 +320,10 @@ import {
 import { ElMessage } from 'element-plus';
 import { goToNotice } from '@/utils/until.js';
 import { useAppStore } from '@/stores/app';
+import useRouterActive from '@/hooks/routerActive.js';
 
 const app = useAppStore();
+const active = useRouterActive();
 const projectId = computed(() => {
   return app.projectInfo?.projectId;
 });
@@ -674,6 +676,7 @@ const queryPrDuration = async () => {
       restfulParams: {
         projectId: projectId.value,
       },
+      enabledAuth: active.value,
     },
   ).then(res => {
     const { code, data, msg } = res;
@@ -717,6 +720,7 @@ const queryTable = reset => {
       restfulParams: {
         projectId: projectId.value,
       },
+      enabledAuth: active.value,
     },
   ).then(res => {
     const { code, data, msg } = res;
@@ -743,12 +747,17 @@ async function changeOwner() {
 }
 
 async function queryOwners() {
-  await queryPlatformOwner({
-    params: {
-      projectId: app.projectInfo?.projectId,
-      platform: formData.platform,
+  await queryPlatformOwner(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+        platform: formData.platform,
+      },
     },
-  }).then(res => {
+    {
+      enabledAuth: active.value,
+    },
+  ).then(res => {
     const { code, data, msg } = res;
     if (code === 200) {
       platformOwnerList.value = data.map(item => {
