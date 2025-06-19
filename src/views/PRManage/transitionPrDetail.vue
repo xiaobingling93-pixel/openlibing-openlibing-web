@@ -2,7 +2,7 @@
   <el-dialog v-if="visible" v-model="visible"
              width="600" title="项目选择">
     <div class="transition-project">
-      <el-alert title="当前仓库存在于多个项目内，请选择项目" type="warning" :closable="false"></el-alert>
+      <el-alert title="当前仓库存在于多个项目内，请选择项目" type="warning" :closable="false" show-icon />
       <div class="project-group">
         <div
           v-for="(item, index) in projectInfoList"
