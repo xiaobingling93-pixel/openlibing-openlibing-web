@@ -8,7 +8,7 @@
           <el-input v-model="formData.userName" disabled></el-input>
         </el-form-item>
         <el-form-item label="唯一标识" prop="userEmail">
-          <el-input v-model="formData.useEmail" disabled></el-input>
+          <el-input v-model="formData.userEmail" disabled></el-input>
         </el-form-item>
         <el-form-item label="已绑定三方平台" prop="userPlatform">
           <el-input v-model="formData.userPlatform" disabled></el-input>
@@ -79,7 +79,7 @@ const dialogTitle = computed(() => {
 })
 const formData = ref({
   userName: '',
-  useEmail: '',
+  userEmail: '',
   name: '',
   language: '',
   role: '普通committer',
@@ -92,7 +92,7 @@ const formData = ref({
 })
 const rules = ref( {
   userName: [{ required: true, message: '请输入Committer用户账户名', trigger: 'blur' }],
-  useEmail: [{ required: true, message: '请输入Committer用户标识', trigger: 'blur' }],
+  userEmail: [{ required: true, message: '请输入Committer用户标识', trigger: 'blur' }],
   language: [{ required: true, message: '请输入Committer工作语言', trigger: 'change' }],
   role: [{ required: true, message: '请选择Committer角色', trigger: 'change' }]
 });
@@ -123,7 +123,7 @@ async function getUsersAll() {
   });
   if (code === 200) {
     formData.value.userName = data.userName
-    formData.value.useEmail = data.useEmail
+    formData.value.userEmail = data.userEmail
     formData.value.name = data.name
     formData.value.userId = data.userId
     formData.value.userPlatform = (data?.userPlatform || []).join(',')

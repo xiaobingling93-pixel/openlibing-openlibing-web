@@ -47,6 +47,7 @@ const Majun = () => import('../views/Majun/Majun.vue');
 const PRManage = () => import('@/views/PRManage/list.vue');
 const PRDetail = () => import('@/views/PRManage/prDetail.vue');
 const GitcodePrDetail = () => import('@/views/PRManage/gitcodePrDetail.vue');
+const TransitionPrDetail = () => import('@/views/PRManage/transitionPrDetail.vue');
 const PublishReview = () => import('@/views/publish/publishReview/index.vue');
 const PublishReviewDetailLayout = () => import('@/views/publish/publishReview/detail/index.vue');
 const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/reviewDetail.vue');
@@ -95,6 +96,7 @@ const router = createRouter({
                                     component: Majun,
                                     meta: {
                                         title: '门禁扫描详情',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -222,6 +224,15 @@ const router = createRouter({
                                     component: GitcodePrDetail,
                                     meta: {
                                         title: 'PR详情-gitcode',
+                                        noKeepAlive: true
+                                    },
+                                },
+                                {
+                                    path: 'transitionPrDetail',
+                                    name: 'transitionPrDetail',
+                                    component: TransitionPrDetail,
+                                    meta: {
+                                        title: 'PR详情-过渡',
                                         noKeepAlive: true
                                     },
                                 },
