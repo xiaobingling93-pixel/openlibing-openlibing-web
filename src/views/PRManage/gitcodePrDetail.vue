@@ -666,6 +666,9 @@ async function getDetail() {
 }
 
 function queryCrossRegionInfo() {
+  if (!app?.user?.haveUniportal) {
+    return
+  }
   queryCrossInfo(
     {
       data: {
