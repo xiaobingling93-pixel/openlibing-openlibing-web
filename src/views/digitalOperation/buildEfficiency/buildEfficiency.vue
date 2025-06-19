@@ -124,7 +124,7 @@
           </el-table-column>
           <el-table-column
             label="蓝区链接"
-            min-width="300px"
+            min-width="250px"
             prop="taskUrl"
             show-overflow-tooltip
             align="center"
@@ -135,31 +135,31 @@
               >
             </template>
           </el-table-column>
-          <el-table-column label="黄区链接" min-width="400px" show-overflow-tooltip align="center">
+          <el-table-column label="黄区链接" min-width="250px" show-overflow-tooltip align="center">
             <template #default="{ row }">
               <el-link type="primary" @click="goToNotice(row.pr.yellowUrl)" target="_blank">
                 {{ row.pr.yellowUrl }}
               </el-link>
             </template>
           </el-table-column>
-          <el-table-column label="源分支" min-width="200px" show-overflow-tooltip align="center">
+          <el-table-column label="源分支" min-width="150px" show-overflow-tooltip align="center">
             <template #default="{ row }">
               <span>{{ row.pr.sourceBranch }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="目标分支" min-width="200px" show-overflow-tooltip align="center">
+          <el-table-column label="目标分支" min-width="150px" show-overflow-tooltip align="center">
             <template #default="{ row }">
               <span>{{ row.pr.targetBranch }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="构建状态" min-width="120px" show-overflow-tooltip align="center">
+          <el-table-column label="构建状态" min-width="80px" show-overflow-tooltip align="center">
             <template #default="{ row }">
               <span :class="row.status">{{ statusMap[row.status] }}</span>
             </template>
           </el-table-column>
           <el-table-column
             label="失败原因"
-            min-width="240px"
+            min-width="200px"
             prop="failReason"
             show-overflow-tooltip
             align="center"
