@@ -75,7 +75,7 @@
               style="width: 200px"
               v-model="tableFormData.durationIndex"
               clearable
-              @change="queryTable"
+              @change="queryTable(true)"
             >
               <el-option
                 v-for="(item, key, index) in durationIndexOptions"
@@ -91,7 +91,7 @@
               style="width: 200px"
               v-model="tableFormData.failReason"
               clearable
-              @change="queryTable"
+              @change="queryTable(true)"
             >
               <el-option
                 v-for="(item, index) in failedNameList"
@@ -454,7 +454,7 @@ const queryData = async () => {
   formData.startTime = dayjs(startTime).format('YYYY-MM-DD');
   formData.endTime = dayjs(endTime).format('YYYY-MM-DD');
   await queryPrDuration();
-  queryTable();
+  queryTable(true);
   initCharts();
 };
 
@@ -511,7 +511,7 @@ const initDuration = () => {
 
   durationCharts.on('click', function (params) {
     tableFormData.value.durationIndex = params.name;
-    queryTable();
+    queryTable(true);
   });
 };
 const initFailed = () => {
@@ -555,7 +555,7 @@ const initFailed = () => {
 
   failedCharts.on('click', function (params) {
     tableFormData.value.failReason = params.name;
-    queryTable();
+    queryTable(true);
   });
 };
 const getDaysList = () => {
@@ -677,9 +677,12 @@ const queryPrDuration = async () => {
   });
 };
 
-const queryTable = () => {
+const queryTable = reset => {
   if (!formData.platformOwner || !formData.repoId) {
     return;
+  }
+  if (reset) {
+    currentPage.value = 1;
   }
   let durationIndex = tableFormData.value.durationIndex;
   const param = {
@@ -770,7 +773,7 @@ async function queryAllData() {
   await queryOwners();
   await queryPrDuration();
   initCharts();
-  queryTable();
+  queryTable(true);
   window.removeEventListener('resize', () => {});
   window.addEventListener('resize', () => {
     averageCharts && averageCharts.resize();
