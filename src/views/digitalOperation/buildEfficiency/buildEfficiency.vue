@@ -523,7 +523,7 @@ const initDuration = () => {
   };
   durationCharts.setOption(durationOptions);
 
-  durationCharts.on('click', function (params) {
+  durationCharts.on('click', params => {
     tableFormData.value.durationIndex = params.name;
     queryTable(true);
   });
@@ -567,7 +567,7 @@ const initFailed = () => {
   };
   failedCharts.setOption(failedOptions);
 
-  failedCharts.on('click', function (params) {
+  failedCharts.on('click', params => {
     tableFormData.value.failReason = params.name;
     queryTable(true);
   });
