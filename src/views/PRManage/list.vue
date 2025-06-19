@@ -43,16 +43,18 @@
               </el-input>
             </el-tooltip>
           </el-form-item>
+          <el-form-item>
+            <el-dropdown placement="bottom-end" @command="authorCommand">
+              <el-button style="width: 80px">{{ formData.author ? '我创建的' : '全部' }}</el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="all">全部</el-dropdown-item>
+                  <el-dropdown-item command="mine">我创建的</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </el-form-item>
         </el-form>
-        <el-dropdown placement="bottom-end" @command="authorCommand">
-          <el-button style="width: 80px">{{ formData.author ? '我创建的' : '全部' }}</el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="all">全部</el-dropdown-item>
-              <el-dropdown-item command="mine">我创建的</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
       </div>
       <div class="refresh-btn">
         <el-button type="primary" :icon="Refresh" @click="searchPr" circle></el-button>
@@ -561,6 +563,8 @@ function toCommentInstruction() {
 .pr-manage-container {
   padding: 10px;
   .filter {
+    display: flex;
+    align-items: center;
     .select-filter {
       display: flex;
       align-items: center;
@@ -584,6 +588,7 @@ function toCommentInstruction() {
       display: flex;
       justify-content: flex-end;
       align-items: center;
+      margin-left: auto;
     }
   }
   :deep(.result-table) {

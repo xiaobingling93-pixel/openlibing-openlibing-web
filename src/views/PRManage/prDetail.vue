@@ -34,19 +34,19 @@
               </div>
             </el-tag>
           </div>
-          <div class="dis-flex">
-            <el-alert :type="getMergeStatus().status" show-icon class="blank-alert ml-10" effect="dark" :closable="false">
-              <template #title>
-                <div class="blank-text">
-                  {{ getMergeStatus().text }}
-                </div>
-              </template>
-            </el-alert>
-            <div v-if="getMergeStatus().failedReason" class="ml-10">
-              不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
-            </div>
-          </div>
           <el-button class="ml-10 to-gitee" type="primary" @click="goToNotice(detail.html_url)">前往Gitee</el-button>
+        </div>
+        <div class="dis-flex mt-10">
+          <el-alert :type="getMergeStatus().status" show-icon class="blank-alert" effect="dark" :closable="false">
+            <template #title>
+              <div class="blank-text">
+                {{ getMergeStatus().text }}
+              </div>
+            </template>
+          </el-alert>
+          <div v-if="getMergeStatus().failedReason" class="ml-10">
+            不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
+          </div>
         </div>
         <div class="creator dis-flex">
           <div class="tag" :style="{'background-color': getRandomColor(detail?.user?.name)}">
@@ -688,6 +688,7 @@ async function updateCrossRegionInfo(type) {
         pr_id: detail.value.number,
         br_name: detail.value.base.ref,
         req_type: type,
+        title: detail.value.title,
         platform: 'gitee'
       }
     }
