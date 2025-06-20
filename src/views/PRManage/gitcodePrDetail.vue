@@ -188,7 +188,7 @@
               <el-table :data="collaborationData" header-cell-class-name="center-cell" fit stripe>
                 <el-table-column label="操作" prop="type" align="center" width="200px">
                   <template #default="scope">
-                    <a @click="updateCrossRegionInfo(scope.row.type)">{{ scope.row.btnName }}</a>
+                    <el-button type="primary" @click="updateCrossRegionInfo(scope.row.type)">{{ scope.row.btnName }}</el-button>
                   </template>
                 </el-table-column>
                 <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
@@ -205,6 +205,12 @@
                     <div v-if="scope.row.status === 'running'">
                       <span>任务创建中</span>
                     </div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="黄区链接" align="center" show-overflow-tooltip>
+                  <template #default="scope">
+                    <el-button v-if="scope.row?.pr?.yellowUrl" type="primary" link
+                               @click="goToNotice(scope.row?.pr?.yellowUrl)">{{ scope.row.pr.yellowUrl }}</el-button>
                   </template>
                 </el-table-column>
                 <el-table-column label="最近一次同步时间" align="center" prop="startTime"></el-table-column>
