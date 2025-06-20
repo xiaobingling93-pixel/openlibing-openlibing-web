@@ -207,13 +207,13 @@
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="最近一次同步时间" align="center" prop="startTime" />
                 <el-table-column label="黄区链接" align="center" show-overflow-tooltip>
                   <template #default="scope">
                     <el-button v-if="scope.row?.pr?.yellowUrl" type="primary" link
                                @click="goToNotice(scope.row?.pr?.yellowUrl)">{{ scope.row.pr.yellowUrl }}</el-button>
                   </template>
                 </el-table-column>
+                <el-table-column label="最近一次同步时间" align="center" prop="startTime" />
                 <el-table-column label="结果" align="center" width="200px">
                   <template #default="scope">
                     <span class="cross-state" :class="scope.row.status">{{ collaborationStatus[scope.row.status] }}</span>
