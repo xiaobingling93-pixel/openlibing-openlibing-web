@@ -197,7 +197,7 @@
                       <span>消息已同步发送黄区，任务待创建</span>
                     </div>
                     <div v-if="scope.row.status === 'success'">
-                      <span>任务创建成功，请前往黄区查看</span>
+                      <span>任务创建成功</span>
                     </div>
                     <div v-if="scope.row.status === 'failure'">
                       <span>{{ `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}` }}</span>
