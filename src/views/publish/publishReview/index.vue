@@ -166,7 +166,9 @@ import {
   sortPublishTreeNode,
   deleteConfigTemplate,
 } from '@/api/api';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const app = useAppStore();
 const router = useRouter();
 const showTree = ref(true);
@@ -255,12 +257,18 @@ const getTreeData = () => {
         projectId: app.projectInfo?.projectId,
       }
     },
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {
       treeData.value[0].child = data || [];
       treeConfigData.value = getTreeConfigData(JSON.parse(JSON.stringify(treeData.value)));
     }
+  }).catch(err => {
+    treeData.value[0].child = [];
+    treeConfigData.value = getTreeConfigData(JSON.parse(JSON.stringify(treeData.value)));
   });
 };
 
@@ -318,7 +326,9 @@ const getTableData = () => {
         templateName: templateName.value
       }
     },
-    {},
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {

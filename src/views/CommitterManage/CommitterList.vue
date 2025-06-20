@@ -14,7 +14,7 @@
         <Empty />
       </template>
       <el-table-column label="账号名" prop="userName" show-overflow-tooltip />
-      <el-table-column label="唯一标识" prop="useEmail" show-overflow-tooltip />
+      <el-table-column label="唯一标识" prop="userEmail" show-overflow-tooltip />
       <el-table-column label="已绑定三方平台" show-overflow-tooltip>
         <template #default="scope">
           {{ (scope.row?.userPlatform || []).join('，') }}

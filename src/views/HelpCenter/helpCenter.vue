@@ -466,7 +466,7 @@ import {
   deleteHelpCenterFile,
   queryHelpCenterFile,
   queryHelpCenterHistory,
-  queryRecycleBinCreated,
+  queryRecycleBinCreated, queryWikiDetail,
   restoreHelpCenterFile,
   sortHelpCenterFile,
   updateHelpCenterFile,
@@ -564,7 +564,7 @@ onMounted(async () => {
   await getFileTree();
   let id = route.query.id || (treeData.value[0] && treeData.value[0].id) || 0;
   formatNode(treeData.value, Number(id));
-  handleNodeClick(currentReadInfo.value);
+  await handleNodeClick(currentReadInfo.value);
   defaultExpanded.value.push(currentReadInfo.value.parentId);
   treeData.value.forEach(item => {
     defaultExpanded.value.push(item.id);
@@ -623,47 +623,39 @@ const resetPage = () => {
 // 面包屑点击
 const lineClick = async row => {
   let data;
-  switch (source.value) {
-    case 'documentation': {
-      data = treeData.value;
-      handleNodeClick(row);
-      break;
+  if (source.value === 'documentation') {
+    data = treeData.value;
+    await handleNodeClick(row);
+  } else {
+    if (['recent','recycleBin','myCreate'].includes(row?.id)) {
+      await getSearchList(row.id);
+    } else {
+      await queryWikiById(row.id, source.value);
     }
-    case 'myCreate': {
+    if (source.value === 'myCreate') {
       data = myCreateData;
-      break;
-    }
-    case 'recycleBin': {
+    } else if (source.value === 'recycleBin') {
       data = recycleBinData;
-      break;
-    }
-    case 'recent': {
-      if (row?.id === 'recent') {
-        await getSearchList('recent');
-      } else {
-        await queryWikiById(row.id);
-      }
+    } else {
       data = recentData;
-      break;
-    }
-    default: {
-      break;
     }
   }
   formatNode(data, row.id);
   getTocs();
 };
 // 查询单文件
-const queryWikiById = async id => {
-  const param = {
-    pageSize: 10,
-    pageNum: 1,
-    id,
-  };
-  const res = await queryRecycleBinCreated({ data: { ...param } });
+const queryWikiById = async (id, sourceType) => {
+  const res = await queryWikiDetail({ params: { id: id } });
   const { code, data } = res;
-  if (code === 200) {
-    recentData[0].children = data.list || [];
+  if (code === 200 && data) {
+    const result = data ? [data] : [];
+    if (sourceType === 'myCreate') {
+      myCreateData[0].children = result
+    } else if (sourceType === 'recycleBin') {
+      recycleBinData[0].children = result
+    } else {
+      recentData[0].children = result
+    }
   }
 };
 // 表格操作
@@ -912,10 +904,12 @@ async function setNumber(data) {
 }
 
 // 菜单点击
-function handleNodeClick(data) {
+async function handleNodeClick(data) {
   source.value = 'documentation';
   if (data && data.id) {
     formatNode(treeData.value, data.id);
+    // 获取fileContent
+    await getWikiDetail(data)
     // 最近访问缓存
     browseHelpCenterHistory(
       {},
@@ -926,7 +920,17 @@ function handleNodeClick(data) {
       },
     );
     getTocs();
-    router.push({ name: 'helpCenter', query: { id: data.id } });
+    await router.push({ name: 'helpCenter', query: { id: data.id } });
+  }
+}
+
+async function getWikiDetail(row) {
+  const res = await queryWikiDetail(
+    { params: { id: row.id } }
+  );
+  const { code, data } = res;
+  if (code === 200) {
+    currentReadInfo.value.fileContent = xssFilter(data?.fileContent || '')
   }
 }
 

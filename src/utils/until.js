@@ -13,6 +13,7 @@ import {
   MAJUN_PRO_URL,
   REPO_URL,
   OBS_CI,
+  CODEHUB
 } from '@/assets/js/config.json';
 
 const whiteLinks = [
@@ -26,6 +27,7 @@ const whiteLinks = [
   MAJUN_PRO_URL,
   REPO_URL,
   OBS_CI,
+  CODEHUB
 ];
 
 function sortDataHelper(data, current, length, property, value) {

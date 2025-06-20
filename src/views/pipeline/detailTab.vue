@@ -258,11 +258,12 @@ import jobDrawer from './jobDrawer.vue';
 import { getPipelineRunDetail } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { ElMessage } from 'element-plus';
+import useRouterActive from '@/hooks/routerActive.js';
 
 const app = useAppStore();
 const props = defineProps(['pipelineId', 'pipelineRunId']);
 const { pipelineId, pipelineRunId } = toRefs(props);
-
+const active = useRouterActive();
 const pipelineRunIdDetail = ref({});
 const contentLoading = ref(false);
 
@@ -278,7 +279,8 @@ const getPipelineRunDetailData = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
-      disabledLoading: true
+      disabledLoading: true,
+      enabledAuth: active.value,
     },
   )
     .then(res => {

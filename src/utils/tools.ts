@@ -81,3 +81,7 @@ export const getStatusName = status => {
 export const saveMenuLastMemory = tag => {
   localStorage.setItem('openlibing_route_last_name', tag);
 };
+
+export const savePermissionLastMemory = tag => {
+  localStorage.setItem('openlibing_permissionRoute_last_name', tag);
+};

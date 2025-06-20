@@ -144,6 +144,7 @@ export const updateAccountSecretKey: RequestFunc = (a, s) => apiClient.post(urls
 export const updateInterfacePermission: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_INTERFACE_PERMISSION, a, s);
 export const queryMachineInterfaceLog: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MACHINE_INTERFACE_LOG, a, s);
 export const getLoggingFindLogging: RequestFunc = (a, s) => apiClient.post(urls.LOGGING_FIND_LOGGING, a, s);
+export const getProjectForUser: RequestFunc = (a, s) => apiClient.post(urls.GET_PROJECTID_FOR_USER, a, s);
 export const postPipelineRun: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN, a, s);
 export const postPipelineStop: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_STOP, a, s);
 export const getPipelineRunDetail: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_RUN_DETAIL, a, s);
@@ -172,6 +173,7 @@ export const updateHelpCenterParentId: RequestFunc = (a, s) => apiClient.post(ur
 export const browseHelpCenterHistory: RequestFunc = (a, s) => apiClient.get(urls.HEFPCNETER_BROWSE_HISTORY, a, s);
 export const queryHelpCenterHistory: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_QUERY_HISTORY, a, s);
 export const queryRecycleBinCreated: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_QUERY_RECYCLEBIN_CRAETED, a, s);
+export const queryWikiDetail: RequestFunc = (a, s) => apiClient.get(urls.HEFPCNETER_QUERY_WIKI_DETAIL, a, s);
 export const deleteComplete: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_DELETE_COMPLETE, a, s);
 export const restoreHelpCenterFile: RequestFunc = (a, s) => apiClient.post(urls.HEFPCNETER_RESTORE_FILE, a, s);
 export const getPipelineWhitelistAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_WHITELIST, a, s);

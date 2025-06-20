@@ -34,19 +34,19 @@
               </div>
             </el-tag>
           </div>
-          <div class="dis-flex">
-            <el-alert :type="getMergeStatus().status" show-icon class="blank-alert ml-10" effect="dark" :closable="false">
-              <template #title>
-                <div class="blank-text">
-                  {{ getMergeStatus().text }}
-                </div>
-              </template>
-            </el-alert>
-            <div v-if="getMergeStatus().failedReason" class="ml-10">
-              不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
-            </div>
-          </div>
           <el-button class="ml-10 to-gitee" type="primary" @click="goToNotice(detail.html_url)">前往Gitee</el-button>
+        </div>
+        <div class="dis-flex mt-10">
+          <el-alert :type="getMergeStatus().status" show-icon class="blank-alert" effect="dark" :closable="false">
+            <template #title>
+              <div class="blank-text">
+                {{ getMergeStatus().text }}
+              </div>
+            </template>
+          </el-alert>
+          <div v-if="getMergeStatus().failedReason" class="ml-10">
+            不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
+          </div>
         </div>
         <div class="creator dis-flex">
           <div class="tag" :style="{'background-color': getRandomColor(detail?.user?.name)}">
@@ -340,7 +340,9 @@ import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const stateMap = {
   'open': '开启的',
   'merged': '已合并',
@@ -648,6 +650,7 @@ async function getDetail() {
         projectId: app.projectInfo?.projectId,
         number: repoInfo.value.number
       },
+      enabledAuth: active.value,
     }
   ).then(res => {
     const { code, data, msg } = res
@@ -655,10 +658,16 @@ async function getDetail() {
       detail.value = data
       checkedTags.value = data?.labels?.map(item => item.id) || []
     }
+  }).catch(err => {
+    detail.value = {}
+    checkedTags.value = []
   })
 }
 
 function queryCrossRegionInfo() {
+  if (!app?.user?.haveUniportal) {
+    return
+  }
   queryCrossInfo(
     {
       data: {
@@ -667,6 +676,12 @@ function queryCrossRegionInfo() {
         pr_id: detail.value.number,
         platform: 'gitee'
       }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      enabledAuth: active.value,
     }
   ).then(res => {
     const { code, data, msg } = res
@@ -688,8 +703,14 @@ async function updateCrossRegionInfo(type) {
         pr_id: detail.value.number,
         br_name: detail.value.base.ref,
         req_type: type,
+        title: detail.value.title,
         platform: 'gitee'
       }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
     }
   )
   ElMessage.success('同步黄区MR任务触发成功')
@@ -723,6 +744,7 @@ function queryAllComments(queryType) {
         projectId: app.projectInfo?.projectId
       },
       disabledLoading: true,
+      enabledAuth: active.value,
     }
   ).then(res => {
     const { code, data, msg } = res
@@ -737,7 +759,10 @@ function queryAllComments(queryType) {
         totalCommentList.value = totalCommentList.value.concat(commentList.value || [])
       }
     }
-  })
+  }).catch(err => {
+    commentList.value = [];
+    totalCommentList.value = [];
+  });
 }
 
 function replaceHtml(htmlString) {
@@ -830,12 +855,15 @@ async function getLabels() {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     }
   ).then(res => {
     if (res.code === 200) {
       prTagList.value = res?.data || []
     }
-  })
+  }).catch(err => {
+    prTagList.value = []
+  });
 }
 
 function getCheckedLabel(item) {

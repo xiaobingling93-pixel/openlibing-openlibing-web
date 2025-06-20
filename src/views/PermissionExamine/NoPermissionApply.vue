@@ -414,7 +414,13 @@ const confirmApply = () => {
 watch(
   () => app.projectInfo,
   () => {
-    router.go(-1);
+    let permissionLastRoute = localStorage.getItem('openlibing_permissionRoute_last_name');
+    let routeLast = permissionLastRoute
+      ? app?.tagList?.find(item => item.name === permissionLastRoute)
+      : '';
+    if (routeLast) {
+      router.push(routeLast.fullPath);
+    }
   },
 );
 

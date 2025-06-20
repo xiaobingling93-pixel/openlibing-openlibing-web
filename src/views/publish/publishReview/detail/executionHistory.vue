@@ -52,7 +52,9 @@ import {
   getPublishReviewHistoryById,
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const shortcuts = [
   {
     text: '前一周',
@@ -162,7 +164,9 @@ const getTableData = () => {
         templateId: currentReview.value.templateId
       }
     },
-    {},
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {

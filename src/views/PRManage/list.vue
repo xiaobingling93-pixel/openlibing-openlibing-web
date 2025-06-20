@@ -43,16 +43,18 @@
               </el-input>
             </el-tooltip>
           </el-form-item>
+          <el-form-item>
+            <el-dropdown placement="bottom-end" @command="authorCommand">
+              <el-button style="width: 80px">{{ formData.author ? '我创建的' : '全部' }}</el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="all">全部</el-dropdown-item>
+                  <el-dropdown-item command="mine">我创建的</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </el-form-item>
         </el-form>
-        <el-dropdown placement="bottom-end" @command="authorCommand">
-          <el-button style="width: 80px">{{ formData.author ? '我创建的' : '全部' }}</el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="all">全部</el-dropdown-item>
-              <el-dropdown-item command="mine">我创建的</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
       </div>
       <div class="refresh-btn">
         <el-button type="primary" :icon="Refresh" @click="searchPr" circle></el-button>
@@ -233,7 +235,9 @@ import {
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import multRepoDrawer from './multRepoDrawer.vue';
+import useRouterActive from '@/hooks/routerActive.js';
 
+const active = useRouterActive();
 const app = useAppStore();
 const router = useRouter();
 const route = useRoute();
@@ -364,6 +368,7 @@ function searchPr() {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      enabledAuth: active.value,
     }).then(res => {
     const { code, data, msg } = res;
     if(code === 200) {
@@ -443,6 +448,9 @@ async function queryOwners() {
         assumePr: '1',
       },
     },
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     const { code, data, msg } = res
     if(code === 200){
@@ -472,7 +480,10 @@ async function queryRepoList() {
         assumePr: '1',
         platform: platform.value,
       }
-    }
+    },
+    {
+      enabledAuth: active.value,
+    },
   ).then(res => {
     const { code, data, msg } = res
     if(code === 200) {
@@ -561,6 +572,8 @@ function toCommentInstruction() {
 .pr-manage-container {
   padding: 10px;
   .filter {
+    display: flex;
+    align-items: center;
     .select-filter {
       display: flex;
       align-items: center;
@@ -584,6 +597,7 @@ function toCommentInstruction() {
       display: flex;
       justify-content: flex-end;
       align-items: center;
+      margin-left: auto;
     }
   }
   :deep(.result-table) {

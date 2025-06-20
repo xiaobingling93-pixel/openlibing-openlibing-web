@@ -19,7 +19,6 @@ import Cookies from "js-cookie"
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-const routeName = route.name;
 const { sign, update, loginFlag } = route.query
 
 async function init() {
@@ -30,7 +29,13 @@ async function init() {
 
         if (route.path === '/' && loginFlag) {
           await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true, fullRes:true }).then(res => {
-            Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
+            if (import.meta.env.MODE === 'production') {
+              Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
+            } else {
+              Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '', {
+                domain: `.${window.location.hostname}`
+              })
+            }
             if (!res.data.data) {
               app.needEmail = true;
             }
@@ -41,7 +46,7 @@ async function init() {
           }
         }
 
-        if (routeName === 'login') {
+        if (route.name === 'login') {
           const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
           if (entryCache) {
@@ -80,7 +85,7 @@ async function init() {
           }
         } catch (e) {
           console.log(e);
-          app.initTagList()
+          await app.initTagList()
           const lastRoute = localStorage.getItem('openlibing_route_last_name')
           const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
           await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
@@ -94,7 +99,7 @@ async function init() {
           router.replace({ name });
         }
     } catch (e) {
-        if (routeName !== 'login') {
+        if (route.name !== 'login') {
           localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
         }
 
