@@ -255,6 +255,7 @@ function editInstructionDialog(row) {
     description: row.description,
     regionActionType: row.scopeType,
     regionAction: row.scope,
+    regionActionSearch: row.scope
   }
   dialogData.value = row
   dialogVisible.value = true
