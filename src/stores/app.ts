@@ -53,6 +53,9 @@ export const useAppStore = defineStore('app', () => {
     }
 
     async function deleteMenuTag(index) {
+        if (index < 0) {
+            return
+        }
         tagList.value.splice(index, 1);
         await saveTagListStorage()
     }
