@@ -215,7 +215,6 @@ const router = createRouter({
                                     component: PRDetail,
                                     meta: {
                                         title: 'PR详情-gitee',
-                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -224,7 +223,6 @@ const router = createRouter({
                                     component: GitcodePrDetail,
                                     meta: {
                                         title: 'PR详情-gitcode',
-                                        noKeepAlive: true
                                     },
                                 },
                                 {

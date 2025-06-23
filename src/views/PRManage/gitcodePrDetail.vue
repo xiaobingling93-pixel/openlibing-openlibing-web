@@ -10,7 +10,7 @@
           <span class="id">{{ detail.number }}</span>
           <strong>{{ detail.title }}</strong>
           <el-tooltip content="刷新PR信息" effect="light" trigger="hover" placement="top" :show-after="200">
-            <el-button type="primary" :icon="Refresh" class="ml-10" @click="queryData" circle></el-button>
+            <el-button type="primary" :icon="Refresh" class="ml-10" @click="queryAllData" circle></el-button>
           </el-tooltip>
         </div>
         <div class="dis-flex mt-10">
@@ -312,7 +312,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onActivated, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
@@ -375,11 +375,6 @@ const buildCheckState = {
 const app = useAppStore()
 const route = useRoute()
 const router = useRouter()
-const repoInfo = computed(() => {
-  return {
-    ...route.query
-  }
-})
 const detail = ref()
 const imgPreview = ref({ imgUrl: '', show: false })
 const auditData = computed(() => {
@@ -442,12 +437,16 @@ const projectId = computed(() => {
   return app.projectInfo?.projectId || ''
 })
 
+const repoInfo = ref({})
+
+let timer = null
+
 watch(projectId, (value, oldValue) => {
     if (value) {
       if (oldValue) {
-        router.push({ name: 'prManage', query: { platform: 'gitcode' } })
-      } else  {
-        queryData();
+        changeProject()
+      } else {
+        timerQuery()
       }
     }
   },
@@ -456,14 +455,34 @@ watch(projectId, (value, oldValue) => {
   },
 );
 
+onActivated(() => {
+  if (JSON.stringify(route.query) !== JSON.stringify(repoInfo.value)) {
+    repoInfo.value = route.query
+    timerQuery()
+  }
+})
 
-async function queryData() {
-  await queryAllData()
+function timerQuery() {
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    queryAllData();
+  })
+}
+
+function changeProject() {
+  const index = app.tagList.findIndex(item => item.name === 'gitcodePrDetail');
+  app.deleteMenuTag(index)
+  if (active.value) {
+    router.push({ name: 'prManage', query: { platform: 'gitcode' } })
+  }
 }
 
 async function queryAllData() {
-  const giteeResult = await app.checkGitcodeLogin()
-  if(!giteeResult) {
+  if (!repoInfo.value?.owner || !repoInfo.value?.repo || !repoInfo.value?.number) {
+    return
+  }
+  const gitcodeResult = await app.checkGitcodeLogin()
+  if(!gitcodeResult) {
     return
   }
   await getDetail()
@@ -597,7 +616,7 @@ async function closePr() {
       },
     }
   )
-  await queryData()
+  await queryAllData()
 }
 
 async function merge() {
@@ -625,7 +644,7 @@ async function merge() {
       })
     }
   })
-  await queryData()
+  await queryAllData()
 }
 
 async function changeTestStatus(btnText) {
