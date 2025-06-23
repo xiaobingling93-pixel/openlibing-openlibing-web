@@ -472,7 +472,9 @@ function timerQuery() {
 function changeProject() {
   const index = app.tagList.findIndex(item => item.name === 'gitcodePrDetail');
   app.deleteMenuTag(index)
-  router.push({ name: 'prManage', query: { platform: 'gitcode' } })
+  if (active.value) {
+    router.push({ name: 'prManage', query: { platform: 'gitcode' } })
+  }
 }
 
 async function queryAllData() {
