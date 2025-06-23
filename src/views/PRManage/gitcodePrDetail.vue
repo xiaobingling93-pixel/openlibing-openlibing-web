@@ -444,8 +444,8 @@ let timer = null
 watch(projectId, (value, oldValue) => {
     if (value) {
       if (oldValue) {
-        router.push({ name: 'prManage', query: { platform: 'gitcode' } })
-      } else  {
+        changeProject()
+      } else {
         timerQuery()
       }
     }
@@ -467,6 +467,15 @@ function timerQuery() {
   timer = setTimeout(() => {
     queryAllData();
   })
+}
+
+function changeProject() {
+  if (!active.value) {
+    return
+  }
+  const index = app.tagList.findIndex(item => item.fullPath === route.fullPath);
+  app.deleteMenuTag(index)
+  router.push({ name: 'prManage', query: { platform: 'gitcode' } })
 }
 
 async function queryAllData() {
