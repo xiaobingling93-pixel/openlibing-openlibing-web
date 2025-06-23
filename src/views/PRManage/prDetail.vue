@@ -467,10 +467,7 @@ function timerQuery() {
 }
 
 function changeProject() {
-  if (!active.value) {
-    return
-  }
-  const index = app.tagList.findIndex(item => item.fullPath === route.fullPath);
+  const index = app.tagList.findIndex(item => item.name === 'prDetail');
   app.deleteMenuTag(index)
   router.push({ name: 'prManage', query: { platform: 'gitee' } })
 }
