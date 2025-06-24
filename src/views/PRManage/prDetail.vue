@@ -10,7 +10,7 @@
           <span class="id">{{ detail.number }}</span>
           <strong>{{ detail.title }}</strong>
           <el-tooltip content="刷新PR信息" effect="light" trigger="hover" placement="top" :show-after="200">
-            <el-button type="primary" :icon="Refresh" class="ml-10" @click="queryData" circle></el-button>
+            <el-button type="primary" :icon="Refresh" class="ml-10" @click="queryAllData" circle></el-button>
           </el-tooltip>
         </div>
         <div class="dis-flex mt-10">
@@ -188,7 +188,7 @@
               <el-table :data="collaborationData" header-cell-class-name="center-cell" fit stripe>
                 <el-table-column label="操作" prop="type" align="center" width="200px">
                   <template #default="scope">
-                    <a @click="updateCrossRegionInfo(scope.row.type)">{{ scope.row.btnName }}</a>
+                    <el-button type="primary" @click="updateCrossRegionInfo(scope.row.type)">{{ scope.row.btnName }}</el-button>
                   </template>
                 </el-table-column>
                 <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
@@ -197,7 +197,7 @@
                       <span>消息已同步发送黄区，任务待创建</span>
                     </div>
                     <div v-if="scope.row.status === 'success'">
-                      <span>任务创建成功，请前往黄区查看</span>
+                      <span>任务创建成功</span>
                     </div>
                     <div v-if="scope.row.status === 'failure'">
                       <span>{{ `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}` }}</span>
@@ -207,7 +207,13 @@
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="最近一次同步时间" align="center" prop="startTime"></el-table-column>
+                <el-table-column label="黄区链接" align="center" show-overflow-tooltip>
+                  <template #default="scope">
+                    <el-button v-if="scope.row?.pr?.yellowUrl" type="primary" link
+                               @click="goToNotice(scope.row?.pr?.yellowUrl)">{{ scope.row.pr.yellowUrl }}</el-button>
+                  </template>
+                </el-table-column>
+                <el-table-column label="最近一次同步时间" align="center" prop="startTime" />
                 <el-table-column label="结果" align="center" width="200px">
                   <template #default="scope">
                     <span class="cross-state" :class="scope.row.status">{{ collaborationStatus[scope.row.status] }}</span>
@@ -306,7 +312,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onActivated, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
@@ -366,11 +372,6 @@ const buildCheckState = {
 const app = useAppStore()
 const route = useRoute()
 const router = useRouter()
-const repoInfo = computed(() => {
-  return {
-    ...route.query
-  }
-})
 const detail = ref()
 const imgPreview = ref({ imgUrl: '', show: false })
 const auditData = computed(() => {
@@ -433,12 +434,16 @@ const projectId = computed(() => {
   return app.projectInfo?.projectId || ''
 })
 
+const repoInfo = ref({})
+
+let timer = null
+
 watch(projectId, (value, oldValue) => {
     if (value) {
       if (oldValue) {
-        router.push({ name: 'prManage', query: { platform: 'gitee' } })
-      } else  {
-        queryData();
+        changeProject()
+      } else {
+        timerQuery()
       }
     }
   },
@@ -447,11 +452,32 @@ watch(projectId, (value, oldValue) => {
   },
 );
 
-async function queryData() {
-  await queryAllData()
+onActivated(() => {
+  if (JSON.stringify(route.query) !== JSON.stringify(repoInfo.value)) {
+    repoInfo.value = route.query
+    timerQuery()
+  }
+})
+
+function timerQuery() {
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    queryAllData();
+  })
+}
+
+async function changeProject() {
+  const index = app.tagList.findIndex(item => item.name === 'prDetail');
+  await app.deleteMenuTag(index)
+  if (active.value) {
+    router.push({ name: 'prManage', query: { platform: 'gitee' } })
+  }
 }
 
 async function queryAllData() {
+  if (!repoInfo.value?.owner || !repoInfo.value?.repo || !repoInfo.value?.number) {
+    return
+  }
   const giteeResult = await app.checkGiteeLogin()
   if(!giteeResult) {
     return
@@ -587,7 +613,7 @@ async function closePr() {
       },
     }
   )
-  await queryData()
+  await queryAllData()
 }
 
 async function merge() {
@@ -615,7 +641,7 @@ async function merge() {
       })
     }
   })
-  await queryData()
+  await queryAllData()
 }
 
 async function changeTestStatus(btnText) {
