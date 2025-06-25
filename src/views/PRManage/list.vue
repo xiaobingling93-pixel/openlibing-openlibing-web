@@ -206,8 +206,6 @@
         </template>
       </el-pagination>
     </div>
-    <multRepoDrawer v-if="showMultRepoDrawer" v-model="showMultRepoDrawer"
-                    ref="multRepoDrawerRef" :owner-list="ownerList" @close="showMultRepoDrawer = false"/>
   </div>
 </template>
 
@@ -234,7 +232,6 @@ import {
   queryRepo,
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
-import multRepoDrawer from './multRepoDrawer.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 
 const active = useRouterActive();
@@ -534,12 +531,11 @@ function resetFromData() {
   tableData.value = []
 }
 
-
-const showMultRepoDrawer = ref(false)
-
 function handleCommand(command){
   if(command === 'multRepo') {
-    showMultRepoDrawer.value = true
+    router.push({
+      name: 'multRepoDebugging',
+    })
   }
   if (command === 'commentInstruction') {
     toCommentInstruction()
