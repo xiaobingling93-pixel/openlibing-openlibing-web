@@ -64,7 +64,7 @@
             <el-dropdown-menu>
               <el-dropdown-item v-if="platform === 'gitee'" command="multRepo">多仓联调</el-dropdown-item>
               <el-dropdown-item command="commentInstruction">评论指令管理</el-dropdown-item>
-              <el-dropdown-item command="accessLabel">准入标签维护</el-dropdown-item>
+              <el-dropdown-item v-if="canHandle('pr_access_label')" command="accessLabel">准入标签维护</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
