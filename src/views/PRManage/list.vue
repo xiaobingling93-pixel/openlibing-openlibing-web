@@ -604,6 +604,7 @@ function queryAccessLabelList() {
         params: {
           owner: formData.owner,
           repo: formData.repo,
+          platform: platform.value
         }
       },
       {

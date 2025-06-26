@@ -133,12 +133,12 @@ async function queryRepoList() {
   })
 }
 
-function queryRepoLabels() {
+async function queryRepoLabels() {
   if (!repoInfo.value?.owner || !repoInfo.value?.repo) {
     return
   }
   const api = repoInfo.value.platform === 'gitee' ? getRepoAllLabel : getGitCodeRepoAllLabel
-  api(
+  await api(
       {
         params: {
           owner: repoInfo.value.owner,
@@ -176,6 +176,7 @@ function queryAccessLabelList() {
         params: {
           owner: repoInfo.value.owner,
           repo: repoInfo.value.repo,
+          platform: repoInfo.value.platform
         }
       },
       {
@@ -194,7 +195,7 @@ function queryAccessLabelList() {
 async function queryAllData() {
   await queryOwners()
   await queryRepoList()
-  queryRepoLabels()
+  await queryRepoLabels()
   queryAccessLabelList()
 }
 
@@ -202,7 +203,8 @@ function submit() {
   const param = {
     owner: repoInfo.value.owner,
     repo: repoInfo.value.repo,
-    labels: checkLabels.value
+    labels: checkLabels.value,
+    platform: repoInfo.value.platform
   }
   updateAccessLabels(
       {
