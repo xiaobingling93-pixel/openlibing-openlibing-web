@@ -57,20 +57,21 @@
           <span class="ml-10">{{ detail.created_at }}</span>
         </div>
         <div class="pr-editor">
-          <mavon-editor v-if="detail.body" ref="markdown" v-model="detail.body" language="zh" style="max-height:350px;width: 100%;" :subfield="false" defaultOpen="preview"
-                        :toolbarsFlag="false" :editable="false" :scrollStyle="false" :navigation="false"
-                        :boxShadow="false" :ishljs="true" :imageClick="imgClick" :xssOptions="{
+          <mavon-editor ref="markdown" v-model="detail.body" language="zh" style="max-height:350px;width: 100%;" :subfield="editMd"
+                        defaultOpen="preview" :toolbarsFlag="editMd" :editable="editMd" :scrollStyle="false"
+                        :navigation="false" :boxShadow="false" :ishljs="true" :imageClick="imgClick" @imgAdd="addImg" :xssOptions="{
                     whiteList: whiteListObj,
                     stripIgnoreTag: true,
                     stripIgnoreTagBody: ['script']
                   }"></mavon-editor>
-          <div v-else class="empty-body">
-            <span>暂无描述。</span>
-          </div>
         </div>
         <div class="operate-button" v-if="detail.state === 'open'">
-          <el-button type="info" class="ml-10" @click="closePr">关闭</el-button>
+          <div class="mr-auto">
+            <el-button v-if="getEditBody" :type="editMd ? 'warning' : 'primary'" @click="editBody">{{ editMd ? '保存' : '编辑' }}</el-button>
+            <el-button v-if="getEditBody && editMd" class="mr-auto" @click="editMd = false">取消编辑</el-button>
+          </div>
           <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success'" type="success" class="ml-10" @click="merge">合并代码</el-button>
+          <el-button type="info" class="ml-10" @click="closePr">关闭</el-button>
         </div>
         <div class="audit-access">
           <detail-table>
@@ -338,9 +339,9 @@ import {
   queryPrDetail,
   updateCrossRegion,
   updatePr, updatePrLabel,
-  updatePrTestStatus,
+  updatePrTestStatus, uploadCommentImage,
 } from '@/api/api';
-import { goToNotice, whiteListObj, xssFilter } from '@/utils/until.js';
+import {goToNotice, imgAdd, whiteListObj, xssFilter} from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
@@ -373,6 +374,7 @@ const app = useAppStore()
 const route = useRoute()
 const router = useRouter()
 const detail = ref()
+const markdown = ref()
 const imgPreview = ref({ imgUrl: '', show: false })
 const auditData = computed(() => {
   const result = []
@@ -421,6 +423,7 @@ const commentPage = reactive({
 const filterTagKey = ref('')
 const checkedTags = ref([])
 const prTagList = ref([])
+const editMd = ref(false)
 
 const filterTagList = computed(() => {
   return prTagList.value.filter(item => item.name.includes(filterTagKey.value))
@@ -434,16 +437,18 @@ const projectId = computed(() => {
   return app.projectInfo?.projectId || ''
 })
 
-const repoInfo = ref({})
+const getEditBody = computed(() => {
+  return detail.value?.user?.name === giteeLogin.value || detail.value?.base?.basePermission === 'admin'
+})
 
-let timer = null
+const repoInfo = ref({})
 
 watch(projectId, (value, oldValue) => {
     if (value) {
       if (oldValue) {
         changeProject()
       } else {
-        timerQuery()
+        queryAllData()
       }
     }
   },
@@ -455,16 +460,9 @@ watch(projectId, (value, oldValue) => {
 onActivated(() => {
   if (JSON.stringify(route.query) !== JSON.stringify(repoInfo.value)) {
     repoInfo.value = route.query
-    timerQuery()
+    queryAllData()
   }
 })
-
-function timerQuery() {
-  clearTimeout(timer)
-  timer = setTimeout(() => {
-    queryAllData();
-  })
-}
 
 async function changeProject() {
   const index = app.tagList.findIndex(item => item.name === 'prDetail');
@@ -475,7 +473,7 @@ async function changeProject() {
 }
 
 async function queryAllData() {
-  if (!repoInfo.value?.owner || !repoInfo.value?.repo || !repoInfo.value?.number) {
+  if (!repoInfo.value?.owner || !repoInfo.value?.repo || !repoInfo.value?.number || !projectId.value ) {
     return
   }
   const giteeResult = await app.checkGiteeLogin()
@@ -486,6 +484,10 @@ async function queryAllData() {
   await getLabels()
   queryCrossRegionInfo();
   queryAllComments('refresh')
+}
+
+function addImg(pos, $file) {
+  imgAdd(pos, $file, uploadCommentImage, markdown)
 }
 
 function imgClick(img) {
@@ -616,6 +618,27 @@ async function closePr() {
   await queryAllData()
 }
 
+async function editBody() {
+  editMd.value = !editMd.value
+  if (!editMd.value) {
+    await updatePr(
+        {
+          data: {
+            owner: repoInfo.value.owner,
+            repo: repoInfo.value.repo,
+            body: detail.value.body,
+          }
+        },
+        {
+          restfulParams: {
+            projectId: app.projectInfo?.projectId,
+            number: detail.value.number
+          },
+        }
+    )
+  }
+}
+
 async function merge() {
   await mergePr(
     {
@@ -664,6 +687,7 @@ async function changeTestStatus(btnText) {
 }
 
 async function getDetail() {
+  detail.value = ''
   await queryPrDetail(
     {
       data: {
@@ -677,11 +701,13 @@ async function getDetail() {
         number: repoInfo.value.number
       },
       enabledAuth: active.value,
+      canCancel: true,
     }
   ).then(res => {
     const { code, data, msg } = res
     if(code === 200) {
       detail.value = data
+      detail.value.body = xssFilter(data?.body || '暂无描述')
       checkedTags.value = data?.labels?.map(item => item.id) || []
     }
   }).catch(err => {
@@ -708,12 +734,15 @@ function queryCrossRegionInfo() {
         projectId: app.projectInfo?.projectId,
       },
       enabledAuth: active.value,
+      canCancel: true,
+      disabledLoading: true
     }
   ).then(res => {
     const { code, data, msg } = res
     if(code === 200) {
       collaborationData.value[0] = {
-        ...collaborationData.value[0],
+        type: 'compile',
+        btnName: '同步黄区MR',
         ...data
       }
     }
@@ -882,6 +911,8 @@ async function getLabels() {
         projectId: app.projectInfo?.projectId,
       },
       enabledAuth: active.value,
+      canCancel: true,
+      disabledLoading: true
     }
   ).then(res => {
     if (res.code === 200) {
@@ -927,6 +958,9 @@ function updateLabels() {
 }
 .mt-10 {
   margin-top: 10px;
+}
+.mr-auto {
+  margin-right: auto;
 }
 .error-text {
   color: #f14333;
@@ -1024,7 +1058,8 @@ function updateLabels() {
     margin-top: 10px;
     display: flex;
     align-items: center;
-    flex-direction: row-reverse;
+    flex-direction: row;
+    justify-content: flex-end;
   }
   .audit-access {
     margin-top: 10px;
