@@ -133,12 +133,12 @@ async function queryRepoList() {
   })
 }
 
-async function queryRepoLabels() {
+function queryRepoLabels() {
   if (!repoInfo.value?.owner || !repoInfo.value?.repo) {
     return
   }
   const api = repoInfo.value.platform === 'gitee' ? getRepoAllLabel : getGitCodeRepoAllLabel
-  await api(
+  api(
       {
         params: {
           owner: repoInfo.value.owner,
@@ -195,7 +195,7 @@ function queryAccessLabelList() {
 async function queryAllData() {
   await queryOwners()
   await queryRepoList()
-  await queryRepoLabels()
+  queryRepoLabels()
   queryAccessLabelList()
 }
 
