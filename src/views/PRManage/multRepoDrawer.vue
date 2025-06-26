@@ -43,13 +43,8 @@
                         :rules="itemRules"
                         class="repo-content-column"
                       >
-                        <el-autocomplete
-                          v-model="item.repo"
-                          placeholder="请选择仓库"
-                          :fetch-suggestions="
-                            (queryString, cb) => queryRepoList(queryString, cb, item)
-                          "
-                        />
+                        <el-autocomplete v-model="item.repo" placeholder="请选择仓库"
+                                         :fetch-suggestions="(queryString, cb) => queryRepoList(queryString, cb, item)"/>
                       </el-form-item>
                       <el-form-item
                         :prop="'executionParams.' + index + '.prId'"
@@ -59,16 +54,10 @@
                         <el-input v-model="item.prId" />
                       </el-form-item>
                       <el-icon
-                        style="
-                          color: #409eff;
-                          font-size: 18px;
-                          margin: 0 5px 5px 0;
-                          cursor: pointer;
-                        "
+                        style="color: #409eff; font-size: 18px; margin: 0 5px 5px 0; cursor: pointer"
                         ><CirclePlus @click="addIp(index)"
                       /></el-icon>
-                      <el-icon
-                        style="color: #f78686; font-size: 18px; margin: 0 0 5px 0; cursor: pointer"
+                      <el-icon style="color: #f78686; font-size: 18px; margin: 0 0 5px 0; cursor: pointer"
                         ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
                       /></el-icon>
                     </div>
@@ -113,10 +102,10 @@ const ruleForm = ref({
 });
 const props = defineProps({
   ownerList: {
-    type: Array,
-  },
-});
-const { ownerList } = toRefs(props);
+    type: Array
+  }
+})
+const { ownerList } = toRefs(props)
 const emits = defineEmits(['close']);
 
 const itemRules = [
@@ -133,7 +122,7 @@ const projectId = computed(() => {
 
 async function queryRepoList(queryString, cb, item) {
   if (!item.owner) {
-    cb([]);
+    cb([])
   }
   const res = await queryRepo({
     data: {
@@ -144,24 +133,23 @@ async function queryRepoList(queryString, cb, item) {
       assumePr: '1',
       platformOwner: item.owner,
     },
-  });
+  })
   if (res.code === 200) {
-    const result =
-      res?.data?.list?.map(item => {
-        return {
-          value: item.repoName,
-          ...item,
-        };
-      }) || [];
+    const result = res?.data?.list?.map(item => {
+      return {
+        value: item.repoName,
+        ...item,
+      }
+    }) || []
     cb(result);
   } else {
-    cb([]);
+    cb([])
   }
 }
 
 function changeOwner(item) {
-  item.repo = '';
-  item.prId = '';
+  item.repo = ''
+  item.prId = ''
 }
 
 const addIp = index => {
@@ -189,20 +177,13 @@ const confirmClick = async () => {
           pr_id: item.prId,
         };
       });
-      multiRepoBuildAxios(
-        {
-          data: variables,
-        },
-        {
-          restfulParams: {
-            projectId: app.projectInfo?.projectId,
-          },
-        },
-      ).then(res => {
+      multiRepoBuildAxios({
+        data: variables,
+      }).then(res => {
         const { code, data, msg } = res;
         if (code === 200) {
           ElMessage.success('执行成功');
-          closeDrawer(true);
+          closeDrawer();
         }
       });
     }
@@ -213,8 +194,8 @@ const cancelClick = () => {
   closeDrawer();
 };
 
-const closeDrawer = status => {
-  emits('close', status);
+const closeDrawer = () => {
+  emits('close')
 };
 
 onMounted(async () => {});
