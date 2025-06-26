@@ -16,6 +16,7 @@ import {
   CODEHUB,
   MINDIE_ALL_MR_SMOKE
 } from '@/assets/js/config.json';
+import * as imageConversion from "image-conversion";
 
 const whiteLinks = [
   CVE_NVD_BASE_URL,
@@ -346,4 +347,39 @@ export function initSpecSkip(container) {
   }
   container.removeEventListener('click', goLink)
   container.addEventListener('click', goLink)
+}
+
+// md图片上传公共方法
+// 图片上传
+export async function imgAdd(pos, $file, api, container) {
+  const fileSize = $file.size
+  if (fileSize > 1024 * 1024 * 16) {
+    ElMessage.warning('仅支持上传16M以内的图片')
+    return
+  }
+  // 第一步.将图片上传到服务器.
+  imageConversion.compressAccurately($file, 500).then((file) => {
+    file = new File([file], $file.name, {
+      type: file.type,
+      lastModified: Date.now()
+    })
+    let formats = new FormData()
+    formats.append('imageFile', file)
+    // 上传图片
+    api({ data: formats, headers: { 'Content-Type': 'mutipart/form-data' } }).then(res => {
+      let url = ''
+      const { data, msg, code } = res
+      if (code === 200) {
+        url = data
+      } else {
+        ElMessage({
+          message: msg,
+          type: 'error'
+        })
+      }
+      container.value.$img2Url(
+          pos, url
+      )
+    })
+  })
 }

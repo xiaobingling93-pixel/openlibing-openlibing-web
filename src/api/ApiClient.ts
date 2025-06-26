@@ -56,11 +56,11 @@ export default class ApiClient {
           canCancel,
           fullRes,
           restfulParams,
-          enabledErrorMsg = true,
           disableToken,
           disabledLoading,
           enabledAuth = true,
         } = setting;
+        let { enabledErrorMsg = true } = setting
         const requestConfig: any = { ...axiosConfig };
         const app = useAppStore();
 
@@ -72,6 +72,7 @@ export default class ApiClient {
         this.loadControl();
 
         if (canCancel) {
+          enabledErrorMsg = false
           sourceTokenMap[path]?.cancel();
 
           sourceTokenMap[path] = axios.CancelToken.source();

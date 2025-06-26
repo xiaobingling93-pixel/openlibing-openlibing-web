@@ -286,4 +286,6 @@ export const deleteInstruction: RequestFunc = (a, s) => apiClient.post(urls.DELE
 export const queryProductByProject: RequestFunc = (a, s) => apiClient.get(urls.QUERY_PRODUCT_BY_PROJECT, a, s);
 export const updateUserMenuTags: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_USER_MENU_TAGS, a, s);
 export const getUserMenuTags: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_MENU_TAGS, a, s);
+export const queryAccessLabels: RequestFunc = (a, s) => apiClient.post(urls.QUERY_ACCESS_LABELS, a, s);
+export const updateAccessLabels: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ACCESS_LABELS, a, s);
 
