@@ -165,7 +165,19 @@ import Empty from '@/components/Empty.vue';
 import { getFeedBackById, getFeedBackForHandler,updateFeedBackProgress } from '@/api/api';
 import { handleContent } from '@/utils/until'
 import { ElMessage } from 'element-plus'
-const serviceList = ref([{ name: "项目管理" }, { name: "版本级检查" }, { name: "门禁检查" }, { name: "规则集" }, { name: "检测中心" }, { name: "代码仓管理" }, { name: "流水线" }, { name: "合法合规" }])
+const serviceList = ref([
+    { name: "项目管理" },
+    { name: "版本级检查" },
+    { name: "门禁检查" },
+    { name: "规则集" },
+    { name: "防投毒规则集" },
+    { name: "检测中心" },
+    { name: "代码仓管理" },
+    { name: "Committer管理" },
+    { name: "PR管理" },
+    { name: "流水线" },
+    { name: "合法合规" },
+])
 const feedbackTypeList = ref([{ name: "新需求", value: "新需求" }, { name: "问题修复", value: "问题修复" }, { name: "优化建议", value: "优化建议" }])
 const dialogVisible = ref(false)
 const progressFormRef = ref(null)
