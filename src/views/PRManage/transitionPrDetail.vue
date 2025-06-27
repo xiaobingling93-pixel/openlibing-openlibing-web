@@ -25,6 +25,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { addProjectSelectMemory, getProjectForUser } from '@/api/api';
 import { useAppStore } from '@/stores/app';
+import {ElMessageBox} from "element-plus";
 
 const visible = ref(false)
 const route = useRoute()
@@ -61,6 +62,7 @@ function getUserProject() {
 
 function redirectPr(data) {
   if (!data?.projectId) {
+    noticeToRepo()
     return
   }
   app.setProjectInfo(data);
@@ -78,6 +80,18 @@ function redirectPr(data) {
   }
   router.push({ path: name, query: { ...query } })
 
+}
+
+function noticeToRepo() {
+  ElMessageBox.close();
+  ElMessageBox.alert('当前代码仓未维护在项目代码仓内，是否前往代码仓管理进行维护', '通知', {
+    confirmButtonText: '确认',
+    callback: action => {
+      if (action === 'confirm') {
+        router.push({ name: 'repos' });
+      }
+    }
+  });
 }
 
 onMounted(() => {

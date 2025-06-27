@@ -3,7 +3,7 @@
     <mavon-editor ref="commentMd" language="zh" style="width: 100%;" :toolbarsFlag="editable"
                   v-model="commentData.body" :editable="editable" :defaultOpen="editable ? 'edit': 'preview'"
                   :subfield="false" :boxShadow="false" toolbarsBackground="#fbfbfb"
-                  :toolbars="toolbars" font-size="16px" @imgAdd="imgAdd" :ishljs="true" :html="true"
+                  :toolbars="toolbars" font-size="16px" @imgAdd="addImg" :ishljs="true" :html="true"
                   :imageClick="imgClick"
                   :xssOptions="{
                     whiteList: whiteListObj,
@@ -17,7 +17,7 @@
     <div v-else-if="type === 'add'" class="operate-btn">
       <el-button type="primary" @click="addComment">评论</el-button>
       <el-popover ref="instructionPopover" effect="light" width="250"
-                  trigger="click" @show="queryInstruction">
+                  trigger="hover" :show-after="200" @show="queryInstruction">
         <template #default>
           <div v-if="instructionList.length > 0">
             <el-input v-model="instructionName" placeholder="请输入指令名称或代码"
@@ -49,7 +49,7 @@ import { computed, onMounted, ref, toRefs } from 'vue';
 import { useRouter } from 'vue-router';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
-import { initSpecSkip, whiteListObj } from '@/utils/until.js';
+import {imgAdd, initSpecSkip, whiteListObj} from '@/utils/until.js';
 import ImagePreview from '@/components/ImagePreview.vue';
 import * as imageConversion from 'image-conversion';
 import { ElMessage } from 'element-plus';
@@ -107,37 +107,8 @@ const imgPreview = ref({ imgUrl: '', show: false })
 const commentBody = ref()
 
 // 图片上传
-async function imgAdd(pos, $file) {
-  const fileSize = $file.size
-  if (fileSize > 1024 * 1024 * 16) {
-    ElMessage.warning('仅支持上传16M以内的图片')
-    return
-  }
-  // 第一步.将图片上传到服务器.
-  imageConversion.compressAccurately($file, 500).then((file) => {
-    file = new File([file], $file.name, {
-      type: file.type,
-      lastModified: Date.now()
-    })
-    let formdata = new FormData()
-    formdata.append('imageFile', file)
-    // 上传图片
-    uploadCommentImage({ data: formdata, headers: { 'Content-Type': 'mutipart/form-data' } }).then(res => {
-      let url = ''
-      const { data, msg, code } = res
-      if (code === 200) {
-        url = data
-      } else {
-        ElMessage({
-          message: msg,
-          type: 'error'
-        })
-      }
-      commentMd.value.$img2Url(
-        pos, url
-      )
-    })
-  })
+function addImg(pos, $file) {
+  imgAdd(pos, $file, uploadCommentImage, commentMd)
 }
 
 function imgClick(img) {
@@ -155,6 +126,7 @@ function saveComment() {
 function addComment() {
   if(!commentData.value.body) {
     ElMessage.warning('评论内容不可为空')
+    return
   }
   const emitData = { ...commentData.value }
   emits('addComment', emitData)
@@ -181,7 +153,10 @@ function queryInstruction() {
         repoName: repoName.value,
         projectId: projectId.value,
       }
-    }
+    },
+      {
+        disabledLoading: true
+      }
   ).then(res => {
     if (res.code === 200) {
       instructionList.value = res?.data?.list || []
