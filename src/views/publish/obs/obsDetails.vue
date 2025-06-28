@@ -127,22 +127,27 @@ const tableColumn = ref([
   {
     label: '名称',
     prop: 'fileName',
+    width: '350px',
   },
   {
     label: '存储类别',
     prop: 'objectStorageClass',
+    width: '100px',
   },
   {
     label: '大小',
     prop: 'contentLength',
+    width: '100px',
   },
   {
     label: '最后修改时间',
     prop: 'lastModified',
+    width: '100px',
   },
   {
     label: '操作',
     prop: 'operation',
+    width: '80px',
   },
 ]);
 const pathArray = ref([]);
