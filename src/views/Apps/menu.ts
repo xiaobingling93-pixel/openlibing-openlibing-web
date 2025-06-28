@@ -118,6 +118,11 @@ export const menuList = [
         imgUrl: publishReview,
         auth: 'platform_release_base'
       },
+      {
+        label: 'OBS制品仓',
+        name: 'obsArtifactRepository',
+        imgUrl: continuouslyBuilding,
+      },
     ]
   },
   {

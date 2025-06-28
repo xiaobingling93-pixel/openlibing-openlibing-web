@@ -56,6 +56,8 @@ const PublishReviewHistory = () => import('@/views/publish/publishReview/detail/
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
 const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
+const ObsArtifactRepository = () => import('@/views/publish/obs/obsArtifactRepository.vue');
+const ObsDetails = () => import('@/views/publish/obs/obsDetails.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -313,6 +315,23 @@ const router = createRouter({
                                     meta: {
                                         title: '发布评审',
                                         auth: 'platform_release_base'
+                                    },
+                                },
+                                {
+                                    path: 'obsArtifactRepository',
+                                    name: 'obsArtifactRepository',
+                                    component: ObsArtifactRepository,
+                                    meta: {
+                                        title: 'OBS制品仓',
+                                    },
+                                },
+                                {
+                                    path: 'obsDetails',
+                                    name: 'obsDetails',
+                                    component: ObsDetails,
+                                    meta: {
+                                        title: '桶对象',
+                                        noKeepAlive: true
                                     },
                                 },
                                 {

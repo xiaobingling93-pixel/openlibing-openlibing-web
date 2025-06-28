@@ -1,4 +1,6 @@
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+dayjs.extend(utc);
 
 /**
     解析restful接口参数
@@ -31,6 +33,21 @@ export const convertSecondsToHMS = (start_Time, end_Time) => {
   } else {
     return '';
   }
+};
+
+// 格式化UTC时间
+export const formatUtcDate = (
+  dateString: string,
+  format = 'YYYY-MM-DD HH:mm:ss',
+  useUTC = false,
+) => {
+  if (!dateString) return '';
+
+  const date = useUTC
+    ? dayjs.utc(dateString) // 强制使用 UTC 时间
+    : dayjs.utc(dateString).local(); // 转换为本地时区
+
+  return date.format(format);
 };
 
 export const getClassName = status => {

@@ -1,0 +1,335 @@
+<template>
+  <div class="bucket-object-container">
+    <div class="top back-icon pointer" @click="returnBucketList">
+      <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
+    </div>
+    <div class="top">
+      <el-tooltip effect="light" content="返回上一级" placement="top">
+        <el-button
+          style="margin-right: 10px"
+          @click="goToParentLevel"
+          :disabled="pathArray.length === 0"
+        >
+          <img src="@/assets/images/feedback/revocationBill.png" style="height: 14px" alt="" />
+        </el-button>
+      </el-tooltip>
+      <el-input
+        v-model="searchValue"
+        style="width: 300px"
+        clearable
+        placeholder="输入对象名前缀进行搜索"
+        :prefix-icon="Search"
+        @change="handleSearch"
+      />
+    </div>
+    <el-table
+      :data="tableData"
+      stripe
+      :header-cell-style="{
+        background: '#eff3f8',
+        height: '48px',
+      }"
+      :row-style="{
+        height: '48px',
+        borderColor: '#DFE1E6',
+      }"
+      max-height="calc(100vh - 250px)"
+      show-overflow-tooltip
+      style="width: 100%"
+    >
+      <template #empty>
+        <Empty />
+      </template>
+      <el-table-column
+        v-for="columnItem in tableColumn"
+        :column-key="columnItem.prop"
+        :label="columnItem.label"
+        :prop="columnItem.prop"
+        :min-width="columnItem.width"
+      >
+        <template #default="{ row }">
+          <div v-if="columnItem.prop === 'fileName'">
+            <div class="object-name">
+              <img v-if="row.type === 'folder'" src="@/assets/obs/img_folder.svg" alt="" />
+              <img v-else-if="['log'].includes(row.type)" src="@/assets/obs/img_log.svg" alt="" />
+              <img v-else-if="['html'].includes(row.type)" src="@/assets/obs/img_html.svg" alt="" />
+              <img v-else-if="['csv'].includes(row.type)" src="@/assets/obs/img_form.svg" alt="" />
+              <img
+                v-else-if="['jar', 'css'].includes(row.type)"
+                src="@/assets/obs/img_program.svg"
+                alt=""
+              />
+              <img
+                v-else-if="['gz', 'rar', '7z'].includes(row.type)"
+                src="@/assets/obs/img_zip.svg"
+                alt=""
+              />
+              <img
+                v-else-if="['png', 'jpg', 'jpeg'].includes(row.type)"
+                src="@/assets/obs/img_img.svg"
+                alt=""
+              />
+              <img v-else src="@/assets/obs/img_other.svg" alt="" />
+              <el-button v-if="row.type === 'folder'" type="text" @click="showSubList(row)">{{
+                row.fileName
+              }}</el-button>
+              <span v-else>{{ row.fileName }}</span>
+            </div>
+          </div>
+          <div v-if="columnItem.prop === 'operation' && row.type !== 'folder'">
+            <el-button type="text" @click="downloadObject(row)">下载</el-button>
+          </div>
+        </template>
+      </el-table-column>
+    </el-table>
+    <div class="cl-pagination">
+      <el-pagination
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+        :current-page="pagination.pageNum"
+        :page-sizes="pagination.pageSizes"
+        :page-size="pagination.pageSize"
+        :total="pagination.total"
+        background
+        layout="total, sizes , prev, pager, next , jumper"
+      >
+      </el-pagination>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted, watch, nextTick, reactive, computed } from 'vue';
+import { queryBucketFileInfoAxios, obsInfoDownloadFileAxios } from '@/api/api';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import Empty from '@/majun/src/components/Empty.vue';
+import { Back, Search } from '@element-plus/icons-vue';
+import { useAppStore } from '@/stores/app';
+import { useRoute, useRouter } from 'vue-router';
+import useRouterActive from '@/hooks/routerActive.js';
+import { exportFile } from '@/utils/until.js';
+import { formatUtcDate } from '@/utils/tools.ts';
+
+const router = useRouter();
+const route = useRoute();
+const app = useAppStore();
+const active = useRouterActive();
+const bucketName = computed(() => route.query.bucketName);
+const tableData = ref([]);
+const searchValue = ref('');
+const pagination = ref({
+  pageNum: 1,
+  pageSize: 10,
+  pageSizes: [10, 20, 50, 100],
+  total: 0,
+});
+const tableColumn = ref([
+  {
+    label: '名称',
+    prop: 'fileName',
+  },
+  {
+    label: '存储类别',
+    prop: 'objectStorageClass',
+  },
+  {
+    label: '大小',
+    prop: 'contentLength',
+  },
+  {
+    label: '最后修改时间',
+    prop: 'lastModified',
+  },
+  {
+    label: '操作',
+    prop: 'operation',
+  },
+]);
+const pathArray = ref([]);
+
+// 获取后缀名
+const getFileExtension = filename => {
+  if (!filename || typeof filename !== 'string') {
+    return '';
+  }
+
+  const lastDotIndex = filename.lastIndexOf('.');
+
+  if (lastDotIndex === -1 || lastDotIndex === 0) {
+    return '';
+  }
+
+  return filename.substring(lastDotIndex + 1);
+};
+
+// 获取文件名
+const getLastPathComponent = (path, level = -1) => {
+  if (!path || typeof path !== 'string') return '';
+
+  const normalizedPath = path.replace(/\\/g, '/').replace(/\/+$/, '');
+  if (!normalizedPath) return '';
+
+  const components = normalizedPath.split('/');
+
+  // 处理负数索引（从后往前）
+  const index = level < 0 ? components.length + level : level;
+
+  // 检查索引有效性
+  if (index < 0 || index >= components.length) {
+    return '';
+  }
+
+  return components[index];
+};
+
+// 计算文件大小
+const formatBytes = (bytes, decimals = 2) => {
+  if (bytes === 0) return '0 Bytes';
+
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(decimals)) + ' ' + sizes[i];
+};
+
+const getBucketFileData = () => {
+  tableData.value = [];
+
+  queryBucketFileInfoAxios({
+    data: {
+      pageSize: pagination.value.pageSize,
+      pageNum: pagination.value.pageNum,
+      projectId: app.projectInfo.projectId,
+      bucketName: bucketName.value,
+      filePath: pathArray.value[pathArray.value.length - 1],
+      prevMarker: searchValue.value,
+    },
+  }).then(res => {
+    if (res.code === 200) {
+      pagination.value.total = res.data.total;
+      let { pageData } = res.data;
+      tableData.value = pageData.map(item => {
+        if (typeof item === 'string') {
+          return {
+            type: 'folder',
+            fileName: getLastPathComponent(item),
+            objectStorageClass: '-',
+            contentLength: '-',
+            lastModified: '-',
+            path: item,
+          };
+        } else {
+          return {
+            type: getFileExtension(item.objectKey),
+            fileName: getLastPathComponent(item.objectKey),
+            objectStorageClass: item?.metadata?.objectStorageClass === 'STANDARD' ? '标准存储' : '',
+            contentLength: formatBytes(item?.metadata?.contentLength),
+            lastModified: item?.metadata?.lastModified
+              ? formatUtcDate(item?.metadata?.lastModified)
+              : '',
+            objectKey: item.objectKey,
+          };
+        }
+      });
+    }
+  });
+};
+
+const handleSizeChange = val => {
+  pagination.value.pageNum = 1;
+  pagination.value.pageSize = val;
+  getBucketFileData();
+};
+
+const handleCurrentChange = val => {
+  pagination.value.pageNum = val;
+  getBucketFileData();
+};
+
+const handleSearch = () => {
+  pagination.value.pageNum = 1;
+  getBucketFileData();
+};
+
+const showSubList = row => {
+  pagination.value.pageNum = 1;
+  pathArray.value.push(row.path);
+  getBucketFileData();
+};
+
+const goToParentLevel = () => {
+  pagination.value.pageNum = 1;
+  pathArray.value.pop();
+  getBucketFileData();
+};
+
+const downloadObject = row => {
+  obsInfoDownloadFileAxios({
+    params: {
+      objectKey: row.objectKey,
+      bucketName: bucketName.value,
+      projectId: app.projectInfo.projectId,
+    },
+    responseType: 'blob',
+  }).then(res => {
+    exportFile(res, row.fileName);
+  });
+};
+
+const returnBucketList = () => {
+  router.push({ name: 'obsArtifactRepository' });
+};
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      handleSearch();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+</script>
+
+<style lang="less" scoped>
+.bucket-object-container {
+  padding: 20px;
+  background-color: #ffffff;
+  height: 100%;
+
+  .top {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .back-icon {
+    font-size: 18px;
+    font-weight: 700;
+    width: 100px;
+  }
+
+  .object-name {
+    display: flex;
+    align-items: center;
+
+    img {
+      margin-right: 5px;
+    }
+  }
+}
+
+.cl-pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.pointer {
+  cursor: pointer;
+}
+</style>
