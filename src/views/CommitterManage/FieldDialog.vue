@@ -25,7 +25,7 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
-        <el-tooltip v-if="fieldRowData?.fieldId" :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
+        <el-tooltip v-if="fieldRowData?.fieldId && validateRepoChange()" :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
           <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
         </el-tooltip>
         <el-button @click="closeDialog(false)">关闭</el-button>
@@ -142,6 +142,14 @@ function getFieldLabel(item) {
     result = `${item.repoName}（${item.fieldName}）`
   }
   return result
+}
+
+function validateRepoChange() {
+  const oldFieldList = fieldRowData.value?.repos?.map(item => item.repoId) || []
+  if (oldFieldList.length !== formData.value.repoIdList.length ) {
+    return true
+  }
+  return !oldFieldList.every(item => formData.value.repoIdList.includes(item))
 }
 
 async function saveAndIssued() {
