@@ -26,7 +26,7 @@
       </el-table-column>
       <el-table-column label="代码库类型" prop="platform" show-overflow-tooltip />
       <el-table-column label="描述" prop="description" show-overflow-tooltip />
-      <el-table-column label="操作" show-overflow-tooltip width="120">
+      <el-table-column label="操作" show-overflow-tooltip width="180">
         <template v-if="editPermission" #default="scope">
           <el-tooltip :hide-after="0" effect="dark" content="编辑责任田" placement="top">
             <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑责任田' }"
@@ -37,6 +37,16 @@
               <img src="@/assets/images/home/userManagement.png" style="width: 14px"  alt=""/>
             </el-button>
           </el-tooltip>
+          <template v-if="scope.row.platform === 'gitee'">
+            <el-tooltip :hide-after="0" effect="dark" content="同步committer至代码仓" placement="top">
+              <el-button link v-uem-record="{ operationModule: '同步committer' }"
+                         :icon="DocumentCopy" @click="issuedCommitter(scope.row)" />
+            </el-tooltip>
+            <el-tooltip :hide-after="0" effect="dark" content="同步记录" placement="top">
+              <el-button link v-uem-record="{ operationModule: '同步记录' }"
+                         :icon="Document" @click="showIssuedHistory(scope.row)" />
+            </el-tooltip>
+          </template>
           <el-tooltip :hide-after="0" effect="dark" content="删除责任田" placement="top">
             <el-button v-uem-record="{ operationModule: '删除责任田' }" style="padding: 2px; margin-left: 10px;"
                        @click="deleteCurrentField(scope.row)" :icon="Delete" link />
@@ -58,10 +68,12 @@
     </div>
     <field-dialog v-if="fieldDialogVisible" :visible="fieldDialogVisible"
                   :department-data="departmentData" :field-row-data="fieldDialogData"
-                  @close="closeFieldDialog"></field-dialog>
+                  @close="closeFieldDialog" @issued="issuedCommitter" />
     <field-committer-dialog v-if="fieldCommitterDialog" :visible="fieldCommitterDialog"
                             :department-data="departmentData" :field-row-data="fieldDialogData"
-                            @close="closeFieldCommitterDialog"/>
+                            @close="closeFieldCommitterDialog" @issued="issuedCommitter"/>
+    <issued-history-dialog v-if="issuedVisible" :visible="issuedVisible"
+                           :filed-row-data="issuedRowData" @close="issuedVisible = false" />
   </div>
 </template>
 
@@ -69,11 +81,12 @@
 
 import { reactive, ref, toRefs, watch } from 'vue';
 import Empty from '@/components/Empty.vue';
-import { Delete, Edit } from '@element-plus/icons-vue';
-import { deleteField, queryField } from '@/api/api';
+import { Delete, Document, DocumentCopy, Edit } from '@element-plus/icons-vue';
+import { deleteField, queryField, scheduleGiteeFiled } from '@/api/api';
 import FieldDialog from '@/views/CommitterManage/FieldDialog.vue';
 import FieldCommitterDialog from '@/views/CommitterManage/FieldCommitterDialog.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import IssuedHistoryDialog from '@/views/CommitterManage/issuedHistoryDialog.vue';
 
 const props = defineProps({
   departmentData: {
@@ -192,6 +205,32 @@ function getRepoString(row) {
 function associateCommitter(row) {
   fieldDialogData.value = row
   fieldCommitterDialog.value = true
+}
+
+const issuedVisible = ref(false)
+const issuedRowData = ref({})
+
+function issuedCommitter(row) {
+  scheduleGiteeFiled(
+    {
+      data: {
+        cmcId: props.departmentData.cmcId,
+        fieldIdList: [row.fieldId]
+      }
+    },
+    {
+      disabledLoading: true
+    }
+  )
+  ElMessage.success(`责任田${row.fieldName}触发下发成功，稍后可在责任田信息内查看下发结果`)
+}
+
+function showIssuedHistory(row) {
+  issuedRowData.value = {
+    ...row,
+    cmcId: departmentData.value.cmcId
+  }
+  issuedVisible.value = true
 }
 
 function closeFieldCommitterDialog(refresh) {

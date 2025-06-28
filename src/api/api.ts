@@ -284,4 +284,6 @@ export const deleteInstruction: RequestFunc = (a, s) => apiClient.post(urls.DELE
 export const queryProductByProject: RequestFunc = (a, s) => apiClient.get(urls.QUERY_PRODUCT_BY_PROJECT, a, s);
 export const updateUserMenuTags: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_USER_MENU_TAGS, a, s);
 export const getUserMenuTags: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_MENU_TAGS, a, s);
+export const scheduleGiteeFiled: RequestFunc = (a, s) => apiClient.post(urls.SCHEDULE_GITEE_FILED, a, s);
+export const queryScheduleGiteeHistory: RequestFunc = (a, s) => apiClient.post(urls.QUERY_SCHEDULE_GITEE_HISTORY, a, s);
 
