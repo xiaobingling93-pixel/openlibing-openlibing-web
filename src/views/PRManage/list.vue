@@ -64,6 +64,7 @@
             <el-dropdown-menu>
               <el-dropdown-item v-if="platform === 'gitee'" command="multRepo">多仓联调</el-dropdown-item>
               <el-dropdown-item command="commentInstruction">评论指令管理</el-dropdown-item>
+              <el-dropdown-item v-if="canHandle('pr_access_label')" command="accessLabel">准入标签维护</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -189,6 +190,24 @@
             </template>
           </el-table-column>
         </el-table-column>
+        <el-table-column label="准入标签" prop="state" width="150px" align="center">
+          <template #default="scope">
+            <el-tooltip placement="left" effect="light" trigger="hover"
+                        :show-after="200" :disabled="getAccessLabelStatus(scope.row).stateText === '未维护准入标签'">
+              <template #content>
+                <div style="max-width: 300px">
+                  <div v-if="getAccessLabelStatus(scope.row).hasLabels.length > 0" style="color: #43d03c">
+                    已有标签：{{ getAccessLabelStatus(scope.row).hasLabels.join('，') }}
+                  </div>
+                  <div v-if="getAccessLabelStatus(scope.row).noLabels.length > 0" style="color: #f14333" class="mt-20">
+                    未具备标签：{{ getAccessLabelStatus(scope.row).noLabels.join('，') }}
+                  </div>
+                </div>
+              </template>
+              <span :style="{ color: getAccessLabelStatus(scope.row).color }">{{ getAccessLabelStatus(scope.row).stateText }}</span>
+            </el-tooltip>
+          </template>
+        </el-table-column>
         <el-table-column label="状态" prop="state" width="150px" align="center">
           <template #default="scope">
             <span class="state-text" :class="scope.row.state">{{ stateMap[scope.row.state] }}</span>
@@ -206,6 +225,8 @@
         </template>
       </el-pagination>
     </div>
+    <access-label-drawer v-if="showAccessLabel" :show-access-label="showAccessLabel" :repo-info="accessLabelRepo"
+                         @close="closeAccessLabel" />
     <multRepoDrawer v-if="showMultRepoDrawer" v-model="showMultRepoDrawer"
                     ref="multRepoDrawerRef" :owner-list="ownerList" @close="showMultRepoDrawer = false"/>
   </div>
@@ -227,6 +248,7 @@ import {
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
 import {
+  queryAccessLabels,
   queryGitCodePr, queryGitCodePrDetail,
   queryGiteePr,
   queryPlatformOwner,
@@ -236,6 +258,7 @@ import {
 import { goToNotice } from '@/utils/until.js';
 import multRepoDrawer from './multRepoDrawer.vue';
 import useRouterActive from '@/hooks/routerActive.js';
+import AccessLabelDrawer from "@/views/PRManage/accessLabelDrawer.vue";
 
 const active = useRouterActive();
 const app = useAppStore();
@@ -432,11 +455,14 @@ function changeRepo() {
   changeState()
 }
 
-function changeState() {
+function changeState(value) {
   formData.search = ''
   pageInfo.page = 1
   pageInfo.per_page = 10
   searchPr()
+  if (!value) {
+    queryAccessLabelList()
+  }
 }
 
 async function queryOwners() {
@@ -521,6 +547,7 @@ async function queryAllData() {
   await queryOwners()
   await queryRepoList()
   searchPr()
+  queryAccessLabelList()
 }
 
 function resetFromData() {
@@ -544,12 +571,86 @@ function handleCommand(command){
   if (command === 'commentInstruction') {
     toCommentInstruction()
   }
+  if (command === 'accessLabel') {
+    showAccessLabelDrawer()
+  }
 }
 
 function toCommentInstruction() {
   router.push({
     name: 'commentInstruction'
   })
+}
+
+const showAccessLabel = ref(false)
+const accessLabelRepo = ref()
+const accessLabels = ref([])
+
+function showAccessLabelDrawer() {
+  accessLabelRepo.value = {
+    platform: platform.value,
+    owner: formData.owner,
+    repo: formData.repo
+  }
+  showAccessLabel.value = true
+}
+
+function queryAccessLabelList() {
+  if (!formData.owner || !formData.repo) {
+    return
+  }
+  queryAccessLabels(
+      {
+        params: {
+          owner: formData.owner,
+          repo: formData.repo,
+          platform: platform.value
+        }
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+        }
+      }
+  ).then(res => {
+    const { code, data, msg } = res
+    if (code === 200) {
+      accessLabels.value = data || []
+    }
+  })
+}
+
+function closeAccessLabel(hasUpdate) {
+  if (hasUpdate) {
+    queryAccessLabelList()
+  }
+  showAccessLabel.value = false
+}
+
+function getAccessLabelStatus(row) {
+  const result = {
+    hasLabels: [],
+    noLabels: [],
+    stateText: '满足',
+    color: '#43d03c'
+  }
+  const pullLabels = row.labels.map(item => item.id)
+  accessLabels.value.forEach(label => {
+    if (pullLabels.includes(label.id)){
+      result.hasLabels.push(label.name)
+    } else {
+      result.noLabels.push(label.name)
+    }
+  })
+  if (result.noLabels.length !== 0 || result.hasLabels.length === 0) {
+    result.stateText = '不满足'
+    result.color = '#f14333'
+  }
+  if (accessLabels.value.length === 0) {
+    result.stateText = '未维护准入标签'
+    result.color = '#dc935c'
+  }
+  return result
 }
 
 </script>

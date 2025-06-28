@@ -217,6 +217,8 @@ export const ADD_INSTRUCTION = CICD + '/project/pr/shortcut/add';
 export const EDIT_INSTRUCTION = CICD + '/project/pr/shortcut/edit';
 export const DELETE_INSTRUCTION = CICD + '/project/pr/shortcut/delete';
 export const QUERY_PRODUCT_BY_PROJECT = CICD + '/project/pr/shortcut/product-name';
+export const QUERY_ACCESS_LABELS = CICD + '/project/{projectId}/pr/accessLabels/select';
+export const UPDATE_ACCESS_LABELS = CICD + '/project/{projectId}/pr/accessLabels/add';
 
 export const PRIVACY_COOKIE_CONSENT = FRAME_WORK + '/privacy/cookie/consent';
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
