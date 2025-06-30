@@ -15,5 +15,6 @@
   "REPO_URL": "https://repo",
   "OBS_CI": "https://mindie.obs.cn-north-4.myhuaweicloud.com/",
   "CODEHUB": "https://codehub-dg-y.huawei.com",
-  "HWAWEICLOUD": "https://console.huaweicloud.com"
+  "HWAWEICLOUD": "https://console.huaweicloud.com",
+  "MINDIE_ALL_MR_SMOKE": "https://clouddragon.huawei.com/pipeline/project/g368e82fed8674fb383c81a9e2fb489a1/services/01f43d20088b42bd80cdadc6d24cb3cd/pipeline/details/f79821a4935e45f387058b077fb77c7e"
 }

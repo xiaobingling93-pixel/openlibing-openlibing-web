@@ -231,6 +231,8 @@ export const getGitCodeRepoAllLabel: RequestFunc = (a, s) => apiClient.get(urls.
 export const updateGitCodePrLabel: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_GITCODE_PR_LABEL, a, s);
 
 export const multiRepoBuildAxios: RequestFunc = (a, s) => apiClient.post(urls.MULTI_REPO_BUILD, a, s);
+export const multiRepoInfoAxios: RequestFunc = (a, s) => apiClient.post(urls.MULTI_REPO_INFO, a, s);
+export const multiRepoParamAxios: RequestFunc = (a, s) => apiClient.get(urls.MULTI_REPO_PARAM, a, s);
 export const getPublishReviewTreeData: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_TREE_DATA, a, s);
 export const getPublishReviewTableData: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_TABLE_DATA, a, s);
 export const getPublishReviewHistoryById: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_HISTORY_BY_ID, a, s);
@@ -288,4 +290,6 @@ export const queryBucketFileInfoAxios: RequestFunc = (a, s) => apiClient.post(ur
 export const obsInfoDownloadFileAxios: RequestFunc = (a, s) => apiClient.get(urls.OBSINFO_DOWNLOAD_FILE, a, s);
 export const updateUserMenuTags: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_USER_MENU_TAGS, a, s);
 export const getUserMenuTags: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_MENU_TAGS, a, s);
+export const queryAccessLabels: RequestFunc = (a, s) => apiClient.post(urls.QUERY_ACCESS_LABELS, a, s);
+export const updateAccessLabels: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ACCESS_LABELS, a, s);
 

@@ -55,6 +55,7 @@ const PublishSetting = () => import('@/views/publish/publishSetting/index.vue');
 const PublishReviewHistory = () => import('@/views/publish/publishReview/detail/executionHistory.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
+const MultRepoDebugging = () => import('@/views/PRManage/multRepoDebugging.vue');
 const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
 const ObsArtifactRepository = () => import('@/views/publish/obs/obsArtifactRepository.vue');
 const ObsDetails = () => import('@/views/publish/obs/obsDetails.vue');
@@ -242,6 +243,14 @@ const router = createRouter({
                                     component: CommentInstruction,
                                     meta: {
                                         title: '评论指令管理',
+                                    },
+                                },
+                                {
+                                    path: 'multRepoDebugging',
+                                    name: 'multRepoDebugging',
+                                    component: MultRepoDebugging,
+                                    meta: {
+                                        title: '多仓联调',
                                     },
                                 },
                                 {

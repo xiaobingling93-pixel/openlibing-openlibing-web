@@ -72,12 +72,27 @@ function setTagsList() {
   );
 }
 
+function init() {
+  const style = document.createElement('style');
+
+  style.id = 'style-element-reset';
+  style.textContent = `
+    .el-loading-spinner { display: none; }
+  `;
+
+  document.head.appendChild(style);
+}
+
+init();
+
 onMounted(() => {
   window.addEventListener('message', readMsg);
 });
 
 onUnmounted(() => {
   window.removeEventListener('message', readMsg);
+
+  document.getElementById('style-element-reset')?.remove();
 });
 
 watch(() => app.appTokenInfo.initToken, () => {
