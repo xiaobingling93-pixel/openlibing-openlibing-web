@@ -155,16 +155,6 @@
                     <span>{{ scope.row.taskStatus === 'success' ? '成功' : '失败' }}</span>
                   </template>
                 </el-table-column>
-                <el-table-column label="未解决问题数" prop="issueCount" align="center">
-                  <template #default="scope">
-                    <span>{{ (scope.row.issueCount || scope.row.issueCount === 0) ? scope.row.issueCount : '--' }}</span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="问题总数" prop="total" align="center">
-                  <template #default="scope">
-                    <span>{{ (scope.row.total || scope.row.total === 0) ? scope.row.total : '--' }}</span>
-                  </template>
-                </el-table-column>
                 <el-table-column label="检查结果" align="center">
                   <template #default="scope">
                     <div class="dis-flex" style="justify-content: center;cursor: pointer" @click="goToNotice(scope.row.url)">

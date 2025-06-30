@@ -13,7 +13,8 @@ import {
   MAJUN_PRO_URL,
   REPO_URL,
   OBS_CI,
-  CODEHUB
+  CODEHUB,
+  MINDIE_ALL_MR_SMOKE
 } from '@/assets/js/config.json';
 import * as imageConversion from "image-conversion";
 
@@ -28,7 +29,8 @@ const whiteLinks = [
   MAJUN_PRO_URL,
   REPO_URL,
   OBS_CI,
-  CODEHUB
+  CODEHUB,
+  MINDIE_ALL_MR_SMOKE
 ];
 
 function sortDataHelper(data, current, length, property, value) {
