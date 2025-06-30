@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="图标切图" transform="translate(-289.000000, -120.000000)">
+            <g id="-mockplus-" transform="translate(289.000000, 120.000000)">
+                <g id="彩色/文件2/html" transform="translate(1.000000, 1.000000)">
+                    <path d="M1,0 L11,0 L11,0 L14,3 L14,13 C14,13.5522847 13.5522847,14 13,14 L1,14 C0.44771525,14 -4.87476137e-16,13.5522847 0,13 L0,1 C-6.76353751e-17,0.44771525 0.44771525,-4.5365845e-16 1,0 Z" id="矩形备份" fill="#1476FF"></path>
+                    <path d="M11,0 L13,0 C13.5522847,-1.01453063e-16 14,0.44771525 14,1 L14,3 L14,3 L11,0 Z" id="矩形备份-94" fill="#99C9FF" transform="translate(12.500000, 1.500000) rotate(-180.000000) translate(-12.500000, -1.500000) "></path>
+                    <rect id="矩形" stroke="#FFFFFF" stroke-width="0.2" fill="#FFFFFF" transform="translate(7.000000, 7.500000) rotate(-75.000000) translate(-7.000000, -7.500000) " x="4" y="7" width="6" height="1"></rect>
+                    <path d="M11.4142136,9 L10.4142136,9 L10.4132136,7 L8.41421356,7 L8.41421356,6 L11.4142136,6 L11.4142136,9 Z" id="形状结合" stroke="#FFFFFF" stroke-width="0.2" fill="#FFFFFF" transform="translate(9.914214, 7.500000) rotate(-315.000000) translate(-9.914214, -7.500000) "></path>
+                    <path d="M5.41421356,9 L4.41421356,9 L4.41321356,7 L2.41421356,7 L2.41421356,6 L5.41421356,6 L5.41421356,9 Z" id="形状结合备份" stroke="#FFFFFF" stroke-width="0.2" fill="#FFFFFF" transform="translate(3.914214, 7.500000) rotate(-135.000000) translate(-3.914214, -7.500000) "></path>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
