@@ -4,11 +4,27 @@
       <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
     </div>
     <div class="top">
+      <el-breadcrumb separator="/">
+        <el-breadcrumb-item
+          v-for="(item, index) in pathArray"
+          :key="index"
+          @click="jumpToLevel(index)"
+          ><div
+            :title="index === 0 ? '对象' : getLastPathComponent(item)"
+            class="path-item"
+            :class="{ 'active-item': index === pathArray.length - 1 }"
+          >
+            {{ index === 0 ? '对象' : getLastPathComponent(item) }}
+          </div></el-breadcrumb-item
+        >
+      </el-breadcrumb>
+    </div>
+    <div class="top">
       <el-tooltip effect="light" content="返回上一级" placement="top">
         <el-button
           style="margin-right: 10px"
           @click="goToParentLevel"
-          :disabled="pathArray.length === 0"
+          :disabled="pathArray.length === 1"
         >
           <img src="@/assets/images/feedback/revocationBill.png" style="height: 14px" alt="" />
         </el-button>
@@ -33,7 +49,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 250px)"
+      max-height="calc(100vh - 270px)"
       show-overflow-tooltip
       style="width: 100%"
     >
@@ -150,7 +166,13 @@ const tableColumn = ref([
     width: '80px',
   },
 ]);
-const pathArray = ref([]);
+const storageClassEnum = {
+  STANDARD: '标准存储',
+  WARM: '低频访问存储',
+  COLD: '归档存储',
+  DEEP_ARCHIVE: '深度归档存储',
+};
+const pathArray = ref(['']);
 
 // 获取后缀名
 const getFileExtension = filename => {
@@ -228,7 +250,7 @@ const getBucketFileData = () => {
           return {
             type: getFileExtension(item.objectKey),
             fileName: getLastPathComponent(item.objectKey),
-            objectStorageClass: item?.metadata?.objectStorageClass === 'STANDARD' ? '标准存储' : '',
+            objectStorageClass: storageClassEnum?.[item?.metadata?.objectStorageClass] || '-',
             contentLength: formatBytes(item?.metadata?.contentLength),
             lastModified: item?.metadata?.lastModified
               ? formatUtcDate(item?.metadata?.lastModified)
@@ -269,6 +291,12 @@ const goToParentLevel = () => {
   getBucketFileData();
 };
 
+const jumpToLevel = pathIndex => {
+  pagination.value.pageNum = 1;
+  pathArray.value = pathArray.value.slice(0, pathIndex + 1);
+  getBucketFileData();
+};
+
 const downloadObject = row => {
   obsInfoDownloadFileAxios({
     params: {
@@ -286,11 +314,16 @@ const returnBucketList = () => {
   router.push({ name: 'obsArtifactRepository' });
 };
 
+let flag = false; // 只显示当前项目的桶对象
+
 watch(
   () => app.projectInfo,
   () => {
-    if (app.projectInfo?.projectId) {
+    if (app.projectInfo?.projectId && !flag) {
+      flag = true;
       handleSearch();
+    } else if (app.projectInfo?.projectId && flag) {
+      returnBucketList(); // 切换项目，返回桶列表
     }
   },
   {
@@ -325,6 +358,21 @@ watch(
     img {
       margin-right: 5px;
     }
+  }
+
+  .path-item {
+    cursor: pointer;
+    max-width: 160px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    text-decoration: none;
+    color: #191919;
+  }
+
+  .active-item {
+    font-weight: 600;
   }
 }
 
