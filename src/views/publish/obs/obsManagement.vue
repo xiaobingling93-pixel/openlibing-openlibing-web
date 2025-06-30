@@ -130,7 +130,7 @@ const changeStatus = (status, row) => {
       status: status,
       id: row.id,
     },
-  }).then(res => {
+  }).finally(() => {
     getBucketWhiteData();
   });
 };
