@@ -130,6 +130,8 @@ const serviceList = ref([
   { name: "PR管理" },
   { name: "流水线" },
   { name: "合法合规" },
+  { name: "发布评审"},
+  { name: "OBS制品仓"},
 ])
 const evaluateForm = ref({
   serviceModule: '',
