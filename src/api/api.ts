@@ -288,4 +288,6 @@ export const updateUserMenuTags: RequestFunc = (a, s) => apiClient.post(urls.UPD
 export const getUserMenuTags: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_MENU_TAGS, a, s);
 export const queryAccessLabels: RequestFunc = (a, s) => apiClient.post(urls.QUERY_ACCESS_LABELS, a, s);
 export const updateAccessLabels: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ACCESS_LABELS, a, s);
+export const scheduleGiteeFiled: RequestFunc = (a, s) => apiClient.post(urls.SCHEDULE_GITEE_FILED, a, s);
+export const queryScheduleGiteeHistory: RequestFunc = (a, s) => apiClient.post(urls.QUERY_SCHEDULE_GITEE_HISTORY, a, s);
 

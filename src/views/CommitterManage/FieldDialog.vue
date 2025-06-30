@@ -24,7 +24,10 @@
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="confirm">确定</el-button>
+        <el-button type="primary" @click="confirm">保存</el-button>
+        <el-tooltip v-if="fieldRowData?.fieldId && validateRepoChange()" :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
+          <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
+        </el-tooltip>
         <el-button @click="closeDialog(false)">关闭</el-button>
       </div>
     </template>
@@ -35,7 +38,7 @@
 import { computed, onMounted, ref, toRefs } from 'vue';
 import { addField, queryCmcAllRepo, updateField } from '@/api/api';
 import { ElMessage } from 'element-plus';
-const emits = defineEmits(['close']);
+const emits = defineEmits(['close', 'issued']);
 const props = defineProps({
   visible: {
     type: Boolean,
@@ -56,6 +59,7 @@ const formData = ref({
   repoIdList: [],
   description: ''
 })
+
 const rules = ref( {
   fieldName: [{ required: true, message: '请输入责任田名称', trigger: 'blur' }],
   repoIdList: [
@@ -64,9 +68,11 @@ const rules = ref( {
   ],
   platform: [{ required: true, message: '请选择责任田代码库类型', trigger: 'blur' }],
 });
+
 const dialogTitle = computed(() => {
   return fieldRowData?.value?.fieldId ? '修改责任田' : '新建责任田'
 })
+
 const repoList = ref([])
 const form = ref()
 
@@ -101,24 +107,29 @@ function queryRepoList(value) {
 
 async function confirm() {
   await form.value.validate()
-  const api = fieldRowData?.value?.fieldId ? updateField : addField
+  const result = await saveChange()
+  if (!result) {
+    return
+  }
   const message = fieldRowData?.value?.fieldId ? '更新责任田信息成功' : '新增责任田成功'
+  ElMessage.success(message)
+  closeDialog(true)
+}
+
+async function saveChange() {
+  const api = fieldRowData?.value?.fieldId ? updateField : addField
   const param = {
     ...formData.value,
     cmcId: departmentData.value.cmcId,
     departmentId: departmentData.value.departmentId,
     level: departmentData.value.level
   }
-  api(
+  const res = await api(
     {
       data: { ...param }
     }
-  ).then(res => {
-    if (res?.code === 200) {
-      ElMessage.success(message)
-      closeDialog(true)
-    }
-  })
+  )
+  return res.code === 200
 }
 
 function closeDialog(refresh) {
@@ -131,6 +142,24 @@ function getFieldLabel(item) {
     result = `${item.repoName}（${item.fieldName}）`
   }
   return result
+}
+
+function validateRepoChange() {
+  const oldFieldList = fieldRowData.value?.repos?.map(item => item.repoId) || []
+  if (oldFieldList.length !== formData.value.repoIdList.length ) {
+    return true
+  }
+  return !oldFieldList.every(item => formData.value.repoIdList.includes(item))
+}
+
+async function saveAndIssued() {
+  await form.value.validate()
+  const result = await saveChange()
+  if (!result) {
+    return
+  }
+  emits('issued', fieldRowData.value)
+  closeDialog(true)
 }
 
 onMounted(() => {
