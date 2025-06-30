@@ -160,6 +160,8 @@ const serviceList = [
   { name: "PR管理" },
   { name: "流水线" },
   { name: "合法合规" },
+  { name: "发布评审"},
+  { name: "OBS制品仓"},
 ];
 const statusList = [
   { label: '待分配', value: '0' },

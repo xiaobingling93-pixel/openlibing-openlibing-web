@@ -90,6 +90,8 @@ const serviceList = ref([
     { name: "PR管理" },
     { name: "流水线" },
     { name: "合法合规" },
+    { name: "发布评审"},
+    { name: "OBS制品仓"},
 ])
 const feedbackTypeList = ref([{ name: "新需求", value: "新需求" }, { name: "问题修复", value: "问题修复" }, { name: "优化建议", value: "优化建议" }])
 const contactReg = ref(/^([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|1[3-9]\d{9})$/)
