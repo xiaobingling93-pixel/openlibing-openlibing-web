@@ -14,5 +14,6 @@
   "MAJUN_PRO_URL": "https://majun.osinfra.cn/",
   "REPO_URL": "https://repo",
   "OBS_CI": "https://mindie.obs.cn-north-4.myhuaweicloud.com/",
-  "CODEHUB": "https://codehub-dg-y.huawei.com"
+  "CODEHUB": "https://codehub-dg-y.huawei.com",
+  "HWAWEICLOUD": "https://console.huaweicloud.com"
 }

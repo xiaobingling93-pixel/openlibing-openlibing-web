@@ -12,7 +12,9 @@
           ></el-input>
         </el-form-item>
       </el-form>
-      <el-button v-if="canHandle('bucket_white')" type="primary" @click="handleShowBucketManage">白名单管理</el-button>
+      <el-button v-if="canHandle('bucket_white')" type="primary" @click="handleShowBucketManage"
+        >白名单管理</el-button
+      >
     </div>
     <el-table
       :data="bucketTableData"
@@ -73,6 +75,7 @@ import { useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
 import obsManagement from './obsManagement.vue';
+import { formatBytes } from '@/utils/tools.ts';
 
 const router = useRouter();
 const app = useAppStore();
@@ -85,14 +88,28 @@ const bucketTableColumn = ref([
     prop: 'bucketName',
   },
   {
-    label: '桶策略',
-    prop: 'policy',
+    label: '存储类别',
+    prop: 'storageClass',
+  },
+  {
+    label: '存储用量',
+    prop: 'storageSize',
+  },
+  {
+    label: '对象数量',
+    prop: 'objectNum',
   },
   {
     label: '创建时间',
     prop: 'createdTime',
   },
 ]);
+const storageClassEnum = {
+  STANDARD: '标准存储',
+  WARM: '低频访问存储',
+  COLD: '归档存储',
+  DEEP_ARCHIVE: '深度归档存储',
+};
 
 const formInline = ref({
   bucketName: '',
@@ -139,7 +156,13 @@ const getBucketTableData = () => {
   ).then(res => {
     if (res.code === 200) {
       pagination.value.total = res.data?.count || 0;
-      bucketTableData.value = res.data?.data || [];
+      bucketTableData.value = res.data?.data.map(item => {
+        return {
+          ...item,
+          storageClass: storageClassEnum[item.storageClass] || '-',
+          storageSize: formatBytes(item.storageSize) || '-',
+        };
+      });
     }
   });
 };

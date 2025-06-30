@@ -112,6 +112,15 @@
       </el-pagination>
     </div>
   </div>
+  <el-dialog v-model="dialogVisible" title="提示" width="500">
+    <span>当前文件为非公开文件，是否跳转至华为云进行下载？</span>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button type="primary" @click="confirmJump"> 确定 </el-button>
+        <el-button @click="cancelJump">取消</el-button>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
@@ -123,8 +132,8 @@ import { Back, Search } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { useRoute, useRouter } from 'vue-router';
 import useRouterActive from '@/hooks/routerActive.js';
-import { exportFile } from '@/utils/until.js';
-import { formatUtcDate } from '@/utils/tools.ts';
+import { formatUtcDate, formatBytes } from '@/utils/tools.ts';
+import { goToNotice, safeOpen } from '@/utils/until.js';
 
 const router = useRouter();
 const route = useRoute();
@@ -209,17 +218,6 @@ const getLastPathComponent = (path, level = -1) => {
   return components[index];
 };
 
-// 计算文件大小
-const formatBytes = (bytes, decimals = 2) => {
-  if (bytes === 0) return '0 Bytes';
-
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(decimals)) + ' ' + sizes[i];
-};
-
 const getBucketFileData = () => {
   tableData.value = [];
 
@@ -297,6 +295,18 @@ const jumpToLevel = pathIndex => {
   getBucketFileData();
 };
 
+const dialogVisible = ref(false);
+const jumpUrl = ref('');
+
+const confirmJump = () => {
+  dialogVisible.value = false;
+  goToNotice(jumpUrl.value);
+};
+
+const cancelJump = () => {
+  dialogVisible.value = false;
+};
+
 const downloadObject = row => {
   obsInfoDownloadFileAxios({
     params: {
@@ -304,9 +314,13 @@ const downloadObject = row => {
       bucketName: bucketName.value,
       projectId: app.projectInfo.projectId,
     },
-    responseType: 'blob',
   }).then(res => {
-    exportFile(res, row.fileName);
+    if (res?.data?.isPublicRead) {
+      safeOpen(res?.data?.downloadUrl);
+    } else {
+      dialogVisible.value = true;
+      jumpUrl.value = res?.data?.downloadUrl;
+    }
   });
 };
 
@@ -380,6 +394,12 @@ watch(
   display: flex;
   justify-content: flex-end;
   margin-top: 20px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .pointer {

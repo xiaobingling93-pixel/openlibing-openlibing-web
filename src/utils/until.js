@@ -1,7 +1,7 @@
 import xss, { parseAttr } from 'xss';
 import router from '../router';
 import { ElMessage } from 'element-plus';
-import defaultImgMd from '@/assets/images/common/defaultImgMd.png'
+import defaultImgMd from '@/assets/images/common/defaultImgMd.png';
 import {
   CVE_NVD_BASE_URL,
   GITEE_BASE_URL,
@@ -13,7 +13,8 @@ import {
   MAJUN_PRO_URL,
   REPO_URL,
   OBS_CI,
-  CODEHUB
+  CODEHUB,
+  HWAWEICLOUD,
 } from '@/assets/js/config.json';
 
 const whiteLinks = [
@@ -27,7 +28,8 @@ const whiteLinks = [
   MAJUN_PRO_URL,
   REPO_URL,
   OBS_CI,
-  CODEHUB
+  CODEHUB,
+  HWAWEICLOUD,
 ];
 
 function sortDataHelper(data, current, length, property, value) {
@@ -281,12 +283,15 @@ const xssObj = new xss.FilterXSS({
           src = value;
         }
       });
-      if (src.startsWith('https://') && !(src.startsWith('https://openlibing') || src.startsWith(window.location.origin + '/'))) {
-        src = defaultImgMd
+      if (
+        src.startsWith('https://') &&
+        !(src.startsWith('https://openlibing') || src.startsWith(window.location.origin + '/'))
+      ) {
+        src = defaultImgMd;
       }
-      return `<img src="${src}" alt="" />`
+      return `<img src="${src}" alt="" />`;
     }
-    return undefined
+    return undefined;
   },
 });
 
@@ -332,16 +337,16 @@ export function exportFile(file, fileName) {
 // 页面跳转特殊监听，针对md内的链接跳转
 export function initSpecSkip(container) {
   if (!container) {
-    return
+    return;
   }
-  const goLink = (event) => {
-    const link = event.target.closest('a')
+  const goLink = event => {
+    const link = event.target.closest('a');
     if (link && container.contains(link)) {
-      event.preventDefault()
-      const href = link.href
-      goToNotice(href)
+      event.preventDefault();
+      const href = link.href;
+      goToNotice(href);
     }
-  }
-  container.removeEventListener('click', goLink)
-  container.addEventListener('click', goLink)
+  };
+  container.removeEventListener('click', goLink);
+  container.addEventListener('click', goLink);
 }
