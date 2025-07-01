@@ -284,8 +284,14 @@ export const addInstruction: RequestFunc = (a, s) => apiClient.post(urls.ADD_INS
 export const editInstruction: RequestFunc = (a, s) => apiClient.post(urls.EDIT_INSTRUCTION, a, s);
 export const deleteInstruction: RequestFunc = (a, s) => apiClient.post(urls.DELETE_INSTRUCTION, a, s);
 export const queryProductByProject: RequestFunc = (a, s) => apiClient.get(urls.QUERY_PRODUCT_BY_PROJECT, a, s);
+export const obsInfoQueryBucketAxios: RequestFunc = (a, s) => apiClient.post(urls.OBSINFO_QUERY_BUCKET, a, s);
+export const obsInfoEditAxios: RequestFunc = (a, s) => apiClient.post(urls.OBSINFO_EDIT, a, s);
+export const queryBucketFileInfoAxios: RequestFunc = (a, s) => apiClient.post(urls.QUERY_BUCKET_FILE_INFO, a, s);
+export const obsInfoDownloadFileAxios: RequestFunc = (a, s) => apiClient.get(urls.OBSINFO_DOWNLOAD_FILE, a, s);
 export const updateUserMenuTags: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_USER_MENU_TAGS, a, s);
 export const getUserMenuTags: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_MENU_TAGS, a, s);
 export const queryAccessLabels: RequestFunc = (a, s) => apiClient.post(urls.QUERY_ACCESS_LABELS, a, s);
 export const updateAccessLabels: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ACCESS_LABELS, a, s);
+export const scheduleGiteeFiled: RequestFunc = (a, s) => apiClient.post(urls.SCHEDULE_GITEE_FILED, a, s);
+export const queryScheduleGiteeHistory: RequestFunc = (a, s) => apiClient.post(urls.QUERY_SCHEDULE_GITEE_HISTORY, a, s);
 

@@ -219,6 +219,10 @@ export const ADD_INSTRUCTION = CICD + '/project/pr/shortcut/add';
 export const EDIT_INSTRUCTION = CICD + '/project/pr/shortcut/edit';
 export const DELETE_INSTRUCTION = CICD + '/project/pr/shortcut/delete';
 export const QUERY_PRODUCT_BY_PROJECT = CICD + '/project/pr/shortcut/product-name';
+export const OBSINFO_QUERY_BUCKET = PLATFORM_RELEASE + '/obsInfo/queryBuket';
+export const OBSINFO_EDIT = PLATFORM_RELEASE + '/obsInfo/edit';
+export const QUERY_BUCKET_FILE_INFO = PLATFORM_RELEASE + '/obsInfo/queryBuketFileInfo';
+export const OBSINFO_DOWNLOAD_FILE = PLATFORM_RELEASE + '/obsInfo/downloadFile';
 export const QUERY_ACCESS_LABELS = CICD + '/project/{projectId}/pr/accessLabels/select';
 export const UPDATE_ACCESS_LABELS = CICD + '/project/{projectId}/pr/accessLabels/add';
 
@@ -306,3 +310,5 @@ export const QUERY_CMC_ALL_REPO = FRAME_WORK + '/select/query-repo-by-cmc';
 export const QUERY_FIELD_COMMITTER = FRAME_WORK + '/select/query-field-by-committer';
 export const UPDATE_USER_MENU_TAGS = FRAME_WORK + '/user/save/tags';
 export const GET_USER_MENU_TAGS = FRAME_WORK + '/user/get/tags';
+export const SCHEDULE_GITEE_FILED = FRAME_WORK + '/field/schedule-gitee-committer';
+export const QUERY_SCHEDULE_GITEE_HISTORY = FRAME_WORK + '/field/query-schedule-gitee';

@@ -3,7 +3,7 @@
              width="600" @close="closeDialog(false)">
     <div class="dialog-form">
       <ContactInformation v-if="!committerData?.committerId" :user-form="userForm" @getFormInfor="getFormInline"/>
-      <el-form ref="form" :model="formData" class="mt-10" label-width="auto" :rules="rules">
+      <el-form ref="form" :model="formData" class="mt-10" label-width="120" :rules="rules">
         <el-form-item label="账号名" prop="userName">
           <el-input v-model="formData.userName" disabled></el-input>
         </el-form-item>
@@ -40,7 +40,10 @@
     </div>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="confirm">确定</el-button>
+        <el-button type="primary" @click="confirm">保存</el-button>
+        <el-tooltip :show-after="300" :content="getIssueStatus().message" trigger="hover">
+          <el-button :disabled="!getIssueStatus().status" type="primary" @click="saveAndIssued">保存并下发</el-button>
+        </el-tooltip>
         <el-button @click="closeDialog(false)">关闭</el-button>
       </div>
     </template>
@@ -54,7 +57,7 @@ import ContactInformation from '@/components/ContactInformation.vue';
 import {
   addCommitter,
   queryCommitterInfo,
-  queryFieldCommitter,
+  queryFieldCommitter, scheduleGiteeFiled,
   updateCommitter,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
@@ -107,6 +110,7 @@ const selectField = computed(() => {
   return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.field_id))
 })
 const userPlatform = ref([])
+const selfAccount = ref(false)
 
 function getFormInline(value) {
   userForm.value = value;
@@ -128,11 +132,22 @@ async function getUsersAll() {
     formData.value.userId = data.userId
     formData.value.userPlatform = (data?.userPlatform || []).join(',')
     userPlatform.value = data?.userPlatform || []
+    selfAccount.value = data.flag
   }
 }
 
 async function confirm() {
   await form.value.validate()
+  const message = committerData.value?.committerId ? '修改Committer信息成功' : '新增Committer成功'
+  const result = await savaChange()
+  if (!result) {
+    return
+  }
+  ElMessage.success(message)
+  closeDialog(true)
+}
+
+async function savaChange() {
   const noPlatformField = validateFieldPlatForm()
   if (noPlatformField?.length > 0) {
     const platForm = noPlatformField[0].platform
@@ -149,16 +164,10 @@ async function confirm() {
     userPlatform: userPlatform.value
   }
   const api = committerData.value?.committerId ? updateCommitter : addCommitter
-  const message = committerData.value?.committerId ? '修改Committer信息成功' : '新增Committer成功'
-  api({
+  const res = await api({
     data: { ...param }
-  }).then(res => {
-    const { code, data, msg } = res
-    if (code === 200) {
-      ElMessage.success(message)
-      closeDialog(true)
-    }
   })
+  return res.code === 200
 }
 
 function closeDialog(refresh) {
@@ -184,6 +193,59 @@ function queryFieldList(value) {
 
 function validateFieldPlatForm() {
   return selectField.value?.filter(field => !userPlatform.value.includes(field.platform))
+}
+
+function getIssueStatus() {
+  const result = {
+    status: true,
+    message: '保存数据变动并同步至代码仓'
+  }
+  if (!userPlatform.value.includes('gitee')) {
+    result.status = false
+    result.message = '目前下发仅支持gitee仓库'
+    return result
+  }
+  if (selfAccount.value) {
+    result.status = false
+    result.message = '新增committer为当前登录用户，保存后权限变动，需重新登录后去责任田列表下发committer'
+    return result
+  }
+  if (committerData.value.role !== formData.value.role) {
+    result.status = false
+    result.message = 'committer权限变更，需前往责任田列表下发committer'
+    return result
+  }
+  // 获取gitee责任田
+  const oldFieldList = committerData.value?.fieldInfoList?.filter(item => item.platform === 'gitee')?.map(item => item.fieldId) || []
+  const selectGiteeFieldList = selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.field_id) || []
+  if (oldFieldList.length !== selectGiteeFieldList.length ) {
+    return result
+  }
+  return {
+    status: !oldFieldList.every(item => selectGiteeFieldList.includes(item)),
+    message: oldFieldList.every(item => selectGiteeFieldList.includes(item)) ? 'commiter关联的gitee责任田无变动' : '保存数据变动并同步至代码仓'
+  }
+}
+
+async function saveAndIssued() {
+  await form.value.validate()
+  const result = await savaChange()
+  if (!result) {
+    return false
+  }
+  const oldFieldList = committerData.value?.fieldInfoList?.filter(item => item.platform === 'gitee')?.map(item => item.fieldId) || []
+  const selectGiteeFieldList = selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.field_id) || []
+  const lastList = [...new Set([...oldFieldList, ...selectGiteeFieldList])]
+  scheduleGiteeFiled(
+    {
+      data: {
+        cmcId: props.departmentData.cmcId,
+        fieldIdList: lastList
+      }
+    }
+  )
+  ElMessage.success(`触发下发成功，稍后可在责任田信息内查看下发结果`)
+  closeDialog(true)
 }
 
 onMounted(async () => {

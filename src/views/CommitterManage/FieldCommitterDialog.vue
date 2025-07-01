@@ -12,7 +12,10 @@
     </el-transfer>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="confirm">确定</el-button>
+        <el-button type="primary" @click="confirm">保存</el-button>
+        <el-tooltip :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
+          <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
+        </el-tooltip>
         <el-button @click="closeDialog(false)">关闭</el-button>
       </div>
     </template>
@@ -24,7 +27,7 @@ import { computed, onMounted, ref, toRefs } from 'vue';
 import { fieldAssociateCommitter, queryCmcAllCommitter } from '@/api/api';
 import { ElMessage } from 'element-plus';
 
-const emits = defineEmits(['close']);
+const emits = defineEmits(['close', 'issued']);
 const props = defineProps({
   visible: {
     type: Boolean,
@@ -65,7 +68,19 @@ function queryCommitterAll() {
   })
 }
 
-function confirm() {
+async function confirm() {
+  const result = await saveChange()
+  if (!result) {
+    return
+  }
+  ElMessage.success({
+    message: '关联Committer成功',
+    duration: 500
+  })
+  closeDialog(true)
+}
+
+async function saveChange() {
   if (!validateFieldPlatForm()) {
     return false
   }
@@ -73,14 +88,10 @@ function confirm() {
     fieldId: fieldRowData.value.fieldId,
     committerIds: checkedList.value
   }
-  fieldAssociateCommitter({
+  const res = await fieldAssociateCommitter({
     data: { ...param }
-  }).then(res => {
-    if (res.code === 200) {
-      ElMessage.success('关联Committer成功')
-      closeDialog(true)
-    }
   })
+  return res.code === 200;
 }
 
 function closeDialog(refresh) {
@@ -95,6 +106,15 @@ function validateFieldPlatForm() {
     return false
   }
   return true
+}
+
+async function saveAndIssued() {
+  const result = await saveChange()
+  if (!result) {
+    return
+  }
+  emits('issued', fieldRowData.value)
+  closeDialog(true)
 }
 
 onMounted(async () => {

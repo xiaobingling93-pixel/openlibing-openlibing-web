@@ -123,15 +123,15 @@ const serviceList = ref([
   { name: "版本级检查" },
   { name: "门禁检查" },
   { name: "规则集" },
+  { name: "防投毒规则集" },
   { name: "检测中心" },
   { name: "代码仓管理" },
   { name: "Committer管理" },
-  { name: "PR管理列表" },
+  { name: "PR管理" },
   { name: "流水线" },
-  { name: "发布评审" },
   { name: "合法合规" },
-  { name: "持续集成效率" },
-  { name: "黄蓝协同PR" }
+  { name: "发布评审"},
+  { name: "OBS制品仓"},
 ])
 const evaluateForm = ref({
   serviceModule: '',
