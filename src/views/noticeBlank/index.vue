@@ -29,7 +29,7 @@ const url = computed(() => {
 });
 
 const continueJump = () => {
-  if (route.query.jumpForDownload) {
+  if (route.query.jumpForDownload === 'true') {
     safeOpen(url.value, '_self');
     setTimeout(() => {
       window.close();
