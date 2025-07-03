@@ -9,7 +9,7 @@
         <span>请注意你的财产和账号安全</span>
       </div>
       <div class="link-warn">
-        您即将离开openLiBing,去往:<span class="link" :title="url">{{url}}</span>
+        您即将离开openLiBing,去往:<span class="link" :title="url">{{ url }}</span>
       </div>
       <div class="jump-button">
         <el-button type="primary" plain @click="continueJump" size="medium">继续</el-button>
@@ -21,15 +21,23 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { safeOpenValidate } from '@/utils/until.js';
+import { safeOpenValidate, safeOpen } from '@/utils/until.js';
 
+const route = useRoute();
 const url = computed(() => {
   return decodeURIComponent(useRoute().query.url) || '';
 });
 
 const continueJump = () => {
-  safeOpenValidate(url.value)
-}
+  if (route.query.jumpForDownload) {
+    safeOpen(url.value, '_self');
+    setTimeout(() => {
+      window.close();
+    }, 500);
+  } else {
+    safeOpenValidate(url.value);
+  }
+};
 </script>
 <style lang="less" scoped>
 .jump-intermediate {

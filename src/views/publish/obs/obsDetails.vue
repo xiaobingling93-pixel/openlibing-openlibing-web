@@ -325,7 +325,7 @@ const downloadObject = row => {
     },
   }).then(res => {
     if (res?.data?.isPublicRead) {
-      safeOpen(res?.data?.downloadUrl);
+      goToNotice(res?.data?.downloadUrl, true);
     } else {
       dialogVisible.value = true;
       jumpUrl.value = res?.data?.downloadUrl;
