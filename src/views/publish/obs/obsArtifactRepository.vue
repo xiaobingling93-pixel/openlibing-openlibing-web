@@ -12,7 +12,11 @@
           ></el-input>
         </el-form-item>
       </el-form>
-      <el-button v-if="canHandle('bucket_white')" type="primary" @click="handleShowBucketManage"
+      <el-button
+        v-if="canHandle('bucket_white')"
+        type="primary"
+        @click="handleShowBucketManage"
+        v-uem-record="{ operationModule: 'OBS桶白名单管理' }"
         >白名单管理</el-button
       >
     </div>
@@ -44,7 +48,12 @@
       >
         <template #default="{ row }">
           <div v-if="columnItem.prop === 'bucketName'">
-            <el-button type="text" @click="showDetail(row)">{{ row.bucketName }}</el-button>
+            <el-button
+              type="text"
+              @click="showDetail(row)"
+              v-uem-record="{ operationModule: '查询桶对象' }"
+              >{{ row.bucketName }}</el-button
+            >
           </div>
         </template>
       </el-table-column>
