@@ -57,14 +57,18 @@
         </el-form>
       </div>
       <div class="refresh-btn">
-        <el-button type="primary" :icon="Refresh" @click="searchPr" circle></el-button>
+        <el-button type="primary" :icon="Refresh" @click="searchPr"
+                   circle v-uem-record="{ operationModule: 'PR列表' }"></el-button>
         <el-dropdown style="margin-left: 10px;" placement="bottom-end" @command="handleCommand">
           <el-button :icon="More"></el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item v-if="platform === 'gitee'" command="multRepo">多仓联调</el-dropdown-item>
-              <el-dropdown-item command="commentInstruction">评论指令管理</el-dropdown-item>
-              <el-dropdown-item v-if="canHandle('pr_access_label')" command="accessLabel">准入标签维护</el-dropdown-item>
+              <el-dropdown-item v-if="platform === 'gitee'" command="multRepo"
+                                v-uem-record="{ operationModule: '多仓联调' }">多仓联调</el-dropdown-item>
+              <el-dropdown-item command="commentInstruction"
+                                v-uem-record="{ operationModule: '评论指令管理' }">评论指令管理</el-dropdown-item>
+              <el-dropdown-item v-if="canHandle('pr_access_label')" command="accessLabel"
+                                v-uem-record="{ operationModule: '准入标签维护' }">准入标签维护</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -80,7 +84,7 @@
         </el-table-column>
         <el-table-column label="标题" prop="title" show-overflow-tooltip>
           <template #default="scope">
-            <a @click="toDetail(scope.row)">{{ scope.row.title }}</a>
+            <a @click="toDetail(scope.row)" v-uem-record="{ operationModule: 'PR详情' }">{{ scope.row.title }}</a>
           </template>
         </el-table-column>
         <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
