@@ -42,8 +42,7 @@
                                     :disabled="optionType === 'edit'"></el-input>
                             </el-form-item>
                             <el-form-item :label="$t('feedBack.mainContent') + '：'" prop="content">
-                                <WangEditor ref="edter" v-model="form.content" :height="200" style="width: 100%;">
-                                </WangEditor>
+                              <WangEditor ref="edter" v-model="form.content" :height="200" style="width: 100%;"></WangEditor>
                             </el-form-item>
                         </el-form>
                         <div class="button">

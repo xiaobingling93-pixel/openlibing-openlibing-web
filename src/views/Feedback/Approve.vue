@@ -150,8 +150,7 @@
                   <span class="font-color">描述</span>
                 </div>
                 <div class="service-ds-cn">
-                                    <span v-html="handleBillDes(serviceListDetails.content)"
-                                          @click.stop="enlargeImages($event)"></span>
+                  <div v-html="handleBillDes(serviceListDetails.content)" class="detail-html"></div>
                 </div>
               </div>
               <div class="des-item">
@@ -587,6 +586,12 @@ const statusFormat = (num) => {
             padding: 12px 10px;
             border: 1px solid #CFD5E3;
             border-radius: 4px;
+          }
+
+          :deep(.detail-html) {
+            img {
+              max-width: 100%;
+            }
           }
         }
 
