@@ -21,13 +21,12 @@
     </div>
     <div class="top">
       <el-tooltip effect="light" content="返回上一级" placement="top">
-        <el-button
-          style="margin-right: 10px"
-          @click="goToParentLevel"
-          :disabled="pathArray.length === 1"
-        >
+        <el-button @click="goToParentLevel" :disabled="pathArray.length === 1">
           <img src="@/assets/images/feedback/revocationBill.png" style="height: 14px" alt="" />
         </el-button>
+      </el-tooltip>
+      <el-tooltip effect="light" content="刷新" placement="top">
+        <el-button style="margin-right: 10px" :icon="Refresh" @click="handleSearch"> </el-button>
       </el-tooltip>
       <el-input
         v-model="searchValue"
@@ -138,7 +137,7 @@ import { ref, onMounted, onUnmounted, watch, nextTick, reactive, computed } from
 import { queryBucketFileInfoAxios, obsInfoDownloadFileAxios } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import Empty from '@/majun/src/components/Empty.vue';
-import { Back, Search } from '@element-plus/icons-vue';
+import { Back, Refresh, Search } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { useRoute, useRouter } from 'vue-router';
 import useRouterActive from '@/hooks/routerActive.js';
@@ -246,10 +245,12 @@ const getBucketFileData = () => {
   }).then(res => {
     if (res.code === 200) {
       let { pageData, isTruncated, nextMarker, total } = res.data;
-      if (isTruncated) { // 存在下一页
+      if (isTruncated) {
+        // 存在下一页
         prevMarkerArray.value[pagination.value.pageNum - 1] = nextMarker;
         pagination.value.total = `${prevMarkerArray.value.length * pagination.value.pageSize}+`;
-      } else { // 最后一页
+      } else {
+        // 最后一页
         pagination.value.total = total + prevMarkerArray.value.length * pagination.value.pageSize;
       }
       pagination.value.pageCount = prevMarkerArray.value.length + 1;
