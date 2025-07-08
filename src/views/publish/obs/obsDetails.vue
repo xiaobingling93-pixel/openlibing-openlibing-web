@@ -21,13 +21,12 @@
     </div>
     <div class="top">
       <el-tooltip effect="light" content="返回上一级" placement="top">
-        <el-button
-          style="margin-right: 10px"
-          @click="goToParentLevel"
-          :disabled="pathArray.length === 1"
-        >
+        <el-button @click="goToParentLevel" :disabled="pathArray.length === 1">
           <img src="@/assets/images/feedback/revocationBill.png" style="height: 14px" alt="" />
         </el-button>
+      </el-tooltip>
+      <el-tooltip effect="light" content="刷新" placement="top">
+        <el-button style="margin-right: 10px" :icon="Refresh" @click="handleSearch"> </el-button>
       </el-tooltip>
       <el-input
         v-model="searchValue"
@@ -86,14 +85,23 @@
                 alt=""
               />
               <img v-else src="@/assets/obs/img_other.svg" alt="" />
-              <el-button v-if="row.type === 'folder'" type="text" @click="showSubList(row)">{{
-                row.fileName
-              }}</el-button>
+              <el-button
+                v-if="row.type === 'folder'"
+                type="text"
+                @click="showSubList(row)"
+                v-uem-record="{ operationModule: '查询桶对象' }"
+                >{{ row.fileName }}</el-button
+              >
               <span v-else>{{ row.fileName }}</span>
             </div>
           </div>
           <div v-if="columnItem.prop === 'operation' && row.type !== 'folder'">
-            <el-button type="text" @click="downloadObject(row)">下载</el-button>
+            <el-button
+              type="text"
+              @click="downloadObject(row)"
+              v-uem-record="{ operationModule: '下载桶对象文件' }"
+              >下载</el-button
+            >
           </div>
         </template>
       </el-table-column>
@@ -105,10 +113,11 @@
         :current-page="pagination.pageNum"
         :page-sizes="pagination.pageSizes"
         :page-size="pagination.pageSize"
-        :total="pagination.total"
+        :page-count="pagination.pageCount"
         background
-        layout="total, sizes , prev, pager, next , jumper"
+        layout="slot, sizes , prev, pager, next , jumper"
       >
+        <span>总条数：{{ pagination.total }}</span>
       </el-pagination>
     </div>
   </div>
@@ -128,7 +137,7 @@ import { ref, onMounted, onUnmounted, watch, nextTick, reactive, computed } from
 import { queryBucketFileInfoAxios, obsInfoDownloadFileAxios } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import Empty from '@/majun/src/components/Empty.vue';
-import { Back, Search } from '@element-plus/icons-vue';
+import { Back, Refresh, Search } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { useRoute, useRouter } from 'vue-router';
 import useRouterActive from '@/hooks/routerActive.js';
@@ -146,7 +155,8 @@ const pagination = ref({
   pageNum: 1,
   pageSize: 10,
   pageSizes: [10, 20, 50, 100],
-  total: 0,
+  pageCount: 1,
+  total: '',
 });
 const tableColumn = ref([
   {
@@ -182,6 +192,7 @@ const storageClassEnum = {
   DEEP_ARCHIVE: '深度归档存储',
 };
 const pathArray = ref(['']);
+const prevMarkerArray = ref([]);
 
 // 获取后缀名
 const getFileExtension = filename => {
@@ -228,12 +239,22 @@ const getBucketFileData = () => {
       projectId: app.projectInfo.projectId,
       bucketName: bucketName.value,
       filePath: pathArray.value[pathArray.value.length - 1],
-      prevMarker: searchValue.value,
+      prevMarker: prevMarkerArray.value[pagination.value.pageNum - 2],
+      prefix: searchValue.value,
     },
   }).then(res => {
     if (res.code === 200) {
-      pagination.value.total = res.data.total;
-      let { pageData } = res.data;
+      let { pageData, isTruncated, nextMarker, total } = res.data;
+      if (isTruncated) {
+        // 存在下一页
+        prevMarkerArray.value[pagination.value.pageNum - 1] = nextMarker;
+        pagination.value.total = `${prevMarkerArray.value.length * pagination.value.pageSize}+`;
+      } else {
+        // 最后一页
+        pagination.value.total = total + prevMarkerArray.value.length * pagination.value.pageSize;
+      }
+      pagination.value.pageCount = prevMarkerArray.value.length + 1;
+
       tableData.value = pageData.map(item => {
         if (typeof item === 'string') {
           return {
@@ -264,6 +285,7 @@ const getBucketFileData = () => {
 const handleSizeChange = val => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
+  prevMarkerArray.value = [];
   getBucketFileData();
 };
 
@@ -274,23 +296,30 @@ const handleCurrentChange = val => {
 
 const handleSearch = () => {
   pagination.value.pageNum = 1;
+  prevMarkerArray.value = [];
   getBucketFileData();
 };
 
 const showSubList = row => {
   pagination.value.pageNum = 1;
+  prevMarkerArray.value = [];
+  searchValue.value = '';
   pathArray.value.push(row.path);
   getBucketFileData();
 };
 
 const goToParentLevel = () => {
   pagination.value.pageNum = 1;
+  prevMarkerArray.value = [];
+  searchValue.value = '';
   pathArray.value.pop();
   getBucketFileData();
 };
 
 const jumpToLevel = pathIndex => {
   pagination.value.pageNum = 1;
+  prevMarkerArray.value = [];
+  searchValue.value = '';
   pathArray.value = pathArray.value.slice(0, pathIndex + 1);
   getBucketFileData();
 };
@@ -316,7 +345,7 @@ const downloadObject = row => {
     },
   }).then(res => {
     if (res?.data?.isPublicRead) {
-      safeOpen(res?.data?.downloadUrl);
+      goToNotice(res?.data?.downloadUrl, true);
     } else {
       dialogVisible.value = true;
       jumpUrl.value = res?.data?.downloadUrl;
