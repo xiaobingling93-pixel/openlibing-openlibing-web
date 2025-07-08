@@ -55,6 +55,9 @@
               >{{ row.bucketName }}</el-button
             >
           </div>
+          <div v-if="columnItem.prop === 'objectNum'">
+            {{ row.objectNum || '-' }}
+          </div>
         </template>
       </el-table-column>
     </el-table>
