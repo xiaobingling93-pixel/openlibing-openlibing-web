@@ -15,6 +15,7 @@
               >
                 <span
                   class="header-icon"
+                  v-uem-record="{ operationModule: '发布模板分组管理' }"
                   @click="openDialog"
                 >
                   <i class="icon-local-variable"></i>
@@ -206,13 +207,6 @@ const columns = ref([
     width: '200',
     icons: [
       {
-        label: '添加',
-        icon: 'iconfont icon-xinzeng',
-        fnName: 'handleAdd',
-        type: 'icon',
-        operationModule: '添加发布评审单'
-      },
-      {
         label: '配置',
         icon: 'iconfont icon-shezhi',
         fnName: 'handleConfig',
@@ -354,7 +348,7 @@ const getTableData = () => {
 const functionsMap = {
   goDetail: (prop, row) => {
     const { templateName, releaseReviewVo } = row;
-    const { id, runNumber, repoName, targetBranch } = releaseReviewVo || {};
+    const { id, runNumber, repoName, targetBranch, cicdPipelineId, cicdPipelineRunId } = releaseReviewVo || {};
     const query = {
       templateId: row.id,
       reviewId: id,
@@ -362,6 +356,8 @@ const functionsMap = {
       runNumber,
       repoName,
       targetBranch,
+      pipelineId: cicdPipelineId,
+      pipelineRunId: cicdPipelineRunId,
     };
     router.push({
       name: prop === 'lastExecution' ? 'publishReviewDetail' : 'publishReviewHistory',
