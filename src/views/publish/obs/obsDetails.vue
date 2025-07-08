@@ -114,10 +114,11 @@
         :current-page="pagination.pageNum"
         :page-sizes="pagination.pageSizes"
         :page-size="pagination.pageSize"
-        :total="pagination.total"
+        :page-count="pagination.pageCount"
         background
-        layout="total, sizes , prev, pager, next , jumper"
+        layout="slot, sizes , prev, pager, next , jumper"
       >
+        <span>总条数：{{ pagination.total }}</span>
       </el-pagination>
     </div>
   </div>
@@ -155,7 +156,8 @@ const pagination = ref({
   pageNum: 1,
   pageSize: 10,
   pageSizes: [10, 20, 50, 100],
-  total: 0,
+  pageCount: 1,
+  total: '',
 });
 const tableColumn = ref([
   {
@@ -191,6 +193,7 @@ const storageClassEnum = {
   DEEP_ARCHIVE: '深度归档存储',
 };
 const pathArray = ref(['']);
+const prevMarkerArray = ref([]);
 
 // 获取后缀名
 const getFileExtension = filename => {
@@ -237,12 +240,20 @@ const getBucketFileData = () => {
       projectId: app.projectInfo.projectId,
       bucketName: bucketName.value,
       filePath: pathArray.value[pathArray.value.length - 1],
-      prevMarker: searchValue.value,
+      prevMarker: prevMarkerArray.value[pagination.value.pageNum - 2],
+      prefix: searchValue.value,
     },
   }).then(res => {
     if (res.code === 200) {
-      pagination.value.total = res.data.total;
-      let { pageData } = res.data;
+      let { pageData, isTruncated, nextMarker, total } = res.data;
+      if (isTruncated) { // 存在下一页
+        prevMarkerArray.value[pagination.value.pageNum - 1] = nextMarker;
+        pagination.value.total = `${prevMarkerArray.value.length * pagination.value.pageSize}+`;
+      } else { // 最后一页
+        pagination.value.total = total + prevMarkerArray.value.length * pagination.value.pageSize;
+      }
+      pagination.value.pageCount = prevMarkerArray.value.length + 1;
+
       tableData.value = pageData.map(item => {
         if (typeof item === 'string') {
           return {
@@ -273,6 +284,7 @@ const getBucketFileData = () => {
 const handleSizeChange = val => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
+  prevMarkerArray.value = [];
   getBucketFileData();
 };
 
@@ -283,23 +295,30 @@ const handleCurrentChange = val => {
 
 const handleSearch = () => {
   pagination.value.pageNum = 1;
+  prevMarkerArray.value = [];
   getBucketFileData();
 };
 
 const showSubList = row => {
   pagination.value.pageNum = 1;
+  prevMarkerArray.value = [];
+  searchValue.value = '';
   pathArray.value.push(row.path);
   getBucketFileData();
 };
 
 const goToParentLevel = () => {
   pagination.value.pageNum = 1;
+  prevMarkerArray.value = [];
+  searchValue.value = '';
   pathArray.value.pop();
   getBucketFileData();
 };
 
 const jumpToLevel = pathIndex => {
   pagination.value.pageNum = 1;
+  prevMarkerArray.value = [];
+  searchValue.value = '';
   pathArray.value = pathArray.value.slice(0, pathIndex + 1);
   getBucketFileData();
 };
