@@ -107,6 +107,7 @@
       </el-table-column>
     </el-table>
     <div class="cl-pagination">
+      <span style="margin-right: 20px">总条数：{{ pagination.total }}</span>
       <el-pagination
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
@@ -115,9 +116,9 @@
         :page-size="pagination.pageSize"
         :page-count="pagination.pageCount"
         background
-        layout="slot, sizes , prev, pager, next , jumper"
+        layout="sizes,prev,pager,slot,next,jumper"
       >
-        <span>总条数：{{ pagination.total }}</span>
+        <div class="page-more" v-show="pagination.pageNum !== prevMarkerArray.length + 1">...</div>
       </el-pagination>
     </div>
   </div>
@@ -422,7 +423,16 @@ watch(
 .cl-pagination {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   margin-top: 20px;
+
+  .page-more {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 .dialog-footer {
