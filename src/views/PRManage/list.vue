@@ -19,6 +19,11 @@
               <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoName" :label="item.repoName"></el-option>
             </el-select>
           </el-form-item>
+          <el-form-item label="目标分支" prop="base">
+            <el-select size="default" style="width: 180px" v-model="formData.base" @change="changeBase" filterable clearable>
+              <el-option v-for="(item, index) in baseList" :key="index" :value="item.name" :label="item.name"></el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item label="状态" prop="state">
             <el-select size="default" style="width: 120px" v-model="formData.state" @change="changeState">
               <el-option v-for="item in stateList" :key="item" :value="item.value" :label="item.label"></el-option>
@@ -90,6 +95,16 @@
         <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
           <template #default="scope">
             <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
+          </template>
+        </el-table-column>
+        <el-table-column label="源分支" width="150px">
+          <template #default="scope">
+            <span>{{ scope.row?.head?.label }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="目标分支" width="150px">
+          <template #default="scope">
+            <span>{{ scope.row?.base?.label }}</span>
           </template>
         </el-table-column>
         <el-table-column label="创建人" width="180px">
@@ -256,6 +271,8 @@ import {
   queryPlatformOwner,
   queryPrDetail,
   queryRepo,
+  getGiteeBranchAxios,
+  getGitCodeBranchAxios
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import useRouterActive from '@/hooks/routerActive.js';
@@ -305,7 +322,8 @@ const formData = reactive({
   repo: '',
   author: '',
   state: 'open',
-  search: ''
+  search: '',
+  base:'' // 目标分支
 })
 const tableData = ref([])
 const pageInfo = reactive({
@@ -314,6 +332,7 @@ const pageInfo = reactive({
 })
 const ownerList = ref([])
 const repoList = ref([])
+const baseList = ref([])
 const prId = ref()
 const platform = ref('gitee')
 let timer = null
@@ -456,6 +475,17 @@ function changeRepo() {
   changeState()
 }
 
+function changeBase() {
+  changeState()
+}
+
+watch(() => formData.repo,(val) => {
+  if(val) {
+    formData.base = ''
+    queryBaseList()
+  }
+})
+
 function changeState(value) {
   formData.search = ''
   pageInfo.page = 1
@@ -516,6 +546,34 @@ async function queryRepoList() {
     if(code === 200) {
       repoList.value = data.list
       formData.repo = data.list?.[0]?.repoName
+    }
+  })
+}
+
+async function queryBaseList() {
+  if (!formData.repo) {
+    formData.base = ''
+    return
+  }
+  const api = platform.value === 'gitee' ? getGiteeBranchAxios : getGitCodeBranchAxios
+  
+  api(
+    {
+      data: {
+        owner: formData.owner,
+        repo: formData.repo,
+      }
+    },
+    {
+      enabledAuth: active.value,
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res
+    if(code === 200) {
+      baseList.value = data || []
     }
   })
 }

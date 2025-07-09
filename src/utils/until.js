@@ -15,9 +15,9 @@ import {
   OBS_CI,
   CODEHUB,
   HWAWEICLOUD,
-  MINDIE_ALL_MR_SMOKE
+  MINDIE_ALL_MR_SMOKE,
 } from '@/assets/js/config.json';
-import * as imageConversion from "image-conversion";
+import * as imageConversion from 'image-conversion';
 
 const whiteLinks = [
   CVE_NVD_BASE_URL,
@@ -32,7 +32,7 @@ const whiteLinks = [
   OBS_CI,
   CODEHUB,
   HWAWEICLOUD,
-  MINDIE_ALL_MR_SMOKE
+  MINDIE_ALL_MR_SMOKE,
 ];
 
 function sortDataHelper(data, current, length, property, value) {
@@ -156,11 +156,12 @@ export function furionSetConfig(config) {
 }
 
 // 外部链接跳转提示
-export function goToNotice(url) {
+export function goToNotice(url, jumpForDownload = false) {
   const resultUrl = router.resolve({
     path: '/jumpIntermediate',
     query: {
       url: encodeURIComponent(url),
+      jumpForDownload: jumpForDownload,
     },
   });
   if (!isExternalLink(url)) {
@@ -357,34 +358,32 @@ export function initSpecSkip(container) {
 // md图片上传公共方法
 // 图片上传
 export async function imgAdd(pos, $file, api, container) {
-  const fileSize = $file.size
+  const fileSize = $file.size;
   if (fileSize > 1024 * 1024 * 16) {
-    ElMessage.warning('仅支持上传16M以内的图片')
-    return
+    ElMessage.warning('仅支持上传16M以内的图片');
+    return;
   }
   // 第一步.将图片上传到服务器.
-  imageConversion.compressAccurately($file, 500).then((file) => {
+  imageConversion.compressAccurately($file, 500).then(file => {
     file = new File([file], $file.name, {
       type: file.type,
-      lastModified: Date.now()
-    })
-    let formats = new FormData()
-    formats.append('imageFile', file)
+      lastModified: Date.now(),
+    });
+    let formats = new FormData();
+    formats.append('imageFile', file);
     // 上传图片
     api({ data: formats, headers: { 'Content-Type': 'mutipart/form-data' } }).then(res => {
-      let url = ''
-      const { data, msg, code } = res
+      let url = '';
+      const { data, msg, code } = res;
       if (code === 200) {
-        url = data
+        url = data;
       } else {
         ElMessage({
           message: msg,
-          type: 'error'
-        })
+          type: 'error',
+        });
       }
-      container.value.$img2Url(
-          pos, url
-      )
-    })
-  })
+      container.value.$img2Url(pos, url);
+    });
+  });
 }
