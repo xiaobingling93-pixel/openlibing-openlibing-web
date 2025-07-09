@@ -348,7 +348,7 @@ const getTableData = () => {
 const functionsMap = {
   goDetail: (prop, row) => {
     const { templateName, releaseReviewVo } = row;
-    const { id, runNumber, repoName, targetBranch, cicdPipelineId, cicdPipelineRunId } = releaseReviewVo || {};
+    const { id, runNumber, repoName, targetBranch } = releaseReviewVo || {};
     const query = {
       templateId: row.id,
       reviewId: id,
@@ -356,8 +356,6 @@ const functionsMap = {
       runNumber,
       repoName,
       targetBranch,
-      pipelineId: cicdPipelineId,
-      pipelineRunId: cicdPipelineRunId,
     };
     router.push({
       name: prop === 'lastExecution' ? 'publishReviewDetail' : 'publishReviewHistory',

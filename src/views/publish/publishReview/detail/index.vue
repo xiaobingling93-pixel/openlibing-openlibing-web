@@ -24,6 +24,7 @@
             <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
             <span class="txt2">{{ currentReview.targetBranch }}</span>
             <span
+              v-if="activeName === 'publishReviewDetail'"
               class="txt3"
               v-uem-record="{ operationModule: '查看构建流水线详情' }"
               @click="goPipelinePage"
