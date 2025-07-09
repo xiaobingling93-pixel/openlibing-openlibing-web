@@ -75,7 +75,7 @@
               <template #reference>
                 <div>
                   <el-tooltip effect="dark" content="撤销" placement="top" show-after="1000">
-                    <el-button link>
+                    <el-button link v-uem-record="{ operationModule: '权限申请撤销' }">
                       <img
                         src="@/assets/images/feedback/revocationBill.png"
                         style="height: 14px;cursor: pointer"
