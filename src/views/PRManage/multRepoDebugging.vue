@@ -19,7 +19,12 @@
           </el-date-picker>
         </el-form-item>
       </el-form>
-      <el-button type="primary" @click="addMultRepoDebugging">新增多仓联调</el-button>
+      <el-button
+        type="primary"
+        @click="addMultRepoDebugging"
+        v-uem-record="{ operationModule: '新增多仓联调' }"
+        >新增多仓联调</el-button
+      >
     </div>
     <el-table
       ref="multRepoTableRef"
@@ -329,7 +334,6 @@ watch(
     immediate: true,
   },
 );
-
 </script>
 
 <style lang="less" scoped>

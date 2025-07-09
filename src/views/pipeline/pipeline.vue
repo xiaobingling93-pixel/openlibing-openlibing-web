@@ -55,6 +55,7 @@
             type="primary"
             class="manage-btn"
             @click="handleShowPipelineManage"
+            v-uem-record="{ operationModule: '流水线白名单管理' }"
           >
             白名单管理
           </el-button>

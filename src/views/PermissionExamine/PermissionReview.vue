@@ -36,7 +36,11 @@
         <template #default="{ row }">
           <div v-if="columnItem.prop === 'operate'">
             <el-tooltip effect="dark" content="审批" placement="top" show-after="1000">
-              <el-button link @click="reviewApplication(row)">
+              <el-button
+                link
+                @click="reviewApplication(row)"
+                v-uem-record="{ operationModule: '权限审批' }"
+              >
                 <el-icon size="18">
                   <View />
                 </el-icon>
