@@ -125,7 +125,9 @@
                   type="text"
                   size="small"
                   class="buttonIcon"
-                  :disabled="!canHandle('user_manage:update') || committerList.includes(scope.row.role)"
+                  :disabled="
+                    !canHandle('user_manage:update') || disabledList.includes(scope.row.role)
+                  "
                   @click="openDialog('update', scope.row)"
                 >
                   <i class="iconfont icon-bianji1-copy"></i>
@@ -135,7 +137,7 @@
                   type="text"
                   class="buttonIcon"
                   @click="deleteUser(scope.row)"
-                  :disabled="getDeleteStatus() || committerList.includes(scope.row.role)"
+                  :disabled="getDeleteStatus() || disabledList.includes(scope.row.role)"
                 >
                   <i class="iconfont icon-shanchu"></i>
                 </el-button>
@@ -232,7 +234,7 @@ import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
 import ContactInformation from '@/components/ContactInformation';
 
-const committerList = ['product_cmc', 'committer_product']
+const disabledList = ['product_cmc', 'committer_product', 'super_admin', 'visitor'];
 
 export default {
   components: {
@@ -242,7 +244,7 @@ export default {
   },
   data() {
     return {
-      committerList,
+      disabledList,
       treeData: [],
       pageNum: 1,
       pageSize: 10,
@@ -278,12 +280,14 @@ export default {
   },
   computed: {
     addRoleList() {
-      let filterList = []
+      let filterList = [];
       if (this.currentData.type === 'user') {
-        filterList = ['product_cmc', 'committer_product']
+        filterList = ['product_cmc', 'committer_product'];
+      } else if (this.currentData.type === 'system') {
+        filterList = ['super_admin', 'visitor'];
       }
-      return this.roleList.filter(item => !filterList.includes(item.role))
-    }
+      return this.roleList.filter(item => !filterList.includes(item.role));
+    },
   },
   methods: {
     getDsc(name) {
