@@ -179,7 +179,8 @@
               <el-table :data="collaborationData" header-cell-class-name="center-cell" fit stripe>
                 <el-table-column label="操作" prop="type" align="center" width="200px">
                   <template #default="scope">
-                    <el-button type="primary" @click="updateCrossRegionInfo(scope.row.type)">{{ scope.row.btnName }}</el-button>
+                    <el-button type="primary" @click="updateCrossRegionInfo(scope.row.type)"
+                               v-uem-record="{ operationModule: '同步黄区MR' }">{{ scope.row.btnName }}</el-button>
                   </template>
                 </el-table-column>
                 <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
