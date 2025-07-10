@@ -210,7 +210,7 @@ const submitComment = () => {
 };
 
 const formatDataList = () => {
-  const data = dataList.value;
+  const data = dataList.value || [];
   data.forEach(field => {
     if(field.fieldItemsReviewList) {
       field.fieldItemsReviewList.forEach((item, index) => {

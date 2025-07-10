@@ -58,7 +58,10 @@
               <span>发布评审：</span>
               <a
                 class="show-param"
-                v-uem-record="{ operationModule: '查看发布评审详情' }"
+                v-uem-record="{
+                  operationModule: '查看发布评审详情',
+                  operationUrl: '/apps/publishReviewDetail/detail'
+                }"
                 @click="goReviewDetailPage"
               >
                 查看详情
