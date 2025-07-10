@@ -68,12 +68,16 @@
           <el-button :icon="More"></el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item v-if="platform === 'gitee'" command="multRepo"
-                                v-uem-record="{ operationModule: '多仓联调' }">多仓联调</el-dropdown-item>
-              <el-dropdown-item command="commentInstruction"
-                                v-uem-record="{ operationModule: '评论指令管理' }">评论指令管理</el-dropdown-item>
+              <el-dropdown-item v-if="platform === 'gitee'" command="multRepo">
+                <span v-uem-record="{ operationModule: '多仓联调' }">多仓联调</span>
+              </el-dropdown-item>
+              <el-dropdown-item command="commentInstruction">
+                <span v-uem-record="{ operationModule: '评论指令管理' }">评论指令管理</span>
+              </el-dropdown-item>
               <el-dropdown-item v-if="canHandle('pr_access_label')" command="accessLabel"
-                                v-uem-record="{ operationModule: '准入标签维护' }">准入标签维护</el-dropdown-item>
+                                v-uem-record="{ operationModule: '准入标签维护' }">
+                <span v-uem-record="{ operationModule: '准入标签维护' }">准入标签维护</span>
+                </el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
