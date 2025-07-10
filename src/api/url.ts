@@ -225,6 +225,8 @@ export const QUERY_BUCKET_FILE_INFO = PLATFORM_RELEASE + '/obsInfo/queryBuketFil
 export const OBSINFO_DOWNLOAD_FILE = PLATFORM_RELEASE + '/obsInfo/downloadFile';
 export const QUERY_ACCESS_LABELS = CICD + '/project/{projectId}/pr/accessLabels/select';
 export const UPDATE_ACCESS_LABELS = CICD + '/project/{projectId}/pr/accessLabels/add';
+export const GET_PROJECT_GITEE_BRANCH = CICD + '/project/{projectId}/branch/branches';
+export const GET_PROJECT_GITCODE_BRANCH = CICD + '/project/{projectId}/branch/gitcode/branches';
 
 export const PRIVACY_COOKIE_CONSENT = FRAME_WORK + '/privacy/cookie/consent';
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';

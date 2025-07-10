@@ -37,10 +37,22 @@
           >
             <template #default="{ row }">
               <div v-if="columnItem.prop === 'apply'">
-                <el-button type="primary" link @click="handleApply(row)">申请加入 </el-button>
+                <el-button
+                  type="primary"
+                  link
+                  @click="handleApply(row)"
+                  v-uem-record="{ operationModule: '权限申请' }"
+                  >申请加入
+                </el-button>
               </div>
               <div v-else-if="columnItem.prop === 'refresh'">
-                <el-button type="primary" link @click="handleRefresh(row)">立即生效 </el-button>
+                <el-button
+                  type="primary"
+                  link
+                  @click="handleRefresh(row)"
+                  v-uem-record="{ operationModule: '权限刷新' }"
+                  >立即生效
+                </el-button>
               </div>
             </template>
           </el-table-column>

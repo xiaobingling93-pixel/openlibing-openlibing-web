@@ -105,7 +105,7 @@ export const savePermissionLastMemory = tag => {
 
 // 计算文件大小
 export const formatBytes = (bytes, decimals = 2) => {
-  if (bytes === 0) return '0 Bytes';
+  if (bytes === 0) return '-';
 
   const k = 1024;
   const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
