@@ -2,7 +2,12 @@
   <div class="publish-review-detail-container">
     <div class="detail-header flex-center">
       <div class="header-left">
-        <el-icon class="back-icon" size="18" @click="goBack">
+        <el-icon
+          class="back-icon"
+          size="18"
+          v-uem-record="{ operationModule: '返回发布评审' }"
+          @click="goBack"
+        >
           <Back />
         </el-icon>
         <div class="header-c">
@@ -18,6 +23,14 @@
             <span class="txt2">{{ currentReview.repoName }}</span>
             <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
             <span class="txt2">{{ currentReview.targetBranch }}</span>
+            <span
+              v-if="activeName === 'publishReviewDetail'"
+              class="txt3"
+              v-uem-record="{ operationModule: '查看构建流水线详情' }"
+              @click="goPipelinePage"
+            >
+              构建流水线详情
+            </span>
           </div>
         </div>
       </div>
@@ -51,7 +64,9 @@ const currentReview = ref({
   templateName: '',
   repoName: '',
   targetBranch: '',
-  type: ''
+  type: '',
+  pipelineId: '',
+  pipelineRunId: '',
 });
 
 const goBack = () => {
@@ -65,6 +80,16 @@ const goPath = () => {
     name: activeName.value,
     query: {
       query: encodeURIComponent(JSON.stringify(currentReview.value))
+    }
+  })
+};
+
+const goPipelinePage = () => {
+  router.push({
+    name: 'pipelineDetail',
+    query: {
+      pipelineId: currentReview.value.pipelineId,
+      pipelineRunId: currentReview.value.pipelineRunId
     }
   })
 };
@@ -111,6 +136,11 @@ watch(() => route, () => {
       }
       .txt2{
         color: #333;
+      }
+      .txt3{
+        cursor: pointer;
+        margin-left: 15px;
+        color: #4971ff;
       }
       img{
         height: 16px;

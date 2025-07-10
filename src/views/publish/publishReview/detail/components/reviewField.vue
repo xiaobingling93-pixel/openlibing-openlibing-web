@@ -67,11 +67,15 @@
       <div class="btns">
         <el-button
           type="primary"
+          v-uem-record="{ operationModule: '保存评审结果' }"
           @click="submitComment"
         >
           保存
         </el-button>
-        <el-button @click="showDialog = false">
+        <el-button
+          v-uem-record="{ operationModule: '取消修改评审结果' }"
+          @click="showDialog = false"
+        >
           取消
         </el-button>
       </div>
@@ -206,7 +210,7 @@ const submitComment = () => {
 };
 
 const formatDataList = () => {
-  const data = dataList.value;
+  const data = dataList.value || [];
   data.forEach(field => {
     if(field.fieldItemsReviewList) {
       field.fieldItemsReviewList.forEach((item, index) => {

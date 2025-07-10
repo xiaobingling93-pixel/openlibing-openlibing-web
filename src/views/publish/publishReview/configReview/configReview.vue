@@ -83,7 +83,10 @@
           >
             确定
           </el-button>
-          <el-button @click="cancel">
+          <el-button
+            v-uem-record="{ operationModule: '取消新建/配置发布模版' }"
+            @click="cancel"
+          >
             取消
           </el-button>
         </div>

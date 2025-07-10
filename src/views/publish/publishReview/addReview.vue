@@ -32,7 +32,10 @@
           >
             确定
           </el-button>
-          <el-button @click="cancel">
+          <el-button
+            v-uem-record="{ operationModule: '取消添加/修改发布评审单' }"
+            @click="cancel"
+          >
             取消
           </el-button>
         </div>

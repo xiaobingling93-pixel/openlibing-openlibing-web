@@ -56,6 +56,7 @@
             >
               <el-button
                 text
+                v-uem-record="{ operationModule: '取消新增/修改发布模板分组' }"
                 @click="cancelNodeEdit(item)"
               >
                 <i class="icon icon-forbid-2"></i>
@@ -86,6 +87,7 @@
               <el-button
                 text
                 :disabled="hasEditing"
+                v-uem-record="{ operationModule: hasEditing ? '新增发布模板分组' : '' }"
                 @click="addNode(item)"
               >
                 <i class="icon icon-add"></i>
@@ -101,6 +103,7 @@
               <el-button
                 text
                 :disabled="hasEditing"
+                v-uem-record="{ operationModule: hasEditing ? '编辑发布模板分组' : '' }"
                 @click="editNode(item)"
               >
                 <i class="icon iconfont icon-bianji1-copy"></i>
