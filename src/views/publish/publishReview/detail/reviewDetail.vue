@@ -223,12 +223,13 @@ const getDetailData = () => {
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {
-      const { scanVirusScanVoSum, releaseUrl, cicdPipelineId, cicdPipelineRunId } = data;
+      const { id, scanVirusScanVoSum, releaseUrl, cicdPipelineId, cicdPipelineRunId } = data;
       data.virusScanTableData = scanVirusScanVoSum ? [scanVirusScanVoSum] : [];
       data.publishWarehouseTableData = releaseUrl ? formatReleaseUrl(releaseUrl) : [];
       dataList.value = data || {};
       currentReview.value = {
         ...currentReview.value,
+        reviewId: id,
         pipelineId: cicdPipelineId,
         pipelineRunId: cicdPipelineRunId
       }
@@ -310,14 +311,11 @@ const formatReleaseUrl = (data) => {
 
 // 病毒扫描
 const handleVirusScanning = () => {
-  const { reviewId, pipelineId, pipelineRunId } = currentReview.value;
   triggerPublishVirusScan(
     {
       params: {
         projectId: app.projectInfo?.projectId,
-        reviewId: reviewId,
-        cicdPipelineId: pipelineId || '',
-        cicdPipelineRunId: pipelineRunId || '',
+        reviewId: currentReview.value.reviewId,
       }
     }
   ).then(res => {
@@ -332,7 +330,6 @@ const handleVirusScanning = () => {
 };
 // 发布决策
 const handlePublishDecision = () => {
-  const { reviewId, pipelineId, pipelineRunId } = currentReview.value;
   triggerReleaseDecision(
     {
       params: {
@@ -340,9 +337,7 @@ const handlePublishDecision = () => {
       },
       data: {
         decisionContent: dataList.value.decisionContent || '',
-        reviewId: reviewId,
-        cicdPipelineId: pipelineId || '',
-        cicdPipelineRunId: pipelineRunId || '',
+        reviewId: currentReview.value.reviewId,
       }
     }
   ).then(res => {
@@ -357,14 +352,11 @@ const handlePublishDecision = () => {
 };
 // 发布软件包重新触发
 const handlePublishReDecision = () => {
-  const { reviewId, pipelineId, pipelineRunId } = currentReview.value;
   reTriggerReleasePipeline(
     {
       params: {
         projectId: app.projectInfo?.projectId,
-        reviewId: reviewId,
-        cicdPipelineId: pipelineId || '',
-        cicdPipelineRunId: pipelineRunId || '',
+        reviewId: currentReview.value.reviewId,
       }
     }
   ).then(res => {
