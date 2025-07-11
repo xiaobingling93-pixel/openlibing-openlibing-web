@@ -54,6 +54,20 @@
               <a class="show-param" @click="showParams">查看详情</a>
               <el-divider direction="vertical" />
             </div>
+            <div class="subTitle-item">
+              <span>发布评审：</span>
+              <a
+                class="show-param"
+                v-uem-record="{
+                  operationModule: '查看发布评审详情',
+                  operationUrl: '/apps/publishReviewDetail/detail'
+                }"
+                @click="goReviewDetailPage"
+              >
+                查看详情
+              </a>
+              <el-divider direction="vertical" />
+            </div>
           </div>
         </div>
         <div class="header-right">
@@ -374,6 +388,25 @@ async function queryDetail() {
   } else {
     activeName.value = 'history'
   }
+}
+
+const goReviewDetailPage = () => {
+  const { build_params, name, run_number } = currentPipelineRunDetail.value;
+  const { repo_name, target_branch } = build_params || {};
+  const query = {
+    templateId: '',
+    reviewId: '',
+    templateName: name,
+    runNumber: run_number,
+    repoName: repo_name,
+    targetBranch: target_branch,
+    pipelineId: currentPipelineId.value,
+    pipelineRunId: currentPipelineRunId.value,
+  };
+  router.push({
+    name: 'publishReviewDetail',
+    query: { query: encodeURIComponent(JSON.stringify(query)) }
+  })
 }
 </script>
 

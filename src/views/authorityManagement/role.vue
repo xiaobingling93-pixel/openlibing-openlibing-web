@@ -52,7 +52,7 @@
               <el-button
                 @click="openDialog('update', scope.row)"
                 type="text"
-                :disabled="!canHandle('role_manage:update')"
+                :disabled="!canHandle('role_manage:update') || scope.row.role === 'super_admin'"
                 class="buttonIcon"
               >
                 <i class="iconfont icon-bianji1-copy"></i>
@@ -332,7 +332,7 @@ export default {
       return data.sort((pre, cur) => ~~pre.number - ~~cur.number)
     },
     formatDisabled (name) {
-      const names = ['visitor', 'admin']
+      const names = ['visitor', 'admin', 'super_admin']
       return names.includes(name)
     }
   },

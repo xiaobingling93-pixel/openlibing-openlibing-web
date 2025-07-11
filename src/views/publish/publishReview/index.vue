@@ -15,6 +15,7 @@
               >
                 <span
                   class="header-icon"
+                  v-uem-record="{ operationModule: '发布模板分组管理' }"
                   @click="openDialog"
                 >
                   <i class="icon-local-variable"></i>
@@ -205,13 +206,6 @@ const columns = ref([
     prop: 'operation',
     width: '200',
     icons: [
-      {
-        label: '添加',
-        icon: 'iconfont icon-xinzeng',
-        fnName: 'handleAdd',
-        type: 'icon',
-        operationModule: '添加发布评审单'
-      },
       {
         label: '配置',
         icon: 'iconfont icon-shezhi',

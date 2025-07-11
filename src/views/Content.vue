@@ -19,12 +19,21 @@ import Cookies from "js-cookie"
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-const { sign, update, loginFlag } = route.query
+const { sign, update, client, code, state, loginFlag } = route.query
 
 async function init() {
     try {
         if ((sign && sign === 'false') || (update && update === 'false')) {
             return
+        }
+
+        if ((client && client === 'vscode') && state) {
+          if (code) {
+            window.location.href = `vscode://Openlibing.continue-openlibing?code=${code}&state=${state}`;
+          }
+          else {
+            return
+          }
         }
 
         if (route.path === '/' && loginFlag) {

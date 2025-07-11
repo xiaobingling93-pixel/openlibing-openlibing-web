@@ -1,6 +1,10 @@
 <template>
   <div class="publish-setting-container">
-    <div class="goback" @click="goBack">
+    <div
+      class="goback"
+      v-uem-record="{ operationModule: '返回发布评审' }"
+      @click="goBack"
+    >
       <el-icon class="back-icon" size="18">
         <Back /> 
       </el-icon>
@@ -100,10 +104,19 @@
       </el-form-item>
     </el-form>
     <div style="text-align: center; margin-top: 40px;">
-      <el-button type="primary" @click="saveInfo">
+      <el-button
+        type="primary"
+        v-uem-record="{ operationModule: '保存评审领域' }"
+        @click="saveInfo"
+      >
         确定
       </el-button>
-      <el-button type="" class="cancel" @click="cancel">
+      <el-button
+        type=""
+        class="cancel"
+        v-uem-record="{ operationModule: '取消新建/修改评审领域' }"
+        @click="cancel"
+      >
         取消
       </el-button>
     </div>

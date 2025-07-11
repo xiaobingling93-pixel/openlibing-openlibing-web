@@ -191,7 +191,9 @@ const currentReview = ref({
   templateName: '',
   repoName: '',
   targetBranch: '',
-  type: ''
+  type: '',
+  pipelineId: '',
+  pipelineRunId: '',
 });
 const dataList = ref({
   decisionContent: '',
@@ -205,11 +207,14 @@ const togglePartShow = (prop) => {
   isPartHide.value[prop] = !isPartHide.value[prop];
 };
 const getDetailData = () => {
+  const { reviewId, pipelineId, pipelineRunId } = currentReview.value;
   getPublishReviewDetailById(
     {
       params: {
         projectId: app.projectInfo?.projectId,
-        reviewId: currentReview.value.reviewId,
+        reviewId: reviewId,
+        cicdPipelineId: pipelineId || '',
+        cicdPipelineRunId: pipelineRunId || '',
       }
     },
     {
@@ -218,11 +223,21 @@ const getDetailData = () => {
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {
-      const { scanVirusScanVoSum, releaseUrl } = data;
+      const { id, scanVirusScanVoSum, releaseUrl, cicdPipelineId, cicdPipelineRunId } = data;
       data.virusScanTableData = scanVirusScanVoSum ? [scanVirusScanVoSum] : [];
       data.publishWarehouseTableData = releaseUrl ? formatReleaseUrl(releaseUrl) : [];
       dataList.value = data || {};
+      currentReview.value = {
+        ...currentReview.value,
+        reviewId: id,
+        pipelineId: cicdPipelineId,
+        pipelineRunId: cicdPipelineRunId
+      }
       formatTimer();
+      router.push({
+        path: route.path,
+        query: { query: encodeURIComponent(JSON.stringify(currentReview.value)) }
+      })
     }
   }).catch(err => {
     dataList.value = {

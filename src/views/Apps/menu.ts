@@ -13,7 +13,7 @@ import communityOperations from '@/assets/images/home/communityOperations.png';
 import publish from '@/assets/images/home/publish.png';
 import publishReview from '@/assets/images/home/publishReview.png';
 import committer from '@/assets/images/home/committer.png'
-import obsCloud from '@/assets/obs/云上传.svg'
+import obsCloud from '@/assets/obs/img_cloud.svg'
 
 export const menuList = [
   {

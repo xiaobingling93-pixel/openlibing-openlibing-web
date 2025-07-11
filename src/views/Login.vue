@@ -17,17 +17,28 @@ const currentLogType = ref('gitee'); // gitee | gitlib
 const email = ref('');
 const emailCode = ref('');
 const codeText = ref('发送验证码');
+
 const loginUrl = ref({
   gitee: '/gateway/oauth2/authorization/gitee',
   gitlib: '/gateway/oauth2/authorization/gitcode',
   uniport: '/gateway/oauth2/authorization/uniportal',
   u: '/gateway/oauth2/authorization/openubmc',
 });
+
+const pluginLoginUrl = ref({
+  gitee: '/gateway/oauth2/authorization/plugin/gitee',
+  gitlib: '/gateway/oauth2/authorization/plugin/gitcode',
+  uniport: '/gateway/oauth2/authorization/plugin/uniportal',
+  u: '/gateway/oauth2/authorization/plugin/openubmc',
+});
+
 const codeButtonDisabled = computed(
   () => codeText.value !== '发送验证码' || !email.value || showErrorTip.value,
 );
 const showErrorTip = ref(false);
 const showDialog = ref(false);
+const clientType = ref('');
+const stateId = ref('');
 
 onMounted(() => {
   init();
@@ -44,11 +55,15 @@ function cookieSetting() {
 }
 
 async function init() {
-  const { sign, update } = route.query;
+  const { sign, update, client, state } = route.query;
   if ((sign && sign === 'false') || (update && update === 'false')) {
     // sign为false 表示未签署隐私协议
     // update为false 表示版本号已更改需要重新签署隐私协议
     showDialog.value = true;
+  }
+  if (client && client === 'vscode' && state && typeof state === 'string' ) {
+    clientType.value = client;
+    stateId.value = state;
   }
 }
 
@@ -95,7 +110,11 @@ function beginTimer(emitData) {
 }
 
 function goLogin() {
-  window.location.href = loginUrl.value[currentLogType.value];
+  if (clientType.value) {
+    window.location.href = pluginLoginUrl.value[currentLogType.value] + `?client=${clientType.value}&state=${stateId.value}`;
+  } else {
+    window.location.href = loginUrl.value[currentLogType.value];
+  }
 }
 
 async function bindEmail() {

@@ -72,8 +72,8 @@ const getEditorHtml = () => {
   return handleContent(editor.value.txt.html())
 }
 
-onMounted(() => {
-  wangEditorInit()
+onMounted(async () => {
+  await wangEditorInit()
   if (props.disabled) {
     editor.value.disable()
   }
@@ -113,6 +113,13 @@ defineExpose({
 #wang-editor {
   .w-e-menu {
     font-size: 12px;
+  }
+  .w-e-text-container {
+    white-space: pre-wrap !important;
+    word-break: break-all !important;
+  }
+  img {
+    max-width: 100%;
   }
 }
 </style>

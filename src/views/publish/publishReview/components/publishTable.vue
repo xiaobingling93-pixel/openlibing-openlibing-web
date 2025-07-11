@@ -87,7 +87,12 @@
                 :content="icon.label"
                 placement="top"
               >
-                <i :class="icon.icon" class="icon" @click="handleIconClck(icon, column, row)"></i>
+                <i
+                  :class="icon.icon"
+                  class="icon"
+                  v-uem-record="{ operationModule: icon.operationModule || '' }"
+                  @click="handleIconClck(icon, column, row)"
+                ></i>
               </el-tooltip>
             </template>
           </div>
