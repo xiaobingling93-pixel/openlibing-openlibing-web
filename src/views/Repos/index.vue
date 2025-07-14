@@ -6,7 +6,33 @@
       </div>
       <div v-else>
         <div class="top">
-          <h3>仓库</h3>
+          <el-form ref="topFormRef" :model="topFormData" inline>
+            <el-form-item label="代码托管平台" prop="platform">
+              <el-select
+                size="default"
+                v-model="topFormData.platform"
+                clearable
+                style="width: 200px"
+                @change="handleSearchRepo"
+              >
+                <el-option value="gitee" label="gitee"></el-option>
+                <el-option value="gitcode" label="gitcode"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="仓库名称" prop="repoName">
+              <el-autocomplete
+                v-model="topFormData.repoName"
+                placeholder="请选择仓库"
+                :fetch-suggestions="getRepoOptions"
+                clearable
+                value-key="repoName"
+                style="width: 200px"
+                @select="handleSelectRepo"
+                @clear="handleSelectRepo"
+              >
+              </el-autocomplete>
+            </el-form-item>
+          </el-form>
           <el-button
             v-uem-record="{ operationModule: '新增仓库' }"
             v-if="canHandle('repo_manage:add')"
@@ -23,6 +49,7 @@
           border
           :header-cell-style="{ background: '#eff3f8', height: '48px' }"
           :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
+          max-height="calc(100vh - 230px)"
         >
           <!--          <el-table-column type="expand">-->
           <!--            <template #default="props">-->
@@ -252,6 +279,7 @@ import {
   queryRepo,
   updateRepo,
   getRepoLanguageAxios,
+  getRepoSelectApi,
 } from '@/api/api';
 import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
@@ -291,11 +319,20 @@ const currentPage = ref(1);
 const pageSize = ref(10);
 const size = ref(1);
 
+const topFormRef = ref(null);
+const topFormData = ref({
+  platform: '',
+  repoName: '',
+  repoId: '',
+});
+
 watch(
   () => useApp.projectInfo,
   newValue => {
     project.value = useApp.projectInfo;
     if (project.value.projectId) {
+      topFormData.value.repoName = '';
+      topFormData.value.repoId = '';
       getRepos();
       showEmpty.value = false;
     } else {
@@ -352,6 +389,8 @@ function getRepos() {
         pageNum: currentPage.value,
         pageSize: pageSize.value,
         branchCount: true,
+        platform: topFormData.value.platform || '',
+        repoId: topFormData.value.repoId || '',
       },
     },
     {
@@ -548,6 +587,35 @@ const goToNotice = (row: any) => {
   } else {
     safeOpen(url);
   }
+};
+
+const getRepoOptions = (queryString, cb) => {
+  getRepoSelectApi({
+    data: {
+      projectId: project.value?.projectId,
+      repoName: queryString,
+      pageSize: 200,
+      pageNum: 1,
+    },
+  }).then(res => {
+    if (res.code === 200) {
+      const result = res?.data?.data || [];
+      cb(result);
+    } else {
+      cb([]);
+    }
+  });
+};
+
+const handleSearchRepo = () => {
+  currentPage.value = 1;
+  getRepos();
+};
+
+const handleSelectRepo = item => {
+  topFormData.value.repoId = item?.repoId || '';
+  currentPage.value = 1;
+  getRepos();
 };
 </script>
 
