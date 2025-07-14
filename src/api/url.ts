@@ -103,7 +103,7 @@ export const DELETE_PRODUCT_CHECK = FRAME_WORK + '/manage/product/check-delete-p
 export const DELETE_PRODUCT = FRAME_WORK + '/manage/product/delete-product';
 export const DELETE_PROJECT_CHECK = FRAME_WORK + '/project/check-delete-project';
 export const DELETE_PROJECT = FRAME_WORK + '/project/delete-project';
-
+export const GET_SPACE_BY_PROJECT = FRAME_WORK + '/select/get-space-by-project';
 export const GET_BLACK_USER = FRAME_WORK + '/manage/system/user/query-blacklist-user';
 export const ADD_BLACK_USER = FRAME_WORK + '/manage/system/user/add-blacklist-user';
 export const DELETE_BLACK_USER = FRAME_WORK + '/manage/system/user/delete-blacklist-user';
