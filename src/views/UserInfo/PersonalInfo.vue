@@ -1,13 +1,46 @@
-<script setup lang="ts">
-import { ref } from 'vue';
-import { getUserRole } from '@/api/api';
+<script setup>
+import { ref, onBeforeMount, computed } from 'vue';
+import { getUserRole, getUserRoleSelectAxios } from '@/api/api';
 
 const tableData = ref([]);
 const page = ref(initData());
+const topFormData = ref({
+  userRole: '',
+  space: '',
+});
+const userRoleList = ref([]);
+const spaceData = ref([]);
+const selectedSpace = ref({});
+
+function initParams() {
+  return {
+    pageNum: page.value.page,
+    pageSize: page.value.pageSize,
+    userRole: topFormData.value.userRole,
+  };
+}
 
 async function getAccountList() {
+  let params = initParams();
+  if (selectedSpace.value?.type) {
+    switch (selectedSpace.value?.type) {
+      case 'productline':
+        params.productlineId = selectedSpace.value?.id;
+        break;
+      case 'product':
+        params.productId = selectedSpace.value?.id;
+        break;
+      case 'project':
+        params.projectId = selectedSpace.value?.id;
+        break;
+      case 'repo':
+        params.repoId = selectedSpace.value?.id;
+      default:
+        break;
+    }
+  }
   const res = await getUserRole({
-    params: { pageNum: page.value.page, pageSize: page.value.pageSize },
+    data: params,
   });
 
   tableData.value = res?.data?.list || [];
@@ -33,12 +66,125 @@ function handleSizeChange(val) {
   getAccountList();
 }
 
-getAccountList();
+function handleSearch() {
+  page.value.page = 1;
+  getAccountList();
+}
+
+function getUserRoleSelect() {
+  getUserRoleSelectAxios().then(res => {
+    if (res.code === 200) {
+      userRoleList.value = res.data?.role || [];
+      spaceData.value = res.data?.space || [];
+    }
+  });
+}
+
+function convertToTreeData(spaceData) {
+  return spaceData.map(item => {
+    const productlineNode = {
+      id: item.productlineId,
+      label: item.productlineName,
+      value: `${item.productlineName}=${item.productlineId}`,
+      type: 'productline',
+      data: item,
+    };
+
+    if (item.products && item.products.length > 0) {
+      productlineNode.children = item.products.map(product => {
+        const productNode = {
+          id: product.productId,
+          label: product.productName,
+          value: `${product.productName}=${product.productId}`,
+          type: 'product',
+          data: product,
+        };
+
+        if (product.projects && product.projects.length > 0) {
+          productNode.children = product.projects.map(project => {
+            const projectNode = {
+              id: project.projectId,
+              label: project.projectName,
+              value: `${project.projectName}=${project.projectId}`,
+              type: 'project',
+              data: project,
+            };
+
+            if (project.repos && project.repos.length > 0) {
+              projectNode.children = project.repos.map(repo => ({
+                id: repo.repoId,
+                label: repo.repoName,
+                value: `${repo.repoName}=${repo.repoId}`,
+                type: 'repo',
+                data: repo,
+              }));
+            }
+
+            return projectNode;
+          });
+        }
+
+        return productNode;
+      });
+    }
+
+    return productlineNode;
+  });
+}
+
+const spaceTreeData = computed(() => {
+  return convertToTreeData(spaceData.value);
+});
+
+function handleNodeClick(data) {
+  selectedSpace.value = data || {};
+  page.value.page = 1;
+  getAccountList();
+}
+
+onBeforeMount(() => {
+  getUserRoleSelect();
+  getAccountList();
+});
 </script>
 
 <template>
   <div class="personal-info">
-    <el-table stripe border :data="tableData" style="width: 100%">
+    <el-form ref="topFormRef" :model="topFormData" inline>
+      <el-form-item label="角色" prop="userRole">
+        <el-select
+          size="default"
+          v-model="topFormData.userRole"
+          clearable
+          style="width: 200px"
+          @change="handleSearch"
+        >
+          <el-option
+            v-for="(value, key) in userRoleList"
+            :value="key"
+            :label="value"
+            :key="key"
+          ></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="空间" prop="space">
+        <el-tree-select
+          :data="spaceTreeData"
+          v-model="topFormData.space"
+          :render-after-expand="false"
+          check-strictly
+          style="width: 300px"
+          clearable
+          @clear="handleNodeClick"
+          @node-click="handleNodeClick"
+        >
+          <template #default="{ node, data }">
+            <div :title="data.label">{{ data.label }}</div>
+          </template>
+        </el-tree-select>
+      </el-form-item>
+    </el-form>
+    <el-table stripe border :data="tableData" style="width: 100%" max-height="calc(100vh - 210px)">
       <el-table-column type="index" label="序号" width="80" />
       <el-table-column prop="roleName" label="角色" />
       <el-table-column prop="productlineName" label="产线" />
@@ -52,7 +198,6 @@ getAccountList();
         v-model:current-page="page.page"
         v-model:page-size="page.pageSize"
         :page-sizes="[10, 20, 30, 40]"
-        size="small"
         background
         layout="total, sizes, prev, pager, next, jumper"
         :total="page.total"
@@ -68,7 +213,7 @@ getAccountList();
   padding: 32px;
 
   .p-p {
-    padding: 8px 0;
+    margin-top: 20px;
     display: flex;
     flex-direction: row-reverse;
   }

@@ -13,7 +13,8 @@ export const getOperationModule: RequestFunc = (a, s) => apiClient.get(urls.OPER
 export const getOperationAll: RequestFunc = (a, s) => apiClient.post(urls.OPERATION_ALL, a, s);
 export const getAllLogAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_ALL_LOGGING, a, s);
 export const getRepoList: RequestFunc = (a, s) => apiClient.get(urls.REPO_LIST, a, s);
-export const getUserRole: RequestFunc = (a, s) => apiClient.get(urls.USER_ROLE, a, s);
+export const getUserRole: RequestFunc = (a, s) => apiClient.post(urls.USER_ROLE, a, s);
+export const getUserRoleSelectAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_ROLE_SELECT, a, s);
 export const getUv: RequestFunc = (a, s) => apiClient.get(urls.UV, a, s);
 export const getPv: RequestFunc = (a, s) => apiClient.get(urls.PV, a, s);
 export const searchProject: RequestFunc = (a, s) => apiClient.get(urls.SEARCH_PROJECT, a, s);
