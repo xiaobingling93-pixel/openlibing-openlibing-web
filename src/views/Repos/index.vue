@@ -11,8 +11,7 @@
             新增仓库
           </el-button>
         </div>
-        <el-table :data="tableData" stripe border :header-cell-style="{ background: '#eff3f8', height: '48px' }"
-        :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
+        <el-table :data="tableData" stripe border max-height="calc(100vh - 200px)">
           <!--          <el-table-column type="expand">-->
           <!--            <template #default="props">-->
           <!--              <branches @freshData="getRepos" :repo="props.row"></branches>-->

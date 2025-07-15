@@ -141,7 +141,8 @@ function editCommitter(committer) {
 }
 
 function deleteCommitterNotice(committer) {
-  ElMessageBox.alert(`确定删除${committer.role}  ${committer.userName}`, '通知', {
+  const role = committer?.role?.includes('committer') ? 'approver' : 'maintainer'
+  ElMessageBox.alert(`确定删除${role}  ${committer.userName}`, '通知', {
     cancelButtonText: '取消',
     confirmButtonText: '确认',
     callback: action => {

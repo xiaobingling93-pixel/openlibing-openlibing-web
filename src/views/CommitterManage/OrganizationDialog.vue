@@ -4,7 +4,7 @@
       <el-form-item label="项目" prop="departmentName">
         <el-input v-model="formData.departmentName" disabled></el-input>
       </el-form-item>
-      <el-form-item label="CMC名称" prop="CMCName">
+      <el-form-item label="技术委员会名称" prop="CMCName">
         <el-input v-model="formData.cmcName" placeholder="请输入技术委员会名称"></el-input>
       </el-form-item>
       <el-form-item label="描述" prop="remark">
