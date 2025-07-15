@@ -35,6 +35,7 @@ async function getAccountList() {
         break;
       case 'repo':
         params.repoId = selectedSpace.value?.id;
+        break;
       default:
         break;
     }
