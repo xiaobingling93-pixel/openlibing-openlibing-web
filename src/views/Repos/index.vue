@@ -19,18 +19,24 @@
                 <el-option value="gitcode" label="gitcode"></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item label="仓库名称" prop="repoName">
-              <el-autocomplete
-                v-model="topFormData.repoName"
+            <el-form-item label="仓库名称" prop="repoId">
+              <el-select
+                v-model="topFormData.repoId"
+                filterable
                 placeholder="请选择仓库"
-                :fetch-suggestions="getRepoOptions"
                 clearable
-                value-key="repoName"
+                remote
+                :remote-method="getRepoOptions"
                 style="width: 200px"
-                @select="handleSelectRepo"
-                @clear="handleSelectRepo"
+                @change="handleSearchRepo"
               >
-              </el-autocomplete>
+                <el-option
+                  v-for="item in repoNameOptions"
+                  :key="item.repoId"
+                  :label="item.repoName"
+                  :value="item.repoId"
+                />
+              </el-select>
             </el-form-item>
           </el-form>
           <el-button
@@ -322,7 +328,6 @@ const size = ref(1);
 const topFormRef = ref(null);
 const topFormData = ref({
   platform: '',
-  repoName: '',
   repoId: '',
 });
 
@@ -331,7 +336,6 @@ watch(
   newValue => {
     project.value = useApp.projectInfo;
     if (project.value.projectId) {
-      topFormData.value.repoName = '';
       topFormData.value.repoId = '';
       getRepos();
       showEmpty.value = false;
@@ -589,7 +593,9 @@ const goToNotice = (row: any) => {
   }
 };
 
-const getRepoOptions = (queryString, cb) => {
+const repoNameOptions = ref([]);
+
+const getRepoOptions = queryString => {
   getRepoSelectApi({
     data: {
       projectId: project.value?.projectId,
@@ -599,21 +605,12 @@ const getRepoOptions = (queryString, cb) => {
     },
   }).then(res => {
     if (res.code === 200) {
-      const result = res?.data?.data || [];
-      cb(result);
-    } else {
-      cb([]);
+      repoNameOptions.value = res?.data?.data || [];
     }
   });
 };
 
 const handleSearchRepo = () => {
-  currentPage.value = 1;
-  getRepos();
-};
-
-const handleSelectRepo = item => {
-  topFormData.value.repoId = item?.repoId || '';
   currentPage.value = 1;
   getRepos();
 };
