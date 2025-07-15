@@ -1,8 +1,8 @@
 <template>
   <el-dialog v-if="visible" v-model="visible" :close-on-click-modal="false"
-             title="分配Committer" width="800px" @close="closeDialog(false)">
+             title="分配approver" width="800px" @close="closeDialog(false)">
     <el-transfer v-model="checkedList" :data="committers" class="field-transfer"
-                 filterable filter-placeholder="请输入用户名信息" :titles="['待选择Committer','已选择Committer']">
+                 filterable filter-placeholder="请输入用户名信息" :titles="['待选择approver','已选择approver']">
       <template #default="{ option }">
         <el-tooltip :content="option.label" trigger="hover" effect="light"
                     :show-after="200" placement="top">
@@ -74,7 +74,7 @@ async function confirm() {
     return
   }
   ElMessage.success({
-    message: '关联Committer成功',
+    message: '关联approver成功',
     duration: 500
   })
   closeDialog(true)
@@ -102,7 +102,7 @@ function validateFieldPlatForm() {
   const noPlatformList = checkedCommitterList.value.filter(item => !item?.userPlatform?.includes(fieldRowData.value.platform))
   if (noPlatformList && noPlatformList.length > 0) {
     const noPlatformIdList = noPlatformList.map(item => item.userName).slice(0,3).join(',')
-    ElMessage.warning(`${noPlatformIdList}等Committer未绑定${fieldRowData.value.platform}三方账号，无法分配该责任田`)
+    ElMessage.warning(`${noPlatformIdList}等approver未绑定${fieldRowData.value.platform}三方账号，无法分配该sig组`)
     return false
   }
   return true

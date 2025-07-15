@@ -2,8 +2,8 @@
   <el-dialog v-if="visible" v-model="visible" :close-on-click-modal="false"
              :title="dialogTitle" width="600px" @close="closeDialog(false)">
     <el-form ref="form" :model="formData" label-width="120px" :rules="rules">
-      <el-form-item label="责任田名称" prop="fieldName">
-        <el-input v-model="formData.fieldName" placeholder="请输入责任田名称"></el-input>
+      <el-form-item label="sig组名称" prop="fieldName">
+        <el-input v-model="formData.fieldName" placeholder="请输入sig组名称"></el-input>
       </el-form-item>
       <el-form-item label="代码库类型" prop="platform">
         <el-select size="default" v-model="formData.platform" :disabled="!!fieldRowData?.fieldId" @change="queryRepoList('')">
@@ -61,16 +61,16 @@ const formData = ref({
 })
 
 const rules = ref( {
-  fieldName: [{ required: true, message: '请输入责任田名称', trigger: 'blur' }],
+  fieldName: [{ required: true, message: '请输入sig组名称', trigger: 'blur' }],
   repoIdList: [
     { required: true, message: '请选择代码库', trigger: 'blur' },
     { validator: validateRepo, trigger: 'blur' }
   ],
-  platform: [{ required: true, message: '请选择责任田代码库类型', trigger: 'blur' }],
+  platform: [{ required: true, message: '请选择sig组代码库类型', trigger: 'blur' }],
 });
 
 const dialogTitle = computed(() => {
-  return fieldRowData?.value?.fieldId ? '修改责任田' : '新建责任田'
+  return fieldRowData?.value?.fieldId ? '修改sig组' : '新建sig组'
 })
 
 const repoList = ref([])
@@ -111,7 +111,7 @@ async function confirm() {
   if (!result) {
     return
   }
-  const message = fieldRowData?.value?.fieldId ? '更新责任田信息成功' : '新增责任田成功'
+  const message = fieldRowData?.value?.fieldId ? '更新sig组信息成功' : '新增sig组成功'
   ElMessage.success(message)
   closeDialog(true)
 }
