@@ -187,6 +187,7 @@ import useRouterActive from '@/hooks/routerActive.js';
 const active = useRouterActive();
 const currentReview = ref({
   reviewId: null,
+  templateId: null,
   runNumber: null,
   templateName: '',
   repoName: '',
@@ -223,13 +224,14 @@ const getDetailData = () => {
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {
-      const { id, scanVirusScanVoSum, releaseUrl, cicdPipelineId, cicdPipelineRunId } = data;
+      const { id, templateId, scanVirusScanVoSum, releaseUrl, cicdPipelineId, cicdPipelineRunId } = data;
       data.virusScanTableData = scanVirusScanVoSum ? [scanVirusScanVoSum] : [];
       data.publishWarehouseTableData = releaseUrl ? formatReleaseUrl(releaseUrl) : [];
       dataList.value = data || {};
       currentReview.value = {
         ...currentReview.value,
         reviewId: id,
+        templateId,
         pipelineId: cicdPipelineId,
         pipelineRunId: cicdPipelineRunId
       }
