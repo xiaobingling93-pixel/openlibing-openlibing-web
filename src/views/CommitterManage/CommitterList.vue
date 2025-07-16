@@ -2,8 +2,8 @@
   <div class="committer-list">
     <div class="tabs-button">
       <el-button v-if="canHandle('committer:edit') && departmentData?.cmcId && editPermission"
-                 v-uem-record="{ operationModule: '新增Committer' }" type="primary"
-                 @click="addCommitter">新增Committer</el-button>
+                 v-uem-record="{ operationModule: '新增approver' }" type="primary"
+                 @click="addCommitter">新增approver</el-button>
     </div>
     <el-table ref="committerList" :data="committersList"
               max-height="calc(100vh - 300px)" fit stripe
