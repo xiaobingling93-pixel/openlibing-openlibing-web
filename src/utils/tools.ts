@@ -113,3 +113,15 @@ export const formatBytes = (bytes, decimals = 2) => {
 
   return parseFloat((bytes / Math.pow(k, i)).toFixed(decimals)) + ' ' + sizes[i];
 };
+
+export const getRouteParamValue = (fullPath, paramName) => {
+  const queryStringStart = fullPath.indexOf('?');
+  if (queryStringStart === -1) {
+    return null;
+  }
+
+  const queryString = fullPath.substring(queryStringStart + 1);
+  const params = new URLSearchParams(queryString);
+
+  return params.get(paramName);
+};

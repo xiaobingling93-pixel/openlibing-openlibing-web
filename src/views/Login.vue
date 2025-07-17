@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router';
 import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
 import FeedbackLogin from '@/views/Feedback/FeedbackLogin.vue';
 import HumanMachineVerification from '@/components/HumanMachineVerification.vue';
+import { getRouteParamValue } from '@/utils/tools.ts';
 
 const router = useRouter();
 const route = useRoute();
@@ -61,9 +62,24 @@ async function init() {
     // update为false 表示版本号已更改需要重新签署隐私协议
     showDialog.value = true;
   }
-  if (client && client === 'vscode' && state && typeof state === 'string' ) {
+  if (client && client === 'vscode' && state && typeof state === 'string') {
     clientType.value = client;
     stateId.value = state;
+  }
+
+  const entryCache = localStorage.getItem('openlibing_route_entry_cache');
+
+  if (entryCache) {
+    let codeHostingPlatformFlag = getRouteParamValue(entryCache, 'codeHostingPlatformFlag');
+
+    if (codeHostingPlatformFlag) {
+      if (codeHostingPlatformFlag === 'gitee') {
+        currentLogType.value = 'gitee';
+      } else if (codeHostingPlatformFlag === 'gitcode') {
+        currentLogType.value = 'gitlib';
+      }
+      goLogin();
+    }
   }
 }
 
@@ -111,7 +127,9 @@ function beginTimer(emitData) {
 
 function goLogin() {
   if (clientType.value) {
-    window.location.href = pluginLoginUrl.value[currentLogType.value] + `?client=${clientType.value}&state=${stateId.value}`;
+    window.location.href =
+      pluginLoginUrl.value[currentLogType.value] +
+      `?client=${clientType.value}&state=${stateId.value}`;
   } else {
     window.location.href = loginUrl.value[currentLogType.value];
   }
