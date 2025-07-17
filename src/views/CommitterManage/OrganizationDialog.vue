@@ -1,11 +1,11 @@
 <template>
   <el-dialog v-model="visible" :title="title" width="600px" @close="closeDialog(false)">
     <el-form :model="formData" class="dialog-form" label-width="auto">
-      <el-form-item label="产品/项目" prop="departmentName">
+      <el-form-item label="项目" prop="departmentName">
         <el-input v-model="formData.departmentName" disabled></el-input>
       </el-form-item>
-      <el-form-item label="CMC名称" prop="CMCName">
-        <el-input v-model="formData.cmcName" placeholder="请输入CMC名称"></el-input>
+      <el-form-item label="技术委员会名称" prop="CMCName">
+        <el-input v-model="formData.cmcName" placeholder="请输入技术委员会名称"></el-input>
       </el-form-item>
       <el-form-item label="描述" prop="remark">
         <el-input v-model="formData.description" placeholder="请输入描述内容"></el-input>
@@ -45,7 +45,7 @@ const props = defineProps({
 const { visible, departmentData, dialogType } = toRefs(props)
 
 const title = computed(() => {
-  return dialogType.value === 'init' ? '初始化CMC' : '编辑CMC'
+  return dialogType.value === 'init' ? '初始化技术委员会' : '编辑技术委员会'
 })
 
 let formData = ref({
@@ -60,7 +60,7 @@ let formData = ref({
 
 async function submit() {
   let api = dialogType.value === 'init' ? addCmc : updateCmc
-  let text = dialogType.value === 'init' ? '初始化CMC信息成功' : '更新CMC信息成功'
+  let text = dialogType.value === 'init' ? '初始化技术委员会信息成功' : '更新技术委员会信息成功'
   const param = {
     departmentId: formData.value.departmentId,
     departmentName: formData.value.departmentName,

@@ -3,38 +3,38 @@
     <div class="top-btn">
       <div class="left-select">
         <div class="dis-flex">
-          <label>产品部门:</label>
+          <label>项目:</label>
           <el-cascader ref="cascader" class="cmc-cascader" v-model="departmentKey" :options="departmentList"
                        :props="cascaderProps" style="width: 350px;"
                        placeholder="请选择产品部门" popper-class="disable-parent"
                        @change="changeDepartment" @clear="clearDepartment" clearable filterable />
         </div>
         <div class="ml-20 dis-flex">
-          <label>CMC名称:</label>
+          <label>技术委员会:</label>
           <el-autocomplete v-model="cmcName"
                            :fetch-suggestions="querySearch"
                            @select="selectCmcData"
                            @clear="clearDepartment"
-                           placeholder="请选择CMC组织" style="width: 250px"
+                           placeholder="请选择技术委员会" style="width: 250px"
                            clearable />
         </div>
       </div>
       <div class="right-btn">
         <el-button v-if="canHandle('cmc:init') && !departmentData?.cmcId && initPermission()"
-                   v-uem-record="{ operationModule: '初始化CMC' }"
-                   type="primary" @click="editDepartment('init')">初始化CMC</el-button>
+                   v-uem-record="{ operationModule: '初始化技术委员会' }"
+                   type="primary" @click="editDepartment('init')">初始化技术委员会</el-button>
         <el-button v-else-if="canHandle('cmc:edit') && departmentData?.cmcId && editPermission('editor')"
-                   v-uem-record="{ operationModule: '编辑CMC' }"
-                   type="primary" @click="editDepartment('edit')">编辑CMC</el-button>
+                   v-uem-record="{ operationModule: '编辑技术委员会' }"
+                   type="primary" @click="editDepartment('edit')">编辑技术委员会</el-button>
       </div>
     </div>
     <div class="list-content">
       <el-tabs v-model="activeName" type="card">
-        <el-tab-pane label="Committer管理" name="committer">
+        <el-tab-pane label="approver管理" name="committer">
           <committer-list v-if="activeName === 'committer'" :department-data="departmentData"
                           :edit-permission="editPermission('committer')" />
         </el-tab-pane>
-        <el-tab-pane label="责任田管理" name="responsibility">
+        <el-tab-pane label="sig组管理" name="responsibility">
           <responsibility-field-list v-if="activeName === 'responsibility'" :department-data="departmentData"
                                      :edit-permission="editPermission('committer')"/>
         </el-tab-pane>
@@ -93,7 +93,7 @@ const permissionRoles = computed(() => {
 
 function editDepartment(type) {
   if (!departmentData.value?.departmentId) {
-    ElMessage.warning('请先选择产品部门')
+    ElMessage.warning('请先选择项目')
     return
   }
   dialogType.value = type
