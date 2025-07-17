@@ -326,6 +326,7 @@ const showPipelineRunDetail = data => {
   };
   router.replace({ path: route.path, query: { ...route.query, pipelineRunId: data.pipeline_run_id } })
   activeName.value = 'detail';
+  whetherShowReviewButton();
 };
 
 const showParams = async () => {
@@ -412,7 +413,9 @@ const whetherShowReviewButton = () => {
     if(res.code === 200) {
       showReviewButton.value = true;
     }
-  })
+  }).catch(() => {
+    showReviewButton.value = false;
+  });
 };
 
 const goReviewDetailPage = () => {
