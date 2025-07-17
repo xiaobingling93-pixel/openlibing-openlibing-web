@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { getAccountBindList, unbindAccountPlatform } from '@/api/api';
+import {ElMessage} from "element-plus";
 
 const tableData = ref([]);
 const loginUrl = ref({
-    gitee: '/gateway/platform/account/bind/gitee',
-    gitlib: '/gateway/platform/account/bind/gitcode',
-    uniportal: '/gateway/platform/account/bind/uniportal',
-    ubmc: '/gateway/platform/account/bind/openubmc',
+  gitee: '/gateway/platform/account/bind/gitee',
+  gitcode: '/gateway/platform/account/bind/gitcode',
+  uniportal: '/gateway/platform/account/bind/uniportal',
+  openubmc: '/gateway/platform/account/bind/openubmc',
 });
 
 function goLogin(key) {
+  const hasBind = tableData.value.some(item => item.accountPlatform === key)
+  if (hasBind) {
+    ElMessage.warning(`当前账户已绑定${key}平台账户，若需切换绑定，请先解绑再绑定`)
+    return
+  }
     window.location.href = loginUrl.value[key];
 }
 
@@ -68,7 +74,7 @@ getAccountList();
                 <br />
                 <span>gitee</span>
             </div>
-            <div @click="goLogin('gitlib')">
+            <div @click="goLogin('gitcode')">
                 <img src="@/assets/img/login/gitlib-active.png" alt=""/>
                 <br />
                 <span>gitcode</span>
@@ -78,7 +84,7 @@ getAccountList();
                 <br />
                 <span>uniportal</span>
             </div>
-            <div @click="goLogin('ubmc')">
+            <div @click="goLogin('openubmc')">
                 <img src="@/assets/img/login/u_active.png" alt=""/>
                 <br />
                 <span>openubmc</span>
