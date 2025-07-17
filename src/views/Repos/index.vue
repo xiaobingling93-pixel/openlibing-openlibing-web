@@ -6,21 +6,65 @@
       </div>
       <div v-else>
         <div class="top">
-          <h3>仓库</h3>
-          <el-button v-uem-record="{ operationModule: '新增仓库' }" v-if="canHandle('repo_manage:add')" type="primary" @click="openDialog('create', {})" :icon="Plus">
+          <el-form ref="topFormRef" :model="topFormData" inline>
+            <el-form-item label="代码托管平台" prop="platform">
+              <el-select
+                size="default"
+                v-model="topFormData.platform"
+                clearable
+                style="width: 200px"
+                @change="handleSearchRepo"
+              >
+                <el-option value="gitee" label="gitee"></el-option>
+                <el-option value="gitcode" label="gitcode"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="仓库名称" prop="repoId">
+              <el-select
+                v-model="topFormData.repoId"
+                filterable
+                placeholder="请选择仓库"
+                clearable
+                remote
+                :remote-method="getRepoOptions"
+                style="width: 200px"
+                @change="handleSearchRepo"
+              >
+                <el-option
+                  v-for="item in repoNameOptions"
+                  :key="item.repoId"
+                  :label="item.repoName"
+                  :value="item.repoId"
+                />
+              </el-select>
+            </el-form-item>
+          </el-form>
+          <el-button
+            v-uem-record="{ operationModule: '新增仓库' }"
+            v-if="canHandle('repo_manage:add')"
+            type="primary"
+            @click="openDialog('create', {})"
+            :icon="Plus"
+          >
             新增仓库
           </el-button>
         </div>
-        <el-table :data="tableData" stripe border :header-cell-style="{ background: '#eff3f8', height: '48px' }"
-        :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
+        <el-table
+          :data="tableData"
+          stripe
+          border
+          :header-cell-style="{ background: '#eff3f8', height: '48px' }"
+          :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
+          max-height="calc(100vh - 230px)"
+        >
           <!--          <el-table-column type="expand">-->
           <!--            <template #default="props">-->
           <!--              <branches @freshData="getRepos" :repo="props.row"></branches>-->
           <!--            </template>-->
           <!--          </el-table-column>-->
           <template #empty>
-              <Empty />
-            </template>
+            <Empty />
+          </template>
           <el-table-column label="仓库名称">
             <template #default="props">
               <a @click="goToNotice(props.row)" target="_blank">{{ props.row.repoName }}</a>
@@ -47,38 +91,103 @@
           </el-table-column>
           <el-table-column label="操作" width="120">
             <template #default="scope">
-              <el-tooltip :hide-after="0" class="box-item" effect="dark" content="编辑代码仓" placement="top">
-                <el-button style="padding: 2px" :disabled="!canHandle('repo_manage:update')"
-                           v-uem-record="{ operationModule: '编辑代码仓' }"
-                  @click="openDialog('edit', scope.row)" :icon="Edit" link />
+              <el-tooltip
+                :hide-after="0"
+                class="box-item"
+                effect="dark"
+                content="编辑代码仓"
+                placement="top"
+              >
+                <el-button
+                  style="padding: 2px"
+                  :disabled="!canHandle('repo_manage:update')"
+                  v-uem-record="{ operationModule: '编辑代码仓' }"
+                  @click="openDialog('edit', scope.row)"
+                  :icon="Edit"
+                  link
+                />
               </el-tooltip>
-              <el-tooltip :hide-after="0" class="box-item" effect="dark" content="删除代码仓" placement="top">
-                <el-button v-uem-record="{ operationModule: '删除代码仓' }"
-                    style="padding: 2px; margin-left: 4px;" @click="deleteRow(scope.row)" :icon="Delete" link />
+              <el-tooltip
+                :hide-after="0"
+                class="box-item"
+                effect="dark"
+                content="删除代码仓"
+                placement="top"
+              >
+                <el-button
+                  v-uem-record="{ operationModule: '删除代码仓' }"
+                  style="padding: 2px; margin-left: 4px"
+                  @click="deleteRow(scope.row)"
+                  :icon="Delete"
+                  link
+                />
               </el-tooltip>
-              <el-tooltip :hide-after="0" class="box-item" effect="dark" content="仓库成员管理" placement="top">
-                <el-button  v-uem-record="{ operationModule: '仓库成员管理' }" style="padding: 2px; margin-left: 4px;" :disabled="!canHandle('repo_user_manage')" link
-                  @click="handleShowUserManage(scope.row)">
+              <el-tooltip
+                :hide-after="0"
+                class="box-item"
+                effect="dark"
+                content="仓库成员管理"
+                placement="top"
+              >
+                <el-button
+                  v-uem-record="{ operationModule: '仓库成员管理' }"
+                  style="padding: 2px; margin-left: 4px"
+                  :disabled="!canHandle('repo_user_manage')"
+                  link
+                  @click="handleShowUserManage(scope.row)"
+                >
                   <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
                 </el-button>
               </el-tooltip>
-              <el-tooltip :hide-after="0" class="box-item" effect="dark" content="仓库分支管理" placement="top">
-                <el-button v-uem-record="{ operationModule: '仓库分支管理' }" style="padding: 2px; margin-left: 4px;" @click="goBranch(scope.row)" :icon="Share" link />
+              <el-tooltip
+                :hide-after="0"
+                class="box-item"
+                effect="dark"
+                content="仓库分支管理"
+                placement="top"
+              >
+                <el-button
+                  v-uem-record="{ operationModule: '仓库分支管理' }"
+                  style="padding: 2px; margin-left: 4px"
+                  @click="goBranch(scope.row)"
+                  :icon="Share"
+                  link
+                />
               </el-tooltip>
             </template>
           </el-table-column>
         </el-table>
-        <el-pagination style="margin-top: 20px; float: right" v-model:current-page="currentPage"
-          v-model:page-size="pageSize" :page-sizes="[10, 20, 40, 50]" :size="size"
-          layout="total, sizes, prev, pager, next, jumper" :total="total" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
-        <el-dialog v-if="showDialog" :title="title" v-model="showDialog" :before-close="resetFormData">
+        <el-pagination
+          style="margin-top: 20px; float: right"
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 40, 50]"
+          :size="size"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+        <el-dialog
+          v-if="showDialog"
+          :title="title"
+          v-model="showDialog"
+          :before-close="resetFormData"
+        >
           <el-form :model="formData" ref="formRef" label-width="200px" :rules="rules">
             <el-form-item label="仓库名称" prop="repoName">
-              <el-input v-if="!isUBMC || operateType == 'edit'" :disabled="operateType == 'edit'"
-                v-model="formData.repoName" />
-              <el-autocomplete v-else v-model="formData.repoName" clearable placeholder="请选择"
-                :fetch-suggestions="goSearch">
+              <el-input
+                v-if="!isUBMC || operateType == 'edit'"
+                :disabled="operateType == 'edit'"
+                v-model="formData.repoName"
+              />
+              <el-autocomplete
+                v-else
+                v-model="formData.repoName"
+                clearable
+                placeholder="请选择"
+                :fetch-suggestions="goSearch"
+              >
               </el-autocomplete>
             </el-form-item>
             <el-form-item label="仓库链接" prop="repoUrl">
@@ -101,7 +210,12 @@
             </el-form-item>
             <el-form-item label="用途" prop="purpose">
               <el-select v-model="formData.purpose">
-                <el-option v-for="item in purposeList" :key="item" :label="item" :value="item"></el-option>
+                <el-option
+                  v-for="item in purposeList"
+                  :key="item"
+                  :label="item"
+                  :value="item"
+                ></el-option>
               </el-select>
             </el-form-item>
             <el-form-item label="可见性" prop="visibility">
@@ -113,7 +227,12 @@
             </el-form-item>
             <el-form-item label="语言" prop="repoLanguage">
               <el-select multiple v-model="formData.repoLanguage">
-                <el-option v-for="item in languageList" :key="item" :labal="item" :value="item"></el-option>
+                <el-option
+                  v-for="item in languageList"
+                  :key="item"
+                  :labal="item"
+                  :value="item"
+                ></el-option>
               </el-select>
             </el-form-item>
             <el-form-item v-if="isUBMC" label="是否同步UBMC成员" prop="syncUbmcUser">
@@ -123,21 +242,27 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item>
-              <el-button v-uem-record="{ operationModule: '编辑代码仓' }" type="primary" @click="submit">确定</el-button>
+              <el-button
+                v-uem-record="{ operationModule: '编辑代码仓' }"
+                type="primary"
+                @click="submit"
+                >确定</el-button
+              >
               <el-button @click="cancle">取消</el-button>
             </el-form-item>
           </el-form>
         </el-dialog>
       </div>
     </div>
-    <div v-else-if="showBranch" style="background-color: #fff; width: 100%; height: 100%; padding-top: 20px">
+    <div
+      v-else-if="showBranch"
+      style="background-color: #fff; width: 100%; height: 100%; padding-top: 20px"
+    >
       <div class="flex-center back-icon pointer">
         <el-icon @click="branchBack" size="20" style="margin-right: 5px; cursor: pointer">
           <Back />
         </el-icon>
-        <span @click="branchBack" style="cursor: pointer">
-          返回
-        </span>
+        <span @click="branchBack" style="cursor: pointer"> 返回 </span>
       </div>
       <branches @freshData="getRepos" :repo="branchData"></branches>
     </div>
@@ -152,7 +277,16 @@ import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
 import repoUserManage from './repoUserManage';
 import Empty from '@/components/Empty.vue';
-import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo, getRepoLanguageAxios } from '@/api/api';
+import {
+  addRepo,
+  deleteProjectRepo,
+  getCheckOpenUBMC,
+  getOpenUBMCResources,
+  queryRepo,
+  updateRepo,
+  getRepoLanguageAxios,
+  getRepoSelectApi,
+} from '@/api/api';
 import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
@@ -177,7 +311,7 @@ const visibilityMap = {
   private: '私有',
   internal_source: '内部开源',
   public: '外部开源',
-}
+};
 const languageList = ref([]);
 
 const router = useRouter();
@@ -191,12 +325,18 @@ const currentPage = ref(1);
 const pageSize = ref(10);
 const size = ref(1);
 
+const topFormRef = ref(null);
+const topFormData = ref({
+  platform: '',
+  repoId: '',
+});
 
 watch(
   () => useApp.projectInfo,
   newValue => {
     project.value = useApp.projectInfo;
     if (project.value.projectId) {
+      topFormData.value.repoId = '';
       getRepos();
       showEmpty.value = false;
     } else {
@@ -204,35 +344,34 @@ watch(
     }
   },
   {
-    immediate: true
-  }
+    immediate: true,
+  },
 );
 
-
 const validateUrl = (rule: any, value: any, callback: any) => {
-  const result = validateSafeUrl(value)
-  if(!value) {
-    callback(new Error('仓库链接不可为空！'))
-  } else if(!result.validate) {
-    callback(new Error(result.message))
+  const result = validateSafeUrl(value);
+  if (!value) {
+    callback(new Error('仓库链接不可为空！'));
+  } else if (!result.validate) {
+    callback(new Error(result.message));
   } else {
-    callback()
+    callback();
   }
-}
+};
 
 const rules = reactive({
   repoName: [{ required: true, message: '仓库名称不可为空', trigger: 'blur' }],
   repoUrl: [
     { required: true, message: '仓库链接不可为空', trigger: 'blur' },
-    { validator: validateUrl, trigger: 'blur' }
+    { validator: validateUrl, trigger: 'blur' },
   ],
   repoOwner: [{ required: true, message: '仓库责任人不可为空', trigger: 'blur' }],
   platform: [{ required: true, message: '代码托管平台不可为空', trigger: 'change' }],
   purpose: [{ required: true, message: '用途不可为空', trigger: 'change' }],
   visibility: [{ required: true, message: '可见性不可为空', trigger: 'change' }],
   repoLanguage: [{ required: true, message: '语言不可为空', trigger: 'change' }],
-  isUBMC: [{ required: true, message: '同步UBMC成员选项不可为空', trigger: 'change' }]
-})
+  isUBMC: [{ required: true, message: '同步UBMC成员选项不可为空', trigger: 'change' }],
+});
 
 function branchBack() {
   showUserManage.value = false;
@@ -254,19 +393,23 @@ function getRepos() {
         pageNum: currentPage.value,
         pageSize: pageSize.value,
         branchCount: true,
+        platform: topFormData.value.platform || '',
+        repoId: topFormData.value.repoId || '',
       },
     },
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
-    tableData.value = res.data.list;
-    total.value = res.data.total;
-  }).catch(() => {
-    tableData.value = [];
-    total.value = 0;
-  });
-};
+  )
+    .then(res => {
+      tableData.value = res.data.list;
+      total.value = res.data.total;
+    })
+    .catch(() => {
+      tableData.value = [];
+      total.value = 0;
+    });
+}
 let title = ref('新增代码仓');
 const formData = reactive({
   repoName: '',
@@ -276,8 +419,8 @@ const formData = reactive({
   purpose: '',
   visibility: '',
   repoLanguage: [],
-  syncUbmcUser: "0",
-  assumePr: '0'
+  syncUbmcUser: '0',
+  assumePr: '0',
 });
 const tableData = ref([]);
 const showDialog = ref(false);
@@ -289,15 +432,13 @@ const openDialog = (type: string, row: any) => {
     getCheckOpenUBMC({ params: { projectId: project.value?.projectId } }).then(res => {
       if (res.code === 200) {
         isUBMC.value = res.data;
-      }
-      else {
-        ElMessage.error("校验是否UBMC项目失败")
+      } else {
+        ElMessage.error('校验是否UBMC项目失败');
         isUBMC.value = false;
       }
-    })
-  }
-  catch (e) {
-    ElMessage.error("校验是否UBMC项目失败")
+    });
+  } catch (e) {
+    ElMessage.error('校验是否UBMC项目失败');
     isUBMC.value = false;
   }
 
@@ -305,7 +446,7 @@ const openDialog = (type: string, row: any) => {
     if (res.code === 200) {
       languageList.value = res.data;
     }
-  })
+  });
 
   operateType.value = type;
   operateTypeRow.value = row;
@@ -322,8 +463,8 @@ const openDialog = (type: string, row: any) => {
       purpose: '',
       visibility: '',
       repoLanguage: [],
-      syncUbmcUser: "0",
-      assumePr: '0'
+      syncUbmcUser: '0',
+      assumePr: '0',
     });
   }
   showDialog.value = true;
@@ -422,35 +563,57 @@ const goSearch = async (query: string, cb: any) => {
     params: {
       reousrce: query,
       pageNum: 1,
-      pageSize: 10
-    }
+      pageSize: 10,
+    },
   });
   let results: any[] = [];
   if (res?.data?.list) {
     results = res.data.list.map((item: any) => {
       return {
         value: item,
-        label: item
-      }
-    })
-    cb(results)
+        label: item,
+      };
+    });
+    cb(results);
   }
-}
+};
 
 const goToNotice = (row: any) => {
-  const url = row.repoUrl
+  const url = row.repoUrl;
   const resultUrl = router.resolve({
     path: '/jumpIntermediate',
     query: {
-      url: encodeURIComponent(url)
-    }
-  })
+      url: encodeURIComponent(url),
+    },
+  });
   if (!isExternalLink(url)) {
-    safeOpen(resultUrl.href)
+    safeOpen(resultUrl.href);
   } else {
-    safeOpen(url)
+    safeOpen(url);
   }
-}
+};
+
+const repoNameOptions = ref([]);
+
+const getRepoOptions = queryString => {
+  getRepoSelectApi({
+    data: {
+      projectId: project.value?.projectId,
+      repoName: queryString,
+      pageSize: 200,
+      pageNum: 1,
+    },
+  }).then(res => {
+    if (res.code === 200) {
+      repoNameOptions.value = res?.data?.data || [];
+    }
+  });
+};
+
+const handleSearchRepo = () => {
+  currentPage.value = 1;
+  getRepos();
+};
 </script>
 
 <style lang="less" scoped>
