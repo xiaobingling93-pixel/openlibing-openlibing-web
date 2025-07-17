@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { checkEmailCode, sendEmailCode } from '@/api/api';
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, onBeforeMount } from 'vue';
 import { Message, Paperclip, ArrowLeft } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { useRoute, useRouter } from 'vue-router';
@@ -41,11 +41,19 @@ const showDialog = ref(false);
 const clientType = ref('');
 const stateId = ref('');
 
+onBeforeMount(() => {
+  unconsciousLogin();
+});
+
 onMounted(() => {
   init();
 });
 
 const unconsciousLogin = () => {
+  if (app.needEmail) {
+    return;
+  }
+
   const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
   if (entryCache) {
@@ -61,8 +69,6 @@ const unconsciousLogin = () => {
     }
   }
 };
-
-unconsciousLogin();
 
 function jump(event: any, url: String) {
   event.preventDefault();
