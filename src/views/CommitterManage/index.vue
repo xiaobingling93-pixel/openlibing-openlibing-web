@@ -93,7 +93,7 @@ const permissionRoles = computed(() => {
 
 function editDepartment(type) {
   if (!departmentData.value?.departmentId) {
-    ElMessage.warning('请先选择产品部门')
+    ElMessage.warning('请先选择项目')
     return
   }
   dialogType.value = type
