@@ -45,6 +45,25 @@ onMounted(() => {
   init();
 });
 
+const unconsciousLogin = () => {
+  const entryCache = localStorage.getItem('openlibing_route_entry_cache');
+
+  if (entryCache) {
+    let codeHostingPlatformFlag = getRouteParamValue(entryCache, 'codeHostingPlatformFlag');
+
+    if (codeHostingPlatformFlag) {
+      if (codeHostingPlatformFlag === 'gitee') {
+        currentLogType.value = 'gitee';
+      } else if (codeHostingPlatformFlag === 'gitcode') {
+        currentLogType.value = 'gitlib';
+      }
+      goLogin();
+    }
+  }
+};
+
+unconsciousLogin();
+
 function jump(event: any, url: String) {
   event.preventDefault();
   event.stopPropagation();
@@ -65,21 +84,6 @@ async function init() {
   if (client && client === 'vscode' && state && typeof state === 'string') {
     clientType.value = client;
     stateId.value = state;
-  }
-
-  const entryCache = localStorage.getItem('openlibing_route_entry_cache');
-
-  if (entryCache) {
-    let codeHostingPlatformFlag = getRouteParamValue(entryCache, 'codeHostingPlatformFlag');
-
-    if (codeHostingPlatformFlag) {
-      if (codeHostingPlatformFlag === 'gitee') {
-        currentLogType.value = 'gitee';
-      } else if (codeHostingPlatformFlag === 'gitcode') {
-        currentLogType.value = 'gitlib';
-      }
-      goLogin();
-    }
   }
 }
 
