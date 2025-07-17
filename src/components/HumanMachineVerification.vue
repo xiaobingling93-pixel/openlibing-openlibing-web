@@ -11,7 +11,7 @@
       <div class="verify-img">
         <img :src="verifyImageData?.image" />
       </div>
-      <el-form ref="formRef" :model="ruleForm" :rules="rules" label-width="auto">
+      <el-form ref="formRef" :model="ruleForm" :rules="rules" label-width="auto" @submit.prevent>
         <el-form-item label="验证字符" prop="code">
           <el-input v-model="ruleForm.code" class="code-input" />
           <el-button text @click="getImageData">换一个</el-button>
@@ -58,7 +58,7 @@ const confirmVerify = () => {
         },
       }).then(res => {
         if (res.code === 200) {
-          emits('verifySuccess',res?.data);
+          emits('verifySuccess', res?.data);
           closeDialog();
         }
       });
