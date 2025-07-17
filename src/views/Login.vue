@@ -50,7 +50,8 @@ onMounted(() => {
 });
 
 const unconsciousLogin = () => {
-  if (app.needEmail) {
+  const { sign, update } = route.query;
+  if (app.needEmail || (sign && sign === 'false') || (update && update === 'false')) {
     return;
   }
 
