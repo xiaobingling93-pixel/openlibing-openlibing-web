@@ -21,14 +21,14 @@
         </el-form-item>
         <el-form-item label="角色" prop="role">
           <el-select v-model="formData.role" placeholder="请选择角色">
-            <el-option v-if="departmentData.level === 'project'" value="项目CMC主任" label="项目CMC主任"></el-option>
-            <el-option v-else value="产品CMC主任" label="产品CMC主任"></el-option>
-            <el-option value="普通committer" label="普通committer"></el-option>
+            <el-option v-if="departmentData.level === 'project'" value="项目CMC主任" label="maintainer"></el-option>
+            <el-option v-else value="产品CMC主任" label="maintainer"></el-option>
+            <el-option value="普通committer" label="approver"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="责任田" prop="fieldIdList">
+        <el-form-item label="sig组" prop="fieldIdList">
           <el-select size="default" v-model="formData.fieldIdList" multiple
-                     filterable placeholder="请选择责任田" no-data-text="暂无责任田数据"
+                     filterable placeholder="请选择sig组" no-data-text="暂无sig组数据"
                      collapse-tags collapse-tags-tooltip :max-collapse-tags="2">
             <el-option v-for="item in fieldList" :key="item.field_id" :value="item.field_id" :label="item.field_name"/>
           </el-select>
@@ -78,7 +78,7 @@ const props = defineProps({
 
 const { visible, committerData } = toRefs(props)
 const dialogTitle = computed(() => {
-  return committerData.value?.committerId ? '修改Committer' : '新增Committer'
+  return committerData.value?.committerId ? '修改approver' : '新增approver'
 })
 const formData = ref({
   userName: '',
@@ -94,10 +94,10 @@ const formData = ref({
   userPlatform: ''
 })
 const rules = ref( {
-  userName: [{ required: true, message: '请输入Committer用户账户名', trigger: 'blur' }],
-  userEmail: [{ required: true, message: '请输入Committer用户标识', trigger: 'blur' }],
-  language: [{ required: true, message: '请输入Committer工作语言', trigger: 'change' }],
-  role: [{ required: true, message: '请选择Committer角色', trigger: 'change' }]
+  userName: [{ required: true, message: '请输入approver用户账户名', trigger: 'blur' }],
+  userEmail: [{ required: true, message: '请输入approver用户标识', trigger: 'blur' }],
+  language: [{ required: true, message: '请输入approver工作语言', trigger: 'change' }],
+  role: [{ required: true, message: '请选择approver角色', trigger: 'change' }]
 });
 const fieldList = ref([])
 const userForm = ref({
@@ -138,7 +138,7 @@ async function getUsersAll() {
 
 async function confirm() {
   await form.value.validate()
-  const message = committerData.value?.committerId ? '修改Committer信息成功' : '新增Committer成功'
+  const message = committerData.value?.committerId ? '修改approver信息成功' : '新增approver成功'
   const result = await savaChange()
   if (!result) {
     return
@@ -152,7 +152,7 @@ async function savaChange() {
   if (noPlatformField?.length > 0) {
     const platForm = noPlatformField[0].platform
     const fieldNames = noPlatformField.map(item => item.field_name).slice(0.3).join(',')
-    ElMessage.warning(`Committer无${platForm}平台账号，无法分配${fieldNames}等责任田`)
+    ElMessage.warning(`approver无${platForm}平台账号，无法分配${fieldNames}等sig组`)
     return false
   }
   const param = {
@@ -207,15 +207,15 @@ function getIssueStatus() {
   }
   if (selfAccount.value) {
     result.status = false
-    result.message = '新增committer为当前登录用户，保存后权限变动，需重新登录后去责任田列表下发committer'
+    result.message = '新增approver为当前登录用户，保存后权限变动，需重新登录后去sig组列表下发approver'
     return result
   }
-  if (committerData.value.role !== formData.value.role) {
+  if (committerData.value && committerData.value.role !== formData.value.role) {
     result.status = false
-    result.message = 'committer权限变更，需前往责任田列表下发committer'
+    result.message = 'approver权限变更，需前往sig组列表下发approver'
     return result
   }
-  // 获取gitee责任田
+  // 获取gitee sig组
   const oldFieldList = committerData.value?.fieldInfoList?.filter(item => item.platform === 'gitee')?.map(item => item.fieldId) || []
   const selectGiteeFieldList = selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.field_id) || []
   if (oldFieldList.length !== selectGiteeFieldList.length ) {
@@ -223,7 +223,7 @@ function getIssueStatus() {
   }
   return {
     status: !oldFieldList.every(item => selectGiteeFieldList.includes(item)),
-    message: oldFieldList.every(item => selectGiteeFieldList.includes(item)) ? 'commiter关联的gitee责任田无变动' : '保存数据变动并同步至代码仓'
+    message: oldFieldList.every(item => selectGiteeFieldList.includes(item)) ? 'approver关联的gitee sig组无变动' : '保存数据变动并同步至代码仓'
   }
 }
 
@@ -244,7 +244,7 @@ async function saveAndIssued() {
       }
     }
   )
-  ElMessage.success(`触发下发成功，稍后可在责任田信息内查看下发结果`)
+  ElMessage.success(`触发下发成功，稍后可在sig组信息内查看下发结果`)
   closeDialog(true)
 }
 

@@ -1,8 +1,8 @@
 <template>
   <el-dialog v-if="visible" v-model="visible" :close-on-click-modal="false"
-             title="责任田同步记录" width="40%" @close="closeDialog">
+             title="sig组同步记录" width="40%" @close="closeDialog">
     <div>
-      <el-text size="large">责任田：{{ filedRowData.fieldName }}</el-text>
+      <el-text size="large">sig组：{{ filedRowData.fieldName }}</el-text>
       <el-alert class="mt-10" type="info" show-icon title="仅查询近半年的同步记录" :closable="false"/>
       <el-table :data="tableData" fit stripe class="mt-10 history-table">
         <template #empty>

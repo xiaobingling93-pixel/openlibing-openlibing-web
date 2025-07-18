@@ -101,17 +101,17 @@
             <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
           </template>
         </el-table-column>
-        <el-table-column label="源分支" width="150px">
+        <el-table-column label="源分支" width="130px" show-overflow-tooltip>
           <template #default="scope">
             <span>{{ scope.row?.head?.label }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="目标分支" width="150px">
+        <el-table-column label="目标分支" width="130px" show-overflow-tooltip>
           <template #default="scope">
             <span>{{ scope.row?.base?.label }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="创建人" width="180px">
+        <el-table-column label="创建人" width="130px" show-overflow-tooltip>
           <template #default="scope">
             <span>{{ scope.row?.user?.name }}</span>
           </template>
@@ -147,7 +147,7 @@
           </template>
         </el-table-column>
         <el-table-column label="评审">
-          <el-table-column label="Committer" width="350px">
+          <el-table-column label="Committer" width="300px">
             <template #default="scope">
               <div class="dis-flex">
                 <el-tooltip placement="top" effect="light" :show-after="200">
@@ -179,7 +179,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="Tester" width="350px">
+          <el-table-column label="Tester" width="300px">
             <template #default="scope">
               <div class="dis-flex">
                 <el-tooltip placement="top" effect="light" :show-after="200">
@@ -231,7 +231,7 @@
             </el-tooltip>
           </template>
         </el-table-column>
-        <el-table-column label="状态" prop="state" width="150px" align="center">
+        <el-table-column label="状态" prop="state" width="100px" align="center">
           <template #default="scope">
             <span class="state-text" :class="scope.row.state">{{ stateMap[scope.row.state] }}</span>
           </template>
@@ -774,7 +774,7 @@ function getAccessLabelStatus(row) {
     }
     .committer-tag {
       display: flex;
-      width: 30%;
+      width: 35%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

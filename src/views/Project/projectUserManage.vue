@@ -16,9 +16,9 @@
               <el-form-item label="角色">
                 <el-select
                   v-model="formInline.userRole"
-                  size="small"
                   placeholder="请选择角色"
                   clearable
+                  style="width: 250px"
                   @change="searchUser"
                 >
                   <el-option
@@ -71,7 +71,10 @@
                     size="small"
                     class="buttonIcon"
                     v-uem-record="{ operationModule: '编辑' }"
-                    :disabled="!canHandle('project_user_manage:update') || committerList.includes(scope.row.role)"
+                    :disabled="
+                      !canHandle('project_user_manage:update') ||
+                      committerList.includes(scope.row.role)
+                    "
                   >
                     <i class="iconfont icon-bianji1-copy"></i>
                   </el-button>
@@ -81,7 +84,10 @@
                     class="buttonIcon"
                     v-uem-record="{ operationModule: '删除' }"
                     @click="deleteUser(scope.row)"
-                    :disabled="!canHandle('project_user_manage:delete') || committerList.includes(scope.row.role)"
+                    :disabled="
+                      !canHandle('project_user_manage:delete') ||
+                      committerList.includes(scope.row.role)
+                    "
                   >
                     <i class="iconfont icon-shanchu"></i>
                   </el-button>
@@ -165,7 +171,7 @@ import ContactInformation from '@/components/ContactInformation';
 import { Back } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 
-const committerList = ['project_cmc', 'committer_project']
+const committerList = ['project_cmc', 'committer_project'];
 export default {
   components: {
     Empty,
@@ -179,8 +185,8 @@ export default {
   },
   computed: {
     addRoleList() {
-      return this.roleList.filter(item => !committerList.includes(item.role))
-    }
+      return this.roleList.filter(item => !committerList.includes(item.role));
+    },
   },
   data() {
     return {
