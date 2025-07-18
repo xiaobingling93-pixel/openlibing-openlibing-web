@@ -49,12 +49,20 @@ onMounted(() => {
   init();
 });
 
-const unconsciousLogin = () => {
-  const { sign, update } = route.query;
-  if (app.needEmail || (sign && sign === 'false') || (update && update === 'false')) {
-    return;
-  }
+const removeRouteParam = (url, param) => {
+  const urlParts = url.split('?');
+  if (urlParts.length < 2) return url;
 
+  const baseUrl = urlParts[0];
+  const queryString = urlParts[1];
+  const params = new URLSearchParams(queryString);
+  params.delete(param);
+
+  const updatedQueryString = params.toString();
+  return updatedQueryString ? `${baseUrl}?${updatedQueryString}` : baseUrl;
+};
+
+const unconsciousLogin = () => {
   const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
   if (entryCache) {
@@ -66,6 +74,8 @@ const unconsciousLogin = () => {
       } else if (codeHostingPlatformFlag === 'gitcode') {
         currentLogType.value = 'gitlib';
       }
+      const updatedEntryCache = removeRouteParam(entryCache, 'codeHostingPlatformFlag');
+      localStorage.setItem('openlibing_route_entry_cache', updatedEntryCache);
       goLogin();
     }
   }
