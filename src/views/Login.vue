@@ -7,7 +7,7 @@ import { useRoute, useRouter } from 'vue-router';
 import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
 import FeedbackLogin from '@/views/Feedback/FeedbackLogin.vue';
 import HumanMachineVerification from '@/components/HumanMachineVerification.vue';
-import { getRouteParamValue } from '@/utils/tools.ts';
+import { getRouteParamValue, removeRouteParam } from '@/utils/tools.ts';
 
 const router = useRouter();
 const route = useRoute();
@@ -48,19 +48,6 @@ onBeforeMount(() => {
 onMounted(() => {
   init();
 });
-
-const removeRouteParam = (url, param) => {
-  const urlParts = url.split('?');
-  if (urlParts.length < 2) return url;
-
-  const baseUrl = urlParts[0];
-  const queryString = urlParts[1];
-  const params = new URLSearchParams(queryString);
-  params.delete(param);
-
-  const updatedQueryString = params.toString();
-  return updatedQueryString ? `${baseUrl}?${updatedQueryString}` : baseUrl;
-};
 
 const unconsciousLogin = () => {
   const entryCache = localStorage.getItem('openlibing_route_entry_cache');
