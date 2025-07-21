@@ -7,7 +7,6 @@ import { useRoute, useRouter } from 'vue-router';
 import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
 import FeedbackLogin from '@/views/Feedback/FeedbackLogin.vue';
 import HumanMachineVerification from '@/components/HumanMachineVerification.vue';
-import { getRouteParamValue, removeRouteParam } from '@/utils/tools.ts';
 
 const router = useRouter();
 const route = useRoute();
@@ -41,32 +40,9 @@ const showDialog = ref(false);
 const clientType = ref('');
 const stateId = ref('');
 
-onBeforeMount(() => {
-  unconsciousLogin();
-});
-
 onMounted(() => {
   init();
 });
-
-const unconsciousLogin = () => {
-  const entryCache = localStorage.getItem('openlibing_route_entry_cache');
-
-  if (entryCache) {
-    let codeHostingPlatformFlag = getRouteParamValue(entryCache, 'codeHostingPlatformFlag');
-
-    if (codeHostingPlatformFlag) {
-      if (codeHostingPlatformFlag === 'gitee') {
-        currentLogType.value = 'gitee';
-      } else if (codeHostingPlatformFlag === 'gitcode') {
-        currentLogType.value = 'gitlib';
-      }
-      const updatedEntryCache = removeRouteParam(entryCache, 'codeHostingPlatformFlag');
-      localStorage.setItem('openlibing_route_entry_cache', updatedEntryCache);
-      goLogin();
-    }
-  }
-};
 
 function jump(event: any, url: String) {
   event.preventDefault();

@@ -34,7 +34,11 @@
             popper-class="popper-menu"
           >
             <template #reference>
-              <div v-if="canHandle(menu.auth)" class="menu-item" :class="{ active: getMenuStatus(menu) }">
+              <div
+                v-if="canHandle(menu.auth)"
+                class="menu-item"
+                :class="{ active: getMenuStatus(menu) }"
+              >
                 <img class="menu-img" :src="menu.imgUrl" alt="" />
                 <div class="menu-name">{{ menu.label }}</div>
                 <el-icon><ArrowRight color="#333" /></el-icon>
@@ -82,7 +86,7 @@
           v-for="tag in tagsList"
           class="tag"
           :key="tag.fullPath"
-          :class="{ active: (tag.fullPath === activeMenu.fullPath || tag.name === activeMenu.name) }"
+          :class="{ active: tag.fullPath === activeMenu.fullPath || tag.name === activeMenu.name }"
           v-uem-record="{ operationModule: tag.label }"
           @click="handleMenuClick(tag)"
         >
@@ -96,9 +100,9 @@
       <div class="right-content">
         <RouterView v-slot="{ Component }">
           <keep-alive :max="10">
-            <component v-if="!route?.meta?.noKeepAlive" :key="route.name" :is="Component"/>
+            <component v-if="!route?.meta?.noKeepAlive" :key="route.name" :is="Component" />
           </keep-alive>
-          <component v-if="route.meta.noKeepAlive" :key="route.name" :is="Component"/>
+          <component v-if="route.meta.noKeepAlive" :key="route.name" :is="Component" />
         </RouterView>
       </div>
     </div>
@@ -130,19 +134,19 @@ const project = computed(() => {
 });
 
 const tagsList = computed(() => {
-  return projectInfo.tagList
-})
+  return projectInfo.tagList;
+});
 
 const router = useRouter();
 const route = useRoute();
 const activeMenu = computed(() => {
   return {
     fullPath: route.fullPath,
-    name: route.name
+    name: route.name,
   };
 });
 const defaultTag = { name: 'versionCheck', label: '版本级检查', fullPath: '/apps/versionCheck' };
-const noMenuTags = ['noAppsPermission', 'transitionPrDetail']
+const noMenuTags = ['noAppsPermission', 'transitionPrDetail'];
 
 const currentMenuList = computed(() => {
   if (route.matched.find(i => i.name === 'apps')) {
@@ -156,37 +160,43 @@ const currentMenuList = computed(() => {
 
 const projectSelectable = computed(() => {
   return route.name !== 'majun';
-})
+});
 
 // 数字化作业 数字化运营 切换，如果菜单没点击是不会生成历史菜单列表，此方法修复此问题（虽重复push路由，没问题）
-watch(() => route, () => {
-  routeChange(route)
-}, { immediate: true, deep: true })
+watch(
+  () => route,
+  () => {
+    routeChange(route);
+  },
+  { immediate: true, deep: true },
+);
 
 async function routeChange(route) {
-  await projectInfo.initTagList()
+  await projectInfo.initTagList();
   const tag = {
     name: route.name,
     fullPath: route.fullPath,
     label: route.query.tagName || route.meta.title,
-  }
+  };
   if (route.name === 'integrationEfficiency') {
-    tag.label = '持续集成效率'
+    tag.label = '持续集成效率';
   }
   if (route.name === 'versionCheck') {
-    tag.label = '版本级检查'
+    tag.label = '版本级检查';
   }
-  await doRouteChange(tag)
+  await doRouteChange(tag);
 }
 
 async function doRouteChange(tag) {
   if (!tag.fullPath) {
-    tag.fullPath = router.resolve({ name: tag.name }).fullPath
+    tag.fullPath = router.resolve({ name: tag.name }).fullPath;
   }
-  const storageTag = tagsList.value.find(item => item.fullPath === tag.fullPath || item.label === tag.label);
+  const storageTag = tagsList.value.find(
+    item => item.fullPath === tag.fullPath || item.label === tag.label,
+  );
   const currentTag = { name: tag.name, label: tag.label, fullPath: tag.fullPath };
   if (!storageTag && !noMenuTags.includes(tag.name)) {
-    await projectInfo.addMenuTag(currentTag)
+    await projectInfo.addMenuTag(currentTag);
   }
   if (storageTag && storageTag.fullPath !== tag.fullPath) {
     await projectInfo.replaceMenuTag(currentTag);
@@ -196,38 +206,39 @@ async function doRouteChange(tag) {
 
 function handleMenuClick(tag) {
   if (!tag.fullPath) {
-    tag.fullPath = router.resolve({ name: tag.name }).fullPath
+    tag.fullPath = router.resolve({ name: tag.name }).fullPath;
   }
-  router.push(tag.fullPath)
+  router.push(tag.fullPath);
 }
 
 async function deleteTag(tag) {
   if (tagsList.value?.length <= 1) return;
-  const { fullPath, name } = activeMenu.value
+  const { fullPath, name } = activeMenu.value;
   const index = tagsList.value.findIndex(item => item.fullPath === tag.fullPath);
-  await projectInfo.deleteMenuTag(index)
+  await projectInfo.deleteMenuTag(index);
   if (tag.fullPath === fullPath || tag.name === name) {
     const nextTag = tagsList.value[index] ? tagsList.value[index] : '';
     const preTag = tagsList.value[index - 1] ? tagsList.value[index - 1] : '';
     const targetTag = nextTag || preTag || defaultTag;
-    await router.push(targetTag.fullPath)
+    await router.push(targetTag.fullPath);
     saveMenuLastMemory(targetTag.name);
   }
 }
 
 async function deleteAllTags() {
-  await projectInfo.setTagList([])
-  await router.push({ name: defaultTag.name })
+  await projectInfo.setTagList([]);
+  await router.push({ name: defaultTag.name });
   saveMenuLastMemory(defaultTag.name);
 }
 
 function getMenuStatus(menu) {
-  const { fullPath, name } = activeMenu.value
-  if ((menu.fullPath && menu.fullPath === fullPath) ||
-    (menu.name && menu.name === name)) {
+  const { fullPath, name } = activeMenu.value;
+  if ((menu.fullPath && menu.fullPath === fullPath) || (menu.name && menu.name === name)) {
     return true;
   }
-  const subMenu = menu.children ? menu.children.find(item => item.fullPath === fullPath || item.name === name) : null;
+  const subMenu = menu.children
+    ? menu.children.find(item => item.fullPath === fullPath || item.name === name)
+    : null;
   if (subMenu) {
     return true;
   }
@@ -244,24 +255,27 @@ function getMenuStatus(menu) {
   return flag;
 }
 
-const getDefaultProject = (() => {
-    getProjectSelectMemory({
-        params: {
-            scene: 'project'
-        }
-    }, { enabledErrorMsg: false }).then(res => {
-        const haveProject = !!res?.data?.[0];
+const getDefaultProject = () => {
+  getProjectSelectMemory(
+    {
+      params: {
+        scene: 'project',
+      },
+    },
+    { enabledErrorMsg: false },
+  ).then(res => {
+    const haveProject = !!res?.data?.[0];
 
-        if (haveProject) {
-            projectInfo.setProjectInfo(res.data[0]);
-        }
-    })
-})
+    if (haveProject) {
+      projectInfo.setProjectInfo(res.data[0]);
+    }
+  });
+};
 
 const showProject = ref(false);
 const openProjectBox = () => {
-  if(!projectSelectable.value) {
-    return
+  if (!projectSelectable.value) {
+    return;
   }
   showProject.value = true;
 };
