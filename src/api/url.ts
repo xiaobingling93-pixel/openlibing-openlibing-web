@@ -276,6 +276,7 @@ export const ADD_CONFIG_TEMPLATE = PLATFORM_RELEASE + '/config/addTemplate';
 export const DELETE_CONFIG_TEMPLATE = PLATFORM_RELEASE + '/config/batchDeleteTemplate';
 export const GET_PUBLISH_REVIEW_CONFIG_REPO_LIST = PLATFORM_RELEASE + '/config/queryRepoList';
 export const GET_PUBLISH_REVIEW_CONFIG_USER_LIST = PLATFORM_RELEASE + '/config/queryUserList';
+export const GET_PUBLISH_REVIEW_CONFIG_ROLE_LIST = PLATFORM_RELEASE + '/config/queryRepoUserRole';
 export const TRIGGER_PUBLISH_VIRUS_SCAN = PLATFORM_RELEASE + '/safeScan/virusScan';
 export const TRIGGER_RELEASE_DECISION = PLATFORM_RELEASE + '/decision/releaseDecision';
 export const RE_TRIGGER_RELEASE_PIPELINE = PLATFORM_RELEASE + '/decision/reRunRelsesePipeline';

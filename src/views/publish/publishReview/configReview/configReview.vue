@@ -56,18 +56,18 @@
         :currentReview="currentReview"
         @seleceChange="fieldSeleceChange"
       />
-      <el-form-item label="发布决策人" prop="decisionUserId">
+      <el-form-item label="发布决策角色" prop="decisionUserIdList">
         <el-select
-          v-model="formInfo.decisionUserId"
+          v-model="formInfo.decisionUserIdList"
           filterable
+          multiple
           placeholder="请选择"
-          @change="getDecisionUserName"
         >
           <el-option
             v-for="item in userList"
-            :key="item.userId"
-            :label="item.userName"
-            :value="item.userId"
+            :key="item.role"
+            :label="item.roleName"
+            :value="item.role"
           />
         </el-select>
       </el-form-item>
@@ -104,7 +104,7 @@ const emit = defineEmits(['refresh', 'cancel']);
 import {
   updateConfigTemplate,
   getPublishReviewConfigRepoList,
-  getPublishReviewConfigUserList,
+  getPublishReviewConfigRoleList,
   addConfigTemplate,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
@@ -114,8 +114,7 @@ const app = useAppStore();
 
 const formInfo = ref({
   id: '',
-  decisionUserName: '',
-  decisionUserId: '',
+  decisionUserIdList: [],
   repoIdSet: [],
   qualityInfo: [],
   softwareDownloadType: 1,
@@ -142,7 +141,7 @@ const formRules = reactive<FormRules<any>>({
   obsBucketName: [
     { required: true, message: '请输入', trigger: 'blur' }
   ],
-  decisionUserId: [
+  decisionUserIdList: [
     { required: true, message: '请选择', trigger: 'change' }
   ],
   pipelineId: [
@@ -184,13 +183,10 @@ const getRepoOptions = () => {
 };
 
 const getUserOptions = () => {
-  getPublishReviewConfigUserList(
+  getPublishReviewConfigRoleList(
     {
       params: {
         projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        userName: '',
       },
     },
     {
@@ -207,11 +203,6 @@ const getUserOptions = () => {
     .catch(() => {
       userList.value = [];
     })
-};
-
-const getDecisionUserName = () => {
-  const tmp = userList.value.find(item => item.userId === formInfo.value.decisionUserId);
-  formInfo.value.decisionUserName = tmp ? tmp.userName : '';
 };
 
 const cancel = () => {
@@ -299,8 +290,6 @@ const getParams = () => {
   let data = {};
   const {
     templateName,
-    decisionUserId,
-    decisionUserName,
     repoIdSet,
     qualityInfo,
     softwareDownloadType,
@@ -327,17 +316,30 @@ const getParams = () => {
     item.reviewerIds = item.reviewerIdList ? item.reviewerIdList.join(',') : '';
     delete item.reviewerIdList;
   })
+  const roleInfoEntities = getRoleData();
 
   return {
     templateName,
-    decisionUserId,
-    decisionUserName,
+    roleInfoEntities,
     repoIdSet,
     haveReview,
     pipelineId,
     fieldVoList: fieldList,
     ...data
   };
+};
+
+const getRoleData = () => {
+  let arr = [];
+  if(formInfo.value.decisionUserIdList) {
+    formInfo.value.decisionUserIdList.forEach(role => {
+      const tmp = userList.value.find(item => item.role === role);
+      if(tmp) {
+        arr.push(tmp);
+      }
+    })
+  }
+  return arr;
 };
 
 const fieldSeleceChange = (data) => {
@@ -366,7 +368,8 @@ onMounted(() => {
   formInfo.value = {
     ...formInfo.value,
     ...currentReview.value,
-    repoIdSet: currentReview.value.repoIdList
+    repoIdSet: currentReview.value.repoIdList,
+    decisionUserIdList: currentReview.value.decisionUserId.split(',')
   };
 });
 
