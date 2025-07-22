@@ -30,7 +30,17 @@
           <el-table-column label="分支数量" prop="branchCount"></el-table-column>
           <el-table-column label="代码托管平台" prop="platform"></el-table-column>
           <el-table-column label="接管PR管理" prop="assumePr">
-            <template #default="scope">{{ scope.row.assumePr === '1' ? '是' : '否' }}</template>
+            <template #default="scope">
+              <span>{{ scope.row.assumePr === '1' ? '是' : '否' }}</span>
+              <el-tooltip v-if="scope.row.assumePr === '1'" effect="light" show-after="200"
+                          placement="top" :disabled="scope.row.webhookStatus === '1'">
+                <template #content>
+                  <span v-if="scope.row.webhookMessage" class="mr-10">{{ scope.row.webhookMessage }}</span>
+                  <el-button type="primary" link @click="setWebhook(scope.row)">重新配置</el-button>
+                </template>
+                ({{ webhookMap[scope.row.webhookStatus] || 'webhook未配置' }})
+              </el-tooltip>
+            </template>
           </el-table-column>
           <el-table-column label="用途" prop="purpose"></el-table-column>
           <el-table-column label="可见性" prop="visibility">
@@ -98,6 +108,12 @@
                 <el-radio value="1">是</el-radio>
                 <el-radio value="0">否</el-radio>
               </el-radio-group>
+              <el-tooltip popper-class="webhook-tooltip" effect="light" trigger="hover" placement="right">
+                <template #content>
+                  选择接管PR管理需将AtlasAccount(gitee)/openLiBingCI(gitcode)账号添加为代码仓管理员，<br>系统将自动配置相关webhook
+                </template>
+                <el-icon class="ml-20"><question-filled /></el-icon>
+              </el-tooltip>
             </el-form-item>
             <el-form-item label="用途" prop="purpose">
               <el-select v-model="formData.purpose">
@@ -146,13 +162,22 @@
 </template>
 
 <script setup lang="ts">
-import { Back, Delete, Edit, Plus, Share } from '@element-plus/icons-vue';
+import {Back, Delete, Edit, Plus, QuestionFilled, Share} from '@element-plus/icons-vue';
 import { reactive, ref, watch, onDeactivated, onActivated } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
 import repoUserManage from './repoUserManage';
 import Empty from '@/components/Empty.vue';
-import { addRepo, deleteProjectRepo, getCheckOpenUBMC, getOpenUBMCResources, queryRepo, updateRepo, getRepoLanguageAxios } from '@/api/api';
+import {
+  addRepo,
+  deleteProjectRepo,
+  getCheckOpenUBMC,
+  getOpenUBMCResources,
+  queryRepo,
+  updateRepo,
+  getRepoLanguageAxios,
+  setRepoWebhook
+} from '@/api/api';
 import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
@@ -172,6 +197,11 @@ const purposeList = [
   '运维部署',
   '预研&技术',
 ];
+
+const webhookMap = {
+  '1': 'webhook已配置，接入成功',
+  '0': 'webhook配置失败',
+}
 
 const visibilityMap = {
   private: '私有',
@@ -451,11 +481,33 @@ const goToNotice = (row: any) => {
     safeOpen(url)
   }
 }
+
+function setWebhook(repoData) {
+  setRepoWebhook(
+      {
+        params: {
+          repoId: repoData.repoId,
+        }
+      }
+  ).then(res => {
+    if (res.code === 200) {
+      ElMessage.success('重新配置webhook成功')
+      getRepos()
+    }
+  })
+}
+
 </script>
 
 <style lang="less" scoped>
 @import '@/assets/css/backend.less';
 
+.ml-20 {
+  margin-left: 20px;
+}
+.mr-10 {
+  margin-right: 10px;
+}
 .back-icon {
   margin: 0 0 20px 15px;
   font-size: 18px;
@@ -478,5 +530,8 @@ const goToNotice = (row: any) => {
     align-items: center;
     margin-bottom: 16px;
   }
+}
+.webhook-tooltip {
+  width: 200px;
 }
 </style>
