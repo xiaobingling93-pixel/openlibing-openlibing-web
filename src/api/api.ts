@@ -13,7 +13,8 @@ export const getOperationModule: RequestFunc = (a, s) => apiClient.get(urls.OPER
 export const getOperationAll: RequestFunc = (a, s) => apiClient.post(urls.OPERATION_ALL, a, s);
 export const getAllLogAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_ALL_LOGGING, a, s);
 export const getRepoList: RequestFunc = (a, s) => apiClient.get(urls.REPO_LIST, a, s);
-export const getUserRole: RequestFunc = (a, s) => apiClient.get(urls.USER_ROLE, a, s);
+export const getUserRole: RequestFunc = (a, s) => apiClient.post(urls.USER_ROLE, a, s);
+export const getUserRoleSelectAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_ROLE_SELECT, a, s);
 export const getUv: RequestFunc = (a, s) => apiClient.get(urls.UV, a, s);
 export const getPv: RequestFunc = (a, s) => apiClient.get(urls.PV, a, s);
 export const searchProject: RequestFunc = (a, s) => apiClient.get(urls.SEARCH_PROJECT, a, s);
@@ -91,7 +92,7 @@ export const deleteProduct: RequestFunc = (a, s) => apiClient.get(urls.DELETE_PR
 export const deleteProductAll: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PRODUCT, a, s);
 export const deleteProject: RequestFunc = (a, s) => apiClient.get(urls.DELETE_PROJECT_CHECK, a, s);
 export const deleteProjectAll: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PROJECT, a, s);
-
+export const getSpaceByProjectAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_SPACE_BY_PROJECT, a, s);
 export const getSystemUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_SYSTEM_USER_ROLE_LIST, a, s);
 export const getProductUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_PRODUCT_USER_ROLE_LIST, a, s);
 export const getProjectUserRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_USER_ROLE_LIST, a, s);
@@ -124,7 +125,7 @@ export const getSpaceSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_S
 export const getCheckOpenUBMC: RequestFunc = (a, s) => apiClient.get(urls.GET_CHECK_OPENUBMC, a, s);
 export const getOpenUBMCResources: RequestFunc = (a, s) => apiClient.get(urls.GET_OPENUBMC_RESOURCES, a, s);
 export const syncOpenUBMCUser: RequestFunc = (a, s) => apiClient.get(urls.SYNC_OPENUBMC_USER, a, s);
-export const getRepoSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_SELECT, a, s);
+export const getRepoSelectApi: RequestFunc = (a, s) => apiClient.post(urls.GET_REPO_SELECT, a, s);
 export const getRepoUser: RequestFunc = (a, s) => apiClient.post(urls.GET_REPO_USER, a, s);
 export const addRepoUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO_USER, a, s);
 export const updateRepoUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_REPO_USER, a, s);

@@ -34,6 +34,7 @@ export const DELETE_ACCOUNT = USER + '/delete-account';
 
 export const GET_USER_INFO = FRAME_WORK + '/user/get-user-info';
 export const USER_ROLE = FRAME_WORK + '/user/get-user-role';
+export const GET_USER_ROLE_SELECT = FRAME_WORK + '/user/get-user-role-select';
 export const OPERATION_ALL = FRAME_WORK + '/logging/find/moudle/operation/{logType}';
 export const OPERATION_MODULE = FRAME_WORK + '/logging/get/log/operationModule/{logType}';
 export const GET_ALL_LOGGING = FRAME_WORK + '/logging/find/all/logging/{logType}';
@@ -103,7 +104,7 @@ export const DELETE_PRODUCT_CHECK = FRAME_WORK + '/manage/product/check-delete-p
 export const DELETE_PRODUCT = FRAME_WORK + '/manage/product/delete-product';
 export const DELETE_PROJECT_CHECK = FRAME_WORK + '/project/check-delete-project';
 export const DELETE_PROJECT = FRAME_WORK + '/project/delete-project';
-
+export const GET_SPACE_BY_PROJECT = FRAME_WORK + '/select/get-space-by-project';
 export const GET_BLACK_USER = FRAME_WORK + '/manage/system/user/query-blacklist-user';
 export const ADD_BLACK_USER = FRAME_WORK + '/manage/system/user/add-blacklist-user';
 export const DELETE_BLACK_USER = FRAME_WORK + '/manage/system/user/delete-blacklist-user';

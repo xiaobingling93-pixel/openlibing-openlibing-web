@@ -201,7 +201,7 @@ const router = createRouter({
                                     name: 'committerManage',
                                     component: CommitterManage,
                                     meta: {
-                                        title: 'Committer管理',
+                                        title: '技术委员会管理',
                                     },
                                 },
                                 {

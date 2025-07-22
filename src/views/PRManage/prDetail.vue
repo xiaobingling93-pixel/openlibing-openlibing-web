@@ -4,7 +4,7 @@
       <el-breadcrumb-item :to="{ name: 'prManage', query: { platform: 'gitee' } }">Pull Requests</el-breadcrumb-item>
       <el-breadcrumb-item @click="getDetail">详情</el-breadcrumb-item>
     </el-breadcrumb>
-    <div class="content-layout" v-if="detail">
+    <div class="content-layout" v-if="detail.number">
       <div class="center-content">
         <div class="title">
           <span class="id">{{ detail.number }}</span>
@@ -472,6 +472,9 @@ async function queryAllData() {
     return
   }
   await getDetail()
+  if (!detail.value.number) {
+    return
+  }
   await getLabels()
   queryCrossRegionInfo();
   queryAllComments('refresh')

@@ -1081,7 +1081,7 @@ async function addFile() {
   }
   const params = {
     fileName: contentDialogInfo.value.fileName,
-    fileContent: contentDialogInfo.value.fileContent,
+    fileContent: contentDialogInfo.value.fileContent || '',
     parentId: currentEditorData.value.id || '',
     number: tempNumber,
     type: 1,

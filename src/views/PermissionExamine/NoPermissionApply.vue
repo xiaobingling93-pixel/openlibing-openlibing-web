@@ -143,6 +143,7 @@ import {
   getRoleAxios,
   getReviewerAxios,
   applyPermissionAxios,
+  getSpaceByProjectAxios,
 } from '@/api/api';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
@@ -281,6 +282,7 @@ const handleProjectChange = data => {
 
 const handleProjectClear = () => {
   selectProjectItem.value = {};
+  reviewerOptions.value = {};
   applyForm.value.repoName = '';
   applyForm.value.role = '';
   applyForm.value.reviewer = '';
@@ -375,7 +377,6 @@ const handleApply = rowData => {
   showApplyDialog.value = true;
   reviewerOptions.value = {};
   applyFormRef.value?.resetFields();
-  getRoleOptions();
 };
 
 const applyForm = ref({
@@ -423,16 +424,45 @@ const confirmApply = () => {
   });
 };
 
-watch(
-  () => app.projectInfo,
-  () => {
-    let permissionLastRoute = localStorage.getItem('openlibing_permissionRoute_last_name');
-    let routeLast = permissionLastRoute
-      ? app?.tagList?.find(item => item.name === permissionLastRoute)
-      : '';
-    if (routeLast) {
-      router.push(routeLast.fullPath);
+const getSpace = () => {
+  getSpaceByProjectAxios({
+    params: {
+      projectId: app.projectInfo?.projectId,
+    },
+  }).then(res => {
+    if (res.code === 200) {
+      showApplyDialog.value = true;
+      applyForm.value.productLine = res.data.productlineName;
+      applyForm.value.productName = res.data.productName;
+      applyForm.value.productId = res.data.productId;
+      applyForm.value.projectName = res.data.projectName;
+      handleProjectChange(res.data);
     }
+  });
+};
+
+let pageFlag = false; // 页面初始化标识
+
+watch(
+  () => app.projectInfo?.projectId,
+  newVal => {
+    if (!newVal) return;
+    if (!pageFlag) {
+      pageFlag = true;
+      getSpace();
+      getRoleOptions();
+    } else {
+      let permissionLastRoute = localStorage.getItem('openlibing_permissionRoute_last_name');
+      let routeLast = permissionLastRoute
+        ? app?.tagList?.find(item => item.name === permissionLastRoute)
+        : '';
+      if (routeLast) {
+        router.push(routeLast.fullPath);
+      }
+    }
+  },
+  {
+    immediate: true,
   },
 );
 
