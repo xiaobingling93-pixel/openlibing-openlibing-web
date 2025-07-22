@@ -61,7 +61,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, defineModel, defineProps } from 'vue'
 import WangEditor from '@/components/WangEditor.vue'
-import { addFeedBack, updateFeedBack, getFeedBackManager } from '@/api/api';
+import { addFeedBack, updateFeedBack, getFeedBackManager, getUserRootMenu } from '@/api/api';
 import { ElMessage } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router';
 const props = defineProps({
@@ -77,21 +77,7 @@ const router = useRouter();
 const route = useRoute();
 const formatString = '<p>【背景】</p><p>&nbsp; &nbsp;&nbsp;<br/></p><p>【详情】<br/></p><p>&nbsp;&nbsp;</p>'
 const supportList = ref([])
-const serviceList = ref([
-    { name: "项目管理" },
-    { name: "版本级检查" },
-    { name: "门禁检查" },
-    { name: "规则集" },
-    { name: "防投毒规则集" },
-    { name: "检测中心" },
-    { name: "代码仓管理" },
-    { name: "Committer管理" },
-    { name: "PR管理" },
-    { name: "流水线" },
-    { name: "合法合规" },
-    { name: "发布评审"},
-    { name: "OBS制品仓"},
-])
+const serviceList = ref([])
 const feedbackTypeList = ref([{ name: "新需求", value: "新需求" }, { name: "问题修复", value: "问题修复" }, { name: "优化建议", value: "优化建议" }])
 const contactReg = ref(/^([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|1[3-9]\d{9})$/)
 
@@ -125,6 +111,14 @@ onMounted(() => {
 })
 
 const init = () => {
+    getUserRootMenu().then(res => {
+    if (res.code === 200) {
+      const menus = res.data;
+      serviceList.value = menus.map(item => ({
+        name: item.menuName
+      }));
+    }
+    });
     getFeedBackManager().then(res => {
         if(res.code === 200){
             supportList.value = res.data
