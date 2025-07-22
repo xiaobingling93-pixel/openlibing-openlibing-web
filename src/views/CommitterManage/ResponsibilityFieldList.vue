@@ -2,8 +2,8 @@
   <div class="field-list">
     <div class="tabs-button">
       <el-button v-if="departmentData?.cmcId && editPermission"
-                 v-uem-record="{ operationModule: '新增责任田' }"
-                 type="primary" @click="initField">新增责任田</el-button>
+                 v-uem-record="{ operationModule: '新增sig组' }"
+                 type="primary" @click="initField">新增sig组</el-button>
     </div>
     <el-table ref="fieldList" :data="fieldsList"
               max-height="calc(100vh - 300px)" fit stripe
@@ -13,13 +13,13 @@
       <template #empty>
         <Empty />
       </template>
-      <el-table-column label="责任田" prop="fieldName" show-overflow-tooltip />
+      <el-table-column label="sig组名称" prop="fieldName" show-overflow-tooltip />
       <el-table-column label="关联代码库" show-overflow-tooltip>
         <template #default="scope">
           {{ getRepoString(scope.row) }}
         </template>
       </el-table-column>
-      <el-table-column label="关联Committer" width="600" show-overflow-tooltip>
+      <el-table-column label="关联approver" width="600" show-overflow-tooltip>
         <template #default="scope">
           {{ getCommittersLabel(scope.row.committers) }}
         </template>
@@ -28,18 +28,18 @@
       <el-table-column label="描述" prop="description" show-overflow-tooltip />
       <el-table-column label="操作" show-overflow-tooltip width="180">
         <template v-if="editPermission" #default="scope">
-          <el-tooltip :hide-after="0" effect="dark" content="编辑责任田" placement="top">
-            <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑责任田' }"
+          <el-tooltip :hide-after="0" effect="dark" content="编辑sig组" placement="top">
+            <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑sig组' }"
                        :icon="Edit" link @click="editField(scope.row)" />
           </el-tooltip>
-          <el-tooltip :hide-after="0" effect="dark" content="关联Committer" placement="top">
-            <el-button link v-uem-record="{ operationModule: '关联Committer' }" @click="associateCommitter(scope.row)">
+          <el-tooltip :hide-after="0" effect="dark" content="关联approver" placement="top">
+            <el-button link v-uem-record="{ operationModule: '关联approver' }" @click="associateCommitter(scope.row)">
               <img src="@/assets/images/home/userManagement.png" style="width: 14px"  alt=""/>
             </el-button>
           </el-tooltip>
           <template v-if="scope.row.platform === 'gitee'">
-            <el-tooltip :hide-after="0" effect="dark" content="同步committer至代码仓" placement="top">
-              <el-button link v-uem-record="{ operationModule: '同步committer' }"
+            <el-tooltip :hide-after="0" effect="dark" content="同步approver至代码仓" placement="top">
+              <el-button link v-uem-record="{ operationModule: '同步approver' }"
                          :icon="DocumentCopy" @click="issuedCommitter(scope.row)" />
             </el-tooltip>
             <el-tooltip :hide-after="0" effect="dark" content="同步记录" placement="top">
@@ -47,8 +47,8 @@
                          :icon="Document" @click="showIssuedHistory(scope.row)" />
             </el-tooltip>
           </template>
-          <el-tooltip :hide-after="0" effect="dark" content="删除责任田" placement="top">
-            <el-button v-uem-record="{ operationModule: '删除责任田' }" style="padding: 2px; margin-left: 10px;"
+          <el-tooltip :hide-after="0" effect="dark" content="删除sig组" placement="top">
+            <el-button v-uem-record="{ operationModule: '删除sig组' }" style="padding: 2px; margin-left: 10px;"
                        @click="deleteCurrentField(scope.row)" :icon="Delete" link />
           </el-tooltip>
         </template>
@@ -141,7 +141,7 @@ function editField(row) {
 }
 
 function deleteCurrentField(field) {
-  ElMessageBox.alert(`确定删除责任田  ${field.fieldName}`, '通知', {
+  ElMessageBox.alert(`确定删除sig组  ${field.fieldName}`, '通知', {
     cancelButtonText: '取消',
     confirmButtonText: '确认',
     callback: action => {
@@ -161,7 +161,7 @@ function doDelete(field) {
     }
   ).then(res => {
     if (res.code === 200) {
-      ElMessage.success('删除责任田成功')
+      ElMessage.success('删除sig组成功')
       queryFieldList()
     }
   })
@@ -222,7 +222,7 @@ function issuedCommitter(row) {
       disabledLoading: true
     }
   )
-  ElMessage.success(`责任田${row.fieldName}触发下发成功，稍后可在责任田信息内查看下发结果`)
+  ElMessage.success(`sig组${row.fieldName}触发下发成功，稍后可在sig组信息内查看下发结果`)
 }
 
 function showIssuedHistory(row) {

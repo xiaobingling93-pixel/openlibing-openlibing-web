@@ -71,10 +71,19 @@
       </el-form-item>
     </el-form>
     <div class="dialogBtns">
-      <el-button type="primary" @click="saveInfo">
+      <el-button
+        type="primary"
+        v-uem-record="{ operationModule: '新建/修改评审项' }"
+        @click="saveInfo"
+      >
         确定
       </el-button>
-      <el-button type="" class="cancel" @click="cancel">
+      <el-button
+        type=""
+        class="cancel"
+        v-uem-record="{ operationModule: '取消新建/修改评审项' }"
+        @click="cancel"
+      >
         取消
       </el-button>
     </div>

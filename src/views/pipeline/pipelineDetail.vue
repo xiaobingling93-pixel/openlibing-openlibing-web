@@ -54,7 +54,7 @@
               <a class="show-param" @click="showParams">查看详情</a>
               <el-divider direction="vertical" />
             </div>
-            <div class="subTitle-item">
+            <div v-if="showReviewButton" class="subTitle-item">
               <span>发布评审：</span>
               <a
                 class="show-param"
@@ -138,6 +138,7 @@ import {
   getPipelineVars,
   pipelineRetry,
   postPipelineStop,
+  getPublishReviewDetailById,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
@@ -325,6 +326,7 @@ const showPipelineRunDetail = data => {
   };
   router.replace({ path: route.path, query: { ...route.query, pipelineRunId: data.pipeline_run_id } })
   activeName.value = 'detail';
+  whetherShowReviewButton();
 };
 
 const showParams = async () => {
@@ -379,6 +381,7 @@ async function queryDetail() {
         ...res.data?.sources?.[0]?.params,
         ...res.data?.sources?.[0]?.params?.build_params,
       };
+      whetherShowReviewButton();
     } else {
       ElMessage.error(res.msg || '未知错误');
     }
@@ -389,6 +392,31 @@ async function queryDetail() {
     activeName.value = 'history'
   }
 }
+
+// 发布评审详情
+const showReviewButton = ref(false);
+const whetherShowReviewButton = () => {
+  getPublishReviewDetailById(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+        reviewId: '',
+        cicdPipelineId: currentPipelineId.value,
+        cicdPipelineRunId: currentPipelineRunId.value,
+      }
+    },
+    {
+      enabledAuth: active.value,
+      enabledErrorMsg: false
+    },
+  ).then(res => {
+    if(res.code === 200) {
+      showReviewButton.value = true;
+    }
+  }).catch(() => {
+    showReviewButton.value = false;
+  });
+};
 
 const goReviewDetailPage = () => {
   const { build_params, name, run_number } = currentPipelineRunDetail.value;

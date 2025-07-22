@@ -79,7 +79,7 @@ export const menuList = [
             imgUrl: codeRepository,
           },
           {
-            label: 'Committer管理',
+            label: '技术委员会管理',
             name: 'committerManage',
             imgUrl: committer,
           },
