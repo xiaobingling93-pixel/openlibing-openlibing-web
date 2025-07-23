@@ -361,15 +361,15 @@ const formatFieldExpert = (data) => {
 onMounted(() => {
   getUserOptions();
   getRepoOptions();
-  const { haveVirusScan } = currentReview.value;
+  const { haveVirusScan, repoIdList, decisionUserId } = currentReview.value;
   if(haveVirusScan && haveVirusScan === 1) {
     formInfo.value.qualityInfo.push('virusScan');
   }
   formInfo.value = {
     ...formInfo.value,
     ...currentReview.value,
-    repoIdSet: currentReview.value.repoIdList,
-    decisionUserIdList: currentReview.value.decisionUserId.split(',')
+    repoIdSet: repoIdList,
+    decisionUserIdList: decisionUserId ? decisionUserId.split(',') : []
   };
 });
 
