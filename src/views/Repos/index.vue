@@ -82,7 +82,7 @@
                   <span v-if="scope.row.webhookMessage" class="mr-10">{{ scope.row.webhookMessage }}</span>
                   <el-button type="primary" link @click="setWebhook(scope.row)">重新配置</el-button>
                 </template>
-                ({{ webhookMap[scope.row.webhookStatus] || 'webhook未配置' }})
+                ({{ webhookMap[scope.row.webhookStatus] || '未配置' }})
               </el-tooltip>
             </template>
           </el-table-column>
@@ -325,8 +325,8 @@ const purposeList = [
 ];
 
 const webhookMap = {
-  '1': 'webhook已配置，接入成功',
-  '0': 'webhook配置失败',
+  '1': '配置成功',
+  '0': '配置失败',
 }
 
 const visibilityMap = {
