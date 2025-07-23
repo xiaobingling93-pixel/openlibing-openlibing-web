@@ -56,7 +56,7 @@
           <template #default="{ row }">
             <template v-if="Array.isArray(row.urls) && row.urls.length">
               <p v-for="(item, index) in row.urls" :key="index">
-                {{ item }}
+                {{ item.menuUrl }}
               </p>
             </template>
             <template v-else> -- </template>
@@ -102,7 +102,7 @@
         :title="
           dialogInfo.operationType === 'add' ? $t('CVETable.add') : $t('platformRelease.modify')
         "
-        width="40%"
+        width="50%"
         :close-on-click-modal="false"
         custom-class="backendDialog"
       >
@@ -136,27 +136,77 @@
             >
             </el-input>
           </el-form-item>
-          <el-form-item :label="$t('management.AssociatedUrl')">
+          <el-form-item label="URL配置">
             <div v-for="(item, index) in urlList" :key="index" class="con-item">
-              <el-input
-                size="small"
-                v-model="item.url"
-                :placeholder="$t('management.plzEnterAssociatedUrl')"
-              >
-              </el-input>
-              <el-icon
-                style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
-                @click="addUrl(index)"
-              >
-                <CirclePlus />
-              </el-icon>
-              <el-icon
-                v-if="urlList.length > 1"
-                style="color: #f78686; font-size: 18px; cursor: pointer"
-                @click="subUrl(index)"
-              >
-                <Remove />
-              </el-icon>
+              <div class="url-config-container">
+                <div class="config-left-content">
+                  <div class="config-line-wrap">
+                    <div class="config-item-wrap method-item-wrap">
+                      <div class="config-label">请求方式</div>
+                      <el-select
+                        v-model="item.requestMethod"
+                        class="config-item method-item"
+                        placeholder="请求方式"
+                      >
+                        <el-option
+                          v-for="method in methodList"
+                          :key="method"
+                          :label="method"
+                          :value="method"
+                        >
+                        </el-option>
+                      </el-select>
+                    </div>
+                    <div class="config-item-wrap url-item-wrap">
+                      <div class="config-label">URL地址</div>
+                      <el-input
+                        class="config-item"
+                        v-model="item.menuUrl"
+                        :placeholder="$t('management.plzEnterAssociatedUrl')"
+                      >
+                      </el-input>
+                    </div>
+                  </div>
+                  <div class="config-line-wrap">
+                    <div class="config-item-wrap">
+                      <div class="config-label">可匹配值</div>
+                      <el-input
+                        v-model="item.availableValue"
+                        class="config-item"
+                        :autosize="{ minRows: 1, maxRows: 3 }"
+                        type="textarea"
+                        placeholder="请输入URL参数可匹配值"
+                      />
+                    </div>
+                    <div class="config-item-wrap">
+                      <div class="config-label">不可匹配值</div>
+                      <el-input
+                        v-model="item.unavailableValue"
+                        class="config-item"
+                        :autosize="{ minRows: 1, maxRows: 3 }"
+                        type="textarea"
+                        placeholder="请输入URL参数不可匹配值"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <el-icon
+                    style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
+                    @click="addUrl(index)"
+                  >
+                    <CirclePlus />
+                  </el-icon>
+                  <el-icon
+                    v-if="urlList.length > 1"
+                    style="color: #f78686; font-size: 18px; cursor: pointer"
+                    @click="subUrl(index)"
+                  >
+                    <Remove />
+                  </el-icon>
+                </div>
+              </div>
+              <el-divider class="diveder-line" border-style="dashed" />
             </div>
           </el-form-item>
           <el-form-item label="功能级别" prop="menuLevel">
@@ -252,7 +302,8 @@ export default {
           { required: true, message: this.$t('management.plzSelectType'), trigger: 'change' },
         ],
       },
-      urlList: [{ url: '' }],
+      urlList: [{ menuUrl: '', requestMethod: 'GET', availableValue: '', unavailableValue: '' }],
+      methodList: ['GET', 'POST', 'PUT', 'DELETE'],
     };
   },
   methods: {
@@ -327,10 +378,13 @@ export default {
       this.urlList = Array.isArray(row.urls)
         ? row.urls.map(url => {
             return {
-              url: url,
+              menuUrl: url.menuUrl || '',
+              requestMethod: url.requestMethod || '',
+              availableValue: url.availableValue || '',
+              unavailableValue: url.unavailableValue || '',
             };
           })
-        : [{ url: '' }];
+        : [{ menuUrl: '', requestMethod: 'GET', availableValue: '', unavailableValue: '' }];
       this.dialogVisible = true;
     },
     addRow(row) {
@@ -366,7 +420,7 @@ export default {
     submit() {
       this.$refs['menuElForm'].validate(async valid => {
         if (valid) {
-          const urls = this.urlList.length ? this.urlList.map(item => item.url) : [];
+          const urls = this.urlList.length ? this.urlList : [];
           const { menuName, identification, parentId, menuType, menuNumber, id, menuLevel } =
             this.dialogInfo;
           const data = {
@@ -418,10 +472,12 @@ export default {
         id: '',
         urls: '',
       });
-      this.urlList = [{ url: '' }];
+      this.urlList = [
+        { menuUrl: '', requestMethod: 'GET', availableValue: '', unavailableValue: '' },
+      ];
     },
     addUrl(index) {
-      const tmp = { url: '' };
+      const tmp = { menuUrl: '', requestMethod: 'GET', availableValue: '', unavailableValue: '' };
       this.urlList.splice(index + 1, 0, tmp);
     },
     subUrl(index) {
@@ -481,13 +537,55 @@ export default {
     }
   }
   .con-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     margin-bottom: 10px;
     width: 100%;
-    .el-input {
-      margin-right: 10px;
+
+    .url-config-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .config-left-content {
+        width: 92%;
+
+        .config-line-wrap {
+          display: flex;
+          margin-bottom: 10px;
+
+          .config-item-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            width: 50%;
+
+            .config-label {
+              width: 100px;
+            }
+          }
+
+          .method-item-wrap {
+            width: 30%;
+          }
+
+          .url-item-wrap {
+            width: 70%;
+          }
+
+          .config-item {
+            margin: 0 10px 0 0;
+          }
+
+          .method-item {
+            :deep .el-select__wrapper {
+              min-width: 150px !important;
+            }
+          }
+        }
+      }
+    }
+
+    .diveder-line {
+      margin: 0;
     }
   }
 }
