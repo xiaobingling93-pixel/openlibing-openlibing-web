@@ -96,6 +96,7 @@ const formData = ref({
 const rules = ref( {
   userName: [{ required: true, message: '请输入approver用户账户名', trigger: 'blur' }],
   userEmail: [{ required: true, message: '请输入approver用户标识', trigger: 'blur' }],
+  userPlatform: [{ required: true, message: '需绑定三方平台才可新增为approver', trigger: 'blur' }],
   language: [{ required: true, message: '请输入approver工作语言', trigger: 'change' }],
   role: [{ required: true, message: '请选择approver角色', trigger: 'change' }]
 });
@@ -178,7 +179,8 @@ function queryFieldList(value) {
   fieldList.value = []
   const param = {
     cmcId: props.departmentData.cmcId,
-    fieldName: value
+    fieldName: value,
+    platform: props.departmentData.platform
   }
   queryFieldCommitter(
     {

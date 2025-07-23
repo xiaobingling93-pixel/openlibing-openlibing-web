@@ -24,7 +24,7 @@
                       @input="queryInstruction" clearable/>
             <ul class="instruction-list">
               <li v-for="item in instructionList" class="instruction-li" :key="item.id"
-                  @click="expressInstruction(item)">{{ item.name + `(${item.code})` }}</li>
+                  @click="expressInstruction(item)">{{ item.code + `(${item.name})` }}</li>
             </ul>
           </div>
           <div v-else>

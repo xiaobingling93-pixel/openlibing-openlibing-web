@@ -315,3 +315,4 @@ export const UPDATE_USER_MENU_TAGS = FRAME_WORK + '/user/save/tags';
 export const GET_USER_MENU_TAGS = FRAME_WORK + '/user/get/tags';
 export const SCHEDULE_GITEE_FILED = FRAME_WORK + '/field/schedule-gitee-committer';
 export const QUERY_SCHEDULE_GITEE_HISTORY = FRAME_WORK + '/field/query-schedule-gitee';
+export const GET_CMC_YAML = FRAME_WORK + '/field/get-gitcode-yaml';
