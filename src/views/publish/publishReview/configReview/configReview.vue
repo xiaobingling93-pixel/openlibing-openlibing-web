@@ -64,7 +64,7 @@
           placeholder="请选择"
         >
           <el-option
-            v-for="item in userList"
+            v-for="item in roleList"
             :key="item.role"
             :label="item.roleName"
             :value="item.role"
@@ -104,6 +104,7 @@ const emit = defineEmits(['refresh', 'cancel']);
 import {
   updateConfigTemplate,
   getPublishReviewConfigRepoList,
+  getPublishReviewConfigUserList,
   getPublishReviewConfigRoleList,
   addConfigTemplate,
 } from '@/api/api';
@@ -153,6 +154,7 @@ const formRules = reactive<FormRules<any>>({
 });
 const repoList = ref([]);
 const userList = ref([]);
+const roleList = ref([]);
 const fieldData = ref([]);
 const expertFlag = ref(false);
 
@@ -183,10 +185,13 @@ const getRepoOptions = () => {
 };
 
 const getUserOptions = () => {
-  getPublishReviewConfigRoleList(
+  getPublishReviewConfigUserList(
     {
       params: {
         projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        userName: '',
       },
     },
     {
@@ -202,6 +207,29 @@ const getUserOptions = () => {
   })
     .catch(() => {
       userList.value = [];
+    })
+};
+
+const getRoleOptions = () => {
+  getPublishReviewConfigRoleList(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+    {
+      disabledLoading: true
+    }
+  ).then(res => {
+    const { code, data } = res;
+      if (code === 200) {
+        roleList.value = data;
+      } else {
+        roleList.value = [];
+      }
+  })
+    .catch(() => {
+      roleList.value = [];
     })
 };
 
@@ -333,7 +361,7 @@ const getRoleData = () => {
   let arr = [];
   if(formInfo.value.decisionUserIdList) {
     formInfo.value.decisionUserIdList.forEach(role => {
-      const tmp = userList.value.find(item => item.role === role);
+      const tmp = roleList.value.find(item => item.role === role);
       if(tmp) {
         arr.push(tmp);
       }
@@ -360,6 +388,7 @@ const formatFieldExpert = (data) => {
 
 onMounted(() => {
   getUserOptions();
+  getRoleOptions();
   getRepoOptions();
   const { haveVirusScan, repoIdList, decisionUserId } = currentReview.value;
   if(haveVirusScan && haveVirusScan === 1) {
