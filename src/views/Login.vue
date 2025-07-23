@@ -7,7 +7,7 @@ import { useRoute, useRouter } from 'vue-router';
 import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
 import FeedbackLogin from '@/views/Feedback/FeedbackLogin.vue';
 import HumanMachineVerification from '@/components/HumanMachineVerification.vue';
-import { getRouteParamValue } from '@/utils/tools.ts';
+import { getRouteParamValue, removeRouteParam } from '@/utils/tools.ts';
 
 const router = useRouter();
 const route = useRoute();
@@ -50,11 +50,6 @@ onMounted(() => {
 });
 
 const unconsciousLogin = () => {
-  const { sign, update } = route.query;
-  if (app.needEmail || (sign && sign === 'false') || (update && update === 'false')) {
-    return;
-  }
-
   const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
   if (entryCache) {
@@ -66,6 +61,8 @@ const unconsciousLogin = () => {
       } else if (codeHostingPlatformFlag === 'gitcode') {
         currentLogType.value = 'gitlib';
       }
+      const updatedEntryCache = removeRouteParam(entryCache, 'codeHostingPlatformFlag');
+      localStorage.setItem('openlibing_route_entry_cache', updatedEntryCache);
       goLogin();
     }
   }

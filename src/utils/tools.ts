@@ -125,3 +125,16 @@ export const getRouteParamValue = (fullPath, paramName) => {
 
   return params.get(paramName);
 };
+
+export const removeRouteParam = (url, param) => {
+  const urlParts = url.split('?');
+  if (urlParts.length < 2) return url;
+
+  const baseUrl = urlParts[0];
+  const queryString = urlParts[1];
+  const params = new URLSearchParams(queryString);
+  params.delete(param);
+
+  const updatedQueryString = params.toString();
+  return updatedQueryString ? `${baseUrl}?${updatedQueryString}` : baseUrl;
+};
