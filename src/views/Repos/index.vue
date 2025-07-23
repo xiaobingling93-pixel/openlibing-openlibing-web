@@ -67,7 +67,7 @@
           </template>
           <el-table-column label="仓库名称">
             <template #default="props">
-              <a @click="goToNotice(props.row)" target="_blank">{{ props.row.repoName }}</a>
+              <a @click="goToNotice(props.row)" target="_blank" style="cursor: pointer">{{ props.row.repoName }}</a>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner"></el-table-column>
@@ -79,8 +79,11 @@
               <el-tooltip v-if="scope.row.assumePr === '1'" effect="light" show-after="200"
                           placement="top" :disabled="scope.row.webhookStatus === '1'">
                 <template #content>
-                  <span v-if="scope.row.webhookMessage" class="mr-10">{{ scope.row.webhookMessage }}</span>
-                  <el-button type="primary" link @click="setWebhook(scope.row)">重新配置</el-button>
+                  <div v-if="scope.row.webhookStatus !== '2'">
+                    <span v-if="scope.row.webhookMessage" class="mr-10">{{ scope.row.webhookMessage }}</span>
+                    <el-button type="primary" link @click="setWebhook(scope.row)">重新配置</el-button>
+                  </div>
+                  <el-button v-else type="primary" link @click="getRepos">刷新配置结果</el-button>
                 </template>
                 ({{ webhookMap[scope.row.webhookStatus] || '未配置' }})
               </el-tooltip>
@@ -325,6 +328,7 @@ const purposeList = [
 ];
 
 const webhookMap = {
+  '2': '配置中',
   '1': '配置成功',
   '0': '配置失败',
 }
