@@ -188,6 +188,8 @@ onBeforeUnmount(() => {
   background: linear-gradient(90deg, rgba(255, 255, 255, 1) 55%, rgba(242, 254, 255, 1) 100%);
   box-shadow: 0 0 6px 0 #f0f0e5;
   border-bottom: 1px solid #f0f0e5;
+  overflow-x: auto;
+  white-space: nowrap;
   img.logo {
     height: 22px;
     width: auto;

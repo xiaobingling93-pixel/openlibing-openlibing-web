@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div style="position: relative; width: 100%;">
     <div v-if="app.showCookiePolicyDrawer" class="cookie-notice">
       <div class="cookie-notice-content">
         <div class="cookie-notice-wrap">
@@ -194,7 +194,7 @@ export default {
   width: 100%;
   bottom: 0;
   z-index: 2000;
-  height: 120px !important;
+  min-height: 120px !important;
   min-width: 1000px;
   opacity: 0.9;
   backdrop-filter: blur(5px);

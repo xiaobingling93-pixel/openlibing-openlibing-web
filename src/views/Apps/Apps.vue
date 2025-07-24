@@ -383,6 +383,8 @@ const closeDialog = () => {
     overflow: auto;
     .right-top-tags {
       height: 32px;
+      width: 100%;
+      overflow: auto;
       background-color: #ffffff;
       margin-bottom: 2px;
       display: flex;
@@ -394,6 +396,7 @@ const closeDialog = () => {
         justify-content: space-between;
         padding: 0 8px;
         height: 24px;
+        min-width: 80px;
         background-color: #f0f0f0;
         border-radius: 2px;
         margin-right: 8px;
@@ -401,6 +404,10 @@ const closeDialog = () => {
         span {
           color: #71757f;
           font-size: 12px;
+          min-width: 45px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
         .tagImg {
           height: 12px;
@@ -428,6 +435,7 @@ const closeDialog = () => {
         }
       }
       .deleteAll {
+        min-width: initial;
         img {
           width: 14px;
           height: auto;
