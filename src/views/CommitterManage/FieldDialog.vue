@@ -5,13 +5,16 @@
       <el-form-item label="sig组名称" prop="fieldName">
         <el-input v-model="formData.fieldName" placeholder="请输入sig组名称"></el-input>
       </el-form-item>
+      <el-form-item v-if="departmentData.platform === 'gitcode'"  label="sig组链接" prop="sigUrl">
+        <el-input v-model="formData.sigUrl" :disabled="!!fieldRowData?.fieldId"></el-input>
+      </el-form-item>
       <el-form-item label="代码库类型" prop="platform">
-        <el-select size="default" v-model="formData.platform" :disabled="!!fieldRowData?.fieldId" @change="queryRepoList('')">
+        <el-select size="default" v-model="formData.platform" disabled @change="queryRepoList('')">
           <el-option value="gitcode" label="gitcode"></el-option>
           <el-option value="gitee" label="gitee"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="代码库" prop="repoIdList">
+      <el-form-item label="代码库" prop="repoIdList" :required="departmentData.platform === 'gitee'">
         <el-select size="default" v-model="formData.repoIdList" multiple
                    filterable placeholder="请选择代码仓" no-data-text="暂无代码仓数据"
                    collapse-tags collapse-tags-tooltip :max-collapse-tags="2">
@@ -25,7 +28,8 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
-        <el-tooltip v-if="fieldRowData?.fieldId && validateRepoChange()" :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
+        <el-tooltip v-if="fieldRowData?.fieldId && validateRepoChange() && departmentData.platform === 'gitee'"
+                    :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
           <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
         </el-tooltip>
         <el-button @click="closeDialog(false)">关闭</el-button>
@@ -55,7 +59,8 @@ const { visible, fieldRowData, departmentData } = toRefs(props)
 const formData = ref({
   fieldName: '',
   fieldId: '',
-  platform: '',
+  platform: departmentData.value.platform,
+  sigUrl: '',
   repoIdList: [],
   description: ''
 })
@@ -63,10 +68,10 @@ const formData = ref({
 const rules = ref( {
   fieldName: [{ required: true, message: '请输入sig组名称', trigger: 'blur' }],
   repoIdList: [
-    { required: true, message: '请选择代码库', trigger: 'blur' },
     { validator: validateRepo, trigger: 'blur' }
   ],
   platform: [{ required: true, message: '请选择sig组代码库类型', trigger: 'blur' }],
+  sigUrl: [{ required: true, message: '请输入sig组对应的sig文件地址', trigger: 'blur' }],
 });
 
 const dialogTitle = computed(() => {
@@ -77,7 +82,7 @@ const repoList = ref([])
 const form = ref()
 
 function validateRepo(rule, value, callback) {
-  if(!value || value.length === 0){
+  if(departmentData.value.platform === 'gitee' && (!value || value.length === 0)){
     callback(new Error('请选择代码库'))
   }else {
     callback()
@@ -169,8 +174,8 @@ onMounted(() => {
   }
   if (fieldRowData?.value?.fieldId) {
     formData.value.repoIdList = fieldRowData.value?.repos?.map(item => item.repoId) || []
-    queryRepoList('')
   }
+  queryRepoList('')
 })
 </script>
 

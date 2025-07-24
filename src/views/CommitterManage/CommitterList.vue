@@ -26,7 +26,7 @@
       <el-table-column label="工作语言" prop="language" show-overflow-tooltip />
       <el-table-column label="角色" prop="role" show-overflow-tooltip >
         <template #default="scope">
-          {{ scope.row?.role?.includes('committer') ? 'approver' : 'maintainer'}}
+          {{ scope.row?.role?.includes('主任') ? 'maintainer' : 'approver'}}
         </template>
       </el-table-column>
       <el-table-column label="sig组" show-overflow-tooltip>
@@ -37,14 +37,16 @@
       <el-table-column label="描述" prop="description" show-overflow-tooltip />
       <el-table-column v-if="canHandle('committer:edit')" label="操作" width="100">
         <template v-if="editPermission" #default="scope">
-          <el-tooltip :hide-after="0" effect="dark" content="编辑approver" placement="top">
-            <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑approver' }"
-                       @click="editCommitter(scope.row)" :icon="Edit" link />
-          </el-tooltip>
-          <el-tooltip :hide-after="0" effect="dark" content="删除approver" placement="top">
-            <el-button v-uem-record="{ operationModule: '删除approver' }" style="padding: 2px; margin-left: 10px;"
-                       @click="deleteCommitterNotice(scope.row)" :icon="Delete" link />
-          </el-tooltip>
+          <template v-if="scope.row.committerId">
+            <el-tooltip :hide-after="0" effect="dark" content="编辑approver" placement="top">
+              <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑approver' }"
+                         @click="editCommitter(scope.row)" :icon="Edit" link />
+            </el-tooltip>
+            <el-tooltip :hide-after="0" effect="dark" content="删除approver" placement="top">
+              <el-button v-uem-record="{ operationModule: '删除approver' }" style="padding: 2px; margin-left: 10px;"
+                         @click="deleteCommitterNotice(scope.row)" :icon="Delete" link />
+            </el-tooltip>
+          </template>
         </template>
       </el-table-column>
     </el-table>
@@ -119,7 +121,8 @@ function queryCommitterList() {
   const param = {
     cmcId: departmentData.value.cmcId,
     pageNum: pageInfo.pageNum,
-    pageSize: pageInfo.pageSize
+    pageSize: pageInfo.pageSize,
+    platform: departmentData.value.platform
   }
   queryCommitter({
     params: {...param}

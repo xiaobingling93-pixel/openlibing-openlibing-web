@@ -422,7 +422,7 @@ const router = createRouter({
                             path: 'manageCenter',
                             name: 'manageCenter',
                             component: ManageCenter,
-                            redirect: '/manageCenter/productLine',
+                            redirect: '/manageCenter/roleManagement',
                             meta: {
                                 auth: 'manage_config',
                             },

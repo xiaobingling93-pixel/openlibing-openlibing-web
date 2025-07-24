@@ -169,9 +169,10 @@ function backToList() {
 async function queryUserRole() {
   const res = await getUserRole(
     {
-      params: {
-        pageSize: 50,
-        pageNum: 1
+      data: {
+        pageSize: 100,
+        pageNum: 1,
+        userRole: ''
       }
     }
   )

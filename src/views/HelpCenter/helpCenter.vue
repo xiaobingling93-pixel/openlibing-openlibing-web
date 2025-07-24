@@ -1092,7 +1092,7 @@ async function addFile() {
     closeContentDialog();
     await getFileTree();
     ElMessage({
-      message: '修改成功',
+      message: '新增文件成功',
       type: 'success',
     });
     defaultExpanded.value = [];
