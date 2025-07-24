@@ -140,7 +140,8 @@ const router = createRouter({
                                     component: Inspection,
                                     meta: {
                                         title: '检测中心',
-                                        noKeepAlive: true
+                                        noKeepAlive: true,
+                                        auth: 'majun_inspection',
                                     },
                                 },
                                 {
@@ -149,7 +150,8 @@ const router = createRouter({
                                     component: Rule,
                                     meta: {
                                         title: '规则集',
-                                        noKeepAlive: true
+                                        noKeepAlive: true,
+                                        auth: 'majun_rule',
                                     },
                                 },
                                 {
@@ -158,7 +160,8 @@ const router = createRouter({
                                     component: PoisoningRule,
                                     meta: {
                                         title: '防投毒规则集',
-                                        noKeepAlive: true
+                                        noKeepAlive: true,
+                                        auth: 'majun_poisoning_rule',
                                     },
                                 },
                                 {
@@ -194,6 +197,7 @@ const router = createRouter({
                                     component: Repos,
                                     meta: {
                                         title: '代码仓管理',
+                                        auth: 'repo_manage',
                                     },
                                 },
                                 {
@@ -202,6 +206,7 @@ const router = createRouter({
                                     component: CommitterManage,
                                     meta: {
                                         title: '技术委员会管理',
+                                        auth: 'committer',
                                     },
                                 },
                                 {
@@ -210,6 +215,7 @@ const router = createRouter({
                                     component: PRManage,
                                     meta: {
                                         title: 'PR管理',
+                                        auth: 'prManage',
                                     },
                                 },
                                 {
@@ -273,6 +279,7 @@ const router = createRouter({
                                     component: () => import('@/views/pipeline/pipeline.vue'),
                                     meta: {
                                         title: '流水线',
+                                        auth: 'pipeline',
                                     },
                                 },
                                 {
@@ -323,7 +330,7 @@ const router = createRouter({
                                     component: PublishReview,
                                     meta: {
                                         title: '发布评审',
-                                        auth: 'platform_release_base'
+                                        auth: 'platform_release'
                                     },
                                 },
                                 {
@@ -332,6 +339,7 @@ const router = createRouter({
                                     component: ObsArtifactRepository,
                                     meta: {
                                         title: 'OBS制品仓',
+                                        auth: 'obs_package'
                                     },
                                 },
                                 {
@@ -396,6 +404,7 @@ const router = createRouter({
                                     component: () => import('@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue'),
                                     meta: {
                                         title: '持续集成效率',
+                                        auth: 'cicd_efficiency'
                                     },
                                 },
                                 {
@@ -404,6 +413,7 @@ const router = createRouter({
                                     component: BuildEfficiency,
                                     meta: {
                                       title: '黄蓝协同PR',
+                                      auth: 'buildEfficiency'
                                     },
                                 },
                             ]

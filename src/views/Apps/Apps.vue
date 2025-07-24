@@ -13,7 +13,7 @@
         </div>
       </div>
       <div class="left-menu">
-        <div v-for="(menu, index) in currentMenuList" :key="index" class="menu-part">
+        <div v-for="(menu, index) in permissionMenuList" :key="index" class="menu-part">
           <div
             v-if="!menu.children || !menu.children.length"
             class="menu-item"
@@ -123,6 +123,48 @@ import { menuList, digitalOperationMenuList } from './menu.ts';
 import { saveMenuLastMemory } from '@/utils/tools';
 
 const projectInfo = useAppStore();
+const user = projectInfo.user;
+const permissions = user?.permissions || [];
+
+/**
+ * 根据权限列表过滤菜单项
+ * @param {Array} menuItems - 原始菜单项数组
+ * @param {Array} permissions - 权限列表
+ * @returns {Array} - 过滤后的菜单项数组
+ */
+function filterMenuByPermissions(menuItems, permissions) {
+  if (!Array.isArray(menuItems) || menuItems.length === 0) {
+    return [];
+  }
+
+  return menuItems.reduce((acc, item) => {
+    // 复制当前项，避免修改原数据
+    const filteredItem = { ...item };
+
+    // 处理当前项的auth属性
+    if (item.auth && !permissions.includes(item.auth)) {
+      return acc; // 无权限，跳过当前项
+    }
+
+    // 递归处理子项
+    if (Array.isArray(item.children) && item.children.length > 0) {
+      const filteredChildren = filterMenuByPermissions(item.children, permissions);
+
+      if (filteredChildren.length > 0) {
+        // 子项有权限项，保留当前项并更新子项
+        filteredItem.children = filteredChildren;
+        acc.push(filteredItem);
+      }
+      // 子项无权限项，不保留当前项
+    } else {
+      // 无子项或子项为空，直接保留当前项
+      acc.push(filteredItem);
+    }
+
+    return acc;
+  }, []);
+}
+
 onMounted(() => {
   getDefaultProject();
 });
@@ -156,6 +198,10 @@ const currentMenuList = computed(() => {
   } else {
     return [];
   }
+});
+
+const permissionMenuList = computed(() => {
+  return filterMenuByPermissions(currentMenuList.value, permissions);
 });
 
 const projectSelectable = computed(() => {

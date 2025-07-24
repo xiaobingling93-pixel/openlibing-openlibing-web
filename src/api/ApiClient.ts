@@ -60,7 +60,7 @@ export default class ApiClient {
           disabledLoading,
           enabledAuth = true,
         } = setting;
-        let { enabledErrorMsg = true } = setting
+        let { enabledErrorMsg = true } = setting;
         const requestConfig: any = { ...axiosConfig };
         const app = useAppStore();
 
@@ -72,7 +72,7 @@ export default class ApiClient {
         this.loadControl();
 
         if (canCancel) {
-          enabledErrorMsg = false
+          enabledErrorMsg = false;
           sourceTokenMap[path]?.cancel();
 
           sourceTokenMap[path] = axios.CancelToken.source();
@@ -117,7 +117,7 @@ export default class ApiClient {
             }
 
             if (code === 403 && enabledAuth) {
-              savePermissionLastMemory(router.currentRoute.value.name)
+              savePermissionLastMemory(router.currentRoute.value.name);
               router.push({ name: 'noPermissionApply' });
             }
 
