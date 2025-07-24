@@ -258,6 +258,7 @@ function synchronizeYaml() {
     if (res.code === 200) {
       ElMessage.success('触发sig文件同步成功')
       await queryDepartment()
+      getDepartmentStorage()
     }
   })
 }
