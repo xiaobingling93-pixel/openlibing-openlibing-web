@@ -375,7 +375,7 @@ export default {
 
       this.dialogInfo.operationType = 'update';
       this.dialogInfo = { ...row };
-      this.urlList = Array.isArray(row.urls)
+      this.urlList = row.urls?.length
         ? row.urls.map(url => {
             return {
               menuUrl: url.menuUrl || '',
