@@ -42,7 +42,7 @@
             <el-descriptions-item label="最近一次同步结果:">{{ departmentData.failYamlFields ? `失败:${departmentData.failYamlFields}` : '同步成功' }}</el-descriptions-item>
           </el-descriptions>
         </template>
-        <el-button v-if="platform === 'gitcode'" type="primary" class="ml-10" @click="synchronizeYaml">同步sig组信息</el-button>
+        <el-button v-if="platform === 'gitcode' && canHandle('committer:yaml')" type="primary" class="ml-10" @click="synchronizeYaml">同步sig组信息</el-button>
       </el-tooltip>
     </div>
     <div class="list-content">
