@@ -2,7 +2,7 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
-import { QUERY_EVALUATION } from './url';
+import {QUERY_EVALUATION, SET_REPO_WEBHOOK} from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
@@ -297,5 +297,6 @@ export const getGiteeBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.GE
 export const getGitCodeBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_PROJECT_GITCODE_BRANCH, a, s);
 export const scheduleGiteeFiled: RequestFunc = (a, s) => apiClient.post(urls.SCHEDULE_GITEE_FILED, a, s);
 export const queryScheduleGiteeHistory: RequestFunc = (a, s) => apiClient.post(urls.QUERY_SCHEDULE_GITEE_HISTORY, a, s);
+export const setRepoWebhook: RequestFunc = (a, s) => apiClient.get(urls.SET_REPO_WEBHOOK, a, s);
 export const queryCmcYaml: RequestFunc = (a, s) => apiClient.post(urls.GET_CMC_YAML, a, s);
 

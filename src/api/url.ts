@@ -162,6 +162,7 @@ export const GET_REGION = FRAME_WORK + '/project/get-region';
 export const DELETE_USER_INFO = FRAME_WORK + '/manage/user/delete-user';
 export const CHECK_PRIVACY_POLICY = FRAME_WORK + '/privacy/profile/agree';
 export const CANCEL_SIGNING_USER_INFO = FRAME_WORK + '/privacy/profile/cancel';
+export const SET_REPO_WEBHOOK = FRAME_WORK + '/project-repo/auto-set-webhook';
 
 export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';
