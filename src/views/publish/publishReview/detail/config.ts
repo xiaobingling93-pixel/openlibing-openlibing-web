@@ -46,8 +46,8 @@ const virusScanStatusConfig = ref({
 const reviewStatusConfig = ref({
   0: 'can_execute', //评审中
   1: 'executing', //发布中
-  2: 'execute_success', //发布失败
-  3: 'execute_failed' //发布成功
+  2: 'execute_failed', //发布失败
+  3: 'execute_success' //发布成功
 })
 
 // 状态配置-发布评审
