@@ -303,7 +303,7 @@ export default {
         ],
       },
       urlList: [{ menuUrl: '', requestMethod: 'GET', availableValue: '', unavailableValue: '' }],
-      methodList: ['GET', 'POST', 'PUT', 'DELETE'],
+      methodList: ['GET', 'POST'],
     };
   },
   methods: {
