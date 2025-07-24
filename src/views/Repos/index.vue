@@ -641,19 +641,18 @@ const handleSearchRepo = () => {
   getRepos();
 };
 
-function setWebhook(repoData) {
-  setRepoWebhook(
-      {
-        params: {
-          repoId: repoData.repoId,
-        }
+async function setWebhook(repoData) {
+  const res = await setRepoWebhook(
+    {
+      params: {
+        repoId: repoData.repoId,
       }
-  ).then(res => {
-    if (res.code === 200) {
-      ElMessage.success('重新配置webhook成功')
-      getRepos()
     }
-  })
+  )
+  if (res.code === 200) {
+    ElMessage.success('重新配置webhook成功')
+  }
+  getRepos()
 }
 </script>
 
