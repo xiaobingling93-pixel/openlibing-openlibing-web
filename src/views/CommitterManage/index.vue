@@ -254,10 +254,10 @@ function synchronizeYaml() {
           cmcId: departmentData.value.cmcId
         }
       }
-  ).then(res => {
+  ).then(async res => {
     if (res.code === 200) {
       ElMessage.success('触发sig文件同步成功')
-      getDepartmentStorage()
+      await queryDepartment()
     }
   })
 }
