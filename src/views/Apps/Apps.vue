@@ -145,33 +145,14 @@ const defaultTag = { name: 'versionCheck', label: '版本级检查', fullPath: '
 const noMenuTags = ['noAppsPermission', 'transitionPrDetail']
 
 const currentMenuList = computed(() => {
-  let menus = [];
   if (route.matched.find(i => i.name === 'apps')) {
-    menus = menuList;
+    return menuList;
   } else if (route.matched.find(i => i.name === 'digitalOperation')) {
-    menus = digitalOperationMenuList;
+    return digitalOperationMenuList;
   } else {
-    menus = [];
+    return [];
   }
-  menus = filterMenuPermission(menus, projectInfo.user.permissions);
-  return menus;
 });
-
-const filterMenuPermission = (menu, permissions) => {
-  return menu.filter(item => {
-    if (item.children) {
-      item.children = filterMenuPermission(item.children, permissions);
-      if (!item.children.length) {
-        return false;
-      }
-    }
-    if (item.auth) {
-      return permissions.includes(item.auth);
-    } else {
-      return true;
-    }
-  })
-};
 
 const projectSelectable = computed(() => {
   return route.name !== 'majun';
