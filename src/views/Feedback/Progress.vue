@@ -140,7 +140,7 @@ import { onMounted, ref } from 'vue';
 import Empty from '@/components/Empty.vue';
 import FeedbackContent from './FeedbackContent.vue';
 import FeedBackDetail from './FeedBackDetail.vue';
-import { cancelFeedBack, closeFeedBack, getFeedBackById, getFeedBackForCreator, getFeedBackManager } from '@/api/api';
+import { cancelFeedBack, closeFeedBack, getFeedBackById, getFeedBackForCreator, getFeedBackManager, getUserRootMenu } from '@/api/api';
 import { ElMessage } from 'element-plus';
 
 const feedbackTypeList = [
@@ -148,21 +148,7 @@ const feedbackTypeList = [
   { value: '问题修复', name: '问题修复' },
   { value: '优化建议', name: '优化建议' },
 ];
-const serviceList = [
-  { name: "项目管理" },
-  { name: "版本级检查" },
-  { name: "门禁检查" },
-  { name: "规则集" },
-  { name: "防投毒规则集" },
-  { name: "检测中心" },
-  { name: "代码仓管理" },
-  { name: "Committer管理" },
-  { name: "PR管理" },
-  { name: "流水线" },
-  { name: "合法合规" },
-  { name: "发布评审"},
-  { name: "OBS制品仓"},
-];
+const serviceList = ref([]);
 const statusList = [
   { label: '待分配', value: '0' },
   { label: '处理中', value: '1' },
@@ -323,6 +309,14 @@ const delRecord = (row) => {
   });
 };
 onMounted(async () => {
+  getUserRootMenu().then(res => {
+    if (res.code === 200) {
+      const menus = res.data;
+      serviceList.value = menus.map(item => ({
+        name: item.menuName
+      }));
+    }
+  });
   getFeedManager();
   await getBill();
 });

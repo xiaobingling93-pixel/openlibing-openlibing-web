@@ -28,6 +28,23 @@
                    type="primary" @click="editDepartment('edit')">编辑技术委员会</el-button>
       </div>
     </div>
+    <div v-if="departmentData?.cmcId" class="mt-20">
+      <label>管理平台：</label>
+      <el-select class="ml-10" size="default" style="width: 140px" v-model="platform" @change="changePlatform" >
+        <el-option value="gitee" label="gitee"></el-option>
+        <el-option value="gitcode" label="gitcode"></el-option>
+      </el-select>
+      <el-tooltip placement="right" effect="light" content="最近一次同步时间：">
+        <template #content>
+          <el-descriptions :column="1" size="small">
+            <el-descriptions-item>同步sig组配置文件数据至openlibing</el-descriptions-item>
+            <el-descriptions-item label="最近一次同步时间:">{{ departmentData.scheduleTime || '无同步记录' }}</el-descriptions-item>
+            <el-descriptions-item label="最近一次同步结果:">{{ departmentData.failYamlFields ? `失败:${departmentData.failYamlFields}` : '同步成功' }}</el-descriptions-item>
+          </el-descriptions>
+        </template>
+        <el-button v-if="platform === 'gitcode' && canHandle('committer:yaml')" type="primary" class="ml-10" @click="synchronizeYaml">同步sig组信息</el-button>
+      </el-tooltip>
+    </div>
     <div class="list-content">
       <el-tabs v-model="activeName" type="card">
         <el-tab-pane label="approver管理" name="committer">
@@ -49,7 +66,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import CommitterList from '@/views/CommitterManage/CommitterList.vue';
 import OrganizationDialog from '@/views/CommitterManage/OrganizationDialog.vue';
-import { getCmcByName, getCmcPermission, getDepartment } from '@/api/api';
+import {getCmcByName, getCmcPermission, getDepartment, queryCmcYaml} from '@/api/api';
 import ResponsibilityFieldList from '@/views/CommitterManage/ResponsibilityFieldList.vue';
 import { ElMessage } from 'element-plus';
 
@@ -69,6 +86,7 @@ const cascaderProps = ref(
   }
 )
 const cascader = ref()
+const platform = ref('gitee')
 
 watch(departmentKey, (value) => {
   if (value) {
@@ -148,6 +166,7 @@ async function querySearch(value, cb) {
 
 function selectCmcData(value) {
   departmentData.value = value
+  departmentData.value.platform = platform.value
   const key = `${value.level}${value.departmentId}`
   const tree = [{
     key: 'root',
@@ -189,6 +208,7 @@ function changeDepartment() {
     return
   }
   departmentData.value = checkNodes.data
+  departmentData.value.platform = platform.value
   cmcName.value = checkNodes.data.cmcName
 }
 
@@ -196,6 +216,14 @@ function clearDepartment() {
   departmentData.value = {}
   cmcName.value = ''
   departmentKey.value = []
+  platform.value = 'gitee'
+}
+
+function changePlatform() {
+  departmentData.value = {
+    ...departmentData.value,
+    platform: platform.value
+  }
 }
 
 async function closeCmc(refresh) {
@@ -219,6 +247,22 @@ function getDepartmentStorage() {
   })
 }
 
+function synchronizeYaml() {
+  queryCmcYaml(
+      {
+        params: {
+          cmcId: departmentData.value.cmcId
+        }
+      }
+  ).then(async res => {
+    if (res.code === 200) {
+      ElMessage.success('触发sig文件同步成功')
+      await queryDepartment()
+      getDepartmentStorage()
+    }
+  })
+}
+
 onMounted(async () => {
   await getCommitterRolePermission()
   await queryDepartment()
@@ -232,6 +276,9 @@ onMounted(async () => {
 }
 .ml-10 {
   margin-left: 10px;
+}
+.mt-20 {
+  margin-top: 20px;
 }
 .dis-flex {
   display: flex;

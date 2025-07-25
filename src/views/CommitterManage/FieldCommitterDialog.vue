@@ -14,7 +14,7 @@
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
         <el-tooltip :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
-          <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
+          <el-button :disabled="fieldRowData.platform !== 'gitee'" type="primary" @click="saveAndIssued">保存并下发</el-button>
         </el-tooltip>
         <el-button @click="closeDialog(false)">关闭</el-button>
       </div>
@@ -44,15 +44,12 @@ const { visible, fieldRowData, departmentData } = toRefs(props)
 const committers = ref([])
 const checkedList = ref([])
 
-const checkedCommitterList = computed(() => {
-  return committers.value.filter(item => checkedList.value.includes(item.committerId))
-})
-
 function queryCommitterAll() {
   queryCmcAllCommitter(
     {
       params: {
-        cmcId: departmentData.value.cmcId
+        cmcId: departmentData.value.cmcId,
+        platform: departmentData.value.platform
       }
     }
   ).then(res => {
@@ -81,9 +78,6 @@ async function confirm() {
 }
 
 async function saveChange() {
-  if (!validateFieldPlatForm()) {
-    return false
-  }
   const param = {
     fieldId: fieldRowData.value.fieldId,
     committerIds: checkedList.value
@@ -96,16 +90,6 @@ async function saveChange() {
 
 function closeDialog(refresh) {
   emits('close', refresh)
-}
-
-function validateFieldPlatForm() {
-  const noPlatformList = checkedCommitterList.value.filter(item => !item?.userPlatform?.includes(fieldRowData.value.platform))
-  if (noPlatformList && noPlatformList.length > 0) {
-    const noPlatformIdList = noPlatformList.map(item => item.userName).slice(0,3).join(',')
-    ElMessage.warning(`${noPlatformIdList}等approver未绑定${fieldRowData.value.platform}三方账号，无法分配该sig组`)
-    return false
-  }
-  return true
 }
 
 async function saveAndIssued() {

@@ -2,7 +2,7 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
-import { QUERY_EVALUATION } from './url';
+import {QUERY_EVALUATION, SET_REPO_WEBHOOK} from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
@@ -36,6 +36,7 @@ export const sendEmailCode: RequestFunc = (a, s) => apiClient.post(urls.SEND_EMA
 export const checkEmailCode: RequestFunc = (a, s) => apiClient.get(urls.CHECK_EMAIL_CODE, a, s);
 export const checkAppStatus: RequestFunc = (a, s) => apiClient.get(urls.CHECK_APP_STATUS, a, s);
 export const getUserInfor: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_INFOR, a, s);
+export const getUserRootMenu: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_ROOT_MENU, a, s);
 export const judgeAccountIsVisitor: RequestFunc = (a, s) => apiClient.post(urls.JUDGE_ACCOUNT_IS_VISITOR, a, s);
 export const goLogout: RequestFunc = (a, s) => apiClient.post(urls.LOGOUT, a, s);
 export const getProductLine: RequestFunc = (a, s) => apiClient.get(urls.GET_PRODUCT_LINE, a, s);
@@ -245,6 +246,7 @@ export const addConfigTemplate: RequestFunc = (a, s) => apiClient.post(urls.ADD_
 export const deleteConfigTemplate: RequestFunc = (a, s) => apiClient.post(urls.DELETE_CONFIG_TEMPLATE, a, s);
 export const getPublishReviewConfigRepoList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_REPO_LIST, a, s);
 export const getPublishReviewConfigUserList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_USER_LIST, a, s);
+export const getPublishReviewConfigRoleList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_ROLE_LIST, a, s);
 export const triggerPublishVirusScan: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_PUBLISH_VIRUS_SCAN, a, s);
 export const triggerReleaseDecision: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_RELEASE_DECISION, a, s);
 export const reTriggerReleasePipeline: RequestFunc = (a, s) => apiClient.post(urls.RE_TRIGGER_RELEASE_PIPELINE, a, s);
@@ -297,4 +299,6 @@ export const getGiteeBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.GE
 export const getGitCodeBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_PROJECT_GITCODE_BRANCH, a, s);
 export const scheduleGiteeFiled: RequestFunc = (a, s) => apiClient.post(urls.SCHEDULE_GITEE_FILED, a, s);
 export const queryScheduleGiteeHistory: RequestFunc = (a, s) => apiClient.post(urls.QUERY_SCHEDULE_GITEE_HISTORY, a, s);
+export const setRepoWebhook: RequestFunc = (a, s) => apiClient.get(urls.SET_REPO_WEBHOOK, a, s);
+export const queryCmcYaml: RequestFunc = (a, s) => apiClient.post(urls.GET_CMC_YAML, a, s);
 

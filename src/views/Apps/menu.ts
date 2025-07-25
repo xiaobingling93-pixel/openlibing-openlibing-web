@@ -19,7 +19,6 @@ export const menuList = [
   {
     label: '项目',
     imgUrl: codeRepository,
-    auth: 'project_manage',
     children: [
       {
         label: '项目管理服务',
@@ -55,18 +54,19 @@ export const menuList = [
             label: '规则集',
             name: 'rule',
             imgUrl: versionLevel,
-            auth: 'project_manage',
+            auth: 'majun_rule',
           },
           {
             label: '防投毒规则集',
             name: 'poisoningRule',
             imgUrl: versionLevel,
-            auth: 'project_manage',
+            auth: 'majun_poisoning_rule',
           },
           {
             label: '检测中心',
             name: 'inspection',
             imgUrl: vulnerabilityManagement,
+            auth: 'majun_inspection',
           },
         ],
       },
@@ -76,16 +76,19 @@ export const menuList = [
           {
             label: '代码仓管理',
             name: 'repos',
+            auth: 'repo_manage',
             imgUrl: codeRepository,
           },
           {
             label: '技术委员会管理',
             name: 'committerManage',
+            auth: 'committer',
             imgUrl: committer,
           },
           {
             label: 'PR管理',
             name: 'prManage',
+            auth: 'prManage',
             imgUrl: mergeRequest,
           },
         ],
@@ -102,6 +105,7 @@ export const menuList = [
           {
             label: '流水线',
             name: 'pipeline',
+            auth: 'pipeline',
             imgUrl: continuouslyBuilding,
           },
         ],
@@ -111,17 +115,17 @@ export const menuList = [
   {
     label: '发布',
     imgUrl: publish,
-    auth: 'platform_release',
     children: [
       {
         label: '发布评审',
         name: 'publishReview',
+        auth: 'platform_release',
         imgUrl: publishReview,
-        auth: 'platform_release_base',
       },
       {
         label: 'OBS制品仓',
         name: 'obsArtifactRepository',
+        auth: 'obs_package',
         imgUrl: obsCloud,
       },
     ],
@@ -150,11 +154,13 @@ export const digitalOperationMenuList = [
           {
             label: '持续集成效率',
             name: 'integrationEfficiency',
+            auth: 'cicd_efficiency',
             imgUrl: accessInspection,
           },
           {
             label: '黄蓝协同PR',
             name: 'buildEfficiency',
+            auth: 'buildEfficiency',
             imgUrl: versionLevel,
           },
         ],

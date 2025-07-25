@@ -88,7 +88,7 @@
             <div class="legend-label">发布决策</div>
             <div class="legend-value">
               <div v-if="dataList.decisionUserName" class="decision-user">
-                决策人：<span>{{ dataList.decisionUserName }}</span>
+                决策仓库角色：<span>{{ dataList.decisionUserName }}</span>
               </div>
             </div>
           </legend>

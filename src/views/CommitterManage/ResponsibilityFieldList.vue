@@ -25,6 +25,7 @@
         </template>
       </el-table-column>
       <el-table-column label="代码库类型" prop="platform" show-overflow-tooltip />
+      <el-table-column v-if="departmentData.platform === 'gitcode'" label="sig组地址" prop="sigUrl" show-overflow-tooltip />
       <el-table-column label="描述" prop="description" show-overflow-tooltip />
       <el-table-column label="操作" show-overflow-tooltip width="180">
         <template v-if="editPermission" #default="scope">
@@ -180,7 +181,8 @@ function queryFieldList() {
       params: {
         cmcId: departmentData.value.cmcId,
         pageSize: pageInfo.pageSize,
-        pageNum: pageInfo.pageNum
+        pageNum: pageInfo.pageNum,
+        platform: departmentData.value.platform
       }
     }
   ).then(res => {

@@ -110,7 +110,7 @@ import { ArrowDownBold, ArrowUpBold } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app.ts';
 import { useRouter } from 'vue-router';
 import FeedbackContent from './FeedbackContent.vue';
-import { addEvaluation, getFeedBackCountForManager, getFeedBackCountForHandler,checkManager,checkMaintainer } from '@/api/api';
+import { addEvaluation, getFeedBackCountForManager, getFeedBackCountForHandler, checkManager, checkMaintainer, getUserRootMenu } from '@/api/api';
 import { ElMessage } from 'element-plus'
 
 const app = useAppStore();
@@ -118,21 +118,7 @@ const router = useRouter();
 const extend = ref(false);
 const visible = ref(false);
 const applyShow = ref(false);
-const serviceList = ref([
-  { name: "项目管理" },
-  { name: "版本级检查" },
-  { name: "门禁检查" },
-  { name: "规则集" },
-  { name: "防投毒规则集" },
-  { name: "检测中心" },
-  { name: "代码仓管理" },
-  { name: "Committer管理" },
-  { name: "PR管理" },
-  { name: "流水线" },
-  { name: "合法合规" },
-  { name: "发布评审"},
-  { name: "OBS制品仓"},
-])
+const serviceList = ref([])
 const evaluateForm = ref({
   serviceModule: '',
   content: '',
@@ -330,6 +316,14 @@ const undrag = (el) => {
 };
 
 onMounted(async () => {
+  getUserRootMenu().then(res => {
+    if (res.code === 200) {
+      const menus = res.data;
+      serviceList.value = menus.map(item => ({
+        name: item.menuName
+      }));
+    }
+  });
   await checkUser();
   getCount();
   startTimer();
