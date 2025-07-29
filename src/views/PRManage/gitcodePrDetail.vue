@@ -760,7 +760,7 @@ async function updateCrossRegionInfo(type) {
         title: detail.value.title
       },
       params: {
-        platform: 'gitee'
+        platform: 'gitcode'
       }
     },
     {
