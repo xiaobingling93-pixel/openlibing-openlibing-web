@@ -28,7 +28,7 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
-        <el-tooltip v-if="fieldRowData?.fieldId && validateRepoChange() && departmentData.platform === 'gitee'"
+        <el-tooltip v-if="fieldRowData?.fieldId && validateRepoChange()"
                     :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
           <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
         </el-tooltip>

@@ -14,7 +14,7 @@
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
         <el-tooltip :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
-          <el-button :disabled="fieldRowData.platform !== 'gitee'" type="primary" @click="saveAndIssued">保存并下发</el-button>
+          <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
         </el-tooltip>
         <el-button @click="closeDialog(false)">关闭</el-button>
       </div>
