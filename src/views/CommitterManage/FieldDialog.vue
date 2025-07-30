@@ -14,7 +14,7 @@
           <el-option value="gitee" label="gitee"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="代码库" prop="repoIdList" :required="departmentData.platform === 'gitee'">
+      <el-form-item v-if="departmentData.platform === 'gitee'" label="代码库" prop="repoIdList" :required="departmentData.platform === 'gitee'">
         <el-select size="default" v-model="formData.repoIdList" multiple
                    filterable placeholder="请选择代码仓" no-data-text="暂无代码仓数据"
                    collapse-tags collapse-tags-tooltip :max-collapse-tags="2">

@@ -14,7 +14,7 @@
         <Empty />
       </template>
       <el-table-column label="sig组名称" prop="fieldName" show-overflow-tooltip />
-      <el-table-column label="关联代码库" show-overflow-tooltip>
+      <el-table-column v-if="departmentData.platform === 'gitee'" label="关联代码库" show-overflow-tooltip>
         <template #default="scope">
           {{ getRepoString(scope.row) }}
         </template>
