@@ -266,6 +266,16 @@ export const getPublishReviewFieldList: RequestFunc = (a, s) => apiClient.post(u
 export const savePublishFieldItemComment: RequestFunc = (a, s) => apiClient.post(urls.SAVE_PUBLISH_FIELD_ITEM_COMMENT, a, s);
 export const addCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD_CMC, a, s);
 export const updateCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE_CMC, a, s);
+export const addReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.ADD_REVIEWER, a, s);
+export const queryReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.QUERY_REVIEWER, a, s);
+export const updateReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_REVIEWER, a, s);
+export const deleteReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.DELETE_REVIEWER, a, s);
+export const addBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.ADD_BRANCH_KEEPER, a, s);
+export const queryBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.QUERY_BRANCH_KEEPER, a, s);
+export const updateBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_BRANCH_KEEPER, a, s);
+export const deleteBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.DELETE_BRANCH_KEEPER, a, s);
+export const fieldAssociateReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.FIELD_ASSOCIATE_REVIEWER, a, s);
+export const fieldAssociateBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.FIELD_ASSOCIATE_BRANCH_KEEPER, a, s);
 export const addCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD, a, s);
 export const updateCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE, a, s);
 export const deleteCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_DELETE, a, s);
