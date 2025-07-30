@@ -49,7 +49,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 300px)"
+      max-height="calc(100vh - 350px)"
       show-overflow-tooltip
       v-loading="tableLoading"
     >

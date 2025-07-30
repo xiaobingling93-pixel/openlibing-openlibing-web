@@ -8,13 +8,31 @@
           </el-badge>
         </template>
       </el-tab-pane>
-      <PermissionApplication v-if="activeName === 'confirm'"></PermissionApplication>
-      <PermissionReview
-        v-else-if="activeName === 'review'"
-        @reviewSuccess="reviewSuccess"
-      ></PermissionReview>
-      <PermissionReviewHistory v-else-if="activeName === 'history'"></PermissionReviewHistory>
     </el-tabs>
+    <el-tabs v-model="secondTabName">
+      <el-tab-pane label="角色权限" name="permission"></el-tab-pane>
+      <el-tab-pane label="分支" name="branch"></el-tab-pane>
+    </el-tabs>
+    <PermissionApplication
+      v-if="activeName === 'confirm' && secondTabName === 'permission'"
+    ></PermissionApplication>
+    <PermissionReview
+      v-else-if="activeName === 'review' && secondTabName === 'permission'"
+      @reviewSuccess="reviewSuccess"
+    ></PermissionReview>
+    <PermissionReviewHistory
+      v-else-if="activeName === 'history' && secondTabName === 'permission'"
+    ></PermissionReviewHistory>
+    <BranchApplication
+      v-else-if="activeName === 'confirm' && secondTabName === 'branch'"
+    ></BranchApplication>
+    <BranchReview
+      v-else-if="activeName === 'review' && secondTabName === 'branch'"
+      @reviewSuccess="reviewSuccess"
+    ></BranchReview>
+    <BranchReviewHistory
+      v-else-if="activeName === 'history' && secondTabName === 'branch'"
+    ></BranchReviewHistory>
   </div>
 </template>
 
@@ -23,6 +41,9 @@ import { ref, onMounted, onUnmounted, watch, reactive } from 'vue';
 import PermissionApplication from './PermissionApplication.vue';
 import PermissionReview from './PermissionReview.vue';
 import PermissionReviewHistory from './PermissionReviewHistory.vue';
+import BranchApplication from './BranchApplication.vue';
+import BranchReviewHistory from './BranchReviewHistory.vue';
+import BranchReview from './BranchReview.vue';
 import { useAppStore } from '@/stores/app';
 
 const app = useAppStore();
@@ -32,6 +53,7 @@ const tabList = ref([
   { label: '审批历史', props: 'history' },
 ]);
 const activeName = ref('confirm');
+const secondTabName = ref('permission');
 
 const reviewSuccess = () => {
   if (app.pendingReviewCount > 0) {

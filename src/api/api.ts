@@ -70,6 +70,13 @@ export const addProductUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_PRO
 export const deleteSystemUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_SYSTEM_USER, a, s);
 export const deleteProductUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PRODUCT_USER, a, s);
 export const getProjectName: RequestFunc = (a, s) => apiClient.get(urls.PROJECT_NAME, a, s);
+export const queryRepoBranchReviewerAxios: RequestFunc = (a, s) => apiClient.get(urls.QUERY_REPO_BRANCH_REVIEWER, a, s);
+export const addRepoNewBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO_NEWBRANCH, a, s);
+export const getApplyBranchListAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_APPLY_BRANCH_LIST, a, s);
+export const getReviewBranchListAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_BRANCH_LIST, a, s);
+export const repoBranchReviewAxios: RequestFunc = (a, s) => apiClient.post(urls.REPO_BRANCH_REVIEW, a, s);
+export const repoBranchRetryApplyAxios: RequestFunc = (a, s) => apiClient.get(urls.REPO_BRANCH_RETRY_APPLY, a, s);
+export const queryRepoBranchListAxios: RequestFunc = (a, s) => apiClient.get(urls.QUERY_REPO_BRANCHLIST, a, s);
 
 export const queryProductAxios: RequestFunc = (a, s) => apiClient.get(urls.PERMISSION_QUERY_PRODUCT, a, s);
 export const getProjectSelectAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_GET_PROJECT_SELECT, a, s);

@@ -18,7 +18,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 300px)"
+      max-height="calc(100vh - 350px)"
       show-overflow-tooltip
       v-loading="tableLoading"
     >
@@ -88,8 +88,8 @@
       </el-form>
       <template #footer>
         <div>
-          <el-button @click="cancelReview">取消</el-button>
           <el-button type="primary" @click="confirmReview"> 确认 </el-button>
+          <el-button @click="cancelReview">取消</el-button>
         </div>
       </template>
     </el-dialog>
