@@ -499,6 +499,7 @@ const confirmCreateBranch = () => {
           type: 'success',
           message: '申请成功，请等待审核...',
         });
+        closeBranchOperateDialog();
       });
     }
   });
