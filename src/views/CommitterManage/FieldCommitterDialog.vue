@@ -65,20 +65,33 @@ const checkedList = ref([])
 const formInline = ref({
   selectedRole: 'approver'
 })
-const roleOptions = ref([
-  {
-    label:'approver',
-    value:'approver'
-  },
-  {
-    label:'reviewer',
-    value:'reviewer'
-  },
-  {
-    label:'branchKeeper',
-    value:'branchKeeper'
+
+const roleOptions = computed(() => {
+  if(departmentData.value?.platform === 'gitee') {
+    return [
+      {
+        label:'approver',
+        value:'approver'
+      },
+      {
+        label:'reviewer',
+        value:'reviewer'
+      },
+      {
+        label:'branchKeeper',
+        value:'branchKeeper'
+      }
+    ]
+  } else {
+    return [
+      {
+        label:'approver',
+        value:'approver'
+      },
+    ]
   }
-])
+})
+
 const associateApiMap = {
   approver: fieldAssociateCommitter,
   reviewer: fieldAssociateReviewerAxios,

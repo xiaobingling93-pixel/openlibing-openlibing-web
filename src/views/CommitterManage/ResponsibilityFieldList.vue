@@ -24,12 +24,12 @@
           {{ getCommittersLabel(scope.row.committers) }}
         </template>
       </el-table-column>
-      <el-table-column label="关联reviewer" min-width="200" show-overflow-tooltip>
+      <el-table-column v-if="departmentData?.platform === 'gitee'" label="关联reviewer" min-width="200" show-overflow-tooltip>
         <template #default="scope">
           {{ getCommittersLabel(scope.row.reviewers) }}
         </template>
       </el-table-column>
-      <el-table-column label="关联branchKeeper" min-width="200" show-overflow-tooltip>
+      <el-table-column v-if="departmentData?.platform === 'gitee'" label="关联branchKeeper" min-width="200" show-overflow-tooltip>
         <template #default="scope">
           {{ getCommittersLabel(scope.row.branchKeepers) }}
         </template>
