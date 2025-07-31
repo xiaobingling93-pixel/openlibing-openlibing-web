@@ -58,28 +58,6 @@
         :min-width="columnItem.width"
       >
         <template #default="{ row }">
-          <!-- <div v-if="columnItem.prop === 'operate' && row.reviewResult === '0'">
-            <el-popconfirm
-              title="确定要撤销申请吗？"
-              width="200"
-              placement="left"
-              @confirm="revokeApplication(row)"
-            >
-              <template #reference>
-                <div>
-                  <el-tooltip effect="dark" content="撤销" placement="top" show-after="1000">
-                    <el-button link v-uem-record="{ operationModule: '撤销分支申请' }">
-                      <img
-                        src="@/assets/images/feedback/revocationBill.png"
-                        style="height: 14px; cursor: pointer"
-                        alt=""
-                      />
-                    </el-button>
-                  </el-tooltip>
-                </div>
-              </template>
-            </el-popconfirm>
-          </div> -->
           <div v-if="columnItem.prop === 'operate' && row.reviewResult === '3'">
             <el-tooltip effect="dark" content="重新申请" placement="top" show-after="1000">
               <el-button
@@ -251,21 +229,6 @@ const getApplyTableData = () => {
       tableLoading.value = false;
     });
 };
-
-// 撤销申请
-// const revokeApplication = row => {
-//   cancelApplyAxios({
-//     params: {
-//       id: row.id,
-//     },
-//   }).then(res => {
-//     if (res.code === 200) {
-//       ElMessage.success('申请已撤销');
-//       pagination.value.pageNum = 1;
-//       getApplyTableData();
-//     }
-//   });
-// };
 
 const handleReapply = row => {
   repoBranchRetryApplyAxios({
