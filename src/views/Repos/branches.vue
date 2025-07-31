@@ -464,7 +464,8 @@ const getRelatedReposTableData = () => {
     },
   ).then(res => {
     relatedReposTableData.value =
-      res?.data?.list?.filter(item => item.repoId !== props.repo.repoId) || [];
+      res?.data?.list?.filter(item => item.repoId !== props.repo.repoId &&
+        item.platform === props.repo.platform) || [];
   });
 };
 
