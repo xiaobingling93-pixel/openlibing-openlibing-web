@@ -44,8 +44,14 @@
           <el-input v-model="formInfo.obsBucketName" placeholder="请输入" />
         </el-form-item>
       </div>
+      <el-form-item label="启用自动评审" prop="autoReview">
+        <el-radio-group v-model="formInfo.autoReview" @change="autoReviewChange">
+          <el-radio :value="1">是</el-radio>
+          <el-radio :value="0">否</el-radio>
+        </el-radio-group>
+      </el-form-item>
       <el-form-item label="启用多人评审" prop="haveReview">
-        <el-radio-group v-model="formInfo.haveReview">
+        <el-radio-group v-model="formInfo.haveReview" @change="haveReviewChange">
           <el-radio :value="1">是</el-radio>
           <el-radio :value="0">否</el-radio>
         </el-radio-group>
@@ -123,7 +129,8 @@ const formInfo = ref({
   obsBucketName: '',
   pipelineId: '',
   templateName: '',
-  haveReview: 0
+  haveReview: 0,
+  autoReview: 0,
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -149,6 +156,9 @@ const formRules = reactive<FormRules<any>>({
     { required: true, message: '请输入', trigger: 'blur' }
   ],
   haveReview: [
+    { required: true, message: '请选择', trigger: 'change' }
+  ],
+  autoReview: [
     { required: true, message: '请选择', trigger: 'change' }
   ],
 });
@@ -324,7 +334,8 @@ const getParams = () => {
     obsEndpoint,
     obsBucketName,
     haveReview,
-    pipelineId
+    pipelineId,
+    autoReview,
   } = formInfo.value;
   if(qualityInfo && qualityInfo.includes('virusScan')) {
     data = {
@@ -352,6 +363,7 @@ const getParams = () => {
     repoIdSet,
     haveReview,
     pipelineId,
+    autoReview,
     fieldVoList: fieldList,
     ...data
   };
@@ -383,6 +395,18 @@ const formatFieldExpert = (data) => {
         expertFlag.value = true;
       }
     })
+  }
+};
+
+const autoReviewChange = (val) => {
+  if(val === 1) {
+    formInfo.value.haveReview = 0;
+  }
+};
+
+const haveReviewChange = (val) => {
+  if(val === 1) {
+    formInfo.value.autoReview = 0;
   }
 };
 
