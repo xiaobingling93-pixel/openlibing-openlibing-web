@@ -232,15 +232,18 @@ const confirmReview = () => {
           reviewResult: reviewForm.value.result,
           reviewComments: reviewForm.value.comment,
         },
-      }).then(res => {
-        if (res.code === 200) {
-          ElMessage.success('审批成功');
-          pagination.value.pageNum = 1;
-          getReviewTableData();
-          emits('reviewSuccess');
-        }
-        cancelReview();
-      });
+      })
+        .then(res => {
+          if (res.code === 200) {
+            ElMessage.success('审批成功');
+            pagination.value.pageNum = 1;
+            getReviewTableData();
+            emits('reviewSuccess');
+          }
+        })
+        .finally(() => {
+          cancelReview();
+        });
     }
   });
 };
