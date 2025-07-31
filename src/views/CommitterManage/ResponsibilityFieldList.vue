@@ -13,41 +13,51 @@
       <template #empty>
         <Empty />
       </template>
-      <el-table-column label="sig组名称" prop="fieldName" show-overflow-tooltip />
-      <el-table-column v-if="departmentData.platform === 'gitee'" label="关联代码库" show-overflow-tooltip>
+      <el-table-column label="sig组名称" prop="fieldName" min-width="80" show-overflow-tooltip />
+      <el-table-column v-if="departmentData?.platform === 'gitee'" min-width="150" label="关联代码库" show-overflow-tooltip>
         <template #default="scope">
           {{ getRepoString(scope.row) }}
         </template>
       </el-table-column>
-      <el-table-column label="关联approver" width="600" show-overflow-tooltip>
+      <el-table-column label="关联approver" min-width="200" show-overflow-tooltip>
         <template #default="scope">
           {{ getCommittersLabel(scope.row.committers) }}
         </template>
       </el-table-column>
-      <el-table-column label="代码库类型" prop="platform" show-overflow-tooltip />
-      <el-table-column v-if="departmentData.platform === 'gitcode'" label="sig组地址" prop="sigUrl" show-overflow-tooltip />
-      <el-table-column label="描述" prop="description" show-overflow-tooltip />
-      <el-table-column label="操作" show-overflow-tooltip width="180">
+      <el-table-column v-if="departmentData?.platform === 'gitee'" label="关联reviewer" min-width="200" show-overflow-tooltip>
+        <template #default="scope">
+          {{ getCommittersLabel(scope.row.reviewers) }}
+        </template>
+      </el-table-column>
+      <el-table-column v-if="departmentData?.platform === 'gitee'" label="关联branchKeeper" min-width="200" show-overflow-tooltip>
+        <template #default="scope">
+          {{ getCommittersLabel(scope.row.branchKeepers) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="代码库类型" min-width="80" prop="platform" show-overflow-tooltip />
+      <el-table-column v-if="departmentData?.platform === 'gitcode'" label="sig组地址" prop="sigUrl" show-overflow-tooltip />
+      <el-table-column label="描述" min-width="120" prop="description" show-overflow-tooltip />
+      <el-table-column label="操作" min-width="120" show-overflow-tooltip width="180">
         <template v-if="editPermission" #default="scope">
           <el-tooltip :hide-after="0" effect="dark" content="编辑sig组" placement="top">
             <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑sig组' }"
                        :icon="Edit" link @click="editField(scope.row)" />
           </el-tooltip>
-          <el-tooltip :hide-after="0" effect="dark" content="关联approver" placement="top">
-            <el-button link v-uem-record="{ operationModule: '关联approver' }" @click="associateCommitter(scope.row)">
+          <el-tooltip :hide-after="0" effect="dark" content="关联角色" placement="top">
+            <el-button link v-uem-record="{ operationModule: '关联角色' }" @click="associateCommitter(scope.row)">
               <img src="@/assets/images/home/userManagement.png" style="width: 14px"  alt=""/>
             </el-button>
           </el-tooltip>
           <el-tooltip :hide-after="0" effect="dark" content="" placement="top">
             <template #content>
-              <span v-if="departmentData.platform === 'gitee'">
-                同步approver信息至代码仓
+              <span v-if="departmentData?.platform === 'gitee'">
+                同步角色信息至代码仓
               </span>
               <span v-else>
                 同步仓库、approver信息至sig文件
               </span>
             </template>
-            <el-button link v-uem-record="{ operationModule: '同步approver' }"
+            <el-button link v-uem-record="{ operationModule: '同步角色' }"
                        :icon="DocumentCopy" @click="issuedCommitter(scope.row)" />
           </el-tooltip>
           <el-tooltip :hide-after="0" effect="dark" content="同步记录" placement="top">
@@ -185,10 +195,10 @@ function queryFieldList() {
   queryField(
     {
       params: {
-        cmcId: departmentData.value.cmcId,
+        cmcId: departmentData.value?.cmcId,
         pageSize: pageInfo.pageSize,
         pageNum: pageInfo.pageNum,
-        platform: departmentData.value.platform
+        platform: departmentData.value?.platform
       }
     }
   ).then(res => {
@@ -203,7 +213,7 @@ function getCommittersLabel(committers) {
   const showCommitters =  committers.map(committer => {
     return committer.userName + (committer.name ? `（${committer.name}）` : '')
   }) || []
-  return showCommitters.join('，')
+  return showCommitters.join(',')
 }
 
 function getRepoString(row) {
@@ -219,7 +229,7 @@ const issuedVisible = ref(false)
 const issuedRowData = ref({})
 
 function issuedCommitter(row) {
-  const api = departmentData.value.platform === 'gitee' ? scheduleGiteeFiled : scheduleGitcodeFiled
+  const api = departmentData.value?.platform === 'gitee' ? scheduleGiteeFiled : scheduleGitcodeFiled
   api(
     {
       data: {

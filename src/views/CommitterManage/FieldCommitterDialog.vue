@@ -1,8 +1,20 @@
 <template>
   <el-dialog v-if="visible" v-model="visible" :close-on-click-modal="false"
-             title="分配approver" width="800px" @close="closeDialog(false)">
-    <el-transfer v-model="checkedList" :data="committers" class="field-transfer"
-                 filterable filter-placeholder="请输入用户名信息" :titles="['待选择approver','已选择approver']">
+             title="分配角色" width="800px" @close="closeDialog(false)">
+    <el-form :inline="true" :model="formInline" label-width="60px">
+      <el-form-item label="角色">
+        <el-select v-model="formInline.selectedRole" placeholder="请选择分配角色" style="width: 240px" @change="handleChangeRole">
+          <el-option
+            v-for="item in roleOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+    </el-form>
+    <el-transfer v-model="checkedList" :data="owners" class="field-transfer"
+                 filterable filter-placeholder="请输入用户名信息" :titles="['待选择','已选择']">
       <template #default="{ option }">
         <el-tooltip :content="option.label" trigger="hover" effect="light"
                     :show-after="200" placement="top">
@@ -24,7 +36,14 @@
 
 <script setup>
 import { computed, onMounted, ref, toRefs } from 'vue';
-import { fieldAssociateCommitter, queryCmcAllCommitter } from '@/api/api';
+import {
+  fieldAssociateCommitter,
+  fieldAssociateReviewerAxios,
+  fieldAssociateBranchKeeperAxios,
+  queryCmcAllCommitter,
+  queryCmcAllReviewerAxios,
+  queryCmcAllBranchKeeperAxios
+} from '@/api/api';
 import { ElMessage } from 'element-plus';
 
 const emits = defineEmits(['close', 'issued']);
@@ -41,9 +60,45 @@ const props = defineProps({
   },
 })
 const { visible, fieldRowData, departmentData } = toRefs(props)
-const committers = ref([])
+const owners = ref([])
 const checkedList = ref([])
+const formInline = ref({
+  selectedRole: 'approver'
+})
 
+const roleOptions = computed(() => {
+  if(departmentData.value?.platform === 'gitee') {
+    return [
+      {
+        label:'approver',
+        value:'approver'
+      },
+      {
+        label:'reviewer',
+        value:'reviewer'
+      },
+      {
+        label:'branchKeeper',
+        value:'branchKeeper'
+      }
+    ]
+  } else {
+    return [
+      {
+        label:'approver',
+        value:'approver'
+      },
+    ]
+  }
+})
+
+const associateApiMap = {
+  approver: fieldAssociateCommitter,
+  reviewer: fieldAssociateReviewerAxios,
+  branchKeeper: fieldAssociateBranchKeeperAxios
+}
+
+// 查询approver列表
 function queryCommitterAll() {
   queryCmcAllCommitter(
     {
@@ -54,10 +109,54 @@ function queryCommitterAll() {
     }
   ).then(res => {
     if (res.code === 200) {
-      committers.value = res?.data?.list?.map(item => {
+      owners.value = res?.data?.list?.map(item => {
         return {
           ...item,
           key: item.committerId,
+          label: item.userName + (item.name ? `（${item.name}）` : '')
+        }
+      })
+    }
+  })
+}
+
+// 查询reviewer列表
+function queryReviewerAll() {
+  queryCmcAllReviewerAxios(
+    {
+      params: {
+        cmcId: departmentData.value.cmcId,
+        platform: departmentData.value.platform
+      }
+    }
+  ).then(res => {
+    if (res.code === 200) {
+      owners.value = res?.data?.list?.map(item => {
+        return {
+          ...item,
+          key: item.reviewerId,
+          label: item.userName + (item.name ? `（${item.name}）` : '')
+        }
+      })
+    }
+  })
+}
+
+// 查询branchKeeper列表
+function queryBranchKeeperAll() {
+  queryCmcAllBranchKeeperAxios(
+    {
+      params: {
+        cmcId: departmentData.value.cmcId,
+        platform: departmentData.value.platform
+      }
+    }
+  ).then(res => {
+    if (res.code === 200) {
+      owners.value = res?.data?.list?.map(item => {
+        return {
+          ...item,
+          key: item.branchKeeperId,
           label: item.userName + (item.name ? `（${item.name}）` : '')
         }
       })
@@ -71,18 +170,25 @@ async function confirm() {
     return
   }
   ElMessage.success({
-    message: '关联approver成功',
+    message: '关联成功',
     duration: 500
   })
   closeDialog(true)
 }
 
 async function saveChange() {
-  const param = {
+  let param = {
     fieldId: fieldRowData.value.fieldId,
-    committerIds: checkedList.value
   }
-  const res = await fieldAssociateCommitter({
+  if (formInline.value.selectedRole === 'approver'){
+    param.committerIds = checkedList.value
+  }else if(formInline.value.selectedRole ==='reviewer'){
+    param.reviewerIds = checkedList.value
+  }else if(formInline.value.selectedRole === 'branchKeeper'){
+    param.branchKeeperIds = checkedList.value
+  }
+  
+  const res = await associateApiMap[formInline.value.selectedRole]({
     data: { ...param }
   })
   return res.code === 200;
@@ -99,6 +205,19 @@ async function saveAndIssued() {
   }
   emits('issued', fieldRowData.value)
   closeDialog(true)
+}
+
+function handleChangeRole (val){
+  if (val === 'approver') {
+    queryCommitterAll()
+    checkedList.value = fieldRowData.value?.committers?.map(committer => committer.committerId) || []
+  }else if(val === 'reviewer'){
+    queryReviewerAll()
+    checkedList.value = fieldRowData.value?.reviewers?.map(reviewer => reviewer.reviewerId) || []
+  }else if(val === 'branchKeeper'){
+    queryBranchKeeperAll()
+    checkedList.value = fieldRowData.value?.branchKeepers?.map(branchKeeper => branchKeeper.branchKeeperId) || []
+  }
 }
 
 onMounted(async () => {
