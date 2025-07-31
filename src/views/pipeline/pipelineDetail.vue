@@ -406,7 +406,7 @@ const whetherShowReviewButton = () => {
       }
     },
     {
-      enabledAuth: active.value,
+      enabledAuth: false, // 当用户有流水线权限却无发布权限时，避免code为403跳转权限申请页面
       enabledErrorMsg: false
     },
   ).then(res => {
