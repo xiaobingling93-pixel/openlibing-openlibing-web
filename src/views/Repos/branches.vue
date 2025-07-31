@@ -117,10 +117,19 @@
             <el-option
               v-for="item in branchReviewerList"
               :key="item.userId"
-              :label="item.accountName"
+              :label="item.accountName || item.userName"
               :value="item.userId"
             ></el-option>
           </el-select>
+          <div class="reviewer-tip">
+            <el-tooltip
+              effect="light"
+              content="若无审核人，请去技术委员会管理页面添加"
+              placement="top"
+            >
+              <el-icon><QuestionFilled /></el-icon>
+            </el-tooltip>
+          </div>
         </el-form-item>
         <el-form-item v-if="isCreateType" label="接入codecheck">
           <el-radio-group v-model="createBranchForm.isCodecheck">
@@ -540,5 +549,11 @@ onMounted(() => {
   margin-top: 20px;
   display: flex;
   justify-content: center;
+}
+
+.reviewer-tip {
+  position: absolute;
+  right: -20px;
+  color: #999;
 }
 </style>
