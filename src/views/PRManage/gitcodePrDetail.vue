@@ -68,7 +68,7 @@
         <div class="operate-button" v-if="detail.state === 'open'">
           <div class="mr-auto">
             <el-button v-if="getEditBody" :type="editMd ? 'warning' : 'primary'" @click="editBody">{{ editMd ? '保存' : '编辑' }}</el-button>
-            <el-button v-if="getEditBody && editMd" class="mr-auto" @click="editMd = false">取消编辑</el-button>
+            <el-button v-if="getEditBody && editMd" class="mr-auto" @click="cancelEditBody">取消编辑</el-button>
           </div>
           <el-button type="info" class="ml-10" @click="closePr">关闭</el-button>
           <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success'" type="success" class="ml-10" @click="merge">合并代码</el-button>
@@ -279,7 +279,7 @@
                         placeholder="搜索标签" :suffix-icon="Search" clearable></el-input>
               <el-checkbox-group v-model="checkedTags" @change="updateLabels" class="labels-check-group">
                 <el-checkbox v-for="item in filterTagList" :key="item.id"
-                             :value="item.id" :style="{color: `${item.color}`}">
+                             :value="item.id" :style="{color: item.color}">
                   <div class="dis-flex">
                     <el-icon :style="{ transform: 'rotate(-45deg)' }"><PriceTag /></el-icon>
                     <span class="ml-10">{{ item.name }}</span>
@@ -289,7 +289,7 @@
             </el-popover>
           </template>
           <el-descriptions-item v-for="item in checkedTags" :key="item">
-            <div :style="{ color: `#${getCheckedLabel(item)?.color }`}" class="dis-flex">
+            <div :style="{ color: getCheckedLabel(item)?.color }" class="dis-flex">
               <el-icon :style="{ transform: 'rotate(-45deg)' }"><PriceTag /></el-icon>
               <span class="ml-10">{{ getCheckedLabel(item)?.name }}</span>
             </div>
@@ -367,6 +367,7 @@ const app = useAppStore()
 const route = useRoute()
 const router = useRouter()
 const detail = ref()
+const editOldBody = ref()
 const markdown = ref()
 const imgPreview = ref({ imgUrl: '', show: false })
 const auditData = computed(() => {
@@ -615,6 +616,7 @@ async function closePr() {
 
 async function editBody() {
   editMd.value = !editMd.value
+  editOldBody.value = detail.value.body
   if (!editMd.value) {
     await updateGitCodePr(
         {
@@ -632,6 +634,11 @@ async function editBody() {
         }
     )
   }
+}
+
+function cancelEditBody() {
+  editMd.value = false
+  detail.value.body = editOldBody.value
 }
 
 async function merge() {
@@ -750,7 +757,9 @@ async function updateCrossRegionInfo(type) {
         pr_id: detail.value.number,
         br_name: detail.value.base.ref,
         req_type: type,
-        title: detail.value.title,
+        title: detail.value.title
+      },
+      params: {
         platform: 'gitcode'
       }
     },
