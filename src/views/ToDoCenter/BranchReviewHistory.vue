@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-form class="user-form" :inline="true" :model="formInline">
+    <el-form class="form-header" :inline="true" :model="formInline">
       <el-form-item label="申请人" style="width: 500px">
         <ContactInformation :userForm="formInline" @getFormInfor="handleSearch" />
       </el-form-item>
@@ -34,7 +34,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 300px)"
+      max-height="calc(100vh - 350px)"
       show-overflow-tooltip
       v-loading="tableLoading"
     >
@@ -81,7 +81,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
 import Empty from '@/components/Empty.vue';
-import { reviewListAxios, getRoleAxios, cancelReviewAxios } from '@/api/api';
+import { getReviewBranchListAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import ContactInformation from '@/components/ContactInformation';
 
@@ -110,9 +110,9 @@ const reviewTableColumn = ref([
     width: '120px',
   },
   {
-    label: '角色',
-    prop: 'roleName',
-    width: '80px',
+    label: '分支',
+    prop: 'branch',
+    width: '120px',
   },
   {
     label: '申请人',
@@ -156,7 +156,7 @@ const formInline = ref({
   userEmail: '',
   accountPlatform: 'email',
   accountLogin: '',
-  reviewResultMap: '',
+  reviewResult: '',
 });
 
 const pagination = ref({
@@ -187,7 +187,7 @@ const getReviewTableData = () => {
   reviewTableData.value = [];
   const { reviewResult, userEmail, accountPlatform, accountLogin } = formInline.value;
 
-  reviewListAxios({
+  getReviewBranchListAxios({
     data: {
       pageNum: pagination.value.pageNum,
       pageSize: pagination.value.pageSize,
@@ -198,13 +198,7 @@ const getReviewTableData = () => {
     },
   })
     .then(res => {
-      reviewTableData.value =
-        res?.data?.data?.map(item => {
-          return {
-            roleName: getRoleName(item.role),
-            ...item,
-          };
-        }) || [];
+      reviewTableData.value = res?.data?.data || [];
       pagination.value.total = res?.data?.total || 0;
     })
     .finally(() => {
@@ -212,30 +206,8 @@ const getReviewTableData = () => {
     });
 };
 
-const roleOptions = ref([]);
-
-const getRoleOptions = () => {
-  getRoleAxios().then(res => {
-    if (res?.data) {
-      roleOptions.value = [...res.data?.projectRole, ...res.data?.repoRole];
-    } else {
-      roleOptions.value = [];
-    }
-    getReviewTableData();
-  });
-};
-
-const getRoleName = roleParam => {
-  const roleItem = roleOptions.value.find(item => item.role === roleParam);
-  if (roleItem) {
-    return roleItem.roleName;
-  } else {
-    return '';
-  }
-};
-
 onBeforeMount(() => {
-  getRoleOptions();
+  getReviewTableData();
 });
 </script>
 

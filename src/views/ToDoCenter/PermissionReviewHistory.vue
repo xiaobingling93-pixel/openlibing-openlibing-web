@@ -4,6 +4,22 @@
       <el-form-item label="申请人" style="width: 500px">
         <ContactInformation :userForm="formInline" @getFormInfor="handleSearch" />
       </el-form-item>
+      <el-form-item label="审批结果">
+        <el-select
+          style="width: 180px"
+          v-model="formInline.reviewResult"
+          placeholder="请选择审批结果"
+          clearable
+          @change="handleSearch"
+        >
+          <el-option
+            v-for="(item, key, index) in reviewResultMap"
+            :key="index"
+            :label="item.label"
+            :value="key"
+          ></el-option>
+        </el-select>
+      </el-form-item>
     </el-form>
     <el-table
       ref="reviewTableRef"
@@ -18,7 +34,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 300px)"
+      max-height="calc(100vh - 350px)"
       show-overflow-tooltip
       v-loading="tableLoading"
     >
@@ -34,18 +50,14 @@
         :min-width="columnItem.width"
       >
         <template #default="{ row }">
-          <div v-if="columnItem.prop === 'operate'">
-            <el-tooltip effect="dark" content="审批" placement="top" show-after="1000">
-              <el-button
-                link
-                @click="reviewApplication(row)"
-                v-uem-record="{ operationModule: '权限审批' }"
-              >
-                <el-icon size="18">
-                  <View />
-                </el-icon>
-              </el-button>
-            </el-tooltip>
+          <div v-if="columnItem.prop === 'reviewResult'">
+            <el-tag
+              :style="{ width: '60px' }"
+              :type="reviewResultMap[row.reviewResult].type"
+              effect="light"
+            >
+              {{ reviewResultMap[row.reviewResult].label }}
+            </el-tag>
           </div>
         </template>
       </el-table-column>
@@ -63,47 +75,16 @@
       >
       </el-pagination>
     </div>
-    <el-dialog v-model="showReviewDialog" width="500" center>
-      <el-form
-        ref="reviewFormRef"
-        :rules="formRules"
-        :model="reviewForm"
-        label-width="auto"
-        style="max-width: 500px"
-      >
-        <el-form-item label="审批结论">
-          <el-radio-group v-model="reviewForm.result">
-            <el-radio :value="1">同意</el-radio>
-            <el-radio :value="2">拒绝</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="审批意见" prop="comment">
-          <el-input
-            v-model="reviewForm.comment"
-            type="textarea"
-            :autosize="{ minRows: 2, maxRows: 4 }"
-            maxlength="240"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div>
-          <el-button @click="cancelReview">取消</el-button>
-          <el-button type="primary" @click="confirmReview"> 确认 </el-button>
-        </div>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
 import Empty from '@/components/Empty.vue';
-import { reviewListAxios, getRoleAxios, reviewPermissionAxios } from '@/api/api';
+import { reviewListAxios, getRoleAxios, cancelReviewAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import ContactInformation from '@/components/ContactInformation';
 
-const emits = defineEmits(['reviewSuccess']);
 const reviewTableRef = ref(null);
 const reviewTableData = ref([]);
 const tableLoading = ref(false);
@@ -111,41 +92,71 @@ const reviewTableColumn = ref([
   {
     label: '产线',
     prop: 'productlineName',
+    width: '50px',
   },
   {
     label: '产品',
     prop: 'productName',
+    width: '50px',
   },
   {
     label: '项目',
     prop: 'projectName',
+    width: '80px',
   },
   {
     label: '仓库',
     prop: 'repoName',
+    width: '120px',
   },
   {
     label: '角色',
     prop: 'roleName',
+    width: '80px',
   },
   {
     label: '申请人',
     prop: 'applyUserName',
+    width: '80px',
   },
   {
     label: '申请日期',
     prop: 'applyDate',
+    width: '80px',
   },
   {
-    label: '操作',
-    prop: 'operate',
-    width: '40px',
+    label: '审批日期',
+    prop: 'reviewDate',
+    width: '80px',
+  },
+  {
+    label: '审批结果',
+    prop: 'reviewResult',
+    width: '60px',
+  },
+  {
+    label: '审批意见',
+    prop: 'reviewComments',
+    width: '120px',
   },
 ]);
+
+const reviewResultMap = ref({
+  1: {
+    label: '通过',
+    type: 'success',
+  },
+  2: {
+    label: '未通过',
+    type: 'danger',
+  },
+});
+
 const formInline = ref({
   userEmail: '',
   accountPlatform: 'email',
   accountLogin: '',
+  reviewResult: '',
 });
 
 const pagination = ref({
@@ -174,13 +185,13 @@ const handleSearch = () => {
 const getReviewTableData = () => {
   tableLoading.value = true;
   reviewTableData.value = [];
-  const { userEmail, accountPlatform, accountLogin } = formInline.value;
+  const { reviewResult, userEmail, accountPlatform, accountLogin } = formInline.value;
 
   reviewListAxios({
     data: {
       pageNum: pagination.value.pageNum,
       pageSize: pagination.value.pageSize,
-      reviewResult: '0', // 待我审批
+      reviewResult,
       userEmail,
       accountPlatform,
       accountLogin,
@@ -221,56 +232,6 @@ const getRoleName = roleParam => {
   } else {
     return '';
   }
-};
-
-const currentReviewItem = ref({});
-const showReviewDialog = ref(false);
-
-const reviewApplication = row => {
-  currentReviewItem.value = row;
-  showReviewDialog.value = true;
-  reviewFormRef.value?.resetFields();
-};
-
-const reviewFormRef = ref(null);
-const reviewForm = ref({
-  result: 1,
-  comment: '',
-});
-
-const formRules = ref({
-  comment: [{ required: true, message: '请填写审批意见', trigger: 'blur' }],
-});
-
-const cancelReview = () => {
-  showReviewDialog.value = false;
-  reviewForm.value = {
-    result: 1,
-    comment: '',
-  };
-};
-
-const confirmReview = () => {
-  if (!reviewFormRef.value) return;
-  reviewFormRef.value.validate((valid, fields) => {
-    if (valid) {
-      reviewPermissionAxios({
-        data: {
-          id: currentReviewItem.value.id,
-          reviewResult: reviewForm.value.result,
-          reviewComments: reviewForm.value.comment,
-        },
-      }).then(res => {
-        if (res.code === 200) {
-          ElMessage.success('审批成功');
-          pagination.value.pageNum = 1;
-          getReviewTableData();
-          emits('reviewSuccess');
-        }
-        cancelReview();
-      });
-    }
-  });
 };
 
 onBeforeMount(() => {

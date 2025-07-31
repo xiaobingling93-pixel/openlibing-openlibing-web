@@ -2,27 +2,20 @@
   <div>
     <div class="form-header">
       <el-form :inline="true" :model="formInline">
-        <el-form-item label="申请角色">
-          <el-select
-            style="width: 180px"
-            v-model="formInline.role"
-            placeholder="请选择申请角色"
+        <el-form-item label="分支">
+          <el-input
+            v-model="formInline.branchName"
+            style="width: 200px"
             clearable
+            placeholder="请输入分支名称"
             @change="handleSearch"
-          >
-            <el-option
-              v-for="(item, index) in roleOptions || []"
-              :key="index"
-              :label="item.roleName"
-              :value="item.role"
-            ></el-option>
-          </el-select>
+          />
         </el-form-item>
-        <el-form-item label="审批结果">
+        <el-form-item label="状态">
           <el-select
             style="width: 180px"
             v-model="formInline.reviewResult"
-            placeholder="请选择审批结果"
+            placeholder="请选择分支状态"
             clearable
             @change="handleSearch"
           >
@@ -49,7 +42,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 300px)"
+      max-height="calc(100vh - 350px)"
       show-overflow-tooltip
       v-loading="tableLoading"
     >
@@ -65,35 +58,24 @@
         :min-width="columnItem.width"
       >
         <template #default="{ row }">
-          <div v-if="columnItem.prop === 'operate' && row.reviewResult === '0'">
-            <el-popconfirm
-              title="确定要撤销申请吗？"
-              width="200"
-              placement="left"
-              @confirm="revokeApplication(row)"
-            >
-              <template #reference>
-                <div>
-                  <el-tooltip effect="dark" content="撤销" placement="top" show-after="1000">
-                    <el-button link v-uem-record="{ operationModule: '权限申请撤销' }">
-                      <img
-                        src="@/assets/images/feedback/revocationBill.png"
-                        style="height: 14px;cursor: pointer"
-                        alt=""
-                      />
-                    </el-button>
-                  </el-tooltip>
-                </div>
-              </template>
-            </el-popconfirm>
+          <div v-if="columnItem.prop === 'operate' && row.reviewResult === '3'">
+            <el-tooltip effect="dark" content="重新申请" placement="top" show-after="1000">
+              <el-button
+                @click="handleReapply(row)"
+                link
+                v-uem-record="{ operationModule: '重新申请分支' }"
+              >
+                <el-icon size="14"><RefreshLeft /></el-icon>
+              </el-button>
+            </el-tooltip>
           </div>
           <div v-if="columnItem.prop === 'reviewResult'">
             <el-tag
               :style="{ width: '60px' }"
-              :type="reviewResultMap[row.reviewResult].type"
+              :type="reviewResultMap[row.reviewResult]?.type"
               effect="light"
             >
-              {{ reviewResultMap[row.reviewResult].label }}
+              {{ reviewResultMap[row.reviewResult]?.label }}
             </el-tag>
           </div>
         </template>
@@ -118,7 +100,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
 import Empty from '@/components/Empty.vue';
-import { applyListAxios, getRoleAxios, cancelApplyAxios } from '@/api/api';
+import { getApplyBranchListAxios, repoBranchRetryApplyAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
 
 const applyTableRef = ref(null);
@@ -146,9 +128,8 @@ const applyTableColumn = ref([
     width: '120px',
   },
   {
-    label: '角色',
-    prop: 'roleName',
-    width: '80px',
+    label: '分支',
+    prop: 'branch',
   },
   {
     label: '申请日期',
@@ -166,12 +147,12 @@ const applyTableColumn = ref([
     width: '80px',
   },
   {
-    label: '审批结果',
+    label: '状态',
     prop: 'reviewResult',
     width: '60px',
   },
   {
-    label: '审批意见',
+    label: '备注',
     prop: 'reviewComments',
     width: '120px',
   },
@@ -195,10 +176,14 @@ const reviewResultMap = ref({
     label: '未通过',
     type: 'danger',
   },
+  3: {
+    label: '失败',
+    type: 'warning',
+  },
 });
 
 const formInline = ref({
-  role: '',
+  branchName: '',
   reviewResult: '',
 });
 
@@ -228,22 +213,16 @@ const handleSearch = () => {
 const getApplyTableData = () => {
   tableLoading.value = true;
   applyTableData.value = [];
-  applyListAxios({
+  getApplyBranchListAxios({
     data: {
       pageNum: pagination.value.pageNum,
       pageSize: pagination.value.pageSize,
-      role: formInline.value.role,
       reviewResult: formInline.value.reviewResult,
+      branch: formInline.value.branchName,
     },
   })
     .then(res => {
-      applyTableData.value =
-        res?.data?.data?.map(item => {
-          return {
-            roleName: getRoleName(item.role),
-            ...item,
-          };
-        }) || [];
+      applyTableData.value = res?.data?.data || [];
       pagination.value.total = res?.data?.total || 0;
     })
     .finally(() => {
@@ -251,45 +230,22 @@ const getApplyTableData = () => {
     });
 };
 
-// 撤销申请
-const revokeApplication = row => {
-  cancelApplyAxios({
+const handleReapply = row => {
+  repoBranchRetryApplyAxios({
     params: {
       id: row.id,
     },
   }).then(res => {
     if (res.code === 200) {
-      ElMessage.success('申请已撤销');
+      ElMessage.success('已重新申请');
       pagination.value.pageNum = 1;
       getApplyTableData();
     }
   });
 };
 
-const roleOptions = ref([]);
-
-const getRoleOptions = () => {
-  getRoleAxios().then(res => {
-    if (res?.data) {
-      roleOptions.value = [...res.data?.projectRole, ...res.data?.repoRole];
-    } else {
-      roleOptions.value = [];
-    }
-    getApplyTableData();
-  });
-};
-
-const getRoleName = roleParam => {
-  const roleItem = roleOptions.value.find(item => item.role === roleParam);
-  if (roleItem) {
-    return roleItem.roleName;
-  } else {
-    return '';
-  }
-};
-
 onBeforeMount(() => {
-  getRoleOptions();
+  getApplyTableData();
 });
 </script>
 
