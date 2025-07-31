@@ -28,9 +28,6 @@
         <el-form-item label="工作语言" prop="language">
           <el-input v-model="formData.language" placeholder="请输入工作语言"></el-input>
         </el-form-item>
-        <el-form-item label="角色" prop="role">
-          <el-input v-model="formData.role" disabled></el-input>
-        </el-form-item>
         <el-form-item label="sig组" prop="fieldIdList">
           <el-select
             size="default"

@@ -276,6 +276,8 @@ export const updateBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(url
 export const deleteBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.DELETE_BRANCH_KEEPER, a, s);
 export const fieldAssociateReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.FIELD_ASSOCIATE_REVIEWER, a, s);
 export const fieldAssociateBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.FIELD_ASSOCIATE_BRANCH_KEEPER, a, s);
+export const queryCmcAllReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CMC_ALL_REVIEWER, a, s);
+export const queryCmcAllBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CMC_ALL_BRANCH_KEEPER, a, s);
 export const addCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD, a, s);
 export const updateCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE, a, s);
 export const deleteCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_DELETE, a, s);

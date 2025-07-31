@@ -19,9 +19,19 @@
           {{ getRepoString(scope.row) }}
         </template>
       </el-table-column>
-      <el-table-column label="关联approver" width="600" show-overflow-tooltip>
+      <el-table-column label="关联approver" min-width="300" show-overflow-tooltip>
         <template #default="scope">
           {{ getCommittersLabel(scope.row.committers) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="关联reviewer" min-width="300" show-overflow-tooltip>
+        <template #default="scope">
+          {{ getCommittersLabel(scope.row.reviewers) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="关联branchKeeper" min-width="300" show-overflow-tooltip>
+        <template #default="scope">
+          {{ getCommittersLabel(scope.row.branchKeepers) }}
         </template>
       </el-table-column>
       <el-table-column label="代码库类型" prop="platform" show-overflow-tooltip />
@@ -33,14 +43,14 @@
             <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑sig组' }"
                        :icon="Edit" link @click="editField(scope.row)" />
           </el-tooltip>
-          <el-tooltip :hide-after="0" effect="dark" content="关联approver" placement="top">
-            <el-button link v-uem-record="{ operationModule: '关联approver' }" @click="associateCommitter(scope.row)">
+          <el-tooltip :hide-after="0" effect="dark" content="关联角色" placement="top">
+            <el-button link v-uem-record="{ operationModule: '关联角色' }" @click="associateCommitter(scope.row)">
               <img src="@/assets/images/home/userManagement.png" style="width: 14px"  alt=""/>
             </el-button>
           </el-tooltip>
           <template v-if="scope.row.platform === 'gitee'">
-            <el-tooltip :hide-after="0" effect="dark" content="同步approver至代码仓" placement="top">
-              <el-button link v-uem-record="{ operationModule: '同步approver' }"
+            <el-tooltip :hide-after="0" effect="dark" content="同步角色至代码仓" placement="top">
+              <el-button link v-uem-record="{ operationModule: '同步角色' }"
                          :icon="DocumentCopy" @click="issuedCommitter(scope.row)" />
             </el-tooltip>
             <el-tooltip :hide-after="0" effect="dark" content="同步记录" placement="top">
@@ -197,7 +207,7 @@ function getCommittersLabel(committers) {
   const showCommitters =  committers.map(committer => {
     return committer.userName + (committer.name ? `（${committer.name}）` : '')
   }) || []
-  return showCommitters.join('，')
+  return showCommitters.join(',')
 }
 
 function getRepoString(row) {

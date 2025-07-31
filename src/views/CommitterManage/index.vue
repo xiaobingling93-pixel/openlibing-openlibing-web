@@ -55,10 +55,10 @@
           <ReviewerList v-if="activeName === 'reviewer'" :department-data="departmentData"
                           :edit-permission="editPermission('committer')" />
         </el-tab-pane>
-        <!-- <el-tab-pane label="branchKeeper管理" name="branchKeeper" v-if="platform === 'gitee'">
+        <el-tab-pane label="branchKeeper管理" name="branchKeeper" v-if="platform === 'gitee'">
           <BranchKeeperList v-if="activeName === 'branchKeeper'" :department-data="departmentData"
                           :edit-permission="editPermission('committer')" />
-        </el-tab-pane> -->
+        </el-tab-pane>
         <el-tab-pane label="sig组管理" name="responsibility">
           <responsibility-field-list v-if="activeName === 'responsibility'" :department-data="departmentData"
                                      :edit-permission="editPermission('committer')"/>
@@ -74,7 +74,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import CommitterList from '@/views/CommitterManage/CommitterList.vue';
 import ReviewerList from '@/views/CommitterManage/ReviewerList.vue';
-// import BranchKeeperList from '@/views/CommitterManage/BranchKeeperList.vue';
+import BranchKeeperList from '@/views/CommitterManage/BranchKeeperList.vue';
 import OrganizationDialog from '@/views/CommitterManage/OrganizationDialog.vue';
 import {getCmcByName, getCmcPermission, getDepartment, queryCmcYaml} from '@/api/api';
 import ResponsibilityFieldList from '@/views/CommitterManage/ResponsibilityFieldList.vue';
