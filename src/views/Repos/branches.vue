@@ -454,7 +454,8 @@ const getRelatedReposTableData = () => {
       enabledAuth: active.value,
     },
   ).then(res => {
-    relatedReposTableData.value = res?.data?.list || [];
+    relatedReposTableData.value =
+      res?.data?.list?.filter(item => item.repoId !== props.repo.repoId) || [];
   });
 };
 
@@ -486,7 +487,7 @@ const confirmCreateBranch = () => {
       let data = {
         repoId: props.repo.repoId,
         branchName: createBranchForm.value.branchName,
-        branch_ref: createBranchForm.value.branchPoint,
+        branchRef: createBranchForm.value.branchPoint,
         userId: createBranchForm.value.branchReviewer,
         isCodecheck: createBranchForm.value.isCodecheck,
         remark: createBranchForm.value.remark,
