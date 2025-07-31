@@ -314,6 +314,8 @@ const getDefaultProject = () => {
 
     if (haveProject) {
       projectInfo.setProjectInfo(res.data[0]);
+    } else {
+      openProjectBox()
     }
   });
 };
