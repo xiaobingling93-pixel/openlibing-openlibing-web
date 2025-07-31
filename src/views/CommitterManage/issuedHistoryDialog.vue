@@ -8,7 +8,7 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="仓库名称" prop="repoName" />
+        <el-table-column v-if="filedRowData.platform === 'gitee'" label="仓库名称" prop="repoName" />
         <el-table-column label="同步时间" prop="operationTime" />
         <el-table-column label="同步操作人" prop="operator" />
         <el-table-column label="同步结果" width="80" prop="result" />

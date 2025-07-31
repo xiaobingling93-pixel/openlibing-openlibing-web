@@ -14,7 +14,7 @@
           <el-option value="gitee" label="gitee"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="代码库" prop="repoIdList" :required="departmentData.platform === 'gitee'">
+      <el-form-item v-if="departmentData.platform === 'gitee'" label="代码库" prop="repoIdList" :required="departmentData.platform === 'gitee'">
         <el-select size="default" v-model="formData.repoIdList" multiple
                    filterable placeholder="请选择代码仓" no-data-text="暂无代码仓数据"
                    collapse-tags collapse-tags-tooltip :max-collapse-tags="2">
@@ -28,7 +28,7 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
-        <el-tooltip v-if="fieldRowData?.fieldId && validateRepoChange() && departmentData.platform === 'gitee'"
+        <el-tooltip v-if="fieldRowData?.fieldId && validateRepoChange()"
                     :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
           <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
         </el-tooltip>

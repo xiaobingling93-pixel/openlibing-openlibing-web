@@ -329,5 +329,6 @@ export const QUERY_FIELD_COMMITTER = FRAME_WORK + '/select/query-field-by-commit
 export const UPDATE_USER_MENU_TAGS = FRAME_WORK + '/user/save/tags';
 export const GET_USER_MENU_TAGS = FRAME_WORK + '/user/get/tags';
 export const SCHEDULE_GITEE_FILED = FRAME_WORK + '/field/schedule-gitee-owner';
+export const SCHEDULE_GITCODE_FILED = FRAME_WORK + '/field/schedule-gitcode-committer';
 export const QUERY_SCHEDULE_GITEE_HISTORY = FRAME_WORK + '/field/query-schedule-gitee';
 export const GET_CMC_YAML = FRAME_WORK + '/field/get-gitcode-yaml';
