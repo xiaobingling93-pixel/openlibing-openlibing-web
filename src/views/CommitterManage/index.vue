@@ -90,7 +90,7 @@ const platform = ref('gitee')
 
 watch(departmentKey, (value) => {
   if (value) {
-    setDepartmentStorage(value)
+    setDepartmentStorage()
   }
 }, { deep: true })
 
@@ -224,6 +224,7 @@ function changePlatform() {
     ...departmentData.value,
     platform: platform.value
   }
+  setDepartmentStorage()
 }
 
 async function closeCmc(refresh) {
@@ -235,13 +236,18 @@ async function closeCmc(refresh) {
   changeDepartment()
 }
 
-function setDepartmentStorage(value) {
-  localStorage.setItem('committer-departmentKey', JSON.stringify(value))
+function setDepartmentStorage() {
+  const departmentStorage = {
+    departmentKey: departmentKey.value,
+    platform: platform.value
+  }
+  localStorage.setItem('committer-departmentKey', JSON.stringify(departmentStorage))
 }
 
 function getDepartmentStorage() {
-  const key = JSON.parse(localStorage.getItem('committer-departmentKey'))
-  departmentKey.value = [...key]
+  const departmentStorage = JSON.parse(localStorage.getItem('committer-departmentKey'))
+  departmentKey.value = departmentStorage.departmentKey
+  platform.value = departmentStorage.platform || 'gitee'
   nextTick(() => {
     changeDepartment()
   })

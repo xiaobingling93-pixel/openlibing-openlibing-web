@@ -14,7 +14,7 @@
         <Empty />
       </template>
       <el-table-column label="sig组名称" prop="fieldName" show-overflow-tooltip />
-      <el-table-column label="关联代码库" show-overflow-tooltip>
+      <el-table-column v-if="departmentData.platform === 'gitee'" label="关联代码库" show-overflow-tooltip>
         <template #default="scope">
           {{ getRepoString(scope.row) }}
         </template>
@@ -38,16 +38,22 @@
               <img src="@/assets/images/home/userManagement.png" style="width: 14px"  alt=""/>
             </el-button>
           </el-tooltip>
-          <template v-if="scope.row.platform === 'gitee'">
-            <el-tooltip :hide-after="0" effect="dark" content="同步approver至代码仓" placement="top">
-              <el-button link v-uem-record="{ operationModule: '同步approver' }"
-                         :icon="DocumentCopy" @click="issuedCommitter(scope.row)" />
-            </el-tooltip>
-            <el-tooltip :hide-after="0" effect="dark" content="同步记录" placement="top">
-              <el-button link v-uem-record="{ operationModule: '同步记录' }"
-                         :icon="Document" @click="showIssuedHistory(scope.row)" />
-            </el-tooltip>
-          </template>
+          <el-tooltip :hide-after="0" effect="dark" content="" placement="top">
+            <template #content>
+              <span v-if="departmentData.platform === 'gitee'">
+                同步approver信息至代码仓
+              </span>
+              <span v-else>
+                同步仓库、approver信息至sig文件
+              </span>
+            </template>
+            <el-button link v-uem-record="{ operationModule: '同步approver' }"
+                       :icon="DocumentCopy" @click="issuedCommitter(scope.row)" />
+          </el-tooltip>
+          <el-tooltip :hide-after="0" effect="dark" content="同步记录" placement="top">
+            <el-button link v-uem-record="{ operationModule: '同步记录' }"
+                       :icon="Document" @click="showIssuedHistory(scope.row)" />
+          </el-tooltip>
           <el-tooltip :hide-after="0" effect="dark" content="删除sig组" placement="top">
             <el-button v-uem-record="{ operationModule: '删除sig组' }" style="padding: 2px; margin-left: 10px;"
                        @click="deleteCurrentField(scope.row)" :icon="Delete" link />
@@ -83,7 +89,7 @@
 import { reactive, ref, toRefs, watch } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { Delete, Document, DocumentCopy, Edit } from '@element-plus/icons-vue';
-import { deleteField, queryField, scheduleGiteeFiled } from '@/api/api';
+import { deleteField, queryField, scheduleGitcodeFiled, scheduleGiteeFiled } from '@/api/api';
 import FieldDialog from '@/views/CommitterManage/FieldDialog.vue';
 import FieldCommitterDialog from '@/views/CommitterManage/FieldCommitterDialog.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -213,7 +219,8 @@ const issuedVisible = ref(false)
 const issuedRowData = ref({})
 
 function issuedCommitter(row) {
-  scheduleGiteeFiled(
+  const api = departmentData.value.platform === 'gitee' ? scheduleGiteeFiled : scheduleGitcodeFiled
+  api(
     {
       data: {
         cmcId: props.departmentData.cmcId,
