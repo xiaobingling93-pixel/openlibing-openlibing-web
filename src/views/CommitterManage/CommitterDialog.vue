@@ -208,6 +208,12 @@ function getIssueStatus() {
     result.message = '新增approver为当前登录用户，保存后权限变动，需重新登录后去sig组列表下发approver'
     return result
   }
+  if (committerData.value && committerData.value.role !== formData.value.role
+    && committerData.value.committerId) {
+    result.status = false
+    result.message = 'approver权限变更，需前往sig组列表下发approver'
+    return result
+  }
   // 获取gitee sig组
   const oldFieldList = committerData.value?.fieldInfoList?.map(item => item.fieldId) || []
   const selectFieldList = selectField.value?.map(item => item.field_id) || []

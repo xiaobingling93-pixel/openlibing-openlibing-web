@@ -236,7 +236,11 @@ function getIssueStatus() {
     result.message = `新增branchKeeper为当前登录用户，保存后权限变动，需重新登录后去sig组列表下发branchKeeper`;
     return result;
   }
-  if (branchKeeperData.value && branchKeeperData.value.role !== formData.value.role) {
+  if (
+    branchKeeperData.value &&
+    branchKeeperData.value.role !== formData.value.role &&
+    branchKeeperData.value?.branchKeeperId
+  ) {
     result.status = false;
     result.message = `branchKeeper权限变更，需前往sig组列表下发branchKeeper`;
     return result;

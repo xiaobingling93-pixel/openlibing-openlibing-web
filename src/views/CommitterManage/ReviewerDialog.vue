@@ -232,7 +232,11 @@ function getIssueStatus() {
     result.message = `新增reviewer为当前登录用户，保存后权限变动，需重新登录后去sig组列表下发reviewer`;
     return result;
   }
-  if (reviewerData.value && reviewerData.value.role !== formData.value.role) {
+  if (
+    reviewerData.value &&
+    reviewerData.value.role !== formData.value.role &&
+    reviewerData.value.reviewerId
+  ) {
     result.status = false;
     result.message = `reviewer权限变更，需前往sig组列表下发reviewer`;
     return result;
