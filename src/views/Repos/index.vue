@@ -275,7 +275,7 @@
     </div>
     <div
       v-else-if="showBranch"
-      style="background-color: #fff; width: 100%; height: 100%; padding-top: 20px"
+      style="background-color: #fff; width: 100%; height: 100%; padding: 20px"
     >
       <div class="flex-center back-icon pointer">
         <el-icon @click="branchBack" size="20" style="margin-right: 5px; cursor: pointer">
@@ -666,7 +666,7 @@ async function setWebhook(repoData) {
   margin-right: 10px;
 }
 .back-icon {
-  margin: 0 0 20px 15px;
+  margin: 0 0 20px 0;
   font-size: 18px;
   font-weight: 700;
 }

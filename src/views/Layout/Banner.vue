@@ -39,11 +39,11 @@
       <el-badge :value="app.pendingReviewCount" :show-zero="false" :max="9" :offset="[-20, -1]">
         <div
           class="icon-img m-icon-wrap"
-          title="权限审批"
-          @click="go('permissionExamine')"
-          v-uem-record="{ operationModule: '权限审批管理' }"
+          title="通知"
+          @click="go('toDoCenter')"
+          v-uem-record="{ operationModule: '通知' }"
         >
-          <el-icon size="17" class="m-icon"><DocumentChecked /></el-icon>
+          <el-icon size="17" class="m-icon"><Bell /></el-icon>
         </div>
       </el-badge>
       <div

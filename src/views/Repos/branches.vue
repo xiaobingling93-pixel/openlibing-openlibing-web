@@ -1,14 +1,21 @@
 <template>
-  <div style="padding: 20px; width: 100%; height: 100%; background-color: #fff">
-    <el-button
-      v-if="canHandle('repo_branch_manage:add')"
-      style="float: right; margin-bottom: 12px"
-      :icon="Plus"
-      @click="openDialog('create')"
-      type="primary"
-    >
-      创建分支
-    </el-button>
+  <div>
+    <div class="branch-header">
+      <el-button
+        v-if="canHandle('repo_branch_manage:add')"
+        @click="handleOperateBranch('create')"
+        type="primary"
+      >
+        新建分支
+      </el-button>
+      <el-button
+        v-if="canHandle('repo_branch_manage:add')"
+        @click="openDialog('create')"
+        type="primary"
+      >
+        录入分支
+      </el-button>
+    </div>
     <el-table :data="tableData" stripe border>
       <el-table-column label="分支名称" prop="branchName"></el-table-column>
       <el-table-column label="创建人" prop="createBy"></el-table-column>
@@ -49,59 +56,207 @@
       @size-change="handleSizeChange"
       @current-change="handleCurrentChange"
     />
-    <el-dialog :title="title" v-model="showDialog" :append-to-body="true">
-      <el-form :model="form" label-width="160px">
+    <el-dialog :title="title" v-model="showDialog" :append-to-body="true" width="500px">
+      <el-form :model="form" label-width="120px" label-position="left">
         <el-form-item label="分支名" required props="name">
           <el-input :disabled="operateType == 'edit'" v-model="form.branchName" />
         </el-form-item>
-        <el-form-item label="是否接入codecheck">
+        <el-form-item label="接入codecheck">
           <el-radio-group v-model="form.isCodecheck">
             <el-radio value="1" size="large">是</el-radio>
             <el-radio value="0" size="large">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item>
-          <el-button v-uem-record="{ operationModule: '创建分支' }" v-if="operateType === 'create'" type="primary" @click="addBranch"
+        <div class="create-branch-btn">
+          <el-button
+            v-uem-record="{ operationModule: '录入分支' }"
+            v-if="operateType === 'create'"
+            type="primary"
+            @click="addBranch"
             >确定</el-button
           >
           <el-button v-else type="primary" @click="editBranch">确定</el-button>
           <el-button @click="cancle">取消</el-button>
+        </div>
+      </el-form>
+    </el-dialog>
+    <el-dialog
+      :title="branchOperateType === 'create' ? '新建分支' : '删除分支'"
+      v-model="showCreateBranchDialog"
+      align-center
+      width="800px"
+      @close="closeBranchOperateDialog"
+    >
+      <el-form
+        ref="createBranchFormRef"
+        :model="createBranchForm"
+        :rules="createBranchFormRules"
+        label-width="auto"
+        label-position="left"
+        inline
+      >
+        <el-form-item label="分支名" prop="branchName">
+          <el-input v-model="createBranchForm.branchName" style="width: 250px" />
+        </el-form-item>
+        <el-form-item v-if="isCreateType" label="分支起点" prop="branchPoint">
+          <el-select
+            v-model="createBranchForm.branchPoint"
+            placeholder="请选择分支起点"
+            style="width: 200px; margin-left: 10px"
+          >
+            <el-option
+              v-for="item in branchPointList"
+              :key="item"
+              :label="item"
+              :value="item"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="审核人" prop="branchReviewer">
+          <el-select v-model="createBranchForm.branchReviewer" style="width: 250px">
+            <el-option
+              v-for="item in branchReviewerList"
+              :key="item.userId"
+              :label="item.accountName || item.userName"
+              :value="item.userId"
+            ></el-option>
+          </el-select>
+          <div class="reviewer-tip">
+            <el-tooltip
+              effect="light"
+              content="若无审核人，请去技术委员会管理页面添加"
+              placement="top"
+            >
+              <el-icon><QuestionFilled /></el-icon>
+            </el-tooltip>
+          </div>
+        </el-form-item>
+        <el-form-item v-if="isCreateType" label="接入codecheck">
+          <el-radio-group v-model="createBranchForm.isCodecheck">
+            <el-radio value="1" size="large">是</el-radio>
+            <el-radio value="0" size="large">否</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item v-if="isCreateType" label="备注" prop="remark">
+          <el-input
+            v-model="createBranchForm.remark"
+            type="textarea"
+            :autosize="{ minRows: 1, maxRows: 4 }"
+            style="width: 610px"
+          />
         </el-form-item>
       </el-form>
+      <div>
+        <div>关联的代码仓</div>
+        <el-table
+          :data="relatedReposTableData"
+          stripe
+          style="width: 100%; margin-top: 10px"
+          :header-cell-style="{
+            background: '#eff3f8',
+          }"
+          :row-style="{
+            borderColor: '#DFE1E6',
+          }"
+          max-height="calc(100vh - 450px)"
+          show-overflow-tooltip
+          @selection-change="handleSelectionChange"
+        >
+          <template #empty>
+            <Empty />
+          </template>
+
+          <el-table-column
+            v-for="columnItem in relatedReposCreatColumn"
+            :column-key="columnItem.prop"
+            :label="columnItem.label"
+            :prop="columnItem.prop"
+            :min-width="columnItem.width"
+          >
+            <template #header>
+              <div v-if="columnItem.prop === 'baseName'">
+                <div class="custom-table-header">
+                  <span>基于：</span>
+                  <el-radio-group v-model="createBranchForm.baseType">
+                    <el-radio value="branch" size="default">分支</el-radio>
+                    <el-radio value="commitId" size="default">commitId</el-radio>
+                  </el-radio-group>
+                </div>
+              </div>
+              <!-- <div v-else-if="columnItem.prop === 'repoName'">
+                <div class="custom-table-header">
+                  <span>代码仓</span>
+                  <el-popover placement="bottom-start" trigger="click">
+                    <template #reference>
+                      <el-button link
+                        ><el-icon :color="createBranchForm.repoNameFilter ? '#409eff' : ''"
+                          ><Filter /></el-icon></el-button
+                    ></template>
+                    <el-input
+                      v-model="createBranchForm.repoNameFilter"
+                      clearable
+                      size="small"
+                      :suffix-icon="Search"
+                    ></el-input>
+                  </el-popover>
+                </div>
+              </div> -->
+            </template>
+            <template #default="{ row }">
+              <div v-if="columnItem.prop === 'baseName'">
+                <el-input v-model="row.baseValue" size="small" clearable />
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column type="selection" width="55" />
+        </el-table>
+      </div>
+      <div class="create-branch-btn">
+        <el-button
+          v-if="isCreateType"
+          v-uem-record="{ operationModule: '新建分支' }"
+          type="primary"
+          @click="confirmCreateBranch"
+          >确定</el-button
+        >
+        <el-button v-else type="primary" @click="confirmDeleteBranch">确定</el-button>
+        <el-button @click="closeBranchOperateDialog">取消</el-button>
+      </div>
     </el-dialog>
   </div>
 </template>
 
-<script setup lang="ts">
-import { Edit, Delete, Plus } from '@element-plus/icons-vue';
+<script setup>
+import { Edit, Delete, Plus, Filter, Search } from '@element-plus/icons-vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
-import { onMounted, reactive, ref } from 'vue';
-import { queryRepoBranch, deleteRepoBranch, addRepoBranch, updateRepoBranch } from '@/api/api';
+import { computed, onMounted, reactive, ref } from 'vue';
+import {
+  queryRepoBranch,
+  deleteRepoBranch,
+  addRepoBranch,
+  updateRepoBranch,
+  queryRepoBranchReviewerAxios,
+  addRepoNewBranchAxios,
+  queryRepoBranchListAxios,
+  queryRepo,
+} from '@/api/api';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
+import Empty from '@/components/Empty.vue';
+import useRouterActive from '@/hooks/routerActive.js';
 
-interface Branch {
-  branchName: string;
-  createTime?: string;
-  creator?: string;
-  modifyTime?: string;
-  modify?: string;
-}
 const props = defineProps(['repo']);
 const emits = defineEmits(['freshData']);
 const router = useRouter();
 const app = useAppStore();
+const active = useRouterActive();
 
 const form = reactive({
   branchName: '',
   isCodecheck: '0',
 });
 
-onMounted(() => {
-  getBranchedData();
-});
-
-let tableData = ref<Branch[]>([]);
+let tableData = ref([]);
 
 const getBranchedData = () => {
   // 获取产品线数据
@@ -117,13 +272,13 @@ const getBranchedData = () => {
   });
 };
 
-let title = ref('创建分支');
+let title = ref('录入分支');
 let showDialog = ref(false);
 const operateType = ref('create');
 
-const openDialog = (type: string, row?: Branch) => {
+const openDialog = (type, row) => {
   operateType.value = type;
-  title.value = type == 'edit' ? '编辑分支' : '创建分支';
+  title.value = type == 'edit' ? '编辑分支' : '录入分支';
   if (type == 'edit') {
     Object.assign(form, row);
   } else {
@@ -141,13 +296,13 @@ const pageSize = ref(10);
 const size = ref(1);
 const total = ref(0);
 
-const handleSizeChange = (val: number) => {
+const handleSizeChange = val => {
   currentPage.value = 1;
   pageSize.value = val;
   getBranchedData();
 };
 
-const handleCurrentChange = (val: number) => {
+const handleCurrentChange = val => {
   currentPage.value = val;
   getBranchedData();
 };
@@ -232,12 +387,174 @@ const addBranch = () => {
       }
     });
 };
+
+const showCreateBranchDialog = ref(false);
+const branchOperateType = ref('create'); // 新建分支、删除分支
+const createBranchFormRef = ref(null);
+const createBranchForm = ref({
+  branchName: '',
+  branchPoint: '',
+  branchReviewer: '',
+  isCodecheck: '0',
+  remark: '',
+  baseType: 'branch',
+  branchNewDTOList: [],
+});
+const createBranchFormRules = ref({
+  branchName: [{ required: true, message: '请输入分支名', trigger: 'change' }],
+  branchReviewer: [{ required: true, message: '请选择审核人', trigger: 'change' }],
+  branchPoint: [{ required: true, message: '请选择分支起点', trigger: 'change' }],
+});
+const branchPointList = ref([]);
+const branchReviewerList = ref([]);
+const relatedReposTableData = ref([]);
+
+const relatedReposCreatColumn = ref([
+  {
+    label: '代码仓',
+    prop: 'repoName',
+    width: '200px',
+  },
+  {
+    label: '基于',
+    prop: 'baseName',
+    width: '150px',
+  },
+]);
+
+const isCreateType = computed(() => branchOperateType.value === 'create');
+
+// 获取审核人
+const getRepoBranchReviewer = () => {
+  queryRepoBranchReviewerAxios({
+    params: {
+      repoId: props.repo.repoId,
+    },
+  }).then(res => {
+    branchReviewerList.value = res?.data || [];
+  });
+};
+
+// 获取分支起点
+const getRepoBranchPoint = () => {
+  queryRepoBranchListAxios({
+    params: {
+      repoId: props.repo.repoId,
+    },
+  }).then(res => {
+    branchPointList.value = res.data;
+  });
+};
+
+// 获取关联的代码仓
+const getRelatedReposTableData = () => {
+  queryRepo(
+    {
+      data: {
+        projectId: app.projectInfo?.projectId,
+        pageNum: 1,
+        pageSize: 1, // 后端判断为1时返回所有数据
+        branchCount: true,
+        platform: '',
+        repoId: '',
+      },
+    },
+    {
+      enabledAuth: active.value,
+    },
+  ).then(res => {
+    relatedReposTableData.value =
+      res?.data?.list?.filter(item => item.repoId !== props.repo.repoId &&
+        item.platform === props.repo.platform) || [];
+  });
+};
+
+const handleOperateBranch = type => {
+  branchOperateType.value = type;
+  showCreateBranchDialog.value = true;
+  getRepoBranchReviewer();
+  getRepoBranchPoint();
+  getRelatedReposTableData();
+};
+
+const handleSelectionChange = val => {
+  createBranchForm.value.branchNewDTOList = val;
+};
+
+const branchNewDTOList = computed(() => {
+  return createBranchForm.value.branchNewDTOList.map(item => {
+    return {
+      repoId: item.repoId,
+      branchRef: item.baseValue,
+    };
+  });
+});
+
+const confirmCreateBranch = () => {
+  if (!createBranchFormRef.value) return;
+  createBranchFormRef.value.validate((valid, fields) => {
+    if (valid) {
+      let data = {
+        repoId: props.repo.repoId,
+        branchName: createBranchForm.value.branchName,
+        branchRef: createBranchForm.value.branchPoint,
+        userId: createBranchForm.value.branchReviewer,
+        isCodecheck: createBranchForm.value.isCodecheck,
+        remark: createBranchForm.value.remark,
+        branchNewDTOList: branchNewDTOList.value,
+      };
+      addRepoNewBranchAxios({
+        data: data,
+      }).then(res => {
+        ElMessage({
+          type: 'success',
+          message: '申请成功，请等待审核...',
+        });
+        closeBranchOperateDialog();
+      });
+    }
+  });
+};
+
+const confirmDeleteBranch = () => {
+  if (!createBranchFormRef.value) return;
+  createBranchFormRef.value.validate((valid, fields) => {
+    if (valid) {
+    }
+  });
+};
+
+const closeBranchOperateDialog = () => {
+  showCreateBranchDialog.value = false;
+  createBranchFormRef.value?.resetFields();
+};
+
+onMounted(() => {
+  getBranchedData();
+});
 </script>
 
-<style lang="css" scoped>
-
-.top {
+<style lang="less" scoped>
+.branch-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.custom-table-header {
+  display: flex;
+  align-items: center;
+}
+
+.create-branch-btn {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.reviewer-tip {
+  position: absolute;
+  right: -20px;
+  color: #999;
 }
 </style>

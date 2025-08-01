@@ -51,6 +51,14 @@
           <committer-list v-if="activeName === 'committer'" :department-data="departmentData"
                           :edit-permission="editPermission('committer')" />
         </el-tab-pane>
+        <el-tab-pane label="reviewer管理" name="reviewer" v-if="platform === 'gitee'">
+          <ReviewerList v-if="activeName === 'reviewer'" :department-data="departmentData"
+                          :edit-permission="editPermission('committer')" />
+        </el-tab-pane>
+        <el-tab-pane label="branchKeeper管理" name="branchKeeper" v-if="platform === 'gitee'">
+          <BranchKeeperList v-if="activeName === 'branchKeeper'" :department-data="departmentData"
+                          :edit-permission="editPermission('committer')" />
+        </el-tab-pane>
         <el-tab-pane label="sig组管理" name="responsibility">
           <responsibility-field-list v-if="activeName === 'responsibility'" :department-data="departmentData"
                                      :edit-permission="editPermission('committer')"/>
@@ -65,6 +73,8 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import CommitterList from '@/views/CommitterManage/CommitterList.vue';
+import ReviewerList from '@/views/CommitterManage/ReviewerList.vue';
+import BranchKeeperList from '@/views/CommitterManage/BranchKeeperList.vue';
 import OrganizationDialog from '@/views/CommitterManage/OrganizationDialog.vue';
 import {getCmcByName, getCmcPermission, getDepartment, queryCmcYaml} from '@/api/api';
 import ResponsibilityFieldList from '@/views/CommitterManage/ResponsibilityFieldList.vue';
@@ -90,7 +100,7 @@ const platform = ref('gitee')
 
 watch(departmentKey, (value) => {
   if (value) {
-    setDepartmentStorage(value)
+    setDepartmentStorage()
   }
 }, { deep: true })
 
@@ -224,6 +234,7 @@ function changePlatform() {
     ...departmentData.value,
     platform: platform.value
   }
+  setDepartmentStorage()
 }
 
 async function closeCmc(refresh) {
@@ -235,13 +246,18 @@ async function closeCmc(refresh) {
   changeDepartment()
 }
 
-function setDepartmentStorage(value) {
-  localStorage.setItem('committer-departmentKey', JSON.stringify(value))
+function setDepartmentStorage() {
+  const departmentStorage = {
+    departmentKey: departmentKey.value,
+    platform: platform.value
+  }
+  localStorage.setItem('committer-departmentKey', JSON.stringify(departmentStorage))
 }
 
 function getDepartmentStorage() {
-  const key = JSON.parse(localStorage.getItem('committer-departmentKey'))
-  departmentKey.value = [...key]
+  const departmentStorage = JSON.parse(localStorage.getItem('committer-departmentKey'))
+  departmentKey.value = departmentStorage.departmentKey
+  platform.value = departmentStorage.platform || 'gitee'
   nextTick(() => {
     changeDepartment()
   })

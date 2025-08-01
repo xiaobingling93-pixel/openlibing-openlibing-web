@@ -70,6 +70,13 @@ export const addProductUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_PRO
 export const deleteSystemUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_SYSTEM_USER, a, s);
 export const deleteProductUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PRODUCT_USER, a, s);
 export const getProjectName: RequestFunc = (a, s) => apiClient.get(urls.PROJECT_NAME, a, s);
+export const queryRepoBranchReviewerAxios: RequestFunc = (a, s) => apiClient.get(urls.QUERY_REPO_BRANCH_REVIEWER, a, s);
+export const addRepoNewBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO_NEWBRANCH, a, s);
+export const getApplyBranchListAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_APPLY_BRANCH_LIST, a, s);
+export const getReviewBranchListAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_BRANCH_LIST, a, s);
+export const repoBranchReviewAxios: RequestFunc = (a, s) => apiClient.post(urls.REPO_BRANCH_REVIEW, a, s);
+export const repoBranchRetryApplyAxios: RequestFunc = (a, s) => apiClient.get(urls.REPO_BRANCH_RETRY_APPLY, a, s);
+export const queryRepoBranchListAxios: RequestFunc = (a, s) => apiClient.get(urls.QUERY_REPO_BRANCHLIST, a, s);
 
 export const queryProductAxios: RequestFunc = (a, s) => apiClient.get(urls.PERMISSION_QUERY_PRODUCT, a, s);
 export const getProjectSelectAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_GET_PROJECT_SELECT, a, s);
@@ -266,6 +273,18 @@ export const getPublishReviewFieldList: RequestFunc = (a, s) => apiClient.post(u
 export const savePublishFieldItemComment: RequestFunc = (a, s) => apiClient.post(urls.SAVE_PUBLISH_FIELD_ITEM_COMMENT, a, s);
 export const addCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD_CMC, a, s);
 export const updateCmc: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE_CMC, a, s);
+export const addReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.ADD_REVIEWER, a, s);
+export const queryReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.QUERY_REVIEWER, a, s);
+export const updateReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_REVIEWER, a, s);
+export const deleteReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.DELETE_REVIEWER, a, s);
+export const addBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.ADD_BRANCH_KEEPER, a, s);
+export const queryBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.QUERY_BRANCH_KEEPER, a, s);
+export const updateBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_BRANCH_KEEPER, a, s);
+export const deleteBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.DELETE_BRANCH_KEEPER, a, s);
+export const fieldAssociateReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.FIELD_ASSOCIATE_REVIEWER, a, s);
+export const fieldAssociateBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.FIELD_ASSOCIATE_BRANCH_KEEPER, a, s);
+export const queryCmcAllReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CMC_ALL_REVIEWER, a, s);
+export const queryCmcAllBranchKeeperAxios: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CMC_ALL_BRANCH_KEEPER, a, s);
 export const addCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_ADD, a, s);
 export const updateCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_UPDATE, a, s);
 export const deleteCommitter: RequestFunc = (a, s) => apiClient.post(urls.COMMITTER_DELETE, a, s);
@@ -298,6 +317,7 @@ export const updateAccessLabels: RequestFunc = (a, s) => apiClient.post(urls.UPD
 export const getGiteeBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_PROJECT_GITEE_BRANCH, a, s);
 export const getGitCodeBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_PROJECT_GITCODE_BRANCH, a, s);
 export const scheduleGiteeFiled: RequestFunc = (a, s) => apiClient.post(urls.SCHEDULE_GITEE_FILED, a, s);
+export const scheduleGitcodeFiled: RequestFunc = (a, s) => apiClient.post(urls.SCHEDULE_GITCODE_FILED, a, s);
 export const queryScheduleGiteeHistory: RequestFunc = (a, s) => apiClient.post(urls.QUERY_SCHEDULE_GITEE_HISTORY, a, s);
 export const setRepoWebhook: RequestFunc = (a, s) => apiClient.get(urls.SET_REPO_WEBHOOK, a, s);
 export const queryCmcYaml: RequestFunc = (a, s) => apiClient.post(urls.GET_CMC_YAML, a, s);
