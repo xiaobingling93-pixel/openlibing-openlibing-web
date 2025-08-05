@@ -12,9 +12,9 @@
         background: '#eff3f8',
         height: '48px',
       }" :row-style="{
-          borderColor: '#DFE1E6',
-          height: '48px',
-        }" max-height="calc(100vh - 350px)">
+        borderColor: '#DFE1E6',
+        height: '48px',
+      }" max-height="calc(100vh - 350px)">
         <template #empty>
           <Empty />
         </template>
@@ -92,6 +92,11 @@
                 </span>
               </div>
             </div>
+            <div v-else-if="columnItem.prop === 'buildParams'">
+              <div class="m-flex-center">
+                <a class="show-param" @click="showParams(row)">查看详情</a>
+              </div>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -103,14 +108,41 @@
       </div>
     </div>
   </div>
+  <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body width="1200">
+    <div>
+      <el-tabs v-model="activeParamName" type="card" class="pipeline-tab">
+        <el-tab-pane name="define" label="自定义参数"> </el-tab-pane>
+        <el-tab-pane name="system" label="系统预定参数"></el-tab-pane>
+        <el-tab-pane name="common" label="通用参数组"></el-tab-pane>
+      </el-tabs>
+      <el-table ref="paramTable" :data="paramData[activeParamName]" stripe style="width: 100%" :header-cell-style="{
+        background: '#eff3f8',
+        height: '48px',
+      }" :row-style="{
+        height: '48px',
+        borderColor: '#DFE1E6',
+      }" height="450px">
+        <template #empty>
+          <Empty />
+        </template>
+
+        <el-table-column label="名称" prop="name" show-overflow-tooltip />
+        <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
+        <el-table-column label="值" prop="value" show-overflow-tooltip />
+        <el-table-column label="描述" prop="description" show-overflow-tooltip />
+      </el-table>
+    </div>
+    <template #footer>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, toRefs } from 'vue';
+import { ref, onMounted, onUnmounted, watch, toRefs, reactive } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { Search, Calendar, Clock } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
-import { getPipelineRunListAxios } from '@/api/api.ts';
+import { getPipelineRunListAxios, getPipelineVars } from '@/api/api.ts';
 import { useAppStore } from '@/stores/app';
 import { getClassName, getStatusName, convertSecondsToHMS } from '@/utils/tools';
 import useRouterActive from '@/hooks/routerActive.js';
@@ -196,6 +228,11 @@ const tableColumns = ref([
     label: '执行时长',
     prop: 'runDuration',
     width: 80,
+  },
+  {
+    label: '参数',
+    prop: 'buildParams',
+    width: 60,
   },
 ]);
 const pagination = ref({
@@ -300,6 +337,41 @@ const getEventType = type => {
   }
   return str;
 };
+
+const showDialog = ref(false)
+const activeParamName = ref('define')
+const paramData = reactive({
+  define: [],
+  system: [],
+  common: []
+})
+
+const showParams = async (row) => {
+  activeParamName.value = 'define'
+  await getPipelineVars(
+    {
+      params: {
+        pipelineId: row?.pipeline_id || '',
+        pipelineRunId: row?.pipeline_run_id || '',
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res
+    if (code === 200) {
+      paramData.common = data.common || []
+      paramData.define = data.define || []
+      paramData.system = data.system || []
+    } else {
+      ElMessage({ message: msg || '获取流水线参数信息失败', type: 'error' })
+    }
+  })
+  showDialog.value = true
+}
 
 const showPipelineDetail = data => {
   emit('showPipelineRunDetail', data);
@@ -474,6 +546,11 @@ defineExpose({
       width: 5px;
       height: 1px;
     }
+
+    .show-param {
+      color: #526ecc;
+      cursor: pointer;
+    }
   }
 
   .cl-pagination {
@@ -481,6 +558,27 @@ defineExpose({
     margin-top: 30px;
     display: flex;
     justify-content: flex-end;
+  }
+}
+
+:deep(.pipeline-tab) {
+  .el-tabs__header {
+    border: none;
+    margin: 0;
+  }
+
+  .el-tabs__nav {
+    border: none;
+  }
+
+  .el-tabs__item {
+    border: none;
+  }
+
+  .is-active {
+    font-weight: 700;
+    background: #f6f6f8;
+    border-radius: 2px 2px 0 0;
   }
 }
 </style>
