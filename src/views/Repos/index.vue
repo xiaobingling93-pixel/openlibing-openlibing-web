@@ -89,6 +89,13 @@
               </el-tooltip>
             </template>
           </el-table-column>
+          <el-table-column label="可合并自己的PR" prop="mergeOwnPr">
+            <template #default="scope">
+              <span>{{ scope.row.assumePr === '1' ?
+                (scope.row.mergeOwnPr === '1' ? '是' : '否') :
+                '--' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="用途" prop="purpose"></el-table-column>
           <el-table-column label="可见性" prop="visibility">
             <template #default="scope">{{ visibilityMap[scope.row.visibility] }}</template>
@@ -226,6 +233,12 @@
                 </template>
                 <el-icon class="ml-20"><question-filled /></el-icon>
               </el-tooltip>
+            </el-form-item>
+            <el-form-item v-if="formData.assumePr === '1'" label="可合并自己的PR" prop="mergeOwnPr">
+              <el-radio-group v-model="formData.mergeOwnPr">
+                <el-radio value="1">是</el-radio>
+                <el-radio value="0">否</el-radio>
+              </el-radio-group>
             </el-form-item>
             <el-form-item label="用途" prop="purpose">
               <el-select v-model="formData.purpose">
@@ -447,6 +460,7 @@ const formData = reactive({
   repoLanguage: [],
   syncUbmcUser: '0',
   assumePr: '0',
+  mergeOwnPr: '0',
 });
 const tableData = ref([]);
 const showDialog = ref(false);
@@ -491,6 +505,7 @@ const openDialog = (type: string, row: any) => {
       repoLanguage: [],
       syncUbmcUser: '0',
       assumePr: '0',
+      mergeOwnPr: '0',
     });
   }
   showDialog.value = true;

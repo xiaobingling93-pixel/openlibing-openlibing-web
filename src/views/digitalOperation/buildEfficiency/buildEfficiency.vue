@@ -8,6 +8,7 @@
             style="width: 200px"
             v-model="formData.platform"
             @change="changePlatform"
+            :disabled="!app.user?.haveUniportal"
           >
             <el-option value="gitee" label="gitee"></el-option>
             <el-option value="gitcode" label="gitcode"></el-option>
@@ -19,6 +20,7 @@
             style="width: 200px"
             v-model="formData.platformOwner"
             @change="changeOwner"
+            :disabled="!app.user?.haveUniportal"
           >
             <el-option
               v-for="item in platformOwnerList"
@@ -34,6 +36,7 @@
             style="width: 200px"
             v-model="formData.repoId"
             @change="queryData"
+            :disabled="!app.user?.haveUniportal"
           >
             <el-option
               v-for="item in repoList"
@@ -54,6 +57,7 @@
             :clearable="false"
             :shortcuts="shortcuts"
             @change="queryData"
+            :disabled="!app.user?.haveUniportal"
           />
         </el-form-item>
       </el-form>
@@ -306,7 +310,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onActivated, reactive, ref, watch } from 'vue';
 import * as echarts from 'echarts';
 import Empty from '@/components/Empty.vue';
 import dayjs from 'dayjs';
@@ -317,13 +321,15 @@ import {
   queryPlatformOwner,
   queryRepo,
 } from '@/api/api';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import { goToNotice } from '@/utils/until.js';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
+import { useRouter } from 'vue-router';
 
 const app = useAppStore();
 const active = useRouterActive();
+const router = useRouter()
 const projectId = computed(() => {
   return app.projectInfo?.projectId;
 });
@@ -410,6 +416,10 @@ watch(
   },
   { immediate: true },
 );
+
+onActivated(() => {
+  checkUniport()
+})
 
 const shortcuts = [
   {
@@ -791,6 +801,9 @@ async function queryRepoList() {
 }
 
 async function queryAllData() {
+  if (!app.user.haveUniportal) {
+    return
+  }
   await queryOwners();
   await queryPrDuration();
   initCharts();
@@ -801,6 +814,20 @@ async function queryAllData() {
     failedCharts && failedCharts.resize();
     durationCharts && durationCharts.resize();
   });
+}
+
+function checkUniport() {
+  if (!app.user.haveUniportal) {
+    ElMessageBox.close();
+    ElMessageBox.alert('该功能需绑定uniport账号，确认是否跳转绑定？', '通知', {
+      confirmButtonText: '确认',
+      callback: action => {
+        if (action === 'confirm') {
+          router.push({ name: 'accountBind' });
+        }
+      }
+    });
+  }
 }
 
 function editPr(row) {
