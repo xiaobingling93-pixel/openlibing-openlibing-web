@@ -47,6 +47,18 @@
               </el-button>
             </el-tooltip>
           </div>
+          <div v-else-if="columnItem.prop === 'applyUserName'">
+            {{ row?.applUniportalName || row?.applyUserName }}
+          </div>
+          <div v-else-if="columnItem.prop === 'thirdPartyAccount'">
+            <div v-if="row.applGiteeLogin"><span>gitee账号:</span>{{ row.applGiteeLogin }}</div>
+            <div v-if="row.applGitcodeLogin">
+              <span>gitcode账号:</span>{{ row.applGitcodeLogin }}
+            </div>
+            <div v-if="row.applOpenubmcLogin">
+              <span>openubmc账号:</span>{{ row.applOpenubmcLogin }}
+            </div>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -111,30 +123,47 @@ const reviewTableColumn = ref([
   {
     label: '产线',
     prop: 'productlineName',
+    width: '80px',
   },
   {
     label: '产品',
     prop: 'productName',
+    width: '80px',
   },
   {
     label: '项目',
     prop: 'projectName',
+    width: '80px',
   },
   {
     label: '仓库',
     prop: 'repoName',
+    width: '100px',
   },
   {
     label: '角色',
     prop: 'roleName',
+    width: '80px',
   },
   {
     label: '申请人',
     prop: 'applyUserName',
+    width: '100px',
+  },
+  {
+    label: '申请人邮箱',
+    prop: 'applEmail',
+    width: '100px',
+  },
+  {
+    label: '申请人第三方关联账号',
+    prop: 'thirdPartyAccount',
+    width: '120px',
   },
   {
     label: '申请日期',
     prop: 'applyDate',
+    width: '100px',
   },
   {
     label: '操作',
