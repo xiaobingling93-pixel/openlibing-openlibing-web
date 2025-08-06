@@ -12,9 +12,9 @@
         background: '#eff3f8',
         height: '48px',
       }" :row-style="{
-          height: '48px',
-          borderColor: '#DFE1E6',
-        }" max-height="calc(100vh - 200px)">
+        height: '48px',
+        borderColor: '#DFE1E6',
+      }" max-height="calc(100vh - 220px)">
         <template #empty>
           <Empty />
         </template>
@@ -35,7 +35,7 @@
       <div class="cl-pagination">
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
           :current-page="pagination.pageNum" :page-sizes="pagination.pageSizes" :page-size="pagination.pageSize"
-          :total="pagination.total" background layout="total , prev, pager, next , jumper">
+          :total="pagination.total" background layout="total , sizes, prev, pager, next , jumper">
         </el-pagination>
       </div>
     </div>
