@@ -339,3 +339,7 @@ export const SCHEDULE_GITEE_FILED = FRAME_WORK + '/field/schedule-gitee-owner';
 export const SCHEDULE_GITCODE_FILED = FRAME_WORK + '/field/schedule-gitcode-committer';
 export const QUERY_SCHEDULE_GITEE_HISTORY = FRAME_WORK + '/field/query-schedule-gitee';
 export const GET_CMC_YAML = FRAME_WORK + '/field/get-gitcode-yaml';
+export const GET_BULLETIN_BOARD = FRAME_WORK + '/xxxx';
+export const ADD_BULLETIN_BOARD = FRAME_WORK + '/xxxx';
+export const UPDATE_BULLETIN_BOARD = FRAME_WORK + '/xxxx';
+export const DELETE_BULLETIN_BOARD = FRAME_WORK + '/xxxx';

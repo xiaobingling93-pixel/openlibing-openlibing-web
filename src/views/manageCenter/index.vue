@@ -53,6 +53,7 @@
                             <span>运营运维</span>
                         </template>
                         <el-menu-item index="pv">运维看板</el-menu-item>
+                        <el-menu-item index="bulletinBoard">信息公告栏</el-menu-item>
                     </el-sub-menu>
                 </el-menu>
             </div>

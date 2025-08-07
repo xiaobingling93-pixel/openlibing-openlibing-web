@@ -29,6 +29,7 @@ const PoisoningRule = () => import('../views/Rule/PoisoningRule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
+const BulletinBoard = () => import('../views/manageCenter/BulletinBoard/index.vue');
 const PipelineManage = () => import('../views/pipeline/PipelineManage.vue');
 const PipelineDetail = () => import('@/views/pipeline/pipelineDetail.vue');
 const Policy = () => import('../views/Policy/index.vue');
@@ -517,6 +518,14 @@ const router = createRouter({
                                     component: Pv,
                                     meta: {
                                         auth: 'operations _maintenance',
+                                    },
+                                },
+                                {
+                                    path: 'bulletinBoard',
+                                    name: 'bulletinBoard',
+                                    component: BulletinBoard,
+                                    meta: {
+                                        // auth: 'operations _maintenance',
                                     },
                                 },
                             ]
