@@ -1,12 +1,12 @@
 <template>
   <div v-if="!app.user.haveUniportal">
-    <div class="feedback">
+    <div class="feedback" v-drag>
       <div @click="openFeedBack" class="feedback-feedback" :class="{ active: applyShow }">
-        <img src="@/majun/src/assets/images/menu/反馈图标.png" />
+        <img v-undrag src="@/majun/src/assets/images/menu/反馈图标.png" />
         <p>反馈</p>
       </div>
       <template v-if="extend">
-        <div v-if="isManager" @click="go('approve')" class="feedback-progress" :class="{ active: active === 'approve' }">
+        <!-- <div v-if="isManager" @click="go('approve')" class="feedback-progress" :class="{ active: active === 'approve' }">
           <el-icon :size="25">
             <Stamp />
           </el-icon>
@@ -19,11 +19,11 @@
           </el-icon>
           <p v-if="alarmMaintainer > 0" class="alarm">{{ alarmMaintainer }}</p>
           <p>处理</p>
-        </div>
-        <div @click="go('progress')" class="feedback-progress" :class="{ active: active === 'progress' }">
+        </div> -->
+        <!-- <div @click="go('progress')" class="feedback-progress" :class="{ active: active === 'progress' }">
           <img src="@/majun/src/assets/images/menu/进度.png" />
           <p>进展</p>
-        </div>
+        </div> -->
         <el-popover placement="left" title="" trigger="manual" :visible="visible" :width="560"
                     ref="elPopver">
           <div class="commentMain">
@@ -77,13 +77,13 @@
                       $t('feedBack.submit') }}</el-button>
                   <el-button class="cancel" @click="cancel">{{ $t('feedBack.cancel') }}</el-button>
                 </div>
-                <p class="txt" @click="linkEvaluation">{{ $t('feedBack.allComments') }}</p>
+                <!-- <p class="txt" @click="linkEvaluation">{{ $t('feedBack.allComments') }}</p> -->
               </div>
             </div>
           </div>
           <template #reference>
             <div @click="linkConmment" class="feedback-progress" :class="{ active: visible }">
-              <img src="@/majun/src/assets/images/menu/评价图标.png" />
+              <img v-undrag src="@/majun/src/assets/images/menu/评价图标.png" />
               <p style="color: #fff">评价</p>
             </div>
           </template>
@@ -269,7 +269,7 @@ const isDrag = ref(false);
 const elPopver = ref(null);
 const apply = ref(null);
 
-const drag = (el) => {
+const vDrag = (el) => {
   let dragBox = el;
   dragBox.onmousedown = e => {
     isDrag.value = false;
@@ -309,7 +309,7 @@ const drag = (el) => {
   };
 };
 
-const undrag = (el) => {
+const vUndrag = (el) => {
   el.ondragstart = () => {
     return false;
   };
@@ -324,13 +324,13 @@ onMounted(async () => {
       }));
     }
   });
-  await checkUser();
-  getCount();
-  startTimer();
-  getActive();
+  // await checkUser();
+  // getCount();
+  // startTimer();
+  // getActive();
 });
 onBeforeUnmount(() => {
-  clearInterval(timer.value);
+  // clearInterval(timer.value);
 })
 
 const checkUser = async () => {
