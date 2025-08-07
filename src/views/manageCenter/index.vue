@@ -53,6 +53,8 @@
                             <span>运营运维</span>
                         </template>
                         <el-menu-item index="pv">运维看板</el-menu-item>
+                        <el-menu-item index="allFeedback">反馈管理</el-menu-item>
+                        <el-menu-item index="allEvaluation">评价管理</el-menu-item>
                     </el-sub-menu>
                 </el-menu>
             </div>

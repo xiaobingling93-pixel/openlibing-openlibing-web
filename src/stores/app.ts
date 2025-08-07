@@ -199,6 +199,18 @@ export const useAppStore = defineStore('app', () => {
         pendingReviewCount.value = val;
     }
 
+    const pendingManagerFeedBackCount = ref(0);
+
+    function setPendingManagerFeedBackCount(val:number){
+        pendingManagerFeedBackCount.value = val;
+    }
+
+    const pendingHandlerFeedBackCount = ref(0);
+
+    function setPendingHandlerFeedBackCount(val:number){
+        pendingHandlerFeedBackCount.value = val;
+    }
+
     watch(() => projectInfo, info => {
         if (info.value.projectName) initAppToken();
     }, { deep: true });
@@ -217,7 +229,11 @@ export const useAppStore = defineStore('app', () => {
         tagList,
         showCookiePolicyDrawer,
         pendingReviewCount,
+        pendingManagerFeedBackCount,
+        pendingHandlerFeedBackCount,
         setPendingReviewCount,
+        setPendingManagerFeedBackCount,
+        setPendingHandlerFeedBackCount,
         setShowCookiePolicy,
         setAddProjectStatus,
         setProjectInfo,

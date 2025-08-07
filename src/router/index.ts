@@ -57,6 +57,7 @@ const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
 const MultRepoDebugging = () => import('@/views/PRManage/multRepoDebugging.vue');
 const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
+const AllFeedback = () => import('@/views/Feedback/AllFeedback.vue');
 const ObsArtifactRepository = () => import('@/views/publish/obs/obsArtifactRepository.vue');
 const ObsDetails = () => import('@/views/publish/obs/obsDetails.vue');
 
@@ -124,14 +125,6 @@ const router = createRouter({
                                     component: MyOrder,
                                     meta: {
                                         title: '我的服务单',
-                                    },
-                                },
-                                {
-                                    path: 'allEvaluation',
-                                    name: 'allEvaluation',
-                                    component: AllEvaluation,
-                                    meta: {
-                                        title: '全部评价',
                                     },
                                 },
                                 {
@@ -515,6 +508,22 @@ const router = createRouter({
                                     path: 'pv',
                                     name: 'pv',
                                     component: Pv,
+                                    meta: {
+                                        auth: 'operations _maintenance',
+                                    },
+                                },
+                                {
+                                    path: 'allFeedback',
+                                    name: 'allFeedback',
+                                    component: AllFeedback,
+                                    meta: {
+                                        auth: 'operations _maintenance',
+                                    },
+                                },
+                                {
+                                    path: 'allEvaluation',
+                                    name: 'allEvaluation',
+                                    component: AllEvaluation,
                                     meta: {
                                         auth: 'operations _maintenance',
                                     },
