@@ -16,6 +16,27 @@
           @change="searchTable"
         />
       </div>
+      <div class="status-select">
+        <span class="label">状态：</span>
+        <el-select
+          class="status-select-wrap"
+          v-model="searchStatusValue"
+          clearable
+          multiple
+          collapse-tags
+          max-collapse-tags="2"
+          collapse-tags-tooltip
+          placeholder="请选择流水线状态"
+          @change="searchTable"
+        >
+          <el-option
+            v-for="item in statusList"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          ></el-option>
+        </el-select>
+      </div>
     </div>
     <div class="m-table">
       <el-table
@@ -203,7 +224,9 @@ import { getPipelineRunListAxios, getPipelineVars } from '@/api/api.ts';
 import { useAppStore } from '@/stores/app';
 import { getClassName, getStatusName, convertSecondsToHMS } from '@/utils/tools';
 import useRouterActive from '@/hooks/routerActive.js';
+import { useRoute, useRouter } from 'vue-router';
 
+const route = useRoute();
 const active = useRouterActive();
 const app = useAppStore();
 const props = defineProps(['pipelineId']);
@@ -243,6 +266,38 @@ const shortcuts = [
       start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
       return [start, end];
     },
+  },
+];
+
+const searchStatusValue = ref([]);
+const statusList = [
+  {
+    label: '已完成',
+    value: 'COMPLETED',
+  },
+  {
+    label: '进行中',
+    value: 'RUNNING',
+  },
+  {
+    label: '失败',
+    value: 'FAILED',
+  },
+  {
+    label: '已停止',
+    value: 'CANCELED',
+  },
+  {
+    label: '暂停',
+    value: 'PAUSED',
+  },
+  {
+    label: '挂起',
+    value: 'SUSPEND',
+  },
+  {
+    label: '忽略',
+    value: 'IGNORED',
   },
 ];
 
@@ -330,6 +385,7 @@ const getPipelineRunHistory = () => {
         endTime: searchDateValue.value ? dayjs(addDate(searchDateValue.value[1])).valueOf() : '',
         sortKey: sortField.value,
         sortDir: sortType.value,
+        status: searchStatusValue.value,
       },
     },
     {
@@ -438,7 +494,10 @@ watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
-      getPipelineRunHistory();
+      if (route.query?.status) {
+        searchStatusValue.value = [route.query?.status];
+      }
+      searchTable();
     }
   },
   {
@@ -492,6 +551,22 @@ defineExpose({
     .m-date-picker {
       width: 350px;
       margin-left: 20px;
+    }
+
+    .status-select {
+      display: flex;
+      align-items: center;
+      margin-left: 20px;
+
+      .label {
+        margin-right: 10px;
+        width: auto;
+        min-width: 50px;
+      }
+
+      .status-select-wrap {
+        width: 250px;
+      }
     }
   }
 
