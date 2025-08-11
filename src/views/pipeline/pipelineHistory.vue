@@ -2,29 +2,55 @@
   <div class="history-tab-container">
     <div class="search-wrap">
       <div class="m-date-picker">
-        <el-date-picker v-model="searchDateValue" type="daterange" unlink-panels range-separator="至"
-          start-placeholder="开始日期" end-placeholder="结束日期" :shortcuts="shortcuts" size="default" :clearable="false"
-          value-format="YYYY-MM-DD" @change="searchTable" />
+        <el-date-picker
+          v-model="searchDateValue"
+          type="daterange"
+          unlink-panels
+          range-separator="至"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          :shortcuts="shortcuts"
+          size="default"
+          :clearable="false"
+          value-format="YYYY-MM-DD"
+          @change="searchTable"
+        />
       </div>
     </div>
     <div class="m-table">
-      <el-table :data="tableData" ref="tableRef" stripe @sort-change="sortChange" :header-cell-style="{
-        background: '#eff3f8',
-        height: '48px',
-      }" :row-style="{
-        borderColor: '#DFE1E6',
-        height: '48px',
-      }" max-height="calc(100vh - 350px)">
+      <el-table
+        :data="tableData"
+        ref="tableRef"
+        stripe
+        @sort-change="sortChange"
+        :header-cell-style="{
+          background: '#eff3f8',
+          height: '48px',
+        }"
+        :row-style="{
+          borderColor: '#DFE1E6',
+          height: '48px',
+        }"
+        max-height="calc(100vh - 350px)"
+      >
         <template #empty>
           <Empty />
         </template>
-        <el-table-column v-for="columnItem in tableColumns" :label="columnItem.label" :prop="columnItem.prop"
-          :min-width="columnItem.width" :sortable="columnItem.sortable">
+        <el-table-column
+          v-for="columnItem in tableColumns"
+          :label="columnItem.label"
+          :prop="columnItem.prop"
+          :min-width="columnItem.width"
+          :sortable="columnItem.sortable"
+        >
           <template #default="{ row }">
             <div v-if="columnItem.prop === 'runMessage'" class="executed-content-container">
               <div class="executed-content-title">
-                <a @click="showPipelineDetail(row)" class="title"
-                  :title="`# ${row?.run_number} ${row?.build_params?.message}`">
+                <a
+                  @click="showPipelineDetail(row)"
+                  class="title"
+                  :title="`# ${row?.run_number} ${row?.build_params?.message}`"
+                >
                   {{ `# ${row?.run_number} ${row?.build_params?.message}` }}
                 </a>
               </div>
@@ -53,15 +79,32 @@
             <div v-else-if="columnItem.prop === 'process'">
               <div v-if="row?.stage_status_list" class="m-flex-center">
                 <div v-for="(item, index) in row.stage_status_list" class="m-flex-center">
-                  <div class="step-line" :class="getClassName(item.status)" v-if="index !== 0"></div>
-                  <i class="icon icon-right-o" style="color: #50d4ab" v-if="item.status === 'COMPLETED'"></i>
-                  <i class="icon icon-error-o" style="color: #f66f6a"
-                    v-else-if="item.status === 'FAILED' || item.status === 'CANCELED'"></i>
-                  <i class="icon icon-running-o icon-is-loading" style="color: #5e7ce0"
-                    v-else-if="item.status === 'RUNNING'"></i>
+                  <div
+                    class="step-line"
+                    :class="getClassName(item.status)"
+                    v-if="index !== 0"
+                  ></div>
+                  <i
+                    class="icon icon-right-o"
+                    style="color: #50d4ab"
+                    v-if="item.status === 'COMPLETED'"
+                  ></i>
+                  <i
+                    class="icon icon-error-o"
+                    style="color: #f66f6a"
+                    v-else-if="item.status === 'FAILED' || item.status === 'CANCELED'"
+                  ></i>
+                  <i
+                    class="icon icon-running-o icon-is-loading"
+                    style="color: #5e7ce0"
+                    v-else-if="item.status === 'RUNNING'"
+                  ></i>
                   <i class="icon icon-forbidding-o" style="color: #d7d8da" v-else></i>
-                  <div v-if="index !== row.stage_status_list.length - 1" class="step-line"
-                    :class="getClassName(item.status)"></div>
+                  <div
+                    v-if="index !== row.stage_status_list.length - 1"
+                    class="step-line"
+                    :class="getClassName(item.status)"
+                  ></div>
                 </div>
               </div>
               <div v-else>--</div>
@@ -101,9 +144,16 @@
         </el-table-column>
       </el-table>
       <div class="cl-pagination">
-        <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
-          :current-page="pagination.pageNum" :page-sizes="pagination.pageSizes" :page-size="pagination.pageSize"
-          :total="pagination.total" background layout="total, sizes , prev, pager, next , jumper">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="pagination.pageNum"
+          :page-sizes="pagination.pageSizes"
+          :page-size="pagination.pageSize"
+          :total="pagination.total"
+          background
+          layout="total, sizes , prev, pager, next , jumper"
+        >
         </el-pagination>
       </div>
     </div>
@@ -115,13 +165,21 @@
         <el-tab-pane name="system" label="系统预定参数"></el-tab-pane>
         <el-tab-pane name="common" label="通用参数组"></el-tab-pane>
       </el-tabs>
-      <el-table ref="paramTable" :data="paramData[activeParamName]" stripe style="width: 100%" :header-cell-style="{
-        background: '#eff3f8',
-        height: '48px',
-      }" :row-style="{
-        height: '48px',
-        borderColor: '#DFE1E6',
-      }" height="450px">
+      <el-table
+        ref="paramTable"
+        :data="paramData[activeParamName]"
+        stripe
+        style="width: 100%"
+        :header-cell-style="{
+          background: '#eff3f8',
+          height: '48px',
+        }"
+        :row-style="{
+          height: '48px',
+          borderColor: '#DFE1E6',
+        }"
+        height="450px"
+      >
         <template #empty>
           <Empty />
         </template>
@@ -132,8 +190,7 @@
         <el-table-column label="描述" prop="description" show-overflow-tooltip />
       </el-table>
     </div>
-    <template #footer>
-    </template>
+    <template #footer> </template>
   </el-dialog>
 </template>
 
@@ -338,16 +395,16 @@ const getEventType = type => {
   return str;
 };
 
-const showDialog = ref(false)
-const activeParamName = ref('define')
+const showDialog = ref(false);
+const activeParamName = ref('define');
 const paramData = reactive({
   define: [],
   system: [],
-  common: []
-})
+  common: [],
+});
 
-const showParams = async (row) => {
-  activeParamName.value = 'define'
+const showParams = async row => {
+  activeParamName.value = 'define';
   await getPipelineVars(
     {
       params: {
@@ -361,17 +418,17 @@ const showParams = async (row) => {
       },
     },
   ).then(res => {
-    const { code, data, msg } = res
+    const { code, data, msg } = res;
     if (code === 200) {
-      paramData.common = data.common || []
-      paramData.define = data.define || []
-      paramData.system = data.system || []
+      paramData.common = data.common || [];
+      paramData.define = data.define || [];
+      paramData.system = data.system || [];
     } else {
-      ElMessage({ message: msg || '获取流水线参数信息失败', type: 'error' })
+      ElMessage({ message: msg || '获取流水线参数信息失败', type: 'error' });
     }
-  })
-  showDialog.value = true
-}
+  });
+  showDialog.value = true;
+};
 
 const showPipelineDetail = data => {
   emit('showPipelineRunDetail', data);
@@ -389,7 +446,7 @@ watch(
   },
 );
 
-onMounted(() => { });
+onMounted(() => {});
 
 defineExpose({
   searchTable,
