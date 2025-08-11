@@ -36,7 +36,7 @@
           <div class="icon-img">
             <img src="@/assets/images/home/message.png" alt="">
           </div> -->
-      <el-badge :value="app.pendingReviewCount" :show-zero="false" :max="9" :offset="[-20, -1]">
+      <el-badge :value="totalCount" :show-zero="false" :max="9" :offset="[-20, -1]">
         <div
           class="icon-img m-icon-wrap"
           title="通知"
@@ -117,6 +117,10 @@ const tagsList = computed(() => {
   return projectInfo.tagList;
 });
 
+const totalCount = computed(() => {
+  return app.pendingHandlerFeedBackCount + app.pendingManagerFeedBackCount + app.pendingReviewCount;
+});
+
 function go(name) {
   router.push({ name });
 }
@@ -153,7 +157,9 @@ const timer = ref(null);
 const getCount = () => {
   getReviewCountAxios().then(res => {
     if (res.code == 200) {
-      app.setPendingReviewCount(res?.data || 0);
+      app.setPendingReviewCount(res?.data.pendingReviewCount || 0);
+      app.setPendingHandlerFeedBackCount(res?.data.handlerFeedBackCount || 0);
+      app.setPendingManagerFeedBackCount(res?.data.managerFeedBackCount || 0);
     }
   });
 };

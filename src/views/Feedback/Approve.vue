@@ -7,30 +7,28 @@
       <el-form label-width="auto" :model="issueInForm">
         <el-form-item label="服务模块">
           <el-select placeholder="请选择服务模块" clearable v-model="issueInForm.serviceModule" style="width: 200px"
-                     @change="getIssueList">
+            @change="getIssueList">
             <el-option v-for="item in serviceList" :key="item.value" :label="item.name" :value="item.name">
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="问题类型">
           <el-select placeholder="请选择问题类型" clearable v-model="issueInForm.problemType" @change="getIssueList"
-                     style="width: 200px">
-            <el-option v-for="item in feedbackTypeList" :key="item.value" :label="item.label"
-                       :value="item.name">
+            style="width: 200px">
+            <el-option v-for="item in feedbackTypeList" :key="item.value" :label="item.label" :value="item.name">
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="任务状态">
           <el-select placeholder="请选择任务状态" clearable v-model="issueInForm.status" @change="getIssueList"
-                     style="width: 200px">
+            style="width: 200px">
             <el-option v-for="item in level" :key="item.value" :label="item.value" :value="item.num"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="责任人">
           <el-select placeholder="请选择责任人" clearable v-model="issueInForm.handlerId" @change="getIssueList"
-                     style="width: 200px">
-            <el-option v-for="item in supportList" :key="item.userId" :label="item.userName"
-                       :value="item.userId">
+            style="width: 200px">
+            <el-option v-for="item in supportList" :key="item.userId" :label="item.userName" :value="item.userId">
             </el-option>
           </el-select>
         </el-form-item>
@@ -38,19 +36,19 @@
     </div>
     <div class="issue-table">
       <el-table :data="issueList" border style="width: 100%"
-                :header-cell-style="{ background: '#eff3f8', height: '48px' }"
-                :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
+        :header-cell-style="{ background: '#eff3f8', height: '48px' }"
+        :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="标题" min-width="100" prop="title"/>
-        <el-table-column label="问题类型" min-width="100" prop="problemType"/>
-        <el-table-column label="提单人" min-width="100" prop="creator"/>
-        <el-table-column label="评审人" min-width="100" prop="manager"/>
-        <el-table-column label="服务模块" min-width="100" prop="serviceModule"/>
-        <el-table-column label="创建时间" min-width="100" prop="createTime"/>
-        <el-table-column label="期望时间" min-width="100" prop="expectDate"/>
-        <el-table-column label="等待验证时间" min-width="100" prop="waitVerifyTime"/>
+        <el-table-column label="标题" min-width="100" prop="title" />
+        <el-table-column label="问题类型" min-width="100" prop="problemType" />
+        <el-table-column label="提单人" min-width="100" prop="creator" />
+        <el-table-column label="评审人" min-width="100" prop="manager" />
+        <el-table-column label="服务模块" min-width="100" prop="serviceModule" />
+        <el-table-column label="创建时间" min-width="100" prop="createTime" />
+        <el-table-column label="期望时间" min-width="100" prop="expectDate" />
+        <el-table-column label="等待验证时间" min-width="100" prop="waitVerifyTime" />
         <el-table-column label="任务状态" min-width="100">
           <template #default="scope">
             <el-tag :type="statusFormat(scope.row.status).color" size="small">
@@ -63,23 +61,21 @@
             <el-progress :percentage="scope.row.progress" />
           </template>
         </el-table-column>
-        <el-table-column label="责任人" min-width="100" prop="handler"/>
+        <el-table-column label="责任人" min-width="100" prop="handler" />
         <el-table-column label="是否超时" min-width="100" fixed="right">
           <template #default="scope">
-            <el-tag
-              :type="checkTimeout(scope.row.expectDate) && (scope.row.status === 1) ? 'danger' : 'success'"
+            <el-tag :type="checkTimeout(scope.row.expectDate) && (scope.row.status === 1) ? 'danger' : 'success'"
               size="small">
               {{ checkTimeout(scope.row.expectDate) && (scope.row.status === 1) ?
-              '已超时' : '未超时' }}
+                '已超时' : '未超时' }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="220" fixed="right">
           <template #default="scope">
             <el-button @click="handleClick(scope.row.id)" type="text" size="small">查看详情</el-button>
-            <el-button :disabled="scope.row.status !== 0"
-                       @click="scope.row.status === 0 && closeServiceList(scope.row)" type="text"
-                       size="small">关闭服务单
+            <el-button :disabled="scope.row.status !== 0" @click="scope.row.status === 0 && closeServiceList(scope.row)"
+              type="text" size="small">关闭服务单
             </el-button>
             <!-- <el-button :disabled="scope.row.status !== 0"
                 @click="scope.row.status === 0 && handleDeleted(scope.row.id)" type="text"
@@ -89,18 +85,18 @@
       </el-table>
       <div class="pagination">
         <el-pagination background @size-change="handleSizeChange" @current-change="handleCurrentChange"
-                       :current-page="issueInForm.pageNum" :page-sizes="[10, 20, 50, 100]"
-                       :page-size="issueInForm.pageSize" layout="total, sizes, prev, pager, next, jumper"
-                       :total="total"></el-pagination>
+          :current-page="issueInForm.pageNum" :page-sizes="[10, 20, 50, 100]" :page-size="issueInForm.pageSize"
+          layout="total, sizes, prev, pager, next, jumper" :total="total"></el-pagination>
       </div>
     </div>
     <div class="el-drawer-main" v-if="isOpenDrawer">
-      <el-drawer :before-close="handleClose" v-model="isOpenDrawer" :with-header="false" :size="800"
-                 direction="rtl" ref="drawer">
+      <el-drawer :before-close="handleClose" v-model="isOpenDrawer" :with-header="false" :size="800" direction="rtl"
+        ref="drawer">
         <div class="container">
           <div class="title">
             <div class="column">服务单详情</div>
-            <el-button v-if="serviceListDetails.status === 0" type="primary" class="close-btn" @click="closeServiceList(serviceListDetails)">关闭服务单</el-button>
+            <el-button v-if="serviceListDetails.status === 0" type="primary" class="close-btn"
+              @click="closeServiceList(serviceListDetails)">关闭服务单</el-button>
           </div>
           <div class="service-detail">
             <div class="service-tl-cn">
@@ -195,18 +191,16 @@
                 <el-form label-width="124px" :model="dutyInForm" :rules="dutyInRule">
                   <el-form-item label="开发责任人" prop="handlerId">
                     <el-select v-model="dutyInForm.handlerId" placeholder="请选择开发责任人" filterable>
-                      <el-option v-for="item in supportList" :key="item.userId"
-                                 :label="item.userName" :value="item.userId"></el-option>
+                      <el-option v-for="item in supportList" :key="item.userId" :label="item.userName"
+                        :value="item.userId"></el-option>
                     </el-select>
                   </el-form-item>
                   <el-form-item label="期望结束时间" prop="expectDate">
-                    <el-date-picker type="date" placeholder="请选择期望结束时间" style="width: 100%"
-                                    value-format="YYYY-MM-DD" format="YYYY-MM-DD"
-                                    v-model="dutyInForm.expectDate">
+                    <el-date-picker type="date" placeholder="请选择期望结束时间" style="width: 100%" value-format="YYYY-MM-DD"
+                      format="YYYY-MM-DD" v-model="dutyInForm.expectDate">
                     </el-date-picker>
                   </el-form-item>
-                  <el-button type="primary"
-                             @click="assignResponsibility(serviceListDetails.id)">保存
+                  <el-button type="primary" @click="assignResponsibility(serviceListDetails.id)">保存
                   </el-button>
                 </el-form>
               </div>
@@ -246,6 +240,8 @@ import Empty from '@/components/Empty.vue';
 import { getFeedBackMaintainer, getFeedBackForManager, getFeedBackById, assignFeedBack, closeFeedBack, getUserRootMenu } from '@/api/api';
 import { handleContent } from '@/utils/until'
 import { ElMessage } from 'element-plus'
+import { useAppStore } from '@/stores/app';
+const app = useAppStore();
 const supportList = ref([])
 const serviceList = ref([])
 const feedbackTypeList = ref([{ name: "新需求", value: "新需求" }, { name: "问题修复", value: "问题修复" }, { name: "优化建议", value: "优化建议" }])
@@ -389,6 +385,8 @@ const handleClick = (id) => {
     if (res.code === 200) {
       serviceListDetails.value = res.data;
       isOpenDrawer.value = true;
+      dutyInForm.handlerId = res.data.handlerId
+      dutyInForm.expectDate = res.data.expectDate
     }
   });
 };
@@ -399,19 +397,20 @@ const closeServiceList = async (row) => {
     if (res.code === 200) {
       ElMessage.success('关闭成功');
       isOpenDrawer.value = false
+      // 发起请求关闭服务单
+      // 请求成功后重新获取问题列表
+      getIssueList();
     }
   });
-  // 发起请求关闭服务单
-  // 请求成功后重新获取问题列表
-  getIssueList();
+
 };
 
 // 分配责任人
 const assignResponsibility = (id) => {
   assignFeedBack({ data: { id: id, handlerId: dutyInForm.handlerId, expectDate: dutyInForm.expectDate } }).then(() => {
     ElMessage.success('分配成功');
-    getIssueList();
     isOpenDrawer.value = false;
+    getIssueList();
   });
 };
 
@@ -493,6 +492,7 @@ const statusFormat = (num) => {
         border-bottom: 1px solid #DEDEDF;
         align-items: center;
         line-height: 60px;
+
         .close-btn {
           margin-left: auto;
         }

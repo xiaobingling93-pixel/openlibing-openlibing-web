@@ -91,7 +91,7 @@
                          @showPipelineRunDetail="showPipelineRunDetail"></pipelineHistory>
       </el-main>
     </el-container>
-    <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body width="800">
+    <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body width="1200">
       <div>
         <el-tabs v-model="activeParamName" type="card" class="pipeline-tab">
           <el-tab-pane name="define" label="自定义参数"> </el-tab-pane>

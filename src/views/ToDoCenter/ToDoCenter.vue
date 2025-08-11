@@ -7,9 +7,19 @@
             <div>{{ item.label }}</div>
           </el-badge>
         </template>
+        <template v-else-if="item.props === 'approve'" #label>
+          <el-badge :value="app.pendingManagerFeedBackCount" :show-zero="false" :max="9" :offset="[5, 12]">
+            <div>{{ item.label }}</div>
+          </el-badge>
+        </template>
+        <template v-else-if="item.props === 'myorders'" #label>
+          <el-badge :value="app.pendingHandlerFeedBackCount" :show-zero="false" :max="9" :offset="[5, 12]">
+            <div>{{ item.label }}</div>
+          </el-badge>
+        </template>
       </el-tab-pane>
     </el-tabs>
-    <el-tabs v-model="secondTabName">
+    <el-tabs v-model="secondTabName" v-if="activeName!=='approve' && activeName!=='myorders' && activeName!=='progress'">
       <el-tab-pane label="角色权限" name="permission"></el-tab-pane>
       <el-tab-pane label="分支" name="branch"></el-tab-pane>
     </el-tabs>
@@ -33,6 +43,15 @@
     <BranchReviewHistory
       v-else-if="activeName === 'history' && secondTabName === 'branch'"
     ></BranchReviewHistory>
+    <Approve
+      v-else-if="activeName === 'approve'"
+    ></Approve>
+    <MyOrder
+      v-else-if="activeName === 'myorders'"
+    ></MyOrder>
+    <Progress
+      v-else-if="activeName === 'progress'"
+    ></Progress>
   </div>
 </template>
 
@@ -44,6 +63,9 @@ import PermissionReviewHistory from './PermissionReviewHistory.vue';
 import BranchApplication from './BranchApplication.vue';
 import BranchReviewHistory from './BranchReviewHistory.vue';
 import BranchReview from './BranchReview.vue';
+import Approve from '@/views/Feedback/Approve.vue'
+import MyOrder from '@/views/Feedback/MyOrder.vue'
+import Progress from '@/views/Feedback/Progress.vue';
 import { useAppStore } from '@/stores/app';
 
 const app = useAppStore();
@@ -51,6 +73,9 @@ const tabList = ref([
   { label: '我的申请', props: 'confirm' },
   { label: '待我审批', props: 'review' },
   { label: '审批历史', props: 'history' },
+  { label: '审核服务单', props: 'approve' },
+  { label: '处理服务单', props: 'myorders' },
+  { label: '服务单进展', props: 'progress' },
 ]);
 const activeName = ref('confirm');
 const secondTabName = ref('permission');

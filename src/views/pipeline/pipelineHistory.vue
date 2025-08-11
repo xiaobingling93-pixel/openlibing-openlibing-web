@@ -2,55 +2,29 @@
   <div class="history-tab-container">
     <div class="search-wrap">
       <div class="m-date-picker">
-        <el-date-picker
-          v-model="searchDateValue"
-          type="daterange"
-          unlink-panels
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          :shortcuts="shortcuts"
-          size="default"
-          :clearable="false"
-          value-format="YYYY-MM-DD"
-          @change="searchTable"
-        />
+        <el-date-picker v-model="searchDateValue" type="daterange" unlink-panels range-separator="至"
+          start-placeholder="开始日期" end-placeholder="结束日期" :shortcuts="shortcuts" size="default" :clearable="false"
+          value-format="YYYY-MM-DD" @change="searchTable" />
       </div>
     </div>
     <div class="m-table">
-      <el-table
-        :data="tableData"
-        ref="tableRef"
-        stripe
-        @sort-change="sortChange"
-        :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }"
-        :row-style="{
-          borderColor: '#DFE1E6',
-          height: '48px',
-        }"
-        max-height="calc(100vh - 350px)"
-      >
+      <el-table :data="tableData" ref="tableRef" stripe @sort-change="sortChange" :header-cell-style="{
+        background: '#eff3f8',
+        height: '48px',
+      }" :row-style="{
+        borderColor: '#DFE1E6',
+        height: '48px',
+      }" max-height="calc(100vh - 350px)">
         <template #empty>
           <Empty />
         </template>
-        <el-table-column
-          v-for="columnItem in tableColumns"
-          :label="columnItem.label"
-          :prop="columnItem.prop"
-          :min-width="columnItem.width"
-          :sortable="columnItem.sortable"
-        >
+        <el-table-column v-for="columnItem in tableColumns" :label="columnItem.label" :prop="columnItem.prop"
+          :min-width="columnItem.width" :sortable="columnItem.sortable">
           <template #default="{ row }">
             <div v-if="columnItem.prop === 'runMessage'" class="executed-content-container">
               <div class="executed-content-title">
-                <a
-                  @click="showPipelineDetail(row)"
-                  class="title"
-                  :title="`# ${row?.run_number} ${row?.build_params?.message}`"
-                >
+                <a @click="showPipelineDetail(row)" class="title"
+                  :title="`# ${row?.run_number} ${row?.build_params?.message}`">
                   {{ `# ${row?.run_number} ${row?.build_params?.message}` }}
                 </a>
               </div>
@@ -79,39 +53,24 @@
             <div v-else-if="columnItem.prop === 'process'">
               <div v-if="row?.stage_status_list" class="m-flex-center">
                 <div v-for="(item, index) in row.stage_status_list" class="m-flex-center">
-                  <div
-                    class="step-line"
-                    :class="getClassName(item.status)"
-                    v-if="index !== 0"
-                  ></div>
-                  <i
-                    class="icon icon-right-o"
-                    style="color: #50d4ab"
-                    v-if="item.status === 'COMPLETED'"
-                  ></i>
-                  <i
-                    class="icon icon-error-o"
-                    style="color: #f66f6a"
-                    v-else-if="item.status === 'FAILED' || item.status === 'CANCELED'"
-                  ></i>
-                  <i
-                    class="icon icon-running-o icon-is-loading"
-                    style="color: #5e7ce0"
-                    v-else-if="item.status === 'RUNNING'"
-                  ></i>
+                  <div class="step-line" :class="getClassName(item.status)" v-if="index !== 0"></div>
+                  <i class="icon icon-right-o" style="color: #50d4ab" v-if="item.status === 'COMPLETED'"></i>
+                  <i class="icon icon-error-o" style="color: #f66f6a"
+                    v-else-if="item.status === 'FAILED' || item.status === 'CANCELED'"></i>
+                  <i class="icon icon-running-o icon-is-loading" style="color: #5e7ce0"
+                    v-else-if="item.status === 'RUNNING'"></i>
                   <i class="icon icon-forbidding-o" style="color: #d7d8da" v-else></i>
-                  <div
-                    v-if="index !== row.stage_status_list.length - 1"
-                    class="step-line"
-                    :class="getClassName(item.status)"
-                  ></div>
+                  <div v-if="index !== row.stage_status_list.length - 1" class="step-line"
+                    :class="getClassName(item.status)"></div>
                 </div>
               </div>
               <div v-else>--</div>
             </div>
             <div v-else-if="columnItem.prop === 'runTime'">
               <div class="m-flex-center">
-                <el-icon size="14"><Calendar /></el-icon>
+                <el-icon size="14">
+                  <Calendar />
+                </el-icon>
                 <span class="ml-5">
                   <div v-if="row.start_time">
                     {{ dayjs(row.start_time).format('YYYY-MM-DD HH:mm:ss') }}
@@ -122,7 +81,9 @@
             </div>
             <div v-else-if="columnItem.prop === 'runDuration'">
               <div class="m-flex-center">
-                <el-icon size="14"><Clock /></el-icon>
+                <el-icon size="14">
+                  <Clock />
+                </el-icon>
                 <span class="ml-5">
                   <div v-if="row.start_time">
                     {{ convertSecondsToHMS(row.start_time, row.end_time) }}
@@ -131,32 +92,57 @@
                 </span>
               </div>
             </div>
+            <div v-else-if="columnItem.prop === 'buildParams'">
+              <div class="m-flex-center">
+                <a class="show-param" @click="showParams(row)">查看详情</a>
+              </div>
+            </div>
           </template>
         </el-table-column>
       </el-table>
       <div class="cl-pagination">
-        <el-pagination
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          :current-page="pagination.pageNum"
-          :page-sizes="pagination.pageSizes"
-          :page-size="pagination.pageSize"
-          :total="pagination.total"
-          background
-          layout="total, sizes , prev, pager, next , jumper"
-        >
+        <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
+          :current-page="pagination.pageNum" :page-sizes="pagination.pageSizes" :page-size="pagination.pageSize"
+          :total="pagination.total" background layout="total, sizes , prev, pager, next , jumper">
         </el-pagination>
       </div>
     </div>
   </div>
+  <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body width="1200">
+    <div>
+      <el-tabs v-model="activeParamName" type="card" class="pipeline-tab">
+        <el-tab-pane name="define" label="自定义参数"> </el-tab-pane>
+        <el-tab-pane name="system" label="系统预定参数"></el-tab-pane>
+        <el-tab-pane name="common" label="通用参数组"></el-tab-pane>
+      </el-tabs>
+      <el-table ref="paramTable" :data="paramData[activeParamName]" stripe style="width: 100%" :header-cell-style="{
+        background: '#eff3f8',
+        height: '48px',
+      }" :row-style="{
+        height: '48px',
+        borderColor: '#DFE1E6',
+      }" height="450px">
+        <template #empty>
+          <Empty />
+        </template>
+
+        <el-table-column label="名称" prop="name" show-overflow-tooltip />
+        <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
+        <el-table-column label="值" prop="value" show-overflow-tooltip />
+        <el-table-column label="描述" prop="description" show-overflow-tooltip />
+      </el-table>
+    </div>
+    <template #footer>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, toRefs } from 'vue';
+import { ref, onMounted, onUnmounted, watch, toRefs, reactive } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { Search, Calendar, Clock } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
-import { getPipelineRunListAxios } from '@/api/api.ts';
+import { getPipelineRunListAxios, getPipelineVars } from '@/api/api.ts';
 import { useAppStore } from '@/stores/app';
 import { getClassName, getStatusName, convertSecondsToHMS } from '@/utils/tools';
 import useRouterActive from '@/hooks/routerActive.js';
@@ -165,7 +151,7 @@ const active = useRouterActive();
 const app = useAppStore();
 const props = defineProps(['pipelineId']);
 const { pipelineId } = toRefs(props);
-const emit = defineEmits(['showPipelineRunDetail','changeList']);
+const emit = defineEmits(['showPipelineRunDetail', 'changeList']);
 
 // 默认最近一个月
 const searchDateValue = ref([
@@ -242,6 +228,11 @@ const tableColumns = ref([
     label: '执行时长',
     prop: 'runDuration',
     width: 80,
+  },
+  {
+    label: '参数',
+    prop: 'buildParams',
+    width: 60,
   },
 ]);
 const pagination = ref({
@@ -347,6 +338,41 @@ const getEventType = type => {
   return str;
 };
 
+const showDialog = ref(false)
+const activeParamName = ref('define')
+const paramData = reactive({
+  define: [],
+  system: [],
+  common: []
+})
+
+const showParams = async (row) => {
+  activeParamName.value = 'define'
+  await getPipelineVars(
+    {
+      params: {
+        pipelineId: row?.pipeline_id || '',
+        pipelineRunId: row?.pipeline_run_id || '',
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res
+    if (code === 200) {
+      paramData.common = data.common || []
+      paramData.define = data.define || []
+      paramData.system = data.system || []
+    } else {
+      ElMessage({ message: msg || '获取流水线参数信息失败', type: 'error' })
+    }
+  })
+  showDialog.value = true
+}
+
 const showPipelineDetail = data => {
   emit('showPipelineRunDetail', data);
 };
@@ -363,7 +389,7 @@ watch(
   },
 );
 
-onMounted(() => {});
+onMounted(() => { });
 
 defineExpose({
   searchTable,
@@ -381,13 +407,15 @@ defineExpose({
 }
 
 .icon-is-loading {
-  animation: rotateInfinite 2s linear infinite; /* 无限旋转 */
+  animation: rotateInfinite 2s linear infinite;
+  /* 无限旋转 */
 }
 
 @keyframes rotateInfinite {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -518,6 +546,11 @@ defineExpose({
       width: 5px;
       height: 1px;
     }
+
+    .show-param {
+      color: #526ecc;
+      cursor: pointer;
+    }
   }
 
   .cl-pagination {
@@ -525,6 +558,27 @@ defineExpose({
     margin-top: 30px;
     display: flex;
     justify-content: flex-end;
+  }
+}
+
+:deep(.pipeline-tab) {
+  .el-tabs__header {
+    border: none;
+    margin: 0;
+  }
+
+  .el-tabs__nav {
+    border: none;
+  }
+
+  .el-tabs__item {
+    border: none;
+  }
+
+  .is-active {
+    font-weight: 700;
+    background: #f6f6f8;
+    border-radius: 2px 2px 0 0;
   }
 }
 </style>
