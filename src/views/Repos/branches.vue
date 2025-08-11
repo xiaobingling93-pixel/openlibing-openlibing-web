@@ -154,15 +154,6 @@
                 </el-tooltip>
               </div> </el-form-item
           ></el-col>
-          <el-col :span="12"
-            ><el-form-item v-if="isCreateType" label="备注" prop="remark">
-              <el-input
-                v-model="createBranchForm.remark"
-                type="textarea"
-                :autosize="{ minRows: 1, maxRows: 4 }"
-                style="width: 240px"
-              /> </el-form-item
-          ></el-col>
         </el-row>
       </el-form>
       <div>
@@ -398,7 +389,6 @@ const createBranchForm = ref({
   branchReviewer: '',
   isCodecheck: '0',
   isProtect: '0',
-  remark: '',
   baseType: 'branch',
   branchNewDTOList: [],
 });
@@ -518,7 +508,6 @@ const confirmCreateBranch = () => {
         branchRef: createBranchForm.value.branchPoint,
         userId: createBranchForm.value.branchReviewer,
         isCodecheck: createBranchForm.value.isCodecheck,
-        remark: createBranchForm.value.remark,
         branchNewDTOList: branchNewDTOList.value,
         isProtect: createBranchForm.value.isProtect,
       };
