@@ -89,10 +89,10 @@
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column label="可合并自己的PR" prop="disallowSelfMerge">
+          <el-table-column label="禁止合并自己的PR" prop="disallowSelfMerge">
             <template #default="scope">
               <span>{{ scope.row.assumePr === '1' ?
-                (scope.row.disallowSelfMerge === 1 ? '否' : '是') :
+                (scope.row.disallowSelfMerge === 1 ? '是' : '否') :
                 '--' }}</span>
             </template>
           </el-table-column>
@@ -234,10 +234,10 @@
                 <el-icon class="ml-20"><question-filled /></el-icon>
               </el-tooltip>
             </el-form-item>
-            <el-form-item v-if="formData.assumePr === '1'" label="可合并自己的PR" prop="disallowSelfMerge">
+            <el-form-item v-if="formData.assumePr === '1'" label="禁止合并自己的PR" prop="disallowSelfMerge">
               <el-radio-group v-model="formData.disallowSelfMerge">
-                <el-radio :value="1">否</el-radio>
-                <el-radio :value="0">是</el-radio>
+                <el-radio :value="1">是</el-radio>
+                <el-radio :value="0">否</el-radio>
               </el-radio-group>
             </el-form-item>
             <el-form-item label="用途" prop="purpose">

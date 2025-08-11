@@ -93,7 +93,8 @@
           <span>{{ tag.label }}</span>
           <div class="tagImg" @click.stop.prevent="deleteTag(tag)"></div>
         </div>
-        <el-dropdown placement="bottom" @command="handleCommand">
+        <el-dropdown placement="bottom" @command="handleCommand"
+                     :hide-on-click="true" :hide-timeout="0">
           <div class="tag deleteAll">
             <img src="@/assets/images/home/deleteAll.png" alt="" />
           </div>
