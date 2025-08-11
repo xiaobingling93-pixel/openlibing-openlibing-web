@@ -94,7 +94,7 @@
           <div class="tagImg" @click.stop.prevent="deleteTag(tag)"></div>
         </div>
         <el-dropdown placement="bottom" @command="handleCommand"
-                     :hide-on-click="true" :hide-timeout="0">
+                     :hide-on-click="true" :hide-timeout="100">
           <div class="tag deleteAll">
             <img src="@/assets/images/home/deleteAll.png" alt="" />
           </div>
