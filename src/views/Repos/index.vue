@@ -89,10 +89,10 @@
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column label="可合并自己的PR" prop="mergeOwnPr">
+          <el-table-column label="可合并自己的PR" prop="disallowSelfMerge">
             <template #default="scope">
               <span>{{ scope.row.assumePr === '1' ?
-                (scope.row.mergeOwnPr === '1' ? '是' : '否') :
+                (scope.row.disallowSelfMerge === 1 ? '否' : '是') :
                 '--' }}</span>
             </template>
           </el-table-column>
@@ -234,10 +234,10 @@
                 <el-icon class="ml-20"><question-filled /></el-icon>
               </el-tooltip>
             </el-form-item>
-            <el-form-item v-if="formData.assumePr === '1'" label="可合并自己的PR" prop="mergeOwnPr">
-              <el-radio-group v-model="formData.mergeOwnPr">
-                <el-radio value="1">是</el-radio>
-                <el-radio value="0">否</el-radio>
+            <el-form-item v-if="formData.assumePr === '1'" label="可合并自己的PR" prop="disallowSelfMerge">
+              <el-radio-group v-model="formData.disallowSelfMerge">
+                <el-radio :value="1">否</el-radio>
+                <el-radio :value="0">是</el-radio>
               </el-radio-group>
             </el-form-item>
             <el-form-item label="用途" prop="purpose">
@@ -460,7 +460,7 @@ const formData = reactive({
   repoLanguage: [],
   syncUbmcUser: '0',
   assumePr: '0',
-  mergeOwnPr: '0',
+  disallowSelfMerge: 1,
 });
 const tableData = ref([]);
 const showDialog = ref(false);
@@ -494,6 +494,7 @@ const openDialog = (type: string, row: any) => {
   if (type == 'edit') {
     Object.assign(formData, row);
     formData.repoLanguage = formData.repoLanguage.split(',');
+    formData.disallowSelfMerge = formData?.disallowSelfMerge ? formData?.disallowSelfMerge : 0
   } else {
     Object.assign(formData, {
       repoName: '',
@@ -505,7 +506,7 @@ const openDialog = (type: string, row: any) => {
       repoLanguage: [],
       syncUbmcUser: '0',
       assumePr: '0',
-      mergeOwnPr: '0',
+      disallowSelfMerge: 1,
     });
   }
   showDialog.value = true;
