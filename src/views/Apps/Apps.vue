@@ -122,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowRight, More } from '@element-plus/icons-vue';
+import { ArrowRight } from '@element-plus/icons-vue';
 import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter, RouterView } from 'vue-router';
 import Project from '@/views/Project/versionSpace.vue';
@@ -467,6 +467,9 @@ const closeDialog = () => {
         }
         &:hover {
           background-color: #e9edfa;
+        }
+        &:focus-visible {
+          outline: none;
         }
       }
     }
