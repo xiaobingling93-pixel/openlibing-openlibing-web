@@ -63,12 +63,17 @@
             {{ row?.applUniportalName || row?.applyUserName }}
           </div>
           <div v-else-if="columnItem.prop === 'thirdPartyAccount'">
-            <div v-if="row.applGiteeLogin"><span>gitee账号:</span>{{ row.applGiteeLogin }}</div>
+            <div v-if="row.applGiteeLogin">
+              <span>gitee用户名:</span>{{ row.applGiteeLogin }} <span>昵称:</span
+              >{{ row.applGiteeName }}
+            </div>
             <div v-if="row.applGitcodeLogin">
-              <span>gitcode账号:</span>{{ row.applGitcodeLogin }}
+              <span>gitcode用户名:</span>{{ row.applGitcodeLogin }} <span>昵称:</span
+              >{{ row.applGitcodeName }}
             </div>
             <div v-if="row.applOpenubmcLogin">
-              <span>openubmc账号:</span>{{ row.applOpenubmcLogin }}
+              <span>openubmc用户名:</span>{{ row.applOpenubmcLogin }} <span>昵称:</span
+              >{{ row.applOpenubmcName }}
             </div>
           </div>
         </template>
@@ -139,7 +144,7 @@ const reviewTableColumn = ref([
   {
     label: '申请人第三方关联账号',
     prop: 'thirdPartyAccount',
-    width: '120px',
+    width: '240px',
   },
   {
     label: '申请日期',
