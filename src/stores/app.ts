@@ -199,6 +199,18 @@ export const useAppStore = defineStore('app', () => {
         pendingReviewCount.value = val;
     }
 
+    const permissionCount = ref(0);
+
+    function setPermissionCount(val:number){
+        permissionCount.value = val;
+    }
+
+    const repoCount = ref(0);
+
+    function setRepoCount(val:number){
+        repoCount.value = val;
+    }
+
     const pendingManagerFeedBackCount = ref(0);
 
     function setPendingManagerFeedBackCount(val:number){
@@ -231,6 +243,10 @@ export const useAppStore = defineStore('app', () => {
         pendingReviewCount,
         pendingManagerFeedBackCount,
         pendingHandlerFeedBackCount,
+        permissionCount,
+        repoCount,
+        setPermissionCount,
+        setRepoCount,
         setPendingReviewCount,
         setPendingManagerFeedBackCount,
         setPendingHandlerFeedBackCount,
