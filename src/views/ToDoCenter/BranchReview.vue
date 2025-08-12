@@ -250,7 +250,7 @@ const confirmReview = () => {
     if (valid) {
       repoBranchReviewAxios({
         data: {
-          id: isBatchedReview.value
+          ids: isBatchedReview.value
             ? selectedRows.value.map(item => item.id)
             : [currentReviewItem.value.id],
           reviewResult: reviewForm.value.result,
