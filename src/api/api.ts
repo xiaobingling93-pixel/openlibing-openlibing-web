@@ -325,4 +325,5 @@ export const getBulletinBoard: RequestFunc = (a, s) => apiClient.post(urls.GET_B
 export const addBulletinBoard: RequestFunc = (a, s) => apiClient.post(urls.ADD_BULLETIN_BOARD, a, s);
 export const updateBulletinBoard: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_BULLETIN_BOARD, a, s);
 export const deleteBulletinBoard: RequestFunc = (a, s) => apiClient.post(urls.DELETE_BULLETIN_BOARD, a, s);
-
+export const deleteBulletinBoards: RequestFunc = (a, s) => apiClient.post(urls.DELETE_BULLETIN_BOARDS, a, s);
+export const getBulletinBoardInformation: RequestFunc = (a, s) => apiClient.get(urls.GET_BULLETIN_BOARD_INFORMATION, a, s);

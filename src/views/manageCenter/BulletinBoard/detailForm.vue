@@ -56,22 +56,22 @@
       <el-form-item label="生效时间" prop="startTime">
         <el-date-picker
           v-model="formInfo.startTime"
-          type="date"
+          type="datetime"
           placeholder="请选择"
           style="width: 300px"
-          value-format="YYYY-MM-DD"
-          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          format="YYYY-MM-DD HH:mm:ss"
         >
         </el-date-picker>
       </el-form-item>
       <el-form-item label="失效时间" prop="expirationTime">
         <el-date-picker
           v-model="formInfo.expirationTime"
-          type="date"
+          type="datetime"
           placeholder="请选择"
           style="width: 300px"
-          value-format="YYYY-MM-DD"
-          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          format="YYYY-MM-DD HH:mm:ss"
         >
         </el-date-picker>
       </el-form-item>
@@ -97,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, toRefs, reactive } from 'vue';
+import { ref, toRefs, reactive, watch } from 'vue';
 import { useAppStore } from '@/stores/app';
 const props = defineProps([
   'currentBulletin',
@@ -113,7 +113,6 @@ import {
   updateBulletinBoard
 } from '@/api/api';
 const app = useAppStore();
-import repoSelect from './components/repoSelect.vue';
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 
@@ -232,7 +231,7 @@ const handleUpdate = (data) => {
       },
       data: {
         ...data,
-        templateId: currentBulletin.value,
+        id: currentBulletin.value.id,
       }
     },
   ).then(res => {
@@ -245,6 +244,17 @@ const handleUpdate = (data) => {
     }
   })
 };
+
+watch(
+  () => currentBulletin,
+  () => {
+    formInfo.value = { ...currentBulletin.value }
+  },
+  {
+    immediate: true,
+    deep: true
+  },
+);
 
 </script>
 

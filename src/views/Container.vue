@@ -4,6 +4,7 @@
  */
 import { ref, onMounted, onUnmounted, watch, reactive } from 'vue';
 import { RouterView } from 'vue-router';
+import Broadcast from '@/views/Layout/Broadcast.vue';
 import Banner from '@/views/Layout/Banner.vue';
 import AppContent from '@/views/Layout/AppContent.vue';
 import Feedback from '@/views/Feedback/Feedback.vue';
@@ -48,6 +49,7 @@ if (env === 'production') {
 </script>
 
 <template>
+  <Broadcast />
   <Banner />
   <AppContent>
     <RouterView />

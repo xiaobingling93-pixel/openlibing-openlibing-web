@@ -4,7 +4,7 @@
       <div class="txt">信息公告栏管理</div>
       <div class="queryList">
         <div class="btns">
-          <el-button @click="handleDelete('')">批量删除</el-button>
+          <el-button @click="handleBatchDelete">批量删除</el-button>
           <el-button type="primary" @click="openDialog(false)">新增</el-button>
         </div>
       </div>
@@ -48,7 +48,7 @@
         :page-sizes="[10, 20, 50, 100]"
         :page-size="pageSize"
         layout="total, sizes, prev, pager, next, jumper"
-        :total="total"
+        :total="totalNum"
       >
       </el-pagination>
     </div>
@@ -63,7 +63,7 @@
       <detailForm
         :currentBulletin="checkedRow"
         :isEdit="isEdit"
-        @refresh="search"
+        @refresh="refresh"
         @cancel="dialogVisible = false"
       />
     </el-dialog>
@@ -71,17 +71,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import Empty from '@/components/Empty.vue';
 import detailForm from './detailForm.vue';
 import {
   getBulletinBoard,
-  deleteBulletinBoard
+  deleteBulletinBoard,
+  deleteBulletinBoards
 } from '@/api/api';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const tableData = ref([]);
 const selectedRows = ref([]);
-const total = ref(0);
+const totalNum = ref(0);
 const currentPage = ref(1);
 const pageSize = ref(10);
 const dialogVisible = ref(false);
@@ -94,7 +96,23 @@ const search = () => {
 };
 
 const getTableData = () => {
-  //
+  getBulletinBoard(
+    {
+      data: {
+        pageNum: currentPage.value,
+        pageSize: pageSize.value
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      const { data, total } = res.data;
+      tableData.value = data || [];
+      totalNum.value = total || 0;
+    } else {
+      tableData.value = [];
+      totalNum.value = 0;
+    }
+  })
 };
 
 const handleSizeChange = (val) => {
@@ -116,14 +134,74 @@ const handleEdit = (val) => {
   openDialog(true);
 };
 
+const handleBatchDelete = () => {
+  if(!selectedRows.value.length) {
+    ElMessage.warning('请选择数据');
+    return;
+  }
+  ElMessageBox.confirm(
+    '是否确定删除？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  )
+    .then(() => {
+      deleteBulletinBoards(
+        {
+          data: selectedRows.value.map(item => item.id)
+        }
+      ).then(res => {
+        if(res.code === 200) {
+          ElMessage.success('已删除！');
+          search();
+        }
+      })
+    })
+
+}
+
 const handleDelete = (val) => {
-  //
+  ElMessageBox.confirm(
+    '是否确定删除？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  )
+    .then(() => {
+      deleteBulletinBoard(
+        {
+          params: {
+            id: val.id
+          }
+        }
+      ).then(res => {
+        if(res.code === 200) {
+          ElMessage.success('已删除！');
+          search();
+        }
+      })
+    })
 };
 
 const openDialog = (val) => {
   dialogVisible.value = true;
   isEdit.value = val;
 };
+
+const refresh = () => {
+  dialogVisible.value = false;
+  search();
+};
+
+onMounted(() => {
+  search();
+});
 
 </script>
 
