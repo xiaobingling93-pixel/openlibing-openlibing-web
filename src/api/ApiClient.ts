@@ -157,11 +157,11 @@ export default class ApiClient {
     }, 300);
   }
 
-  static logout() {
-    if (router.currentRoute.value.name !== 'login') {
-      localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath);
+  static async logout() {
+    if (router.currentRoute.value.name === 'login' || router.currentRoute.value.fullPath === '/') {
+      return;
     }
-
-    router.replace({ name: 'login' });
+    localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath);
+    await router.push({ name: 'login' });
   }
 }
