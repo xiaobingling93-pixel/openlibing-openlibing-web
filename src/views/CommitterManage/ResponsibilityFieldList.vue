@@ -47,7 +47,7 @@
       <el-table-column label="代码库类型" width="120" prop="platform" show-overflow-tooltip />
       <el-table-column v-if="departmentData?.platform === 'gitcode'" label="sig组地址" prop="sigUrl" show-overflow-tooltip />
       <el-table-column label="描述" min-width="80" prop="description" show-overflow-tooltip />
-      <el-table-column label="创建人" width="120" prop="create_by" show-overflow-tooltip />
+      <el-table-column label="创建人" width="120" prop="createBy" show-overflow-tooltip />
       <el-table-column label="操作" show-overflow-tooltip width="180">
         <template #default="scope">
           <template v-if="editPermission && validateOwner(scope.row)">
@@ -285,7 +285,7 @@ function operatorCommand(command) {
 }
 
 function validateOwner(row) {
-  return (row.create_by === app.user.userName) || departmentData.value.platform === 'gitee'
+  return (row.createBy === app.user.userName) || departmentData.value.platform === 'gitee'
 }
 
 

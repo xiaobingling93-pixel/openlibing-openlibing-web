@@ -23,7 +23,9 @@
           <el-select size="default" v-model="formData.fieldIdList" multiple
                      filterable placeholder="请选择sig组" no-data-text="暂无sig组数据"
                      collapse-tags collapse-tags-tooltip :max-collapse-tags="2">
-            <el-option v-for="item in fieldList" :key="item.field_id" :value="item.field_id" :label="item.field_name"/>
+            <el-option v-for="item in fieldList" :key="item.fieldId"
+                       :value="item.fieldId" :label="item.fieldName"
+                       :disabled="item.createBy !== app.user.userName"/>
           </el-select>
         </el-form-item>
         <el-form-item label="描述" prop="remark">
@@ -54,6 +56,7 @@ import {
   updateCommitter,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import { useAppStore } from "@/stores/app";
 
 const emits = defineEmits(['close']);
 const props = defineProps({
@@ -69,6 +72,7 @@ const props = defineProps({
   },
 })
 
+const app = useAppStore()
 const { visible, committerData } = toRefs(props)
 const dialogTitle = computed(() => {
   return committerData.value?.committerId ? '修改approver' : '新增approver'
@@ -101,7 +105,7 @@ const userForm = ref({
 })
 const form = ref()
 const selectField = computed(() => {
-  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.field_id))
+  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.fieldId))
 })
 const userPlatform = ref([])
 const selfAccount = ref(false)
@@ -145,7 +149,7 @@ async function savaChange() {
   const noPlatformField = validateFieldPlatForm()
   if (noPlatformField?.length > 0) {
     const platForm = noPlatformField[0].platform
-    const fieldNames = noPlatformField.map(item => item.field_name).slice(0,3).join(',')
+    const fieldNames = noPlatformField.map(item => item.fieldName).slice(0,3).join(',')
     ElMessage.warning(`approver无${platForm}平台账号，无法分配${fieldNames}等sig组`)
     return false
   }
@@ -202,7 +206,7 @@ function getIssueStatus() {
   }
   // 获取gitee sig组
   const oldFieldList = committerData.value?.fieldInfoList?.map(item => item.fieldId) || []
-  const selectFieldList = selectField.value?.map(item => item.field_id) || []
+  const selectFieldList = selectField.value?.map(item => item.fieldId) || []
   if (oldFieldList.length !== selectFieldList.length ) {
     return result
   }
@@ -219,7 +223,7 @@ async function saveAndIssued() {
     return false
   }
   const oldFieldList = committerData.value?.fieldInfoList?.map(item => item.fieldId) || []
-  const selectFieldList = selectField.value?.map(item => item.field_id) || []
+  const selectFieldList = selectField.value?.map(item => item.fieldId) || []
   const lastList = [...new Set([...oldFieldList, ...selectFieldList])]
   const api = props.departmentData.platform === 'gitee' ? scheduleGiteeFiled : scheduleGitcodeFiled
   api(

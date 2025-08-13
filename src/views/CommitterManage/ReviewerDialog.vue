@@ -42,9 +42,10 @@
           >
             <el-option
               v-for="item in fieldList"
-              :key="item.field_id"
-              :value="item.field_id"
-              :label="item.field_name"
+              :key="item.fieldId"
+              :value="item.fieldId"
+              :label="item.fieldName"
+              :disabled="item.createBy !== app.user.userName"
             />
           </el-select>
         </el-form-item>
@@ -78,6 +79,7 @@ import {
   updateReviewerAxios,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import { useAppStore } from "@/stores/app";
 
 const emits = defineEmits(['close']);
 const props = defineProps({
@@ -95,6 +97,7 @@ const props = defineProps({
 
 const { visible, reviewerData } = toRefs(props);
 
+const app = useAppStore()
 const dialogTitle = computed(() => {
   return reviewerData.value?.reviewerId ? `修改reviewer` : `新增reviewer`;
 });
@@ -127,7 +130,7 @@ const userForm = ref({
 });
 const form = ref();
 const selectField = computed(() => {
-  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.field_id));
+  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.fieldId));
 });
 const userPlatform = ref([]);
 const selfAccount = ref(false);
@@ -172,7 +175,7 @@ async function savaChange() {
   if (noPlatformField?.length > 0) {
     const platForm = noPlatformField[0].platform;
     const fieldNames = noPlatformField
-      .map(item => item.field_name)
+      .map(item => item.fieldName)
       .slice(0, 3)
       .join(',');
     ElMessage.warning(`reviewer无${platForm}平台账号，无法分配${fieldNames}等sig组`);
@@ -229,7 +232,7 @@ function getIssueStatus() {
   }
   // 获取reviewer关联的 sig组
   const oldFieldList = reviewerData.value?.fieldInfoList?.map(item => item.fieldId) || []
-  const selectFieldList = selectField.value?.map(item => item.field_id) || []
+  const selectFieldList = selectField.value?.map(item => item.fieldId) || []
   if (oldFieldList.length !== selectFieldList.length ) {
     return result
   }
@@ -246,7 +249,7 @@ async function saveAndIssued() {
     return false
   }
   const oldFieldList = reviewerData.value?.fieldInfoList?.map(item => item.fieldId) || []
-  const selectFieldList = selectField.value?.map(item => item.field_id) || []
+  const selectFieldList = selectField.value?.map(item => item.fieldId) || []
   const lastList = [...new Set([...oldFieldList, ...selectFieldList])]
   const api = props.departmentData.platform === 'gitee' ? scheduleGiteeFiled : scheduleGitcodeFiled
   api(
