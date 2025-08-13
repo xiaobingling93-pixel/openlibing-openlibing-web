@@ -125,11 +125,11 @@ import celebrate from '@/assets/img/notice/celebrate.png';
 
 const colorConfig = ref([
   { label: '常规', value: '0' },
-  { label: '普通', value: '1' },
-  { label: '警告', value: '2' },
-  { label: '错误', value: '3' },
-  { label: '成功', value: '4' },
-  { label: '庆祝', value: '5' },
+  // { label: '普通', value: '1' },
+  // { label: '警告', value: '2' },
+  // { label: '错误', value: '3' },
+  // { label: '成功', value: '4' },
+  // { label: '庆祝', value: '5' },
 ]);
 
 const iconConfig = ref([
@@ -248,7 +248,17 @@ const handleUpdate = (data) => {
 watch(
   () => currentBulletin,
   () => {
-    formInfo.value = { ...currentBulletin.value }
+    formInfo.value = isEdit.value ? {
+      ...currentBulletin.value
+    } : {
+      title: '',
+      isEnabled: '',
+      information: '',
+      startTime: '',
+      expirationTime: '',
+      color: '0',
+      icon: '0'
+    }
   },
   {
     immediate: true,
