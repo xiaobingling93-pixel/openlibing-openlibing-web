@@ -114,7 +114,8 @@ const permissionRoles = computed(() => {
     if (item.role === 'admin') {
       return item
     }
-    if (departmentData.value?.level === 'project' && item.projectId === departmentData.value.departmentId) {
+    if (departmentData.value?.level === 'project' &&
+        (item.projectId === departmentData.value.departmentId || item.productId === departmentData.value.productId)) {
       return item
     }
     if (departmentData.value?.level === 'product' && item.productId === departmentData.value.departmentId){
