@@ -472,6 +472,12 @@ async function queryAllData() {
   if(!giteeResult) {
     return
   }
+  
+  const uniportalResult = await app.checkUniportal()
+  if(!uniportalResult) {
+    return
+  }
+
   await getDetail()
   if (!detail.value.number) {
     return

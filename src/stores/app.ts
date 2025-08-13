@@ -170,6 +170,27 @@ export const useAppStore = defineStore('app', () => {
         return true
     }
 
+    async function checkUniportal() {
+      const { query } = router.currentRoute.value;
+        if(query.target && query.target === 'codeCooperate') {
+            if(user.value?.haveUniportal) {
+                return true;
+            }
+            ElMessageBox.close();
+            await ElMessageBox.alert('该功能需绑定uniportal平台账号，是否前往？', '通知', {
+                confirmButtonText: '确认',
+                callback: action => {
+                    if (action === 'confirm') {
+                        const href = window.location.href.replaceAll('&','-SPLIT-');
+                        window.location.href = `/gateway/platform/account/bind/uniportal?redirect=${href}`;
+                    }
+                }
+            });
+            return false
+        }
+        return true
+    }
+
     async function saveTagListStorage() {
         const appTags = {
             tagsList: tagList.value
@@ -230,5 +251,6 @@ export const useAppStore = defineStore('app', () => {
         replaceMenuTag,
         checkGiteeLogin,
         checkGitcodeLogin,
+        checkUniportal,
     };
 });
