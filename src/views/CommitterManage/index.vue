@@ -23,7 +23,7 @@
         <el-button v-if="canHandle('cmc:init') && !departmentData?.cmcId && initPermission()"
                    v-uem-record="{ operationModule: '初始化技术委员会' }"
                    type="primary" @click="editDepartment('init')">初始化技术委员会</el-button>
-        <el-button v-else-if="canHandle('cmc:edit') && departmentData?.cmcId && editPermission('editor')"
+        <el-button v-else-if="canHandle('cmc:edit') && departmentData?.cmcId && initPermission()"
                    v-uem-record="{ operationModule: '编辑技术委员会' }"
                    type="primary" @click="editDepartment('edit')">编辑技术委员会</el-button>
       </div>
@@ -47,21 +47,25 @@
     </div>
     <div class="list-content">
       <el-tabs v-model="activeName" type="card">
+        <el-tab-pane label="maintainer管理" name="maintainer">
+          <maintainer-list v-if="activeName === 'maintainer'" :department-data="departmentData"
+                           :edit-permission="initPermission()" ></maintainer-list>
+        </el-tab-pane>
         <el-tab-pane label="approver管理" name="committer">
           <committer-list v-if="activeName === 'committer'" :department-data="departmentData"
-                          :edit-permission="editPermission('committer')" />
+                          :edit-permission="editPermission()" />
         </el-tab-pane>
-        <el-tab-pane label="reviewer管理" name="reviewer" v-if="platform === 'gitee'">
+        <el-tab-pane label="reviewer管理" name="reviewer">
           <ReviewerList v-if="activeName === 'reviewer'" :department-data="departmentData"
-                          :edit-permission="editPermission('committer')" />
+                          :edit-permission="editPermission()" />
         </el-tab-pane>
         <el-tab-pane label="branchKeeper管理" name="branchKeeper" v-if="platform === 'gitee'">
           <BranchKeeperList v-if="activeName === 'branchKeeper'" :department-data="departmentData"
-                          :edit-permission="editPermission('committer')" />
+                          :edit-permission="editPermission()" />
         </el-tab-pane>
         <el-tab-pane label="sig组管理" name="responsibility">
           <responsibility-field-list v-if="activeName === 'responsibility'" :department-data="departmentData"
-                                     :edit-permission="editPermission('committer')"/>
+                                     :edit-permission="editPermission()"/>
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -79,6 +83,7 @@ import OrganizationDialog from '@/views/CommitterManage/OrganizationDialog.vue';
 import {getCmcByName, getCmcPermission, getDepartment, queryCmcYaml} from '@/api/api';
 import ResponsibilityFieldList from '@/views/CommitterManage/ResponsibilityFieldList.vue';
 import { ElMessage } from 'element-plus';
+import MaintainerList from "@/views/CommitterManage/MaintainerList.vue";
 
 const cmcName = ref('')
 const departmentKey = ref([])
@@ -109,8 +114,7 @@ const permissionRoles = computed(() => {
     if (item.role === 'admin') {
       return item
     }
-    if (departmentData.value?.level === 'project' &&
-      (item.projectId === departmentData.value.departmentId || item.productId === departmentData.value.productId)) {
+    if (departmentData.value?.level === 'project' && item.projectId === departmentData.value.departmentId) {
       return item
     }
     if (departmentData.value?.level === 'product' && item.productId === departmentData.value.departmentId){
@@ -130,18 +134,12 @@ function editDepartment(type) {
 
 function initPermission() {
   const permissionList = ['admin', 'product_manager']
-  if (departmentData.value?.level === 'project') {
-    permissionList.push('product_cmc')
-  }
   const hasInit = permissionRoles.value?.find(item => permissionList.includes(item.role))
   return !!hasInit
 }
 
-function editPermission(type) {
-  const permissionList = ['admin', 'product_manager', 'product_cmc']
-  if(type === 'committer') {
-    permissionList.push('project_cmc')
-  }
+function editPermission() {
+  const permissionList = ['admin', 'product_cmc', 'project_cmc']
   const hasEdit = permissionRoles.value?.find(item => permissionList.includes(item.role))
   return !!hasEdit
 }

@@ -28,7 +28,7 @@
         <el-tooltip :show-after="300" content="保存数据变动并同步至代码仓" trigger="hover">
           <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
         </el-tooltip>
-        <el-button @click="closeDialog(false)">关闭</el-button>
+        <el-button @click="closeDialog">关闭</el-button>
       </div>
     </template>
   </el-dialog>
@@ -65,6 +65,7 @@ const checkedList = ref([])
 const formInline = ref({
   selectedRole: 'approver'
 })
+let closeRefresh = false
 
 const roleOptions = computed(() => {
   if(departmentData.value?.platform === 'gitee') {
@@ -87,6 +88,10 @@ const roleOptions = computed(() => {
       {
         label:'approver',
         value:'approver'
+      },
+      {
+        label:'reviewer',
+        value:'reviewer'
       },
     ]
   }
@@ -173,7 +178,7 @@ async function confirm() {
     message: '关联成功',
     duration: 500
   })
-  closeDialog(true)
+  closeRefresh = true
 }
 
 async function saveChange() {
@@ -194,8 +199,8 @@ async function saveChange() {
   return res.code === 200;
 }
 
-function closeDialog(refresh) {
-  emits('close', refresh)
+function closeDialog() {
+  emits('close', closeRefresh)
 }
 
 async function saveAndIssued() {
@@ -204,7 +209,7 @@ async function saveAndIssued() {
     return
   }
   emits('issued', fieldRowData.value)
-  closeDialog(true)
+  closeRefresh = true
 }
 
 function handleChangeRole (val){

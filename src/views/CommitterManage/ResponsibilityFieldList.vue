@@ -1,8 +1,18 @@
 <template>
   <div class="field-list">
     <div class="tabs-button">
+      <el-dropdown v-if="departmentData.platform === 'gitcode'" placement="bottom-end" @command="operatorCommand">
+        <el-button style="width: 80px">{{ queryParam.ownerField === '1' ? '全部' : '我创建的' }}</el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="1">全部</el-dropdown-item>
+            <el-dropdown-item command="0">我创建的</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
       <el-button v-if="departmentData?.cmcId && editPermission"
                  v-uem-record="{ operationModule: '新增sig组' }"
+                 class="ml-auto"
                  type="primary" @click="initField">新增sig组</el-button>
     </div>
     <el-table ref="fieldList" :data="fieldsList"
@@ -24,7 +34,7 @@
           {{ getCommittersLabel(scope.row.committers) }}
         </template>
       </el-table-column>
-      <el-table-column v-if="departmentData?.platform === 'gitee'" label="关联reviewer" min-width="200" show-overflow-tooltip>
+      <el-table-column label="关联reviewer" min-width="200" show-overflow-tooltip>
         <template #default="scope">
           {{ getCommittersLabel(scope.row.reviewers) }}
         </template>
@@ -34,40 +44,43 @@
           {{ getCommittersLabel(scope.row.branchKeepers) }}
         </template>
       </el-table-column>
-      <el-table-column label="代码库类型" min-width="80" prop="platform" show-overflow-tooltip />
+      <el-table-column label="代码库类型" width="120" prop="platform" show-overflow-tooltip />
       <el-table-column v-if="departmentData?.platform === 'gitcode'" label="sig组地址" prop="sigUrl" show-overflow-tooltip />
-      <el-table-column label="描述" min-width="120" prop="description" show-overflow-tooltip />
-      <el-table-column label="操作" min-width="120" show-overflow-tooltip width="180">
-        <template v-if="editPermission" #default="scope">
-          <el-tooltip :hide-after="0" effect="dark" content="编辑sig组" placement="top">
-            <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑sig组' }"
-                       :icon="Edit" link @click="editField(scope.row)" />
-          </el-tooltip>
-          <el-tooltip :hide-after="0" effect="dark" content="关联角色" placement="top">
-            <el-button link v-uem-record="{ operationModule: '关联角色' }" @click="associateCommitter(scope.row)">
-              <img src="@/assets/images/home/userManagement.png" style="width: 14px"  alt=""/>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip :hide-after="0" effect="dark" content="" placement="top">
-            <template #content>
+      <el-table-column label="描述" min-width="80" prop="description" show-overflow-tooltip />
+      <el-table-column label="创建人" width="120" prop="create_by" show-overflow-tooltip />
+      <el-table-column label="操作" show-overflow-tooltip width="180">
+        <template #default="scope">
+          <template v-if="editPermission && validateOwner(scope.row)">
+            <el-tooltip :hide-after="0" effect="dark" content="编辑sig组" placement="top">
+              <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑sig组' }"
+                         :icon="Edit" link @click="editField(scope.row)" />
+            </el-tooltip>
+            <el-tooltip :hide-after="0" effect="dark" content="关联角色" placement="top">
+              <el-button link v-uem-record="{ operationModule: '关联角色' }" @click="associateCommitter(scope.row)">
+                <img src="@/assets/images/home/userManagement.png" style="width: 14px"  alt=""/>
+              </el-button>
+            </el-tooltip>
+            <el-tooltip :hide-after="0" effect="dark" content="" placement="top">
+              <template #content>
               <span v-if="departmentData?.platform === 'gitee'">
                 同步角色信息至代码仓
               </span>
-              <span v-else>
-                同步仓库、approver信息至sig文件
+                <span v-else>
+                同步sig组关联信息至sig文件
               </span>
-            </template>
-            <el-button link v-uem-record="{ operationModule: '同步角色' }"
-                       :icon="DocumentCopy" @click="issuedCommitter(scope.row)" />
-          </el-tooltip>
-          <el-tooltip :hide-after="0" effect="dark" content="同步记录" placement="top">
-            <el-button link v-uem-record="{ operationModule: '同步记录' }"
-                       :icon="Document" @click="showIssuedHistory(scope.row)" />
-          </el-tooltip>
-          <el-tooltip :hide-after="0" effect="dark" content="删除sig组" placement="top">
-            <el-button v-uem-record="{ operationModule: '删除sig组' }" style="padding: 2px; margin-left: 10px;"
-                       @click="deleteCurrentField(scope.row)" :icon="Delete" link />
-          </el-tooltip>
+              </template>
+              <el-button link v-uem-record="{ operationModule: '同步角色' }"
+                         :icon="DocumentCopy" @click="issuedCommitter(scope.row)" />
+            </el-tooltip>
+            <el-tooltip :hide-after="0" effect="dark" content="同步记录" placement="top">
+              <el-button link v-uem-record="{ operationModule: '同步记录' }"
+                         :icon="Document" @click="showIssuedHistory(scope.row)" />
+            </el-tooltip>
+            <el-tooltip :hide-after="0" effect="dark" content="删除sig组" placement="top">
+              <el-button v-uem-record="{ operationModule: '删除sig组' }" style="padding: 2px; margin-left: 10px;"
+                         @click="deleteCurrentField(scope.row)" :icon="Delete" link />
+            </el-tooltip>
+          </template>
         </template>
       </el-table-column>
     </el-table>
@@ -96,7 +109,7 @@
 
 <script setup>
 
-import { reactive, ref, toRefs, watch } from 'vue';
+import {reactive, ref, toRefs, watch} from 'vue';
 import Empty from '@/components/Empty.vue';
 import { Delete, Document, DocumentCopy, Edit } from '@element-plus/icons-vue';
 import { deleteField, queryField, scheduleGitcodeFiled, scheduleGiteeFiled } from '@/api/api';
@@ -104,7 +117,9 @@ import FieldDialog from '@/views/CommitterManage/FieldDialog.vue';
 import FieldCommitterDialog from '@/views/CommitterManage/FieldCommitterDialog.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import IssuedHistoryDialog from '@/views/CommitterManage/issuedHistoryDialog.vue';
+import {useAppStore} from "@/stores/app";
 
+const app = useAppStore();
 const props = defineProps({
   departmentData: {
     type: Object
@@ -125,6 +140,10 @@ const pageInfo = reactive({
 const fieldDialogData = ref()
 
 const fieldCommitterDialog = ref(false)
+
+const queryParam = ref({
+  ownerField: props.editPermission ? '0' : '1'
+})
 
 watch(departmentData, (newValue) => {
   if(newValue?.cmcId) {
@@ -198,7 +217,8 @@ function queryFieldList() {
         cmcId: departmentData.value?.cmcId,
         pageSize: pageInfo.pageSize,
         pageNum: pageInfo.pageNum,
-        platform: departmentData.value?.platform
+        platform: departmentData.value?.platform,
+        ownerField: departmentData.value?.platform === 'gitcode' ? queryParam.value.ownerField : '1'
       }
     }
   ).then(res => {
@@ -259,13 +279,28 @@ function closeFieldCommitterDialog(refresh) {
   fieldCommitterDialog.value = false
 }
 
+function operatorCommand(command) {
+  queryParam.value.ownerField = command
+  queryFieldList()
+}
+
+function validateOwner(row) {
+  return (row.create_by === app.user.userName) || departmentData.value.platform === 'gitee'
+}
+
+
 </script>
 
 <style scoped lang="less">
 .field-list {
   margin-top: 10px;
+  .ml-auto {
+    margin-left: auto;
+  }
   .tabs-button {
-    text-align: right;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 10px;
   }
   .pagination {

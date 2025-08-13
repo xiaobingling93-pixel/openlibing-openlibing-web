@@ -19,13 +19,6 @@
         <el-form-item label="工作语言" prop="language">
           <el-input v-model="formData.language" placeholder="请输入工作语言"></el-input>
         </el-form-item>
-        <el-form-item label="角色" prop="role">
-          <el-select v-model="formData.role" placeholder="请选择角色">
-            <el-option v-if="departmentData.level === 'project'" value="项目CMC主任" label="maintainer"></el-option>
-            <el-option v-else value="产品CMC主任" label="maintainer"></el-option>
-            <el-option value="普通committer" label="approver"></el-option>
-          </el-select>
-        </el-form-item>
         <el-form-item label="sig组" prop="fieldIdList">
           <el-select size="default" v-model="formData.fieldIdList" multiple
                      filterable placeholder="请选择sig组" no-data-text="暂无sig组数据"
@@ -99,7 +92,6 @@ const rules = ref( {
   name: [{ required: true, message: '请输入approver真实姓名', trigger: 'blur' }],
   userPlatform: [{ required: true, message: '需绑定三方平台才可新增为approver', trigger: 'blur' }],
   language: [{ required: true, message: '请输入approver工作语言', trigger: 'change' }],
-  role: [{ required: true, message: '请选择approver角色', trigger: 'change' }]
 });
 const fieldList = ref([])
 const userForm = ref({
@@ -206,12 +198,6 @@ function getIssueStatus() {
   if (selfAccount.value) {
     result.status = false
     result.message = '新增approver为当前登录用户，保存后权限变动，需重新登录后去sig组列表下发approver'
-    return result
-  }
-  if (committerData.value && committerData.value.role !== formData.value.role
-    && committerData.value.committerId) {
-    result.status = false
-    result.message = 'approver权限变更，需前往sig组列表下发approver'
     return result
   }
   // 获取gitee sig组

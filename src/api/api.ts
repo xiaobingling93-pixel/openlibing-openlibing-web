@@ -321,4 +321,7 @@ export const scheduleGitcodeFiled: RequestFunc = (a, s) => apiClient.post(urls.S
 export const queryScheduleGiteeHistory: RequestFunc = (a, s) => apiClient.post(urls.QUERY_SCHEDULE_GITEE_HISTORY, a, s);
 export const setRepoWebhook: RequestFunc = (a, s) => apiClient.get(urls.SET_REPO_WEBHOOK, a, s);
 export const queryCmcYaml: RequestFunc = (a, s) => apiClient.post(urls.GET_CMC_YAML, a, s);
+export const addMaintainer: RequestFunc = (a, s) => apiClient.post(urls.ADD_MAINTAINER, a, s);
+export const queryMaintainer: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MAINTAINER, a, s);
+export const deleteMaintainer: RequestFunc = (a, s) => apiClient.post(urls.DELETE_MAINTAINER, a, s);
 
