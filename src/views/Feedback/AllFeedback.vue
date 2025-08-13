@@ -47,7 +47,7 @@
     <div class="issue-table">
       <el-table :data="issueList" border style="width: 100%"
                 :header-cell-style="{ background: '#eff3f8', height: '48px' }"
-                :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
+                :row-style="{ height: '48px', borderColor: '#DFE1E6' }" stripe>
         <template #empty>
           <Empty />
         </template>
