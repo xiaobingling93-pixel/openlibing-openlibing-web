@@ -22,7 +22,7 @@
           >
             <div class="item">
               <img :src="iconConfig[item.icon]" alt="">
-              <span class="txt" v-html="xssFilter(item.information + item.information)"></span>
+              <span class="txt" v-html="xssFilter(item.information)"></span>
               <el-tooltip
                 v-if="isShowMoreButton(item.information)"
                 placement="bottom"
