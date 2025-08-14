@@ -157,9 +157,11 @@ const timer = ref(null);
 const getCount = () => {
   getReviewCountAxios().then(res => {
     if (res.code == 200) {
-      app.setPendingReviewCount(res?.data.pendingReviewCount || 0);
-      app.setPendingHandlerFeedBackCount(res?.data.handlerFeedBackCount || 0);
-      app.setPendingManagerFeedBackCount(res?.data.managerFeedBackCount || 0);
+      app.setPendingReviewCount(res?.data?.pendingReviewCount || 0);
+      app.setPermissionCount(res?.data?.permissionCount || 0);
+      app.setRepoCount(res?.data?.repoCount || 0);
+      app.setPendingHandlerFeedBackCount(res?.data?.handlerFeedBackCount || 0);
+      app.setPendingManagerFeedBackCount(res?.data?.managerFeedBackCount || 0);
     }
   });
 };
