@@ -765,6 +765,7 @@ async function updateCrossRegionInfo(type) {
         br_name: detail.value.base.ref,
         req_type: type,
         title: detail.value.title,
+        description: detail.value.body
       },
       params: {
         platform: 'gitee'
