@@ -262,7 +262,10 @@ const vDrag = (el) => {
   let dragBox = el;
 
   // 记录每次鼠标按下的初始信息
-  let startX, startY, startTime, hasMoved = false;
+  let startX;
+  let startY;
+  let startTime;
+  let hasMoved = false;
 
   dragBox.onmousedown = (e) => {
     // 防止选中文本
@@ -338,14 +341,7 @@ onMounted(async () => {
       }));
     }
   });
-  // await checkUser();
-  // getCount();
-  // startTimer();
-  // getActive();
 });
-onBeforeUnmount(() => {
-  // clearInterval(timer.value);
-})
 
 const checkUser = async () => {
   await checkManager().then(res => {
