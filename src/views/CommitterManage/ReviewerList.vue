@@ -163,7 +163,10 @@ function editReviewer(reviewer) {
 }
 
 function deleteReviewerNotice(reviewer) {
-  ElMessageBox.alert(`确定删除reviewer:${reviewer.userName}`, '通知', {
+  const userPlatFormNotice = reviewer.userPlatform.length > 1 ?
+      `reviewer ${reviewer.userName}具备多平台权限，删除该成员会影响其余平台的数据，请谨慎删除。` :
+      `确定删除reviewer ${reviewer.userName}。`
+  ElMessageBox.alert(`${userPlatFormNotice}`, '通知', {
     cancelButtonText: '取消',
     confirmButtonText: '确认',
     callback: action => {

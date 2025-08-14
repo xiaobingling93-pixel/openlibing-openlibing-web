@@ -24,11 +24,6 @@
       <el-table-column label="任命人" prop="operator" show-overflow-tooltip />
       <el-table-column label="任命时间" prop="operation_time" show-overflow-tooltip />
       <el-table-column label="工作语言" prop="language" show-overflow-tooltip />
-      <el-table-column label="角色" prop="role" show-overflow-tooltip >
-        <template #default="scope">
-          {{ scope.row?.role?.includes('主任') ? 'maintainer' : 'approver'}}
-        </template>
-      </el-table-column>
       <el-table-column label="sig组" show-overflow-tooltip>
         <template #default="scope">
           {{ scope.row?.fieldInfoList?.map(field => field.fieldName).join('，') }}
@@ -145,7 +140,10 @@ function editCommitter(committer) {
 
 function deleteCommitterNotice(committer) {
   const role = committer?.role?.includes('committer') ? 'approver' : 'maintainer'
-  ElMessageBox.alert(`确定删除${role}  ${committer.userName}`, '通知', {
+  const userPlatFormNotice = committer.userPlatform.length > 1 ?
+      `${role} ${committer.userName}具备多平台权限，删除该成员会影响其余平台的数据，请谨慎删除。` :
+      `确定删除${role} ${committer.userName}。`
+  ElMessageBox.alert(`${userPlatFormNotice}`, '通知', {
     cancelButtonText: '取消',
     confirmButtonText: '确认',
     callback: action => {

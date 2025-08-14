@@ -42,9 +42,9 @@
           >
             <el-option
               v-for="item in fieldList"
-              :key="item.field_id"
-              :value="item.field_id"
-              :label="item.field_name"
+              :key="item.fieldId"
+              :value="item.fieldId"
+              :label="item.fieldName"
             />
           </el-select>
         </el-form-item>
@@ -127,7 +127,7 @@ const userForm = ref({
 });
 const form = ref();
 const selectField = computed(() => {
-  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.field_id));
+  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.fieldId));
 });
 const userPlatform = ref([]);
 const selfAccount = ref(false);
@@ -174,7 +174,7 @@ async function savaChange() {
   if (noPlatformField?.length > 0) {
     const platForm = noPlatformField[0].platform;
     const fieldNames = noPlatformField
-      .map(item => item.field_name)
+      .map(item => item.fieldName)
       .slice(0, 3)
       .join(',');
     ElMessage.warning(`branchKeeper无${platForm}平台账号，无法分配${fieldNames}等sig组`);
@@ -251,7 +251,7 @@ function getIssueStatus() {
       ?.filter(item => item.platform === 'gitee')
       ?.map(item => item.fieldId) || [];
   const selectGiteeFieldList =
-    selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.field_id) || [];
+    selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.fieldId) || [];
   if (oldFieldList.length !== selectGiteeFieldList.length) {
     return result;
   }
@@ -274,7 +274,7 @@ async function saveAndIssued() {
       ?.filter(item => item.platform === 'gitee')
       ?.map(item => item.fieldId) || [];
   const selectGiteeFieldList =
-    selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.field_id) || [];
+    selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.fieldId) || [];
   const lastList = [...new Set([...oldFieldList, ...selectGiteeFieldList])];
   scheduleGiteeFiled({
     data: {

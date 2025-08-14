@@ -340,3 +340,6 @@ export const SCHEDULE_GITEE_FILED = FRAME_WORK + '/field/schedule-gitee-owner';
 export const SCHEDULE_GITCODE_FILED = FRAME_WORK + '/field/schedule-gitcode-committer';
 export const QUERY_SCHEDULE_GITEE_HISTORY = FRAME_WORK + '/field/query-schedule-gitee';
 export const GET_CMC_YAML = FRAME_WORK + '/field/get-gitcode-yaml';
+export const ADD_MAINTAINER = FRAME_WORK + '/committer/add-maintainer';
+export const QUERY_MAINTAINER = FRAME_WORK + '/committer/query-maintainer';
+export const DELETE_MAINTAINER = FRAME_WORK + '/committer/delete-maintainer';
