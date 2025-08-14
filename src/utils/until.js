@@ -213,7 +213,7 @@ export function validateSafeUrl(url) {
   return result;
 }
 
-const whiteList = {
+export const whiteList = {
   ...xss.getDefaultWhiteList(),
   a: ['target', 'href', 'title', 'rel', 'class'],
   p: ['class'],

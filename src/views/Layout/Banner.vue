@@ -1,92 +1,95 @@
 <template>
-  <div class="banner">
-    <div class="l ow-flex-center">
-      <img class="logo" src="@/assets/img/login/logo.png" alt="logo" />
-      <div class="column-line"></div>
-      <!-- <div :class="{ active: routeName === 'home'}" class="menu-hover" @click="go('home')">
-                <img src="@/assets/images/home/workbench.png" alt="">
-                <span class="txt">工作台</span>
-            </div> -->
-      <div
-        v-uem-record="{ operationModule: '数字化作业' }"
-        :class="{ active: isActive('apps') }"
-        class="menu-hover"
-        @click="go('apps')"
-      >
-        <img src="@/assets/images/home/digitization.png" alt="" />
-        <span class="txt">数字化作业</span>
-      </div>
-      <div
-        :class="{ active: isActive('digitalOperation') }"
-        v-uem-record="{ operationModule: '数字化运营' }"
-        class="menu-hover"
-        @click="go('digitalOperation')"
-      >
-        <img src="@/assets/images/home/digitization.png" alt="" />
-        <span class="txt">数字化运营</span>
-      </div>
-    </div>
-    <div class="r ow-flex-center">
-      <!-- <el-input
-              v-model="searchValue"
-              placeholder="搜索"
-              :prefix-icon="Search"
-              class="search"
-          />
-          <div class="icon-img">
-            <img src="@/assets/images/home/message.png" alt="">
-          </div> -->
-      <el-badge :value="totalCount" :show-zero="false" :max="9" :offset="[-20, -1]">
+  <div class="banner-container">
+    <Broadcast />
+    <div class="banner">
+      <div class="l ow-flex-center">
+        <img class="logo" src="@/assets/img/login/logo.png" alt="logo" />
+        <div class="column-line"></div>
+        <!-- <div :class="{ active: routeName === 'home'}" class="menu-hover" @click="go('home')">
+                  <img src="@/assets/images/home/workbench.png" alt="">
+                  <span class="txt">工作台</span>
+              </div> -->
         <div
-          class="icon-img m-icon-wrap"
-          title="通知"
-          @click="go('toDoCenter')"
-          v-uem-record="{ operationModule: '通知' }"
+          v-uem-record="{ operationModule: '数字化作业' }"
+          :class="{ active: isActive('apps') }"
+          class="menu-hover"
+          @click="go('apps')"
         >
-          <el-icon size="17" class="m-icon"><Bell /></el-icon>
+          <img src="@/assets/images/home/digitization.png" alt="" />
+          <span class="txt">数字化作业</span>
         </div>
-      </el-badge>
-      <div
-        class="icon-img"
-        v-uem-record="{ operationModule: '帮助中心' }"
-        title="帮助中心"
-        @click="goToHelpCenter"
-      >
-        <img src="@/assets/images/home/helpCenter.png" alt="" />
+        <div
+          :class="{ active: isActive('digitalOperation') }"
+          v-uem-record="{ operationModule: '数字化运营' }"
+          class="menu-hover"
+          @click="go('digitalOperation')"
+        >
+          <img src="@/assets/images/home/digitization.png" alt="" />
+          <span class="txt">数字化运营</span>
+        </div>
       </div>
-      <div class="user-name ow-flex-center">
-        <span>{{ app.user.userName || '' }}</span>
-      </div>
-      <el-popover placement="bottom" trigger="hover" popper-class="popper-avatar">
-        <template #reference>
-          <div class="user-avatar">
-            <el-avatar :size="24" :src="userIcon" />
+      <div class="r ow-flex-center">
+        <!-- <el-input
+                v-model="searchValue"
+                placeholder="搜索"
+                :prefix-icon="Search"
+                class="search"
+            />
+            <div class="icon-img">
+              <img src="@/assets/images/home/message.png" alt="">
+            </div> -->
+        <el-badge :value="totalCount" :show-zero="false" :max="9" :offset="[-20, -1]">
+          <div
+            class="icon-img m-icon-wrap"
+            title="通知"
+            @click="go('toDoCenter')"
+            v-uem-record="{ operationModule: '通知' }"
+          >
+            <el-icon size="17" class="m-icon"><Bell /></el-icon>
           </div>
-        </template>
-        <div class="content">
-          <div class="top">
-            <div class="avatar">
-              <img :src="userIcon" alt="" />
+        </el-badge>
+        <div
+          class="icon-img"
+          v-uem-record="{ operationModule: '帮助中心' }"
+          title="帮助中心"
+          @click="goToHelpCenter"
+        >
+          <img src="@/assets/images/home/helpCenter.png" alt="" />
+        </div>
+        <div class="user-name ow-flex-center">
+          <span>{{ app.user.userName || '' }}</span>
+        </div>
+        <el-popover placement="bottom" trigger="hover" popper-class="popper-avatar">
+          <template #reference>
+            <div class="user-avatar">
+              <el-avatar :size="24" :src="userIcon" />
             </div>
-            <div class="txt">{{ app.user.userName || '' }}</div>
-          </div>
-          <div class="tab-list">
-            <template v-for="item in managementConfigList">
-              <div
-                v-if="!item.auth || canHandle(item.auth)"
-                :key="item.name"
-                class="tab"
-                v-uem-record="{ operationModule: item.label }"
-                @click="go(item.name)"
-              >
-                <img :src="item.imgSrc" alt="" />
-                <div class="tab-label">{{ item.label }}</div>
+          </template>
+          <div class="content">
+            <div class="top">
+              <div class="avatar">
+                <img :src="userIcon" alt="" />
               </div>
-            </template>
+              <div class="txt">{{ app.user.userName || '' }}</div>
+            </div>
+            <div class="tab-list">
+              <template v-for="item in managementConfigList">
+                <div
+                  v-if="!item.auth || canHandle(item.auth)"
+                  :key="item.name"
+                  class="tab"
+                  v-uem-record="{ operationModule: item.label }"
+                  @click="go(item.name)"
+                >
+                  <img :src="item.imgSrc" alt="" />
+                  <div class="tab-label">{{ item.label }}</div>
+                </div>
+              </template>
+            </div>
+            <div class="bottom" @click="goOut">退出登录</div>
           </div>
-          <div class="bottom" @click="goOut">退出登录</div>
-        </div>
-      </el-popover>
+        </el-popover>
+      </div>
     </div>
   </div>
 </template>
@@ -100,6 +103,7 @@ import managerCenter from '@/assets/images/home/managerCenter.png';
 import personalCenter from '@/assets/images/home/personalCenter.png';
 import userIcon from '@/assets/images/home/userIcon.png';
 import { saveMenuLastMemory } from '@/utils/tools';
+import Broadcast from '@/views/Layout/Broadcast.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -183,13 +187,16 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+.banner-container{
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
 .banner {
   padding: 0 20px;
   width: 100%;
   height: 40px;
-  position: fixed;
-  top: 0;
-  left: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
