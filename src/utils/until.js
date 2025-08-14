@@ -16,6 +16,7 @@ import {
   CODEHUB,
   HWAWEICLOUD,
   MINDIE_ALL_MR_SMOKE,
+  BROADCAST_URL,
 } from '@/assets/js/config.json';
 import * as imageConversion from 'image-conversion';
 
@@ -33,6 +34,7 @@ const whiteLinks = [
   CODEHUB,
   HWAWEICLOUD,
   MINDIE_ALL_MR_SMOKE,
+  BROADCAST_URL,
 ];
 
 function sortDataHelper(data, current, length, property, value) {
