@@ -165,6 +165,8 @@ import Empty from '@/components/Empty.vue';
 import { getFeedBackById, getFeedBackForHandler,updateFeedBackProgress, getUserRootMenu } from '@/api/api';
 import { handleContent } from '@/utils/until'
 import { ElMessage } from 'element-plus'
+import { useAppStore } from '@/stores/app';
+const app = useAppStore();
 const serviceList = ref([])
 const feedbackTypeList = ref([{ name: "新需求", value: "新需求" }, { name: "问题修复", value: "问题修复" }, { name: "优化建议", value: "优化建议" }])
 const dialogVisible = ref(false)

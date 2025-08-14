@@ -16,6 +16,27 @@
           @change="searchTable"
         />
       </div>
+      <div class="status-select">
+        <span class="label">状态：</span>
+        <el-select
+          class="status-select-wrap"
+          v-model="searchStatusValue"
+          clearable
+          multiple
+          collapse-tags
+          max-collapse-tags="2"
+          collapse-tags-tooltip
+          placeholder="请选择流水线状态"
+          @change="searchTable"
+        >
+          <el-option
+            v-for="item in statusList"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          ></el-option>
+        </el-select>
+      </div>
     </div>
     <div class="m-table">
       <el-table
@@ -111,7 +132,9 @@
             </div>
             <div v-else-if="columnItem.prop === 'runTime'">
               <div class="m-flex-center">
-                <el-icon size="14"><Calendar /></el-icon>
+                <el-icon size="14">
+                  <Calendar />
+                </el-icon>
                 <span class="ml-5">
                   <div v-if="row.start_time">
                     {{ dayjs(row.start_time).format('YYYY-MM-DD HH:mm:ss') }}
@@ -122,13 +145,20 @@
             </div>
             <div v-else-if="columnItem.prop === 'runDuration'">
               <div class="m-flex-center">
-                <el-icon size="14"><Clock /></el-icon>
+                <el-icon size="14">
+                  <Clock />
+                </el-icon>
                 <span class="ml-5">
                   <div v-if="row.start_time">
                     {{ convertSecondsToHMS(row.start_time, row.end_time) }}
                   </div>
                   <div v-else>--</div>
                 </span>
+              </div>
+            </div>
+            <div v-else-if="columnItem.prop === 'buildParams'">
+              <div class="m-flex-center">
+                <a class="show-param" @click="showParams(row)">查看详情</a>
               </div>
             </div>
           </template>
@@ -149,23 +179,59 @@
       </div>
     </div>
   </div>
+  <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body width="1200">
+    <div>
+      <el-tabs v-model="activeParamName" type="card" class="pipeline-tab">
+        <el-tab-pane name="define" label="自定义参数"> </el-tab-pane>
+        <el-tab-pane name="system" label="系统预定参数"></el-tab-pane>
+        <el-tab-pane name="common" label="通用参数组"></el-tab-pane>
+      </el-tabs>
+      <el-table
+        ref="paramTable"
+        :data="paramData[activeParamName]"
+        stripe
+        style="width: 100%"
+        :header-cell-style="{
+          background: '#eff3f8',
+          height: '48px',
+        }"
+        :row-style="{
+          height: '48px',
+          borderColor: '#DFE1E6',
+        }"
+        height="450px"
+      >
+        <template #empty>
+          <Empty />
+        </template>
+
+        <el-table-column label="名称" prop="name" show-overflow-tooltip />
+        <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
+        <el-table-column label="值" prop="value" show-overflow-tooltip />
+        <el-table-column label="描述" prop="description" show-overflow-tooltip />
+      </el-table>
+    </div>
+    <template #footer> </template>
+  </el-dialog>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, toRefs } from 'vue';
+import { ref, onMounted, onUnmounted, watch, toRefs, reactive } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { Search, Calendar, Clock } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
-import { getPipelineRunListAxios } from '@/api/api.ts';
+import { getPipelineRunListAxios, getPipelineVars } from '@/api/api.ts';
 import { useAppStore } from '@/stores/app';
 import { getClassName, getStatusName, convertSecondsToHMS } from '@/utils/tools';
 import useRouterActive from '@/hooks/routerActive.js';
+import { useRoute, useRouter } from 'vue-router';
 
+const route = useRoute();
 const active = useRouterActive();
 const app = useAppStore();
 const props = defineProps(['pipelineId']);
 const { pipelineId } = toRefs(props);
-const emit = defineEmits(['showPipelineRunDetail','changeList']);
+const emit = defineEmits(['showPipelineRunDetail', 'changeList']);
 
 // 默认最近一个月
 const searchDateValue = ref([
@@ -200,6 +266,38 @@ const shortcuts = [
       start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
       return [start, end];
     },
+  },
+];
+
+const searchStatusValue = ref([]);
+const statusList = [
+  {
+    label: '已完成',
+    value: 'COMPLETED',
+  },
+  {
+    label: '进行中',
+    value: 'RUNNING',
+  },
+  {
+    label: '失败',
+    value: 'FAILED',
+  },
+  {
+    label: '已停止',
+    value: 'CANCELED',
+  },
+  {
+    label: '暂停',
+    value: 'PAUSED',
+  },
+  {
+    label: '挂起',
+    value: 'SUSPEND',
+  },
+  {
+    label: '忽略',
+    value: 'IGNORED',
   },
 ];
 
@@ -243,6 +341,11 @@ const tableColumns = ref([
     prop: 'runDuration',
     width: 80,
   },
+  {
+    label: '参数',
+    prop: 'buildParams',
+    width: 60,
+  },
 ]);
 const pagination = ref({
   pageNum: 1,
@@ -282,6 +385,7 @@ const getPipelineRunHistory = () => {
         endTime: searchDateValue.value ? dayjs(addDate(searchDateValue.value[1])).valueOf() : '',
         sortKey: sortField.value,
         sortDir: sortType.value,
+        status: searchStatusValue.value,
       },
     },
     {
@@ -347,6 +451,41 @@ const getEventType = type => {
   return str;
 };
 
+const showDialog = ref(false);
+const activeParamName = ref('define');
+const paramData = reactive({
+  define: [],
+  system: [],
+  common: [],
+});
+
+const showParams = async row => {
+  activeParamName.value = 'define';
+  await getPipelineVars(
+    {
+      params: {
+        pipelineId: row?.pipeline_id || '',
+        pipelineRunId: row?.pipeline_run_id || '',
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      paramData.common = data.common || [];
+      paramData.define = data.define || [];
+      paramData.system = data.system || [];
+    } else {
+      ElMessage({ message: msg || '获取流水线参数信息失败', type: 'error' });
+    }
+  });
+  showDialog.value = true;
+};
+
 const showPipelineDetail = data => {
   emit('showPipelineRunDetail', data);
 };
@@ -355,7 +494,10 @@ watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
-      getPipelineRunHistory();
+      if (route.query?.status) {
+        searchStatusValue.value = [route.query?.status];
+      }
+      searchTable();
     }
   },
   {
@@ -381,13 +523,15 @@ defineExpose({
 }
 
 .icon-is-loading {
-  animation: rotateInfinite 2s linear infinite; /* 无限旋转 */
+  animation: rotateInfinite 2s linear infinite;
+  /* 无限旋转 */
 }
 
 @keyframes rotateInfinite {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -407,6 +551,22 @@ defineExpose({
     .m-date-picker {
       width: 350px;
       margin-left: 20px;
+    }
+
+    .status-select {
+      display: flex;
+      align-items: center;
+      margin-left: 20px;
+
+      .label {
+        margin-right: 10px;
+        width: auto;
+        min-width: 50px;
+      }
+
+      .status-select-wrap {
+        width: 250px;
+      }
     }
   }
 
@@ -518,6 +678,11 @@ defineExpose({
       width: 5px;
       height: 1px;
     }
+
+    .show-param {
+      color: #526ecc;
+      cursor: pointer;
+    }
   }
 
   .cl-pagination {
@@ -525,6 +690,27 @@ defineExpose({
     margin-top: 30px;
     display: flex;
     justify-content: flex-end;
+  }
+}
+
+:deep(.pipeline-tab) {
+  .el-tabs__header {
+    border: none;
+    margin: 0;
+  }
+
+  .el-tabs__nav {
+    border: none;
+  }
+
+  .el-tabs__item {
+    border: none;
+  }
+
+  .is-active {
+    font-weight: 700;
+    background: #f6f6f8;
+    border-radius: 2px 2px 0 0;
   }
 }
 </style>

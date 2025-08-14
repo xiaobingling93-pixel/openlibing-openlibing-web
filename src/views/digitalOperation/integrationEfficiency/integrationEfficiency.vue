@@ -31,7 +31,7 @@
           height: '48px',
           borderColor: '#DFE1E6',
         }"
-        max-height="calc(100vh - 200px)"
+        max-height="calc(100vh - 220px)"
       >
         <template #empty>
           <Empty />
@@ -56,6 +56,22 @@
             >
               {{ row[columnItem.prop] ? `${(row[columnItem.prop] * 100).toFixed(2)}%` : '-' }}
             </div>
+            <div v-else-if="columnItem.prop === 'pipelineName'">
+              <el-button
+                type="text"
+                @click="jumpToPipeline(row)"
+                v-uem-record="{ operationModule: '跳转流水线详情' }"
+                >{{ row.pipelineName }}</el-button
+              >
+            </div>
+            <div v-else-if="columnItem.prop === 'failedCount'">
+              <el-button
+                type="text"
+                @click="jumpToPipeline(row, 'failedCount')"
+                v-uem-record="{ operationModule: '跳转流水线详情' }"
+                >{{ row.failedCount }}</el-button
+              >
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -68,7 +84,7 @@
           :page-size="pagination.pageSize"
           :total="pagination.total"
           background
-          layout="total , prev, pager, next , jumper"
+          layout="total , sizes, prev, pager, next , jumper"
         >
         </el-pagination>
       </div>
@@ -84,7 +100,9 @@ import dayjs from 'dayjs';
 import { getPipelineRunSummaryAxios } from '@/api/api.ts';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
 const active = useRouterActive();
 const app = useAppStore();
 const searchDateValue = ref([dayjs().format('YYYY-MM-DD'), dayjs().format('YYYY-MM-DD')]);
@@ -251,6 +269,19 @@ const sortChange = data => {
   }
 
   getPipelineRunSummary();
+};
+
+const jumpToPipeline = (row, propName) => {
+  let queryParam = {
+    pipelineId: row.pipelineId,
+  };
+  if (propName === 'failedCount') {
+    queryParam.status = 'FAILED';
+  }
+  router.push({
+    name: 'pipelineDetail',
+    query: queryParam,
+  });
 };
 
 watch(

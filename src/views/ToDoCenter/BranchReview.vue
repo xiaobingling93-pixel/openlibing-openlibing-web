@@ -4,6 +4,14 @@
       <el-form-item label="申请人" style="width: 500px">
         <ContactInformation :userForm="formInline" @getFormInfor="handleSearch" />
       </el-form-item>
+      <el-button
+        type="primary"
+        @click="reviewApplication(false)"
+        :disabled="selectedRows.length === 0"
+        v-uem-record="{ operationModule: '批量审批分支' }"
+      >
+        批量审批
+      </el-button>
     </el-form>
     <el-table
       ref="reviewTableRef"
@@ -18,14 +26,15 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 350px)"
+      max-height="calc(100vh - 500px)"
       show-overflow-tooltip
       v-loading="tableLoading"
+      @selection-change="handleSelectionChange"
     >
       <template #empty>
         <Empty />
       </template>
-
+      <el-table-column type="selection" width="55" />
       <el-table-column
         v-for="columnItem in reviewTableColumn"
         :column-key="columnItem.prop"
@@ -197,9 +206,16 @@ const getReviewTableData = () => {
 
 const currentReviewItem = ref({});
 const showReviewDialog = ref(false);
+const isBatchedReview = ref(false); // 是否批量审批
 
 const reviewApplication = row => {
-  currentReviewItem.value = row;
+  if (row) {
+    currentReviewItem.value = row;
+    isBatchedReview.value = false;
+  } else {
+    currentReviewItem.value = {};
+    isBatchedReview.value = true;
+  }
   showReviewDialog.value = true;
   reviewFormRef.value?.resetFields();
 };
@@ -213,6 +229,12 @@ const reviewForm = ref({
 const formRules = ref({
   comment: [{ required: true, message: '请填写审批意见', trigger: 'blur' }],
 });
+
+const selectedRows = ref([]);
+
+const handleSelectionChange = val => {
+  selectedRows.value = val;
+};
 
 const cancelReview = () => {
   showReviewDialog.value = false;
@@ -228,7 +250,9 @@ const confirmReview = () => {
     if (valid) {
       repoBranchReviewAxios({
         data: {
-          id: currentReviewItem.value.id,
+          ids: isBatchedReview.value
+            ? selectedRows.value.map(item => item.id)
+            : [currentReviewItem.value.id],
           reviewResult: reviewForm.value.result,
           reviewComments: reviewForm.value.comment,
         },
@@ -254,6 +278,12 @@ onBeforeMount(() => {
 </script>
 
 <style lang="less" scoped>
+.form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .cl-pagination {
   display: flex;
   justify-content: flex-end;

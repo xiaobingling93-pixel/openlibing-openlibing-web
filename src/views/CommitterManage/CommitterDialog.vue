@@ -19,18 +19,20 @@
         <el-form-item label="工作语言" prop="language">
           <el-input v-model="formData.language" placeholder="请输入工作语言"></el-input>
         </el-form-item>
-        <el-form-item label="角色" prop="role">
-          <el-select v-model="formData.role" placeholder="请选择角色">
-            <el-option v-if="departmentData.level === 'project'" value="项目CMC主任" label="maintainer"></el-option>
-            <el-option v-else value="产品CMC主任" label="maintainer"></el-option>
-            <el-option value="普通committer" label="approver"></el-option>
-          </el-select>
-        </el-form-item>
         <el-form-item label="sig组" prop="fieldIdList">
           <el-select size="default" v-model="formData.fieldIdList" multiple
                      filterable placeholder="请选择sig组" no-data-text="暂无sig组数据"
                      collapse-tags collapse-tags-tooltip :max-collapse-tags="2">
-            <el-option v-for="item in fieldList" :key="item.field_id" :value="item.field_id" :label="item.field_name"/>
+            <el-option
+                v-for="item in fieldList"
+                :key="item.fieldId"
+                :value="item.fieldId"
+                :label="item.fieldName"
+                :disabled="item.createBy !== app.user.userId && departmentData.platform === 'gitcode'"
+            >
+              <span>{{ item.fieldName }}</span>
+              <span v-if="item.createBy !== app.user.userId && departmentData.platform === 'gitcode'">(无权限维护)</span>
+            </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="描述" prop="remark">
@@ -61,6 +63,7 @@ import {
   updateCommitter,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import { useAppStore } from "@/stores/app";
 
 const emits = defineEmits(['close']);
 const props = defineProps({
@@ -76,6 +79,7 @@ const props = defineProps({
   },
 })
 
+const app = useAppStore()
 const { visible, committerData } = toRefs(props)
 const dialogTitle = computed(() => {
   return committerData.value?.committerId ? '修改approver' : '新增approver'
@@ -99,7 +103,6 @@ const rules = ref( {
   name: [{ required: true, message: '请输入approver真实姓名', trigger: 'blur' }],
   userPlatform: [{ required: true, message: '需绑定三方平台才可新增为approver', trigger: 'blur' }],
   language: [{ required: true, message: '请输入approver工作语言', trigger: 'change' }],
-  role: [{ required: true, message: '请选择approver角色', trigger: 'change' }]
 });
 const fieldList = ref([])
 const userForm = ref({
@@ -109,7 +112,7 @@ const userForm = ref({
 })
 const form = ref()
 const selectField = computed(() => {
-  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.field_id))
+  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.fieldId))
 })
 const userPlatform = ref([])
 const selfAccount = ref(false)
@@ -153,7 +156,7 @@ async function savaChange() {
   const noPlatformField = validateFieldPlatForm()
   if (noPlatformField?.length > 0) {
     const platForm = noPlatformField[0].platform
-    const fieldNames = noPlatformField.map(item => item.field_name).slice(0,3).join(',')
+    const fieldNames = noPlatformField.map(item => item.fieldName).slice(0,3).join(',')
     ElMessage.warning(`approver无${platForm}平台账号，无法分配${fieldNames}等sig组`)
     return false
   }
@@ -208,15 +211,9 @@ function getIssueStatus() {
     result.message = '新增approver为当前登录用户，保存后权限变动，需重新登录后去sig组列表下发approver'
     return result
   }
-  if (committerData.value && committerData.value.role !== formData.value.role
-    && committerData.value.committerId) {
-    result.status = false
-    result.message = 'approver权限变更，需前往sig组列表下发approver'
-    return result
-  }
   // 获取gitee sig组
   const oldFieldList = committerData.value?.fieldInfoList?.map(item => item.fieldId) || []
-  const selectFieldList = selectField.value?.map(item => item.field_id) || []
+  const selectFieldList = selectField.value?.map(item => item.fieldId) || []
   if (oldFieldList.length !== selectFieldList.length ) {
     return result
   }
@@ -233,7 +230,7 @@ async function saveAndIssued() {
     return false
   }
   const oldFieldList = committerData.value?.fieldInfoList?.map(item => item.fieldId) || []
-  const selectFieldList = selectField.value?.map(item => item.field_id) || []
+  const selectFieldList = selectField.value?.map(item => item.fieldId) || []
   const lastList = [...new Set([...oldFieldList, ...selectFieldList])]
   const api = props.departmentData.platform === 'gitee' ? scheduleGiteeFiled : scheduleGitcodeFiled
   api(

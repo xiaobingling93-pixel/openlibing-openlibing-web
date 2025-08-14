@@ -42,10 +42,14 @@
           >
             <el-option
               v-for="item in fieldList"
-              :key="item.field_id"
-              :value="item.field_id"
-              :label="item.field_name"
-            />
+              :key="item.fieldId"
+              :value="item.fieldId"
+              :label="item.fieldName"
+              :disabled="item.createBy !== app.user.userId && departmentData.platform === 'gitcode'"
+            >
+              <span>{{ item.fieldName }}</span>
+              <span v-if="item.createBy !== app.user.userId && departmentData.platform === 'gitcode'">(无权限维护)</span>
+            </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="描述" prop="remark">
@@ -73,11 +77,12 @@ import ContactInformation from '@/components/ContactInformation.vue';
 import {
   addReviewerAxios,
   queryCommitterInfo,
-  queryFieldCommitter,
+  queryFieldCommitter, scheduleGitcodeFiled,
   scheduleGiteeFiled,
   updateReviewerAxios,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import { useAppStore } from "@/stores/app";
 
 const emits = defineEmits(['close']);
 const props = defineProps({
@@ -95,6 +100,7 @@ const props = defineProps({
 
 const { visible, reviewerData } = toRefs(props);
 
+const app = useAppStore()
 const dialogTitle = computed(() => {
   return reviewerData.value?.reviewerId ? `修改reviewer` : `新增reviewer`;
 });
@@ -127,7 +133,7 @@ const userForm = ref({
 });
 const form = ref();
 const selectField = computed(() => {
-  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.field_id));
+  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.fieldId));
 });
 const userPlatform = ref([]);
 const selfAccount = ref(false);
@@ -172,7 +178,7 @@ async function savaChange() {
   if (noPlatformField?.length > 0) {
     const platForm = noPlatformField[0].platform;
     const fieldNames = noPlatformField
-      .map(item => item.field_name)
+      .map(item => item.fieldName)
       .slice(0, 3)
       .join(',');
     ElMessage.warning(`reviewer无${platForm}平台账号，无法分配${fieldNames}等sig组`);
@@ -222,64 +228,46 @@ function getIssueStatus() {
     status: true,
     message: '保存数据变动并同步至代码仓',
   };
-  if (!userPlatform.value.includes('gitee')) {
-    result.status = false;
-    result.message = '目前下发仅支持gitee仓库';
-    return result;
-  }
   if (selfAccount.value) {
     result.status = false;
     result.message = `新增reviewer为当前登录用户，保存后权限变动，需重新登录后去sig组列表下发reviewer`;
     return result;
   }
-  if (
-    reviewerData.value &&
-    reviewerData.value.role !== formData.value.role &&
-    reviewerData.value.reviewerId
-  ) {
-    result.status = false;
-    result.message = `reviewer权限变更，需前往sig组列表下发reviewer`;
-    return result;
-  }
-  // 获取gitee sig组
-  const oldFieldList =
-    reviewerData.value?.fieldInfoList
-      ?.filter(item => item.platform === 'gitee')
-      ?.map(item => item.fieldId) || [];
-  const selectGiteeFieldList =
-    selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.field_id) || [];
-  if (oldFieldList.length !== selectGiteeFieldList.length) {
-    return result;
+  // 获取reviewer关联的 sig组
+  const oldFieldList = reviewerData.value?.fieldInfoList?.map(item => item.fieldId) || []
+  const selectFieldList = selectField.value?.map(item => item.fieldId) || []
+  if (oldFieldList.length !== selectFieldList.length ) {
+    return result
   }
   return {
-    status: !oldFieldList.every(item => selectGiteeFieldList.includes(item)),
-    message: oldFieldList.every(item => selectGiteeFieldList.includes(item))
-      ? `reviewer关联的gitee sig组无变动`
-      : '保存数据变动并同步至代码仓',
-  };
+    status: !oldFieldList.every(item => selectFieldList.includes(item)),
+    message: oldFieldList.every(item => selectFieldList.includes(item)) ? 'reviewer关联的sig组无变动' : '保存数据变动并同步至代码仓'
+  }
 }
 
 async function saveAndIssued() {
-  await form.value.validate();
-  const result = await savaChange();
+  await form.value.validate()
+  const result = await savaChange()
   if (!result) {
-    return false;
+    return false
   }
-  const oldFieldList =
-    reviewerData.value?.fieldInfoList
-      ?.filter(item => item.platform === 'gitee')
-      ?.map(item => item.fieldId) || [];
-  const selectGiteeFieldList =
-    selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.field_id) || [];
-  const lastList = [...new Set([...oldFieldList, ...selectGiteeFieldList])];
-  scheduleGiteeFiled({
-    data: {
-      cmcId: props.departmentData.cmcId,
-      fieldIdList: lastList,
-    },
-  });
-  ElMessage.success(`触发下发成功，稍后可在sig组信息内查看下发结果`);
-  closeDialog(true);
+  const oldFieldList = reviewerData.value?.fieldInfoList?.map(item => item.fieldId) || []
+  const selectFieldList = selectField.value?.map(item => item.fieldId) || []
+  const lastList = [...new Set([...oldFieldList, ...selectFieldList])]
+  const api = props.departmentData.platform === 'gitee' ? scheduleGiteeFiled : scheduleGitcodeFiled
+  api(
+      {
+        data: {
+          cmcId: props.departmentData.cmcId,
+          fieldIdList: lastList
+        }
+      },
+      {
+        disabledLoading: true
+      }
+  )
+  ElMessage.success(`触发下发成功，稍后可在sig组信息内查看下发结果`)
+  closeDialog(true)
 }
 
 onMounted(async () => {
