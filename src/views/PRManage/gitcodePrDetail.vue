@@ -478,6 +478,7 @@ async function queryAllData() {
   if(!gitcodeResult) {
     return
   }
+
   await getDetail()
   if (!detail.value.number) {
     return
@@ -720,7 +721,12 @@ async function getDetail() {
   })
 }
 
-function queryCrossRegionInfo() {
+async function queryCrossRegionInfo() {
+  const uniportalResult = await app.checkUniportal()
+  if(!uniportalResult) {
+    return
+  }
+
   if (!app?.user?.haveUniportal) {
     return
   }
@@ -762,7 +768,8 @@ async function updateCrossRegionInfo(type) {
         pr_id: detail.value.number,
         br_name: detail.value.base.ref,
         req_type: type,
-        title: detail.value.title
+        title: detail.value.title,
+        description: detail.value.body
       },
       params: {
         platform: 'gitcode'
