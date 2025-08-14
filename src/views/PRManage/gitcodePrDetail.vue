@@ -762,7 +762,8 @@ async function updateCrossRegionInfo(type) {
         pr_id: detail.value.number,
         br_name: detail.value.base.ref,
         req_type: type,
-        title: detail.value.title
+        title: detail.value.title,
+        description: detail.value.body
       },
       params: {
         platform: 'gitcode'
