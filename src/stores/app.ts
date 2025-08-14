@@ -177,7 +177,7 @@ export const useAppStore = defineStore('app', () => {
                 return true;
             }
             ElMessageBox.close();
-            await ElMessageBox.alert('该功能需绑定uniportal平台账号，确认是否跳转绑定？', '通知', {
+            await ElMessageBox.alert('PR代码协同功能需绑定uniportal平台账号，确认是否跳转绑定？', '通知', {
                 confirmButtonText: '确认',
                 callback: action => {
                     if (action === 'confirm') {

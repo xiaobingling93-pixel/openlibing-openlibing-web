@@ -474,11 +474,6 @@ async function queryAllData() {
     return
   }
 
-  const uniportalResult = await app.checkUniportal()
-  if(!uniportalResult) {
-    return
-  }
-
   await getDetail()
   if (!detail.value.number) {
     return
@@ -721,7 +716,12 @@ async function getDetail() {
   })
 }
 
-function queryCrossRegionInfo() {
+async function queryCrossRegionInfo() {
+  const uniportalResult = await app.checkUniportal()
+  if(!uniportalResult) {
+    return
+  }
+
   if (!app?.user?.haveUniportal) {
     return
   }
