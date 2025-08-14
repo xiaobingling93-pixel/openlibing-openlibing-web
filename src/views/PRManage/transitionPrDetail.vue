@@ -76,7 +76,8 @@ function redirectPr(data) {
   const query = {
     owner: queryParam.value.owner,
     repo: data.repoName,
-    number: queryParam.value.number
+    number: queryParam.value.number,
+    target: queryParam.value.target,
   }
   router.push({ path: name, query: { ...query } })
 
