@@ -117,6 +117,7 @@ onMounted(() => {
 <style scoped lang="less">
 .all-evaluation-container {
   padding: 20px;
+  background: #fff;
 
   .top {
     margin-bottom: 20px;
