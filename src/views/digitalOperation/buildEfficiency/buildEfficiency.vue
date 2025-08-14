@@ -819,7 +819,7 @@ async function queryAllData() {
 function checkUniport() {
   if (!app.user.haveUniportal) {
     ElMessageBox.close();
-    ElMessageBox.alert('该功能需绑定uniport账号，确认是否跳转绑定？', '通知', {
+    ElMessageBox.alert('该功能需绑定uniport账号才有权访问，确认是否跳转绑定？', '通知', {
       confirmButtonText: '确认',
       callback: action => {
         if (action === 'confirm') {
