@@ -45,10 +45,10 @@
               :key="item.fieldId"
               :value="item.fieldId"
               :label="item.fieldName"
-              :disabled="item.createBy !== app.user.userId"
+              :disabled="item.createBy !== app.user.userId && departmentData.platform === 'gitcode'"
             >
               <span>{{ item.fieldName }}</span>
-              <span v-if="item.createBy !== app.user.userId">(无权限维护)</span>
+              <span v-if="item.createBy !== app.user.userId && departmentData.platform === 'gitcode'">(无权限维护)</span>
             </el-option>
           </el-select>
         </el-form-item>
