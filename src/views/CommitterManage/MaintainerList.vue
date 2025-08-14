@@ -11,8 +11,9 @@
       <template #empty>
         <Empty />
       </template>
-      <el-table-column prop="userName" label="用户名"> </el-table-column>
-      <el-table-column prop="userEmail" label="邮箱"> </el-table-column>
+      <el-table-column prop="userName" label="用户名"/>
+      <el-table-column prop="name" label="姓名"/>
+      <el-table-column prop="userEmail" label="邮箱"/>
       <el-table-column prop="operator" label="任命人" />
       <el-table-column prop="operationTime" label="任命时间" />
       <el-table-column label="操作" width="80" v-if="editPermission">
@@ -69,7 +70,7 @@ import Empty from "@/components/Empty.vue";
 import {reactive, ref, toRefs, watch} from "vue";
 import ContactInformation from "@/components/ContactInformation.vue";
 import {addMaintainer, deleteMaintainer, queryCommitterInfo, queryMaintainer} from "@/api/api";
-import {ElMessage} from "element-plus";
+import {ElMessage, ElMessageBox} from "element-plus";
 import {Delete} from "@element-plus/icons-vue";
 
 const props = defineProps({
@@ -194,6 +195,18 @@ async function getUsersAll() {
 }
 
 function deleteMaintainers(row) {
+  ElMessageBox.alert(`确定删除Maintainer ${row.userName}`, '通知', {
+    cancelButtonText: '取消',
+    confirmButtonText: '确认',
+    callback: action => {
+      if (action === 'confirm') {
+        doDelete(row)
+      }
+    }
+  });
+}
+
+function doDelete(row) {
   deleteMaintainer(
       {
         params: {

@@ -23,9 +23,16 @@
           <el-select size="default" v-model="formData.fieldIdList" multiple
                      filterable placeholder="请选择sig组" no-data-text="暂无sig组数据"
                      collapse-tags collapse-tags-tooltip :max-collapse-tags="2">
-            <el-option v-for="item in fieldList" :key="item.fieldId"
-                       :value="item.fieldId" :label="item.fieldName"
-                       :disabled="item.createBy !== app.user.userName"/>
+            <el-option
+                v-for="item in fieldList"
+                :key="item.fieldId"
+                :value="item.fieldId"
+                :label="item.fieldName"
+                :disabled="item.createBy !== app.user.userId"
+            >
+              <span>{{ item.fieldName }}</span>
+              <span v-if="item.createBy !== app.user.userId">(无权限维护)</span>
+            </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="描述" prop="remark">

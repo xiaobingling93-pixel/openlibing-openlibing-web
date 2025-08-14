@@ -45,8 +45,11 @@
               :key="item.fieldId"
               :value="item.fieldId"
               :label="item.fieldName"
-              :disabled="item.createBy !== app.user.userName"
-            />
+              :disabled="item.createBy !== app.user.userId"
+            >
+              <span>{{ item.fieldName }}</span>
+              <span v-if="item.createBy !== app.user.userId">(无权限维护)</span>
+            </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="描述" prop="remark">
