@@ -156,6 +156,12 @@ async function bindEmail() {
 function goBack() {
   app.needEmail = false;
 }
+
+// 登录页不显示12345插件
+const element = document.getElementById('ihelpTool');
+if (element) {
+  element.style.display = 'none';
+}
 </script>
 
 <template>
