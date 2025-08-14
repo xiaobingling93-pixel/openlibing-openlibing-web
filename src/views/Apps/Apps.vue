@@ -335,6 +335,7 @@ const closeDialog = () => {
 <style lang="scss" scoped>
 .apps {
   display: flex;
+  height: 100%;
 
   .left-part {
     width: 200px;
@@ -449,8 +450,7 @@ const closeDialog = () => {
     .right-content {
       padding-left: 2px;
       background-color: transparent;
-      height: calc(100vh - 112px);
-      overflow: auto;
+      height: calc(100% - 37px);
     }
   }
 }

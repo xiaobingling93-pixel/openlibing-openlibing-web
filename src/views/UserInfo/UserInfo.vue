@@ -48,7 +48,7 @@ function menuSelect(e) {
 <style lang="scss" scoped>
 .user-info {
     display: flex;
-    height: calc(100vh - 75px);
+    height: 100%;
 
     .l {
         width: 200px;

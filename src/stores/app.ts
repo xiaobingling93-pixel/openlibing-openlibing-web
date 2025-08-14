@@ -29,6 +29,9 @@ export const useAppStore = defineStore('app', () => {
     const initApp = ref(false);
     const projectInfo = ref({});
     const tagList = ref([]);
+    const showBroadcast = ref(
+      sessionStorage.getItem('showBroadcast') || 'true'
+    );
 
     async function initTagList() {
         const res = await getUserMenuTags()
@@ -199,6 +202,10 @@ export const useAppStore = defineStore('app', () => {
         pendingReviewCount.value = val;
     }
 
+    function setShowBroadcast(val: string){
+        showBroadcast.value = val;
+    }
+
     watch(() => projectInfo, info => {
         if (info.value.projectName) initAppToken();
     }, { deep: true });
@@ -217,6 +224,7 @@ export const useAppStore = defineStore('app', () => {
         tagList,
         showCookiePolicyDrawer,
         pendingReviewCount,
+        showBroadcast,
         setPendingReviewCount,
         setShowCookiePolicy,
         setAddProjectStatus,
@@ -230,5 +238,6 @@ export const useAppStore = defineStore('app', () => {
         replaceMenuTag,
         checkGiteeLogin,
         checkGitcodeLogin,
+        setShowBroadcast,
     };
 });

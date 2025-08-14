@@ -22,7 +22,18 @@
           >
             <div class="item">
               <img :src="iconConfig[item.icon]" alt="">
-              <span class="txt" v-html="xssFilter(item.information)"></span>
+              <span class="txt" v-html="xssFilter(item.information + item.information)"></span>
+              <el-tooltip
+                v-if="isShowMoreButton(item.information)"
+                placement="bottom"
+                popper-class="broadcastTooltip"
+              >
+                <template #content>
+                  <img :src="iconConfig[item.icon]" alt="">
+                  <span class="txt" v-html="xssFilter(item.information)"></span>
+                </template>
+                  <span class="btn">查看全部</span>
+              </el-tooltip>
             </div>
           </el-carousel-item>
         </div>
@@ -65,12 +76,9 @@ import warn from '@/assets/img/notice/warn.png';
 import fail from '@/assets/img/notice/fail.png';
 import success from '@/assets/img/notice/success.png';
 import celebrate from '@/assets/img/notice/celebrate.png';
-import { nextTick } from 'process';
 
 const carousel = ref(null);
 
-const router = useRouter();
-const route = useRoute();
 const app = useAppStore();
 const show = ref(false);
 const broadcastMain = ref();
@@ -104,7 +112,23 @@ const getMessages = () => {
   getBulletinBoardInformation().then(res => {
     if(res.code === 200) {
       messages.value = res.data.data || [];
-      show.value = messages.value.length ? true : false;
+      const str = messages.value.map(item => item.information).join(';');
+      if(res.data.data && res.data.data.length) {
+        const showBroadcast = sessionStorage.getItem('showBroadcast');
+        const broadcastInformation = sessionStorage.getItem('broadcastInformation');
+        if(!showBroadcast || showBroadcast === 'true' || str !== broadcastInformation) {
+          show.value = true;
+          app.setShowBroadcast('true');
+          sessionStorage.setItem(
+            'showBroadcast', 'true',
+          );
+        }
+      } else {
+        close();
+      }
+      sessionStorage.setItem(
+        'broadcastInformation', str,
+      )
     }
   })
 };
@@ -119,17 +143,24 @@ const handleChange = (index) => {
 
 const close = () => {
   show.value = false;
+  app.setShowBroadcast('false');
   sessionStorage.setItem(
-    'showBroadcast', 'false'
+    'showBroadcast', 'false',
   );
+};
+
+const maxLength = ref(90);
+
+const isShowMoreButton = (html) => {
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = html;
+  const content = tempDiv.textContent || tempDiv.innerText;
+  return content && content.length >= maxLength.value;
 };
 
 onMounted(() => {
   initSpecSkip(broadcastMain.value);
-  const showBroadcast = sessionStorage.getItem('showBroadcast');
-  if(!showBroadcast || showBroadcast === 'true') {
-    getMessages();
-  }
+  getMessages();
 });
 
 </script>
@@ -166,9 +197,13 @@ onMounted(() => {
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
-    max-width: 100%;
+    max-width: 1400px;
     display: inline-block;
     height: 100%;
+  }
+  span.btn{
+    margin-left: 20px;
+    cursor: pointer;
   }
 }
 .control-buttons {
@@ -201,6 +236,23 @@ onMounted(() => {
       a{
         color: #4971ff;
       }
+    }
+  }
+}
+.el-popper.broadcastTooltip{
+  max-width: 500px;
+  display: flex;
+  align-items: flex-start;
+  img{
+    width: 28px;
+    height: auto;
+    margin-right: 8px;
+  }
+  span.txt{
+    font-size: 14px;
+    line-height: 26px;
+    a{
+      color: #5b8ae3;
     }
   }
 }
