@@ -55,7 +55,6 @@
         <PermissionApplication v-if="activeName === 'confirm'"></PermissionApplication>
         <PermissionReview
           v-else-if="activeName === 'review'"
-          @reviewSuccess="reviewSuccess"
         ></PermissionReview>
         <PermissionReviewHistory v-else-if="activeName === 'history'"></PermissionReviewHistory>
       </el-collapse-item>
@@ -75,7 +74,6 @@
         <BranchApplication v-if="activeName === 'confirm'"></BranchApplication>
         <BranchReview
           v-else-if="activeName === 'review'"
-          @reviewSuccess="reviewSuccess"
         ></BranchReview>
         <BranchReviewHistory v-else-if="activeName === 'history'"></BranchReviewHistory>
       </el-collapse-item>
@@ -113,12 +111,6 @@ const tabList = ref([
 ]);
 const activeName = ref('confirm');
 const secondTabName = ref(['permission']);
-
-const reviewSuccess = () => {
-  if (app.pendingReviewCount > 0) {
-    app.setPendingReviewCount(app.pendingReviewCount - 1);
-  }
-};
 
 const handleTabChange = tabName => {
   router.replace({
