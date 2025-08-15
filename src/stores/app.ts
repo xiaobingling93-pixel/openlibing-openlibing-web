@@ -29,6 +29,9 @@ export const useAppStore = defineStore('app', () => {
     const initApp = ref(false);
     const projectInfo = ref({});
     const tagList = ref([]);
+    const showBroadcast = ref(
+      sessionStorage.getItem('showBroadcast') || 'true'
+    );
 
     async function initTagList() {
         const res = await getUserMenuTags()
@@ -170,6 +173,26 @@ export const useAppStore = defineStore('app', () => {
         return true
     }
 
+    async function checkUniportal() {
+      const { query } = router.currentRoute.value;
+        if(query.target && query.target === 'codeCooperate') {
+            if(user.value?.haveUniportal) {
+                return true;
+            }
+            ElMessageBox.close();
+            await ElMessageBox.alert('PR代码协同功能需绑定uniportal平台账号，确认是否跳转绑定？', '通知', {
+                confirmButtonText: '确认',
+                callback: action => {
+                    if (action === 'confirm') {
+                        router.push({ name: 'accountBind' });
+                    }
+                }
+            });
+            return false
+        }
+        return true
+    }
+
     async function saveTagListStorage() {
         const appTags = {
             tagsList: tagList.value
@@ -199,6 +222,18 @@ export const useAppStore = defineStore('app', () => {
         pendingReviewCount.value = val;
     }
 
+    const permissionCount = ref(0);
+
+    function setPermissionCount(val:number){
+        permissionCount.value = val;
+    }
+
+    const repoCount = ref(0);
+
+    function setRepoCount(val:number){
+        repoCount.value = val;
+    }
+
     const pendingManagerFeedBackCount = ref(0);
 
     function setPendingManagerFeedBackCount(val:number){
@@ -209,6 +244,10 @@ export const useAppStore = defineStore('app', () => {
 
     function setPendingHandlerFeedBackCount(val:number){
         pendingHandlerFeedBackCount.value = val;
+    }
+
+    function setShowBroadcast(val: string){
+        showBroadcast.value = val;
     }
 
     watch(() => projectInfo, info => {
@@ -231,6 +270,11 @@ export const useAppStore = defineStore('app', () => {
         pendingReviewCount,
         pendingManagerFeedBackCount,
         pendingHandlerFeedBackCount,
+        permissionCount,
+        repoCount,
+        showBroadcast,
+        setPermissionCount,
+        setRepoCount,
         setPendingReviewCount,
         setPendingManagerFeedBackCount,
         setPendingHandlerFeedBackCount,
@@ -246,5 +290,7 @@ export const useAppStore = defineStore('app', () => {
         replaceMenuTag,
         checkGiteeLogin,
         checkGitcodeLogin,
+        setShowBroadcast,
+        checkUniportal,
     };
 });

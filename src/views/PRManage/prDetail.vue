@@ -70,7 +70,8 @@
             <el-button v-if="getEditBody" :type="editMd ? 'warning' : 'primary'" @click="editBody">{{ editMd ? '保存' : '编辑' }}</el-button>
             <el-button v-if="getEditBody && editMd" class="mr-auto" @click="cancelEditBody">取消编辑</el-button>
           </div>
-          <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success'" type="success" class="ml-10" @click="merge">合并代码</el-button>
+          <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success' && getMergeSelf"
+                     type="success" class="ml-10" @click="merge">合并代码</el-button>
           <el-button type="info" class="ml-10" @click="closePr">关闭</el-button>
         </div>
         <div class="audit-access">
@@ -433,6 +434,10 @@ const getEditBody = computed(() => {
   return detail.value?.user?.name === giteeLogin.value || detail.value?.base?.basePermission === 'admin'
 })
 
+const getMergeSelf = computed(() => {
+  return detail.value.disallowSelfMerge === 1 ? detail.value?.user?.name !== giteeLogin.value : true
+})
+
 const repoInfo = ref({})
 
 watch(projectId, (value, oldValue) => {
@@ -472,6 +477,7 @@ async function queryAllData() {
   if(!giteeResult) {
     return
   }
+
   await getDetail()
   if (!detail.value.number) {
     return
@@ -717,7 +723,12 @@ async function getDetail() {
   })
 }
 
-function queryCrossRegionInfo() {
+async function queryCrossRegionInfo() {
+  const uniportalResult = await app.checkUniportal()
+  if(!uniportalResult) {
+    return
+  }
+
   if (!app?.user?.haveUniportal) {
     return
   }
@@ -760,6 +771,7 @@ async function updateCrossRegionInfo(type) {
         br_name: detail.value.base.ref,
         req_type: type,
         title: detail.value.title,
+        description: detail.value.body
       },
       params: {
         platform: 'gitee'

@@ -33,7 +33,7 @@
       prop="accountLogin"
       class="input"
     >
-      <el-input v-model="userForm.accountLogin" @change="getFormInfor" placeholder="示例：xxx"/>
+      <el-input v-model="userForm.accountLogin" @change="getFormInfor" placeholder="示例：xxx" @keydown.enter="getFormInfor"/>
     </el-form-item>
   </div>
 </template>

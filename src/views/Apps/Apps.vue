@@ -93,9 +93,18 @@
           <span>{{ tag.label }}</span>
           <div class="tagImg" @click.stop.prevent="deleteTag(tag)"></div>
         </div>
-        <div @click="deleteAllTags" class="tag deleteAll">
-          <img src="@/assets/images/home/deleteAll.png" alt="" />
-        </div>
+        <el-dropdown placement="bottom" @command="handleCommand"
+                     :hide-on-click="true" :hide-timeout="100">
+          <div class="tag deleteAll">
+            <img src="@/assets/images/home/deleteAll.png" alt="" />
+          </div>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="deleteAll">关闭所有页签</el-dropdown-item>
+              <el-dropdown-item command="deleteOther">关闭其他页签</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
       <div class="right-content">
         <RouterView v-slot="{ Component }">
@@ -271,10 +280,24 @@ async function deleteTag(tag) {
   }
 }
 
+function handleCommand(command) {
+  if (command === 'deleteAll') {
+    deleteAllTags()
+    return
+  }
+  deleteOtherTags()
+}
+
 async function deleteAllTags() {
   await projectInfo.setTagList([]);
   await router.push({ name: defaultTag.name });
   saveMenuLastMemory(defaultTag.name);
+}
+
+async function deleteOtherTags() {
+  const currentTag = { name: route.name, label: route.query.tagName || route.meta.title, fullPath: route.fullPath };
+  await projectInfo.setTagList([currentTag]);
+  saveMenuLastMemory(currentTag.name);
 }
 
 function getMenuStatus(menu) {
@@ -444,6 +467,9 @@ const closeDialog = () => {
         }
         &:hover {
           background-color: #e9edfa;
+        }
+        &:focus-visible {
+          outline: none;
         }
       }
     }

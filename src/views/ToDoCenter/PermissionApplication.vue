@@ -49,7 +49,7 @@
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 350px)"
+      max-height="calc(100vh - 500px)"
       show-overflow-tooltip
       v-loading="tableLoading"
     >
@@ -78,7 +78,7 @@
                     <el-button link v-uem-record="{ operationModule: '权限申请撤销' }">
                       <img
                         src="@/assets/images/feedback/revocationBill.png"
-                        style="height: 14px;cursor: pointer"
+                        style="height: 14px; cursor: pointer"
                         alt=""
                       />
                     </el-button>
@@ -87,7 +87,7 @@
               </template>
             </el-popconfirm>
           </div>
-          <div v-if="columnItem.prop === 'reviewResult'">
+          <div v-else-if="columnItem.prop === 'reviewResult'">
             <el-tag
               :style="{ width: '60px' }"
               :type="reviewResultMap[row.reviewResult].type"
@@ -95,6 +95,9 @@
             >
               {{ reviewResultMap[row.reviewResult].label }}
             </el-tag>
+          </div>
+          <div v-else-if="columnItem.prop === 'reviewerName'">
+            {{ row?.reviewerUniportalName || row?.reviewerName }}
           </div>
         </template>
       </el-table-column>

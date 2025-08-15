@@ -6,24 +6,24 @@
         <p>反馈</p>
       </div>
       <template v-if="extend">
-        <!-- <div v-if="isManager" @click="go('approve')" class="feedback-progress" :class="{ active: active === 'approve' }">
+        <div v-if="isManager" @click="go('approve')" class="feedback-progress" :class="{ active: active === 'approve' }">
           <el-icon :size="25">
             <Stamp />
           </el-icon>
           <p v-if="alarmManager > 0" class="alarm">{{ alarmManager }}</p>
           <p>审核</p>
         </div>
-        <div  v-if="isMaintainer" @click="go('myorder')" class="feedback-progress" :class="{ active: active === 'myorder' }">
+        <div v-if="isMaintainer" @click="go('myorders')" class="feedback-progress" :class="{ active: active === 'myorders' }">
           <el-icon :size="25">
             <Dish />
           </el-icon>
           <p v-if="alarmMaintainer > 0" class="alarm">{{ alarmMaintainer }}</p>
           <p>处理</p>
-        </div> -->
-        <!-- <div @click="go('progress')" class="feedback-progress" :class="{ active: active === 'progress' }">
+        </div>
+        <div @click="go('progress')" class="feedback-progress" :class="{ active: active === 'progress' }">
           <img src="@/majun/src/assets/images/menu/进度.png" />
           <p>进展</p>
-        </div> -->
+        </div>
         <el-popover placement="left" title="" trigger="manual" :visible="visible" :width="560"
                     ref="elPopver">
           <div class="commentMain">
@@ -129,7 +129,7 @@ const evaluateForm = ref({
 const routerMap = {
   'approve': '审核服务单',
   'progress': '服务单进展',
-  'myorder': '我的服务单'
+  'myorders': '我的服务单'
 }
 
 const tagsList = computed(() => {
@@ -154,24 +154,13 @@ const openFeedBack = () => {
 
 const go = (name) => {
   if (!isDrag.value) {
-    const tag = { name: name, label: routerMap[name] }
-    const index = tagsList.value.findIndex(item => item.name === tag.name);
-    if (index < 0) {
-      tagsList.value.push(tag);
-    }
-    setTagsList();
-    router.push({ name: tag.name });
-    saveMenuLastMemory(tag.name);
+    router.push({
+      name: 'toDoCenter',
+      query: {
+        tab: name
+      }
+    });
   }
-};
-
-function setTagsList() {
-  sessionStorage.setItem(
-    'appTags',
-    JSON.stringify({
-      tagsList: tagsList.value,
-    }),
-  );
 };
 
 const getActive = () => {
@@ -271,42 +260,70 @@ const apply = ref(null);
 
 const vDrag = (el) => {
   let dragBox = el;
-  dragBox.onmousedown = e => {
-    isDrag.value = false;
+
+  // 记录每次鼠标按下的初始信息
+  let startX;
+  let startY;
+  let startTime;
+  let hasMoved = false;
+
+  dragBox.onmousedown = (e) => {
+    // 防止选中文本
+    e.preventDefault();
+
+    startX = e.clientX;
+    startY = e.clientY;
+    startTime = Date.now();
+    hasMoved = false;
+
     const initLeft = dragBox.offsetLeft;
-    const initTop = dragBox.offsetTop;
-    let disX = e.clientX - dragBox.offsetLeft;
-    let disY = e.clientY - dragBox.offsetTop;
-    document.onmousemove = e => {
+    const initTop  = dragBox.offsetTop;
+    let disX = e.clientX - initLeft;
+    let disY = e.clientY - initTop;
+
+    const onMouseMove = (e) => {
       let left = e.clientX - disX;
-      let top = e.clientY - disY;
-      if (left <= 0) {
-        left = 0;
-      }
-      if (left >= document.body.clientWidth - dragBox.clientWidth) {
-        left = document.body.clientWidth - dragBox.clientWidth;
-      }
-      if (top <= 0) {
-        top = 0;
-      }
-      if (top >= document.body.clientHeight - dragBox.clientHeight) {
-        top = document.body.clientHeight - dragBox.clientHeight;
-      }
+      let top  = e.clientY - disY;
+
+      // 边界限制
+      const maxLeft = document.body.clientWidth - dragBox.clientWidth;
+      const maxTop  = document.body.clientHeight - dragBox.clientHeight;
+      left = Math.max(0, Math.min(left, maxLeft));
+      top  = Math.max(0, Math.min(top,  maxTop));
+
       dragBox.style.left = left + 'px';
-      dragBox.style.top = top + 'px';
-    };
-    document.onmouseup = e => {
-      if (initLeft !== dragBox.offsetLeft && initTop !== dragBox.offsetTop) {
-        isDrag.value = true;
+      dragBox.style.top  = top  + 'px';
+
+      // 移动距离超过 3px 就认为是拖动
+      if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+        hasMoved = true;
       }
-      document.onmousemove = null;
-      document.onmouseup = null;
     };
-    window.onresize = () => {
-      dragBox.style.left = document.body.clientWidth - 66 + 'px';
-      dragBox.style.top = (document.body.clientHeight - 300) / 2 + 'px';
+
+    const onMouseUp = () => {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+
+      // 若判定为拖动，则拦截下一次 click
+      if (hasMoved) {
+        const killClick = (clickEvent) => {
+          clickEvent.stopPropagation();
+          clickEvent.preventDefault();
+          dragBox.removeEventListener('click', killClick, true);
+        };
+        dragBox.addEventListener('click', killClick, true);
+      }
     };
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
   };
+
+  // 窗口大小变化时自动贴边
+  window.addEventListener('resize', () => {
+    dragBox.style.left = document.body.clientWidth - 66 + 'px';
+    dragBox.style.top  = (document.body.clientHeight - 300) / 2 + 'px';
+  });
 };
 
 const vUndrag = (el) => {
@@ -324,14 +341,7 @@ onMounted(async () => {
       }));
     }
   });
-  // await checkUser();
-  // getCount();
-  // startTimer();
-  // getActive();
 });
-onBeforeUnmount(() => {
-  // clearInterval(timer.value);
-})
 
 const checkUser = async () => {
   await checkManager().then(res => {
@@ -382,7 +392,7 @@ const startTimer = () => {
   position: fixed;
   right: 10px;
   top: calc(50% - 80px);
-  z-index: 3000;
+  z-index: 3;
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;

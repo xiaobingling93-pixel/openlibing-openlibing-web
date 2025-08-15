@@ -2,40 +2,90 @@
   <div class="container-integration-efficiency">
     <div class="search-wrap">
       <div class="m-date-picker">
-        <el-date-picker v-model="searchDateValue" type="daterange" unlink-panels range-separator="至"
-          start-placeholder="开始日期" end-placeholder="结束日期" :shortcuts="shortcuts" size="default" :clearable="false"
-          value-format="YYYY-MM-DD" @change="searchTable" />
+        <el-date-picker
+          v-model="searchDateValue"
+          type="daterange"
+          unlink-panels
+          range-separator="至"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          :shortcuts="shortcuts"
+          size="default"
+          :clearable="false"
+          value-format="YYYY-MM-DD"
+          @change="searchTable"
+        />
       </div>
     </div>
     <div class="m-table">
-      <el-table :data="tableData" ref="tableRef" stripe @sort-change="sortChange" :header-cell-style="{
-        background: '#eff3f8',
-        height: '48px',
-      }" :row-style="{
-        height: '48px',
-        borderColor: '#DFE1E6',
-      }" max-height="calc(100vh - 220px)">
+      <el-table
+        :data="tableData"
+        ref="tableRef"
+        stripe
+        @sort-change="sortChange"
+        :header-cell-style="{
+          background: '#eff3f8',
+          height: '48px',
+        }"
+        :row-style="{
+          height: '48px',
+          borderColor: '#DFE1E6',
+        }"
+        max-height="calc(100vh - 220px)"
+      >
         <template #empty>
           <Empty />
         </template>
-        <el-table-column v-for="columnItem in tableColumns" :label="columnItem.label" :prop="columnItem.prop"
-          :min-width="columnItem.width" :sortable="columnItem.sortable" show-overflow-tooltip>
+        <el-table-column
+          v-for="columnItem in tableColumns"
+          :label="columnItem.label"
+          :prop="columnItem.prop"
+          :min-width="columnItem.width"
+          :sortable="columnItem.sortable"
+          show-overflow-tooltip
+        >
           <template #default="{ row }">
-            <div v-if="
-              columnItem.prop === 'successRate' ||
-              columnItem.prop === 'buildSuccessRate' ||
-              columnItem.prop === 'deploySuccessRate' ||
-              columnItem.prop === 'testSuccessRate'
-            " class="m-flex-center">
+            <div
+              v-if="
+                columnItem.prop === 'successRate' ||
+                columnItem.prop === 'buildSuccessRate' ||
+                columnItem.prop === 'deploySuccessRate' ||
+                columnItem.prop === 'testSuccessRate'
+              "
+              class="m-flex-center"
+            >
               {{ row[columnItem.prop] ? `${(row[columnItem.prop] * 100).toFixed(2)}%` : '-' }}
+            </div>
+            <div v-else-if="columnItem.prop === 'pipelineName'">
+              <el-button
+                type="text"
+                @click="jumpToPipeline(row)"
+                v-uem-record="{ operationModule: '跳转流水线详情' }"
+                >{{ row.pipelineName }}</el-button
+              >
+            </div>
+            <div v-else-if="columnItem.prop === 'failedCount'">
+              <el-button
+                type="text"
+                @click="jumpToPipeline(row, 'failedCount')"
+                v-uem-record="{ operationModule: '跳转流水线详情' }"
+                >{{ row.failedCount }}</el-button
+              >
             </div>
           </template>
         </el-table-column>
       </el-table>
       <div class="cl-pagination">
-        <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
-          :current-page="pagination.pageNum" :page-sizes="pagination.pageSizes" :page-size="pagination.pageSize"
-          :total="pagination.total" background layout="total , sizes, prev, pager, next , jumper">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="pagination.pageNum"
+          :page-sizes="pagination.pageSizes"
+          :page-size="pagination.pageSize"
+          :total="pagination.total"
+          background
+          layout="total , sizes, prev, pager, next , jumper"
+        >
         </el-pagination>
       </div>
     </div>
@@ -50,7 +100,9 @@ import dayjs from 'dayjs';
 import { getPipelineRunSummaryAxios } from '@/api/api.ts';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
 const active = useRouterActive();
 const app = useAppStore();
 const searchDateValue = ref([dayjs().format('YYYY-MM-DD'), dayjs().format('YYYY-MM-DD')]);
@@ -219,6 +271,19 @@ const sortChange = data => {
   getPipelineRunSummary();
 };
 
+const jumpToPipeline = (row, propName) => {
+  let queryParam = {
+    pipelineId: row.pipelineId,
+  };
+  if (propName === 'failedCount') {
+    queryParam.status = 'FAILED';
+  }
+  router.push({
+    name: 'pipelineDetail',
+    query: queryParam,
+  });
+};
+
 watch(
   () => app.projectInfo,
   () => {
@@ -231,7 +296,7 @@ watch(
   },
 );
 
-onMounted(() => { });
+onMounted(() => {});
 </script>
 
 <style lang="less" scoped>
