@@ -111,6 +111,20 @@
               }}</span>
             </template>
           </el-table-column>
+          <el-table-column
+            label="评审问题全部解决才能合并"
+            prop="disallowUnresolvedDiscussionsMerge"
+          >
+            <template #default="scope">
+              <span>{{
+                scope.row.assumePr === '1'
+                  ? scope.row.disallowUnresolvedDiscussionsMerge === 1
+                    ? '是'
+                    : '否'
+                  : '--'
+              }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="用途" prop="purpose"></el-table-column>
           <el-table-column label="可见性" prop="visibility">
             <template #default="scope">{{ visibilityMap[scope.row.visibility] }}</template>
@@ -260,6 +274,16 @@
               prop="disallowSelfMerge"
             >
               <el-radio-group v-model="formData.disallowSelfMerge">
+                <el-radio :value="1">是</el-radio>
+                <el-radio :value="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item
+              v-if="formData.assumePr === '1'"
+              label="评审问题全部解决才能合并"
+              prop="disallowUnresolvedDiscussionsMerge"
+            >
+              <el-radio-group v-model="formData.disallowUnresolvedDiscussionsMerge">
                 <el-radio :value="1">是</el-radio>
                 <el-radio :value="0">否</el-radio>
               </el-radio-group>
@@ -485,6 +509,7 @@ const formData = reactive({
   syncUbmcUser: '0',
   assumePr: '0',
   disallowSelfMerge: 1,
+  disallowUnresolvedDiscussionsMerge: 1,
 });
 const tableData = ref([]);
 const showDialog = ref(false);
@@ -519,6 +544,7 @@ const openDialog = (type: string, row: any) => {
     Object.assign(formData, row);
     formData.repoLanguage = formData.repoLanguage.split(',');
     formData.disallowSelfMerge = formData?.disallowSelfMerge ? formData?.disallowSelfMerge : 0;
+    formData.disallowUnresolvedDiscussionsMerge = formData?.disallowUnresolvedDiscussionsMerge || 0;
   } else {
     Object.assign(formData, {
       repoName: '',
@@ -531,6 +557,7 @@ const openDialog = (type: string, row: any) => {
       syncUbmcUser: '0',
       assumePr: '0',
       disallowSelfMerge: 1,
+      disallowUnresolvedDiscussionsMerge: 1,
     });
   }
   showDialog.value = true;
