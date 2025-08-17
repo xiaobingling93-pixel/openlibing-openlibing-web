@@ -321,7 +321,7 @@
                 <el-radio value="0">否</el-radio>
               </el-radio-group>
             </el-form-item>
-            <el-form-item>
+            <div class="form-btns">
               <el-button
                 v-uem-record="{ operationModule: '编辑代码仓' }"
                 type="primary"
@@ -329,7 +329,7 @@
                 >确定</el-button
               >
               <el-button @click="cancle">取消</el-button>
-            </el-form-item>
+            </div>
           </el-form>
         </el-dialog>
       </div>
@@ -755,5 +755,11 @@ async function setWebhook(repoData) {
 }
 .webhook-tooltip {
   width: 200px;
+}
+
+.form-btns {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 </style>
