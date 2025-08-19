@@ -298,6 +298,12 @@ if (element) {
       </div>
     </div>
     <div class="bgIcon2"></div>
+    <div class="login-icp">
+      版权所有 &copy; 2025 openLiBing 保留一切权力&emsp;
+      <el-link class="login-icp-link" href="https://beian.miit.gov.cn" target="_blank" :underline="false">
+        粤A2-20044005号-294
+      </el-link>
+    </div>
     <privacy-policy-dialog v-model="showDialog" />
   </div>
   <HumanMachineVerification
@@ -310,6 +316,7 @@ if (element) {
 <style lang="less" scoped>
 .login-container {
   height: 100vh;
+  min-height: 720px;
   width: 100%;
   display: flex;
   position: relative;
@@ -513,6 +520,30 @@ if (element) {
           background-color: #999;
           border-color: #999;
         }
+      }
+    }
+  }
+
+  .login-icp {
+    width: 100%;
+    min-height: 40px;
+    padding: 1em;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, .5);
+    color: var(--el-color-white);
+    text-align: center;
+    // .login-container 内多个子元素被添加了z=10。不加会导致链接无法点击
+    z-index: 10;
+
+    &-link {
+      font-size: unset;
+      font-weight: normal;
+      vertical-align: unset;
+      color: unset;
+      &:hover {
+        color: var(--el-color-info-light-7);
       }
     }
   }
