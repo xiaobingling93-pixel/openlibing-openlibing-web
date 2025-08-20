@@ -125,6 +125,11 @@
               }}</span>
             </template>
           </el-table-column>
+          <el-table-column label="开启门禁流水线" prop="autoTrigger">
+            <template #default="scope">
+              <span>{{ scope.row.autoTrigger === 1 ? '是' : '否' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="用途" prop="purpose"></el-table-column>
           <el-table-column label="可见性" prop="visibility">
             <template #default="scope">{{ visibilityMap[scope.row.visibility] }}</template>
@@ -287,6 +292,21 @@
                 <el-radio :value="1">是</el-radio>
                 <el-radio :value="0">否</el-radio>
               </el-radio-group>
+            </el-form-item>
+            <el-form-item label="开启门禁流水线" prop="autoTrigger">
+              <el-radio-group v-model="formData.autoTrigger">
+                <el-radio :value="1">是</el-radio>
+                <el-radio :value="0">否</el-radio>
+              </el-radio-group>
+              <el-tooltip
+                popper-class="webhook-tooltip"
+                effect="light"
+                trigger="hover"
+                placement="right"
+              >
+                <template #content> 提交PR和更新代码时自动触发蓝区门禁流水线 </template>
+                <el-icon class="ml-20"><question-filled /></el-icon>
+              </el-tooltip>
             </el-form-item>
             <el-form-item label="用途" prop="purpose">
               <el-select v-model="formData.purpose">
@@ -510,6 +530,7 @@ const formData = reactive({
   assumePr: '0',
   disallowSelfMerge: 1,
   disallowUnresolvedDiscussionsMerge: 1,
+  autoTrigger: 0,
 });
 const tableData = ref([]);
 const showDialog = ref(false);
@@ -545,6 +566,7 @@ const openDialog = (type: string, row: any) => {
     formData.repoLanguage = formData.repoLanguage.split(',');
     formData.disallowSelfMerge = formData?.disallowSelfMerge ? formData?.disallowSelfMerge : 0;
     formData.disallowUnresolvedDiscussionsMerge = formData?.disallowUnresolvedDiscussionsMerge || 0;
+    formData.autoTrigger = formData?.autoTrigger || 0;
   } else {
     Object.assign(formData, {
       repoName: '',
@@ -558,6 +580,7 @@ const openDialog = (type: string, row: any) => {
       assumePr: '0',
       disallowSelfMerge: 1,
       disallowUnresolvedDiscussionsMerge: 1,
+      autoTrigger: 0,
     });
   }
   showDialog.value = true;
