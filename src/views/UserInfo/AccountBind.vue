@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { getAccountBindList, unbindAccountPlatform } from '@/api/api';
+import { getAccountBindList, unbindAccountPlatform, setCheckPlatform } from '@/api/api';
 import { ElMessage } from 'element-plus';
 
 const tableData = ref([]);
@@ -39,6 +39,16 @@ async function unbindAccount(scope) {
   window.location.reload();
 }
 
+function changeCheckPlatform(row) {
+  setCheckPlatform({
+    params: {
+      checkPlatform: row.accountPlatform,
+    },
+  }).then(() => {
+    getAccountList();
+  });
+}
+
 getAccountList();
 </script>
 
@@ -66,6 +76,13 @@ getAccountList();
               >解除绑定</el-button
             >
           </el-tooltip>
+          <el-button
+            :disabled="!!scope.row.checkPlatformFlag"
+            type="warning"
+            size="small"
+            @click="changeCheckPlatform(scope.row)"
+            >切换门禁</el-button
+          >
         </template>
       </el-table-column>
     </el-table>

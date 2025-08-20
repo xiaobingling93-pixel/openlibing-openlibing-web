@@ -35,6 +35,7 @@ export const getPrTask: RequestFunc = (a, s) => apiClient.post(urls.PR_TASK, a, 
 export const sendEmailCode: RequestFunc = (a, s) => apiClient.post(urls.SEND_EMAIL_CODE, a, s);
 export const checkEmailCode: RequestFunc = (a, s) => apiClient.get(urls.CHECK_EMAIL_CODE, a, s);
 export const checkAppStatus: RequestFunc = (a, s) => apiClient.get(urls.CHECK_APP_STATUS, a, s);
+export const setCheckPlatform: RequestFunc = (a, s) => apiClient.post(urls.SET_CHECK_PLATFORM, a, s);
 export const getUserInfor: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_INFOR, a, s);
 export const getUserRootMenu: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_ROOT_MENU, a, s);
 export const judgeAccountIsVisitor: RequestFunc = (a, s) => apiClient.post(urls.JUDGE_ACCOUNT_IS_VISITOR, a, s);
