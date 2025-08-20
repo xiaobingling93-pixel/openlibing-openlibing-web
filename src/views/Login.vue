@@ -531,8 +531,8 @@ if (element) {
     position: absolute;
     bottom: 0;
     left: 0;
-    background-color: rgba(0, 0, 0, .5);
-    color: var(--el-color-white);
+    background-color: rgba(255, 255, 255, .7);
+    color: var(--el-text-color-primary);
     text-align: center;
     // .login-container 内多个子元素被添加了z=10。不加会导致链接无法点击
     z-index: 10;
@@ -543,7 +543,7 @@ if (element) {
       vertical-align: unset;
       color: unset;
       &:hover {
-        color: var(--el-color-info-light-7);
+        color: var(--el-text-color-secondary);
       }
     }
   }
