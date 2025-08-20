@@ -299,7 +299,7 @@ if (element) {
     </div>
     <div class="bgIcon2"></div>
     <div class="login-icp">
-      版权所有 &copy; 2025 openLiBing 保留一切权力&emsp;
+      版权所有 &copy; 2025 openLiBing 保留一切权利&emsp;
       <el-link class="login-icp-link" href="https://beian.miit.gov.cn" target="_blank" :underline="false">
         粤A2-20044005号-294
       </el-link>
