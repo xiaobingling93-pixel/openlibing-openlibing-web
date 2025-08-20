@@ -4,7 +4,7 @@
     v-model="visible"
     :close-on-click-modal="false"
     :title="dialogTitle"
-    width="600px"
+    width="800px"
     @close="closeDialog(false)"
   >
     <el-form ref="form" :model="formData" label-width="120px" :rules="rules">
@@ -22,28 +22,64 @@
       </el-form-item>
       <el-form-item
         v-if="departmentData.platform === 'gitee'"
-        label="代码库"
-        prop="repoIdList"
+        label="代码库-分支"
         :required="departmentData.platform === 'gitee'"
       >
-        <el-select
-          size="default"
-          v-model="formData.repoIdList"
-          multiple
-          filterable
-          placeholder="请选择代码仓"
-          no-data-text="暂无代码仓数据"
-          collapse-tags
-          collapse-tags-tooltip
-          :max-collapse-tags="2"
+        <div
+          v-for="(item, index) in formData.repoBranchList"
+          :key="index"
+          class="repoParams-content-row"
         >
-          <el-option
-            v-for="item in repoList"
-            :key="item.repoId"
-            :value="item.repoId"
-            :label="getFieldLabel(item)"
-          />
-        </el-select>
+          <el-form-item
+            :prop="'repoBranchList.' + index + '.repoId'"
+            :rules="repoRules"
+            class="repo-content-column"
+          >
+            <el-select
+              v-model="item.repoId"
+              @change="changeRepo(item)"
+              filterable
+              placeholder="请选择代码仓"
+            >
+              <el-option
+                v-for="repoItem in repoList"
+                :key="repoItem.repoId"
+                :value="repoItem.repoId"
+                :label="repoItem.repoName"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item
+            :prop="'repoBranchList.' + index + '.branchName'"
+            :rules="branchRules"
+            class="branch-content-column"
+          >
+            <el-select
+              v-model="item.branchName"
+              :disabled="!item.repoId"
+              filterable
+              multiple
+              clearable
+              collapse-tags
+              collapse-tags-tooltip
+              :max-collapse-tags="2"
+              placeholder="请选择分支"
+            >
+              <el-option
+                v-for="branchItem in item.branchList"
+                :key="branchItem"
+                :value="branchItem"
+                :label="branchItem"
+              />
+            </el-select>
+          </el-form-item>
+          <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px 5px 0; cursor: pointer"
+            ><CirclePlus @click="addParam(index)"
+          /></el-icon>
+          <el-icon style="color: #f78686; font-size: 18px; margin: 0 0 5px 0; cursor: pointer"
+            ><Remove @click="subParam(index)" v-if="formData.repoBranchList.length > 1"
+          /></el-icon>
+        </div>
       </el-form-item>
       <el-form-item label="描述" prop="description">
         <el-input v-model="formData.description"></el-input>
@@ -53,7 +89,7 @@
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
         <el-tooltip
-          v-if="fieldRowData?.fieldId && validateRepoChange()"
+          v-if="fieldRowData?.fieldId"
           :show-after="300"
           content="保存数据变动并同步至代码仓"
           trigger="hover"
@@ -67,8 +103,9 @@
 </template>
 <script setup>
 import { computed, onMounted, ref, toRefs } from 'vue';
-import { addField, queryCmcAllRepo, updateField } from '@/api/api';
+import { addField, queryCmcAllRepo, updateField, queryRepoBranchListAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
+
 const emits = defineEmits(['close', 'issued']);
 const props = defineProps({
   visible: {
@@ -88,13 +125,18 @@ const formData = ref({
   fieldId: '',
   platform: departmentData.value.platform,
   sigUrl: '',
-  repoIdList: [],
+  repoBranchList: [
+    {
+      repoId: '',
+      branchName: [],
+      branchList: [],
+    },
+  ],
   description: '',
 });
 
 const rules = ref({
   fieldName: [{ required: true, message: '请输入sig组名称', trigger: 'blur' }],
-  repoIdList: [{ validator: validateRepo, trigger: 'blur' }],
   platform: [{ required: true, message: '请选择sig组代码库类型', trigger: 'blur' }],
   sigUrl: [{ required: true, message: '请输入sig组对应的sig文件地址', trigger: 'blur' }],
 });
@@ -106,13 +148,6 @@ const dialogTitle = computed(() => {
 const repoList = ref([]);
 const form = ref();
 
-function validateRepo(rule, value, callback) {
-  if (departmentData.value.platform === 'gitee' && (!value || value.length === 0)) {
-    callback(new Error('请选择代码库'));
-  } else {
-    callback();
-  }
-}
 function queryRepoList(value) {
   if (!formData.value.platform) {
     ElMessage.warning('请先选择代码库类型');
@@ -170,14 +205,6 @@ function getFieldLabel(item) {
   return result;
 }
 
-function validateRepoChange() {
-  const oldFieldList = fieldRowData.value?.repos?.map(item => item.repoId) || [];
-  if (oldFieldList.length !== formData.value.repoIdList.length) {
-    return true;
-  }
-  return !oldFieldList.every(item => formData.value.repoIdList.includes(item));
-}
-
 async function saveAndIssued() {
   await form.value.validate();
   const result = await saveChange();
@@ -188,13 +215,80 @@ async function saveAndIssued() {
   closeDialog(true);
 }
 
-onMounted(() => {
+const repoRules = [
+  {
+    required: true,
+    message: '请选择代码仓',
+    trigger: ['blur', 'change'],
+  },
+];
+
+const branchRules = [
+  {
+    required: true,
+    message: '请选择分支',
+    trigger: ['blur', 'change'],
+  },
+];
+
+function changeRepo(item) {
+  item.branchName = [];
+  queryRepoBranchListAxios({
+    params: {
+      repoId: item.repoId,
+      branchName: '',
+    },
+  }).then(res => {
+    item.branchList = res?.data || [];
+  });
+}
+
+async function getBranchList(repoId) {
+  let res = await queryRepoBranchListAxios({
+    params: {
+      repoId: repoId,
+      branchName: '',
+    },
+  });
+  return res?.data || [];
+}
+
+const addParam = index => {
+  const tmp = {
+    repoId: '',
+    branchName: [],
+    branchList: [],
+  };
+  formData.value.repoBranchList.splice(index + 1, 0, tmp);
+};
+
+const subParam = index => {
+  formData.value.repoBranchList.splice(index, 1);
+};
+
+onMounted(async () => {
   formData.value = {
     ...formData.value,
     ...fieldRowData.value,
   };
   if (fieldRowData?.value?.fieldId) {
-    formData.value.repoIdList = fieldRowData.value?.repos?.map(item => item.repoId) || [];
+    if (fieldRowData.value?.repos) {
+      formData.value.repoBranchList = await Promise.all(
+        fieldRowData.value.repos.map(async item => ({
+          repoId: item.repoId,
+          branchName: item.branchName,
+          branchList: await getBranchList(item.repoId),
+        })),
+      );
+    } else {
+      formData.value.repoBranchList = [
+        {
+          repoId: '',
+          branchName: [],
+          branchList: [],
+        },
+      ];
+    }
   }
   queryRepoList('');
 });
@@ -203,5 +297,21 @@ onMounted(() => {
 <style scoped lang="less">
 .dialog-footer {
   text-align: center;
+}
+
+.repoParams-content-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10px 0 0;
+
+  .repo-content-column {
+    margin: 0 20px 5px 0;
+    flex: 2;
+  }
+  .branch-content-column {
+    margin: 0 20px 5px 0;
+    flex: 3;
+  }
 }
 </style>
