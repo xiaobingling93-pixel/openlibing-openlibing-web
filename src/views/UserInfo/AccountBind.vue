@@ -77,6 +77,7 @@ getAccountList();
             >
           </el-tooltip>
           <el-button
+            v-if="scope.row.accountPlatform === 'gitee' || scope.row.accountPlatform === 'gitcode'"
             :disabled="!!scope.row.checkPlatformFlag"
             type="warning"
             size="small"
