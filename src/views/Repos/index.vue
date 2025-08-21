@@ -67,7 +67,9 @@
           </template>
           <el-table-column label="仓库名称">
             <template #default="props">
-              <a @click="goToNotice(props.row)" target="_blank" style="cursor: pointer">{{ props.row.repoName }}</a>
+              <a @click="goToNotice(props.row)" target="_blank" style="cursor: pointer">{{
+                props.row.repoName
+              }}</a>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner"></el-table-column>
@@ -76,12 +78,21 @@
           <el-table-column label="接管PR管理" prop="assumePr">
             <template #default="scope">
               <span>{{ scope.row.assumePr === '1' ? '是' : '否' }}</span>
-              <el-tooltip v-if="scope.row.assumePr === '1'" effect="light" show-after="200"
-                          placement="top" :disabled="scope.row.webhookStatus === '1'">
+              <el-tooltip
+                v-if="scope.row.assumePr === '1'"
+                effect="light"
+                show-after="200"
+                placement="top"
+                :disabled="scope.row.webhookStatus === '1'"
+              >
                 <template #content>
                   <div v-if="scope.row.webhookStatus !== '2'">
-                    <span v-if="scope.row.webhookMessage" class="mr-10">{{ scope.row.webhookMessage }}</span>
-                    <el-button type="primary" link @click="setWebhook(scope.row)">重新配置</el-button>
+                    <span v-if="scope.row.webhookMessage" class="mr-10">{{
+                      scope.row.webhookMessage
+                    }}</span>
+                    <el-button type="primary" link @click="setWebhook(scope.row)"
+                      >重新配置</el-button
+                    >
                   </div>
                   <el-button v-else type="primary" link @click="getRepos">刷新配置结果</el-button>
                 </template>
@@ -91,9 +102,52 @@
           </el-table-column>
           <el-table-column label="禁止合并自己的PR" prop="disallowSelfMerge">
             <template #default="scope">
-              <span>{{ scope.row.assumePr === '1' ?
-                (scope.row.disallowSelfMerge === 1 ? '是' : '否') :
-                '--' }}</span>
+              <span>{{
+                scope.row.assumePr === '1'
+                  ? scope.row.disallowSelfMerge === 1
+                    ? '是'
+                    : '否'
+                  : '--'
+              }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="评审问题全部解决才能合并"
+            prop="disallowUnresolvedDiscussionsMerge"
+          >
+            <template #default="scope">
+              <span>{{
+                scope.row.assumePr === '1'
+                  ? scope.row.disallowUnresolvedDiscussionsMerge === 1
+                    ? '是'
+                    : '否'
+                  : '--'
+              }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="自动触发门禁流水线" prop="autoTrigger">
+            <template #default="scope">
+              <span>{{ scope.row.autoTrigger === 1 ? '是' : '否' }}</span>
+              <el-tooltip
+                v-if="scope.row.autoTrigger === 1"
+                effect="light"
+                show-after="200"
+                placement="top"
+                :disabled="scope.row.webhookStatus === '1'"
+              >
+                <template #content>
+                  <div v-if="scope.row.webhookStatus !== '2'">
+                    <span v-if="scope.row.webhookMessage" class="mr-10">{{
+                      scope.row.webhookMessage
+                    }}</span>
+                    <el-button type="primary" link @click="setWebhook(scope.row)"
+                      >重新配置</el-button
+                    >
+                  </div>
+                  <el-button v-else type="primary" link @click="getRepos">刷新配置结果</el-button>
+                </template>
+                ({{ webhookMap[scope.row.webhookStatus] || '未配置' }})
+              </el-tooltip>
             </template>
           </el-table-column>
           <el-table-column label="用途" prop="purpose"></el-table-column>
@@ -217,7 +271,11 @@
               <el-input v-model="formData.repoOwner" />
             </el-form-item>
             <el-form-item label="代码托管平台" prop="platform">
-              <el-select v-model="formData.platform" :disabled="operateType === 'edit'">
+              <el-select
+                v-model="formData.platform"
+                :disabled="operateType === 'edit'"
+                @change="changePlatform"
+              >
                 <el-option label="gitcode" value="gitcode"></el-option>
                 <el-option label="gitee" value="gitee"></el-option>
               </el-select>
@@ -227,18 +285,52 @@
                 <el-radio value="1">是</el-radio>
                 <el-radio value="0">否</el-radio>
               </el-radio-group>
-              <el-tooltip popper-class="webhook-tooltip" effect="light" trigger="hover" placement="right">
+              <el-tooltip
+                popper-class="webhook-tooltip"
+                effect="light"
+                trigger="hover"
+                placement="right"
+              >
                 <template #content>
-                  选择接管PR管理需将AtlasAccount(gitee)/openLiBingCI(gitcode)账号添加为代码仓管理员，<br>系统将自动配置相关webhook
+                  选择接管PR管理需将AtlasAccount(gitee)/openLiBingCI(gitcode)账号添加为代码仓管理员，<br />系统将自动配置相关webhook
                 </template>
                 <el-icon class="ml-20"><question-filled /></el-icon>
               </el-tooltip>
             </el-form-item>
-            <el-form-item v-if="formData.assumePr === '1'" label="禁止合并自己的PR" prop="disallowSelfMerge">
+            <el-form-item
+              v-if="formData.assumePr === '1'"
+              label="禁止合并自己的PR"
+              prop="disallowSelfMerge"
+            >
               <el-radio-group v-model="formData.disallowSelfMerge">
                 <el-radio :value="1">是</el-radio>
                 <el-radio :value="0">否</el-radio>
               </el-radio-group>
+            </el-form-item>
+            <el-form-item
+              v-if="formData.assumePr === '1' && formData.platform === 'gitcode'"
+              label="评审问题全部解决才能合并"
+              prop="disallowUnresolvedDiscussionsMerge"
+            >
+              <el-radio-group v-model="formData.disallowUnresolvedDiscussionsMerge">
+                <el-radio :value="1">是</el-radio>
+                <el-radio :value="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="自动触发门禁流水线" prop="autoTrigger">
+              <el-radio-group v-model="formData.autoTrigger">
+                <el-radio :value="1">是</el-radio>
+                <el-radio :value="0">否</el-radio>
+              </el-radio-group>
+              <el-tooltip
+                popper-class="webhook-tooltip"
+                effect="light"
+                trigger="hover"
+                placement="right"
+              >
+                <template #content> 提交PR和更新代码时自动触发蓝区门禁流水线 </template>
+                <el-icon class="ml-20"><question-filled /></el-icon>
+              </el-tooltip>
             </el-form-item>
             <el-form-item label="用途" prop="purpose">
               <el-select v-model="formData.purpose">
@@ -273,7 +365,7 @@
                 <el-radio value="0">否</el-radio>
               </el-radio-group>
             </el-form-item>
-            <el-form-item>
+            <div class="form-btns">
               <el-button
                 v-uem-record="{ operationModule: '编辑代码仓' }"
                 type="primary"
@@ -281,7 +373,7 @@
                 >确定</el-button
               >
               <el-button @click="cancle">取消</el-button>
-            </el-form-item>
+            </div>
           </el-form>
         </el-dialog>
       </div>
@@ -303,7 +395,7 @@
 </template>
 
 <script setup lang="ts">
-import {Back, Delete, Edit, Plus, QuestionFilled, Share} from '@element-plus/icons-vue';
+import { Back, Delete, Edit, Plus, QuestionFilled, Share } from '@element-plus/icons-vue';
 import { reactive, ref, watch, onDeactivated, onActivated } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
@@ -318,7 +410,7 @@ import {
   updateRepo,
   getRepoLanguageAxios,
   getRepoSelectApi,
-  setRepoWebhook
+  setRepoWebhook,
 } from '@/api/api';
 import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
@@ -344,7 +436,7 @@ const webhookMap = {
   '2': '配置中',
   '1': '配置成功',
   '0': '配置失败',
-}
+};
 
 const visibilityMap = {
   private: '私有',
@@ -461,6 +553,8 @@ const formData = reactive({
   syncUbmcUser: '0',
   assumePr: '0',
   disallowSelfMerge: 1,
+  disallowUnresolvedDiscussionsMerge: 0,
+  autoTrigger: 0,
 });
 const tableData = ref([]);
 const showDialog = ref(false);
@@ -494,7 +588,9 @@ const openDialog = (type: string, row: any) => {
   if (type == 'edit') {
     Object.assign(formData, row);
     formData.repoLanguage = formData.repoLanguage.split(',');
-    formData.disallowSelfMerge = formData?.disallowSelfMerge ? formData?.disallowSelfMerge : 0
+    formData.disallowSelfMerge = formData?.disallowSelfMerge ? formData?.disallowSelfMerge : 0;
+    formData.disallowUnresolvedDiscussionsMerge = formData?.disallowUnresolvedDiscussionsMerge || 0;
+    formData.autoTrigger = formData?.autoTrigger || 0;
   } else {
     Object.assign(formData, {
       repoName: '',
@@ -507,9 +603,15 @@ const openDialog = (type: string, row: any) => {
       syncUbmcUser: '0',
       assumePr: '0',
       disallowSelfMerge: 1,
+      disallowUnresolvedDiscussionsMerge: 0,
+      autoTrigger: 0,
     });
   }
   showDialog.value = true;
+};
+
+const changePlatform = () => {
+  formData.disallowUnresolvedDiscussionsMerge = 0;
 };
 
 const submit = () => {
@@ -658,17 +760,15 @@ const handleSearchRepo = () => {
 };
 
 async function setWebhook(repoData) {
-  const res = await setRepoWebhook(
-    {
-      params: {
-        repoId: repoData.repoId,
-      }
-    }
-  )
+  const res = await setRepoWebhook({
+    params: {
+      repoId: repoData.repoId,
+    },
+  });
   if (res.code === 200) {
-    ElMessage.success('重新配置webhook成功')
+    ElMessage.success('重新配置webhook成功');
   }
-  getRepos()
+  getRepos();
 }
 </script>
 
@@ -706,5 +806,11 @@ async function setWebhook(repoData) {
 }
 .webhook-tooltip {
   width: 200px;
+}
+
+.form-btns {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 </style>
