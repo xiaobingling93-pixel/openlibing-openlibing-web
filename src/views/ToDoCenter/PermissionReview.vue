@@ -119,8 +119,9 @@ import Empty from '@/components/Empty.vue';
 import { reviewListAxios, getRoleAxios, reviewPermissionAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import ContactInformation from '@/components/ContactInformation';
+import { useAppStore } from '@/stores/app';
 
-const emits = defineEmits(['reviewSuccess']);
+const app = useAppStore();
 const reviewTableRef = ref(null);
 const reviewTableData = ref([]);
 const tableLoading = ref(false);
@@ -299,7 +300,12 @@ const confirmReview = () => {
           ElMessage.success('审批成功');
           pagination.value.pageNum = 1;
           getReviewTableData();
-          emits('reviewSuccess');
+          if (app.pendingReviewCount > 0) {
+            app.setPendingReviewCount(app.pendingReviewCount - 1);
+          }
+          if (app.permissionCount > 0) {
+            app.setPermissionCount(app.permissionCount - 1);
+          }
         }
         cancelReview();
       });

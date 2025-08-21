@@ -392,7 +392,7 @@ const startTimer = () => {
   position: fixed;
   right: 10px;
   top: calc(50% - 80px);
-  z-index: 3;
+  z-index: 9999;
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
