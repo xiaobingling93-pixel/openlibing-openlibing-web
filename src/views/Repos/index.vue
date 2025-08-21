@@ -125,7 +125,7 @@
               }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="开启门禁流水线" prop="autoTrigger">
+          <el-table-column label="自动触发门禁流水线" prop="autoTrigger">
             <template #default="scope">
               <span>{{ scope.row.autoTrigger === 1 ? '是' : '否' }}</span>
               <el-tooltip
@@ -271,7 +271,11 @@
               <el-input v-model="formData.repoOwner" />
             </el-form-item>
             <el-form-item label="代码托管平台" prop="platform">
-              <el-select v-model="formData.platform" :disabled="operateType === 'edit'">
+              <el-select
+                v-model="formData.platform"
+                :disabled="operateType === 'edit'"
+                @change="changePlatform"
+              >
                 <el-option label="gitcode" value="gitcode"></el-option>
                 <el-option label="gitee" value="gitee"></el-option>
               </el-select>
@@ -304,7 +308,7 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item
-              v-if="formData.assumePr === '1'"
+              v-if="formData.assumePr === '1' && formData.platform === 'gitcode'"
               label="评审问题全部解决才能合并"
               prop="disallowUnresolvedDiscussionsMerge"
             >
@@ -313,7 +317,7 @@
                 <el-radio :value="0">否</el-radio>
               </el-radio-group>
             </el-form-item>
-            <el-form-item label="开启门禁流水线" prop="autoTrigger">
+            <el-form-item label="自动触发门禁流水线" prop="autoTrigger">
               <el-radio-group v-model="formData.autoTrigger">
                 <el-radio :value="1">是</el-radio>
                 <el-radio :value="0">否</el-radio>
@@ -549,7 +553,7 @@ const formData = reactive({
   syncUbmcUser: '0',
   assumePr: '0',
   disallowSelfMerge: 1,
-  disallowUnresolvedDiscussionsMerge: 1,
+  disallowUnresolvedDiscussionsMerge: 0,
   autoTrigger: 0,
 });
 const tableData = ref([]);
@@ -599,11 +603,15 @@ const openDialog = (type: string, row: any) => {
       syncUbmcUser: '0',
       assumePr: '0',
       disallowSelfMerge: 1,
-      disallowUnresolvedDiscussionsMerge: 1,
+      disallowUnresolvedDiscussionsMerge: 0,
       autoTrigger: 0,
     });
   }
   showDialog.value = true;
+};
+
+const changePlatform = () => {
+  formData.disallowUnresolvedDiscussionsMerge = 0;
 };
 
 const submit = () => {
