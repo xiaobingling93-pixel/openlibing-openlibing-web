@@ -61,6 +61,7 @@ const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
 const AllFeedback = () => import('@/views/Feedback/AllFeedback.vue');
 const ObsArtifactRepository = () => import('@/views/publish/obs/obsArtifactRepository.vue');
 const ObsDetails = () => import('@/views/publish/obs/obsDetails.vue');
+const AccountManage = () => import('@/views/AccountManage/index.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -386,6 +387,15 @@ const router = createRouter({
                                     meta: {
                                         title: '评审设置',
                                         auth: 'platform_release_config'
+                                    },
+                                },
+                                {
+                                    path: 'accountManage',
+                                    name: 'accountManage',
+                                    component: AccountManage,
+                                    meta: {
+                                        title: '账号纳管',
+                                        // auth: ''
                                     },
                                 },
                             ]

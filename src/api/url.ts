@@ -349,3 +349,7 @@ export const GET_BULLETIN_BOARD_INFORMATION = FRAME_WORK + '/information-bulleti
 export const ADD_MAINTAINER = FRAME_WORK + '/committer/add-maintainer';
 export const QUERY_MAINTAINER = FRAME_WORK + '/committer/query-maintainer';
 export const DELETE_MAINTAINER = FRAME_WORK + '/committer/delete-maintainer';
+export const GET_ACCOUNT_DATA = FRAME_WORK + '/xxx';
+export const ADD_ACCOUNT_DATA = FRAME_WORK + '/xxx';
+export const UPDATE_ACCOUNT_DATA = FRAME_WORK + '/xxx';
+export const DELETE_ACCOUNT_DATA = FRAME_WORK + '/xxx';
