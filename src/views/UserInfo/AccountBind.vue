@@ -20,11 +20,14 @@ function goLogin(key) {
   window.location.href = loginUrl.value[key];
 }
 
+const currentUserInfo = ref({});
+
 async function getAccountList() {
   const res = await getAccountBindList();
 
   if (res?.data?.currentUserInfo?.[0]) {
     res.data.currentUserInfo[0].current = true;
+    currentUserInfo.value = res.data.currentUserInfo[0];
   }
 
   tableData.value = [...res?.data?.currentUserInfo, ...res?.data?.userInfos];
@@ -77,12 +80,16 @@ getAccountList();
             >
           </el-tooltip>
           <el-button
-            v-if="scope.row.accountPlatform === 'gitee' || scope.row.accountPlatform === 'gitcode'"
+            v-if="
+              (scope.row.accountPlatform === 'gitee' || scope.row.accountPlatform === 'gitcode') &&
+              currentUserInfo?.accountPlatform !== 'gitee' &&
+              currentUserInfo?.accountPlatform !== 'gitcode'
+            "
             :disabled="!!scope.row.checkPlatformFlag"
-            type="warning"
+            :type="scope.row.checkPlatformFlag ? 'success' : 'warning'"
             size="small"
             @click="changeCheckPlatform(scope.row)"
-            >切换门禁</el-button
+            >{{ scope.row.checkPlatformFlag ? '当前门禁账户' : '设为门禁账户' }}</el-button
           >
         </template>
       </el-table-column>
