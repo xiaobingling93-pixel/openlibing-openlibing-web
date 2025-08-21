@@ -272,7 +272,7 @@ onMounted(async () => {
     ...fieldRowData.value,
   };
   if (fieldRowData?.value?.fieldId) {
-    if (fieldRowData.value?.repos) {
+    if (fieldRowData.value?.repos?.length > 0) {
       formData.value.repoBranchList = await Promise.all(
         fieldRowData.value.repos.map(async item => ({
           repoId: item.repoId,
