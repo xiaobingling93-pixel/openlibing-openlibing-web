@@ -12,6 +12,7 @@
         arrow="never"
         indicator-position="none"
         :autoplay="true"
+        :interval="5000"
         class="broadcast"
         @change="handleChange"
       >
