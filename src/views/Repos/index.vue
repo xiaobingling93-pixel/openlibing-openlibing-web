@@ -127,9 +127,9 @@
           </el-table-column>
           <el-table-column label="自动触发门禁流水线" prop="autoTrigger">
             <template #default="scope">
-              <span>{{ scope.row.autoTrigger === 1 ? '是' : '否' }}</span>
+              <span>{{ scope.row.autoTrigger === '1' ? '是' : '否' }}</span>
               <el-tooltip
-                v-if="scope.row.autoTrigger === 1"
+                v-if="scope.row.autoTrigger === '1'"
                 effect="light"
                 show-after="200"
                 placement="top"
@@ -319,8 +319,8 @@
             </el-form-item>
             <el-form-item label="自动触发门禁流水线" prop="autoTrigger">
               <el-radio-group v-model="formData.autoTrigger">
-                <el-radio :value="1">是</el-radio>
-                <el-radio :value="0">否</el-radio>
+                <el-radio value="1">是</el-radio>
+                <el-radio value="0">否</el-radio>
               </el-radio-group>
               <el-tooltip
                 popper-class="webhook-tooltip"
@@ -554,7 +554,7 @@ const formData = reactive({
   assumePr: '0',
   disallowSelfMerge: 1,
   disallowUnresolvedDiscussionsMerge: 0,
-  autoTrigger: 0,
+  autoTrigger: '0',
 });
 const tableData = ref([]);
 const showDialog = ref(false);
@@ -590,7 +590,7 @@ const openDialog = (type: string, row: any) => {
     formData.repoLanguage = formData.repoLanguage.split(',');
     formData.disallowSelfMerge = formData?.disallowSelfMerge ? formData?.disallowSelfMerge : 0;
     formData.disallowUnresolvedDiscussionsMerge = formData?.disallowUnresolvedDiscussionsMerge || 0;
-    formData.autoTrigger = formData?.autoTrigger || 0;
+    formData.autoTrigger = formData?.autoTrigger || '0';
   } else {
     Object.assign(formData, {
       repoName: '',
@@ -604,7 +604,7 @@ const openDialog = (type: string, row: any) => {
       assumePr: '0',
       disallowSelfMerge: 1,
       disallowUnresolvedDiscussionsMerge: 0,
-      autoTrigger: 0,
+      autoTrigger: '0',
     });
   }
   showDialog.value = true;
