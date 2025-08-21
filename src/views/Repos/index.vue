@@ -128,6 +128,26 @@
           <el-table-column label="开启门禁流水线" prop="autoTrigger">
             <template #default="scope">
               <span>{{ scope.row.autoTrigger === 1 ? '是' : '否' }}</span>
+              <el-tooltip
+                v-if="scope.row.autoTrigger === 1"
+                effect="light"
+                show-after="200"
+                placement="top"
+                :disabled="scope.row.webhookStatus === '1'"
+              >
+                <template #content>
+                  <div v-if="scope.row.webhookStatus !== '2'">
+                    <span v-if="scope.row.webhookMessage" class="mr-10">{{
+                      scope.row.webhookMessage
+                    }}</span>
+                    <el-button type="primary" link @click="setWebhook(scope.row)"
+                      >重新配置</el-button
+                    >
+                  </div>
+                  <el-button v-else type="primary" link @click="getRepos">刷新配置结果</el-button>
+                </template>
+                ({{ webhookMap[scope.row.webhookStatus] || '未配置' }})
+              </el-tooltip>
             </template>
           </el-table-column>
           <el-table-column label="用途" prop="purpose"></el-table-column>
