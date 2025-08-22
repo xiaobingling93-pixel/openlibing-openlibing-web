@@ -39,15 +39,31 @@
               </el-select>
             </el-form-item>
           </el-form>
-          <el-button
-            v-uem-record="{ operationModule: '新增仓库' }"
-            v-if="canHandle('repo_manage:add')"
-            type="primary"
-            @click="openDialog('create', {})"
-            :icon="Plus"
-          >
-            新增仓库
-          </el-button>
+          <div>
+            <el-button
+              v-uem-record="{ operationModule: 'gitcode角色映射' }"
+              v-if="canHandle('repo_manage:add')"
+              type="primary"
+              @click="openRoleMappingDialog"
+            >
+              gitcode角色映射
+              <el-tooltip effect="light" trigger="hover" placement="top">
+                <template #content>
+                  用于同步gitcode平台仓库成员。gitcode平台角色与openLiBing平台角色的映射关系，用于功能鉴权
+                </template>
+                <el-icon style="margin-left: 5px"><question-filled /></el-icon>
+              </el-tooltip>
+            </el-button>
+            <el-button
+              v-uem-record="{ operationModule: '新增仓库' }"
+              v-if="canHandle('repo_manage:add')"
+              type="primary"
+              @click="openDialog('create', {})"
+              :icon="Plus"
+            >
+              新增仓库
+            </el-button>
+          </div>
         </div>
         <el-table
           :data="tableData"
@@ -57,11 +73,6 @@
           :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
           max-height="calc(100vh - 230px)"
         >
-          <!--          <el-table-column type="expand">-->
-          <!--            <template #default="props">-->
-          <!--              <branches @freshData="getRepos" :repo="props.row"></branches>-->
-          <!--            </template>-->
-          <!--          </el-table-column>-->
           <template #empty>
             <Empty />
           </template>
@@ -359,8 +370,8 @@
                 ></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item v-if="isUBMC" label="是否同步UBMC成员" prop="syncUbmcUser">
-              <el-radio-group v-model="formData.syncUbmcUser">
+            <el-form-item label="是否同步仓库成员" prop="syncRepoUser">
+              <el-radio-group v-model="formData.syncRepoUser">
                 <el-radio value="1">是</el-radio>
                 <el-radio value="0">否</el-radio>
               </el-radio-group>
@@ -376,6 +387,10 @@
             </div>
           </el-form>
         </el-dialog>
+        <roleMappingDialog
+          v-if="showRoleMappingDialog"
+          v-model="showRoleMappingDialog"
+        ></roleMappingDialog>
       </div>
     </div>
     <div
@@ -416,6 +431,7 @@ import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
 import useRouterActive from '@/hooks/routerActive.js';
+import roleMappingDialog from './roleMappingDialog.vue';
 
 const useApp = useAppStore();
 const active = useRouterActive();
@@ -501,7 +517,6 @@ const rules = reactive({
   purpose: [{ required: true, message: '用途不可为空', trigger: 'change' }],
   visibility: [{ required: true, message: '可见性不可为空', trigger: 'change' }],
   repoLanguage: [{ required: true, message: '语言不可为空', trigger: 'change' }],
-  isUBMC: [{ required: true, message: '同步UBMC成员选项不可为空', trigger: 'change' }],
 });
 
 function branchBack() {
@@ -550,7 +565,7 @@ const formData = reactive({
   purpose: '',
   visibility: '',
   repoLanguage: [],
-  syncUbmcUser: '0',
+  syncRepoUser: '0',
   assumePr: '0',
   disallowSelfMerge: 1,
   disallowUnresolvedDiscussionsMerge: 0,
@@ -600,7 +615,7 @@ const openDialog = (type: string, row: any) => {
       purpose: '',
       visibility: '',
       repoLanguage: [],
-      syncUbmcUser: '0',
+      syncRepoUser: '0',
       assumePr: '0',
       disallowSelfMerge: 1,
       disallowUnresolvedDiscussionsMerge: 0,
@@ -770,6 +785,12 @@ async function setWebhook(repoData) {
   }
   getRepos();
 }
+
+const showRoleMappingDialog = ref(false);
+
+const openRoleMappingDialog = () => {
+  showRoleMappingDialog.value = true;
+};
 </script>
 
 <style lang="less" scoped>

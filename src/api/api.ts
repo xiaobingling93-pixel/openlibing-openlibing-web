@@ -133,7 +133,9 @@ export const getFullTaskResultHistory: RequestFunc = (a, s) => apiClient.post(ur
 export const getSpaceSelectApi: RequestFunc = (a, s) => apiClient.get(urls.GET_SPACE_SELECT, a, s);
 export const getCheckOpenUBMC: RequestFunc = (a, s) => apiClient.get(urls.GET_CHECK_OPENUBMC, a, s);
 export const getOpenUBMCResources: RequestFunc = (a, s) => apiClient.get(urls.GET_OPENUBMC_RESOURCES, a, s);
-export const syncOpenUBMCUser: RequestFunc = (a, s) => apiClient.get(urls.SYNC_OPENUBMC_USER, a, s);
+export const syncRepoUserAxios: RequestFunc = (a, s) => apiClient.get(urls.SYNC_REPO_USER, a, s);
+export const getGitcodeRoleMappingAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_ROLE_MAPPING, a, s);
+export const updateGitcodeRoleMappingAxios: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_GITCODE_ROLE_MAPPING, a, s);
 export const getRepoSelectApi: RequestFunc = (a, s) => apiClient.post(urls.GET_REPO_SELECT, a, s);
 export const getRepoUser: RequestFunc = (a, s) => apiClient.post(urls.GET_REPO_USER, a, s);
 export const addRepoUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO_USER, a, s);
