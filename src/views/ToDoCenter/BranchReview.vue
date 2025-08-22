@@ -111,8 +111,9 @@ import Empty from '@/components/Empty.vue';
 import { getReviewBranchListAxios, repoBranchReviewAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import ContactInformation from '@/components/ContactInformation';
+import { useAppStore } from '@/stores/app';
 
-const emits = defineEmits(['reviewSuccess']);
+const app = useAppStore();
 const reviewTableRef = ref(null);
 const reviewTableData = ref([]);
 const tableLoading = ref(false);
@@ -258,11 +259,20 @@ const confirmReview = () => {
         },
       })
         .then(res => {
-          if (res.code === 200) {
+          let { msg } = res;
+          if (msg === 'success') {
             ElMessage.success('审批成功');
-            pagination.value.pageNum = 1;
-            getReviewTableData();
-            emits('reviewSuccess');
+          } else {
+            ElMessage.error(msg);
+          }
+          pagination.value.pageNum = 1;
+          getReviewTableData();
+          let count = isBatchedReview.value ? selectedRows.value.length : 1;
+          if (app.pendingReviewCount >= count) {
+            app.setPendingReviewCount(app.pendingReviewCount - count);
+          }
+          if (app.repoCount >= count) {
+            app.setRepoCount(app.repoCount - count);
           }
         })
         .finally(() => {
