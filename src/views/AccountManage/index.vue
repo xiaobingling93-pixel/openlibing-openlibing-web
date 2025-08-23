@@ -67,7 +67,7 @@
                 text
                 class="button-text"
                 v-uem-record="{ operationModule: '账号授权' }"
-                @click="openDialog('update', '授权', scope.row)"
+                @click="openDialog('authorize', '授权', scope.row)"
               >
                 授权
               </el-button>
@@ -77,7 +77,7 @@
                 v-uem-record="{ operationModule: '修改账号' }"
                 @click="openDialog('update', '修改账号', scope.row)"
               >
-                更新
+                修改
               </el-button>
               <el-button
                 text
@@ -114,10 +114,35 @@
       width="50%"
       custom-class="backendDialog"
     >
-      <addAccountForm
-        v-if="dialogType === 'add'"
+      <accountFormInfor
+        v-if="dialogType === 'add' || dialogType === 'update'"
+        :accountInfor="currentAccount"
+        :isEdit="dialogType === 'update'"
+        @refresh="search"
+        @cancel="handleCloseDialog"
+      />
+
+      <accountAuthorize
+        v-if="dialogType === 'authorize'"
+        :accountInfor="currentAccount"
+        @refresh="search"
+        @cancel="handleCloseDialog"
       />
     </el-dialog>
+
+    <el-drawer
+      v-model="showDrawer"
+      :title="`账号${currentAccount.name}详情`"
+      size="50%"
+      direction="rtl"
+      class="account-drawer"
+    >
+      <accountDetail
+        :accountInfor="currentAccount"
+        @cancel="showDrawer = false"
+        @oneClickLogin="oneClickLogin"
+      />
+    </el-drawer>
   </div>
 </template>
 
@@ -127,16 +152,19 @@ import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
 const app = useAppStore();
 const active = useRouterActive();
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 import { 
  getAccountData,
  deleteAccountData
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
-import addAccountForm from './addAccountForm.vue';
+import accountFormInfor from './accountFormInfor.vue';
+import accountAuthorize from './accountAuthorize.vue';
+import accountDetail from './accountDetail.vue';
 
 const tableData = ref([
-  { name:'111', userName: '222',  }
+  { name:'111', userName: '222', domainName: '333', password: '444' }
 ]);
 const pagination = ref({
   pageNum: 1,
@@ -147,6 +175,8 @@ const pagination = ref({
 const showDialog = ref(false);
 const dialogTitle = ref('');
 const dialogType = ref('');
+const currentAccount = ref({});
+const showDrawer = ref(false);
 
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
@@ -198,18 +228,58 @@ const openDialog = (type, title, val) => {
   dialogType.value = type;
   dialogTitle.value = title;
   showDialog.value = true;
+  currentAccount.value = { ...val };
 };
 
 const openDrawer = (row) => {
-  //
+  showDrawer.value = true;
+  currentAccount.value = { ...row };
 };
 
 const handleDelete = (row) => {
-  //
+  ElMessageBox.confirm(
+    '是否确定删除？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  )
+    .then(() => {
+      deleteAccountData(
+        {
+          params: {
+            projectId: app.projectInfo?.projectId,
+          },
+          data: {
+            id: row.id
+          }
+        }
+      ).then(res => {
+        if(res.code === 200) {
+          ElMessage({
+            type: 'success',
+            message: '删除成功',
+          });
+          search();
+        }
+      })
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      })
+    })
 };
 
 const oneClickLogin = (row) => {
   //
+};
+
+const handleCloseDialog = () => {
+  showDialog.value = false;
 };
 
 </script>
@@ -235,6 +305,10 @@ const oneClickLogin = (row) => {
       font-size: 14px;
     }
   }
+  .link{
+    cursor: pointer;
+    color: #5e7ce0;
+  }
   .button-text{
     cursor: pointer;
     padding: 0;
@@ -244,6 +318,21 @@ const oneClickLogin = (row) => {
     margin-top: 30px;
     display: flex;
     justify-content: flex-end;
+  }
+}
+</style>
+
+<style lang="less">
+.el-drawer.account-drawer{
+  .el-drawer__header{
+    color: #191A36;
+    font-weight: bold;
+    font-size: 16px;
+    border-bottom: 1px solid #dfe1e6;
+    margin-bottom: 0px;
+    padding-bottom: 20px;
+  }
+  .el-drawer__body{
   }
 }
 </style>

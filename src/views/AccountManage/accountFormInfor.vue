@@ -1,5 +1,5 @@
 <template>
-  <div class="userGroup-container">
+  <div class="account-form-container">
     <el-form
       :model="formInfo"
       :rules="formRules"
@@ -15,18 +15,22 @@
       <el-form-item label="租户名" prop="domainName">
         <el-input
           v-model="formInfo.domainName"
+          :disabled="isEdit"
           placeholder="请输入租户名"
         ></el-input>
       </el-form-item>
       <el-form-item label="IAM用户名" prop="userName">
         <el-input
           v-model="formInfo.userName"
+          :disabled="isEdit"
           placeholder="请输入IAM用户名"
         ></el-input>
       </el-form-item>
       <el-form-item label="登陆密码" prop="password">
         <el-input
           v-model="formInfo.password"
+          :disabled="isEdit"
+          type="password"
           placeholder="请输入登陆密码"
         ></el-input>
       </el-form-item>
@@ -40,11 +44,12 @@
         <el-input
           v-model="formInfo.description"
           type="textarea"
+          :rows="5"
           placeholder="请输入账号描述"
         ></el-input>
       </el-form-item>
     </el-form>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button
         type="primary"
         v-uem-record="{ operationModule: '添加账号' }"
@@ -63,14 +68,23 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, reactive } from 'vue';
+import { ref, watch, reactive, toRefs } from 'vue';
 import { useAppStore } from '@/stores/app';
 const emit = defineEmits(['refresh', 'cancel']);
+const props = defineProps([
+  'accountInfor',
+  'isEdit'
+]);
+const {
+  accountInfor,
+  isEdit
+} = toRefs(props);
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 const app = useAppStore();
 import { 
  addAccountData,
+ updateAccountData,
 } from '@/api/api';
 
 const addAccountFormRef = ref<FormInstance>();
@@ -96,24 +110,52 @@ const saveInfo = () => {
   }
   addAccountFormRef.value.validate((valid) => {
     if (valid) {
-      addAccountData(
-        {
-          params: {
-            projectId: app.projectInfo?.projectId,
-          },
-          data: {
-            ...formInfo.value
-          }
-        },
-      ).then(res => {
-        if(res.code === 200) {
-          ElMessage({
-            type: 'success',
-            message: '添加成功',
-          });
-          emit('refresh');
-        }
-      })
+      if(isEdit.value) {
+        handleUpdate();
+      } else {
+        handleAdd();
+      }
+    }
+  })
+};
+
+const handleAdd = () => {
+  addAccountData(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        ...formInfo.value
+      }
+    },
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '添加成功',
+      });
+      emit('refresh');
+    }
+  })
+};
+const handleUpdate = () => {
+  updateAccountData(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        ...formInfo.value
+      }
+    },
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '修改成功',
+      });
+      emit('refresh');
     }
   })
 };
@@ -122,10 +164,26 @@ const cancel = () => {
   emit('cancel');
 };
 
+watch(
+  () => accountInfor,
+  () => {
+    formInfo.value = isEdit.value ? {
+      ...accountInfor.value
+    } : {}
+  },
+  {
+    immediate: true,
+    deep: true
+  },
+);
+
 </script>
 
 <style lang="less" scoped>
-.userGroup-container{
-  
+.account-form-container{
+  .dialog-btns{
+    text-align: center;
+    margin-top: 30px;
+  }
 }
 </style>
