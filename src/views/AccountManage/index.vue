@@ -162,6 +162,8 @@ import Empty from '@/majun/src/components/Empty.vue';
 import accountFormInfor from './accountFormInfor.vue';
 import accountAuthorize from './accountAuthorize.vue';
 import accountDetail from './accountDetail.vue';
+import { huaweiCloudHref } from './config.ts';
+import { goToNotice } from '@/utils/until.js';
 
 const tableData = ref([
   { name:'111', userName: '222', domainName: '333', password: '444' }
@@ -275,7 +277,7 @@ const handleDelete = (row) => {
 };
 
 const oneClickLogin = (row) => {
-  //
+  goToNotice(huaweiCloudHref.value);
 };
 
 const handleCloseDialog = () => {

@@ -62,6 +62,7 @@ const AllFeedback = () => import('@/views/Feedback/AllFeedback.vue');
 const ObsArtifactRepository = () => import('@/views/publish/obs/obsArtifactRepository.vue');
 const ObsDetails = () => import('@/views/publish/obs/obsDetails.vue');
 const AccountManage = () => import('@/views/AccountManage/index.vue');
+const TestManagement = () => import('@/views/TestManagement/index.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -395,6 +396,15 @@ const router = createRouter({
                                     component: AccountManage,
                                     meta: {
                                         title: '账号纳管',
+                                        // auth: ''
+                                    },
+                                },
+                                {
+                                    path: 'testManagement',
+                                    name: 'testManagement',
+                                    component: TestManagement,
+                                    meta: {
+                                        title: '测试管理',
                                         // auth: ''
                                     },
                                 },

@@ -17,6 +17,7 @@ import {
   HWAWEICLOUD,
   MINDIE_ALL_MR_SMOKE,
   BROADCAST_URL,
+  HUAWEI_CLOUD,
 } from '@/assets/js/config.json';
 import * as imageConversion from 'image-conversion';
 
@@ -35,6 +36,7 @@ const whiteLinks = [
   HWAWEICLOUD,
   MINDIE_ALL_MR_SMOKE,
   BROADCAST_URL,
+  HUAWEI_CLOUD,
 ];
 
 function sortDataHelper(data, current, length, property, value) {
@@ -169,6 +171,7 @@ export function goToNotice(url, jumpForDownload = false) {
   if (!isExternalLink(url)) {
     safeOpen(resultUrl.href);
   } else {
+    console.log(url)
     const windowUrl = new URL(url);
     router.push(windowUrl.pathname + windowUrl.search);
   }
