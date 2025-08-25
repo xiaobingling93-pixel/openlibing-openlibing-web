@@ -31,7 +31,7 @@
           <el-checkbox value="virusScan" name="virusScan">病毒扫描</el-checkbox>
         </el-checkbox-group>
       </el-form-item>
-      <div v-if="formInfo.qualityInfo && formInfo.qualityInfo.includes('virusScan')">
+      <div v-if="(formInfo.qualityInfo && formInfo.qualityInfo.includes('virusScan') || formInfo.releaseMethod === 2)">
         <el-form-item label="软件包下载途径" prop="softwareDownloadType">
           <el-radio-group v-model="formInfo.softwareDownloadType">
             <el-radio :value="1">华为云OBS</el-radio>
@@ -77,7 +77,20 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="发布流水线编号" prop="pipelineId">
+      <el-form-item label="发布方式" prop="releaseMethod">
+        <el-radio-group v-model="formInfo.releaseMethod">
+          <el-radio :value="1">华为云流水线</el-radio>
+          <el-radio :value="2">代码仓发行版</el-radio>
+        </el-radio-group>
+      </el-form-item>
+
+      <el-form-item
+        label="发布流水线编号"
+        prop="pipelineId"
+        :rules="formInfo.releaseMethod === 1
+          ? [ { required: true, message: '请输入', trigger: 'blur' }]
+            : [{ required: false }]"
+      >
         <el-input v-model="formInfo.pipelineId" placeholder="请输入" />
       </el-form-item>
       <el-form-item>
@@ -131,6 +144,7 @@ const formInfo = ref({
   templateName: '',
   haveReview: 0,
   autoReview: 0,
+  releaseMethod: 1
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -152,13 +166,16 @@ const formRules = reactive<FormRules<any>>({
   decisionUserIdList: [
     { required: true, message: '请选择', trigger: 'change' }
   ],
-  pipelineId: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
+  // pipelineId: [
+  //   { required: true, message: '请输入', trigger: 'blur' }
+  // ],
   haveReview: [
     { required: true, message: '请选择', trigger: 'change' }
   ],
   autoReview: [
+    { required: true, message: '请选择', trigger: 'change' }
+  ],
+  releaseMethod: [
     { required: true, message: '请选择', trigger: 'change' }
   ],
 });
@@ -336,6 +353,7 @@ const getParams = () => {
     haveReview,
     pipelineId,
     autoReview,
+    releaseMethod,
   } = formInfo.value;
   if(qualityInfo && qualityInfo.includes('virusScan')) {
     data = {
@@ -364,6 +382,7 @@ const getParams = () => {
     haveReview,
     pipelineId,
     autoReview,
+    releaseMethod,
     fieldVoList: fieldList,
     ...data
   };
