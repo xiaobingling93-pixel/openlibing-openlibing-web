@@ -290,7 +290,6 @@ export const GET_PUBLISH_REVIEW_CONFIG_USER_LIST = PLATFORM_RELEASE + '/config/q
 export const GET_PUBLISH_REVIEW_CONFIG_ROLE_LIST = PLATFORM_RELEASE + '/config/queryRepoUserRole';
 export const TRIGGER_PUBLISH_VIRUS_SCAN = PLATFORM_RELEASE + '/safeScan/virusScan';
 export const TRIGGER_RELEASE_DECISION = PLATFORM_RELEASE + '/decision/releaseDecision';
-export const RE_TRIGGER_RELEASE_PIPELINE = PLATFORM_RELEASE + '/decision/reRunRelsesePipeline';
 export const ADD_PUBLISH_TREE_NODE = PLATFORM_RELEASE + '/config/addReleaseGroup';
 export const UPDATE_PUBLISH_TREE_NODE = PLATFORM_RELEASE + '/config/updateReleaseGroup';
 export const DELETE_PUBLISH_TREE_NODE = PLATFORM_RELEASE + '/config/deleteReleaseGroup';
