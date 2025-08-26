@@ -52,11 +52,11 @@
       <el-form-item label="项目ID" prop="codeArtsProjectId">
         <el-input
           v-model="formInfo.codeArtsProjectId"
-          placeholder="请输入项目ID"
+          placeholder="请输入华为云项目ID"
         ></el-input>
       </el-form-item>
       <el-form-item label="项目区域" prop="endpoint">
-        <el-select v-model="formInfo.endpoint" placeholder="请选择项目区域">
+        <el-select v-model="formInfo.endpoint" filterable placeholder="请选择项目区域">
           <el-option
             v-for="(item, index) in regionOptions"
             :key="index"
@@ -93,16 +93,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, reactive, toRefs, onMounted } from 'vue';
+import { ref, watch, reactive, toRefs } from 'vue';
 import { useAppStore } from '@/stores/app';
 const emit = defineEmits(['refresh', 'cancel']);
 const props = defineProps([
   'accountInfor',
-  'isEdit'
+  'isEdit',
+  'regionOptions'
 ]);
 const {
   accountInfor,
-  isEdit
+  isEdit,
+  regionOptions
 } = toRefs(props);
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
@@ -110,7 +112,6 @@ const app = useAppStore();
 import { 
  addAccountData,
  updateAccountData,
- getRegion,
 } from '@/api/api';
 
 const addAccountFormRef = ref<FormInstance>();
@@ -133,16 +134,6 @@ const formRules = reactive<FormRules<any>>({
 });
 const formInfo = ref({});
 const editPassword = ref(false);
-
-const regionOptions = ref([]);
-
-const getRegionData = () => {
-  getRegion().then(res => {
-    if (res.code === 200) {
-      regionOptions.value = res.data;
-    }
-  });
-};
 
 const saveInfo = () => {
   if (!addAccountFormRef.value) {
@@ -212,10 +203,6 @@ watch(
     deep: true
   },
 );
-
-onMounted(() => {
-  getRegionData();
-});
 
 </script>
 

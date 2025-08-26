@@ -30,6 +30,7 @@
           </el-form-item>
           <el-form-item>
             <el-button
+              v-if="canHandle('iam_manager_grants_create')"
               type="primary"
               v-uem-record="{ operationModule: '授权个人账号' }"
               @click="handlePersonalAuthorize('user')"
@@ -80,6 +81,7 @@
           </el-form-item>
           <el-form-item>
             <el-button
+              v-if="canHandle('iam_manager_grants_create')"
               type="primary"
               v-uem-record="{ operationModule: '授权角色' }"
               @click="handleRoleAuthorize('role')"
@@ -113,10 +115,10 @@
         确定
       </el-button> -->
       <el-button
-        v-uem-record="{ operationModule: '取消更新授权' }"
+        v-uem-record="{ operationModule: '关闭更新授权弹窗' }"
         @click="cancel"
       >
-        取消
+        关闭
       </el-button>
     </div>
   </div>

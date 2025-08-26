@@ -37,7 +37,7 @@ export const menuList = [
         label: '账号纳管',
         name: 'accountManage',
         imgUrl: communityOperations,
-        auth: '',
+        auth: 'iam_manager',
       },
     ],
   },

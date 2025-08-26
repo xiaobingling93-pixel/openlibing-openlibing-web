@@ -35,7 +35,7 @@
             <span v-else>--</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200">
+        <el-table-column v-if="canHandle('iam_manager_login')" label="操作" width="200">
           <template #default="scope">
             <div class="center">
               <el-button

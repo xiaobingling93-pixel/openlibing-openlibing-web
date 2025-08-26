@@ -2,7 +2,7 @@
   <div class="account-detail-container">
     <div class="detail-content">
       <div
-        v-for="(item, index) in configList"
+        v-for="(item, index) in acountDetailConfigList"
         :key="index"
         class="content-item"
       >
@@ -52,6 +52,11 @@
 <script setup lang="ts">
 import { ref, watch, toRefs, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
+import authorizeTable from './components/authorizeTable';
+import { 
+  getCommunityRoleListAll,
+} from '@/api/api';
+import { acountDetailConfigList } from './config.ts';
 const emit = defineEmits(['refresh', 'cancel', 'oneClickLogin']);
 const props = defineProps([
   'accountInfor',
@@ -59,22 +64,7 @@ const props = defineProps([
 const {
   accountInfor,
 } = toRefs(props);
-import { ElMessage } from 'element-plus';
-const app = useAppStore();
-import authorizeTable from './components/authorizeTable';
-import { 
-  getCommunityRoleListAll,
-} from '@/api/api';
 
-const configList = ref([
-  { label: '账号名称', prop: 'name' },
-  { label: '租户名', prop: 'domainName' },
-  { label: 'IAM用户名', prop: 'userName' },
-  { label: '来源', prop: 'source' },
-  { label: '区域', prop: 'endpoint' },
-  { label: '描述', prop: 'description' },
-  { label: '创建时间', prop: 'createTime' },
-]);
 const roleList = ref([]);
 
 const getRoleList = async () => {

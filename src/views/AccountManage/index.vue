@@ -3,6 +3,7 @@
     <div class="header">
       <div class="txt">账号纳管</div>
       <el-button
+        v-if="canHandle('iam_manager_account_add')"
         type="primary"
         v-uem-record="{ operationModule: '添加账号' }"
         @click="openDialog('add', '添加账号', null)"
@@ -56,18 +57,24 @@
         </el-table-column>
         <el-table-column label="区域">
           <template #default="scope">
-            {{ scope.row.endpoint || '--' }}
+            {{ scope.row.endpointDesc }}
           </template>
         </el-table-column>
-        <el-table-column label="描述">
+        <el-table-column label="描述" show-overflow-tooltip>
           <template #default="scope">
             {{ scope.row.description || '--' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="创建时间" show-overflow-tooltip>
+          <template #default="scope">
+            {{ scope.row.createTime }}
           </template>
         </el-table-column>
         <el-table-column label="操作" width="250">
           <template #default="scope">
             <div class="center">
               <el-button
+                v-if="canHandle('iam_manager_login')"
                 text
                 class="button-text"
                 v-uem-record="{ operationModule: '账号纳管一键登录' }"
@@ -76,6 +83,7 @@
                 一键登录
               </el-button>
               <el-button
+                v-if="canHandle('iam_manager_grants_create')"
                 text
                 class="button-text"
                 v-uem-record="{ operationModule: '账号授权' }"
@@ -85,15 +93,17 @@
                 授权
               </el-button>
               <el-button
+                v-if="canHandle('iam_manager_account_update')"
                 text
                 class="button-text"
-                v-uem-record="{ operationModule: '修改账号' }"
+                v-uem-record="{ operationModule: '更新账号' }"
                 :disabled="isDisabled(scope.row)"
-                @click="openDialog('update', '修改账号', scope.row)"
+                @click="openDialog('update', '更新账号', scope.row)"
               >
-                修改
+                更新
               </el-button>
               <el-button
+                v-if="canHandle('iam_manager_account_delete')"
                 text
                 class="button-text"
                 :disabled="isDisabled(scope.row)"
@@ -132,6 +142,7 @@
       <accountFormInfor
         v-if="dialogType === 'add' || dialogType === 'update'"
         :accountInfor="currentAccount"
+        :regionOptions="regionOptions"
         :isEdit="dialogType === 'update'"
         @refresh="refresh"
         @cancel="handleCloseDialog"
@@ -163,17 +174,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
 const app = useAppStore();
 const active = useRouterActive();
 import { ElMessage, ElMessageBox } from 'element-plus';
 
-import { 
- getAccountData,
- deleteAccountData,
- handleHuaweiCloudLogin
+import {
+  getRegion,
+  getAccountData,
+  deleteAccountData,
+  handleHuaweiCloudLogin
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import accountFormInfor from './accountFormInfor.vue';
@@ -193,6 +205,24 @@ const dialogTitle = ref('');
 const dialogType = ref('');
 const currentAccount = ref({});
 const showDrawer = ref(false);
+const regionOptions = ref([]);
+
+const getRegionData = () => {
+  getRegion().then(res => {
+    if (res.code === 200) {
+      regionOptions.value = res.data;
+    }
+  });
+};
+
+const getEndpoint = (endpoint) => {
+  if(!endpoint) {
+    return '--';
+  } else {
+    const tmp = regionOptions.value.find(item => item.value === endpoint);
+    return tmp ? tmp.label : endpoint;
+  }
+};
 
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
@@ -211,6 +241,9 @@ const getTableData = () => {
     const { code, data } = res;
     if(code === 200) {
       const { accounts, total } = data;
+      accounts.forEach(item => {
+        item.endpointDesc = getEndpoint(item.endpoint);
+      })
       tableData.value = accounts || [];
       pagination.value.total = total || 0;
     } else {
@@ -328,6 +361,10 @@ watch(
     immediate: true,
   },
 );
+
+onMounted(() => {
+  getRegionData();
+});
 
 </script>
 

@@ -396,7 +396,7 @@ const router = createRouter({
                                     component: AccountManage,
                                     meta: {
                                         title: '账号纳管',
-                                        // auth: ''
+                                        auth: 'iam_manager'
                                     },
                                 },
                                 {

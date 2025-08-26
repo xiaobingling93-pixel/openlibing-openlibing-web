@@ -13,6 +13,17 @@ const expirationDateList = ref([
   { label: '永久', value: 'null' },
 ]);
 
+const acountDetailConfigList = ref([
+  { label: '账号名称', prop: 'name' },
+  { label: '租户名', prop: 'domainName' },
+  { label: 'IAM用户名', prop: 'userName' },
+  { label: '来源', prop: 'source' },
+  { label: '区域', prop: 'endpointDesc' },
+  { label: '描述', prop: 'description' },
+  { label: '创建时间', prop: 'createTime' },
+]);
+
 export {
   expirationDateList,
+  acountDetailConfigList,
 };

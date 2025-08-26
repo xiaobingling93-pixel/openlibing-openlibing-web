@@ -69,14 +69,16 @@
           <template #default="scope">
             <div class="center">
               <el-button
+                v-if="canHandle('iam_manager_grants_update')"
                 text
                 class="button-text"
-                v-uem-record="{ operationModule: '修改授权信息' }"
+                v-uem-record="{ operationModule: '更新授权信息' }"
                 @click="openDialog(scope.row)"
               >
-                修改
+                更新
               </el-button>
               <el-button
+                v-if="canHandle('iam_manager_grants_delete')"
                 text
                 class="button-text"
                 v-uem-record="{ operationModule: '删除授权信息' }"
