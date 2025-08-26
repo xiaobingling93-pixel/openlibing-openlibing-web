@@ -7,13 +7,26 @@
         class="content-item"
       >
         <div class="label">{{ item.label }}</div>
-        <div class="value">{{ detailInfo[item.prop] }}</div>
+        <div
+          v-if="item.prop === 'source'"
+          class="value"
+        >
+          <div class="txt" v-if="accountInfor.source && accountInfor.source.personal">
+            个人创建
+          </div>
+          <template v-else>
+            <div class="txt">被授权人邮箱：{{ accountInfor.source.authorizedUserEmail }}</div>
+            <div class="txt">被授权人用户名：{{ accountInfor.source.authorizedUserName }}</div>
+          </template>
+        </div>
+        <div v-else class="value">{{ accountInfor[item.prop] }}</div>
       </div>
       <div class="content-item">
         <div class="label">授权列表</div>
       </div>
       <authorizeTable
         :accountInfor="accountInfor"
+        :roleList="roleList"
       />
       <div class="content-button">
         <el-button
@@ -48,35 +61,27 @@ const {
 } = toRefs(props);
 import { ElMessage } from 'element-plus';
 const app = useAppStore();
-import { 
-  getAccountDetailById
-} from '@/api/api';
 import authorizeTable from './components/authorizeTable';
-
-const detailInfo = ref({ name:'111', userName: '222', time: '2025-08-19 10:10:23', endTime: '2025-08-22 10:10:23' });
+import { 
+  getCommunityRoleListAll,
+} from '@/api/api';
 
 const configList = ref([
   { label: '账号名称', prop: 'name' },
-  { label: '租户名', prop: 'dimainName' },
+  { label: '租户名', prop: 'domainName' },
   { label: 'IAM用户名', prop: 'userName' },
+  { label: '来源', prop: 'source' },
   { label: '区域', prop: 'endpoint' },
   { label: '描述', prop: 'description' },
   { label: '创建时间', prop: 'createTime' },
 ]);
+const roleList = ref([]);
 
-const getAccountDetail = () => {
-  getAccountDetailById(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-        id: accountInfor.value.id
-      },
-    },
-  ).then(res => {
-    if(res.code === 200) {
-      detailInfo.value = { ...res.result };
-    }
-  });
+const getRoleList = async () => {
+  const { code, data } = await getCommunityRoleListAll();
+  if (code == 200) {
+    roleList.value = data;
+  }
 };
 
 const cancel = () => {
@@ -84,11 +89,13 @@ const cancel = () => {
 };
 
 const handleClick = () => {
-  emit('oneClickLogin');
+  emit('oneClickLogin', {
+    ...accountInfor.value
+  });
 };
 
 onMounted(() => {
-  // getAccountDetail();
+  getRoleList();
 });
 
 </script>
@@ -107,6 +114,9 @@ onMounted(() => {
       }
       .value{
         color: #191A36;
+        .txt{
+          line-height: 24px;
+        }
       }
     }
     .content-button{

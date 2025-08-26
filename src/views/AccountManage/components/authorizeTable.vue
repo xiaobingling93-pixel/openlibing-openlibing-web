@@ -3,9 +3,9 @@
     <div class="header">
       <div
         class="tab"
-        :class="{ active: activeTab === 'personal' }"
+        :class="{ active: activeTab === 'user' }"
         v-uem-record="{ operationModule: '查看个人授权列表' }"
-        @click="tabChange('personal')"
+        @click="tabChange('user')"
       >
         个人
       </div>
@@ -26,7 +26,7 @@
         <template #empty>
           <Empty />
         </template>
-        <template v-if="activeTab === 'personal'">
+        <template v-if="activeTab === 'user'">
           <el-table-column prop="name" label="被授权人ID">
             <template #default="scope">
               <span>{{ scope.row.userId || '--' }}</span>
@@ -37,25 +37,35 @@
               {{ scope.row.userName || '--' }}
             </template>
           </el-table-column>
+          <el-table-column label="被授权人邮箱">
+            <template #default="scope">
+              {{ scope.row.email || '--' }}
+            </template>
+          </el-table-column>
         </template>
         <template v-else>
-          <el-table-column prop="name" label="被授权角色">
+          <el-table-column prop="role" label="被授权角色">
             <template #default="scope">
               <span>{{ scope.row.role || '--' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="被授权角色描述">
+            <template #default="scope">
+              <span>{{ getRoleDesc(scope.row.role)}}</span>
             </template>
           </el-table-column>
         </template>
         <el-table-column label="授权时间">
           <template #default="scope">
-            {{ scope.row.time || '--' }}
+            {{ scope.row.createTime || '--' }}
           </template>
         </el-table-column>
         <el-table-column label="到期时间">
           <template #default="scope">
-            {{ scope.row.endTime || '--' }}
+            {{ scope.row.validity_time || '--' }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="250">
+        <el-table-column label="操作" width="100">
           <template #default="scope">
             <div class="center">
               <el-button
@@ -90,16 +100,16 @@
     >
       <div class="content-box">
         <div class="content-item">
-          <div class="label">被授权人</div>
-          <div class="value">{{ currentAuthorize.userName }}</div>
+          <div class="label">{{ activeTab === 'user' ? '被授权人' : '被授权人角色' }}</div>
+          <div class="value">{{ activeTab === 'user' ? currentAuthorize.userName : currentAuthorize.role }}</div>
         </div>
         <div class="content-item">
           <div class="label">授权时间</div>
-          <div class="value">{{ currentAuthorize.time }}</div>
+          <div class="value">{{ currentAuthorize.createTime }}</div>
         </div>
         <div class="content-item">
           <div class="label">当前到期时间</div>
-          <div class="value">{{ currentAuthorize.endTime }}</div>
+          <div class="value">{{ currentAuthorize.validity_time }}</div>
         </div>
         <div class="content-item">
           <div class="label">有效期</div>
@@ -133,7 +143,7 @@
         <el-button
           type="primary"
           v-uem-record="{ operationModule: '保存更新授权信息' }"
-          @click="saveInfo"
+          @click="handleUpdate"
         >
           确定
         </el-button>
@@ -149,16 +159,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, toRefs } from 'vue';
+import { ref, defineExpose, toRefs, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
 const app = useAppStore();
 const active = useRouterActive();
 const props = defineProps([
   'accountInfor',
+  'roleList',
 ]);
 const {
   accountInfor,
+  roleList,
 } = toRefs(props);
 
 import { 
@@ -170,30 +182,36 @@ import Empty from '@/majun/src/components/Empty.vue';
 import { expirationDateList } from '../config.ts';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
-const tableData = ref([
-  { name:'111', userName: '222', time: '2025-08-19 10:10:23', endTime: '2025-08-22 10:10:23' }
-]);
+const allData = ref({
+  grantUsers: [],
+  grantRoles: []
+});
+const tableData = ref([]);
 const showDialog = ref(false);
 const currentAuthorize = ref({
   expirationDate: '',
   newExpirationDate: '',
-  time: ''
+  createTime: '',
+  id: null
 });
-const activeTab = ref('personal');
+const activeTab = ref('user');
 import dayjs from 'dayjs';
 
 const tabChange = (tab) => {
   activeTab.value = tab;
-  getTableData();
+  if(tab === 'user') {
+    tableData.value = allData.value.grantUsers;
+  } else {
+    tableData.value = allData.value.grantRoles;
+  }
 };
 
 const getTableData = () => {
   getAccountAuthorizeData(
     {
       params: {
-        projectId: app.projectInfo?.projectId,
+        resource_id: accountInfor.value.resourceId,
       },
-      data: {}
     },
     {
       enabledAuth: active.value,
@@ -201,13 +219,31 @@ const getTableData = () => {
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {
-      tableData.value = data || [];
+      allData.value = data || {};
+      tabChange(activeTab.value);
     } else {
+      allData.value = {
+        grantUsers: [],
+        grantRoles: []
+      };
       tableData.value = [];
     }
   }).catch(() => {
+    allData.value = {
+      grantUsers: [],
+      grantRoles: []
+    };
     tableData.value = [];
   });
+};
+
+const getRoleDesc = (role) => {
+  if(!role) {
+    return '--';
+  } else {
+    const tmp = roleList.value.find(item => item.role === role);
+    return tmp ? tmp.roleName : role;
+  }
 };
 
 const openDialog = (val) => {
@@ -217,25 +253,36 @@ const openDialog = (val) => {
 
 const getNewExpirationDate = () => {
   const dateFormat = ['year', 'month', 'day', 'hour', 'minute', 'second'];
-  const { expirationDate, time } = currentAuthorize.value;
+  const { expirationDate, createTime } = currentAuthorize.value;
   let resDate = '';
   if(expirationDate && expirationDate !== 'null') {
     const index = parseInt(expirationDate.split('-')[0]);
     const type = dateFormat[index];
     const val = parseInt(expirationDate.split('-')[1]);
-    resDate = dayjs(time).add(val, type).format('YYYY-MM-DD HH:mm:ss')
+    resDate = dayjs(createTime).add(val, type).format('YYYY-MM-DD HH:mm:ss')
   }
   currentAuthorize.value.newExpirationDate = resDate;
 };
 
-const saveInfo = () => {
+const getExpirationDate = (date) => {
+  if(date === 'null') {
+    return null;
+  }
+  let expirationDate = [0, 0, 0, 0, 0, 0,];
+  const index = parseInt(date.split('-')[0]);
+  const val = parseInt(date.split('-')[1]);
+  expirationDate[index] = val;
+  return expirationDate;
+};
+
+const handleUpdate = () => {
+  const { id, expirationDate } = currentAuthorize.value
   updateAccountAuthorizeData(
     {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
       data: {
-        ...currentAuthorize.value
+        id,
+        validityTimePeriod: getExpirationDate(expirationDate),
+        grantType: activeTab.value,
       }
     },
   ).then(res => {
@@ -244,6 +291,7 @@ const saveInfo = () => {
         type: 'success',
         message: '修改成功',
       });
+      showDialog.value = false;
       getTableData();
     }
   })
@@ -254,7 +302,8 @@ const cancel = () => {
   currentAuthorize.value = {
     expirationDate: '',
     newExpirationDate: '',
-    time: ''
+    createTime: '',
+    id: null
   };
 };
 
@@ -272,11 +321,9 @@ const handleDelete = (row) => {
       deleteAccountAuthorizeData(
         {
           params: {
-            projectId: app.projectInfo?.projectId,
+            id: row.id,
+            grantType: activeTab.value,
           },
-          data: {
-            id: row.id
-          }
         }
       ).then(res => {
         if(res.code === 200) {
@@ -295,6 +342,14 @@ const handleDelete = (row) => {
       })
     })
 };
+
+onMounted(() => {
+  getTableData();
+});
+
+defineExpose({
+  getTableData
+});
 
 </script>
 

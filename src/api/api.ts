@@ -334,9 +334,9 @@ export const deleteMaintainer: RequestFunc = (a, s) => apiClient.post(urls.DELET
 export const getAccountData: RequestFunc = (a, s) => apiClient.post(urls.GET_ACCOUNT_DATA, a, s);
 export const addAccountData: RequestFunc = (a, s) => apiClient.post(urls.ADD_ACCOUNT_DATA, a, s);
 export const updateAccountData: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ACCOUNT_DATA, a, s);
-export const deleteAccountData: RequestFunc = (a, s) => apiClient.post(urls.DELETE_ACCOUNT_DATA, a, s);
-export const getAccountDetailById: RequestFunc = (a, s) => apiClient.post(urls.GET_ACCOUNT_DETAIL_BY_ID, a, s);
+export const deleteAccountData: RequestFunc = (a, s) => apiClient.get(urls.DELETE_ACCOUNT_DATA, a, s);
 export const getAccountAuthorizeData: RequestFunc = (a, s) => apiClient.post(urls.GET_ACCOUNT_AUTHORIZE_DATA, a, s);
 export const addAccountAuthorizeData: RequestFunc = (a, s) => apiClient.post(urls.ADD_ACCOUNT_AUTHORIZE_DATA, a, s);
 export const updateAccountAuthorizeData: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ACCOUNT_AUTHORIZE_DATA, a, s);
-export const deleteAccountAuthorizeData: RequestFunc = (a, s) => apiClient.post(urls.DELETE_ACCOUNT_AUTHORIZE_DATA, a, s);
+export const deleteAccountAuthorizeData: RequestFunc = (a, s) => apiClient.get(urls.DELETE_ACCOUNT_AUTHORIZE_DATA, a, s);
+export const handleHuaweiCloudLogin: RequestFunc = (a, s) => apiClient.post(urls.HANDLE_HUAWEI_CLOUD_LOGIN, a, s);

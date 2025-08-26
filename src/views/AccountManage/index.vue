@@ -19,7 +19,7 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column prop="name" label="账号名称">
+        <el-table-column prop="name" label="账号名称" show-overflow-tooltip>
             <template #default="scope">
               <span
                 v-if="scope.row.name"
@@ -42,6 +42,18 @@
             {{ scope.row.userName || '--' }}
           </template>
         </el-table-column>
+        <el-table-column label="来源" width="400">
+          <template #default="scope">
+            <span v-if="scope.row.source && scope.row.source.personal">
+              个人创建
+            </span>
+            <div v-else-if="scope.row.source && !scope.row.source.personal">
+              <div>被授权人邮箱：{{ scope.row.source.authorizedUserEmail }}</div>
+              <div>被授权人用户名：{{ scope.row.source.authorizedUserName }}</div>
+            </div>
+            <span v-else>--</span>
+          </template>
+        </el-table-column>
         <el-table-column label="区域">
           <template #default="scope">
             {{ scope.row.endpoint || '--' }}
@@ -58,7 +70,7 @@
               <el-button
                 text
                 class="button-text"
-                v-uem-record="{ operationModule: '一键登录' }"
+                v-uem-record="{ operationModule: '账号纳管一键登录' }"
                 @click="oneClickLogin(scope.row)"
               >
                 一键登录
@@ -67,6 +79,7 @@
                 text
                 class="button-text"
                 v-uem-record="{ operationModule: '账号授权' }"
+                :disabled="isDisabled(scope.row)"
                 @click="openDialog('authorize', '授权', scope.row)"
               >
                 授权
@@ -75,6 +88,7 @@
                 text
                 class="button-text"
                 v-uem-record="{ operationModule: '修改账号' }"
+                :disabled="isDisabled(scope.row)"
                 @click="openDialog('update', '修改账号', scope.row)"
               >
                 修改
@@ -82,6 +96,7 @@
               <el-button
                 text
                 class="button-text"
+                :disabled="isDisabled(scope.row)"
                 v-uem-record="{ operationModule: '删除账号' }"
                 @click="handleDelete(scope.row)"
               >
@@ -118,21 +133,22 @@
         v-if="dialogType === 'add' || dialogType === 'update'"
         :accountInfor="currentAccount"
         :isEdit="dialogType === 'update'"
-        @refresh="search"
+        @refresh="refresh"
         @cancel="handleCloseDialog"
       />
 
       <accountAuthorize
         v-if="dialogType === 'authorize'"
         :accountInfor="currentAccount"
-        @refresh="search"
+        @refresh="refresh"
         @cancel="handleCloseDialog"
       />
     </el-dialog>
 
     <el-drawer
+      v-if="showDrawer"
       v-model="showDrawer"
-      :title="`账号${currentAccount.name}详情`"
+      :title="`账号 ${currentAccount.name} 详情`"
       size="50%"
       direction="rtl"
       class="account-drawer"
@@ -156,18 +172,16 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 
 import { 
  getAccountData,
- deleteAccountData
+ deleteAccountData,
+ handleHuaweiCloudLogin
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import accountFormInfor from './accountFormInfor.vue';
 import accountAuthorize from './accountAuthorize.vue';
 import accountDetail from './accountDetail.vue';
-import { huaweiCloudHref } from './config.ts';
 import { goToNotice } from '@/utils/until.js';
 
-const tableData = ref([
-  { name:'111', userName: '222', domainName: '333', password: '444' }
-]);
+const tableData = ref([]);
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,
@@ -184,10 +198,8 @@ const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
   getAccountData(
     {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
       data: {
+        projectId: app.projectInfo?.projectId,
         pageNum,
         pageSize,
       }
@@ -198,8 +210,8 @@ const getTableData = () => {
   ).then(res => {
     const { code, data } = res;
     if(code === 200) {
-      const { list, total } = data;
-      tableData.value = list || [];
+      const { accounts, total } = data;
+      tableData.value = accounts || [];
       pagination.value.total = total || 0;
     } else {
       tableData.value = [];
@@ -252,11 +264,8 @@ const handleDelete = (row) => {
       deleteAccountData(
         {
           params: {
-            projectId: app.projectInfo?.projectId,
+            resource_id: row.resourceId
           },
-          data: {
-            id: row.id
-          }
         }
       ).then(res => {
         if(res.code === 200) {
@@ -277,12 +286,48 @@ const handleDelete = (row) => {
 };
 
 const oneClickLogin = (row) => {
-  goToNotice(huaweiCloudHref.value);
+  handleHuaweiCloudLogin(
+    {
+      data: {
+        resourceId: row.resourceId,
+        projectId: row.projectId,
+        scene: 'console',
+        serviceUrl: ''
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      if(res.data.federationProxyUrl) {
+        goToNotice(res.data.federationProxyUrl);
+      }
+    }
+  })
 };
 
 const handleCloseDialog = () => {
   showDialog.value = false;
 };
+
+const refresh = () => {
+  showDialog.value = false;
+  search();
+};
+
+const isDisabled = (row) => {
+ return row.source && !row.source.personal;
+};
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      search();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
 
 </script>
 
@@ -315,6 +360,10 @@ const handleCloseDialog = () => {
     cursor: pointer;
     padding: 0;
     color: #5e7ce0;
+    &.is-disabled{
+      color: #a8abb2;
+      cursor: not-allowed;
+    }
   }
   .cl-pagenation {
     margin-top: 30px;

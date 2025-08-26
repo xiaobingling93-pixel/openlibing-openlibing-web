@@ -36,13 +36,7 @@ export const menuList = [
       {
         label: '账号纳管',
         name: 'accountManage',
-        imgUrl: testing,
-        auth: '',
-      },
-      {
-        label: '测试管理',
-        name: 'testManagement',
-        imgUrl: testDesign,
+        imgUrl: communityOperations,
         auth: '',
       },
     ],
@@ -152,6 +146,18 @@ export const menuList = [
         label: '合法合规',
         name: 'communityList',
         imgUrl: crossTesting,
+      },
+    ],
+  },
+  {
+    label: '测试管理',
+    imgUrl: testing,
+    children: [
+      {
+        label: '测试管理',
+        name: 'testManagement',
+        imgUrl: testDesign,
+        auth: '',
       },
     ],
   },

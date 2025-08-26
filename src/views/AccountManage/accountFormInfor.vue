@@ -26,19 +26,44 @@
           placeholder="请输入IAM用户名"
         ></el-input>
       </el-form-item>
-      <el-form-item label="登陆密码" prop="password">
+      <el-form-item
+        v-if="isEdit && !editPassword"
+        label="登陆密码"
+      >
+        <el-button
+          type=""
+          @click="editPassword = true"
+        >
+          修改登陆密码
+        </el-button>
+      </el-form-item>
+      <el-form-item 
+        v-else
+        label="登陆密码"
+        prop="password"
+      >
         <el-input
           v-model="formInfo.password"
-          :disabled="isEdit"
-          type="password"
+          show-password
+          v-disable-copy
           placeholder="请输入登陆密码"
         ></el-input>
       </el-form-item>
-      <el-form-item label="区域" prop="endpoint">
+      <el-form-item label="项目ID" prop="codeArtsProjectId">
         <el-input
-          v-model="formInfo.endpoint"
-          placeholder="请输入区域"
+          v-model="formInfo.codeArtsProjectId"
+          placeholder="请输入项目ID"
         ></el-input>
+      </el-form-item>
+      <el-form-item label="项目区域" prop="endpoint">
+        <el-select v-model="formInfo.endpoint" placeholder="请选择项目区域">
+          <el-option
+            v-for="(item, index) in regionOptions"
+            :key="index"
+            :label="item.label"
+            :value="item.value" 
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="账号描述" prop="description">
         <el-input
@@ -68,7 +93,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, reactive, toRefs } from 'vue';
+import { ref, watch, reactive, toRefs, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
 const emit = defineEmits(['refresh', 'cancel']);
 const props = defineProps([
@@ -85,6 +110,7 @@ const app = useAppStore();
 import { 
  addAccountData,
  updateAccountData,
+ getRegion,
 } from '@/api/api';
 
 const addAccountFormRef = ref<FormInstance>();
@@ -101,8 +127,22 @@ const formRules = reactive<FormRules<any>>({
   password: [
     { required: true, message: '请输入', trigger: 'blur' }
   ],
+  endpoint: [
+    { required: true, message: '请输入', trigger: 'blur' }
+  ],
 });
 const formInfo = ref({});
+const editPassword = ref(false);
+
+const regionOptions = ref([]);
+
+const getRegionData = () => {
+  getRegion().then(res => {
+    if (res.code === 200) {
+      regionOptions.value = res.data;
+    }
+  });
+};
 
 const saveInfo = () => {
   if (!addAccountFormRef.value) {
@@ -122,10 +162,8 @@ const saveInfo = () => {
 const handleAdd = () => {
   addAccountData(
     {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
       data: {
+        projectId: app.projectInfo?.projectId,
         ...formInfo.value
       }
     },
@@ -142,10 +180,8 @@ const handleAdd = () => {
 const handleUpdate = () => {
   updateAccountData(
     {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
       data: {
+        projectId: app.projectInfo?.projectId,
         ...formInfo.value
       }
     },
@@ -176,6 +212,10 @@ watch(
     deep: true
   },
 );
+
+onMounted(() => {
+  getRegionData();
+});
 
 </script>
 

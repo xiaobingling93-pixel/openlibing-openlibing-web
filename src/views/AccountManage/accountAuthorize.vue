@@ -32,7 +32,7 @@
             <el-button
               type="primary"
               v-uem-record="{ operationModule: '授权个人账号' }"
-              @click="handlePersonalAuthorize"
+              @click="handlePersonalAuthorize('user')"
             >
               确认授权
             </el-button>
@@ -51,7 +51,7 @@
           <el-form-item label="角色" style="margin-right: 64px;">
             <el-select
               style="width: 430px"
-              v-model="authorizeInfo.role"
+              v-model="authorizeInfo.userRole"
               placeholder="请选择"
               clearable
             >
@@ -82,7 +82,7 @@
             <el-button
               type="primary"
               v-uem-record="{ operationModule: '授权角色' }"
-              @click="handleRoleAuthorize"
+              @click="handleRoleAuthorize('role')"
             >
               确认授权
             </el-button>
@@ -98,20 +98,22 @@
           授权列表
         </div>
         <authorizeTable
+          ref="authorizeTableRef"
           :accountInfor="accountInfor"
+          :roleList="roleList"
         />
       </div>
     </div>
     <div class="dialog-btns">
-      <el-button
+      <!-- <el-button
         type="primary"
         v-uem-record="{ operationModule: '添加账号' }"
         @click="saveInfo"
       >
         确定
-      </el-button>
+      </el-button> -->
       <el-button
-        v-uem-record="{ operationModule: '取消添加账号' }"
+        v-uem-record="{ operationModule: '取消更新授权' }"
         @click="cancel"
       >
         取消
@@ -133,18 +135,24 @@ const {
 import { ElMessage } from 'element-plus';
 const app = useAppStore();
 import { 
-  getCommunityRoleListAll
+  getCommunityRoleListAll,
+  addAccountAuthorizeData
 } from '@/api/api';
 import ContactInformation from '@/components/ContactInformation';
 import authorizeTable from './components/authorizeTable';
 import { expirationDateList } from './config.ts';
 
 const authorizeInfo = ref({
+  accountPlatform: '',
+  accountLogin: '',
+  userEmail: '',
+  userRole: '',
   personalExpirationDate: '',
   roleExpirationDate: ''
 });
 
 const roleList = ref([]);
+const authorizeTableRef = ref(null);
 
 const getRoleList = async () => {
   const { code, data } = await getCommunityRoleListAll();
@@ -157,25 +165,56 @@ const getAuthorizeInfo = value => {
   authorizeInfo.value = value;
 };
 
-const handlePersonalAuthorize = () => {
-  const { personalExpirationDate } = authorizeInfo.value;
-  const resDate = getExpirationDate(personalExpirationDate);
-  console.log('resDate', resDate)
+const handlePersonalAuthorize = (type) => {
+  const { accountPlatform, accountLogin, userEmail, personalExpirationDate } = authorizeInfo.value;
+  const params = {
+    accountPlatform,
+    accountLogin,
+    userEmail,
+    validityTimePeriod: getExpirationDate(personalExpirationDate),
+    grantType: type
+  };
+  handleAuthorize(params);
 };
 
 const getExpirationDate = (date) => {
   if(date === 'null') {
     return null;
   }
-  let initExpirationDate = [0, 0, 0, 0, 0, 0,];
+  let expirationDate = [0, 0, 0, 0, 0, 0,];
   const index = parseInt(date.split('-')[0]);
   const val = parseInt(date.split('-')[1]);
-  initExpirationDate[index] = val;
-  return initExpirationDate;
+  expirationDate[index] = val;
+  return expirationDate;
 };
 
-const handleRoleAuthorize = () => {
+const handleRoleAuthorize = (type) => {
+  const { userRole, roleExpirationDate } = authorizeInfo.value;
+  const params = {
+    userRole,
+    validityTimePeriod: getExpirationDate(roleExpirationDate),
+    grantType: type
+  };
+  handleAuthorize(params);
+};
 
+const handleAuthorize = (data) => {
+  addAccountAuthorizeData(
+    {
+      data: {
+        resourceId: accountInfor.value.resourceId,
+        ...data
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '已授权',
+      });
+      authorizeTableRef.value.getTableData();
+    }
+  })
 };
 
 const saveInfo = () => {
