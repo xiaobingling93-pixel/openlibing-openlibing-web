@@ -94,16 +94,17 @@ onMounted(() => {
 .account-detail-container{
   .detail-content{
     .content-item{
-      height: 32px;
-      margin-bottom: 20px;
+      margin-bottom: 25px;
       display: flex;
-      align-items: center;
+      align-items: baseline;
       .label{
         color: #606266;
         width: 120px;
       }
       .value{
         color: #191A36;
+        width: calc(100% - 120px);
+        line-height: 20px;
         .txt{
           line-height: 24px;
         }
