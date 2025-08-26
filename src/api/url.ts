@@ -350,3 +350,4 @@ export const GET_BULLETIN_BOARD_INFORMATION = FRAME_WORK + '/information-bulleti
 export const ADD_MAINTAINER = FRAME_WORK + '/committer/add-maintainer';
 export const QUERY_MAINTAINER = FRAME_WORK + '/committer/query-maintainer';
 export const DELETE_MAINTAINER = FRAME_WORK + '/committer/delete-maintainer';
+export const QUERY_SIG_ALL_INFO = FRAME_WORK + '/sigInfo/query-sig-all-info';

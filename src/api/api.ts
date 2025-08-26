@@ -332,4 +332,5 @@ export const getBulletinBoardInformation: RequestFunc = (a, s) => apiClient.get(
 export const addMaintainer: RequestFunc = (a, s) => apiClient.post(urls.ADD_MAINTAINER, a, s);
 export const queryMaintainer: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MAINTAINER, a, s);
 export const deleteMaintainer: RequestFunc = (a, s) => apiClient.post(urls.DELETE_MAINTAINER, a, s);
+export const querySigAllInfo: RequestFunc = (a, s) => apiClient.post(urls.QUERY_SIG_ALL_INFO, a, s);
 

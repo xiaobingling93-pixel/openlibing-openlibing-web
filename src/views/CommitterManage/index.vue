@@ -34,16 +34,6 @@
         <el-option value="gitee" label="gitee"></el-option>
         <el-option value="gitcode" label="gitcode"></el-option>
       </el-select>
-      <el-tooltip placement="right" effect="light" content="最近一次同步时间：">
-        <template #content>
-          <el-descriptions :column="1" size="small">
-            <el-descriptions-item>同步sig组配置文件数据至openlibing</el-descriptions-item>
-            <el-descriptions-item label="最近一次同步时间:">{{ departmentData.scheduleTime || '无同步记录' }}</el-descriptions-item>
-            <el-descriptions-item label="最近一次同步结果:">{{ departmentData.failYamlFields ? `失败:${departmentData.failYamlFields}` : '同步成功' }}</el-descriptions-item>
-          </el-descriptions>
-        </template>
-        <el-button v-if="platform === 'gitcode' && canHandle('committer:yaml')" type="primary" class="ml-10" @click="synchronizeYaml">同步sig组信息</el-button>
-      </el-tooltip>
     </div>
     <div class="list-content">
       <el-tabs v-model="activeName" type="card">
@@ -259,22 +249,6 @@ function getDepartmentStorage() {
   platform.value = departmentStorage.platform || 'gitee'
   nextTick(() => {
     changeDepartment()
-  })
-}
-
-function synchronizeYaml() {
-  queryCmcYaml(
-      {
-        params: {
-          cmcId: departmentData.value.cmcId
-        }
-      }
-  ).then(async res => {
-    if (res.code === 200) {
-      ElMessage.success('触发sig文件同步成功')
-      await queryDepartment()
-      getDepartmentStorage()
-    }
   })
 }
 

@@ -104,6 +104,8 @@
                             @close="closeFieldCommitterDialog" @issued="issuedCommitter"/>
     <issued-history-dialog v-if="issuedVisible" :visible="issuedVisible"
                            :filed-row-data="issuedRowData" @close="issuedVisible = false" />
+    <sig-info-editer v-if="fieldCommitterDrawer" :visible="fieldCommitterDrawer" :department-data="departmentData"
+                     :sig-info="fieldDialogData" @close="fieldCommitterDrawer = false"></sig-info-editer>
   </div>
 </template>
 
@@ -118,6 +120,7 @@ import FieldCommitterDialog from '@/views/CommitterManage/FieldCommitterDialog.v
 import { ElMessage, ElMessageBox } from 'element-plus';
 import IssuedHistoryDialog from '@/views/CommitterManage/issuedHistoryDialog.vue';
 import {useAppStore} from "@/stores/app";
+import SigInfoEditer from "@/views/CommitterManage/sigInfoEditer.vue";
 
 const app = useAppStore();
 const props = defineProps({
@@ -140,6 +143,7 @@ const pageInfo = reactive({
 const fieldDialogData = ref()
 
 const fieldCommitterDialog = ref(false)
+const fieldCommitterDrawer = ref(false)
 
 const queryParam = ref({
   ownerField: props.editPermission ? '0' : '1'
@@ -242,7 +246,12 @@ function getRepoString(row) {
 
 function associateCommitter(row) {
   fieldDialogData.value = row
-  fieldCommitterDialog.value = true
+  if (departmentData.value.platform === 'gitee') {
+    fieldCommitterDialog.value = true
+    return
+  }
+  fieldCommitterDrawer.value = true
+
 }
 
 const issuedVisible = ref(false)
