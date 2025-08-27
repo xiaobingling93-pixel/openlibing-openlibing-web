@@ -267,7 +267,7 @@ const getNewExpirationDate = () => {
 };
 
 const getExpirationDate = (date) => {
-  if(date === 'null') {
+  if(!date || date === 'null') {
     return null;
   }
   let expirationDate = [0, 0, 0, 0, 0, 0,];
