@@ -27,7 +27,7 @@
           <Empty />
         </template>
         <template v-if="activeTab === 'user'">
-          <el-table-column label="授权人用户名">
+          <el-table-column label="被授权人用户名">
             <template #default="scope">
               {{ scope.row.userName || '--' }}
             </template>
