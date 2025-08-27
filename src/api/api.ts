@@ -78,6 +78,10 @@ export const getReviewBranchListAxios: RequestFunc = (a, s) => apiClient.post(ur
 export const repoBranchReviewAxios: RequestFunc = (a, s) => apiClient.post(urls.REPO_BRANCH_REVIEW, a, s);
 export const repoBranchRetryApplyAxios: RequestFunc = (a, s) => apiClient.get(urls.REPO_BRANCH_RETRY_APPLY, a, s);
 export const queryRepoBranchListAxios: RequestFunc = (a, s) => apiClient.get(urls.QUERY_REPO_BRANCHLIST, a, s);
+export const getPrRepoMembers: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_REPO_MEMBERS, a, s);
+export const getGitcodeRepoMembers: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_PR_REPO_MEMBERS, a, s);
+export const getGiteePrCommit: RequestFunc = (a, s) => apiClient.get(urls.GET_GITEE_PR_COMMIT, a, s);
+export const getGitcodePrCommit: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_PR_COMMIT, a, s);
 
 export const queryProductAxios: RequestFunc = (a, s) => apiClient.get(urls.PERMISSION_QUERY_PRODUCT, a, s);
 export const getProjectSelectAxios: RequestFunc = (a, s) => apiClient.post(urls.PERMISSION_GET_PROJECT_SELECT, a, s);
