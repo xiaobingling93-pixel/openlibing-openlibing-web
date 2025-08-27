@@ -49,8 +49,8 @@
               个人创建
             </span>
             <div v-else-if="scope.row.source && !scope.row.source.personal">
-              <div>被授权人邮箱：{{ scope.row.source.authorizedUserEmail }}</div>
-              <div>被授权人用户名：{{ scope.row.source.authorizedUserName }}</div>
+              <div>授权人邮箱：{{ scope.row.source.authorizedUserEmail }}</div>
+              <div>授权人用户名：{{ scope.row.source.authorizedUserName }}</div>
             </div>
             <span v-else>--</span>
           </template>
@@ -324,7 +324,7 @@ const oneClickLogin = (row) => {
       data: {
         resourceId: row.resourceId,
         projectId: row.projectId,
-        scene: 'console',
+        scene: 'codearts',
         serviceUrl: ''
       }
     }

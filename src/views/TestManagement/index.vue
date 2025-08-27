@@ -1,70 +1,84 @@
 <template>
   <div class="test-manage-container">
-    <div class="cl-table">
-      <el-table
-        :data="tableData"
-        border
-      >
-        <template #empty>
-          <Empty />
-        </template>
-        <el-table-column prop="name" label="账号名称">
-          <template #default="scope">
-            {{ scope.row.name || '--' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="租户名">
-          <template #default="scope">
-            {{ scope.row.domainName || '--' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="IAM用户名">
-          <template #default="scope">
-            {{ scope.row.userName || '--' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="来源">
-          <template #default="scope">
-            <span v-if="scope.row.source && scope.row.source.personal">
-              个人创建
-            </span>
-            <div v-else-if="scope.row.source && !scope.row.source.personal">
-              <div>被授权人邮箱：{{ scope.row.source.authorizedUserEmail }}</div>
-              <div>被授权人用户名：{{ scope.row.source.authorizedUserName }}</div>
-            </div>
-            <span v-else>--</span>
-          </template>
-        </el-table-column>
-        <el-table-column v-if="canHandle('iam_manager_login')" label="操作" width="200">
-          <template #default="scope">
-            <div class="center">
-              <el-button
-                text
-                class="button-text"
-                v-uem-record="{ operationModule: '测试管理一键登录' }"
-                @click="oneClickLogin(scope.row)"
-              >
-                一键登录
-              </el-button>
-            </div>
-          </template>
-        </el-table-column>
-      </el-table>
+    <div class="test-top">
+      <div class="top-button">
+        <el-button
+          type="primary"
+          v-uem-record="{ operationModule: '查看账号列表' }"
+          @click="openDialog"
+        >
+          进入项目
+        </el-button>
+      </div>
     </div>
-    <div class="cl-pagenation">
-      <el-pagination
-        @size-change="sizeChange"
-        @current-change="currentPageChange"
-        :current-page="pagination.pageNum"
-        :page-sizes="pagination.pageSizes"
-        :page-size="pagination.pageSize"
-        :total="pagination.total"
-        background
-        layout="total ,sizes, prev, pager, next , jumper"
-        class="pagination"
-      >
-      </el-pagination>
+    <div class="test-main">
+      <div class="img">
+        <img src="@/assets/images/testPlan.png" alt="">
+      </div>
     </div>
+    <el-dialog
+      v-if="showDialog"
+      title="账号列表"
+      v-model="showDialog"
+      :close-on-click-modal="false"
+      width="800px"
+      append-to-body
+      class="testPlanDialog"
+    >
+      <div class="cl-table">
+        <el-table
+          :data="tableData"
+          border
+        >
+          <template #empty>
+            <Empty />
+          </template>
+          <el-table-column prop="name" label="账号名称">
+            <template #default="scope">
+              {{ scope.row.name || '--' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="租户名">
+            <template #default="scope">
+              {{ scope.row.domainName || '--' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="IAM用户名">
+            <template #default="scope">
+              {{ scope.row.userName || '--' }}
+            </template>
+          </el-table-column>
+          <el-table-column v-if="canHandle('iam_manager_login')" label="操作" width="200">
+            <template #default="scope">
+              <div class="center">
+                <el-button
+                  text
+                  class="button-text"
+                  v-uem-record="{ operationModule: '测试管理一键登录' }"
+                  @click="oneClickLogin(scope.row)"
+                >
+                  一键登录
+                </el-button>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+      <div class="cl-pagenation">
+        <el-pagination
+          @size-change="sizeChange"
+          @current-change="currentPageChange"
+          :current-page="pagination.pageNum"
+          :page-sizes="pagination.pageSizes"
+          :page-size="pagination.pageSize"
+          :total="pagination.total"
+          background
+          layout="total ,sizes, prev, pager, next , jumper"
+          class="pagination"
+        >
+        </el-pagination>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -81,6 +95,7 @@ import {
  handleHuaweiCloudLogin
 } from '@/api/api';
 
+const showDialog = ref(false);
 const tableData = ref([]);
 const pagination = ref({
   pageNum: 1,
@@ -88,6 +103,11 @@ const pagination = ref({
   pageSizes: [10, 20, 50, 100],
   total: 0,
 });
+
+const openDialog = () => {
+  showDialog.value = true;
+  search();
+};
 
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
@@ -152,18 +172,6 @@ const oneClickLogin = (row) => {
   })
 };
 
-watch(
-  () => app.projectInfo,
-  () => {
-    if (app.projectInfo?.projectId) {
-      search();
-    }
-  },
-  {
-    immediate: true,
-  },
-);
-
 </script>
 
 <style lang="less" scoped>
@@ -173,6 +181,20 @@ watch(
   padding: 20px;
   min-height: 100%;
   overflow: auto;
+  .test-top{
+    display: flex;
+    justify-content: flex-end;
+  }
+  .test-main{
+    img{
+      width: 100%;
+      height: auto;
+    }
+  }
+}
+</style>
+<style lang="less">
+.el-dialog.testPlanDialog{
   .button-text{
     cursor: pointer;
     padding: 0;

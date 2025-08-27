@@ -15,8 +15,8 @@
             个人创建
           </div>
           <template v-else>
-            <div class="txt">被授权人邮箱：{{ accountInfor.source.authorizedUserEmail }}</div>
-            <div class="txt">被授权人用户名：{{ accountInfor.source.authorizedUserName }}</div>
+            <div class="txt">授权人邮箱：{{ accountInfor.source.authorizedUserEmail }}</div>
+            <div class="txt">授权人用户名：{{ accountInfor.source.authorizedUserName }}</div>
           </template>
         </div>
         <div v-else class="value">{{ accountInfor[item.prop] }}</div>
@@ -50,8 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, toRefs, onMounted } from 'vue';
-import { useAppStore } from '@/stores/app';
+import { ref, toRefs, onMounted } from 'vue';
 import authorizeTable from './components/authorizeTable';
 import { 
   getCommunityRoleListAll,
