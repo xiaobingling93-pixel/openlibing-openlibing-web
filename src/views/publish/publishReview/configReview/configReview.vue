@@ -85,11 +85,9 @@
       </el-form-item>
 
       <el-form-item
+        v-if="formInfo.releaseMethod === 1"
         label="发布流水线编号"
         prop="pipelineId"
-        :rules="formInfo.releaseMethod === 1
-          ? [ { required: true, message: '请输入', trigger: 'blur' }]
-            : [{ required: false }]"
       >
         <el-input v-model="formInfo.pipelineId" placeholder="请输入" />
       </el-form-item>
@@ -166,9 +164,9 @@ const formRules = reactive<FormRules<any>>({
   decisionUserIdList: [
     { required: true, message: '请选择', trigger: 'change' }
   ],
-  // pipelineId: [
-  //   { required: true, message: '请输入', trigger: 'blur' }
-  // ],
+  pipelineId: [
+    { required: true, message: '请输入', trigger: 'blur' }
+  ],
   haveReview: [
     { required: true, message: '请选择', trigger: 'change' }
   ],
@@ -380,7 +378,7 @@ const getParams = () => {
     roleInfoEntities,
     repoIdSet,
     haveReview,
-    pipelineId,
+    pipelineId: releaseMethod === 2 ? '' : pipelineId,
     autoReview,
     releaseMethod,
     fieldVoList: fieldList,
