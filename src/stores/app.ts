@@ -228,6 +228,12 @@ export const useAppStore = defineStore('app', () => {
         permissionCount.value = val;
     }
 
+    const branchCount = ref(0);
+
+    function setBranchCount(val:number){
+        branchCount.value = val;
+    }
+
     const repoCount = ref(0);
 
     function setRepoCount(val:number){
@@ -272,9 +278,11 @@ export const useAppStore = defineStore('app', () => {
         pendingHandlerFeedBackCount,
         permissionCount,
         repoCount,
+        branchCount,
         showBroadcast,
         setPermissionCount,
         setRepoCount,
+        setBranchCount,
         setPendingReviewCount,
         setPendingManagerFeedBackCount,
         setPendingHandlerFeedBackCount,

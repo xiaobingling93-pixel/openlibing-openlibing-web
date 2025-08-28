@@ -143,6 +143,12 @@ export const updateRepoUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_
 export const deleteRepoUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_REPO_USER, a, s);
 export const updateRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_REPO_BRANCH, a, s);
 export const deleteProjectRepo: RequestFunc = (a, s) => apiClient.post(urls.PROJECT_REPO_DELETE_REPO, a, s);
+export const queryRepoReviewerAxios: RequestFunc = (a, s) => apiClient.post(urls.QUERY_REPO_REVIEWER, a, s);
+export const deletePlatformRepoAxios: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PLATFORM_REPO, a, s);
+export const createNewRepoAxios: RequestFunc = (a, s) => apiClient.post(urls.CREATE_NEW_REPO, a, s);
+export const getApplyRepoListAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_APPLY_REPO_LIST, a, s);
+export const getReviewRepoListAxios: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_REPO_LIST, a, s);
+export const reviewRepoAxios: RequestFunc = (a, s) => apiClient.post(urls.REVIEW_REPO, a, s);
 export const addMachineInterface: RequestFunc = (a, s) => apiClient.post(urls.ADD_MACHINE_INTERFACE, a, s);
 export const queryMachineInterfaceList: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MACHINE_INTERFACE_LIST, a, s);
 export const updateMachineInterface: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_MACHINE_INTERFACE, a, s);
