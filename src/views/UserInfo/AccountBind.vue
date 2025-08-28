@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { getAccountBindList, unbindAccountPlatform, setCheckPlatform } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import { useRouter, useRoute } from 'vue-router';
 
+const router = useRouter();
+const route = useRoute();
 const tableData = ref([]);
 const loginUrl = ref({
   gitee: '/gateway/platform/account/bind/gitee',
@@ -53,6 +56,13 @@ function changeCheckPlatform(row) {
 }
 
 getAccountList();
+
+onMounted(() => {
+  if (route.query?.platformBindAccountFlag === 'success') {
+    ElMessage.success(`第三方账号绑定成功`);
+    router.replace({ name: 'accountBind' });
+  }
+});
 </script>
 
 <template>
