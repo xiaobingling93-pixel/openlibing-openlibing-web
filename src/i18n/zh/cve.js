@@ -151,6 +151,8 @@ export default {
     friendRepairScore: '友商修复PK统计（分数）',
     friendRepairDays: '友商修复PK统计（天数）',
     unrepairedPackageSorting: '未修复软件包排行',
+    notConnected1: '当前社区未接入该功能，请在',
+    notConnected2: '左上角切换社区',
   },
   CVETable: {
     overdueDays: '超期天数',

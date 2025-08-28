@@ -3,7 +3,6 @@
     tab-position="top"
     type="card"
     v-model="cveActiveName"
-    v-if="formInline.community"
   >
     <template v-if="canHandle('cve_data:query')">
       <el-tab-pane label="CVE-DATA" name="cve">

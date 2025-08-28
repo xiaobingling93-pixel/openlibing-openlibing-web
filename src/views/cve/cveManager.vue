@@ -1,5 +1,6 @@
 <template>
-  <div class="cve-container">
+  <not-connected v-show="communityConnectedState === 0" />
+  <div class="cve-container" v-show="communityConnectedState !== 0">
     <el-form
       ref="form"
       :model="cveFormInline"
@@ -153,7 +154,7 @@
           </template>
         </div>
       </div>
-      <div class="main-content" :key="`pName:${projectInfo.projectName}`">
+      <div class="main-content" v-if="cveFormInline.community" :key="`pName:${projectInfo.projectName}`">
         <div class="content-box" v-show="activeName === 'allView'">
           <cve-allview
             :contentWidth="contentWidth"
@@ -198,6 +199,7 @@ import cveAllview from './cveAllview.vue';
 import cveConfigure from './cveConfigure.vue';
 import cvePerception from './cvePerception.vue';
 import cveRepair from './cveRepair.vue';
+import notConnected from './components/notConnected.vue';
 import { mapState } from 'pinia';
 import { useAppStore } from '@/stores/app';
 import { apiClientInstant } from '@/api/api';
@@ -226,6 +228,7 @@ export default {
     cvePerception,
     cveAllview,
     cveConfigure,
+    notConnected
   },
   data() {
     return {
@@ -266,6 +269,7 @@ export default {
       synchronizeTime: '',
       syncVulnerabilityLoading: false,
       communityList: [],
+      communityConnectedState: 0, // 0 = notConnected, 1 = connected, 2 = checking
     };
   },
   watch: {
@@ -525,17 +529,22 @@ export default {
       if (value === cveFormInline.value.community) {
         return;
       }
+      this.communityConnectedState = 2;
       apiClientInstant.post(
         `${vulnerabilityView}/cve-repair/check-is-cve/${value}`,
         {},
-        { disabledLoading: true }
+        { canCancel: true }
       ).then(res => {
         if (res.code === 200 && res.result) {
+          this.communityConnectedState = 1;
           this.setCommunity(value);
         } else {
+          this.communityConnectedState = 0;
           this.$message.warning('此社区未接入漏洞看板！');
           cveFormInline.value.community = '';
         }
+      }).catch(() => {
+        this.communityConnectedState = 0;
       });
     },
     refresh() {

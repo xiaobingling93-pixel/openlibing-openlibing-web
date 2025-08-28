@@ -150,6 +150,8 @@ export default {
     friendRepairScore: 'Friend Repair PK Statistics (Score)',
     friendRepairDays: 'Friend Repair PK Statistics (Days)',
     unrepairedPackageSorting: 'Unrepaired Software Package Sorting',
+    notConnected1: 'The current community is not connected to this feature. Please',
+    notConnected2: ' switch communities in the upper left corner',
   },
   CVETable: {
     overdueDays: 'Overdue days',

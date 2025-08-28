@@ -29,7 +29,7 @@
         </el-form>
         <div class="topBtns">
           <el-button
-            v-if="!canHandle('cve_data:download')"
+            v-if="canHandle('cve_data:download')"
             type="primary"
             @click="downloadExcel"
           >
