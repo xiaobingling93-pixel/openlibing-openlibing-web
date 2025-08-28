@@ -161,6 +161,17 @@ export const menuList = [
       },
     ],
   },
+  {
+    label: '漏洞',
+    imgUrl: operate,
+    children: [
+      {
+        label: '漏洞视图',
+        name: 'cve',
+        imgUrl: crossTesting,
+      },
+    ],
+  },
 ];
 
 export const digitalOperationMenuList = [

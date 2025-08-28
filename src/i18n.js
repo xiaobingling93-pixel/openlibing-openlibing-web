@@ -2,18 +2,22 @@
 import { createI18n } from 'vue-i18n';
 import en from '@/majun/src/i18n/en_US.json';
 import zh from '@/majun/src/i18n/zh_CN.json';
+import cve_en from './i18n/en/cve.js';
+import cve_zh from './i18n/zh/cve.js';
 
 // 定义翻译内容
 const messages = {
     en: {
         greeting: 'Hello!',
         farewell: 'Goodbye!',
-        ...en
+        ...en,
+        ...cve_en
     },
     zh: {
         greeting: '你好!',
         farewell: '再见!',
-        ...zh
+        ...zh,
+        ...cve_zh
     }
 };
 
