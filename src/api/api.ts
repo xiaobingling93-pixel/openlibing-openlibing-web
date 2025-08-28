@@ -264,7 +264,6 @@ export const getPublishReviewConfigUserList: RequestFunc = (a, s) => apiClient.p
 export const getPublishReviewConfigRoleList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_ROLE_LIST, a, s);
 export const triggerPublishVirusScan: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_PUBLISH_VIRUS_SCAN, a, s);
 export const triggerReleaseDecision: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_RELEASE_DECISION, a, s);
-export const reTriggerReleasePipeline: RequestFunc = (a, s) => apiClient.post(urls.RE_TRIGGER_RELEASE_PIPELINE, a, s);
 export const addPublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.ADD_PUBLISH_TREE_NODE, a, s);
 export const updatePublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PUBLISH_TREE_NODE, a, s);
 export const deletePublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PUBLISH_TREE_NODE, a, s);
