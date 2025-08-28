@@ -272,7 +272,7 @@
                     <div v-for="(commit, subIndex) in item.commits" class="commit-detail" :key="commit.sha + subIndex">
                       <div class="commit-message">
                         <div class="commit-url">
-                          <a @click="goToNotice(commit.url)">{{ commit?.commit?.message }}</a>
+                          <a @click="goToNotice(commit.html_url)">{{ commit?.commit?.message }}</a>
                         </div>
                         <div>
                           <el-input v-model="commit.sha" style="width: 100px;" readonly size="small">
