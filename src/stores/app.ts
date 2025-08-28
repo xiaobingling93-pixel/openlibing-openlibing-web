@@ -184,7 +184,8 @@ export const useAppStore = defineStore('app', () => {
                 confirmButtonText: '确认',
                 callback: action => {
                     if (action === 'confirm') {
-                        router.push({ name: 'accountBind' });
+                        const href = window.location.href.replaceAll('&','-SPLIT-')
+                        window.location.href = `/gateway/platform/account/bind/uniportal?redirect=${href}`
                     }
                 }
             });
