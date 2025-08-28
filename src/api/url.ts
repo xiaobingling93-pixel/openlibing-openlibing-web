@@ -240,6 +240,10 @@ export const QUERY_ACCESS_LABELS = CICD + '/project/{projectId}/pr/accessLabels/
 export const UPDATE_ACCESS_LABELS = CICD + '/project/{projectId}/pr/accessLabels/add';
 export const GET_PROJECT_GITEE_BRANCH = CICD + '/project/{projectId}/branch/branches';
 export const GET_PROJECT_GITCODE_BRANCH = CICD + '/project/{projectId}/branch/gitcode/branches';
+export const GET_PR_REPO_MEMBERS = CICD + '/project/{projectId}/pr/collaborators';
+export const GET_GITCODE_PR_REPO_MEMBERS = CICD + '/project/{projectId}/pr/gitcode/collaborators';
+export const GET_GITEE_PR_COMMIT = CICD + '/project/{projectId}/pr/pulls/{number}/commits';
+export const GET_GITCODE_PR_COMMIT = CICD + '/project/{projectId}/pr/gitcode/pulls/{number}/commits';
 
 export const PRIVACY_COOKIE_CONSENT = FRAME_WORK + '/privacy/cookie/consent';
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
