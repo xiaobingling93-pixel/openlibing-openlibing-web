@@ -57,7 +57,7 @@
         </el-table-column>
         <el-table-column label="区域">
           <template #default="scope">
-            {{ scope.row.endpointDesc }}
+            {{ getEndpoint(scope.row.endpoint) }}
           </template>
         </el-table-column>
         <el-table-column label="描述" show-overflow-tooltip>
@@ -166,6 +166,7 @@
     >
       <accountDetail
         :accountInfor="currentAccount"
+        :regionOptions="regionOptions"
         @cancel="showDrawer = false"
         @oneClickLogin="oneClickLogin"
       />
@@ -174,7 +175,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
 const app = useAppStore();
@@ -241,9 +242,6 @@ const getTableData = () => {
     const { code, data } = res;
     if(code === 200) {
       const { accounts, total } = data;
-      accounts.forEach(item => {
-        item.endpointDesc = getEndpoint(item.endpoint);
-      })
       tableData.value = accounts || [];
       pagination.value.total = total || 0;
     } else {
@@ -352,9 +350,8 @@ const isDisabled = (row) => {
 
 watch(
   () => app.projectInfo,
-  async () => {
+  () => {
     if (app.projectInfo?.projectId) {
-      await getRegionData();
       search();
     }
   },
@@ -363,10 +360,14 @@ watch(
   },
 );
 
+onMounted(() => {
+  getRegionData();
+});
+
 </script>
 
 <style lang="less" scoped>
-.account-manage-container{
+.account-manage-container{ 
   background-color: #ffffff;
   border-radius: 4px;
   padding: 20px;

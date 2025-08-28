@@ -8,7 +8,13 @@
       >
         <div class="label">{{ item.label }}</div>
         <div
-          v-if="item.prop === 'source'"
+          v-if="item.prop === 'endpoint'"
+          class="value"
+        >
+          {{ getEndpoint(accountInfor.endpoint) }}
+        </div>
+        <div
+          v-else-if="item.prop === 'source'"
           class="value"
         >
           <div class="txt" v-if="accountInfor.source && accountInfor.source.personal">
@@ -59,9 +65,11 @@ import { acountDetailConfigList } from './config.ts';
 const emit = defineEmits(['refresh', 'cancel', 'oneClickLogin']);
 const props = defineProps([
   'accountInfor',
+  'regionOptions',
 ]);
 const {
   accountInfor,
+  regionOptions,
 } = toRefs(props);
 
 const roleList = ref([]);
@@ -81,6 +89,15 @@ const handleClick = () => {
   emit('oneClickLogin', {
     ...accountInfor.value
   });
+};
+
+const getEndpoint = (endpoint) => {
+  if(!endpoint) {
+    return '--';
+  } else {
+    const tmp = regionOptions.value.find(item => item.value === endpoint);
+    return tmp ? tmp.label : endpoint;
+  }
 };
 
 onMounted(() => {

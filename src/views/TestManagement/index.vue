@@ -4,21 +4,25 @@
       <div class="top-button">
         <el-button
           type="primary"
-          v-uem-record="{ operationModule: '查看账号列表' }"
+          v-uem-record="{ operationModule: '查看选择账号列表' }"
           @click="openDialog"
         >
           进入项目
         </el-button>
       </div>
     </div>
-    <div class="test-main">
+    <div
+      class="test-main"
+      v-uem-record="{ operationModule: '查看选择账号列表' }"
+      @click="openDialog"
+    >
       <div class="img">
         <img src="@/assets/images/testPlan.png" alt="">
       </div>
     </div>
     <el-dialog
       v-if="showDialog"
-      title="账号列表"
+      title="选择账号"
       v-model="showDialog"
       :close-on-click-modal="false"
       width="800px"
@@ -186,6 +190,7 @@ const oneClickLogin = (row) => {
     justify-content: flex-end;
   }
   .test-main{
+    cursor: pointer;
     img{
       width: 100%;
       height: auto;

@@ -18,7 +18,7 @@ const acountDetailConfigList = ref([
   { label: '租户名', prop: 'domainName' },
   { label: 'IAM用户名', prop: 'userName' },
   { label: '来源', prop: 'source' },
-  { label: '区域', prop: 'endpointDesc' },
+  { label: '区域', prop: 'endpoint' },
   { label: '描述', prop: 'description' },
   { label: '创建时间', prop: 'createTime' },
 ]);
