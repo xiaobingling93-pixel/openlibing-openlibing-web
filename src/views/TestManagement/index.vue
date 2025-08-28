@@ -30,6 +30,15 @@
       class="testPlanDialog"
     >
       <div class="cl-table">
+        <div class="top">
+          <el-button
+            type="primary"
+            v-uem-record="{ operationModule: '跳转至账号纳管' }"
+            @click="goPath"
+          >
+            账号管理
+          </el-button>
+        </div>
         <el-table
           :data="tableData"
           border
@@ -90,6 +99,8 @@
 import { ref, watch } from 'vue';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
+import { useRouter } from 'vue-router';
+const router = useRouter();
 const app = useAppStore();
 const active = useRouterActive();
 import { goToNotice } from '@/utils/until.js';
@@ -176,6 +187,13 @@ const oneClickLogin = (row) => {
   })
 };
 
+const goPath = () => {
+  showDialog.value = false;
+  router.push({
+    name: 'accountManage'
+  });
+};
+
 </script>
 
 <style lang="less" scoped>
@@ -200,6 +218,12 @@ const oneClickLogin = (row) => {
 </style>
 <style lang="less">
 .el-dialog.testPlanDialog{
+  .cl-table{
+    .top{
+      margin-bottom: 16px;
+      text-align: right;
+    }
+  }
   .button-text{
     cursor: pointer;
     padding: 0;
