@@ -174,7 +174,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue';
+import { ref, watch } from 'vue';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
 const app = useAppStore();
@@ -352,8 +352,9 @@ const isDisabled = (row) => {
 
 watch(
   () => app.projectInfo,
-  () => {
+  async () => {
     if (app.projectInfo?.projectId) {
+      await getRegionData();
       search();
     }
   },
@@ -361,10 +362,6 @@ watch(
     immediate: true,
   },
 );
-
-onMounted(() => {
-  getRegionData();
-});
 
 </script>
 
