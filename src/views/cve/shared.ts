@@ -5,25 +5,25 @@ import { apiClientInstant } from '@/api/api';
 
 export const cveFormInline = ref({
   community: '',
-  version: '',
-  maintenance: '',
+  version: [] as string[],
+  maintenance: [] as string[],
   year: [
     dayjs(Date.now()).subtract(1, 'year').format('YYYY-MM'),
     dayjs(Date.now()).format('YYYY-MM'),
   ],
-  repository: '',
+  repository: [] as string[],
   refresh: false,
 });
 
 export function resetCveFormInline() {
   cveFormInline.value.community = '';
-  cveFormInline.value.version = '';
-  cveFormInline.value.maintenance = '';
+  cveFormInline.value.version = [];
+  cveFormInline.value.maintenance = [];
   cveFormInline.value.year = [
     dayjs(Date.now()).subtract(1, 'year').format('YYYY-MM'),
     dayjs(Date.now()).format('YYYY-MM'),
   ];
-  cveFormInline.value.repository = '';
+  cveFormInline.value.repository = [];
 }
 
 export function getOptions (

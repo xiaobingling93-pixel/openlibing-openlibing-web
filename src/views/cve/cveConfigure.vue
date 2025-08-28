@@ -28,19 +28,7 @@
         :active="active"
       />
     </el-tab-pane>
-    <el-tab-pane
-      :label="$t('common.operationLog')"
-      name="operationLog"
-      v-if="canHandle('operation_log:query')"
-    >
-      <cve-operation-log
-        :formInline="formInline"
-        :active="cveActiveName"
-        :versionList="versionList"
-        :repositories="repositories"
-        :maintenances="maintenances"
-      />
-    </el-tab-pane>
+    <!--此处tab页中的操作日志（cve-operation-log）已弃用-->
     <el-tab-pane
       :label="$t('cve.communityAdaptation')"
       name="adaptation"
@@ -88,7 +76,6 @@
 import cveRepository from './cveRepository.vue'
 import cvePerson from './cvePerson.vue'
 import cveAdaptation from './cveAdaptation.vue'
-import cveOperationLog from './cveOperationLog.vue'
 import cveEmailConfig from './cveEmailConfig.vue'
 import cveBlacklistConfig from './cveBlacklistConfig.vue'
 
@@ -130,7 +117,6 @@ export default {
   components: {
     cveRepository,
     cvePerson,
-    cveOperationLog,
     cveAdaptation,
     cveEmailConfig,
     cveBlacklistConfig

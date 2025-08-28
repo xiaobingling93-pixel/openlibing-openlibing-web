@@ -282,6 +282,7 @@ export default {
         this.checkCommunity(nv.projectName);
       },
       deep: true,
+      immediate: true
     }
   },
   methods: {
