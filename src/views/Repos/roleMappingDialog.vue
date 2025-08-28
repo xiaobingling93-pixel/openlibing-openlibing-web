@@ -4,7 +4,7 @@
       v-model="showRoleMappingDialog"
       title="gitcode角色映射"
       width="800"
-      destory-on-close
+      destroy-on-close
       align-center
     >
       <el-form ref="formRef" :model="roleMappingForm" @submit.prevent>
