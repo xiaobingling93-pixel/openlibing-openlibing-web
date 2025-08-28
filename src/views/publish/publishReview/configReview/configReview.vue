@@ -353,7 +353,7 @@ const getParams = () => {
     autoReview,
     releaseMethod,
   } = formInfo.value;
-  if(qualityInfo && qualityInfo.includes('virusScan')) {
+  if((qualityInfo && qualityInfo.includes('virusScan')) || releaseMethod === 2) {
     data = {
       haveVirusScan: 1,
       softwareDownloadType,
