@@ -114,8 +114,8 @@
               <el-date-picker
                 v-model="warningIssueCreatedTime"
                 type="daterange"
-                value-format="yyyy-MM-dd"
-                format="yyyy-MM-dd"
+                value-format="YYYY-MM-DD"
+                format="YYYY-MM-DD"
                 :range-separator="$t('cve.to')"
                 :start-placeholder="$t('daily.start')"
                 :end-placeholder="$t('daily.end')"
@@ -127,8 +127,8 @@
               <el-date-picker
                 v-model="warningIssuePlanClosedTime"
                 type="daterange"
-                value-format="yyyy-MM-dd"
-                format="yyyy-MM-dd"
+                value-format="YYYY-MM-DD"
+                format="YYYY-MM-DD"
                 :range-separator="$t('cve.to')"
                 :start-placeholder="$t('daily.start')"
                 :end-placeholder="$t('daily.end')"
@@ -185,8 +185,8 @@
               <el-date-picker
                 v-model="alarmIssueCreatedTime"
                 type="daterange"
-                value-format="yyyy-MM-dd"
-                format="yyyy-MM-dd"
+                value-format="YYYY-MM-DD"
+                format="YYYY-MM-DD"
                 :range-separator="$t('cve.to')"
                 :start-placeholder="$t('daily.start')"
                 :end-placeholder="$t('daily.end')"
@@ -198,8 +198,8 @@
               <el-date-picker
                 v-model="alarmIssuePlanClosedTime"
                 type="daterange"
-                value-format="yyyy-MM-dd"
-                format="yyyy-MM-dd"
+                value-format="YYYY-MM-DD"
+                format="YYYY-MM-DD"
                 :range-separator="$t('cve.to')"
                 :start-placeholder="$t('daily.start')"
                 :end-placeholder="$t('daily.end')"

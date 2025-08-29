@@ -17,8 +17,8 @@
             <el-date-picker
               v-model="issuePlanClosedTime"
               type="daterange"
-              value-format="yyyy-MM-dd"
-              format="yyyy-MM-dd"
+              value-format="YYYY-MM-DD"
+              format="YYYY-MM-DD"
               :range-separator="$t('cve.to')"
               :start-placeholder="$t('daily.start')"
               :end-placeholder="$t('daily.end')"

@@ -269,7 +269,7 @@ export default {
       synchronizeTime: '',
       syncVulnerabilityLoading: false,
       communityList: [],
-      communityConnectedState: 0, // 0 = notConnected, 1 = connected, 2 = checking
+      communityConnectedState: 2, // 0 = notConnected, 1 = connected, 2 = checking
     };
   },
   watch: {

@@ -22,8 +22,8 @@
           <el-date-picker
             v-model="formInfo.time"
             type="datetime"
-            value-format="yyyy-MM-dd HH:mm:ss"
-            format="yyyy-MM-dd HH:mm:ss"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            format="YYYY-MM-DD HH:mm:ss"
           >
           </el-date-picker>
         </el-form-item>
