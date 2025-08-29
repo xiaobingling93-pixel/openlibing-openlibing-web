@@ -81,6 +81,7 @@ import {
 import { generateOption } from '../echartOption.ts'
 import myChart from '@/components/myEchart.vue'
 import myTable from '@/components/myTable.vue'
+import { exportExcelData } from '../exportMethods'
 import { downloadFile } from '../exportMethods'
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
@@ -224,29 +225,19 @@ export default {
     },
     downloadVulnerability () {
       const userLogin = (this.type === 'other' && this.componentType === 'Majun') ? 'other-ex-majun' : (this.type || 'all')
-      apiClientInstant.post(
-        `${vulnerabilityView}/excel/v1/cveRecognize/export`,
-        {
-          data: {
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            organization: this.formInline.community,
-            'user_login': userLogin
-          }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res) {
-          downloadFile(
-            res,
-            `月度感知时长报表-${this.formInline.year[0]}_${this.formInline.year[1]}`
-          )
-        } else {
-          this.$message.error(res.message)
-        }
-      })
+      const options = {
+        seriesTime: formatSeriesTime(this.formInline.year),
+        repositoryType: this.formInline.repository,
+        personLabel: this.formInline.maintenance,
+        branchesName: this.formInline.version,
+        organization: this.formInline.community,
+        'user_login': userLogin
+      }
+      exportExcelData(
+        `cveRecognize/export`,
+        options,
+        `月度感知时长报表-${this.formInline.year[0]}_${this.formInline.year[1]}`
+      )
     }
   },
   computed: {
