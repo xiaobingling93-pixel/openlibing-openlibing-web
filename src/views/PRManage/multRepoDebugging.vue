@@ -353,6 +353,7 @@ watch(
     margin-bottom: 15px;
     font-size: 18px;
     font-weight: 700;
+    width: 70px;
   }
 
   .top-content {

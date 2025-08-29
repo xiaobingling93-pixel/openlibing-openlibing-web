@@ -964,6 +964,7 @@ const openRoleMappingDialog = () => {
   margin: 0 0 20px 0;
   font-size: 18px;
   font-weight: 700;
+  width: 70px;
 }
 
 .flex-center {
