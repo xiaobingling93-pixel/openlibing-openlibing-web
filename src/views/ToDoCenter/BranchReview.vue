@@ -271,8 +271,8 @@ const confirmReview = () => {
           if (app.pendingReviewCount >= count) {
             app.setPendingReviewCount(app.pendingReviewCount - count);
           }
-          if (app.repoCount >= count) {
-            app.setRepoCount(app.repoCount - count);
+          if (app.branchCount >= count) {
+            app.setBranchCount(app.branchCount - count);
           }
         })
         .finally(() => {

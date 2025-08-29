@@ -39,15 +39,40 @@
               </el-select>
             </el-form-item>
           </el-form>
-          <el-button
-            v-uem-record="{ operationModule: '新增仓库' }"
-            v-if="canHandle('repo_manage:add')"
-            type="primary"
-            @click="openDialog('create', {})"
-            :icon="Plus"
-          >
-            新增仓库
-          </el-button>
+          <div>
+            <el-button
+              v-uem-record="{ operationModule: 'gitcode角色映射' }"
+              v-if="canHandle('repo_manage:add')"
+              type="primary"
+              @click="openRoleMappingDialog"
+            >
+              gitcode角色映射
+              <el-tooltip effect="light" trigger="hover" placement="top">
+                <template #content>
+                  用于同步gitcode平台仓库成员。gitcode平台角色与openLiBing平台角色的映射关系，用于功能鉴权
+                </template>
+                <el-icon style="margin-left: 5px"><question-filled /></el-icon>
+              </el-tooltip>
+            </el-button>
+            <el-button
+              v-uem-record="{ operationModule: '录入仓库' }"
+              v-if="canHandle('repo_manage:add')"
+              type="primary"
+              @click="openDialog('add', {})"
+              :icon="Plus"
+            >
+              录入仓库
+            </el-button>
+            <el-button
+              v-uem-record="{ operationModule: '新建仓库' }"
+              v-if="canHandle('repo_manage:add')"
+              type="primary"
+              @click="openDialog('create', {})"
+              :icon="Plus"
+            >
+              新建仓库
+            </el-button>
+          </div>
         </div>
         <el-table
           :data="tableData"
@@ -57,11 +82,6 @@
           :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
           max-height="calc(100vh - 230px)"
         >
-          <!--          <el-table-column type="expand">-->
-          <!--            <template #default="props">-->
-          <!--              <branches @freshData="getRepos" :repo="props.row"></branches>-->
-          <!--            </template>-->
-          <!--          </el-table-column>-->
           <template #empty>
             <Empty />
           </template>
@@ -191,7 +211,7 @@
                 <el-button
                   v-uem-record="{ operationModule: '删除代码仓' }"
                   style="padding: 2px; margin-left: 4px"
-                  @click="deleteRow(scope.row)"
+                  @click="handleDeleteRepo(scope.row)"
                   :icon="Delete"
                   link
                 />
@@ -242,10 +262,12 @@
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
         />
+        <!-- 新增、录入、编辑仓库 -->
         <el-dialog
           v-if="showDialog"
           :title="title"
           v-model="showDialog"
+          destroy-on-close
           :before-close="resetFormData"
         >
           <el-form :model="formData" ref="formRef" label-width="200px" :rules="rules">
@@ -264,10 +286,10 @@
               >
               </el-autocomplete>
             </el-form-item>
-            <el-form-item label="仓库链接" prop="repoUrl">
+            <el-form-item v-if="operateType !== 'create'" label="仓库链接" prop="repoUrl">
               <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl" />
             </el-form-item>
-            <el-form-item label="仓库责任人" prop="repoOwner">
+            <el-form-item v-if="operateType !== 'create'" label="仓库责任人" prop="repoOwner">
               <el-input v-model="formData.repoOwner" />
             </el-form-item>
             <el-form-item label="代码托管平台" prop="platform">
@@ -278,6 +300,16 @@
               >
                 <el-option label="gitcode" value="gitcode"></el-option>
                 <el-option label="gitee" value="gitee"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item v-if="operateType === 'create'" label="审核人" prop="reviewerId">
+              <el-select v-model="formData.reviewerId">
+                <el-option
+                  v-for="item in reviewerList"
+                  :key="item.userId"
+                  :label="item.accountName || item.userName"
+                  :value="item.userId"
+                ></el-option>
               </el-select>
             </el-form-item>
             <el-form-item label="接管PR管理" prop="assumePr">
@@ -332,6 +364,12 @@
                 <el-icon class="ml-20"><question-filled /></el-icon>
               </el-tooltip>
             </el-form-item>
+            <el-form-item label="是否同步仓库成员" prop="syncRepoUser">
+              <el-radio-group v-model="formData.syncRepoUser">
+                <el-radio value="1">是</el-radio>
+                <el-radio value="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
             <el-form-item label="用途" prop="purpose">
               <el-select v-model="formData.purpose">
                 <el-option
@@ -359,12 +397,6 @@
                 ></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item v-if="isUBMC" label="是否同步UBMC成员" prop="syncUbmcUser">
-              <el-radio-group v-model="formData.syncUbmcUser">
-                <el-radio value="1">是</el-radio>
-                <el-radio value="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
             <div class="form-btns">
               <el-button
                 v-uem-record="{ operationModule: '编辑代码仓' }"
@@ -376,6 +408,66 @@
             </div>
           </el-form>
         </el-dialog>
+        <el-dialog
+          title="代码仓删除"
+          v-model="showDeleteRepoDialog"
+          align-center
+          width="450px"
+          destroy-on-close
+        >
+          <el-form
+            ref="deleteRepoFormRef"
+            :model="deleteRepoFormData"
+            :rules="deleteRepoFormRules"
+            label-width="auto"
+          >
+            <el-form-item label="仓库名" prop="repoName">
+              <el-input v-model="deleteRepoFormData.repoName" style="width: 240px" disabled />
+            </el-form-item>
+            <el-form-item label="删除代码平台仓库" prop="isPlatformDelete">
+              <el-radio-group v-model="deleteRepoFormData.isPlatformDelete">
+                <el-radio :value="1" size="large">是</el-radio>
+                <el-radio :value="0" size="large">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item
+              v-if="deleteRepoFormData.isPlatformDelete === 1"
+              label="审核人"
+              prop="reviewerId"
+            >
+              <el-select v-model="deleteRepoFormData.reviewerId" style="width: 240px">
+                <el-option
+                  v-for="item in reviewerList"
+                  :key="item.userId"
+                  :label="item.accountName || item.userName"
+                  :value="item.userId"
+                ></el-option>
+              </el-select>
+              <div class="reviewer-tip">
+                <el-tooltip
+                  effect="light"
+                  content="若无审核人，请去技术委员会管理页面添加"
+                  placement="top"
+                >
+                  <el-icon><QuestionFilled /></el-icon>
+                </el-tooltip>
+              </div>
+            </el-form-item>
+          </el-form>
+          <div class="delete-repo-btn">
+            <el-button
+              v-uem-record="{ operationModule: '删除仓库' }"
+              type="primary"
+              @click="confirmDeleteRepo"
+              >确定</el-button
+            >
+            <el-button @click="cancelDeleteRepo">取消</el-button>
+          </div>
+        </el-dialog>
+        <roleMappingDialog
+          v-if="showRoleMappingDialog"
+          v-model="showRoleMappingDialog"
+        ></roleMappingDialog>
       </div>
     </div>
     <div
@@ -395,7 +487,7 @@
 </template>
 
 <script setup lang="ts">
-import { Back, Delete, Edit, Plus, QuestionFilled, Share } from '@element-plus/icons-vue';
+import { Back, Delete, Edit, Plus, QuestionFilled, Share, Document } from '@element-plus/icons-vue';
 import { reactive, ref, watch, onDeactivated, onActivated } from 'vue';
 import branches from './branches.vue';
 import { useAppStore } from '@/stores/app';
@@ -411,11 +503,15 @@ import {
   getRepoLanguageAxios,
   getRepoSelectApi,
   setRepoWebhook,
+  queryRepoReviewerAxios,
+  deletePlatformRepoAxios,
+  createNewRepoAxios,
 } from '@/api/api';
 import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
 import useRouterActive from '@/hooks/routerActive.js';
+import roleMappingDialog from './roleMappingDialog.vue';
 
 const useApp = useAppStore();
 const active = useRouterActive();
@@ -491,6 +587,7 @@ const validateUrl = (rule: any, value: any, callback: any) => {
 };
 
 const rules = reactive({
+  reviewerId: [{ required: true, message: '审核人不可为空', trigger: 'change' }],
   repoName: [{ required: true, message: '仓库名称不可为空', trigger: 'blur' }],
   repoUrl: [
     { required: true, message: '仓库链接不可为空', trigger: 'blur' },
@@ -501,7 +598,6 @@ const rules = reactive({
   purpose: [{ required: true, message: '用途不可为空', trigger: 'change' }],
   visibility: [{ required: true, message: '可见性不可为空', trigger: 'change' }],
   repoLanguage: [{ required: true, message: '语言不可为空', trigger: 'change' }],
-  isUBMC: [{ required: true, message: '同步UBMC成员选项不可为空', trigger: 'change' }],
 });
 
 function branchBack() {
@@ -543,6 +639,7 @@ function getRepos() {
 }
 let title = ref('新增代码仓');
 const formData = reactive({
+  reviewerId: '',
   repoName: '',
   repoUrl: '',
   repoOwner: '',
@@ -550,7 +647,7 @@ const formData = reactive({
   purpose: '',
   visibility: '',
   repoLanguage: [],
-  syncUbmcUser: '0',
+  syncRepoUser: '0',
   assumePr: '0',
   disallowSelfMerge: 1,
   disallowUnresolvedDiscussionsMerge: 0,
@@ -558,7 +655,7 @@ const formData = reactive({
 });
 const tableData = ref([]);
 const showDialog = ref(false);
-const operateType = ref('create');
+const operateType = ref('add');
 const operateTypeRow = ref({});
 const isUBMC = ref(false);
 const openDialog = (type: string, row: any) => {
@@ -584,15 +681,23 @@ const openDialog = (type: string, row: any) => {
 
   operateType.value = type;
   operateTypeRow.value = row;
-  title.value = type == 'edit' ? '编辑代码仓' : '新增代码仓';
+
   if (type == 'edit') {
+    title.value = '编辑代码仓';
     Object.assign(formData, row);
     formData.repoLanguage = formData.repoLanguage.split(',');
     formData.disallowSelfMerge = formData?.disallowSelfMerge ? formData?.disallowSelfMerge : 0;
     formData.disallowUnresolvedDiscussionsMerge = formData?.disallowUnresolvedDiscussionsMerge || 0;
     formData.autoTrigger = formData?.autoTrigger || '0';
+    formData.syncRepoUser = formData?.syncRepoUser || '0'; // 防止为null
   } else {
+    if (type === 'create') {
+      title.value = '新建代码仓';
+    } else if (type === 'add') {
+      title.value = '录入代码仓';
+    }
     Object.assign(formData, {
+      reviewerId: '',
       repoName: '',
       repoUrl: '',
       repoOwner: '',
@@ -600,7 +705,7 @@ const openDialog = (type: string, row: any) => {
       purpose: '',
       visibility: '',
       repoLanguage: [],
-      syncUbmcUser: '0',
+      syncRepoUser: '0',
       assumePr: '0',
       disallowSelfMerge: 1,
       disallowUnresolvedDiscussionsMerge: 0,
@@ -612,6 +717,8 @@ const openDialog = (type: string, row: any) => {
 
 const changePlatform = () => {
   formData.disallowUnresolvedDiscussionsMerge = 0;
+  formData.reviewerId = '';
+  getReviewer(formData.platform);
 };
 
 const submit = () => {
@@ -631,7 +738,7 @@ const submit = () => {
           showDialog.value = false;
           getRepos();
         });
-      } else {
+      } else if (operateType.value == 'add') {
         addRepo({
           data: {
             ...formData,
@@ -642,6 +749,20 @@ const submit = () => {
           showDialog.value = false;
           resetFormData();
           getRepos();
+        });
+      } else if (operateType.value == 'create') {
+        createNewRepoAxios({
+          data: {
+            ...formData,
+            repoLanguage: formData.repoLanguage?.join(','),
+            projectId: project.value?.projectId,
+          },
+        }).then(() => {
+          ElMessage({
+            type: 'success',
+            message: '申请成功，请等待审批结果',
+          });
+          resetFormData();
         });
       }
     }
@@ -669,25 +790,77 @@ const handleCurrentChange = (val: number) => {
   getRepos();
 };
 
-const deleteRow = row => {
-  ElMessageBox.confirm('确定删除该代码仓吗，该操作不可逆！', '警告', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  }).then(() => {
-    deleteProjectRepo({
-      params: {
-        id: row.repoId,
-      },
-    }).then(() => {
-      ElMessage({
-        type: 'success',
-        message: '删除成功',
-      });
-      currentPage.value = 1;
-      getRepos();
-    });
+const showDeleteRepoDialog = ref(false);
+const deleteRepoFormRef = ref(null);
+const deleteRepoFormData = ref({
+  repoName: '',
+  isPlatformDelete: 0,
+  reviewerId: '',
+});
+const deleteRepoFormRules = ref({
+  reviewerId: [{ required: true, message: '请选择审核人', trigger: 'change' }],
+});
+const reviewerList = ref([]);
+const selectedRepoData = ref({});
+
+// 获取仓库审核人
+const getReviewer = platform => {
+  queryRepoReviewerAxios({
+    data: {
+      projectId: project.value?.projectId,
+      platform: platform,
+    },
+  }).then(res => {
+    reviewerList.value = res?.data || [];
   });
+};
+
+const handleDeleteRepo = rowData => {
+  selectedRepoData.value = rowData;
+  deleteRepoFormData.value.repoName = rowData.repoName;
+  showDeleteRepoDialog.value = true;
+  getReviewer(rowData.platform);
+};
+
+const confirmDeleteRepo = () => {
+  if (!deleteRepoFormRef.value) return;
+  deleteRepoFormRef.value.validate((valid, fields) => {
+    if (valid) {
+      if (deleteRepoFormData.value.isPlatformDelete === 0) {
+        deleteProjectRepo({
+          params: {
+            id: selectedRepoData.value.repoId,
+          },
+        }).then(() => {
+          ElMessage({
+            type: 'success',
+            message: '删除成功',
+          });
+          currentPage.value = 1;
+          getRepos();
+          cancelDeleteRepo();
+        });
+      } else {
+        deletePlatformRepoAxios({
+          data: {
+            repoId: selectedRepoData.value.repoId,
+            reviewerId: deleteRepoFormData.value.reviewerId,
+          },
+        }).then(() => {
+          ElMessage({
+            type: 'success',
+            message: '申请成功，请等待审批结果',
+          });
+          cancelDeleteRepo();
+        });
+      }
+    }
+  });
+};
+
+const cancelDeleteRepo = () => {
+  deleteRepoFormRef.value?.resetFields();
+  showDeleteRepoDialog.value = false;
 };
 
 const showUserManage = ref(false);
@@ -770,6 +943,12 @@ async function setWebhook(repoData) {
   }
   getRepos();
 }
+
+const showRoleMappingDialog = ref(false);
+
+const openRoleMappingDialog = () => {
+  showRoleMappingDialog.value = true;
+};
 </script>
 
 <style lang="less" scoped>
@@ -812,5 +991,16 @@ async function setWebhook(repoData) {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.delete-repo-btn {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.reviewer-tip {
+  margin-left: 10px;
+  color: #999;
 }
 </style>

@@ -506,7 +506,7 @@ const confirmCreateBranch = () => {
         repoId: props.repo.repoId,
         branchName: createBranchForm.value.branchName,
         branchRef: createBranchForm.value.branchPoint,
-        userId: createBranchForm.value.branchReviewer,
+        reviewerId: createBranchForm.value.branchReviewer,
         isCodecheck: createBranchForm.value.isCodecheck,
         branchNewDTOList: branchNewDTOList.value,
         isProtect: createBranchForm.value.isProtect,

@@ -24,6 +24,11 @@
               <el-option v-for="(item, index) in baseList" :key="index" :value="item.name" :label="item.name"></el-option>
             </el-select>
           </el-form-item>
+          <el-form-item label="创建人" prop="author">
+            <el-select size="default" style="width: 180px" v-model="formData.author" @change="changeState" filterable clearable>
+              <el-option v-for="(item, index) in authorList" :key="index" :value="item.login" :label="item.name"></el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item label="状态" prop="state">
             <el-select size="default" style="width: 120px" v-model="formData.state" @change="changeState">
               <el-option v-for="item in stateList" :key="item" :value="item.value" :label="item.label"></el-option>
@@ -47,17 +52,6 @@
                 </template>
               </el-input>
             </el-tooltip>
-          </el-form-item>
-          <el-form-item>
-            <el-dropdown placement="bottom-end" @command="authorCommand">
-              <el-button style="width: 80px">{{ formData.author ? '我创建的' : '全部' }}</el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item command="all">全部</el-dropdown-item>
-                  <el-dropdown-item command="mine">我创建的</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
           </el-form-item>
         </el-form>
       </div>
@@ -276,7 +270,7 @@ import {
   queryPrDetail,
   queryRepo,
   getGiteeBranchAxios,
-  getGitCodeBranchAxios
+  getGitCodeBranchAxios, getPrRepoMembers, getGitcodeRepoMembers
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import useRouterActive from '@/hooks/routerActive.js';
@@ -337,6 +331,7 @@ const pageInfo = reactive({
 const ownerList = ref([])
 const repoList = ref([])
 const baseList = ref([])
+const authorList = ref([])
 const prId = ref()
 const platform = ref('gitee')
 let timer = null
@@ -384,17 +379,6 @@ async function searchById() {
       tableData.value = data ? [{...data}] : []
     }
   })
-}
-
-function authorCommand(command) {
-  if (command === 'all') {
-    formData.author = ''
-  } else {
-    formData.author = (platform.value === 'gitee' ?
-        app.user?.giteeLogin?.[0] : app.user?.gitcodeLogin?.[0]) ||
-      ''
-  }
-  searchPr()
 }
 
 function searchPr() {
@@ -484,9 +468,11 @@ function changeBase() {
 }
 
 watch(() => formData.repo,(val) => {
-  if(val) {
+  if(val && active) {
     formData.base = ''
+    formData.author = ''
     queryBaseList()
+    queryAuthorList()
   }
 })
 
@@ -578,6 +564,33 @@ async function queryBaseList() {
     const { code, data, msg } = res
     if(code === 200) {
       baseList.value = data || []
+    }
+  })
+}
+
+async function queryAuthorList() {
+  if (!formData.repo) {
+    formData.author = ''
+    return
+  }
+  const api = platform.value === 'gitee' ? getPrRepoMembers : getGitcodeRepoMembers
+  api(
+    {
+      params: {
+        owner: formData.owner,
+        repo: formData.repo,
+      }
+    },
+    {
+      enabledAuth: active.value,
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res
+    if(code === 200) {
+      authorList.value = data?.collaborators || []
     }
   })
 }

@@ -184,7 +184,8 @@ export const useAppStore = defineStore('app', () => {
                 confirmButtonText: '确认',
                 callback: action => {
                     if (action === 'confirm') {
-                        router.push({ name: 'accountBind' });
+                        const href = window.location.href.replaceAll('&','-SPLIT-')
+                        window.location.href = `/gateway/platform/account/bind/uniportal?redirect=${href}`
                     }
                 }
             });
@@ -226,6 +227,12 @@ export const useAppStore = defineStore('app', () => {
 
     function setPermissionCount(val:number){
         permissionCount.value = val;
+    }
+
+    const branchCount = ref(0);
+
+    function setBranchCount(val:number){
+        branchCount.value = val;
     }
 
     const repoCount = ref(0);
@@ -272,9 +279,11 @@ export const useAppStore = defineStore('app', () => {
         pendingHandlerFeedBackCount,
         permissionCount,
         repoCount,
+        branchCount,
         showBroadcast,
         setPermissionCount,
         setRepoCount,
+        setBranchCount,
         setPendingReviewCount,
         setPendingManagerFeedBackCount,
         setPendingHandlerFeedBackCount,

@@ -93,16 +93,45 @@
             </div>
           </legend>
           <div class="fieldset-content">
-            <el-input
-              type="textarea"
-              v-model="dataList.decisionContent"
-              :rows="4"
-              maxlength="200"
-              :disabled="dataList.decisionStatus === 1"
-              placeholder="请输入决策内容"
-            ></el-input>
+            <el-form
+              ref="publishDecisionFormRef"
+              :model="dataList"
+              :rules="publishDecisionRules"
+              :disabled="getStatus('reviewStatus') === 'execute_success'"
+              label-width="auto"
+            >
+              <template v-if="dataList.releaseMethod === 2">
+                <el-form-item label="tag 名称" prop="tagName">
+                  <el-input
+                    v-model="dataList.tagName"
+                    placeholder="请输入tag名称"
+                  />
+                </el-form-item>
+                <el-form-item label="Release 名称" prop="releaseName">
+                  <el-input
+                    v-model="dataList.releaseName"
+                    placeholder="请输入Release名称"
+                  />
+                </el-form-item>
+                <el-form-item label="Release 描述" prop="releaseDescription">
+                  <el-input
+                    v-model="dataList.releaseDescription"
+                    placeholder="请输入Release描述"
+                  />
+                </el-form-item>
+              </template>
+              <el-form-item label="决策意见" prop="decisionContent">
+                <el-input
+                  type="textarea"
+                  v-model="dataList.decisionContent"
+                  :rows="4"
+                  maxlength="200"
+                  placeholder="请输入决策内容"
+                ></el-input>
+              </el-form-item>
+            </el-form>
             <el-button
-              v-if="dataList.decisionStatus !== 1" 
+              v-if="getStatus('reviewStatus') !== 'execute_success'" 
               type="primary"
               v-uem-record="{ operationModule: '发布决策内容' }"
               @click="handlePublishDecision"
@@ -114,13 +143,6 @@
             <div class="legend-label">
               <statusIcon :status="getStatus('reviewStatus')" />
               发布软件包
-            </div>
-            <div v-if="dataList.reviewStatus === 1 || dataList.reviewStatus === 2" class="legend-value">
-              <el-button
-                type="primary"
-                v-uem-record="{ operationModule: '重新发布软件包' }"
-                @click="handlePublishReDecision"
-              >重新触发</el-button>
             </div>
           </legend>
           <div class="fieldset-content">
@@ -151,13 +173,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onBeforeUnmount } from 'vue';
+import { ref, watch, onBeforeUnmount, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
 import { ElMessage } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 import reviewPartHeader from './components/reviewPartHeader.vue';
 import statusIcon from './components/statusIcon.vue';
 import publishTable from '../components/publishTable.vue';
@@ -177,7 +200,6 @@ import {
   getPublishReviewDetailById,
   triggerPublishVirusScan,
   triggerReleaseDecision,
-  reTriggerReleasePipeline,
 } from '@/api/api';
 const isPartHide = ref({
   baseInfo: false
@@ -199,10 +221,26 @@ const currentReview = ref({
 const dataList = ref({
   decisionContent: '',
   scanVirusScanVoList: [],
-  statusList: {}
+  statusList: {},
+  tagName: '',
+  releaseName: '',
+  releaseDescription: '',
 });
 const showVirusScanDialog = ref(false);
 const releaseTimer = ref(null);
+
+const publishDecisionFormRef = ref<FormInstance>();
+const publishDecisionRules = reactive<FormRules<any>>({
+  tagName: [
+    { required: true, message: '请输入', trigger: 'blur' }
+  ],
+  releaseName: [
+    { required: true, message: '请输入', trigger: 'blur' }
+  ],
+  releaseDescription: [
+    { required: true, message: '请输入', trigger: 'blur' }
+  ],
+});
 
 const togglePartShow = (prop) => {
   isPartHide.value[prop] = !isPartHide.value[prop];
@@ -245,7 +283,10 @@ const getDetailData = () => {
     dataList.value = {
       decisionContent: '',
       scanVirusScanVoList: [],
-      statusList: {}
+      statusList: {},
+      tagName: '',
+      releaseName: '',
+      releaseDescription: '',
     };
   });
 };
@@ -332,42 +373,34 @@ const handleVirusScanning = () => {
 };
 // 发布决策
 const handlePublishDecision = () => {
-  triggerReleaseDecision(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        decisionContent: dataList.value.decisionContent || '',
-        reviewId: currentReview.value.reviewId,
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
-      ElMessage({
-        type: 'success',
-        message: '发布成功',
-      });
-      getDetailData();
-    }
-  })
-};
-// 发布软件包重新触发
-const handlePublishReDecision = () => {
-  reTriggerReleasePipeline(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-        reviewId: currentReview.value.reviewId,
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
-      ElMessage({
-        type: 'success',
-        message: '发布成功',
-      });
-      getDetailData();
+  if (!publishDecisionFormRef.value) {
+    return;
+  }
+  publishDecisionFormRef.value.validate((valid) => {
+    if (valid) {
+      const { decisionContent, tagName, releaseName, releaseDescription } = dataList.value;
+      triggerReleaseDecision(
+        {
+          params: {
+            projectId: app.projectInfo?.projectId,
+          },
+          data: {
+            decisionContent: decisionContent || '',
+            tagName,
+            releaseName,
+            releaseDescription,
+            reviewId: currentReview.value.reviewId,
+          }
+        }
+      ).then(res => {
+        if(res.code === 200) {
+          ElMessage({
+            type: 'success',
+            message: '发布成功',
+          });
+          getDetailData();
+        }
+      })
     }
   })
 };
