@@ -325,6 +325,7 @@ watch(
     align-items: center;
     cursor: pointer;
     margin-bottom: 15px;
+    width: 70px;
     .back-icon{
       margin-right: 6px;
     }

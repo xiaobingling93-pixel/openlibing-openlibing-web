@@ -164,6 +164,7 @@ watch(
     margin: 0 0 20px 15px;
     font-size: 18px;
     font-weight: 700;
+    width: 70px;
   }
 }
 
