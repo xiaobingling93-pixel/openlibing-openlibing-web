@@ -2,14 +2,6 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
-import {
-    CHECK_SIG_SHA, INITIALIZE_SIG,
-    QUERY_CMC_ROLE_LIST,
-    QUERY_EVALUATION,
-    SAVE_SIG_ALL_INFO,
-    SET_REPO_WEBHOOK,
-    SIG_CHECK_REPO
-} from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
