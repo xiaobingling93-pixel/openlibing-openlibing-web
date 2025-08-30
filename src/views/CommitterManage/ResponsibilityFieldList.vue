@@ -53,7 +53,7 @@
           <template v-if="editPermission && validateOwner(scope.row)">
             <el-tooltip v-if="departmentData?.platform === 'gitcode'" :hide-after="0" effect="dark" content="初始化sig组" placement="top">
               <el-button style="padding: 2px" v-uem-record="{ operationModule: '初始化sig组' }"
-                         :icon="Refresh" link @click="initializeSig(scope.row)" />
+                         :icon="Refresh" link @click="initSig(scope.row)" />
             </el-tooltip>
             <el-tooltip :hide-after="0" effect="dark" content="编辑sig组" placement="top">
               <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑sig组' }"
