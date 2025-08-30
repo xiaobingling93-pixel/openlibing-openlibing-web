@@ -277,6 +277,8 @@ const jumpToPipeline = (row, propName) => {
   };
   if (propName === 'failedCount') {
     queryParam.status = 'FAILED';
+    queryParam.startDate = searchDateValue.value ? searchDateValue.value[0] : '';
+    queryParam.endDate = searchDateValue.value ? searchDateValue.value[1] : '';
   }
   router.push({
     name: 'pipelineDetail',

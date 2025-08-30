@@ -496,6 +496,7 @@ watch(
     if (app.projectInfo?.projectId) {
       if (route.query?.status) {
         searchStatusValue.value = [route.query?.status];
+        searchDateValue.value = [route.query?.startDate, route.query?.endDate];
       }
       searchTable();
     }
