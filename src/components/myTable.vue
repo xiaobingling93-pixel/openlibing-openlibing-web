@@ -109,54 +109,55 @@
                   <span v-if="subItem.time">
                     {{ formatTime(scope.row[subItem.prop], subItem.formatString) }}
                   </span>
-                      <span v-else-if="subItem.score">
+                  <span v-else-if="subItem.score">
                     {{ formatScore(scope.row[subItem.prop]) }}
                   </span>
-                      <a
-                        v-else-if="subItem.link && (scope.row[subItem.prop] || scope.row[subItem.prop] === 0)"
-                        :href="scope.row[subItem.url || subItem.prop]"
-                        target="_blank" rel="noopener noreferrer"
-                      >{{ scope.row[subItem.prop] }}</a
-                      >
-                      <template v-else-if="subItem.button">
-                        <template v-for="(btn, btnIndex) in subItem.button">
-                          <template v-if="btn.icon && formatAuth()">
-                            <el-tooltip
-                              :key="btnIndex"
-                              effect="dark"
-                              :content="$t(btn.text)"
-                              placement="top"
-                            >
-                              <i
-                                :class="[btn.icon, btn.type, 'icon']"
-                                @click="handle(subItem.prop, scope.row, btn.fnName)"
-                              ></i>
-                            </el-tooltip>
-                          </template>
-                          <template v-else>
-                            <el-button
-                              :key="btnIndex"
-                              @click="handle(subItem.prop, scope.row, btn.fnName)"
-                              :type="btn.type"
-                              :size="btn.size"
-                              :disabled="btn.disabled"
-                              :plain="btn.plain"
-                            >{{ $t(btn.text) }}</el-button
-                            >
-                          </template>
-                        </template>
+                  <span
+                    v-else-if="subItem.link && (scope.row[subItem.prop] || scope.row[subItem.prop] === 0)"
+                    class="my-table-fake-a"
+                    @click.stop="goToNotice(scope.row[item.url || item.prop])"
+                  >
+                    {{ scope.row[subItem.prop] }}
+                  </span>
+                  <template v-else-if="subItem.button">
+                    <template v-for="(btn, btnIndex) in subItem.button">
+                      <template v-if="btn.icon && formatAuth()">
+                        <el-tooltip
+                          :key="btnIndex"
+                          effect="dark"
+                          :content="$t(btn.text)"
+                          placement="top"
+                        >
+                          <i
+                            :class="[btn.icon, btn.type, 'icon']"
+                            @click="handle(subItem.prop, scope.row, btn.fnName)"
+                          ></i>
+                        </el-tooltip>
                       </template>
-                      <span
-                        v-else
-                        :class="[
+                      <template v-else>
+                        <el-button
+                          :key="btnIndex"
+                          @click="handle(subItem.prop, scope.row, btn.fnName)"
+                          :type="btn.type"
+                          :size="btn.size"
+                          :disabled="btn.disabled"
+                          :plain="btn.plain"
+                        >{{ $t(btn.text) }}</el-button
+                        >
+                      </template>
+                    </template>
+                  </template>
+                  <span
+                    v-else
+                    :class="[
                       scope.row[subItem.txtClassName]
                     ]"
-                      >
+                  >
                     {{
-                          scope.row[subItem.prop] || scope.row[subItem.prop] === 0
-                            ? scope.row[subItem.prop]
-                            : '--'
-                        }}
+                      scope.row[subItem.prop] || scope.row[subItem.prop] === 0
+                        ? scope.row[subItem.prop]
+                        : '--'
+                    }}
                   </span>
                 </template>
 
@@ -187,12 +188,11 @@
               <span v-else-if="item.score">
               {{ formatScore(scope.row[item.prop]) }}
             </span>
-              <a
-                v-else-if="item.link"
-                :href="scope.row[item.url || item.prop]"
-                target="_blank" rel="noopener noreferrer"
-              >{{ scope.row[item.prop] }}</a
+              <span class="my-table-fake-a" v-else-if="item.link"
+                @click.stop="goToNotice(scope.row[item.url || item.prop])"
               >
+                {{ scope.row[item.prop] }}
+              </span>
               <template v-else-if="item.icon">
                 <i
                   :class="[
@@ -352,12 +352,18 @@
 import dayjs from 'dayjs'
 import filterDropdown from './filterDropdown.vue'
 import Empty from '@/components/Empty.vue'
+import { goToNotice } from '@/utils/until.js';
 
 export default {
   name: 'MyTable',
   components: {
     filterDropdown,
     Empty
+  },
+  setup() {
+    return {
+      goToNotice
+    }
   },
   data () {
     return {

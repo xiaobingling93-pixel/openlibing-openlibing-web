@@ -92,9 +92,10 @@ export default {
               this.createDom(this.chartId)
             }
             this.chart && this.chart.dispose()
-            this.chart = init(document.querySelector(`#${this.chartId}`))
             this.chart && this.chart.clear()
-            this.chart && this.chart.setOption(newVal)
+            const newChart = init(document.querySelector(`#${this.chartId}`))
+            newChart?.setOption(newVal)
+            this.chart = newChart
             this.chartClick()
           } else {
             this.chart && this.chart.dispose()
@@ -118,8 +119,9 @@ export default {
         this.createDom(this.chartId)
       }
       this.chart && this.chart.clear()
-      this.chart = init(document.querySelector(`#${this.chartId}`))
-      this.chart.setOption(this.option)
+      const newChart = init(document.querySelector(`#${this.chartId}`))
+      newChart?.setOption(this.option)
+      this.chart = newChart
       this.chartClick()
     }
   }

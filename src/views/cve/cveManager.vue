@@ -541,7 +541,9 @@ export default {
           this.setCommunity(value);
         } else {
           this.communityConnectedState = 0;
-          this.$message.warning('此社区未接入漏洞看板！');
+          if (this.$route?.name === 'cve') {
+            this.$message.warning('此社区未接入漏洞看板！');
+          }
           cveFormInline.value.community = '';
         }
       }).catch(() => {

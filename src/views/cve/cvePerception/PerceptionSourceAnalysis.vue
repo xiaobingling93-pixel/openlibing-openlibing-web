@@ -40,24 +40,34 @@
           </div>
         </div>
       </div>
-      <my-chart
-        v-show="activeTab === 'chart'"
-        v-loading="vtopiaStatisticsLoading"
-        style="height:450px"
-        height="450px"
-        :chartId="'vtopiaStatisticsBar_'+componentType"
-        :option="vtopiaStatisticsBarOption"
-      />
-      <my-table
-        v-show="activeTab === 'table'"
-        v-loading="vtopiaStatisticsLoading"
-        :dataList="vtopiaStatisticsList"
-        :columns="vtopiaStatisticsColumns"
-        :showPagination="false"
-        border
-        @exportData="downloadStatistics"
-        height="calc(100vh - 420px)"
-      />
+      <div class="tab-pane-root">
+        <div class="tab-pane-ch" :style="{
+          visibility: activeTab === 'chart' ? 'visible' : 'hidden',
+          marginLeft: activeTab === 'chart' ? '0' : '100%'
+        }">
+          <my-chart
+            v-loading="vtopiaStatisticsLoading"
+            style="height:480px"
+            height="480px"
+            :chartId="'vtopiaStatisticsBar_'+componentType"
+            :option="vtopiaStatisticsBarOption"
+          />
+        </div>
+        <div class="tab-pane-ch" :style="{
+          visibility: activeTab === 'table' ? 'visible' : 'hidden',
+          marginLeft: activeTab === 'table' ? '-200%' : '0'
+        }">
+          <my-table
+            v-loading="vtopiaStatisticsLoading"
+            :dataList="vtopiaStatisticsList"
+            :columns="vtopiaStatisticsColumns"
+            :showPagination="false"
+            border
+            @exportData="downloadStatistics"
+            height="480px"
+          />
+        </div>
+      </div>
     </div>
     <div class="tabBottomPart" style="display:flex">
       <my-chart
@@ -302,6 +312,19 @@ export default {
       &:first-child {
         border-right: 1px dashed #d2d2d2;
       }
+    }
+  }
+  .tab-pane-root {
+    width: 100%;
+    height: 480px;
+    overflow: hidden;
+    display: flex;
+
+    .tab-pane-ch {
+      width: 100%;
+      height: 100%;
+      flex-shrink: 0;
+      flex-grow: 0;
     }
   }
 }

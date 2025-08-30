@@ -359,11 +359,15 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      a{
-        color:#4971FF;
+      a, .my-table-fake-a {
+        color: #4971FF;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+        cursor: pointer;
+        &:hover {
+          text-decoration: underline;
+        }
       }
       &.primary {
         color: #6CD7D8 !important;
