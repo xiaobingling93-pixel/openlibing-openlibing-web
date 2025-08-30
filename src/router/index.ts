@@ -408,6 +408,15 @@ const router = createRouter({
                                         // auth: ''
                                     },
                                 },
+                                {
+                                    path: 'cve',
+                                    name: 'cve',
+                                    component: () => import('@/views/cve/cveManager.vue'),
+                                    meta: {
+                                        title: '漏洞视图',
+                                        auth: 'loophole_view:query',
+                                    }
+                                },
                             ]
                         },
                         {

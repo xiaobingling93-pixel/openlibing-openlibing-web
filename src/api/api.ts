@@ -2,11 +2,11 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
-import {QUERY_EVALUATION, SET_REPO_WEBHOOK} from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
 const apiClient = new ApiClient();
+export const apiClientInstant = apiClient;
 
 export const getAppVersion: RequestFunc = (a, s) => apiClient.get(urls.VERSION, a, s);
 export const getOperationModule: RequestFunc = (a, s) => apiClient.get(urls.OPERATION_MODULE, a, s);
