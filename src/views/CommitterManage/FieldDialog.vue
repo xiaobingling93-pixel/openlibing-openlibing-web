@@ -89,7 +89,7 @@
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
         <el-tooltip
-          v-if="fieldRowData?.fieldId"
+          v-if="fieldRowData?.fieldId && departmentData.platform === 'gitee'"
           :show-after="300"
           content="保存数据变动并同步至代码仓"
           trigger="hover"

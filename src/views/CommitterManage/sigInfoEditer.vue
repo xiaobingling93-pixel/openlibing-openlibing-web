@@ -878,9 +878,8 @@ async function submitAndIssue() {
   }
   scheduleGitcodeFiled(
       {
-        data: {
-          cmcId: departmentData.value.cmcId,
-          fieldIdList: [sigInfo.value.fieldId]
+        params: {
+          fieldId: sigInfo.value.fieldId
         }
       },
       {
