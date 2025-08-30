@@ -91,7 +91,7 @@
       </el-form-item>
     </el-form>
     <div class="cve-main">
-      <div class="topPart">
+      <div class="topPart" v-show="cveFormInline.community">
         <div class="tabs">
           <div
             v-for="(tab, tabIndex) in tabList"
@@ -154,7 +154,7 @@
           </template>
         </div>
       </div>
-      <div class="main-content" v-if="cveFormInline.community" :key="`pName:${projectInfo.projectName}`">
+      <div class="main-content" v-if="cveFormInline.community" :key="projectKey">
         <div class="content-box" v-show="activeName === 'allView'">
           <cve-allview
             :contentWidth="contentWidth"
@@ -536,6 +536,7 @@ export default {
         { canCancel: true }
       ).then(res => {
         if (res.code === 200 && res.result) {
+          this.activeName = 'allView';
           this.communityConnectedState = 1;
           this.setCommunity(value);
         } else {
@@ -552,7 +553,10 @@ export default {
     },
   },
   computed: {
-    ...mapState(useAppStore, ['user', 'projectInfo'])
+    ...mapState(useAppStore, ['user', 'projectInfo']),
+    projectKey() {
+      return `${this.projectInfo?.projectName || ''}_${Date.now()}`;
+    }
   },
   mounted() {
     this.contentWidth = document.querySelector('.cve-container').clientWidth - 40;

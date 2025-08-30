@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-tabs tab-position="top" type="card" v-model="activeTabName" @tab-click="tabChange">
+    <el-tabs tab-position="top" type="card" v-model="activeTabName" @tab-change="tabChange">
       <el-tab-pane
         v-if="canHandle('loophole_repair_detail:query')"
         :label="$t('cve.repairDetails')"
@@ -838,7 +838,7 @@ export default {
       this.SIGDataList = []
       this.cveStatusData = []
     },
-    tabChange(activeName) {
+    tabChange() {
       if (!this.formInline.community) {
         this.resetData()
         return

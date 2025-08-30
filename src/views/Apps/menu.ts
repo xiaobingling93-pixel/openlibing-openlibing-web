@@ -16,6 +16,7 @@ import publish from '@/assets/images/home/publish.png';
 import publishReview from '@/assets/images/home/publishReview.png';
 import committer from '@/assets/images/home/committer.png';
 import obsCloud from '@/assets/obs/img_cloud.svg';
+import vulnerability from '@/assets/images/home/vulnerability.png';
 
 export const menuList = [
   {
@@ -163,12 +164,12 @@ export const menuList = [
   },
   {
     label: '漏洞',
-    imgUrl: operate,
+    imgUrl: vulnerability,
     children: [
       {
         label: '漏洞视图',
         name: 'cve',
-        imgUrl: crossTesting,
+        imgUrl: vulnerabilityManagement,
       },
     ],
   },

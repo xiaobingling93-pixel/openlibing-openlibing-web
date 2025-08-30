@@ -1588,6 +1588,98 @@ const BRANCH_REPAIR_RATE_COLUMNS = [
   },
 ]
 
+// 分支超期统计
+const BRANCH_OVERDUE_COLUMNS = [
+  {
+    label: 'cve.version',
+    prop: 'branch',
+    showToolTip: true
+  },
+  {
+    label: 'CVETable.all',
+    children:[
+      {
+        label: 'CVETable.total',
+        prop: 'allCount',
+      },
+      {
+        label: 'CVETable.unexpiredNumber',
+        prop: 'allNotOverdueCount',
+      },
+      {
+        label: 'CVETable.unexpiredRate',
+        prop: 'allNotOverdueRatio',
+      },
+    ]
+  },
+  {
+    label: 'CVETable.points9',
+    children:[
+      {
+        label: 'CVETable.total',
+        prop: 'nineCount',
+      },
+      {
+        label: 'CVETable.unexpiredNumber',
+        prop: 'nineNotOverdueCount',
+      },
+      {
+        label: 'CVETable.unexpiredRate',
+        prop: 'nineNotOverdueRatio',
+      },
+    ]
+  },
+  {
+    label: 'CVETable.points79',
+    children:[
+      {
+        label: 'CVETable.total',
+        prop: 'sevenCount',
+      },
+      {
+        label: 'CVETable.unexpiredNumber',
+        prop: 'sevenNotOverdueCount',
+      },
+      {
+        label: 'CVETable.unexpiredRate',
+        prop: 'sevenNotOverdueRatio',
+      },
+    ]
+  },
+  {
+    label: 'CVETable.gte0',
+    children:[
+      {
+        label: 'CVETable.total',
+        prop: 'zeroCount',
+      },
+      {
+        label: 'CVETable.unexpiredNumber',
+        prop: 'zeroNotOverdueCount',
+      },
+      {
+        label: 'CVETable.unexpiredRate',
+        prop: 'zeroNotOverdueRatio',
+      },
+    ]
+  },
+  {
+    label: 'CVETable.operate',
+    prop: 'operate',
+    width: '110',
+    button: [
+      {
+        text: 'platformRelease.download',
+        type: 'primary',
+        size: 'mini',
+        plain: true,
+        fnName: 'handleDownload',
+        icon: 'iconfont icon-download16418061978571'
+      }
+    ]
+  },
+]
+
 // 已挂起报表
 const SUSPENDED_REPORT_COLUMNS = [
   {
@@ -1766,4 +1858,5 @@ export {
   PK_REPAIR_STATISTICS_SCORE_COLUMNS,
   PK_REPAIR_STATISTICS_DAYS_COLUMNS,
   UNREPAIRED_PACKAGE_SORTING_COLUMNS,
+  BRANCH_OVERDUE_COLUMNS,
 }

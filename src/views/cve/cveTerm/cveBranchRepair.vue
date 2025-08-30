@@ -1,25 +1,42 @@
 <template>
-  <div class="branch-repair">
-    <div class="topBtns">
-      <el-button
-        v-if="canHandle('branch_repair_rate:export')"
-        type="primary"
-        :loading="btnLoading"
-        @click="downloadExcel"
-      >
-        {{ $t('common.exportRuleSet') }}
-      </el-button>
+  <div>
+    <div class="branch-repair">
+      <div class="top-part">
+        <div class="title">
+          <div class="icons">
+            <span class="black"></span>
+            <span class="blue"></span>
+          </div>
+          {{ $t('cve.branchRepairStatistics') }}
+        </div>
+        <div class="btns">
+          <el-button
+            v-if="canHandle('branch_repair_rate:export')"
+            type="primary"
+            :loading="btnLoading"
+            @click="downloadExcel"
+          >
+            {{ $t('common.exportRuleSet') }}
+          </el-button>
+        </div>
+      </div>
+      <my-table
+        v-loading="branchLoading"
+        :dataList="repairList"
+        :columns="branchRepairColumns"
+        :showPagination="false"
+        :border="true"
+        @handleDownload="handleDownload"
+        ref="table"
+        class="branch-repair-table"
+        height="calc(100vh - 420px)"
+      />
     </div>
-    <my-table
-      v-loading="branchLoading"
-      :dataList="repairList"
-      :columns="branchRepairColumns"
-      :showPagination="false"
-      :border="true"
-      @handleDownload="handleDownload"
-      ref="table"
-      class="branch-repair-table"
-      height="calc(100vh - 420px)"
+    <cveBranchOverdueStatistics
+      v-if="canHandle('branch_repair_rate:count')"
+      :formInline="formInline"
+      :active="active"
+      :subActive="subActive"
     />
   </div>
 </template>
@@ -29,6 +46,7 @@ import {
   BRANCH_REPAIR_RATE_COLUMNS,
   formatSeriesTime
 } from '../columns';
+import cveBranchOverdueStatistics from './cveBranchOverdueStatistics.vue';
 import myTable from '@/components/myTable.vue'
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
@@ -55,6 +73,7 @@ export default {
     }
   },
   components: {
+    cveBranchOverdueStatistics,
     myTable
   },
   data () {
@@ -170,17 +189,45 @@ export default {
 }
 </script>
 <style scoped lang="less">
-  .branch-repair{
-    .topBtns{
-      position: absolute;
-      right: 20px;
-      top: 16px;
+.branch-repair{
+  .top-part{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    height: 36px;
+    .title{
+      font-size: 15px;
+      font-weight: bold;
+      color: #191A35;
+      flex: none;
+      .icons{
+        display: inline-block;
+        span{
+          display: inline-block;
+          height: 14px;
+          width: 14px;
+          border-radius: 50%;
+          &.blue{
+            background-color: #AAB8FF;
+            margin-left: -10px;
+          }
+          &.black{
+            background-color: #4971FF;
+          }
+        }
+      }
+    }
+    .btns{
+      display: flex;
+      align-items: center;
       .el-button{
         padding: 10px 14px;
-        border-radius: 4px;
+        border-radius: 4px
       }
     }
   }
+}
 </style>
 
 <style lang="less">

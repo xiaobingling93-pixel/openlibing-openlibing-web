@@ -64,7 +64,7 @@
           </el-form-item>
         </el-form>
         <div class="topBtns">
-          <el-button type="primary" v-if="canHandle('abnormal_data:revoke')" @click="openDialog" size="small">
+          <el-button type="primary" v-if="canHandle('abnormal_data:revoke')" @click="openDialog">
             {{ $t('CVETable.revoke') }}
           </el-button>
           <el-button

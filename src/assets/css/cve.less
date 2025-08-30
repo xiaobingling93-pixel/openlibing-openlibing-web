@@ -1,4 +1,4 @@
-@elFormItemHeight: 36px;
+@elFormItemHeight: 30px;
 // @elFormItemBgColor: #f4f4f5;
 @elFormItemBgColor: #ffffff;
 @elFormFontSize: 14px;
@@ -31,8 +31,6 @@
       .el-input__inner,
       .el-textarea__inner{
         background-color: @elFormItemBgColor;
-        border-radius: 4px;
-        border: 1px solid #CFD5E3;
         color: @txtColor;
         &::placeholder {
           color: #bebebe;
@@ -68,6 +66,9 @@
         .el-checkbox__label{
           color: @txtColor;
         }
+      }
+      .el-select {
+        min-width: 200px;
       }
     }
     // dateRange
@@ -309,7 +310,7 @@
             align-items: center;
             // margin-left: 30px;
             .el-button{
-              padding: 10px 14px;
+              padding: 8px 14px;
               border-radius: 4px;
               margin-left: 10px;
             }
@@ -352,6 +353,8 @@
       align-items: center;
       color: @txtColor;
       span {
+        display: inline-flex;
+        align-items: center;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -426,6 +429,7 @@
         td {
           border-bottom-color: #EEF0F1;
           border-right-color: transparent;
+          padding: 0;
           &:first-child .cell{
             border-radius: 12px 0 0 12px;
           }

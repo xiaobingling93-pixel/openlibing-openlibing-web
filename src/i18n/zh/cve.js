@@ -151,6 +151,7 @@ export default {
     friendRepairScore: '友商修复PK统计（分数）',
     friendRepairDays: '友商修复PK统计（天数）',
     unrepairedPackageSorting: '未修复软件包排行',
+    branchOverdueStatistics: '分支超期统计',
     notConnected1: '当前社区未接入该功能，请在',
     notConnected2: '左上角切换社区',
   },
@@ -333,5 +334,7 @@ export default {
     range: '范围',
     overdueCveNumber: '超期CVE数',
     suspendedCveNumber: '挂起CVE数',
+    points9: '>9分',
+    points79: '7-9分'
   },
 };

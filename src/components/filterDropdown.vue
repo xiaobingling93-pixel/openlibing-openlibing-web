@@ -18,7 +18,7 @@
         <div class="input">
           <el-input
             v-model="searchInfo"
-            prefix-icon="el-icon-search"
+            prefix-icon="Search"
             clearable
             :placeholder="$t('platformRelease.keyword')"
             @input="searchInput"
@@ -112,8 +112,8 @@ export default {
       total: 0,
       loading: false,
       radioOption: '',
-      arrowGrey: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGCAYAAAAPDoR2AAAAAXNSR0IArs4c6QAAAHxJREFUGFdjbO2Y7MnEzGDGgAb+M/x/xtjaNWk2IwNjCrokA8P/K4wNDVN52Lj+nWBgYNBGUvDx7/+/5owggeauiarMDEynGRgY+BkYGP4x/GcIrirP3QCWBIGW7km+TP8ZN/z/z9BeXZ5bAxKDS8JMqC3Lv8PAwPAfxAcA07YlR7ZZ10AAAAAASUVORK5CYII=',
-      arrowBlue: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGCAYAAAAPDoR2AAAAAXNSR0IArs4c6QAAAIBJREFUGFddijEOwWAARt9XsQmnsElqtYv2BBKDK5CKxC2IK5hID9AjGKwmq83eoQm+5m/C0Ld9731K104EY1oo4qU080mwbEfgoenOg27FDTH8HQzlGyYKYrbyKOpwFfQA82VRHHVpYiDJPJc5S+yLg7bB/WNz2DjuP7nnuT5h18HKIJW1ZPojAAAAAElFTkSuQmCC',
+      arrowGrey: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGBAMAAAD9IJlFAAAAJFBMVEUAAACHi5OFiZOGipODipGGipOGipKFipKGi5KDiZCAgJWGipOFkijRAAAAC3RSTlMAgEzwJdTTm2UnDJ2BlwwAAAAlSURBVAjXY1AUFGxgqN69O4Fh6e7NExhYrDcxMDBoCwAJFgYGAIR0BujXkyFCAAAAAElFTkSuQmCC',
+      arrowBlue: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGBAMAAAD9IJlFAAAALVBMVEUAAABJb/9IcP9Fb/9Icf9Icf9JcP9Jcf9Icf9Jcf9Kcf9Ib/9Hcv9Ed/9Jcf/q6bXYAAAADnRSTlMAd1Ys9PPa2aKMYUcvD3nbyiAAAAAlSURBVAjXY9goKLiAoe/duwKGa++eGDAwxz1iYGDQmwAkeBgYALA2CTMi5TOcAAAAAElFTkSuQmCC',
     };
   },
   methods: {
@@ -277,8 +277,6 @@ export default {
     .el-input__inner {
       height: 36px;
       background: #ffffff;
-      border: 1px solid #e5e5e5;
-      border-radius: 4px;
       color: #000;
       font-size: 14px;
       &::placeholder {
