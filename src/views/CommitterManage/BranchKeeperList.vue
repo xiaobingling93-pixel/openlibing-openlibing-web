@@ -11,7 +11,7 @@
     </div>
     <el-table
       :data="branchKeepersList"
-      max-height="calc(100vh - 300px)"
+      max-height="calc(100vh - 400px)"
       fit
       stripe
       :tooltip-options="{
@@ -32,9 +32,14 @@
       <el-table-column label="任命人" prop="operator" show-overflow-tooltip />
       <el-table-column label="任命时间" prop="operation_time" show-overflow-tooltip />
       <el-table-column label="工作语言" prop="language" show-overflow-tooltip />
-      <el-table-column label="sig组" show-overflow-tooltip>
+      <el-table-column v-if="departmentData?.platform === 'gitee'" label="sig组" show-overflow-tooltip>
         <template #default="scope">
-          {{ scope.row?.fieldInfoList?.map(field => field.fieldName).join(',') }}
+          {{ scope.row?.fieldInfoList?.map(field => field.fieldName).join('，') }}
+        </template>
+      </el-table-column>
+      <el-table-column v-else label="归属ig组" show-overflow-tooltip>
+        <template #default="scope">
+          {{ scope.row?.sigNameList?.join('，') }}
         </template>
       </el-table-column>
       <el-table-column label="描述" prop="description" show-overflow-tooltip />
@@ -91,7 +96,7 @@ import Empty from '@/components/Empty.vue';
 import { Delete, Edit } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import BranchKeeperDialog from '@/views/CommitterManage/BranchKeeperDialog.vue';
-import { deleteBranchKeeperAxios, queryBranchKeeperAxios } from '@/api/api';
+import {deleteBranchKeeperAxios, queryBranchKeeperAxios, queryCmcRoleList, queryReviewerAxios} from '@/api/api';
 
 const props = defineProps({
   departmentData: {
@@ -143,7 +148,12 @@ function queryBranchKeeperList() {
     pageSize: pageInfo.pageSize,
     platform: departmentData.value.platform,
   };
-  queryBranchKeeperAxios({
+  let api = queryBranchKeeperAxios
+  if (departmentData.value.platform === 'gitcode') {
+    param.role = 'branch_keeper'
+    api = queryCmcRoleList
+  }
+  api({
     params: { ...param },
   }).then(res => {
     const { code, data, msg } = res;

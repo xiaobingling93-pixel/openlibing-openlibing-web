@@ -6,7 +6,7 @@
                  @click="addCommitter">新增approver</el-button>
     </div>
     <el-table ref="committerList" :data="committersList"
-              max-height="calc(100vh - 300px)" fit stripe
+              max-height="calc(100vh - 400px)" fit stripe
               :tooltip-options="{
                  popperClass: 'max-popper',
               }">
@@ -24,9 +24,14 @@
       <el-table-column label="任命人" prop="operator" show-overflow-tooltip />
       <el-table-column label="任命时间" prop="operation_time" show-overflow-tooltip />
       <el-table-column label="工作语言" prop="language" show-overflow-tooltip />
-      <el-table-column label="sig组" show-overflow-tooltip>
+      <el-table-column v-if="departmentData?.platform === 'gitee'" label="sig组" show-overflow-tooltip>
         <template #default="scope">
           {{ scope.row?.fieldInfoList?.map(field => field.fieldName).join('，') }}
+        </template>
+      </el-table-column>
+      <el-table-column v-else label="归属ig组" show-overflow-tooltip>
+        <template #default="scope">
+          {{ scope.row?.sigNameList?.join('，') }}
         </template>
       </el-table-column>
       <el-table-column label="描述" prop="description" show-overflow-tooltip />
@@ -69,7 +74,7 @@ import Empty from '@/components/Empty.vue';
 import { Delete, Edit } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import CommitterDialog from '@/views/CommitterManage/CommitterDialog.vue';
-import { deleteCommitter, queryCommitter } from '@/api/api';
+import {deleteCommitter, queryCmcRoleList, queryCommitter} from '@/api/api';
 
 
 const props = defineProps({
@@ -119,7 +124,12 @@ function queryCommitterList() {
     pageSize: pageInfo.pageSize,
     platform: departmentData.value.platform
   }
-  queryCommitter({
+  let api = queryCommitter
+  if (departmentData.value.platform === 'gitcode') {
+    param.role = 'committer'
+    api = queryCmcRoleList
+  }
+  api({
     params: {...param}
   }).then(res => {
     const { code, data, msg } = res

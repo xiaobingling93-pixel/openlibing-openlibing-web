@@ -2,7 +2,14 @@ import ApiClient from '@/api/ApiClient';
 import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
-import {QUERY_EVALUATION, SET_REPO_WEBHOOK} from './url';
+import {
+    CHECK_SIG_SHA, INITIALIZE_SIG,
+    QUERY_CMC_ROLE_LIST,
+    QUERY_EVALUATION,
+    SAVE_SIG_ALL_INFO,
+    SET_REPO_WEBHOOK,
+    SIG_CHECK_REPO
+} from './url';
 
 export type RequestFunc = (a?: AxiosRequestConfig, s?: ApiClientSetting) => AxiosPromise<any> | Promise<any>;
 
@@ -333,4 +340,9 @@ export const addMaintainer: RequestFunc = (a, s) => apiClient.post(urls.ADD_MAIN
 export const queryMaintainer: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MAINTAINER, a, s);
 export const deleteMaintainer: RequestFunc = (a, s) => apiClient.post(urls.DELETE_MAINTAINER, a, s);
 export const querySigAllInfo: RequestFunc = (a, s) => apiClient.post(urls.QUERY_SIG_ALL_INFO, a, s);
+export const queryCmcRoleList: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CMC_ROLE_LIST, a, s);
+export const checkSigRepo: RequestFunc = (a, s) => apiClient.post(urls.SIG_CHECK_REPO, a, s);
+export const saveSigAllInfo: RequestFunc = (a, s) => apiClient.post(urls.SAVE_SIG_ALL_INFO, a, s);
+export const checkSigVersionSha: RequestFunc = (a, s) => apiClient.post(urls.CHECK_SIG_SHA, a, s);
+export const initializeSig: RequestFunc = (a, s) => apiClient.post(urls.INITIALIZE_SIG, a, s);
 

@@ -49,7 +49,7 @@
           <ReviewerList v-if="activeName === 'reviewer'" :department-data="departmentData"
                           :edit-permission="editPermission()" />
         </el-tab-pane>
-        <el-tab-pane label="branchKeeper管理" name="branchKeeper" v-if="platform === 'gitee'">
+        <el-tab-pane label="branchKeeper管理" name="branchKeeper">
           <BranchKeeperList v-if="activeName === 'branchKeeper'" :department-data="departmentData"
                           :edit-permission="editPermission()" />
         </el-tab-pane>

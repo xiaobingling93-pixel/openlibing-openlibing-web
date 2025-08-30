@@ -28,7 +28,7 @@
         <el-form-item label="工作语言" prop="language">
           <el-input v-model="formData.language" placeholder="请输入工作语言"></el-input>
         </el-form-item>
-        <el-form-item label="sig组" prop="fieldIdList">
+        <el-form-item v-if="departmentData.platform === 'gitee'" label="sig组" prop="fieldIdList">
           <el-select
             size="default"
             v-model="formData.fieldIdList"
@@ -51,12 +51,15 @@
         <el-form-item label="描述" prop="remark">
           <el-input v-model="formData.description" placeholder="请输入描述内容"></el-input>
         </el-form-item>
+        <el-form-item v-if="departmentData.platform === 'gitcode'" label="提示">
+          <span>当前管理平台为GitCode，请前往sig管理维护成员权限</span>
+        </el-form-item>
       </el-form>
     </div>
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
-        <el-tooltip :show-after="300" :content="getIssueStatus().message" trigger="hover">
+        <el-tooltip v-if="departmentData.platform === 'gitee'" :show-after="300" :content="getIssueStatus().message" trigger="hover">
           <el-button :disabled="!getIssueStatus().status" type="primary" @click="saveAndIssued"
             >保存并下发</el-button
           >
