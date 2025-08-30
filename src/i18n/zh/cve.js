@@ -134,8 +134,7 @@ export default {
     SynchronizingTime: '预计同步几分钟',
     SyncCompletedMsg: '漏洞数据同步已完成！',
     SyncStarted: '漏洞数据已开始同步，预计几分钟同步完成，请稍后查看或刷新！',
-    SyncTips:
-      '漏洞数据每2小时同步码云Issue信息一次，正常的时效性为2小时以内，可以点击同步漏洞实时同步！',
+    SyncTips: '漏洞数据每2小时同步码云Issue信息一次，正常的时效性为2小时以内，可以点击同步漏洞实时同步！',
     SyncCompleted: '同步完成',
     info: '消息',
     majunStatistics: 'MaJun感知月度统计',
@@ -152,8 +151,8 @@ export default {
     friendRepairDays: '友商修复PK统计（天数）',
     unrepairedPackageSorting: '未修复软件包排行',
     branchOverdueStatistics: '分支超期统计',
-    notConnected1: '当前社区未接入该功能，请在',
-    notConnected2: '左上角切换社区',
+    notConnected1: '当前项目未接入该功能，请在',
+    notConnected2: '左上角切换项目',
   },
   CVETable: {
     overdueDays: '超期天数',
@@ -174,6 +173,7 @@ export default {
     Critical: '致命',
     Low: '低',
     None: '无',
+    searchRepo: '输入仓库名称进行搜索',
     CVENo: 'CVE编号',
     IssueID: 'Issue ID',
     issueLabels: 'Issue标签',

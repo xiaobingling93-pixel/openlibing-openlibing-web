@@ -151,8 +151,8 @@ export default {
     friendRepairDays: 'Friend Repair PK Statistics (Days)',
     unrepairedPackageSorting: 'Unrepaired Software Package Sorting',
     branchOverdueStatistics: 'Branch Overdue Statistics',
-    notConnected1: 'The current community is not connected to this feature. Please',
-    notConnected2: ' switch communities in the upper left corner',
+    notConnected1: 'The current project is not connected to this feature. Please',
+    notConnected2: ' switch project in the upper left corner',
   },
   CVETable: {
     overdueDays: 'Overdue days',
