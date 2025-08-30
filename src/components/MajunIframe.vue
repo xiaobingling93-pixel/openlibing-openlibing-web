@@ -1,6 +1,14 @@
 <template>
   <div style="width: 100%; height: 100%; overflow: hidden">
+    <div v-if="!app.appTokenInfo.initToken" class="empty-wrapper">
+      <div><img style="height: 300px" :src="emptyPic" /></div>
+      <div class="tip-text">
+        需要绑定代码托管平台, 请到<span class="link" @click="goToAccountCenter">个人中心</span>绑定
+        gitee 或 gitcode 账号
+      </div>
+    </div>
     <iframe
+      v-else
       :key="app.projectInfo.projectName + app.appTokenInfo.initToken + app.appTokenInfo.projectName"
       id="majun-iframe"
       :src="finalUrl"
@@ -15,6 +23,7 @@ import { useAppStore } from '@/stores/app.ts';
 import { ElMessageBox } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { saveMenuLastMemory } from '@/utils/tools.ts';
+import emptyPic from '@/assets/images/common/no-data.png';
 
 const host = import.meta.env.VITE_APP_IFRAME_URL;
 const props = defineProps(['url']);
@@ -123,6 +132,31 @@ watch(
   },
   { immediate: true, deep: true },
 );
+
+const goToAccountCenter = () => {
+  router.push({ name: 'accountBind' });
+};
 </script>
 
-<style lang="less" scoped></style>
+<style lang="less" scoped>
+.empty-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  flex-direction: column;
+  background-color: white;
+
+  .tip-text {
+    font-size: 16px;
+    color: #999;
+    margin-top: 10px;
+
+    .link {
+      color: #5e7ce0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  }
+}
+</style>
