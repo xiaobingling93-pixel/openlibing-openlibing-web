@@ -223,7 +223,7 @@ function filterNode(value, data) {
   if (!value) {
     return true
   }
-  return data.label.includes(value)
+  return data.label.toLowerCase().includes(value.toLowerCase())
 }
 
 function queryAllInfo() {
@@ -754,10 +754,13 @@ function doDeleteNode(node, data) {
   const parentNodeData = node.parent.data
   if (deleteSingle.includes(data.type)) {
     parentNodeData.children = parentNodeData.children.filter(child => child.gitcodeId !== data.gitcodeId)
+    parentNodeData.data = parentNodeData.data.filter(child => child.gitcodeId !== data.gitcodeId)
   } else if (deleteChildren.includes(data.type)) {
     data.children = []
+    data.data = []
   } else if (deleteAll.includes(data.type)){
     parentNodeData.children = parentNodeData.children.filter(child => child.label !== data.label)
+    parentNodeData.data = parentNodeData.data.filter(child => child.label !== data.label)
   }
 }
 
@@ -940,6 +943,7 @@ onMounted(() => {
   max-height: 400px;
   overflow: auto;
   div {
+    line-height: 18px;
     margin-top: 5px;
   }
 }
