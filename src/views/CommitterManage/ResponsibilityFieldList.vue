@@ -158,7 +158,7 @@ const fieldCommitterDialog = ref(false)
 const fieldCommitterDrawer = ref(false)
 
 const queryParam = ref({
-  ownerField: props.editPermission ? '0' : '1'
+  ownerField: '1'
 })
 
 watch(departmentData, (newValue) => {

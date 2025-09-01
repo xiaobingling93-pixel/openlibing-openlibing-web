@@ -28,8 +28,14 @@
                    :data="sigInfoTree"
                    :filter-node-method="filterNode">
             <template #default="{ node, data }">
-              <div class="custom-tree-node">
-                <span>{{ node.label }}</span>
+              <div class="custom-tree-node" :class="data.type">
+                <el-tooltip :disabled="disabledTooltipNode.includes(data.type)" placement="top" :show-after="200">
+                  <template #content>
+                    <div style="max-width: 300px">{{ node.label }}</div>
+                  </template>
+                  <div class="max-label">{{ node.label }}</div>
+                </el-tooltip>
+
                 <div class="mr-20">
                   <el-button v-if="getEditPermission(node, data)"
                              type="success" link @click.stop="editNode(node, data)">修改</el-button>
@@ -78,7 +84,7 @@
           </el-table-column>
           <el-table-column label="操作" width="80">
             <template #default="scope">
-              <el-button type="primary" link @click="deleteMemberNode(scope.row)">删除</el-button>
+              <el-button type="primary" link @click="deleteMemberNode(scope.$index)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -173,6 +179,7 @@ import _ from 'lodash';
 import Empty from "@/sca/src/components/Empty.vue";
 import {compareArrays} from "@/utils/until.js";
 
+const disabledTooltipNode = ['committers', 'reviewers', 'branch_keepers', 'branch_config', 'repositories', 'entry_config']
 const queryRoleMap = ['committers', 'reviewers', 'branch_keepers']
 const configMap = {
   'branch_config': 'branch',
@@ -286,7 +293,7 @@ function getRepositoriesTree(data) {
         type: 'repo',
         data: item.repoList,
         levelId: item.id,
-        label: `repo: ${item.repoList.join(',')}`,
+        label: `repo: ${item.repoList.join('，')}`,
         children: []
       });
     }
@@ -359,7 +366,7 @@ function setRepoBranchConfig(repoNode, item) {
     const targetBranchNode = repoNode.children.find(child => child.type === 'branch_config');
     const targetFindNode = targetBranchNode.children.find(child => child.type === 'branch' && compareArrays(child.data, item.branchList))
     let targetSubBranchNode = {
-      label: `branch: ${item.branchList.join(',')}`,
+      label: `branch: ${item.branchList.join('，')}`,
       type: 'branch',
       data: item.branchList,
       levelId: item.id,
@@ -405,7 +412,7 @@ function setRepoBranchConfig(repoNode, item) {
       const targetEntryNode = targetSubBranchNode.children.find(child => child.type === 'entry_config');
 
       const targetSubEntryNode = {
-        label: `path: ${item.entryList.join(',')}`,
+        label: `path: ${item.entryList.join('，')}`,
         type: 'path',
         levelId: item.id,
         data: item.entryList,
@@ -437,7 +444,7 @@ function setRepoEntryConfig(repoNode, item) {
       (!item.branchList || item.branchList.length === 0)) {
     const targetEntryNode = repoNode.children.find(child => child.type === 'entry_config');
     const targetSubEntryNode = {
-      label: `path: ${item.entryList.join(',')}`,
+      label: `path: ${item.entryList.join('，')}`,
       type: 'path',
       levelId: item.id,
       data: item.entryList,
@@ -489,7 +496,7 @@ function editNode(node, data) {
 }
 
 async function submitNodeEdit() {
-  editData.value.nodeData.label = `${editData.value.nodeData.type}: ${editData.value.nodeData?.data.join(',')}`
+  editData.value.nodeData.label = `${editData.value.nodeData.type}: ${editData.value.nodeData?.data.join('，')}`
   if(!await checkEditData()) {
     return false
   }
@@ -507,18 +514,17 @@ async function checkEditData() {
     ElMessage.warning(`保存内容中存在空数据，请删除后再保存`)
     return false
   }
+  const diffSet = new Set(editData.value.nodeData.data)
+  if (diffSet.size !== editData.value.nodeData.data.length) {
+    ElMessage.warning(`存在重复数据请重新维护`)
+    return false
+  }
+  const parentNodeData = _.cloneDeep(editData.value.node.parent)
+  if(!checkConfigReset(parentNodeData, diffNodeData)) {
+    return false
+  }
   if (editData.value.nodeData.type === 'repo') {
     if (!await checkRepoReset(diffNodeData)) {
-      return false
-    }
-  } else {
-    const diffSet = new Set(editData.value.nodeData.data)
-    if (diffSet.size !== editData.value.nodeData.data.length) {
-      ElMessage.warning(`存在重复数据请重新维护`)
-      return false
-    }
-    const parentNodeData = _.cloneDeep(editData.value.node.parent)
-    if(!checkConfigReset(parentNodeData, diffNodeData)) {
       return false
     }
   }
@@ -529,8 +535,8 @@ function addNodeDataList() {
   editData.value.nodeData.data.push('')
 }
 
-function deleteMemberNode(row) {
-  editData.value.nodeData.data = editData.value.nodeData.data.filter(item => item !== row)
+function deleteMemberNode($index) {
+  editData.value.nodeData.data = editData.value.nodeData.data.filter((item, index) => $index !== index)
 }
 
 function addNode(node, data) {
@@ -596,6 +602,16 @@ async function submitNodeAdd() {
       addNodeVisible.value = false
       return
     }
+    const hasSet = addSelectNode.value.filter(addData => {
+      const checkSet = editData.value.nodeData.children.find(node => node.label.includes(addData))
+      if (checkSet) {
+        return true
+      }
+    })
+    if (hasSet?.length > 0) {
+      ElMessage.warning(`${hasSet.join(',')}等数据已经被维护,无法再次分配维护`)
+      return
+    }
     const defaultChildren = [
       {
         type: "committers",
@@ -648,7 +664,7 @@ async function submitNodeAdd() {
       data: addSelectNode.value,
       children: _.cloneDeep(defaultChildren),
       type: configMap[editData.value.nodeData.type],
-      label: `${configMap[editData.value.nodeData.type]}: ${addSelectNode.value.join(',')}`
+      label: `${configMap[editData.value.nodeData.type]}: ${addSelectNode.value.join('，')}`
     }
     editData.value.baseData.children.push(addNode)
   }
@@ -663,7 +679,10 @@ async function checkRepoReset(repoList) {
   const repoIds = getRepoIdList(repoList)
   const result = await checkSigRepo(
       {
-        data: repoIds
+        data: {
+          repoIdList: repoIds,
+          fieldId: sigInfo.value.fieldId
+        }
       }
   )
   const { code, data, msg } = result
@@ -958,10 +977,35 @@ onMounted(() => {
   max-height: 75vh;
   overflow: auto;
   .custom-tree-node {
-    width: 100%;
+    width: 97%;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    .max-label {
+      max-width: 80%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 18px;
+    }
+    &.repositories {
+      font-weight: bolder;
+    }
+    &.branch_config {
+      font-weight: bolder;
+    }
+    &.entry_config {
+      font-weight: bolder;
+    }
+    &.committers {
+      font-weight: bolder;
+    }
+    &.reviewers {
+      font-weight: bolder;
+    }
+    &.branch_keepers {
+      font-weight: bolder;
+    }
   }
 }
 .field-transfer {

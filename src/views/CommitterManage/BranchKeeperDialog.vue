@@ -52,7 +52,7 @@
           <el-input v-model="formData.description" placeholder="请输入描述内容"></el-input>
         </el-form-item>
         <el-form-item v-if="departmentData.platform === 'gitcode'" label="提示">
-          <span>当前管理平台为GitCode，请前往sig管理维护成员权限</span>
+          <span>若需维护成员sig组信息，请前往sig管理维护</span>
         </el-form-item>
       </el-form>
     </div>
