@@ -68,33 +68,20 @@ const formInline = ref({
 let closeRefresh = false
 
 const roleOptions = computed(() => {
-  if(departmentData.value?.platform === 'gitee') {
-    return [
-      {
-        label:'approver',
-        value:'approver'
-      },
-      {
-        label:'reviewer',
-        value:'reviewer'
-      },
-      {
-        label:'branchKeeper',
-        value:'branchKeeper'
-      }
-    ]
-  } else {
-    return [
-      {
-        label:'approver',
-        value:'approver'
-      },
-      {
-        label:'reviewer',
-        value:'reviewer'
-      },
-    ]
-  }
+  return [
+    {
+      label:'approver',
+      value:'approver'
+    },
+    {
+      label:'reviewer',
+      value:'reviewer'
+    },
+    {
+      label:'branchKeeper',
+      value:'branchKeeper'
+    }
+  ]
 })
 
 const associateApiMap = {

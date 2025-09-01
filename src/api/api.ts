@@ -352,3 +352,10 @@ export const addAccountAuthorizeData: RequestFunc = (a, s) => apiClient.post(url
 export const updateAccountAuthorizeData: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ACCOUNT_AUTHORIZE_DATA, a, s);
 export const deleteAccountAuthorizeData: RequestFunc = (a, s) => apiClient.get(urls.DELETE_ACCOUNT_AUTHORIZE_DATA, a, s);
 export const handleHuaweiCloudLogin: RequestFunc = (a, s) => apiClient.post(urls.HANDLE_HUAWEI_CLOUD_LOGIN, a, s);
+export const querySigAllInfo: RequestFunc = (a, s) => apiClient.post(urls.QUERY_SIG_ALL_INFO, a, s);
+export const queryCmcRoleList: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CMC_ROLE_LIST, a, s);
+export const checkSigRepo: RequestFunc = (a, s) => apiClient.post(urls.SIG_CHECK_REPO, a, s);
+export const saveSigAllInfo: RequestFunc = (a, s) => apiClient.post(urls.SAVE_SIG_ALL_INFO, a, s);
+export const checkSigVersionSha: RequestFunc = (a, s) => apiClient.post(urls.CHECK_SIG_SHA, a, s);
+export const initializeSig: RequestFunc = (a, s) => apiClient.post(urls.INITIALIZE_SIG, a, s);
+
