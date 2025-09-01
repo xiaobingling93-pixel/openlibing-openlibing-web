@@ -371,20 +371,22 @@ function setRepoBranchConfig(repoNode, item) {
       targetSubBranchNode = targetFindNode
     }
 
-    // 处理branchKeeperList（作为branchList的子节点）
-    if (item.branchKeeperList && item.branchKeeperList.length > 0) {
-      if (!targetSubBranchNode.children.some(child => child.type === 'branch_keeper')) {
-        targetSubBranchNode.children.push({
-          label: 'branch_keepers',
-          type: 'branch_keepers',
-          data: item.branchKeeperList,
-          children: item.branchKeeperList.map(keeper => ({
-            ...keeper,
-            label: keeper.gitcodeId + (keeper.userName ? `(${keeper.userName})` : ''),
-            type: 'branch_keeper',
-          }))
-        });
+    const branchKeeperNode = {
+      label: 'branch_keepers',
+      type: 'branch_keepers',
+      data: [],
+      children: []
+    }
+    if (!targetSubBranchNode.children.some(child => child.type === 'branch_keepers')) {
+      if (item.branchKeeperList && item.branchKeeperList.length > 0) {
+        branchKeeperNode.data = item.branchKeeperList
+        branchKeeperNode.children = item.branchKeeperList.map(keeper => ({
+          ...keeper,
+          label: keeper.gitcodeId + (keeper.userName ? `(${keeper.userName})` : ''),
+          type: 'branch_keeper',
+        }))
       }
+      targetSubBranchNode.children.push(branchKeeperNode)
     }
 
     // 处理entry_config
@@ -590,6 +592,10 @@ async function submitNodeAdd() {
     editData.value.baseData.data = [...editData.value.nodeData.data]
     addSelectNode.value = []
   } else {
+    if (!addSelectNode.value || addSelectNode.value.length === 0) {
+      addNodeVisible.value = false
+      return
+    }
     const defaultChildren = [
       {
         type: "committers",

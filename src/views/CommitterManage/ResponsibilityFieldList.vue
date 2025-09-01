@@ -139,9 +139,12 @@ const props = defineProps({
   editPermission: {
     type: Boolean,
     default: false,
+  },
+  permissionRoles: {
+    type: Array
   }
 })
-const { departmentData } = toRefs(props)
+const { departmentData, permissionRoles } = toRefs(props)
 const fieldsList = ref([])
 const fieldDialogVisible = ref(false)
 const pageInfo = reactive({
@@ -371,7 +374,9 @@ function operatorCommand(command) {
 }
 
 function validateOwner(row) {
-  return (row.createBy === app.user.userId) || departmentData.value.platform === 'gitee'
+  return (row.createBy === app.user.userId) ||
+      departmentData.value.platform === 'gitee' ||
+      permissionRoles.value.some(item => item.role === 'admin')
 }
 
 

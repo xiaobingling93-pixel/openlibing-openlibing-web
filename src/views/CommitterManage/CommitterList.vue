@@ -29,7 +29,7 @@
           {{ scope.row?.fieldInfoList?.map(field => field.fieldName).join('，') }}
         </template>
       </el-table-column>
-      <el-table-column v-else label="归属ig组" show-overflow-tooltip>
+      <el-table-column v-else label="归属sig组" show-overflow-tooltip>
         <template #default="scope">
           {{ scope.row?.sigNameList?.join('，') }}
         </template>

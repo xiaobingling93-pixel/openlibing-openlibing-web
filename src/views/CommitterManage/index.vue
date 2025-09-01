@@ -55,7 +55,7 @@
         </el-tab-pane>
         <el-tab-pane label="sig组管理" name="responsibility">
           <responsibility-field-list v-if="activeName === 'responsibility'" :department-data="departmentData"
-                                     :edit-permission="editPermission()"/>
+                                     :permission-roles="permissionRoles" :edit-permission="editPermission()"/>
         </el-tab-pane>
       </el-tabs>
     </div>
