@@ -506,6 +506,10 @@ async function submitNodeEdit() {
 }
 
 async function checkEditData() {
+  if (!editData.value.nodeData.data || editData.value.nodeData.data.length === 0) {
+    ElMessage.warning(`编辑数据不可为空`)
+    return false
+  }
   const diffNodeData = editData.value.nodeData.data.filter(item => !editData.value.baseData.data.includes(item))
   if (!diffNodeData || diffNodeData.length === 0) {
     return true
