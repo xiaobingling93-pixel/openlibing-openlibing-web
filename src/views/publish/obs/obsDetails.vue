@@ -392,7 +392,7 @@ watch(
   .back-icon {
     font-size: 18px;
     font-weight: 700;
-    width: 100px;
+    width: 70px;
   }
 
   .object-name {
