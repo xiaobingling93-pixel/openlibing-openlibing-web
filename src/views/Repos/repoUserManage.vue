@@ -2,36 +2,65 @@
   <div class="repo-member-mamagement-container backend-main">
     <div class="repo-main">
       <div class="flex-center back-icon pointer" @click="returnRepo">
-        <el-icon size="20" style="margin-right: 5px">
-          <Back />
-        </el-icon>返回
+        <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
       </div>
       <div class="right-table">
         <div class="header">
           <el-form class="user-form" :inline="true" :model="formInline">
-            <el-form-item label="账号类型" style="width: 500px; margin-bottom: 0; margin-right: 20px">
+            <el-form-item
+              label="账号类型"
+              style="width: 500px; margin-bottom: 0; margin-right: 20px"
+            >
               <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
             </el-form-item>
             <el-form-item label="角色">
-              <el-select style="width: 180px" v-model="formInline.userRole" placeholder="请选择角色" clearable @change="searchUser">
-                <el-option v-for="item in roleList || []" :key="item.id" :label="item.roleName"
-                  :value="item.role"></el-option>
+              <el-select
+                style="width: 180px"
+                v-model="formInline.userRole"
+                placeholder="请选择角色"
+                clearable
+                @change="searchUser"
+              >
+                <el-option
+                  v-for="item in roleList || []"
+                  :key="item.id"
+                  :label="item.roleName"
+                  :value="item.role"
+                ></el-option>
               </el-select>
             </el-form-item>
           </el-form>
           <div>
-            <el-button v-uem-record="{ operationModule: '刷新' }" type="primary" @click="searchUser()">刷新</el-button>
-            <el-button v-uem-record="{ operationModule: '同步Ubmc成员' }" v-if="currentRepo.syncUbmcUser == '1'" type="primary"
-              @click="syncUbmcuser()">同步Ubmc成员</el-button>
-            <el-button v-uem-record="{ operationModule: '添加仓库成员' }" v-if="canHandle('repo_user_manage:add')" type="primary"
-              @click="openDialog('add', null)">添加仓库成员</el-button>
-
+            <el-button
+              v-uem-record="{ operationModule: '刷新' }"
+              type="primary"
+              @click="searchUser()"
+              >刷新</el-button
+            >
+            <el-button
+              v-uem-record="{ operationModule: '同步仓库成员' }"
+              v-if="currentRepo.syncRepoUser == '1'"
+              type="primary"
+              @click="syncRepoUser()"
+              >同步仓库成员</el-button
+            >
+            <el-button
+              v-uem-record="{ operationModule: '添加仓库成员' }"
+              v-if="canHandle('repo_user_manage:add')"
+              type="primary"
+              @click="openDialog('add', null)"
+              >添加仓库成员</el-button
+            >
           </div>
         </div>
         <div class="cl-table">
-          <el-table :data="repoUserData" class="list" ref="userTableRef"
+          <el-table
+            :data="repoUserData"
+            class="list"
+            ref="userTableRef"
             :header-cell-style="{ background: '#eff3f8', height: '48px' }"
-            :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
+            :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
+          >
             <template #empty>
               <Empty />
             </template>
@@ -40,6 +69,15 @@
             <el-table-column label="角色" prop="role">
               <template #default="scope">
                 {{ getDsc(scope.row.role) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="备注" prop="remark">
+              <template #default="{ row }">
+                {{
+                  row?.userEmail
+                    ? '--'
+                    : `${row.accountPlatform}用户名:${row.accountLogin} 昵称:${row.accountName}`
+                }}
               </template>
             </el-table-column>
             <el-table-column prop="createTime" label="创建时间">
@@ -54,17 +92,45 @@
             <el-table-column label="操作" width="100">
               <template #default="scope">
                 <div class="center" style="color: #1387ff; cursor: pointer">
-                  <el-tooltip :disabled="canHandle('repo_user_manage:update') && scope.row.syncFlag !== '1'"
-                    content="同步于ubmc的成员, 不可操作" placement="top" effect="light">
-                    <el-button v-uem-record="{ operationModule: '编辑仓库' }" @click="openDialog('update', scope.row)" type="text" size="small" class="buttonIcon"
-                      :disabled="!canHandle('repo_user_manage:update') || scope.row.syncFlag == '1'">
+                  <el-tooltip
+                    :disabled="
+                      canHandle('repo_user_manage:update') && !judgeSyncFlag(scope.row.syncFlag)
+                    "
+                    content="同步数据, 不可操作"
+                    placement="top"
+                    effect="light"
+                  >
+                    <el-button
+                      v-uem-record="{ operationModule: '编辑仓库' }"
+                      @click="openDialog('update', scope.row)"
+                      type="text"
+                      size="small"
+                      class="buttonIcon"
+                      :disabled="
+                        !canHandle('repo_user_manage:update') || judgeSyncFlag(scope.row.syncFlag)
+                      "
+                    >
                       <i class="iconfont icon-bianji1-copy"></i>
                     </el-button>
                   </el-tooltip>
-                  <el-tooltip :disabled="canHandle('repo_user_manage:update') && scope.row.syncFlag !== '1'"
-                    content="同步于ubmc的成员, 不可操作" placement="top" effect="light">
-                    <el-button v-uem-record="{ operationModule: '删除仓库' }" size="small" type="text" class="buttonIcon" @click="deleteUser(scope.row)"
-                      :disabled="!canHandle('repo_user_manage:delete') || scope.row.syncFlag === '1'">
+                  <el-tooltip
+                    :disabled="
+                      canHandle('repo_user_manage:update') && !judgeSyncFlag(scope.row.syncFlag)
+                    "
+                    content="同步数据, 不可操作"
+                    placement="top"
+                    effect="light"
+                  >
+                    <el-button
+                      v-uem-record="{ operationModule: '删除仓库' }"
+                      size="small"
+                      type="text"
+                      class="buttonIcon"
+                      @click="deleteUser(scope.row)"
+                      :disabled="
+                        !canHandle('repo_user_manage:delete') || judgeSyncFlag(scope.row.syncFlag)
+                      "
+                    >
                       <i class="iconfont icon-shanchu"></i>
                     </el-button>
                   </el-tooltip>
@@ -74,31 +140,56 @@
           </el-table>
         </div>
         <div class="cl-pagenation">
-          <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
-            :current-page="paginationOption.pageNum" :page-sizes="[10, 20, 30, 50]" :page-size="paginationOption.pageSize"
-            :total="paginationOption.total" background layout="total ,sizes, prev, pager, next , jumper"
-            class="pagination">
+          <el-pagination
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="paginationOption.pageNum"
+            :page-sizes="[10, 20, 30, 50]"
+            :page-size="paginationOption.pageSize"
+            :total="paginationOption.total"
+            background
+            layout="total ,sizes, prev, pager, next , jumper"
+            class="pagination"
+          >
           </el-pagination>
         </div>
         <div class="majun-dialog">
-          <el-dialog v-if="showDialog" :title="dialogType === 'add' ? '添加用户' : '修改用户信息'" v-model="showDialog"
-            width="40%">
+          <el-dialog
+            v-if="showDialog"
+            :title="dialogType === 'add' ? '添加用户' : '修改用户信息'"
+            v-model="showDialog"
+            width="40%"
+          >
             <el-form :model="userForm" label-width="100px" :rules="rules" ref="userDialogFormRef">
               <el-form-item v-if="dialogType === 'add'" label="账号类型" :required="true">
-                <ContactInformation :userForm="userForm" @getFormInfor="value => {
-                  userForm = value;
-                }
-                  " />
+                <ContactInformation
+                  :userForm="userForm"
+                  @getFormInfor="
+                    value => {
+                      userForm = value;
+                    }
+                  "
+                />
               </el-form-item>
               <el-form-item label="角色" prop="role">
                 <el-select v-model="userForm.role" placeholder="请选择角色">
-                  <el-option v-for="item in roleList" :key="item.id" :label="item.roleName"
-                    :value="item.role"></el-option>
+                  <el-option
+                    v-for="item in roleList"
+                    :key="item.id"
+                    :label="item.roleName"
+                    :value="item.role"
+                  ></el-option>
                 </el-select>
               </el-form-item>
             </el-form>
             <div class="dialogBtns">
-              <el-button v-uem-record="{ operationModule: '添加仓库' }" type="primary" size="small" @click="saveInfo()">确认</el-button>
+              <el-button
+                v-uem-record="{ operationModule: '添加仓库' }"
+                type="primary"
+                size="small"
+                @click="saveInfo()"
+                >确认</el-button
+              >
               <el-button size="small" plain @click="closeDialog()">关闭</el-button>
             </div>
           </el-dialog>
@@ -116,7 +207,7 @@ import {
   deleteRepoUser,
   updateRepoUser,
   getCommunityRoleList,
-  syncOpenUBMCUser
+  syncRepoUserAxios,
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import Empty from '@/components/Empty.vue';
@@ -140,6 +231,12 @@ const formInline = ref({
   accountLogin: '',
 });
 const roleList = ref([]);
+
+const judgeSyncFlag = value => {
+  // 额外处理 "0" 这种特殊情况
+  if (value === '0') return false;
+  return !!value;
+};
 
 const getRoleList = async () => {
   const { code, data } = await getCommunityRoleList();
@@ -188,9 +285,9 @@ const getRepoUserList = async () => {
   }
 };
 
-const syncUbmcuser = async () => {
+const syncRepoUser = async () => {
   try {
-    const { code, data } = await syncOpenUBMCUser({
+    const { code, data } = await syncRepoUserAxios({
       params: {
         repoId: currentRepo.value.repoId,
       },
@@ -200,8 +297,7 @@ const syncUbmcuser = async () => {
         message: '正在同步成员, 请稍后刷新查看',
         type: 'success',
       });
-    }
-    else {
+    } else {
       ElMessage({
         message: '同步失败',
         type: 'error',
@@ -212,11 +308,10 @@ const syncUbmcuser = async () => {
       message: '同步失败',
       type: 'error',
     });
+  } finally {
+    searchUser();
   }
-  finally {
-    searchUser()
-  }
-}
+};
 const getFormInline = value => {
   formInline.value = value;
   searchUser();
@@ -251,11 +346,11 @@ const openDialog = async (type, row) => {
   userForm.value = row
     ? { ...row }
     : {
-      userEmail: '',
-      role: '',
-      accountPlatform: 'email',
-      accountLogin: '',
-    };
+        userEmail: '',
+        role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
+      };
   showDialog.value = true;
 };
 
@@ -303,23 +398,22 @@ const deleteUser = row => {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning',
-  })
-    .then(() => {
-      deleteRepoUser({
-        params: {
-          id: row.id,
-        },
-      }).then(res => {
-        if (res.code === 200) {
-          searchUser();
+  }).then(() => {
+    deleteRepoUser({
+      params: {
+        id: row.id,
+      },
+    }).then(res => {
+      if (res.code === 200) {
+        searchUser();
 
-          ElMessage({
-            type: 'success',
-            message: '删除成功',
-          });
-        }
-      });
+        ElMessage({
+          type: 'success',
+          message: '删除成功',
+        });
+      }
     });
+  });
 };
 
 const closeDialog = () => {
@@ -352,6 +446,7 @@ onMounted(() => {
       margin: 0 0 20px 15px;
       font-size: 18px;
       font-weight: 700;
+      width: 70px;
     }
   }
 

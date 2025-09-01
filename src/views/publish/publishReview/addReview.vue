@@ -23,6 +23,12 @@
       <el-form-item label="分支" prop="targetBranch">
         <el-input v-model="formInfo.targetBranch" placeholder="请输入" />
       </el-form-item>
+      <el-form-item label="构建流水线编号" prop="cicdPipelineId">
+        <el-input v-model="formInfo.cicdPipelineId" placeholder="请输入" />
+      </el-form-item>
+      <el-form-item label="构建流水线运行编号" prop="cicdPipelineRunId">
+        <el-input v-model="formInfo.cicdPipelineRunId" placeholder="请输入" />
+      </el-form-item>
       <el-form-item>
         <div class="buttons">
           <el-button
@@ -60,7 +66,9 @@ const formInfo = ref({
   runNumber: '',
   repoName: '',
   targetBranch: '',
-  repoId: ''
+  repoId: '',
+  cicdPipelineId: '',
+  cicdPipelineRunId: ''
 });
 const addReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -91,7 +99,7 @@ const saveInfo = () => {
   addReviewFormRef.value.validate((valid) => {
     if (valid) {
       const { id } = currentReview.value;
-      const { runNumber, targetBranch, repoId, repoName } = formInfo.value;
+      const { runNumber, targetBranch, repoId, repoName, cicdPipelineId, cicdPipelineRunId } = formInfo.value;
       addPublishReview(
         {
           params: {
@@ -102,7 +110,9 @@ const saveInfo = () => {
             runNumber,
             targetBranch,
             repoId,
-            repoName
+            repoName,
+            cicdPipelineId,
+            cicdPipelineRunId
           }
         },
       ).then(res => {

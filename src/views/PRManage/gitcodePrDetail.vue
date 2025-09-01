@@ -65,14 +65,19 @@
                     stripIgnoreTagBody: ['script']
                   }"></mavon-editor>
         </div>
-        <div class="operate-button" v-if="detail.state === 'open'">
-          <div class="mr-auto">
-            <el-button v-if="getEditBody" :type="editMd ? 'warning' : 'primary'" @click="editBody">{{ editMd ? '保存' : '编辑' }}</el-button>
-            <el-button v-if="getEditBody && editMd" class="mr-auto" @click="cancelEditBody">取消编辑</el-button>
-          </div>
-          <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success' && getMergeSelf"
-                     type="success" class="ml-10" @click="merge">合并代码</el-button>
-          <el-button type="info" class="ml-10" @click="closePr">关闭</el-button>
+        <div class="operate-button">
+          <template v-if="detail.state === 'open'">
+            <div class="mr-auto">
+              <el-button v-if="getEditBody" :type="editMd ? 'warning' : 'primary'" @click="editBody">{{ editMd ? '保存' : '编辑' }}</el-button>
+              <el-button v-if="getEditBody && editMd" class="mr-auto" @click="cancelEditBody">取消编辑</el-button>
+            </div>
+            <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success' && getMergeSelf"
+                       type="success" class="ml-10" @click="merge">合并代码</el-button>
+            <el-button type="info" class="ml-10" @click="updatePrState('closed')">关闭</el-button>
+          </template>
+          <template v-else-if="detail.state === 'closed' && detail?.user?.name === gitcodeLogin">
+            <el-button type="primary" class="ml-10" @click="updatePrState('open')">开启</el-button>
+          </template>
         </div>
         <div class="audit-access">
           <detail-table>
@@ -216,11 +221,12 @@
           </detail-table>
           <detail-table class="mt-10">
             <template #header>
-              <span class="ml-10">评论列表</span>
+              <el-check-tag class="ml-10" :checked="tabContent === 'comment'" @click.stop="changeTabContent('comment')">评论列表</el-check-tag>
+              <el-check-tag class="ml-10" :checked="tabContent === 'commit'" @click.stop="changeTabContent('commit')">提交记录</el-check-tag>
               <span class="back-to-comment" @click.stop="goTop">回到顶部</span>
             </template>
             <template #main>
-              <div id="commentsList" class="pr-comment">
+              <div v-if="tabContent === 'comment'" id="commentsList" class="pr-comment">
                 <pr-comment-editor key="addComment" class="add-comment-md" :comment-data="addComment" type="add"
                                    @add-comment="addCommentCallBack" :repo-name="repoInfo.repo"></pr-comment-editor>
                 <el-timeline>
@@ -257,6 +263,30 @@
                   </el-timeline-item>
                 </el-timeline>
                 <div v-if="commentList.length === commentPage.pageSize" class="show-more" @click="getMoreComments">加载更多</div>
+              </div>
+              <div v-else class="commit-list" id="commitListRef">
+                <el-timeline>
+                  <el-timeline-item v-for="(item, index) in commitList" placement="top"
+                                    :key="item.date + index" :timestamp="`提交于 ${item.date} (${item.count})`">
+                    <div v-for="(commit, subIndex) in item.commits" class="commit-detail" :key="commit.sha + subIndex">
+                      <div class="commit-message">
+                        <div class="commit-url">
+                          <a @click="goToNotice(commit.html_url)">{{ commit?.commit?.message }}</a>
+                        </div>
+                        <div>
+                          <el-input v-model="commit.sha" style="width: 100px;" readonly size="small">
+                            <template #append>
+                              <el-icon style="cursor: pointer" @click.stop="copyBranch(commit.sha)"><CopyDocument/></el-icon>
+                            </template>
+                          </el-input>
+                        </div>
+                      </div>
+                      <div class="mt-10">
+                        <span>{{ commit?.commit?.author?.name || '' }} {{ getCommitTimeMonth(commit?.commit?.author) }}</span>
+                      </div>
+                    </div>
+                  </el-timeline-item>
+                </el-timeline>
               </div>
             </template>
           </detail-table>
@@ -324,7 +354,7 @@ import { useAppStore } from '@/stores/app';
 import {
   addGitCodePullComment,
   deleteGitCodePullComment,
-  editGitCodePullComment,
+  editGitCodePullComment, getGitcodePrCommit,
   getGitCodePullComments,
   getGitCodeRepoAllLabel,
   mergeGitCodePr,
@@ -342,6 +372,7 @@ import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
 import useRouterActive from '@/hooks/routerActive.js';
+import {calculateTimeDifference} from "@/utils/tools";
 
 const active = useRouterActive();
 const stateMap = {
@@ -420,6 +451,8 @@ const checkedTags = ref([])
 const prTagList = ref([])
 const editMd = ref(false)
 
+const commitList = ref([])
+
 const filterTagList = computed(() => {
   return prTagList.value.filter(item => item.name.includes(filterTagKey.value))
 })
@@ -440,6 +473,7 @@ const getMergeSelf = computed(() => {
 })
 
 const repoInfo = ref({})
+const tabContent = ref('comment')
 
 watch(projectId, (value, oldValue) => {
     if (value) {
@@ -486,6 +520,7 @@ async function queryAllData() {
   await getLabels()
   queryCrossRegionInfo();
   queryAllComments('refresh')
+  queryAllCommits()
 }
 
 function addImg(pos, $file) {
@@ -506,7 +541,7 @@ async function copyBranch(branchName) {
   document.execCommand('Copy') // 执行浏览器复制命令
   let creatDom = document.getElementById('creatDom')
   creatDom?.parentNode?.removeChild(creatDom)
-  ElMessage.success('分支名称复制成功')
+  ElMessage.success('复制成功')
 }
 
 function getNameTag(name) {
@@ -600,14 +635,14 @@ function getBtnStatus(row) {
   return result
 }
 
-async function closePr() {
+async function updatePrState(state) {
   await updateGitCodePr(
     {
       data: {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
         brName: detail.value.base.ref,
-        state: 'closed'
+        state: state
       }
     },
     {
@@ -834,8 +869,44 @@ function replaceHtml(htmlString) {
   return htmlString.replaceAll('>链接</a>', '></a>')
 }
 
+function queryAllCommits() {
+  getGitcodePrCommit(
+      {
+        params: {
+          owner: repoInfo.value.owner,
+          repo: repoInfo.value.repo,
+        }
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+          number: repoInfo.value.number
+        }
+      }
+  ).then(res => {
+    if (res.code === 200) {
+      commitList.value = res?.data || []
+    }
+  })
+}
+
+function getCommitTimeMonth(commitAuthor) {
+  if (!commitAuthor) {
+    return '--'
+  }
+  return `提交于 ${calculateTimeDifference(commitAuthor.date)} 前`
+}
+
+function changeTabContent(tab) {
+  tabContent.value = tab
+}
+
 function goTop() {
-  document.getElementById('commentsList').scrollTo(0,0);
+  if (tabContent.value === 'comment') {
+    document.getElementById('commentsList').scrollTo(0,0);
+  } else if (tabContent.value === 'commit') {
+    document.getElementById('commitListRef').scrollTo(0,0);
+  }
 }
 
 function editComment(item, editable) {
@@ -1185,6 +1256,35 @@ function updateLabels() {
       cursor: pointer;
       margin-left: auto;
       color: #2fa4e7;
+    }
+    .commit-list {
+      max-height: 800px;
+      overflow-y: auto;
+      padding: 20px;
+      .commit-detail {
+        padding: 14px 0;
+        border-bottom: 1px solid #dce3e8;
+        .commit-message {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          :deep(.el-input-group__append) {
+            padding: 0 5px;
+          }
+          .commit-url {
+            max-width: 50%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            a {
+              color: #40485b;
+              &:hover {
+                color: #5e7ce0;
+              }
+            }
+          }
+        }
+      }
     }
   }
   .creator {

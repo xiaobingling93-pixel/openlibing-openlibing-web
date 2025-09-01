@@ -10,8 +10,9 @@ import CookiePolicy from "@/views/cookiePolicy/cookiePolicy";
     <CookiePolicy></CookiePolicy>
 </template>
 
-<style lang="scss">
+<style lang="less">
 @import './assets/font/iconfont.css';
+@import './assets/css/cve.less';
 
 #usp_yan {
     display: none !important;
