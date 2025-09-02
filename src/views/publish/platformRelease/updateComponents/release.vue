@@ -6,11 +6,13 @@
           <el-input
             v-model="keyword"
             :placeholder="$t('platformRelease.keyword')"
-            prefix-icon="el-icon-search"
             clearable
             @change="search"
             class="input"
           >
+            <template #prefix>
+              <el-icon><search /></el-icon>
+            </template>
           </el-input>
           <div class="select">
             <span class="txt">{{ $t('platformRelease.ReviewTasks') }}</span>
@@ -260,6 +262,7 @@ import failedGray from '@/assets/images/release/failedGray.png';
 import pass from '@/assets/images/release/pass.png';
 import failStatus from '@/assets/images/release/failStatus.png';
 import notInvolving from '@/assets/images/release/notInvolving.png';
+import { Search } from '@element-plus/icons-vue';
 
 function defaultPagination () {
   return {

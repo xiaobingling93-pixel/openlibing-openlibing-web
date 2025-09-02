@@ -375,7 +375,7 @@ export const HANDLE_HUAWEI_CLOUD_LOGIN = FRAME_WORK + '/iam/login';
 
 
 
-// 平台发布gePlatformReleaseRoleInformation
+// 平台发布
 export const GET_PLATFORM_RELEASE_ROLE_INFORMATION = PLATFORM_PUBLISH + '/publish/review/queryRoleInformation';
 export const GET_PLATFORM_RELEASE_REVIEW_EXPERTS = PLATFORM_PUBLISH + '/publish/review/getReviewExperts';
 export const GET_PLATFORM_RELEASE_REVIEWS = PLATFORM_PUBLISH + '/publish/review/getReviews';
@@ -418,4 +418,21 @@ export const RELEASE_JENKINS_START_MODULE = PLATFORM_PUBLISH + '/publish/platfor
 export const RELEASE_JENKINS_COLLECT_BUGFIX = PLATFORM_PUBLISH + '/publish/platformRelease/collectBugfix';
 export const RELEASE_JENKINS_VERTIFY_SIGNATURE_RESULT = PLATFORM_PUBLISH + '/publish/platformRelease/verifySignatureResult';
 export const RELEASE_JENKINS_QUERY_VIRUS_SCAN_DETAILS = PLATFORM_PUBLISH + '/publish/jenkins/queryVirusScanDetails';
+export const GET_REVIEW_SETTING_FIELD = PLATFORM_PUBLISH + '/publish/review/getPublishReviewField/{projectId}';
+export const GET_REVIEW_SETTING_FIELD_ITEMS = PLATFORM_PUBLISH + '/publish/review/getPublishReviewFieldItems';
+export const GET_VERSION_LIST = PLATFORM_PUBLISH + '/publish/review/getPublishFiles/openeuler';
+export const GET_REPO_SOURCE_LIST = PLATFORM_PUBLISH + '/publish/releaseConfiguration/querySoftwareRepoManage';
+export const ADD_REPO_SOURCE = PLATFORM_PUBLISH + '/publish/releaseConfiguration/addSoftwareRepoManage';
+export const UPDATE_REPO_SOURCE = PLATFORM_PUBLISH + '/publish/releaseConfiguration/updateSoftwareRepoManage';
+export const DELETE_REPO_SOURCE = PLATFORM_PUBLISH + '/publish/releaseConfiguration/batchDeleteSoftwareRepoManage';
+export const GET_SOFTWARE_RELATION_MODULE = PLATFORM_PUBLISH + '/publish/releaseConfiguration/querySoftwareRelationModel';
+export const ADD_SOFTWARE_RELATION_MODULE = PLATFORM_PUBLISH + '/publish/releaseConfiguration/addSoftwareRelation';
+export const UPDATE_SOFTWARE_RELATION_MODULE = PLATFORM_PUBLISH + '/publish/releaseConfiguration/updateSoftwareRelationModel';
+export const DELETE_SOFTWARE_RELATION_MODULE = PLATFORM_PUBLISH + '/publish/releaseConfiguration/batchDeleteSoftwareRelationModel';
+export const GET_RELEASE_VERSION = PLATFORM_PUBLISH + '/publish/releaseConfiguration/queryReleaseVersion';
+export const ADD_RELEASE_VERSION = PLATFORM_PUBLISH + '/publish/releaseConfiguration/addReleaseVersion';
+export const UPDATE_RELEASE_VERSION = PLATFORM_PUBLISH + '/publish/releaseConfiguration/modifyReleaseVersion';
+export const DELETE_RELEASE_VERSION = PLATFORM_PUBLISH + '/publish/releaseConfiguration/deleteReleaseVersion';
+export const BATCH_DELETE_RELEASE_VERSION = PLATFORM_PUBLISH + '/publish/releaseConfiguration/batchDeleteReleaseVersion';
+export const GET_ROUND_MILESTONE_LIST = PLATFORM_PUBLISH + '/publish/ltsRound/queryRoundMilestoneList';
 

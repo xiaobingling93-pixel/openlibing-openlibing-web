@@ -72,11 +72,13 @@
         color: @elFormItemLabelColor;
       }
       .el-form-item__content {
+        .el-input__wrapper{
+          padding: 0px 10px;
+          background-color: @elFormItemBglColor;
+          border-radius: @elFormItemBorderRadius;
+        }
         .el-input__inner,
         .el-textarea__inner {
-          background-color: @elFormItemBglColor;
-          border: @elFormItemBorder;
-          border-radius: @elFormItemBorderRadius;
           color: @elFormColor;
           &::placeholder {
             color: @placeholderColor;
@@ -428,11 +430,13 @@
     }
   }
   .el-input{
+    .el-input__wrapper{
+      padding: 0px 10px;
+      border-radius: @elFormItemBorderRadius;
+    }
     .el-input__inner {
       height: @elFormItemHeight;
       line-height: @elFormItemHeight;
-      border-radius: @elFormItemBorderRadius;
-      border: @elFormItemBorder;
       color: @elFormColor;
     }
     .el-input__icon {

@@ -30,17 +30,17 @@
         v-if="checkedTab === 'publishingView'"
         :hasReleaseAuth="hasReleaseAuth"
       /> -->
-      <!-- <Review
+      <Review
         v-if="checkedTab === 'review'"
         :projectId="projectId" 
         :hasReleaseAuth="hasReleaseAuth"
-        /> -->
+        />
     </div>
   </div>
 </template>
 
 <script>
-// import Review from './updateComponents/review'
+import Review from './updateComponents/review'
 import Release from './updateComponents/release'
 // import MultiArchitecture from './updateComponents/multiArchitecture'
 // import PublishingView from './updateComponents/publishingView'
@@ -82,7 +82,7 @@ export default {
     }
   },
   components: {
-    // Review,
+    Review,
     Release,
     // MultiArchitecture,
     // PublishingView
