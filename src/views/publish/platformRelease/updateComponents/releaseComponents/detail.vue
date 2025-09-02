@@ -912,4 +912,612 @@ export default {
     formatStatus(val) {
       return reviewStatusList[val] ? this.$t(reviewStatusList[val]) : val;
     },
+    commentsChange(submitInfo, field) {
+      const { data, changeData } = submitInfo;
+      const fieldId = field.field.id;
+      const reviewItemId = data.id;
+      const reviewFieldName = field.field.fieldName;
+      const reviewItem = {
+        reviewId: this.reviewId,
+        fieldId,
+        reviewItemId,
+        operateType: "",
+        status: changeData.status,
+        content: `${reviewFieldName}_${
+          data.content
+        }的评审结果为${this.formatStatus(changeData.status)}，评审意见为${
+          changeData.comment
+        }`,
+      };
+      const index = this.historyReviewItemList.findIndex(
+        (history) =>
+          history.fieldId === fieldId && history.reviewItemId === reviewItemId
+      );
+      if (index > -1) {
+        this.historyReviewItemList.splice(index, 1, reviewItem);
+      } else {
+        this.historyReviewItemList.splice(
+          this.historyReviewItemList.length,
+          0,
+          reviewItem
+        );
+      }
+    },
+    reviewItemAllCommented() {
+      let info = this.formInfo;
+      let canPass = true;
+      if (info.reviewFields && info.reviewFields.length) {
+        info.reviewFields.forEach((field) => {
+          const reviewers = field.field.reviewers;
+          if (field.items && field.items.length) {
+            field.items.forEach((item) => {
+              if (
+                !(item.status && (item.status === "01" || item.status === "03"))
+              ) {
+                canPass = canPass && false;
+              }
+            });
+          }
+        });
+      }
+      this.reviewItemPassed = canPass;
+    },
+    getCommentHistory() {
+      let list = [];
+      const { reviewerContent, status } = this.formInfo.reviewInfo;
+      const oldContent = this.commentHistory["reviewerContent"];
+      const oldStatus = this.commentHistory["status"];
+      if (reviewerContent !== oldContent) {
+        const msg = `评审单发布：仲裁人意见${
+          oldContent ? "由" + oldContent : ""
+        }变更为${reviewerContent || "空"}`;
+        list.push({
+          reviewId: this.reviewId,
+          operateType: "",
+          content: msg,
+        });
+      }
+      if (status !== oldStatus) {
+        const msg = `评审单发布：签发人意见${
+          oldStatus ? "由" + oldStatus : ""
+        }变更为${status || "空"}`;
+        list.push({
+          reviewId: this.reviewId,
+          operateType: "",
+          content: msg,
+        });
+      }
+      return list;
+    },
+    getRuleList(value) {
+      if (
+        this.formInfo.reviewInfo.status &&
+        this.formInfo.reviewInfo.status !== "通过" &&
+        this.formInfo.reviewInfo.status !== "驳回"
+      ) {
+        this.ruleList = {
+          "reviewInfo.reviewerContent": [
+            {
+              max: 200,
+              message: this.$t("platformRelease.maxLength200"),
+              trigger: "blur",
+            },
+          ],
+        };
+      } else {
+        this.ruleList = {
+          "reviewInfo.reviewerContent": [
+            {
+              required: true,
+              message: this.$t("platformRelease.required"),
+              trigger: "blur",
+            },
+            {
+              max: 200,
+              message: this.$t("platformRelease.maxLength200"),
+              trigger: "blur",
+            },
+          ],
+        };
+      }
+    },
+    handleIssueClick(value) {
+      const url = value.data.issueUrl || value.data.materialUrl;
+      if (url) {
+        goToNotice(url);
+      }
+    },
+    getReviewStatus(prop) {
+      if (this.$refs["publishingProcess"]) {
+        return this.$refs["publishingProcess"].getStatus(prop);
+      }
+    },
+    getIconClass(prop) {
+      if (this.$refs["publishingProcess"]) {
+        return this.$refs["publishingProcess"].getIconClass(prop);
+      }
+    },
+    reStartTask(fnName) {
+      this[fnName]();
+    },
+    getCvrfAndUpdateInfo(flag) {
+      const data = {
+        jobName: "cvrf-updateinfo",
+        versionNum: this.formInfo.reviewInfo.versionNum,
+        reviewId: this.reviewId,
+        choice: "all",
+      };
+      getJenkinsSynchronizeInfo(
+       {
+        data,
+        params: { operateType: flag || "" }
+       }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.$refs["publishingProcess"].setStatus(
+            CVRF_AND_UPDATE_INFO,
+            res.result
+          );
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    oneClickRelease() {
+      const data = {
+        projectId: this.projectId,
+        reviewId: this.reviewId,
+        operateType: "",
+      };
+      getJenkinspublishCvrfData(
+        {
+          params: data
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.$refs["publishingProcess"].setStatus(
+            PUBLISH_CVRF_DATA,
+            res.result
+          );
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    exeSignAndIssue(flag) {
+      let info = this.formInfo;
+      if (!info.reviewInfo.reviewerContent) {
+        this.$message.error(this.$t("platformRelease.enterComments"));
+        return;
+      }
 
+      this.$confirm(flag ? "是否确认通过？" : "是否确认驳回？", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning",
+      })
+        .then(async () => {
+          getArbitrateReview(
+            {
+              params: {
+                reviewId: info.reviewInfo.id,
+                arbitrationOpinion: info.reviewInfo.reviewerContent,
+              }
+            }
+          )
+            .then((res) => {
+              if (res.code !== 200) {
+                this.$message.error(res.message);
+              }
+            })
+            .catch((error) => {
+              this.$message.error(error.message);
+            });
+
+          getIssuanceReview(
+           {
+            params: {
+              reviewId: info.reviewInfo.id,
+              status: flag ? "通过" : "驳回",
+            }
+           }
+          )
+            .then((res) => {
+              if (res.code === 200) {
+                this.$message.success(this.$t("platformRelease.releasedDecisionSuccessfully"));
+                this.getReviewByReviewId();
+              } else {
+                this.$message.error(res.message);
+              }
+            })
+            .catch((error) => {
+              this.$message.error(error.message);
+            });
+        })
+        .catch(() => {});
+    },
+    releaseToolsSoftware () {
+      let info = this.formInfo
+      getReleaseToolsSoftware(
+        {
+          data: {
+            versionNum: info.reviewInfo.versionNum,
+            reviewId: info.reviewInfo.id,
+          }
+        }
+      )
+        .then((res) => {
+          if (res.code === 200) {
+            this.$message.success(this.$t("platformRelease.publishedSuccessfully"));
+            this.getReviewByReviewId();
+          } else {
+            this.$message.error(res.message);
+          }
+        })
+        .catch((error) => {
+          this.$message.error(error.message);
+        });
+    },
+    releaseTagEverything() {
+      getReleaseExecuteTag(
+        {
+          data: {
+            reviewId: this.reviewId,
+            tagType: 'add-everything'
+          }
+        }
+      )
+        .then((res) => {
+          if (res.code === 200) {
+            this.$message.success(this.$t("platformRelease.publishedSuccessfully"));
+            this.getReviewByReviewId();
+          } else {
+            this.$message.error(res.message);
+          }
+        })
+        .catch((error) => {
+          this.$message.error(error.message);
+        });
+    },
+    getPushPublishBulletinInfo(flag) {
+      const params = {
+        reviewId: this.reviewId,
+        operateType: flag || "",
+      };
+      getReleasePublishArchive(
+        {
+          params
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.$refs["publishingProcess"].setStatus(
+            PUSH_PUBLISH_BULLETIN,
+            EXECUTING
+          );
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    getCveManager(flag) {
+      const params = {
+        reviewId: this.reviewId,
+        projectId: this.projectId,
+        operateType: flag || "",
+      };
+      getReleaseGenerateSecurityAnnouncement(
+        {
+          params
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.$refs["publishingProcess"].formatJenkinsStatus(res.result);
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    getPublishAddress(archiveAddress, warehouseAddress) {
+      this.addressData = [];
+      this.publishWarehouseAddressData = [];
+      this.addressData.push({
+        archiveAddress,
+      });
+      this.publishWarehouseAddressData = this.formatPublishWarehouseAddressData(
+        JSON.parse(warehouseAddress)
+      );
+    },
+    goPath(row) {
+      const { prop, data } = row;
+      if (data[prop]) {
+        goToNotice(data[prop]);
+      }
+    },
+    goToPath(path) {
+      if (path) {
+        goToNotice(path);
+      }
+    },
+    showTask(task) {
+      if(task.publishStatusProp === this.executeTag) {
+        const { reviewInfo } = this.formInfo
+        return reviewInfo && reviewInfo.hasTag && reviewInfo.hasTag === '1'
+      } else {
+        return true
+      }
+    }
+  },
+};
+</script>
+<style lang="less" scoped>
+@import "../common.less";
+.releaseDetail-container {
+  background-color: #ffffff;
+  .subTitle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    .left {
+      display: flex;
+      align-items: center;
+      .iconfont {
+        cursor: pointer;
+        color: #4971ff;
+        display: inline-block;
+        &.rotate {
+          transform: rotate(180deg);
+        }
+      }
+      .txt1 {
+        font-size: @elDrawerFontSize-txt;
+        color: @elDrawerColor-subTxt;
+        margin-right: 40px;
+        min-width: 60px;
+        display: inline-block;
+        &.icon {
+          margin-right: 10px;
+        }
+      }
+      .txt2 {
+        font-size: @elDrawerFontSize-txt;
+        color: @elDrawerColor-mainTxt;
+        &.link{
+          cursor: pointer;
+          color: #4971FF;
+        }
+      }
+      .btn {
+        background-color: #f2f4fc;
+        border: 1px solid #4971ff;
+        border-radius: 8px;
+        padding: 12px 22px;
+        font-size: 16px;
+        font-weight: 500;
+        color: #4971ff;
+      }
+    }
+    .upDown {
+      // float: right;
+      font-size: 12px;
+      color: #666666;
+      cursor: pointer;
+      .iconfont {
+        color: #4971ff;
+        display: inline-block;
+        &.rotate {
+          transform: rotate(180deg);
+        }
+      }
+    }
+    .btns {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      font-size: 14px;
+      .txt {
+        color: #666666;
+      }
+      .btn {
+        color: #000000;
+        background-color: #f2f4fc;
+        border-radius: 4px;
+        padding: 8px 16px;
+        margin-left: 15px;
+      }
+    }
+  }
+  .part {
+    margin-bottom: 20px;
+    .subTitle {
+      margin-bottom: 8px;
+    }
+  }
+  &.en {
+    .subTitle.spe .left .txt1 {
+      min-width: 115px;
+      text-align: right;
+    }
+  }
+  .isOpeneuler {
+    border-left: 2px solid #47ba89;
+    padding: 10px 0 20px 25px;
+    margin-left: 12px;
+    margin-top: 12px;
+    &.notStarted {
+      border-left: 2px dotted #cfd5e3;
+      filter: opacity(0.6);
+    }
+  }
+  .publishPart {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+    padding-left: 2px;
+    flex-wrap: wrap;
+    .icon {
+      width: 23px;
+      height: 23px;
+      border: 1px solid #ffffff;
+      box-shadow: 0px 1px 3px 0px rgba(140, 140, 140, 0.32);
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 20px;
+      text-align: center;
+      line-height: 23px;
+      &.notStarted {
+        background-color: #c4cbdd;
+        border: 2px solid #ffffff;
+        display: inline-block;
+      }
+      &.execute_success {
+        background-color: #47ba89;
+      }
+      &.executing {
+        background-color: #47ba89;
+      }
+      &.execute_failed {
+        background-color: #df6979;
+      }
+    }
+    .name {
+      font-size: 15px;
+      font-weight: bold;
+      color: #000000;
+      margin-left: 10px;
+      margin-right: 10px;
+      display: flex;
+      align-items: center;
+
+      .item-detail-wrap {
+        display: flex;
+        align-items: center;
+
+        .m-username {
+          display: inline-block;
+          color: #000000;
+          background-color: #f2f4fc;
+          border-radius: 4px;
+          padding: 0px 16px;
+          margin-left: 15px;
+          line-height: 40px;
+          font-weight: normal;
+        }
+
+        .item-btn-wrap{
+
+          .btn-item{
+            padding: 6px 8px;
+            background-color: #4971FF;
+            border: 1px solid #4971FF
+          }
+        }
+      }
+
+      .el-button {
+        padding: 3px;
+        font-size: 14px;
+        margin-left: 20px;
+      }
+    }
+  }
+  .publishTable{
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    width: 100%;
+    .vertical-line {
+      // width: 100%;
+      min-height: 20px;
+      height: auto;
+      border-left: 2px solid #47ba89;
+      margin: 0px 12px;
+    }
+    .address {
+      margin-left: 40px;
+      line-height: 24px;
+      span {
+        cursor: pointer;
+        color: #4971ff;
+      }
+    }
+
+    .publish-decision-content-wrap {
+      .btn-wrap {
+        margin: 10px 0;
+      }
+    }
+  }
+  
+  .notStarted {
+    .name {
+      color: #c4cbdd;
+    }
+    .horizontal-line {
+      border-top-style: dotted;
+    }
+    .vertical-line {
+      border-left: 2px dotted #cfd5e3;
+    }
+    .el-button {
+      background-color: #ebebeb;
+      border: 1px solid #ebebeb;
+    }
+  }
+  .cveManagetButton {
+    padding-left: 40px;
+    margin-top: 20px;
+    .el-button {
+      padding: 10px 14px;
+    }
+  }
+}
+</style>
+
+<style lang="less">
+@import "../common.less";
+.releaseDetail-container {
+  .formItem {
+    .el-form-item__label {
+      font-size: @elFormFontSize;
+      color: #999999;
+    }
+    &.label-inline {
+      .el-form-item__label {
+        display: flex;
+      }
+    }
+    .formLabel {
+      display: flex;
+      align-items: center;
+      .btn {
+        color: #000000;
+        background-color: #f2f4fc;
+        border-radius: 4px;
+        padding: 0px 16px;
+        margin-left: 15px;
+      }
+    }
+  }
+  .el-radio-group {
+    .el-radio__label {
+      color: #000000;
+    }
+  }
+  .el-textarea {
+    .el-textarea__inner {
+      background-color: @elFormItemBglColor;
+      border: @elFormItemBorder;
+      border-radius: @elFormItemBorderRadius;
+      &::placeholder {
+        color: @placeholderColor;
+        font-size: @elFormFontSize;
+      }
+    }
+  }
+  .el-loading-parent--relative {
+    min-height: 100px;
+    margin-bottom: 20px;
+  }
+}
+</style>
