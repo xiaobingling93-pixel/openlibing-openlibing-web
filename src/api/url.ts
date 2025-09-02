@@ -7,6 +7,8 @@ const CICD = GATEWAY + '/openlibing-cicd';
 const PLATFORM_RELEASE = GATEWAY + '/openlibing-platform-release';
 const LOCAL = '/local';
 
+export const PLATFORM_PUBLISH = GATEWAY + '/openlibing-platform-XXXX';
+
 export const VERSION = '/version.json';
 export const PV = GATEWAY + '/openlibing-framework/pv-uv/get-pv-statistics';
 export const UV = GATEWAY + '/openlibing-framework/pv-uv/get-uv-statistics';
@@ -370,3 +372,50 @@ export const ADD_ACCOUNT_AUTHORIZE_DATA = FRAME_WORK + '/iam/account/grants/crea
 export const UPDATE_ACCOUNT_AUTHORIZE_DATA = FRAME_WORK + '/iam/account/grants/update';
 export const DELETE_ACCOUNT_AUTHORIZE_DATA = FRAME_WORK + '/iam/account/grants/delete';
 export const HANDLE_HUAWEI_CLOUD_LOGIN = FRAME_WORK + '/iam/login';
+
+
+
+// 平台发布gePlatformReleaseRoleInformation
+export const GET_PLATFORM_RELEASE_ROLE_INFORMATION = PLATFORM_PUBLISH + '/publish/review/queryRoleInformation';
+export const GET_PLATFORM_RELEASE_REVIEW_EXPERTS = PLATFORM_PUBLISH + '/publish/review/getReviewExperts';
+export const GET_PLATFORM_RELEASE_REVIEWS = PLATFORM_PUBLISH + '/publish/review/getReviews';
+export const DELETE_REVIEW_BY_REVIEWID = PLATFORM_PUBLISH + '/publish/review/deleteReviewByReviewId';
+export const GET_PLATFORM_RELEASE_REVIEW_HISTORY = PLATFORM_PUBLISH + '/publish/review/queryReviewHistory';
+export const GET_PLATFORM_RELEASE_REVIEW_GENERATE_NOTICE = PLATFORM_PUBLISH + '/publish/platformRelease/generateNotice';
+export const GET_PLATFORM_RELEASE_REVIEW_GENERATE_BUGFIX_NOTICE= PLATFORM_PUBLISH + '/publish/platformRelease/generateBugfixNotice';
+export const GET_PLATFORM_RELEASE_REVIEW_CONFIRM_CVE_NOTICE = PLATFORM_PUBLISH + '/publish/platformRelease/confirmCveNotice';
+export const GET_PLATFORM_RELEASE_REVIEW_RELEASE_NOTICE = PLATFORM_PUBLISH + '/publish/platformRelease/releaseNotice';
+export const GET_PLATFORM_RELEASE_REVIEW_FILE_ARCHIVE = PLATFORM_PUBLISH + '/publish/platformRelease/fileArchive';
+export const GET_PLATFORM_RELEASE_REVIEW_EXECUTE_FILE_ARCHIVE = PLATFORM_PUBLISH + '/publish/platformRelease/executeFileArchive';
+export const GET_PLATFORM_RELEASE_REVIEW_DETAIL_DOWNLOAD = PLATFORM_PUBLISH + '/file/reviewDetail/download';
+export const PLATFORM_RELEASE_GET_TRANSFER_TEST_EMAIL = PLATFORM_PUBLISH + '/publish/platformRelease/getTransferTestEmail';
+export const PLATFORM_RELEASE_GET_RELEASE_EMAIL = PLATFORM_PUBLISH + '/publish/platformRelease/getReleaseEmail';
+export const PLATFORM_RELEASE_SEND_TRANSFER_TEST_EMAIL = PLATFORM_PUBLISH + '/publish/platformRelease/sendTransferTestEmail';
+export const PLATFORM_RELEASE_SEND_RELEASE_EMAIL = PLATFORM_PUBLISH + '/publish/platformRelease/sendReleaseEmail';
+export const PLATFORM_RELEASE_EXPORT_ALL_CVE_BUGFIX = PLATFORM_PUBLISH + '/publish/export/exportAllCveAndBugfix';
+export const PLATFORM_RELEASE_UPDATE_REVIEW_COMMENT = PLATFORM_PUBLISH + '/publish/platformRelease/updateReviewComment';
+export const GET_REVIEW_DETAIL_BY_REVIEW_ID = PLATFORM_PUBLISH + '/publish/review/getReviewByReviewId';
+export const GET_REVIEW_FIELD_ITEM = PLATFORM_PUBLISH + '/publish/review/getFieldItemByVersionTypeAndProjectId';
+export const GET_REVIEW_FIELDS = PLATFORM_PUBLISH + '/publish/review/getPublishFiles/{projectId}';
+export const CHECK_REVIEW_PACKAGE_URL = PLATFORM_PUBLISH + '/publish/review/checkReviewPackageUrl';
+export const GET_TO_PUBLISH_FILES = PLATFORM_PUBLISH + '/publish/review/getToPublishFiles';
+export const GET_PUBLISH_ISSUES = PLATFORM_PUBLISH + '/publish/review/getPublishIssues';
+export const PLATFORM_RELEASE_UPDATE_REVIEW = PLATFORM_PUBLISH + '/publish/review/modifyReview';
+export const PLATFORM_RELEASE_ADD_REVIEW = PLATFORM_PUBLISH + '/publish/review/addReview';
+export const UPDATE_REVIEW_FIELD_IN_REVIEW = PLATFORM_PUBLISH + '/publish/review/updateReviewFieldInReview';
+export const GET_REVIEW_JENKINS_SYNCHRONIZE_INFO = PLATFORM_PUBLISH + '/publish/jenkins/synchronizeInfo';
+export const GET_REVIEW_JENKINS_PUBLISH_CVRF_DATA = PLATFORM_PUBLISH + '/publish/jenkins/publishCvrfData';
+export const GET_REVIEW_ARBITRATE_REVIEW = PLATFORM_PUBLISH + '/publish/review/arbitrateReview';
+export const GET_REVIEW_ISSUEANCE_REVIEW = PLATFORM_PUBLISH + '/publish/review/issuanceReview';
+export const GET_REVIEW_RELEASE_TOOLS_SOFTWARE = PLATFORM_PUBLISH + '/publish/platformRelease/releaseToolsSoftware';
+export const GET_REVIEW_EXECUTE_TAG = PLATFORM_PUBLISH + '/publish/platformRelease/executeTag';
+export const GET_REVIEW_PUBLISH_ARCHIVE = PLATFORM_PUBLISH + '/publish/platformRelease/publishArchive';
+export const GET_REVIEW_JENKINS_GENERATE_SECURITY = PLATFORM_PUBLISH + '/publish/jenkins/generateSecurityAnnouncement';
+export const RELEASE_JENKINS_ADD_CVE_OR_BUGFIX = PLATFORM_PUBLISH + '/publish/jenkins/addCveOrBugfix';
+export const RELEASE_JENKINS_UPDATE_VERSION_STATUS = PLATFORM_PUBLISH + '/publish/jenkins/updateVersionStatus';
+export const RELEASE_JENKINS_MODIFY_CVE_OR_BUGFIX = PLATFORM_PUBLISH + '/publish/jenkins/batchModifyCveOrBugfixOperations';
+export const RELEASE_JENKINS_START_MODULE = PLATFORM_PUBLISH + '/publish/platformRelease/startModule';
+export const RELEASE_JENKINS_COLLECT_BUGFIX = PLATFORM_PUBLISH + '/publish/platformRelease/collectBugfix';
+export const RELEASE_JENKINS_VERTIFY_SIGNATURE_RESULT = PLATFORM_PUBLISH + '/publish/platformRelease/verifySignatureResult';
+export const RELEASE_JENKINS_QUERY_VIRUS_SCAN_DETAILS = PLATFORM_PUBLISH + '/publish/jenkins/queryVirusScanDetails';
+

@@ -352,3 +352,48 @@ export const addAccountAuthorizeData: RequestFunc = (a, s) => apiClient.post(url
 export const updateAccountAuthorizeData: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ACCOUNT_AUTHORIZE_DATA, a, s);
 export const deleteAccountAuthorizeData: RequestFunc = (a, s) => apiClient.get(urls.DELETE_ACCOUNT_AUTHORIZE_DATA, a, s);
 export const handleHuaweiCloudLogin: RequestFunc = (a, s) => apiClient.post(urls.HANDLE_HUAWEI_CLOUD_LOGIN, a, s);
+
+
+// 平台发布
+
+export const getPlatformReleaseRoleInformation: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_ROLE_INFORMATION, a, s);
+export const getPlatformReleaseReviewExperts: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEW_EXPERTS, a, s);
+export const getPlatformReleaseReviews: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEWS, a, s);
+export const deleteReviewByReviewId: RequestFunc = (a, s) => apiClient.post(urls.DELETE_REVIEW_BY_REVIEWID, a, s);
+export const getPlatformReleaseReviewHistory: RequestFunc = (a, s) => apiClient.get(urls.GET_PLATFORM_RELEASE_REVIEW_HISTORY, a, s);
+export const getPlatformReleaseGenerateNotice: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEW_GENERATE_NOTICE, a, s);
+export const getPlatformReleaseGenerateBugfixNotice: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEW_GENERATE_BUGFIX_NOTICE, a, s);
+export const getPlatformReleaseConfirmCveNotice: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEW_CONFIRM_CVE_NOTICE, a, s);
+export const getPlatformReleaseReleaseNotice: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEW_RELEASE_NOTICE, a, s);
+export const getPlatformReleaseFileArchive: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEW_FILE_ARCHIVE, a, s);
+export const getPlatformReleaseExecuteFileArchive: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEW_EXECUTE_FILE_ARCHIVE, a, s);
+export const getPlatformReleaseDetailDownload: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEW_DETAIL_DOWNLOAD, a, s);
+export const platformReleaseGetTransferTestEmail: RequestFunc = (a, s) => apiClient.get(urls.PLATFORM_RELEASE_GET_TRANSFER_TEST_EMAIL, a, s);
+export const platformReleaseGetReleaseEmail: RequestFunc = (a, s) => apiClient.get(urls.PLATFORM_RELEASE_GET_TRANSFER_TEST_EMAIL, a, s);
+export const platformReleaseSendTransferTestEmail: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_GET_TRANSFER_TEST_EMAIL, a, s);
+export const platformReleaseSendReleaseEmail: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_GET_TRANSFER_TEST_EMAIL, a, s);
+export const platformReleaseExportAllCveAndBugfix: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_EXPORT_ALL_CVE_BUGFIX, a, s);
+export const platformReleaseUpdateReviewComment: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_UPDATE_REVIEW_COMMENT, a, s);
+export const getReviewDetailByReviewId: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_DETAIL_BY_REVIEW_ID, a, s);
+export const getReviewfieldItem: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_FIELD_ITEM, a, s);
+export const getReviewfields: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_FIELDS, a, s);
+export const checkReviewPackageUrl: RequestFunc = (a, s) => apiClient.post(urls.CHECK_REVIEW_PACKAGE_URL, a, s);
+export const getToPublishFiles: RequestFunc = (a, s) => apiClient.post(urls.GET_TO_PUBLISH_FILES, a, s);
+export const getPublishIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_PUBLISH_ISSUES, a, s);
+export const platformReleaseUpdateReview: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_UPDATE_REVIEW, a, s);
+export const platformReleaseaAddReview: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_ADD_REVIEW, a, s);
+export const updateReviewFieldInReview: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_REVIEW_FIELD_IN_REVIEW, a, s);
+export const getJenkinsSynchronizeInfo: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_JENKINS_SYNCHRONIZE_INFO, a, s);
+export const getJenkinspublishCvrfData: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_JENKINS_PUBLISH_CVRF_DATA, a, s);
+export const getIssuanceReview: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_ISSUEANCE_REVIEW, a, s);
+export const getReleaseToolsSoftware: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_RELEASE_TOOLS_SOFTWARE, a, s);
+export const getReleaseExecuteTag: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_EXECUTE_TAG, a, s);
+export const getReleasePublishArchive: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_PUBLISH_ARCHIVE, a, s);
+export const getReleaseGenerateSecurityAnnouncement: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_JENKINS_GENERATE_SECURITY, a, s);
+export const releaseaJenkinsAddCveOrBugfix: RequestFunc = (a, s) => apiClient.post(urls.RELEASE_JENKINS_ADD_CVE_OR_BUGFIX, a, s);
+export const releaseaJenkinsUpdateVersionStatus: RequestFunc = (a, s) => apiClient.post(urls.RELEASE_JENKINS_UPDATE_VERSION_STATUS, a, s);
+export const releaseaJenkinsModifyCveOrBugfix: RequestFunc = (a, s) => apiClient.post(urls.RELEASE_JENKINS_MODIFY_CVE_OR_BUGFIX, a, s);
+export const releaseaJenkinsStartModule: RequestFunc = (a, s) => apiClient.post(urls.RELEASE_JENKINS_START_MODULE, a, s);
+export const releaseaJenkinsCollectBugfix: RequestFunc = (a, s) => apiClient.post(urls.RELEASE_JENKINS_COLLECT_BUGFIX, a, s);
+export const releaseaJenkinsVerifySignatureResult: RequestFunc = (a, s) => apiClient.post(urls.RELEASE_JENKINS_VERTIFY_SIGNATURE_RESULT, a, s);
+export const releaseaJenkinsQueryVirusScanDetails: RequestFunc = (a, s) => apiClient.post(urls.RELEASE_JENKINS_QUERY_VIRUS_SCAN_DETAILS, a, s);

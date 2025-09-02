@@ -318,6 +318,12 @@ export default {
       // overflow: auto;
       margin: 15px 0;
     }
+    .el-radio-group{
+      display: flex;
+      .el-radio{
+        width: 100%;
+      }
+    }
   }
   .bottomBtns {
     display: flex;

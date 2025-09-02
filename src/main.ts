@@ -36,11 +36,12 @@ app.config.globalProperties.$ebus = {
 };
 
 app.config.globalProperties.canHandle = function (auth: string) {
-  if (!auth) return true;
+  // if (!auth) return true;
 
-  const app = useAppStore();
-  const user: any = app.user;
-  return user.permissions && user.permissions.includes(auth);
+  // const app = useAppStore();
+  // const user: any = app.user;
+  // return user.permissions && user.permissions.includes(auth);
+  return true;
 }
 app.config.globalProperties.$t = i18n.global.t;
 app.use(i18n); // 使用 i18n

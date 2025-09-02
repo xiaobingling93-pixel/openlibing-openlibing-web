@@ -17,6 +17,7 @@ import publishReview from '@/assets/images/home/publishReview.png';
 import committer from '@/assets/images/home/committer.png';
 import obsCloud from '@/assets/obs/img_cloud.svg';
 import vulnerability from '@/assets/images/home/vulnerability.png';
+import platformRelease from '@/assets/images/home/platformRelease.png';
 
 export const menuList = [
   {
@@ -136,6 +137,12 @@ export const menuList = [
         name: 'obsArtifactRepository',
         auth: 'obs_package',
         imgUrl: obsCloud,
+      },
+      {
+        label: '平台发布',
+        name: 'platformRelease',
+        auth: 'platform_release_base',
+        imgUrl: platformRelease,
       },
     ],
   },

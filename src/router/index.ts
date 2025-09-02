@@ -49,20 +49,23 @@ const PRManage = () => import('@/views/PRManage/list.vue');
 const PRDetail = () => import('@/views/PRManage/prDetail.vue');
 const GitcodePrDetail = () => import('@/views/PRManage/gitcodePrDetail.vue');
 const TransitionPrDetail = () => import('@/views/PRManage/transitionPrDetail.vue');
-const PublishReview = () => import('@/views/publish/publishReview/index.vue');
-const PublishReviewDetailLayout = () => import('@/views/publish/publishReview/detail/index.vue');
-const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/reviewDetail.vue');
-const PublishSetting = () => import('@/views/publish/publishSetting/index.vue');
-const PublishReviewHistory = () => import('@/views/publish/publishReview/detail/executionHistory.vue');
+const PublishReview = () => import('@/views/Publish/publishReview/index.vue');
+const PublishReviewDetailLayout = () => import('@/views/Publish/publishReview/detail/index.vue');
+const PublishReviewDetail = () => import('@/views/Publish/publishReview/detail/reviewDetail.vue');
+const PublishSetting = () => import('@/views/Publish/publishSetting/index.vue');
+const PublishReviewHistory = () => import('@/views/Publish/publishReview/detail/executionHistory.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
 const MultRepoDebugging = () => import('@/views/PRManage/multRepoDebugging.vue');
 const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
 const AllFeedback = () => import('@/views/Feedback/AllFeedback.vue');
-const ObsArtifactRepository = () => import('@/views/publish/obs/obsArtifactRepository.vue');
-const ObsDetails = () => import('@/views/publish/obs/obsDetails.vue');
+const ObsArtifactRepository = () => import('@/views/Publish/obs/obsArtifactRepository.vue');
+const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
 const AccountManage = () => import('@/views/AccountManage/index.vue');
 const TestManagement = () => import('@/views/TestManagement/index.vue');
+const PlatformRelease = () => import('@/views/Publish/platformRelease/platformRelease.vue');
+const PlatformReleaseUpdate = () => import('@/views/Publish/platformRelease/updateVersion.vue');
+const PlatformReleaseLTS = () => import('@/views/Publish/platformRelease/ltsVersion.vue');
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -389,6 +392,34 @@ const router = createRouter({
                                         title: '评审设置',
                                         auth: 'platform_release_config'
                                     },
+                                },
+                                {
+                                    path: 'platformRelease',
+                                    name: 'platformRelease',
+                                    component: PlatformRelease,
+                                    redirect: '/apps/platformRelease/update',
+                                    meta: {
+                                        title: '平台发布',
+                                        auth: 'platform_release_base',
+                                    },
+                                    children: [
+                                      {
+                                        path: 'update',
+                                        name: 'platformReleaseUpdate',
+                                        component: PlatformReleaseUpdate,
+                                        meta: {
+                                            auth: 'platform_release_base',
+                                        },
+                                      },
+                                      // {
+                                      //   path: 'lts',
+                                      //   name: 'platformReleaseLts',
+                                      //   component: PlatformReleaseLTS,
+                                      //   meta: {
+                                      //       auth: 'platform_release_base'
+                                      //   },
+                                      // }
+                                    ]
                                 },
                                 {
                                     path: 'accountManage',
