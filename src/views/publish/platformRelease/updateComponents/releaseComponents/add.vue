@@ -954,3 +954,231 @@ export default {
   }
 }
 </script>
+
+<style lang="less" scoped>
+@import '../common.less';
+.releaseAdd-container {
+  background-color: #ffffff;
+  .part {
+    .partTitle {
+      font-size: 16px;
+      color: #000000;
+      margin-bottom: 20px;
+      span {
+        margin-left: 8px;
+      }
+    }
+    .project-value{
+      width: 100%;
+      background-color: #f7f8fc;
+      border: 1px solid #e5e5e5;
+      border-radius: 4px;
+      color: #000;
+      padding-left: 10px;
+      cursor: not-allowed;
+    }
+    .subTitle {
+      .upload-software {
+        display: flex;
+        justify-content: space-between;
+      }
+      .uploadBtn {
+        min-width: 130px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #4971ff;
+        border-radius: 8px;
+        cursor: pointer;
+        padding:0 12px;
+        span {
+          margin-left: 8px;
+          font-size: 16px;
+          color: #ffffff;
+        }
+      }
+      .upDown {
+        float: right;
+        font-size: 12px;
+        color: #666666;
+        cursor: pointer;
+        margin-left: auto;
+        img.rotate {
+          transform: rotate(180deg);
+        }
+        .iconfont{
+          color: #4971ff;
+          cursor: pointer;
+          display: inline-block;
+          margin-left: 4px;
+          &.rotate {
+            transform: rotate(180deg);
+          }
+        }
+      }
+      .subTitle {
+        margin-left: 50px !important;
+      }
+    }
+    .reviewPart{
+      .field{
+        margin-bottom: 20px;
+      }
+    }
+    .inline-list{
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      .el-input{
+        margin-right: 20px;
+      }
+      .icons{
+        display: flex;
+        i{
+          cursor: pointer;
+          margin-left: 10px;
+          font-size: 16px;
+          &:hover{
+            color: #4971ff;
+          }
+        }
+      }
+    }
+  }
+}
+</style>
+
+<style lang="less">
+@import '../common.less';
+.releaseAdd-container {
+  .part {
+    .el-form-item{
+      margin-bottom: 10px;
+    }
+    .el-button.is-circle{
+      padding: 0px;
+      color: #4971ff;
+      margin-left: 10px;
+      border: none;
+    }
+  }
+}
+.releaseDialog {
+  .el-tree {
+    .el-tree-node {
+      .el-tree-node__content {
+        height: 40px;
+        line-height: 40px;
+        .el-checkbox {
+          margin-right: 10px;
+          margin-left: 4px;
+          .el-checkbox__inner {
+            width: 18px;
+            height: 18px;
+            &::after {
+              height: 7px;
+              top: 3px;
+              left: 6px;
+            }
+            &::before {
+              height: 3px;
+              top: 6px;
+            }
+          }
+        }
+        .leafNode {
+          display: flex;
+          align-items: center;
+          img {
+            margin-right: 8px;
+            &.fileImg {
+              height: 16px;
+              width: 14px;
+            }
+            &.txtImg {
+              height: 16px;
+              width: 14px;
+            }
+          }
+          span.nodeLabel {
+            font-size: 16px;
+            margin-left: 5px;
+          }
+        }
+      }
+      .el-tree-node__expand-icon.el-icon-caret-right {
+        transform: rotate(0deg);
+        &:before {
+          background: url('../../../../assets/images/release/plus.png') no-repeat;
+          content: '';
+          display: block;
+          width: 19px;
+          height: 19px;
+          font-size: 19px;
+          background-size: 19px;
+        }
+        &.expanded:before {
+          background: url('../../../../assets/images/release/reduce.png')
+            no-repeat;
+        }
+        &.is-leaf:before {
+          background: none;
+          // height: 40px;
+        }
+      }
+    }
+  }
+  .searchBox{
+    height: auto;
+    margin-bottom: 30px;
+    .searchItem{
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      align-items: center;
+      margin-bottom: 12px;
+      .label{
+        width: 100px;
+      }
+      .el-input {
+        .el-input__inner {
+          background-color: @elFormItemBglColor;
+          border: @elFormItemBorder;
+          border-radius: @elFormItemBorderRadius;
+          color: @elFormColor;
+          &::placeholder {
+            color: @placeholderColor;
+            font-size: @elFormFontSize;
+          }
+        }
+      }
+      .imgIcon{
+        cursor: pointer;
+      }
+      .btn{
+        width: 80px;
+        margin-left: 10px;
+        text-align: center;
+        .icon{
+          color: #b4b4b4;
+          cursor: pointer;
+        }
+        .el-button{
+          padding: 12px 8px;
+          border-radius: 8px;
+        }
+      }
+    }
+  }
+}
+.packageTooltip.el-tooltip__popper{
+  width: 200px;
+  line-height: 24px;
+}
+.softwareMessageBox{
+  .el-message__content{
+    line-height: 26px;
+  }
+}
+</style>
