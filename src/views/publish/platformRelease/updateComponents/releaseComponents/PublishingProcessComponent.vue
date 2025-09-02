@@ -792,7 +792,966 @@ export default {
       this.showDialog = true;
     },
 
-    
+    // 触发收集CVE
+    startCollectCVETask() {
+      releaseaJenkinsStartModule(
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        }
+      )
+        .then((res) => {
+          if (res.code === 200) {
+            this.setStatus(START_MODULE, res.result);
+            if (res.result !== EXECUTE_SUCCESS) {
+              this.tableLoading = true;
+              this.startReleaseInterval(START_MODULE);
+            } else {
+              this.$message.success(res.message);
+            }
+          } else {
+            this.$message.error(res.message);
+          }
+        })
+        .catch((err) => {
+          this.$message.error(err.message);
+        });
+    },
+
+    // 触发收集Bugfix
+    startCollectBugfixTask() {
+      releaseaJenkinsCollectBugfix(
+        {
+          params: {
+            reviewId: this.reviewId,
+          },
+        },
+        {
+          disabledLoading: true
+        }
+      ).then((res) => {
+          if (res.code === 200) {
+            this.setStatus(COLLECT_BUGFIX_RESULT, res.result);
+            if (res.result !== EXECUTE_SUCCESS) {
+              this.tableLoading = true;
+              this.startReleaseInterval(COLLECT_BUGFIX_RESULT);
+            } else {
+              this.$message.success(res.message);
+            }
+          } else {
+            this.$message.error(res.message);
+          }
+        })
+        .catch((err) => {
+          this.$message.error(err.message);
+        });
+    },
+
+    // 触发需求基线
+    startBaselineTask(url, publishStatusProp) {
+      const param = {
+        reviewId: this.reviewId,
+        operateType: "",
+      };
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          data: param
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.dataList = {
+            ...initInfo,
+            ...this.dataList,
+          };
+          this.setStatus(publishStatusProp, EXECUTE_SUCCESS);
+          this.$emit("refresh");
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    // 触发版本检查
+    startVersionTask(url, publishStatusProp, prop) {
+      if (!this.baselineSelections || !this.baselineSelections.length) {
+        this.$message.warning("请选择cve或bugfix");
+        return;
+      }
+      const ids = this.baselineSelections.length
+        ? this.baselineSelections.map((item) => item.id)
+        : [];
+      const params = {
+        operateType: "",
+      };
+      const data = {
+        jobName: this.jobNames[prop],
+        versionNum: this.dataList.reviewInfo.versionNum,
+        reviewId: this.reviewId,
+        ids,
+      };
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          data,
+          params
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.dataList = {
+            ...initInfo,
+            ...this.dataList,
+          };
+          this.setStatus(VERSION, res.result);
+          if (res.result !== EXECUTE_SUCCESS) {
+            this.startReleaseInterval(publishStatusProp);
+          } else {
+            this.$message.success(res.message);
+          }
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    // 触发测试repo
+    startRepoTask(url, publishStatusProp, prop) {
+      const ids = this.baselineSelections.length
+        ? this.baselineSelections.map((item) => item.id)
+        : [];
+      const params = {
+        operateType: "",
+      };
+      const data = {
+        jobName: this.jobNames[prop],
+        versionNum: this.dataList.reviewInfo.versionNum,
+        reviewId: this.reviewId,
+        ids,
+        action: "create_or_update",
+      };
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          data,
+          params
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.dataList = {
+            ...initInfo,
+            ...this.dataList,
+          };
+          this.setStatus(REPO, res.result);
+          if (res.result !== EXECUTE_SUCCESS) {
+            this.startReleaseInterval(publishStatusProp);
+          } else {
+            this.$message.success(res.message);
+          }
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    // 触发AT测试
+    startAtTestTask(url, publishStatusProp) {
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.dataList = {
+            ...initInfo,
+            ...this.dataList,
+          };
+          const result = res.result[publishStatusProp];
+          this.setStatus(publishStatusProp, result);
+          if (result !== EXECUTE_SUCCESS) {
+            this.startReleaseInterval(publishStatusProp);
+          } else {
+            this.$message.success(res.message);
+          }
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    // 触发同步到公示链接
+    startPublicityIssueAddressTask(url, publishStatusProp) {
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.$emit("refresh");
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    // 触发病毒扫描
+    startVirusScanTask(url, publishStatusProp) {
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.dataList = {
+            ...initInfo,
+            ...this.dataList,
+          };
+          this.setStatus(publishStatusProp, res.result[publishStatusProp]);
+          this.startReleaseInterval(publishStatusProp);
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    // 触发漏洞二进制扫描
+    startVulnScanTask() {
+      if (this.formatFlag(VULNERABILITY_SCANNING)) {
+        return false;
+      }
+      if (this.getStatus(REPO) === EXECUTE_SUCCESS) {
+        const url = "/publish/jenkins/binaryVulnerabilityScanning";
+        apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+          {
+            params: {
+              prUrl: this.issueInfo.issuePr
+            }
+          },
+        ).then((res) => {
+          if (res.code === 200) {
+            this.startReleaseInterval(VULNERABILITY_SCANNING);
+            this.setStatus(VULNERABILITY_SCANNING, EXECUTING);
+          } else {
+            this.$message.error(res.message);
+          }
+        });
+      }
+    },
+    // 执行验签
+    startVerifySignatureTask(url, publishStatusProp) {
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.dataList = {
+            ...initInfo,
+            ...this.dataList,
+          };
+          this.setStatus(publishStatusProp, EXECUTING);
+          this.startReleaseInterval(publishStatusProp);
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    // 执行Sbom扫描
+    startExecuteSbomResultTask(url, publishStatusProp) {
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          this.dataList = {
+            ...initInfo,
+            ...this.dataList,
+          };
+          this.setStatus(publishStatusProp, EXECUTING);
+          this.startReleaseInterval(publishStatusProp);
+        } else {
+          this.$message.error(res.message);
+        }
+      });
+    },
+    // 触发radiaTest版本测试
+    startRadiaVersionTestTask() {
+    },
+
+    // 开启定时器
+    startReleaseInterval(publishStatusProp) {
+      this.clearReleaseInterval(publishStatusProp);
+      this.releaseTimer[publishStatusProp] = setInterval(() => {
+        this.startTasks(publishStatusProp);
+      }, 3 * 60 * 1000);
+    },
+
+    startTasks(publishStatusProp) {
+      if (publishStatusProp === START_MODULE) {
+        // cve列表
+        this.getCveResult(publishStatusProp);
+      } else if (publishStatusProp === COLLECT_BUGFIX_RESULT) {
+        // bugfix列表
+        this.getBugfixResult(publishStatusProp);
+      } else if (publishStatusProp === VERSION) {
+        // 版本检查
+        this.getVersionResult(publishStatusProp);
+      } else if (publishStatusProp === RADIATEST_AT_TEST) {
+        // AT测试
+        this.getRadiaTestResult(publishStatusProp);
+      } else if (publishStatusProp === REPO) {
+        // 测试repo
+        this.getRepoResult(publishStatusProp);
+      } else if (publishStatusProp === VIRUS_SCANNING) {
+        // 病毒扫描
+        this.getVirusScanningResult(publishStatusProp);
+      } else if (publishStatusProp === VULNERABILITY_SCANNING) {
+        // 漏洞二进制扫描
+        this.getVulnScanningResult(publishStatusProp);
+      } else if (publishStatusProp === RADIA_VERSION_TEST) {
+        // rediaTest版本测试
+        this.getRadiaTestResult(publishStatusProp);
+      } else if (publishStatusProp === CVRF_AND_UPDATE_INFO) {
+        // cvrf及updateinfo同步
+        this.getCvrfAndUpdateinfoResult(publishStatusProp);
+      } else if (publishStatusProp === PUSH_PUBLISH_BULLETIN) {
+        // 发布归档
+        this.getPublishResult(publishStatusProp);
+      } else if (publishStatusProp === VERIFY_SIGNATURE_RESULT) {
+        // 验签
+        this.getVerifySignatureResult(publishStatusProp);
+      } else if (publishStatusProp === EXECUTE_SBOM_RESULT) {
+        // sbom扫描
+        this.getExecuteSbomResult(publishStatusProp);
+      }
+    },
+
+    // 清除定时器
+    clearReleaseInterval(prop) {
+      if (this.releaseTimer[prop]) {
+        clearInterval(this.releaseTimer[prop]);
+        this.releaseTimer[prop] = null;
+      }
+    },
+
+    // 获取cve列表
+    getCveResult(publishStatusProp) {
+      const url = "/publish/jenkins/scheduledQueryCveList";
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        },
+        {
+          disabledLoading: true
+        }
+      ).then((res) => {
+        if (res && res.code === 200) {
+          const data = JSON.parse(res.result);
+          const { status, cve, bugfix } = data;
+          if (
+            status[publishStatusProp] === EXECUTE_SUCCESS &&
+            (cve || bugfix)
+          ) {
+            this.clearReleaseInterval(publishStatusProp);
+            this.dataList.cveAndBugfixes = {
+              cve: cve || [],
+              bugfix: bugfix || [],
+            };
+            this.tableLoading = false;
+            this.deleteLoading = false;
+          }
+          this.setStatus(publishStatusProp, status[publishStatusProp]);
+        }
+      });
+    },
+
+    // 获取bugfix列表
+    getBugfixResult(publishStatusProp) {
+      const url = "/publish/jenkins/scheduledQueryCveList";
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        },
+        {
+          disabledLoading: true
+        }
+      ).then((res) => {
+        if (res && res.code === 200) {
+          this.clearReleaseInterval(publishStatusProp);
+          this.$emit("refresh");
+        }
+      });
+    },
+
+    // 获取版本检查结果
+    getVersionResult(publishStatusProp) {
+      const url = "/publish/jenkins/scheduledQueryCheckVersionsResult";
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        },
+        {
+          disabledLoading: true
+        }
+      ).then((res) => {
+        if (res && res.code === 200) {
+          const data = JSON.parse(res.result);
+          const { cve, bugfix, status } = data;
+          if (
+            status[publishStatusProp] === EXECUTE_SUCCESS ||
+            status[publishStatusProp] === EXECUTE_FAILED
+          ) {
+            this.clearReleaseInterval(publishStatusProp);
+            this.dataList.cveAndBugfixes = {
+              cve: cve || [],
+              bugfix: bugfix || [],
+            };
+          }
+          this.setStatus(publishStatusProp, status[publishStatusProp]);
+        }
+      });
+    },
+
+    // 获取AT测试结果、获取radiaTest—版本测试结果
+    getRadiaTestResult() {},
+
+    // 获取测试repo结果
+    getRepoResult(publishStatusProp) {
+      const url = "/publish/jenkins/scheduledTestRepoResult";
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        },
+        {
+          disabledLoading: true
+        }
+      ).then((res) => {
+        if (res && res.code === 200) {
+          const data = JSON.parse(res.result);
+          const { repo, status } = data;
+          if (
+            status[publishStatusProp] === EXECUTE_SUCCESS ||
+            status[publishStatusProp] === EXECUTE_FAILED
+          ) {
+            this.clearReleaseInterval(publishStatusProp);
+            this.dataList.testingRepos = repo;
+          }
+          this.setStatus(publishStatusProp, status[publishStatusProp]);
+        }
+      });
+    },
+
+    // 获取病毒扫描结果
+    getVirusScanningResult(publishStatusProp) {
+      const url = "/publish/jenkins/queryVirusScanningResult";
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        },
+        {
+          disabledLoading: true
+        }
+      ).then((res) => {
+        if (res && res.code === 200) {
+          const data = JSON.parse(res.result);
+          const { virusScanResult, status } = data;
+          if (
+            status[publishStatusProp] === EXECUTE_SUCCESS ||
+            status[publishStatusProp] === EXECUTE_FAILED
+          ) {
+            this.clearReleaseInterval(publishStatusProp);
+            this.dataList.virusScanResultData = [virusScanResult];
+          }
+          this.setStatus(publishStatusProp, status[publishStatusProp]);
+        }
+      });
+    },
+
+    // 获取二进制漏洞扫描结果
+    getVulnScanningResult(publishStatusProp) {
+      const url = "/publish/jenkins/queryBinaryVulnerabilityScanResult";
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        },
+        {
+          disabledLoading: true
+        }
+      ).then((res) => {
+        if (res && res.code === 200 && res.result) {
+          this.clearReleaseInterval(publishStatusProp)
+          this.setStatus(publishStatusProp, EXECUTE_SUCCESS)
+          this.dataList.reviewInfo.binaryVulnerabilityScanResult = res.result ? JSON.parse(res.result) : []
+
+          // 二进制扫描成功后 实时获取radiaTest版本结果
+          this.startRadiaVersionTestTask();
+        }
+      });
+    },
+
+    // 获取验签结果
+    getVerifySignatureResult(publishStatusProp) {
+      const url = "/publish/platformRelease/verifySignatureResult";
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        },
+        {
+          disabledLoading: true
+        }
+      ).then((res) => {
+        if (res && res.code === 200) {
+          const { verifySignature, verifySignatureResult } = res.result;
+          const verifySignatureData = verifySignature
+            ? JSON.parse(verifySignature)
+            : {};
+          if (
+            verifySignatureResult === EXECUTE_SUCCESS ||
+            verifySignatureResult === EXECUTE_FAILED
+          ) {
+            this.clearReleaseInterval(publishStatusProp);
+            this.dataList.verifySignatureResultData = [verifySignatureData];
+          }
+          this.setStatus(publishStatusProp, verifySignatureResult);
+        }
+      });
+    },
+
+    // 获取Sbom扫描结果
+    getExecuteSbomResult(publishStatusProp) {
+      const url = "/publish/platformRelease/executeSbomResult";
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        },
+        {
+          disabledLoading: true
+        }
+      ).then((res) => {
+        if (res && res.code === 200) {
+          const { sbomReleaseDetails, executeSbomResult } = res.result;
+          if (
+            executeSbomResult === EXECUTE_SUCCESS ||
+            executeSbomResult === EXECUTE_FAILED
+          ) {
+            this.clearReleaseInterval(publishStatusProp);
+            let tableData = []
+            const data = sbomReleaseDetails
+              ? JSON.parse(sbomReleaseDetails)
+              : {};
+            for (const [key, value] of Object.entries(data)) {
+              tableData.push({ label: key, url: value });
+            }
+            this.dataList.executeSbomResultData = tableData;
+          }
+          this.setStatus(publishStatusProp, executeSbomResult);
+        }
+      });
+    },
+
+    // 获取发布归档结果
+    getPublishResult(publishStatusProp) {
+      const url = "/publish/platformRelease/publishArchiveResult";
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          }
+        },
+        {
+          disabledLoading: true
+        }
+      ).then((res) => {
+        if (res && res.code === 200) {
+          const data = JSON.parse(res.result);
+          const { archiveAddress, warehouseAddress, status } = data;
+          if (
+            status[publishStatusProp] === EXECUTE_SUCCESS ||
+            status[publishStatusProp] === EXECUTE_FAILED
+          ) {
+            this.clearReleaseInterval(publishStatusProp);
+            this.$emit("getPublishAddress", archiveAddress, warehouseAddress);
+          }
+          this.setStatus(publishStatusProp, status[publishStatusProp]);
+        }
+      });
+    },
+
+    startTask(prop, publishStatusProp, fnName) {
+      const url = this.taskUrl[prop];
+      this[fnName](url, publishStatusProp, prop);
+    },
+
+    formatFlag(prop) {
+      const { jenkinsJobExecStatusInfo } = this.dataList;
+      const flag = jenkinsJobExecStatusInfo
+        ? jenkinsJobExecStatusInfo[prop]
+        : "";
+      return flag === EXECUTE_SUCCESS || flag === EXECUTING;
+    },
+    getTestEmailResult() {
+      if (this.formatFlag("sendEmail")) {
+        return false;
+      }
+      // 当radiaTest的AT测试有结果时，触发生成转测邮件
+      if (this.dataList.radiaTestInfo && this.dataList.radiaTestInfo.length) {
+        const url = this.taskUrl["email"];
+        const param = {
+          jobName: this.jobNames["email"],
+          versionNum: this.dataList.reviewInfo.versionNum,
+          reviewId: this.reviewId,
+          pkgFamily: "",
+          action: "",
+          email: "",
+        };
+        apiClientInstant.post(
+          `${PLATFORM_PUBLISH}${url}`,
+          {
+            data: param
+          }
+        ).then(() => {});
+      }
+    },
+    getCveManager(flag) {
+      if (this.formatFlag(CVE_MANAGER)) {
+        return false;
+      }
+      // 当漏洞二进制扫描执行成功时，触发生成安全公告
+      if (this.getStatus(VULNERABILITY_SCANNING) === EXECUTE_SUCCESS) {
+        const url = this.taskUrl["cveManager"];
+        apiClientInstant.post(
+          `${PLATFORM_PUBLISH}${url}`,
+          {
+            params: {
+              reviewId: this.reviewId,
+              projectId: this.projectId,
+              operateType: flag || "",
+            }
+          }
+        )
+          .then((res) => {
+            if (res.code === 200) {
+              this.formatJenkinsStatus(res.result);
+              this.cveManagerErrorMessage = "";
+              // 生成安全公告执行成功后 实时获取radiaTest版本结果
+              this.startReleaseInterval(RADIA_VERSION_TEST);
+            } else if (res.code === 400) {
+              // 执行失败
+              this.cveManagerErrorMessage = res.message;
+              this.setStatus(CVE_MANAGER, EXECUTE_FAILED);
+            } else {
+              this.$message.warning(res.message);
+            }
+          })
+          .catch((err) => {
+            this.$message.error(err.message);
+          });
+      }
+    },
+    getFilterOptions(info) {
+      const data = {
+        type: info.queryField,
+        count: 0,
+        data:  [],
+      };
+      this.$refs["platformTable"].setOptions(data);
+    },
+    filter({ name, data }) {
+      this.baselineFilterData = this.baselineData
+      const prop = name;
+      const Arr = data.map((item) => item.value);
+      this.cveAndBugfixFilters[prop] = Arr;
+      this.getCveAndBugfixFilters();
+    },
+    getCveAndBugfixFilters() {
+      const objects = this.cveAndBugfixFilters;
+      const objectArray = Object.keys(objects).map(key => ({ key, value: objects[key] }));
+      const newArr = objectArray.sort(this.compareArraysByLength);
+      let newObject = {};
+      newArr.forEach(item => newObject[item.key] = item.value);
+      const keys = Object.keys(newObject);
+      if(keys && keys.length) {
+        keys.forEach(key => {
+          if(newObject[key] && newObject[key].length) {
+            this.baselineFilterData = this.baselineFilterData.filter(d => newObject[key].includes(d[key]));
+          }
+        })
+      }
+    },
+    // 根据数组长度排序的比较函数
+    compareArraysByLength(a, b) {
+      // 获取数组长度
+      const lengthA = a.value.length;
+      const lengthB = b.value.length;
+      // 比较长度
+      if (lengthA > lengthB) {
+        return -1;
+      }
+      if (lengthA < lengthB) {
+        return 1;
+      }
+      return 0;
+    },
+    goIssueUrl(rowInfo) {
+      if (rowInfo.data.issueUrl) {
+        goToNotice(rowInfo.data.issueUrl);
+      }
+    },
+    // 失败重新执行
+    reStartTask({ publishStatusProp, urlProp, refresh }) {
+      if (publishStatusProp === CVE_MANAGER) {
+        this.getCveManager();
+      } else {
+        const url = this.reStartTaskUrls[publishStatusProp];
+        apiClientInstant.post(
+          `${PLATFORM_PUBLISH}${url}`,
+          {
+            params: {
+              reviewId: this.reviewId,
+              operateType: "",
+            }
+          }
+        )
+          .then((res) => {
+            if (res.code === 200) {
+              this.setStatus(publishStatusProp, EXECUTING);
+              if (publishStatusProp !== GET_AT_TEST_ISO_URL) {
+                const radiaTestInfo = this.dataList.radiaTestInfo;
+                const index = radiaTestInfo.findIndex(
+                  (item) => item.testType === res.result.testType
+                );
+                radiaTestInfo.splice(index, 1, res.result);
+                this.dataList.radiaTestInfo = radiaTestInfo;
+                // 重新执行后 启动定时器获取radiaTest执行结果
+                this.startReleaseInterval(publishStatusProp);
+              }
+            } else {
+              this.$message.warning(res.message);
+            }
+          })
+          .catch((err) => {
+            this.$message.error(err.message);
+          });
+      }
+    },
+    formatJenkinsStatus(obj) {
+      const jenkinsJobExecStatusInfo = this.dataList.jenkinsJobExecStatusInfo;
+      this.dataList.jenkinsJobExecStatusInfo = {
+        ...jenkinsJobExecStatusInfo,
+        ...obj,
+      };
+    },
+    isInitInterval() {
+      let hasExecuting = false;
+      const jenkinsJobExecStatusInfo = this.dataList.jenkinsJobExecStatusInfo;
+      const keys = Object.keys(jenkinsJobExecStatusInfo);
+      for (let i = 0; i < keys.length; i++) {
+        if (jenkinsJobExecStatusInfo[keys[i]] === EXECUTING) {
+          this.startTasks(keys[i]);
+          this.startReleaseInterval(keys[i]);
+        }
+      }
+    },
+    handleDelete() {
+      if (!this.baselineSelections || !this.baselineSelections.length) {
+        this.$message.warning(this.$t("platformRelease.PleaseSelectData"));
+        return;
+      }
+      const url = this.taskUrl["repo"];
+      const ids = this.baselineSelections.map((item) => item.id);
+      const data = {
+        jobName: this.jobNames["repo"],
+        versionNum: this.dataList.reviewInfo.versionNum,
+        reviewId: this.reviewId,
+        ids,
+        action: "delete",
+      };
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          data
+        }
+      ).then((res) => {
+        if (res.code === 200) {
+          // 删除成功后开启定时任务，实时获取更新后的cveList
+          this.deleteLoading = true;
+          this.tableLoading = true;
+          this.startReleaseInterval(START_MODULE);
+        } else {
+          this.$message.warning(res.message);
+        }
+      });
+    },
+    handleExport() {
+      if (!this.baselineData.length) {
+        return;
+      }
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}/publish/export/exportAllCveAndBugfix`,
+        {
+          params: {
+            reviewId: this.reviewId,
+          },
+          responseType: "blob",
+        },
+        {
+          disabledLoading: true,
+        }
+      ).then((res) => {
+        if (res) {
+          exportFile(res, "cve&bugfix报表.xlsx");
+        }
+      });
+    },
+    // 更新转测源码包
+    handleUpdateTransferTestSourceCode() {
+      this.$confirm(
+        `${this.$t('platformRelease.announcementConfirm')} ${this.$t('platformRelease.updateTransferTestSourceCode')} ？`,
+        this.$t('staticCheck.detail.question.hint'),
+        {
+          confirmButtonText: this.$t('platformRelease.confirm'),
+          cancelButtonText: this.$t('platformRelease.cancel'),
+          type: "warning",
+        }
+      ).then(() => {
+        const url = "/publish/platformRelease/updateSourceCode";
+        apiClientInstant.post(
+          `${PLATFORM_PUBLISH}${url}`,
+          {
+            params: {
+              reviewId: this.reviewId,
+            }
+          },
+        ).then((res) => {
+          if (res.code === 200) {
+            this.$emit("refresh");
+          } else {
+            this.$message.error(res.message);
+          }
+        });
+      })
+        .catch(() => {})
+    },
+    // 更新发布公告状态
+    handleUpdateAnnouncementStatus() {
+      this.$confirm(
+        `${this.$t('platformRelease.announcementConfirm')} ${this.$t('platformRelease.updateAnnouncementStatus')} ？`,
+        this.$t('staticCheck.detail.question.hint'),
+        {
+          confirmButtonText: this.$t('platformRelease.confirm'),
+          cancelButtonText: this.$t('platformRelease.cancel'),
+          type: "warning",
+        }
+      ).then(() => {
+        const url = "/publish/platformRelease/updateNoticeStatus";
+        apiClientInstant.post(
+          `${PLATFORM_PUBLISH}${url}`,
+          {
+            params: {
+              reviewId: this.reviewId,
+            }
+          },
+        ).then((res) => {
+          if (res.code === 200) {
+            this.$message.success('正在更新状态，请稍后刷新页面！');
+          } else {
+            this.$message.error(res.message);
+          }
+        });
+      })
+        .catch(() => {})
+    },
+    openVulnerabilityDialog (data) {
+      this.$router.push({
+        path: '/vulnerabilityScanning/reportDetail/taskOverview',
+        query: {
+          id: data.data.task_id,
+          fileName: data.data.name,
+          isUpdate: '1',
+          reviewId: this.reviewId
+        }
+      })
+    },
+    openVirusScanDialog(val) {
+      this.$refs.virusScanDetail.showDialog = true;
+      this.$refs.virusScanDetail.getTableData(val.prop);
+    },
+    openVerifySignatureDialog(val) {
+      this.$refs.verifySignatureDetail.showDialog = true;
+      this.$refs.verifySignatureDetail.getTableData(val.prop);
+    },
+    openSbomScan(val) {
+      this.goPath(val.data)
+    },
+    toggleTableShow(prop) {
+      this.isTableHidden[prop] = !this.isTableHidden[prop];
+    },
+    getIssueId () {
+      if (!this.issueInfo.issuePr) {
+        this.$message.warning(this.$t('platformRelease.plsEnterPrLink'))
+        return
+      }
+      const url = '/publish/platformRelease/generateIssueByPr'
+      apiClientInstant.post(
+        `${PLATFORM_PUBLISH}${url}`,
+        {
+          params: {
+            prUrl: this.issueInfo.issuePr
+          }
+        },
+        {
+          disabledLoading: true
+        }
+      ).then(res => {
+        if (res.code === 200) {
+          this.issueInfo.issueId = res.result
+        } else {
+          this.$message.error(res.message)
+        }
+      })
+    },
+    getTableColumns(prop) {
+      return this[prop]
+    },
+    getTableDialog(prop, val) {
+      this[prop](val)
+    },
   }
 }
 </script>
