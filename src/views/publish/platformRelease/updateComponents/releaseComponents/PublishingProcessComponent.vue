@@ -267,7 +267,7 @@
     </div>
     <el-dialog
       v-if="showDialog"
-      v-model:visible="showDialog"
+      v-model="showDialog"
       :title="
         dialogType === 'addRow'
           ? $t('platformRelease.AddData')

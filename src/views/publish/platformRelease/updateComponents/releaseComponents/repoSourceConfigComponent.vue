@@ -62,7 +62,7 @@
     </div>
     <el-dialog
       v-if="showDialog"
-      v-model:visible="showDialog"
+      v-model="showDialog"
       :title="dialogTitle"
       :width="dialogType === 'delete' || dialogType === 'batchDelete' ? '380px' : '730px'"
       class="releaseDialog"

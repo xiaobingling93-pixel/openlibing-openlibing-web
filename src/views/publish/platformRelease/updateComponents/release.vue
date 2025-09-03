@@ -140,7 +140,7 @@
       />
     </el-drawer>
     <el-dialog
-      v-model:visible="showPublishResultDialog"
+      v-model="showPublishResultDialog"
       v-if="showPublishResultDialog"
       :title="$t('platformRelease.publishDetail')"
       width="75%"
@@ -179,7 +179,7 @@
       </div>
     </el-dialog>
     <el-dialog
-      v-model:visible='showHistoryDialog'
+      v-model='showHistoryDialog'
       v-if="showHistoryDialog"
       :title="$t('platformRelease.OperationDetails')"
       width="63%"

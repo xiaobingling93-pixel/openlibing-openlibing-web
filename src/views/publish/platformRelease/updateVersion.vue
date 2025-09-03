@@ -22,17 +22,18 @@
         :hasReleaseAuth="hasReleaseAuth"
         @getProjectId="getProjectId"
       />
-      <!-- <MultiArchitecture
+      <MultiArchitecture
         v-if="checkedTab === 'multiArch'"
+        :projectId="projectId"
         :hasReleaseAuth="hasReleaseAuth"
-      /> -->
+      />
       <!-- <PublishingView
         v-if="checkedTab === 'publishingView'"
         :hasReleaseAuth="hasReleaseAuth"
       /> -->
       <Review
         v-if="checkedTab === 'review'"
-        :projectId="projectId" 
+        :projectId="projectId"
         :hasReleaseAuth="hasReleaseAuth"
         />
     </div>
@@ -42,7 +43,7 @@
 <script>
 import Review from './updateComponents/review'
 import Release from './updateComponents/release'
-// import MultiArchitecture from './updateComponents/multiArchitecture'
+import MultiArchitecture from './updateComponents/multiArchitecture'
 // import PublishingView from './updateComponents/publishingView'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
@@ -84,7 +85,7 @@ export default {
   components: {
     Review,
     Release,
-    // MultiArchitecture,
+    MultiArchitecture,
     // PublishingView
   },
   computed: {

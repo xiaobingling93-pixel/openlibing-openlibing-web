@@ -13,7 +13,6 @@
           <span>{{ $t('platformRelease.basicInfo') }}</span>
         </div>
         <el-form-item :label="$t('platformRelease.communityName')" :required="true">
-          <!-- <el-input v-model="projectId" disabled></el-input> -->
           <div class="project-value">{{ projectId }}</div>
         </el-form-item>
         <el-form-item
@@ -260,7 +259,7 @@
       }}</el-button>
     </div>
     <el-dialog
-      v-model:visible="showDialog"
+      v-model="showDialog"
       :title="$t('platformRelease.choosePackage')"
       width="60%"
       class="releaseDialog"
