@@ -3,8 +3,9 @@
     <div v-if="!app.appTokenInfo.initToken" class="empty-wrapper">
       <div><img style="height: 300px" :src="emptyPic" /></div>
       <div class="tip-text">
-        需要绑定代码托管平台, 请到<span class="link" @click="goToAccountCenter">个人中心</span>绑定
-        gitee 或 gitcode 账号
+        需要绑定代码托管平台，请到<span class="link" @click="goToAccountCenter">个人中心</span>绑定
+        gitee 或 gitcode 账号，具体操作可参考<span class="link" @click="goToHelpCenter2">指导</span
+        >。
       </div>
     </div>
     <iframe
@@ -135,6 +136,15 @@ watch(
 
 const goToAccountCenter = () => {
   router.push({ name: 'accountBind' });
+};
+
+const goToHelpCenter2 = () => {
+  router.push({
+    name: 'helpCenter',
+    query: {
+      id: 66,
+    },
+  });
 };
 </script>
 
