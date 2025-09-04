@@ -75,16 +75,28 @@
           <el-input v-model="formData.hwProjectId" placeholder="请输入华为云项目ID"></el-input>
         </el-form-item>
         <el-form-item label="AK" :required="type === 'create'" prop="ak">
-          <template v-if="type === 'edit' && !akInput ">
+          <template v-if="type === 'edit' && !akInput">
             <el-button @click="akInput = true">修改AK</el-button>
           </template>
-          <el-input v-else v-disable-copy v-model="formData.ak" placeholder="请输入华为云项目AK" show-password></el-input>
+          <el-input
+            v-else
+            v-disable-copy
+            v-model="formData.ak"
+            placeholder="请输入华为云项目AK"
+            show-password
+          ></el-input>
         </el-form-item>
         <el-form-item label="SK" :required="type === 'create'" prop="sk">
-          <template v-if="type === 'edit' && !skInput ">
+          <template v-if="type === 'edit' && !skInput">
             <el-button @click="skInput = true">修改SK</el-button>
           </template>
-          <el-input v-else v-disable-copy v-model="formData.sk" placeholder="请输入华为云项目SK" show-password></el-input>
+          <el-input
+            v-else
+            v-disable-copy
+            v-model="formData.sk"
+            placeholder="请输入华为云项目SK"
+            show-password
+          ></el-input>
         </el-form-item>
         <el-form-item label="租户名称" :required="type === 'create'" prop="accountName">
           <el-input v-model="formData.accountName" placeholder="请输入华为云租户名称"></el-input>
@@ -105,27 +117,71 @@
         </el-radio-group>
       </el-form-item>
       <template v-if="formData.isHaveCommonAccount === '1'">
-        <el-form-item label="Gitee公共账号Login" prop="giteeLogin" :required="!!formData.giteeToken && type !== 'edit'">
-          <el-input v-model="formData.giteeLogin" placeholder="请输入Gitee公共账号Login" @change="(value) => clearValidate(value,'giteeToken')"></el-input>
+        <el-form-item
+          label="Gitee公共账号Login"
+          prop="giteeLogin"
+          :required="!!formData.giteeToken && type !== 'edit'"
+        >
+          <el-input
+            v-model="formData.giteeLogin"
+            placeholder="请输入Gitee公共账号Login"
+            @change="value => clearValidate(value, 'giteeToken')"
+          ></el-input>
         </el-form-item>
-        <el-form-item label="Gitee公共账号令牌" prop="giteeToken" :required="!!formData.giteeLogin && type !== 'edit'">
-          <template v-if="type === 'edit' && !giteeInput ">
+        <el-form-item
+          label="Gitee公共账号令牌"
+          prop="giteeToken"
+          :required="!!formData.giteeLogin && type !== 'edit'"
+        >
+          <template v-if="type === 'edit' && !giteeInput">
             <el-button @click="giteeInput = true">修改Gitee公共账号令牌</el-button>
           </template>
-          <el-input v-else v-disable-copy v-model="formData.giteeToken" placeholder="请输入Gitee公共账号令牌" @change="(value) => clearValidate(value,'giteeLogin')" show-password></el-input>
+          <el-input
+            v-else
+            v-disable-copy
+            v-model="formData.giteeToken"
+            placeholder="请输入Gitee公共账号令牌"
+            @change="value => clearValidate(value, 'giteeLogin')"
+            show-password
+          ></el-input>
         </el-form-item>
-        <el-form-item label="Gitcode公共账号Login" prop="gitcodeLogin" :required="!!formData.gitcodeLogin && type !== 'edit'">
-          <el-input v-model="formData.gitcodeLogin" placeholder="请输入Gitcode公共账号Login" @change="(value) => clearValidate(value,'gitcodeToken')"></el-input>
+        <el-form-item
+          label="Gitcode公共账号Login"
+          prop="gitcodeLogin"
+          :required="!!formData.gitcodeLogin && type !== 'edit'"
+        >
+          <el-input
+            v-model="formData.gitcodeLogin"
+            placeholder="请输入Gitcode公共账号Login"
+            @change="value => clearValidate(value, 'gitcodeToken')"
+          ></el-input>
         </el-form-item>
-        <el-form-item label="Gitcode公共账号令牌" prop="gitcodeToken" :required="!!formData.gitcodeToken && type !== 'edit'">
-          <template v-if="type === 'edit' && !gitCodeInput ">
+        <el-form-item
+          label="Gitcode公共账号令牌"
+          prop="gitcodeToken"
+          :required="!!formData.gitcodeToken && type !== 'edit'"
+        >
+          <template v-if="type === 'edit' && !gitCodeInput">
             <el-button @click="gitCodeInput = true">修改GitCode公共账号令牌</el-button>
           </template>
-          <el-input v-else v-disable-copy v-model="formData.gitcodeToken" placeholder="请输入Gitcode公共账号令牌" @change="(value) => clearValidate(value,'gitcodeLogin')" show-password></el-input>
+          <el-input
+            v-else
+            v-disable-copy
+            v-model="formData.gitcodeToken"
+            placeholder="请输入Gitcode公共账号令牌"
+            @change="value => clearValidate(value, 'gitcodeLogin')"
+            show-password
+          ></el-input>
         </el-form-item>
       </template>
       <el-form-item>
-        <el-button v-uem-record="{ operationModule: '编辑项目' }" type="primary" @click="submit" :loading="submitLoading">确定</el-button>
+        <el-button
+          v-uem-record="{ operationModule: '编辑项目' }"
+          type="primary"
+          @click="submit"
+          :loading="submitLoading"
+          >确定</el-button
+        >
         <el-button @click="cancle">取消</el-button>
       </el-form-item>
     </el-form>
@@ -169,7 +225,7 @@ const formData = ref({
   gitcodeToken: '',
 });
 
-const formRules = ref( {
+const formRules = ref({
   projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
   productlineId: [{ required: true, message: '请选择产品线', trigger: 'change' }],
   productId: [{ required: true, message: '请选择产品', trigger: 'change' }],
@@ -184,10 +240,10 @@ const formRules = ref( {
   gitcodeToken: [{ required: true, message: '请输入GitCode公共账号令牌', trigger: 'blur' }],
 });
 
-const akInput = ref(false)
-const skInput = ref(false)
-const giteeInput = ref(false)
-const gitCodeInput = ref(false)
+const akInput = ref(false);
+const skInput = ref(false);
+const giteeInput = ref(false);
+const gitCodeInput = ref(false);
 
 const regionOptions = ref([]);
 
@@ -269,10 +325,10 @@ const resetFormData = () => {
 };
 
 const clearValidate = (value, type) => {
-  if(!value) {
-    formRef.value.clearValidate(type)
+  if (!value) {
+    formRef.value.clearValidate(type);
   }
-}
+};
 
 const addProjectSubmit = () => {
   submitLoading.value = true;
@@ -299,13 +355,13 @@ const addProjectSubmit = () => {
     };
   }
 
-  if(formData.value.isHaveCommonAccount === '1') {
+  if (formData.value.isHaveCommonAccount === '1') {
     data.projectCommonAccountInfoDTO = {
       giteeLogin: formData.value.giteeLogin,
       giteeToken: formData.value.giteeToken,
       gitcodeLogin: formData.value.gitcodeLogin,
       gitcodeToken: formData.value.gitcodeToken,
-    }
+    };
   }
 
   addProject({
@@ -347,13 +403,13 @@ const updateProjectSubmit = () => {
       region: formData.value.region,
     };
   }
-  if(formData.value.isHaveCommonAccount === '1') {
+  if (formData.value.isHaveCommonAccount === '1') {
     data.projectCommonAccountInfoDTO = {
       giteeLogin: formData.value.giteeLogin,
       giteeToken: formData.value.giteeToken,
       gitcodeLogin: formData.value.gitcodeLogin,
       gitcodeToken: formData.value.gitcodeToken,
-    }
+    };
   }
   updateProject({
     data,
