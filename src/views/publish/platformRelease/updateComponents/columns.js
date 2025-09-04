@@ -1,5 +1,6 @@
 import i18n from '@/i18n.js'
 const { t } = i18n.global
+import { getPlatformReleaseReviewExperts } from '@/api/api'
 const reviewColumns = [
   { label: 'platformRelease.ReviewContent', prop: 'content', minWidth: '300', showToolTip: true },
   { label: 'platformRelease.version', prop: 'versionTypeStr' },
@@ -637,6 +638,23 @@ const CAN_EXECUTE = 'can_execute'
 const EXECUTING = 'executing'
 const EXECUTE_FAILED = 'execute_failed'
 const EXECUTE_SUCCESS = 'execute_success'
+
+    // 平台发布--获取专家列表
+export async function getPlatformExpertList (projectId) {
+  const res = await getPlatformReleaseReviewExperts(
+    {
+      params: {
+        projectName: projectId
+      }
+    }
+  )
+  if (res.code === 200 && res.result.length) {
+    return res.result
+  } else {
+    return []
+  }
+}
+
 export {
   reviewColumns,
   releaseColumns,

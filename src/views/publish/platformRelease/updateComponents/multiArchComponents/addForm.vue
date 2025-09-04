@@ -89,6 +89,7 @@ import {
 } from '@/api/api';
 import OpeneulerVersion from '../releaseComponents/openeulerVersion.vue'
 import WangEditor from '@/components/WangEditor.vue';
+import { getPlatformExpertList } from '../columns.js';
 
 export default {
   name: 'multiArchitectureAddForm',
@@ -135,7 +136,7 @@ export default {
     if(this.manyFrameworkReviewId) {
       this.getDetailByReviewId()
     }
-    this.expertList = await this.getPlatformExpertList(this.projectId)
+    this.expertList = await getPlatformExpertList(this.projectId)
   },
   methods: {
     getDetailByReviewId() {
@@ -223,6 +224,7 @@ export default {
       }
     }
     .project-value{
+      height: 32px;
       width: 100%;
       background-color: #f7f8fc;
       border: 1px solid #e5e5e5;

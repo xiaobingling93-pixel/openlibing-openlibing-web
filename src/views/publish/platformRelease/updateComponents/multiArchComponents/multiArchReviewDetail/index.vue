@@ -73,6 +73,7 @@ import ProcessComponent from "./processComponent/index.vue";
 import {
   getMultiArchReviewByReviewId
 } from '@/api/api';
+import { getPlatformExpertList } from '../../columns.js';
 
 const formItemConfig = [
   { label: 'platformRelease.communityName', prop: 'projectId' },
@@ -116,7 +117,7 @@ export default {
     async openDrawer(item) {
       this.showDrawer = true;
       this.manyFrameworkReviewId = item.id;
-      this.expertList = await this.getPlatformExpertList(item.projectId)
+      this.expertList = await getPlatformExpertList(item.projectId)
       this.getDetailByReviewId();
     },
     closeDrawer() {

@@ -1,16 +1,18 @@
 <template>
-  <div class="officialRelease-container">
+  <div class="multiarch-container">
     <div class="release-main">
       <div class="release-top">
         <div class="search">
           <el-input
             v-model="keyword"
             :placeholder="$t('platformRelease.keyword')"
-            prefix-icon="el-icon-search"
             clearable
             @change="search"
             class="input"
           >
+            <template #prefix>
+              <el-icon><search /></el-icon>
+            </template>
           </el-input>
           <div class="select">
             <span class="txt">{{ $t('platformRelease.ReviewTasks') }}</span>
@@ -76,6 +78,7 @@
         <release-form
           :manyFrameworkReviewId="checkedItem.id"
           :isUpdate="isUpdate"
+          :projectId="projectId"
           @cancel="cancel"
         />
       </template>
@@ -109,6 +112,7 @@ import multiArchReviewDetail from './multiArchComponents/multiArchReviewDetail/i
 import {
   multiArchColumns
 } from './multiArchComponents/columns.js';
+import { Search } from '@element-plus/icons-vue';
 
 const taskList = [
   { label: 'platformRelease.myReview', value: 'myTask' },
@@ -283,7 +287,7 @@ export default {
 </script>
 <style lang="less" scoped>
 @import './common.less';
-.officialRelease-container{
+.multiarch-container{
   .release-main {
     width: 100%;
     .release-top {
@@ -319,6 +323,31 @@ export default {
     }
     .release-main {
       margin-top: 16px;
+    }
+  }
+}
+</style>
+<style lang="less">
+@import './common.less';
+.multiarch-container{
+  .el-input{
+    .el-input__inner {
+      height: @elFormItemHeight;
+      line-height: @elFormItemHeight;
+      border-radius: @elFormItemBorderRadius;
+      color: @elFormColor;
+    }
+    .el-input__prefix{
+      color:#191a35;
+    }
+    .el-input__icon {
+      height: @elFormItemHeight;
+      line-height: @elFormItemHeight;
+    }
+  }
+  .el-select {
+    .el-select__wrapper{
+      min-height: 34px;
     }
   }
 }

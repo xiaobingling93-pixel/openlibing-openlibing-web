@@ -810,9 +810,6 @@ export default {
 @import './common.less';
 .release-container {
   .el-input{
-    .el-input__wrapper{
-      padding: 0px 10px;
-    }
     .el-input__inner {
       height: @elFormItemHeight;
       line-height: @elFormItemHeight;

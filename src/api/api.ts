@@ -430,3 +430,9 @@ export const exportMultiArchCveBugfixList: RequestFunc = (a, s) => apiClient.pos
 export const getCveAndBugfixDatas: RequestFunc = (a, s) => apiClient.post(urls.GET_CVE_BUGFIX_DATAS, a, s);
 export const saveCveAndBugfixDatas: RequestFunc = (a, s) => apiClient.post(urls.SAVE_CVE_BUGFIX_DATAS, a, s);
 export const getCveAndBugfixOptions: RequestFunc = (a, s) => apiClient.post(urls.GET_CVE_BUGFIX_OPTIONS, a, s);
+export const getCveAndBugfixReleasesStatistics: RequestFunc = (a, s) => apiClient.post(urls.GET_CVE_BUGFIX_RELEASE_STATISTICS, a, s);
+export const exportCveAndBugfixReleasesStatistics: RequestFunc = (a, s) => apiClient.post(urls.EXPORT_CVE_BUGFIX_RELEASE_STATISTICS, a, s);
+export const getSigOverview: RequestFunc = (a, s) => apiClient.post(urls.GET_SIG_OVERVIEW, a, s);
+export const exportSigOverview: RequestFunc = (a, s) => apiClient.post(urls.EXPORT_SIG_OVERVIEW, a, s);
+export const getHighRiskOverview: RequestFunc = (a, s) => apiClient.post(urls.GET_HIGH_RISK_OVERVIEW, a, s);
+export const exportHighRiskOverview: RequestFunc = (a, s) => apiClient.post(urls.EXPORT_HIGH_RISK_OVERVIEW, a, s);

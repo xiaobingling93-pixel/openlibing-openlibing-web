@@ -27,10 +27,10 @@
         :projectId="projectId"
         :hasReleaseAuth="hasReleaseAuth"
       />
-      <!-- <PublishingView
+      <PublishingView
         v-if="checkedTab === 'publishingView'"
         :hasReleaseAuth="hasReleaseAuth"
-      /> -->
+      />
       <Review
         v-if="checkedTab === 'review'"
         :projectId="projectId"
@@ -44,7 +44,7 @@
 import Review from './updateComponents/review'
 import Release from './updateComponents/release'
 import MultiArchitecture from './updateComponents/multiArchitecture'
-// import PublishingView from './updateComponents/publishingView'
+import PublishingView from './updateComponents/publishingView'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getPlatformReleaseRoleInformation } from '@/api/api'
@@ -77,8 +77,7 @@ export default {
       projectId: '',
       isOpeneuler: false,
       isMindspore: false,
-      // hasReleaseAuth: false,
-      hasReleaseAuth: true,
+      hasReleaseAuth: false,
       app
     }
   },
@@ -86,7 +85,7 @@ export default {
     Review,
     Release,
     MultiArchitecture,
-    // PublishingView
+    PublishingView
   },
   computed: {
     ...mapState(useAppStore, ['projectInfo'])
