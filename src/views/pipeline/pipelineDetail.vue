@@ -33,23 +33,13 @@
           <div class="header-subTitle flex-center">
             <div class="subTitle-item">
               <span>仓库和分支：</span>
-              <el-link
-                class="subtitle-link"
-                :underline="false"
-                :href="currentPipelineGitUrl"
-                target="_blank"
-              >
+              <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
                 {{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}
-              </el-link>
+              </span>
               <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
-              <el-link
-                class="subtitle-link"
-                :underline="false"
-                :href="currentPipelineGitUrl"
-                target="_blank"
-              >
+              <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
                 {{ currentPipelineRunDetail?.build_params?.target_branch }}
-              </el-link>
+              </span>
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
@@ -114,7 +104,7 @@
           <el-button type="primary" @click="runPipeline">执行</el-button>
         </div>
       </el-header>
-      <el-main style="margin-top: -20px">
+      <el-main style="padding-top: 0px">
         <el-tabs v-model="activeName" type="card" class="pipeline-tab">
           <el-tab-pane name="detail" label="流水线详情"> </el-tab-pane>
           <el-tab-pane name="history" label="执行历史"></el-tab-pane>
@@ -198,6 +188,7 @@ import {
 import { ElMessage } from 'element-plus';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
 import useRouterActive from '@/hooks/routerActive.js';
+import { goToNotice, safeOpen } from '@/utils/until.js';
 
 const app = useAppStore();
 const active = useRouterActive();
@@ -573,6 +564,7 @@ const goReviewDetailPage = () => {
       }
 
       .subtitle-link {
+        cursor: pointer;
         font-size: unset;
         font-weight: unset;
         vertical-align: unset;

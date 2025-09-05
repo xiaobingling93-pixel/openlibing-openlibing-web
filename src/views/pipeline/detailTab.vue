@@ -47,14 +47,9 @@
                 </div>
                 <div class="source-branch">
                   <img src="@/assets/images/pipeline/Branches.svg" style="width: 16px" />
-                  <el-link
-                    class="branch-name"
-                    :underline="false"
-                    :href="item.params.git_url"
-                    target="_blank"
-                  >
+                  <span class="branch-name" @click="goToNotice(item.params.git_url)">
                     {{ item.params.build_params.target_branch }}
-                  </el-link>
+                  </span>
                 </div>
                 <div class="source-alias"></div>
               </div>
@@ -362,6 +357,7 @@ import { getPipelineRunDetail } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { ElMessage } from 'element-plus';
 import useRouterActive from '@/hooks/routerActive.js';
+import { goToNotice, safeOpen } from '@/utils/until.js';
 
 const app = useAppStore();
 const props = defineProps(['pipelineId', 'pipelineRunId']);
@@ -909,6 +905,7 @@ defineExpose({
                 }
 
                 .branch-name {
+                  cursor: pointer;
                   margin-left: 10px;
                   font-size: unset;
                   font-weight: unset;
