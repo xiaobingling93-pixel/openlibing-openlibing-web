@@ -78,7 +78,6 @@ export default {
       isOpeneuler: false,
       isMindspore: false,
       hasReleaseAuth: false,
-      app
     }
   },
   components: {
@@ -94,12 +93,13 @@ export default {
     projectInfo: {
       deep: true,
       immediate: true,
-      handler: function (newVal) {
-        if (newVal?.projectName) {
-          this.projectId = newVal?.projectName
-          this.formatCommunity()
-          this.getAuth()
+      handler: function (nv, ov) {
+        if (!nv?.projectName || ov?.projectName === nv.projectName) {
+          return;
         }
+        this.projectId = nv.projectName
+        this.formatCommunity()
+        this.getAuth()
       }
     }
   },

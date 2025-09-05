@@ -35,7 +35,7 @@ export default {
   methods: {
     tabChange(prop) {
       this.activeName = prop
-      this.$router.push(`/develop/platformRelease/${prop}`)
+      this.$router.push(`/apps/platformRelease/${prop}`)
     }
   }
 }
