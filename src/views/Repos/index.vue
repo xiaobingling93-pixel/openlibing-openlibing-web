@@ -917,6 +917,7 @@ const getRepoOptions = queryString => {
     data: {
       projectId: project.value?.projectId,
       repoName: queryString,
+      platform: topFormData.value.platform || '',
       pageSize: 200,
       pageNum: 1,
     },

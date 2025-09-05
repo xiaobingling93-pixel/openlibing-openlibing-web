@@ -157,7 +157,7 @@
         </el-form-item>
         <template v-if="formData.isDockGitee === '1'">
           <el-form-item label="Gitee类型" prop="giteeType">
-            <el-select v-model="formData.giteeType" placeholder="请选择Gitee类型">
+            <el-select v-model="formData.giteeType" placeholder="请选择Gitee类型" clearable>
               <el-option label="组织" value="0" />
               <el-option label="企业" value="1" />
             </el-select>
