@@ -65,6 +65,7 @@ import {
   statusColor,
   cveBugfixHeaderType
 } from './config.js';
+import titleIcon from '@/assets/images/release/titleIcon.png';
 
 let timestap;
 
@@ -109,7 +110,7 @@ export default {
   },
   data() {
     return {
-      iconImgSrc: require('@/assets/images/release/titleIcon.png'),
+      iconImgSrc: titleIcon,
       isHiddenPart: false,
       cveAndBugfixCols: cveAndBugfixColumns,
       cveAndBugfixData: [],

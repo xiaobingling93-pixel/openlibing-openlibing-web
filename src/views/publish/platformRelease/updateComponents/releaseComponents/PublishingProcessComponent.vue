@@ -392,6 +392,7 @@ import {
   releaseaJenkinsCollectBugfix,
 } from '@/api/api.ts';
 import { PLATFORM_PUBLISH } from '@/api/url.ts';
+import titleIcon from '@/assets/images/release/titleIcon.png';
 
 import {
   START_MODULE,
@@ -507,7 +508,7 @@ export default {
         operations: [],
       },
       ISSUE_URL_EXAMPLE,
-      iconImgSrc: require('@/assets/images/release/titleIcon.png'),
+      iconImgSrc: titleIcon,
       isTableHidden,
     }
   },
