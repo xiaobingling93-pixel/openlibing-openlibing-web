@@ -117,6 +117,7 @@ export const getCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.GET_C
 export const addCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_CUMMUNITY_USER, a, s);
 export const deleteCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_CUMMUNITY_USER, a, s);
 export const updateCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_CUMMUNITY_USER, a, s);
+export const syncProjectUserAxios: RequestFunc = (a, s) => apiClient.get(urls.SYNC_PROJECT_USER, a, s);
 export const getCommunityRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_CUMMUNITY_USER_ROLE_LIST, a, s);
 export const getCommunityRoleListAll: RequestFunc = (a, s) => apiClient.get(urls.GET_CUMMUNITY_USER_ROLE_LIST_ALL, a, s);
 

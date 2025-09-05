@@ -4,7 +4,7 @@
       :rules="formRules"
       ref="formRef"
       :model="formData"
-      label-width="160"
+      label-width="180"
       :before-close="resetFormData"
       class="project-form"
     >
@@ -54,7 +54,7 @@
       <el-form-item>
         <template #label>
           <div class="m-flex-center">
-            是否对接华为云项目
+            对接华为云项目
             <el-tooltip
               class="box-item"
               effect="dark"
@@ -110,69 +110,151 @@
           </el-select>
         </el-form-item>
       </div>
-      <el-form-item label="是否对接代码托管平台">
+      <el-form-item>
+        <template #label>
+          <div class="m-flex-center">
+            对接代码托管平台
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="配置Gitcode/Gitee平台相关信息，用于同步成员、设置仓库配置、执行仓库检查等"
+              placement="top"
+            >
+              <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
+            </el-tooltip>
+          </div>
+        </template>
         <el-radio-group v-model="formData.isHaveCommonAccount">
           <el-radio value="1" size="large">是</el-radio>
           <el-radio value="0" size="large">否</el-radio>
         </el-radio-group>
       </el-form-item>
       <template v-if="formData.isHaveCommonAccount === '1'">
-        <el-form-item
-          label="Gitee公共账号Login"
-          prop="giteeLogin"
-          :required="!!formData.giteeToken && type !== 'edit'"
-        >
-          <el-input
-            v-model="formData.giteeLogin"
-            placeholder="请输入Gitee公共账号Login"
-            @change="value => clearValidate(value, 'giteeToken')"
-          ></el-input>
-        </el-form-item>
-        <el-form-item
-          label="Gitee公共账号令牌"
-          prop="giteeToken"
-          :required="!!formData.giteeLogin && type !== 'edit'"
-        >
-          <template v-if="type === 'edit' && !giteeInput">
-            <el-button @click="giteeInput = true">修改Gitee公共账号令牌</el-button>
+        <el-form-item>
+          <template #label>
+            <div class="m-flex-center">
+              同步项目成员
+              <el-tooltip
+                class="box-item"
+                effect="dark"
+                content="数据来源为Gitcode组织成员或Gitee企业/组织成员"
+                placement="top"
+              >
+                <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
+              </el-tooltip>
+            </div>
           </template>
-          <el-input
-            v-else
-            v-disable-copy
-            v-model="formData.giteeToken"
-            placeholder="请输入Gitee公共账号令牌"
-            @change="value => clearValidate(value, 'giteeLogin')"
-            show-password
-          ></el-input>
+          <el-radio-group v-model="formData.syncProjectUser">
+            <el-radio value="1" size="large">是</el-radio>
+            <el-radio value="0" size="large">否</el-radio>
+          </el-radio-group>
         </el-form-item>
-        <el-form-item
-          label="Gitcode公共账号Login"
-          prop="gitcodeLogin"
-          :required="!!formData.gitcodeLogin && type !== 'edit'"
-        >
-          <el-input
-            v-model="formData.gitcodeLogin"
-            placeholder="请输入Gitcode公共账号Login"
-            @change="value => clearValidate(value, 'gitcodeToken')"
-          ></el-input>
+        <el-form-item label="对接Gitee" prop="isDockGitee">
+          <el-radio-group v-model="formData.isDockGitee" @change="handleChangeDockGitee">
+            <el-radio value="1" size="large">是</el-radio>
+            <el-radio value="0" size="large">否</el-radio>
+          </el-radio-group>
         </el-form-item>
-        <el-form-item
-          label="Gitcode公共账号令牌"
-          prop="gitcodeToken"
-          :required="!!formData.gitcodeToken && type !== 'edit'"
-        >
-          <template v-if="type === 'edit' && !gitCodeInput">
-            <el-button @click="gitCodeInput = true">修改GitCode公共账号令牌</el-button>
-          </template>
-          <el-input
-            v-else
-            v-disable-copy
-            v-model="formData.gitcodeToken"
-            placeholder="请输入Gitcode公共账号令牌"
-            @change="value => clearValidate(value, 'gitcodeLogin')"
-            show-password
-          ></el-input>
+        <template v-if="formData.isDockGitee === '1'">
+          <el-form-item label="Gitee类型" prop="giteeType">
+            <el-select v-model="formData.giteeType" placeholder="请选择Gitee类型">
+              <el-option label="组织" value="0" />
+              <el-option label="企业" value="1" />
+            </el-select>
+          </el-form-item>
+          <el-form-item
+            v-if="formData.giteeType === '0'"
+            label="Gitee组织名称"
+            required
+            prop="giteeOrganizationName"
+          >
+            <el-input
+              v-model="formData.giteeOrganizationName"
+              placeholder="请输入Gitee组织名称"
+            ></el-input>
+          </el-form-item>
+          <el-form-item
+            v-else-if="formData.giteeType === '1'"
+            label="Gitee企业名称"
+            required
+            prop="giteeEnterpriseName"
+          >
+            <el-input
+              v-model="formData.giteeEnterpriseName"
+              placeholder="请输入Gitee企业名称"
+            ></el-input>
+          </el-form-item>
+          <el-form-item
+            label="Gitee公共账号用户名"
+            prop="giteeLogin"
+            :required="!!formData.giteeToken && type !== 'edit'"
+          >
+            <el-input
+              v-model="formData.giteeLogin"
+              placeholder="请输入Gitee公共账号用户名"
+              @change="value => clearValidate(value, 'giteeToken')"
+            ></el-input>
+          </el-form-item>
+          <el-form-item
+            label="Gitee公共账号令牌"
+            prop="giteeToken"
+            :required="!!formData.giteeLogin && type !== 'edit'"
+          >
+            <template v-if="type === 'edit' && !giteeInput">
+              <el-button @click="giteeInput = true">修改Gitee公共账号令牌</el-button>
+            </template>
+            <el-input
+              v-else
+              v-disable-copy
+              v-model="formData.giteeToken"
+              placeholder="请输入Gitee公共账号令牌"
+              @change="value => clearValidate(value, 'giteeLogin')"
+              show-password
+            ></el-input>
+          </el-form-item>
+        </template>
+        <el-form-item label="对接Gitcode" prop="isDockGitcode">
+          <el-radio-group v-model="formData.isDockGitcode" @change="handleChangeDockGitcode">
+            <el-radio value="1" size="large">是</el-radio>
+            <el-radio value="0" size="large">否</el-radio>
+          </el-radio-group>
         </el-form-item>
+        <template v-if="formData.isDockGitcode === '1'">
+          <el-form-item label="Gitcode组织名称" prop="gitcodeOrganizationName">
+            <el-input
+              v-model="formData.gitcodeOrganizationName"
+              placeholder="请输入Gitcode组织名称"
+            ></el-input>
+          </el-form-item>
+          <el-form-item
+            label="Gitcode公共账号用户名"
+            prop="gitcodeLogin"
+            :required="!!formData.gitcodeLogin && type !== 'edit'"
+          >
+            <el-input
+              v-model="formData.gitcodeLogin"
+              placeholder="请输入Gitcode公共账号用户名"
+              @change="value => clearValidate(value, 'gitcodeToken')"
+            ></el-input>
+          </el-form-item>
+          <el-form-item
+            label="Gitcode公共账号令牌"
+            prop="gitcodeToken"
+            :required="!!formData.gitcodeToken && type !== 'edit'"
+          >
+            <template v-if="type === 'edit' && !gitCodeInput">
+              <el-button @click="gitCodeInput = true">修改GitCode公共账号令牌</el-button>
+            </template>
+            <el-input
+              v-else
+              v-disable-copy
+              v-model="formData.gitcodeToken"
+              placeholder="请输入Gitcode公共账号令牌"
+              @change="value => clearValidate(value, 'gitcodeLogin')"
+              show-password
+            ></el-input>
+          </el-form-item>
+        </template>
       </template>
       <el-form-item>
         <el-button
@@ -218,9 +300,16 @@ const formData = ref({
   accountName: '',
   userName: '',
   region: '',
-  isHaveCommonAccount: '0',
+  isHaveCommonAccount: '0', // 是否对接代码托管平台
+  syncProjectUser: '0', // 是否同步项目成员
+  isDockGitee: '0', // 是否对接Gitee
+  giteeType: '', // Gitee类型
+  giteeOrganizationName: '', // Gitee组织名称
+  giteeEnterpriseName: '', // Gitee企业名称
   giteeLogin: '',
   giteeToken: '',
+  isDockGitcode: '0', // 是否对接Gitcode
+  gitcodeOrganizationName: '', // Gitcode组织名称
   gitcodeLogin: '',
   gitcodeToken: '',
 });
@@ -238,7 +327,24 @@ const formRules = ref({
   giteeToken: [{ required: true, message: '请输入Gitee公共账号令牌', trigger: 'blur' }],
   gitcodeLogin: [{ required: true, message: '请输入GitCode公共账号Login', trigger: 'blur' }],
   gitcodeToken: [{ required: true, message: '请输入GitCode公共账号令牌', trigger: 'blur' }],
+  giteeEnterpriseName: [{ required: true, message: '请输入Gitee企业名称', trigger: 'blur' }],
+  giteeOrganizationName: [{ required: true, message: '请输入Gitee组织名称', trigger: 'blur' }],
+  gitcodeOrganizationName: [{ required: true, message: '请输入Gitcode组织名称', trigger: 'blur' }],
 });
+
+const handleChangeDockGitee = val => {
+  formData.value.giteeType = '';
+  formData.value.giteeOrganizationName = '';
+  formData.value.giteeEnterpriseName = '';
+  formData.value.giteeLogin = '';
+  formData.value.giteeToken = '';
+};
+
+const handleChangeDockGitcode = val => {
+  formData.value.gitcodeOrganizationName = '';
+  formData.value.gitcodeLogin = '';
+  formData.value.gitcodeToken = '';
+};
 
 const akInput = ref(false);
 const skInput = ref(false);
@@ -330,6 +436,7 @@ const clearValidate = (value, type) => {
   }
 };
 
+// 新建项目
 const addProjectSubmit = () => {
   submitLoading.value = true;
   let data = {
@@ -339,6 +446,11 @@ const addProjectSubmit = () => {
     isRelease: formData.value.isRelease,
     isHwProject: formData.value.isHwProject,
     isHaveCommonAccount: formData.value.isHaveCommonAccount,
+    syncProjectUser: formData.value.syncProjectUser,
+    giteeType: formData.value.giteeType,
+    giteeOrganizationName: formData.value.giteeOrganizationName,
+    giteeEnterpriseName: formData.value.giteeEnterpriseName,
+    gitcodeOrganizationName: formData.value.gitcodeOrganizationName,
   };
   if (formData.value.projectId) {
     data.parentId = formData.value.projectId[formData.value.projectId.length - 1];
@@ -382,6 +494,7 @@ const addProjectSubmit = () => {
     });
 };
 
+// 更新项目
 const updateProjectSubmit = () => {
   submitLoading.value = true;
 
@@ -391,6 +504,11 @@ const updateProjectSubmit = () => {
     isRelease: formData.value.isRelease,
     isHwProject: formData.value.isHwProject,
     isHaveCommonAccount: formData.value.isHaveCommonAccount,
+    syncProjectUser: formData.value.syncProjectUser,
+    giteeType: formData.value.giteeType,
+    giteeOrganizationName: formData.value.giteeOrganizationName,
+    giteeEnterpriseName: formData.value.giteeEnterpriseName,
+    gitcodeOrganizationName: formData.value.gitcodeOrganizationName,
   };
 
   if (formData.value.isHwProject === '1') {
@@ -460,6 +578,10 @@ onMounted(() => {
       ...editFormData.value?.hwProjectEntity,
       ...editFormData.value?.projectCommonAccountInfoEntity,
     };
+    formData.value.isDockGitee =
+      !!formData.value.giteeType || !!formData.value.giteeLogin ? '1' : '0';
+    formData.value.isDockGitcode =
+      !!formData.value.gitcodeOrganizationName || !!formData.value.gitcodeLogin ? '1' : '0';
   }
 });
 </script>
