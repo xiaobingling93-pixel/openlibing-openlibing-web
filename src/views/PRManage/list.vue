@@ -232,14 +232,9 @@
         </el-table-column>
       </el-table>
       <el-pagination background style="margin-top: 20px; float: right;" :current-page="pageInfo.page"
-                     :page-size="pageInfo.per_page" :page-sizes="[10, 20]"
-                     layout="sizes, prev, next, slot" :total="total" @size-change="handleSizeChange"
+                     :page-size="pageInfo.per_page" :page-sizes="[10, 20, 30, 50]"
+                     layout="total, sizes, prev, pager, next, jumper" :total="pageInfo.total" @size-change="handleSizeChange"
                      @current-change="handleCurrentChange">
-        <template #default>
-          <a @click="handleSizeChange(pageInfo.per_page)" class="ml-10">首页</a>
-          <span style="margin-left: 10px; margin-right: 20px">页码</span>
-          <el-input disabled v-model="pageInfo.page" style="width: 50px"></el-input>
-        </template>
       </el-pagination>
     </div>
     <access-label-drawer v-if="showAccessLabel" :show-access-label="showAccessLabel" :repo-info="accessLabelRepo"
@@ -307,13 +302,6 @@ const stateList = [
 const projectId = computed(() => {
   return app.projectInfo?.projectId;
 });
-const total = computed(() => {
-  let total = Number(pageInfo.page) * Number(pageInfo.per_page) + 1
-  if(tableData.value.length < pageInfo.per_page) {
-    total = Number(pageInfo.page - 1) * Number(pageInfo.per_page) + tableData.value.length
-  }
-  return total
-})
 
 const formData = reactive({
   owner: '',
@@ -326,7 +314,8 @@ const formData = reactive({
 const tableData = ref([])
 const pageInfo = reactive({
   page: 1,
-  per_page: 10
+  per_page: 10,
+  total: 0
 })
 const ownerList = ref([])
 const repoList = ref([])
@@ -360,6 +349,8 @@ async function searchById() {
     return
   }
   const api = platform.value === 'gitee' ? queryPrDetail : queryGitCodePrDetail
+  tableData.value = []
+  pageInfo.total = 0
   await api(
     {
       data: {
@@ -376,7 +367,8 @@ async function searchById() {
   ).then(res => {
     const { code, data, msg } = res
     if (code === 200) {
-      tableData.value = data ? [{...data}] : []
+      tableData.value = data?.list || []
+      pageInfo.total = data?.total || 0
     }
   })
 }
@@ -390,6 +382,8 @@ function searchPr() {
     ...pageInfo,
   };
   prId.value = ''
+  tableData.value = []
+  pageInfo.total = 0
   const api = platform.value === 'gitee' ? queryGiteePr : queryGitCodePr
   api(
     {
@@ -403,7 +397,8 @@ function searchPr() {
     }).then(res => {
     const { code, data, msg } = res;
     if(code === 200) {
-      tableData.value = data
+      tableData.value = data?.list || []
+      pageInfo.total = data?.total || 0
     }
   });
 }

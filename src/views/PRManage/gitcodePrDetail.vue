@@ -1003,7 +1003,7 @@ async function getLabels() {
 }
 
 function getCheckedLabel(item) {
-  return prTagList.value.find(label => label.id === item)
+  return prTagList.value.find(label => label.id === item) ||  detail.value.labels.find(label => label.id === item)
 }
 
 function updateLabels() {
