@@ -78,7 +78,7 @@
       </div>
     </div>
     <div class="result-table">
-      <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 200px)"
+      <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 250px)"
                 header-cell-class-name="center-cell" fit stripe>
         <template #empty>
           <Empty />
@@ -232,7 +232,7 @@
         </el-table-column>
       </el-table>
       <el-pagination background style="margin-top: 20px; float: right;" :current-page="pageInfo.page"
-                     :page-size="pageInfo.per_page" :page-sizes="[10, 20, 30, 50]"
+                     :page-size="pageInfo.per_page" :page-sizes="[10, 20]"
                      layout="total, sizes, prev, pager, next, jumper" :total="pageInfo.total" @size-change="handleSizeChange"
                      @current-change="handleCurrentChange">
       </el-pagination>
