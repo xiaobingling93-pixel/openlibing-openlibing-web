@@ -350,7 +350,6 @@ async function searchById() {
   }
   const api = platform.value === 'gitee' ? queryPrDetail : queryGitCodePrDetail
   tableData.value = []
-  pageInfo.total = 0
   await api(
     {
       data: {
@@ -370,6 +369,8 @@ async function searchById() {
       tableData.value = data?.list || []
       pageInfo.total = 1 || 0
     }
+  }).catch(() =>{
+    pageInfo.total = 0
   })
 }
 
@@ -383,7 +384,6 @@ function searchPr() {
   };
   prId.value = ''
   tableData.value = []
-  pageInfo.total = 0
   const api = platform.value === 'gitee' ? queryGiteePr : queryGitCodePr
   api(
     {
@@ -398,8 +398,10 @@ function searchPr() {
     const { code, data, msg } = res;
     if(code === 200) {
       tableData.value = data?.list || []
-      pageInfo.total = data?.totalPage || 0
+      pageInfo.total = data?.totalCount || 0
     }
+  }).catch(() => {
+    pageInfo.total = 0
   });
 }
 
