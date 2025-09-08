@@ -368,7 +368,7 @@ async function searchById() {
     const { code, data, msg } = res
     if (code === 200) {
       tableData.value = data?.list || []
-      pageInfo.total = data?.total || 0
+      pageInfo.total = 1 || 0
     }
   })
 }
@@ -398,7 +398,7 @@ function searchPr() {
     const { code, data, msg } = res;
     if(code === 200) {
       tableData.value = data?.list || []
-      pageInfo.total = data?.total || 0
+      pageInfo.total = data?.totalPage || 0
     }
   });
 }
