@@ -33,9 +33,16 @@
           <div class="header-subTitle flex-center">
             <div class="subTitle-item">
               <span>仓库和分支：</span>
-              <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
-                {{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}
-              </span>
+              <el-tooltip
+                :content="currentPipelineGitUrl"
+                placement="top"
+                effect="dark"
+                show-after="500"
+              >
+                <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
+                  {{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}
+                </span>
+              </el-tooltip>
               <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
               <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
                 {{ currentPipelineRunDetail?.build_params?.target_branch }}

@@ -37,12 +37,12 @@
                     <div class="icon-codehub-tag60" />
                   </div>
                   <el-tooltip
-                    :content="extractRepoName(item.params.git_url)"
+                    :content="item.params.git_url"
                     placement="top"
-                    effect="light"
+                    effect="dark"
                     show-after="500"
                   >
-                    <span class="title-name">{{ extractRepoName(item.params.git_url) }}</span>
+                    <span @click="goToNotice(item.params.git_url)" class="title-name">{{ extractRepoName(item.params.git_url) }}</span>
                   </el-tooltip>
                 </div>
                 <div class="source-branch">
@@ -885,6 +885,10 @@ defineExpose({
                   overflow: hidden;
                   text-overflow: ellipsis;
                   margin-left: 5px;
+                  cursor: pointer;
+                  &:hover {
+                    color: #5e7ce0;
+                  }
                 }
               }
 
