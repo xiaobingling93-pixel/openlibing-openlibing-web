@@ -46,7 +46,7 @@
             <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover" :disabled="formData.state === 'open'">
               <el-input v-model="formData.search" :disabled="formData.state !== 'open'"
                         placeholder="搜索 pull request" style="width: 250px" clearable
-                        @change="handleSizeChange(10)" @clear="handleSizeChange(10)">
+                        @change="handleSizeChange(10)">
                 <template #suffix>
                   <el-icon class="cu-pointer" @click="handleSizeChange(10)"><Search /></el-icon>
                 </template>
@@ -113,7 +113,10 @@
         <el-table-column label="创建时间" prop="created_at" width="180px"></el-table-column>
         <el-table-column label="门禁检查项" width="150px" align="center">
           <template #default="scope">
-            <el-tooltip placement="right" effect="light" trigger="hover"
+            <template v-if="scope.row.loadingCheck">
+              <el-icon style="color: #409eff"><Loading /></el-icon>
+            </template>
+            <el-tooltip v-else placement="right" effect="light" trigger="hover"
                         popper-class="cooperate-table" :show-after="200"
                         :disabled="getBuildStatus(scope.row).status === 'none'">
               <template #content>
@@ -265,7 +268,7 @@ import {
   queryPrDetail,
   queryRepo,
   getGiteeBranchAxios,
-  getGitCodeBranchAxios, getPrRepoMembers, getGitcodeRepoMembers
+  getGitCodeBranchAxios, getPrRepoMembers, getGitcodeRepoMembers, getPrBuildCheck, getGitCodePrBuildCheck
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import useRouterActive from '@/hooks/routerActive.js';
@@ -366,8 +369,12 @@ async function searchById() {
   ).then(res => {
     const { code, data, msg } = res
     if (code === 200) {
-      tableData.value = data?.list || []
+      tableData.value = data?.list?.map(item => {
+        item.loadingCheck = true
+        return item
+      }) || []
       pageInfo.total = 1 || 0
+      getAllPrBuildCheck()
     }
   }).catch(() =>{
     pageInfo.total = 0
@@ -397,12 +404,53 @@ function searchPr() {
     }).then(res => {
     const { code, data, msg } = res;
     if(code === 200) {
-      tableData.value = data?.list || []
+      tableData.value = data?.list?.map(item => {
+        item.loadingCheck = true
+        return item
+      }) || []
       pageInfo.total = data?.totalCount || 0
+      getAllPrBuildCheck()
     }
   }).catch(() => {
     pageInfo.total = 0
   });
+}
+
+function getAllPrBuildCheck() {
+  const api = platform.value === 'gitee' ? getPrBuildCheck : getGitCodePrBuildCheck
+  for(let item of tableData.value) {
+    if (!checkBuildLabel(item)) {
+      item.loadingCheck = false
+      continue
+    }
+    api(
+        {
+          params: {
+            owner: formData.owner,
+            repo: formData.repo,
+            number: item.number,
+          }
+        },
+        {
+          restfulParams: {
+            projectId: app.projectInfo?.projectId,
+          },
+          enabledAuth: active.value,
+          disabledLoading: true,
+          enabledErrorMsg: false
+        }
+    ).then(res => {
+      if (res.code === 200) {
+        item.loadingCheck = false
+        item.buildChecks = res?.data || []
+      }
+    })
+  }
+}
+
+function checkBuildLabel(item) {
+  const buildCheckLabels = ['ci-pipeline-passed', 'ci-pipeline-failed']
+  return item.labels.some(label => buildCheckLabels.includes(label.name.toLowerCase()))
 }
 
 function handleSizeChange(val) {
@@ -553,6 +601,7 @@ async function queryBaseList() {
     },
     {
       enabledAuth: active.value,
+      disabledLoading: true,
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
@@ -580,6 +629,7 @@ async function queryAuthorList() {
     },
     {
       enabledAuth: active.value,
+      disabledLoading: true,
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },

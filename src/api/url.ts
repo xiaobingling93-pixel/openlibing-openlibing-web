@@ -250,6 +250,8 @@ export const GET_PR_REPO_MEMBERS = CICD + '/project/{projectId}/pr/collaborators
 export const GET_GITCODE_PR_REPO_MEMBERS = CICD + '/project/{projectId}/pr/gitcode/collaborators';
 export const GET_GITEE_PR_COMMIT = CICD + '/project/{projectId}/pr/pulls/{number}/commits';
 export const GET_GITCODE_PR_COMMIT = CICD + '/project/{projectId}/pr/gitcode/pulls/{number}/commits';
+export const GET_GITCODE_PR_BUILD_CHECK = CICD + '/project/{projectId}/pr/gitcode/build-check';
+export const GET_PR_BUILD_CHECK = CICD + '/project/{projectId}/pr/build-check';
 
 export const PRIVACY_COOKIE_CONSENT = FRAME_WORK + '/privacy/cookie/consent';
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
