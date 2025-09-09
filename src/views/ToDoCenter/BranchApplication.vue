@@ -78,6 +78,9 @@
               {{ reviewResultMap[row.reviewResult]?.label }}
             </el-tag>
           </div>
+          <div v-else-if="columnItem.prop === 'applyType'">
+            <div>{{ typeMap[row.applyType] }}</div>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -132,6 +135,11 @@ const applyTableColumn = ref([
     prop: 'branch',
   },
   {
+    label: '类型',
+    prop: 'applyType',
+    width: '80px',
+  },
+  {
     label: '申请日期',
     prop: 'applyDate',
     width: '80px',
@@ -180,6 +188,13 @@ const reviewResultMap = ref({
     label: '失败',
     type: 'warning',
   },
+});
+
+const typeMap = ref({
+  0: '新建分支',
+  1: '删除分支',
+  2: '新建Tag',
+  3: '删除Tag',
 });
 
 const formInline = ref({

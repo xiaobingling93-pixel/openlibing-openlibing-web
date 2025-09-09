@@ -60,6 +60,7 @@ export const queryRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.QUERY_
 export const addRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO_BRANCH, a, s);
 export const invalidRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.INVALID_REPO_BRANCH, a, s);
 export const deleteRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.DELETE_REPO_BRANCH, a, s);
+export const deletePlatfromRepoBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PLATFORM_REPO_BRANCH, a, s);
 export const getProjectSelectMemory: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_SELECT_MEMORY, a, s);
 export const getProjectSelect: RequestFunc = (a, s) => apiClient.post(urls.GET_PROJECT_SELECT, a, s);
 export const addProjectSelectMemory: RequestFunc = (a, s) => apiClient.post(urls.ADD_PROJECT_SELECT_MEMORY, a, s);
