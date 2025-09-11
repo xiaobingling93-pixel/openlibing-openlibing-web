@@ -72,6 +72,7 @@ export const QUERY_REPO_BRANCH = FRAME_WORK + '/project-repo/query-repo-branch';
 export const ADD_REPO_BRANCH = FRAME_WORK + '/project-repo/add-repo-branch';
 export const INVALID_REPO_BRANCH = FRAME_WORK + '/project-repo/invalid-repo-branch';
 export const DELETE_REPO_BRANCH = FRAME_WORK + '/project-repo/delete-repo-branch';
+export const DELETE_PLATFORM_REPO_BRANCH = FRAME_WORK + '/project-repo/delete-branch';
 export const GET_PROJECT_SELECT_MEMORY = FRAME_WORK + '/select/get-project-select-memory';
 export const GET_PROJECT_SELECT = FRAME_WORK + '/select/get-project-select';
 export const ADD_PROJECT_SELECT_MEMORY = FRAME_WORK + '/select/add-project-select-memory';

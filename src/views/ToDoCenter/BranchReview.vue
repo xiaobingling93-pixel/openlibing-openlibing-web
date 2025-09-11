@@ -56,6 +56,9 @@
               </el-button>
             </el-tooltip>
           </div>
+          <div v-else-if="columnItem.prop === 'applyType'">
+            <div>{{ typeMap[row.applyType] }}</div>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -139,6 +142,11 @@ const reviewTableColumn = ref([
     prop: 'branch',
   },
   {
+    label: '类型',
+    prop: 'applyType',
+    width: '80px',
+  },
+  {
     label: '申请人',
     prop: 'applyUserName',
   },
@@ -152,6 +160,14 @@ const reviewTableColumn = ref([
     width: '40px',
   },
 ]);
+
+const typeMap = ref({
+  0: '新建分支',
+  1: '删除分支',
+  2: '新建Tag',
+  3: '删除Tag',
+});
+
 const formInline = ref({
   userEmail: '',
   accountPlatform: 'email',
