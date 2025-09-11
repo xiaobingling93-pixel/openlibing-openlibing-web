@@ -94,11 +94,10 @@ const statusColors = {
   评审中: 'lightBlue',
   完成: 'lightGreen'
 }
-import { mapGetters } from 'vuex';
 import {
   getLtsReviewList,
   deleteLtsReview
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 import officialReleaseForm from './releaseForm.vue';
 import platformTable from '../updateComponents/platformTable';
 import deleteConfirmBox from '../updateComponents/deleteConfirmBox';
@@ -165,9 +164,7 @@ export default {
     officialReleaseForm,
     deleteConfirmBox
   },
-  computed: {
-    ...mapGetters(['getUser', 'getCommunity'])
-  },
+  computed: {},
   mounted () {
     this.getReleaseData()
   },

@@ -19,11 +19,11 @@
         :projectId="projectId"
         :hasReleaseAuth="hasReleaseAuth"
       />
-      <!-- <ltsSettings
+      <ltsSettings
         v-if="checkedTab === 'review'"
         :projectId="projectId"
         :hasReleaseAuth="hasReleaseAuth"
-      /> -->
+      />
     </div>
   </div>
 </template>
@@ -31,9 +31,9 @@
 <script>
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
-import { getPlatformReleaseRoleInformation } from '@/api/api'
+import { getPlatformReleaseRoleInformation } from '@/api/apiPlatformRelease'
 import ltsRelease from './ltsComponents/ltsRelease.vue'
-// import ltsSettings from './ltsComponents/ltsSettings.vue'
+import ltsSettings from './ltsComponents/ltsSettings.vue'
 export default {
   data () {
     return {
@@ -55,7 +55,7 @@ export default {
   },
   components: {
     ltsRelease,
-    // ltsSettings
+    ltsSettings
   },
   computed: {
     ...mapState(useAppStore, ['projectInfo'])
