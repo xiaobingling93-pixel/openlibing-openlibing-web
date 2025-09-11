@@ -183,13 +183,13 @@
             </template>
             <template #main>
               <el-table :data="collaborationData" header-cell-class-name="center-cell" fit stripe>
-                <el-table-column label="操作" prop="type" align="center" width="200px">
+                <el-table-column label="操作" prop="type" align="center" min-width="100px">
                   <template #default="scope">
                     <el-button type="primary" @click="updateCrossRegionInfo(scope.row.type)"
                                v-uem-record="{ operationModule: '同步黄区MR' }">{{ scope.row.btnName }}</el-button>
                   </template>
                 </el-table-column>
-                <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
+                <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip min-width="200px">
                   <template #default="scope">
                     <div v-if="scope.row.status === 'start'">
                       <span>消息已同步发送黄区，任务待创建</span>
@@ -201,18 +201,20 @@
                       <span>{{ `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}` }}</span>
                     </div>
                     <div v-if="scope.row.status === 'running'">
-                      <span>任务创建中</span>
+                      <span v-if="scope.row?.pr?.yellowUrl">openLiBing协同任务执行成功，请点击黄区链接查看详情</span>
+                      <span v-else>协同任务创建中，请等待……</span>
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="黄区链接" align="center" show-overflow-tooltip>
+                <el-table-column label="黄区链接" align="center" show-overflow-tooltip min-width="120px">
                   <template #default="scope">
                     <el-button v-if="scope.row?.pr?.yellowUrl" type="primary" link
                                @click="goToNotice(scope.row?.pr?.yellowUrl)">{{ scope.row.pr.yellowUrl }}</el-button>
                   </template>
                 </el-table-column>
-                <el-table-column label="最近一次同步时间" align="center" prop="startTime" />
-                <el-table-column label="结果" align="center" width="200px">
+                <el-table-column label="开始时间" align="center" prop="startTime" min-width="100px" />
+                <el-table-column label="结束时间" align="center" prop="endTime" min-width="100px" />
+                <el-table-column label="结果" align="center" min-width="80px">
                   <template #default="scope">
                     <span class="cross-state" :class="scope.row.status">{{ collaborationStatus[scope.row.status] }}</span>
                   </template>
@@ -335,7 +337,7 @@
 </template>
 
 <script setup>
-import { computed, onActivated, reactive, ref, watch } from 'vue';
+import { computed, onActivated, reactive, ref, watch, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
@@ -834,6 +836,44 @@ async function queryCrossRegionInfo() {
   })
 }
 
+let intervalId = null; // 保存轮询的 ID
+
+// 开始轮询
+const startPolling = () => {
+  if (intervalId) return; // 防止重复启动轮询
+  intervalId = setInterval(queryCrossRegionInfo, 30000);
+};
+
+// 停止轮询
+const stopPolling = () => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+};
+
+watch(collaborationData, () => {
+  let flag = false;
+  collaborationData.value.forEach(item => {
+    if (item.status === 'running' || item.status === 'start') {
+      flag = true;
+    }
+  });
+
+  flag ? startPolling() : stopPolling();
+},{
+  deep: true
+});
+
+// 在组件销毁时清理轮询
+onUnmounted(() => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+});
+
+// 同步黄区MR
 async function updateCrossRegionInfo(type) {
   await updateCrossRegion(
     {
