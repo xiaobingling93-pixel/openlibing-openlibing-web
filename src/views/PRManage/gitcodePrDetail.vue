@@ -354,9 +354,9 @@ import { useAppStore } from '@/stores/app';
 import {
   addGitCodePullComment,
   deleteGitCodePullComment,
-  editGitCodePullComment, getGitcodePrCommit,
+  editGitCodePullComment, getGitCodePrBuildCheck, getGitcodePrCommit,
   getGitCodePullComments,
-  getGitCodeRepoAllLabel,
+  getGitCodeRepoAllLabel, getPrBuildCheck,
   mergeGitCodePr,
   queryCrossInfo,
   queryGitCodePrDetail,
@@ -517,7 +517,8 @@ async function queryAllData() {
   if (!detail.value.number) {
     return
   }
-  await getLabels()
+  getBuildCheck()
+  getLabels()
   queryCrossRegionInfo();
   queryAllComments('refresh')
   queryAllCommits()
@@ -754,6 +755,37 @@ async function getDetail() {
       checkedTags.value = data?.labels?.map(item => item.id) || []
     }
   })
+}
+
+function getBuildCheck() {
+  if (!checkBuildLabel) {
+    return
+  }
+  getGitCodePrBuildCheck(
+      {
+        params: {
+          owner: repoInfo.value.owner,
+          repo: repoInfo.value.repo,
+          number: repoInfo.value.number,
+        }
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+        },
+        enabledAuth: active.value,
+        disabledLoading: true,
+      }
+  ).then(res => {
+    if (res.code === 200) {
+      detail.value.buildChecks = res?.data || []
+    }
+  })
+}
+
+function checkBuildLabel() {
+  const buildCheckLabels = ['ci-pipeline-passed', 'ci-pipeline-failed']
+  return detail.value.labels.some(label => buildCheckLabels.includes(label.name.toLowerCase()))
 }
 
 async function queryCrossRegionInfo() {
@@ -1003,7 +1035,7 @@ async function getLabels() {
 }
 
 function getCheckedLabel(item) {
-  return prTagList.value.find(label => label.id === item)
+  return prTagList.value.find(label => label.id === item) ||  detail.value.labels.find(label => label.id === item)
 }
 
 function updateLabels() {
