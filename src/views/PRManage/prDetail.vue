@@ -202,7 +202,7 @@
                     </div>
                     <div v-if="scope.row.status === 'running'">
                       <span v-if="scope.row?.pr?.yellowUrl">openLiBing协同任务执行成功，请点击黄区链接查看详情</span>
-                      <span v-else>libing-pipeline创建中，请等待……</span>
+                      <span v-else>协同任务创建中，请等待……</span>
                     </div>
                   </template>
                 </el-table-column>
