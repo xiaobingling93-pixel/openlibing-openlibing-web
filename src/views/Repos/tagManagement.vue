@@ -61,7 +61,7 @@
       </el-pagination>
     </div>
     <el-dialog
-      :title="`代码仓:${repo.repoName}-${tagDialogType === 'create' ? '新建' : '删除'}Tag`"
+      :title="`${tagDialogType === 'create' ? '新建' : '删除'}Tag`"
       v-model="showTagDialog"
       align-center
       width="800px"
@@ -76,6 +76,11 @@
         inline
       >
         <el-row>
+          <el-col :span="12">
+            <el-form-item label="代码仓" prop="repoName">
+              <el-input v-model="repo.repoName" disabled style="width: 240px" />
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="Tag名称" prop="tagName">
               <el-input
@@ -120,7 +125,9 @@
         </el-row>
       </el-form>
       <div>
-        <div>关联的代码仓</div>
+        <div>
+          {{ `本项目其他代码仓，可批量${tagDialogType === 'create' ? '创建' : '删除'}Tag` }}
+        </div>
         <el-table
           :data="relatedReposTableData"
           stripe

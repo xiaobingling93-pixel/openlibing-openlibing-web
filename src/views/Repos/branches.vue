@@ -86,11 +86,7 @@
         </el-form>
       </el-dialog>
       <el-dialog
-        :title="
-          branchOperateType === 'create'
-            ? `代码仓:${repo.repoName}-新建分支`
-            : `代码仓:${repo.repoName}-删除分支`
-        "
+        :title="branchOperateType === 'create' ? `新建分支` : `删除分支`"
         v-model="showCreateBranchDialog"
         align-center
         width="800px"
@@ -105,6 +101,11 @@
           inline
         >
           <el-row>
+            <el-col :span="12">
+              <el-form-item label="代码仓" prop="repoName">
+                <el-input v-model="repo.repoName" disabled style="width: 240px" />
+              </el-form-item>
+            </el-col>
             <el-col :span="12">
               <el-form-item label="分支名" prop="branchName">
                 <el-input
@@ -173,7 +174,11 @@
           </el-row>
         </el-form>
         <div v-if="isCreateType || createBranchForm.isPlatformDelete === '1'">
-          <div>关联的代码仓</div>
+          <div>
+            {{
+              `本项目其他代码仓，可批量${branchOperateType === 'create' ? '创建' : '删除'}分支`
+            }}
+          </div>
           <el-table
             :data="relatedReposTableData"
             stripe
