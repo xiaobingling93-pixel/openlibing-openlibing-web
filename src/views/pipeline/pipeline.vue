@@ -517,6 +517,9 @@ const stopPolling = () => {
 };
 
 function checkPolling() {
+  if (!active.value) {
+    return
+  }
   let flag = false;
   pipelineTableData.value.forEach(item => {
     if (item.latest_run?.status === 'RUNNING') {
