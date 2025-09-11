@@ -114,7 +114,7 @@ import {
   getCveAndBugfixDatas,
   saveCveAndBugfixDatas,
   getCveAndBugfixOptions
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
 import { goToNotice } from '@/utils/until.js';
 import {

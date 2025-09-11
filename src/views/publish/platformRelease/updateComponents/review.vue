@@ -245,10 +245,12 @@ import repoSourceConfigComponent from './releaseComponents/repoSourceConfigCompo
 import { reviewColumns } from './columns'
 import {
   apiClientInstant,
+} from '@/api/api'
+import {
   getReviewSettingField,
   getReviewSettingFieldItems,
-} from '@/api/api'
-import { PLATFORM_PUBLISH } from '@/api/url.ts';
+} from '@/api/apiPlatformRelease'
+import { PLATFORM_RELEASE } from '@/api/urlPlatformRelease.ts';
 import { Plus, Search, } from '@element-plus/icons-vue';
 
 function defaultPagination () {
@@ -513,7 +515,7 @@ export default {
       const { param, data, url, flag } = this.getSaveParam(dialogType, dialogSubType)
       if (!flag) return
       apiClientInstant[method](
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           data,
           params: param

@@ -27,7 +27,7 @@
 import { mapGetters } from 'vuex'
 import PlatformTable from '../platformTable'
 import { virusScanDetailColumns } from '../columns.js'
-import { releaseaJenkinsQueryVirusScanDetails } from '@/api/api'
+import { releaseaJenkinsQueryVirusScanDetails } from '@/api/apiPlatformRelease'
 
 const virusScanResultColor = {
   fail: 'red',

@@ -77,7 +77,7 @@ import PlatformTable from '@/views/Publish/platformRelease/updateComponents/plat
 import { reviewAndDecisionColumns } from '@/views/Publish/platformRelease/ltsComponents/columns.js';
 import {
   saveFiledDecision,
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 
 export default {
   name: 'reviewCommentDialog',

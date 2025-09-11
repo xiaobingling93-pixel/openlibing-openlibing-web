@@ -86,7 +86,7 @@ import {
   platformReleaseSendTransferTestEmail,
   platformReleaseSendReleaseEmail,
   platformReleaseExportAllCveAndBugfix
-} from '@/api/api'
+} from '@/api/apiPlatformRelease'
 import { exportFile } from '../columns'
 import emailDisclaimersDialog from './emailDisclaimersDialog.vue'
 

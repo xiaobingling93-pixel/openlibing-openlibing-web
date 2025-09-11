@@ -44,7 +44,7 @@
 import { mapGetters } from "vuex";
 import {
   getLtsReviewLogDetail,
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 
 export default {
   name: 'reviewLogDetailDialog',

@@ -68,7 +68,7 @@ import {
   getComplianceSum,
   getOpenSourceComplianceData,
   getToken
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 import { goToNotice } from '@/utils/until.js';
 import Cookies from 'js-cookie';
 

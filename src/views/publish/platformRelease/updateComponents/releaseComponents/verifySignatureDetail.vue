@@ -28,7 +28,7 @@
 import { mapGetters } from "vuex";
 import PlatformTable from "../platformTable";
 import { verifySignatureDetailColumns } from "../columns.js";
-import { releaseaJenkinsVerifySignatureResult } from "@/api/api";
+import { releaseaJenkinsVerifySignatureResult } from "@/api/apiPlatformRelease";
 
 const verifySignatureResultColor = {
   fail: "red",

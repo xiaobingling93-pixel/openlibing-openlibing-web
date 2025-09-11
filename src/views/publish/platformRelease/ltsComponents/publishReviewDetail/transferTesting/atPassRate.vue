@@ -100,7 +100,7 @@ import Empty from '@/components/Empty.vue'
 import {
   getAtPassRate,
   saveAtPassRate
-} from '@/api/api'
+} from '@/api/apiPlatformRelease'
 
 const dropdownOption = {
   'pass': 'home.pass',

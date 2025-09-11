@@ -107,7 +107,7 @@ import Empty from '@/components/Empty.vue'
 import {
   getHealthIndicators,
   saveHealthIndicators
-} from '@/api/api'
+} from '@/api/apiPlatformRelease'
 
 export default {
   name: 'healthIndicators',

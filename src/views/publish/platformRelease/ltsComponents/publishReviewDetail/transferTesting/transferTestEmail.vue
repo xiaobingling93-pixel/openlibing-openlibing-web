@@ -75,7 +75,7 @@ import { mapGetters } from 'vuex';
 import {
   getLtsTransferTestEmailInfo,
   sendLtsTransferTestEmailInfo,
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 import emailDisclaimersDialog from '../../../updateComponents/releaseComponents/emailDisclaimersDialog.vue';
 
 export default {

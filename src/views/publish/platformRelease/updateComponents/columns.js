@@ -1,6 +1,6 @@
 import i18n from '@/i18n.js'
 const { t } = i18n.global
-import { getPlatformReleaseReviewExperts } from '@/api/api'
+import { getPlatformReleaseReviewExperts } from '@/api/apiPlatformRelease'
 const reviewColumns = [
   { label: 'platformRelease.ReviewContent', prop: 'content', minWidth: '300', showToolTip: true },
   { label: 'platformRelease.version', prop: 'versionTypeStr' },

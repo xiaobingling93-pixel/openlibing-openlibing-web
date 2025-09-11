@@ -72,7 +72,7 @@ import { mapGetters } from "vuex";
 import ProcessComponent from "./processComponent/index.vue";
 import {
   getMultiArchReviewByReviewId
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 import { getPlatformExpertList } from '../../columns.js';
 
 const formItemConfig = [

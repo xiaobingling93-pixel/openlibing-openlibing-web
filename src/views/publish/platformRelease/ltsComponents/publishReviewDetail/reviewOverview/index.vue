@@ -57,7 +57,7 @@ const configList = [
 import WangEditor from '@/components/WangEditor.vue';
 import {
   getLtsReviewByReviewId
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 
 export default {
   name: 'reviewOverview',

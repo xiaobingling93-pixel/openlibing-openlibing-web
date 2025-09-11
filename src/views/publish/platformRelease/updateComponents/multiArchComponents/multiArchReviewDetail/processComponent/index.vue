@@ -142,7 +142,7 @@ import {
 import {
   handlePublishSoftwarePackage,
   handlePublishSafeNotice,
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 
 export default {
   name: 'multiArchPublishProcess',

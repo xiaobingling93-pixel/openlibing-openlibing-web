@@ -138,7 +138,7 @@ import {
   addRepoSource,
   updateRepoSource,
   deleteRepoSource,
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 import { OPENEULER_BASE_URL } from '@/assets/js/config.json';
 
 function defaultPagination() {

@@ -141,7 +141,7 @@ import {
   deleteReleaseVersion,
   batchDeleteReleaseVersion,
   getRoundMilestoneList,
-} from '@/api/api'
+} from '@/api/apiPlatformRelease'
 import { mapGetters } from 'vuex'
 
 function defaultPagination() {

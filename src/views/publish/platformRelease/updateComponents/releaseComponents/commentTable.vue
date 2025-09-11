@@ -73,7 +73,7 @@
 
 import { mapGetters } from 'vuex'
 import { reviewStatusList } from '../columns.js'
-import { platformReleaseUpdateReviewComment } from '@/api/api'
+import { platformReleaseUpdateReviewComment } from '@/api/apiPlatformRelease'
 export default {
   props: {
     data: {

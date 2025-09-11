@@ -54,7 +54,7 @@ import { exportFile } from '../columns.js';
 import {
   getSigOverview,
   exportSigOverview
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 import { defaultDateRange, diffInMonths } from './columns.js';
 import dayjs from 'dayjs';
 

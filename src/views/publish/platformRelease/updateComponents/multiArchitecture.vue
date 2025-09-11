@@ -104,7 +104,7 @@ const statusColors = {
 import {
   getMultiArchReviewList,
   deleteMultiArchReview
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 import releaseForm from './multiArchComponents/addForm.vue';
 import platformTable from './platformTable';
 import deleteConfirmBox from './deleteConfirmBox';

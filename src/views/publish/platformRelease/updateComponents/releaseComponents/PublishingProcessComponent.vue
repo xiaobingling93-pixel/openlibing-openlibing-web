@@ -385,13 +385,15 @@ import virusScanDetail from "./virusScanDetail.vue";
 import verifySignatureDetail from "./verifySignatureDetail.vue";
 import {
   apiClientInstant,
+} from '@/api/api.ts';
+import {
   releaseaJenkinsAddCveOrBugfix,
   releaseaJenkinsUpdateVersionStatus,
   releaseaJenkinsModifyCveOrBugfix,
   releaseaJenkinsStartModule,
   releaseaJenkinsCollectBugfix,
-} from '@/api/api.ts';
-import { PLATFORM_PUBLISH } from '@/api/url.ts';
+} from '@/api/apiPlatformRelease.ts';
+import { PLATFORM_RELEASE } from '@/api/urlPlatformRelease.ts';
 import titleIcon from '@/assets/images/release/titleIcon.png';
 
 import {
@@ -856,7 +858,7 @@ export default {
         operateType: "",
       };
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           data: param
         }
@@ -892,7 +894,7 @@ export default {
         ids,
       };
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           data,
           params
@@ -930,7 +932,7 @@ export default {
         action: "create_or_update",
       };
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           data,
           params
@@ -955,7 +957,7 @@ export default {
     // 触发AT测试
     startAtTestTask(url, publishStatusProp) {
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -982,7 +984,7 @@ export default {
     // 触发同步到公示链接
     startPublicityIssueAddressTask(url, publishStatusProp) {
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -999,7 +1001,7 @@ export default {
     // 触发病毒扫描
     startVirusScanTask(url, publishStatusProp) {
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1026,7 +1028,7 @@ export default {
       if (this.getStatus(REPO) === EXECUTE_SUCCESS) {
         const url = "/publish/jenkins/binaryVulnerabilityScanning";
         apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
           {
             params: {
               prUrl: this.issueInfo.issuePr
@@ -1045,7 +1047,7 @@ export default {
     // 执行验签
     startVerifySignatureTask(url, publishStatusProp) {
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1067,7 +1069,7 @@ export default {
     // 执行Sbom扫描
     startExecuteSbomResultTask(url, publishStatusProp) {
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1150,7 +1152,7 @@ export default {
     getCveResult(publishStatusProp) {
       const url = "/publish/jenkins/scheduledQueryCveList";
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1184,7 +1186,7 @@ export default {
     getBugfixResult(publishStatusProp) {
       const url = "/publish/jenkins/scheduledQueryCveList";
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1205,7 +1207,7 @@ export default {
     getVersionResult(publishStatusProp) {
       const url = "/publish/jenkins/scheduledQueryCheckVersionsResult";
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1240,7 +1242,7 @@ export default {
     getRepoResult(publishStatusProp) {
       const url = "/publish/jenkins/scheduledTestRepoResult";
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1269,7 +1271,7 @@ export default {
     getVirusScanningResult(publishStatusProp) {
       const url = "/publish/jenkins/queryVirusScanningResult";
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1298,7 +1300,7 @@ export default {
     getVulnScanningResult(publishStatusProp) {
       const url = "/publish/jenkins/queryBinaryVulnerabilityScanResult";
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1323,7 +1325,7 @@ export default {
     getVerifySignatureResult(publishStatusProp) {
       const url = "/publish/platformRelease/verifySignatureResult";
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1354,7 +1356,7 @@ export default {
     getExecuteSbomResult(publishStatusProp) {
       const url = "/publish/platformRelease/executeSbomResult";
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1389,7 +1391,7 @@ export default {
     getPublishResult(publishStatusProp) {
       const url = "/publish/platformRelease/publishArchiveResult";
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1442,7 +1444,7 @@ export default {
           email: "",
         };
         apiClientInstant.post(
-          `${PLATFORM_PUBLISH}${url}`,
+          `${PLATFORM_RELEASE}${url}`,
           {
             data: param
           }
@@ -1457,7 +1459,7 @@ export default {
       if (this.getStatus(VULNERABILITY_SCANNING) === EXECUTE_SUCCESS) {
         const url = this.taskUrl["cveManager"];
         apiClientInstant.post(
-          `${PLATFORM_PUBLISH}${url}`,
+          `${PLATFORM_RELEASE}${url}`,
           {
             params: {
               reviewId: this.reviewId,
@@ -1541,7 +1543,7 @@ export default {
       } else {
         const url = this.reStartTaskUrls[publishStatusProp];
         apiClientInstant.post(
-          `${PLATFORM_PUBLISH}${url}`,
+          `${PLATFORM_RELEASE}${url}`,
           {
             params: {
               reviewId: this.reviewId,
@@ -1604,7 +1606,7 @@ export default {
         action: "delete",
       };
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           data
         }
@@ -1624,7 +1626,7 @@ export default {
         return;
       }
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}/publish/export/exportAllCveAndBugfix`,
+        `${PLATFORM_RELEASE}/publish/export/exportAllCveAndBugfix`,
         {
           params: {
             reviewId: this.reviewId,
@@ -1653,7 +1655,7 @@ export default {
       ).then(() => {
         const url = "/publish/platformRelease/updateSourceCode";
         apiClientInstant.post(
-          `${PLATFORM_PUBLISH}${url}`,
+          `${PLATFORM_RELEASE}${url}`,
           {
             params: {
               reviewId: this.reviewId,
@@ -1682,7 +1684,7 @@ export default {
       ).then(() => {
         const url = "/publish/platformRelease/updateNoticeStatus";
         apiClientInstant.post(
-          `${PLATFORM_PUBLISH}${url}`,
+          `${PLATFORM_RELEASE}${url}`,
           {
             params: {
               reviewId: this.reviewId,
@@ -1730,7 +1732,7 @@ export default {
       }
       const url = '/publish/platformRelease/generateIssueByPr'
       apiClientInstant.post(
-        `${PLATFORM_PUBLISH}${url}`,
+        `${PLATFORM_RELEASE}${url}`,
         {
           params: {
             prUrl: this.issueInfo.issuePr

@@ -365,7 +365,7 @@ import {
   platformReleaseUpdateReview,
   platformReleaseaAddReview,
   updateReviewFieldInReview,
-} from '@/api/api'
+} from '@/api/apiPlatformRelease'
 import { mapGetters } from 'vuex'
 import OpeneulerVersion from './openeulerVersion.vue'
 import {

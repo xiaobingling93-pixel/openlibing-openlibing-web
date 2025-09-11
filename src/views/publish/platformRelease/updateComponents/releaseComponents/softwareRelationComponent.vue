@@ -129,7 +129,7 @@ import {
   addSoftwareRelationModule,
   updateSoftwareRelationModule,
   deleteSoftwareRelationModule,
-} from '@/api/api'
+} from '@/api/apiPlatformRelease'
 function defaultPagination () {
   return {
     currentPage: 1,

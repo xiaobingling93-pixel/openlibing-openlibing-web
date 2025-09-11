@@ -132,7 +132,7 @@ import {
   getProblemSolveList,
   exportProblemSolveList,
   getProblemSolveListHeaderOptions
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 import { goToNotice } from '@/utils/until.js';
 import { exportFile } from '../../../updateComponents/columns.js';
 let timestap;

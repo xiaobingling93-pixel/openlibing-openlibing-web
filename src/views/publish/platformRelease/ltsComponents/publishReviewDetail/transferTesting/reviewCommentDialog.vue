@@ -58,7 +58,7 @@
 import { mapGetters } from "vuex";
 import {
   saveFiledReviewComment,
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 
 const reviewStatusList = [
   { label: 'platformRelease.pendingApproval', prop: '0' },

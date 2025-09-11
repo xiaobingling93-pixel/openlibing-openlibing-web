@@ -248,7 +248,7 @@ import {
   getPlatformReleaseReleaseNotice,
   getPlatformReleaseFileArchive,
   getPlatformReleaseExecuteFileArchive,
-} from '@/api/api'
+} from '@/api/apiPlatformRelease'
 import ReleaseAdd from './releaseComponents/add.vue'
 import ReleaseDetail from './releaseComponents/detail.vue'
 import { mapGetters } from 'vuex'

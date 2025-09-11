@@ -68,7 +68,7 @@
 </template>
 
 <script>
-import { getReviewfields } from '@/api/api'
+import { getReviewfields } from '@/api/apiPlatformRelease'
 import { mapGetters } from 'vuex'
 import { OPENEULER_BASE_URL } from '@/assets/js/config.json'
 import dayjs from 'dayjs'

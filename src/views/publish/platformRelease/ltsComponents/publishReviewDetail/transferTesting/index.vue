@@ -185,7 +185,7 @@ import {
   getRoundList,
   getRoundDetailByRoundId,
   deleteRoundByRoundId
-} from '@/api/api';
+} from '@/api/apiPlatformRelease';
 import scanNotStarted from '@/assets/images/release/scanNotStarted.png';
 import scanning from '@/assets/images/release/scanning.png';
 import scanSuccess from '@/assets/images/release/scanSuccess.png';
