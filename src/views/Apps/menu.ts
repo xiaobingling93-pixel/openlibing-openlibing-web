@@ -163,7 +163,7 @@ export const menuList = [
     ],
   },
   {
-    label: '开源治理',
+    label: '漏洞管理',
     imgUrl: vulnerability,
     children: [
       {
