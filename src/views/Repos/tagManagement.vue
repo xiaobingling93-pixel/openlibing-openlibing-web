@@ -91,10 +91,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="isCreateType">
-            <el-form-item label="分支起点" prop="branchRef">
+            <el-form-item label="基于" prop="branchRef">
               <el-autocomplete
                 v-model="tagFormModel.branchRef"
-                placeholder="请选择分支起点"
+                placeholder="请选择"
                 :debounce="500"
                 :fetch-suggestions="getBranchRefOptions"
                 style="width: 240px"
@@ -307,7 +307,7 @@ const tagFormModel = ref({
 const tagFormRules = ref({
   tagName: [{ required: true, message: '请输入Tag名称', trigger: 'blur' }],
   reviewerId: [{ required: true, message: '请选择审核人', trigger: 'change' }],
-  branchRef: [{ required: true, message: '请选择分支起点', trigger: 'change' }],
+  branchRef: [{ required: true, message: '请选择', trigger: 'change' }],
 });
 const branchReviewerList = ref([]);
 const relatedReposTableData = ref([]);
