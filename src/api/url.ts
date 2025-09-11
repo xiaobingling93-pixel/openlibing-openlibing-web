@@ -122,6 +122,7 @@ export const GET_CUMMUNITY_USER = FRAME_WORK + '/project/user/query-project-user
 export const ADD_CUMMUNITY_USER = FRAME_WORK + '/project/user/add-project-user';
 export const DELETE_CUMMUNITY_USER = FRAME_WORK + '/project/user/delete-project-user';
 export const UPDATE_CUMMUNITY_USER = FRAME_WORK + '/project/user/update-project-user';
+export const SYNC_PROJECT_USER = FRAME_WORK + '/sync-user/sync-project-user';
 export const GET_CUMMUNITY_USER_ROLE_LIST = FRAME_WORK + '/repo/user/query-repo-user-role';
 export const GET_CUMMUNITY_USER_ROLE_LIST_ALL =
   FRAME_WORK + '/project/user/query-project-user-role';
