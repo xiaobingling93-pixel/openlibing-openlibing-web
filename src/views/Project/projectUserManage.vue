@@ -33,6 +33,19 @@
           </div>
           <div>
             <el-button
+              v-uem-record="{ operationModule: '刷新' }"
+              type="primary"
+              @click="searchUser()"
+              >刷新</el-button
+            >
+            <el-button
+              v-uem-record="{ operationModule: '同步项目成员' }"
+              v-if="currentProject?.syncProjectUser == '1'"
+              type="primary"
+              @click="syncProjectUser()"
+              >同步项目成员</el-button
+            >
+            <el-button
               v-if="canHandle('project_user_manage:add')"
               type="primary"
               v-uem-record="{ operationModule: '添加项目成员' }"
@@ -51,6 +64,15 @@
             <el-table-column label="角色" prop="role">
               <template #default="scope">
                 {{ getDsc(scope.row.role) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="备注" prop="remark">
+              <template #default="{ row }">
+                {{
+                  row?.userEmail
+                    ? '--'
+                    : `${row.accountPlatform}用户名:${row.accountLogin} 昵称:${row.accountName}`
+                }}
               </template>
             </el-table-column>
             <el-table-column prop="createTime" label="创建时间">
@@ -73,7 +95,8 @@
                     v-uem-record="{ operationModule: '编辑' }"
                     :disabled="
                       !canHandle('project_user_manage:update') ||
-                      committerList.includes(scope.row.role)
+                      committerList.includes(scope.row.role) ||
+                      judgeSyncFlag(scope.row.syncFlag)
                     "
                   >
                     <i class="iconfont icon-bianji1-copy"></i>
@@ -86,7 +109,8 @@
                     @click="deleteUser(scope.row)"
                     :disabled="
                       !canHandle('project_user_manage:delete') ||
-                      committerList.includes(scope.row.role)
+                      committerList.includes(scope.row.role) ||
+                      judgeSyncFlag(scope.row.syncFlag)
                     "
                   >
                     <i class="iconfont icon-shanchu"></i>
@@ -165,11 +189,13 @@ import {
   getCommunityRoleList,
   getCommunityRoleListAll,
   getSpaceSelectApi,
+  syncProjectUserAxios,
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import ContactInformation from '@/components/ContactInformation';
 import { Back } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const committerList = ['project_cmc', 'committer_project'];
 export default {
@@ -340,6 +366,38 @@ export default {
     },
     returnProject() {
       this.$emit('returnProject');
+    },
+    async syncProjectUser() {
+      try {
+        const { code, data } = await syncProjectUserAxios({
+          params: {
+            projectId: this.currentProject.projectId,
+          },
+        });
+        if (code === 200) {
+          ElMessage({
+            message: '正在同步成员, 请稍后刷新查看',
+            type: 'success',
+          });
+        } else {
+          ElMessage({
+            message: '同步失败',
+            type: 'error',
+          });
+        }
+      } catch (e) {
+        ElMessage({
+          message: '同步失败',
+          type: 'error',
+        });
+      } finally {
+        this.searchUser();
+      }
+    },
+    judgeSyncFlag(value) {
+      // 额外处理 "0" 这种特殊情况
+      if (value === '0') return false;
+      return !!value;
     },
   },
   mounted() {

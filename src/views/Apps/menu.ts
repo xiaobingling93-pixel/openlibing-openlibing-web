@@ -170,7 +170,7 @@ export const menuList = [
     ],
   },
   {
-    label: '漏洞',
+    label: '漏洞管理',
     imgUrl: vulnerability,
     children: [
       {

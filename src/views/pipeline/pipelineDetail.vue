@@ -1,29 +1,52 @@
 <template>
   <div class="pipeline-detail-container">
     <el-container v-if="currentPipelineId">
-      <el-header style="display: flex; justify-content: space-between;align-items: center;">
+      <el-header style="display: flex; justify-content: space-between; align-items: center">
         <div class="header-left">
           <div class="header-title flex-center">
             <el-icon class="back-icon" size="18" @click="returnPipeline">
               <Back />
             </el-icon>
-            <i class="icon icon-right-o header-status-icon" style="color: #50d4ab"
-               v-if="currentPipelineRunDetail?.status === 'COMPLETED'"></i>
-            <i class="icon icon-error-o header-status-icon" style="color: #f66f6a"
-               v-else-if="currentPipelineRunDetail?.status === 'FAILED' || currentPipelineRunDetail?.status === 'CANCELED'"></i>
-            <i class="icon icon-running-o icon-is-loading header-status-icon" style="color: #5e7ce0"
-               v-else-if="currentPipelineRunDetail?.status === 'RUNNING'"></i>
+            <i
+              class="icon icon-right-o header-status-icon"
+              style="color: #50d4ab"
+              v-if="currentPipelineRunDetail?.status === 'COMPLETED'"
+            ></i>
+            <i
+              class="icon icon-error-o header-status-icon"
+              style="color: #f66f6a"
+              v-else-if="
+                currentPipelineRunDetail?.status === 'FAILED' ||
+                currentPipelineRunDetail?.status === 'CANCELED'
+              "
+            ></i>
+            <i
+              class="icon icon-running-o icon-is-loading header-status-icon"
+              style="color: #5e7ce0"
+              v-else-if="currentPipelineRunDetail?.status === 'RUNNING'"
+            ></i>
             <i class="icon icon-forbidding-o header-status-icon" style="color: #d7d8da" v-else></i>
             <span class="ml-5 header-title-txt">{{
-                `#${currentPipelineRunDetail?.run_number} ${currentPipelineRunDetail?.name}`
-              }}</span>
+              `#${currentPipelineRunDetail?.run_number} ${currentPipelineRunDetail?.name}`
+            }}</span>
           </div>
           <div class="header-subTitle flex-center">
             <div class="subTitle-item">
               <span>仓库和分支：</span>
-              <span>{{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}</span>
+              <el-tooltip
+                :content="currentPipelineGitUrl"
+                placement="top"
+                effect="dark"
+                show-after="500"
+              >
+                <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
+                  {{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}
+                </span>
+              </el-tooltip>
               <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
-              <span>{{ currentPipelineRunDetail?.build_params?.target_branch }}</span>
+              <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
+                {{ currentPipelineRunDetail?.build_params?.target_branch }}
+              </span>
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
@@ -35,18 +58,18 @@
             <div class="subTitle-item">
               <span>开始时间：</span>
               <span>{{
-                  dayjs(currentPipelineRunDetail?.start_time).format('YYYY-MM-DD HH:mm:ss')
-                }}</span>
+                dayjs(currentPipelineRunDetail?.start_time).format('YYYY-MM-DD HH:mm:ss')
+              }}</span>
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
               <span>执行时长：</span>
               <span>{{
-                  convertSecondsToHMS(
-                    currentPipelineRunDetail?.start_time,
-                    currentPipelineRunDetail?.end_time,
-                  )
-                }}</span>
+                convertSecondsToHMS(
+                  currentPipelineRunDetail?.start_time,
+                  currentPipelineRunDetail?.end_time,
+                )
+              }}</span>
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
@@ -60,7 +83,7 @@
                 class="show-param"
                 v-uem-record="{
                   operationModule: '查看发布评审详情',
-                  operationUrl: '/apps/publishReviewDetail/detail'
+                  operationUrl: '/apps/publishReviewDetail/detail',
                 }"
                 @click="goReviewDetailPage"
               >
@@ -72,23 +95,41 @@
         </div>
         <div class="header-right">
           <el-button
-            v-if="activeName === 'detail' && (currentPipelineRunDetail?.status === 'FAILED' || currentPipelineRunDetail?.status === 'CANCELED')"
-            @click="reExecute">重试</el-button>
-          <el-button v-if="activeName === 'detail' && currentPipelineRunDetail?.status === 'RUNNING'"
-                     @click="stopPipeline">停止</el-button>
+            v-if="
+              activeName === 'detail' &&
+              (currentPipelineRunDetail?.status === 'FAILED' ||
+                currentPipelineRunDetail?.status === 'CANCELED')
+            "
+            @click="reExecute"
+            >重试</el-button
+          >
+          <el-button
+            v-if="activeName === 'detail' && currentPipelineRunDetail?.status === 'RUNNING'"
+            @click="stopPipeline"
+            >停止</el-button
+          >
           <el-button type="primary" @click="runPipeline">执行</el-button>
         </div>
       </el-header>
-      <el-main style="margin-top: -20px">
+      <el-main style="padding-top: 0px">
         <el-tabs v-model="activeName" type="card" class="pipeline-tab">
           <el-tab-pane name="detail" label="流水线详情"> </el-tab-pane>
           <el-tab-pane name="history" label="执行历史"></el-tab-pane>
           <!-- <el-tab-pane name="queue" label="排队列表">排队列表</el-tab-pane> -->
         </el-tabs>
-        <detailTab v-if="activeName === 'detail'" ref="detailTabRef" :pipelineId="currentPipelineId" :pipelineRunId="currentPipelineRunId">
+        <detailTab
+          v-if="activeName === 'detail'"
+          ref="detailTabRef"
+          :pipelineId="currentPipelineId"
+          :pipelineRunId="currentPipelineRunId"
+        >
         </detailTab>
-        <pipelineHistory v-else-if="activeName === 'history'" ref="pipelineHistoryRef" :pipeline-id="currentPipelineId"
-                         @showPipelineRunDetail="showPipelineRunDetail"></pipelineHistory>
+        <pipelineHistory
+          v-else-if="activeName === 'history'"
+          ref="pipelineHistoryRef"
+          :pipeline-id="currentPipelineId"
+          @showPipelineRunDetail="showPipelineRunDetail"
+        ></pipelineHistory>
       </el-main>
     </el-container>
     <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body width="1200">
@@ -98,13 +139,21 @@
           <el-tab-pane name="system" label="系统预定参数"></el-tab-pane>
           <el-tab-pane name="common" label="通用参数组"></el-tab-pane>
         </el-tabs>
-        <el-table ref="paramTable" :data="paramData[activeParamName]" stripe style="width: 100%" :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }" :row-style="{
+        <el-table
+          ref="paramTable"
+          :data="paramData[activeParamName]"
+          stripe
+          style="width: 100%"
+          :header-cell-style="{
+            background: '#eff3f8',
+            height: '48px',
+          }"
+          :row-style="{
             height: '48px',
             borderColor: '#DFE1E6',
-          }" height="450px">
+          }"
+          height="450px"
+        >
           <template #empty>
             <Empty />
           </template>
@@ -115,11 +164,14 @@
           <el-table-column label="描述" prop="description" show-overflow-tooltip />
         </el-table>
       </div>
-      <template #footer>
-      </template>
+      <template #footer> </template>
     </el-dialog>
-    <pipeline-run-dialog v-if="showDrawer" :visible="showDrawer" @close-drawer="closeDrawer"
-                         :pipelineId="currentPipelineId"/>
+    <pipeline-run-dialog
+      v-if="showDrawer"
+      :visible="showDrawer"
+      @close-drawer="closeDrawer"
+      :pipelineId="currentPipelineId"
+    />
   </div>
 </template>
 
@@ -143,36 +195,41 @@ import {
 import { ElMessage } from 'element-plus';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
 import useRouterActive from '@/hooks/routerActive.js';
+import { goToNotice, safeOpen } from '@/utils/until.js';
 
 const app = useAppStore();
 const active = useRouterActive();
-const router = useRouter()
-const route = useRoute()
-const queryParam = useRoute().query
-const currentPipelineRunDetail = ref({})
-const pipelineHistoryRef = ref()
+const router = useRouter();
+const route = useRoute();
+const queryParam = useRoute().query;
+const currentPipelineRunDetail = ref({});
+const pipelineHistoryRef = ref();
 const paramData = reactive({
   define: [],
   system: [],
-  common: []
-})
-const activeParamName = ref('define')
-const detailTabRef = ref()
+  common: [],
+});
+const activeParamName = ref('define');
+const detailTabRef = ref();
 const activeName = ref('');
-const showDialog = ref(false)
-const showDrawer = ref(false)
+const showDialog = ref(false);
+const showDrawer = ref(false);
 const currentPipelineId = computed(() => {
-  return currentPipelineRunDetail.value?.pipeline_id
-})
+  return currentPipelineRunDetail.value?.pipeline_id;
+});
 const currentPipelineRunId = computed(() => {
-  return currentPipelineRunDetail.value?.id
-})
+  return currentPipelineRunDetail.value?.id;
+});
+
+const currentPipelineGitUrl = computed(
+  () => currentPipelineRunDetail.value?.build_params?.git_url || '',
+);
 
 watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
-      queryDetail()
+      queryDetail();
     }
   },
   {
@@ -181,12 +238,10 @@ watch(
 );
 
 const returnPipeline = () => {
-  router.push(
-    {
-      name: 'pipeline'
-    }
-  )
-}
+  router.push({
+    name: 'pipeline',
+  });
+};
 
 const refresh = async () => {
   await getPipelineRunListAxios(
@@ -204,13 +259,13 @@ const refresh = async () => {
     },
   ).then(res => {
     if (res?.data?.pipeline_runs.length > 0) {
-      showPipelineRunDetail(res.data.pipeline_runs[0])
+      showPipelineRunDetail(res.data.pipeline_runs[0]);
     }
-  })
+  });
   if (activeName.value !== 'history') {
-    detailTabRef.value.getPipelineRunDetailData()
+    detailTabRef.value.getPipelineRunDetailData();
   }
-}
+};
 
 const stopPipeline = async () => {
   await postPipelineStop(
@@ -227,7 +282,7 @@ const stopPipeline = async () => {
     },
   ).then(res => {
     if (res.code === 200) {
-      refresh()
+      refresh();
       ElMessage({
         message: '流水线已停止',
         type: 'success',
@@ -236,18 +291,18 @@ const stopPipeline = async () => {
       ElMessage.error(res.msg || '未知错误');
     }
   });
-}
+};
 
 const runPipeline = () => {
-  showDrawer.value = true
-}
+  showDrawer.value = true;
+};
 
-const closeDrawer = (querrList) => {
+const closeDrawer = querrList => {
   if (querrList) {
-    refresh()
+    refresh();
   }
-  showDrawer.value = false
-}
+  showDrawer.value = false;
+};
 
 const reExecute = async () => {
   await pipelineRetry(
@@ -261,9 +316,10 @@ const reExecute = async () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
-    });
-  await refresh()
-}
+    },
+  );
+  await refresh();
+};
 
 // 获取仓库名
 const extractRepoName = (url = '') => {
@@ -322,15 +378,18 @@ const showPipelineRunDetail = data => {
   currentPipelineRunDetail.value = {
     ...data,
     id: data.pipeline_run_id,
-    name: currentPipelineRunDetail.value.name
+    name: currentPipelineRunDetail.value.name,
   };
-  router.replace({ path: route.path, query: { ...route.query, pipelineRunId: data.pipeline_run_id } })
+  router.replace({
+    path: route.path,
+    query: { ...route.query, pipelineRunId: data.pipeline_run_id },
+  });
   activeName.value = 'detail';
   whetherShowReviewButton();
 };
 
 const showParams = async () => {
-  activeParamName.value = 'define'
+  activeParamName.value = 'define';
   await getPipelineVars(
     {
       params: {
@@ -344,22 +403,23 @@ const showParams = async () => {
       },
     },
   ).then(res => {
-    const { code, data, msg } = res
+    const { code, data, msg } = res;
     if (code === 200) {
-      paramData.common = data.common || []
-      paramData.define = data.define || []
-      paramData.system = data.system || []
+      paramData.common = data.common || [];
+      paramData.define = data.define || [];
+      paramData.system = data.system || [];
     } else {
-      ElMessage({ message: msg || '获取流水线参数信息失败', type: 'error' })
+      ElMessage({ message: msg || '获取流水线参数信息失败', type: 'error' });
     }
-  })
-  showDialog.value = true
-}
+  });
+  showDialog.value = true;
+};
 
+// 获取流水线详情
 async function queryDetail() {
   if (!queryParam.pipelineId) {
-    ElMessage({ message: '流水线ID不存在，请输入正确的流水线ID', type: 'error' })
-    return
+    ElMessage({ message: '流水线ID不存在，请输入正确的流水线ID', type: 'error' });
+    return;
   }
   await getPipelineRunDetail(
     {
@@ -387,9 +447,9 @@ async function queryDetail() {
     }
   });
   if (queryParam.pipelineRunId) {
-    activeName.value = 'detail'
+    activeName.value = 'detail';
   } else {
-    activeName.value = 'history'
+    activeName.value = 'history';
   }
 }
 
@@ -403,19 +463,21 @@ const whetherShowReviewButton = () => {
         reviewId: '',
         cicdPipelineId: currentPipelineId.value,
         cicdPipelineRunId: currentPipelineRunId.value,
-      }
+      },
     },
     {
       enabledAuth: false, // 当用户有流水线权限却无发布权限时，避免code为403跳转权限申请页面
-      enabledErrorMsg: false
+      enabledErrorMsg: false,
     },
-  ).then(res => {
-    if(res.code === 200) {
-      showReviewButton.value = true;
-    }
-  }).catch(() => {
-    showReviewButton.value = false;
-  });
+  )
+    .then(res => {
+      if (res.code === 200) {
+        showReviewButton.value = true;
+      }
+    })
+    .catch(() => {
+      showReviewButton.value = false;
+    });
 };
 
 const goReviewDetailPage = () => {
@@ -433,9 +495,9 @@ const goReviewDetailPage = () => {
   };
   router.push({
     name: 'publishReviewDetail',
-    query: { query: encodeURIComponent(JSON.stringify(query)) }
-  })
-}
+    query: { query: encodeURIComponent(JSON.stringify(query)) },
+  });
+};
 </script>
 
 <style lang="less" scoped>
@@ -506,6 +568,17 @@ const goReviewDetailPage = () => {
       .show-param {
         color: #526ecc;
         cursor: pointer;
+      }
+
+      .subtitle-link {
+        cursor: pointer;
+        font-size: unset;
+        font-weight: unset;
+        vertical-align: unset;
+        color: unset;
+        &:hover {
+          color: #5e7ce0;
+        }
       }
     }
   }
