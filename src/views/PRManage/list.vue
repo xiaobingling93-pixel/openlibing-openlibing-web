@@ -46,7 +46,7 @@
             <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover" :disabled="formData.state === 'open'">
               <el-input v-model="formData.search" :disabled="formData.state !== 'open'"
                         placeholder="搜索 pull request" style="width: 250px" clearable
-                        @change="handleSizeChange(10)" @clear="handleSizeChange(10)">
+                        @change="handleSizeChange(10)">
                 <template #suffix>
                   <el-icon class="cu-pointer" @click="handleSizeChange(10)"><Search /></el-icon>
                 </template>
@@ -78,7 +78,7 @@
       </div>
     </div>
     <div class="result-table">
-      <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 200px)"
+      <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 250px)"
                 header-cell-class-name="center-cell" fit stripe>
         <template #empty>
           <Empty />
@@ -113,7 +113,10 @@
         <el-table-column label="创建时间" prop="created_at" width="180px"></el-table-column>
         <el-table-column label="门禁检查项" width="150px" align="center">
           <template #default="scope">
-            <el-tooltip placement="right" effect="light" trigger="hover"
+            <template v-if="scope.row.loadingCheck">
+              <el-icon style="color: #409eff"><Loading /></el-icon>
+            </template>
+            <el-tooltip v-else placement="right" effect="light" trigger="hover"
                         popper-class="cooperate-table" :show-after="200"
                         :disabled="getBuildStatus(scope.row).status === 'none'">
               <template #content>
@@ -233,13 +236,8 @@
       </el-table>
       <el-pagination background style="margin-top: 20px; float: right;" :current-page="pageInfo.page"
                      :page-size="pageInfo.per_page" :page-sizes="[10, 20]"
-                     layout="sizes, prev, next, slot" :total="total" @size-change="handleSizeChange"
+                     layout="total, sizes, prev, pager, next, jumper" :total="pageInfo.total" @size-change="handleSizeChange"
                      @current-change="handleCurrentChange">
-        <template #default>
-          <a @click="handleSizeChange(pageInfo.per_page)" class="ml-10">首页</a>
-          <span style="margin-left: 10px; margin-right: 20px">页码</span>
-          <el-input disabled v-model="pageInfo.page" style="width: 50px"></el-input>
-        </template>
       </el-pagination>
     </div>
     <access-label-drawer v-if="showAccessLabel" :show-access-label="showAccessLabel" :repo-info="accessLabelRepo"
@@ -270,7 +268,7 @@ import {
   queryPrDetail,
   queryRepo,
   getGiteeBranchAxios,
-  getGitCodeBranchAxios, getPrRepoMembers, getGitcodeRepoMembers
+  getGitCodeBranchAxios, getPrRepoMembers, getGitcodeRepoMembers, getPrBuildCheck, getGitCodePrBuildCheck
 } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import useRouterActive from '@/hooks/routerActive.js';
@@ -307,13 +305,6 @@ const stateList = [
 const projectId = computed(() => {
   return app.projectInfo?.projectId;
 });
-const total = computed(() => {
-  let total = Number(pageInfo.page) * Number(pageInfo.per_page) + 1
-  if(tableData.value.length < pageInfo.per_page) {
-    total = Number(pageInfo.page - 1) * Number(pageInfo.per_page) + tableData.value.length
-  }
-  return total
-})
 
 const formData = reactive({
   owner: '',
@@ -326,7 +317,8 @@ const formData = reactive({
 const tableData = ref([])
 const pageInfo = reactive({
   page: 1,
-  per_page: 10
+  per_page: 10,
+  total: 0
 })
 const ownerList = ref([])
 const repoList = ref([])
@@ -360,6 +352,7 @@ async function searchById() {
     return
   }
   const api = platform.value === 'gitee' ? queryPrDetail : queryGitCodePrDetail
+  tableData.value = []
   await api(
     {
       data: {
@@ -376,8 +369,15 @@ async function searchById() {
   ).then(res => {
     const { code, data, msg } = res
     if (code === 200) {
-      tableData.value = data ? [{...data}] : []
+      tableData.value = data?.list?.map(item => {
+        item.loadingCheck = true
+        return item
+      }) || []
+      pageInfo.total = 1 || 0
+      getAllPrBuildCheck()
     }
+  }).catch(() =>{
+    pageInfo.total = 0
   })
 }
 
@@ -390,6 +390,7 @@ function searchPr() {
     ...pageInfo,
   };
   prId.value = ''
+  tableData.value = []
   const api = platform.value === 'gitee' ? queryGiteePr : queryGitCodePr
   api(
     {
@@ -403,9 +404,53 @@ function searchPr() {
     }).then(res => {
     const { code, data, msg } = res;
     if(code === 200) {
-      tableData.value = data
+      tableData.value = data?.list?.map(item => {
+        item.loadingCheck = true
+        return item
+      }) || []
+      pageInfo.total = data?.totalCount || 0
+      getAllPrBuildCheck()
     }
+  }).catch(() => {
+    pageInfo.total = 0
   });
+}
+
+function getAllPrBuildCheck() {
+  const api = platform.value === 'gitee' ? getPrBuildCheck : getGitCodePrBuildCheck
+  for(let item of tableData.value) {
+    if (!checkBuildLabel(item)) {
+      item.loadingCheck = false
+      continue
+    }
+    api(
+        {
+          params: {
+            owner: formData.owner,
+            repo: formData.repo,
+            number: item.number,
+          }
+        },
+        {
+          restfulParams: {
+            projectId: app.projectInfo?.projectId,
+          },
+          enabledAuth: active.value,
+          disabledLoading: true,
+          enabledErrorMsg: false
+        }
+    ).then(res => {
+      if (res.code === 200) {
+        item.loadingCheck = false
+        item.buildChecks = res?.data || []
+      }
+    })
+  }
+}
+
+function checkBuildLabel(item) {
+  const buildCheckLabels = ['ci-pipeline-passed', 'ci-pipeline-failed']
+  return item.labels.some(label => buildCheckLabels.includes(label.name.toLowerCase()))
 }
 
 function handleSizeChange(val) {
@@ -556,6 +601,7 @@ async function queryBaseList() {
     },
     {
       enabledAuth: active.value,
+      disabledLoading: true,
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
@@ -583,6 +629,7 @@ async function queryAuthorList() {
     },
     {
       enabledAuth: active.value,
+      disabledLoading: true,
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },

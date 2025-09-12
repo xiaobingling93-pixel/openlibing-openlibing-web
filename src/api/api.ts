@@ -60,6 +60,7 @@ export const queryRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.QUERY_
 export const addRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO_BRANCH, a, s);
 export const invalidRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.INVALID_REPO_BRANCH, a, s);
 export const deleteRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.DELETE_REPO_BRANCH, a, s);
+export const deletePlatfromRepoBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PLATFORM_REPO_BRANCH, a, s);
 export const getProjectSelectMemory: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_SELECT_MEMORY, a, s);
 export const getProjectSelect: RequestFunc = (a, s) => apiClient.post(urls.GET_PROJECT_SELECT, a, s);
 export const addProjectSelectMemory: RequestFunc = (a, s) => apiClient.post(urls.ADD_PROJECT_SELECT_MEMORY, a, s);
@@ -117,6 +118,7 @@ export const getCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.GET_C
 export const addCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_CUMMUNITY_USER, a, s);
 export const deleteCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_CUMMUNITY_USER, a, s);
 export const updateCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_CUMMUNITY_USER, a, s);
+export const syncProjectUserAxios: RequestFunc = (a, s) => apiClient.get(urls.SYNC_PROJECT_USER, a, s);
 export const getCommunityRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_CUMMUNITY_USER_ROLE_LIST, a, s);
 export const getCommunityRoleListAll: RequestFunc = (a, s) => apiClient.get(urls.GET_CUMMUNITY_USER_ROLE_LIST_ALL, a, s);
 
@@ -358,4 +360,6 @@ export const checkSigRepo: RequestFunc = (a, s) => apiClient.post(urls.SIG_CHECK
 export const saveSigAllInfo: RequestFunc = (a, s) => apiClient.post(urls.SAVE_SIG_ALL_INFO, a, s);
 export const checkSigVersionSha: RequestFunc = (a, s) => apiClient.post(urls.CHECK_SIG_SHA, a, s);
 export const initializeSig: RequestFunc = (a, s) => apiClient.post(urls.INITIALIZE_SIG, a, s);
+export const getGitCodePrBuildCheck: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_PR_BUILD_CHECK, a, s);
+export const getPrBuildCheck: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_BUILD_CHECK, a, s);
 
