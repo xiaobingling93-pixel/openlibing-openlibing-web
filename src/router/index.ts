@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { imageProps } from 'element-plus';
 import platformRouter from './platformRouter.ts';
+import codecheckRouter from './codecheckRouter.ts';
 
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
@@ -418,7 +419,8 @@ const router = createRouter({
                                         auth: 'loophole_view:query',
                                     }
                                 },
-                                ...platformRouter
+                                ...platformRouter,
+                                ...codecheckRouter
                             ]
                         },
                         {
