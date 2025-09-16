@@ -60,6 +60,11 @@ export const menuList = [
             imgUrl: accessInspection,
           },
           {
+            label: '合法合规',
+            name: 'communityList',
+            imgUrl: crossTesting,
+          },
+          {
             label: '规则集',
             name: 'rule',
             imgUrl: versionLevel,
@@ -122,6 +127,18 @@ export const menuList = [
     ],
   },
   {
+    label: '测试管理',
+    imgUrl: testing,
+    children: [
+      {
+        label: '测试管理',
+        name: 'testManagement',
+        imgUrl: testDesign,
+        auth: '',
+      },
+    ],
+  },
+  {
     label: '发布',
     imgUrl: publish,
     children: [
@@ -136,29 +153,6 @@ export const menuList = [
         name: 'obsArtifactRepository',
         auth: 'obs_package',
         imgUrl: obsCloud,
-      },
-    ],
-  },
-  {
-    label: '合法合规',
-    imgUrl: operate,
-    children: [
-      {
-        label: '合法合规',
-        name: 'communityList',
-        imgUrl: crossTesting,
-      },
-    ],
-  },
-  {
-    label: '测试管理',
-    imgUrl: testing,
-    children: [
-      {
-        label: '测试管理',
-        name: 'testManagement',
-        imgUrl: testDesign,
-        auth: '',
       },
     ],
   },
