@@ -301,19 +301,19 @@
             </el-tooltip>
           </template>
           <template #extra>
-            <el-popover placement="bottom-end" width="200" trigger="click" >
+            <el-popover placement="bottom-end" width="300" trigger="click" >
               <template #reference>
                 <el-button style="padding: 2px" v-uem-record="{ operationModule: 'PR详情修改标签' }"
                            :icon="Edit" link/>
               </template>
-              <el-input v-model="filterTagKey" @input="filterTagList"
-                        placeholder="搜索标签" :suffix-icon="Search" clearable></el-input>
+              <el-input v-model="filterTagKey" placeholder="搜索标签"
+                        :suffix-icon="Search" clearable></el-input>
               <el-checkbox-group v-model="checkedTags" @change="updateLabels" class="labels-check-group">
                 <el-checkbox v-for="item in filterTagList" :key="item.id"
                              :value="item.id" :style="{color: item.color}">
                   <div class="dis-flex">
                     <el-icon :style="{ transform: 'rotate(-45deg)' }"><PriceTag /></el-icon>
-                    <span class="ml-10">{{ item.name }}</span>
+                    <span class="ml-10 label-check-title">{{ item.name }}</span>
                   </div>
                 </el-checkbox>
               </el-checkbox-group>
@@ -322,8 +322,41 @@
           <el-descriptions-item v-for="item in checkedTags" :key="item">
             <div :style="{ color: getCheckedLabel(item)?.color }" class="dis-flex">
               <el-icon :style="{ transform: 'rotate(-45deg)' }"><PriceTag /></el-icon>
-              <span class="ml-10">{{ getCheckedLabel(item)?.name }}</span>
+              <span class="ml-10 label-title">{{ getCheckedLabel(item)?.name }}</span>
             </div>
+          </el-descriptions-item>
+        </el-descriptions>
+        <el-descriptions class="description" direction="vertical" :column="1">
+          <template #title>
+            <span>关联Issue</span>
+          </template>
+          <template #extra>
+            <el-popover placement="bottom-end" width="300" trigger="click" >
+              <template #reference>
+                <el-button style="padding: 2px" v-uem-record="{ operationModule: 'PR关联Issue' }"
+                           :icon="Edit" link/>
+              </template>
+              <el-input v-model="filterIssueKey" placeholder="搜索Issue"
+                        :suffix-icon="Search" clearable></el-input>
+              <el-checkbox-group v-model="prIssueIds" class="labels-check-group">
+                <el-checkbox v-for="item in filterIssueList" :key="item.number"
+                             :value="item.number" @change="(value) => changeIssueCheck(item, value)">
+                  <div class="dis-flex">
+                    <img class="issue-state" :src="item.state === 'open' ? issueOpen : issueClose" alt="">
+                    <span class="ml-5">#{{ item.number }}</span>
+                    <span class="ml-5 label-check-title">{{ item.title }}</span>
+                  </div>
+                </el-checkbox>
+              </el-checkbox-group>
+            </el-popover>
+          </template>
+          <el-descriptions-item v-for="item in detail.issues" :key="item">
+            <a @click="goToNotice(item.html_url)">
+              <div class="dis-flex issue-title" >
+                <img class="issue-state" :src="item.state === 'open' ? issueOpen : issueClose" alt="">
+                <span class="ml-5 label-title">{{ item.title }}</span>
+              </div>
+            </a>
           </el-descriptions-item>
         </el-descriptions>
       </div>
@@ -352,11 +385,11 @@ import {
 } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import {
-  addGitCodePullComment,
+  addGitCodePullComment, associateGitcodePrIssues, deleteGitcodePrIssues,
   deleteGitCodePullComment,
-  editGitCodePullComment, getGitCodePrBuildCheck, getGitcodePrCommit,
+  editGitCodePullComment, getGitCodePrBuildCheck, getGitcodePrCommit, getGitcodePrIssues,
   getGitCodePullComments,
-  getGitCodeRepoAllLabel, getPrBuildCheck,
+  getGitCodeRepoAllLabel, getGitcodeRepoIssues,
   mergeGitCodePr,
   queryCrossInfo,
   queryGitCodePrDetail,
@@ -367,6 +400,8 @@ import {
 } from '@/api/api';
 import {goToNotice, imgAdd, whiteListObj, xssFilter} from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
+import issueOpen from '@/assets/images/management/issueOpen.svg'
+import issueClose from '@/assets/images/management/issueClose.svg'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
@@ -449,12 +484,19 @@ const commentPage = reactive({
 const filterTagKey = ref('')
 const checkedTags = ref([])
 const prTagList = ref([])
+const filterIssueKey = ref([])
+const repoIssues = ref([])
+const prIssueIds = ref([])
 const editMd = ref(false)
 
 const commitList = ref([])
 
 const filterTagList = computed(() => {
   return prTagList.value.filter(item => item.name.includes(filterTagKey.value))
+})
+
+const filterIssueList = computed(() => {
+  return repoIssues.value.filter(item => item.title.includes(filterIssueKey.value))
 })
 
 const gitcodeLogin = computed(() => {
@@ -518,7 +560,9 @@ async function queryAllData() {
     return
   }
   getBuildCheck()
+  getPrAssIssues()
   getLabels()
+  getRepoIssues()
   queryCrossRegionInfo();
   queryAllComments('refresh')
   queryAllCommits()
@@ -1034,6 +1078,83 @@ async function getLabels() {
   })
 }
 
+async function getPrAssIssues() {
+  await getGitcodePrIssues(
+      {
+        params: {
+          owner: repoInfo.value.owner,
+          repo: repoInfo.value.repo,
+          number: repoInfo.value.number
+        }
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+        },
+        enabledAuth: active.value,
+        canCancel: true,
+        disabledLoading: true
+      }
+  ).then(res => {
+    if (res.code === 200) {
+      detail.value.issues = res?.data?.issues || []
+      prIssueIds.value = res?.data?.issues?.map(item => item.number)
+    }
+  }).catch(err => {
+    detail.value.issues = []
+    prIssueIds.value = []
+  });
+}
+
+async function getRepoIssues() {
+  await getGitcodeRepoIssues(
+    {
+      params: {
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
+      }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      enabledAuth: active.value,
+      canCancel: true,
+      disabledLoading: true
+    }
+  ).then(res => {
+    if (res.code === 200) {
+      repoIssues.value = res?.data?.issues || []
+    }
+  })
+}
+
+function changeIssueCheck(item, checked) {
+  const api = checked ? associateGitcodePrIssues : deleteGitcodePrIssues
+  api(
+      {
+        params: {
+          owner: repoInfo.value.owner,
+          repo: repoInfo.value.repo,
+          number: repoInfo.value.number
+        },
+        data: [item.number]
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+        },
+        enabledAuth: active.value,
+        canCancel: true,
+        disabledLoading: true
+      }
+  ).then(res => {
+    if (res.code === 200) {
+      getPrAssIssues()
+    }
+  })
+}
+
 function getCheckedLabel(item) {
   return prTagList.value.find(label => label.id === item) ||  detail.value.labels.find(label => label.id === item)
 }
@@ -1064,6 +1185,9 @@ function updateLabels() {
   display: flex;
   align-items: center;
 }
+.ml-5 {
+  margin-left: 5px;
+}
 .ml-10 {
   margin-left: 10px;
 }
@@ -1093,16 +1217,35 @@ function updateLabels() {
       margin-left: 15%;
     }
     .right-content {
-      padding: 124px 0 0 10px;
+      margin: 124px 0 0 10px;
       width: 10%;
+      box-shadow: 2px 2px 5px rgb(163 163 163 / 50%);
+      max-height: 100vh;
       .description {
         min-height: 200px;
+        max-height: 300px;
         padding: 5px;
-        box-shadow: 2px 2px 5px rgb(163 163 163 / 50%);
+        border-bottom: 2px solid #dedee3;
         :deep(.el-descriptions__body) {
           .el-descriptions__cell {
             padding-bottom: 5px;
           }
+        }
+        .issue-title {
+          color: #252b3a;
+          &:hover {
+            color: #5e7ce0;
+          }
+        }
+        .issue-state {
+          width: 16px;
+          height: 16px;
+        }
+        .label-title {
+          max-width: 200px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
       }
     }
@@ -1364,5 +1507,17 @@ function updateLabels() {
 .labels-check-group {
   max-height: 200px;
   overflow: auto;
+  display: flex;
+  flex-direction: column;
+  .label-check-title {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.issue-state {
+  width: 16px;
+  height: 16px;
 }
 </style>
