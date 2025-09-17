@@ -295,7 +295,7 @@
             >
               <div
                 class="item-btn-wrap"
-                v-if="canHandle('publish:review') && hasReleaseAuth"
+                v-if="hasReleaseAuth"
               >
                 <el-button
                   class="btn-item"
@@ -317,7 +317,7 @@
             >
               <div
                 class="item-btn-wrap"
-                v-if="canHandle('publish:review') && hasReleaseAuth &&
+                v-if="hasReleaseAuth &&
                 getReviewStatus(releaseToolsSoftwareResult) === execute_success"
               >
                 <el-button
@@ -469,7 +469,6 @@
                   v-if="
                     getReviewStatus(reviewCommentResult) === execute_success &&
                     getReviewStatus(signAndIssueResult) !== execute_success &&
-                    canHandle('publish:review') &&
                     hasReleaseAuth
                   "
                 >

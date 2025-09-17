@@ -6,16 +6,14 @@
         <span>{{ $t("platformRelease.requirementBaseline") }}</span>
       </div>
       <div class="buttons">
-        <template v-for="(btn, index) in buttons">
-          <el-button
-            v-if="!btn.auth || canHandle(btn.auth)"
-            :key="index"
-            type="info"
-            :loading="btnLoading[btn.prop]"
-            @click="handleClick(btn.prop)"
-            >{{ $t(btn.label) }}</el-button
-          >
-        </template>
+        <el-button
+          v-for="(btn, index) in buttons"
+          :key="index"
+          type="info"
+          :loading="btnLoading[btn.prop]"
+          @click="handleClick(btn.prop)"
+          >{{ $t(btn.label) }}</el-button
+        >
         <div class="upDown" @click="toggleTableShow">
           <span
             class="iconfont icon-zhankai"
@@ -73,12 +71,10 @@ const buttons = [
   {
     label: 'platformRelease.updateTransferTestSourceCode',
     prop: 'updateTransferTestSourceCode',
-    auth: 'publish:manyframework:execute'
   },
   {
     label: 'platformRelease.DeleteRepoSource',
     prop: 'repoSource',
-    auth: 'publish:manyframework:execute'
   },
   {
     label: 'platformRelease.exportList',

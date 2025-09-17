@@ -28,18 +28,18 @@
         </div>
         <div class="btns">
           <el-button
-            v-if="(canHandle('publish:add')) && hasReleaseAuth"
+            v-if="hasReleaseAuth"
             type="primary"
             @click="openDialog('release', 'add')"
             >{{ $t('platformRelease.add') }}</el-button
           >
           <el-button
-            v-if="(canHandle('publish:delete')) && hasReleaseAuth"
+            v-if="hasReleaseAuth"
             @click="openDialog('delete', 'items')"
             >{{ $t('platformRelease.deleteItems') }}</el-button
           >
           <el-dropdown
-            v-if="(canHandle('publish:review')) && hasReleaseAuth"
+            v-if="hasReleaseAuth"
             :hide-on-click="false"
             trigger="click"
           >
@@ -470,7 +470,7 @@ export default {
 
     // 获取专家列表
     getExpertList () {
-      if (!this.canHandle('publish:review') || !this.hasReleaseAuth) {
+      if (!this.hasReleaseAuth) {
         return
       }
       if (this.expertList.length) {

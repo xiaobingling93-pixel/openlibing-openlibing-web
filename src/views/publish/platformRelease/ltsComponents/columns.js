@@ -28,7 +28,6 @@ const officialReleaseColumns = [
   { label: 'platformRelease.operation',
     prop: 'operation',
     width: '200',
-    auth: 'publish:lts:base',
     icons: [
       {
         label: 'platformRelease.edit',
@@ -127,7 +126,6 @@ const sigTableColumns = [
   {
     label: 'platformRelease.operation',
     prop: 'operation',
-    auth: 'publish:lts:config',
     width: '150px',
     icons: [
       {
@@ -135,14 +133,12 @@ const sigTableColumns = [
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        auth: 'publish:lts:config'
       },
       {
         label: 'platformRelease.delete',
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-        auth: 'publish:lts:config'
       }
     ]
   }
@@ -156,7 +152,6 @@ const fieldTableColumns = [
   {
     label: 'platformRelease.operation',
     prop: 'operation',
-    auth: 'publish:lts:config',
     width: '150px',
     icons: [
       {
@@ -164,7 +159,6 @@ const fieldTableColumns = [
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        auth: 'publish:lts:config'
       }
     ]
   }
@@ -178,14 +172,12 @@ const versionNumTableColumns = [
     label: 'platformRelease.operation',
     prop: 'operation',
     width: '150px',
-    auth: 'publish:lts:config',
     icons: [
       {
         label: 'platformRelease.edit',
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        auth: 'publish:lts:config'
       },
       {
         label: 'platformRelease.delete',
@@ -193,7 +185,6 @@ const versionNumTableColumns = [
         fnName: 'handleDelete',
         type: 'icon',
         show: 'canDelete',
-        auth: 'publish:lts:config'
       }
     ]
   }
@@ -211,21 +202,18 @@ const issuePersonTableColumns = [
     label: 'platformRelease.operation',
     prop: 'operation',
     width: '150px',
-    auth: 'publish:lts:config:issueOwner',
     icons: [
       {
         label: 'platformRelease.edit',
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        auth: 'publish:lts:config:issueOwner',
       },
       {
         label: 'platformRelease.delete',
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-        auth: 'publish:lts:config:issueOwner',
       }
     ]
   }

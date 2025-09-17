@@ -9,7 +9,7 @@
               <span>{{ $t('home.sig') }}</span>
             </div>
             <el-button
-              v-if="hasAuth('publish:lts:config')"
+              v-if="hasReleaseAuth"
               type="primary"
               icon="el-icon-plus"
               @click="openDialog('add', {})"
@@ -29,13 +29,13 @@
                 {{ item.sigName }}
               </span>
               <div class="icons" v-if="checkedItem.id === item.id">
-                <el-dropdown v-if="hasAuth('publish:lts:config')">
+                <el-dropdown v-if="hasReleaseAuth">
                   <span class="el-dropdown-link">
                     <i class="iconfont icon-disanfangjicheng"></i>
                   </span>
                   <template #dropdown>
                     <el-dropdown-menu>
-                      <el-dropdown-item v-if="hasAuth('publish:lts:config')">
+                      <el-dropdown-item v-if="hasReleaseAuth">
                         <el-button
                           type="text"
                           :disabled="item.usedFlag && item.usedFlag === '1'"
@@ -44,7 +44,7 @@
                           {{ $t('platformRelease.modify')}}
                         </el-button>
                       </el-dropdown-item>
-                      <el-dropdown-item v-if="hasAuth('publish:lts:config')">
+                      <el-dropdown-item v-if="hasReleaseAuth">
                         <el-button
                           type="text"
                           :disabled="item.usedFlag && item.usedFlag === '1'"
@@ -318,9 +318,6 @@ export default {
         this.$message.error(error.message)
       })
     },
-    hasAuth(auth) {
-      return this.canHandle(auth) && this.hasReleaseAuth
-    }
   }
 }
 </script>

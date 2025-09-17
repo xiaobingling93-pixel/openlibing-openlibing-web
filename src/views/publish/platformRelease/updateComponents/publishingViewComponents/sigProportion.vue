@@ -30,7 +30,6 @@
         </el-form>
         <div class="tab-content-btn">
           <el-button
-            v-if="canHandle('publish:board')"
             :loading="exportLoading"
             type="primary"
             @click="downloadExcel"

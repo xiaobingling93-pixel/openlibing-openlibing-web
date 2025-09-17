@@ -54,23 +54,23 @@ export default {
       topTabs: [
         {
           label: 'platformRelease.softwarePublishing',
-          value: 'software'
+          value: 'software',
+          auth: 'platform_release_update_review'
         },
         {
           label: 'platformRelease.multiArchitectureRelease',
           value: 'multiArch',
-          community: 'openEuler'
+          auth: 'platform_release_update_many',
         },
         {
           label: 'platformRelease.publishingView',
           value: 'publishingView',
-          auth: 'publish:board',
-          community: 'openEuler'
+          auth: 'platform_release_update_board',
         },
         {
           label: 'platformRelease.reviewSetting',
           value: 'review',
-          auth: 'publish:set'
+          auth: 'platform_release_update_config'
         }
       ],
       checkedTab: 'software',

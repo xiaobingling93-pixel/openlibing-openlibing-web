@@ -9,7 +9,7 @@
         {{ $t('platformRelease.basicInfo') }}
       </div>
       <div class="top-content">
-        <el-form label-width="auto" label-position="left" :disabled="!canHandle('publish:lts:round:scan') || !showAddButton">
+        <el-form label-width="auto" label-position="left" :disabled="!showAddButton">
           <el-form-item :label="$t('platformRelease.scanPath')">
             <el-input v-model="formInfor.scanUrl"></el-input>
           </el-form-item>
@@ -26,14 +26,14 @@
           </el-form-item>
         </el-form>
         <el-button
-          v-if="canHandle('publish:lts:round:scan') && showAddButton"
+          v-if="showAddButton"
           type="primary"
           @click="addScan"
         >
           {{ $t('platformRelease.execute') }}
         </el-button>
         <el-button
-          v-if="canHandle('publish:lts:round:scan') && showDeleteButton"
+          v-if="showDeleteButton"
           type="primary"
           @click="showDeleteDialog = true"
         >

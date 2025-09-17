@@ -543,7 +543,7 @@ export default {
 
   methods: {
     hasAuth() {
-      return this.canHandle("publish:review") && this.hasReleaseAuth;
+      return this.hasReleaseAuth;
     },
     init() {
       this.formatDataList();

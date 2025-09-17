@@ -9,7 +9,7 @@
               <span>{{ $t('platformRelease.reviewField') }}</span>
             </div>
             <el-button
-              v-if="hasAuth('publish:add')"
+              v-if="hasReleaseAuth"
               type="primary"
               @click="openDialog('reviewField', 'add')"
             >
@@ -31,21 +31,19 @@
               }}</span>
               <div class="icons" v-if="checkedItem.id === item.id">
                 <el-dropdown
-                  v-if="
-                    hasAuth('publish:update') || hasAuth('publish:delete')
-                  "
+                  v-if="hasReleaseAuth"
                 >
                   <span class="el-dropdown-link">
                     <i class="iconfont icon-disanfangjicheng"></i>
                   </span>
                   <template #dropdown>
                     <el-dropdown-menu>
-                      <el-dropdown-item v-if="hasAuth('publish:update')">
+                      <el-dropdown-item v-if="hasReleaseAuth">
                         <span @click="openDialog('reviewField', 'update', item)"
                           >{{ $t('platformRelease.modify') }}</span
                         >
                       </el-dropdown-item>
-                      <el-dropdown-item v-if="hasAuth('publish:delete')">
+                      <el-dropdown-item v-if="hasReleaseAuth">
                         <span @click="openDialog('deleteItems', 'reviewField', item)"
                           >{{ $t('platformRelease.delete') }}</span
                         >
@@ -112,13 +110,13 @@
             </div>
             <div class="btns">
               <el-button
-                v-if="hasAuth('publish:add')"
+                v-if="hasReleaseAuth"
                 type="primary"
                 @click="openDialog('reviewItem', 'add')"
                 >{{ $t('platformRelease.add') }}</el-button
               >
               <el-button
-                v-if="hasAuth('publish:delete')"
+                v-if="hasReleaseAuth"
                 @click="openDialog('deleteItems', 'reviewItem')"
                 >{{ $t('platformRelease.deleteItems') }}</el-button
               >
@@ -596,9 +594,6 @@ export default {
       }
       return { param, data, url, flag }
     },
-    hasAuth (auth) {
-      return (this.canHandle(auth)) && this.hasReleaseAuth
-    }
   }
 }
 </script>

@@ -13,7 +13,6 @@
         </div>
       </div>
       <el-button
-        v-if="canHandle('publish:lts:round:problemsolve')"
         type=""
         :loading="exportLoading"
         @click="exportList"

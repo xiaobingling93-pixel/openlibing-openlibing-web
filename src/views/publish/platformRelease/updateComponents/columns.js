@@ -7,21 +7,18 @@ const reviewColumns = [
   {
     label: 'platformRelease.operation',
     prop: 'operation',
-    auth: 'publish:delete;publish:update',
     icons: [
       {
         label: 'platformRelease.edit',
         type: 'icon',
         fnName: 'handleEdit',
         icon: 'iconfont icon-bianji1-copy',
-        auth: 'publish:update'
       },
       {
         label: 'platformRelease.delete',
         type: 'icon',
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
-        auth: 'publish:delete'
       }
     ]
   }
@@ -57,14 +54,12 @@ const releaseColumns = [
   { label: 'platformRelease.operation',
     prop: 'operation',
     width: '180',
-    auth: 'publish:update;publish:delete',
     icons: [
       {
         label: 'platformRelease.edit',
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        auth: 'publish:update',
         show: 'canEditAndDelete'
       },
       {
@@ -72,7 +67,6 @@ const releaseColumns = [
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-        auth: 'publish:delete',
         show: 'canEditAndDelete'
       },
       {
@@ -399,7 +393,6 @@ const versionNumManagementColumns = [
   {
     label: 'platformRelease.operation',
     prop: 'operation',
-    auth: 'publish:delete;publish:update',
     width: '150px',
     icons: [
       {
@@ -407,14 +400,12 @@ const versionNumManagementColumns = [
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        auth: 'publish:update'
       },
       {
         label: 'platformRelease.delete',
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-        auth: 'publish:delete'
       }
     ]
   }
@@ -428,7 +419,6 @@ const softwareRelationColumns = [
   {
     label: 'platformRelease.operation',
     prop: 'operation',
-    auth: 'publish:delete;publish:update',
     width: '150px',
     icons: [
       {
@@ -436,14 +426,12 @@ const softwareRelationColumns = [
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        auth: 'publish:update'
       },
       {
         label: 'platformRelease.delete',
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-        auth: 'publish:delete'
       }
     ]
   }
@@ -458,7 +446,6 @@ const repoSourceColumns = [
   {
     label: 'platformRelease.operation',
     prop: 'operation',
-    auth: 'publish:delete;publish:update',
     width: '150px',
     icons: [
       {
@@ -466,14 +453,12 @@ const repoSourceColumns = [
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        auth: 'publish:update'
       },
       {
         label: 'platformRelease.delete',
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-        auth: 'publish:delete'
       }
     ]
   }

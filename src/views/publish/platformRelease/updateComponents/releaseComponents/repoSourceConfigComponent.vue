@@ -28,11 +28,11 @@
         </el-input>
       </div>
       <div class="btns">
-        <el-button v-if="canHandle('publish:add') && hasReleaseAuth" type="primary" @click="openDialog('add')">{{
+        <el-button v-if="hasReleaseAuth" type="primary" @click="openDialog('add')">{{
           $t('platformRelease.add')
         }}</el-button>
         <el-button
-          v-if="canHandle('publish:delete') && hasReleaseAuth"
+          v-if="hasReleaseAuth"
           @click="openDialog('batchDelete', null, 'items')"
           >{{ $t('platformRelease.deleteItems') }}</el-button
         >

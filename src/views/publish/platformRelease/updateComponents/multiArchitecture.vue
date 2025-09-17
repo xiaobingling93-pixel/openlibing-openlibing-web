@@ -28,13 +28,11 @@
         </div>
         <div class="btns">
           <el-button
-            v-if="(canHandle('publish:manyframework'))"
             type="primary"
             @click="openDetailDialog('add')"
             >{{ $t('platformRelease.add') }}</el-button
           >
           <el-button
-            v-if="(canHandle('publish:manyframework'))"
             @click="openDeleteDialog('items')"
             >{{ $t('platformRelease.deleteItems') }}</el-button
           >

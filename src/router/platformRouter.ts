@@ -14,7 +14,7 @@ const platformRouter = [
         redirect: '/apps/platformRelease/update',
         meta: {
             title: '平台发布',
-            auth: 'platform_release_base',
+            auth: 'platform_release_openeuler',
         },
         children: [
           {
@@ -22,7 +22,7 @@ const platformRouter = [
             name: 'platformReleaseUpdate',
             component: PlatformReleaseUpdate,
             meta: {
-                auth: 'platform_release_base',
+                auth: 'platform_release_update',
             },
           },
           {
@@ -30,7 +30,7 @@ const platformRouter = [
             name: 'platformReleaseLts',
             component: PlatformReleaseLTS,
             meta: {
-              auth: 'platform_release_base'
+              auth: 'platform_release_lts'
             },
           },
         ]
@@ -42,7 +42,7 @@ const platformRouter = [
       redirect: '/apps/platformRelease/lts/reviewDetail/reviewOverview',
       meta: {
         title: 'LTS发布评审详情',
-        // auth: 'publish:lts:round',
+        auth: '	platform_release_lts_config',
       },
       children: [
         {
@@ -50,7 +50,7 @@ const platformRouter = [
           name: 'reviewOverview',
           component: PlatformReleaseLtsReviewOverview,
           meta: {
-            // auth: 'publish:lts:round',
+            auth: 'platform_release_lts_config',
           },
         },
         {
@@ -58,7 +58,7 @@ const platformRouter = [
           name: 'transferTesting',
           component: PlatformReleaseLtsTransferTesting,
           meta: {
-            // auth: 'publish:lts:round',
+            auth: 'platform_release_lts_config',
           },
         },
       ]

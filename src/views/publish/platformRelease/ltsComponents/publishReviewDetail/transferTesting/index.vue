@@ -15,12 +15,12 @@
             </span>
               <template #dropdown>
                 <el-dropdown-menu class="platformDropdown">
-                  <el-dropdown-item v-if="hasAuth('publish:lts:round')">
+                  <el-dropdown-item>
                     <div @click="openRoundDialog('update')"
                       >{{ $t('platformRelease.modify') }}</div
                     >
                   </el-dropdown-item>
-                  <el-dropdown-item v-if="hasAuth('publish:lts:round')">
+                  <el-dropdown-item>
                     <div @click="showDeleteDialog = true"
                       >{{ $t('platformRelease.delete') }}</div
                     >
@@ -46,7 +46,6 @@
           {{ $t('platformRelease.decisionMake') }}
         </el-button>
         <el-button
-          v-if="hasAuth('publish:lts:round')"
           type=""
           @click="openEmailDialog"
         >
@@ -236,10 +235,6 @@ export default {
   created () {},
   watch: {},
   methods: {
-    hasAuth (auth) {
-      // return (!this.canHandle(auth)) && this.hasReleaseAuth
-      return (!this.canHandle(auth))
-    },
     getIconClass(status) {
       if (status === '1') {
         return "el-icon-check";

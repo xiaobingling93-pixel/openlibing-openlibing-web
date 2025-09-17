@@ -27,7 +27,6 @@ const multiArchColumns = [
   { label: 'platformRelease.operation',
     prop: 'operation',
     width: '200',
-    auth: 'publish:manyframework',
     icons: [
       {
         label: 'platformRelease.edit',

@@ -206,7 +206,7 @@ export default {
       this.$emit('refresh')
     },
     hasAuth() {
-      return this.canHandle("publish:manyframework:execute") && this.hasReleaseAuth;
+      return this.hasReleaseAuth;
     },
     formatDisabled(relatedNodeProp, publishStatusProp) {
       return this.formatStatus(relatedNodeProp, publishStatusProp) || this.disabled;

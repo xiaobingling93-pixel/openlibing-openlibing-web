@@ -26,13 +26,11 @@
         </div>
         <div class="btns">
           <el-button
-            v-if="(canHandle('publish:lts:base'))"
             type="primary"
             @click="openDetailDialog('add')"
             >{{ $t('platformRelease.add') }}</el-button
           >
           <el-button
-            v-if="(canHandle('publish:lts:base'))"
             @click="openDeleteDialog('items')"
             >{{ $t('platformRelease.deleteItems') }}</el-button
           >
