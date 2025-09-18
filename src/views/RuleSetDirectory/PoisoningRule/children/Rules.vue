@@ -430,7 +430,6 @@ function closeDialog (value, type) {
   showDialog.value = false
 }
 
-// TODO:处理goToHelpCenter
 function goToHelpCenter (linkName) {
   if (linkName) {
     // 假设存在全局方法
