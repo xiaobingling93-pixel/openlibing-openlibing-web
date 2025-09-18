@@ -47,7 +47,6 @@ import {deleteAntiPoisonRuleset, queryAntiPoisonRuleset} from "@/api/AntiPoisonR
 /* -------------------- setup -------------------- */
 const router = useRouter()
 
-// TODO：切换store
 const app = useAppStore()
 
 /* -------------------- state -------------------- */

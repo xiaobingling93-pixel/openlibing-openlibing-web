@@ -52,7 +52,6 @@
             <div style="margin: 0">
               <ul>
                 <li>
-                  <!--TODO:权限标记-->
                   <el-button @click="handleOption('config', row)"
                              :disabled="!canHandle('anti-poison-ruleset:config') || isOption('config', row)"
                              :icon="Setting" link>{{ $t('common.configuration') }}</el-button>
