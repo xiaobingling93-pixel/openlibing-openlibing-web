@@ -145,7 +145,7 @@ export const menuList = [
     children: [
       {
         label: '合法合规',
-        name: 'communityList',
+        name: 'sca',
         imgUrl: crossTesting,
       },
     ],

@@ -12,7 +12,13 @@ const Develop = () => import('../views/Apps/Develop.vue');
 const NoPermission = () => import('../views/Apps/NoPermission.vue');
 const VersionCheck = () => import('../views/VersionCheck/VersionCheck.vue');
 const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
-const CommunityList = () => import('@/views/CommunityList/CommunityList.vue');
+const Sca = () => import('@/views/sca/layout/index.vue');
+const componentAnalysis = () => import('@/views/sca/componentAnalysis/index.vue');
+const PRComponentAnalysis = () => import('@/views/sca/PRComponentAnalysis/index.vue');
+const queryExportRecord = () => import('@/views/sca/queryExportRecord');
+const managerConfiguration = () => import('@/views/sca/managerConfiguration/index.vue');
+const complianceMeasure = () => import('@/views/sca/complianceMeasure/complianceMeasure.vue');
+const notification = () => import('@/views/sca/notification/index.vue');
 const ManageCenter = () => import('../views/manageCenter/index.vue');
 const ProductLine = () => import('../views/ProductLine/index.vue');
 const Product = () => import('../views/Product/index.vue');
@@ -179,13 +185,48 @@ const router = createRouter({
                                     },
                                 },
                                 {
-                                    path: 'communityList',
-                                    name: 'communityList',
-                                    component: CommunityList,
+                                    path: 'sca',
+                                    name: 'sca',
+                                    component: Sca,
+                                    redirect: '/apps/sca/componentAnalysis',
                                     meta: {
                                         title: '开源合规',
                                         noKeepAlive: true
                                     },
+                                    children: [
+                                        {
+                                            path: 'componentAnalysis',
+                                            name: 'componentAnalysis',
+                                            component: componentAnalysis,
+                                        },
+                                        {
+                                            path: 'queryExportRecord',
+                                            name: 'queryExportRecord',
+                                            component: queryExportRecord,
+                                        },
+                                        {
+                                            path: 'PRComponentAnalysis',
+                                            name: 'PRComponentAnalysis',
+                                            component: PRComponentAnalysis,
+                                        },
+                                        {
+                                            path: 'managerConfiguration',
+                                            name: 'managerConfiguration',
+                                            component: managerConfiguration,
+                                            // meta: { title: '社区管理', auth: 'commu_manager' },
+                                        },
+                                        {
+                                            path: 'complianceMeasure',
+                                            name: 'complianceMeasure',
+                                            component: complianceMeasure,
+                                            // meta: { title: '合规度量', auth: 'compliance_measure' },
+                                        },
+                                        {
+                                            path: 'notification', // 审核信息
+                                            name: 'notification',
+                                            component: notification,
+                                        }
+                                    ]
                                 },
                                 {
                                     path: 'repos',
