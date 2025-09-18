@@ -234,7 +234,6 @@ watch(
 );
 
 async function routeChange(route) {
-  await projectInfo.initTagList();
   const tag = {
     name: route.name,
     fullPath: route.fullPath,

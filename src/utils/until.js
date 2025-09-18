@@ -408,3 +408,7 @@ export function compareArrays(arr1, arr2) {
 
   return true;
 }
+
+export function formatStatus (val, map) {
+  return map[val] || '--'
+}

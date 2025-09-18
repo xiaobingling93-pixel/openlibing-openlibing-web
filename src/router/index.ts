@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { imageProps } from 'element-plus';
+import ruleSetRouter from '../router/ruleSetRouter.js'
 
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
@@ -25,7 +26,6 @@ const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const AccountSecurity = () => import('../views/UserInfo/AccountSecurity.vue');
 const Rule = () => import('../views/Rule/Rule.vue');
-const PoisoningRule = () => import('../views/Rule/PoisoningRule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
@@ -148,16 +148,6 @@ const router = createRouter({
                                         title: '规则集',
                                         noKeepAlive: true,
                                         auth: 'majun_rule',
-                                    },
-                                },
-                                {
-                                    path: 'poisoningRule',
-                                    name: 'poisoningRule',
-                                    component: PoisoningRule,
-                                    meta: {
-                                        title: '防投毒规则集',
-                                        noKeepAlive: true,
-                                        auth: 'majun_poisoning_rule',
                                     },
                                 },
                                 {
@@ -417,6 +407,7 @@ const router = createRouter({
                                         auth: 'loophole_view:query',
                                     }
                                 },
+                                ...ruleSetRouter,
                             ]
                         },
                         {
