@@ -362,4 +362,9 @@ export const checkSigVersionSha: RequestFunc = (a, s) => apiClient.post(urls.CHE
 export const initializeSig: RequestFunc = (a, s) => apiClient.post(urls.INITIALIZE_SIG, a, s);
 export const getGitCodePrBuildCheck: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_PR_BUILD_CHECK, a, s);
 export const getPrBuildCheck: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_BUILD_CHECK, a, s);
+export const getPrIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_ISSUES, a, s);
+export const getGitcodePrIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_PR_ISSUES, a, s);
+export const associateGitcodePrIssues: RequestFunc = (a, s) => apiClient.post(urls.ASSOCIATE_GITCODE_PR_ISSUES, a, s);
+export const deleteGitcodePrIssues: RequestFunc = (a, s) => apiClient.post(urls.DELETE_GITCODE_PR_ISSUES, a, s);
+export const getGitcodeRepoIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_REPO_ISSUES, a, s);
 

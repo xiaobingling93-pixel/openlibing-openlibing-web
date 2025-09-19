@@ -254,6 +254,11 @@ export const GET_GITEE_PR_COMMIT = CICD + '/project/{projectId}/pr/pulls/{number
 export const GET_GITCODE_PR_COMMIT = CICD + '/project/{projectId}/pr/gitcode/pulls/{number}/commits';
 export const GET_GITCODE_PR_BUILD_CHECK = CICD + '/project/{projectId}/pr/gitcode/build-check';
 export const GET_PR_BUILD_CHECK = CICD + '/project/{projectId}/pr/build-check';
+export const GET_PR_ISSUES = CICD + '/project/{projectId}/pr/issues';
+export const GET_GITCODE_PR_ISSUES = CICD + '/project/{projectId}/pr/gitcode/issues';
+export const ASSOCIATE_GITCODE_PR_ISSUES = CICD + '/project/{projectId}/pr/gitcode/issues/associate';
+export const DELETE_GITCODE_PR_ISSUES = CICD + '/project/{projectId}/pr/gitcode/issues/delete';
+export const GET_GITCODE_REPO_ISSUES = CICD + '/project/{projectId}/pr/gitcode/issues/all';
 
 export const PRIVACY_COOKIE_CONSENT = FRAME_WORK + '/privacy/cookie/consent';
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
