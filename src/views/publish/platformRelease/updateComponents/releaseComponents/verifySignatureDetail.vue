@@ -25,7 +25,8 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+import { mapState } from 'pinia'
+import { useAppStore } from '@/stores/app'
 import PlatformTable from "../platformTable";
 import { verifySignatureDetailColumns } from "../columns.js";
 import { releaseaJenkinsVerifySignatureResult } from "@/api/apiPlatformRelease";
@@ -66,7 +67,7 @@ export default {
     PlatformTable,
   },
   computed: {
-    ...mapGetters(["getUser"]),
+    ...mapState(useAppStore, ['user']),
     currentDataList() {
       const { currentPage, pageSize } = this.verifySignaturePagination;
       return this.dataList.slice(
@@ -84,7 +85,7 @@ export default {
     getTableData(prop) {
       const query = {
         reviewId: this.reviewId,
-        userId: this.getUser.userId,
+        userId: this.user.userId,
       };
       if (prop !== "total") {
         query.status = prop;

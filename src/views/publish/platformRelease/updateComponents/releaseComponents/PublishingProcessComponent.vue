@@ -12,7 +12,7 @@
         >
           <template v-if="getStatus(step.publishStatusProp)">
             <div :class="['icon', getStatus(step.publishStatusProp)]">
-              <i :class="getIconClass(step.publishStatusProp)"></i>
+              <statusIcon :status="getIconClass(step.publishStatusProp)" />
             </div>
           </template>
           <div v-else class="icon notStarted"></div>
@@ -22,11 +22,12 @@
             :disabled="formatDisabled(index, step.publishStatusProp, step.prop)"
             @click="startTask(step.prop, step.publishStatusProp, step.fnName)"
           >
-            <i
-              class="el-icon-video-pause"
-              v-if="getStatus(step.publishStatusProp) === executing"
-            ></i>
-            <i class="el-icon-video-play" v-else></i>
+            <el-icon v-if="getStatus(step.publishStatusProp) === executing">
+              <VideoPause />
+            </el-icon>
+            <el-icon v-else>
+              <VideoPlay />
+            </el-icon>
             {{ $t("platformRelease.execute") }}
           </el-button>
           <div
@@ -160,7 +161,7 @@
           <div class="itemContent">
             <template v-if="getStatus(step.publishStatusProp)">
               <div :class="['icon', getStatus(step.publishStatusProp)]">
-                <i :class="getIconClass(step.publishStatusProp)"></i>
+                <statusIcon :status="getIconClass(step.publishStatusProp)" />
               </div>
             </template>
             <div v-else class="icon notStarted"></div>
@@ -175,11 +176,12 @@
                   startTask(step.prop, step.publishStatusProp, step.fnName)
                 "
               >
-                <i
-                  class="el-icon-video-pause"
-                  v-if="getStatus(step.publishStatusProp) === executing"
-                ></i>
-                <i class="el-icon-video-play" v-else></i>
+                <el-icon v-if="getStatus(step.publishStatusProp) === executing">
+                  <VideoPause />
+                </el-icon>
+                <el-icon v-else>
+                  <VideoPlay />
+                </el-icon>
                 {{ $t("platformRelease.execute") }}
               </el-button>
               <span
@@ -363,7 +365,6 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
 import PlatformTable from "../platformTable";
 import {
   pubishProcessColumns,
@@ -383,6 +384,7 @@ import { goToNotice } from '@/utils/until.js';
 import { ISSUE_URL_EXAMPLE } from "@/assets/js/config.json";
 import virusScanDetail from "./virusScanDetail.vue";
 import verifySignatureDetail from "./verifySignatureDetail.vue";
+import statusIcon from './statusIcon.vue';
 import {
   apiClientInstant,
 } from '@/api/api.ts';
@@ -395,6 +397,7 @@ import {
 } from '@/api/apiPlatformRelease.ts';
 import { PLATFORM_RELEASE } from '@/api/urlPlatformRelease.ts';
 import titleIcon from '@/assets/images/release/titleIcon.png';
+import { VideoPlay, VideoPause } from '@element-plus/icons-vue';
 
 import {
   START_MODULE,
@@ -519,6 +522,7 @@ export default {
     PlatformTable,
     virusScanDetail,
     verifySignatureDetail,
+    statusIcon,
   },
   watch: {
     dataList: {
@@ -528,9 +532,7 @@ export default {
       },
     },
   },
-  computed: {
-    ...mapGetters(["getUser"]),
-  },
+  computed: {},
   mounted() {},
   beforeUnmount() {
     const keys = Object.keys(this.releaseTimer)
@@ -605,11 +607,11 @@ export default {
       const status = this.getStatus(publishStatusProp);
       let iconClass = "";
       if (status === EXECUTE_SUCCESS) {
-        iconClass = "el-icon-check";
+        iconClass = "check";
       } else if (status === EXECUTING) {
-        iconClass = "el-icon-loading";
+        iconClass = "loading";
       } else if (status === EXECUTE_FAILED) {
-        iconClass = "el-icon-close";
+        iconClass = "close";
       } else {
         iconClass = "icon notStarted";
       }
@@ -748,7 +750,9 @@ export default {
         operateType: "",
       };
       releaseaJenkinsUpdateVersionStatus(
-        params
+        {
+          params
+        }
       ).then((res) => {
         if (res.code === 200) {
           const tmp = this.baselineData.find(
@@ -1795,6 +1799,10 @@ export default {
         }
       }
     }
+  }
+  .el-icon{
+    margin-right: 4px;
+    font-size: 16px;
   }
 }
 </style>

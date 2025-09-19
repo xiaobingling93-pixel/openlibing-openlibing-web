@@ -243,7 +243,7 @@ import repoSourceConfigComponent from './releaseComponents/repoSourceConfigCompo
 import { reviewColumns } from './columns'
 import {
   apiClientInstant,
-} from '@/api/api'
+} from '@/api/api.ts'
 import {
   getReviewSettingField,
   getReviewSettingFieldItems,
@@ -313,16 +313,16 @@ const urls = {
 const methods = {
   // 根据弹出框类型及包含功能组合
   reviewField: {
-    add: 'PUT',
-    update: 'POST'
+    add: 'post',
+    update: 'post'
   },
   reviewItem: {
-    add: 'POST',
-    update: 'POST'
+    add: 'post',
+    update: 'post'
   },
   deleteItems: {
-    reviewField: 'DELETE',
-    reviewItem: 'POST'
+    reviewField: 'get',
+    reviewItem: 'post'
   }
 }
 
@@ -506,11 +506,11 @@ export default {
       this.pagination.currentPage = 1
       this.getReviewList()
     },
-    saveInfo () {
+    async saveInfo () {
       const dialogType = this.dialogType
       const dialogSubType = this.dialogSubType
       let method = this.methods[dialogType][dialogSubType]
-      const { param, data, url, flag } = this.getSaveParam(dialogType, dialogSubType)
+      const { param, data, url, flag } = await this.getSaveParam(dialogType, dialogSubType)
       if (!flag) return
       apiClientInstant[method](
         `${PLATFORM_RELEASE}${url}`,
@@ -538,61 +538,73 @@ export default {
           ) {
             this.getReviewList()
           }
-        } else {
-          this.$message.error(res.message)
         }
         this.showDialog = false
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
-    getSaveParam (dialogType, dialogSubType) {
-      let url = this.urls[dialogType][dialogSubType]
-      let param = {}
-      let data = {}
-      let flag = true
-      if (dialogType === 'reviewField' || dialogType === 'reviewItem') { // 新增、修改
-        this.$refs[dialogType].validate(valid => {
-          if (!valid) flag = false
-        })
-        if (dialogType === 'reviewField') {
-          if (dialogSubType === 'add') {
+    async getSaveParam(dialogType, dialogSubType) {
+      let url = this.urls[dialogType][dialogSubType];
+      let param = {};
+      let data = {};
+      let flag = true;
+      const validateDialog = () => {
+        return new Promise(resolve => {
+          this.$refs[dialogType].validate(valid => {
+            resolve(valid);
+          });
+        });
+      };
+
+      const generateDataForReview = (type, subType) => {
+        let data = {};
+        if (type === 'reviewField') {
+          if (subType === 'add') {
             data = {
               fieldName: this.reviewFieldInfo.fieldName,
               projectId: this.projectId,
               ...this.reviewFieldInfo
-            }
+            };
           } else {
-            data = { ...this.reviewFieldInfo }
+            data = { ...this.reviewFieldInfo };
           }
-        } else {
-          if (dialogSubType === 'add') {
+        } else if (type === 'reviewItem') {
+          if (subType === 'add') {
             data = {
               fieldId: this.checkedItem.id,
               ...this.reviewItemInfo
-            }
+            };
           } else {
-            data = { ...this.reviewItemInfo }
+            data = { ...this.reviewItemInfo };
           }
         }
-      } else if (dialogType === 'deleteItems') { // 删除
-        if (dialogSubType === 'reviewField') { // 删除评审领域
-          url = `${url}/${this.checkedItem.id}`
-        } else { // 删除评审项
-          if (JSON.stringify(this.deleteInfo) !== '{}') { // 单条数据删除
-            param = {
-              fieldItemId: this.deleteInfo.id,
-              projectId: this.projectId
-            }
-          } else { // 批量删除
-            param = {
-              fieldItemId: this.selectedData.map(item => item.id).join(','),
-              projectId: this.projectId
-            }
-          }
+        return data;
+      };
+
+      if (['reviewField', 'reviewItem'].includes(dialogType)) {
+        const valid = await validateDialog();
+        if (!valid) {
+          flag = false;
+          return { param, data, url, flag };
+        }
+
+        data = generateDataForReview(dialogType, dialogSubType);
+      } else if (dialogType === 'deleteItems') {
+        if (dialogSubType === 'reviewField') {
+          url = `${url}/${this.checkedItem.id}`;
+        } else {
+          param = this.deleteInfo && Object.keys(this.deleteInfo).length > 0
+            ? {
+                fieldItemId: this.deleteInfo.id,
+                projectId: this.projectId
+              }
+            : {
+                fieldItemId: this.selectedData.map(item => item.id).join(','),
+                projectId: this.projectId
+              };
         }
       }
-      return { param, data, url, flag }
+
+      return { param, data, url, flag };
     },
   }
 }

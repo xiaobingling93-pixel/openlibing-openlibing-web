@@ -62,7 +62,7 @@ export default {
   },
   created () {
     const community = this.projectInfo?.projectName
-    if(!community || community !== 'openEuler') {
+    if(!community || community !== 'openeuler') {
       this.$message.warning('当前社区未接入LTS！')
       this.$router.push({
         name: 'platformRelease'

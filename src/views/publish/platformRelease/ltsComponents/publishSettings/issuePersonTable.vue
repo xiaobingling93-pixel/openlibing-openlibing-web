@@ -311,9 +311,4 @@ export default {
 </script>
 <style lang="less" scoped>
 @import '../../updateComponents/common.less';
-.alignRight{
-  /deep/.el-form-item__content{
-    text-align: right;
-  }
-}
 </style>

@@ -9,7 +9,7 @@
             : $t('platformRelease.SendPublishingEmail')
       "
       width="1100px"
-      custom-class="releaseDialog transferTestEmail"
+      class="releaseDialog transferTestEmail"
       append-to-body
       :close-on-click-modal="false"
       @close="showDialog = false"
@@ -78,8 +78,6 @@
 </template>
 
 <script>
-
-import { mapGetters } from 'vuex'
 import {
   platformReleaseGetTransferTestEmail,
   platformReleaseGetReleaseEmail,
@@ -120,9 +118,7 @@ export default {
   components: {
     emailDisclaimersDialog
   },
-  computed: {
-    ...mapGetters([])
-  },
+  computed: {},
   mounted () {
 
   },

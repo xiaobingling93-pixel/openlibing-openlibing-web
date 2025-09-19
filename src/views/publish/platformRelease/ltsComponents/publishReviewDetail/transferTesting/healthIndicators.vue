@@ -46,7 +46,7 @@
           </div>
           <span v-else>{{ $t(item.label) }}</span>
         </template>
-        <template #scope="{ row }">
+        <template #default="{ row }">
           <el-dropdown
             v-if="item.prop === 'buildingResult'"
             trigger="click"

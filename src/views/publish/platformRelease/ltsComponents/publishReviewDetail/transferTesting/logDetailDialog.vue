@@ -41,7 +41,6 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
 import {
   getLtsReviewLogDetail,
 } from '@/api/apiPlatformRelease';
@@ -57,9 +56,7 @@ export default {
     }
   },
   components: {},
-  computed: {
-    ...mapGetters(["getUser"]),
-  },
+  computed: {},
   mounted () {},
   created () {},
   watch: {},

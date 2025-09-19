@@ -239,6 +239,7 @@ export default {
         font-size: 12px;
         color: #666666;
         cursor: pointer;
+        margin-left: auto;
         img.rotate {
           transform: rotate(180deg);
         }
@@ -246,6 +247,7 @@ export default {
           color: #4971ff;
           cursor: pointer;
           display: inline-block;
+          margin-left: 4px;
           &.rotate {
             transform: rotate(180deg);
           }

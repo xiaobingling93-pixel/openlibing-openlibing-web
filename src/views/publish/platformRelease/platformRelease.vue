@@ -1,6 +1,6 @@
 <template>
   <div class="platformRelease-container">
-    <div class="tabs" v-if="projectInfo?.projectName === 'openEuler'">
+    <div class="tabs">
       <div class="tab" :class="{ active: activeName === 'update' }" @click="tabChange('update')">
         Update
       </div>

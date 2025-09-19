@@ -226,7 +226,7 @@
                 v-for="(expert, expertIndex) in field.field.reviewers"
                 :key="expertIndex"
               >
-                {{ expert | filterExport }}
+                {{ filterExport(expert) }}
               </div>
             </div>
           </div>
@@ -270,7 +270,7 @@
         <div class="publishPart">
           <template v-if="getReviewStatus(item.publishStatusProp)">
             <div :class="['icon', getReviewStatus(item.publishStatusProp)]">
-              <i :class="getIconClass(item.publishStatusProp)"></i>
+              <statusIcon :status="getIconClass(item.publishStatusProp)" />
             </div>
           </template>
           <div v-else class="icon notStarted"></div>
@@ -282,7 +282,7 @@
               v-if="item.publishStatusProp === signAndIssueResult"
             >
               <div class="m-username">
-                {{ formInfo.reviewInfo.decisionMaker | filterExport }}
+                {{ filterExport(formInfo.reviewInfo.decisionMaker) }}
               </div>
             </div>
             <!-- 发布软件包 -->
@@ -299,11 +299,12 @@
               >
                 <el-button
                   class="btn-item"
-                  size="mini"
                   type="primary"
                   @click="releaseToolsSoftware"
                 >
-                  <i class="el-icon-video-play"></i>
+                  <el-icon>
+                    <VideoPlay />
+                  </el-icon>
                   {{ $t("platformRelease.execute") }}
                 </el-button>
               </div>
@@ -322,7 +323,6 @@
               >
                 <el-button
                   class="btn-item"
-                  size="mini"
                   type="primary"
                   @click="releaseTagEverything"
                 >
@@ -474,14 +474,12 @@
                 >
                   <el-button
                     class="btn-item"
-                    size="mini"
                     type="primary"
                     @click="exeSignAndIssue(true)"
                     >{{ $t("platformRelease.pass") }}</el-button
                   >
                   <el-button
                     class="btn-item"
-                    size="mini"
                     type="primary"
                     @click="exeSignAndIssue(false)"
                     >{{ $t("platformRelease.reject") }}</el-button
@@ -521,7 +519,9 @@ import WangEditor from "@/components/WangEditor.vue";
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import PublishingProcessComponent from "./PublishingProcessComponent.vue";
+import statusIcon from './statusIcon.vue';
 import { goToNotice } from '@/utils/until.js';
+import { VideoPlay } from '@element-plus/icons-vue';
 import {
   getReviewDetailByReviewId,
   getJenkinsSynchronizeInfo,
@@ -579,18 +579,6 @@ export default {
     hasReleaseAuth: {
       type: Boolean,
       default: false,
-    },
-  },
-  filters: {
-    filterExport(val) {
-      let res = val;
-      if (that.expertList.length) {
-        const tmp = that.expertList.find((ex) => ex.userId === val);
-        if (tmp) {
-          res = tmp.userName;
-        }
-      }
-      return res;
     },
   },
   data() {
@@ -663,6 +651,7 @@ export default {
     PlatformTable,
     WangEditor,
     PublishingProcessComponent,
+    statusIcon
   },
   computed: {
     ...mapState(useAppStore, ['user']),
@@ -695,6 +684,16 @@ export default {
     that = this;
   },
   methods: {
+    filterExport(val) {
+      let res = val;
+      if (that.expertList.length) {
+        const tmp = that.expertList.find((ex) => ex.userId === val);
+        if (tmp) {
+          res = tmp.userName;
+        }
+      }
+      return res;
+    },
     formatPublishWarehouseAddressData(data) {
       let result = [];
       for (const [key, value] of Object.entries(data)) {
@@ -1346,6 +1345,10 @@ export default {
     &.notStarted {
       border-left: 2px dotted #cfd5e3;
       filter: opacity(0.6);
+    }
+    .el-icon{
+      margin-right: 4px;
+      font-size: 16px;
     }
   }
   .publishPart {

@@ -53,7 +53,9 @@
   border-radius: 15px;
   max-height: calc(100% - 30px);
   overflow: auto;
+  padding: 0px;
   .el-dialog__header {
+    padding: 20px 20px 10px;
     .el-dialog__title {
       font-size: @elDialogFontSize-title;
       font-weight: @elDialogFontWeight;
@@ -86,10 +88,11 @@
         }
         .el-select {
           width: 100%;
-          .el-select__tags {
+          .el-select__selection {
             .el-tag.el-tag--info {
               background-color: #ffffff;
               color: @elFormColor;
+              border-color: #e9e9eb;
             }
             .el-select__input {
               color: @elFormColor;
@@ -99,10 +102,40 @@
               }
             }
           }
+          .el-select__wrapper {
+            color: @elFormColor;
+            background-color: @elFormItemBglColor;
+            border-radius: @elFormItemBorderRadius;
+            font-size: @elFormFontSize;
+          }
         }
         .el-input__count {
           background-color: transparent;
         }
+      }
+    }
+    .deletePart {
+      margin-top: 10px;
+      .img {
+        height: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        img {
+          width: 35px;
+          height: 40px;
+        }
+        .txt {
+          font-size: 16px;
+          color: #000000;
+          margin-left: 16px;
+        }
+      }
+      .tips {
+        text-align: center;
+        color: #999999;
+        font-size: 14px;
+        margin-top: 24px;
       }
     }
     .dialogBtns {
@@ -390,6 +423,7 @@
         }
         .icons {
           float: right;
+          display: flex;
           i {
             font-size: 14px;
             margin-left: 4px;

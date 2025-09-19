@@ -274,6 +274,9 @@ export default {
             manyFrameworkReviewId: this.manyFrameworkReviewId
           },
           responseType: 'blob',
+        },
+        {
+          disabledLoading: true
         }
       ).then(res => {
         if (res) {

@@ -108,7 +108,6 @@
 </template>
 
 <script>
-import { mapGetters } from 'vuex'
 import {
   getPlatformReleaseReviews,
   getCveAndBugfixDatas,
@@ -130,6 +129,10 @@ let timestap;
 export default {
   name: 'multiArchPublishcveBugfixDialog',
   props: {
+    projectId: {
+      type: String,
+      default: ''
+    },
     manyFrameworkReviewId: {
       type: String,
       default: ''
@@ -162,7 +165,6 @@ export default {
     PlatformTable
   },
   computed: {
-    ...mapGetters(['getCommunity']),
     cveAndBugfixDialogColumns() {
       let newArr = JSON.parse(JSON.stringify(this.cveAndBugfixColumns))
       newArr.push(
@@ -223,7 +225,7 @@ export default {
       this.selectLoading = true
       const data = {
         mainReviewer: '',
-        projectId: this.getCommunity[1],
+        projectId: this.projectId,
         status: '',
         versionNum: this.searchInput,
         ...this.reviewPagination

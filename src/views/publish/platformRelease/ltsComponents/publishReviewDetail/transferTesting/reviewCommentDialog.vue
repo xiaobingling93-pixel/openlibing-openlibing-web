@@ -55,7 +55,8 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+import { mapState } from 'pinia'
+import { useAppStore } from '@/stores/app'
 import {
   saveFiledReviewComment,
 } from '@/api/apiPlatformRelease';
@@ -82,7 +83,7 @@ export default {
   },
   components: {},
   computed: {
-    ...mapGetters(["getUser"]),
+    ...mapState(useAppStore, ['user']),
   },
   mounted () {},
   created () {},
@@ -91,7 +92,7 @@ export default {
     openDialog(data) {
       this.fieldDetail = { ...data }
       this.showDialog = true
-      this.userName = this.getUser.name
+      this.userName = this.user.userName
     },
     saveInfo() {
       this.$refs.reviewCommentForm.validate(valid => {

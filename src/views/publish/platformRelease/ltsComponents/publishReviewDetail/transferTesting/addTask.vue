@@ -37,7 +37,11 @@
           remote
           reserve-keyword
           :remote-method="getFilterMilestoneData"
-          v-el-select-loadmore="loadMore"
+          collapse-tags
+          clearable
+          data-class="ltsMilestoneLazySelect"
+          popper-class="ltsMilestoneLazySelect"
+          v-select-scroll="loadMore"
           @visible-change="visibleChange"
           @change="getMilestoneResult"
         >
@@ -108,19 +112,6 @@ export default {
     reviewId: {
       type: String,
       default: ''
-    }
-  },
-  directives: {
-    'el-select-loadmore': {
-      bind(el, binding) {
-        const SELECTWRAP_DOM = el.querySelector('.el-select-dropdown .el-select-dropdown__wrap');
-        SELECTWRAP_DOM.addEventListener('scroll', function () {
-          const condition = this.scrollHeight - this.scrollTop <= this.clientHeight;
-          if (condition) {
-            binding.value();
-          }
-        });
-      }
     }
   },
   data () {

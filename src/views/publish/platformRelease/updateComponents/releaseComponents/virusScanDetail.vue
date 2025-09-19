@@ -23,8 +23,6 @@
 </template>
 
 <script>
-
-import { mapGetters } from 'vuex'
 import PlatformTable from '../platformTable'
 import { virusScanDetailColumns } from '../columns.js'
 import { releaseaJenkinsQueryVirusScanDetails } from '@/api/apiPlatformRelease'
@@ -57,9 +55,7 @@ export default {
   components: {
     PlatformTable
   },
-  computed: {
-    ...mapGetters(['getUser'])
-  },
+  computed: {},
   mounted () {
 
   },

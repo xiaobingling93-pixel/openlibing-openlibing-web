@@ -5,7 +5,7 @@
       v-model="showDrawer"
       :size="1400"
       :wrapperClosable="false"
-      custom-class="releaseDrawer"
+      class="releaseDrawer"
       @close="closeDrawer"
      >
       <div
@@ -58,6 +58,7 @@
         :manyFrameworkReviewId="manyFrameworkReviewId"
         :hasReleaseAuth="hasReleaseAuth"
         :expertList="expertList"
+        :projectId="projectId"
         ref="multiArchPublishingProcess"
         @refresh="getDetailByReviewId"
       />
@@ -68,7 +69,6 @@
 
 <script>
 import WangEditor from "@/components/WangEditor.vue";
-import { mapGetters } from "vuex";
 import ProcessComponent from "./processComponent/index.vue";
 import {
   getMultiArchReviewByReviewId
@@ -84,6 +84,10 @@ const formItemConfig = [
 export default {
   name: 'multiArchReviewDetail',
   props: {
+    projectId: {
+      type: String,
+      default: ''
+    },
     hasReleaseAuth: {
       type: Boolean,
       default: false,
@@ -110,9 +114,7 @@ export default {
     WangEditor,
     ProcessComponent,
   },
-  computed: {
-    ...mapGetters(["getUser"])
-  },
+  computed: {},
   methods: {
     async openDrawer(item) {
       this.showDrawer = true;

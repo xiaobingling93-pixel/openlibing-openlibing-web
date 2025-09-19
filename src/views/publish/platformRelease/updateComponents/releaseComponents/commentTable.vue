@@ -20,11 +20,11 @@
         :label="$t('platformRelease.reviewComments')"
         min-width="200"
       >
-        <template #scope="scope">
+        <template #default="scope">
           <el-input
             type="textarea"
             v-model="scope.row.comment"
-            :disabled="getUser.userId !== scope.row.userId || disabled"
+            :disabled="user.userId !== scope.row.userId || disabled"
           ></el-input>
         </template>
       </el-table-column>
@@ -33,12 +33,12 @@
         :label="$t('platformRelease.assessmentResults')"
         min-width="100"
       >
-        <template #scope="scope">
+        <template #default="scope">
           <el-select
             v-model="scope.row.status"
-            :disabled="getUser.userId !== scope.row.userId || disabled"
+            :disabled="user.userId !== scope.row.userId || disabled"
             clearable
-            size="mini"
+            size="small"
           >
             <template v-for="(option, key,index) in reviewStatusList">
               <el-option
@@ -70,8 +70,8 @@
 </template>
 
 <script>
-
-import { mapGetters } from 'vuex'
+import { mapState } from 'pinia'
+import { useAppStore } from '@/stores/app'
 import { reviewStatusList } from '../columns.js'
 import { platformReleaseUpdateReviewComment } from '@/api/apiPlatformRelease'
 export default {
@@ -129,9 +129,9 @@ export default {
   },
   components: {},
   computed: {
-    ...mapGetters(['getUser']),
+    ...mapState(useAppStore, ['user']),
     canSubmit () {
-      const data = this.tableData.find(item => item.userId === this.getUser.userId)
+      const data = this.tableData.find(item => item.userId === this.user.userId)
       return !!data && !this.disabled
     }
   },
@@ -147,7 +147,7 @@ export default {
       this.$emit('rowInfoChange', rowInfo)
     },
     submitComment () {
-      const reviewCommentModel = this.tableData.find(item => item.userId === this.getUser.userId)
+      const reviewCommentModel = this.tableData.find(item => item.userId === this.user.userId)
       const status = reviewStatusList[reviewCommentModel.status] ? this.$t(reviewStatusList[reviewCommentModel.status]) : reviewCommentModel.status
       const { field } = this.reviewFieldInfo
       const reviewHistoryModel = {

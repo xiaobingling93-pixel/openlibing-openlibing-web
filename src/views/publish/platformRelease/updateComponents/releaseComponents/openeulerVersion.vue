@@ -69,7 +69,6 @@
 
 <script>
 import { getReviewfields } from '@/api/apiPlatformRelease'
-import { mapGetters } from 'vuex'
 import { OPENEULER_BASE_URL } from '@/assets/js/config.json'
 import dayjs from 'dayjs'
 
@@ -123,9 +122,7 @@ export default {
     }
   },
   components: {},
-  computed: {
-    ...mapGetters(['getUser'])
-  },
+  computed: {},
   watch: {
     formInfo: {
       deep: true,
@@ -240,6 +237,15 @@ export default {
   align-items: center;
   .el-form-item{
     margin-right: 20px;
+  }
+}
+</style>
+<style lang="less">
+.openeulerVersion{
+  .el-select{
+    .el-select__wrapper{
+      width: 250px;
+    }
   }
 }
 </style>

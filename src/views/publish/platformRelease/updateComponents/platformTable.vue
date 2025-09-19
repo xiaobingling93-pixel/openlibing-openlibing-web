@@ -63,7 +63,7 @@
                 </span>
                 <span v-else>{{ $t(i.label) }}</span>
               </template>
-              <template #scope="scope">
+              <template #default="scope">
                 <template v-if="i.icons && i.icons.length">
                   <template v-for="(icon, iconIndex) in i.icons">
                     <span
@@ -128,7 +128,7 @@
             </el-tooltip>
             <span v-else>{{ $t(item.label) }}</span>
           </template>
-          <template #scope="scope" v-if="!item.children || !item.children.length">
+          <template #default="scope" v-if="!item.children || !item.children.length">
             <template v-if="item.type">
               <span
                 v-if="item.type === 'txtColored' && scope.row[item.prop]"
@@ -481,7 +481,7 @@ export default {
 @import './common.less';
 .platformReleaseTable-container {
   .el-table {
-    max-height: calc(100vh - 325px);
+    max-height: calc(100vh - 400px);
     overflow: auto;
     th.is-leaf{
       border-bottom: none !important;

@@ -90,6 +90,7 @@
     <multiArchReviewDetail
       ref="multiArchReviewDetail"
       :hasReleaseAuth="hasReleaseAuth"
+      :projectId="projectId"
     />
   </div>
 </template>

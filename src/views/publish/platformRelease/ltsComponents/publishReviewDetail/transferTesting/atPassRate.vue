@@ -43,7 +43,7 @@
             </el-dropdown>
           </div>
         </template>
-        <template #scope="{ row }">
+        <template #default="{ row }">
           <span v-if="item.prop === 'testSuiteName'">{{ row.testSuiteName }}</span>
           <template v-if="row[item.flagProp] === '1'">
             <el-dropdown

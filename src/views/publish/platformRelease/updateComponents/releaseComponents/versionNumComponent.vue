@@ -5,10 +5,12 @@
         <el-input
           v-model="keyword"
           :placeholder="$t('platformRelease.versionNumKeyword')"
-          prefix-icon="el-icon-search"
           clearable
           @change="search"
         >
+          <template #prefix>
+            <el-icon><search /></el-icon>
+          </template>
         </el-input>
       </div>
       <div class="btns">
@@ -78,7 +80,11 @@
               remote
               reserve-keyword
               :remote-method="getFilterMilestoneData"
-              v-el-select-loadmore="loadMore"
+              collapse-tags
+              clearable
+              data-class="updateMilestoneLazySelect"
+              popper-class="updateMilestoneLazySelect"
+              v-select-scroll="loadMore"
               @visible-change="visibleChange"
               @change="getMilestoneResult"
             >
@@ -142,7 +148,7 @@ import {
   batchDeleteReleaseVersion,
   getRoundMilestoneList,
 } from '@/api/apiPlatformRelease'
-import { mapGetters } from 'vuex'
+import { Search } from '@element-plus/icons-vue'
 
 function defaultPagination() {
   return {
@@ -163,19 +169,6 @@ export default {
     hasReleaseAuth: {
       type: Boolean,
       default: false
-    }
-  },
-  directives: {
-    'el-select-loadmore': {
-      bind(el, binding) {
-        const SELECTWRAP_DOM = el.querySelector('.el-select-dropdown .el-select-dropdown__wrap');
-        SELECTWRAP_DOM.addEventListener('scroll', function () {
-          const condition = this.scrollHeight - this.scrollTop <= this.clientHeight;
-          if (condition) {
-            binding.value();
-          }
-        });
-      }
     }
   },
   data() {
@@ -233,9 +226,7 @@ export default {
       this.getversionNumList()
     }
   },
-  computed: {
-    ...mapGetters(['getUser'])
-  },
+  computed: {},
   created() {},
   methods: {
     validatePass(rule, value, callback) {
@@ -454,7 +445,8 @@ export default {
 @import '../common.less';
 .alignRight{
   /deep/.el-form-item__content{
-    text-align: right;
+    display: flex;
+    justify-content: flex-end;
   }
 }
 </style>

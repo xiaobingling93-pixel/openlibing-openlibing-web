@@ -21,10 +21,12 @@
           v-model="software"
           :placeholder="$t('platformRelease.softwarePackageName')"
           class="search"
-          prefix-icon="el-icon-search"
           clearable
           @change="search"
         >
+          <template #prefix>
+            <el-icon><search /></el-icon>
+          </template>
         </el-input>
       </div>
       <div class="btns">
@@ -140,6 +142,7 @@ import {
   deleteRepoSource,
 } from '@/api/apiPlatformRelease';
 import { OPENEULER_BASE_URL } from '@/assets/js/config.json';
+import { Search } from '@element-plus/icons-vue';
 
 function defaultPagination() {
   return {
@@ -360,11 +363,6 @@ export default {
   align-items: center;
   .search{
     margin-right: 20px;
-  }
-}
-.alignRight{
-  /deep/.el-form-item__content{
-    text-align: right;
   }
 }
 </style>

@@ -5,7 +5,7 @@
       v-model="showDialog"
       :title="$t('platformRelease.SendTransferTestEmail')"
       width="1100px"
-      custom-class="releaseDialog transferTestEmail"
+      class="releaseDialog transferTestEmail"
       append-to-body
       :close-on-click-modal="false"
       @close="cancel"
@@ -71,7 +71,6 @@
 
 <script>
 
-import { mapGetters } from 'vuex';
 import {
   getLtsTransferTestEmailInfo,
   sendLtsTransferTestEmailInfo,
@@ -106,9 +105,7 @@ export default {
   components: {
     emailDisclaimersDialog
   },
-  computed: {
-    ...mapGetters(['getUser'])
-  },
+  computed: {},
   mounted () {
 
   },

@@ -125,7 +125,7 @@
       v-model="showDrawer"
       size="75%"
       :wrapperClosable="false"
-      custom-class="releaseDrawer"
+      class="releaseDrawer"
       @close="detailCancel"
      >
       <ReleaseDetail
@@ -248,10 +248,10 @@ import {
   getPlatformReleaseReleaseNotice,
   getPlatformReleaseFileArchive,
   getPlatformReleaseExecuteFileArchive,
+  getPlatformReleaseDetailDownload,
 } from '@/api/apiPlatformRelease'
 import ReleaseAdd from './releaseComponents/add.vue'
 import ReleaseDetail from './releaseComponents/detail.vue'
-import { mapGetters } from 'vuex'
 import Empty from '@/components/Empty.vue'
 import { goToNotice } from '@/utils/until.js';
 import transferTestEmail from './releaseComponents/transferTestEmail.vue';
@@ -434,7 +434,6 @@ export default {
     DeleteConfirmBox
   },
   computed: {
-    ...mapGetters(['getUser'])
   },
   mounted () {
     this.getReleaseData()
@@ -478,7 +477,9 @@ export default {
       }
       getPlatformReleaseReviewExperts(
         {
-          projectName: this.projectId
+          params: {
+            projectName: this.projectId
+          }
         }
       ).then(res => {
         if (res.code === 200 && res.result.length) {

@@ -17,7 +17,7 @@
     >
       <el-button
         class="btn-item"
-        size="mini"
+        size="small"
         type="primary"
         :disabled="disabled"
         @click="exeSignAndIssue('通过')"
@@ -25,7 +25,7 @@
       >
       <el-button
         class="btn-item"
-        size="mini"
+        size="small"
         type="primary"
         :disabled="disabled"
         @click="exeSignAndIssue('驳回')"

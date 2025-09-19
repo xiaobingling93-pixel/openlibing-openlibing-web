@@ -74,8 +74,8 @@ export default {
         }
       ],
       checkedTab: 'software',
-      projectId: '',
-      isOpeneuler: false,
+      projectId: 'openeuler',  // 仅openEuler社区有此模块功能权限
+      isOpeneuler: true,
       isMindspore: false,
       hasReleaseAuth: false,
     }
@@ -97,9 +97,9 @@ export default {
         if (!nv?.projectName || ov?.projectName === nv.projectName) {
           return;
         }
-        this.projectId = nv.projectName
-        this.formatCommunity()
-        this.getAuth()
+        // this.projectId = nv.projectName
+        // this.formatCommunity()
+        // this.getAuth()
       }
     }
   },
@@ -112,14 +112,14 @@ export default {
       this.isMindspore = this.projectId === 'mindspore'
     },
     getProjectId (val) {
-      this.projectId = val
-      this.formatCommunity()
+      // this.projectId = val
+      // this.formatCommunity()
     },
     getAuth () {
       getPlatformReleaseRoleInformation(
         {
           params: {
-            projectId: this.projectId,
+            projectName: this.projectId,
           }
         }
       ).then(res => {
@@ -132,9 +132,12 @@ export default {
       })
     },
     hasAuth(item) {
-      const { auth, community } = item
-      return (!auth || (this.canHandle(auth) && this.hasReleaseAuth)) && (!community || this.projectId === community)
+      const { auth } = item
+      return !auth || (this.canHandle(auth) && this.hasReleaseAuth)
     }
+  },
+  created() {
+    this.getAuth()
   }
 }
 </script>
@@ -143,7 +146,6 @@ export default {
   padding: 20px;
   background-color: #ffffff;
   min-height: calc(100% - 80px);
-  height: 100%;
   .main-top {
     color: #191a35;
     display: flex;

@@ -11,7 +11,7 @@
       >
         <template v-if="getStatus(step.publishStatusProp)">
           <div :class="['icon', getStatus(step.publishStatusProp)]">
-            <i :class="getIconClass(step.publishStatusProp)"></i>
+            <statusIcon :status="getIconClass(step.publishStatusProp)" />
           </div>
         </template>
         <div v-else class="icon notStarted"></div>
@@ -21,11 +21,12 @@
           :disabled="formatDisabled(step.relatedNodeProp, step.publishStatusProp)"
           @click="startTask(step.fnName)"
         >
-          <i
-            class="el-icon-video-pause"
-            v-if="getStatus(step.publishStatusProp) === executing"
-          ></i>
-          <i class="el-icon-video-play" v-else></i>
+          <el-icon v-if="getStatus(step.publishStatusProp) === executing">
+            <VideoPause />
+          </el-icon>
+          <el-icon v-else>
+            <VideoPlay />
+          </el-icon>
           {{ $t("platformRelease.execute") }}
         </el-button>
         <div
@@ -60,7 +61,7 @@
           <div class="itemContent">
             <template v-if="getStatus(step.publishStatusProp)">
               <div :class="['icon', getStatus(step.publishStatusProp)]">
-                <i :class="getIconClass(step.publishStatusProp)"></i>
+                <statusIcon :status="getIconClass(step.publishStatusProp)" />
               </div>
             </template>
             <div v-else class="icon notStarted"></div>
@@ -75,11 +76,12 @@
                   startTask(step.fnName)
                 "
               >
-                <i
-                  class="el-icon-video-pause"
-                  v-if="getStatus(step.publishStatusProp) === executing"
-                ></i>
-                <i class="el-icon-video-play" v-else></i>
+                <el-icon v-if="getStatus(step.publishStatusProp) === executing">
+                  <VideoPause />
+                </el-icon>
+                <el-icon v-else>
+                  <VideoPlay />
+                </el-icon>
                 {{ $t("platformRelease.execute") }}
               </el-button>
               <div v-if="step.hasLoginName" class="username">
@@ -117,6 +119,7 @@
       ref="multiArchPublishcveBugfix"
       :hasReleaseAuth="hasReleaseAuth"
       :manyFrameworkReviewId="manyFrameworkReviewId"
+      :projectId="projectId"
       @refresh="refresh"
     />
   </div>
@@ -128,6 +131,8 @@ import cveAndBugfixTable from './cveAndBugfixTable.vue';
 import testingRepoTable from './testingRepoTable.vue';
 import taskResultTable from './taskResultTable.vue';
 import publishDecisionInput from './publishDecisionInput.vue';
+import statusIcon from '../../../releaseComponents/statusIcon.vue';
+import { VideoPlay, VideoPause } from '@element-plus/icons-vue';
 
 import { 
   horizontalTaskSteps,
@@ -147,6 +152,10 @@ import {
 export default {
   name: 'multiArchPublishProcess',
   props: {
+    projectId: {
+      type: String,
+      default: ''
+    },
     dataList: {
       type: Object,
       default: () => {
@@ -187,7 +196,8 @@ export default {
     cveAndBugfixDialog,
     testingRepoTable,
     taskResultTable,
-    publishDecisionInput
+    publishDecisionInput,
+    statusIcon
   },
   computed: {},
   watch: {
@@ -243,11 +253,11 @@ export default {
       const status = this.getStatus(publishStatusProp);
       let iconClass = "";
       if (status === EXECUTE_SUCCESS) {
-        iconClass = "el-icon-check";
+        iconClass = "check";
       } else if (status === EXECUTING) {
-        iconClass = "el-icon-loading";
+        iconClass = "loading";
       } else if (status === EXECUTE_FAILED) {
-        iconClass = "el-icon-close";
+        iconClass = "close";
       } else {
         iconClass = "icon notStarted";
       }
@@ -314,13 +324,8 @@ export default {
         if (res.code === 200) {
           this.setStatus(this.RELEASE_TOOLS_SOFTWARE_RESULT, res.result)
           this.$message.success(this.$t("platformRelease.publishedSuccessfully"));
-        } else {
-          this.$message.error(res.message);
         }
       })
-      .catch((error) => {
-        this.$message.error(error.message);
-      });
     },
     // 发布公告
     handlePublishAnnouncement() {
@@ -334,13 +339,8 @@ export default {
         if (res.code === 200) {
           this.refresh()
           this.$message.success(this.$t("platformRelease.publishedSuccessfully"));
-        } else {
-          this.$message.error(res.message);
         }
       })
-      .catch((error) => {
-        this.$message.error(error.message);
-      });
     },
   },
 };
@@ -365,6 +365,10 @@ export default {
     line-height: 40px;
     font-weight: normal;
   } 
+  .el-icon{
+    margin-right: 4px;
+    font-size: 16px;
+  }
 }
 </style>
 

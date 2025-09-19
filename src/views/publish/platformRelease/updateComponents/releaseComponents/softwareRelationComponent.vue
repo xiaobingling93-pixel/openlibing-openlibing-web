@@ -5,18 +5,22 @@
         <el-input
           v-model="software"
           :placeholder="$t('warehouse.enterWarehouseName')"
-          prefix-icon="el-icon-search"
           clearable
           @change="search"
         >
+          <template #prefix>
+            <el-icon><search /></el-icon>
+          </template>
         </el-input>
         <el-input
           v-model="sourceCode"
           :placeholder="$t('platformRelease.plsEnterSourcePackageName')"
-          prefix-icon="el-icon-search"
           clearable
           @change="search"
         >
+          <template #prefix>
+            <el-icon><search /></el-icon>
+          </template>
         </el-input>
       </div>
       <div class="btns">
@@ -130,6 +134,7 @@ import {
   updateSoftwareRelationModule,
   deleteSoftwareRelationModule,
 } from '@/api/apiPlatformRelease'
+import { Search } from '@element-plus/icons-vue'
 function defaultPagination () {
   return {
     currentPage: 1,

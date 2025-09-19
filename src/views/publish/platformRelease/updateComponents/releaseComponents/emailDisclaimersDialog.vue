@@ -4,7 +4,7 @@
     v-model="showDisclaimersDialog"
     :title="$t('platformRelease.DisclaimerTitle')"
     width="900px"
-    custom-class="releaseDialog transferTestEmail"
+    class="releaseDialog transferTestEmail"
     append-to-body
     @close="showDisclaimersDialog = false"
   >

@@ -40,16 +40,17 @@ export default {
       topTabs: [
         {
           label: 'platformRelease.softwarePublishing',
-          value: 'software'
+          value: 'software',
+          auth: 'platform_release_lts_review'
         },
         {
           label: 'platformRelease.reviewSetting',
           value: 'review',
-          auth: 'publish:lts:config'
+          auth: 'platform_release_lts_config'
         }
       ],
       checkedTab: 'software',
-      projectId: '',
+      projectId: 'openeuler', // 仅openEuler社区有此模块功能权限
       hasReleaseAuth: false
     }
   },
@@ -60,7 +61,6 @@ export default {
   computed: {
     ...mapState(useAppStore, ['projectInfo'])
   },
-  mounted () {},
   created () {},
   unmounted () {},
   watch: {
@@ -71,8 +71,8 @@ export default {
         if (!nv?.projectName || ov?.projectName === nv.projectName) {
           return;
         }
-        this.projectId = nv.projectName
-        this.getAuth()
+        // this.projectId = nv.projectName
+        // this.getAuth()
       }
     },
   },
@@ -84,7 +84,7 @@ export default {
       getPlatformReleaseRoleInformation(
         {
           params: {
-            projectId: this.projectId,
+            projectName: this.projectId,
           }
         }
       ).then(res => {
@@ -96,6 +96,9 @@ export default {
         this.$message.error(error.message)
       })
     }
+  },
+  mounted() {
+    this.getAuth()
   }
 }
 </script>
@@ -104,7 +107,6 @@ export default {
   padding: 20px;
   background-color: #ffffff;
   min-height: calc(100% - 80px);
-  height: 100%;
   .main-top {
     color: #191a35;
     display: flex;

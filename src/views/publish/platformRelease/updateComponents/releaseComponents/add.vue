@@ -325,7 +325,7 @@
         show-checkbox
         check-strictly
       >
-        <template #scope="{ node, data }">
+        <template #default="{ node, data }">
           <div class="leafNode">
             <img :src="defaultTxtImg" alt="" v-if="data.isLeaf" class="txtImg" />
             <img :src="defaultFileImg" alt="" v-else class="fileImg" />
@@ -366,7 +366,6 @@ import {
   platformReleaseaAddReview,
   updateReviewFieldInReview,
 } from '@/api/apiPlatformRelease'
-import { mapGetters } from 'vuex'
 import OpeneulerVersion from './openeulerVersion.vue'
 import {
   MATERIAL_URL_EXAMPLE,
@@ -452,9 +451,7 @@ export default {
     WangEditor,
     OpeneulerVersion
   },
-  computed: {
-    ...mapGetters(['getUser'])
-  },
+  computed: {},
   watch: {
     reviewId: function (val) {
       this.getReviewByReviewId()
@@ -977,6 +974,7 @@ export default {
       cursor: not-allowed;
     }
     .subTitle {
+      width: 100%;
       .upload-software {
         display: flex;
         justify-content: space-between;
