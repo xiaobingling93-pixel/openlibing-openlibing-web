@@ -102,7 +102,7 @@
           :prop="item.value"
           :show-overflow-tooltip="true"
         >
-          <template #scope="{ row, treeNode }">
+          <template #default="{ row, treeNode }">
             <div
             v-if="item.value === 'prNumber'"
             class="pr-line ellipsis"
@@ -397,15 +397,11 @@ export default {
       this.getPoisoning()
     },
     async getPoisoning () {
-      this.$set(
-        this.$refs['table'].$refs['majunTable'].store.states,
-        'treeData',
-        {}
-      )
       const data = {
         pageSize: this.pageSize,
         pageNum: this.pageNum,
         projectName: this.formInline.projectName,
+        projectId: this.projectInfo.projectId,
         repoName: this.formInline.repoName,
         branch: this.formInline.branch,
         startTime: this.formInline.time ? this.formInline.time[0] : '',
@@ -483,12 +479,22 @@ export default {
       }
     }
   },
+  watch: {
+    projectInfo: {
+      handler: function (nv, ov) {
+        if (!nv?.projectName || ov?.projectName === nv.projectName) {
+          return;
+        }
+        this.getSelect()
+      },
+      deep: true,
+      immediate: true
+    }
+  },
   created () {
     this.pickerOptions = pickerOptions
   },
-  mounted () {
-    this.getSelect()
-  },
+  mounted () {},
 }
 </script>
 
