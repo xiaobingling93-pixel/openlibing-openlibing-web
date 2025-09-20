@@ -16,6 +16,14 @@
           <div class="item-label">{{ item.label }}：</div>
           <div class="item-value">{{ dataList[item.prop] || '--' }}</div>
         </div>
+        <div class="baseinfo-item">
+          <div class="item-label">tag：</div>
+          <el-input
+            v-model="dataList.tagValue"
+            placeholder="enter键回车保存"
+            @keydown.enter="saveTag"
+          ></el-input>
+        </div>
       </div>
     </div>
     <div class="detail-part">
@@ -129,6 +137,11 @@
                   placeholder="请输入决策内容"
                 ></el-input>
               </el-form-item>
+              <runParameterConfiguration
+                v-if="dataList.releaseMethod === 1"
+                :data="dataList"
+                @change="getRunParameter"
+              />
             </el-form>
             <el-button
               v-if="getStatus('reviewStatus') !== 'execute_success'" 
@@ -185,6 +198,7 @@ import reviewPartHeader from './components/reviewPartHeader.vue';
 import statusIcon from './components/statusIcon.vue';
 import publishTable from '../components/publishTable.vue';
 import reviewField from './components/reviewField.vue';
+import runParameterConfiguration from './components/runParameterConfiguration.vue';
 import { goToNotice } from '@/utils/until.js';
 import {
   baseInfoConfig,
@@ -200,6 +214,7 @@ import {
   getPublishReviewDetailById,
   triggerPublishVirusScan,
   triggerReleaseDecision,
+  savePublishReviewDetailTag,
 } from '@/api/api';
 const isPartHide = ref({
   baseInfo: false
@@ -225,9 +240,12 @@ const dataList = ref({
   tagName: '',
   releaseName: '',
   releaseDescription: '',
+  tagValue: '',
+  releaseMethod: null
 });
 const showVirusScanDialog = ref(false);
 const releaseTimer = ref(null);
+const runParameterList = ref([]);
 
 const publishDecisionFormRef = ref<FormInstance>();
 const publishDecisionRules = reactive<FormRules<any>>({
@@ -287,6 +305,8 @@ const getDetailData = () => {
       tagName: '',
       releaseName: '',
       releaseDescription: '',
+      tagValue: '',
+      releaseMethod: null
     };
   });
 };
@@ -371,8 +391,45 @@ const handleVirusScanning = () => {
     }
   })
 };
+
+const getRunParameter = (value) => {
+  runParameterList.value = value;
+};
+
 // 发布决策
 const handlePublishDecision = () => {
+  if(dataList.value.releaseMethod === 1) {
+    handlePublishPipelineDecision();
+  } else {
+    handlePublishReleaseDecision();
+  }
+};
+
+const handlePublishPipelineDecision = () => {
+  const { decisionContent } = dataList.value;
+  triggerReleaseDecision(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        decisionContent: decisionContent || '',
+        reviewId: currentReview.value.reviewId,
+        runParameterList: runParameterList.value
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '发布成功',
+      });
+      getDetailData();
+    }
+  })
+};
+
+const handlePublishReleaseDecision = () => {
   if (!publishDecisionFormRef.value) {
     return;
   }
@@ -432,6 +489,20 @@ const getParams = () => {
   currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
   const { reviewId } = currentReview.value;
   currentReview.value.reviewId = (reviewId || reviewId === 0) ? reviewId : ''
+};
+
+const saveTag = () => {
+  savePublishReviewDetailTag(
+    {
+      params: {
+        tagName: dataList.value.tagValue
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage.success('已保存！')
+    }
+  })
 };
 
 watch(
