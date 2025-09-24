@@ -12,7 +12,7 @@
     >
       <el-form ref="form" :model="emailInfo" label-width="80px">
         <el-form-item :label="$t('platformRelease.emailContent')">
-          <div v-html="xssFilter(emailInfo.content)" class="content"></div>
+          <div v-html="emailInfo.content" class="content"></div>
         </el-form-item>
         <el-form-item :label="$t('platformRelease.versionNum')">
           <div class="version">{{ version }}</div>
@@ -20,29 +20,29 @@
         <el-form-item :label="$t('platformRelease.recipient')" :required="true">
           <div v-for="(item, index) in recipientList" :key="index" class="con-item">
             <el-input v-model="item.url"></el-input>
-            <i
-              class="el-icon-circle-plus-outline add"
-              @click="addUrl(index, 'recipientList')"
-            ></i>
-            <i
-              class="el-icon-remove-outline"
-              @click="subUrl(index, 'recipientList')"
-              v-if="recipientList.length > 1"
-            ></i>
+            <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer">
+              <CirclePlus @click="addUrl(index, 'recipientList')" />
+            </el-icon>
+            <el-icon style="color: #f78686; font-size: 18px; cursor: pointer">
+              <Remove
+                v-if="recipientList.length > 1"
+                @click="subUrl(index, 'recipientList')"
+              />
+            </el-icon>
           </div>
         </el-form-item>
         <el-form-item :label="$t('platformRelease.CcTo')">
           <div v-for="(item, index) in carBonCopyList" :key="index" class="con-item">
             <el-input v-model="item.url"></el-input>
-            <i
-              class="el-icon-circle-plus-outline add"
-              @click="addUrl(index, 'carBonCopyList')"
-            ></i>
-            <i
-              class="el-icon-remove-outline"
-              @click="subUrl(index, 'carBonCopyList')"
-              v-if="carBonCopyList.length > 1"
-            ></i>
+            <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer">
+              <CirclePlus @click="addUrl(index, 'carBonCopyList')" />
+            </el-icon>
+            <el-icon style="color: #f78686; font-size: 18px; cursor: pointer">
+              <Remove
+                @click="subUrl(index, 'carBonCopyList')"
+                v-if="carBonCopyList.length > 1"
+              />
+            </el-icon>
           </div>
         </el-form-item>
         <el-form-item>
@@ -76,6 +76,8 @@ import {
   sendLtsTransferTestEmailInfo,
 } from '@/api/apiPlatformRelease';
 import emailDisclaimersDialog from '../../../updateComponents/releaseComponents/emailDisclaimersDialog.vue';
+import { xssFilter } from '@/utils/until.js';
+import { CirclePlus, Remove } from '@element-plus/icons-vue';
 
 export default {
   name: 'transferTestEmail',
@@ -124,6 +126,7 @@ export default {
           const { recipientList, carBonCopyList } = res.result
           this.recipientList = this.formatArray(recipientList)
           this.carBonCopyList = this.formatArray(carBonCopyList)
+          res.result.content = xssFilter(res.result?.content || '')
           this.emailInfo = res.result
         } else {
           this.$message.error(res.message)
@@ -234,6 +237,7 @@ export default {
     justify-content: flex-start;
     align-items: center;
     margin-bottom: 10px;
+    width: 100%;
     .el-input {
       width: 94%;
       margin-right: 10px;

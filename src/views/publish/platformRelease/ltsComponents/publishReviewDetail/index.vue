@@ -60,16 +60,22 @@ export default {
     this.activeName = this.$route.name
     this.query = this.$route.query.query ? JSON.parse(decodeURIComponent(this.$route.query.query)) : {}
   },
-  created () {
-    const community = this.projectInfo?.projectName
-    if(!community || community !== 'openeuler') {
-      this.$message.warning('当前社区未接入LTS！')
-      this.$router.push({
-        name: 'platformRelease'
-      })
+  created () {},
+  watch: {
+    projectInfo: {
+      handler: function (nv, ov) {
+        if (!nv?.projectName || ov?.projectName === nv.projectName) {
+          return;
+        }
+        const flag = this.$route.meta.isOpeneulerPublishPlatform;
+        if(nv.projectName !== 'openEuler' && flag) {
+          this.$router.push({ name: 'publishReview' })
+        }
+      },
+      deep: true,
+      immediate: true
     }
   },
-  watch: {},
   methods: {
     goback() {
       this.$router.push({
@@ -126,7 +132,7 @@ export default {
         font-weight: bold;
         font-size: 16px;
         color: #333333;
-        margin-bottom: 12px;
+        margin-bottom: 20px;
       }
     }
   }

@@ -41,6 +41,7 @@
 </template>
 
 <script>
+import Empty from '@/components/Empty.vue'
 import {
   getLtsReviewLogDetail,
 } from '@/api/apiPlatformRelease';
@@ -55,7 +56,9 @@ export default {
       fieldDetail: {}
     }
   },
-  components: {},
+  components: {
+    Empty
+  },
   computed: {},
   mounted () {},
   created () {},

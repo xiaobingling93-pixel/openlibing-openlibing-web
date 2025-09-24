@@ -9,7 +9,6 @@ const officialReleaseColumns = [
     showImg: true,
     defaultImg: 'file',
     fnName: 'openReviewDetail',
-    clickAuth: 'publish:lts:base'
   },
   { label: 'platformRelease.creatorName', prop: 'creatorName', showImg: true, defaultImg: 'avatar' },
   { label: 'platformRelease.createTime', prop: 'createTime' },

@@ -22,11 +22,14 @@
         <div class="input">
           <el-input
             v-model="searchInput"
-            prefix-icon="el-icon-search"
             clearable
             :placeholder="$t('platformRelease.keyword')"
             @input="getFilterReviewData"
-          ></el-input>
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
         </div>
         <div class="option-box" v-infinite-scroll="loadMore">
           <el-option
@@ -116,6 +119,7 @@ import {
 } from '@/api/apiPlatformRelease';
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
 import { goToNotice } from '@/utils/until.js';
+import { Search } from '@element-plus/icons-vue'
 import {
   cveAndBugfixColumns
 } from '../../columns.js';

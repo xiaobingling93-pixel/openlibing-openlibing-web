@@ -6,11 +6,13 @@
           <el-input
             v-model="keyword"
             :placeholder="$t('platformRelease.keyword')"
-            prefix-icon="el-icon-search"
             clearable
             @change="search"
             class="input"
           >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
           </el-input>
           <div class="select">
             <span class="txt">{{ $t('platformRelease.ReviewTasks') }}</span>
@@ -102,6 +104,7 @@ import deleteConfirmBox from '../updateComponents/deleteConfirmBox';
 import {
   officialReleaseColumns
 } from './columns.js';
+import { Search } from '@element-plus/icons-vue'
 
 const taskList = [
   { label: 'platformRelease.myReview', value: 'myTask' },
@@ -274,7 +277,7 @@ export default {
         reviewName
       }
       this.$router.push({
-        path: '/develop/platformRelease/officialVersion/reviewDetail',
+        name: 'reviewOverview',
         query: { query: encodeURIComponent(JSON.stringify(query)) }
       })
     }

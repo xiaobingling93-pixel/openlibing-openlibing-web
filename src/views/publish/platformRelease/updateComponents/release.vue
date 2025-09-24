@@ -124,7 +124,7 @@
       :title="$t('platformRelease.postReviewDetails')"
       v-model="showDrawer"
       size="75%"
-      :wrapperClosable="false"
+      :close-on-click-modal="false"
       class="releaseDrawer"
       @close="detailCancel"
      >

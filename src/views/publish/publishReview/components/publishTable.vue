@@ -56,7 +56,7 @@
           <div v-else-if="column.prop === 'scanDetails' && row[column.prop]">
             <el-tooltip effect="dark" placement="top">
               <template #content>
-                <div v-html="xssFilter(formatContent(row[column.prop]))"></div>
+                <div v-html="formatContent(row[column.prop])"></div>
               </template>
               <span class="inline-txt">{{ row[column.prop] }}</span>
             </el-tooltip>
@@ -188,7 +188,7 @@ const handleSizeChange = (val) => {
 };
 
 const formatContent = (label) => {
-  return label.replace(/\n/g, '<br/>');
+  return xssFilter(label.replace(/\n/g, '<br/>'));
 };
 
 const toggleSelection = (rows, ignoreSelectable) => {

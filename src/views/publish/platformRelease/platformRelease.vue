@@ -31,6 +31,19 @@ export default {
   },
   created () {},
   watch: {
+    projectInfo: {
+      handler: function (nv, ov) {
+        if (!nv?.projectName || ov?.projectName === nv.projectName) {
+          return;
+        }
+        const flag = this.$route.meta.isOpeneulerPublishPlatform;
+        if(nv.projectName !== 'openEuler' && flag) {
+          this.$router.push({ name: 'publishReview' })
+        }
+      },
+      deep: true,
+      immediate: true
+    }
   },
   methods: {
     tabChange(prop) {

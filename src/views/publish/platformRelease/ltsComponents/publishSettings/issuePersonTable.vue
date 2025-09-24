@@ -5,10 +5,12 @@
         <el-input
           v-model="keyword"
           :placeholder="$t('platformRelease.issuePersonKeyword')"
-          prefix-icon="el-icon-search"
           clearable
           @change="search"
         >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
         </el-input>
       </div>
       <div class="btns">
@@ -109,6 +111,7 @@
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
 import DeleteConfirmBox from '@/views/Publish/platformRelease/updateComponents/deleteConfirmBox.vue';
 import { issuePersonTableColumns } from '../columns';
+import { Search } from '@element-plus/icons-vue'
 import {
   getIssuePersonList,
   addIssuePerson,

@@ -138,12 +138,6 @@ export const menuList = [
         auth: 'obs_package',
         imgUrl: obsCloud,
       },
-      {
-        label: '平台发布',
-        name: 'platformRelease',
-        auth: 'platform_release_openeuler',
-        imgUrl: platformRelease,
-      },
     ],
   },
   {

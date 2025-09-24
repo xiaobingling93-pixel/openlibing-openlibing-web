@@ -11,9 +11,12 @@
             <el-button
               v-if="hasReleaseAuth"
               type="primary"
-              icon="el-icon-plus"
               @click="openDialog('add', {})"
-            ></el-button>
+            >
+              <el-icon :size="16" color="#fff">
+                <Plus />
+              </el-icon>
+            </el-button>
           </div>
           <div class="left-list" v-if="sigList && sigList.length && isShowPart.sig">
             <div
@@ -37,7 +40,7 @@
                     <el-dropdown-menu>
                       <el-dropdown-item v-if="hasReleaseAuth">
                         <el-button
-                          type="text"
+                          link
                           :disabled="item.usedFlag && item.usedFlag === '1'"
                           @click="openDialog('update', item)"
                         >
@@ -46,7 +49,7 @@
                       </el-dropdown-item>
                       <el-dropdown-item v-if="hasReleaseAuth">
                         <el-button
-                          type="text"
+                          link
                           :disabled="item.usedFlag && item.usedFlag === '1'"
                           @click="openDialog('delete', item)"
                         >
@@ -168,6 +171,7 @@ import sigTable from './publishSettings/sigTable.vue';
 import fieldTable from './publishSettings/fieldTable.vue';
 import versionNumTable from './publishSettings/versionNumTable.vue';
 import issuePersonTable from './publishSettings/issuePersonTable.vue';
+import { Plus, } from '@element-plus/icons-vue';
 import {
   getReviewSigs,
   getReviewFileds,

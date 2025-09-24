@@ -332,7 +332,8 @@ const router = createRouter({
                                     component: PublishReview,
                                     meta: {
                                         title: '发布评审',
-                                        auth: 'platform_release'
+                                        auth: 'platform_release',
+                                        isPublishPlatform: true
                                     },
                                 },
                                 {
@@ -361,7 +362,8 @@ const router = createRouter({
                                     meta: {
                                         title: '发布评审详情',
                                         auth: 'platform_release_base',
-                                        noKeepAlive: true
+                                        noKeepAlive: true,
+                                        isPublishPlatform: true
                                     },
                                     children: [
                                       {
@@ -370,7 +372,8 @@ const router = createRouter({
                                         component: PublishReviewDetail,
                                         meta: {
                                             auth: 'platform_release_base',
-                                            noKeepAlive: true
+                                            noKeepAlive: true,
+                                            isPublishPlatform: true
                                         },
                                       },
                                       {
@@ -378,7 +381,8 @@ const router = createRouter({
                                         name: 'publishReviewHistory',
                                         component: PublishReviewHistory,
                                         meta: {
-                                            auth: 'platform_release_base'
+                                            auth: 'platform_release_base',
+                                            isPublishPlatform: true
                                         },
                                       }
                                     ]
@@ -389,7 +393,8 @@ const router = createRouter({
                                     component: PublishSetting,
                                     meta: {
                                         title: '评审设置',
-                                        auth: 'platform_release_config'
+                                        auth: 'platform_release_config',
+                                        isPublishPlatform: true
                                     },
                                 },
                                 {
@@ -633,6 +638,8 @@ router.beforeEach(async (to, from, next) => {
     const app = useAppStore();
     const user: any = app.user;
     const permissions = user.permissions || [];
+    const projectInfo: any = app.projectInfo;
+    const projectName = projectInfo.projectName || ''
 
     if (whiteList.includes(to.name)) {
         next();
@@ -640,6 +647,11 @@ router.beforeEach(async (to, from, next) => {
         if (!to.meta || !to.meta.auth) {
             next()
         } else {
+            if(to.meta.isPublishPlatform && projectName === 'openEuler') {
+              next('/apps/platformRelease');
+            } else if(to.meta.isOpeneulerPublishPlatform && projectName !== 'openEuler') {
+              next('/apps/publishReview');
+            }
             if (to.meta && to.meta.auth &&
                 (!permissions.length || permissions.includes(to.meta.auth))
             ) {

@@ -1,5 +1,5 @@
 <template>
-  <div class="releaseAdd-container">
+  <div class="multiArchReleaseAdd-container">
     <el-form
       :model="formInfor"
       label-width="95px"
@@ -64,7 +64,7 @@
             ref="releaseFormEditor"
             v-model="formInfor.releaseDescription"
             :height="200"
-            id="wang-editor-LTSRelease"
+            id="wang-editor-multiArch"
           >
           </WangEditor>
         </div>
@@ -208,7 +208,7 @@ export default {
 </script>
 <style lang="less" scoped>
 @import '../common.less';
-.releaseAdd-container {
+.multiArchReleaseAdd-container {
   background-color: #ffffff;
   .part {
     margin-bottom: 30px;
@@ -260,7 +260,7 @@ export default {
 
 <style lang="less">
 @import '../common.less';
-.releaseAdd-container {
+.multiArchReleaseAdd-container {
   .part {
     .el-form-item{
       margin-bottom: 10px;

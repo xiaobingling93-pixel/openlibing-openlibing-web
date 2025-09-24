@@ -15,7 +15,7 @@
       <div class="overview-content">
         <WangEditor
           v-if="item.prop === 'releaseDescription'"
-          ref="reviewEditor"
+          ref="LTSReleaseEditorRef"
           v-model="reviewInfo.releaseDescription"
           :height="200"
           id="wang-editor-LTSRelease-detail"

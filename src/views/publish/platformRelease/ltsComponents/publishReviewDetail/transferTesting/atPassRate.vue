@@ -15,7 +15,7 @@
       >
         <template #header>
           <span v-if="item.prop === 'testSuiteName'">{{ item.label }}</span>
-          <div v-else>
+          <div class="header-dropdown" v-else>
             {{ item.label }}
             <el-dropdown
               trigger="click"
@@ -204,6 +204,9 @@ export default {
 @import '../../../updateComponents/common.less';
 .atPassRate-container{
   .el-table{
+    th.el-table__cell{
+      padding: 0;
+    }
     th.el-table__cell > .cell,
     td > .cell {
       height: 48px;
@@ -212,7 +215,9 @@ export default {
       font-weight: 500;
       line-height: 48px;
       color: @elTableColor-td;
-      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       span {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -239,6 +244,13 @@ export default {
       .el-tooltip{
         margin-left: 5px;
         cursor: pointer;
+      }
+      .header-dropdown{
+        display: flex;
+        align-items: center;
+        .el-dropdown{
+          margin-left: 6px;
+        }
       }
     }
     &::before {

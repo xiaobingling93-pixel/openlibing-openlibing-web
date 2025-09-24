@@ -4,7 +4,7 @@
       :title="$t('platformRelease.multiArchReleaseDetail')"
       v-model="showDrawer"
       :size="1400"
-      :wrapperClosable="false"
+      :close-on-click-modal="false"
       class="releaseDrawer"
       @close="closeDrawer"
      >
@@ -47,7 +47,7 @@
             ref="reviewEditor"
             v-model="formInfo.reviewsModel.releaseDescription"
             :height="200"
-            id="wang-editor-updateRelease"
+            id="wang-editor-multiArch-updateRelease"
             :disabled="true"
           >
           </WangEditor>

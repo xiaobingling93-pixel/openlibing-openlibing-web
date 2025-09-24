@@ -5,18 +5,20 @@
         <el-input
           v-model="keyword"
           :placeholder="$t('platformRelease.versionNumKeyword')"
-          prefix-icon="el-icon-search"
           clearable
           @change="search"
         >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
         </el-input>
       </div>
       <div class="btns">
-        <el-button v-if="canHandle('publish:lts:config') && hasReleaseAuth" type="primary" @click="openDialog('add')">{{
+        <el-button v-if="hasReleaseAuth" type="primary" @click="openDialog('add')">{{
           $t('platformRelease.add')
         }}</el-button>
         <el-button
-          v-if="canHandle('publish:lts:config') && hasReleaseAuth"
+          v-if="hasReleaseAuth"
           @click="openDialog('batchDelete', null, 'items')"
           >{{ $t('platformRelease.deleteItems') }}</el-button
         >
@@ -89,6 +91,7 @@ import {
   updateLtsVersion,
   deleteLtsVersion,
 } from '@/api/apiPlatformRelease';
+import { Search } from '@element-plus/icons-vue'
 
 function defaultPagination() {
   return {

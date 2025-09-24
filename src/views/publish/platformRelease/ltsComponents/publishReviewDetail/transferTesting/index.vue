@@ -29,7 +29,7 @@
               </template>
           </el-dropdown>
           <div :class="['icon-status', `bg_${tab.approvalStatus}`]">
-            <i class="icon" :class="getIconClass(tab.approvalStatus)"></i>
+            <statusIcon :status="getIconClass(tab.approvalStatus)" :size="15" />
           </div>
         </div>
       </div>
@@ -88,7 +88,7 @@
                   ></i>
                 </el-tooltip>
                 <div :class="['icon-status', `bg_${item.approvalStatus}`]">
-                  <i class="icon" :class="getIconClass(item.approvalStatus)"></i>
+                  <statusIcon :status="getIconClass(item.approvalStatus)" :size="15" />
                 </div>
               </div>
             </div> 
@@ -171,6 +171,7 @@
 import securityScanning from './securityScanning.vue';
 import addTask from './addTask.vue';
 import DeleteConfirmBox from '@/views/Publish/platformRelease/updateComponents/deleteConfirmBox.vue';
+import statusIcon from '@/views/Publish/platformRelease/updateComponents/releaseComponents/statusIcon.vue';
 import versionIssue from './versionIssue.vue';
 import healthIndicators from './healthIndicators.vue';
 import atPassRate from './atPassRate.vue';
@@ -225,6 +226,7 @@ export default {
     reviewAndDecisionDialog,
     transferTestEmail,
     logDetailDialog,
+    statusIcon,
   },
   computed: {},
   mounted () {
@@ -237,11 +239,11 @@ export default {
   methods: {
     getIconClass(status) {
       if (status === '1') {
-        return "el-icon-check";
+        return "check";
       } else if (status === '2') {
-        return "el-icon-close";
+        return "close";
       } else {
-        return "el-icon-loading";
+        return "loading";
       }
     },
     getRoundData(id) {
@@ -400,6 +402,9 @@ export default {
           .iconfont{
             font-size: 11px;
           }
+          &:focus-visible{
+            outline: none;
+          }
         }
         .icon-status{
           margin-left: 8px;
@@ -448,6 +453,9 @@ export default {
     font-size: 14px;
     text-align: center;
     line-height: 17px;
+    &:before{
+      content: ''
+    }
     &.bg_0{
       background-color: #4971ff
     }
