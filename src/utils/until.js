@@ -17,6 +17,7 @@ import {
   HWAWEICLOUD,
   MINDIE_ALL_MR_SMOKE,
   BROADCAST_URL,
+  HUAWEI_CLOUD,
 } from '@/assets/js/config.json';
 import * as imageConversion from 'image-conversion';
 
@@ -35,6 +36,7 @@ const whiteLinks = [
   HWAWEICLOUD,
   MINDIE_ALL_MR_SMOKE,
   BROADCAST_URL,
+  HUAWEI_CLOUD,
 ];
 
 function sortDataHelper(data, current, length, property, value) {
@@ -169,6 +171,7 @@ export function goToNotice(url, jumpForDownload = false) {
   if (!isExternalLink(url)) {
     safeOpen(resultUrl.href);
   } else {
+    console.log(url)
     const windowUrl = new URL(url);
     router.push(windowUrl.pathname + windowUrl.search);
   }
@@ -388,4 +391,20 @@ export async function imgAdd(pos, $file, api, container) {
       container.value.$img2Url(pos, url);
     });
   });
+}
+
+export function compareArrays(arr1, arr2) {
+  // 首先，比较数组长度是否相等
+  if (arr1.length !== arr2.length) {
+    return false;
+  }
+
+  // 逐个比较数组元素
+  for (let i = 0; i < arr1.length; i++) {
+    if (arr1[i] !== arr2[i]) {
+      return false;
+    }
+  }
+
+  return true;
 }

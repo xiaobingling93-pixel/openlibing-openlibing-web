@@ -202,3 +202,32 @@ export const getTimeListWithDayjs = (timeRange, interval) => {
 
   return timeList;
 };
+
+export const calculateTimeDifference = (targetDate : string) => {
+  const target = dayjs(targetDate);
+  const now = dayjs();
+
+  if (!target.isValid()) {
+   return '错误日期格式'
+  }
+
+  const years = now.diff(target, 'year');
+  const months = now.diff(target, 'month');
+  const days = now.diff(target, 'day');
+  const hours = now.diff(target, 'hour');
+  const minutes = now.diff(target, 'minute');
+
+  // 根据差异大小选择合适的显示单位
+  if (years >= 1) {
+    const remainingMonths = months % 12;
+    return `${years}年${remainingMonths > 0 ? `${remainingMonths}个月` : ''}`;
+  } else if (months >= 1) {
+    return `${months}个月`;
+  } else if (days >= 1) {
+    return `${days}天`;
+  } else if (hours >= 1) {
+    return `${hours}小时`;
+  } else {
+    return `${minutes}分钟`;
+  }
+}

@@ -39,6 +39,7 @@
       class="collapse-content"
       v-if="activeName !== 'approve' && activeName !== 'myorders' && activeName !== 'progress'"
     >
+      <!-- 权限申请 -->
       <el-collapse-item name="permission">
         <template #title>
           <el-badge
@@ -52,18 +53,16 @@
           </el-badge>
           <div v-else class="collapse-title">权限申请</div>
         </template>
-        <PermissionApplication v-if="activeName === 'confirm'"></PermissionApplication>
-        <PermissionReview
-          v-else-if="activeName === 'review'"
-          @reviewSuccess="reviewSuccess"
-        ></PermissionReview>
+        <PermissionApplication v-if="activeName === 'apply'"></PermissionApplication>
+        <PermissionReview v-else-if="activeName === 'review'"></PermissionReview>
         <PermissionReviewHistory v-else-if="activeName === 'history'"></PermissionReviewHistory>
       </el-collapse-item>
+      <!-- 分支申请 -->
       <el-collapse-item name="branch">
         <template #title>
           <el-badge
             v-if="activeName === 'review'"
-            :value="app.repoCount"
+            :value="app.branchCount"
             :show-zero="false"
             :max="9"
             :offset="[5, 12]"
@@ -72,12 +71,27 @@
           </el-badge>
           <div v-else class="collapse-title">分支申请</div>
         </template>
-        <BranchApplication v-if="activeName === 'confirm'"></BranchApplication>
-        <BranchReview
-          v-else-if="activeName === 'review'"
-          @reviewSuccess="reviewSuccess"
-        ></BranchReview>
+        <BranchApplication v-if="activeName === 'apply'"></BranchApplication>
+        <BranchReview v-else-if="activeName === 'review'"></BranchReview>
         <BranchReviewHistory v-else-if="activeName === 'history'"></BranchReviewHistory>
+      </el-collapse-item>
+      <!-- 仓库申请 -->
+      <el-collapse-item name="repo">
+        <template #title>
+          <el-badge
+            v-if="activeName === 'review'"
+            :value="app.repoCount"
+            :show-zero="false"
+            :max="9"
+            :offset="[5, 12]"
+          >
+            <div class="collapse-title">仓库申请</div>
+          </el-badge>
+          <div v-else class="collapse-title">仓库申请</div>
+        </template>
+        <RepoApplication v-if="activeName === 'apply'"></RepoApplication>
+        <RepoReview v-else-if="activeName === 'review'"></RepoReview>
+        <RepoReviewHistory v-else-if="activeName === 'history'"></RepoReviewHistory>
       </el-collapse-item>
     </el-collapse>
     <Approve v-else-if="activeName === 'approve'"></Approve>
@@ -94,6 +108,9 @@ import PermissionReviewHistory from './PermissionReviewHistory.vue';
 import BranchApplication from './BranchApplication.vue';
 import BranchReviewHistory from './BranchReviewHistory.vue';
 import BranchReview from './BranchReview.vue';
+import RepoApplication from './RepoApplication.vue';
+import RepoReview from './RepoReview.vue';
+import RepoReviewHistory from './RepoReviewHistory.vue';
 import Approve from '@/views/Feedback/Approve.vue';
 import MyOrder from '@/views/Feedback/MyOrder.vue';
 import Progress from '@/views/Feedback/Progress.vue';
@@ -104,21 +121,15 @@ const app = useAppStore();
 const route = useRoute();
 const router = useRouter();
 const tabList = ref([
-  { label: '我的申请', props: 'confirm' },
+  { label: '我的申请', props: 'apply' },
   { label: '待我审批', props: 'review' },
   { label: '审批历史', props: 'history' },
   { label: '审核服务单', props: 'approve' },
   { label: '处理服务单', props: 'myorders' },
   { label: '服务单进展', props: 'progress' },
 ]);
-const activeName = ref('confirm');
+const activeName = ref('apply');
 const secondTabName = ref(['permission']);
-
-const reviewSuccess = () => {
-  if (app.pendingReviewCount > 0) {
-    app.setPendingReviewCount(app.pendingReviewCount - 1);
-  }
-};
 
 const handleTabChange = tabName => {
   router.replace({

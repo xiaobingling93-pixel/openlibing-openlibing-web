@@ -163,6 +163,7 @@ const getCount = () => {
     if (res.code == 200) {
       app.setPendingReviewCount(res?.data?.pendingReviewCount || 0);
       app.setPermissionCount(res?.data?.permissionCount || 0);
+      app.setBranchCount(res?.data?.branchCount || 0);
       app.setRepoCount(res?.data?.repoCount || 0);
       app.setPendingHandlerFeedBackCount(res?.data?.handlerFeedBackCount || 0);
       app.setPendingManagerFeedBackCount(res?.data?.managerFeedBackCount || 0);

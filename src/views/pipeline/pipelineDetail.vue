@@ -33,9 +33,20 @@
           <div class="header-subTitle flex-center">
             <div class="subTitle-item">
               <span>仓库和分支：</span>
-              <span>{{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}</span>
+              <el-tooltip
+                :content="currentPipelineGitUrl"
+                placement="top"
+                effect="dark"
+                show-after="500"
+              >
+                <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
+                  {{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}
+                </span>
+              </el-tooltip>
               <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
-              <span>{{ currentPipelineRunDetail?.build_params?.target_branch }}</span>
+              <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
+                {{ currentPipelineRunDetail?.build_params?.target_branch }}
+              </span>
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
@@ -101,7 +112,7 @@
           <el-button type="primary" @click="runPipeline">执行</el-button>
         </div>
       </el-header>
-      <el-main style="margin-top: -20px">
+      <el-main style="padding-top: 0px">
         <el-tabs v-model="activeName" type="card" class="pipeline-tab">
           <el-tab-pane name="detail" label="流水线详情"> </el-tab-pane>
           <el-tab-pane name="history" label="执行历史"></el-tab-pane>
@@ -191,6 +202,7 @@ import { ElMessage } from 'element-plus';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
 import pipelineEditDialog from './pipelineEditDialog.vue';
 import useRouterActive from '@/hooks/routerActive.js';
+import { goToNotice, safeOpen } from '@/utils/until.js';
 
 const app = useAppStore();
 const active = useRouterActive();
@@ -215,6 +227,10 @@ const currentPipelineId = computed(() => {
 const currentPipelineRunId = computed(() => {
   return currentPipelineRunDetail.value?.id;
 });
+
+const currentPipelineGitUrl = computed(
+  () => currentPipelineRunDetail.value?.build_params?.git_url || '',
+);
 
 watch(
   () => app.projectInfo,
@@ -406,6 +422,7 @@ const showParams = async () => {
   showDialog.value = true;
 };
 
+// 获取流水线详情
 async function queryDetail() {
   if (!queryParam.pipelineId) {
     ElMessage({ message: '流水线ID不存在，请输入正确的流水线ID', type: 'error' });
@@ -564,6 +581,17 @@ const editPipeline = () => {
       .show-param {
         color: #526ecc;
         cursor: pointer;
+      }
+
+      .subtitle-link {
+        cursor: pointer;
+        font-size: unset;
+        font-weight: unset;
+        vertical-align: unset;
+        color: unset;
+        &:hover {
+          color: #5e7ce0;
+        }
       }
     }
   }

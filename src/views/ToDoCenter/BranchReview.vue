@@ -56,6 +56,9 @@
               </el-button>
             </el-tooltip>
           </div>
+          <div v-else-if="columnItem.prop === 'applyType'">
+            <div>{{ typeMap[row.applyType] }}</div>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -111,8 +114,9 @@ import Empty from '@/components/Empty.vue';
 import { getReviewBranchListAxios, repoBranchReviewAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import ContactInformation from '@/components/ContactInformation';
+import { useAppStore } from '@/stores/app';
 
-const emits = defineEmits(['reviewSuccess']);
+const app = useAppStore();
 const reviewTableRef = ref(null);
 const reviewTableData = ref([]);
 const tableLoading = ref(false);
@@ -138,6 +142,11 @@ const reviewTableColumn = ref([
     prop: 'branch',
   },
   {
+    label: '类型',
+    prop: 'applyType',
+    width: '80px',
+  },
+  {
     label: '申请人',
     prop: 'applyUserName',
   },
@@ -151,6 +160,14 @@ const reviewTableColumn = ref([
     width: '40px',
   },
 ]);
+
+const typeMap = ref({
+  0: '新建分支',
+  1: '删除分支',
+  2: '新建Tag',
+  3: '删除Tag',
+});
+
 const formInline = ref({
   userEmail: '',
   accountPlatform: 'email',
@@ -258,11 +275,20 @@ const confirmReview = () => {
         },
       })
         .then(res => {
-          if (res.code === 200) {
+          let { msg } = res;
+          if (msg === 'success') {
             ElMessage.success('审批成功');
-            pagination.value.pageNum = 1;
-            getReviewTableData();
-            emits('reviewSuccess');
+          } else {
+            ElMessage.error(msg);
+          }
+          pagination.value.pageNum = 1;
+          getReviewTableData();
+          let count = isBatchedReview.value ? selectedRows.value.length : 1;
+          if (app.pendingReviewCount >= count) {
+            app.setPendingReviewCount(app.pendingReviewCount - count);
+          }
+          if (app.branchCount >= count) {
+            app.setBranchCount(app.branchCount - count);
           }
         })
         .finally(() => {

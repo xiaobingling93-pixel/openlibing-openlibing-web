@@ -10,10 +10,13 @@ import operate from '@/assets/images/home/operate.png';
 import crossTesting from '@/assets/images/home/crossTesting.png';
 import mergeRequest from '@/assets/images/home/mergeRequest.png';
 import communityOperations from '@/assets/images/home/communityOperations.png';
+import testDesign from '@/assets/images/home/testDesign.png';
+import testing from '@/assets/images/home/testing.png';
 import publish from '@/assets/images/home/publish.png';
 import publishReview from '@/assets/images/home/publishReview.png';
 import committer from '@/assets/images/home/committer.png';
 import obsCloud from '@/assets/obs/img_cloud.svg';
+import vulnerability from '@/assets/images/home/vulnerability.png';
 
 export const menuList = [
   {
@@ -30,6 +33,12 @@ export const menuList = [
             auth: 'project_manage',
           },
         ],
+      },
+      {
+        label: '账号纳管',
+        name: 'accountManage',
+        imgUrl: communityOperations,
+        auth: 'iam_manager',
       },
     ],
   },
@@ -49,6 +58,11 @@ export const menuList = [
             label: '门禁检查',
             name: 'entryCheck',
             imgUrl: accessInspection,
+          },
+          {
+            label: '合法合规',
+            name: 'communityList',
+            imgUrl: crossTesting,
           },
           {
             label: '规则集',
@@ -113,6 +127,18 @@ export const menuList = [
     ],
   },
   {
+    label: '测试管理',
+    imgUrl: testing,
+    children: [
+      {
+        label: '测试管理',
+        name: 'testManagement',
+        imgUrl: testDesign,
+        auth: '',
+      },
+    ],
+  },
+  {
     label: '发布',
     imgUrl: publish,
     children: [
@@ -131,13 +157,13 @@ export const menuList = [
     ],
   },
   {
-    label: '合法合规',
-    imgUrl: operate,
+    label: '漏洞管理',
+    imgUrl: vulnerability,
     children: [
       {
-        label: '合法合规',
-        name: 'communityList',
-        imgUrl: crossTesting,
+        label: '漏洞视图',
+        name: 'cve',
+        imgUrl: vulnerabilityManagement,
       },
     ],
   },

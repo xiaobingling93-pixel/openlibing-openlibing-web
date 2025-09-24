@@ -19,7 +19,7 @@
         <el-form-item label="工作语言" prop="language">
           <el-input v-model="formData.language" placeholder="请输入工作语言"></el-input>
         </el-form-item>
-        <el-form-item label="sig组" prop="fieldIdList">
+        <el-form-item v-if="departmentData.platform === 'gitee'" label="sig组" prop="fieldIdList">
           <el-select size="default" v-model="formData.fieldIdList" multiple
                      filterable placeholder="请选择sig组" no-data-text="暂无sig组数据"
                      collapse-tags collapse-tags-tooltip :max-collapse-tags="2">
@@ -27,23 +27,22 @@
                 v-for="item in fieldList"
                 :key="item.fieldId"
                 :value="item.fieldId"
-                :label="item.fieldName"
-                :disabled="item.createBy !== app.user.userId && departmentData.platform === 'gitcode'"
-            >
-              <span>{{ item.fieldName }}</span>
-              <span v-if="item.createBy !== app.user.userId && departmentData.platform === 'gitcode'">(无权限维护)</span>
+                :label="item.fieldName">
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="描述" prop="remark">
           <el-input v-model="formData.description" placeholder="请输入描述内容"></el-input>
         </el-form-item>
+        <el-form-item v-if="departmentData.platform === 'gitcode'" label="提示">
+          <span>若需维护成员sig组信息，请前往sig管理维护</span>
+        </el-form-item>
       </el-form>
     </div>
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
-        <el-tooltip :show-after="300" :content="getIssueStatus().message" trigger="hover">
+        <el-tooltip v-if="departmentData.platform === 'gitee'" :show-after="300" :content="getIssueStatus().message" trigger="hover">
           <el-button :disabled="!getIssueStatus().status" type="primary" @click="saveAndIssued">保存并下发</el-button>
         </el-tooltip>
         <el-button @click="closeDialog(false)">关闭</el-button>
@@ -82,7 +81,7 @@ const props = defineProps({
 const app = useAppStore()
 const { visible, committerData } = toRefs(props)
 const dialogTitle = computed(() => {
-  return committerData.value?.committerId ? '修改approver' : '新增approver'
+  return committerData.value?.committerId ? '修改committer' : '新增committer'
 })
 const formData = ref({
   userName: '',
@@ -98,11 +97,11 @@ const formData = ref({
   userPlatform: ''
 })
 const rules = ref( {
-  userName: [{ required: true, message: '请输入approver用户账户名', trigger: 'blur' }],
-  userEmail: [{ required: true, message: '请输入approver用户标识', trigger: 'blur' }],
-  name: [{ required: true, message: '请输入approver真实姓名', trigger: 'blur' }],
-  userPlatform: [{ required: true, message: '需绑定三方平台才可新增为approver', trigger: 'blur' }],
-  language: [{ required: true, message: '请输入approver工作语言', trigger: 'change' }],
+  userName: [{ required: true, message: '请输入committer用户账户名', trigger: 'blur' }],
+  userEmail: [{ required: true, message: '请输入committer用户标识', trigger: 'blur' }],
+  name: [{ required: true, message: '请输入committer真实姓名', trigger: 'blur' }],
+  userPlatform: [{ required: true, message: '需绑定三方平台才可新增为committer', trigger: 'blur' }],
+  language: [{ required: true, message: '请输入committer工作语言', trigger: 'change' }],
 });
 const fieldList = ref([])
 const userForm = ref({
@@ -143,7 +142,7 @@ async function getUsersAll() {
 
 async function confirm() {
   await form.value.validate()
-  const message = committerData.value?.committerId ? '修改approver信息成功' : '新增approver成功'
+  const message = committerData.value?.committerId ? '修改committer信息成功' : '新增committer成功'
   const result = await savaChange()
   if (!result) {
     return
@@ -157,7 +156,7 @@ async function savaChange() {
   if (noPlatformField?.length > 0) {
     const platForm = noPlatformField[0].platform
     const fieldNames = noPlatformField.map(item => item.fieldName).slice(0,3).join(',')
-    ElMessage.warning(`approver无${platForm}平台账号，无法分配${fieldNames}等sig组`)
+    ElMessage.warning(`committer无${platForm}平台账号，无法分配${fieldNames}等sig组`)
     return false
   }
   const param = {
@@ -208,7 +207,7 @@ function getIssueStatus() {
   }
   if (selfAccount.value) {
     result.status = false
-    result.message = '新增approver为当前登录用户，保存后权限变动，需重新登录后去sig组列表下发approver'
+    result.message = '新增committer为当前登录用户，保存后权限变动，需重新登录后去sig组列表下发committer'
     return result
   }
   // 获取gitee sig组
@@ -219,7 +218,7 @@ function getIssueStatus() {
   }
   return {
     status: !oldFieldList.every(item => selectFieldList.includes(item)),
-    message: oldFieldList.every(item => selectFieldList.includes(item)) ? 'approver关联的sig组无变动' : '保存数据变动并同步至代码仓'
+    message: oldFieldList.every(item => selectFieldList.includes(item)) ? 'committer关联的sig组无变动' : '保存数据变动并同步至代码仓'
   }
 }
 

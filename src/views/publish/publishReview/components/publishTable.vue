@@ -38,7 +38,10 @@
           <div
             v-if="column.fnName && (row[column.prop] || row[column.prop] === 0)"
             class="link"
-            v-uem-record="{ operationModule: column.operationModule || '' }"
+            v-uem-record="{
+              operationModule: column.operationModule || '',
+              operationUrl: route.path
+            }"
             @click="handleCellClick(column, row)"
           >
             <div v-if="column.prop === 'lastExecution'">
@@ -90,7 +93,10 @@
                 <i
                   :class="icon.icon"
                   class="icon"
-                  v-uem-record="{ operationModule: icon.operationModule || '' }"
+                  v-uem-record="{
+                    operationModule: icon.operationModule || '',
+                    operationUrl: route.path
+                  }"
                   @click="handleIconClck(icon, column, row)"
                 ></i>
               </el-tooltip>
@@ -120,6 +126,8 @@
 
 <script setup lang="ts">
 import { ref, toRefs, defineExpose } from 'vue';
+import { useRoute } from 'vue-router';
+const route = useRoute();
 import Empty from '@/components/Empty.vue';
 import { xssFilter } from '@/utils/until.js';
 import {

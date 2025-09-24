@@ -41,24 +41,32 @@
         </el-table-column>
         <el-table-column label="操作">
           <template #default="scope">
-            <el-button
-              :disabled="!canHandle('project_manage:update')"
-              :icon="Edit"
-              v-uem-record="{ operationModule: '编辑' }"
-              link
-              @click="openDialog(scope.row)"
-            />
-            <el-button
-              :disabled="!canHandle('project_user_manage')"
-              link
-              v-uem-record="{ operationModule: '成员管理' }"
-              @click="handleShowUserManage(scope.row)"
-            >
-              <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
-            </el-button>
+            <el-tooltip effect="dark" content="编辑" placement="top">
+              <el-button
+                :disabled="!canHandle('project_manage:update')"
+                :icon="Edit"
+                v-uem-record="{ operationModule: '编辑' }"
+                link
+                @click="openDialog(scope.row)"
+              />
+            </el-tooltip>
+            <el-tooltip effect="dark" content="成员管理" placement="top">
+              <el-button
+                :disabled="!canHandle('project_user_manage')"
+                link
+                v-uem-record="{ operationModule: '成员管理' }"
+                @click="handleShowUserManage(scope.row)"
+              >
+                <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
+              </el-button>
+            </el-tooltip>
             <el-popconfirm title="确定要删除吗?" @confirm="deleteRow(scope.row)">
               <template #reference>
-                <el-button v-uem-record="{ operationModule: '删除' }" :icon="Delete" link />
+                <div class="table-btn-wrapper">
+                  <el-tooltip effect="dark" content="删除" placement="top">
+                    <el-button v-uem-record="{ operationModule: '删除' }" :icon="Delete" link />
+                  </el-tooltip>
+                </div>
               </template>
             </el-popconfirm>
           </template>
@@ -319,6 +327,14 @@ const returnProject = () => {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 16px;
+  }
+
+  .table-btn-wrapper {
+    height: auto;
+    display: inline-block;
+    button {
+      margin-left: 12px;
+    }
   }
 }
 </style>

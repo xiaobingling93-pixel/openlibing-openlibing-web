@@ -63,47 +63,34 @@ const { visible, fieldRowData, departmentData } = toRefs(props)
 const owners = ref([])
 const checkedList = ref([])
 const formInline = ref({
-  selectedRole: 'approver'
+  selectedRole: 'committer'
 })
 let closeRefresh = false
 
 const roleOptions = computed(() => {
-  if(departmentData.value?.platform === 'gitee') {
-    return [
-      {
-        label:'approver',
-        value:'approver'
-      },
-      {
-        label:'reviewer',
-        value:'reviewer'
-      },
-      {
-        label:'branchKeeper',
-        value:'branchKeeper'
-      }
-    ]
-  } else {
-    return [
-      {
-        label:'approver',
-        value:'approver'
-      },
-      {
-        label:'reviewer',
-        value:'reviewer'
-      },
-    ]
-  }
+  return [
+    {
+      label:'committer',
+      value:'committer'
+    },
+    {
+      label:'reviewer',
+      value:'reviewer'
+    },
+    {
+      label:'branchKeeper',
+      value:'branchKeeper'
+    }
+  ]
 })
 
 const associateApiMap = {
-  approver: fieldAssociateCommitter,
+  committer: fieldAssociateCommitter,
   reviewer: fieldAssociateReviewerAxios,
   branchKeeper: fieldAssociateBranchKeeperAxios
 }
 
-// 查询approver列表
+// 查询committer列表
 function queryCommitterAll() {
   queryCmcAllCommitter(
     {
@@ -185,7 +172,7 @@ async function saveChange() {
   let param = {
     fieldId: fieldRowData.value.fieldId,
   }
-  if (formInline.value.selectedRole === 'approver'){
+  if (formInline.value.selectedRole === 'committer'){
     param.committerIds = checkedList.value
   }else if(formInline.value.selectedRole ==='reviewer'){
     param.reviewerIds = checkedList.value
@@ -213,7 +200,7 @@ async function saveAndIssued() {
 }
 
 function handleChangeRole (val){
-  if (val === 'approver') {
+  if (val === 'committer') {
     queryCommitterAll()
     checkedList.value = fieldRowData.value?.committers?.map(committer => committer.committerId) || []
   }else if(val === 'reviewer'){

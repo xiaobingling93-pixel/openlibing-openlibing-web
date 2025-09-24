@@ -36,15 +36,20 @@
                   <div class="source-icon">
                     <div class="icon-codehub-tag60" />
                   </div>
-                  <el-tooltip :content="extractRepoName(item.params.git_url)" placement="top" effect="light" show-after="500">
-                     <span class="title-name">{{ extractRepoName(item.params.git_url) }}</span>
+                  <el-tooltip
+                    :content="item.params.git_url"
+                    placement="top"
+                    effect="dark"
+                    show-after="500"
+                  >
+                    <span @click="goToNotice(item.params.git_url)" class="title-name">{{ extractRepoName(item.params.git_url) }}</span>
                   </el-tooltip>
                 </div>
                 <div class="source-branch">
-                  <img src="@/assets/images/pipeline/Branches.svg" style="width: 16px" /><span
-                    class="branch-name"
-                    >{{ item.params.build_params.target_branch }}</span
-                  >
+                  <img src="@/assets/images/pipeline/Branches.svg" style="width: 16px" />
+                  <span class="branch-name" @click="goToNotice(item.params.git_url)">
+                    {{ item.params.build_params.target_branch }}
+                  </span>
                 </div>
                 <div class="source-alias"></div>
               </div>
@@ -122,24 +127,53 @@
           <div class="flow-stage-content">
             <div class="flow-stage-driven">
               <div class="flow-stage-driven-wrapper">
-                <div class="detail-driven-content" :class="getClassName(stageItem.pre[0].status, stageItem.status)">
+                <div
+                  class="detail-driven-content"
+                  :class="getClassName(stageItem.pre[0].status, stageItem.status)"
+                >
                   <div class="driven-content">
-                    <div :id="'dv-icon__container_'+index" class="dv-icon__container" :class="getClassName(stageItem.pre[0].status, stageItem.status)">
-                      <i class="icon icon-access-new" style="font-size: inherit; color: inherit"></i>
+                    <div
+                      :id="'dv-icon__container_' + index"
+                      class="dv-icon__container"
+                      :class="getClassName(stageItem.pre[0].status, stageItem.status)"
+                    >
+                      <i
+                        class="icon icon-access-new"
+                        style="font-size: inherit; color: inherit"
+                      ></i>
                     </div>
                   </div>
                 </div>
                 <template v-if="showCircle(stageItem)">
                   <div class="before-driven-circle">
                     <svg class="svg-circle">
-                      <circle cx="0" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageItem.calcJobs[1], stageItem.status)" stroke-width="3" />
+                      <circle
+                        cx="0"
+                        cy="23"
+                        r="20"
+                        fill="none"
+                        :stroke="getSvgStroke(stageItem.calcJobs[1], stageItem.status)"
+                        stroke-width="3"
+                      />
                     </svg>
                   </div>
                 </template>
                 <template v-if="showCircle(stageList[index - 1]) && index > 0">
                   <div class="after-driven-circle">
                     <svg class="svg-circle">
-                      <circle cx="23" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageList[index - 1].calcJobs[1], stageList[index - 1].status)" stroke-width="3" />
+                      <circle
+                        cx="23"
+                        cy="23"
+                        r="20"
+                        fill="none"
+                        :stroke="
+                          getSvgStroke(
+                            stageList[index - 1].calcJobs[1],
+                            stageList[index - 1].status,
+                          )
+                        "
+                        stroke-width="3"
+                      />
                     </svg>
                   </div>
                 </template>
@@ -150,31 +184,60 @@
                 <div class="flow-group-content">
                   <div class="flow-job">
                     <div class="flow-job-wrapper">
-                      <div v-for="(i, iIndex) in stageItem.calcJobs"
-                           class="calc-job content-circle" :style="{'z-index': stageItem.calcJobs.length - iIndex}" :class="getBackground(i, stageItem.status)" :key="iIndex">
-                        <div v-for="(j, jIndex) in i"
-                             :key="jIndex"
-                             style="margin-bottom: 12px;"
-                             class="running-job-content is-last-job"
-                             :class="getIconShow(j.status, stageItem.status)"
-                             @click="handleShowLogDrawer(j)"
+                      <div
+                        v-for="(i, iIndex) in stageItem.calcJobs"
+                        class="calc-job content-circle"
+                        :style="{ 'z-index': stageItem.calcJobs.length - iIndex }"
+                        :class="getBackground(i, stageItem.status)"
+                        :key="iIndex"
+                      >
+                        <div
+                          v-for="(j, jIndex) in i"
+                          :key="jIndex"
+                          style="margin-bottom: 12px"
+                          class="running-job-content is-last-job"
+                          :class="getIconShow(j.status, stageItem.status)"
+                          @click="handleShowLogDrawer(j)"
                         >
-                          <div class="line before-line-fill" :class="getIconShow(j.status, stageItem.status)"></div>
+                          <div
+                            class="line before-line-fill"
+                            :class="getIconShow(j.status, stageItem.status)"
+                          ></div>
                           <template v-if="iIndex === 0 && jIndex === 0">
-                            <div class="line before-line show-background" :class="getBackground(i, stageItem.status)"></div>
+                            <div
+                              class="line before-line show-background"
+                              :class="getBackground(i, stageItem.status)"
+                            ></div>
                           </template>
                           <template v-else-if="jIndex !== 0">
-                            <div class="line inside-line show-background" :class="getIconShow(j.status, stageItem.status)"></div>
+                            <div
+                              class="line inside-line show-background"
+                              :class="getIconShow(j.status, stageItem.status)"
+                            ></div>
                           </template>
                           <template v-else-if="iIndex !== 0 && jIndex === 0">
                             <div class="before-svg" :style="getBeforeSygStyle(stageItem, iIndex)">
                               <svg class="svg-line" :style="getSvgHeight(stageItem, iIndex)">
-                                <line x1="0" y1="0" x2="0" :y2="getLineHeight(stageItem, iIndex)" :stroke="getSvgStroke(i, stageItem.status)" stroke-width="6" />
+                                <line
+                                  x1="0"
+                                  y1="0"
+                                  x2="0"
+                                  :y2="getLineHeight(stageItem, iIndex)"
+                                  :stroke="getSvgStroke(i, stageItem.status)"
+                                  stroke-width="6"
+                                />
                               </svg>
                             </div>
                             <div class="before-circle">
                               <svg class="svg-circle">
-                                <circle cx="23" cy="0" r="20" fill="none" :stroke="getSvgStroke(i, stageItem.status)" stroke-width="3" />
+                                <circle
+                                  cx="23"
+                                  cy="0"
+                                  r="20"
+                                  fill="none"
+                                  :stroke="getSvgStroke(i, stageItem.status)"
+                                  stroke-width="3"
+                                />
                               </svg>
                             </div>
                           </template>
@@ -194,33 +257,56 @@
                               class="icon icon-running-o icon-is-loading content-icon"
                               :class="getClassName(j.status, stageItem.status)"
                             ></i>
-                            <el-tooltip :content="j.name" placement="top" effect="light" show-after="500">
+                            <el-tooltip
+                              :content="j.name"
+                              placement="top"
+                              effect="light"
+                              show-after="500"
+                            >
                               <span class="content-title">{{ j.name }}</span>
                             </el-tooltip>
                             <span
                               v-if="!!convertSecondsToHMS(j.start_time, j.end_time)"
                               class="job-time"
-                            >{{
-                                convertSecondsToHMS(j.start_time, j.end_time)
-                              }}</span
+                              >{{ convertSecondsToHMS(j.start_time, j.end_time) }}</span
                             >
                           </div>
                           <template v-if="iIndex === 0 && jIndex === 0">
-                            <div class="line after-line show-background" :class="getBackground(i, stageItem.status)"></div>
+                            <div
+                              class="line after-line show-background"
+                              :class="getBackground(i, stageItem.status)"
+                            ></div>
                           </template>
                           <template v-else-if="iIndex !== 0 && jIndex === 0">
                             <div class="after-svg" :style="getBeforeSygStyle(stageItem, iIndex)">
                               <svg class="svg-line" :style="getSvgHeight(stageItem, iIndex)">
-                                <line x1="0" y1="0" x2="0" :y2="getLineHeight(stageItem, iIndex)" :stroke="getSvgStroke(i, stageItem.status)" stroke-width="6" />
+                                <line
+                                  x1="0"
+                                  y1="0"
+                                  x2="0"
+                                  :y2="getLineHeight(stageItem, iIndex)"
+                                  :stroke="getSvgStroke(i, stageItem.status)"
+                                  stroke-width="6"
+                                />
                               </svg>
                             </div>
                             <div class="after-circle">
                               <svg class="svg-circle">
-                                <circle cx="0" cy="0" r="20" fill="none" :stroke="getSvgStroke(i, stageItem.status)" stroke-width="3" />
+                                <circle
+                                  cx="0"
+                                  cy="0"
+                                  r="20"
+                                  fill="none"
+                                  :stroke="getSvgStroke(i, stageItem.status)"
+                                  stroke-width="3"
+                                />
                               </svg>
                             </div>
                           </template>
-                          <div class="line after-line-fill" :class="getIconShow(j.status, stageItem.status)"></div>
+                          <div
+                            class="line after-line-fill"
+                            :class="getIconShow(j.status, stageItem.status)"
+                          ></div>
                         </div>
                         <div class="line after-content-line show-background"></div>
                       </div>
@@ -237,7 +323,19 @@
         <template v-if="stageList[stageList.length - 1].calcJobs.length > 1">
           <div class="end-circle">
             <svg class="svg-circle">
-              <circle cx="23" cy="23" r="20" fill="none" :stroke="getSvgStroke(stageList[stageList.length - 1].calcJobs[1], stageList[stageList.length -1].status)" stroke-width="3" />
+              <circle
+                cx="23"
+                cy="23"
+                r="20"
+                fill="none"
+                :stroke="
+                  getSvgStroke(
+                    stageList[stageList.length - 1].calcJobs[1],
+                    stageList[stageList.length - 1].status,
+                  )
+                "
+                stroke-width="3"
+              />
             </svg>
           </div>
         </template>
@@ -259,6 +357,7 @@ import { getPipelineRunDetail } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { ElMessage } from 'element-plus';
 import useRouterActive from '@/hooks/routerActive.js';
+import { goToNotice, safeOpen } from '@/utils/until.js';
 
 const app = useAppStore();
 const props = defineProps(['pipelineId', 'pipelineRunId']);
@@ -309,40 +408,40 @@ watch(
 );
 
 const stageList = computed(() => {
-    pipelineRunIdDetail.value?.stages?.forEach(item => {
-        const stageMap = {};
-        let preIdentifier;
-        if(item.jobs.length === 0){
-          item.jobs.push({
-            noTask: true,
-            name: '当前阶段无任务',
-            identifier: 'self'
-          })
+  pipelineRunIdDetail.value?.stages?.forEach(item => {
+    const stageMap = {};
+    let preIdentifier;
+    if (item.jobs.length === 0) {
+      item.jobs.push({
+        noTask: true,
+        name: '当前阶段无任务',
+        identifier: 'self',
+      });
+    }
+    item.jobs.forEach((item2, index) => {
+      item2.__index = index;
+
+      if (item2?.depends_on?.length) {
+        if (!stageMap[item2.depends_on[0]]) {
+          stageMap[preIdentifier].push(item2);
+        } else {
+          stageMap[item2.depends_on[0]].push(item2);
         }
-        item.jobs.forEach((item2, index) => {
-            item2.__index = index;
-
-            if (item2?.depends_on?.length) {
-              if(!stageMap[item2.depends_on[0]]){
-                stageMap[preIdentifier].push(item2)
-              }else {
-                stageMap[item2.depends_on[0]].push(item2)
-              }
-            } else {
-                stageMap[item2.identifier] = [item2];
-                preIdentifier = item2.identifier
-            }
-        });
-
-        const tmp = [];
-
-        Object.keys(stageMap).forEach(key => tmp.push(stageMap[key]));
-        tmp.sort((a, b) => a[0].__index - b[0].__index);
-
-        item.calcJobs = tmp;
+      } else {
+        stageMap[item2.identifier] = [item2];
+        preIdentifier = item2.identifier;
+      }
     });
 
-    return pipelineRunIdDetail.value?.stages?.filter(i => i.status !== 'UNSELECTED') || [];
+    const tmp = [];
+
+    Object.keys(stageMap).forEach(key => tmp.push(stageMap[key]));
+    tmp.sort((a, b) => a[0].__index - b[0].__index);
+
+    item.calcJobs = tmp;
+  });
+
+  return pipelineRunIdDetail.value?.stages?.filter(i => i.status !== 'UNSELECTED') || [];
 });
 
 let intervalId = null; // 保存轮询的 ID
@@ -386,48 +485,48 @@ const extractRepoName = (url = '') => {
   return match ? match[1] : '';
 };
 
-const showCircle = (stageItem) => {
-  return stageItem?.calcJobs.length > 1 && stageItem.calcJobs[1].length > 0
-}
+const showCircle = stageItem => {
+  return stageItem?.calcJobs.length > 1 && stageItem.calcJobs[1].length > 0;
+};
 
 const getIconShow = (status, parentStatus) => {
   let name = '';
-  name = getStatusName(status)
-  if(parentStatus === 'RUNNING' && status === 'QUEUED'){
-    name = 'running'
+  name = getStatusName(status);
+  if (parentStatus === 'RUNNING' && status === 'QUEUED') {
+    name = 'running';
   }
   return name;
-}
+};
 
 const getClassName = (status, parentStatus) => {
   let name = '';
-  name = getStatusName(status)
-  name = checkParentStatus(status, parentStatus, name)
+  name = getStatusName(status);
+  name = checkParentStatus(status, parentStatus, name);
   return name;
 };
 
 const getBackground = (list, parentStatus) => {
-  let status = ''
-  for(let item of list){
-    status = item.status
-    if(status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING'){
-      break
+  let status = '';
+  for (let item of list) {
+    status = item.status;
+    if (status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING') {
+      break;
     }
   }
-  let name = getStatusName(status)
-  name = checkParentStatus(status, parentStatus, name)
+  let name = getStatusName(status);
+  name = checkParentStatus(status, parentStatus, name);
   return name;
-}
+};
 
 const checkParentStatus = (status, parentStatus, name) => {
-  if(parentStatus === 'RUNNING' && (status === 'INIT' || status === 'QUEUED')){
-    name = 'running'
+  if (parentStatus === 'RUNNING' && (status === 'INIT' || status === 'QUEUED')) {
+    name = 'running';
   }
-  return  name
-}
+  return name;
+};
 
-const getStatusName = (status) => {
-  let name = ''
+const getStatusName = status => {
+  let name = '';
   switch (status) {
     case 'FAILED':
       name = 'failed';
@@ -447,8 +546,8 @@ const getStatusName = (status) => {
     default:
       name = 'init';
   }
-  return name
-}
+  return name;
+};
 
 const getDetail = status => {
   let str = '';
@@ -493,50 +592,50 @@ const currentJobData = ref({});
 const jobDrawerRef = ref(null);
 
 const handleShowLogDrawer = data => {
-  if(data.noTask){
-    return
+  if (data.noTask) {
+    return;
   }
   currentJobData.value = data;
   jobDrawerRef.value.showDrawer();
 };
 
 const getLineHeight = (column, iIndex) => {
-  let index = iIndex - 1
-  let length = 0
-  let height
-  while(index < iIndex){
-    length += column.calcJobs[index].length
-    index ++
+  let index = iIndex - 1;
+  let length = 0;
+  let height;
+  while (index < iIndex) {
+    length += column.calcJobs[index].length;
+    index++;
   }
-  height = length * 52
-  if(iIndex > 1) {
-    height = length * 52 + 44
+  height = length * 52;
+  if (iIndex > 1) {
+    height = length * 52 + 44;
   }
-  return height
-}
+  return height;
+};
 
 const getSvgHeight = (column, iIndex) => {
-  const height = getLineHeight(column, iIndex)
+  const height = getLineHeight(column, iIndex);
   return {
-    height: `${height}px`
-  }
-}
+    height: `${height}px`,
+  };
+};
 
 const getBeforeSygStyle = (column, iIndex) => {
-  let top = getLineHeight(column, iIndex) - 2
+  let top = getLineHeight(column, iIndex) - 2;
   return {
-    top: `-${top}px`
-  }
-}
+    top: `-${top}px`,
+  };
+};
 
 const getSvgStroke = (list, parentStatus) => {
   let color;
-  let status = ''
-  if(list?.length > 0) {
-    for(let item of list){
-      status = item.status
-      if(status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING'){
-        break
+  let status = '';
+  if (list?.length > 0) {
+    for (let item of list) {
+      status = item.status;
+      if (status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING') {
+        break;
       }
     }
   }
@@ -559,13 +658,11 @@ const getSvgStroke = (list, parentStatus) => {
     default:
       color = '#0000001a';
   }
-  if(parentStatus === 'RUNNING' && (status === 'INIT' || status === 'QUEUED')){
-    color = '#5e7ce0'
+  if (parentStatus === 'RUNNING' && (status === 'INIT' || status === 'QUEUED')) {
+    color = '#5e7ce0';
   }
   return color;
-}
-
-
+};
 
 onMounted(() => {});
 
@@ -788,6 +885,10 @@ defineExpose({
                   overflow: hidden;
                   text-overflow: ellipsis;
                   margin-left: 5px;
+                  cursor: pointer;
+                  &:hover {
+                    color: #5e7ce0;
+                  }
                 }
               }
 
@@ -808,7 +909,15 @@ defineExpose({
                 }
 
                 .branch-name {
+                  cursor: pointer;
                   margin-left: 10px;
+                  font-size: unset;
+                  font-weight: unset;
+                  vertical-align: unset;
+                  color: unset;
+                  &:hover {
+                    color: #5e7ce0;
+                  }
                 }
               }
 
@@ -1102,7 +1211,7 @@ defineExpose({
                 }
               }
 
-              .before-driven-circle{
+              .before-driven-circle {
                 position: absolute;
                 left: 20px;
                 top: 15px;
@@ -1112,7 +1221,7 @@ defineExpose({
                 }
               }
 
-              .after-driven-circle{
+              .after-driven-circle {
                 position: absolute;
                 left: -10px;
                 top: 15px;
@@ -1121,7 +1230,6 @@ defineExpose({
                   width: 30px;
                 }
               }
-
 
               .completed {
                 border-color: #50d4ab;
@@ -1184,7 +1292,7 @@ defineExpose({
                       }
 
                       &.failed {
-                        background-color: rgba(246,111,106,0.1);
+                        background-color: rgba(246, 111, 106, 0.1);
                         &.content-circle::before,
                         &.content-circle::after {
                           background: rgb(246, 111, 106);
@@ -1193,7 +1301,7 @@ defineExpose({
                       }
 
                       &.running {
-                        background-color: rgba(94,124,224,0.1);
+                        background-color: rgba(94, 124, 224, 0.1);
                         &.content-circle::before,
                         &.content-circle::after {
                           background: #5e7ce0;
@@ -1392,7 +1500,6 @@ defineExpose({
                         }
                       }
 
-
                       &.completed .content-icon {
                         color: #50d4ab;
                       }
@@ -1436,7 +1543,7 @@ defineExpose({
         z-index: 1;
       }
 
-      .end-circle{
+      .end-circle {
         position: relative;
         left: -27px;
         top: 122px;

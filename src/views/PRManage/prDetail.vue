@@ -65,14 +65,19 @@
                     stripIgnoreTagBody: ['script']
                   }"></mavon-editor>
         </div>
-        <div class="operate-button" v-if="detail.state === 'open'">
-          <div class="mr-auto">
-            <el-button v-if="getEditBody" :type="editMd ? 'warning' : 'primary'" @click="editBody">{{ editMd ? '保存' : '编辑' }}</el-button>
-            <el-button v-if="getEditBody && editMd" class="mr-auto" @click="cancelEditBody">取消编辑</el-button>
-          </div>
-          <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success' && getMergeSelf"
-                     type="success" class="ml-10" @click="merge">合并代码</el-button>
-          <el-button type="info" class="ml-10" @click="closePr">关闭</el-button>
+        <div class="operate-button">
+          <template v-if="detail.state === 'open'">
+            <div class="mr-auto">
+              <el-button v-if="getEditBody" :type="editMd ? 'warning' : 'primary'" @click="editBody">{{ editMd ? '保存' : '编辑' }}</el-button>
+              <el-button v-if="getEditBody && editMd" class="mr-auto" @click="cancelEditBody">取消编辑</el-button>
+            </div>
+            <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success' && getMergeSelf"
+                       type="success" class="ml-10" @click="merge">合并代码</el-button>
+            <el-button type="info" class="ml-10" @click="updatePrState('closed')">关闭</el-button>
+          </template>
+          <template v-else-if="detail.state === 'closed' && detail?.user?.name === giteeLogin">
+            <el-button type="primary" class="ml-10" @click="updatePrState('open')">开启</el-button>
+          </template>
         </div>
         <div class="audit-access">
           <detail-table>
@@ -178,13 +183,13 @@
             </template>
             <template #main>
               <el-table :data="collaborationData" header-cell-class-name="center-cell" fit stripe>
-                <el-table-column label="操作" prop="type" align="center" width="200px">
+                <el-table-column label="操作" prop="type" align="center" min-width="100px">
                   <template #default="scope">
                     <el-button type="primary" @click="updateCrossRegionInfo(scope.row.type)"
                                v-uem-record="{ operationModule: '同步黄区MR' }">{{ scope.row.btnName }}</el-button>
                   </template>
                 </el-table-column>
-                <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
+                <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip min-width="200px">
                   <template #default="scope">
                     <div v-if="scope.row.status === 'start'">
                       <span>消息已同步发送黄区，任务待创建</span>
@@ -196,18 +201,20 @@
                       <span>{{ `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}` }}</span>
                     </div>
                     <div v-if="scope.row.status === 'running'">
-                      <span>任务创建中</span>
+                      <span v-if="scope.row?.pr?.yellowUrl">openLiBing协同任务执行成功，请点击黄区链接查看详情</span>
+                      <span v-else>协同任务创建中，请等待……</span>
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="黄区链接" align="center" show-overflow-tooltip>
+                <el-table-column label="黄区链接" align="center" show-overflow-tooltip min-width="120px">
                   <template #default="scope">
                     <el-button v-if="scope.row?.pr?.yellowUrl" type="primary" link
                                @click="goToNotice(scope.row?.pr?.yellowUrl)">{{ scope.row.pr.yellowUrl }}</el-button>
                   </template>
                 </el-table-column>
-                <el-table-column label="最近一次同步时间" align="center" prop="startTime" />
-                <el-table-column label="结果" align="center" width="200px">
+                <el-table-column label="开始时间" align="center" prop="startTime" min-width="100px" />
+                <el-table-column label="结束时间" align="center" prop="endTime" min-width="100px" />
+                <el-table-column label="结果" align="center" min-width="80px">
                   <template #default="scope">
                     <span class="cross-state" :class="scope.row.status">{{ collaborationStatus[scope.row.status] }}</span>
                   </template>
@@ -217,11 +224,12 @@
           </detail-table>
           <detail-table class="mt-10">
             <template #header>
-              <span class="ml-10">评论列表</span>
+              <el-check-tag class="ml-10" :checked="tabContent === 'comment'" @click.stop="changeTabContent('comment')">评论列表</el-check-tag>
+              <el-check-tag class="ml-10" :checked="tabContent === 'commit'" @click.stop="changeTabContent('commit')">提交记录</el-check-tag>
               <span class="back-to-comment" @click.stop="goTop">回到顶部</span>
             </template>
             <template #main>
-              <div id="commentsList" class="pr-comment">
+              <div v-if="tabContent === 'comment'" id="commentsList" class="pr-comment">
                 <pr-comment-editor key="addComment" class="add-comment-md" :comment-data="addComment" type="add"
                                    @add-comment="addCommentCallBack" :repo-name="repoInfo.repo"></pr-comment-editor>
                 <el-timeline>
@@ -258,6 +266,30 @@
                   </el-timeline-item>
                 </el-timeline>
                 <div v-if="commentList.length === commentPage.pageSize" class="show-more" @click="getMoreComments">加载更多</div>
+              </div>
+              <div v-else class="commit-list" id="commitListRef">
+                <el-timeline>
+                  <el-timeline-item v-for="(item, index) in commitList" placement="top"
+                                    :key="item.date + index" :timestamp="`提交于 ${item.date} (${item.count})`">
+                    <div v-for="(commit, subIndex) in item.commits" class="commit-detail" :key="commit.sha + subIndex">
+                      <div class="commit-message">
+                        <div class="commit-url">
+                          <a @click="goToNotice(commit.html_url)">{{ commit?.commit?.message }}</a>
+                        </div>
+                        <div>
+                          <el-input v-model="commit.sha" style="width: 100px;" readonly size="small">
+                            <template #append>
+                              <el-icon style="cursor: pointer" @click.stop="copyBranch(commit.sha)"><CopyDocument/></el-icon>
+                            </template>
+                          </el-input>
+                        </div>
+                      </div>
+                      <div class="mt-10">
+                        <span>{{ commit?.commit?.author?.name || '' }} {{ getCommitTimeMonth(commit?.commit?.author) }}</span>
+                      </div>
+                    </div>
+                  </el-timeline-item>
+                </el-timeline>
               </div>
             </template>
           </detail-table>
@@ -297,6 +329,19 @@
             </div>
           </el-descriptions-item>
         </el-descriptions>
+        <el-descriptions class="description" direction="vertical" :column="1">
+          <template #title>
+            <span>关联Issue</span>
+          </template>
+          <el-descriptions-item v-for="item in detail.issues" :key="item">
+            <a @click="goToNotice(item.html_url)">
+              <div class="dis-flex issue-title" >
+                <img class="issue-state" :src="item.state === 'open' ? issueOpen : issueClose" alt="">
+                <span class="ml-5 label-title">{{ item.title }}</span>
+              </div>
+            </a>
+          </el-descriptions-item>
+        </el-descriptions>
       </div>
     </div>
     <image-preview v-if="imgPreview.show" :url="imgPreview.imgUrl" v-model:show="imgPreview.show"
@@ -305,7 +350,7 @@
 </template>
 
 <script setup>
-import { computed, onActivated, reactive, ref, watch } from 'vue';
+import { computed, onActivated, reactive, ref, watch, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
@@ -324,8 +369,13 @@ import {
 import { useAppStore } from '@/stores/app';
 import {
   addPullComment,
-  deletePullComment, editPullComment,
-  getPullComments, getRepoAllLabel,
+  deletePullComment,
+  editPullComment,
+  getGiteePrCommit,
+  getPrBuildCheck,
+  getPrIssues,
+  getPullComments,
+  getRepoAllLabel,
   mergePr,
   queryCrossInfo,
   queryPrDetail,
@@ -335,11 +385,14 @@ import {
 } from '@/api/api';
 import {goToNotice, imgAdd, whiteListObj, xssFilter} from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
+import issueOpen from '@/assets/images/management/issueOpen.svg'
+import issueClose from '@/assets/images/management/issueClose.svg'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
 import useRouterActive from '@/hooks/routerActive.js';
+import {calculateTimeDifference} from "@/utils/tools";
 
 const active = useRouterActive();
 const stateMap = {
@@ -418,6 +471,8 @@ const checkedTags = ref([])
 const prTagList = ref([])
 const editMd = ref(false)
 
+const commitList = ref([])
+
 const filterTagList = computed(() => {
   return prTagList.value.filter(item => item.name.includes(filterTagKey.value))
 })
@@ -439,6 +494,8 @@ const getMergeSelf = computed(() => {
 })
 
 const repoInfo = ref({})
+
+const tabContent = ref('comment')
 
 watch(projectId, (value, oldValue) => {
     if (value) {
@@ -482,9 +539,12 @@ async function queryAllData() {
   if (!detail.value.number) {
     return
   }
-  await getLabels()
+  getBuildCheck()
+  getPrAssIssues()
+  getLabels()
   queryCrossRegionInfo();
   queryAllComments('refresh')
+  queryAllCommits()
 }
 
 function addImg(pos, $file) {
@@ -505,7 +565,7 @@ async function copyBranch(branchName) {
   document.execCommand('Copy') // 执行浏览器复制命令
   let creatDom = document.getElementById('creatDom')
   creatDom?.parentNode?.removeChild(creatDom)
-  ElMessage.success('分支名称复制成功')
+  ElMessage.success('复制成功')
 }
 
 function getNameTag(name) {
@@ -599,14 +659,14 @@ function getBtnStatus(row) {
   return result
 }
 
-async function closePr() {
+async function updatePrState(state) {
   await updatePr(
     {
       data: {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
         brName: detail.value.base.ref,
-        state: 'closed'
+        state: state
       }
     },
     {
@@ -723,6 +783,38 @@ async function getDetail() {
   })
 }
 
+function getBuildCheck() {
+  if (!checkBuildLabel) {
+    return
+  }
+  getPrBuildCheck(
+      {
+        params: {
+          owner: repoInfo.value.owner,
+          repo: repoInfo.value.repo,
+          number: repoInfo.value.number,
+        }
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+        },
+        enabledAuth: active.value,
+        disabledLoading: true,
+      }
+  ).then(res => {
+    if (res.code === 200) {
+      detail.value.buildChecks = res?.data || []
+    }
+  })
+}
+
+function checkBuildLabel() {
+  const buildCheckLabels = ['ci-pipeline-passed', 'ci-pipeline-failed']
+  return detail.value.labels.some(label => buildCheckLabels.includes(label.name.toLowerCase()))
+}
+
+
 async function queryCrossRegionInfo() {
   const uniportalResult = await app.checkUniportal()
   if(!uniportalResult) {
@@ -761,6 +853,44 @@ async function queryCrossRegionInfo() {
   })
 }
 
+let intervalId = null; // 保存轮询的 ID
+
+// 开始轮询
+const startPolling = () => {
+  if (intervalId) return; // 防止重复启动轮询
+  intervalId = setInterval(queryCrossRegionInfo, 30000);
+};
+
+// 停止轮询
+const stopPolling = () => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+};
+
+watch(collaborationData, () => {
+  let flag = false;
+  collaborationData.value.forEach(item => {
+    if (item.status === 'running' || item.status === 'start') {
+      flag = true;
+    }
+  });
+
+  flag ? startPolling() : stopPolling();
+},{
+  deep: true
+});
+
+// 在组件销毁时清理轮询
+onUnmounted(() => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+});
+
+// 同步黄区MR
 async function updateCrossRegionInfo(type) {
   await updateCrossRegion(
     {
@@ -839,8 +969,44 @@ function replaceHtml(htmlString) {
   return htmlString.replaceAll('>链接</a>', '></a>')
 }
 
+function queryAllCommits() {
+  getGiteePrCommit(
+      {
+        params: {
+          owner: repoInfo.value.owner,
+          repo: repoInfo.value.repo,
+        }
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+          number: repoInfo.value.number
+        }
+      }
+  ).then(res => {
+    if (res.code === 200) {
+      commitList.value = res?.data || []
+    }
+  })
+}
+
+function getCommitTimeMonth(commitAuthor) {
+  if (!commitAuthor) {
+    return '--'
+  }
+  return `提交于 ${calculateTimeDifference(commitAuthor.date)} 前`
+}
+
+function changeTabContent(tab) {
+  tabContent.value = tab
+}
+
 function goTop() {
-  document.getElementById('commentsList').scrollTo(0,0);
+  if (tabContent.value === 'comment') {
+    document.getElementById('commentsList').scrollTo(0,0);
+  } else if (tabContent.value === 'commit') {
+    document.getElementById('commitListRef').scrollTo(0,0);
+  }
 }
 
 function editComment(item, editable) {
@@ -938,8 +1104,34 @@ async function getLabels() {
   });
 }
 
+async function getPrAssIssues() {
+  await getPrIssues(
+    {
+      params: {
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
+        number: repoInfo.value.number
+      }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      enabledAuth: active.value,
+      canCancel: true,
+      disabledLoading: true
+    }
+  ).then(res => {
+    if (res.code === 200) {
+      detail.value.issues = res?.data?.issues || []
+    }
+  }).catch(err => {
+    detail.value.issues = []
+  });
+}
+
 function getCheckedLabel(item) {
-  return prTagList.value.find(label => label.id === item)
+  return prTagList.value.find(label => label.id === item) ||  detail.value.labels.find(label => label.id === item)
 }
 
 function updateLabels() {
@@ -967,6 +1159,9 @@ function updateLabels() {
 .dis-flex {
   display: flex;
   align-items: center;
+}
+.ml-5 {
+  margin-left: 5px;
 }
 .ml-10 {
   margin-left: 10px;
@@ -997,16 +1192,35 @@ function updateLabels() {
       margin-left: 15%;
     }
     .right-content {
-      padding: 124px 0 0 10px;
+      margin: 124px 0 0 10px;
       width: 10%;
+      box-shadow: 2px 2px 5px rgb(163 163 163 / 50%);
+      max-height: 100vh;
       .description {
         min-height: 200px;
+        max-height: 300px;
         padding: 5px;
-        box-shadow: 2px 2px 5px rgb(163 163 163 / 50%);
+        border-bottom: 2px solid #dedee3;
         :deep(.el-descriptions__body) {
           .el-descriptions__cell {
             padding-bottom: 5px;
           }
+        }
+        .issue-title {
+          color: #252b3a;
+          &:hover {
+            color: #5e7ce0;
+          }
+        }
+        .issue-state {
+          width: 16px;
+          height: 16px;
+        }
+        .label-title {
+          max-width: 200px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
       }
     }
@@ -1193,6 +1407,35 @@ function updateLabels() {
       margin-left: auto;
       color: #2fa4e7;
     }
+    .commit-list {
+      max-height: 800px;
+      overflow-y: auto;
+      padding: 20px;
+      .commit-detail {
+        padding: 14px 0;
+        border-bottom: 1px solid #dce3e8;
+        .commit-message {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          :deep(.el-input-group__append) {
+            padding: 0 5px;
+          }
+          .commit-url {
+            max-width: 50%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            a {
+              color: #40485b;
+              &:hover {
+                color: #5e7ce0;
+              }
+            }
+          }
+        }
+      }
+    }
   }
   .creator {
     margin-top: 10px;
@@ -1239,5 +1482,17 @@ function updateLabels() {
 .labels-check-group {
   max-height: 200px;
   overflow: auto;
+  display: flex;
+  flex-direction: column;
+  .label-check-title {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.issue-state {
+  width: 16px;
+  height: 16px;
 }
 </style>

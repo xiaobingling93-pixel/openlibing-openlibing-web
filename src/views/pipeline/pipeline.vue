@@ -343,6 +343,14 @@ const queryParam = reactive({
 const currentPipelineId = ref({});
 const showDrawer = ref(false);
 
+onActivated(() => {
+  checkPolling()
+})
+
+onDeactivated(() => {
+  stopPolling()
+})
+
 function query() {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = 10;
@@ -508,7 +516,10 @@ const stopPolling = () => {
   }
 };
 
-watch(pipelineTableData, () => {
+function checkPolling() {
+  if (!active.value) {
+    return
+  }
   let flag = false;
   pipelineTableData.value.forEach(item => {
     if (item.latest_run?.status === 'RUNNING') {
@@ -517,6 +528,10 @@ watch(pipelineTableData, () => {
   });
 
   flag ? startPolling() : stopPolling();
+}
+
+watch(pipelineTableData, () => {
+  checkPolling()
 });
 
 // 在组件销毁时清理轮询
