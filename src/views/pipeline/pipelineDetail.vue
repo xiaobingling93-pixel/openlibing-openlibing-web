@@ -97,6 +97,7 @@
             @click="stopPipeline"
             >停止</el-button
           >
+          <el-button type="default" text bg @click="editPipeline">编辑</el-button>
           <el-button type="primary" @click="runPipeline">执行</el-button>
         </div>
       </el-header>
@@ -161,6 +162,11 @@
       @close-drawer="closeDrawer"
       :pipelineId="currentPipelineId"
     />
+    <pipelineEditDialog
+      v-if="showEditPipelineDialog"
+      v-model="showEditPipelineDialog"
+      :currentPipelineRunDetail="currentPipelineRunDetail"
+    ></pipelineEditDialog>
   </div>
 </template>
 
@@ -183,6 +189,7 @@ import {
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
+import pipelineEditDialog from './pipelineEditDialog.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 
 const app = useAppStore();
@@ -480,6 +487,12 @@ const goReviewDetailPage = () => {
     name: 'publishReviewDetail',
     query: { query: encodeURIComponent(JSON.stringify(query)) },
   });
+};
+
+const showEditPipelineDialog = ref(false);
+
+const editPipeline = () => {
+  showEditPipelineDialog.value = true;
 };
 </script>
 
