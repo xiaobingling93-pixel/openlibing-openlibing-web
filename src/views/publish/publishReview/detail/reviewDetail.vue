@@ -19,7 +19,7 @@
         <div class="baseinfo-item">
           <div class="item-label">tag：</div>
           <el-input
-            v-model="dataList.tagValue"
+            v-model="dataList.reviewTag"
             placeholder="enter键回车保存"
             @keydown.enter="saveTag"
           ></el-input>
@@ -240,7 +240,7 @@ const dataList = ref({
   tagName: '',
   releaseName: '',
   releaseDescription: '',
-  tagValue: '',
+  reviewTag: '',
   releaseMethod: null
 });
 const showVirusScanDialog = ref(false);
@@ -305,7 +305,7 @@ const getDetailData = () => {
       tagName: '',
       releaseName: '',
       releaseDescription: '',
-      tagValue: '',
+      reviewTag: '',
       releaseMethod: null
     };
   });
@@ -415,7 +415,7 @@ const handlePublishPipelineDecision = () => {
       data: {
         decisionContent: decisionContent || '',
         reviewId: currentReview.value.reviewId,
-        runParameterList: runParameterList.value
+        releasePipelineParams: runParameterList.value
       }
     }
   ).then(res => {
@@ -495,7 +495,9 @@ const saveTag = () => {
   savePublishReviewDetailTag(
     {
       params: {
-        tagName: dataList.value.tagValue
+        projectId: app.projectInfo?.projectId,
+        reviewId: currentReview.value.reviewId,
+        reviewTag: dataList.value.reviewTag
       }
     }
   ).then(res => {
