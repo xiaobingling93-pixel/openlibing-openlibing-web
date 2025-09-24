@@ -1,7 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { imageProps } from 'element-plus';
+
 import ruleSetRouter from '../router/ruleSetRouter.js'
+import InspectionRouterList from '../router/inspectionCenterRouter.js'
 
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
@@ -130,16 +132,16 @@ const router = createRouter({
                                         title: '我的服务单',
                                     },
                                 },
-                                {
-                                    path: 'inspection',
-                                    name: 'inspection',
-                                    component: Inspection,
-                                    meta: {
-                                        title: '检测中心',
-                                        noKeepAlive: true,
-                                        auth: 'majun_inspection',
-                                    },
-                                },
+                                // {
+                                //     path: 'inspection',
+                                //     name: 'inspection',
+                                //     component: Inspection,
+                                //     meta: {
+                                //         title: '检测中心',
+                                //         noKeepAlive: true,
+                                //         auth: 'majun_inspection',
+                                //     },
+                                // },
                                 {
                                     path: 'rule',
                                     name: 'rule',
@@ -407,6 +409,7 @@ const router = createRouter({
                                         auth: 'loophole_view:query',
                                     }
                                 },
+                                ...InspectionRouterList,
                                 ...ruleSetRouter,
                             ]
                         },
