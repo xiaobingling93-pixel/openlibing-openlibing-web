@@ -329,6 +329,7 @@ const createScheduleTask = () => {
   // 只有一个定时任务时，默认选中第一个
   if (scheduleTaskList.value.length === 1) {
     activeName.value = newTask.id;
+    taskForm.value = newTask;
   }
 };
 
@@ -376,7 +377,8 @@ watch(
           ...item,
         };
       });
-      activeName.value = scheduleTaskList.value[0].id;
+      activeName.value = scheduleTaskList.value[0].id || '';
+      taskForm.value = scheduleTaskList.value[0] || {};
     }
   },
   { immediate: true },
