@@ -157,4 +157,8 @@ function clear () {
   searchRuleName.value = ''
   emit('handleSelectNode', highLightNodeClass.value)
 }
+
+defineExpose({
+  highLightNodeClass,
+})
 </script>

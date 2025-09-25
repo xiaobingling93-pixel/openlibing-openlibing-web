@@ -380,3 +380,6 @@ export const SIG_CHECK_REPO = FRAME_WORK + '/sigInfo/check-repo';
 export const SAVE_SIG_ALL_INFO = FRAME_WORK + '/sigInfo/save-sig';
 export const CHECK_SIG_SHA = FRAME_WORK + '/sigInfo/check-sig-sha';
 export const INITIALIZE_SIG = FRAME_WORK + '/sigInfo/initialize-sig';
+export const GET_PROJECT_CODE_CHECK_RULESET = FRAME_WORK + '/project-config/get-project-codecheck-rule-set';
+export const GET_PROJECT_ANTI_RULESET = FRAME_WORK + '/project-config/get-project-anti-rule-set';
+export const GET_REPO_RULESET = FRAME_WORK + '/project-repo/get-repo-rule-set';

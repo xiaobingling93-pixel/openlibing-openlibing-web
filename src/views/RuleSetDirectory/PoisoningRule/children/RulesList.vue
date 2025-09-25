@@ -42,7 +42,7 @@ import RuleTable from './RuleTable.vue'
 import Empty from '@/components/Empty.vue'
 import { languageList } from '@/majun/src/utils/common'
 import {useAppStore} from "@/stores/app";
-import {deleteAntiPoisonRuleset, queryAntiPoisonRuleset} from "@/api/AntiPoisonRuleSet/api";
+import {deleteAntiPoisonRuleset, queryAntiPoisonRuleset} from "@/api/ruleSet/api";
 
 /* -------------------- setup -------------------- */
 const router = useRouter()

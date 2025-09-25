@@ -21,8 +21,7 @@
                  ref="ruleFormRef" label-width="auto" class="demo-ruleForm">
           <el-form-item :label="$t('communityPanel.community')" prop="projectName"
                         :class="[option === 'copy' ? 'copy' : '']">
-            <el-input v-model="ruleInForm.projectName" :placeholder="$t('communityPanel.community')"
-                       :disabled="true" @change="clearBaseRuleSet" style="width: 300px"/>
+            <el-input v-model="ruleInForm.projectName" :disabled="true" style="width: 300px"/>
             <span class="copy-to" v-if="option === 'copy'">{{ $t('ruleConfigure.copyTo') }}</span>
             <el-autocomplete v-if="option === 'copy'" v-model="copyProjectName"
                              :placeholder="$t('communityPanel.community')"
@@ -177,9 +176,10 @@ import RuleDetailCode from './RuleDetailCode.vue'
 import { RuleNodes } from './ruleConfig'
 import { languageList } from '@/majun/src/utils/common'
 import { xssFilter, formatStatus } from '@/utils/until'
-import {addAntiPoisonRuleset, queryAntiPoisonRuleset, queryAntiPoisonRulesetDetail} from "@/api/AntiPoisonRuleSet/api";
+import {addAntiPoisonRuleset, queryAntiPoisonRuleset, queryAntiPoisonRulesetDetail} from "@/api/ruleSet/api";
 import {useAppStore} from "@/stores/app";
 import {searchProject} from "@/api/api";
+import {loadMore} from "@/majun/src/utils/loading";
 
 /* -------------------- setup -------------------- */
 const route = useRoute()
@@ -269,9 +269,9 @@ watch(
     async () => {
       if (app.projectInfo?.projectId) {
         await init()
-        nextTick(() => {
-          const wrap = multipleTable.value?.$el.querySelector('.el-table__body-wrapper')
-          wrap?.addEventListener('scroll', e => loadMore(e, loadMore))
+        await nextTick(() => {
+          const wrap = multipleTable.value?.$refs.bodyWrapper.querySelector('.el-scrollbar__wrap')
+          wrap?.addEventListener('scroll', () => scroll(wrap))
         })
       }
     },
@@ -304,17 +304,6 @@ async function init (value = '') {
     value ? await handleSelectNode(value) : await handleSelectNode(highLightNodeClass.value)
   }
   isSave.value = option.value !== 'copy';
-}
-
-function clearBaseRuleSet () {
-  ruleInForm.baseRuleSet = ''
-  ruleInForm.language = ''
-  baseList.value = []
-  oldRule.value = []
-  newRule.value = []
-  ruleList.value = []
-  resetRuleSetForm()
-  ruleNodes.value = JSON.parse(JSON.stringify(RuleNodes))
 }
 
 function isSelection () {
@@ -599,10 +588,10 @@ function handleIsSave (value) {
 }
 
 function scroll (e) {
-  nextTick(() => loadMore(e, loadMore))
+  nextTick(() => loadMore(e, loadMoreData))
 }
 
-async function loadMore () {
+async function loadMoreData () {
   if (loadEnabled.value) {
     ruleSetItem.pageNum++
     await handleRuleList()

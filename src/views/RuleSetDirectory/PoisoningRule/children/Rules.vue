@@ -33,7 +33,7 @@
 
         <pane>
           <el-container style="width: 100%;justify-content: center">
-            <el-scrollbar style="height: 100%; width: 30%" ref="scrollbar" v-if="ruleList && ruleList.length">
+            <el-scrollbar style="height: 100%; width: 30%" ref="scrollbarRef" v-if="ruleList && ruleList.length">
               <div class="cl-item-list common">
                 <ul class="list">
                   <li v-for="item in ruleList" :key="item.ruleId"
@@ -128,8 +128,9 @@ import {
   queryAntiPoisonRulesConfig,
   queryAntiPoisonRules,
   exportAntiPoisonRules,
-} from "@/api/AntiPoisonRuleSet/api";
+} from "@/api/ruleSet/api";
 import {useAppStore} from "@/stores/app";
+import {loadMore} from "@/majun/src/utils/loading";
 
 const route = useRoute()
 const router = useRouter()
@@ -172,17 +173,14 @@ const showDialog = ref(false)
 const dialogType = ref('')
 const dialogInfo = ref({})
 
-const scrollbar = ref()
+const scrollbarRef = ref()
 
 /* -------------------- lifecycle -------------------- */
 watch(
     () => app.projectInfo,
-    () => {
+    async () => {
       if (app.projectInfo?.projectId) {
-        init()
-        nextTick(() => {
-          scrollbar.value?.wrapRef?.addEventListener('scroll', scroll)
-        })
+        await init()
       }
     },
     {
@@ -325,13 +323,14 @@ function computedSelectItem (ruleID) {
 
 function scroll (e) {
   if (loading.value) return
-  nextTick(() => loadMore(e, loadMore))
+  nextTick(() => loadMore(e, loadMoreData))
 }
 
-async function loadMore () {
-  if (!loadEnabled.value) return
-  formDatas.pageNum++
-  await getRuleList()
+async function loadMoreData () {
+  if (loadEnabled.value) {
+    formDatas.pageNum++
+    await getRuleList()
+  }
 }
 
 async function getRuleList () {
@@ -448,7 +447,6 @@ async function handleExportRule () {
         data: { ruleIds, ruleLanguage, ruleDesc, ruleTag },
         responseType: 'blob',
       },
-      {},
   )
   if (result) {
     const blob = new Blob([result])
@@ -468,7 +466,10 @@ async function init () {
 }
 
 function handleListener () {
-  scrollbar.value?.wrapRef?.addEventListener('scroll', scroll)
+  const wrap = scrollbarRef.value?.wrapRef
+  if(wrap) {
+    wrap.addEventListener('scroll', () => scroll(wrap))
+  }
 }
 </script>
 

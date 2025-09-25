@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { imageProps } from 'element-plus';
+
 import ruleSetRouter from '../router/ruleSetRouter.js'
 import platformRouter from './platformRouter.ts';
 import codecheckRouter from './codecheckRouter.ts';
@@ -27,7 +28,6 @@ const MenuManagement = () => import('../views/authorityManagement/menu.vue');
 const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const AccountSecurity = () => import('../views/UserInfo/AccountSecurity.vue');
-const Rule = () => import('../views/Rule/Rule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
@@ -140,16 +140,6 @@ const router = createRouter({
                                         title: '检测中心',
                                         noKeepAlive: true,
                                         auth: 'majun_inspection',
-                                    },
-                                },
-                                {
-                                    path: 'rule',
-                                    name: 'rule',
-                                    component: Rule,
-                                    meta: {
-                                        title: '规则集',
-                                        noKeepAlive: true,
-                                        auth: 'majun_rule',
                                     },
                                 },
                                 {
@@ -631,6 +621,7 @@ router.beforeEach(async (to, from, next) => {
     const permissions = user.permissions || [];
     const projectInfo: any = app.projectInfo;
     const projectName = projectInfo.projectName || ''
+    app.setPreRoute(from)
 
     if (whiteList.includes(to.name)) {
         next();
