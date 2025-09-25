@@ -56,12 +56,14 @@ export const dayjsTimeToSeconds = timeStr => {
 
 // 秒数转时间
 export const secondsToTime = seconds => {
-  // 处理无效输入（确保是正数）
-  if (typeof seconds !== 'number' || isNaN(seconds) || seconds < 0) {
+  const numSeconds = Number(seconds);
+
+  // 处理无效输入（非数字、负数）
+  if (isNaN(numSeconds) || numSeconds < 0) {
     return '00:00:00';
   }
 
-  return dayjs().startOf('day').add(seconds, 'second').format('HH:mm:ss');
+  return dayjs().startOf('day').add(numSeconds, 'second').format('HH:mm:ss');
 };
 
 // 格式化UTC时间
@@ -203,12 +205,12 @@ export const getTimeListWithDayjs = (timeRange, interval) => {
   return timeList;
 };
 
-export const calculateTimeDifference = (targetDate : string) => {
+export const calculateTimeDifference = (targetDate: string) => {
   const target = dayjs(targetDate);
   const now = dayjs();
 
   if (!target.isValid()) {
-   return '错误日期格式'
+    return '错误日期格式';
   }
 
   const years = now.diff(target, 'year');
@@ -230,4 +232,4 @@ export const calculateTimeDifference = (targetDate : string) => {
   } else {
     return `${minutes}分钟`;
   }
-}
+};
