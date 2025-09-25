@@ -136,7 +136,7 @@ export default {
       return !auth || (this.canHandle(auth) && this.hasReleaseAuth)
     }
   },
-  created() {
+  mounted() {
     this.getAuth()
   }
 }

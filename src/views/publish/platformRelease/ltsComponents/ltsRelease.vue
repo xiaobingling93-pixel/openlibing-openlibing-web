@@ -277,7 +277,7 @@ export default {
         reviewName
       }
       this.$router.push({
-        name: 'reviewOverview',
+        name: 'openeulerReleaseReviewDetail',
         query: { query: encodeURIComponent(JSON.stringify(query)) }
       })
     }

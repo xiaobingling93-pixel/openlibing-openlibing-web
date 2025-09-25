@@ -1,33 +1,58 @@
 <template>
   <div class="platformRelease-container">
     <div class="tabs">
-      <div class="tab" :class="{ active: activeName === 'update' }" @click="tabChange('update')">
+      <div
+        v-if="canHandle('platform_release_update')"
+        class="tab"
+        :class="{ active: activeName === 'update' }"
+        @click="tabChange('update')"
+      >
         Update
       </div>
-      <div class="tab" :class="{ active: activeName === 'lts' }" @click="tabChange('lts')">
+      <div
+        v-if="canHandle('platform_release_lts')"
+        class="tab"
+        :class="{ active: activeName === 'lts' }"
+        @click="tabChange('lts')"
+      >
         {{ $t('platformRelease.official') }}
       </div>
     </div>
-    <router-view></router-view>
+    <updateVersion
+      v-if="activeName === 'update' && canHandle('platform_release_update')"
+    />
+    <ltsVersion
+      v-if="activeName === 'lts' && canHandle('platform_release_lts')"
+    />
   </div>
 </template>
 
 <script>
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
+import updateVersion from './updateVersion.vue'
+import ltsVersion from './ltsVersion.vue'
 export default {
   data () {
     return {
       activeName: ''
     }
   },
-  components: {},
+  components: {
+    updateVersion,
+    ltsVersion
+  },
   computed: {
     ...mapState(useAppStore, ['projectInfo'])
   },
   mounted () {
     const path = this.$route.path
-    this.activeName = path.includes('platformRelease/lts') ? 'lts' : 'update'
+    const query = this.$route.query
+    if(path.includes('openeulerPublishReview/lts') || (query && query.activeName === 'lts')) {
+      this.activeName = 'lts'
+    } else {
+      this.activeName = 'update'
+    }
   },
   created () {},
   watch: {
@@ -47,8 +72,10 @@ export default {
   },
   methods: {
     tabChange(prop) {
+      if(this.$route.query && this.$route.query.activeName) {
+        this.$router.replace({ query: {} });
+      }
       this.activeName = prop
-      this.$router.push(`/apps/platformRelease/${prop}`)
     }
   }
 }

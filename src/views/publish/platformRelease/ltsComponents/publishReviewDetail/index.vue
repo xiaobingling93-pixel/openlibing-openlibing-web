@@ -25,7 +25,12 @@
       </div>
       <div class="main-content">
         <div class="content-box">
-          <router-view></router-view>
+          <reviewOverview
+            v-if="activeName === 'reviewOverview'"
+          />
+          <transferTesting 
+            v-if="activeName === 'transferTesting'"
+          />
         </div>
       </div>
     </div>
@@ -42,22 +47,26 @@ const tabList = [
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { ArrowLeft } from '@element-plus/icons-vue'
+import reviewOverview from './reviewOverview/index.vue'
+import transferTesting from './transferTesting/index.vue'
 
 export default {
   name: 'officialReviewDetail',
   data () {
     return {
       tabList,
-      activeName: '',
+      activeName: 'reviewOverview',
       query: {}
     }
   },
-  components: {},
+  components: {
+    reviewOverview,
+    transferTesting
+  },
   computed: {
     ...mapState(useAppStore, ['projectInfo'])
   },
   mounted () {
-    this.activeName = this.$route.name
     this.query = this.$route.query.query ? JSON.parse(decodeURIComponent(this.$route.query.query)) : {}
   },
   created () {},
@@ -79,17 +88,14 @@ export default {
   methods: {
     goback() {
       this.$router.push({
-        name: 'platformReleaseLts'
+        name: 'openeulerPublishReview',
+        query: {
+          activeName: 'lts'
+        }
       })
     },
     goPage(tab) {
       this.activeName = tab.value
-      const query = this.$route.query.query ? JSON.parse(decodeURIComponent(this.$route.query.query)) : {}
-      delete query.checkedItem
-      this.$router.push({
-        path: `/apps/platformRelease/lts/reviewDetail/${tab.value}`,
-        query: { query: encodeURIComponent(JSON.stringify(query)) }
-      })
     }
   }
 }

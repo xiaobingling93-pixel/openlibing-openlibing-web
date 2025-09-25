@@ -647,9 +647,9 @@ router.beforeEach(async (to, from, next) => {
         if (!to.meta || !to.meta.auth) {
             next()
         } else {
-            if(to.meta.isPublishPlatform && projectName === 'openEuler') {
-              next('/apps/platformRelease');
-            } else if(to.meta.isOpeneulerPublishPlatform && projectName !== 'openEuler') {
+            if(to.meta.isPublishPlatform && projectName && projectName === 'openEuler') {
+              next('/apps/openeulerPublishReview');
+            } else if(to.meta.isOpeneulerPublishPlatform && projectName && projectName !== 'openEuler') {
               next('/apps/publishReview');
             } else if (to.meta && to.meta.auth &&
                 (!permissions.length || permissions.includes(to.meta.auth))

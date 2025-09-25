@@ -309,7 +309,7 @@ watch(
       const flag = route.meta.isPublishPlatform;
       if(app.projectInfo?.projectName === 'openEuler' && flag) {
         // openEuler社区跳转至openEuler社区定制版发布平台
-        router.push({ name: 'platformRelease' });
+        router.push({ name: 'openeulerPublishReview' });
         return;
       }
       getFieldList();
