@@ -280,7 +280,7 @@
 <script setup>
 import {ref, reactive, nextTick} from 'vue'
 import filterDropdown from '@/components/filterDropdown.vue'
-import CommentTable from './commentTable.vue'
+import CommentTable from './CommentTable.vue'
 import Empty from '@/components/Empty.vue'
 import {QuestionFilled, Plus} from '@element-plus/icons-vue'
 import avatarPng from '@/majun/src/assets/images/release/defaultImg.png'
