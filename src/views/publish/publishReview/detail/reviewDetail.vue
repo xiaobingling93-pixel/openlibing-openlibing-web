@@ -19,10 +19,39 @@
         <div class="baseinfo-item">
           <div class="item-label">tag：</div>
           <el-input
-            v-model="dataList.reviewTag"
-            placeholder="enter键回车保存"
-            @keydown.enter="saveTag"
+            v-model="reviewTag"
+            placeholder="请输入软件包路径，示例：25.09/firmware"
           ></el-input>
+          <div class="icons">
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="取消"
+              placement="top"
+            >
+              <el-button
+                text
+                v-uem-record="{ operationModule: '取消修改tag' }"
+                @click="cancelReviewTag"
+              >
+                <i class="icon icon-forbid-2"></i>
+              </el-button>
+            </el-tooltip>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="确定"
+              placement="top"
+            >
+              <el-button
+                text
+                v-uem-record="{ operationModule: '确定修改tag' }"
+                @click="saveTag"
+              >
+                <i class="icon icon-right"></i>
+              </el-button>
+            </el-tooltip>
+          </div>
         </div>
       </div>
     </div>
@@ -246,6 +275,7 @@ const dataList = ref({
 const showVirusScanDialog = ref(false);
 const releaseTimer = ref(null);
 const runParameterList = ref([]);
+const reviewTag = ref('');
 
 const publishDecisionFormRef = ref<FormInstance>();
 const publishDecisionRules = reactive<FormRules<any>>({
@@ -284,6 +314,7 @@ const getDetailData = () => {
       data.virusScanTableData = scanVirusScanVoSum ? [scanVirusScanVoSum] : [];
       data.publishWarehouseTableData = releaseUrl ? formatReleaseUrl(releaseUrl) : [];
       dataList.value = data || {};
+      reviewTag.value = data.reviewTag || '';
       currentReview.value = {
         ...currentReview.value,
         reviewId: id,
@@ -497,14 +528,19 @@ const saveTag = () => {
       params: {
         projectId: app.projectInfo?.projectId,
         reviewId: currentReview.value.reviewId,
-        reviewTag: dataList.value.reviewTag
+        reviewTag: reviewTag.value
       }
     }
   ).then(res => {
     if(res.code === 200) {
-      ElMessage.success('已保存！')
+      getDetailData();
+      ElMessage.success('已保存！');
     }
   })
+};
+
+const cancelReviewTag = () => {
+  reviewTag.value = dataList.value.reviewTag || '';
 };
 
 watch(
@@ -591,6 +627,17 @@ onBeforeUnmount(() => {
         &.link{
           cursor: pointer;
           color: #4971ff;
+        }
+      }
+      .icons{
+        display: flex;
+        align-items: center;
+        margin-left: 20px;
+        .el-button{
+          padding: 8px;
+          .icon{
+            font-size: 18px;
+          }
         }
       }
     }

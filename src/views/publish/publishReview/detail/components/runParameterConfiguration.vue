@@ -1,6 +1,6 @@
 <template>
   <div class="run-parameter-configuration">
-    <div class="title">运行参数配置</div>
+    <div class="title">发布流水线运行参数配置</div>
     <el-table
       :data="tableData"
       fit
