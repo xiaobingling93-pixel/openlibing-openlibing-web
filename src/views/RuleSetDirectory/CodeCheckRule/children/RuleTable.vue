@@ -55,14 +55,14 @@
       <el-table-column :label="$t('common.operated')" width="100">
         <template #default="{ row }">
           <el-popover popper-class="rule-popover" placement="bottom-end"
-                      trigger="click" :width="160">
+                      trigger="click" :width="160" :persistent="false">
             <template #reference>
               <i class="iconfont icon-gengduo-shuxiang"></i>
             </template>
             <ul>
               <!-- 配置 -->
               <el-tooltip :disabled="!row.hasEditAuth" effect="dark"
-                          content="白名单管控" placement="top">
+                          content="白名单管控" placement="top" :persistent="false">
                 <li :class="!row.hasEditAuth ? 'isdelete' : isOption('config', row)" @click="handleOption('config', row)">
                   <el-icon><Setting /></el-icon>
                   <span>{{ $t('common.configuration') }}</span>
@@ -75,7 +75,8 @@
               </li>
 
               <!-- 删除 -->
-              <el-tooltip :disabled="!row.hasDeleteAuth" effect="dark" content="白名单管控" placement="top">
+              <el-tooltip :disabled="!row.hasDeleteAuth" effect="dark"
+                          content="白名单管控" placement="top" :persistent="false">
                 <li :class="!row.hasDeleteAuth ? 'isdelete' : isOption('delete', row)" @click="handleOption('delete', row)">
                   <el-icon><Delete /></el-icon>
                   <span>{{ $t('common.deleted') }}</span>
@@ -95,7 +96,8 @@
               </li>
 
               <!-- 修改创建者 -->
-              <el-tooltip v-if="!row.hasEditAuth" content="白名单管控" effect="dark" placement="top">
+              <el-tooltip v-if="!row.hasEditAuth" content="白名单管控"
+                          effect="dark" placement="top" :persistent="false">
                 <li class="isdelete" >
                   <el-icon><Edit /></el-icon>
                   <span>修改创建者</span>
@@ -116,11 +118,9 @@
 
 <script setup>
 import { defineEmits, defineProps } from 'vue'
-import { formatLanguage, formatTime } from '@/majun/src/utils/common'
+import { formatLanguage } from '@/majun/src/utils/common'
 import Empty from '@/components/Empty.vue'
-import {
-  Setting, CopyDocument, Delete, DocumentChecked, Download, Edit, More
-} from '@element-plus/icons-vue'
+import {Setting, CopyDocument, Delete, DocumentChecked, Download, Edit} from '@element-plus/icons-vue'
 import dayjs from "dayjs";
 
 const props = defineProps({
