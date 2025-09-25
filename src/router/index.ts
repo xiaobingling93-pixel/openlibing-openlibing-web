@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { imageProps } from 'element-plus';
 import ruleSetRouter from '../router/ruleSetRouter.js'
+import platformRouter from './platformRouter.ts';
+import codecheckRouter from './codecheckRouter.ts';
 
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
@@ -49,18 +51,18 @@ const PRManage = () => import('@/views/PRManage/list.vue');
 const PRDetail = () => import('@/views/PRManage/prDetail.vue');
 const GitcodePrDetail = () => import('@/views/PRManage/gitcodePrDetail.vue');
 const TransitionPrDetail = () => import('@/views/PRManage/transitionPrDetail.vue');
-const PublishReview = () => import('@/views/publish/publishReview/index.vue');
-const PublishReviewDetailLayout = () => import('@/views/publish/publishReview/detail/index.vue');
-const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/reviewDetail.vue');
-const PublishSetting = () => import('@/views/publish/publishSetting/index.vue');
-const PublishReviewHistory = () => import('@/views/publish/publishReview/detail/executionHistory.vue');
+const PublishReview = () => import('@/views/Publish/publishReview/index.vue');
+const PublishReviewDetailLayout = () => import('@/views/Publish/publishReview/detail/index.vue');
+const PublishReviewDetail = () => import('@/views/Publish/publishReview/detail/reviewDetail.vue');
+const PublishSetting = () => import('@/views/Publish/publishSetting/index.vue');
+const PublishReviewHistory = () => import('@/views/Publish/publishReview/detail/executionHistory.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
 const MultRepoDebugging = () => import('@/views/PRManage/multRepoDebugging.vue');
 const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
 const AllFeedback = () => import('@/views/Feedback/AllFeedback.vue');
-const ObsArtifactRepository = () => import('@/views/publish/obs/obsArtifactRepository.vue');
-const ObsDetails = () => import('@/views/publish/obs/obsDetails.vue');
+const ObsArtifactRepository = () => import('@/views/Publish/obs/obsArtifactRepository.vue');
+const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
 const AccountManage = () => import('@/views/AccountManage/index.vue');
 const TestManagement = () => import('@/views/TestManagement/index.vue');
 
@@ -320,7 +322,8 @@ const router = createRouter({
                                     component: PublishReview,
                                     meta: {
                                         title: '发布评审',
-                                        auth: 'platform_release'
+                                        auth: 'platform_release',
+                                        isPublishPlatform: true
                                     },
                                 },
                                 {
@@ -349,7 +352,8 @@ const router = createRouter({
                                     meta: {
                                         title: '发布评审详情',
                                         auth: 'platform_release_base',
-                                        noKeepAlive: true
+                                        noKeepAlive: true,
+                                        isPublishPlatform: true
                                     },
                                     children: [
                                       {
@@ -358,7 +362,8 @@ const router = createRouter({
                                         component: PublishReviewDetail,
                                         meta: {
                                             auth: 'platform_release_base',
-                                            noKeepAlive: true
+                                            noKeepAlive: true,
+                                            isPublishPlatform: true
                                         },
                                       },
                                       {
@@ -366,7 +371,8 @@ const router = createRouter({
                                         name: 'publishReviewHistory',
                                         component: PublishReviewHistory,
                                         meta: {
-                                            auth: 'platform_release_base'
+                                            auth: 'platform_release_base',
+                                            isPublishPlatform: true
                                         },
                                       }
                                     ]
@@ -377,7 +383,8 @@ const router = createRouter({
                                     component: PublishSetting,
                                     meta: {
                                         title: '评审设置',
-                                        auth: 'platform_release_config'
+                                        auth: 'platform_release_config',
+                                        isPublishPlatform: true
                                     },
                                 },
                                 {
@@ -408,6 +415,8 @@ const router = createRouter({
                                     }
                                 },
                                 ...ruleSetRouter,
+                                ...platformRouter,
+                                ...codecheckRouter
                             ]
                         },
                         {
@@ -620,6 +629,8 @@ router.beforeEach(async (to, from, next) => {
     const app = useAppStore();
     const user: any = app.user;
     const permissions = user.permissions || [];
+    const projectInfo: any = app.projectInfo;
+    const projectName = projectInfo.projectName || ''
 
     if (whiteList.includes(to.name)) {
         next();
@@ -627,7 +638,11 @@ router.beforeEach(async (to, from, next) => {
         if (!to.meta || !to.meta.auth) {
             next()
         } else {
-            if (to.meta && to.meta.auth &&
+            if(to.meta.isPublishPlatform && projectName && projectName === 'openEuler') {
+              next('/apps/openeulerPublishReview');
+            } else if(to.meta.isOpeneulerPublishPlatform && projectName && projectName !== 'openEuler') {
+              next('/apps/publishReview');
+            } else if (to.meta && to.meta.auth &&
                 (!permissions.length || permissions.includes(to.meta.auth))
             ) {
                 next();

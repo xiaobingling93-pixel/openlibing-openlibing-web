@@ -53,9 +53,11 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useRoute, useRouter, RouterView } from 'vue-router';
+import { useAppStore } from '@/stores/app';
 import { Back } from '@element-plus/icons-vue';
 const router = useRouter();
 const route = useRoute();
+const app = useAppStore();
 
 const activeName = ref(route.name || 'publishReviewDetail');
 const currentReview = ref({
@@ -94,12 +96,30 @@ const goPipelinePage = () => {
   })
 };
 
-watch(() => route, () => {
-  const { query } = route.query;
-  const tmp = Array.isArray(query) ? query[0] : query || '';
-  currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
-  activeName.value = route.name || 'publishReviewDetail';
-}, { immediate: true, deep: true })
+watch(
+  () => route, () => {
+    const { query } = route.query;
+    const tmp = Array.isArray(query) ? query[0] : query || '';
+    currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
+    activeName.value = route.name || 'publishReviewDetail';
+  }, { immediate: true, deep: true }
+)
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      const flag = route.meta.isPublishPlatform;
+      if(app.projectInfo?.projectName === 'openEuler' && flag) {
+        // openEuler社区跳转至openEuler社区定制版发布平台
+        router.push({ name: 'openeulerPublishReview' });
+      }
+    }
+  },
+  {
+    immediate: true,
+  },
+);
 
 </script>
 

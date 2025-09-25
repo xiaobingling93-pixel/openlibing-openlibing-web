@@ -204,7 +204,7 @@ const activeMenu = computed(() => {
   };
 });
 const defaultTag = { name: 'versionCheck', label: '版本级检查', fullPath: '/apps/versionCheck' };
-const noMenuTags = ['noAppsPermission', 'transitionPrDetail'];
+const noMenuTags = ['noAppsPermission', 'transitionPrDetail', 'openeulerReleaseReviewDetail'];
 
 const currentMenuList = computed(() => {
   if (route.matched.find(i => i.name === 'apps')) {

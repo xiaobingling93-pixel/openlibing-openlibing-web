@@ -152,7 +152,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useAppStore } from '@/stores/app';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import publishGroupTree from './components/publishGroupTree.vue';
 import publishTable from './components/publishTable.vue';
 import addReview from './addReview.vue';
@@ -172,6 +172,7 @@ import useRouterActive from '@/hooks/routerActive.js';
 const active = useRouterActive();
 const app = useAppStore();
 const router = useRouter();
+const route = useRoute();
 const showTree = ref(true);
 const currentGroup = ref({
   id: '',
@@ -567,6 +568,12 @@ watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
+      const flag = route.meta.isPublishPlatform;
+      if(app.projectInfo?.projectName === 'openEuler'&& flag) {
+        // openEuler社区跳转至openEuler社区定制版发布平台
+        router.push({ name: 'openeulerPublishReview' });
+        return;
+      }
       getTreeData();
       search();
     }

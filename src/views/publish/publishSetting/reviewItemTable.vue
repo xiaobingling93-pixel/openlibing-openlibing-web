@@ -5,10 +5,12 @@
         <el-input
           v-model="keyword"
           placeholder="请输入关键字搜索"
-          prefix-icon="el-icon-search"
           clearable
           @change="search"
         >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
         </el-input>
       </div>
       
@@ -110,6 +112,7 @@ import {
   deletePublishReviewItem,
 } from '@/api/api';
 import useRouterActive from '@/hooks/routerActive.js';
+import { Search } from '@element-plus/icons-vue'
 
 const active = useRouterActive();
 const columns = ref([

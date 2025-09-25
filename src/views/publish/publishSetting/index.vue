@@ -126,7 +126,7 @@
 <script setup lang="ts">
 import { ref, watch, reactive } from 'vue';
 import { useAppStore } from '@/stores/app';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import {
@@ -144,6 +144,7 @@ import useRouterActive from '@/hooks/routerActive.js';
 
 const app = useAppStore();
 const router = useRouter();
+const route = useRoute();
 const active = useRouterActive();
 
 const reviewFieldForm = ref<FormInstance>();
@@ -305,6 +306,12 @@ watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
+      const flag = route.meta.isPublishPlatform;
+      if(app.projectInfo?.projectName === 'openEuler' && flag) {
+        // openEuler社区跳转至openEuler社区定制版发布平台
+        router.push({ name: 'openeulerPublishReview' });
+        return;
+      }
       getFieldList();
     }
   },
