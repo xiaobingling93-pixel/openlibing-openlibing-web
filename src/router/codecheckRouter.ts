@@ -3,7 +3,7 @@ const DailyCheckHeader = () => import('@/views/AntiPoisoning/DailyCheckHeader.vu
 const PoisoningDetail = () => import('@/views/AntiPoisoning/PoisoningDetail.vue');
 const PoisoningResult = () => import('@/views/AntiPoisoning/PoisoningResult.vue');
 const IncrementHeader = () => import('@/views/IncrementCheck/IncrementHeader.vue');
-const codecheck = () => import('../views/incrementCheck/codecheck.vue');
+const codecheck = () => import('../views/IncrementCheck/codecheck.vue');
 
 const codecheckRouter = [
   {
