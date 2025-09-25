@@ -19,6 +19,25 @@ const ruleSetRouter = [
         },
         component: () => import('@/views/RuleSetDirectory/PoisoningRule/children/CustomRuleConfig.vue')
     },
+    {
+        path: 'ruleConfigure',
+        name: 'rule',
+        meta: {
+            title: '规则集',
+            auth: 'majun_rule',
+            noKeepAlive: true,
+        },
+        component: () => import('../views/RuleSetDirectory/CodeCheckRule/RulesHome.vue')
+    },
+    {
+        path: 'protectiveNet/ruleset/customConfig/:option',
+        name: 'ruleConfig_protectiveNet',
+        meta: {
+            title: '规则集',
+            noKeepAlive: true,
+        },
+        component: () => import('../views/RuleSetDirectory/CodeCheckRule/children/CustomRuleConfig.vue')
+    },
 ]
 
 export default ruleSetRouter

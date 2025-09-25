@@ -3,7 +3,6 @@ import { useAppStore } from '@/stores/app';
 import { imageProps } from 'element-plus';
 
 import ruleSetRouter from '../router/ruleSetRouter.js'
-import InspectionRouterList from '../router/inspectionCenterRouter.js'
 
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
@@ -27,7 +26,6 @@ const MenuManagement = () => import('../views/authorityManagement/menu.vue');
 const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const AccountSecurity = () => import('../views/UserInfo/AccountSecurity.vue');
-const Rule = () => import('../views/Rule/Rule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
@@ -132,24 +130,14 @@ const router = createRouter({
                                         title: '我的服务单',
                                     },
                                 },
-                                // {
-                                //     path: 'inspection',
-                                //     name: 'inspection',
-                                //     component: Inspection,
-                                //     meta: {
-                                //         title: '检测中心',
-                                //         noKeepAlive: true,
-                                //         auth: 'majun_inspection',
-                                //     },
-                                // },
                                 {
-                                    path: 'rule',
-                                    name: 'rule',
-                                    component: Rule,
+                                    path: 'inspection',
+                                    name: 'inspection',
+                                    component: Inspection,
                                     meta: {
-                                        title: '规则集',
+                                        title: '检测中心',
                                         noKeepAlive: true,
-                                        auth: 'majun_rule',
+                                        auth: 'majun_inspection',
                                     },
                                 },
                                 {
@@ -409,7 +397,6 @@ const router = createRouter({
                                         auth: 'loophole_view:query',
                                     }
                                 },
-                                ...InspectionRouterList,
                                 ...ruleSetRouter,
                             ]
                         },
@@ -623,6 +610,7 @@ router.beforeEach(async (to, from, next) => {
     const app = useAppStore();
     const user: any = app.user;
     const permissions = user.permissions || [];
+    app.setPreRoute(from)
 
     if (whiteList.includes(to.name)) {
         next();
