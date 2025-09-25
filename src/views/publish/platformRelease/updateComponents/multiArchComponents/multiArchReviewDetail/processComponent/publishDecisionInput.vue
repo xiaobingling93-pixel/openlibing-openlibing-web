@@ -36,7 +36,7 @@
 </template>
 
 <script>
-import { handlePublishDecision } from '@/api/apiPlatformRelease';
+import { handlePublishDecision } from '@/api/PlatformRelease/api';
 export default {
   name: 'multiArchPublishDecisionInput',
   props: {

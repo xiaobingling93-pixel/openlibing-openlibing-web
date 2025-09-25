@@ -90,7 +90,7 @@ import {
   addLtsVersion,
   updateLtsVersion,
   deleteLtsVersion,
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 import { Search } from '@element-plus/icons-vue'
 
 function defaultPagination() {

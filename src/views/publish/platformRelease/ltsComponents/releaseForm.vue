@@ -88,7 +88,7 @@ import {
   updateLtsReview,
   getLtsReviewByReviewId,
   getAllLtsReviewVersions
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 import WangEditor from '@/components/WangEditor.vue';
 import { getPlatformExpertList } from '../updateComponents/columns.js';
 

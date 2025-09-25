@@ -104,7 +104,7 @@ import {
   getRoundMilestoneList,
   addRound,
   updateRound
-} from '@/api/apiPlatformRelease'
+} from '@/api/PlatformRelease/api'
 
 export default {
   name: 'reviewOverviewAddTask',

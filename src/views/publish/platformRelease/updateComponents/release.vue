@@ -249,7 +249,7 @@ import {
   getPlatformReleaseFileArchive,
   getPlatformReleaseExecuteFileArchive,
   getPlatformReleaseDetailDownload,
-} from '@/api/apiPlatformRelease'
+} from '@/api/PlatformRelease/api'
 import ReleaseAdd from './releaseComponents/add.vue'
 import ReleaseDetail from './releaseComponents/detail.vue'
 import Empty from '@/components/Empty.vue'

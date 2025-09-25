@@ -117,7 +117,7 @@ import {
   addIssuePerson,
   updateIssuePerson,
   deleteIssuePerson,
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 
 function defaultPagination() {
   return {

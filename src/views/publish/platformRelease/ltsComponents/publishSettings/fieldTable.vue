@@ -69,7 +69,7 @@ import { fieldTableColumns } from '../columns';
 import {
   getReviewFieldItems,
   updateReviewFieldItem
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 
 function defaultPagination() {
   return {

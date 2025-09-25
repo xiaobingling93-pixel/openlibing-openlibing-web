@@ -29,7 +29,7 @@ import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import PlatformTable from "../platformTable";
 import { verifySignatureDetailColumns } from "../columns.js";
-import { releaseaJenkinsVerifySignatureResult } from "@/api/apiPlatformRelease";
+import { releaseaJenkinsVerifySignatureResult } from "@/api/PlatformRelease/api";
 
 const verifySignatureResultColor = {
   fail: "red",

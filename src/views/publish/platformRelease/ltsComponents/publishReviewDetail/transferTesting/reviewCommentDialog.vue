@@ -59,7 +59,7 @@ import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import {
   saveFiledReviewComment,
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 
 const reviewStatusList = [
   { label: 'platformRelease.pendingApproval', prop: '0' },

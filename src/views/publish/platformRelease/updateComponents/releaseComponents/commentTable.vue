@@ -73,7 +73,7 @@
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { reviewStatusList } from '../columns.js'
-import { platformReleaseUpdateReviewComment } from '@/api/apiPlatformRelease'
+import { platformReleaseUpdateReviewComment } from '@/api/PlatformRelease/api'
 export default {
   props: {
     data: {

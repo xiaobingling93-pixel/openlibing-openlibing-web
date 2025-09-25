@@ -75,7 +75,7 @@ import { defaultDateRange, diffInMonths } from './columns.js';
 import {
   getCveAndBugfixReleasesStatistics,
   exportCveAndBugfixReleasesStatistics
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 function paginationSetting () {
   return {
     currentPage: 1,

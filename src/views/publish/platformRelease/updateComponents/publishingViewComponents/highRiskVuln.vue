@@ -52,7 +52,7 @@ import { exportFile } from '../columns.js';
 import {
   getHighRiskOverview,
   exportHighRiskOverview
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 import { highRiskOverviewColumns, defaultDateRange, diffInMonths } from './columns.js';
 import dayjs from 'dayjs';
 

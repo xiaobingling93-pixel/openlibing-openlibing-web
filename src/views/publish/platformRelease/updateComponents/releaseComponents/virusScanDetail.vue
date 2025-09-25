@@ -25,7 +25,7 @@
 <script>
 import PlatformTable from '../platformTable'
 import { virusScanDetailColumns } from '../columns.js'
-import { releaseaJenkinsQueryVirusScanDetails } from '@/api/apiPlatformRelease'
+import { releaseaJenkinsQueryVirusScanDetails } from '@/api/PlatformRelease/api'
 
 const virusScanResultColor = {
   fail: 'red',

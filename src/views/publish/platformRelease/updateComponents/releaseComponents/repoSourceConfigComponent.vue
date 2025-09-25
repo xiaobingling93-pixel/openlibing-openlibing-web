@@ -140,7 +140,7 @@ import {
   addRepoSource,
   updateRepoSource,
   deleteRepoSource,
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 import { OPENEULER_BASE_URL } from '@/assets/js/config.json';
 import { Search } from '@element-plus/icons-vue';
 

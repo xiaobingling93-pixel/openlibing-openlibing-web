@@ -86,7 +86,7 @@ import {
   addMultiArchReview,
   updateMultiArchReview,
   getMultiArchReviewByReviewId
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 import OpeneulerVersion from '../releaseComponents/openeulerVersion.vue'
 import WangEditor from '@/components/WangEditor.vue';
 import { getPlatformExpertList } from '../columns.js';

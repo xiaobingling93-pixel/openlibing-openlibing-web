@@ -247,8 +247,8 @@ import {
 import {
   getReviewSettingField,
   getReviewSettingFieldItems,
-} from '@/api/apiPlatformRelease'
-import { PLATFORM_RELEASE } from '@/api/urlPlatformRelease.ts';
+} from '@/api/PlatformRelease/api'
+import { PLATFORM_RELEASE } from '@/api/PlatformRelease/url';
 import { Plus, Search, } from '@element-plus/icons-vue';
 
 function defaultPagination () {

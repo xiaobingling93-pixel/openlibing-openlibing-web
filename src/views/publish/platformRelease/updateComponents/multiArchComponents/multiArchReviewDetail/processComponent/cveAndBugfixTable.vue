@@ -52,7 +52,7 @@ import {
   updateTransferTestingSourceCode,
   operateMultiArchTestingRepo,
   exportMultiArchCveBugfixList
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 
 import {
   cveAndBugfixColumns

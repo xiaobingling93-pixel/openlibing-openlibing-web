@@ -47,7 +47,7 @@ import MultiArchitecture from './updateComponents/multiArchitecture'
 import PublishingView from './updateComponents/publishingView'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
-import { getPlatformReleaseRoleInformation } from '@/api/apiPlatformRelease'
+import { getPlatformReleaseRoleInformation } from '@/api/PlatformRelease/api'
 export default {
   data () {
     return {

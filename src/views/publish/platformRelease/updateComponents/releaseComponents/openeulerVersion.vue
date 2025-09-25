@@ -68,7 +68,7 @@
 </template>
 
 <script>
-import { getReviewfields } from '@/api/apiPlatformRelease'
+import { getReviewfields } from '@/api/PlatformRelease/api'
 import { OPENEULER_BASE_URL } from '@/assets/js/config.json'
 import dayjs from 'dayjs'
 

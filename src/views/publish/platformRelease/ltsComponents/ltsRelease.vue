@@ -97,7 +97,7 @@ const statusColors = {
 import {
   getLtsReviewList,
   deleteLtsReview
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 import officialReleaseForm from './releaseForm.vue';
 import platformTable from '../updateComponents/platformTable';
 import deleteConfirmBox from '../updateComponents/deleteConfirmBox';

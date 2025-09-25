@@ -91,7 +91,7 @@ import {
   getRoundScanDetails,
   addRoundScan,
   deleteRoundScanByRoundId
-} from '@/api/apiPlatformRelease'
+} from '@/api/PlatformRelease/api'
 import {
   securityScanTypeList,
   defaultScanColumns,

@@ -532,7 +532,7 @@ import {
   getReleasePublishArchive,
   getReleaseGenerateSecurityAnnouncement,
   getPublishIssues,
-} from '@/api/apiPlatformRelease'
+} from '@/api/PlatformRelease/api'
 
 let that;
 

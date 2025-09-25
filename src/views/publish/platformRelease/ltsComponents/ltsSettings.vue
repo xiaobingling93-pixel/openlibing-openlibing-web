@@ -178,7 +178,7 @@ import {
   addReviewSigs,
   updateReviewSigs,
   deleteSig
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 
 const reviewFieldRuleList = {
   sigName: [

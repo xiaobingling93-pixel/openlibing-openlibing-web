@@ -44,7 +44,7 @@
 import Empty from '@/components/Empty.vue'
 import {
   getLtsReviewLogDetail,
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 
 export default {
   name: 'reviewLogDetailDialog',

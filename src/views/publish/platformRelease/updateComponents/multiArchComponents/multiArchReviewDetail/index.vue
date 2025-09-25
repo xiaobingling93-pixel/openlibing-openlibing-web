@@ -72,7 +72,7 @@ import WangEditor from "@/components/WangEditor.vue";
 import ProcessComponent from "./processComponent/index.vue";
 import {
   getMultiArchReviewByReviewId
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 import { getPlatformExpertList } from '../../columns.js';
 
 const formItemConfig = [

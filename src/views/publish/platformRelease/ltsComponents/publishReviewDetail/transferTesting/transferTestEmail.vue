@@ -74,7 +74,7 @@
 import {
   getLtsTransferTestEmailInfo,
   sendLtsTransferTestEmailInfo,
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 import emailDisclaimersDialog from '../../../updateComponents/releaseComponents/emailDisclaimersDialog.vue';
 import { xssFilter } from '@/utils/until.js';
 import { CirclePlus, Remove } from '@element-plus/icons-vue';

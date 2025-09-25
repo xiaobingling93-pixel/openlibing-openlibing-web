@@ -365,7 +365,7 @@ import {
   platformReleaseUpdateReview,
   platformReleaseaAddReview,
   updateReviewFieldInReview,
-} from '@/api/apiPlatformRelease'
+} from '@/api/PlatformRelease/api'
 import OpeneulerVersion from './openeulerVersion.vue'
 import {
   MATERIAL_URL_EXAMPLE,

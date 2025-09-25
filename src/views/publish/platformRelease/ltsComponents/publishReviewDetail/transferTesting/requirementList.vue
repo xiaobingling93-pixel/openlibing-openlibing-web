@@ -28,7 +28,7 @@ import PlatformTable from '@/views/Publish/platformRelease/updateComponents/plat
 import { requirementListColumn } from '@/views/Publish/platformRelease/ltsComponents/columns.js';
 import {
   getRequirementList
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 import { goToNotice } from '@/utils/until.js';
 
 export default {

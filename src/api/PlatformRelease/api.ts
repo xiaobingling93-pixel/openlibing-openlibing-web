@@ -1,5 +1,5 @@
 import ApiClient from '@/api/ApiClient';
-import * as urls from './urlPlatformRelease';
+import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
 

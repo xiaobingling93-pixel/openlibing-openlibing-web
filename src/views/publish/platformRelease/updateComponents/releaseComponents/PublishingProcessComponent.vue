@@ -394,8 +394,8 @@ import {
   releaseaJenkinsModifyCveOrBugfix,
   releaseaJenkinsStartModule,
   releaseaJenkinsCollectBugfix,
-} from '@/api/apiPlatformRelease.ts';
-import { PLATFORM_RELEASE } from '@/api/urlPlatformRelease.ts';
+} from '@/api/PlatformRelease/api.ts';
+import { PLATFORM_RELEASE } from '@/api/PlatformRelease/url';
 import titleIcon from '@/assets/images/release/titleIcon.png';
 import { VideoPlay, VideoPause } from '@element-plus/icons-vue';
 

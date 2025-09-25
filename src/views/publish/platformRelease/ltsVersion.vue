@@ -31,7 +31,7 @@
 <script>
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
-import { getPlatformReleaseRoleInformation } from '@/api/apiPlatformRelease'
+import { getPlatformReleaseRoleInformation } from '@/api/PlatformRelease/api'
 import ltsRelease from './ltsComponents/ltsRelease.vue'
 import ltsSettings from './ltsComponents/ltsSettings.vue'
 export default {

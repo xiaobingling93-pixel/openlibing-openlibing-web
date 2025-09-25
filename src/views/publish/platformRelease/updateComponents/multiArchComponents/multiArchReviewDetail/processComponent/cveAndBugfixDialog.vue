@@ -116,7 +116,7 @@ import {
   getCveAndBugfixDatas,
   saveCveAndBugfixDatas,
   getCveAndBugfixOptions
-} from '@/api/apiPlatformRelease';
+} from '@/api/PlatformRelease/api';
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
 import { goToNotice } from '@/utils/until.js';
 import { Search } from '@element-plus/icons-vue'
