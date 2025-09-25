@@ -66,7 +66,7 @@ import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import {QuestionFilled} from "@element-plus/icons-vue";
-import {languageList} from "@/majun/src/utils/common.js";
+import {languageList} from "@/majun/src/utils/common";
 // import {
 //   getAllPoisoningRule,
 //   updatePoisonRule
@@ -90,8 +90,8 @@ const ruleForm = computed(() => ({ ...route.params, ...route.query }))
 
 /* -------------------- lifecycle -------------------- */
 onMounted(async () => {
-  await getRuleSet()
-  await getEnableRule()
+  // await getRuleSet()
+  // await getEnableRule()
   currentLanguage.value = 'JavaScript'
 })
 
