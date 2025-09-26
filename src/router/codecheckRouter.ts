@@ -1,76 +1,40 @@
 
-const DailyCheckHeader = () => import('@/views/AntiPoisoning/DailyCheckHeader.vue');
-const PoisoningDetail = () => import('@/views/AntiPoisoning/PoisoningDetail.vue');
+const Header = () => import('@/views/AntiPoisoning/Header.vue');
 const PoisoningResult = () => import('@/views/AntiPoisoning/PoisoningResult.vue');
-const IncrementHeader = () => import('@/views/IncrementCheck/IncrementHeader.vue');
-const codecheck = () => import('../views/IncrementCheck/codecheck.vue');
 
 const codecheckRouter = [
   {
-    path: 'entryCheck',
-    component: IncrementHeader,
-    children: [
-      {
-        path: 'incrementchecks',
-        name: 'entryCheckIncrementchecks',
-        meta: {
-          title: '门禁检查',
-          moduleName: 'inc'
-        },
-        component: codecheck
-      },
-      {
-        path: 'antipoisoning',
-        name: 'entryCheckAntipoisoning',
-        component: PoisoningDetail,
-        meta: {
-          title: '门禁检查',
-          moduleName: 'poisoning-pr'
-        },
-      },
-    ]
+    path: 'entryCheckNew',
+    component: Header,
+    name: 'entryCheckNew',
+    meta: {
+      title: '门禁检查-new',
+    },
   },
   {
-    path: 'entryCheck/antipoisoning/poisoningresult/:id/:community/:repoName',
+    path: 'entryCheckNew/antipoisoning/poisoningresult/:id/:community/:repoName',
     name: 'entryCheckAntipoisoningResult',
     component: PoisoningResult,
     meta: {
       title: '门禁防投毒检查详情',
-      moduleName: 'poisoning-pr'
+      noKeepAlive: true,
     },
   },
   {
-    path: 'versionCheck',
-    component: DailyCheckHeader,
-    children: [
-      {
-        path: 'incrementchecks',
-        name: 'versionCheckIncrementchecks',
-        meta: {
-          title: '版本级检查',
-          moduleName: 'full'
-        },
-        component: codecheck
-      },
-      {
-        path: 'antipoisoning',
-        name: 'versionCheckAntipoisoning',
-        component: PoisoningDetail,
-        meta: {
-          title: '版本级检查',
-          moduleName: 'poisoning'
-        },
-      },
-      
-    ]
+    path: 'versionCheckNew',
+    component: Header,
+    name: 'versionCheckNew',
+    meta: {
+      title: '版本级检查-new',
+    },
   },
   {
-    path: 'versionCheck/antipoisoning/poisoningresult/:id/:community/:repoName',
+    path: 'versionCheckNew/antipoisoning/poisoningresult/:id/:community/:repoName',
     name: 'versionCheckAntipoisoningResult',
     component: PoisoningResult,
     meta: {
       title: '版本级防投毒检查详情',
-      moduleName: 'poisoning'
+      noKeepAlive: true,
     },
   },
 ]

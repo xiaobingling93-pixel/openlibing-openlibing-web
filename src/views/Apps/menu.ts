@@ -61,6 +61,16 @@ export const menuList = [
             imgUrl: accessInspection,
           },
           {
+            label: '版本级检查-new',
+            name: 'versionCheckNew',
+            imgUrl: accessInspection,
+          },
+          {
+            label: '门禁检查-new',
+            name: 'entryCheckNew',
+            imgUrl: accessInspection,
+          },
+          {
             label: '规则集',
             name: 'rule',
             imgUrl: versionLevel,
