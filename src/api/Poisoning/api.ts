@@ -1,5 +1,5 @@
 import ApiClient from '@/api/ApiClient';
-import * as urls from './urlPoisoning';
+import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
 
@@ -19,6 +19,8 @@ export const revokeShield: RequestFunc = (a, s) => apiClient.post(urls.REVOKE_SH
 export const examineProblem: RequestFunc = (a, s) => apiClient.post(urls.EXAMINE_PROBLEM, a, s);
 export const getSelect: RequestFunc = (a, s) => apiClient.post(urls.GET_SELECT, a, s);
 export const getShieldCount: RequestFunc = (a, s) => apiClient.get(urls.GET_SHIELD_COUNT, a, s);
+export const getReferralReviewer: RequestFunc = (a, s) => apiClient.post(urls.GET_REFERRAL_REVIEWER, a, s);
+
 export const getIncPoisoningResult: RequestFunc = (a, s) => apiClient.post(urls.GET_INC_POISONING_RESULT, a, s);
 export const applyIncShield: RequestFunc = (a, s) => apiClient.post(urls.APPLY_INC_SHIELD, a, s);
 export const cancelIncShield: RequestFunc = (a, s) => apiClient.post(urls.CANCEL_INC_SHIELD, a, s);
@@ -30,4 +32,4 @@ export const getIncShieldCount: RequestFunc = (a, s) => apiClient.get(urls.GET_I
 export const getPoisoningResultById: RequestFunc = (a, s) => apiClient.get(urls.GET_POISONING_RESULT_BY_ID, a, s);
 export const getPrPoisoningResultById: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_POISONING_RESULT_BY_ID, a, s);
 export const getReviewer: RequestFunc = (a, s) => apiClient.get(urls.GET_REVIEWER, a, s);
-export const getReferralReviewer: RequestFunc = (a, s) => apiClient.post(urls.GET_REFERRAL_REVIEWER, a, s);
+export const getIncReferralReviewer: RequestFunc = (a, s) => apiClient.post(urls.GET_INC_REFERRAL_REVIEWER, a, s);

@@ -54,9 +54,7 @@
             <el-tree
               ref="tree"
               :data="treeData"
-              :props="defaultProps"
               :expand-on-click-node="true"
-              :default-expanded-keys="defaultExpandKeys"
               default-expand-all
               highlight-current
               node-key="type"
@@ -335,14 +333,13 @@
         :destroy-on-close="true"
         direction="rtl"
         size="600px"
-        @close="drawerClose"
       >
         <div class="drawer">
           <div class="title">{{ $t('staticCheck.ApprovalProcess') }}</div>
           <div>
             <el-timeline>
               <el-timeline-item
-                :timestamp="formatTime(drawerData.applyDate)"
+                :timestamp="formatTimeStr(drawerData.applyDate)"
                 placement="top"
               >
                 <el-card>
@@ -354,7 +351,7 @@
               <el-timeline-item
                 v-for="(item, index) in drawerData.referrals"
                 :key="index"
-                :timestamp="formatTime(item.dateTime)"
+                :timestamp="formatTimeStr(item.dateTime)"
                 placement="top"
               >
                 <el-card>
@@ -364,7 +361,7 @@
               </el-timeline-item>
 
               <el-timeline-item
-                :timestamp="formatTime(drawerData.auditDate)"
+                :timestamp="formatTimeStr(drawerData.auditDate)"
                 placement="top"
               >
                 <el-card>
@@ -402,9 +399,7 @@
             <div
               v-if="adviceDialog.data.right_example"
               class="bg"
-              v-html="
-                xssFilter('<pre>' + adviceDialog.data.right_example + '</pre>')
-              "
+              v-html="getContent(adviceDialog.data.right_example)"
             />
             <div v-else class="bgNone">{{ $t('CVETable.None') }}</div>
           </div>
@@ -416,9 +411,7 @@
             <div
               v-if="adviceDialog.data.error_example"
               class="bg"
-              v-html="
-                xssFilter('<pre>' + adviceDialog.data.error_example + '</pre>')
-              "
+              v-html="getContent(adviceDialog.data.error_example)"
             />
             <div v-else class="bgNone">{{ $t('CVETable.None') }}</div>
           </div>
@@ -430,7 +423,7 @@
             <div
               v-if="adviceDialog.data.revise_opinion"
               class="bg advice"
-              v-html="xssFilter('<pre>' + adviceDialog.data.revise_opinion + '</pre>')"
+              v-html="getContent(adviceDialog.data.revise_opinion)"
             />
             <div v-else class="bgNone">{{ $t('CVETable.None') }}</div>
           </div>
@@ -461,8 +454,9 @@ import {
   getPoisoningResultById,
   getPrPoisoningResultById,
   getReviewer,
-  getReferralReviewer
-} from '../../api/apiPoisoning';
+  getReferralReviewer,
+  getIncReferralReviewer
+} from '@/api/Poisoning/api';
 import CodeLine from './components/CodeLine.vue';
 import { treeConfig, typeMap } from './tree-config';
 import { Splitpanes, Pane } from 'splitpanes';
@@ -560,7 +554,8 @@ export default {
       },
       contentLoading: true,
       repoDetail: {},
-      operationList
+      operationList,
+      operation: ''
     }
   },
   computed: {
@@ -597,7 +592,7 @@ export default {
       return this.$route.params.repoName
     },
     isInc () {
-      return this.$route.path.includes('entryCheck')
+      return this.$route.path.includes('entryCheckNew')
     }
   },
   mounted () {
@@ -613,13 +608,25 @@ export default {
     goback () {
       if (this.isInc) {
         this.$router.push({
-          name: 'entryCheckAntipoisoning'
+          name: 'entryCheckNew',
+          query: {
+            activeName: 'antiPoison'
+          }
         })
       } else {
         this.$router.push({
-          name: 'versionCheckAntipoisoning'
+          name: 'versionCheckNew',
+          query: {
+            activeName: 'antiPoison'
+          }
         })
       }
+    },
+    formatTimeStr(time) {
+      return formatTime(time)
+    },
+    getContent(str) {
+      return xssFilter('<pre>' + str + '</pre>')
     },
     async getRepoDetail () {
       const { result } = this.isInc
@@ -1192,15 +1199,27 @@ export default {
       this.dialogForm.committerList = result
     },
     async getReferralReviewer () {
-      const { result } = await getReferralReviewer(
-        {
-          data: {
-            repoFullName: `${this.$route.params.community}/${this.$route.params.repoName}`,
-            detailsId: this.dialogForm.data.map(item => item.id)
+      let res = null
+      if (this.isInc) {
+        res = await getIncReferralReviewer(
+          {
+            data: {
+              repoFullName: `${this.$route.params.community}/${this.$route.params.repoName}`,
+              detailsId: this.dialogForm.data.map(item => item.id)
+            }
           }
-        }
-      )
-      this.dialogForm.committerList = result
+        )
+      } else {
+        res = await getReferralReviewer(
+          {
+            data: {
+              repoFullName: `${this.$route.params.community}/${this.$route.params.repoName}`,
+              detailsId: this.dialogForm.data.map(item => item.id)
+            }
+          }
+        )
+      }
+      this.dialogForm.committerList = res.result
     },
 
     // 点击确认，批量推送
