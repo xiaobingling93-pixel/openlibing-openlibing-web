@@ -16,6 +16,43 @@
           <div class="item-label">{{ item.label }}：</div>
           <div class="item-value">{{ dataList[item.prop] || '--' }}</div>
         </div>
+        <div class="baseinfo-item">
+          <div class="item-label">tag：</div>
+          <el-input
+            v-model="reviewTag"
+            placeholder="请输入软件包路径，示例：25.09/firmware"
+          ></el-input>
+          <div class="icons">
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="取消"
+              placement="top"
+            >
+              <el-button
+                text
+                v-uem-record="{ operationModule: '取消修改tag' }"
+                @click="cancelReviewTag"
+              >
+                <i class="icon icon-forbid-2"></i>
+              </el-button>
+            </el-tooltip>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="确定"
+              placement="top"
+            >
+              <el-button
+                text
+                v-uem-record="{ operationModule: '确定修改tag' }"
+                @click="saveTag"
+              >
+                <i class="icon icon-right"></i>
+              </el-button>
+            </el-tooltip>
+          </div>
+        </div>
       </div>
     </div>
     <div class="detail-part">
@@ -129,6 +166,11 @@
                   placeholder="请输入决策内容"
                 ></el-input>
               </el-form-item>
+              <runParameterConfiguration
+                v-if="dataList.releaseMethod === 1"
+                :data="dataList"
+                @change="getRunParameter"
+              />
             </el-form>
             <el-button
               v-if="getStatus('reviewStatus') !== 'execute_success'" 
@@ -185,6 +227,7 @@ import reviewPartHeader from './components/reviewPartHeader.vue';
 import statusIcon from './components/statusIcon.vue';
 import publishTable from '../components/publishTable.vue';
 import reviewField from './components/reviewField.vue';
+import runParameterConfiguration from './components/runParameterConfiguration.vue';
 import { goToNotice } from '@/utils/until.js';
 import {
   baseInfoConfig,
@@ -200,6 +243,7 @@ import {
   getPublishReviewDetailById,
   triggerPublishVirusScan,
   triggerReleaseDecision,
+  savePublishReviewDetailTag,
 } from '@/api/api';
 const isPartHide = ref({
   baseInfo: false
@@ -225,9 +269,13 @@ const dataList = ref({
   tagName: '',
   releaseName: '',
   releaseDescription: '',
+  reviewTag: '',
+  releaseMethod: null
 });
 const showVirusScanDialog = ref(false);
 const releaseTimer = ref(null);
+const runParameterList = ref([]);
+const reviewTag = ref('');
 
 const publishDecisionFormRef = ref<FormInstance>();
 const publishDecisionRules = reactive<FormRules<any>>({
@@ -266,6 +314,7 @@ const getDetailData = () => {
       data.virusScanTableData = scanVirusScanVoSum ? [scanVirusScanVoSum] : [];
       data.publishWarehouseTableData = releaseUrl ? formatReleaseUrl(releaseUrl) : [];
       dataList.value = data || {};
+      reviewTag.value = data.reviewTag || '';
       currentReview.value = {
         ...currentReview.value,
         reviewId: id,
@@ -287,6 +336,8 @@ const getDetailData = () => {
       tagName: '',
       releaseName: '',
       releaseDescription: '',
+      reviewTag: '',
+      releaseMethod: null
     };
   });
 };
@@ -371,8 +422,45 @@ const handleVirusScanning = () => {
     }
   })
 };
+
+const getRunParameter = (value) => {
+  runParameterList.value = value;
+};
+
 // 发布决策
 const handlePublishDecision = () => {
+  if(dataList.value.releaseMethod === 1) {
+    handlePublishPipelineDecision();
+  } else {
+    handlePublishReleaseDecision();
+  }
+};
+
+const handlePublishPipelineDecision = () => {
+  const { decisionContent } = dataList.value;
+  triggerReleaseDecision(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        decisionContent: decisionContent || '',
+        reviewId: currentReview.value.reviewId,
+        releasePipelineParams: runParameterList.value
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '发布成功',
+      });
+      getDetailData();
+    }
+  })
+};
+
+const handlePublishReleaseDecision = () => {
   if (!publishDecisionFormRef.value) {
     return;
   }
@@ -432,6 +520,27 @@ const getParams = () => {
   currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
   const { reviewId } = currentReview.value;
   currentReview.value.reviewId = (reviewId || reviewId === 0) ? reviewId : ''
+};
+
+const saveTag = () => {
+  savePublishReviewDetailTag(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+        reviewId: currentReview.value.reviewId,
+        reviewTag: reviewTag.value
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      getDetailData();
+      ElMessage.success('已保存！');
+    }
+  })
+};
+
+const cancelReviewTag = () => {
+  reviewTag.value = dataList.value.reviewTag || '';
 };
 
 watch(
@@ -518,6 +627,17 @@ onBeforeUnmount(() => {
         &.link{
           cursor: pointer;
           color: #4971ff;
+        }
+      }
+      .icons{
+        display: flex;
+        align-items: center;
+        margin-left: 20px;
+        .el-button{
+          padding: 8px;
+          .icon{
+            font-size: 18px;
+          }
         }
       }
     }

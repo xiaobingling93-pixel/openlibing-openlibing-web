@@ -458,6 +458,7 @@ const showPipelineDetail = row => {
     name: 'pipelineDetail',
     query: {
       pipelineId: row.pipeline_id,
+      projectId: app.projectInfo?.projectId,
     },
   });
 };
