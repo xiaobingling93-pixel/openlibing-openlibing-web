@@ -71,6 +71,16 @@ export const menuList = [
             imgUrl: accessInspection,
           },
           {
+            label: '版本级检查-NEW',
+            name: 'versionCheckNewVer',
+            imgUrl: accessInspection,
+          },
+          {
+            label: '门禁检查-NEW',
+            name: 'entryCheckNewVer',
+            imgUrl: accessInspection,
+          },
+          {
             label: '规则集',
             name: 'rule',
             imgUrl: versionLevel,
@@ -81,6 +91,12 @@ export const menuList = [
             name: 'poisoningRule',
             imgUrl: versionLevel,
             auth: 'majun_poisoning_rule',
+          },
+          {
+            label: '敏感词集',
+            name: 'sensitiveDict',
+            imgUrl: versionLevel,
+            auth: 'sensitive_rule_set_config',
           },
           {
             label: '检测中心',
