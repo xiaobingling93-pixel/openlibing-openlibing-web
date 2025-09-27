@@ -66,7 +66,7 @@
           <template #default="scope">
             <el-button
               v-if="canHandle('menu_manage:add')"
-              type="text"
+              text
               class="buttonIcon"
               @click="addRow(scope.row)"
             >
@@ -74,7 +74,7 @@
             </el-button>
             <el-button
               v-if="canHandle('menu_manage:update')"
-              type="text"
+              text
               class="buttonIcon"
               :disabled="isDisabled(scope.row)"
               @click="updateRow(scope.row)"
@@ -83,7 +83,7 @@
             </el-button>
             <el-button
               v-if="canHandle('menu_manage:delete')"
-              type="text"
+              text
               class="buttonIcon"
               :disabled="isDisabled(scope.row)"
               @click="deleteRow(scope.row)"

@@ -103,7 +103,7 @@
                     <el-button
                       v-uem-record="{ operationModule: '编辑仓库' }"
                       @click="openDialog('update', scope.row)"
-                      type="text"
+                      text
                       size="small"
                       class="buttonIcon"
                       :disabled="
@@ -124,7 +124,7 @@
                     <el-button
                       v-uem-record="{ operationModule: '删除仓库' }"
                       size="small"
-                      type="text"
+                      text
                       class="buttonIcon"
                       @click="deleteUser(scope.row)"
                       :disabled="

@@ -51,7 +51,7 @@
             <div class="center">
               <el-button
                 @click="openDialog('update', scope.row)"
-                type="text"
+                text
                 :disabled="!canHandle('role_manage:update') || scope.row.role === 'super_admin'"
                 class="buttonIcon"
               >
@@ -64,7 +64,7 @@
                     scope.row.isDefault
                 "
                 @click="delUserGroup(scope.row)"
-                type="text"
+                text
                 class="buttonIcon"
               >
                 <i class="iconfont icon-shanchu"></i>

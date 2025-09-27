@@ -89,7 +89,7 @@
                 <div class="center" style="color: #1387ff; cursor: pointer">
                   <el-button
                     @click="openDialog('update', scope.row)"
-                    type="text"
+                    text
                     size="small"
                     class="buttonIcon"
                     v-uem-record="{ operationModule: '编辑' }"
@@ -103,7 +103,7 @@
                   </el-button>
                   <el-button
                     size="small"
-                    type="text"
+                    text
                     class="buttonIcon"
                     v-uem-record="{ operationModule: '删除' }"
                     @click="deleteUser(scope.row)"

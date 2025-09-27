@@ -71,7 +71,7 @@
         <p>
           <el-button
             v-if="
-              (currentData.level !== 1 && currentData.type === 'user') ||
+              currentData.type === 'user' ||
               currentData.type === 'system' ||
               currentData.type === 'black'
             "
@@ -119,7 +119,7 @@
               <div class="center" style="color: #1387ff; cursor: pointer">
                 <el-button
                   v-if="currentData.type !== 'black'"
-                  type="text"
+                  text
                   size="small"
                   class="buttonIcon"
                   :disabled="
@@ -131,7 +131,7 @@
                 </el-button>
                 <el-button
                   size="small"
-                  type="text"
+                  text
                   class="buttonIcon"
                   @click="deleteUser(scope.row)"
                   :disabled="getDeleteStatus() || disabledList.includes(scope.row.role)"
