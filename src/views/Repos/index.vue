@@ -766,9 +766,12 @@ const openDialog = (type: string, row: any) => {
       disallowSelfMerge: 1,
       disallowUnresolvedDiscussionsMerge: 0,
       autoTrigger: '0',
+      languageTableData: []
     });
   }
-  getRepoRuleset(row)
+  if (type == 'edit') {
+    getRepoRuleset(row)
+  }
   showDialog.value = true;
 };
 
@@ -1088,7 +1091,7 @@ function getRepoRuleset(repo) {
 
 function initLanguageTableData(repo) {
   const tableData = formData.repoLanguage.map(language => {
-    const row = repo.languageTableData.find(tableRow => formatLanguage(tableRow.language) === formatLanguage(language)) || {
+    const row = repo.languageTableData?.find(tableRow => formatLanguage(tableRow.language) === formatLanguage(language)) || {
       language: formatLanguage(language),
       selectedCodeCheckRulesetId: '',
       selectedCodeCheckRulesetName: '',
