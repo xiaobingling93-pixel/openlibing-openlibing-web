@@ -40,7 +40,6 @@ export const getUserInfor: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_I
 export const getUserRootMenu: RequestFunc = (a, s) => apiClient.get(urls.GET_USER_ROOT_MENU, a, s);
 export const judgeAccountIsVisitor: RequestFunc = (a, s) => apiClient.post(urls.JUDGE_ACCOUNT_IS_VISITOR, a, s);
 export const goLogout: RequestFunc = (a, s) => apiClient.post(urls.LOGOUT, a, s);
-export const getProductLine: RequestFunc = (a, s) => apiClient.get(urls.GET_PRODUCT_LINE, a, s);
 export const addProductLine: RequestFunc = (a, s) => apiClient.post(urls.ADD_PRODUCT_LINE, a, s);
 export const invalidProductLine: RequestFunc = (a, s) => apiClient.post(urls.INVALID_PRODUCT_LINE, a, s);
 export const getProductLineSelect: RequestFunc = (a, s) => apiClient.get(urls.GET_PRODUCT_LINE_SELECT, a, s);

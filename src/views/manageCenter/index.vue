@@ -8,10 +8,9 @@
                             <div class="menu-img">
                                 <img :src="projectManagement" />
                             </div>
-                            <span>项目管理</span>
+                            <span>产业管理</span>
                         </template>
-                        <el-menu-item index="productLine">产品线管理</el-menu-item>
-                        <el-menu-item index="product">产品管理</el-menu-item>
+                        <el-menu-item index="product">产业管理</el-menu-item>
                     </el-sub-menu>
                     <el-sub-menu index="2">
                         <template #title>
@@ -96,7 +95,7 @@ import communityOperations from '@/assets/images/home/communityOperations.png';
 const menuData = ref('');
 const router = useRouter();
 const route = useRoute();
-const defaultName: any = ref(route.name || 'productLine');
+const defaultName: any = ref(route.name || 'product');
 
 // 路由访问为apps跳转到默认路由或者根据业务场景跳转
 if (route.name === 'manageCenter') {

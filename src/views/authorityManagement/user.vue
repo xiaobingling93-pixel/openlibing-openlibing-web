@@ -89,10 +89,7 @@
           </template>
           <el-table-column prop="userName" :label="$t('platformRelease.userName')">
           </el-table-column>
-
-          <el-table-column v-if="currentData.type === 'user'" prop="productlineName" label="产品线">
-          </el-table-column>
-          <el-table-column v-if="currentData.type === 'user'" prop="productName" label="产品">
+          <el-table-column v-if="currentData.type === 'user'" prop="productName" label="产业">
           </el-table-column>
 
           <el-table-column prop="userEmail" :label="$t('platformRelease.email')"> </el-table-column>
@@ -253,7 +250,6 @@ export default {
       currentData: {
         type: 'system', // user black system
       },
-      productlineId: '',
       productId: '',
       roleList: [],
       userForm: {
@@ -311,7 +307,6 @@ export default {
 
       this.formInline.userRole = '';
       if (!notReset) {
-        this.productlineId = '';
         this.productId = '';
       }
       if (!notResetTree) {
@@ -325,11 +320,9 @@ export default {
       this.currentData = { ...data };
 
       if (data.level === 1) {
-        this.productlineId = data.key;
         this.productId = '';
         this.tabChange('user', true, null, true);
       } else {
-        this.productlineId = '';
         this.productId = data.key;
         this.tabChange('user', true, null, true);
       }
@@ -473,23 +466,10 @@ export default {
     },
     formatTreeData(data) {
       return data.map(d => {
-        let children = d.productList
-          ? d.productList.map(item => {
-              return {
-                label: item.productName,
-                product: d.productlineName,
-                productline: item.productName,
-                key: item.productId,
-                level: 2,
-                type: 'product',
-              };
-            })
-          : [];
         return {
-          label: d.productlineName,
-          product: d.productlineName,
-          children,
-          key: d.productlineId,
+          label: d.productName,
+          product: d.productName,
+          key: d.productId,
           level: 1,
           type: 'product',
         };
@@ -515,7 +495,6 @@ export default {
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          productlineId: this.productlineId,
           productId: this.productId,
           userEmail,
           userRole,

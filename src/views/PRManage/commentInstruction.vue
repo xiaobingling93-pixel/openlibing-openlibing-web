@@ -65,7 +65,7 @@
             <el-radio v-for="item in regionActionTypes" :value="item.value"
                       :disabled="!getEditPermission(item)" @change="changeRegionAction">{{ item.label }}</el-radio>
           </el-radio-group>
-          <el-tooltip content="本项目以及本产品通过左上角项目空间切换" effect="light" trigger="hover" placement="top">
+          <el-tooltip content="本项目以及本产业通过左上角项目空间切换" effect="light" trigger="hover" placement="top">
             <el-icon class="type-notice"><opportunity /></el-icon>
           </el-tooltip>
         </el-form-item>
@@ -118,7 +118,7 @@ const regionActionTypes = [
   {
     value: 0,
     scopeType: 0,
-    label: '本产品'
+    label: '本产业'
   },
 ]
 const filterRoleList = ['admin','product_manager','product_cmc','project_manager','project_cmc']

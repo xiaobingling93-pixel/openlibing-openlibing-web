@@ -1,6 +1,6 @@
 <template>
     <ul id="plugin-tree">
-        <li v-for="item in treeList" :key="item" :style="!item.productlineName ? 'margin-left: 18px' : ''">
+        <li v-for="item in treeList" :key="item" :style="!item.productName ? 'margin-left: 18px' : ''">
             <div class="parent-node">
                 <div class="icon">
                     <img v-if="item.children && !item.expand" src="@/assets/images/management/treeUp.png" alt=""
@@ -42,7 +42,6 @@ const formatList = ((value) => {
             productlineName,
             productName,
             projectName,
-            productlineId,
             productId,
             projectId,
             childExist,
@@ -52,7 +51,7 @@ const formatList = ((value) => {
         tempData.push({
             ...item,
             label: productlineName || productName || projectName,
-            id: productlineId || productId || projectId,
+            id: productId || projectId,
             children: (productCount > 0 || projectTotal > 0 || childExist === '1') ? [] : undefined,
             expand: false
         })
@@ -98,10 +97,7 @@ const getChildNode = (node => {
 
 const getTitleType = () => {
     if (props.treeDepth === 0) {
-        return '产品线';
-    }
-    else if (props.treeDepth === 1) {
-        return '产品';
+        return '产业';
     }
     return '项目'
 };
@@ -109,11 +105,9 @@ const getTitleType = () => {
 watch(() => props.treeData, (newValue) => {
     treeList.value = formatList(newValue);
     if(props.treeDepth === 0){
-        treeList.value?.forEach(item=>{
-            if(item?.productlineId === 1){
-                toggleIcon(item)
-            }
-        })
+        if(treeList.value && treeList.value.length) {
+          toggleIcon(treeList.value[0]);
+        }
     }
 }, { immediate: true });
 </script>

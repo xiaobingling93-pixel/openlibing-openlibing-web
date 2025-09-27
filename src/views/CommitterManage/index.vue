@@ -6,7 +6,7 @@
           <label>项目:</label>
           <el-cascader ref="cascader" class="cmc-cascader" v-model="departmentKey" :options="departmentList"
                        :props="cascaderProps" style="width: 350px;"
-                       placeholder="请选择产品部门" popper-class="disable-parent"
+                       placeholder="请选择产业" popper-class="disable-parent"
                        @change="changeDepartment" @clear="clearDepartment" clearable filterable />
         </div>
         <div class="ml-20 dis-flex">
@@ -305,19 +305,6 @@ onMounted(async () => {
   }
   .list-content {
     margin-top: 20px;
-  }
-}
-</style>
-<style lang="less">
-.disable-parent {
-  .el-cascader-panel {
-    .el-scrollbar {
-      &:first-child {
-        .el-radio {
-          display: none !important;
-        }
-      }
-    }
   }
 }
 </style>
