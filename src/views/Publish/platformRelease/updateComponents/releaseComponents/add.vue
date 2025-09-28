@@ -143,9 +143,10 @@
           >
             <el-button
               circle
-              icon="el-icon-refresh-right"
               @click="getReviewItems"
-            ></el-button>
+            >
+              <el-icon><RefreshRight /></el-icon>
+            </el-button>
           </el-tooltip>
         </div>
         <el-form-item
@@ -298,16 +299,20 @@
               class="imgIcon"
               @click="handlePackageUrls(itemIndex, 'delete')"
             > -->
-            <i
+            <el-icon
               v-if="itemIndex === (packageUrls.length-1)"
-              class="el-icon-circle-plus icon"
-              @click="handlePackageUrls(itemIndex, 'add')"
-            ></i>
-            <i
+              style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
+            >
+              <CirclePlus @click="handlePackageUrls(itemIndex, 'add')" />
+            </el-icon>
+            <el-icon
               v-else
-              class="el-icon-error icon"
-              @click="handlePackageUrls(itemIndex, 'delete')"
-            ></i>
+              style="color: #f78686; font-size: 18px; cursor: pointer"
+            >
+              <Remove
+                @click="handlePackageUrls(itemIndex, 'delete')"
+              />
+            </el-icon>
           </div>
         </div>
       </div>
@@ -374,7 +379,7 @@ import {
 import { getSecurityRandom } from "@/utils/until";
 import filePlain from '@/assets/images/release/filePlain.png';
 import packageImg from '@/assets/images/release/package.png';
-
+import { RefreshRight, CirclePlus, Remove } from '@element-plus/icons-vue';
 function defaultPagination () {
   return {
     currentPage: 1,
@@ -500,8 +505,6 @@ export default {
           this.packageUrls = [ ...result.files ]
           this.formatMaterialData()
           this.getInitialValue(result)
-        } else {
-          this.$message.error(res.message)
         }
       })
     },
@@ -722,8 +725,6 @@ export default {
             })
           }
           this.toPublishFiles = res.result.files
-        } else {
-          this.$message.error(res.message)
         }
         this.showDialog = false
       }).catch(() => {
@@ -751,8 +752,6 @@ export default {
               return item
             })
           }
-        } else {
-          this.$message.error(res.message)
         }
       }).catch(() => {
         this.publishIssues = []
@@ -898,12 +897,9 @@ export default {
         if (res.code === 200) {
           this.$message.success(msg)
           this.$emit('cancel', 'update')
-        } else {
-          this.$message.error(res.message)
         }
         this.btnDisabled = false
-      }).catch(error => {
-        this.$message.error(error.message)
+      }).catch(() => {
         this.btnDisabled = false
       })
     },
@@ -922,8 +918,6 @@ export default {
       ).then(res => {
         if (res.code === 200) {
           this.formInfo.reviewFields = res.result
-        } else {
-          this.$message.error(res.message)
         }
       })
     },

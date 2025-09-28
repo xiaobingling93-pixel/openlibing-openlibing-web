@@ -147,11 +147,7 @@ export default {
           this.carBonCopyList = this.formatArray(carBonCopyList)
           res.result.content = xssFilter(res.result?.content || '')
           this.emailInfo = res.result
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch((err) => {
-        this.$message.error(err.message)
       })
     },
     formatArray (arr) {
@@ -215,11 +211,7 @@ export default {
         if (res && res.code === 200) {
           this.$message.success(res.message)
           this.cancel()
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch((err) => {
-        this.$message.error(err.message)
       })
     },
     cancel () {

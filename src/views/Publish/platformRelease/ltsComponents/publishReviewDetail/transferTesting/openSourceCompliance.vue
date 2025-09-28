@@ -135,14 +135,12 @@ export default {
             repoData: {},
             fileData: {}
           }
-          this.$message.error(res.message)
         }
-      }).catch(error => {
+      }).catch(() => {
         this.rateInfo = {
           repoData: {},
           fileData: {}
         }
-        this.$message.error(error.message)
       })
     },
     getTableData() {
@@ -165,11 +163,7 @@ export default {
             item.statusColor = statusColorConfig[item.scanResult];
           });
           this.tableData = list;
-        } else {
-          this.$message.error(res.message);
         }
-      }).catch(error => {
-        this.$message.error(error.message);
       })
     },
     sizeChange(val) {

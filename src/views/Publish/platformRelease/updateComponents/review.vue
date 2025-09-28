@@ -484,7 +484,6 @@ export default {
           }
         } else {
           this.reviewData = []
-          this.$message.error(res.message)
         }
       }).catch(() => {
         this.reviewData = []

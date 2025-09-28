@@ -45,7 +45,7 @@
           >
             <el-button>
               {{ $t('platformRelease.more') }}
-              <i class="el-icon-arrow-down el-icon--right"></i>
+              <el-icon><ArrowDown /></el-icon>
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
@@ -262,7 +262,7 @@ import failedGray from '@/assets/images/release/failedGray.png';
 import pass from '@/assets/images/release/pass.png';
 import failStatus from '@/assets/images/release/failStatus.png';
 import notInvolving from '@/assets/images/release/notInvolving.png';
-import { Search } from '@element-plus/icons-vue';
+import { Search, ArrowDown } from '@element-plus/icons-vue';
 
 function defaultPagination () {
   return {
@@ -487,9 +487,8 @@ export default {
         } else {
           this.expertList = []
         }
-      }).catch(error => {
+      }).catch(() => {
         this.expertList = []
-        this.$message.error(error.message)
       })
     },
     openDialog (type, subType, info) {
@@ -556,7 +555,6 @@ export default {
             : []
         } else {
           this.releaseData = []
-          this.$message.error(res.message)
         }
       }).catch(() => {
         this.releaseData = []
@@ -603,11 +601,7 @@ export default {
           this.showDialog = false
           this.deleteInfo = {}
           this.reviewId = ''
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
     openDrawer (item) {

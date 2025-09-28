@@ -35,7 +35,7 @@
       </div>
       <div class="testing-buttons">
         <el-button type="primary" @click="openRoundDialog('add')">
-          <i class="el-icon-plus"></i>
+          <el-icon style="margin-right: 5px;"><Plus /></el-icon>
           {{ $t('platformRelease.addTask') }}
         </el-button>
         <el-button
@@ -189,6 +189,7 @@ import {
 import scanNotStarted from '@/assets/images/release/scanNotStarted.png';
 import scanning from '@/assets/images/release/scanning.png';
 import scanSuccess from '@/assets/images/release/scanSuccess.png';
+import { Plus } from '@element-plus/icons-vue';
 
 export default {
   name: 'transferTesting',
@@ -267,11 +268,9 @@ export default {
             this.tabList = []
           }
         } else {
-          this.$message.error(res.message)
           this.tabList = []
         }
-      }).catch(error => {
-        this.$message.error(error.response.data.message)
+      }).catch(() => {
         this.tabList = []
       })
     },
@@ -299,8 +298,6 @@ export default {
           this.fieldRoundList = fieldRoundList
           this.getCheckedFieldItemDetail(fieldRoundList)
           this.roundDetail = { ...res.result }
-        } else {
-          this.$message.error(res.message)
         }
       })
     },
@@ -337,11 +334,7 @@ export default {
           this.getRoundData()
           this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
           this.showDeleteDialog = false
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.response.data.message)
       })
     },
     changeCollapse(item) {

@@ -80,7 +80,6 @@ export default {
           })
           this.dataList = res.result
         } else {
-          this.$message.error(res.message)
           this.dataList = []
         }
       }).catch(() => {

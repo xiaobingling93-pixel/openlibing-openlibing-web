@@ -104,7 +104,6 @@ export default {
           this.verifySignaturePagination.total = res.result.files.length;
           this.dataList = res.result.files;
         } else {
-          this.$message.error(res.message);
           this.dataList = [];
         }
       })

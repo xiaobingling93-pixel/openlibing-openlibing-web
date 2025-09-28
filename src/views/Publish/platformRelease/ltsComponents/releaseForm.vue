@@ -149,8 +149,6 @@ export default {
       ).then(res => {
         if(res.code === 200) {
           this.formInfor = { ...res.result }
-        } else {
-          this.$message.error(res.message)
         }
       })
     },
@@ -160,7 +158,6 @@ export default {
           this.versions = res.result
         } else {
           this.versions = []
-          this.$message.error(res.message)
         }
       })
     },
@@ -191,12 +188,9 @@ export default {
             if(res.code === 200) {
               this.$message.success(msg)
               this.$emit('cancel', 'refresh')
-            } else {
-              this.$message.error(res.message)
             }
             this.btnDisabled = false
-          }).catch(error => {
-            this.$message.error(error.message)
+          }).catch(() => {
             this.btnDisabled = false
           })
         }

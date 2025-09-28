@@ -166,11 +166,7 @@ export default {
           this.formatTableData('firstName', '', '调试包', 'debugIndex')
           this.formatTableData('secondName', 'secondSpan')
           this.tableOldData = res.result ? JSON.parse(JSON.stringify(this.tableData)) : []
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
     headerCellStyle({ row, column, rowIndex, columnIndex }) {
@@ -262,11 +258,7 @@ export default {
       ).then(res => {
         if(res.code === 200) {
           this.$message.success(res.message)
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     }
   }

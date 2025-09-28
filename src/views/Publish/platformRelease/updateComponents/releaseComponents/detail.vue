@@ -341,9 +341,10 @@
             >
               <el-button
                 type="primary"
-                icon="el-icon-refresh-right"
                 @click="reStartTask(item.fnName)"
-              ></el-button>
+              >
+                <el-icon><RefreshRight /></el-icon>
+              </el-button>
             </el-tooltip>
           </div>
         </div>
@@ -521,7 +522,7 @@ import { useAppStore } from '@/stores/app'
 import PublishingProcessComponent from "./PublishingProcessComponent.vue";
 import statusIcon from './statusIcon.vue';
 import { goToNotice } from '@/utils/until.js';
-import { VideoPlay } from '@element-plus/icons-vue';
+import { VideoPlay, RefreshRight } from '@element-plus/icons-vue';
 import {
   getReviewDetailByReviewId,
   getJenkinsSynchronizeInfo,
@@ -1056,8 +1057,6 @@ export default {
             CVRF_AND_UPDATE_INFO,
             res.result
           );
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -1077,8 +1076,6 @@ export default {
             PUBLISH_CVRF_DATA,
             res.result
           );
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -1124,13 +1121,8 @@ export default {
               if (res.code === 200) {
                 this.$message.success(this.$t("platformRelease.releasedDecisionSuccessfully"));
                 this.getReviewByReviewId();
-              } else {
-                this.$message.error(res.message);
               }
             })
-            .catch((error) => {
-              this.$message.error(error.message);
-            });
         })
         .catch(() => {});
     },
@@ -1148,13 +1140,8 @@ export default {
           if (res.code === 200) {
             this.$message.success(this.$t("platformRelease.publishedSuccessfully"));
             this.getReviewByReviewId();
-          } else {
-            this.$message.error(res.message);
           }
         })
-        .catch((error) => {
-          this.$message.error(error.message);
-        });
     },
     releaseTagEverything() {
       getReleaseExecuteTag(
@@ -1169,13 +1156,8 @@ export default {
           if (res.code === 200) {
             this.$message.success(this.$t("platformRelease.publishedSuccessfully"));
             this.getReviewByReviewId();
-          } else {
-            this.$message.error(res.message);
           }
         })
-        .catch((error) => {
-          this.$message.error(error.message);
-        });
     },
     getPushPublishBulletinInfo(flag) {
       const params = {
@@ -1192,8 +1174,6 @@ export default {
             PUSH_PUBLISH_BULLETIN,
             EXECUTING
           );
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -1210,8 +1190,6 @@ export default {
       ).then((res) => {
         if (res.code === 200) {
           this.$refs["publishingProcess"].formatJenkinsStatus(res.result);
-        } else {
-          this.$message.error(res.message);
         }
       });
     },

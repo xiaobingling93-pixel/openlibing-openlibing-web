@@ -230,13 +230,10 @@ export default {
         if(code === 200) {
           this.getCveAndBugfixFilters()
           this.$message.success(message)
-        } else {
-          this.$message.error(message)
         }
         this.btnLoading[type] = false
-      }).catch(error => {
+      }).catch(() => {
           this.btnLoading[type] = false
-          this.$message.error(error.response.data.message)
       })
     },
     operateRepoTask(action, type) {
@@ -255,15 +252,12 @@ export default {
           data
         }
       ).then(res => {
-        const { code, message } = res
+        const { code } = res
         if (code === 200) {
           this.$emit('getTestingRepoResult', res.result)
-        } else {
-          this.$message.error(message);
         }
         this.btnLoading[type] = false
-      }).catch(error => {
-          this.$message.error(error.response.data.message)
+      }).catch(() => {
           this.btnLoading[type] = false
       })
     },

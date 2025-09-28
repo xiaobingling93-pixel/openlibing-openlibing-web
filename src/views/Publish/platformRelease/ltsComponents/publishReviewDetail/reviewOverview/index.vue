@@ -89,8 +89,6 @@ export default {
       ).then(res => {
         if(res.code === 200) {
           this.reviewInfo = { ...res.result }
-        } else {
-          this.$message.error(res.message)
         }
       })
     }

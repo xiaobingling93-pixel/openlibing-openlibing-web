@@ -220,9 +220,10 @@
               >
                 <el-button
                   type="text"
-                  icon="el-icon-refresh-right"
                   @click="reStartTask(step)"
-                ></el-button>
+                >
+                  <el-icon><RefreshRight /></el-icon>
+                </el-button>
               </el-tooltip>
             </div>
           </div>
@@ -397,7 +398,7 @@ import {
 } from '@/api/PlatformRelease/api.ts';
 import { PLATFORM_RELEASE } from '@/api/PlatformRelease/url';
 import titleIcon from '@/assets/images/release/titleIcon.png';
-import { VideoPlay, VideoPause } from '@element-plus/icons-vue';
+import { VideoPlay, VideoPause, RefreshRight } from '@element-plus/icons-vue';
 
 import {
   START_MODULE,
@@ -723,11 +724,7 @@ export default {
               this.baselineData = this.baselineData.concat(res.result)
               this.formatBaselineDataColor()
               this.showDialog = false
-            } else {
-              this.$message.error(res.message)
             }
-          }).catch(error => {
-            this.$message.error(error.message)
           })
         }
       })
@@ -817,13 +814,8 @@ export default {
             } else {
               this.$message.success(res.message);
             }
-          } else {
-            this.$message.error(res.message);
           }
         })
-        .catch((err) => {
-          this.$message.error(err.message);
-        });
     },
 
     // 触发收集Bugfix
@@ -846,13 +838,8 @@ export default {
             } else {
               this.$message.success(res.message);
             }
-          } else {
-            this.$message.error(res.message);
           }
         })
-        .catch((err) => {
-          this.$message.error(err.message);
-        });
     },
 
     // 触发需求基线
@@ -864,7 +851,7 @@ export default {
       apiClientInstant.post(
         `${PLATFORM_RELEASE}${url}`,
         {
-          data: param
+          params: param
         }
       ).then((res) => {
         if (res.code === 200) {
@@ -874,8 +861,6 @@ export default {
           };
           this.setStatus(publishStatusProp, EXECUTE_SUCCESS);
           this.$emit("refresh");
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -915,8 +900,6 @@ export default {
           } else {
             this.$message.success(res.message);
           }
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -953,8 +936,6 @@ export default {
           } else {
             this.$message.success(res.message);
           }
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -980,8 +961,6 @@ export default {
           } else {
             this.$message.success(res.message);
           }
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -997,8 +976,6 @@ export default {
       ).then((res) => {
         if (res.code === 200) {
           this.$emit("refresh");
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -1019,8 +996,6 @@ export default {
           };
           this.setStatus(publishStatusProp, res.result[publishStatusProp]);
           this.startReleaseInterval(publishStatusProp);
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -1035,15 +1010,13 @@ export default {
         `${PLATFORM_RELEASE}${url}`,
           {
             params: {
-              prUrl: this.issueInfo.issuePr
+              reviewId: this.reviewId,
             }
           },
         ).then((res) => {
           if (res.code === 200) {
             this.startReleaseInterval(VULNERABILITY_SCANNING);
             this.setStatus(VULNERABILITY_SCANNING, EXECUTING);
-          } else {
-            this.$message.error(res.message);
           }
         });
       }
@@ -1065,8 +1038,6 @@ export default {
           };
           this.setStatus(publishStatusProp, EXECUTING);
           this.startReleaseInterval(publishStatusProp);
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -1087,8 +1058,6 @@ export default {
           };
           this.setStatus(publishStatusProp, EXECUTING);
           this.startReleaseInterval(publishStatusProp);
-        } else {
-          this.$message.error(res.message);
         }
       });
     },
@@ -1201,8 +1170,15 @@ export default {
         }
       ).then((res) => {
         if (res && res.code === 200) {
-          this.clearReleaseInterval(publishStatusProp);
-          this.$emit("refresh");
+          const data = res.result ? JSON.parse(res.result) : {};
+          const { status } = data;
+          if (
+            status[publishStatusProp] === EXECUTE_SUCCESS ||
+            status[publishStatusProp] === EXECUTE_FAILED
+          ) {
+            this.clearReleaseInterval(publishStatusProp);
+            this.$emit("refresh");
+          } 
         }
       });
     },
@@ -1486,9 +1462,6 @@ export default {
               this.$message.warning(res.message);
             }
           })
-          .catch((err) => {
-            this.$message.error(err.message);
-          });
       }
     },
     getFilterOptions(info) {
@@ -1572,9 +1545,6 @@ export default {
               this.$message.warning(res.message);
             }
           })
-          .catch((err) => {
-            this.$message.error(err.message);
-          });
       }
     },
     formatJenkinsStatus(obj) {
@@ -1668,8 +1638,6 @@ export default {
         ).then((res) => {
           if (res.code === 200) {
             this.$emit("refresh");
-          } else {
-            this.$message.error(res.message);
           }
         });
       })
@@ -1697,8 +1665,6 @@ export default {
         ).then((res) => {
           if (res.code === 200) {
             this.$message.success('正在更新状态，请稍后刷新页面！');
-          } else {
-            this.$message.error(res.message);
           }
         });
       })
@@ -1748,8 +1714,6 @@ export default {
       ).then(res => {
         if (res.code === 200) {
           this.issueInfo.issueId = res.result
-        } else {
-          this.$message.error(res.message)
         }
       })
     },

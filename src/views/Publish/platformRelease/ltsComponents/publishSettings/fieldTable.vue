@@ -166,12 +166,10 @@ export default {
             this.fieldData = items
           } else {
             this.fieldData = []
-            this.$message.error(res.message)
           }
         })
-        .catch((error) => {
+        .catch(() => {
           this.fieldData = []
-          this.$message.error(error.response.data.message)
         })
     },
     sizeChange(val) {
@@ -206,12 +204,7 @@ export default {
               this.$message.success(this.$t('ruleConfigure.ModifiedSuccessfully'))
               this.search()
               this.cancel()
-            } else {
-              this.$message.error(res.message)
             }
-          })
-          .catch(error => {
-            this.$message.error(error.message)
           })
         }
       })

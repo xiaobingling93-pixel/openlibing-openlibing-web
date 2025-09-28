@@ -79,8 +79,6 @@ export default {
       ).then(res => {
         if(res.code === 200) {
           this.logList = res.result ? res.result.history : [];
-        } else {
-          this.$message.error(res.message);
         };
       })
     },

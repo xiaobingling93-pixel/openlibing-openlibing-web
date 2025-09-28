@@ -133,14 +133,10 @@ export default {
           }
         }
       ).then(res => {
-        const { code, result, message } = res
+        const { code, result } = res
         if(code === 200) {
           this.formInfo = { ...result }
-        } else {
-          this.$message.error(message)
         }
-      }).catch(err => {
-        this.$message.error(err.message)
       })
     },
     togglePartShow(prop) {
