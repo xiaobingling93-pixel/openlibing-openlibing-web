@@ -423,14 +423,6 @@ import {
   isTableHidden
 } from './taskConfig.js';
 
-const initInfo = {
-  jenkinsJobExecStatusInfo: {},
-  radiaTestInfo: {
-    publishStatus: "",
-    testResultUrl: "",
-  },
-};
-
 const statusColor = {
   失败: "red",
   已完成: "lightGreen",
@@ -854,11 +846,7 @@ export default {
           params: param
         }
       ).then((res) => {
-        if (res.code === 200) {
-          this.dataList = {
-            ...initInfo,
-            ...this.dataList,
-          };
+        if (res.code === 200) {          
           this.setStatus(publishStatusProp, EXECUTE_SUCCESS);
           this.$emit("refresh");
         }
@@ -890,10 +878,6 @@ export default {
         }
       ).then((res) => {
         if (res.code === 200) {
-          this.dataList = {
-            ...initInfo,
-            ...this.dataList,
-          };
           this.setStatus(VERSION, res.result);
           if (res.result !== EXECUTE_SUCCESS) {
             this.startReleaseInterval(publishStatusProp);
@@ -926,10 +910,6 @@ export default {
         }
       ).then((res) => {
         if (res.code === 200) {
-          this.dataList = {
-            ...initInfo,
-            ...this.dataList,
-          };
           this.setStatus(REPO, res.result);
           if (res.result !== EXECUTE_SUCCESS) {
             this.startReleaseInterval(publishStatusProp);
@@ -950,10 +930,6 @@ export default {
         }
       ).then((res) => {
         if (res.code === 200) {
-          this.dataList = {
-            ...initInfo,
-            ...this.dataList,
-          };
           const result = res.result[publishStatusProp];
           this.setStatus(publishStatusProp, result);
           if (result !== EXECUTE_SUCCESS) {
@@ -990,10 +966,6 @@ export default {
         }
       ).then((res) => {
         if (res.code === 200) {
-          this.dataList = {
-            ...initInfo,
-            ...this.dataList,
-          };
           this.setStatus(publishStatusProp, res.result[publishStatusProp]);
           this.startReleaseInterval(publishStatusProp);
         }
@@ -1032,10 +1004,6 @@ export default {
         }
       ).then((res) => {
         if (res.code === 200) {
-          this.dataList = {
-            ...initInfo,
-            ...this.dataList,
-          };
           this.setStatus(publishStatusProp, EXECUTING);
           this.startReleaseInterval(publishStatusProp);
         }
@@ -1052,10 +1020,6 @@ export default {
         }
       ).then((res) => {
         if (res.code === 200) {
-          this.dataList = {
-            ...initInfo,
-            ...this.dataList,
-          };
           this.setStatus(publishStatusProp, EXECUTING);
           this.startReleaseInterval(publishStatusProp);
         }
