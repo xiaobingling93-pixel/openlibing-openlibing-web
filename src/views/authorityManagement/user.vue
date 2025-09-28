@@ -71,7 +71,7 @@
         <p>
           <el-button
             v-if="
-              currentData.type === 'user' ||
+              (currentData.level !== 1 && currentData.type === 'user') ||
               currentData.type === 'system' ||
               currentData.type === 'black'
             "
@@ -470,7 +470,7 @@ export default {
           label: d.productName,
           product: d.productName,
           key: d.productId,
-          level: 1,
+          level: 2,
           type: 'product',
         };
       });
