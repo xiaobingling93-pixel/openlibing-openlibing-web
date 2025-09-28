@@ -23,17 +23,23 @@
             <span>{{ riskCount }}</span>
           </div>
           <div class="btns">
-            <!-- todo
-            v-if="canHandle('community_export')" -->
-            <el-button type="primary" :loading="exportLoading" @click="exportExcel">导出</el-button>
+            <el-button
+              v-if="canHandle('community_export')"
+              type="primary"
+              :loading="exportLoading"
+              @click="exportExcel"
+              >导出</el-button
+            >
           </div>
         </div>
         <!-- 项目合规 -->
         <div class="counts" v-if="activeName === 'projectCompliance'">
           <div class="btns">
-            <!-- todo
-            v-if="canHandle('community_export')" -->
-            <el-button type="primary" :loading="exportLoading" @click="exportLicenseExcel"
+            <el-button
+              v-if="canHandle('community_export')"
+              type="primary"
+              :loading="exportLoading"
+              @click="exportLicenseExcel"
               >导出</el-button
             >
           </div>
@@ -321,6 +327,9 @@ import softWareCompent from '@/api/scaApi/softWareCompent';
 import labelInforCom from '@/views/sca/component/exportTipComponent.vue';
 import ScaTitleIcon from '@/views/sca/component/TitleIcon';
 import Empty from '@/components/Empty.vue';
+import { useAppStore } from '@/stores/app';
+
+const app = useAppStore();
 
 export default {
   name: 'TableList',
@@ -599,6 +608,7 @@ export default {
           params: {
             community: this.chooseCommunityValue,
             platform: this.choosePlatformValue,
+            projectId: app.projectInfo?.projectId,
           },
         })
         .then(res => {

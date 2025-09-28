@@ -27,10 +27,8 @@
               clearable
               @change="filterTree"
             />
-            <!-- todo
-            v-permissionRemoved="'repo_batch_analysis'" -->
             <el-button
-              v-if="activeName === 'openSourceCompliance'"
+              v-if="activeName === 'openSourceCompliance' && canHandle('repo_batch_analysis')"
               type="primary"
               :disabled="isUpdateResultByPath"
               class="batch-button"
@@ -116,22 +114,27 @@
                 合规版本正在分析中，请稍后~
               </div>
               <div class="operate-btn-list" v-if="activeName === 'openSourceCompliance'">
-                <!-- todo
-                v-if="canHandle('repo_batch_analysis')" -->
-                <el-button :disabled="!batchUpdateStatus" @click="openBox">批量分析</el-button>
-                <!-- todo
-                v-if="canHandle('repo_down_origin_report')" -->
+                <el-button
+                  v-if="canHandle('repo_batch_analysis')"
+                  :disabled="!batchUpdateStatus"
+                  @click="openBox"
+                  >批量分析</el-button
+                >
                 <el-button
                   v-if="
-                    chooseGitObject.fileName && chooseGitObject.fileName !== 'scan_result_empty'
+                    chooseGitObject.fileName &&
+                    chooseGitObject.fileName !== 'scan_result_empty' &&
+                    canHandle('repo_down_origin_report')
                   "
                   @click="downloadFile"
                   >下载原始报告</el-button
                 >
                 <el-dropdown type="primary" class="export-dropdown-btn" @command="expandCommand">
-                  <!-- todo
-                  v-if="canHandle('repo_export')" -->
-                  <el-button type="primary" :loading="exportLoading">
+                  <el-button
+                    v-if="canHandle('repo_export')"
+                    type="primary"
+                    :loading="exportLoading"
+                  >
                     导出
                     <el-icon style="margin-left: 5px"><ArrowDown /></el-icon>
                   </el-button>
@@ -540,11 +543,6 @@
               />
             </div>
           </el-tab-pane>
-          <el-tab-pane label="操作记录" name="records">
-            <div class="records-content">
-              <dataRecords v-if="operateDetailSts" :check-obj-infor="checkShowObjInfor" />
-            </div>
-          </el-tab-pane>
         </el-tabs>
       </div>
     </el-drawer>
@@ -630,7 +628,6 @@ import util from '@/utils/UtilCompent';
 import textTooltip from '@/views/sca/component/TextTooltip';
 import labelInforCom from '@/views/sca/component/exportTipComponent';
 import monacoComponent from '@/views/sca/component/monacoComponent';
-import dataRecords from './dataRecords';
 import vulnerList from './vulnerList';
 import examineRecord from './examineRecords.vue';
 import Empty from '@/components/Empty.vue';
@@ -763,7 +760,6 @@ export default {
   name: 'DataBoradTableList',
   components: {
     confirmBox,
-    dataRecords,
     textTooltip,
     labelInforCom,
     monacoComponent,
@@ -893,8 +889,9 @@ export default {
           repository: obj.repository,
           type: 'all',
           platform: obj.platform,
+          repoId: obj.repoId,
         };
-        softWareCompent.queryCommiterList(params).then(res => {
+        softWareCompent.queryCommiterList({ params }).then(res => {
           const datas = (res && res.data) || [];
           this.committers = datas;
           this.combinationCondition.forEach(list => {
@@ -1084,8 +1081,8 @@ export default {
       this.reLoading = true;
       this.getTreeLoading = true;
       (this.activeName === 'openSourceCompliance'
-        ? softWareCompent.queryTreeData(params)
-        : softWareCompent.queryTreeProjectData(params)
+        ? softWareCompent.queryTreeData({ params })
+        : softWareCompent.queryTreeProjectData({ params })
       ).then(res => {
         const tData = (res.data && res.data.children) || [];
         this.getTreeLoading = false;
@@ -1225,10 +1222,6 @@ export default {
         params.path = this.chooseActiveTreeNode.pName
           ? this.chooseActiveTreeNode.pName
           : this.chooseActiveTreeNode.name;
-        if (this.lastActiveName !== this.chooseActiveTreeNode.pName) {
-          this.req.pathName = this.chooseActiveTreeNode.pName;
-          this.updateReq('pathName');
-        }
       }
 
       // 筛选参数适配选择
@@ -1237,8 +1230,8 @@ export default {
       // 查看风险看板是否存在筛选条件
       this.reLoading = true;
       (this.activeName === 'openSourceCompliance'
-        ? softWareCompent.getScanIssue(params)
-        : softWareCompent.getScanProjectIssue(params)
+        ? softWareCompent.getScanIssue({ data: params })
+        : softWareCompent.getScanProjectIssue({ data: params })
       ).then(res => {
         if (res.code === 200) {
           this.reLoading = false;
@@ -1314,7 +1307,7 @@ export default {
 
       // 需要刷新一下页面的统计信息
       softWareCompent
-        .refreshConfirmNum(params)
+        .refreshConfirmNum({ params })
         .then(res => {
           this.completaUpdateInit(type);
         })
@@ -1348,7 +1341,7 @@ export default {
 
     // 获取最新扫描时间
     getScanTime() {
-      softWareCompent.getScanInfo({ scanId: this.chooseGitObject.id }).then(res => {
+      softWareCompent.getScanInfo({ params: { scanId: this.chooseGitObject.id } }).then(res => {
         this.scanTime = res.data.created;
       });
     },
@@ -1381,7 +1374,7 @@ export default {
       const params = {
         scanId: this.chooseGitObject.id,
       };
-      softWareCompent.countVersion(params).then(res => {
+      softWareCompent.countVersion({ params }).then(res => {
         this.CountFile.unConfirmedFileNum = res.data.unConfirmedFileNum || 0;
         this.CountFile.riskFileNum = res.data.riskFileNum || 0;
       });
@@ -1455,7 +1448,7 @@ export default {
 
       // 开源软件的代码片段获取
       softWareCompent
-        .showFileHash(params)
+        .showFileHash({ params })
         .then(res => {
           if (res.code === 200) {
             this.diffValueObj.value = (res && res.data) || '';
@@ -1469,10 +1462,12 @@ export default {
     getLoaclCode(row) {
       // 本地代码仓的片段获取
       this.drawerLoading = true;
-      softWareCompent.queryReposContent({ scanId: row.scanId, file: row.fileName }).then(_res => {
-        this.diffValueObj.oldValue = (_res && _res.data) || '';
-        this.drawerLoading = false;
-      });
+      softWareCompent
+        .queryReposContent({ params: { scanId: row.scanId, file: row.fileName } })
+        .then(_res => {
+          this.diffValueObj.oldValue = (_res && _res.data) || '';
+          this.drawerLoading = false;
+        });
     },
 
     /** ************************************************导出****************************************************** */
@@ -1522,7 +1517,7 @@ export default {
         typeLevel: 'version',
       };
       softWareCompent
-        .exportDataStatus(params)
+        .exportDataStatus({ params })
         .then(res => {
           if (res.code === 200) {
             this.rollbackFunc();
@@ -1535,26 +1530,11 @@ export default {
           this.$message.error(err.message);
         });
     },
-    handleClick() {},
-
-    // 手动导出 pdf格式
-    handleClickExport() {
-      this.exportLoading = true;
-
-      // 导出的pdf地址
-      const url = 'gateway/analysis-service/open/scan/exportPDF';
-      util.export(
-        url,
-        'get',
-        { scanId: this.chooseGitObject.id },
-        this.chooseGitObject.repository,
-        this.rollbackFunc,
-      );
-    },
     rollbackFunc() {
       this.exportLoading = false;
       this.exportActiveParams.status = true;
     },
+    handleClick() {},
   },
 };
 </script>

@@ -336,6 +336,11 @@ const softWareCompent = {
   getScanErrorLog: (a, s) => {
     return apiClient.get('/gateway/openlibing-sca/open/scan/scanErrorLog', a, s);
   },
+
+  // 下载原始报告
+  downloadFile: (a, s) => {
+    return apiClient.get('/gateway/openlibing-sca/open/download/file', a, s);
+  },
 };
 
 export default softWareCompent;

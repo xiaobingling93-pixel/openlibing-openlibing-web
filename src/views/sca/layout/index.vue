@@ -16,9 +16,8 @@
       </el-col>
       <el-col :span="9" class="left-btn-group">
         <template v-for="(btn, index) in tabsList" :key="index">
-          <!-- todo -->
-          <!-- v-if="canHandle(btn.auth)" -->
           <el-button
+            v-if="canHandle(btn.auth)"
             type="text"
             :class="{ active: activeIndex === btn.value }"
             @click="expandCommand(btn.value)"

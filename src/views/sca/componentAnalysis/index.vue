@@ -11,7 +11,7 @@
       type=""
       class="projectComplianceTab"
     >
-      <el-tab-pane label="文件级兼容性" name="file"> </el-tab-pane>
+      <el-tab-pane v-if="false" label="文件级兼容性" name="file"> </el-tab-pane>
       <el-tab-pane v-if="checkShow('binary_comm')" label="二进制包级兼容性" name="binary">
       </el-tab-pane>
       <el-tab-pane
@@ -211,7 +211,7 @@ export default {
   data() {
     return {
       activeName: 'openSourceCompliance',
-      secondActiveName: 'file',
+      secondActiveName: 'binary',
       packageNameSearch: '', // 项目包名称
       chooseCompatibilityValue: [], // 项目包兼容性
       chooseDeptCompatibilityValue: [], // 依赖包兼容性
@@ -230,7 +230,7 @@ export default {
   watch: {
     activeName() {
       this.returnBoard();
-      this.secondActiveName = 'file';
+      this.secondActiveName = 'binary';
       this.getCommunityTreeData();
     },
     secondActiveName() {
@@ -279,11 +279,7 @@ export default {
       this.chooseBranchObject = null;
     },
     // 选择分支
-    changeSelectBranch(condition) {
-      // todo
-      // this.req.dataBoradTableList = condition || {};
-      // this.updateReq('dataBoradTableList');
-    },
+    changeSelectBranch(condition) {},
     updateChooseUrlVal(item) {
       this.choosePlatformValue = item.platform;
       this.chooseGitUrlValue = item.repoName;

@@ -74,20 +74,24 @@
         }}
       </div>
       <div class="export-list-content">
-        <!-- todo
-        v-permissionRemoved="'batch_analysis'" -->
-        <el-button :disabled="!batchUpdateStatus" @click="openBox">批量分析</el-button>
-        <!-- todo
-        hasPermission('down_origin_report') -->
         <el-button
-          v-if="chooseScand.fileName && chooseScand.fileName !== 'scan_result_empty'"
+          v-if="canHandle('batch_analysis')"
+          :disabled="!batchUpdateStatus"
+          @click="openBox"
+          >批量分析</el-button
+        >
+        <el-button
+          v-if="
+            chooseScand.fileName &&
+            chooseScand.fileName !== 'scan_result_empty' &&
+            canHandle('down_origin_report')
+          "
           :loading="downLoading"
           @click="downloadFile"
           >下载原始报告</el-button
         >
         <el-dropdown type="primary" class="export-dropdown-btn" @command="expandCommand">
-          <!-- v-permissionRemoved="'pr_export'" -->
-          <el-button type="primary" :loading="exportLoading">
+          <el-button v-if="canHandle('pr_export')" type="primary" :loading="exportLoading">
             导出
             <el-icon style="margin-left: 5px"><ArrowDown /></el-icon>
           </el-button>
@@ -477,6 +481,7 @@ import { GITEE_BASE_URL } from '@/assets/js/config.json';
 import { drawerTableColumns } from '@/views/sca/softInformation/columns.js';
 import passImg from '@/assets/scan/通过.png';
 import failedImg from '@/assets/scan/不通过.png';
+import { exportFile } from '@/utils/until.js';
 
 const data = {
   checkedList: [], // 选择的表头内容
@@ -941,7 +946,7 @@ export default {
         return;
       }
       this.downLoading = true;
-      const url = 'gateway/analysis-service/open/download/file';
+      const url = '/gateway/openlibing-sca/open/download/file';
       util.export(
         url,
         'get',
@@ -949,6 +954,12 @@ export default {
         this.chooseScand.fileName,
         this.downloadFileFunc,
       );
+      // softWareCompent
+      //   .downloadFile({ params: { fileName: this.chooseScand.fileName } })
+      //   .then(res => {
+      //     exportFile(res, this.chooseScand.fileName);
+      //     this.downLoading = false;
+      //   });
     },
     downloadFileFunc() {
       this.downLoading = false;

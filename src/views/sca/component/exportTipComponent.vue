@@ -41,6 +41,7 @@ export default {
       this.dialogVisible = false;
     },
     jumpToQueryRec() {
+      this.handleClose();
       this.$router.push({ name: 'queryExportRecord' });
     },
   },
