@@ -127,8 +127,6 @@ export default {
           // 判断当前用户是否有当前社区权限
           this.hasReleaseAuth = res.result.includes('version_manager')
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
     hasAuth(item) {

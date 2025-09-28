@@ -165,11 +165,7 @@ export default {
           const { result } = res
           this.tableData = result || []
           this.tableOldData = result ? JSON.parse(JSON.stringify(result)) : []
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
     saveTableData() {
@@ -190,11 +186,7 @@ export default {
       ).then(res => {
         if(res.code === 200) {
           this.$message.success(res.message)
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     }
   }

@@ -206,7 +206,6 @@ export default {
         } else {
           this.multiArchitectureData = []
           this.pagination.total = 0
-          this.$message.error(res.message)
         }
       }).catch(() => {
         this.multiArchitectureData = []
@@ -271,11 +270,7 @@ export default {
           this.checkedItem = {}
           this.showDialog = false
           this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
     openMultiArchDetail(row) {

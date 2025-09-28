@@ -71,11 +71,7 @@ export default {
           const { totalNumber, featureList } = res.result;
           this.pagination.total = totalNumber;
           this.tableData = featureList;
-        } else {
-          this.$message.error(res.message);
         }
-      }).catch(error => {
-        this.$message.error(error.message);
       })
     },
     sizeChange(val) {

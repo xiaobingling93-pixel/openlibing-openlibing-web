@@ -151,8 +151,6 @@ export default {
         if(res.code === 200) {
           const { reviewsModel } = res.result
           this.formInfor = { ...reviewsModel }
-        } else {
-          this.$message.error(res.message)
         }
       })
     },
@@ -184,12 +182,9 @@ export default {
             if(res.code === 200) {
               this.$message.success(msg)
               this.$emit('cancel', 'refresh')
-            } else {
-              this.$message.error(res.message)
             }
             this.btnDisabled = false
-          }).catch(error => {
-            this.$message.error(error.message)
+          }).catch(() => {
             this.btnDisabled = false
           })
         }

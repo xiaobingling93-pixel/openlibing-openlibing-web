@@ -177,12 +177,9 @@ export default {
             this.bugfixColumns = commonCol.concat(columns);
             this.bugfixDataList = tableData;
           }
-        } else {
-          this.$message.error(message);
         }
         this.loading[queryType] = false;
-      }).catch((error) => {
-        this.$message.error(error.message);
+      }).catch(() => {
         this.loading[queryType] = false;
       })
     },
@@ -213,8 +210,7 @@ export default {
           exportFile(res, `发布情况概览报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`);
         }
         this.exportLoading = false;
-      }).catch(error => {
-          this.$message.error(error.response.data.message);
+      }).catch(() => {
           this.exportLoading = false;
       })
     },

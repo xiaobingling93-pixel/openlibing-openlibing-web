@@ -267,8 +267,6 @@ export default {
               ? { ...result[0], prop: 'sig' } 
               : {}
           }
-        } else {
-          this.$message.error(res.message)
         }
       })
     },
@@ -276,8 +274,6 @@ export default {
       getReviewFileds().then(res => {
         if(res.code === 200) {
           this.fieldList = res.result
-        } else {
-          this.$message.error(res.message)
         }
       })
     },
@@ -296,11 +292,7 @@ export default {
           this.$message.success(this.$t(msg))
           this.getSigList()
           this.cancel()
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
     confirmDelete() {
@@ -315,11 +307,7 @@ export default {
           this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
           this.getSigList()
           this.cancel()
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
   }

@@ -93,13 +93,8 @@ export default {
             if (res.code === 200) {
               this.$message.success(this.$t("platformRelease.releasedDecisionSuccessfully"));
               this.$emit("refresh")
-            } else {
-              this.$message.error(res.message);
             }
           })
-          .catch((error) => {
-            this.$message.error(error.message);
-          });
         })
         .catch(() => {});
     },

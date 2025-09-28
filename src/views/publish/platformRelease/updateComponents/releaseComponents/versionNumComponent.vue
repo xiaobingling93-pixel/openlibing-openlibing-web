@@ -290,7 +290,6 @@ export default {
             this.versionNumData = releaseVersions
           } else {
             this.versionNumData = []
-            this.$message.error(res.message)
           }
         })
         .catch(() => {
@@ -328,13 +327,11 @@ export default {
           disabledLoading: true
         }
       ).then(res => {
-        const { code, result, message } = res
+        const { code, result } = res
         if(code === 200) {
           const { totalNumber, list } = result
           this.milestoneTotalNum = totalNumber
           this.milestoneOptions = this.milestoneOptions.concat(list)
-        } else {
-          this.$message.error(message)
         }
         this.selectLoading = false
       })
@@ -429,13 +426,8 @@ export default {
             this.deleteInfo = {}
             this.formInfo = {}
             this.getversionNumList()
-          } else {
-            this.$message.error(res.message)
           }
           this.showDialog = false
-        })
-        .catch(error => {
-          this.$message.error(error.message)
         })
     }
   }

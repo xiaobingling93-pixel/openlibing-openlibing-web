@@ -168,11 +168,7 @@ export default {
           } else {
             this.showAddButton = true
           } 
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
     formatScanType(result) {
@@ -211,13 +207,8 @@ export default {
         ).then(res => {
           if(res.code === 200) {
             this.getScanDetails()
-          } else {
-            this.$message.error(res.message)
           }
         })
-          .catch((error) => {
-            this.$message.error(error.message)
-          })
       })
       .catch(() => {
         this.$message.info(this.$t('ruleConfigure.Canceled'))
@@ -234,13 +225,8 @@ export default {
         if(res.code === 200) {
           this.showDeleteDialog = false
           this.getScanDetails()
-        } else {
-          this.$message.error(res.message)
         }
       })
-        .catch((error) => {
-          this.$message.error(error.message)
-        })
     },
     formatTableInfor(data) {
       const list = data.map(item => {

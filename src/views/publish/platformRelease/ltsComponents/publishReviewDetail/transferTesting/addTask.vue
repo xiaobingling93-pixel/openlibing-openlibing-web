@@ -164,11 +164,9 @@ export default {
     },
     getRoundNameList() {
       getRoundName().then(res => {
-        const { code, result, message } = res
+        const { code, result } = res
         if(code === 200) {
           this.roundNameList = result
-        } else {
-          this.$message.error(message)
         }
       })
     },
@@ -180,15 +178,13 @@ export default {
           }
         }
       ).then(res => {
-        const { code, result, message } = res
+        const { code, result } = res
         if(code === 200) {
           if(result && result.length) {
             result.forEach(data => data.itemName = data.fieldName)
             this.fieldList = result
             this.getCheckedFields(result)
           }
-        } else {
-          this.$message.error(message)
         }
       })
     },
@@ -252,13 +248,11 @@ export default {
           disabledLoading: true
         }
       ).then(res => {
-        const { code, result, message } = res
+        const { code, result } = res
         if(code === 200) {
           const { totalNumber, list } = result
           this.milestoneTotalNum = totalNumber
           this.milestoneOptions = this.milestoneOptions.concat(list)
-        } else {
-          this.$message.error(message)
         }
         this.selectLoading = false
       })
@@ -328,12 +322,7 @@ export default {
               this.$emit('refresh', res.result || '')
               this.$message.success(msg)
               this.showDialog = false
-            } else {
-              this.$message.error(res.message)
             }
-          })
-          .catch(error => {
-            this.$message.error(error.response.data.message)
           })
         }
       })

@@ -242,7 +242,7 @@ export default {
           disabledLoading: true
         }
       ).then(res => {
-        const { code, result, message } = res
+        const { code, result } = res
         if(code === 200) {
           const { totalNumber, reviews } = result
           this.reviewTotalNum = totalNumber
@@ -251,8 +251,6 @@ export default {
             this.reviewIdList = [this.reviewList[0].id]
             this.getDataList()
           }
-        } else {
-          this.$message.error(message)
         }
         this.selectLoading = false
       })
@@ -268,7 +266,7 @@ export default {
           data
         }
       ).then(res => {
-        const { code, result, message } = res
+        const { code, result } = res
         if(code === 200) {
           const { list } = result
           this.dataList = this.formatTableData(list)
@@ -281,7 +279,6 @@ export default {
           }
         } else {
           this.dataList = []
-          this.$message.error(message)
         }
       })
     },
@@ -398,8 +395,6 @@ export default {
           this.$message.success(message)
           this.$emit('refresh')
           this.showDialog = false
-        } else {
-          this.$message.error(message)
         }
       })
     },

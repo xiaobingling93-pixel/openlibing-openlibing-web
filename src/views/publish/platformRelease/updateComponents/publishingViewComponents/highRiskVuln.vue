@@ -106,18 +106,16 @@ export default {
           data
         }
       ).then(res => {
-        const { code, result, message } = res;
+        const { code, result } = res;
         if(code == 200) {
           const { list, totalNumber } = result;
           this.dataList = list;
           this.pagination.total = totalNumber;
         } else {
-          this.$message.error(message);
           this.dataList = [];
           this.pagination.total = 0;
         }
-      }).catch((error) => {
-        this.$message.error(error.message);
+      }).catch(() => {
         this.dataList = [];
         this.pagination.total = 0;
       })
@@ -157,8 +155,7 @@ export default {
           exportFile(res, `高危漏洞修复概览报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`);
         }
         this.exportLoading = false;
-      }).catch(error => {
-          this.$message.error(error.response.data.message);
+      }).catch(() => {
           this.exportLoading = false;
       })
     },

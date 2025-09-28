@@ -199,16 +199,14 @@ export default {
             main: {},
             secondary: {}
           };
-          this.$message.error(res.message);
         }
-      }).catch(error => {
+      }).catch(() => {
         this.rateInfo = {
           all: {},
           severity: {},
           main: {},
           secondary: {}
         };
-        this.$message.error(error.message);
       })
     },
     searchTableData() {
@@ -239,11 +237,7 @@ export default {
           });
           this.pagination.total = totalNumber;
           this.tableData = list;
-        } else {
-          this.$message.error(res.message);
         }
-      }).catch(error => {
-        this.$message.error(error.message);
       })
     },
     sizeChange(val) {
@@ -292,8 +286,7 @@ export default {
           exportFile(res, "转测信息_版本问题解决率报表.xlsx");
         }
         this.exportLoading = false;
-      }).catch(error => {
-          this.$message.error(error.response.data.message);
+      }).catch(() => {
           this.exportLoading = false;
       })
     },

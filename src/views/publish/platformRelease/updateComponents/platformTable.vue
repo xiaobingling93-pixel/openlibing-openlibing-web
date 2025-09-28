@@ -58,7 +58,7 @@
                   <template #content>
                     <div>{{ $t(i.tip) }}</div>
                   </template>
-                    <i class="el-icon-question" style="font-size:16px"></i>
+                    <el-icon :size="16"><QuestionFilled /></el-icon>
                   </el-tooltip>
                 </span>
                 <span v-else>{{ $t(i.label) }}</span>
@@ -233,7 +233,7 @@
       </template>
     </el-table>
     <div v-if="addRow" class="addRow" @click="handleAddRow">
-      <i class="el-icon-plus"> {{ $t('CVETable.add') }}</i>
+      <el-icon><Plus /></el-icon> {{ $t('CVETable.add') }}
     </div>
     <div class="paginationContainer" v-if="showPagination">
       <el-pagination
@@ -258,6 +258,7 @@ import Empty from '@/components/Empty.vue'
 import defaultImg from '@/assets/images/release/defaultImg.png';
 import filePlain from '@/assets/images/release/filePlain.png';
 import file from '@/assets/images/release/file.png';
+import { QuestionFilled, Plus } from '@element-plus/icons-vue';
 
 export default {
   props: {

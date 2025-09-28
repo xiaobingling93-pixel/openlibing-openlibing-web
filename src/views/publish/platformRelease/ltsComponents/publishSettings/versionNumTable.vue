@@ -202,7 +202,6 @@ export default {
             this.versionNumData = versions
           } else {
             this.versionNumData = []
-            this.$message.error(res.message)
           }
         })
         .catch(() => {
@@ -247,12 +246,7 @@ export default {
               this.formInfo = {}
               this.showDialog = false
               this.search()
-            } else {
-              this.$message.error(res.message)
             }
-          })
-          .catch(error => {
-            this.$message.error(error.response.data.message)
           })
         }
       })
@@ -276,11 +270,7 @@ export default {
           this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
           this.deleteInfo = {}
           this.showDialog = false
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.response.data.message)
       })
     }
   }

@@ -127,12 +127,7 @@ export default {
           this.$message.success(this.$t('platformRelease.SubmittedSuccessfully'))
           this.showDialog = false
           this.$emit('refresh', this.roundDetail.id)
-        } else {
-          this.$message.error(res.message)
         }
-      })
-      .catch(error => {
-        this.$message.error(error.response.data.message)
       })
     },
     toggleShow(prop) {

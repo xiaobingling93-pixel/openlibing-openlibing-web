@@ -197,7 +197,6 @@ export default {
         } else {
           this.releaseData = []
           this.pagination.total = 0
-          this.$message.error(res.message)
         }
       }).catch(() => {
         this.releaseData = []
@@ -263,11 +262,7 @@ export default {
           this.checkedItem = {}
           this.showDialog = false
           this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-        } else {
-          this.$message.error(res.message)
         }
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
     openReviewDetail(item) {

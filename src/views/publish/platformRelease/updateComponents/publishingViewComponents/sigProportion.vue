@@ -127,7 +127,6 @@ export default {
         } else {
           this.columns = commonCol;
           this.dataList = [];
-          this.$message.error(message);
         }
       })
     },
@@ -154,8 +153,7 @@ export default {
           exportFile(res, `缺陷修复各SIG占比概览报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`);
         }
         this.exportLoading = false;
-      }).catch(error => {
-          this.$message.error(error.response.data.message);
+      }).catch(() => {
           this.exportLoading = false;
       })
     },

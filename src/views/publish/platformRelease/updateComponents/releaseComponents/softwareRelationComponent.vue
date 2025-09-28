@@ -230,7 +230,6 @@ export default {
           this.softwareData = list
         } else {
           this.softwareData = []
-          this.$message.error(res.message)
         }
       }).catch(() => {
         this.softwareData = []
@@ -269,12 +268,8 @@ export default {
           this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
           this.deleteInfo = {}
           this.search()
-        } else {
-          this.$message.error(res.message)
         }
         this.showDialog = false
-      }).catch(error => {
-        this.$message.error(error.message)
       })
     },
     saveInfo () {
@@ -299,12 +294,8 @@ export default {
               this.$message.success(msg)
               this.formInfo = {}
               this.search()
-            } else {
-              this.$message.error(res.message)
             }
             this.showDialog = false
-          }).catch(error => {
-            this.$message.error(error.message)
           })
         }
       })
