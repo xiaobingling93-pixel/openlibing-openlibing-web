@@ -4,7 +4,7 @@
     <el-select
       v-model="selectedCommunity"
       class="select"
-      size="medium"
+      
       placeholder="请选择社区"
       @change="changeSelectCommunity"
     >
@@ -19,7 +19,7 @@
     <el-select
       v-model="selectedRepo"
       class="select"
-      size="medium"
+      
       :clearable="config.repoNotClear ? false : true"
       filterable
       placeholder="请选择代码仓"

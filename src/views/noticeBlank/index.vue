@@ -12,7 +12,7 @@
         您即将离开openLiBing,去往:<span class="link" :title="url">{{ url }}</span>
       </div>
       <div class="jump-button">
-        <el-button type="primary" plain @click="continueJump" size="medium">继续</el-button>
+        <el-button type="primary" plain @click="continueJump" >继续</el-button>
       </div>
     </div>
   </div>
