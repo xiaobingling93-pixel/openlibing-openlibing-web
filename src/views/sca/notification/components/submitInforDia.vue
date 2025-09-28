@@ -39,6 +39,9 @@
 import softWareCompent from '@/api/scaApi/softWareCompent';
 import systemConfigAPI from '@/api/scaApi/systemConfigAPI';
 import util from '@/utils/UtilCompent';
+import { useAppStore } from '@/stores/app';
+
+const app = useAppStore();
 
 export default {
   name: 'SubmitComponent',
@@ -88,7 +91,7 @@ export default {
             });
           }
           params.ids = ids;
-          systemConfigAPI.updateBatchExamine(params).then(res => {
+          systemConfigAPI.updateBatchExamine({ data: params }).then(res => {
             this.getSystemConfigCallBack();
             this.handleClose(true);
           });
@@ -100,8 +103,8 @@ export default {
 
     // 更新数据统计结果
     getSystemConfigCallBack() {
-      systemConfigAPI.queryNotificateStatics({ type: 'confirm' }).then(res => {
-        // this.$store.dispatch('user/setExamineStatistics', res.data);
+      systemConfigAPI.queryNotificateStatics({ data: { type: 'confirm' } }).then(res => {
+        app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
       });
 
       // 批量更新确认结果通过路径需要重新刷新一下统计信息
@@ -121,7 +124,7 @@ export default {
           const params = {
             scanId: scandIds.join('|'),
           };
-          softWareCompent.refreshConfirmNum(params).then(res => {});
+          softWareCompent.refreshConfirmNum({ params }).then(res => {});
         }
       }
     },

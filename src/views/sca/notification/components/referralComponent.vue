@@ -43,6 +43,9 @@
 import util from '@/utils/UtilCompent';
 import softWareCompent from '@/api/scaApi/softWareCompent';
 import systemConfigAPI from '@/api/scaApi/systemConfigAPI';
+import { useAppStore } from '@/stores/app';
+
+const app = useAppStore();
 
 export default {
   name: 'Referralcomponent',
@@ -79,8 +82,9 @@ export default {
         const params = {
           community: this.chooseObj[0].community,
           repository: this.chooseObj[0].repository,
+          repoId: this.chooseObj[0]?.repoId,
         };
-        softWareCompent.queryCommiterList(params).then(res => {
+        softWareCompent.queryCommiterList({ params }).then(res => {
           const datas = (res && res.data) || [];
           this.committers = datas.filter(item => item.userId !== this.chooseObj[0].applyUserId);
           this.loading = false;
@@ -104,7 +108,7 @@ export default {
           }
           params.ids = ids;
           this.loading = true;
-          softWareCompent.confirmReferralOperate(params).then(res => {
+          softWareCompent.confirmReferralOperate({ data: params }).then(res => {
             this.loading = false;
             this.handleClose(true);
             this.getSystemConfigCallBack();
@@ -120,8 +124,8 @@ export default {
     },
     // 更新数据统计结果
     getSystemConfigCallBack() {
-      systemConfigAPI.queryNotificateStatics({ type: 'confirm' }).then(res => {
-        // this.$store.dispatch('user/setExamineStatistics', res.data);
+      systemConfigAPI.queryNotificateStatics({ data: { type: 'confirm' } }).then(res => {
+        app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
       });
     },
   },

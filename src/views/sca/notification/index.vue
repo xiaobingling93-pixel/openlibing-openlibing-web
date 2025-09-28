@@ -22,8 +22,10 @@
   </div>
 </template>
 <script>
-import util from '@/utils/UtilCompent';
 import notificateInfors from './components/notificateInfors';
+import { useAppStore } from '@/stores/app';
+
+const app = useAppStore();
 
 export default {
   name: 'NotificateCom',
@@ -41,14 +43,16 @@ export default {
     };
   },
   computed: {
-    // ...mapGetters(['examineStatistics']),
     statisticsNum(key) {
       return key => {
         let val = 0;
-        if (!util.isEmptyValue(this.examineStatistics)) {
-          val =
-            key === 'confirm' ? this.examineStatistics.applyNum : this.examineStatistics.reviewNum;
+
+        if (key === 'confirm') {
+          val = app.scaNoticeData.applyNum;
+        } else if (key === 'review') {
+          val = app.scaNoticeData.reviewNum;
         }
+
         return Number(val);
       };
     },

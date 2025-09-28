@@ -46,8 +46,8 @@
     </div>
     <sca-pagination
       :hidden="total < 10"
-      :page.sync="pagesConfig.pageNo"
-      :limit.sync="pagesConfig.pageSize"
+      v-model:page="pagesConfig.pageNo"
+      v-model:limit="pagesConfig.pageSize"
       :total="total"
       @pagination="fetchData"
     />
@@ -118,7 +118,7 @@ export default {
         shieldRole: row.shieldRole,
       };
       systemConfiguration
-        .effective(params)
+        .effective({ data: params })
         .then(res => {
           this.$message({
             type: 'success',

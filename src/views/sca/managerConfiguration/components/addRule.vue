@@ -109,7 +109,7 @@ export default {
         platform: this.childChooseDatas?.platform || '',
       };
       systemConfiguration
-        .shieldAdd(params)
+        .shieldAdd({ data: params })
         .then(res => {
           this.$message({
             type: 'success',
@@ -136,7 +136,7 @@ export default {
         component: shieldRole,
       };
       systemConfiguration
-        .getHitNumber(params)
+        .getHitNumber({ params })
         .then(res => {
           if (res && res.code === 200) {
             this.hitNumber = res.data;

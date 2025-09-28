@@ -12,7 +12,7 @@
         </div>
         <div class="counts">
           <div class="btns">
-            <el-button type="primary" :loading="exportLoading" @click="exportData">导出</el-button>
+            <el-button v-if="false" type="primary" :loading="exportLoading" @click="exportData">导出</el-button>
           </div>
         </div>
       </div>
@@ -126,12 +126,15 @@ export default {
   computed: {},
   watch: {
     chooseCommunityValue: function (val) {
+      this.pagesConfig.pageNo = 1;
       this.initQueryData();
     },
     chooseVersionValue: function (val) {
+      this.pagesConfig.pageNo = 1;
       this.initQueryData();
     },
     packageNameSearch: _.debounce(function (val) {
+      this.pagesConfig.pageNo = 1;
       this.initQueryData();
     }, 500),
   },
@@ -165,7 +168,7 @@ export default {
       this.reLoading = true;
 
       softWareCompent
-        .getBinaryLicenseComplianceInfoAxios(params)
+        .getBinaryLicenseComplianceInfoAxios({ data: params })
         .then(res => {
           if (res.code === 200) {
             this.reLoading = false;
@@ -190,8 +193,10 @@ export default {
       this.exportLoading = true;
       softWareCompent
         .exportBinaryLicenseComplianceData({
-          community: this.chooseCommunityValue,
-          valueLabel: this.chooseVersionValue,
+          params: {
+            community: this.chooseCommunityValue,
+            valueLabel: this.chooseVersionValue,
+          },
         })
         .then(res => {
           if (res.code === 200) {

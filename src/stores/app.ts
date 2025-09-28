@@ -257,11 +257,19 @@ export const useAppStore = defineStore('app', () => {
         showBroadcast.value = val;
     }
 
+    const scaNoticeData = ref({applyNum: 0, reviewNum: 0});
+
+    function setScaNoticeData(val: any) {
+        scaNoticeData.value = val;
+    }
+
     watch(() => projectInfo, info => {
         if (info.value.projectName) initAppToken();
     }, { deep: true });
 
     return {
+        scaNoticeData,
+        setScaNoticeData,
         openLibingCsrfToken,
         setOpenLibingCsrfToken,
         user,

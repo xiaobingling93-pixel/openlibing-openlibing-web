@@ -27,7 +27,7 @@
             <span class="item-label">未识别数：</span>
             <span>{{ countData.unrecognizedNum }}</span>
           </div>
-          <div class="btns">
+          <div v-if="false" class="btns">
             <el-button type="primary" :loading="exportLoading" @click="exportNoticeExcel"
               >导出notice文件</el-button
             >
@@ -77,8 +77,8 @@
       </div>
       <sca-pagination
         :hidden="pagesConfig.total < 10"
-        :page.sync="pagesConfig.pageNo"
-        :limit.sync="pagesConfig.pageSize"
+        v-model:page="pagesConfig.pageNo"
+        v-model:limit="pagesConfig.pageSize"
         :page-sizes="pagesConfig.pageSizes"
         :total="pagesConfig.total"
         @pagination="fetchData"
@@ -228,7 +228,7 @@ export default {
       this.reLoading = true;
 
       softWareCompent
-        .getBinaryRepo(params)
+        .getBinaryRepo({ data: params })
         .then(res => {
           if (res.code === 200) {
             this.reLoading = false;
@@ -252,8 +252,10 @@ export default {
     getBinaryCount() {
       softWareCompent
         .getBinaryCount({
-          community: this.chooseCommunityValue,
-          valueLabel: this.chooseVersionValue,
+          params: {
+            community: this.chooseCommunityValue,
+            valueLabel: this.chooseVersionValue,
+          },
         })
         .then(res => {
           if (res.code === 200) {
@@ -281,8 +283,10 @@ export default {
       this.exportLoading = true;
       softWareCompent
         .exportBinaryNoticeData({
-          community: this.chooseCommunityValue,
-          version: this.chooseVersionValue,
+          params: {
+            community: this.chooseCommunityValue,
+            version: this.chooseVersionValue,
+          },
         })
         .then(res => {
           if (res.code === 200) {

@@ -15,12 +15,14 @@ import uemRecord from '@/directive/uemRecord';
 import selectScroll from '@/directive/selectScroll';
 import { disableCopy } from '@/directive/disableCopy';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import ScaPagination from '@/views/sca/component/Pagination/index.vue'
 
 
 const app = createApp(App);
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component)
 }
+app.component('sca-pagination', ScaPagination);
 app.directive('uemRecord', {
   mounted(el, binding) {
     el.onclick = () => {
@@ -47,5 +49,6 @@ app.use(i18n); // 使用 i18n
 app.use(stores);
 app.use(router);
 app.use(ElementPlus, { locale: zhCn, });
+
 
 app.mount('#app');

@@ -182,13 +182,12 @@ export default {
   methods: {
     init() {
       this.queryPRCommitData();
-      this.getShieldList();
     },
     queryPRCommitData() {
       const params = { repositoryType: 'all' };
       this.tableLoading = true;
 
-      softWareCompent.getCommunityTreeData(params).then(res => {
+      softWareCompent.getCommunityTreeData({ params }).then(res => {
         this.tableLoading = false;
         const data = (res && res.data) || [];
         data.forEach((item, index) => {
@@ -196,6 +195,7 @@ export default {
         });
         this.communityOpts = data;
         this.chooseDatas = this.communityOpts[0] || {};
+        this.getShieldList();
         this.pageChange();
       });
     },
@@ -250,7 +250,7 @@ export default {
         platform: (this.childChooseDatas && this.childChooseDatas.platform) || '',
       };
       this.tableLoading = true;
-      systemConfiguration.shieldList(params).then(res => {
+      systemConfiguration.shieldList({ params }).then(res => {
         this.tableLoading = false;
         const data = (res && res.data) || [];
         this.total = (res && res.total) || 0;
@@ -316,7 +316,7 @@ export default {
         platform: (this.childChooseDatas && this.childChooseDatas.platform) || '',
       };
       systemConfiguration
-        .shieldDelete(params)
+        .shieldDelete({ data: params })
         .then(res => {
           if (res && res.code === 200) {
             this.chooseTableList = [];
@@ -353,7 +353,7 @@ export default {
         platform: (this.childChooseDatas && this.childChooseDatas.platform) || '',
       };
       systemConfiguration
-        .effective(params)
+        .effective({ data: params })
         .then(res => {
           this.$message({
             type: 'success',

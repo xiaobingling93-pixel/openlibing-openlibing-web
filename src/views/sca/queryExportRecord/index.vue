@@ -77,8 +77,8 @@
           </el-table>
         </div>
         <sca-pagination
-          :page.sync="pagesConfig.pageNo"
-          :limit.sync="pagesConfig.pageSize"
+          v-model:page="pagesConfig.pageNo"
+          v-model:limit="pagesConfig.pageSize"
           :total="pagesConfig.total"
           @pagination="fetchData"
         />
@@ -158,7 +158,7 @@ export default {
         pageSize: this.pagesConfig.pageSize,
       };
       this.reloading = false;
-      softWareCompent.queryExportList(params).then(res => {
+      softWareCompent.queryExportList({params}).then(res => {
         this.reloading = false;
         this.tableData = (res.data && res.data.list) || [];
         this.pagesConfig.total = (res && res.data && res.data.total) || 0;

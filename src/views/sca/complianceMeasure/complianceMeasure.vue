@@ -159,10 +159,12 @@ export default {
       if (!val.selectedRepo) {
         softWareCompent
           .getMeasureCommunity({
-            community: val.selectedCommunity,
-            beginDate: val.dateRangeValue[0],
-            endDate: val.dateRangeValue[1],
-            platform: val.platform,
+            data: {
+              community: val.selectedCommunity,
+              beginDate: val.dateRangeValue[0],
+              endDate: val.dateRangeValue[1],
+              platform: val.platform,
+            },
           })
           .then(res => {
             let xData = [];
@@ -182,11 +184,13 @@ export default {
       } else {
         softWareCompent
           .getMeasureRepo({
-            community: val.selectedCommunity,
-            beginDate: val.dateRangeValue[0],
-            endDate: val.dateRangeValue[1],
-            repo: val.selectedRepo,
-            platform: val.platform,
+            data: {
+              community: val.selectedCommunity,
+              beginDate: val.dateRangeValue[0],
+              endDate: val.dateRangeValue[1],
+              repo: val.selectedRepo,
+              platform: val.platform,
+            },
           })
           .then(res => {
             let xData = [];

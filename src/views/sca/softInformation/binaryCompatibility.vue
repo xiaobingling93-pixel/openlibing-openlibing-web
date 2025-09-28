@@ -239,12 +239,13 @@ export default {
     },
     fetchData() {
       const params = {
-        repoId: this.detailData.repoId,
+        // repoId: this.detailData.repoId,
+        id: this.detailData.id,
         compatibility: this.chooseDeptCompatibilityValue,
       };
 
       this.reLoading = true;
-      softWareCompent.getBinaryDeptInfo(params).then(res => {
+      softWareCompent.getBinaryDeptInfo({ data: params }).then(res => {
         if (res.code === 200) {
           this.reLoading = false;
           this.tableConfig.list = (res.data && res.data.list) || [];
@@ -262,7 +263,11 @@ export default {
     getBinaryDeptCount() {
       softWareCompent
         .getBinaryDeptCount({
-          repoId: this.detailData.repoId,
+          params: {
+            // repoId: this.detailData.repoId ,
+            repoId: this.detailData.id ,
+            // id: this.detailData.id,
+          },
         })
         .then(res => {
           if (res.code === 200) {
@@ -288,7 +293,7 @@ export default {
       };
       this.drawerTableLoading = true;
 
-      softWareCompent.getBinaryDeptLicenseAxios(params).then(res => {
+      softWareCompent.getBinaryDeptLicenseAxios({ params }).then(res => {
         if (res.code === 200) {
           let detailData = (res.data && res.data.list && res.data.list.details) || [];
           this.drawerTableLoading = false;

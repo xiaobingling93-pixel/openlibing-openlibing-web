@@ -135,7 +135,7 @@
     </div>
     <div v-show="!loadingData && pagesConfig.total > 5" class="infor-page">
       <el-pagination
-        :current-page.sync="pagesConfig.pageNo"
+        v-model:current-page="pagesConfig.pageNo"
         :page-sizes="[5, 10, 50, 100, 1000]"
         :page-size="pagesConfig.pageSize"
         layout="total,sizes, prev, pager, next"
@@ -159,7 +159,7 @@
       :title="selectRowData[0].scanFile"
       v-model="openCheckDetail"
       class="detail-show-content"
-      size="60%"
+      size="80%"
     >
       <div class="detail-tabs-content">
         <monacoComponent
@@ -199,6 +199,9 @@ import pendingReviewImg from '@/assets/sca/system/pendingReview.png';
 import rejectImg from '@/assets/sca/system/reject.png';
 import passImg from '@/assets/sca/system/pass.png';
 import rescindedImg from '@/assets/sca/system/rescinded.png';
+import { useAppStore } from '@/stores/app';
+
+const app = useAppStore();
 
 export default {
   components: {
@@ -253,7 +256,7 @@ export default {
   computed: {
     minHeight() {
       const height = window.innerHeight;
-      return height > 800 ? 700 : 600;
+      return height - 180;
     },
   },
   created() {},
@@ -273,7 +276,7 @@ export default {
       }
       this.notificateLists = [];
       this.loadingData = true;
-      systemConfigAPI.queryNotificateInfor(params).then(res => {
+      systemConfigAPI.queryNotificateInfor({ data: params }).then(res => {
         this.loadingData = false;
         const data = (res && res.data) || {};
         this.notificateLists = data.list || [];
@@ -340,7 +343,7 @@ export default {
       } else {
         params.ids = [row.id];
       }
-      systemConfigAPI.cancelExmaineList(params).then(res => {
+      systemConfigAPI.cancelExmaineList({ data: params }).then(res => {
         this.$message({
           message: '撤销成功',
           type: 'success',
@@ -365,14 +368,14 @@ export default {
       this.selectRowData = [row];
       this.openCheckDetail = true;
       const params = {
-        fileHash: row.fileHash,
+        fileHash: row.fileHash || '',
       };
       this.diffValueObj.row = row.scanIssue || {};
       this.serachLoading = true;
 
       // 开源软件的代码片段获取
       softWareCompent
-        .showFileHash(params)
+        .showFileHash({ params })
         .then(res => {
           if (res.code === 200) {
             this.diffValueObj.value = (res && res.data) || '';
@@ -386,18 +389,18 @@ export default {
     getLoaclCode(row) {
       // 本地代码仓的片段获取
       const params = {
-        scanId: row.scanIssue.scanId,
-        file: row.scanFile,
+        scanId: row?.scanIssue?.scanId,
+        file: row?.scanFile,
       };
-      softWareCompent.queryReposContent(params).then(_res => {
+      softWareCompent.queryReposContent({ params }).then(_res => {
         this.diffValueObj.oldValue = (_res && _res.data) || '';
         this.serachLoading = false;
       });
     },
     // 更新数据统计结果
     getSystemConfigCallBack() {
-      systemConfigAPI.queryNotificateStatics({ type: 'confirm' }).then(res => {
-        // this.$store.dispatch('user/setExamineStatistics', res.data);
+      systemConfigAPI.queryNotificateStatics({ data: { type: 'confirm' } }).then(res => {
+        app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
       });
     },
     getImg(status, activeType) {

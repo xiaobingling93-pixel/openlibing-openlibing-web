@@ -12,7 +12,9 @@ const Develop = () => import('../views/Apps/Develop.vue');
 const NoPermission = () => import('../views/Apps/NoPermission.vue');
 const VersionCheck = () => import('../views/VersionCheck/VersionCheck.vue');
 const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
+const CommunityList = () => import('@/views/CommunityList/CommunityList.vue');
 const Sca = () => import('@/views/sca/layout/index.vue');
+const personalScandTaskInfor = () => import('@/views/sca/personalScandTaskInfor/index.vue');
 const componentAnalysis = () => import('@/views/sca/componentAnalysis/index.vue');
 const PRComponentAnalysis = () => import('@/views/sca/PRComponentAnalysis/index.vue');
 const queryExportRecord = () => import('@/views/sca/queryExportRecord');
@@ -184,14 +186,24 @@ const router = createRouter({
                                         noKeepAlive: true
                                     },
                                 },
+                                {	
+                                    path: 'communityList',	
+                                    name: 'communityList',	
+                                    component: CommunityList,	
+                                    meta: {	
+                                        title: '开源合规(待下线)',	
+                                        noKeepAlive: true	
+                                    },	
+                                },
                                 {
                                     path: 'sca',
                                     name: 'sca',
                                     component: Sca,
                                     redirect: '/apps/sca/componentAnalysis',
                                     meta: {
-                                        title: '开源合规',
-                                        noKeepAlive: true
+                                        title: '开源合规(新)',
+                                        noKeepAlive: true,
+                                        auth: 'sca',
                                     },
                                     children: [
                                         {
@@ -213,7 +225,7 @@ const router = createRouter({
                                             path: 'managerConfiguration',
                                             name: 'managerConfiguration',
                                             component: managerConfiguration,
-                                            // meta: { title: '社区管理', auth: 'commu_manager' },
+                                            meta: {  auth: 'shield_config' },
                                         },
                                         {
                                             path: 'complianceMeasure',
@@ -225,8 +237,18 @@ const router = createRouter({
                                             path: 'notification', // 审核信息
                                             name: 'notification',
                                             component: notification,
+                                            meta: { auth: 'audit' },
                                         }
                                     ]
+                                },
+                                {
+                                    path: 'personalScandTaskInfor/:type?/:scanId?',
+                                    name: 'personalScandTaskInfor',
+                                    component: personalScandTaskInfor,
+                                    meta: {
+                                        title: '合规详情',
+                                        noKeepAlive: true	
+                                    },
                                 },
                                 {
                                     path: 'repos',

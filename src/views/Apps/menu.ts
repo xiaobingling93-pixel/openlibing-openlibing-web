@@ -144,8 +144,13 @@ export const menuList = [
     imgUrl: operate,
     children: [
       {
-        label: '合法合规',
+        label: '合法合规(新)',
         name: 'sca',
+        imgUrl: crossTesting,
+      },
+      {
+        label: '合法合规(待下线)',
+        name: 'communityList',
         imgUrl: crossTesting,
       },
     ],

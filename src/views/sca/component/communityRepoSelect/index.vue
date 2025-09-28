@@ -44,7 +44,6 @@
 
 <script>
 import softWareCompent from '@/api/scaApi/softWareCompent';
-import util from '@/utils/UtilCompent';
 import { parseTime, filterRepositories } from '@/utils/index.js';
 import { useAppStore } from '@/stores/app';
 const app = useAppStore();
@@ -119,12 +118,11 @@ export default {
   computed: {
     currentCommunit() {
       return app.projectInfo.projectName;
-      // return app.projectInfo.projectId;
     },
   },
   methods: {
     getCommunityTreeData() {
-      softWareCompent.getCommunityTreeData(this.config.communityParams).then(res => {
+      softWareCompent.getCommunityTreeData({ params: this.config.communityParams }).then(res => {
         this.communityOptions = res.data || [];
         this.init();
       });

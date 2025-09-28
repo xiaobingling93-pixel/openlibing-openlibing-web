@@ -16,6 +16,7 @@
       </el-col>
       <el-col :span="9" class="left-btn-group">
         <template v-for="(btn, index) in tabsList" :key="index">
+          <!-- todo -->
           <!-- v-if="canHandle(btn.auth)" -->
           <el-button
             type="text"
@@ -54,6 +55,10 @@ import code from '@/assets/sca/code.png';
 import codeChecked from '@/assets/sca/codeChecked.png';
 import review from '@/assets/sca/review.png';
 import reviewChecked from '@/assets/sca/reviewChecked.png';
+import systemConfigAPI from '@/api/scaApi/systemConfigAPI';
+import { useAppStore } from '@/stores/app';
+
+const app = useAppStore();
 
 const tabsList = [
   {
@@ -114,7 +119,9 @@ export default {
       },
     },
   },
-  created() {},
+  created() {
+    this.getSystemConfigCallBack();
+  },
   methods: {
     checkExportList() {
       this.exportListVisible = true;
@@ -154,9 +161,16 @@ export default {
         this.$router.push({ name: tName });
       }
     },
+    // 更新数据统计结果
+    getSystemConfigCallBack() {
+      systemConfigAPI.queryNotificateStatics({ data: { type: 'confirm' } }).then(res => {
+        app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
+      });
+    },
   },
 };
 </script>
+
 <style lang="less">
 .layout-nav-container {
   .el-badge__content {
@@ -171,6 +185,7 @@ export default {
   }
 }
 </style>
+
 <style lang="less" scoped>
 .layout-nav-container {
   height: 100%;

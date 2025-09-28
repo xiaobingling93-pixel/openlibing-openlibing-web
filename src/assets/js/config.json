@@ -18,5 +18,9 @@
   "HWAWEICLOUD": "https://console.huaweicloud.com",
   "MINDIE_ALL_MR_SMOKE": "https://clouddragon.huawei.com/pipeline/project/g368e82fed8674fb383c81a9e2fb489a1/services/01f43d20088b42bd80cdadc6d24cb3cd/pipeline/details/f79821a4935e45f387058b077fb77c7e",
   "BROADCAST_URL": "https://app.huawei.com/",
-  "HUAWEI_CLOUD": "https://auth.huaweicloud.com"
+  "HUAWEI_CLOUD": "https://auth.huaweicloud.com",
+  "MAJUN_URL": "https://majun.osinfra.cn",
+  "MAJUN_URL_MYOPEN": "https://majun-beta.test.osinfra.cn",
+  "COMPLIANCE_URL": "https://compliance.openeuler.org/license-list",
+  "SCA_BASE_URL": "sca.osinfra.cn"
 }
