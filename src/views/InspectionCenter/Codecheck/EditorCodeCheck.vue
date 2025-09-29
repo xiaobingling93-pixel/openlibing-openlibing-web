@@ -51,6 +51,7 @@ import RuleSetEditor from "@/views/InspectionCenter/Codecheck/editorChildren/Rul
 const route = useRoute()
 const router = useRouter()
 const app = useAppStore()
+const projectId = ref()
 
 const detailData = ref()
 const activeMenu = ref('basicInfo')
@@ -62,6 +63,10 @@ watch(
     () => app.projectInfo,
     async () => {
       if (app.projectInfo?.projectId) {
+        if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
+          goBack()
+        }
+        projectId.value = app.projectInfo?.projectId
         await initParam()
         await getDetail()
       }

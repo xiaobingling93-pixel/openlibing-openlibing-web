@@ -261,7 +261,6 @@ function handleDialog(options) {
       if (!isDisabled) {
         linkToRuleConfig(option, {
           templateId: raw.templateId,
-          projectName: raw.account
         })
       } else {
         ElMessage.info('无权修改此规则集')
@@ -273,13 +272,11 @@ function handleDialog(options) {
     case 'copy':
       linkToRuleConfig(option, {
         templateId: raw.templateId,
-        projectName: raw.account
       })
       break
     case 'query':
       linkToRuleConfig('config', {
         templateId: raw.templateId,
-        projectName: raw.account,
         isDefaultTemplate: isOptionAuth(raw) ? '0' : '1'
       })
       break

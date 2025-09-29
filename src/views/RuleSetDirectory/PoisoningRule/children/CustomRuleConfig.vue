@@ -2,7 +2,7 @@
   <div class="rule-config-container">
     <div class="rule-config-breadcrumb">
       <el-breadcrumb separator-class="el-icon-arrow-right">
-        <el-breadcrumb-item :to="{ name: 'poisoningRule',query: { activeName: 'RulesList', refresh: true } }">
+        <el-breadcrumb-item :to="{ name: 'poisoningRule',query: { activeName: 'RulesList' } }">
           <span>{{ $t('ruleConfigure.ruleSet') }}</span>
         </el-breadcrumb-item>
         <el-breadcrumb-item>{{$t('ruleConfigure.ruleSetConfig') }}</el-breadcrumb-item>
@@ -174,7 +174,7 @@
 
 <script setup>
 import {ref, reactive, computed, nextTick, watch} from 'vue'
-import { useRoute } from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import RuleMenu from './RuleMenu.vue'
 import { Splitpanes, Pane } from 'splitpanes'
@@ -190,8 +190,10 @@ import {searchProject} from "@/api/api";
 import {loadMore} from "@/majun/src/utils/loading";
 
 /* -------------------- setup -------------------- */
+const router = useRouter()
 const route = useRoute()
 const app = useAppStore()
+const projectId = ref()
 
 /* -------------------- static -------------------- */
 const ruleSetItem = reactive({
@@ -277,6 +279,10 @@ watch(
     () => app.projectInfo,
     async () => {
       if (app.projectInfo?.projectId) {
+        if (projectId.value && app.projectInfo?.projectId !== projectId.value) {
+          await goBackList()
+        }
+        projectId.value = app.projectInfo?.projectId
         await init()
         await nextTick(() => {
           const wrap = multipleTable.value?.$refs.bodyWrapper.querySelector('.el-scrollbar__wrap')
@@ -297,7 +303,8 @@ function handleBg (value) {
 }
 
 async function init (value = '') {
-  ruleInForm.projectName = route.query.projectName || app.projectInfo.projectName
+  ruleInForm.projectName = app.projectInfo.projectName
+  ruleInForm.projectId = app.projectInfo.projectId
   if (option.value === 'config' || option.value === 'copy') {
     isConfig.value = true
     ruleInForm.baseRuleSet = route.query.templateId
@@ -317,6 +324,10 @@ async function init (value = '') {
 
 function isSelection () {
   return route.query.isDefaultTemplate !== '1'
+}
+
+async function goBackList() {
+  router.push({name: 'poisoningRule',query: { activeName: 'RulesList' }})
 }
 
 async function getProjectList(value) {
@@ -343,7 +354,7 @@ async function getRuleSet () {
   try {
     const data = {
       projectName: ruleInForm.projectName,
-      projectId: app.projectInfo.projectId,
+      projectId: ruleInForm.projectId,
       id: ruleInForm.baseRuleSet,
       language: ruleInForm.language
     }
