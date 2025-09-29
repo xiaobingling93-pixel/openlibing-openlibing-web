@@ -7,6 +7,11 @@
     <div v-if="activeName === 'branch'">
       <div class="branch-header">
         <el-button
+            @click="showRepoRuleset"
+            type="primary">
+          查看仓库规则集
+        </el-button>
+        <el-button
           v-if="canHandle('repo_branch_manage:add')"
           @click="handleOperateBranch('create')"
           type="primary"
@@ -72,6 +77,12 @@
               <el-radio value="0" size="large">否</el-radio>
             </el-radio-group>
           </el-form-item>
+          <el-form-item label="接入防投毒">
+            <el-radio-group v-model="form.aniPoisoningCheck">
+              <el-radio value="1" size="large">是</el-radio>
+              <el-radio value="0" size="large">否</el-radio>
+            </el-radio-group>
+          </el-form-item>
           <div class="create-branch-btn">
             <el-button
               v-uem-record="{ operationModule: '录入分支' }"
@@ -129,6 +140,14 @@
             <el-col :span="12" v-if="isCreateType">
               <el-form-item label="接入codecheck">
                 <el-radio-group v-model="createBranchForm.isCodecheck">
+                  <el-radio value="1" size="large">是</el-radio>
+                  <el-radio value="0" size="large">否</el-radio>
+                </el-radio-group>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12" v-if="isCreateType">
+              <el-form-item label="接入codecheck">
+                <el-radio-group v-model="createBranchForm.aniPoisoningCheck">
                   <el-radio value="1" size="large">是</el-radio>
                   <el-radio value="0" size="large">否</el-radio>
                 </el-radio-group>
@@ -264,6 +283,19 @@
       </el-dialog>
     </div>
     <div v-else-if="activeName === 'tag'"><tagManagement :repo="repo"></tagManagement></div>
+    <el-dialog v-model="showRepoRule" title="仓库规则集配置" width="600px" @close="showRepoRule = false">
+      <div v-if="canHandle('repo_manage:update')">
+        前往<a @click="goToUpdate" class="to-update">代码仓管理</a>维护仓库配置规则集
+      </div>
+      <el-table max-height="400px" border :data="repoRuleset" style="margin-top: 10px">
+        <el-table-column label="语言" prop="language"/>
+        <el-table-column label="codeCheck规则集" prop="codeCheckRulesetName" show-overflow-tooltip />
+        <el-table-column label="防投毒规则集" prop="antiRulesetName" show-overflow-tooltip />
+      </el-table>
+      <div style="text-align: center;margin-top: 15px">
+        <el-button type="primary" @click="showRepoRule = false">确定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -280,7 +312,7 @@ import {
   addRepoNewBranchAxios,
   queryRepoBranchListAxios,
   queryRepo,
-  deletePlatfromRepoBranchAxios,
+  deletePlatfromRepoBranchAxios, getRepoRulesetAxios,
 } from '@/api/api';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
@@ -289,7 +321,7 @@ import useRouterActive from '@/hooks/routerActive.js';
 import tagManagement from './tagManagement.vue';
 
 const props = defineProps(['repo']);
-const emits = defineEmits(['freshData']);
+const emits = defineEmits(['freshData', 'toUpdate']);
 const router = useRouter();
 const app = useAppStore();
 const active = useRouterActive();
@@ -297,6 +329,7 @@ const active = useRouterActive();
 const form = reactive({
   branchName: '',
   isCodecheck: '0',
+  aniPoisoningCheck: '0',
 });
 
 let tableData = ref([]);
@@ -316,6 +349,53 @@ const getBranchedData = () => {
   });
 };
 
+const repoRuleset = ref([])
+const showRepoRule = ref(false)
+
+function showRepoRuleset() {
+  getRepoRulesetAxios({
+    params: {
+      repoId: props.repo.repoId
+    }
+  }).then(res => {
+    if (res.code === 200) {
+      res?.data?.codecheck?.forEach(item => {
+        repoRuleset.value.push({
+          language: item.language,
+          codeCheckRulesetId: item.ruleSetId,
+          codeCheckRulesetName: item.templateName,
+          antiRulesetId: '',
+          antiRulesetName: '',
+        })
+      })
+      res?.data?.anti?.forEach(item => {
+        const antiRuleset = repoRuleset.value.find(rule => rule.language === item.language)
+        if (antiRuleset) {
+          antiRuleset.selectedAntiRulesetId = item.ruleSetId
+          antiRuleset.selectedAntiRulesetName = item.templateName
+        } else {
+          repoRuleset.value.push({
+            language: item.language,
+            codeCheckRulesetId: '',
+            codeCheckRulesetName: '',
+            antiRulesetId: item.ruleSetId,
+            antiRulesetName: item.templateName,
+          })
+        }
+      })
+      showRepoRule.value = true
+    } else {
+      showRepoRule.value = false
+    }
+  }).catch(() => {
+    showRepoRule.value = true
+  })
+}
+
+function goToUpdate() {
+  emits('toUpdate', props.repo)
+}
+
 let title = ref('录入分支');
 let showDialog = ref(false);
 const operateType = ref('create');
@@ -328,6 +408,7 @@ const openDialog = (type, row) => {
   } else {
     form.branchName = '';
     form.isCodecheck = '0';
+    form.aniPoisoningCheck = '0';
   }
   showDialog.value = true;
 };
@@ -356,6 +437,7 @@ const editBranch = () => {
     params: {
       id: form.branchId,
       isCodecheck: form.isCodecheck,
+      aniPoisoningCheck: form.aniPoisoningCheck,
     },
   })
     .then(res => {
@@ -412,6 +494,7 @@ const addBranch = () => {
     data: {
       branchName: form.branchName,
       isCodecheck: form.isCodecheck,
+      aniPoisoningCheck: form.aniPoisoningCheck,
       repoId: props.repo.repoId,
     },
   })
@@ -445,6 +528,7 @@ const createBranchForm = ref({
   branchPoint: '',
   branchReviewer: '',
   isCodecheck: '0',
+  aniPoisoningCheck: '0',
   isProtect: '0',
   baseType: 'branch',
   branchNewDTOList: [],
@@ -597,6 +681,7 @@ const confirmCreateBranch = () => {
         branchRef: createBranchForm.value.branchPoint,
         reviewerId: createBranchForm.value.branchReviewer,
         isCodecheck: createBranchForm.value.isCodecheck,
+        aniPoisoningCheck: createBranchForm.value.aniPoisoningCheck,
         branchNewDTOList: branchNewDTOList.value,
         isProtect: createBranchForm.value.isProtect,
         operationType: '0', // 新建分支
@@ -626,6 +711,7 @@ const confirmDeleteBranch = () => {
             branchId: createBranchForm.value.branchId,
             reviewerId: createBranchForm.value.branchReviewer,
             isCodecheck: createBranchForm.value.isCodecheck,
+            aniPoisoningCheck: createBranchForm.value.aniPoisoningCheck,
             branchNewDTOList: branchNewDTOList.value,
             operationType: '1', // 删除分支
           },
@@ -717,6 +803,13 @@ onMounted(() => {
       color: #4971ff;
       border-bottom-color: #fff;
     }
+  }
+}
+.to-update {
+  color: #5e7ce0;
+  &:hover {
+    cursor: pointer;
+    text-decoration: underline;
   }
 }
 </style>

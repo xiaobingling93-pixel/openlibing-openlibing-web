@@ -410,6 +410,24 @@ export function compareArrays(arr1, arr2) {
   return true;
 }
 
+export function formatStatus (val, map) {
+  return map[val] || '--'
+}
+
 export function formatTime (time, type = 'YYYY-MM-DD HH:mm:ss') {
   return time ? dayjs(time).format(type) : '--'
+}
+
+export function downloadLink(url, filename){
+  if (!(url.includes('blob:'))) {
+    goToNotice(url, true);
+    return;
+  }
+  const alink = document.createElement('a');
+  alink.style.display = 'none'
+  alink.download = filename
+  alink.href = url;
+  document.body.appendChild(alink)
+  alink.click();
+  document.body.removeChild(alink)
 }

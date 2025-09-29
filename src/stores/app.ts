@@ -32,6 +32,7 @@ export const useAppStore = defineStore('app', () => {
     const showBroadcast = ref(
       sessionStorage.getItem('showBroadcast') || 'true'
     );
+    const preRoute = ref({})
 
     async function initTagList() {
         const res = await getUserMenuTags()
@@ -257,11 +258,23 @@ export const useAppStore = defineStore('app', () => {
         showBroadcast.value = val;
     }
 
+    function setPreRoute(val: any) {
+        preRoute.value = val
+    }
+    
+    const scaNoticeData = ref({applyNum: 0, reviewNum: 0});
+
+    function setScaNoticeData(val: any) {
+        scaNoticeData.value = val;
+    }
+
     watch(() => projectInfo, info => {
         if (info.value.projectName) initAppToken();
     }, { deep: true });
 
     return {
+        scaNoticeData,
+        setScaNoticeData,
         openLibingCsrfToken,
         setOpenLibingCsrfToken,
         user,
@@ -281,6 +294,7 @@ export const useAppStore = defineStore('app', () => {
         repoCount,
         branchCount,
         showBroadcast,
+        preRoute,
         setPermissionCount,
         setRepoCount,
         setBranchCount,
@@ -301,5 +315,6 @@ export const useAppStore = defineStore('app', () => {
         checkGitcodeLogin,
         setShowBroadcast,
         checkUniportal,
+        setPreRoute,
     };
 });

@@ -1,0 +1,409 @@
+<template>
+  <div class="rule-table">
+    <el-table
+      :row-class-name="handleRowClassName"
+      :data="tableData"
+      border
+      style="width: 100%"
+    >
+      <template #empty>
+        <Empty />
+      </template>
+      <el-table-column
+        :label="$t('ruleConfigure.SensitivesName')"
+        prop="sensitiveSetName"
+      >
+        <template #default="scope">
+          <span @click="handleOption('query', scope.row)" class="cl-title-link">
+            {{ scope.row.sensitiveSetName }}
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        v-for="(item, index) in staticHeader"
+        :key="index"
+        :label="$t(item.label)"
+        :prop="item.property"
+        :min-width="item.width"
+      >
+        <template #default="scope">
+          <span> {{ scope.row[scope.column.property] }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        :label="$t('ruleConfigure.createTime')"
+        prop="createTime"
+      >
+        <template #default="scope">
+          <span>
+            {{ formatTime(scope.row.createTime) }}
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        :label="$t('ruleConfigure.useStatus')"
+        prop="isUsed"
+        width="180px"
+      >
+        <template #default="scope">
+          <div class="center">
+            <span
+              class="icon-btn"
+              :class="scope.row.used ? 'use-bg' : 'not-use-bg'">
+              {{scope.row.used ? $t('ruleConfigure.use') : $t('ruleConfigure.free')}}
+            </span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column :label="$t('common.operated')" width="120">
+        <template #default="scope">
+          <div class="center" style="color:#1387FF;cursor: pointer;">
+            <el-button
+              v-if="canHandle('sensitive_rule_set_update')"
+              @click="handleOption('edit', scope.row)"
+              type="text"
+              size="small"
+              class="buttonIcon"
+            >
+              <i class="iconfont icon-bianji1-copy"></i>
+            </el-button>
+            <el-button
+              v-if="canHandle('sensitive_rule_set_del')"
+              size="small"
+              type="text"
+              class="buttonIcon"
+              @click="handleOption('delete', scope.row)"
+            >
+              <i class="iconfont icon-shanchu"></i>
+            </el-button>
+            <el-popover
+              :ref="scope.row.templateId"
+              popper-class="rule-popover"
+              placement="bottom"
+              trigger="click"
+            >
+              <div style="margin: 0">
+                <ul>
+                  <li @click="handleOption('copy', scope.row)">
+                    <i class="icbg iconfont icon-fuzhi"></i>
+                    <span>{{ $t('ruleConfigure.copy') }}</span>
+                  </li>
+                </ul>
+              </div>
+              <template #reference>
+                <i class="iconfont icon-gengduo-shuxiang" style="margin-left: 10px"></i>
+              </template>
+            </el-popover>
+          </div>
+        </template>
+      </el-table-column>
+    </el-table>
+    <div class="cl-pagenation" v-if="showPagination">
+      <el-pagination
+        @size-change="sizeChange"
+        @current-change="currentChange"
+        :current-page="pagination.pageNum"
+        :page-sizes="[10, 20, 50, 100]"
+        :page-size="pagination.pageSize"
+        :total="pagination.total"
+        background
+        layout="total ,sizes, prev, pager, next , jumper"
+        class="pagination "
+      >
+      </el-pagination>
+    </div>
+  </div>
+</template>
+
+<script>
+import Empty from '@/components/Empty.vue'
+import dayjs from 'dayjs';
+export default {
+  components: {
+    Empty
+  },
+  props: {
+    tableData: {
+      type: Array,
+      default: () => {
+        return []
+      }
+    },
+    showPagination: {
+      type: Boolean,
+      default: false
+    },
+    pagination: {
+      type: Object,
+      default: () => {
+        return {
+          pageNum: 1,
+          pageSize: 10,
+          total: 0
+        }
+      }
+    }
+  },
+  data () {
+    return {
+      staticHeader: [
+        {
+          label: 'ruleConfigure.ruleCount',
+          property: 'ruleCount',
+          width: '100px'
+        },
+        {
+          label: 'ruleConfigure.createUser',
+          property: 'createrName',
+          width: '100px'
+        }
+      ]
+    }
+  },
+
+  computed: {},
+
+  mounted () {
+  },
+
+  methods: {
+    handleStatusIcon (value) {
+      return value === '1' ? 'use-bg' : 'not-use-bg'
+    },
+    handleRowClassName ({ row, rowIndex }) {
+      if (rowIndex % 2 === 1) {
+        return 'table-cell-bg'
+      }
+    },
+    handleOption (option, raw) {
+      let result = this.isSystemOrDefault(raw)
+      let options = { option, raw }
+      if (option === 'delete') {
+        if (raw.isUsed !== '1' || result === '3') {
+          this.$emit('option', options)
+        }
+        return
+      }
+      if (option === 'config') {
+        if (result === '1' || result === '3') {
+          this.$emit('option', options)
+        }
+        return
+      }
+      this.$emit('option', options)
+    },
+
+    isSystemOrDefault (row) {
+      let { defaultTemplate, isDevcloudProjectDefault } = row
+      if (defaultTemplate === 0) {
+        if (isDevcloudProjectDefault === '1') {
+          return '0'
+        } else {
+          return this.isSystemDefault(row)
+        }
+      } else {
+        if (isDevcloudProjectDefault === '1') {
+          return '1'
+        } else {
+          return '3'
+        }
+      }
+    },
+    // 查找isDevcloudProjectDefault！=1情况下的默认规则集
+    isSystemDefault (row) {
+      let { isDefault } = row
+      try {
+        let tempList = JSON.parse(JSON.stringify(this.tableData))
+        let isExitDefault = tempList.findIndex(
+          item => item.isDevcloudProjectDefault === '1'
+        )
+        if (isExitDefault < 0) {
+          if (isDefault === '1') {
+            return '0'
+          } else {
+            return '2'
+          }
+        } else {
+          return '2'
+        }
+      } catch (error) {
+        throw new Error(error.message)
+      }
+    },
+    isOption (option, row) {
+      let result = this.isSystemOrDefault(row)
+      if (option === 'config') {
+        if (result === '0' || result === '2') {
+          return 'isdelete'
+        } else {
+          return ''
+        }
+      }
+      if (option === 'delete') {
+        if (result !== '3' || row.isUsed === '1') {
+          return 'isdelete'
+        } else {
+          return ''
+        }
+      }
+    },
+
+    sizeChange (size) {
+      this.$emit('sizeChange', size)
+    },
+    currentChange (page) {
+      this.$emit('currentChange', page)
+    },
+    formatTime(time) {
+      return time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '';
+    }
+  }
+}
+</script>
+<style lang="less" scoped>
+.rule-table {
+  box-sizing: border-box;
+  &:not(:first-child) {
+    margin-top: 28px;
+  }
+  &:not(:last-child) {
+    padding-bottom: 28px;
+    border-bottom: 2px dashed #CFD5E3;
+  }
+  .cl-title-link {
+    margin-right: 5px;
+    cursor: pointer;
+    &:hover {
+      color: #5e7ce0;
+    }
+  }
+
+  .cl-span {
+    display: inline-block;
+    width: 65px;
+    height: 35px;
+    text-align: center;
+    line-height: 35px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+
+    &:hover {
+      color: #5e7ce0;
+      box-shadow: 0px 0px 5px #ccc;
+      border: 1px solid #5e7ce0;
+      cursor: pointer;
+    }
+  }
+
+  .center {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .icon-image {
+    display: inline-block;
+    margin-right: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .icon-btn{
+    padding: 2px 7px;
+    font-size: 14px;
+    line-height: 23px;
+    border-radius: 12px;
+    color: #fff;
+    &.use-bg{
+      background-color: #6ECC82;
+    }
+    &.not-use-bg{
+      background-color: #BFC4D3;
+    }
+  }
+  .use-bg {
+    background-color: #5e7ce0;
+  }
+
+  .not-use-bg {
+    background-color: #9faad7;
+  }
+
+  .buttonIcon {
+    margin: 0 0 0 10px;
+    padding: 0;
+  }
+}
+</style>
+
+<style lang="less">
+
+.rule-popover {
+  min-width: 100px !important;
+  padding: 0;
+}
+
+.rule-popover ul li {
+  list-style: none;
+  height: 35px;
+  line-height: 35px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+
+.rule-popover ul li:hover {
+  background-color: #f2f5fc;
+  color: #526ecc;
+  cursor: pointer;
+}
+
+.icbg {
+  margin-right: 5px;
+  display: inline-block;
+  width: 14px;
+  height: 15px;
+  line-height: 15px;
+  font-size: 14px;
+}
+
+.rule-table .el-table .cell {
+  .countBtn{
+    background-color: #D95162;
+    border-radius: 8px;
+    color: #FFFFFF;
+    font-size: 12px;
+    padding: 1px 8px;
+    height: 16px;
+    line-height: 16px;
+    margin-left: 6px;
+  }
+  .sysBtn{
+    height: 20px;
+    line-height: 18px;
+    border-radius: 2px;
+    font-size: 12px;
+    padding: 0 4px;
+    margin-left: 5px;
+    &.system{
+      background-color: rgba(149,168,255,0.2);
+      border: 1px solid #95A8FF;
+      color: #95A8FF;
+    }
+    &.default{
+      background-color: rgba(191,196,211,0.2);
+      border: 1px solid #BFC4D3;
+      color: #BFC4D3;
+    }
+  }
+}
+.isdelete {
+  cursor: not-allowed;
+  color: #ccc;
+}
+.rule-popover ul li.isdelete:hover {
+  background-color: #fff;
+  cursor: not-allowed;
+  color: #ccc;
+}
+</style>

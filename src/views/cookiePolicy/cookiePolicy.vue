@@ -16,13 +16,13 @@
             </p>
           </div>
           <div class="cookie-notice-right">
-            <el-button class="cookie-btn" size="medium" plain @click="setAllCookie(true)"
+            <el-button class="cookie-btn"  plain @click="setAllCookie(true)"
               >全部接受</el-button
             >
-            <el-button class="cookie-btn" size="medium" plain @click="setAllCookie(false)"
+            <el-button class="cookie-btn"  plain @click="setAllCookie(false)"
               >全部拒绝</el-button
             >
-            <el-button class="cookie-btn" size="medium" plain @click="manageCookies"
+            <el-button class="cookie-btn"  plain @click="manageCookies"
               >管理Cookie</el-button
             >
           </div>
@@ -67,10 +67,10 @@
         </div>
       </div>
       <template #footer>
-        <el-button class="cookie-btn" size="medium" plain @click="setCustomCookie()"
+        <el-button class="cookie-btn"  plain @click="setCustomCookie()"
           >保存并接受</el-button
         >
-        <el-button class="cookie-btn" size="medium" plain @click="setAllCookie(true)"
+        <el-button class="cookie-btn"  plain @click="setAllCookie(true)"
           >全部接受</el-button
         >
       </template>

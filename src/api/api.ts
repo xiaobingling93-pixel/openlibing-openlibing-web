@@ -362,4 +362,7 @@ export const checkSigVersionSha: RequestFunc = (a, s) => apiClient.post(urls.CHE
 export const initializeSig: RequestFunc = (a, s) => apiClient.post(urls.INITIALIZE_SIG, a, s);
 export const getGitCodePrBuildCheck: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_PR_BUILD_CHECK, a, s);
 export const getPrBuildCheck: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_BUILD_CHECK, a, s);
+export const getProjectCodeCheckRuleset: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_CODE_CHECK_RULESET, a, s);
+export const getProjectAntiRuleset: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_ANTI_RULESET, a, s);
+export const getRepoRulesetAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_RULESET, a, s);
 

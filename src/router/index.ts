@@ -1,8 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { imageProps } from 'element-plus';
+
+import ruleSetRouter from '../router/ruleSetRouter.js'
 import platformRouter from './platformRouter.ts';
 import codecheckRouter from './codecheckRouter.ts';
+import codeCheckRoutesNew from './codeCheck.ts';
+import sensDictRoutes from './sensitiveDict.ts';
 
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
@@ -15,6 +19,14 @@ const NoPermission = () => import('../views/Apps/NoPermission.vue');
 const VersionCheck = () => import('../views/VersionCheck/VersionCheck.vue');
 const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
 const CommunityList = () => import('@/views/CommunityList/CommunityList.vue');
+const Sca = () => import('@/views/sca/layout/index.vue');
+const personalScandTaskInfor = () => import('@/views/sca/personalScandTaskInfor/index.vue');
+const componentAnalysis = () => import('@/views/sca/componentAnalysis/index.vue');
+const PRComponentAnalysis = () => import('@/views/sca/PRComponentAnalysis/index.vue');
+const queryExportRecord = () => import('@/views/sca/queryExportRecord');
+const managerConfiguration = () => import('@/views/sca/managerConfiguration/index.vue');
+const complianceMeasure = () => import('@/views/sca/complianceMeasure/complianceMeasure.vue');
+const notification = () => import('@/views/sca/notification/index.vue');
 const ManageCenter = () => import('../views/manageCenter/index.vue');
 const ProductLine = () => import('../views/ProductLine/index.vue');
 const Product = () => import('../views/Product/index.vue');
@@ -26,8 +38,6 @@ const MenuManagement = () => import('../views/authorityManagement/menu.vue');
 const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const AccountSecurity = () => import('../views/UserInfo/AccountSecurity.vue');
-const Rule = () => import('../views/Rule/Rule.vue');
-const PoisoningRule = () => import('../views/Rule/PoisoningRule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
@@ -143,26 +153,6 @@ const router = createRouter({
                                     },
                                 },
                                 {
-                                    path: 'rule',
-                                    name: 'rule',
-                                    component: Rule,
-                                    meta: {
-                                        title: '规则集',
-                                        noKeepAlive: true,
-                                        auth: 'majun_rule',
-                                    },
-                                },
-                                {
-                                    path: 'poisoningRule',
-                                    name: 'poisoningRule',
-                                    component: PoisoningRule,
-                                    meta: {
-                                        title: '防投毒规则集',
-                                        noKeepAlive: true,
-                                        auth: 'majun_poisoning_rule',
-                                    },
-                                },
-                                {
                                     path: 'versionCheck',
                                     name: 'versionCheck',
                                     component: EntryCheck,
@@ -180,13 +170,68 @@ const router = createRouter({
                                         noKeepAlive: true
                                     },
                                 },
+                                {	
+                                    path: 'communityList',	
+                                    name: 'communityList',	
+                                    component: CommunityList,	
+                                    meta: {	
+                                        title: '开源合规(待下线)',	
+                                        noKeepAlive: true	
+                                    },	
+                                },
                                 {
-                                    path: 'communityList',
-                                    name: 'communityList',
-                                    component: CommunityList,
+                                    path: 'sca',
+                                    name: 'sca',
+                                    component: Sca,
+                                    redirect: '/apps/sca/componentAnalysis',
                                     meta: {
-                                        title: '开源合规',
-                                        noKeepAlive: true
+                                        title: '开源合规(新)',
+                                        noKeepAlive: true,
+                                        auth: 'sca',
+                                    },
+                                    children: [
+                                        {
+                                            path: 'componentAnalysis',
+                                            name: 'componentAnalysis',
+                                            component: componentAnalysis,
+                                        },
+                                        {
+                                            path: 'queryExportRecord',
+                                            name: 'queryExportRecord',
+                                            component: queryExportRecord,
+                                        },
+                                        {
+                                            path: 'PRComponentAnalysis',
+                                            name: 'PRComponentAnalysis',
+                                            component: PRComponentAnalysis,
+                                        },
+                                        {
+                                            path: 'managerConfiguration',
+                                            name: 'managerConfiguration',
+                                            component: managerConfiguration,
+                                            meta: {  auth: 'shield_config' },
+                                        },
+                                        {
+                                            path: 'complianceMeasure',
+                                            name: 'complianceMeasure',
+                                            component: complianceMeasure,
+                                            // meta: { title: '合规度量', auth: 'compliance_measure' },
+                                        },
+                                        {
+                                            path: 'notification', // 审核信息
+                                            name: 'notification',
+                                            component: notification,
+                                            meta: { auth: 'audit' },
+                                        }
+                                    ]
+                                },
+                                {
+                                    path: 'personalScandTaskInfor/:type?/:scanId?',
+                                    name: 'personalScandTaskInfor',
+                                    component: personalScandTaskInfor,
+                                    meta: {
+                                        title: '合规详情',
+                                        noKeepAlive: true	
                                     },
                                 },
                                 {
@@ -424,8 +469,11 @@ const router = createRouter({
                                         auth: 'loophole_view:query',
                                     }
                                 },
+                                ...ruleSetRouter,
                                 ...platformRouter,
-                                ...codecheckRouter
+                                ...codecheckRouter,
+                                ...codeCheckRoutesNew,
+                                ...sensDictRoutes
                             ]
                         },
                         {
@@ -640,6 +688,7 @@ router.beforeEach(async (to, from, next) => {
     const permissions = user.permissions || [];
     const projectInfo: any = app.projectInfo;
     const projectName = projectInfo.projectName || ''
+    app.setPreRoute(from)
 
     if (whiteList.includes(to.name)) {
         next();

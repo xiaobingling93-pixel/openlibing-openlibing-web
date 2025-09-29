@@ -92,6 +92,10 @@ async function init() {
               el.style = 'display: block !important';
             }
           }
+
+          if (route.name !== 'login') {
+            await app.initTagList()
+          }
         } catch (e) {
           console.log(e);
           await app.initTagList()
