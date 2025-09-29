@@ -87,7 +87,7 @@ import PlatformTable from '../../TransTableComponents/PlatformTable.vue'
 import { rulePermissionDialogColumns } from './ruleConfig.ts'
 import { languageList } from '@/majun/src/utils/common'
 import { useAppStore } from "@/stores/app";
-import { getCodeCheckRuleSetList, getCommunityManager, setOperateRulesetList} from "@/api/ruleSet/api";
+import { getCodeCheckRuleSetList, getCommunityManager, setOperateRulesetList} from "@/api/ruleSetAndInspection/api";
 
 /* ------------------------ Emit / Props ------------------------ */
 const emit = defineEmits(['refresh'])

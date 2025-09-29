@@ -3,6 +3,7 @@ import { useAppStore } from '@/stores/app';
 import { imageProps } from 'element-plus';
 
 import ruleSetRouter from '../router/ruleSetRouter.js'
+import inspectionCenterRouter from './inspectionCenterRouter.js'
 import platformRouter from './platformRouter.ts';
 import codecheckRouter from './codecheckRouter.ts';
 import sensDictRoutes from './sensitiveDict.ts';
@@ -142,16 +143,6 @@ const router = createRouter({
                                     },
                                 },
                                 {
-                                    path: 'inspection',
-                                    name: 'inspection',
-                                    component: Inspection,
-                                    meta: {
-                                        title: '检测中心',
-                                        noKeepAlive: true,
-                                        auth: 'majun_inspection',
-                                    },
-                                },
-                                {
                                     path: 'versionCheck',
                                     name: 'versionCheck',
                                     component: EntryCheck,
@@ -169,14 +160,14 @@ const router = createRouter({
                                         noKeepAlive: true
                                     },
                                 },
-                                {	
-                                    path: 'communityList',	
-                                    name: 'communityList',	
-                                    component: CommunityList,	
-                                    meta: {	
-                                        title: '开源合规(待下线)',	
-                                        noKeepAlive: true	
-                                    },	
+                                {
+                                    path: 'communityList',
+                                    name: 'communityList',
+                                    component: CommunityList,
+                                    meta: {
+                                        title: '开源合规(待下线)',
+                                        noKeepAlive: true
+                                    },
                                 },
                                 {
                                     path: 'sca',
@@ -230,7 +221,7 @@ const router = createRouter({
                                     component: personalScandTaskInfor,
                                     meta: {
                                         title: '合规详情',
-                                        noKeepAlive: true	
+                                        noKeepAlive: true
                                     },
                                 },
                                 {
@@ -469,6 +460,7 @@ const router = createRouter({
                                     }
                                 },
                                 ...ruleSetRouter,
+                                ...inspectionCenterRouter,
                                 ...platformRouter,
                                 ...codecheckRouter,
                                 ...sensDictRoutes

@@ -1,12 +1,11 @@
 const menuItem = [
   {
-    path: 'basic-info',
+    menu: 'basicInfo',
     name: '基本信息'
   },
   {
-    path: 'ruleSet',
+    menu: 'ruleSet',
     name: '防投毒规则集'
   }
 ]
-
 export { menuItem }

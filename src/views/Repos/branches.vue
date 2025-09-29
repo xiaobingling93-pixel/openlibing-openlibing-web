@@ -314,11 +314,12 @@ import {
   queryRepo,
   deletePlatfromRepoBranchAxios, getRepoRulesetAxios,
 } from '@/api/api';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import Empty from '@/components/Empty.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 import tagManagement from './tagManagement.vue';
+import {formatLanguage} from "@/majun/src/utils/common";
 
 const props = defineProps(['repo']);
 const emits = defineEmits(['freshData', 'toUpdate']);
@@ -361,7 +362,7 @@ function showRepoRuleset() {
     if (res.code === 200) {
       res?.data?.codecheck?.forEach(item => {
         repoRuleset.value.push({
-          language: item.language,
+          language: formatLanguage(item.language),
           codeCheckRulesetId: item.ruleSetId,
           codeCheckRulesetName: item.templateName,
           antiRulesetId: '',
@@ -369,13 +370,13 @@ function showRepoRuleset() {
         })
       })
       res?.data?.anti?.forEach(item => {
-        const antiRuleset = repoRuleset.value.find(rule => rule.language === item.language)
+        const antiRuleset = repoRuleset.value.find(rule => formatLanguage(rule.language) === formatLanguage(item.language))
         if (antiRuleset) {
-          antiRuleset.selectedAntiRulesetId = item.ruleSetId
-          antiRuleset.selectedAntiRulesetName = item.templateName
+          antiRuleset.antiRulesetId = item.ruleSetId
+          antiRuleset.antiRulesetName = item.templateName
         } else {
           repoRuleset.value.push({
-            language: item.language,
+            language: formatLanguage(item.language),
             codeCheckRulesetId: '',
             codeCheckRulesetName: '',
             antiRulesetId: item.ruleSetId,

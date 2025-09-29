@@ -16,6 +16,10 @@ export const addAntiPoisonRuleset: RequestFunc = (a, s) => apiClient.post(urls.A
 export const deleteAntiPoisonRuleset: RequestFunc = (a, s) => apiClient.post(urls.DELETE_ANTI_POISON_RULESET, a, s);
 export const queryAntiPoisonRuleset: RequestFunc = (a, s) => apiClient.post(urls.QUERY_ANTI_POISON_RULESET, a, s);
 export const queryAntiPoisonRulesetDetail: RequestFunc = (a, s) => apiClient.post(urls.QUERY_ANTI_POISON_RULESET_DETAIL, a, s);
+export const queryAntiTask: RequestFunc = (a, s) => apiClient.post(urls.QUERY_ANTI_TASK, a, s);
+export const poisonScan: RequestFunc = (a, s) => apiClient.post(urls.POISON_SCAN, a, s);
+export const queryAntiRuleById: RequestFunc = (a, s) => apiClient.post(urls.QUERY_ANTI_RULE_BY_ID, a, s);
+export const updateAntiTask: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_ANTI_TASK, a, s);
 
 export const queryCodeCheckRuleset: RequestFunc = (a, s) => apiClient.post(urls.QUERY_CODE_CHECK_RULESET, a, s);
 export const deleteCodeCheckRuleset: RequestFunc = (a, s) => apiClient.post(urls.DELETE_CODE_CHECK_RULESET, a, s);
@@ -43,3 +47,14 @@ export const getOperateRulesetList: RequestFunc = (a, s) => apiClient.get(urls.G
 export const setOperateRulesetList: RequestFunc = (a, s) => apiClient.post(urls.GET_OPERATE_RULESET_LIST, a, s);
 export const getCommunityManager: RequestFunc = (a, s) => apiClient.get(urls.GET_COMMUNITY_MANAGER, a, s);
 export const getThreshold: RequestFunc = (a, s) => apiClient.get(urls.GET_THRESHOLD, a, s);
+export const queryTaskRuleset: RequestFunc = (a, s) => apiClient.get(urls.QUERY_TASK_RULESET, a, s);
+export const getCodeCheckTask: RequestFunc = (a, s) => apiClient.post(urls.GET_CODE_CHECK_TASK, a, s);
+export const getRepoBranchList: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_BRANCH_LIST, a, s);
+export const getCompileProgress: RequestFunc = (a, s) => apiClient.get(urls.GET_COMPILE_PROGRESS, a, s);
+export const getExecutionStatus: RequestFunc = (a, s) => apiClient.get(urls.GET_EXECUTION_STATUS, a, s);
+export const performTask: RequestFunc = (a, s) => apiClient.get(urls.PERFORM_TASK, a, s);
+export const terminationTask: RequestFunc = (a, s) => apiClient.get(urls.TERMINATION_TASK, a, s);
+export const deleteInspectionTask: RequestFunc = (a, s) => apiClient.post(urls.DELETE_INSPECTION_TASK, a, s);
+export const getIgnoreFiles: RequestFunc = (a, s) => apiClient.get(urls.GET_IGNORE_FILES, a, s);
+export const updateIgnoreFiles: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_IGNORE_FILES, a, s);
+export const downloadCodeCheckLog: RequestFunc = (a, s) => apiClient.get(urls.DOWNLOAD_CODE_CHECK_LOG, a, s);

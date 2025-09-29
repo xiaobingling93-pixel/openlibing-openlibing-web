@@ -3,31 +3,35 @@
     <div class="cl-basic-item">
       <div class="cl-label"><span>组织</span></div>
       <div class="cl-input">
-        <el-input v-model="taskParams.taskName" disabled></el-input>
+        <el-input v-model="detailData.taskName" disabled></el-input>
       </div>
     </div>
     <div class="cl-basic-item">
       <div class="cl-label"><span>仓库</span></div>
       <div class="cl-input">
-        <el-input v-model="taskParams.repo" disabled />
+        <el-input v-model="detailData.repoName" disabled />
       </div>
     </div>
     <div class="cl-basic-item">
       <div class="cl-label"><span>分支</span></div>
       <div class="cl-input">
-        <el-input v-model="taskParams.branch" disabled />
+        <el-input v-model="detailData.branch" disabled />
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import {computed} from 'vue'
-import { useRoute } from 'vue-router'
+import {toRefs} from 'vue'
 
-const route = useRoute()
+const props = defineProps({
+  detailData: {
+    type: Object,
+  }
+})
 
-const taskParams = computed(() => ({ ...route.params, ...route.query }))
+const { detailData } = toRefs(props)
+
 
 
 </script>

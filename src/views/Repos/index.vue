@@ -410,7 +410,9 @@
               <div>
                 <div>
                   <span>仓库规则集配置</span>
-                  <span v-if="operateTypeRow.codecheckParentTaskId" class="dis-rule">当前仓库存在使用中的规则集，请前往检测中心进行规则集变更</span>
+                  <span v-if="operateTypeRow.codecheckParentTaskId" class="dis-rule">
+                    当前仓库codeCheck存在使用中的规则集，请前往<a @click="goInspection">检测中心</a>进行规则集变更
+                  </span>
                 </div>
                 <el-table class="repo-ruleset" max-height="350px" border :data="operateTypeRow.languageTableData">
                   <el-table-column label="语言" prop="language"/>
@@ -432,7 +434,6 @@
                   <el-table-column label="防投毒规则集">
                     <template #default="{ row }">
                       <el-select v-model="row.selectedAntiRulesetId" clearable
-                                 :disabled="operateTypeRow.codecheckParentTaskId"
                                  @change="(val) => selectRule(row, val, 'anti')"
                                  @clear="(val) => selectRule(row, val, 'anti')">
                         <el-option
@@ -1148,6 +1149,15 @@ function getRepoRulesetSub() {
   })
   return { codecheckRuleSet, antiRuleSet }
 }
+
+function goInspection() {
+  router.push({
+    name: 'inspection',
+    query: {
+      repo: operateTypeRow.value.repoId
+    }
+  })
+}
 </script>
 
 <style lang="less" scoped>
@@ -1162,6 +1172,13 @@ function getRepoRulesetSub() {
 .dis-rule {
   margin-left: 10px;
   color: #f56c6c;
+  a  {
+    color: #5e7ce0;
+    &:hover {
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  }
 }
 .back-icon {
   margin: 0 0 20px 0;

@@ -21,30 +21,35 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRoute } from 'vue-router'
-// import { getIgnoreFiles, updateIgnoreFiles } from '@/api/Inspection'
+import {nextTick, ref, toRefs} from 'vue'
 import defaultTxtImg from '@/assets/images/management/file.png'
 import defaultFileImg from '@/assets/images/management/resetFolder.svg'
+import {getIgnoreFiles, updateIgnoreFiles} from "@/api/ruleSetAndInspection/api";
 
-const route = useRoute()
+const props = defineProps({
+  detailData: {
+    type: Object,
+  }
+})
 
 const defaultChecked = ref([])
 const defaultHalf = ref([])
 const lazyTree = ref()
-
-const taskParams = ref({ ...route.params, ...route.query })
+const { detailData } = toRefs(props)
 
 async function loadNode (node, resolve) {
-  const { result } = await getIgnoreFiles({
-    taskId: taskParams.value.codecheckTaskId,
-    currentPath: node.data ? node.data.file_path : ''
+  const currentPath = node?.data?.file_path || ''
+  const { data } = await getIgnoreFiles({
+    params: {
+      taskId: detailData.value.codecheckTaskId,
+      currentPath: currentPath
+    }
   })
-  result.info.forEach(item => {
+  data.info.forEach(item => {
     if (item.checkbox_status === 'half') defaultHalf.value.push(item.file_path)
     if (item.checkbox_status === 'all') defaultChecked.value.push(item.file_path)
   })
-  resolve(result.info.map(item => ({ ...item })))
+  resolve(data.info.map(item => ({ ...item })))
   defaultHalf.value.forEach(key => {
     nextTick(() => setHalfCheckedNodes(key))
   })
@@ -57,12 +62,20 @@ function setHalfCheckedNodes (key) {
 
 function handleCheckChange (data) {
   const checked = lazyTree.value?.getNode(data.file_path)?.checked
-  updateIgnoreFiles({
-    ignore_path_settings: [{
-      ...data,
-      checkbox_status: checked ? 'all' : 'unchecked'
-    }]
-  }, taskParams.value.codecheckTaskId)
+  updateIgnoreFiles(
+      {
+        data: {
+          ignore_path_settings: [{
+            ...data,
+            checkbox_status: checked ? 'all' : 'unchecked'
+          }]
+        },
+      },
+      {
+        restfulParams: {
+          taskId: detailData.value.codecheckTaskId,
+        },
+      })
 }
 </script>
 

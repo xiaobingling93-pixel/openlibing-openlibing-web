@@ -116,7 +116,7 @@ import RuleDetailCode from '../../PoisoningRule/children/RuleDetailCode.vue'
 import {loadMore} from "@/majun/src/utils/loading";
 import { filterNodes } from './ruleConfig'
 import {useAppStore} from "@/stores/app";
-import {exportRulesByTable, getCodeCheckRule, getCodeCheckRuleGroup} from "@/api/ruleSet/api";
+import {exportRulesByTable, getCodeCheckRule, getCodeCheckRuleGroup} from "@/api/ruleSetAndInspection/api";
 import {formatTime, download} from "@/majun/src/utils/common";
 
 /* ---------- 响应式数据 ---------- */

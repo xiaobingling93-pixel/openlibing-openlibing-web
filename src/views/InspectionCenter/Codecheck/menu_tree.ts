@@ -1,22 +1,19 @@
 const menuItem = [
   {
-    path: 'inspection/editor/basic-info',
-    name: 'inspection.basiceInfor'
+    menu: 'basicInfo',
+    name: 'inspection.basiceInfor',
+    component: 'BasicInformation'
   },
   {
-    path: 'inspection/editor/ruleSet',
+    menu: 'ruleSet',
     name: 'inspection.ruleSetEditor',
-    canHandle: 'codecheckTaskId'
+    canHandle: 'codecheckTaskId',
+    component: 'RuleSetEditor'
   },
   {
-    path: 'inspection/editor/ignoreFile',
-    name: 'ruleConfigure.IgnoringFiles'
-    // canHandle: 'compileTaskId'
-  },
-  {
-    path: 'inspection/editor/advancedOptions',
-    name: 'ruleConfigure.AdvancedOptions',
-    canHandle: 'compileTaskId'
+    menu: 'ignoreFile',
+    name: 'ruleConfigure.IgnoringFiles',
+    component: 'IgnoreFile'
   }
 ]
 
