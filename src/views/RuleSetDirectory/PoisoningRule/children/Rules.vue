@@ -128,7 +128,7 @@ import {
   queryAntiPoisonRulesConfig,
   queryAntiPoisonRules,
   exportAntiPoisonRules,
-} from "@/api/ruleSet/api";
+} from "@/api/ruleSetAndInspection/api";
 import {useAppStore} from "@/stores/app";
 import {loadMore} from "@/majun/src/utils/loading";
 

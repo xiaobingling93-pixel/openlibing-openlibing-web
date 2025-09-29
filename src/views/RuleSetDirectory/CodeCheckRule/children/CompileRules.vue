@@ -106,7 +106,7 @@ import { loadMore } from '@/majun/src/utils/loading'
 import { filterNodes } from './ruleConfig'
 import { download, formatTime } from '@/majun/src/utils/common'
 import {useAppStore} from "@/stores/app";
-import {exportRulesByTable, getCodeCheckRuleList, getCodeCheckRuleListByGroup} from "@/api/ruleSet/api";
+import {exportRulesByTable, getCodeCheckRuleList, getCodeCheckRuleListByGroup} from "@/api/ruleSetAndInspection/api";
 
 const route = useRoute()
 const router = useRouter()

@@ -28,7 +28,7 @@ import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { thresholdList, localThreshold } from './ruleConfig'
-import {getThreshold, thresholdConfig} from "@/api/ruleSet/api";
+import {getThreshold, thresholdConfig} from "@/api/ruleSetAndInspection/api";
 import { useAppStore } from "@/stores/app";
 
 const props = defineProps({

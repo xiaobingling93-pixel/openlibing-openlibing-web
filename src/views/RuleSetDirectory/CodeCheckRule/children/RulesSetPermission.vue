@@ -48,7 +48,7 @@ import MyTable from '@/components/myTable.vue'
 import RulePermissionDialog from './RulePermissionDialog.vue'
 import { ruleSetPermissionColumns } from './ruleConfig.ts'
 import {useAppStore} from "@/stores/app";
-import {getOperateRulesetList, setOperateRulesetList} from "@/api/ruleSet/api";
+import {getOperateRulesetList, setOperateRulesetList} from "@/api/ruleSetAndInspection/api";
 
 /* ---------- 数据 ---------- */
 const columns = ref(ruleSetPermissionColumns)

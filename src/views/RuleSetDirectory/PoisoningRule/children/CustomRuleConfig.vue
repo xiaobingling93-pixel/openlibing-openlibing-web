@@ -23,10 +23,18 @@
                         :class="[option === 'copy' ? 'copy' : '']">
             <el-input v-model="ruleInForm.projectName" :disabled="true" style="width: 300px"/>
             <span class="copy-to" v-if="option === 'copy'">{{ $t('ruleConfigure.copyTo') }}</span>
-            <el-autocomplete v-if="option === 'copy'" v-model="copyProjectName"
-                             :placeholder="$t('communityPanel.community')"
-                             style="width: 300px" :fetch-suggestions="getProjectList"
-                             @select="selectProject" clearable/>
+            <el-select v-if="option === 'copy'" v-model="copyProjectId"
+                       filterable placeholder="请选择项目"
+                       clearable reserve-keyword remote
+                       :remote-method="getProjectList"
+                       @change="selectProject" style="width: 300px">
+              <el-option
+                  v-for="item in projectList"
+                  :key="item.projectId"
+                  :label="item.projectName"
+                  :value="item.projectId"
+              />
+            </el-select>
           </el-form-item>
           <el-form-item :label="$t('ruleConfigure.language')" prop="language" :error="lgEmptyTip">
             <el-select v-model="ruleInForm.language" :placeholder="$t('ruleConfigure.plzlanguage')"
@@ -176,7 +184,7 @@ import RuleDetailCode from './RuleDetailCode.vue'
 import { RuleNodes } from './ruleConfig'
 import { languageList } from '@/majun/src/utils/common'
 import { xssFilter, formatStatus } from '@/utils/until'
-import {addAntiPoisonRuleset, queryAntiPoisonRuleset, queryAntiPoisonRulesetDetail} from "@/api/ruleSet/api";
+import {addAntiPoisonRuleset, queryAntiPoisonRuleset, queryAntiPoisonRulesetDetail} from "@/api/ruleSetAndInspection/api";
 import {useAppStore} from "@/stores/app";
 import {searchProject} from "@/api/api";
 import {loadMore} from "@/majun/src/utils/loading";
@@ -221,6 +229,7 @@ const enableCountData = ref({
 const ruleDetail = ref({})
 const copyProjectName = ref('')
 const copyProjectId = ref('')
+const projectList = ref([])
 const isConfig = ref(false)
 const isSave = ref(true)
 const drawer = ref(false)
@@ -310,31 +319,24 @@ function isSelection () {
   return route.query.isDefaultTemplate !== '1'
 }
 
-async function getProjectList (value, cb) {
-  if (!value) {
-    cb([])
-  }
+async function getProjectList(value) {
   try {
     const param = {
       projectName: value || '',
       pageNum: 1,
-      pageSize: 50,
+      pageSize: 100,
     };
     const res = await searchProject({
-      params: { ...param },
+      params: {...param},
     })
-    const resultList = res?.data?.list || []
-    resultList.forEach(item => {
-      item.value = item.projectName
-    })
-    cb(resultList || [])
+    projectList.value = res?.data?.list || []
   } catch (error) {
-    cb([])
+    projectList.value = []
   }
 }
 
-function selectProject(project) {
-  copyProjectId.value = project.projectId
+function selectProject(projectId) {
+  copyProjectName.value = projectList.value.find(project => project.projectId === projectId).projectName
 }
 
 async function getRuleSet () {
