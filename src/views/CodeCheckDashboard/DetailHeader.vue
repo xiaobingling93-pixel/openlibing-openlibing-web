@@ -150,7 +150,7 @@ export default {
     },
     // 返回
     goback () {
-      let path = this.isIncrement ? '/apps/entryCheckNewVer' : '/apps/versionCheckNewVer'
+      let path = this.isIncrement ? '/apps/entryCheckNew' : '/apps/versionCheckNew'
       this.$router.replace(path)
     },
     // 切换页面

@@ -17,21 +17,22 @@
       </div>
     </div>
     <div class="poisoning-content">
-      <Codecheck
-        v-if="activeName === 'codecheck'"
-        type='versionCheck'
-      />
+      <template v-if="activeName === 'codecheck'">
+        <GatingCheck v-if="isInc" />
+
+        <VersionCheck v-else />
+      </template>
       <PoisoningDetail
         v-if="activeName === 'antiPoison'"
-        type='versionCheck'
       />
     </div>
   </div>
 </template>
 
 <script>
-import Codecheck from '@/views/IncrementCheck/codecheck.vue';
 import PoisoningDetail from '@/views/AntiPoisoning/PoisoningDetail.vue';
+import GatingCheck from '@/views/CodeCheckPages/GatingCheck/GatingCheck.vue';
+import VersionCheck from '@/views/CodeCheckPages/VersionCheck/StaticCheck.vue';
 export default {
   computed: {
     isInc () {
@@ -40,7 +41,8 @@ export default {
   },
   watch: {},
   components: {
-    Codecheck,
+    GatingCheck,
+    VersionCheck,
     PoisoningDetail
   },
   data () {
