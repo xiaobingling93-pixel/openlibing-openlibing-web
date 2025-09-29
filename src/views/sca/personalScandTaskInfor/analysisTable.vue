@@ -447,7 +447,7 @@ import vulnerList from '@/views/sca/softInformation/vulnerList';
 import examineRecord from '@/views/sca/softInformation/examineRecords.vue';
 import Empty from '@/components/Empty.vue';
 import { column, reviewStatusMap } from '@/views/sca/analysisTable.config.js';
-import { GITEE_BASE_URL } from '@/assets/js/config.json';
+import { GITEE_BASE_URL, GITCODE_BASE_URL } from '@/assets/js/config.json';
 import { drawerTableColumns } from '@/views/sca/softInformation/columns.js';
 import passImg from '@/assets/scan/通过.png';
 import failedImg from '@/assets/scan/不通过.png';
@@ -874,9 +874,9 @@ export default {
       if (!util.isEmptyValue(this.chooseScand)) {
         // 源文件地址
         if (type === 'sourceBranch') {
-          url = `${GITEE_BASE_URL}${this.chooseScand.sourceCommunity}/${this.chooseScand.sourceRepository}/tree/${this.chooseScand.sourceBranch}`;
+          url = `${this.chooseScand?.platform === 'gitee' ? GITEE_BASE_URL : GITCODE_BASE_URL}${this.chooseScand.sourceCommunity}/${this.chooseScand.sourceRepository}/tree/${this.chooseScand.sourceBranch}`;
         } else {
-          url = `${GITEE_BASE_URL}${this.chooseScand.community}/${this.chooseScand.repository}/tree/${this.chooseScand.targetBranch}`;
+          url = `${this.chooseScand?.platform === 'gitee' ? GITEE_BASE_URL : GITCODE_BASE_URL}${this.chooseScand.community}/${this.chooseScand.repository}/tree/${this.chooseScand.targetBranch}`;
         }
         goToNotice(url);
       }
