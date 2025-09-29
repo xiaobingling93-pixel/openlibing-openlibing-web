@@ -102,7 +102,6 @@ export const SAVE_FILED_DECISION = PLATFORM_RELEASE + '/publish/ltsRound/approva
 export const SAVE_FILED_REVIEW_COMMENT = PLATFORM_RELEASE + '/publish/ltsRound/approvalReviewFieldItem';
 export const GET_COMPLIANCE_SUM = PLATFORM_RELEASE + '/publish/ltsReviewItem/queryOpenSourceComplianceStatisticalData';
 export const GET_OPEN_SOURCE_COMPLIANCE_DATA = PLATFORM_RELEASE + '/publish/ltsReviewItem/queryOpenSourceComplianceDetails';
-export const GET_TOKEN = PLATFORM_RELEASE + '/portal-service/getAccessToken';
 export const GET_REQUIREMENT_LIST = PLATFORM_RELEASE + '/publish/ltsReviewItem/queryFeatureList';
 export const GET_HEALTH_INDICATORS = PLATFORM_RELEASE + '/publish/ltsReviewItem/queryBuildingHealthResultList';
 export const SAVE_HEALTH_INDICATORS = PLATFORM_RELEASE + '/publish/ltsReviewItem/submitBuildingHealthResultList';

@@ -109,7 +109,6 @@ export const saveFiledDecision: RequestFunc = (a, s) => apiClient.post(urls.SAVE
 export const saveFiledReviewComment: RequestFunc = (a, s) => apiClient.post(urls.SAVE_FILED_REVIEW_COMMENT, a, s);
 export const getComplianceSum: RequestFunc = (a, s) => apiClient.post(urls.GET_COMPLIANCE_SUM, a, s);
 export const getOpenSourceComplianceData: RequestFunc = (a, s) => apiClient.post(urls.GET_OPEN_SOURCE_COMPLIANCE_DATA, a, s);
-export const getToken: RequestFunc = (a, s) => apiClient.get(urls.GET_TOKEN, a, s);
 export const getRequirementList: RequestFunc = (a, s) => apiClient.post(urls.GET_REQUIREMENT_LIST, a, s);
 export const getHealthIndicators: RequestFunc = (a, s) => apiClient.post(urls.GET_HEALTH_INDICATORS, a, s);
 export const saveHealthIndicators: RequestFunc = (a, s) => apiClient.post(urls.SAVE_HEALTH_INDICATORS, a, s);

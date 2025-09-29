@@ -67,10 +67,8 @@ import { openSourceComplianceColumns } from '@/views/Publish/platformRelease/lts
 import {
   getComplianceSum,
   getOpenSourceComplianceData,
-  getToken
 } from '@/api/PlatformRelease/api';
 import { goToNotice } from '@/utils/until.js';
-import Cookies from 'js-cookie';
 
 const config = [
   { label: 'platformRelease.warehouseRate', prop: 'repoData' },
@@ -94,8 +92,6 @@ export default {
         repoData: {},
         fileData: {}
       },
-      token: '',
-      csrfToken: ''
     }
   },
   components: {
@@ -103,10 +99,6 @@ export default {
   },
   computed: {},
   async mounted () {
-    const { token } = await getToken();
-    this.token = token;
-    // this.csrfToken = Cookies.get('csrf-token');
-    this.csrfToken = Cookies.get('csrf-token-open-li-bing');
     this.getComplianceRate();
     this.getTableData();
   },
@@ -117,16 +109,7 @@ export default {
       return percent ? parseFloat(percent.replace('%', '')) : 0
     },
     getComplianceRate() {
-      const data = {
-        authentication: this.token,
-        'csrf-token': this.csrfToken,
-        referer: 'https://sca.osinfra.cn/'
-      }
-      getComplianceSum(
-        {
-          data
-        }
-      ).then(res => {
+      getComplianceSum().then(res => {
         const { code, result } = res
         if(code === 200) {
           this.rateInfo = { ...result }
@@ -147,9 +130,6 @@ export default {
       const data = {
         currentPage: this.pagination.currentPage,
         pageSize: this.pagination.pageSize,
-        authentication: this.token,
-        'csrf-token': this.csrfToken,
-        referer: 'https://sca.osinfra.cn/'
       };
       getOpenSourceComplianceData(
         {
