@@ -95,17 +95,17 @@ export default {
   methods: {
     xssFilter,
     initData() {
-      let reposId = '';
+      let repoId = '';
       if (util.isEmptyValue(this.parent.chooseGitObject)) {
-        reposId = this.parent.chooseScand && this.parent.chooseScand.reposId;
+        repoId = this.parent.chooseScand && this.parent.chooseScand.repoId;
       } else {
-        reposId = (this.parent.chooseGitObject && this.parent.chooseGitObject.reposId) || '';
+        repoId = (this.parent.chooseGitObject && this.parent.chooseGitObject.repoId) || '';
       }
       const params = {
         pageSize: this.pagesConfig.pageSize,
         pageNo: this.pagesConfig.pageNo,
         scanFile: this.checkObjInfor.fileName,
-        reposId: reposId,
+        repoId: repoId,
       };
       this.reloading = true;
       softWareCompent.checkExamineRecordList({ data: params }).then(res => {
