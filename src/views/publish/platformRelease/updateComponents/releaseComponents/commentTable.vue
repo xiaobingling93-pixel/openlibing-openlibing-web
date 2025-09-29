@@ -53,8 +53,9 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="btns" v-if="canSubmit">
+      <div class="btns">
         <el-button
+          v-if="canSubmit"
           type="primary"
           @click="submitComment"
           >{{ $t('CVETable.save') }}</el-button
