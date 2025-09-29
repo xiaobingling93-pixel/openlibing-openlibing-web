@@ -2,7 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { imageProps } from 'element-plus';
 
-import ruleSetRouter from '../router/ruleSetRouter.js'
+import ruleSetRouter from './ruleSetRouter.js'
+import inspectionCenterRouter from './inspectionCenterRouter.js'
 
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
@@ -128,16 +129,6 @@ const router = createRouter({
                                     component: MyOrder,
                                     meta: {
                                         title: '我的服务单',
-                                    },
-                                },
-                                {
-                                    path: 'inspection',
-                                    name: 'inspection',
-                                    component: Inspection,
-                                    meta: {
-                                        title: '检测中心',
-                                        noKeepAlive: true,
-                                        auth: 'majun_inspection',
                                     },
                                 },
                                 {
@@ -398,6 +389,7 @@ const router = createRouter({
                                     }
                                 },
                                 ...ruleSetRouter,
+                                ...inspectionCenterRouter,
                             ]
                         },
                         {

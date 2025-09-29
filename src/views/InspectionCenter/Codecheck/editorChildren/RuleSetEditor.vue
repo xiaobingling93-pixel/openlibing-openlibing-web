@@ -1,53 +1,16 @@
 <template>
-  <div class="ediotor-rules">
+  <div class="editor-rules">
     <div class="left common">
-      <el-dialog v-if="isShowDialog" v-model="isShowDialog" width="640px"
-                title="检查参数" @close="handleClose">
-        <el-form ref="paramsFormRef" :model="paramsForm" 
-                 :rules="rules" label-width="130px" label-position="right">
-          <el-form-item label="检查工具" prop="checkTool">
-            <el-select v-model="paramsForm.checkTool" style="width: 100%" @change="changeCheckTool">
-              <el-option v-for="item in checkParams" :key="item.name"
-                         :label="item.name" :value="item.name"/>
-            </el-select>
-          </el-form-item>
-
-          <el-form-item v-for="item in formItemMap" :key="item.cfg_key">
-            <template #label>
-              <span>{{ item.name }}</span>
-              <el-tooltip class="item" effect="dark" :content="item.description" placement="top">
-                <el-icon style="margin-left: 4px"><Warning /></el-icon>
-              </el-tooltip>
-            </template>
-            <el-select v-if="item.type === 2" v-model="item.default_value" style="width: 100%"
-                       @change="handleChange($event, item.cfg_key)">
-              <el-option v-for="i in item.option_value.split(',')" :key="i" :label="i" :value="i"/>
-            </el-select>
-            <el-input v-else v-model="item.default_value" />
-          </el-form-item>
-
-          <el-form-item label="启用">
-            <el-switch v-model="paramsForm.isUse" />
-          </el-form-item>
-        </el-form>
-        <template #footer>
-          <div class="dialog-footer" style="text-align: center">
-            <el-button type="primary" @click="handleConfirmForm">确认</el-button>
-            <el-button @click="handleClose">取消</el-button>
-          </div>
-        </template>
-      </el-dialog>
-      <div>
+      <div class="language-list">
         <div class="mj-title">
           <span>已包含语言</span>
         </div>
         <ul>
-          <li v-for="item in languageList" :key="item.template_id" :class="{ 'mg-click': item.hightligt }" @click.stop="handleClick(item)"
-          >
+          <li v-for="item in languageList" :key="item.template_id" :class="{ 'mg-click': item.hightligt }" @click.stop="handleClick(item)">
             <div class="mj-ul-item">
               <span>{{ getLg(item.language) }}</span>
-              <el-switch v-model="item.type" active-value="selected" 
-                         inactive-value="optional" active-color="#4971FF" 
+              <el-switch v-model="item.type" active-value="selected"
+                         inactive-value="optional" active-color="#4971FF"
                          inactive-color="#BFC4D3" @click.stop @change="handleInvoke($event, item)"/>
             </div>
             <div class="mj-rule-name">
@@ -55,11 +18,12 @@
             </div>
           </li>
         </ul>
+
       </div>
     </div>
 
     <div class="right common">
-      <div>
+      <div class="language-list">
         <div class="mj-title">
           <div class="ow-flex-center">
             <span>启用规则集</span>
@@ -101,54 +65,33 @@
 
 <script setup>
 /* -------------------- imports -------------------- */
-import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import {ref, reactive, toRefs, onMounted} from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Warning, QuestionFilled } from '@element-plus/icons-vue'
-import myDialog from '@/components/myDialog.vue'
-// import { formatLanguage } from '@/utils/common'
-// import {
-//   updatedRules,
-//   getRuleSetList,
-//   queryRules,
-//   codeCheckParams,
-//   setCodeCheckParams
-// } from '@/api/ruleSet'
+import { QuestionFilled } from '@element-plus/icons-vue'
+import { formatLanguage } from '@/majun/src/utils/common'
+import {useAppStore} from "@/stores/app";
+import {queryCodeCheckRuleset, queryTaskRuleset} from "@/api/ruleSetAndInspection/api";
 
 /* -------------------- setup -------------------- */
-const route = useRoute()
 const router = useRouter()
-
-/* -------------------- static -------------------- */
-const paramsFormRef = ref()
+const app = useAppStore()
+const props = defineProps({
+  detailData: {
+    type: Object,
+  }
+})
 
 /* -------------------- reactive / ref -------------------- */
 const languageList = ref([])
 const ruleList = ref([])
 const currRuleSetName = ref('')
-const isShowDialog = ref(false)
-const checkParams = ref(null)
-const formItemMap = ref([])
-const targetRule = ref(null)
-
-const paramsForm = reactive({
-  isUse: false,
-  checkTool: '',
-  checkId: ''
-})
-
-const rules = {
-  checkTool: [{ required: true, message: '请选择检查工具', trigger: 'change' }]
-}
 
 const ruleSet = reactive(new Map())
+const { detailData } = toRefs(props)
 
-/* -------------------- computed -------------------- */
-const ruleForm = computed(() => ({ ...route.params, ...route.query }))
-
-/* -------------------- lifecycle -------------------- */
-onMounted(async () => {
-  await getRuleSet()
+onMounted(() => {
+  getRuleSet()
 })
 
 /* -------------------- methods -------------------- */
@@ -172,7 +115,7 @@ async function handleIsClick (flag = false) {
   try {
     let list = languageList.value
     if (flag) {
-      const res = await queryRules(ruleForm.value.codecheckTaskId)
+      const res = await queryRules(detailData.value.codecheckTaskId)
       list = handleToSort(res.result)
       languageList.value = list
     }
@@ -208,19 +151,12 @@ async function handleInvoke (e, itemValue) {
           { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' }
       )
       await banRuleItem(newRuleSets)
-      handleAddLog('设置任务检查语言', '开启')
     } catch {
       itemValue.type = 'optional'
     }
   } else {
     await banRuleItem(newRuleSets, true)
-    handleAddLog('设置任务检查语言', '关闭', itemValue.language)
   }
-}
-
-function handleAddLog (operation, remark, lg = '') {
-  // 假设存在全局方法 addLogGlobal
-  // addLogGlobal({ ... })
 }
 
 async function handleChangeRuleSet (itemValue) {
@@ -248,14 +184,13 @@ async function handleChangeRuleSet (itemValue) {
     await banRuleItem(newRuleSets)
     ruleList.value.forEach(item => (item.currentUse = false))
     itemValue.currentUse = true
-    handleAddLog('设置任务规则集', '换成')
   } catch(e) {
     console.error(e)
   }
 }
 
 async function banRuleItem (ruleSets, hide = false) {
-  const { codecheckTaskId, project, repo, branch } = ruleForm.value
+  const { codecheckTaskId, project, repo, branch } = detailData.value
   const data = {
     taskId: codecheckTaskId,
     projectName: project,
@@ -273,19 +208,25 @@ async function banRuleItem (ruleSets, hide = false) {
   }
 }
 
-async function getRuleSet (hide = false) {
+async function getRuleSet () {
   try {
     Object.clear ? Object.clear(ruleSet) : ruleSet.clear()
-    const { result } = await getRuleSetList(
-        { projectName: ruleForm.value.project },
-        hide
+    const { result } = await queryCodeCheckRuleset(
+        {
+          data: {
+            projectId: app.projectInfo.projectId,
+            projectName: app.projectInfo.projectName,
+          }
+        },
     )
     result?.forEach(item => {
       const lg = formatLanguage(item.language)
       ruleSet.set(lg, [...(ruleSet.get(lg) || []), item])
     })
 
-    const res = await queryRules(ruleForm.value.codecheckTaskId)
+    const res = await queryTaskRuleset({
+      params: { taskId: detailData.value.codecheckTaskId }
+    })
     if (res.result) {
       res.result.forEach(item => {
         const lg = formatLanguage(item.language)
@@ -321,109 +262,12 @@ function handleToSort (arr) {
   }
 }
 
-async function editorCheckParams () {
-  checkParams.value = null
-  targetRule.value = ruleList.value.find(i => i.currentUse)
-  if (!targetRule.value) return
-
-  isShowDialog.value = true
-  const { codecheckTaskId: taskId, project } = ruleForm.value
-  const { templateId: ruleId, language } = targetRule.value
-
-  try {
-    const { code, result } = await codeCheckParams({ taskId, language, ruleId }, project)
-    if (code === 200 && result) {
-      checkParams.value = result
-      if (result.length === 1) {
-        changeCheckTool(result[0].name)
-        paramsForm.checkTool = result[0].name
-      }
-    }
-  } catch (e) {
-    console.error(e)
-  }
-}
-
-function handleClose () {
-  paramsFormRef.value?.resetFields()
-  Object.assign(paramsForm, {
-    isUse: false,
-    checkTool: '',
-    checkId: ''
-  })
-  checkParams.value = null
-  formItemMap.value = []
-  isShowDialog.value = false
-}
-
-function handleConfirmForm () {
-  paramsFormRef.value?.validate(async valid => {
-    if (!valid) return
-
-    const { templateId: ruleSetId, language } = targetRule.value
-    const status = paramsForm.isUse ? 'on' : 'off'
-
-    const data = {
-      checkId: paramsForm.checkId,
-      status,
-      ruleSetId: 'e8b11e48dd454016b510b4642e60e6e3', // 示例
-      language,
-      checkSettings: formItemMap.value.map(item => ({
-        cfg_key: item.cfg_key,
-        cfg_value: item.default_value,
-        status
-      }))
-    }
-
-    const taskId = '4f046e22f2f14d7886ce03aff6382e13' // 示例
-    const res = await setCodeCheckParams(data, 'openMajun', taskId)
-    if (res.code === 200) {
-      ElMessage.success(res.message)
-      handleClose()
-    } else {
-      ElMessage.error(res.message)
-    }
-  })
-}
-
-function changeCheckTool (value) {
-  paramsForm.isUse = false
-  formItemMap.value = []
-  const target = checkParams.value.find(k => k.name === value)
-  if (!target) return
-
-  paramsForm.checkId = target.check_id
-  paramsForm.isUse = target.checker_configs[0]?.status === 'on'
-
-  let list = JSON.parse(JSON.stringify(target.checker_configs))
-  const hasCompileTools = list.find(k => k.name.includes('编译工具'))
-  if (hasCompileTools) {
-    formItemMap.value.push(hasCompileTools)
-    if (hasCompileTools.default_value) {
-      const filterResult = list.filter(k => k.name.includes(hasCompileTools.default_value))
-      formItemMap.value.push(...filterResult)
-    }
-  } else {
-    formItemMap.value = list
-  }
-}
-
-function handleChange (value, key) {
-  const item = formItemMap.value.find(k => k.default_value === value)
-  const target = checkParams.value.find(k => k.name === paramsForm.checkTool)
-  const list = target.checker_configs.filter(k => k.name.includes(value))
-  if (!key.includes('Version')) {
-    paramsForm.isUse = false
-    formItemMap.value = JSON.parse(JSON.stringify([item, ...list]))
-  }
-}
-
 function goRulePage (item) {
   router.push({
-    path: '/protectiveNet/ruleset/customConfig/config',
+    path: '/apps/protectiveNet/ruleset/customConfig/config',
     query: {
       templateId: item.templateId,
-      projectName: item.account,
+      projectName: app.projectInfo.projectName,
       type: 'inspection'
     }
   })
@@ -431,12 +275,203 @@ function goRulePage (item) {
 </script>
 
 <style lang="less" scoped>
-.ediotor-rules {
+.editor-rules {
+  width: 100%;
   height: 100%;
-  overflow-y: auto;
+  display: flex;
+  background-color: white;
+  border-radius: 12px;
+  justify-content: space-between;
+  .left {
+    width: 255px;
+    position: relative;
+    background-color: #fff;
+    border-radius: 12px;
+
+    ul {
+      padding: 0 10px;
+      .mg-click {
+        background-color: #F2F4FC;
+      }
+      li {
+        height: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+        align-items: center;
+        margin-bottom: 10px;
+        padding-left:6px;
+        padding-right:6px;
+        &:hover {
+          background-color: #F2F4FC;
+        }
+        .mj-ul-item {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          span {
+            font-weight: bold;
+            font-size: 14px;
+            color: #333333;
+            margin-left: 10px;
+          }
+        }
+        .mj-rule-name {
+          width: 100%;
+          font-size: 14px;
+          font-weight: 400;
+          color: #98A0A7;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+  .right {
+    width: calc(100% - 270px);
+    background-color: #fff;
+    border-radius: 12px;
+    padding-right: 16px;
+    padding-bottom: 10px;
+    ul {
+      display: flex;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      width: 100%;
+      li {
+        border: 1px solid #E5E5E5;
+        background-color: #ffffff;
+        border-radius: 8px;
+        width: calc(33% - 20px);
+        padding: 20px 15px 20px 30px;
+        margin-top:24px;
+        margin-left: 10px;
+        margin-right: 10px;
+        &.disenbled {
+          background-color: #F9F7F8;
+          .mj-li-top span{
+            color: #B8B8B8;
+          }
+          .mj-out{
+            cursor: not-allowed;
+          }
+        }
+        .mj-li-top {
+          display: flex;
+          justify-content: space-between;
+          // align-items: center;
+          margin-bottom: 5px;
+          position: relative;
+          span.mj-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #000;
+            // word-break: break-all;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            &:hover{
+              cursor: pointer;
+              color: #4971FF;
+            }
+          }
+          .mj-out {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1px solid #D2D2D2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            .mj-in {
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              background-color: #fff;
+            }
+          }
+          .borderSize {
+            background-color: #4971FF;
+          }
+        }
+        .mj-li-minddle {
+          font-size: 14px;
+          color: #B8B8B8;
+          span {
+            margin-bottom: 10px;
+          }
+        }
+        .mj-li-bottom {
+          display: flex;
+          align-items: center;
+          margin-top: 20px;
+          span {
+            margin-left: 5px;
+            font-size: 12px;
+            color: rgba(84, 107, 137, 0.5);
+            font-weight: bold;
+          }
+          .icon-daima {
+            font-size: 12px;
+            color: #6D83A1;
+          }
+        }
+        &.higglight {
+          background-color: #F4F7FF;
+          border: 1px solid #4971FF;
+          border-left: 5px solid #4971FF;
+          .mj-li-top span{
+            color: #000;
+          }
+        }
+
+      }
+    }
+  }
+  .el-scrollbar {
+    :deep(.el-scrollbar__wrap) {
+      overflow-x: hidden;
+    }
+  }
   .common {
-    height: 100%;
-    overflow-y: auto;
+    .mj-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-left: 20px;
+      font-size: 14px;
+      height: 48px;
+      font-weight: bold;
+      color: #333333;
+      border-bottom: 1px solid #EEF0F1;
+      margin-bottom: 3px;
+      padding-right: 10px;
+      .icon-xinxi {
+        font-size: 14px;
+      }
+      .el-button{
+        padding: 9px 12px;
+        background-color: #4971FF;
+        border-radius: 4px;
+        font-size: 14px;
+        color: #fff;
+      }
+    }
+    .language-list {
+      height: 100%;
+      overflow-y: auto;
+      ul {
+        list-style: none;
+        li {
+          box-sizing: border-box;
+        }
+      }
+    }
+
   }
 }
 </style>

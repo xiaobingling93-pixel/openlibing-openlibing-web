@@ -13,6 +13,10 @@ export const ADD_ANTI_POISON_RULESET = ANTI_POISON + '/checkRule/add/rule/set';
 export const DELETE_ANTI_POISON_RULESET = ANTI_POISON + '/checkRule/del/rule/set';
 export const QUERY_ANTI_POISON_RULESET = ANTI_POISON + '/checkRule/query/rule/set';
 export const QUERY_ANTI_POISON_RULESET_DETAIL = ANTI_POISON + '/checkRule/query/rule/set/config';
+export const QUERY_ANTI_TASK = ANTI_POISON + '/checkCenter/query/task';
+export const POISON_SCAN = ANTI_POISON + '/releasepoison/poisonScan';
+export const QUERY_ANTI_RULE_BY_ID = ANTI_POISON + '/checkRule/poison/queryRuleById';
+export const UPDATE_ANTI_TASK = ANTI_POISON + '/checkRule/update/task';
 
 export const QUERY_CODE_CHECK_RULESET = CODE_CHECK + '/ci-portal/v2/grant/auth/project/ruleSet';
 export const DELETE_CODE_CHECK_RULESET = CODE_CHECK + '/ci-portal/v2/grant/auth/project/ruleSet/del';
@@ -39,4 +43,15 @@ export const EXPORT_RULES_BY_TABLE = CODE_CHECK + '/ci-portal/excel/v1/rule';
 export const GET_OPERATE_RULESET_LIST = CODE_CHECK + '/codecheck/operate/project/ruleSetList';
 export const GET_COMMUNITY_MANAGER = CODE_CHECK + '/codecheck/ruleSetList/getCommunityManager';
 export const GET_THRESHOLD = CODE_CHECK + '/ci-portal/v2/grant/auth/query/template/threshold';
+export const QUERY_TASK_RULESET = CODE_CHECK + '/ci-portal/v1/full/task/rule/sets';
+export const GET_CODE_CHECK_TASK = CODE_CHECK + '/ci-portal/v1/full/get/task';
+export const GET_REPO_BRANCH_LIST = CODE_CHECK + '/ci-portal/v1/full/repo/branch-list';
+export const GET_COMPILE_PROGRESS = CODE_CHECK + '/ci-portal/v1/full/compile/progress';
+export const GET_EXECUTION_STATUS = CODE_CHECK + '/ci-portal/v1/full/execution/status';
+export const PERFORM_TASK = CODE_CHECK + '/ci-portal/v1/full/perform/task';
+export const TERMINATION_TASK = CODE_CHECK + '/ci-portal/v1/full/termination/task';
+export const DELETE_INSPECTION_TASK = CODE_CHECK + '/ci-portal/v1/full/del/task';
+export const GET_IGNORE_FILES = CODE_CHECK + '/ci-portal/ignore/tree/get/pathTree';
+export const UPDATE_IGNORE_FILES = CODE_CHECK + '/ci-portal/ignore/tree/{taskId}/ignore';
+export const DOWNLOAD_CODE_CHECK_LOG = CODE_CHECK + '/ci-portal/excel/v1/download/log';
 
