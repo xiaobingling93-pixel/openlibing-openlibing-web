@@ -191,7 +191,6 @@ export default {
         if (gitUrl && !util.isEmptyValue(checked.repositories)) {
           const checkedUrl = checked.repositories.find(it => it.id === gitUrl);
           if (!util.isEmptyValue(checkedUrl)) {
-            checkedUrl.repoId = checkedUrl.reposId;
             this.chooseGitObject = checkedUrl;
           }
           this.getDetail({ prop: '', data: checkedUrl });
@@ -245,7 +244,7 @@ export default {
       this.choosePlatformValue = data.platform || '';
       this.changeSelectPlatform();
       this.chooseGitObject = { ...data };
-      const repo = this.gitUrlOpts.find(repo => repo.reposId === data.repoId);
+      const repo = this.gitUrlOpts.find(repo => repo.repoId === data.repoId);
       this.chooseGitUrlValue = repo ? repo.id : '';
       this.checkedProp = prop === 'prPassNum' ? 'success' : prop === 'prNoPassNum' ? 'fail' : '';
       this.current = 'detail';
