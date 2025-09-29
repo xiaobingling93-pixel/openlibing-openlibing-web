@@ -27,7 +27,7 @@ import RulesList from './children/RulesList.vue'
 import Rules from './children/Rules.vue'
 import CompileRules from './children/CompileRules.vue'
 import RulesSetPermission from './children/RulesSetPermission.vue'
-import {checkAuthCommunity} from "@/api/ruleSet/api";
+import {checkAuthCommunity} from "@/api/ruleSetAndInspection/api";
 import {ElMessage} from "element-plus";
 import {useAppStore} from "@/stores/app";
 

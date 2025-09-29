@@ -1,5 +1,5 @@
 <template>
-  <div class="editor-check">
+  <div class="editor-check" v-if="detailData">
     <div class="editor-header">
       <div class="back">
         <el-button :icon="ArrowLeft" circle @click="goBack" />
@@ -7,11 +7,11 @@
       </div>
       <div class="editor-info">
         <div>
-          {{ $t('vulnerabilityScanning.task') }}：<span>{{ taskInformation.taskName || '--' }}</span>
+          {{ $t('vulnerabilityScanning.task') }}：<span>{{ detailData?.codecheckTaskName || '--' }}</span>
         </div>
         <el-divider direction="vertical" />
         <div>
-          {{ $t('common.branch') }}：<span>{{ taskInformation.branch }}</span>
+          {{ $t('common.branch') }}：<span>{{ detailData?.branchName }}</span>
         </div>
       </div>
     </div>
@@ -19,17 +19,17 @@
     <div class="editor-main">
       <div class="editor-menu">
         <div v-for="(item, index) in menuItem" :key="index" class="menu-item">
-          <router-link custom :to="handlePath(item.path)" v-slot="{ navigate, isActive }">
-            <div @click="navigate"
-                 :class="[ 'menu-link',{ isActive: isActive },{ disabled: isDisabled(item) }]">
-              <span>{{ $t(item.name) }}</span>
-            </div>
-          </router-link>
+          <div @click="changeActive(item)"
+               :class="[ 'menu-link',{ 'is-active': item.menu === activeMenu },{ disabled: isDisabled(item) }]">
+            <span>{{ $t(item.name) }}</span>
+          </div>
         </div>
       </div>
 
       <div class="editor-content">
-        <router-view />
+        <BasicInformation v-if="activeMenu === 'basicInfo'" :detail-data="detailData"/>
+        <RuleSetEditor v-if="activeMenu === 'ruleSet'" :detail-data="detailData"/>
+        <IgnoreFile v-if="activeMenu === 'ignoreFile'" :detail-data="detailData"/>
       </div>
     </div>
   </div>
@@ -37,52 +37,96 @@
 
 <script setup>
 /* -------------------- imports -------------------- */
-import { computed } from 'vue'
+import { ref, watch} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from '@element-plus/icons-vue'
 import { menuItem } from './menu_tree'
+import {useAppStore} from "@/stores/app";
+import {getCodeCheckTask} from "@/api/ruleSetAndInspection/api";
+import BasicInformation from "@/views/InspectionCenter/Codecheck/editorChildren/BasicInformation.vue";
+import IgnoreFile from "@/views/InspectionCenter/Codecheck/editorChildren/IgnoreFile.vue";
+import RuleSetEditor from "@/views/InspectionCenter/Codecheck/editorChildren/RuleSetEditor.vue";
 
 /* -------------------- setup -------------------- */
 const route = useRoute()
 const router = useRouter()
+const app = useAppStore()
+
+const detailData = ref()
+const activeMenu = ref('basicInfo')
 
 /* -------------------- computed -------------------- */
-const taskInformation = computed(() => ({
-  ...route.params,
-  ...route.query
-}))
+const taskInformation = ref()
+
+watch(
+    () => app.projectInfo,
+    async () => {
+      if (app.projectInfo?.projectId) {
+        await initParam()
+        await getDetail()
+      }
+    },
+    {
+      immediate: true, deep: true
+    },
+);
 
 /* -------------------- methods -------------------- */
+function changeActive(menu) {
+  activeMenu.value = menu.menu
+  router.replace({
+    query: { ...route.query, activeMenu: activeMenu.value }
+  })
+
+}
+
 function isDisabled (menuItem) {
   const arr = ['undefined', 'false', 'null', null, undefined, false, '']
   if (menuItem.canHandle) {
-    return arr.includes(taskInformation.value[menuItem.canHandle])
+    return arr.includes(detailData.value[menuItem.canHandle])
   }
   return false
 }
 
-function handlePath (path) {
-  const { project, repo } = route.params
-  const {
-    taskName,
-    branch,
-    compileTaskId,
-    isEnableDailyCheck,
-    isCompile,
-    codecheckTaskId
-  } = route.query
+async function initParam() {
+  taskInformation.value = {
+    ...route.params,
+    ...route.query
+  }
+}
 
-  return `/apps/${path}/${project}/${repo}?` +
-      `codecheckTaskId=${codecheckTaskId}&` +
-      `taskName=${taskName}&` +
-      `branch=${branch}&` +
-      `isEnableDailyCheck=${isEnableDailyCheck}&` +
-      `compileTaskId=${compileTaskId}&` +
-      `isCompile=${isCompile}`
+async function getDetail() {
+  if (!taskInformation.value.branch || !taskInformation.value.repo){
+    return
+  }
+  const res = await getCodeCheckTask({
+    data: {
+      repoId: taskInformation.value.repo,
+      branchId: taskInformation.value.branch,
+      projectId: app.projectInfo.projectId,
+      projectName: app.projectInfo.projectName,
+      pageNum: 1,
+      pageSize: 10,
+    }
+  })
+  if (res.code === 200) {
+    initActiveMenu()
+    detailData.value = res?.result?.fullTaskVos?.[0]
+  }
+}
+
+function initActiveMenu() {
+  const menu = menuItem.find(menu => menu.menu === (taskInformation.value.activeMenu || 'basicInfo') )
+  const disabled = isDisabled(menu)
+  if (disabled) {
+    changeActive({menu: 'basicInfo'})
+  } else {
+    changeActive(menu)
+  }
 }
 
 function goBack () {
-  router.push({name: 'inspection'})
+  router.push({name: 'inspection', query:{ activeMenu: 'codeCheck' }})
 }
 </script>
 
@@ -126,12 +170,12 @@ function goBack () {
     }
   }
   .editor-main {
-    height: calc(100% - 50px);
+    height: calc(100% - 70px);
     display: flex;
     .editor-menu{
       background: #FFFFFF;
       border-radius: 12px;
-      margin-right: 20px;
+      margin:0 20px;
     }
     .editor-content{
       flex: 1;
@@ -145,6 +189,10 @@ function goBack () {
     opacity: 0.5;
     cursor: pointer;
     pointer-events: none;
+  }
+  .is-active{
+    color: #4971ff;
+    background: #f2f4fc;
   }
 }
 </style>

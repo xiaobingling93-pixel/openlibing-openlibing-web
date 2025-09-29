@@ -102,7 +102,7 @@ import {
   handleRuleSynchronization,
   queryCodeCheckRuleset,
   setDefaultRuleset
-} from "@/api/ruleSet/api";
+} from "@/api/ruleSetAndInspection/api";
 
 
 const props = defineProps({

@@ -69,7 +69,7 @@ import {ref, toRefs} from 'vue'
 import { ElMessage } from 'element-plus'
 import { languageList } from '@/majun/src/utils/common'
 import { CSV_RULE } from '@/utils/until.js'
-import {createAntiPoisonRules, updateAntiPoisonRules} from "@/api/ruleSet/api";
+import {createAntiPoisonRules, updateAntiPoisonRules} from "@/api/ruleSetAndInspection/api";
 
 const props = defineProps({
   formInfo: { type: Object, default: () => ({}) },

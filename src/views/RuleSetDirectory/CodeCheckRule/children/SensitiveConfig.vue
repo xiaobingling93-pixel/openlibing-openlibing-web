@@ -31,7 +31,7 @@
 import {ref, onMounted} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {goToNotice} from '@/utils/until'
-import {getActiveSensitive, queryCodeCheckSensitive} from "@/api/ruleSet/api";
+import {getActiveSensitive, queryCodeCheckSensitive} from "@/api/ruleSetAndInspection/api";
 import {useAppStore} from "@/stores/app";
 
 const props = defineProps({

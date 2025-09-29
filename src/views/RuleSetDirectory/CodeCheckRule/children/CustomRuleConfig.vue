@@ -35,10 +35,18 @@
                         :class="{ copy: option === 'copy' }">
             <el-input v-model="ruleInForm.projectName" :disabled="true" style="width: 300px"/>
             <span v-if="option === 'copy'" class="copy-to">{{ $t('ruleConfigure.copyTo') }}</span>
-            <el-autocomplete v-if="option === 'copy'" v-model="copyProjectName"
-                             :placeholder="$t('communityPanel.community')"
-                             style="width: 300px" :fetch-suggestions="getProjectList"
-                             @select="selectProject" clearable/>
+            <el-select v-if="option === 'copy'" v-model="copyProjectId"
+                       filterable placeholder="请选择项目"
+                       clearable reserve-keyword remote
+                       :remote-method="getProjectList"
+                       @change="selectProject" style="width: 300px">
+              <el-option
+                  v-for="item in projectList"
+                  :key="item.projectId"
+                  :label="item.projectName"
+                  :value="item.projectId"
+              />
+            </el-select>
           </el-form-item>
 
           <!-- 语言 -->
@@ -286,7 +294,7 @@ import {
   getCodeCheckRuleSetList,
   sensitiveWords, setSensitiveConfig,
   thresholdConfig
-} from "@/api/ruleSet/api";
+} from "@/api/ruleSetAndInspection/api";
 import { languageList } from "@/majun/src/utils/common";
 
 /* --------------------------------- 常量 --------------------------------- */
@@ -332,6 +340,7 @@ const sensitiveRegDialogShow = ref(false)
 
 const copyProjectName = ref('')
 const copyProjectId = ref('')
+const projectList = ref([])
 const lgEmptyTip = ref('')
 const defaultPercent = ref(18)
 
@@ -510,10 +519,7 @@ async function handleRuleSetID(value) {
   handleIsSave(value)
 }
 
-async function getProjectList(value, cb) {
-  if (!value) {
-    cb([])
-  }
+async function getProjectList(value) {
   try {
     const param = {
       projectName: value || '',
@@ -523,18 +529,14 @@ async function getProjectList(value, cb) {
     const res = await searchProject({
       params: {...param},
     })
-    const resultList = res?.data?.list || []
-    resultList.forEach(item => {
-      item.value = item.projectName
-    })
-    cb(resultList || [])
+    projectList.value = res?.data?.list || []
   } catch (error) {
-    cb([])
+    projectList.value = []
   }
 }
 
-function selectProject(project) {
-  copyProjectId.value = project.projectId
+function selectProject(projectId) {
+  copyProjectName.value = projectList.value.find(project => project.projectId === projectId).projectName
 }
 
 async function getRuleSet() {
