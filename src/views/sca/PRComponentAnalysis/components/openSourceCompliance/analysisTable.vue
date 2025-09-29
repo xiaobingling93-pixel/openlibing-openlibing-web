@@ -80,11 +80,13 @@
           @click="openBox"
           >批量分析</el-button
         >
+        <!-- 暂时下线 -->
         <el-button
           v-if="
             chooseScand.fileName &&
             chooseScand.fileName !== 'scan_result_empty' &&
-            canHandle('down_origin_report')
+            canHandle('down_origin_report') &&
+            false
           "
           :loading="downLoading"
           @click="downloadFile"
@@ -954,12 +956,13 @@ export default {
         this.chooseScand.fileName,
         this.downloadFileFunc,
       );
-      // softWareCompent
-      //   .downloadFile({ params: { fileName: this.chooseScand.fileName } })
-      //   .then(res => {
-      //     exportFile(res, this.chooseScand.fileName);
-      //     this.downLoading = false;
-      //   });
+      // todo
+      softWareCompent
+        .downloadFile({ params: { fileName: this.chooseScand.fileName } })
+        .then(res => {
+          exportFile(res, this.chooseScand.fileName);
+          this.downLoading = false;
+        });
     },
     downloadFileFunc() {
       this.downLoading = false;

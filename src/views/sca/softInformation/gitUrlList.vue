@@ -120,11 +120,13 @@
                   @click="openBox"
                   >批量分析</el-button
                 >
+                <!-- 暂时下线 -->
                 <el-button
                   v-if="
                     chooseGitObject.fileName &&
                     chooseGitObject.fileName !== 'scan_result_empty' &&
-                    canHandle('repo_down_origin_report')
+                    canHandle('repo_down_origin_report') &&
+                    false
                   "
                   @click="downloadFile"
                   >下载原始报告</el-button
@@ -1495,7 +1497,7 @@ export default {
         return;
       }
       this.downLoading = true;
-      const url = 'gateway/analysis-service/open/download/file';
+      const url = '/gateway/openlibing-sca/open/download/file';
       util.export(
         url,
         'get',
