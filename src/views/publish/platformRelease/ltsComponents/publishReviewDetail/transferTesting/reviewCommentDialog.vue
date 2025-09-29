@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     v-if="showDialog"
-    v-model:visible="showDialog"
+    v-model="showDialog"
     :title="$t('platformRelease.reviewContent')"
     width="730px"
     class="releaseDialog"

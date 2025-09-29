@@ -297,7 +297,7 @@ export default {
         }
         &.lightBlue{
           background-color: #AAB8FF;
-          margin-left: -10px;
+          margin-left: -6px;
         }
       }
     }

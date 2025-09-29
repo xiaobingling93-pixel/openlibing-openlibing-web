@@ -22,9 +22,9 @@ export const getPlatformReleaseFileArchive: RequestFunc = (a, s) => apiClient.po
 export const getPlatformReleaseExecuteFileArchive: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEW_EXECUTE_FILE_ARCHIVE, a, s);
 export const getPlatformReleaseDetailDownload: RequestFunc = (a, s) => apiClient.post(urls.GET_PLATFORM_RELEASE_REVIEW_DETAIL_DOWNLOAD, a, s);
 export const platformReleaseGetTransferTestEmail: RequestFunc = (a, s) => apiClient.get(urls.PLATFORM_RELEASE_GET_TRANSFER_TEST_EMAIL, a, s);
-export const platformReleaseGetReleaseEmail: RequestFunc = (a, s) => apiClient.get(urls.PLATFORM_RELEASE_GET_TRANSFER_TEST_EMAIL, a, s);
-export const platformReleaseSendTransferTestEmail: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_GET_TRANSFER_TEST_EMAIL, a, s);
-export const platformReleaseSendReleaseEmail: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_GET_TRANSFER_TEST_EMAIL, a, s);
+export const platformReleaseGetReleaseEmail: RequestFunc = (a, s) => apiClient.get(urls.PLATFORM_RELEASE_GET_RELEASE_EMAIL, a, s);
+export const platformReleaseSendTransferTestEmail: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_SEND_TRANSFER_TEST_EMAIL, a, s);
+export const platformReleaseSendReleaseEmail: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_SEND_RELEASE_EMAIL, a, s);
 export const platformReleaseExportAllCveAndBugfix: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_EXPORT_ALL_CVE_BUGFIX, a, s);
 export const platformReleaseUpdateReviewComment: RequestFunc = (a, s) => apiClient.post(urls.PLATFORM_RELEASE_UPDATE_REVIEW_COMMENT, a, s);
 export const getReviewDetailByReviewId: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_DETAIL_BY_REVIEW_ID, a, s);

@@ -146,21 +146,21 @@ const taskSteps = [
       openDialogFnName: 'openVerifySignatureDialog'
     }
   },
-  {
-    name: "platformRelease.executeSbomResult",
-    prop: "executeSbomResult",
-    orient: "vertical",
-    publishStatusProp: EXECUTE_SBOM_RESULT,
-    hasExecuteBtn: true,
-    fnName: "startExecuteSbomResultTask",
-    taskResultTable: {
-      dataProp: 'executeSbomResultData',
-      title: 'platformRelease.executeSbomResultTableTitle',
-      toggleProp: 'executeSbomResult',
-      columnsProp: 'executeSbomResultColumns',
-      openDialogFnName: 'openSbomScan'
-    }
-  },
+  // {
+  //   name: "platformRelease.executeSbomResult",
+  //   prop: "executeSbomResult",
+  //   orient: "vertical",
+  //   publishStatusProp: EXECUTE_SBOM_RESULT,
+  //   hasExecuteBtn: true,
+  //   fnName: "startExecuteSbomResultTask",
+  //   taskResultTable: {
+  //     dataProp: 'executeSbomResultData',
+  //     title: 'platformRelease.executeSbomResultTableTitle',
+  //     toggleProp: 'executeSbomResult',
+  //     columnsProp: 'executeSbomResultColumns',
+  //     openDialogFnName: 'openSbomScan'
+  //   }
+  // },
   {
     name: "platformRelease.review",
     prop: "review",

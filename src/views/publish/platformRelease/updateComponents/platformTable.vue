@@ -756,7 +756,7 @@ export default {
     font-size: 14px;
     color: #666666;
   }
-  .el-textarea {
+  .el-textarea.is-disabled {
     margin-bottom: 26px;
     .el-textarea__inner {
       background-color: #f5f6f8;
