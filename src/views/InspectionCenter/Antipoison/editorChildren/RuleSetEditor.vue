@@ -1,5 +1,5 @@
 <template>
-  <div class="ediotor-rules">
+  <div class="editor-rules">
     <div class="left common">
       <el-scrollbar style="height: 100%">
         <div class="mj-title"><span>已包含语言</span></div>
@@ -62,22 +62,32 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import {ref, reactive, onMounted, watch, toRefs} from 'vue'
 import { ElMessageBox } from 'element-plus'
 import {QuestionFilled} from "@element-plus/icons-vue";
-import {languageList} from "@/majun/src/utils/common";
-// import {
-//   getAllPoisoningRule,
-//   updatePoisonRule
-// } from '@/api/ruleSet'
-// import { getRepoDetal } from '@/api/antiPoisoning'
-
+import {useAppStore} from "@/stores/app";
+import {queryAntiPoisonRuleset, queryAntiRuleById, updateAntiTask} from "@/api/ruleSetAndInspection/api";
 /* -------------------- setup -------------------- */
-const route = useRoute()
+const app = useAppStore()
 
 /* -------------------- data -------------------- */
 
+const languageList = [
+  { language: 'JavaScript', isEnable: false, rule: '' },
+  { language: 'Go', isEnable: false, rule: '' },
+  { language: 'cpp', isEnable: false, rule: '' },
+  { language: 'CSS', isEnable: false, rule: '' },
+  { language: 'PHP', isEnable: false, rule: '' },
+  { language: 'HTML', isEnable: false, rule: '' },
+  { language: 'Java', isEnable: false, rule: '' },
+  { language: 'csharp', isEnable: false, rule: '' },
+  { language: 'Python', isEnable: false, rule: '' },
+  { language: 'TypeScript', isEnable: false, rule: '' },
+  { language: 'RUBY', isEnable: false, rule: '' },
+  { language: 'Rust', isEnable: false, rule: '' },
+  { language: 'LUA', isEnable: false, rule: '' },
+  { language: 'SHELL', isEnable: false, rule: '' },
+]
 const language = ref(languageList)
 const ruleList = ref([])
 const currRuleSetName = ref('')
@@ -85,13 +95,21 @@ const allPoisoningRule = reactive({})
 const currentLanguage = ref('JavaScript')
 const defaultRule = ref('')
 
-/* -------------------- computed -------------------- */
-const ruleForm = computed(() => ({ ...route.params, ...route.query }))
+const props = defineProps({
+  detailData: {
+    type: Object,
+  }
+})
 
+const { detailData } = toRefs(props)
 /* -------------------- lifecycle -------------------- */
+
+
+watch(currentLanguage, () => {ruleList.value = allPoisoningRule[currentLanguage.value] || []})
+
 onMounted(async () => {
-  // await getRuleSet()
-  // await getEnableRule()
+  await getRuleSet()
+  await getEnableRule()
   currentLanguage.value = 'JavaScript'
 })
 
@@ -172,16 +190,25 @@ async function updatePoisonRuleFn () {
         ruleSetId: item.rule?.id,
         language: item.language
       }))
-  await updatePoisonRule({
-    id: route.params.repoId,
-    antiCheckRules,
-    remark: `修改${antiCheckRules.language}语言规则集`
+  await updateAntiTask({
+    data: {
+      id: detailData.value.id,
+      repoId: detailData.value.repoId,
+      antiCheckRules,
+      remark: `修改${antiCheckRules.language}语言规则集`
+    }
   })
 }
 
 async function getRuleSet () {
   Object.keys(allPoisoningRule).forEach(k => delete allPoisoningRule[k])
-  const { result } = await getAllPoisoningRule({ projectName: ruleForm.value.taskName })
+  const { result } = await queryAntiPoisonRuleset({
+    data: {
+      branchId: detailData.value.branchId,
+      projectId: app.projectInfo.projectId,
+      projectName: app.projectInfo.projectName,
+    }
+  })
   result.forEach(item => {
     if (allPoisoningRule[item.language]) {
       allPoisoningRule[item.language].unshift(item)
@@ -205,27 +232,220 @@ async function getRuleSet () {
 async function getEnableRule () {
   const {
     result: { antiCheckRules }
-  } = await getRepoDetal({ id: route.params.repoId })
-
+  } = await queryAntiRuleById({
+    data: {repoId: detailData.value.repoId }
+  })
   language.value.forEach(item => {
     item.rule = defaultRule.value
     const found = antiCheckRules.find(e => e.language === item.language)
     if (found) {
       item.isEnable = true
-      item.rule = allPoisoningRule[item.language]?.find(
-          e => e.id === found.ruleSetId
-      )
+      item.rule = allPoisoningRule[item.language]?.find(e => e.id === found.ruleSetId)
     } else {
       item.isEnable = false
     }
   })
 }
 
-watch(currentLanguage, () => {
-  ruleList.value = allPoisoningRule[currentLanguage.value] || []
-})
-
 </script>
 <style lang="less" scoped>
+.editor-rules {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  background-color: white;
+  border-radius: 12px;
+  justify-content: space-between;
+  .left {
+    width: 255px;
+    position: relative;
+    background-color: #fff;
+    border-radius: 12px;
 
+    ul {
+      padding: 0 10px;
+      .mg-click {
+        background-color: #F2F4FC;
+      }
+      li {
+        height: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+        align-items: center;
+        margin-bottom: 10px;
+        padding-left:6px;
+        padding-right:6px;
+        &:hover {
+          background-color: #F2F4FC;
+        }
+        .mj-ul-item {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          span {
+            font-weight: bold;
+            font-size: 14px;
+            color: #333333;
+            margin-left: 10px;
+          }
+        }
+        .mj-rule-name {
+          width: 100%;
+          font-size: 14px;
+          font-weight: 400;
+          color: #98A0A7;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+  .right {
+    width: calc(100% - 270px);
+    background-color: #fff;
+    border-radius: 12px;
+    padding-right: 16px;
+    padding-bottom: 10px;
+    ul {
+      display: flex;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      width: 100%;
+      li {
+        border: 1px solid #E5E5E5;
+        background-color: #ffffff;
+        border-radius: 8px;
+        width: calc(33% - 20px);
+        padding: 20px 15px 20px 30px;
+        margin-top:24px;
+        margin-left: 10px;
+        margin-right: 10px;
+        &.disenbled {
+          background-color: #F9F7F8;
+          .mj-li-top span{
+            color: #B8B8B8;
+          }
+          .mj-out{
+            cursor: not-allowed;
+          }
+        }
+        .mj-li-top {
+          display: flex;
+          justify-content: space-between;
+          // align-items: center;
+          margin-bottom: 5px;
+          position: relative;
+          span.mj-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #000;
+            // word-break: break-all;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            &:hover{
+              cursor: pointer;
+              color: #4971FF;
+            }
+          }
+          .mj-out {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1px solid #D2D2D2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            .mj-in {
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              background-color: #fff;
+            }
+          }
+          .borderSize {
+            background-color: #4971FF;
+          }
+        }
+        .mj-li-minddle {
+          font-size: 14px;
+          color: #B8B8B8;
+          span {
+            margin-bottom: 10px;
+          }
+        }
+        .mj-li-bottom {
+          display: flex;
+          align-items: center;
+          margin-top: 20px;
+          span {
+            margin-left: 5px;
+            font-size: 12px;
+            color: rgba(84, 107, 137, 0.5);
+            font-weight: bold;
+          }
+          .icon-daima {
+            font-size: 12px;
+            color: #6D83A1;
+          }
+        }
+        &.higglight {
+          background-color: #F4F7FF;
+          border: 1px solid #4971FF;
+          border-left: 5px solid #4971FF;
+          .mj-li-top span{
+            color: #000;
+          }
+        }
+
+      }
+    }
+  }
+  .el-scrollbar {
+    :deep(.el-scrollbar__wrap) {
+      overflow-x: hidden;
+    }
+  }
+  .common {
+    .mj-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-left: 20px;
+      font-size: 14px;
+      height: 48px;
+      font-weight: bold;
+      color: #333333;
+      border-bottom: 1px solid #EEF0F1;
+      margin-bottom: 3px;
+      padding-right: 10px;
+      .icon-xinxi {
+        font-size: 14px;
+      }
+      .el-button{
+        padding: 9px 12px;
+        background-color: #4971FF;
+        border-radius: 4px;
+        font-size: 14px;
+        color: #fff;
+      }
+    }
+    .language-list {
+      height: 100%;
+      overflow-y: auto;
+      ul {
+        list-style: none;
+        li {
+          box-sizing: border-box;
+        }
+      }
+    }
+
+  }
+}
 </style>

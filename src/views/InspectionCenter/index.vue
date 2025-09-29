@@ -9,30 +9,46 @@
       <el-form label-position="right" label-width="80px" :model="formInSpection">
         <el-form-item :label="$t('common.repo')">
           <el-select
-              v-model="formInSpection.repoName"
-              clearable
+              v-model="formInSpection.repoId"
               filterable
-              :placeholder="$t('home.hint.plzSelectRepo')"
+              placeholder="请选择仓库"
+              clearable
+              reserve-keyword
+              remote
+              :remote-method="getRepoOptions"
               @change="handleRepo"
           >
-            <el-option v-for="(item, index) in repoList" :key="index" :label="item" :value="item" />
+            <el-option
+                v-for="item in repoList"
+                :key="item.repoId"
+                :label="item.repoName"
+                :value="item.repoId"
+            />
           </el-select>
         </el-form-item>
 
         <el-form-item :label="$t('common.branch')">
           <el-select
-              v-model="formInSpection.repoBranch"
+              v-model="formInSpection.branchId"
+              filterable
+              placeholder="请选择分支"
               clearable
-              :placeholder="$t('home.hint.plzSelectBranch')"
+              remote
+              :remote-method="getBranchOptions"
               @change="handleBranch"
           >
-            <el-option v-for="(item, index) in branchList" :key="index" :label="item" :value="item" />
+            <el-option
+                v-for="item in branchList"
+                :key="item.branchId"
+                :label="item.branchName"
+                :value="item.branchId"
+            />
           </el-select>
         </el-form-item>
 
         <el-form-item :label="$t('staticCheck.list.taskResult')">
           <el-select v-model="formInSpection.processing" clearable @change="handleProcess">
-            <template v-if="isCodeCheck">
+            <template v-if="isCodeCheckData">
               <el-option :label="$t('ruleConfigure.inspecting')" value="0" />
               <el-option :label="$t('ruleConfigure.CheckSuccessful')" value="2" />
               <el-option :label="$t('ruleConfigure.CheckFailed')" value="3" />
@@ -49,7 +65,7 @@
           </el-select>
         </el-form-item>
 
-        <el-form-item v-if="isCodeCheck" :label="$t('vulnerabilityScanning.task')">
+        <el-form-item v-if="isCodeCheckData" :label="$t('vulnerabilityScanning.task')">
           <el-input
               v-model="formInSpection.taskName"
               clearable
@@ -62,7 +78,7 @@
 
     <div class="in-mian cve-table">
       <el-table v-if="activeName === 'codeCheck'" border
-                :data="tableList" max-height="calc(100vh - 350px)">
+                :data="tableList" max-height="calc(100% - 350px)">
         <template #empty>
           <Empty />
         </template>
@@ -77,14 +93,11 @@
                   <span>{{ row[item.value] || '--' }}</span>
                 </div>
               </template>
-              <template v-else-if="item.value === 'executeTime'">
-                {{ row.executeTime?.split('.')[0].replace(/[A-Z]/, ' ') || '--' }}
-              </template>
-              <template v-else-if="item.value === 'projectName'">
-                {{ row.projectName }}
-              </template>
               <template v-else-if="item.value === 'dateTime'">
                 {{ formatsTime(row.dateTime) }}
+              </template>
+              <template v-else-if="item.value === 'codecheckExecuteTime'">
+                {{ formatTime(row.codecheckExecuteTime) }}
               </template>
               <template v-else-if="item.value === 'newCount'">
                 {{ row.newCount || '0' }}
@@ -94,10 +107,7 @@
               </template>
               <template v-else-if="item.value === 'processing'">
                 <div class="check-result">
-                  <img
-                      :src="handleCheckResultIcon(row.processing)"
-                      :class="{ 'infinite-rotation-left': row.processing === 0 }"
-                  />
+                  <img :src="handleCheckResultIcon(row.processing)" :class="{ 'infinite-rotation-left': row.processing === 0 }" alt=""/>
                   <span :class="['codecheck_' + String(row.processing)]">
                     {{
                       formatStatus(row.processing, {
@@ -122,7 +132,7 @@
                   <el-dropdown trigger="click" @command="val => beginCheck(val, row)">
                     <el-button :icon="VideoPlay" link />
                     <template #dropdown>
-                      <el-dropdown-item command="codeCheck" :disabled="!row.isEnableDailyCheck">
+                      <el-dropdown-item command="codeCheck" :disabled="!row.isCodecheck">
                         {{ $t('common.enableDailyCheck') }}
                       </el-dropdown-item>
                     </template>
@@ -136,7 +146,7 @@
                 </el-tooltip>
               </template>
               <template v-else-if="item.value === 'downloadLog'">
-                <el-button link :disabled="row.processing < 3" @click="handleDownloadLog(row)">
+                <el-button link :type="row.processing < 3 ? 'info' : 'primary'" :disabled="row.processing < 3" @click="handleDownloadLog(row)">
                   {{ $t('staticCheck.scanning.downloadLink') }}
                 </el-button>
               </template>
@@ -148,7 +158,7 @@
         </el-table-column>
       </el-table>
 
-      <el-table v-else border :data="tableList" max-height="calc(100vh - 350px)">
+      <el-table v-else border :data="tableList" max-height="calc(100% - 350px)">
         <template #empty>
           <Empty />
         </template>
@@ -159,9 +169,6 @@
             <span>
               <template v-if="item.value === 'createTime'">
                 {{ formatTime(row.createTime) }}
-              </template>
-              <template v-else-if="item.value === 'projectName'">
-                {{ row.projectName }}
               </template>
               <template v-else-if="item.value === 'dateTime'">
                 {{ formatsTime(row.dateTime) }}
@@ -189,12 +196,12 @@
               </template>
               <template v-else-if="item.value === 'operation'">
                 <el-tooltip effect="dark" placement="top"
-                            :content=" String(row.executionStatus) === '1' || !row.branchRepositoryId ? $t('ruleConfigure.CancelCheck') : $t('ruleConfigure.StartInspection')">
-                  <el-button :disabled="String(row.executionStatus) === '1' || !row.branchRepositoryId"
-                             @click="startPoisonCheck(row)" :icon="String(row.executionStatus) === '1' || !row.branchRepositoryId ? VideoPause : VideoPlay" link/>
+                            :content=" String(row.executionStatus) === '1' ? $t('ruleConfigure.CancelCheck') : $t('ruleConfigure.StartInspection')">
+                  <el-button :disabled="String(row.executionStatus) === '1'"
+                             @click="startPoisonCheck(row)" :icon="String(row.executionStatus) === '1' ? VideoPause : VideoPlay" link/>
                 </el-tooltip>
                 <el-tooltip effect="dark" :content="$t('cve.edit')" placement="top">
-                  <el-button class="ml-10" :disabled="!row.taskRuleSetVo" @click="handleEditor(row)" :icon="Edit" link/>
+                  <el-button class="ml-10" @click="handleEditor(row)" :icon="Edit" link/>
                 </el-tooltip>
               </template>
               <template v-else-if="item.value === 'logs'">
@@ -228,7 +235,7 @@
                class="log-dialog" @close="handleClose">
       <div v-if="logDialog.content" v-html="xssFilter(logDialog.content)" class="log-dialog-content" />
       <div v-else class="no-data">
-        <img src="@/assets/images/common/no-data.png"  alt=""/>
+        <img src="@/assets/images/common/no-data.png" alt=""/>
         <p>{{ $t('common.empty') }}</p>
       </div>
     </el-dialog>
@@ -237,23 +244,10 @@
 
 <script setup>
 /* -------------------- imports -------------------- */
-// import {
-//   getFullTaskAxios,
-//   performTask,
-//   terminationTask,
-//   getExecutionStatus,
-//   getInspectionORM,
-//   downloadLog,
-//   getPoisonFullTask,
-//   isCompileTask
-// } from '@/api/Inspection'
-// import { excuteIntiPoisoning } from '@/api/antiPoisoning'
-// import { download } from '@/utils/common'
 import dayjs from 'dayjs'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { reactive, ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import myDialog from '@/components/myDialog.vue'
+import {reactive, ref, computed, watch} from 'vue'
 import Empty from '@/components/Empty.vue'
 import {Edit, VideoPause, VideoPlay} from "@element-plus/icons-vue";
 import {xssFilter} from "@/utils/until";
@@ -263,43 +257,55 @@ import successPng from '@/assets/images/InspectionCenter/success.png'
 import failedPng from '@/assets/images/InspectionCenter/failed.png'
 import unexecutedPng from '@/assets/images/InspectionCenter/unexecuted.png'
 import notCreatedPng from '@/assets/images/InspectionCenter/notCreated.png'
+import {useAppStore} from "@/stores/app";
+import {
+  downloadCodeCheckLog,
+  getCodeCheckTask,
+  getRepoBranchList,
+  performTask, poisonScan, queryAntiTask,
+  terminationTask
+} from "@/api/ruleSetAndInspection/api";
+import { download } from '@/majun/src/utils/common'
+import {getRepoSelectApi, queryRepo} from "@/api/api";
 
 /* -------------------- static -------------------- */
 const STATUS = [-2, -1, 0, 1, 2, 3]
 const codeCheckTableHeader = [
   { label: 'vulnerabilityScanning.task', value: 'codecheckTaskName', minWidth: '180' },
-  { label: 'common.project', value: 'projectName', minWidth: '150' },
-  { label: 'common.repo', value: 'repoName', minWidth: '150' },
-  { label: 'common.branch', value: 'repoBranchName', minWidth: '150' },
-  { label: 'staticCheck.list.executeTime', value: 'executeTime', minWidth: '150' },
-  { label: 'home.duration', value: 'dateTime', minWidth: '100' },
-  { label: 'staticCheck.detail.question.unhandled', value: 'newCount', width: '100' },
-  { label: 'staticCheck.detail.question.handled', value: 'solveCount', width: '100' },
-  { label: 'staticCheck.list.taskResult', value: 'processing', width: '150' },
-  { label: 'ruleConfigure.FailureLog', value: 'downloadLog', width: '120' },
-  { label: 'ruleConfigure.operated', value: 'operation', width: '140' }
+  { label: 'common.repo', value: 'repoName' },
+  { label: 'common.branch', value: 'branchName' },
+  { label: 'staticCheck.list.executeTime', value: 'codecheckExecuteTime' },
+  { label: 'home.duration', value: 'dateTime' },
+  { label: 'staticCheck.detail.question.unhandled', value: 'newCount' },
+  { label: 'staticCheck.detail.question.handled', value: 'solveCount' },
+  { label: 'staticCheck.list.taskResult', value: 'processing' },
+  { label: 'ruleConfigure.FailureLog', value: 'downloadLog' },
+  { label: 'ruleConfigure.operated', value: 'operation', width: '120' }
 ]
 const antipoisoningTableHeader = [
-  { label: 'common.project', value: 'projectName', minWidth: '150' },
-  { label: 'common.repo', value: 'repoName', minWidth: '150' },
-  { label: 'common.branch', value: 'branch', minWidth: '150' },
-  { label: 'staticCheck.list.executeTime', value: 'createTime', minWidth: '150' },
-  { label: 'home.duration', value: 'timeConsuming', minWidth: '100' },
-  { label: 'staticCheck.list.taskResult', value: 'executionStatus', width: '150' },
-  { label: 'ruleConfigure.log', value: 'logs', width: '120' },
-  { label: 'ruleConfigure.operated', value: 'operation', width: '140' }
+  { label: 'vulnerabilityScanning.task', value: 'codecheckTaskName', minWidth: '180' },
+  { label: 'common.repo', value: 'repoName' },
+  { label: 'common.branch', value: 'branch' },
+  { label: 'staticCheck.list.executeTime', value: 'createTime' },
+  { label: 'home.duration', value: 'timeConsuming' },
+  { label: 'staticCheck.detail.question.unhandled' },
+  { label: 'staticCheck.detail.question.handled' },
+  { label: 'staticCheck.list.taskResult', value: 'executionStatus' },
+  { label: 'ruleConfigure.operated', value: 'operation', width: '120' }
 ]
 
 /* -------------------- store / router / i18n -------------------- */
 const router = useRouter()
 const route = useRoute()
+const app = useAppStore()
 
 /* -------------------- reactive -------------------- */
 const activeName = ref('codeCheck')
 const formInSpection = reactive({
-  projectName: '',
+  repoId: '',
   repoName: '',
-  repoBranch: '',
+  branchId: '',
+  branchName: '',
   processing: '',
   taskName: '',
   pageNum: 1,
@@ -307,44 +313,36 @@ const formInSpection = reactive({
 })
 const tableList = ref([])
 const listCount = ref(0)
-const project = ref({})
-const projectList = ref([])
 const repoList = ref([])
 const branchList = ref([])
-const timerManage = reactive({})
 const loading = ref(false)
-const poisonTimer = ref(null)
 const logDialog = reactive({ show: false, content: '' })
 const firstTaskId = ref('')
 
 /* -------------------- computed -------------------- */
-const isCodeCheck = computed(() => activeName.value === 'codeCheck')
+const isCodeCheckData = computed(() => activeName.value === 'codeCheck')
 
 /* -------------------- watch -------------------- */
+watch(
+    () => app.projectInfo,
+    async () => {
+      if (app.projectInfo?.projectId) {
+        await initRouteParams()
+        await getFullTask()
+      }
+    },
+    {
+      immediate: true,
+    },
+);
 watch(activeName, switchTab)
-watch(tableList, () => tableList.value.length && openTaskSetTimeOut())
-
-/* -------------------- lifecycle -------------------- */
-// onMounted(async () => {
-//   await getCommunity()
-//   initRouteParams()
-//   await getFullTask()
-//   poisonTimer.value = setInterval(() => {
-//     if (activeName.value === 'antiPoisoning') getFullTask()
-//   }, 10000)
-// })
-
-onBeforeUnmount(() => {
-  closeAllsetTimeOut()
-  clearInterval(poisonTimer.value)
-})
 
 /* -------------------- methods -------------------- */
 function formatStatus (val, map) {
   return map[val] || '--'
 }
 function formatTime (t) {
-  return dayjs(t).format('YYYY-MM-DD HH:mm:ss')
+  return t ? dayjs(t).format('YYYY-MM-DD HH:mm:ss') : '--'
 }
 function formatsTime (time) {
   if (time <= 0) return '--'
@@ -368,61 +366,80 @@ function switchTab () {
     pageSize: 10,
     pageNum: 1
   })
+  router.replace({
+    query: { ...route.query, activeMenu: activeName.value }
+  })
   getFullTask()
 }
 
-async function getCommunity () {
-  try {
-    const { result } = await getInspectionORM()
-    if (result) {
-      project.value = result
-      projectList.value = Object.keys(result)
+async function initRouteParams () {
+  let { repo, branch, activeMenu } = route.query
+  activeName.value = activeMenu || 'codeCheck'
+  if (repo && Number(repo)) {
+    await getRepoInit(repo)
+    formInSpection.repoId = Number(repo)
+    if (branch) {
+      getBranchOptions()
+      formInSpection.branchId = Number(branch)
     }
-  } catch (e) {
-    console.log(e)
   }
+  formInSpection.pageNum = 1
+  formInSpection.pageSize = 10
 }
 
-function initRouteParams () {
-  let { project: pro, repo, branch } = route.params
-  if (pro && projectList.value.includes(pro)) {
-    formInSpection.projectName = pro
-    handleProject(pro, false)
-  }
-  const repoMap = pro && project.value[pro]
-  if (repoMap && Object.keys(repoMap).includes(repo)) {
-    formInSpection.repoName = repo
-    handleRepo(repo, false)
-  }
-  if (repo && repoMap && repoMap[repo].includes(decodeURIComponent(branch))) {
-    formInSpection.repoBranch = branch
-  }
-}
-
-function handleProject (projectName, isQuery = true) {
-  repoList.value = []
-  branchList.value = []
-  Object.assign(formInSpection, {
-    repoName: '',
-    repoBranch: '',
-    processing: '',
-    taskName: '',
-    pageNum: 1
+async function getRepoInit(repoId) {
+  await queryRepo({
+    data: {
+      repoId,
+      pageNum: 1,
+      pageSize: 10
+    }
+  },{
+    enabledErrorMsg: false
+  }).then(res => {
+    if (res.code === 200){
+      repoList.value = res?.data?.list || []
+    }
   })
-  const repo = project.value[projectName]
-  if (repo) repoList.value = Object.keys(repo).sort()
-  isQuery && getFullTask()
 }
 
-function handleRepo (repo, isQuery = true) {
-  branchList.value = []
-  formInSpection.repoBranch = ''
-  Object.assign(formInSpection, { repoBranch: '', processing: '', taskName: '', pageNum: 1 })
-  const repoMap = project.value[formInSpection.projectName]
-  const branch = repoMap[repo]
-  if (branch) branchList.value = Array.from(new Set(branch))
-  isQuery && getFullTask()
+function getRepoOptions(queryString) {
+  getRepoSelectApi({
+    data: {
+      projectId: app.projectInfo.projectId,
+      repoName: queryString,
+      pageSize: 200,
+      pageNum: 1,
+    },
+  }).then(res => {
+    if (res.code === 200) {
+      repoList.value = res?.data?.data || [];
+    }
+  });
 }
+
+function handleRepo () {
+  Object.assign(formInSpection, { branchId: '', processing: '', taskName: '', pageNum: 1 })
+  getFullTask()
+}
+
+
+function getBranchOptions(queryString) {
+  if (!formInSpection.repoId) {
+    branchList.value = []
+    return
+  }
+  getRepoBranchList({
+    params: {
+      repoId: formInSpection.repoId,
+      branchName: queryString,
+    },
+  }).then(res => {
+    if (res.code === 200) {
+      branchList.value = res?.result || [];
+    }
+  });
+};
 
 function handleBranch () {
   Object.assign(formInSpection, { processing: '', taskName: '', pageNum: 1 })
@@ -475,643 +492,41 @@ function getPoisonStateIcon (status) {
   return map[status] || ''
 }
 
-async function getFullTask (hide = false) {
-  if (activeName.value === 'antiPoisoning') {
-    tableList.value = [
-      {
-        "resultCount": 0,
-        "timeConsuming": "17s",
-        "taskConsuming": "1s",
-        "isDownloaded": null,
-        "pageSize": null,
-        "language": "[Python]",
-        "branch": "dev_for_es_switch",
-        "issueCount": 0,
-        "tips": "",
-        "branchRepositoryId": "61260164e617792c89749168",
-        "solveCount": 0,
-        "id": "639be9d167f4ac5984b5af1a",
-        "executeEndTime": "2024-07-11 17:50:59:588",
-        "logs": null,
-        "isSuccess": true,
-        "repoUrl": "https://gitee.com/openeuler/pkgship.git",
-        "reportId": null,
-        "executorId": "10822144",
-        "scanId": "openeuler-pkgship-dev_for_es_switch-1720691441351",
-        "repoName": "pkgship",
-        "executionStatus": 2,
-        "pageNum": null,
-        "isScan": true,
-        "executorName": "wqh0122",
-        "rulesName": "openeuler-pkgship-dev_for_es_switch.yaml",
-        "createTime": "2024-07-11 17:50:41:354",
-        "downloadConsuming": "16s",
-        "taskRuleSetVo": {
-          "repoUrl": null,
-          "repoNameEn": "pkgship",
-          "antiCheckRules": [
-            {
-              "language": "Python",
-              "ruleSetId": "638daaa712cfa62b6a0f4fdd"
-            }
-          ],
-          "id": "6392de2d4b202fee55003538",
-          "projectName": "openeuler"
-        },
-        "projectName": "openeuler",
-        "isPass": true,
-        "taskId": "openeuler-pkgship-dev_for_es_switch",
-        "executeStartTime": "2024-07-11 17:50:58:419"
-      },
-      {
-        "resultCount": 0,
-        "timeConsuming": "47s",
-        "taskConsuming": "1s",
-        "isDownloaded": null,
-        "pageSize": null,
-        "language": "[Python]",
-        "branch": "master",
-        "issueCount": 0,
-        "tips": "",
-        "branchRepositoryId": "612e5219aa1e2a3af2011bb0",
-        "solveCount": 0,
-        "id": "6392de3d8e4eb50a33f8cbd5",
-        "executeEndTime": "2024-06-19 11:47:16:521",
-        "logs": null,
-        "isSuccess": true,
-        "repoUrl": "https://gitee.com/openeuler/pkgship.git",
-        "reportId": null,
-        "executorId": "7610072",
-        "scanId": "openeuler-pkgship-master-1718768788891",
-        "repoName": "pkgship",
-        "executionStatus": 2,
-        "pageNum": null,
-        "isScan": true,
-        "executorName": "xiaojun_w",
-        "rulesName": "openeuler-pkgship-master.yaml",
-        "createTime": "2024-06-19 11:46:28:891",
-        "downloadConsuming": "46s",
-        "taskRuleSetVo": {
-          "repoUrl": null,
-          "repoNameEn": "pkgship",
-          "antiCheckRules": [
-            {
-              "language": "Python",
-              "ruleSetId": "638daaa712cfa62b6a0f4fdd"
-            }
-          ],
-          "id": "6392de2d4b202fee55003538",
-          "projectName": "openeuler"
-        },
-        "projectName": "openeuler",
-        "isPass": true,
-        "taskId": "openeuler-pkgship-master",
-        "executeStartTime": "2024-06-19 11:47:15:501"
-      },
-      {
-        "resultCount": 0,
-        "timeConsuming": "8s",
-        "taskConsuming": "0s",
-        "isDownloaded": null,
-        "pageSize": null,
-        "language": "[Go]",
-        "branch": "master",
-        "issueCount": 0,
-        "tips": "",
-        "branchRepositoryId": "612e5219aa1e2a3af2011bb1",
-        "solveCount": null,
-        "id": "63aa914c4a6eda52dc78df92",
-        "executeEndTime": "2024-06-17 16:33:07:611",
-        "logs": null,
-        "isSuccess": true,
-        "repoUrl": "https://gitee.com/openeuler/kunpengsecl.git",
-        "reportId": null,
-        "executorId": "10822144",
-        "scanId": "openeuler-kunpengsecl-master-1718613178917",
-        "repoName": "kunpengsecl",
-        "executionStatus": 2,
-        "pageNum": null,
-        "isScan": true,
-        "executorName": "wqh0122",
-        "rulesName": "openeuler-kunpengsecl-master.yaml",
-        "createTime": "2024-06-17 16:32:58:918",
-        "downloadConsuming": "8s",
-        "taskRuleSetVo": {
-          "repoUrl": null,
-          "repoNameEn": "kunpengsecl",
-          "antiCheckRules": [
-            {
-              "language": "Go",
-              "ruleSetId": "632bd131912d87d17c6d65c4"
-            }
-          ],
-          "id": "63aa913c4b202fee5549a947",
-          "projectName": "openeuler"
-        },
-        "projectName": "openeuler",
-        "isPass": true,
-        "taskId": "openeuler-kunpengsecl-master",
-        "executeStartTime": "2024-06-17 16:33:07:472"
-      },
-      {
-        "resultCount": null,
-        "timeConsuming": null,
-        "taskConsuming": null,
-        "isDownloaded": null,
-        "pageSize": null,
-        "language": null,
-        "branch": "master",
-        "issueCount": null,
-        "tips": null,
-        "branchRepositoryId": "612e5219aa1e2a3af2011bb2",
-        "solveCount": null,
-        "id": null,
-        "executeEndTime": null,
-        "logs": null,
-        "isSuccess": null,
-        "repoUrl": null,
-        "reportId": null,
-        "executorId": null,
-        "scanId": null,
-        "repoName": "release-tools",
-        "executionStatus": 0,
-        "pageNum": null,
-        "isScan": null,
-        "executorName": null,
-        "rulesName": null,
-        "createTime": null,
-        "downloadConsuming": null,
-        "taskRuleSetVo": null,
-        "projectName": "openeuler",
-        "isPass": null,
-        "taskId": null,
-        "executeStartTime": null
-      },
-      {
-        "resultCount": null,
-        "timeConsuming": null,
-        "taskConsuming": null,
-        "isDownloaded": null,
-        "pageSize": null,
-        "language": null,
-        "branch": "master",
-        "issueCount": null,
-        "tips": null,
-        "branchRepositoryId": "61438640f691e65b239b7145",
-        "solveCount": null,
-        "id": null,
-        "executeEndTime": null,
-        "logs": null,
-        "isSuccess": null,
-        "repoUrl": null,
-        "reportId": null,
-        "executorId": null,
-        "scanId": null,
-        "repoName": "openGauss-connector-python-psycopg2",
-        "executionStatus": 0,
-        "pageNum": null,
-        "isScan": null,
-        "executorName": null,
-        "rulesName": null,
-        "createTime": null,
-        "downloadConsuming": null,
-        "taskRuleSetVo": null,
-        "projectName": "opengauss",
-        "isPass": null,
-        "taskId": null,
-        "executeStartTime": null
-      },
-      {
-        "resultCount": 3,
-        "timeConsuming": "2s",
-        "taskConsuming": "0s",
-        "isDownloaded": null,
-        "pageSize": null,
-        "language": "[cpp]",
-        "branch": "master",
-        "issueCount": 3,
-        "tips": "",
-        "branchRepositoryId": "61438640f691e65b239b7144",
-        "solveCount": 0,
-        "id": "63a0114c67f4ac5984b5af9d",
-        "executeEndTime": "2023-03-31 23:00:23:424",
-        "logs": null,
-        "isSuccess": true,
-        "repoUrl": "https://gitee.com/opengauss/openGauss-connector-odbc.git",
-        "reportId": null,
-        "executorId": null,
-        "scanId": "opengauss-openGauss-connector-odbc-master-1680274820208",
-        "repoName": "openGauss-connector-odbc",
-        "executionStatus": 2,
-        "pageNum": null,
-        "isScan": true,
-        "executorName": null,
-        "rulesName": "opengauss-openGauss-connector-odbc-master.yaml",
-        "createTime": "2023-03-31 23:00:20:209",
-        "downloadConsuming": "2s",
-        "taskRuleSetVo": {
-          "repoUrl": null,
-          "repoNameEn": "openGauss-connector-odbc",
-          "antiCheckRules": [
-            {
-              "language": "cpp",
-              "ruleSetId": "638ead63b7b0ab7627a7247e"
-            }
-          ],
-          "id": "63a00dfc4b202fee55459ec2",
-          "projectName": "opengauss"
-        },
-        "projectName": "opengauss",
-        "isPass": false,
-        "taskId": "opengauss-openGauss-connector-odbc-master",
-        "executeStartTime": "2023-03-31 23:00:22:707"
-      },
-      {
-        "resultCount": null,
-        "timeConsuming": null,
-        "taskConsuming": null,
-        "isDownloaded": null,
-        "pageSize": null,
-        "language": null,
-        "branch": "master",
-        "issueCount": null,
-        "tips": null,
-        "branchRepositoryId": "61438640f691e65b239b7143",
-        "solveCount": null,
-        "id": null,
-        "executeEndTime": null,
-        "logs": null,
-        "isSuccess": null,
-        "repoUrl": null,
-        "reportId": null,
-        "executorId": null,
-        "scanId": null,
-        "repoName": "openGauss-connector-jdbc",
-        "executionStatus": 0,
-        "pageNum": null,
-        "isScan": null,
-        "executorName": null,
-        "rulesName": null,
-        "createTime": null,
-        "downloadConsuming": null,
-        "taskRuleSetVo": null,
-        "projectName": "opengauss",
-        "isPass": null,
-        "taskId": null,
-        "executeStartTime": null
-      },
-      {
-        "resultCount": null,
-        "timeConsuming": null,
-        "taskConsuming": null,
-        "isDownloaded": null,
-        "pageSize": null,
-        "language": null,
-        "branch": "master",
-        "issueCount": null,
-        "tips": null,
-        "branchRepositoryId": "61438640f691e65b239b7142",
-        "solveCount": null,
-        "id": null,
-        "executeEndTime": null,
-        "logs": null,
-        "isSuccess": null,
-        "repoUrl": null,
-        "reportId": null,
-        "executorId": null,
-        "scanId": null,
-        "repoName": "openGauss-OM",
-        "executionStatus": 0,
-        "pageNum": null,
-        "isScan": null,
-        "executorName": null,
-        "rulesName": null,
-        "createTime": null,
-        "downloadConsuming": null,
-        "taskRuleSetVo": null,
-        "projectName": "opengauss",
-        "isPass": null,
-        "taskId": null,
-        "executeStartTime": null
-      },
-      {
-        "resultCount": 16,
-        "timeConsuming": "66s",
-        "taskConsuming": "27s",
-        "isDownloaded": null,
-        "pageSize": null,
-        "language": "[cpp]",
-        "branch": "master",
-        "issueCount": 16,
-        "tips": "",
-        "branchRepositoryId": "61438640f691e65b239b7141",
-        "solveCount": 0,
-        "id": "638eadcab7b0ab7627a7247f",
-        "executeEndTime": "2023-03-31 23:01:31:038",
-        "logs": null,
-        "isSuccess": true,
-        "repoUrl": "https://gitee.com/opengauss/openGauss-server.git",
-        "reportId": null,
-        "executorId": "7610072",
-        "scanId": "opengauss-openGauss-server-master-1680274823721",
-        "repoName": "openGauss-server",
-        "executionStatus": 2,
-        "pageNum": null,
-        "isScan": true,
-        "executorName": "xiaojun_w",
-        "rulesName": "opengauss-openGauss-server-master.yaml",
-        "createTime": "2023-03-31 23:00:23:722",
-        "downloadConsuming": "39s",
-        "taskRuleSetVo": {
-          "repoUrl": null,
-          "repoNameEn": "openGauss-server",
-          "antiCheckRules": [
-            {
-              "language": "cpp",
-              "ruleSetId": "638ead63b7b0ab7627a7247e"
-            }
-          ],
-          "id": "638eada24b202fee559884da",
-          "projectName": "opengauss"
-        },
-        "projectName": "opengauss",
-        "isPass": false,
-        "taskId": "opengauss-openGauss-server-master",
-        "executeStartTime": "2023-03-31 23:01:03:111"
-      },
-      {
-        "resultCount": null,
-        "timeConsuming": null,
-        "taskConsuming": null,
-        "isDownloaded": null,
-        "pageSize": null,
-        "language": null,
-        "branch": "master",
-        "issueCount": null,
-        "tips": null,
-        "branchRepositoryId": "61438640f691e65b239b7147",
-        "solveCount": null,
-        "id": null,
-        "executeEndTime": null,
-        "logs": null,
-        "isSuccess": null,
-        "repoUrl": null,
-        "reportId": null,
-        "executorId": null,
-        "scanId": null,
-        "repoName": "HMPP",
-        "executionStatus": 0,
-        "pageNum": null,
-        "isScan": null,
-        "executorName": null,
-        "rulesName": null,
-        "createTime": null,
-        "downloadConsuming": null,
-        "taskRuleSetVo": null,
-        "projectName": "kunpengcompute",
-        "isPass": null,
-        "taskId": null,
-        "executeStartTime": null
-      }
-    ].map(item => {
-      if (!STATUS.includes(item.processing) || !item.executeTime) item.processing = -1
-      return { ...item }
-    }).sort((a, b) => b.processing - a.processing)
-  } else {
-    tableList.value = [
-      {
-        "projectName": "opengauss",
-        "repoBranchName": "master",
-        "repoName": "openGauss-workbench",
-        "repoUrl": "https://gitee.com/opengauss/openGauss-workbench.git",
-        "isEnableDailyCheck": true,
-        "codecheckTaskName": "",
-        "codecheckTaskId": "",
-        "executeTime": null,
-        "processing": -2,
-        "dateTime": 0,
-        "solveCount": 0,
-        "newCount": 0,
-        "ignoreCount": 0
-      },
-      {
-        "projectName": "MindSporeOpenSource",
-        "repoBranchName": "master",
-        "repoName": "mindformers",
-        "repoUrl": "https://gitee.com/mindspore/mindformers.git",
-        "isEnableDailyCheck": true,
-        "codecheckTaskName": "",
-        "codecheckTaskId": "",
-        "executeTime": null,
-        "processing": -2,
-        "dateTime": 0,
-        "solveCount": 0,
-        "newCount": 0,
-        "ignoreCount": 0
-      },
-      {
-        "projectName": "mindspore",
-        "repoBranchName": "master",
-        "repoName": "mindformers",
-        "repoUrl": "https://gitee.com/mindspore/mindformers.git",
-        "isEnableDailyCheck": true,
-        "codecheckTaskName": "mindformers",
-        "codecheckTaskId": "4b0bb9e270164485a7fcb3e1ac94617a",
-        "executeTime": "2025-08-20T08:41:18.350+00:00",
-        "processing": -1,
-        "dateTime": 0,
-        "solveCount": 0,
-        "newCount": 0,
-        "ignoreCount": 0
-      },
-      {
-        "projectName": "openMajun",
-        "repoBranchName": "master",
-        "repoName": "majun-manager-service-test",
-        "repoUrl": "https://gitee.com/openmajun-mirror/majun-manager-service.git",
-        "isEnableDailyCheck": true,
-        "codecheckTaskName": "majun-manager-service-20250818111943",
-        "codecheckTaskId": "2dee35ac25da47beaebf12ba645586ba",
-        "executeTime": "2025-08-18T03:19:45.220+00:00",
-        "processing": 2,
-        "dateTime": 0,
-        "solveCount": 0,
-        "newCount": 0,
-        "ignoreCount": 0
-      },
-      {
-        "projectName": "openMajun",
-        "repoBranchName": "master",
-        "repoName": "pytorch",
-        "repoUrl": "https://gitee.com/zhaoyanzhen11/pytorch.git",
-        "isEnableDailyCheck": true,
-        "codecheckTaskName": "pytorch-20250818110952",
-        "codecheckTaskId": "48555991eaef46c689fe8b1ce8bd2006",
-        "executeTime": "2025-08-18T11:09:54.380+00:00",
-        "processing": 2,
-        "dateTime": 134,
-        "solveCount": 0,
-        "newCount": 0,
-        "ignoreCount": 0
-      },
-      {
-        "projectName": "openInula",
-        "repoBranchName": "master",
-        "repoName": "inula.gitcode",
-        "repoUrl": "https://gitcode.com/openInula/inula.git",
-        "isEnableDailyCheck": true,
-        "codecheckTaskName": "",
-        "codecheckTaskId": "",
-        "executeTime": null,
-        "processing": -2,
-        "dateTime": 0,
-        "solveCount": 0,
-        "newCount": 0,
-        "ignoreCount": 0
-      },
-      {
-        "projectName": "openMajun",
-        "repoBranchName": "master",
-        "repoName": "wwwdd",
-        "repoUrl": "https://gitee.com/stridexq/test-pr-management.git",
-        "isEnableDailyCheck": true,
-        "codecheckTaskName": "test-pr-management",
-        "codecheckTaskId": "8cbc1e3d061f4a2cb30d4fdb700827c8",
-        "executeTime": "2025-08-14T17:12:32.112+00:00",
-        "processing": 2,
-        "dateTime": 119,
-        "solveCount": 0,
-        "newCount": 0,
-        "ignoreCount": 0
-      },
-      {
-        "projectName": "openMajun",
-        "repoBranchName": "master",
-        "repoName": "CCCCCCCCCCCCC",
-        "repoUrl": "https://gitcode.com/openlibing/openlibing-codecheck.git",
-        "isEnableDailyCheck": true,
-        "codecheckTaskName": "openlibing-codecheck-20250814163049",
-        "codecheckTaskId": "24cfb60e29e1417b8861cf7d3180160e",
-        "executeTime": "2025-08-14T16:30:50.876+00:00",
-        "processing": 2,
-        "dateTime": 99,
-        "solveCount": 0,
-        "newCount": 0,
-        "ignoreCount": 0
-      },
-      {
-        "projectName": "HiSpark",
-        "repoBranchName": "master",
-        "repoName": "test",
-        "repoUrl": "https://gitee.com/taojiaming123/test.git",
-        "isEnableDailyCheck": true,
-        "codecheckTaskName": "test-20250813171747",
-        "codecheckTaskId": "8912f7c3ad93486a9c6c0e1c65d4d12f",
-        "executeTime": "2025-08-14T01:42:18.524+00:00",
-        "processing": -1,
-        "dateTime": 0,
-        "solveCount": 0,
-        "newCount": 0,
-        "ignoreCount": 0
-      },
-      {
-        "projectName": "openMajun",
-        "repoBranchName": "master",
-        "repoName": "ascend_devkit",
-        "repoUrl": "https://gitee.com/cann/ascend_devkit.git",
-        "isEnableDailyCheck": true,
-        "codecheckTaskName": "",
-        "codecheckTaskId": "",
-        "executeTime": null,
-        "processing": -2,
-        "dateTime": 0,
-        "solveCount": 0,
-        "newCount": 0,
-        "ignoreCount": 0
-      }
-    ].map(item => {
-      if (!STATUS.includes(item.processing) || !item.executeTime) item.processing = -1
-      return { ...item }
-    }).sort((a, b) => b.processing - a.processing)
-  }
-  // if (isCodeCheck.value) {
-  //   closeAllsetTimeOut()
-  //   try {
-  //     tableList.value = []
-  //     const {
-  //       result: { fullTaskVos, count }
-  //     } = await getFullTask(formInSpection, false)
-  //     if (fullTaskVos) {
-  //       tableList.value = fullTaskVos.map(item => {
-  //         if (!STATUS.includes(item.processing) || !item.executeTime) item.processing = -1
-  //         return { ...item }
-  //       })
-  //       tableList.value.sort((a, b) => b.processing - a.processing)
-  //     }
-  //     listCount.value = count
-  //   } catch (e) {
-  //     listCount.value = 0
-  //   }
-  // } else {
-  //   const data = {
-  //     projectName: formInSpection.projectName,
-  //     repoName: formInSpection.repoName,
-  //     branch: formInSpection.repoBranch,
-  //     pageSize: formInSpection.pageSize,
-  //     pageNum: formInSpection.pageNum,
-  //     executionStatus: formInSpection.processing && ~~formInSpection.processing
-  //   }
-  //   const { result } = await getPoisonFullTask(data)
-  //   tableList.value = result.list
-  //   listCount.value = result.total
-  // }
-}
-
-function closeAllsetTimeOut () {
-  Object.keys(timerManage).forEach(k => clearTimeout(timerManage[k]))
-  Object.keys(timerManage).forEach(k => delete timerManage[k])
-}
-
-function openTaskSetTimeOut () {
-  tableList.value.forEach(item => {
-    if (item.processing === 0 || item.processing === 1) {
-      const {
-        projectName,
-        repoName,
-        repoBranchName,
-        codecheckTaskId,
-        isCompile,
-        compileTaskId
-      } = item
-      const timer = `${projectName}_${repoName}_${repoBranchName}`
-      getExcuteStatus(codecheckTaskId, timer, compileTaskId, isCompile)
-    }
-  })
-}
-
-function getExcuteStatus (codecheckTaskId, timer, compileTaskId, isCompile) {
-  clearTimeout(timerManage[timer])
-  timerManage[timer] = setTimeout(async () => {
+async function getFullTask () {
+  if (isCodeCheckData.value) {
     try {
-      const { result } = await isCompileTask({
-        taskId: codecheckTaskId || null,
-        compileTaskId: compileTaskId || null
-      })
-      const { code, result: res } = await getExecutionStatus({
-        taskId: result ? compileTaskId : codecheckTaskId
-      })
-      if (code === 200) {
-        getExcuteStatus(codecheckTaskId, timer, compileTaskId, isCompile)
-        if (res.processing === 1) changeStatus(codecheckTaskId, res.processing)
-        if (res.processing === 2 || res.processing === 3) {
-          getFullTask(true)
-          clearTimeout(timerManage[timer])
+      tableList.value = []
+      const {result: { fullTaskVos, count }} = await getCodeCheckTask({
+        data: {
+          ...formInSpection,
+          projectId: app.projectInfo.projectId,
+          projectName: app.projectInfo.projectName,
         }
+      })
+      if (fullTaskVos) {
+        tableList.value = fullTaskVos.map(item => {
+          if (!STATUS.includes(item.processing) || !item.codecheckExecuteTime) item.processing = -1
+          return { ...item }
+        })
+        tableList.value.sort((a, b) => b.processing - a.processing)
       }
+      listCount.value = count
     } catch (e) {
-      clearTimeout(timerManage[timer])
+      listCount.value = 0
     }
-  }, 10000)
+  } else {
+    const data = {
+      ...formInSpection,
+      executionStatus: formInSpection.processing && ~~formInSpection.processing,
+      projectId: app.projectInfo.projectId,
+      projectName: app.projectInfo.projectName,
+    }
+    const { result } = await queryAntiTask({
+      data: { ...data }
+    })
+    tableList.value = result.list
+    listCount.value = result.total
+  }
 }
 
 function changeStatus (taskId, status) {
@@ -1122,15 +537,22 @@ function changeStatus (taskId, status) {
 }
 
 async function beginCheck (val, row) {
-  const { projectName, repoName, repoUrl, repoBranchName, compileTaskId, isCompile } = row
+  const { branchId } = row
   firstTaskId.value = row.codecheckTaskId
-  const res = await performTask(repoUrl, repoBranchName, projectName, repoName)
+  const res = await performTask({
+    params: { branchId: branchId }
+  })
   if (res.code === 200) {
     if (!firstTaskId.value) {
       try {
         const {
           result: { fullTaskVos }
-        } = await getFullTask({ projectName, repoName, repoBranch: repoBranchName }, true)
+        } = await getFullTask({
+          ...formInSpection,
+          branchId: branchId,
+          projectId: app.projectInfo.projectId,
+          projectName: app.projectInfo.projectName,
+        })
         firstTaskId.value = fullTaskVos[0].codecheckTaskId
         row.processing = fullTaskVos[0].processing
       } catch (e) {
@@ -1138,8 +560,6 @@ async function beginCheck (val, row) {
       }
     }
     changeStatus(firstTaskId.value, 0)
-    const timer = `${projectName}_${repoName}_${repoBranchName}`
-    getExcuteStatus(firstTaskId.value, timer, compileTaskId, isCompile)
   } else {
     ElMessage.error(res.message)
   }
@@ -1148,14 +568,14 @@ async function beginCheck (val, row) {
 async function cancelCheck (row) {
   if (loading.value) return
   loading.value = true
-  const { codecheckTaskId, projectName, repoName, repoBranchName } = row
-  const timer = `${projectName}_${repoName}_${repoBranchName}`
+  const { codecheckTaskId } = row
   const cancelTaskId = codecheckTaskId || firstTaskId.value
   try {
-    const res = await terminationTask(cancelTaskId, projectName, repoName, repoBranchName)
+    const res = await terminationTask({
+      params: { taskId: cancelTaskId }
+    })
     if (res.code === 200) {
       await getFullTask()
-      clearTimeout(timerManage[timer])
     } else ElMessage.error(res.message)
   } catch (e){
     console.log(e)
@@ -1164,7 +584,11 @@ async function cancelCheck (row) {
 }
 
 async function startPoisonCheck (row) {
-  const { code, message } = await excuteIntiPoisoning({ id: row.branchRepositoryId })
+  const { code, message } = await poisonScan({
+    data: {
+      id: row.branchId
+    }
+  })
   if (code === 200) ElMessage.success('启动成功')
   else ElMessage.error(message)
   getFullTask()
@@ -1172,35 +596,28 @@ async function startPoisonCheck (row) {
 
 function handleEditor (row) {
   const {
-    projectName,
-    repoName,
-    codecheckTaskName,
-    repoBranchName,
+    repoId,
+    branchId,
     codecheckTaskId,
-    compileTaskId,
-    isEnableDailyCheck,
-    isCompile,
-    branch
   } = row
-  if (isCodeCheck.value) {
+  if (isCodeCheckData.value) {
     router.push({
-      path: `inspection/editor/basic-info/${projectName}/${repoName}`,
+      name: `inspectionEditor`,
       query: {
-        taskName: codecheckTaskName,
-        branch: repoBranchName || branch,
-        projectName,
-        repoName,
-        codecheckTaskName,
-        repoBranchName,
+        branch: branchId,
+        repo: repoId,
         codecheckTaskId,
-        compileTaskId,
-        isEnableDailyCheck,
-        isCompile
       }
     })
   } else {
     router.push(
-        `inspection-editor/antipoisoning/${row.projectName}/${row.repoName}/${row.branch}/basic-info/${row.taskRuleSetVo.id}`
+        {
+          name: 'inspectionEditorAnti',
+          query: {
+            repoId: repoId,
+            branchId: branchId
+          }
+        }
     )
   }
 }
@@ -1208,19 +625,23 @@ function handleEditor (row) {
 async function handleDownloadLog (row) {
   if (loading.value) return
   loading.value = true
+  const projectName = app.projectInfo.projectName
   const {
     codecheckTaskId,
-    projectName,
-    repoBranchName,
+    branchName,
     repoName,
     executeTime
   } = row
-  const excuteTimeFormat = executeTime
-      ? dayjs(executeTime.split('.')[0]).format('YYYYMMDDHHmmss')
-      : ''
-  const tableName = `${projectName}_${repoName}_${repoBranchName}${excuteTimeFormat && '_'}${excuteTimeFormat}`
+  const excuteTimeFormat = executeTime ? dayjs(executeTime.split('.')[0]).format('YYYYMMDDHHmmss') : ''
+  const tableName = `${projectName}_${branchName}_${repoName}${excuteTimeFormat && '_'}${excuteTimeFormat}`
   try {
-    const res = await downloadLog(projectName, codecheckTaskId, tableName)
+    const res = await downloadCodeCheckLog({
+      params: {
+        projectId: app.projectInfo.projectId,
+        taskId: codecheckTaskId,
+        fileName: tableName
+      }
+    })
     const blob = new Blob([res])
     const url = URL.createObjectURL(blob)
     url && download(url, `${tableName}.log`)
@@ -1275,6 +696,9 @@ function handleClose () {
       width: 100%;
       display: flex;
       align-items: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       img {
         width: 16px;
         height: auto;
