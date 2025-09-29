@@ -139,9 +139,6 @@ export default {
 .examine-records-content {
   height: 90%;
   .content-footer {
-    position: absolute;
-    bottom: 15px;
-    left: 20px;
   }
   .no-data {
     text-align: center;
