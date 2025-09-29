@@ -38,6 +38,7 @@ export const platformReleaseaAddReview: RequestFunc = (a, s) => apiClient.post(u
 export const updateReviewFieldInReview: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_REVIEW_FIELD_IN_REVIEW, a, s);
 export const getJenkinsSynchronizeInfo: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_JENKINS_SYNCHRONIZE_INFO, a, s);
 export const getJenkinspublishCvrfData: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_JENKINS_PUBLISH_CVRF_DATA, a, s);
+export const getArbitrateReview: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_ARBITRATE_REVIEW, a, s);
 export const getIssuanceReview: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_ISSUEANCE_REVIEW, a, s);
 export const getReleaseToolsSoftware: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_RELEASE_TOOLS_SOFTWARE, a, s);
 export const getReleaseExecuteTag: RequestFunc = (a, s) => apiClient.post(urls.GET_REVIEW_EXECUTE_TAG, a, s);

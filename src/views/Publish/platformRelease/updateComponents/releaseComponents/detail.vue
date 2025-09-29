@@ -527,6 +527,7 @@ import {
   getReviewDetailByReviewId,
   getJenkinsSynchronizeInfo,
   getJenkinspublishCvrfData,
+  getArbitrateReview,
   getIssuanceReview,
   getReleaseToolsSoftware,
   getReleaseExecuteTag,
