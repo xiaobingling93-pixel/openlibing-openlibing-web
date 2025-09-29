@@ -1,9 +1,5 @@
 <template>
   <div class="container-static-check">
-    <div class="header-menu">
-      <div class="header-menu-item current">CodeCheck</div>
-      <div class="header-menu-item">AntiPoison</div>
-    </div>
     <el-form label-width="auto" :model="formInline" class="el-form">
       <el-form-item :label="$t('cve.type')" class="el-form-type">
         <el-radio-group v-model="checkType" @input="changeCheckType">
@@ -217,7 +213,7 @@ export default {
     //   this.$router.push('/daily')
     // },
     goPath() {
-      this.$router.push('/code/dailychecks/dailycheck/selfShield') // selfShieldData.vue
+      this.$router.push({ name: 'versionCheckReview' }) // selfShieldData.vue
     },
     // getBuildTarget () {
     //   this.formInline.buildTargets =

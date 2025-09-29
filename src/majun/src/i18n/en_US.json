@@ -607,7 +607,7 @@
   "controlCenter": {
     "Code": "Code",
     "Incrementcheck": "Code Inspection",
-    "Dailycheck": "Daily Inspection",
+    "Dailycheck": "Version-level Check",
     "PR_review": "PR Review",
     "Dashboard": "Quality Statistics",
     "Repos": "Repos",

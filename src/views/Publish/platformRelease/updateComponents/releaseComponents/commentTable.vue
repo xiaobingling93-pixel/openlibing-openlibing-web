@@ -1,70 +1,73 @@
 <template>
   <el-popover
-    v-model="visible"
+    :visible="visible"
     placement="bottom-end"
     :title="reviewItemInfo.content"
     width="800"
     popper-class="platformTablePopover"
+    trigger="click"
   >
-  <div class="platformCommentTable-container">
-    <el-table
-      :data="tableData"
-      border
-      style="width: 100%"
-    >
-      <!-- <el-table-column prop="userId" label="用户账号"></el-table-column> -->
-      <el-table-column prop="userName" :label="$t('platformRelease.userName')"></el-table-column>
-      <el-table-column prop="userRole" :label="$t('platformRelease.role')" v-if="isMindspore"></el-table-column>
-      <el-table-column
-        prop="comment"
-        :label="$t('platformRelease.reviewComments')"
-        min-width="200"
+  <template #default>
+    <div class="platformCommentTable-container">
+      <el-table
+        :data="tableData"
+        border
+        style="width: 100%"
       >
-        <template #default="scope">
-          <el-input
-            type="textarea"
-            v-model="scope.row.comment"
-            :disabled="user.userId !== scope.row.userId || disabled"
-          ></el-input>
-        </template>
-      </el-table-column>
-      <el-table-column
-        prop="status"
-        :label="$t('platformRelease.assessmentResults')"
-        min-width="100"
-      >
-        <template #default="scope">
-          <el-select
-            v-model="scope.row.status"
-            :disabled="user.userId !== scope.row.userId || disabled"
-            clearable
-            size="small"
-          >
-            <template v-for="(option, key,index) in reviewStatusList">
-              <el-option
-                v-if="index < 4"
-                :key="key"
-                :label="$t(option)"
-                :value="key"
-              ></el-option>
+        <el-table-column prop="userName" :label="$t('platformRelease.userName')"></el-table-column>
+        <el-table-column prop="userRole" :label="$t('platformRelease.role')" v-if="isMindspore"></el-table-column>
+        <el-table-column
+          prop="comment"
+          :label="$t('platformRelease.reviewComments')"
+          min-width="200"
+        >
+          <template #default="scope">
+            <el-input
+              type="textarea"
+              v-model="scope.row.comment"
+              :disabled="user.userId !== scope.row.userId || disabled"
+            ></el-input>
           </template>
-          </el-select>
-        </template>
-      </el-table-column>
-    </el-table>
-    <!-- <div class="addRow" @click="handleAddRow">
-      <i class="el-icon-plus"> {{ $t('CVETable.add') }}</i>
-    </div> -->
-    <div class="btns" v-if="canSubmit">
-      <el-button
-        type="primary"
-        @click="submitComment"
-        >{{ $t('CVETable.save') }}</el-button
-      >
+        </el-table-column>
+        <el-table-column
+          prop="status"
+          :label="$t('platformRelease.assessmentResults')"
+          min-width="100"
+        >
+          <template #default="scope">
+            <el-select
+              v-model="scope.row.status"
+              :disabled="user.userId !== scope.row.userId || disabled"
+              clearable
+              size="small"
+            >
+              <template v-for="(option, key,index) in reviewStatusList">
+                <el-option
+                  v-if="index < 4"
+                  :key="key"
+                  :label="$t(option)"
+                  :value="key"
+                ></el-option>
+            </template>
+            </el-select>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="btns" v-if="canSubmit">
+        <el-button
+          type="primary"
+          @click="submitComment"
+          >{{ $t('CVETable.save') }}</el-button
+        >
+        <el-button
+          @click="btnClick"
+          >{{ $t('common.cancel') }}</el-button
+        >
+      </div>
     </div>
-  </div>
+  </template>
     <template #reference>
-      <span class="txt">{{ $t(label) }}</span>
+      <span class="txt" @click="btnClick">{{ $t(label) }}</span>
     </template>
   </el-popover>
 </template>
@@ -118,13 +121,6 @@ export default {
       visible: false,
       tableData: [],
       reviewStatusList
-      // options: [
-      //   { label: 'platformRelease.underReview', value: '00' },
-      //   { label: 'platformRelease.pass', value: '01' },
-      //   { label: 'platformRelease.fail', value: '02' },
-      //   { label: 'platformRelease.notInvolving', value: '03' }
-      //   // { label: 'platformRelease.mostPassed', value: '04' }
-      // ]
     }
   },
   components: {},
@@ -170,8 +166,11 @@ export default {
           this.visible = false
         }
       })
-    }
-  }
+    },
+    btnClick () {
+      this.visible = !this.visible
+    },
+  },
 }
 </script>
 <style lang="less">

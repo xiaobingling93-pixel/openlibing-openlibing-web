@@ -1,9 +1,5 @@
 <template>
   <div class="container-static-check">
-    <div class="header-menu">
-      <div class="header-menu-item current">CodeCheck</div>
-      <div class="header-menu-item">AntiPoison</div>
-    </div>
     <el-form label-width="auto" :model="formInline">
       <el-row :gutter="20" style="width:calc(100% + 10px)">
         <el-col :span="5">

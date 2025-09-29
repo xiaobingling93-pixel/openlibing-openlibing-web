@@ -266,8 +266,7 @@ export default {
       this.getSelfData();
     },
     goBack() {
-      // const path = this.isIncrement ? '/code/incrementchecks' : '/code/dailychecks'
-      const path = this.isIncrement ? '/apps/entryCheckNewVer' : '/apps/versionCheckNewVer';
+      const path = this.isIncrement ? '/apps/entryCheckNew' : '/apps/versionCheckNew';
       this.$router.push(path);
     },
   },

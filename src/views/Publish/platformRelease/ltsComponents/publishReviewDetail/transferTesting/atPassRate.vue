@@ -21,13 +21,14 @@
               trigger="click"
               placement="bottom"
             >
-              <el-tooltip placement="top">
-                <template #content>
-                  <div>{{ $t('cve.selectAll') }}</div>
-                </template>
-                <i class="iconfont icon-quanxuan" style="font-size:16px"></i>
-              </el-tooltip>
-              
+              <span style="cursor: pointer">
+                <el-tooltip placement="top">
+                  <template #content>
+                    <div>{{ $t('cve.selectAll') }}</div>
+                  </template>
+                  <i class="iconfont icon-quanxuan" style="font-size:16px"></i>
+                </el-tooltip>
+              </span>
               <template #dropdown>
                 <el-dropdown-menu class="platformDropdown">
                   <el-dropdown-item
@@ -196,7 +197,7 @@ export default {
 @import '../../../updateComponents/common.less';
 .atPassRate-container{
   .el-table{
-    th.el-table__cell{
+    .el-table__cell{
       padding: 0;
     }
     th.el-table__cell > .cell,
@@ -217,9 +218,10 @@ export default {
       }
       
       .txtColor {
-        padding: 3px 8px;
+        padding: 5px 9px;
         border-radius: 25px;
         cursor: pointer;
+        display: inline-block;
         &.lightGreen {
           color: #41cf78;
           background-color: rgba(65, 207, 120, 0.1);
