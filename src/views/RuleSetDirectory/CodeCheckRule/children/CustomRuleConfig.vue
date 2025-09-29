@@ -325,6 +325,7 @@ const severityMap = {critical: '0', major: '1', minor: '2', suggestion: '3'}
 const route = useRoute()
 const router = useRouter()
 const app = useAppStore()
+const projectId = ref()
 
 /* --------------------------------- 响应式数据 --------------------------------- */
 const baseList = ref([])
@@ -401,6 +402,10 @@ watch(
     () => app.projectInfo,
     async () => {
       if (app.projectInfo?.projectId) {
+        if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
+          await goBackList()
+        }
+        projectId.value = app.projectInfo?.projectId
         await init()
         await nextTick()
         const wrap = multipleTableRef.value?.$refs.bodyWrapper.querySelector('.el-scrollbar__wrap')
@@ -436,6 +441,16 @@ function gobackInspection() {
 
 function isSelection() {
   return route.query.isDefaultTemplate !== '1'
+}
+
+async function goBackList() {
+  const index = app.tagList.findIndex(item => item.name === 'ruleConfig_protectiveNet');
+  await app.deleteMenuTag(index)
+  if (route.query.type === 'inspection') {
+    gobackInspection()
+  } else {
+    router.push({name: 'rule',query: { activeName: 'RulesList' }})
+  }
 }
 
 // 显示规则详情
@@ -1091,10 +1106,10 @@ function validateSensitiveWord(value) {
 
 /* 初始化 */
 async function init(node = '') {
-  ruleInForm.projectName = route.query.projectName || app.projectInfo.projectName
+  ruleInForm.projectName = app.projectInfo.projectName
+  ruleInForm.projectId = app.projectInfo.projectId
   if (option.value === 'config' || option.value === 'copy') {
     ruleInForm.baseRuleSet = route.query.templateId
-    ruleInForm.projectId = route.query.projectName || app.projectInfo.projectId
     await getRuleSet()
     if (option.value === 'config') ruleInForm.ruleSetName = ruleSet.value?.templateName || ''
     else ruleInForm.ruleSetName = ''

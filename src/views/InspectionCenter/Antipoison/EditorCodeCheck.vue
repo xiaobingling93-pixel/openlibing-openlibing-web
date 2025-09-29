@@ -44,6 +44,7 @@ import { queryAntiTask} from "@/api/ruleSetAndInspection/api";
 const route = useRoute()
 const router = useRouter()
 const app = useAppStore()
+const projectId = ref()
 
 const activeMenu = ref()
 const taskInformation = ref()
@@ -53,6 +54,10 @@ watch(
     () => app.projectInfo,
     async () => {
       if (app.projectInfo?.projectId) {
+        if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
+          goBack()
+        }
+        projectId.value = app.projectInfo?.projectId
         await initParam()
         await getDetail()
       }
