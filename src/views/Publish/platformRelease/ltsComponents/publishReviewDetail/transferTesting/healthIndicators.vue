@@ -18,18 +18,20 @@
         :minWidth="item.minWidth"
       >
         <template #header>
-          <div v-if="item.prop === 'buildingResult'">
+          <div v-if="item.prop === 'buildingResult'" class="header-dropdown">
             {{ $t('platformRelease.buildStatus') }}
             <el-dropdown
               trigger="click"
               placement="bottom"
             >
-              <el-tooltip placement="top">
-                <template #content>
-                  <div>{{ $t('cve.selectAll') }}</div>
-                </template>
-                <i class="iconfont icon-quanxuan" style="font-size:16px"></i>
-              </el-tooltip>
+              <span style="cursor: pointer">
+                <el-tooltip placement="top">
+                  <template #content>
+                    <div>{{ $t('cve.selectAll') }}</div>
+                  </template>
+                  <i class="iconfont icon-quanxuan" style="font-size:16px"></i>
+                </el-tooltip>
+              </span>
               <template #dropdown>
                 <el-dropdown-menu class="platformDropdown">
                   <el-dropdown-item
@@ -268,6 +270,9 @@ export default {
 @import '../../../updateComponents/common.less';
 .healthIndicators-container{
   .el-table{
+    .el-table__cell{
+      padding: 0;
+    }
     .center{
       text-align: center
     }
@@ -279,15 +284,19 @@ export default {
       font-weight: 500;
       line-height: 48px;
       color: @elTableColor-td;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       span {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .txtColor {
-        padding: 3px 8px;
+        padding: 5px 9px;
         border-radius: 25px;
         cursor: pointer;
+        display: inline-block;
         &.lightGreen {
           color: #41cf78;
           background-color: rgba(65, 207, 120, 0.1);
@@ -295,6 +304,13 @@ export default {
         &.red {
           color: #F06077;
           background-color: rgba(240, 96, 119, 0.1);
+        }
+      }
+      .header-dropdown{
+        display: flex;
+        align-items: center;
+        .el-dropdown{
+          margin-left: 6px;
         }
       }
     }

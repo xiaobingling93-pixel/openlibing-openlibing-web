@@ -302,11 +302,11 @@ export default {
     checkDetail (row) {
       if (this.isInc) {
         this.$router.push(
-          `/apps/entryCheckNew/antipoisoning/poisoningresult/${row.scanId}/${row.projectName}/${row.repoName}`
+          `/apps/entryCheckNew/poisoningresult/${row.scanId}/${row.projectName}/${row.repoName}`
         )
       } else {
         this.$router.push(
-          `/apps/versionCheckNew/antipoisoning/poisoningresult/${row.scanId}/${row.projectName}/${row.repoName}`
+          `/apps/versionCheckNew/poisoningresult/${row.scanId}/${row.projectName}/${row.repoName}`
         )
       }
     },

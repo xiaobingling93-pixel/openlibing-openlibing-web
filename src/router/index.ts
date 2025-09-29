@@ -5,7 +5,6 @@ import { imageProps } from 'element-plus';
 import ruleSetRouter from '../router/ruleSetRouter.js'
 import platformRouter from './platformRouter.ts';
 import codecheckRouter from './codecheckRouter.ts';
-import codeCheckRoutesNew from './codeCheck.ts';
 import sensDictRoutes from './sensitiveDict.ts';
 
 const Content = () => import('../views/Content.vue');
@@ -472,7 +471,6 @@ const router = createRouter({
                                 ...ruleSetRouter,
                                 ...platformRouter,
                                 ...codecheckRouter,
-                                ...codeCheckRoutesNew,
                                 ...sensDictRoutes
                             ]
                         },
