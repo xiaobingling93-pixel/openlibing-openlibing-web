@@ -71,7 +71,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { formatLanguage } from '@/majun/src/utils/common'
 import {useAppStore} from "@/stores/app";
-import {queryCodeCheckRuleset, queryTaskRuleset} from "@/api/ruleSetAndInspection/api";
+import {queryCodeCheckRuleset, queryTaskRuleset, updateCodeCheckRuleTask} from "@/api/ruleSetAndInspection/api";
 
 /* -------------------- setup -------------------- */
 const router = useRouter()
@@ -115,7 +115,9 @@ async function handleIsClick (flag = false) {
   try {
     let list = languageList.value
     if (flag) {
-      const res = await queryRules(detailData.value.codecheckTaskId)
+      const res = await queryTaskRuleset({
+        params: { taskId: detailData.value.codecheckTaskId }
+      })
       list = handleToSort(res.result)
       languageList.value = list
     }
@@ -145,17 +147,18 @@ async function handleInvoke (e, itemValue) {
 
   if (e === 'selected') {
     try {
-      await ElMessageBox.confirm(
+      ElMessageBox.confirm(
           `当前任务是否要开启【${itemValue.language}】语言检查?`,
           '提示',
           { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' }
-      )
-      await banRuleItem(newRuleSets)
+      ).then(async () => {
+        await banRuleItem(newRuleSets)
+      })
     } catch {
       itemValue.type = 'optional'
     }
   } else {
-    await banRuleItem(newRuleSets, true)
+    await banRuleItem(newRuleSets)
   }
 }
 
@@ -176,30 +179,33 @@ async function handleChangeRuleSet (itemValue) {
   if (!isConfirm) return
 
   try {
-    await ElMessageBox.confirm(
+    ElMessageBox.confirm(
         `当前任务是否要切换成【${itemValue.templateName}】规则集检查?`,
         '提示',
         { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' }
-    )
-    await banRuleItem(newRuleSets)
-    ruleList.value.forEach(item => (item.currentUse = false))
-    itemValue.currentUse = true
+    ).then(async () => {
+      await banRuleItem(newRuleSets)
+      ruleList.value.forEach(item => (item.currentUse = false))
+      itemValue.currentUse = true
+    })
   } catch(e) {
     console.error(e)
   }
 }
 
-async function banRuleItem (ruleSets, hide = false) {
-  const { codecheckTaskId, project, repo, branch } = detailData.value
+async function banRuleItem (ruleSets) {
+  const { codecheckTaskId, repoName, branchName } = detailData.value
   const data = {
     taskId: codecheckTaskId,
-    projectName: project,
-    repoName: repo,
-    branchName: branch,
+    projectId: app.projectInfo.projectId,
+    repoName: repoName,
+    branchName: branchName,
     ruleSets,
     status: '1'
   }
-  const res = await updatedRules(data, hide)
+  const res = await updateCodeCheckRuleTask({
+    data: { ...data }
+  })
   if (res.code === 200) {
     ElMessage.success(res.message)
     await handleIsClick(true)

@@ -62,8 +62,8 @@ function handleDelete () {
     let { code, message } = await deleteInspectionTask({
       params: {
         taskId: detailData.value.codecheckTaskId,
-        repoId: detailData.value.repoId,
-        branchId: detailData.value.branchId,
+        repoName: detailData.value.repoName,
+        branchName: detailData.value.branchName,
         projectId: app.projectInfo.projectId,
         projectName: app.projectInfo.projectName,
       }

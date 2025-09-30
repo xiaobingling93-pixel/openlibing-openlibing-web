@@ -16,7 +16,7 @@ export const QUERY_ANTI_POISON_RULESET_DETAIL = ANTI_POISON + '/checkRule/query/
 export const QUERY_ANTI_TASK = ANTI_POISON + '/checkCenter/query/task';
 export const POISON_SCAN = ANTI_POISON + '/releasepoison/poisonScan';
 export const QUERY_ANTI_RULE_BY_ID = ANTI_POISON + '/checkRule/poison/queryRuleById';
-export const UPDATE_ANTI_TASK = ANTI_POISON + '/checkRule/update/task';
+export const UPDATE_ANTI_TASK = ANTI_POISON + '/checkRule/update/taskRule';
 
 export const QUERY_CODE_CHECK_RULESET = CODE_CHECK + '/ci-portal/v2/grant/auth/project/ruleSet';
 export const DELETE_CODE_CHECK_RULESET = CODE_CHECK + '/ci-portal/v2/grant/auth/project/ruleSet/del';
@@ -54,4 +54,5 @@ export const DELETE_INSPECTION_TASK = CODE_CHECK + '/ci-portal/v1/full/del/task'
 export const GET_IGNORE_FILES = CODE_CHECK + '/ci-portal/ignore/tree/get/pathTree';
 export const UPDATE_IGNORE_FILES = CODE_CHECK + '/ci-portal/ignore/tree/{taskId}/ignore';
 export const DOWNLOAD_CODE_CHECK_LOG = CODE_CHECK + '/ci-portal/excel/v1/download/log';
+export const UPDATE_CODE_CHECK_RULE_TASK = CODE_CHECK + '/ci-portal/v2/grant/auth/rule/update';
 

@@ -88,7 +88,7 @@ function changeActive(menu) {
 function isDisabled (menuItem) {
   const arr = ['undefined', 'false', 'null', null, undefined, false, '']
   if (menuItem.canHandle) {
-    return arr.includes(detailData.value[menuItem.canHandle])
+    return arr.includes(detailData.value?.[menuItem.canHandle])
   }
   return false
 }
@@ -115,8 +115,8 @@ async function getDetail() {
     }
   })
   if (res.code === 200) {
-    initActiveMenu()
     detailData.value = res?.result?.fullTaskVos?.[0]
+    initActiveMenu()
   }
 }
 

@@ -58,3 +58,5 @@ export const deleteInspectionTask: RequestFunc = (a, s) => apiClient.post(urls.D
 export const getIgnoreFiles: RequestFunc = (a, s) => apiClient.get(urls.GET_IGNORE_FILES, a, s);
 export const updateIgnoreFiles: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_IGNORE_FILES, a, s);
 export const downloadCodeCheckLog: RequestFunc = (a, s) => apiClient.get(urls.DOWNLOAD_CODE_CHECK_LOG, a, s);
+export const updateCodeCheckRuleTask: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_CODE_CHECK_RULE_TASK, a, s);
+
