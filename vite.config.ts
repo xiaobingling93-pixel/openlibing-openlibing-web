@@ -21,7 +21,8 @@ export default defineConfig({
     }
   },
   server: {
-    host: 'localhost.beta.openlibing.com',
+    // host: 'localhost.beta.openlibing.com',
+    host: 'localhost.gamma.openlibing.com',
     proxy: {
       '/local': {
         target: 'http://192.168.0.74:8077',
@@ -29,12 +30,15 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/local\//, ''),
       },
       '/gateway': {
-        target: 'https://beta.openlibing.com',
+        // target: 'https://beta.openlibing.com',
+        target: 'https://gamma.openlibing.com',
         changeOrigin: true,
         secure: false,
         headers: {
-          Host: 'beta.openlibing.com',
-          Referer: 'https://beta.openlibing.com',
+          // Host: 'beta.openlibing.com',
+          Host: 'gamma.openlibing.com',
+          // Referer: 'https://beta.openlibing.com',
+          Referer: 'https://gamma.openlibing.com',
         }
       },
     }
