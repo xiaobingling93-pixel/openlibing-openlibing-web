@@ -166,7 +166,6 @@ export default {
     },
 
     getSensitiveSetList () {
-      console.log([this.projectInfo, this.projectInfo?.projectId]);
       this.loading = true
       apiClientInstant.get(
         SENS_RULES_MOD_SET('query'),

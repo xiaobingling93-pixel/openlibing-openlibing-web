@@ -753,7 +753,9 @@ export default {
             `${CK_EXCEL_STATUS(this.$route.params.id)}?defectStatus=${this.defectStatus}&flag=${this.flag}`,
             {},
             { disabledLoading: true, enabledErrorMsg: false },
-          );
+          ).catch(() => {
+            // 目前不显示错误
+          });
           if (result?.code === 200) {
             this.exportStatus = true;
             this.isloading = false;
@@ -781,11 +783,6 @@ export default {
       }
       this.isloading = true;
       try {
-        // const result = await requestDownloadProcess(
-        //   this.$route.params.id,
-        //   this.defectStatus,
-        //   this.flag
-        // )
         await apiClientInstant.get(
           `${CK_EXCEL_PROCESS(this.$route.params.id)}?defectStatus=${this.defectStatus}&flag=${this.flag}`,
           {},
@@ -809,12 +806,6 @@ export default {
       const downTime = dayjs().format('YYYYMMDDHHmmss');
       const exportTableName = `${projectName}_${repoNameEn}_codecheck_questions_${downTime}`;
       try {
-        // const result = await donwLoadFile(
-        //   this.$route.params.id,
-        //   exportTableName,
-        //   this.defectStatus,
-        //   this.flag
-        // )
         const result = await apiClientInstant.get(
           `${CK_EXCEL_DETAIL(this.$route.params.id, exportTableName)}`,
           {
@@ -902,6 +893,8 @@ export default {
       } = await apiClientInstant.post(CK_FILE_CONTENTS, {
         data: {
           projectName: repoUrl && repoUrl.split('/').reverse()[1],
+          projectId: reportVo.projectId,
+          repoUrl: reportVo.repoUrl,
           repoName: repoUrl && repoUrl.split('/').reverse()[0].replace('.git', ''),
           manifestBranch: git_branch || gitBranch,
           path: file.path,
@@ -1028,6 +1021,7 @@ export default {
     },
     getSubmitParam(type) {
       if (type === 'apply') {
+        const reportVo = this.getReportVo(this.reportVo);
         return {
           user: this.dialogForm.committer,
           shieldType: this.dialogForm.type,
@@ -1035,6 +1029,7 @@ export default {
           type: this.isIncrement ? 'inc' : 'full',
           detailsId: this.dialogForm.data.map(item => item.id),
           solutionTime: this.dialogForm.time,
+          repoUrl: reportVo.repoUrl,
         };
       } else if (type === 'examine') {
         const reportVo = this.getReportVo(this.reportVo);

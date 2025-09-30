@@ -281,20 +281,6 @@ export default {
     isIncrement() {
       return this.$route.meta.pathType === 'increment';
     },
-    loadEnbled() {
-      const { pageNum, pagesSize, total } = this.formInline;
-      const allPage = Math.ceil(total / pagesSize);
-      return pageNum < allPage;
-    },
-    computedStyle() {
-      return this.shrink
-        ? {
-            width: '0px',
-          }
-        : {
-            width: '100%',
-          };
-    },
     treeData() {
       let data = [];
       if (this.currentTag === 'all') {
@@ -336,12 +322,6 @@ export default {
       const { tagName, id } = this.$route.query;
       return tagName && id;
     },
-  },
-  watch: {
-    // getCodeCheckDetail: {
-    //   deep: true,
-    //   handler (newValue) {}
-    // }
   },
   methods: {
     async switchMetric(type) {
@@ -459,13 +439,6 @@ export default {
       }
       return false;
     },
-    // async putMetricsCodeStatus (data) {
-    //   await this.getReviewer()
-    //   this.operation = '申请屏蔽'
-    //   this.radio = data.radio
-    //   this.dialogForm.data = data.data
-    //   this.dialogStatusVisible = true
-    // },
 
     async getShieldCount() {
       this.tags[1]['count'] = 0;
@@ -494,7 +467,6 @@ export default {
       this.tags[2]['count'] = result.auditNumber;
     },
     async getReport(status = '', defectCheckName = '') {
-      console.log('FFFFFUUUUUUUUUUUUUUUUKKKKKKKIBNGGGGGG FLAG', this.flag);
       const { projectName, projectId, repoNameEn, git_branch } =
         this.getCodeCheckDetail.reportVo || {};
       const datas = {
@@ -1059,29 +1031,9 @@ export default {
           this.filterNodes[index].children.push({ mode: 2, label: type });
         }
       }
-    },
-    addLog(data) {
-      const tableName = this.isIncrement ? 'incrementCheck_log' : 'staticCheck_log';
-      const operationModule = this.isIncrement ? '代码门禁' : '每日代码检查';
-      const projectName =
-        this.getCodeCheckDetail.reportVo && this.getCodeCheckDetail.reportVo.projectName;
-      const repoName =
-        this.getCodeCheckDetail.reportVo && this.getCodeCheckDetail.reportVo.repoNameEn;
-      const branchName =
-        this.getCodeCheckDetail.reportVo && this.getCodeCheckDetail.reportVo.gitBranch;
-      // 原仓代码这个函数是个空函数。。。遂先注释了
-      // this.addLogGlobal({
-      //   tableName,
-      //   operationModule,
-      //   projectName,
-      //   repoName,
-      //   branchName,
-      //   ...data
-      // })
-    },
+    }
   },
   mounted() {
-    // this.flag = this.$route.name === 'entryCheckDashSens' ? '2' : '1'
     const { ruleName } = this.$route.query;
     if (!ruleName) {
       this.ckStore.setLineParams(null);
@@ -1094,7 +1046,7 @@ export default {
     }
   },
   async created() {
-    this.flag = this.$route.name === 'entryCheckDashSens' ? '2' : '1';
+    this.flag = this.$route.name?.endsWith?.('Sens') ? '2' : '1';
     await this.init();
   },
 };
@@ -1218,9 +1170,6 @@ export default {
         &:hover {
           border: 1px solid #526ecc;
         }
-        // &:hover:not(.disabled) {
-        //   border: 1px solid #526ecc;
-        // }
       }
       &.border {
         border: 1px solid #e3e4e7;
@@ -1261,26 +1210,20 @@ export default {
     }
     .not-solve {
       color: #ff0000;
-      //background: #ffebeb;
     }
     .already-solve {
       color: #6ecc81;
-      //background: #f1f9f2;
     }
     .already-neglect {
       color: #7781f0;
-      //background: #f1f9f2;
     }
     .ignored {
       color: #7781f0;
-      //background: #f1f9f2;
     }
     .audit {
       color: #f97c39;
-      //background: #fcf2eb;
     }
     .invalid {
-      //background: #f4f4f7;
       color: #9395bb;
     }
     .shield-type {
