@@ -99,7 +99,6 @@ export function applyShield(data) {
 }
 
 export function getReport(id, data) {
-  console.log('getReportgetReportgetReportgetReportgetReportgetReport', id, data);
   return apiClientInstant.post(
     CK_ISSUES_REPORT,
     {
@@ -115,7 +114,6 @@ export function getTrend(id) {
 }
 
 export function getINCReport(uuid, taskId, data) {
-  console.log('getINCReportgetINCReportgetINCReportgetINCReport', uuid, taskId, data);
   return apiClientInstant.post(
     CK_ISSUES_INC_REPORT,
     {
@@ -138,7 +136,6 @@ export function getCodeDetails(id, data) {
 }
 
 export function getEventDetails(uuid, taskId, data) {
-  console.log('UUUUUUUUUUUUUUUUUUUUUUU', uuid, taskId, data);
   return apiClientInstant.post(
     CK_TASK_BY_ID,
     {

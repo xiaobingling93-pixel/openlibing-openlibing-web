@@ -117,15 +117,11 @@
 import dayjs from 'dayjs';
 import filterDropdown from '@/components/filterDropdown.vue';
 import MajunTable from '@/components/majun/MajunTable.vue';
-// import { getCheckList, getSubTask } from '../../api/home';
 import { formInlineVersion } from '../shared.ts';
 import { useVersionCheckStore } from '@/stores/codecheck.ts';
 import { goToNotice } from '@/utils/until.js';
 import { apiClientInstant } from '@/api/api.ts';
 import { CK_VER_TASK_RESULT_SUMMARY } from '@/api/url.ts';
-// import { download, FAILED, RUNNING, SUCCESS, WARNING } from '../../utils/common'
-// import { GET_CODE_CHECK_LIST } from '@/utils/ebus'
-// import { mapGetters } from 'vuex'
 
 export default {
   name: 'StaticCheckList',
@@ -185,9 +181,6 @@ export default {
       this.filterResult = filters.data[0] ? filters.data[0].value : '';
       this.getCheckList();
     },
-    // getColumn(col) {
-    //   this.tableCol = col;
-    // },
     handleTime(item, row) {
       if (item.isTime) {
         return row[item.prop] && row[item.prop].split('.')[0].replace(/[A-Z]/, ' ');
@@ -196,13 +189,6 @@ export default {
         return this.formatsTime(row[item.prop]);
       }
     },
-    // getsubTasksList(row, treeNode, resolve) {
-    //   getSubTask(row.projectName, row.repoNameEn).then(res => {
-    //     let list = [];
-    //     res.result && (list = res.result.filter(item => item.task_name !== 'masterTask'));
-    //     resolve(list);
-    //   });
-    // },
     linkPr(url) {
       let link = url;
       if (url.endsWith('.git')) {
@@ -248,7 +234,6 @@ export default {
       }执行的代码检查`;
       // 原仓代码这个函数是个空函数。。。遂先注释了
       // this.addLogGlobal(logInfo)
-      console.log('pushpushpushpushpushpushpushpushpushpushpushpushpushpush', JSON.stringify(row), row.id, row.task_id)
       this.$router.push({
         path: `/apps/versionCheckDash/${row.id}/${row.task_id}`,
         params: {
@@ -257,28 +242,12 @@ export default {
         },
       });
     },
-    // download(url) {
-    //   url && download(url);
-    // },
     close() {
       this.visible = false;
     },
     formatTime(time) {
       return time ? `${parseInt(time / 60)}min` : '--';
     },
-    // isSuccess(row, isClassName) {
-    //   const { currentStatus, buildSuccess } = row;
-    //   if (buildSuccess === 'true') {
-    //     return isClassName ? SUCCESS : this.i18n(SUCCESS);
-    //   }
-    //   if (buildSuccess === 'false') {
-    //     return isClassName ? FAILED : this.i18n(FAILED);
-    //   }
-    //   if (currentStatus === RUNNING) {
-    //     return isClassName ? RUNNING : this.i18n(RUNNING);
-    //   }
-    //   return isClassName ? currentStatus : this.i18n(currentStatus);
-    // },
     i18n(state) {
       if (['success', 'running', 'failed', 'warning'].includes(state)) {
         return this.$t(`home.${state}`);
@@ -294,29 +263,6 @@ export default {
       this.pageNum = val;
       this.getCheckList();
     },
-    // formateVersion(version) {
-    //   if (version === 'defaultvalue') {
-    //     return '--';
-    //   }
-    //   return version || '--';
-    // },
-    // getSeverityForTest(testData, serverity) {
-    //   if (serverity) {
-    //     return testData.find(x => x && x.testSuccess === serverity) || {};
-    //   }
-    //   if (!testData.length) return '--';
-    //   const isSuccess = testData.every(x => x && x.testSuccess === 'true');
-    //   const isFailed = testData.some(x => x && x.testSuccess === 'false');
-    //   const isWarning = testData.some(x => x && x.testSuccess === 'warning');
-    //   if (isSuccess) {
-    //     return SUCCESS;
-    //   } else if (isFailed) {
-    //     return FAILED;
-    //   } else if (isWarning) {
-    //     return WARNING;
-    //   }
-    //   return '--';
-    // },
     getCheckList() {
       const startTime =
         this.formInline.time && this.formInline.time[0]
@@ -377,18 +323,6 @@ export default {
       }
       return false;
     },
-    // handleHeaderSort(a, b, colum) {
-    //   let propConfig = {
-    //     codeLine: 'code_size',
-    //     cyclomaticComplexityPerMethod: 'cyclomatic_complexity_per_file',
-    //     duplicationRatio: 'code_duplication_ratio',
-    //   };
-    //   let firstNumber =
-    //     (a.metric_info ? a.metric_info[propConfig[colum]] : a[propConfig[colum]]) || 0;
-    //   let secondNumber =
-    //     (b.metric_info ? b.metric_info[propConfig[colum]] : b[propConfig[colum]]) || 0;
-    //   return Number(firstNumber) - Number(secondNumber);
-    // },
     // 把字符串转换为数字进行比较
     sortNumericField(a, b, field) {
       const numA = a[field] !== undefined && a[field] !== null ? parseFloat(a[field]) : NaN;
@@ -413,9 +347,8 @@ export default {
     },
   },
   computed: {
-    // ...mapGetters(['getLanguage', 'getUser']),
     isCompile() {
-      // 不知道有啥用 先留着
+      // 预留可能后续有逻辑会使用
       // return this.$route.path === '/compile/compileresult';
       return false;
     },
