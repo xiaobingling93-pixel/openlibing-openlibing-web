@@ -887,7 +887,7 @@ export default {
       const reportVo = this.getReportVo(data);
       const { repoUrl, git_branch, gitBranch } = reportVo;
       const {
-        data: result,
+        result,
         code,
         message,
       } = await apiClientInstant.post(CK_FILE_CONTENTS, {
