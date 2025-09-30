@@ -8,7 +8,7 @@
     />
     <div class="problem-detail">
       <Splitpanes style="width: 100%">
-        <Pane size="18" min-size="10">
+        <Pane :size="defaultPercent" :min-size="defaultPercent">
           <div class="filter-tree">
             <div class="filter-tree-header">
               <div class="center">
@@ -94,6 +94,7 @@
             </el-tree>
           </div>
         </Pane>
+
         <Pane>
           <div class="problem-content">
             <div class="tags">
@@ -141,7 +142,6 @@
 import { Splitpanes, Pane } from 'splitpanes';
 import { useCodecheckStore } from '@/stores/codecheck.ts';
 import { filterNodes } from './staticCheck.echarts.config';
-// import CodeMetrics from './codeMetrics/CodeMetrics.vue'
 import codeListComponent from './codeListComponent.vue';
 import {
   getCodeDetails,
@@ -278,7 +278,6 @@ export default {
     };
   },
   computed: {
-    // ...mapGetters(['getCommitter', 'getLineParams', 'getUser']),
     isIncrement() {
       return this.$route.meta.pathType === 'increment';
     },
@@ -777,13 +776,14 @@ export default {
     },
     getCodeDetailsById() {
       this.loading = true;
-      const { projectName, projectId, repoNameEn, git_branch } =
+      const { projectName, projectId, repoNameEn, git_branch, repoUrl } =
         this.getCodeCheckDetail.reportVo || {};
       const data = {
         ...this.filterLine,
         flag: this.flag,
         projectName,
         projectId,
+        repoUrl,
         repoName: repoNameEn,
         branchName: git_branch,
       };
@@ -831,7 +831,6 @@ export default {
         });
     },
     getCodeDetailsByUuid() {
-      console.log(JSON.stringify(this.getCodeCheckDetail.reportVo));
       const { projectName, projectId, repoNameEn, git_branch, task_id, repoUrl } =
         this.getCodeCheckDetail.reportVo || {};
       getEventDetails(this.$route.params.uuid, this.$route.params.taskid, {

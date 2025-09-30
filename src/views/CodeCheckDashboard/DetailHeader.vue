@@ -1,17 +1,15 @@
 <template>
   <div class="detail-header">
     <el-header class="header" style="height: 35px">
-      <div class="goback" @click="goback">
+      <div class="goback" @click="goback" v-show="getCodeCheckDetail.projectId === appStore.projectInfo?.projectId">
         <el-icon>
           <ArrowLeft />
         </el-icon>
       </div>
       <div class="title" style="font-size: 16px; line-height: 18px">
-<!--        <span v-show="!app.isOpenlibing">-->
-<!--          <span>{{ $t('common.project') }}：</span>-->
-<!--          {{ renameProjectName(getCodeCheckDetail.projectName) }}-->
-<!--          <el-divider direction="vertical"></el-divider>-->
-<!--        </span>-->
+        <span>{{ $t('common.project') }}：</span>
+        <span style="font-weight:bold; color: var(--el-color-primary);">{{ getCodeCheckDetail.projectName }}</span>
+        <el-divider direction="vertical"></el-divider>
         <span>{{ $t('common.repo') }}：</span>{{ getCodeCheckDetail.repoNameEn }}
         <el-divider direction="vertical" />
         <span>{{ $t('common.branch') }}：</span>{{ getCodeCheckDetail.git_branch }}
@@ -54,6 +52,7 @@
 
 <script>
 import { ArrowLeft } from '@element-plus/icons-vue';
+import { useAppStore } from '@/stores/app.ts';
 import { useCodecheckStore } from '@/stores/codecheck.ts';
 import { goToNotice } from '@/utils/until.js';
 import { getUnresolvedNum } from './staticCheck.js';
@@ -87,7 +86,8 @@ const tabList = [
 export default {
   setup() {
     return {
-      ckStore: useCodecheckStore()
+      ckStore: useCodecheckStore(),
+      appStore: useAppStore()
     }
   },
   components: {

@@ -696,9 +696,9 @@ export default {
         .then(async () => {
           const type = this.isIncrement ? 'inc' : 'full';
           const detailsId = id ? [id] : this.selects.map(item => item.id);
-          const projectName = reportVo.projectName;
+          const { projectName, projectId } = reportVo;
           apiClientInstant
-            .post(CK_SHIELD_AUDIT_REVOKE, { data: { type, detailsId, projectName } })
+            .post(CK_SHIELD_AUDIT_REVOKE, { data: { type, detailsId, projectName, projectId } })
             .then(res => {
               if (res.code === 200) {
                 this.refresh();
@@ -724,9 +724,6 @@ export default {
     async getReviewer() {
       const reportVo = this.getReportVo(this.reportVo);
       const { projectId, repoUrl } = reportVo;
-      // const { result } = await getReviewer(
-      //   `${projectName}/${repoNameEn}`
-      // )
       const { result } = await apiClientInstant.get(CK_SHIELD_COMMITTER, {
         params: { projectId, repoUrl }
       });
@@ -735,14 +732,8 @@ export default {
     async getReferralReviewer() {
       const reportVo = this.getReportVo(this.reportVo);
       const { projectId, repoUrl } = reportVo;
-      // const { result } = await getReferralReviewer({
-      //   repoFullName: `${projectName}/${repoNameEn}`,
-      //   type: this.isIncrement ? 'inc' : 'full',
-      //   detailsId: this.dialogForm.data.map(item => item.id),
-      // });
       const { result } = await apiClientInstant.post(CK_SHIELD_COMMITTER_REF, {
         data: {
-          // repoFullName: `${projectName}/${repoNameEn}`,
           projectId,
           repoUrl,
           type: this.isIncrement ? 'inc' : 'full',
@@ -761,9 +752,9 @@ export default {
           const result = await apiClientInstant.get(
             `${CK_EXCEL_STATUS(this.$route.params.id)}?defectStatus=${this.defectStatus}&flag=${this.flag}`,
             {},
-            { disabledLoading: true },
+            { disabledLoading: true, enabledErrorMsg: false },
           );
-          if (result.code === 200) {
+          if (result?.code === 200) {
             this.exportStatus = true;
             this.isloading = false;
 
@@ -1052,6 +1043,7 @@ export default {
           type: this.isIncrement ? 'inc' : 'full',
           detailsId: this.dialogForm.data.map(item => item.id),
           projectName: reportVo.projectName,
+          projectId: reportVo.projectId,
           auditOpinion: this.dialogForm.suggestion,
           solutionTime: this.dialogForm.time,
         };

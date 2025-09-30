@@ -127,12 +127,13 @@
                   </el-icon>
                   <span>{{ $t('staticCheck.changeAdvice.changeAdvice') }}</span>
                 </div>
-                <div class="ai-advice" @click="queryRuleSuggestion()">
-                  <el-icon style="margin-right: 3px; vertical-align: middle;">
-                    <Ship />
-                  </el-icon>
-                  <span>{{ $t('staticCheck.aiRepairSuggestions') }}</span>
-                </div>
+<!--                目前未调试AI建议，暂时关闭入口-->
+<!--                <div class="ai-advice" @click="queryRuleSuggestion()">-->
+<!--                  <el-icon style="margin-right: 3px; vertical-align: middle;">-->
+<!--                    <Ship />-->
+<!--                  </el-icon>-->
+<!--                  <span>{{ $t('staticCheck.aiRepairSuggestions') }}</span>-->
+<!--                </div>-->
               </div>
               <div class="operation-button">
                 <template v-if="defectStatus !== '1'">
@@ -222,18 +223,15 @@
 </template>
 
 <script>
+import dayjs from 'dayjs';
 import { ChatDotRound, Ship } from '@element-plus/icons-vue'
 import { mapState } from 'pinia'
-import { useAppStore } from '@/stores/app.ts'
-// import MarkDownItVue from 'markdown-it-vue'
 import { VueMarkdownIt } from '@f3ve/vue-markdown-it';
 import 'markdown-it-vue/dist/markdown-it-vue.css'
+
+import { useAppStore } from '@/stores/app.ts'
 import { SEVERITY_MAP, STATUS_MAP } from './staticCheck.js'
 import { filterNodes } from '@/views/CodeCheckDashboard/staticCheck.echarts.config'
-// import axios from 'axios'
-// import { mapGetters, mapState } from 'vuex'
-// import { likeAiSuggestion, queryAiSuggestionStream, getRuleSuggestion } from '@/api/home'
-import dayjs from 'dayjs';
 import { apiClientInstant } from '@/api/api.ts';
 import { AI_CODEFIX_LIKE, AI_CODEFIX_STREAM, CK_RULE_SUGGESTION } from '@/api/url.ts';
 
