@@ -1636,7 +1636,7 @@ export default {
     },
     openVulnerabilityDialog (data) {
       this.$router.push({
-        path: '/vulnerabilityScanning/reportDetail/taskOverview',
+        name: 'openeulerVulnerabilityScanningReport',
         query: {
           id: data.data.task_id,
           fileName: data.data.name,

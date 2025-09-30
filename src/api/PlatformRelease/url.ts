@@ -1,5 +1,6 @@
 const GATEWAY = '/gateway';
 export const PLATFORM_RELEASE = GATEWAY + '/openlibing-platform-release';
+const PLATFORM_RELEASE_VSS = PLATFORM_RELEASE + '/vss/sbc';
 
 export const GET_PLATFORM_RELEASE_ROLE_INFORMATION = PLATFORM_RELEASE + '/publish/review/queryRoleInformation';
 export const GET_PLATFORM_RELEASE_REVIEW_EXPERTS = PLATFORM_RELEASE + '/publish/review/getReviewExperts';
@@ -133,3 +134,13 @@ export const GET_SIG_MEMBERS = PLATFORM_RELEASE + '/publish/ltsBaseInfo/getLtsRe
 export const ADD_SIG_MEMBERS = PLATFORM_RELEASE + '/publish/ltsBaseInfo/addLtsReviewSigMember';
 export const UPDATE_SIG_MEMBERS = PLATFORM_RELEASE + '/publish/ltsBaseInfo/modifyLtsReviewSigMember';
 export const DELETE_SIG_MEMBERS = PLATFORM_RELEASE + '/publish/ltsBaseInfo/deleteLtsReviewSigMemberById';
+export const GET_OPENSOURCE_BY_ID = PLATFORM_RELEASE_VSS + '/task/summary/child/opensource';
+export const GET_INFOLEAK_BY_ID = PLATFORM_RELEASE_VSS + '/task/summary/child/infoLeak';
+export const GET_SEC_CONFIG_CHART_BY_ID = PLATFORM_RELEASE_VSS + '/task/summary/child/secConfigChart';
+export const GET_OPENLICENSE_BY_ID = PLATFORM_RELEASE_VSS + '/task/summary/child/openlicense';
+export const GET_SEC_COMPILE_BY_ID = PLATFORM_RELEASE_VSS + '/task/summary/child/secCompile';
+export const GET_TASK_SCAN_STATUS_BY_ID = PLATFORM_RELEASE_VSS + '/task/child/status';
+export const GET_SEC_CONFIG_BY_ID = PLATFORM_RELEASE_VSS + '/task/summary/child/secConfig';
+export const HANDLE_DOWNLOAD_TASK_BY_ID = PLATFORM_RELEASE_VSS + '/report/excel/ltsChild/download';
+export const IS_DOWNLOAD_TASK_TIMEOUT = PLATFORM_RELEASE_VSS + '/report/excel/ltsChild/timeout';
+export const GET_OPENSOURCE_VULN_DATA_BY_ID = PLATFORM_RELEASE_VSS + '/task/summary/child/opensource/detail';
