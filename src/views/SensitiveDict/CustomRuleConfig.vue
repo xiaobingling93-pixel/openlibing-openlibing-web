@@ -3,13 +3,11 @@
     <div class="rule-config-breadcrumb">
       <el-breadcrumb :separator-icon="ArrowRight">
         <el-breadcrumb-item>
-          <span class="crumb-link" @click.stop="$emit('close-config')">
+          <span class="crumb-link" @click.stop="$router.push({ name: 'sensitiveDict' })">
             {{ $t('ruleConfigure.SensitiveWordSet') }}
           </span>
         </el-breadcrumb-item>
-        <el-breadcrumb-item>{{
-          $t('common.SensitiveConfig')
-        }}</el-breadcrumb-item>
+        <el-breadcrumb-item>{{ $t('common.SensitiveConfig') }}</el-breadcrumb-item>
       </el-breadcrumb>
     </div>
     <div class="config-main">
@@ -30,36 +28,40 @@
         >
           <el-form-item
             :label="$t('communityPanel.community')"
-            prop="projectName"
+            prop="project"
             :class="[option === 'copy' ? 'copy' : '']"
           >
             <el-select
-              v-model="ruleInForm.projectName"
+              v-model="ruleInForm.project"
               :placeholder="$t('communityPanel.community')"
               :disabled="isDisabled"
-              @change="clearBaseRuleSet"
+              value-key="projectId"
             >
               <el-option
-                v-for="item in projectList"
-                :label="item"
+                v-for="item in currentProjectList"
+                :label="item.projectName"
                 :value="item"
-                :key="item"
+                :key="item.projectId"
               >
               </el-option>
             </el-select>
-            <span class="copy-to" v-if="option === 'copy'">{{ $t('ruleConfigure.copyTo') }}</span>
+            <span class="copy-to" v-if="option === 'copy'">
+              &nbsp;&nbsp;{{ $t('ruleConfigure.copyTo') }}&nbsp;&nbsp;
+            </span>
             <el-select
               v-if="option === 'copy'"
-              v-model="copyProjectName"
+              v-model="copyProject"
+              value-key="projectId"
               :placeholder="$t('communityPanel.community')"
+              filterable
+              remote
+              :remote-method="getProjectList"
             >
-              <el-option label="none" value></el-option>
               <el-option
                 v-for="item in projectList"
-                :label="item"
+                :label="item.projectName"
                 :value="item"
-                :key="item"
-                :disabled="item === ruleInForm.projectName"
+                :key="item.projectId"
               ></el-option>
             </el-select>
           </el-form-item>
@@ -71,7 +73,8 @@
             <el-input
               v-model="ruleInForm.sensitiveSetName"
               :disabled="isDisabled && option !== 'copy'"
-              :placeholder="$t('ruleConfigure.repeat')"
+              placeholder="敏感词集名称不可重复"
+              style="width: 160px;"
             ></el-input>
           </el-form-item>
           <el-form-item :label="$t('ruleConfigure.base')" prop="defaultSetId">
@@ -101,16 +104,9 @@
           {{ $t('common.SensitiveConfig') }}
         </div>
         <el-container>
-          <Splitpanes
-            ref="splitPane"
-            :min-percent="0"
-            :default-percent="defaultPercent"
-            split="vertical"
-            style="width: 100%"
-          >
-            <Pane>
-              <!-- <el-scrollbar style="height: 100%"> -->
-              <div style="height: 100%;width: 100%;">
+          <Splitpanes ref="splitPane" style="width: 100%">
+            <Pane size="18" min-size="18">
+              <div style="height: 100%; width: 100%">
                 <rule-menu
                   :filterNodes="ruleNodes"
                   :showCheckbox="false"
@@ -121,7 +117,6 @@
                   ref="menutree"
                 ></rule-menu>
               </div>
-              <!-- </el-scrollbar> -->
             </Pane>
             <Pane>
               <div class="cl-config-cnt">
@@ -159,11 +154,7 @@
                       :label="$t('ruleConfigure.SensitiveDesc')"
                     >
                     </el-table-column>
-                    <el-table-column
-                      prop="type"
-                      :label="$t('cve.type')"
-                      width="180"
-                    >
+                    <el-table-column prop="type" :label="$t('cve.type')" width="180">
                       <template #default="scope">
                         <span>{{ sensitiveTypes[scope.row.type] }}</span>
                       </template>
@@ -174,7 +165,10 @@
                       width="180px"
                     >
                       <template #default="scope">
-                        <div class="center" :class="scope.row.status === '1' ? 'use-bg' : 'not-use-bg'">
+                        <div
+                          class="center"
+                          :class="scope.row.status === '1' ? 'use-bg' : 'not-use-bg'"
+                        >
                           <span class="dot"></span>
                           <span class="txt">{{ formatStatus(scope.row.status) }}</span>
                         </div>
@@ -183,11 +177,7 @@
                   </el-table>
                 </div>
                 <div class="cl-submit">
-                  <el-button
-                    type="primary"
-                    :disabled="isSave"
-                    @click="submitForm"
-                  >
+                  <el-button type="primary" :disabled="isSave" @click="submitForm">
                     {{ $t('ruleConfigure.save') }}
                   </el-button>
                   <div class="cl-new-num" v-if="newRule.length || oldRule.length">
@@ -196,8 +186,8 @@
                       {{ $t('ruleConfigure.twig') }},
                     </span>
                     <span v-if="oldRule.length">
-                      {{ $t('ruleConfigure.newClose') }} {{ oldRule.length
-                      }} {{ $t('ruleConfigure.twig') }}
+                      {{ $t('ruleConfigure.newClose') }} {{ oldRule.length }}
+                      {{ $t('ruleConfigure.twig') }}
                     </span>
                   </div>
                 </div>
@@ -211,63 +201,41 @@
 </template>
 
 <script>
+import { ElMessageBox } from 'element-plus';
+import { mapState } from 'pinia';
+import { Splitpanes, Pane } from 'splitpanes';
 import { ArrowRight } from '@element-plus/icons-vue';
-import RuleMenu from './RuleMenu.vue'
-import { Splitpanes, Pane } from 'splitpanes'
-import Empty from '@/components/Empty.vue'
-// import { communityAndDomain } from '@/api/system'
-// import {
-//   getSensitiveConfigById,
-//   getSensitiveSetByProjectName,
-//   getSensitiveSetsById,
-//   addOrUpdateSensitiveRuleSet
-// } from '@/api/ruleSet'
-import { RuleConfigNodes } from './ruleConfig'
-// import { loadMore } from '@/utils/loading'
-// import { getRoleCommunity } from '@/utils/common'
+import RuleMenu from './children/RuleMenu.vue';
+import Empty from '@/components/Empty.vue';
+import { RuleConfigNodes } from './children/ruleConfig.ts';
 import {
   loadMore,
-  communityAndDomain,
   getSensitiveTypes,
   getSensitiveConfigById,
   getSensitiveSetByProjectName,
   getSensitiveSetsById,
-  addOrUpdateSensitiveRuleSet
-} from './common.js'
+  addOrUpdateSensitiveRuleSet,
+} from './children/common.js';
+import { useAppStore } from '@/stores/app.ts';
+import { searchProject } from '@/api/api.ts';
 
-const DEFAULT_PERCENT_MAX = 18
-// const DEFAULT_PERCENT_MIN = 0
-// const THRESHOLD = 8
-const sensitiveSetItem = {
+const sensitiveSetItemDefault = {
   // 规则查询条件
   sensitiveId: '',
   type: '',
   pageNum: 1,
-  pageSize: 20,
-  status: ''
-}
+  pageSize: 100,
+  status: '',
+};
 
 export default {
   setup() {
     return {
-      ArrowRight
-    }
+      ArrowRight,
+      appStore: useAppStore(),
+    };
   },
-  props: {
-    config: {
-      type: String,
-      default: () => {
-        return '{}'
-      }
-    },
-    option: {
-      type: String,
-      default: () => {
-        return 'add'
-      }
-    }
-  },
-  data () {
+  data() {
     return {
       isShow: false,
       ruleNodes: [],
@@ -278,9 +246,9 @@ export default {
       selectRule: [],
       tagReport: [],
       ruleDetail: {},
-      copyProjectName: '',
-      isDisabled: false,
-      isSave: true,
+      copyProject: null,
+      isDisabled: false, // 这里指ruleInForm.project那个select是disabled
+      isSave: true, // dirty check??
       drawer: false,
       isEmpty: true,
       lgEmptyTip: '',
@@ -288,481 +256,534 @@ export default {
         // 表单
         sensitiveSetName: '',
         defaultSetId: '',
-        projectName: '',
-        ruleSetId: ''
+        project: null,
+        ruleSetId: '',
       },
       rules: {
         sensitiveSetName: [
           {
             required: true,
             message: this.$t('ruleConfigure.SensitiveCannotEmpty'),
-            trigger: 'blur'
+            trigger: 'blur',
           },
-          { min: 3, message: this.$t('ruleConfigure.greaterThan3'), trigger: 'blur' }
+          { min: 3, message: this.$t('ruleConfigure.greaterThan3'), trigger: 'blur' },
         ],
-        projectName: [
+        project: [
           {
             required: true,
             message: this.$t('ruleConfigure.CommunityCannotEmpty'),
-            trigger: 'change'
-          }
-        ]
+            trigger: 'change',
+          },
+        ],
       },
-      sensitiveSetItem,
+      sensitiveSetItem: { ...sensitiveSetItemDefault },
       ruleTotal: 0,
       allTotal: 0,
       newRule: [],
       oldRule: [],
-      defaultPercent: DEFAULT_PERCENT_MAX,
       sensitiveTypes: {},
       query: {},
       selectedSensitives: [],
-      enabledSensitiveIds: []
-    }
+      enabledSensitiveIds: [],
+
+      scrollLoading: false,
+      isForeign: false
+    };
   },
   components: {
     RuleMenu,
     Splitpanes,
     Pane,
-    Empty
+    Empty,
   },
 
   computed: {
-    loadEnbled () {
-      const { pageNum, pageSize } = this.sensitiveSetItem
-      const allPage = Math.ceil(this.ruleTotal / pageSize)
-      return pageNum < allPage
+    ...mapState(useAppStore, ['projectInfo']),
+    loadEnabled() {
+      if (this.scrollLoading) {
+        return false;
+      }
+      const { pageNum, pageSize } = this.sensitiveSetItem;
+      const allPage = Math.ceil(this.ruleTotal / pageSize);
+      return pageNum < allPage;
     },
-    // option () {
-    //   return this.$route.params.option
-    // },
-    ruleSet () {
-      return this.baseList.find(item => item.id === this.ruleInForm.defaultSetId)
+    option() {
+      return this.$route.params?.option || '';
+    },
+    ruleSet() {
+      return this.baseList.find(item => item.id === this.ruleInForm.defaultSetId);
+    },
+    currentProjectList() {
+      if (this.isForeign && this.ruleInForm.project) {
+        return [{
+          projectName: this.ruleInForm.project.projectName,
+          projectId: this.ruleInForm.project.projectId
+        }];
+      }
+      const curProjectInfo = this.appStore.projectInfo;
+      if (!curProjectInfo) {
+        return [];
+      }
+      return [{ projectName: curProjectInfo.projectName, projectId: curProjectInfo.projectId }];
+    },
+  },
+  async mounted() {
+    this.$refs.sensitiveTable?.scrollBarRef?.wrapRef?.addEventListener?.(
+      'scroll',
+      this.sensTableScroll,
+    );
+  },
+  beforeUnmount() {
+    this.$refs.sensitiveTable?.scrollBarRef?.wrapRef?.removeEventListener?.(
+      'scroll',
+      this.sensTableScroll,
+    );
+  },
+  watch: {
+    projectInfo: {
+      handler: function (nv, ov) {
+        if (!nv?.projectId || ov?.projectId === nv.projectId) {
+          return;
+        }
+        if (nv?.projectId && !ov?.projectId) {
+          // projectId第一次有值代表初始化，开始页面初始化
+          this.init();
+        } else if (nv?.projectId || !this.isDisabled) {
+          // global projectId变动
+          this.ruleInForm.project = this.currentProjectList[0];
+          this.clearBaseRuleSet();
+        }
+      },
+      deep: true,
+      immediate: true
     }
   },
-  async mounted () {
-    this.formatQuery()
-    await this.init()
-    // todo： fix
-    // this.$refs.sensitiveTable.bodyWrapper.addEventListener('scroll', () => {
-    //   this.scroll(this.$refs.sensitiveTable.bodyWrapper)
-    // })
-  },
-  // beforeUnmount () {
-  //   this.$refs.sensitiveTable.bodyWrapper.removeEventListener('scroll', () => {})
-  // },
   methods: {
-    formatStatus (status) {
+    sensTableScroll() {
+      const el = this.$refs.sensitiveTable?.scrollBarRef.wrapRef;
+      if (!el || this.scrollLoading) {
+        return;
+      }
+      this.$nextTick(() => {
+        loadMore(el, () => {
+          if (this.loadEnabled) {
+            this.sensitiveSetItem.pageNum++;
+            this.handleRuleList();
+          }
+        })
+      });
+    },
+    formatStatus(status) {
       const statusObject = {
-        '0': this.$t('ruleConfigure.disEnable'),
-        '1': this.$t('ruleConfigure.enable')
-      }
-      return (status || status === 0) && status.toString() ? statusObject[status] : '--'
+        0: this.$t('ruleConfigure.disEnable'),
+        1: this.$t('ruleConfigure.enable'),
+      };
+      return (status || status === 0) && status.toString() ? statusObject[status] : '--';
     },
-    formatQuery () {
-      const query = JSON.parse(decodeURIComponent(this.config))
-      const { projectName, sensitiveSetName, ruleSetId, defaultSetId } = query
-      this.ruleInForm.projectName = projectName
-      this.ruleInForm.sensitiveSetName = sensitiveSetName
-      this.ruleInForm.ruleSetId = ruleSetId
-      this.ruleInForm.defaultSetId = defaultSetId
-      this.query = { ...query }
-      this.isDisabled = this.query && this.query.isDisabled === '1'
+    formatQuery() {
+      let query = {};
+      try {
+        query = JSON.parse(decodeURIComponent(this.$route.query?.query || '{}'));
+      } catch {
+        // JSON格式错误=无数据，默认值往下走
+      }
+      const { projectId, projectName, sensitiveSetName, ruleSetId, defaultSetId } = query;
+      const isProjectForeign = projectId && projectId !== this.currentProjectList[0]?.projectId;
+      this.ruleInForm.project = isProjectForeign ? { projectId, projectName } : this.currentProjectList[0];
+      this.isForeign = isProjectForeign;
+      this.ruleInForm.sensitiveSetName = sensitiveSetName;
+      this.ruleInForm.ruleSetId = ruleSetId;
+      this.ruleInForm.defaultSetId = defaultSetId;
+      this.query = { ...query };
+      this.isDisabled = this.query && this.query.isDisabled === '1';
       if (this.option === 'config' || this.option === 'copy') {
-        this.ruleInForm.defaultSetId = ruleSetId
+        this.ruleInForm.defaultSetId = ruleSetId;
       }
     },
-    async init () {
-      this.getProjectList()
-      this.sensitiveTypes = await getSensitiveTypes()
-      this.getSensitiveConfig()
+    async init() {
+      this.formatQuery();
+      if (this.option === 'copy') {
+        await this.getProjectList();
+      }
+      this.sensitiveTypes = await getSensitiveTypes();
+      await this.getSensitiveBaseSets();
+      await this.getSensitiveConfig();
     },
 
-    async getSensitiveConfig () {
-      const { ruleSetId, projectName } = this.ruleInForm
+    async getSensitiveConfig() {
+      const { ruleSetId, project } = this.ruleInForm;
       const params = {
         ruleSetId: ruleSetId || '',
-        projectName
-      }
-      const { code, message, result } = await getSensitiveConfigById(params)
+        ...project,
+      };
+      const { code, message, data: result } = await getSensitiveConfigById(params);
       if (code === 200) {
-        const { typeCount } = result
-        const data = JSON.parse(JSON.stringify(RuleConfigNodes))
-        const keys = Object.keys(typeCount)
-        let typeData = []
-        let statusData = data[1].children
+        const { typeCount } = result;
+        const data = JSON.parse(JSON.stringify(RuleConfigNodes));
+        const keys = Object.keys(typeCount);
+        let typeData = [];
+        let statusData = data[1].children;
         keys.map(key => {
           typeData.push({
             label: this.sensitiveTypes[key],
             count: typeCount[key],
             nodeValue: key,
             nodeKey: 'type',
-            disabled: false
-          })
-        })
-        data[0].children = [ ...typeData ]
+            disabled: false,
+          });
+        });
+        data[0].children = [...typeData];
         statusData.forEach(item => {
-          item.count = result[item.nodeValue]
-          item.nodeKey = 'status'
-        })
-        data[1].children = statusData
-        this.ruleNodes = data
-        this.handleRuleList()
+          item.count = result[item.nodeValue];
+          item.nodeKey = 'status';
+        });
+        data[1].children = statusData;
+        this.ruleNodes = data;
+        this.handleRuleList(true);
       } else {
-        this.$message.error(message)
+        this.$message.error(message);
       }
     },
 
-    getSensitiveBaseSets () {
-      getSensitiveSetByProjectName({
-        projectName: this.ruleInForm.projectName
-      }).then(res => {
-        const { code, result } = res
+    getSensitiveBaseSets() {
+      return getSensitiveSetByProjectName(this.ruleInForm.project).then(res => {
+        const { code, data: result } = res;
         if (code === 200) {
-          this.baseList = result
+          this.baseList = result;
         }
-      })
+      });
     },
 
-    clearBaseRuleSet () {
-      this.ruleInForm.defaultSetId = ''
-      this.baseList = []
-      this.getSensitiveBaseSets()
+    clearBaseRuleSet() {
+      this.ruleInForm.defaultSetId = '';
+      this.baseList = [];
+      this.getSensitiveBaseSets();
     },
-    isSelection () {
-      return !this.isDisabled || this.option !== 'config'
+    isSelection() {
+      return !this.isDisabled || this.option !== 'config';
     },
     // 获取社区
-    async getProjectList () {
-      try {
-        this.projectList = []
-        let { result } = await communityAndDomain()
-        if (!result) {
-          // getRoleCommunity:
-          // const raw = majun-F12-userPermission 返回值中的repoFullName
-          // return Array<{domain: [[keyof raw]], projectList: raw[domain]}>
-          let domainList = [] // getRoleCommunity() // todo: get from store
-          domainList.forEach(item => {
-            this.projectList = [...this.projectList, ...item.projectList]
-          })
-        } else {
-          if (this.option === 'copy') {
-            let targetDomain = result.find(
-              i => i.projectName === this.ruleInForm.projectName
-            )
-            result = result.filter(i => i.domain === targetDomain.domain)
-          }
-          result.forEach(item => {
-            if (!this.projectList.includes(item.projectName)) {
-              this.projectList.push(item.projectName)
-            }
-          })
-        }
-        if (!this.ruleInForm.projectName) {
-          this.ruleInForm.projectName = this.projectList[0]
-        }
-        this.getSensitiveBaseSets()
-      } catch (error) {
-        this.projectList = []
-      }
+    async getProjectList(searchVal) {
+      const param = {
+        projectName: searchVal || '',
+        pageNum: 1,
+        pageSize: 100,
+      };
+      const res = await searchProject({
+        params: {...param},
+      }).catch(() => {
+        // 后面的逻辑判空
+      })
+      this.projectList = (res?.data?.list || []).map(v => ({
+        projectId: v.projectId,
+        projectName: v.projectName
+      }))
     },
     // 标签和规则名搜索
-    async handleSearch (searchKey) {
-      const { label, value } = searchKey
-      this.sensitiveSetItem[label] = value
-      this.sensitiveSetItem.pageNum = 1
-      this.ruleList = []
-      this.handleRuleList()
+    async handleSearch(searchKey) {
+      const { label, value } = searchKey;
+      this.sensitiveSetItem[label] = value;
+      this.sensitiveSetItem.pageNum = 1;
+      this.ruleList = [];
+      this.handleRuleList();
     },
-    handleClear () {
-      this.sensitiveSetItem = {
-        sensitiveId: '',
-        type: '',
-        pageNum: 1,
-        pageSize: 20,
-        status: ''
-      }
-      this.ruleList = []
-      this.handleRuleList()
+    handleClear() {
+      this.sensitiveSetItem = { ...sensitiveSetItemDefault };
+      this.ruleList = [];
+      this.handleRuleList();
     },
     // 点击节点搜索规则
-    async handleSelectNode (prop, value) {
-      this.sensitiveSetItem[prop] = value || ''
-      this.sensitiveSetItem.pageNum = 1
-      this.ruleList = []
-      this.handleRuleList()
+    async handleSelectNode(prop, value) {
+      this.sensitiveSetItem[prop] = value || '';
+      this.sensitiveSetItem.pageNum = 1;
+      this.ruleList = [];
+      this.handleRuleList();
     },
 
-    handleSelectAll (selection) {
-      if (
-        this.enabledSensitiveIds &&
-        this.sensitiveSetItem.status !== 'notEnabled'
-      ) {
-        this.oldRule = this.ruleList.map((item) => item.sensitiveId)
-        selection.length && (this.oldRule = [])
-        this.ruleList.forEach((item) => {
+    handleSelectAll(selection) {
+      if (this.enabledSensitiveIds && this.sensitiveSetItem.status !== 'notEnabled') {
+        this.oldRule = this.ruleList.map(item => item.sensitiveId);
+        selection.length && (this.oldRule = []);
+        this.ruleList.forEach(item => {
           if (this.oldRule.length) {
-            item.isEnable = false
+            item.isEnable = false;
           } else {
-            item.isEnable = true
+            item.isEnable = true;
           }
-        })
+        });
       } else {
-        this.newRule = selection.map(item => item.sensitiveId)
+        this.newRule = selection.map(item => item.sensitiveId);
         this.ruleList.forEach(item => {
           if (this.newRule.includes(item.sensitiveId)) {
-            item.isEnable = !item.isEnable
+            item.isEnable = !item.isEnable;
           }
-        })
+        });
       }
-      this.handleIsSave(this.enabledSensitiveIds)
+      this.handleIsSave(this.enabledSensitiveIds);
     },
 
     // 计算启用和关闭规则数
-    handleSelectionChange (selection, row) {
-      let isEnableRule = this.enabledSensitiveIds.includes(row.sensitiveId)
+    handleSelectionChange(selection, row) {
+      let isEnableRule = this.enabledSensitiveIds.includes(row.sensitiveId);
       if (isEnableRule) {
         if (row.isEnable) {
-          this.oldRule.push(row.sensitiveId)
+          this.oldRule.push(row.sensitiveId);
         } else {
-          this.oldRule = this.oldRule.filter(k => k !== row.sensitiveId)
+          this.oldRule = this.oldRule.filter(k => k !== row.sensitiveId);
         }
       } else {
         if (!row.isEnable) {
-          this.newRule.push(row.sensitiveId)
+          this.newRule.push(row.sensitiveId);
         } else {
-          this.newRule = this.newRule.filter(k => k !== row.sensitiveId)
+          this.newRule = this.newRule.filter(k => k !== row.sensitiveId);
         }
       }
       this.ruleList.forEach(item => {
         if (item.sensitiveId === row.sensitiveId) {
-          item.isEnable = !item.isEnable
+          item.isEnable = !item.isEnable;
         }
-      })
-      this.handleIsSave(this.enabledSensitiveIds)
+      });
+      this.handleIsSave(this.enabledSensitiveIds);
     },
-    handleIsSave (value) {
-      if (value && value.length && (this.option === 'add' || this.option === 'copy' || this.option === 'edit')) {
-        this.isSave = false
+    handleIsSave(value) {
+      if (
+        value &&
+        value.length &&
+        (this.option === 'add' || this.option === 'copy' || this.option === 'edit')
+      ) {
+        this.isSave = false;
       } else {
         if (this.newRule.length || this.oldRule.length) {
-          this.isSave = false
+          this.isSave = false;
         } else {
-          this.isSave = true
+          this.isSave = true;
         }
-      }
-    },
-    // 滚动加载更多
-    scroll (e) {
-      this.$nextTick(() => {
-        loadMore(e, this.loadMore)
-      })
-    },
-    async loadMore () {
-      if (this.loadEnbled) {
-        this.sensitiveSetItem.pageNum++
-        await this.handleRuleList()
       }
     },
     // 表格默认选中
-    handleRowSelection () {
+    handleRowSelection() {
       this.$nextTick(() => {
         this.ruleList.forEach(item => {
+          this.$refs.sensitiveTable.toggleRowSelection(item, false);
           if (item.isEnable) {
-            this.$refs.sensitiveTable.toggleRowSelection(item, true)
+            this.$refs.sensitiveTable.toggleRowSelection(item, true);
           }
-        })
-        this.handleIsSave(this.ruleList)
-      })
+        });
+        this.handleIsSave(this.ruleList);
+      });
     },
 
-    handleBaseDefault () {
-      if (!this.isDisabled) {
-        this.ruleInForm.ruleSetId = this.ruleInForm.defaultSetId
-        this.getSensitiveConfig()
+    handleBaseDefault() {
+      if (this.isDisabled) {
+        return;
       }
+      let confirmPromise = Promise.resolve(true);
+      if (this.newRule.length || this.oldRule.length) {
+        confirmPromise = ElMessageBox.confirm(
+          '更改基于的词集将丢失未保存的修改，是否继续？',
+          '提示',
+          {
+            type: 'warning',
+            cancelButtonText: '取消',
+            confirmButtonText: '确认'
+          }
+        ).then(() => true).catch(() => false);
+      }
+      confirmPromise.then(isNext => {
+        if (!isNext) {
+          return;
+        }
+        this.ruleInForm.ruleSetId = this.ruleInForm.defaultSetId;
+        this.ruleList = [];
+        this.getSensitiveConfig();
+      });
     },
 
     // 更改规则标识：true-启用，false:未启用
-    async handleRuleList () {
-      const {
-        sensitiveId,
-        type,
-        pageSize,
-        pageNum,
-        status
-      } = this.sensitiveSetItem
-      const { code, message, result } = await getSensitiveSetsById({
+    async handleRuleList(shouldClearHistory) {
+      const { sensitiveId, type, pageSize, pageNum, status } = this.sensitiveSetItem;
+      this.scrollLoading = true;
+      const { code, data: result } = await getSensitiveSetsById({
         ruleSetId: this.ruleInForm.ruleSetId,
         sensitiveId,
         type,
         status: status === 'notEnabled' ? '0' : status === 'enableCount' ? '1' : '',
         pageSize,
-        pageNum
-      })
+        pageNum,
+      });
+      this.scrollLoading = false;
       if (code === 200) {
-        let { data, count, enabledSensitiveIds } = result
-        this.enabledSensitiveIds = enabledSensitiveIds
-        data = this.getRuleParam(enabledSensitiveIds, data)
-        this.ruleList = this.ruleList.concat(data)
-        this.ruleTotal = count
-        this.handleRowSelection()
+        let { data, count, enabledSensitiveIds } = result;
+        this.enabledSensitiveIds = enabledSensitiveIds;
+        data = this.getRuleParam(enabledSensitiveIds, data, !!shouldClearHistory);
+        this.ruleList = this.ruleList.concat(data);
+        this.ruleTotal = count;
+        this.handleRowSelection();
       }
     },
-    getRuleParam (enabledSensitiveIds, list) {
-      let data = [ ...list ]
+    getRuleParam(enabledSensitiveIds, list, shouldClearHistory) {
+      let data = [...list];
       if (enabledSensitiveIds && enabledSensitiveIds.length) {
         data.forEach(item => {
-          if (enabledSensitiveIds.includes(item.sensitiveId)) {
-            item.isEnable = true
-          } else {
-            item.isEnable = false
-          }
-        })
+          item.isEnable = !!enabledSensitiveIds.includes(item.sensitiveId);
+        });
+      }
+      if (shouldClearHistory) {
+        this.oldRule = [];
+        this.newRule = [];
+        return data;
       }
       if (this.oldRule.length) {
         this.oldRule.forEach(k => {
-          let isExit = data.findIndex(item => item.sensitiveId === k)
+          let isExit = data.findIndex(item => item.sensitiveId === k);
           if (isExit >= 0) {
-            data[isExit].isEnable = false
+            data[isExit].isEnable = false;
           }
-        })
+        });
       }
       if (this.newRule.length) {
         this.newRule.forEach(k => {
-          let isExit = data.findIndex(item => item.sensitiveId === k)
+          let isExit = data.findIndex(item => item.sensitiveId === k);
           if (isExit >= 0) {
-            data[isExit].isEnable = true
+            data[isExit].isEnable = true;
           }
-        })
+        });
       }
-      return data
+      return data;
     },
     // 表单提交前，数据处理
-    handleSubmitData () {
-      let sensitiveIds = this.enabledSensitiveIds
+    handleSubmitData() {
+      let sensitiveIds = this.enabledSensitiveIds;
       if (this.oldRule.length) {
         this.oldRule.forEach(id => {
-          const index = sensitiveIds.findIndex(item => item === id)
+          const index = sensitiveIds.findIndex(item => item === id);
           if (index > -1) {
-            sensitiveIds.splice(index, 1)
+            sensitiveIds.splice(index, 1);
           }
-        })
+        });
       }
-      sensitiveIds = sensitiveIds.concat(this.newRule)
+      sensitiveIds = sensitiveIds.concat(this.newRule);
       let data = {
         id: this.ruleInForm.ruleSetId || '',
         sensitiveSetName: this.ruleInForm.sensitiveSetName,
         sensitiveIds,
-        defaultSetId: this.ruleInForm.defaultSetId
-      }
-      return data
+        defaultSetId: this.ruleInForm.defaultSetId,
+      };
+      return data;
     },
-    handleSubmit (data, isCopyTo) {
-      data.projectName = isCopyTo
+    handleSubmit(data, isCopyTo) {
+      data.projectName = isCopyTo;
       if (this.option === 'add' || this.option === 'copy') {
-        delete data.id
+        delete data.id;
+        data.projectId = this.ruleInForm.project.projectId;
       }
-      data.remark = this.handleOperateLog()
+      data.remark = this.handleOperateLog();
       this.$refs['ruleForm'].validate(valid => {
         if (valid) {
           data &&
-            addOrUpdateSensitiveRuleSet(data, this.option).then(res => {
-              if (res.code === 200) {
-                this.$message({
-                  type: 'success',
-                  message: res.message || 'success'
-                })
-                this.ruleList = []
-                this.newRule = []
-                this.oldRule = []
-                this.init()
-              } else {
-                this.$message.error(res.message)
-              }
-            }).catch(err => {
-              this.$message({
-                type: 'error',
-                message: err.message + ',请检查规则集名称是否已存在'
+            addOrUpdateSensitiveRuleSet(data, this.option)
+              .then(res => {
+                if (res.code === 200) {
+                  this.$message({
+                    type: 'success',
+                    message: res.message || 'success',
+                  });
+                  this.ruleList = [];
+                  this.newRule = [];
+                  this.oldRule = [];
+                  this.init(); // 旧init
+                } else {
+                  this.$message.error(res.message);
+                }
               })
-            })
+              .catch(err => {
+                this.$message({
+                  type: 'error',
+                  message: err.message + ',请检查规则集名称是否已存在',
+                });
+              });
         } else {
-          return false
+          return false;
         }
-      })
+      });
     },
     // 表单提交
-    submitForm () {
-      const data = this.handleSubmitData()
-      const { projectName } = this.ruleInForm
-      const isCopyTo = this.copyProjectName ? this.copyProjectName : projectName
-      if (this.copyProjectName) {
-        this.$confirm(
-          `确认将规则集复制到${this.copyProjectName}社区?`,
-          '提示',
-          {
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
-            type: 'warning'
-          }
-        ).then(() => {
-          this.handleSubmit(data, isCopyTo)
-        })
+    submitForm() {
+      const data = this.handleSubmitData();
+      const projectName = this.ruleInForm.project.projectName;
+      const isCopyTo = this.copyProject?.projectName || projectName;
+      if (this.copyProject) {
+        this.$confirm(`确认将规则集复制到${this.copyProject.projectName}社区?`, '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }).then(() => {
+          this.handleSubmit(data, isCopyTo);
+        });
       } else {
-        this.handleSubmit(data, isCopyTo)
+        this.handleSubmit(data, isCopyTo);
       }
     },
-    handleOperateLog () {
-      let remark = ''
+    handleOperateLog() {
+      let remark = '';
       if (this.option === 'add') {
-        remark = `新增了【${this.ruleInForm.sensitiveSetName}】敏感词集`
+        remark = `新增了【${this.ruleInForm.sensitiveSetName}】敏感词集`;
       }
       if (this.option === 'config') {
         let newRuleId =
           this.newRule.length &&
           this.newRule.reduce((pre, cur) => {
-            return pre + ',' + cur
-          })
+            return pre + ',' + cur;
+          });
         let closeRuleId =
           this.oldRule.length &&
           this.oldRule.reduce((pre, cur) => {
-            return pre + ',' + cur
-          })
+            return pre + ',' + cur;
+          });
         remark = `修改敏感词集【${this.ruleInForm.sensitiveSetName}】,
-        新开启:【${newRuleId}】规则,关闭了:【${closeRuleId}】规则`
+        新开启:【${newRuleId}】规则,关闭了:【${closeRuleId}】规则`;
       } else if (this.option === 'copy') {
-        let newRuleId =
-          this.newRule.length &&
-          this.newRule.reduce((pre, cur) => pre + ',' + cur)
-        let closeRuleId =
-          this.oldRule.length &&
-          this.oldRule.reduce((pre, cur) => pre + ',' + cur)
-        if (this.copyProjectName) {
-          remark = `社区【${this.copyProjectName}】
-          复制了社区【${this.ruleInForm.projectName}】
+        let newRuleId = this.newRule.length && this.newRule.reduce((pre, cur) => pre + ',' + cur);
+        let closeRuleId = this.oldRule.length && this.oldRule.reduce((pre, cur) => pre + ',' + cur);
+        if (this.copyProject) {
+          remark = `社区【${this.copyProject.projectName}】
+          复制了社区【${this.ruleInForm.project.projectName}】
           的【${this.ruleInForm.sensitiveSetName}】敏感词集,
-          并且新开启了:【${newRuleId}】规则,关闭了:【${closeRuleId}】规则`
+          并且新开启了:【${newRuleId}】规则,关闭了:【${closeRuleId}】规则`;
         } else {
           remark = `敏感词集复制了【${this.ruleInForm.sensitiveSetName}】敏感词集集,
-           并且新开启了:【${newRuleId}】规则,关闭了:【${closeRuleId}】规则`
+           并且新开启了:【${newRuleId}】规则,关闭了:【${closeRuleId}】规则`;
         }
       }
-      return remark
-    }
-  }
-}
+      return remark;
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import 'splitpanes/dist/splitpanes.css';
 @import '@/assets/css/shared/splitpanes_scoped_fix.less';
+@import '@/assets/css/shared/majun/backend_subtitle.less';
+
+:deep(.splitpanes .splitpanes__splitter) {
+  min-width: 12px;
+  &::before {
+    display: block;
+    content: '';
+    width: 50%;
+    height: 100%;
+    border-right: 1px solid #eee;
+  }
+}
 
 //规则集配置页面
 .rule-config-container {
   height: 100%;
+  width: 100%;
+  padding: 20px;
   .config-main {
     width: 100%;
-    min-height: calc(100% - 40px);
-    height: auto;
+    height: calc(100% - 40px);
     background-color: #ffffff;
     border-radius: 4px;
     padding: 20px 20px 0 20px;
@@ -776,7 +797,7 @@ export default {
     font-weight: bold;
     cursor: pointer;
     &:hover {
-      color: var(--el-color-primary)
+      color: var(--el-color-primary);
     }
   }
 
@@ -786,7 +807,7 @@ export default {
       justify-content: flex-start;
       align-items: center;
       flex-wrap: wrap;
-      .el-form-item{
+      .el-form-item {
         margin-bottom: 20px;
       }
     }
@@ -794,8 +815,8 @@ export default {
 
   .rule-config-main {
     box-sizing: border-box;
-    height: calc(100% - 163px);
-    border-top: 2px dashed #CFD5E3;
+    height: calc(100% - 90px);
+    border-top: 2px dashed #cfd5e3;
     padding-top: 20px;
     padding-bottom: 20px;
     .el-tabs {
@@ -812,16 +833,18 @@ export default {
       }
     }
     .el-container {
-      height: 500px;
-      .el-scrollbar__view{
+      height: 100%;
+      min-height: 500px;
+      padding-bottom: 20px;
+      .el-scrollbar__view {
         height: 100%;
       }
       .el-aside {
         width: 100% !important;
         height: 100%;
       }
-      .splitter-pane.vertical.splitter-paneL{
-        border: 1px solid #E3E4E7;
+      .splitter-pane.vertical.splitter-paneL {
+        border: 1px solid #e3e4e7;
         border-radius: 4px;
       }
       .cl-config-cnt {
@@ -829,7 +852,7 @@ export default {
         height: 100%;
         position: relative;
         .cl-config-table {
-          padding: 0 20px 20px;
+          padding: 0 0 20px 4px;
           height: calc(100% - 49px);
           overflow: auto;
           box-sizing: border-box;
@@ -857,22 +880,21 @@ export default {
             font-size: 14px;
             color: #8a6d3b;
           }
-
         }
       }
     }
-    .el-table .el-table__body-wrapper{
+    .el-table .el-table__body-wrapper {
       max-height: calc(100vh - 200px);
     }
-    .threshold{
-      .el-form .el-form-item .el-input-group--append{
-        .el-input__inner{
+    .threshold {
+      .el-form .el-form-item .el-input-group--append {
+        .el-input__inner {
           border-top-right-radius: 0;
           border-bottom-right-radius: 0;
         }
-        .el-input-group__append{
+        .el-input-group__append {
           color: #000;
-          border-color: #CFD5E3;
+          border-color: #cfd5e3;
         }
       }
     }
@@ -900,15 +922,15 @@ export default {
     background-color: rgb(229, 186, 122);
   }
   .link {
-    color: #4971FF;
+    color: #4971ff;
     cursor: pointer;
   }
-  .el-drawer__body{
+  .el-drawer__body {
     padding: 20px;
     .header {
       box-sizing: border-box;
       // background-color: #F4F7FF;
-      background-color: #F2F4FC;
+      background-color: #f2f4fc;
       border-radius: 8px;
       padding: 12px 20px 16px 20px;
       .rule-title {
@@ -930,20 +952,20 @@ export default {
           justify-content: flex-start;
           align-items: center;
           font-size: 14px;
-          li{
-            background-color: #FFFFFF;
+          li {
+            background-color: #ffffff;
             border-radius: 4px;
             padding: 6px 8px;
             color: #999999;
             margin-right: 20px;
-            i{
+            i {
               display: inline-block;
               width: 8px;
               height: 8px;
               border-radius: 50%;
               margin-right: 3px;
             }
-            span{
+            span {
               color: #333;
             }
           }
@@ -956,7 +978,7 @@ export default {
         padding: 20px 0 20px 0;
         .cl-detail-example {
           font-weight: bold;
-          color: #191A35;
+          color: #191a35;
           font-size: 14px;
           position: relative;
           display: flex;
@@ -966,10 +988,10 @@ export default {
           }
         }
         .cl-pdetail-code {
-          margin: 12px  0 20px 0;
+          margin: 12px 0 20px 0;
           padding: 20px;
-          background-color: #F4F4F4;
-          border: 1px solid #E7EAF3;
+          background-color: #f4f4f4;
+          border: 1px solid #e7eaf3;
           border-radius: 8px;
           box-sizing: border-box;
           word-break: break-all;
@@ -977,10 +999,19 @@ export default {
           font-size: 12px;
           line-height: 22px;
           color: #000;
-          font-family: PingFang SC, Helvetica Neue, helvetica, arial, Hiragino Sans GB, Heiti SC, Microsoft YaHei, WenQuanYi Micro Hei, sans-serif;
-          &.update{
-            background-color: #FFFFFF;
-            border: 1px solid #CFD5E3;
+          font-family:
+            PingFang SC,
+            Helvetica Neue,
+            helvetica,
+            arial,
+            Hiragino Sans GB,
+            Heiti SC,
+            Microsoft YaHei,
+            WenQuanYi Micro Hei,
+            sans-serif;
+          &.update {
+            background-color: #ffffff;
+            border: 1px solid #cfd5e3;
           }
         }
         :deep(h2) {
@@ -1110,24 +1141,29 @@ export default {
   }
 }
 
-.el-table{
-  .center{
+.el-table {
+  .center {
     display: flex;
     align-items: center;
-    color: #BFC4D3;
-    .dot{
+    color: #bfc4d3;
+    .dot {
       width: 8px;
       height: 8px;
-      background-color: #BFC4D3;
+      background-color: #bfc4d3;
       border-radius: 50%;
       margin-right: 3px;
     }
-    &.use-bg{
-      color: #6ECC82;
-      .dot{
-        background-color: #6ECC82;
+    &.use-bg {
+      color: #6ecc82;
+      .dot {
+        background-color: #6ecc82;
       }
     }
   }
+}
+
+.demo-ruleForm .el-select {
+  width: 160px;
+  min-width: 160px;
 }
 </style>

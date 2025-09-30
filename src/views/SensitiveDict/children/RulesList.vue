@@ -8,7 +8,7 @@
           type="primary"
           @click="handleDialog({ option: 'add' })"
         >
-          <el-icon><Plus /></el-icon>&nbsp;{{ $t('ruleConfigure.addRulseSet') }}
+          <el-icon><Plus /></el-icon>&nbsp;新增敏感词集
         </el-button>
       </div>
     </div>
@@ -37,16 +37,6 @@ import { useAppStore } from '@/stores/app.ts'
 import { apiClientInstant } from '@/api/api.ts'
 import RuleTable from './RuleTable'
 import { SENS_RULES_MOD_SET } from '@/api/url.ts'
-// import { getRoleCommunity } from '@/utils/common'
-// import {
-//   getSensitiveSets,
-//   deleteSensitiveRuleSet
-// } from '@/api/ruleSet'
-// import { communityAndDomain } from '@/api/system'
-// import Empty from '@/components/Empty.vue'
-// import MyDialog from '@/components/myDialog.vue'
-
-// renameProjectName 方法就是取映射： obj[item.projectName] = item.communityAlias
 
 export default {
   name: 'RulesList',
@@ -63,14 +53,10 @@ export default {
   components: { RuleTable, Plus },
 
   computed: {
-    // ...mapGetters(['getUser'])
     ...mapState(useAppStore, ['user', 'projectInfo'])
   },
 
   methods: {
-    // async init () {
-    //   await this.getCommunity()
-    // },
     handleDialog (options) {
       let { option, raw } = options
       switch (option) {
@@ -79,6 +65,7 @@ export default {
             ? this.linkToRuleConfig(option, {
               ruleSetId: raw.id,
               projectName: raw.projectName,
+              projectId: raw.projectId,
               sensitiveSetName: raw.sensitiveSetName,
               defaultSetId: raw.defaultSetId
             })
@@ -91,6 +78,7 @@ export default {
           this.linkToRuleConfig(option, {
             ruleSetId: raw.id,
             projectName: raw.projectName,
+            projectId: raw.projectId,
             sensitiveSetName: raw.sensitiveSetName,
             isDisabled: '1'
           })
@@ -99,9 +87,11 @@ export default {
           this.linkToRuleConfig('config', {
             ruleSetId: raw.id,
             projectName: raw.projectName,
+            projectId: raw.projectId,
             sensitiveSetName: raw.sensitiveSetName,
             isDisabled: '1',
-            isDefaultTemplate: this.isOptionAuth(raw) ? '0' : '1',
+            // 作用未知，在编辑页中并不会使用这个值，暂时注释
+            // isDefaultTemplate: this.isOptionAuth(raw) ? '0' : '1',
             defaultSetId: raw.defaultSetId
           })
           break
@@ -109,9 +99,11 @@ export default {
           this.linkToRuleConfig('edit', {
             ruleSetId: raw.id,
             projectName: raw.projectName,
+            projectId: raw.projectId,
             sensitiveSetName: raw.sensitiveSetName,
             isDisabled: '1',
-            isDefaultTemplate: this.isOptionAuth(raw) ? '0' : '1',
+            // 作用未知，在编辑页中并不会使用这个值，暂时注释
+            // isDefaultTemplate: this.isOptionAuth(raw) ? '0' : '1',
             defaultSetId: raw.defaultSetId
           })
           break
@@ -121,19 +113,16 @@ export default {
     },
 
     isOptionAuth (raw) {
-      // todo: change to openlibing store judge
-      return this.getUser.userId === raw.createrId
+      // 这两个ID必然不同。。。格式都差很多，但是也不知道如何判断该条数据是否为当前用户创建
+      // 返回false对目前搬迁的代码逻辑也无影响
+      return this.user?.userId === raw.createrId
     },
 
     linkToRuleConfig (option, query) {
-      this.$emit('show-config', {
-        option,
-        query: JSON.stringify(query)
+      this.$router.push({
+        path: `/apps/sensitiveCfg/${option}`,
+        query: { query: encodeURIComponent(JSON.stringify(query)) }
       })
-      // this.$router.push({
-      //   path: `/protectiveNet/sensitiveWordSet/customConfig/${option}`,
-      //   query: { query: encodeURIComponent(JSON.stringify(query)) }
-      // })
     },
 
     handleDelete (row) {
@@ -157,7 +146,7 @@ export default {
         )
         this.getSensitiveSetList()
         result.code === 200 &&
-          this.$message({ type: 'success', message: result.message })
+          this.$message({ type: 'success', message: '删除成功' })
       })
     },
 

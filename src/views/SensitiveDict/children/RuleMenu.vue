@@ -55,9 +55,9 @@
               </span>
             </div>
             <div v-if="node.level !== 1 && data.mode !== 2">
-            <span style="color:#999999; font-size:12px">{{
-                data.count || 0
-              }}</span>
+              <span style="color: #999999; font-size: 12px;">
+                {{ data.count || 0 }}{{ data.nodeKey === 'type' ? '条已使用' : '条' }}
+              </span>
             </div>
           </template>
           <template v-if="node.parent.data.mode === 2">

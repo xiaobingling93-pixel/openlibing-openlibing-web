@@ -1,25 +1,15 @@
 <template>
-  <div class="box-card" v-if="showRuleConfig">
-    <CustomRuleConfig
-      :option="ruleConfigOption"
-      :config="ruleConfigParam"
-      @close-config="showRuleConfig = false"
-    />
+  <div class="box-card">
+    <el-tabs class="box-card-tabs" v-model="activeName" @tab-click="handleClick">
+      <el-tab-pane :label="$t('ruleConfigure.SensitiveWordSet')" name="sensitiveDict"></el-tab-pane>
+      <el-tab-pane :label="$t('ruleConfigure.Sensitive')" name="sensitiveWord"></el-tab-pane>
+    </el-tabs>
+    <component v-if="currentCom" :is="currentCom"></component>
   </div>
-  <keep-alive v-else>
-    <div class="box-card">
-      <el-tabs class="box-card-tabs" v-model="activeName" @tab-click="handleClick">
-        <el-tab-pane :label="$t('ruleConfigure.SensitiveWordSet')" name="sensitiveDict"></el-tab-pane>
-        <el-tab-pane :label="$t('ruleConfigure.Sensitive')" name="sensitiveWord"></el-tab-pane>
-      </el-tabs>
-      <component v-if="currentCom" :is="currentCom" @show-config="showConfig"></component>
-    </div>
-  </keep-alive>
 </template>
 <script>
 import RulesList from './children/RulesList.vue';
 import Rules from './children/Rules.vue';
-import CustomRuleConfig from './children/CustomRuleConfig.vue';
 
 const ROUTE_COMP_MAP = new Map([
   ['sensitiveDict', 'RulesList'],
@@ -31,16 +21,10 @@ export default {
 
   data() {
     return {
-      activeName: 'sensitiveDict',
-      // currentCom: 'RulesList',
-
-      showRuleConfig: false,
-      ruleConfigParam: '',
-      ruleConfigOption: '',
+      activeName: 'sensitiveDict'
     };
   },
   components: {
-    CustomRuleConfig,
     RulesList,
     Rules,
   },
@@ -53,15 +37,7 @@ export default {
     handleClick(tab) {
       let name = tab?.props?.name;
       this.$router.replace({ name });
-    },
-    showConfig(params) {
-      if (this.showRuleConfig) {
-        return;
-      }
-      this.ruleConfigOption = params.option;
-      this.ruleConfigParam = params.query;
-      this.showRuleConfig = true;
-    },
+    }
   },
   created() {
     this.activeName = this.$route.name || 'sensitiveDict';

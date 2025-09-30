@@ -18,16 +18,9 @@
       </div>
     </div>
     <el-container class="cl-rules">
-      <Splitpanes
-        ref="splitPane"
-        :min-percent="0"
-        :default-percent="defaultPercent"
-        split="vertical"
-        style="width: 100%"
-      >
+      <Splitpanes style="width: 100%">
         <Pane size="18" min-size="10">
           <div style="height: 100%; width: 100%">
-            <!-- <el-scrollbar style="height: 100%"> -->
             <rule-menu
               :filterNodes="ruleGroup"
               :showCheckbox="true"
@@ -35,7 +28,6 @@
               @handleSearch="handleSearch"
               @handleClear="handleClear"
             ></rule-menu>
-            <!-- </el-scrollbar> -->
           </div>
         </Pane>
         <Pane>
@@ -112,10 +104,6 @@ import { loadMore, getSensitiveConfigs, getSensitiveTypes } from './common.js';
 import { apiClientInstant } from '@/api/api.ts';
 import { SENS_QUERY_RULES } from '@/api/url.ts';
 
-const DEFLAULT_PERCENT_MAX = 18;
-// const DEFLAULT_PERCENT_MIN = 0;
-// const THRESHOLD = 8;
-
 export default {
   name: 'Rules',
   data() {
@@ -131,7 +119,6 @@ export default {
         sensitiveId: '',
       },
       total: 0,
-      defaultPercent: DEFLAULT_PERCENT_MAX,
       showDialog: false,
       dialogType: '',
       dialogInfo: {},

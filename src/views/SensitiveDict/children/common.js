@@ -83,7 +83,7 @@ export function getSensitiveConfigById (data) {
 export function getSensitiveSetByProjectName (data) {
   return apiClientInstant.post(
     SENS_RULES_BY_PROJECT,
-    { data },
+    { data, params: data },
     {}
   );
 }
