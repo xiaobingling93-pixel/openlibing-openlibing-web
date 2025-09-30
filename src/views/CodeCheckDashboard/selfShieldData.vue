@@ -121,10 +121,8 @@
 <script>
 import { ArrowLeft } from '@element-plus/icons-vue';
 import codeListComponent from './codeListComponent.vue';
-// import { getSelfShieldData, getSelfShieldProjects } from '@/api/home';
 import { apiClientInstant } from '@/api/api.ts';
 import { CK_SELF_SHIELD_DATA, CK_SELF_SHIELD_PROJECTS } from '@/api/url.ts';
-// import { INCREMENT } from '@/utils/ebus';
 
 const tags = [
   {
@@ -193,7 +191,6 @@ export default {
       const data = {
         type: this.isIncrement ? 'inc' : 'full',
       };
-      // getSelfShieldProjects(data)
       apiClientInstant.post(CK_SELF_SHIELD_PROJECTS, { data }, {}).then(res => {
         if (res.code === 200) {
           this.projectList = res.result;
@@ -237,7 +234,6 @@ export default {
         repoName: repoNameEn,
         ...this.formInfo,
       };
-      // getSelfShieldData(data)
       apiClientInstant.post(CK_SELF_SHIELD_DATA, { data }, {}).then(res => {
         if (res.code === 200) {
           const { count, defects } = res.result;

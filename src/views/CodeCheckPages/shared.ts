@@ -43,14 +43,11 @@ export async function getSelect(data: any) {
   return apiClientInstant.post(
     CK_SELECT_SUMMARY_PROJECT,
     { data },
-    { canCancel: true }
+    { disabledLoading: true }
   )
 }
 
 export function getIncCheckList (data: any) {
-  // apiClientInstant.get(
-  //   `/gateway/openlibing-codecheck/ci-portal/v1/get/inc/redis/project-summary?projectId=${data.projectId}`
-  // )
   return apiClientInstant.post(
     CK_INC_TASK_RESULT_SUMMARY,
     { data },
