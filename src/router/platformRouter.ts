@@ -1,6 +1,7 @@
 
 const PlatformRelease = () => import('@/views/Publish/platformRelease/platformRelease.vue');
 const PlatformReleaseLtsReviewDetail = () => import('@/views/Publish/platformRelease/ltsComponents/publishReviewDetail/index.vue');
+const VulnerabilityScanningReport = () => import('@/views/Publish/platformRelease/vulnerabilityScanningReport/index.vue');
 
 const platformRouter = [
     {
@@ -8,9 +9,9 @@ const platformRouter = [
         name: 'openeulerPublishReview',
         component: PlatformRelease,
         meta: {
-            title: '发布评审',
-            auth: 'platform_release_openeuler',
-            isOpeneulerPublishPlatform: true
+          title: '发布评审',
+          auth: 'platform_release_openeuler',
+          isOpeneulerPublishPlatform: true
         },
     },
     {
@@ -24,6 +25,18 @@ const platformRouter = [
         isOpeneulerPublishPlatform: true
       },
     },
+    {
+      path: 'openeulerVulnerabilityScanningReport',
+      name: 'openeulerVulnerabilityScanningReport',
+      component: VulnerabilityScanningReport,
+      meta: {
+        title: '发布评审',
+        noKeepAlive: true,
+        auth: 'platform_release_update_review',
+        isOpeneulerPublishPlatform: true
+      },
+    },
+
 ]
 
 export default platformRouter;

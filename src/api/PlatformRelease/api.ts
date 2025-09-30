@@ -141,3 +141,13 @@ export const getSigMembers: RequestFunc = (a, s) => apiClient.post(urls.GET_SIG_
 export const addSigMembers: RequestFunc = (a, s) => apiClient.post(urls.ADD_SIG_MEMBERS, a, s);
 export const updateSigMembers: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_SIG_MEMBERS, a, s);
 export const deleteSigMembers: RequestFunc = (a, s) => apiClient.post(urls.DELETE_SIG_MEMBERS, a, s);
+export const getOpensourceById: RequestFunc = (a, s) => apiClient.get(urls.GET_OPENSOURCE_BY_ID, a, s);
+export const getInfoleakById: RequestFunc = (a, s) => apiClient.get(urls.GET_INFOLEAK_BY_ID, a, s);
+export const getSecconfigChartById: RequestFunc = (a, s) => apiClient.get(urls.GET_SEC_CONFIG_CHART_BY_ID, a, s);
+export const getOpenlicenseById: RequestFunc = (a, s) => apiClient.get(urls.GET_OPENLICENSE_BY_ID, a, s);
+export const getSeccompileById: RequestFunc = (a, s) => apiClient.get(urls.GET_SEC_COMPILE_BY_ID, a, s);
+export const getTakScanStatusById: RequestFunc = (a, s) => apiClient.get(urls.GET_TASK_SCAN_STATUS_BY_ID, a, s);
+export const getSecconfigById: RequestFunc = (a, s) => apiClient.get(urls.GET_SEC_CONFIG_BY_ID, a, s);
+export const hanlderDownloadTaskById: RequestFunc = (a, s) => apiClient.get(urls.HANDLE_DOWNLOAD_TASK_BY_ID, a, s);
+export const isDownloadTaskTimeout: RequestFunc = (a, s) => apiClient.get(urls.IS_DOWNLOAD_TASK_TIMEOUT, a, s);
+export const getOpenSourceVulnDataById: RequestFunc = (a, s) => apiClient.get(urls.GET_OPENSOURCE_VULN_DATA_BY_ID, a, s);

@@ -261,7 +261,7 @@ export default {
     viewVulnReport(data) {
       const { reviewId, taskName, binaryVulnerabilityScanTaskId } = data.data
       this.$router.push({
-        path: '/vulnerabilityScanning/reportDetail/taskOverview',
+        name: 'openeulerVulnerabilityScanningReport',
         query: {
           id: binaryVulnerabilityScanTaskId,
           fileName: taskName,
