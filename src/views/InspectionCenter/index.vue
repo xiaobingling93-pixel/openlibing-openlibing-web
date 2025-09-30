@@ -1,6 +1,6 @@
 <template>
   <div class="inspection-container cve-container" :style="{ minWidth: '1400px' }">
-    <el-tabs v-model="activeName">
+    <el-tabs v-model="activeName" @tabClick="switchTab">
       <el-tab-pane label="CodeCheck" name="codeCheck" />
       <el-tab-pane label="AntiPoison" name="antiPoisoning" />
     </el-tabs>
@@ -335,7 +335,21 @@ watch(
       immediate: true,
     },
 );
-watch(activeName, switchTab)
+
+watch(
+    () => tableList.value,
+    () => {
+      if (tableList.value.length > 0) {
+        let processing = false
+        if (isCodeCheckData.value) {
+          processing = tableList.value.some(row => row.processing === 0 || row.processing === 1)
+        } else {
+          processing = tableList.value.some(row => row.executionStatus === 1)
+        }
+        processing ? startPolling() : stopPolling()
+      }
+    }
+)
 
 /* -------------------- methods -------------------- */
 function formatStatus (val, map) {
@@ -374,6 +388,8 @@ function switchTab () {
 
 async function initRouteParams () {
   let { repo, branch, activeMenu } = route.query
+  formInSpection.repoId = ''
+  formInSpection.branchId = ''
   activeName.value = activeMenu || 'codeCheck'
   if (repo && Number(repo)) {
     await getRepoInit(repo)
@@ -524,8 +540,23 @@ async function getFullTask () {
     const { result } = await queryAntiTask({
       data: { ...data }
     })
-    tableList.value = result.list
-    listCount.value = result.total
+    tableList.value = result?.list || []
+    listCount.value = result?.total || 0
+  }
+}
+
+let intervalId = null;
+
+// 开始轮询
+function startPolling() {
+  if (intervalId) return; // 防止重复启动轮询
+  intervalId = setInterval(getFullTask, 10000);
+}
+
+function stopPolling(){
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
   }
 }
 
@@ -586,7 +617,8 @@ async function cancelCheck (row) {
 async function startPoisonCheck (row) {
   const { code, message } = await poisonScan({
     data: {
-      id: row.branchId
+      repoId: row.repoId,
+      branchId: row.branchId
     }
   })
   if (code === 200) ElMessage.success('启动成功')

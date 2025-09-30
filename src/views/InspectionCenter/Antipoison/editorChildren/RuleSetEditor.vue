@@ -152,12 +152,13 @@ function handleClick (value) {
 async function handleInvoke (item) {
   if (item.isEnable) {
     try {
-      await ElMessageBox.confirm(
+      ElMessageBox.confirm(
           `当前任务是否要开启【${item.language}】语言检查?`,
           '提示',
           { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' }
-      )
-      await updatePoisonRuleFn()
+      ).then(async () => {
+        await updatePoisonRuleFn()
+      })
     } catch {
       item.isEnable = false
     }
@@ -169,15 +170,16 @@ async function handleInvoke (item) {
 async function handleChangeRuleSet (rule) {
   if (!canEditor()) return
   try {
-    await ElMessageBox.confirm(
+    ElMessageBox.confirm(
         `当前任务是否要切换成【${rule.templateName}】规则集检查?`,
         '提示',
         { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' }
-    )
-    language.value.forEach(item => {
-      if (item.language === currentLanguage.value) item.rule = rule
+    ).then(async () => {
+      language.value.forEach(item => {
+        if (item.language === currentLanguage.value) item.rule = rule
+      })
+      await updatePoisonRuleFn()
     })
-    await updatePoisonRuleFn()
   }  catch(e) {
     console.error(e)
   }
