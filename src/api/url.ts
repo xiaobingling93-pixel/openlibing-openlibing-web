@@ -41,6 +41,7 @@ export const OPERATION_MODULE = FRAME_WORK + '/logging/get/log/operationModule/{
 export const GET_ALL_LOGGING = FRAME_WORK + '/logging/find/all/logging/{logType}';
 export const SEARCH_PROJECT = FRAME_WORK + '/select/get-project-by-name';
 export const SEARCH_PROJECT_BY_NAME = FRAME_WORK + '/select/only-one/get-project-by-name';
+export const SEARCH_PROJECT_BY_ID = FRAME_WORK + '/project/get-project-by-id';
 export const GET_USER_INFOR = FRAME_WORK + '/user/get-user-permission';
 export const GET_USER_ROOT_MENU = FRAME_WORK + '/user/get-user-root-permission'
 export const JUDGE_ACCOUNT_IS_VISITOR = FRAME_WORK + '/user/judge-account-visitor';
