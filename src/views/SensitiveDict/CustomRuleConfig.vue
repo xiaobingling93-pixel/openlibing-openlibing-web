@@ -27,13 +27,13 @@
           class="demo-ruleForm"
         >
           <el-form-item
-            :label="$t('communityPanel.community')"
+            label="项目"
             prop="project"
             :class="[option === 'copy' ? 'copy' : '']"
           >
             <el-select
               v-model="ruleInForm.project"
-              :placeholder="$t('communityPanel.community')"
+              placeholder="项目名称"
               :disabled="isDisabled"
               value-key="projectId"
             >
@@ -52,7 +52,7 @@
               v-if="option === 'copy'"
               v-model="copyProject"
               value-key="projectId"
-              :placeholder="$t('communityPanel.community')"
+              placeholder="项目名称"
               filterable
               remote
               :remote-method="getProjectList"
