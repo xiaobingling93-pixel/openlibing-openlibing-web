@@ -410,12 +410,12 @@ export default {
       return firstNumber > secondNumber || -1;
     },
     downloadFailureLog(row) {
-      const { taskId, projectName, gitBranch, repoNameEn, executeTime } = row;
-      const excuteTimeFormat = (executeTime && dayjs(executeTime).format('YYYYMMDDHHmmss')) || '';
+      const { taskId, projectId, projectName, gitBranch, repoNameEn, executeTime } = row;
+      const executeTimeFormat = (executeTime && dayjs(executeTime).format('YYYYMMDDHHmmss')) || '';
       const tableName = `${projectName}_${repoNameEn || ''}_${gitBranch || ''}${
-        excuteTimeFormat && '_'
-      }${excuteTimeFormat}`;
-      downloadLog(projectName, taskId, tableName)
+        executeTimeFormat && '_'
+      }${executeTimeFormat}`;
+      downloadLog(projectId, taskId, tableName)
         .then(res => {
           let blob = new Blob([res]);
           let url = URL.createObjectURL(blob);
