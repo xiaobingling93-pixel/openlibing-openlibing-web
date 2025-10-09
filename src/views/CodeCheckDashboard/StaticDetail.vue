@@ -6,111 +6,107 @@
       :codeCheckTaskIncVo="{ mrUrl: prUrl, prId: prId }"
     />
     <div class="main">
-    <section class="metrics">
-      <div
-        class="metrics-item"
-        v-for="item in defectSet.metrics"
-        :key="item.key"
-      >
-        <div>
-          <div class="metrics-title">
-            <p>{{ $t(item.title) }}</p>
-            <el-tooltip v-if="item.desc" effect="dark" placement="bottom-start">
-              <template #content>
-                <div
-                  class="tip-content"
-                  style="max-width:300px"
-                  v-html="xssFilter($t(item.desc))"
-                />
-              </template>
-              <template #default>
-                <img
-                  style="height:18px;margin-left:5px;vertical-align: top;"
-                  src="@/assets/images/release/question.png"
-                />
-              </template>
-            </el-tooltip>
+      <section class="metrics">
+        <div class="metrics-item" v-for="item in defectSet.metrics" :key="item.key">
+          <div>
+            <div class="metrics-title">
+              <p>{{ $t(item.title) }}</p>
+              <el-tooltip v-if="item.desc" effect="dark" placement="bottom-start">
+                <template #content>
+                  <div
+                    class="tip-content"
+                    style="max-width: 300px"
+                    v-html="xssFilter($t(item.desc))"
+                  />
+                </template>
+                <template #default>
+                  <img
+                    style="height: 18px; margin-left: 5px; vertical-align: top"
+                    src="@/assets/images/release/question.png"
+                  />
+                </template>
+              </el-tooltip>
+            </div>
+            <p class="count">
+              {{ item.count }}
+            </p>
           </div>
-          <p class="count">
-            {{ item.count }}
-          </p>
+          <img :src="getMetricsImg(item.key)" alt="" />
         </div>
-        <img :src="getMetricsImg(item.key)" alt="" />
-      </div>
-    </section>
-    <section class="question">
-      <div class="question-count">
-        <div class="question-count-title">
-          {{ $t('staticCheck.ProblemSolvingStatistics') }}
-        </div>
-        <div class="question-list">
-          <div
-            v-for="item in defectSet.questions"
-            :class="['question-item', item.key]"
-            :key="item.key"
-          >
-            <p class="question-item-title">{{ $t(item.title) }}</p>
-            <p class="question-item-count">{{ item.count }}</p>
-            <p class="question-item-desc">{{ $t(item.desc) }}</p>
+      </section>
+      <section class="question">
+        <div class="question-count">
+          <div class="question-count-title">
+            {{ $t('staticCheck.ProblemSolvingStatistics') }}
+          </div>
+          <div class="question-list">
+            <div
+              v-for="item in defectSet.questions"
+              :class="['question-item', item.key]"
+              :key="item.key"
+            >
+              <p class="question-item-title">{{ $t(item.title) }}</p>
+              <p class="question-item-count">{{ item.count }}</p>
+              <p class="question-item-desc">{{ $t(item.desc) }}</p>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="question-chart">
-        <div class="question-chart-title">
-          <span>{{ $t('staticCheck.unresolvedChart') }}</span>
+        <div class="question-chart">
+          <div class="question-chart-title">
+            <span>{{ $t('staticCheck.unresolvedChart') }}</span>
+          </div>
+          <div v-if="getBefore"></div>
+          <div v-if="echartsShow" class="question-pin-echart"></div>
+          <div v-else class="no-data txt">
+            <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
+            <p>{{ $t('common.empty') }}</p>
+          </div>
+        </div>
+      </section>
+      <section class="question">
+        <div class="question-count">
+          <div class="question-count-title">
+            {{ $t('staticCheck.SensitiveSolvingStatistics') }}
+          </div>
+          <div class="question-list">
+            <div
+              v-for="item in defectSet.sensitives"
+              :class="['question-item', item.key]"
+              :key="item.key"
+            >
+              <p class="question-item-title">{{ $t(item.title) }}</p>
+              <p class="question-item-count">{{ item.count }}</p>
+              <p class="question-item-desc">{{ $t(item.desc) }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="question-chart">
+          <div class="question-chart-title">
+            <span>{{ $t('staticCheck.sensitiveUnresolvedChart') }}</span>
+          </div>
+          <div v-if="getBefore"></div>
+          <div v-if="sensitiveEchartsShow" class="sensitive-pin-echart"></div>
+          <div v-else class="no-data txt">
+            <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
+            <p>{{ $t('common.empty') }}</p>
+          </div>
+        </div>
+      </section>
+      <section class="code-trend" v-if="isTemlateMode">
+        <div class="code-trend-title">{{ $t('staticCheck.trendChart') }}</div>
+        <div class="code-trend-echart"></div>
+      </section>
+      <section class="rule-distribution">
+        <div class="rule-distribution-title">
+          {{ $t('staticCheck.chekcRuleIssues') }}
         </div>
         <div v-if="getBefore"></div>
-        <div v-if="echartsShow" class="question-pin-echart"></div>
+        <div v-else-if="lineShow" class="rule-distribution-echart"></div>
         <div v-else class="no-data txt">
           <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
           <p>{{ $t('common.empty') }}</p>
         </div>
-      </div>
-    </section>
-    <section class="question">
-      <div class="question-count">
-        <div class="question-count-title">
-          {{ $t('staticCheck.SensitiveSolvingStatistics') }}
-        </div>
-        <div class="question-list">
-          <div
-            v-for="item in defectSet.sensitives"
-            :class="['question-item', item.key]"
-            :key="item.key"
-          >
-            <p class="question-item-title">{{ $t(item.title) }}</p>
-            <p class="question-item-count">{{ item.count }}</p>
-            <p class="question-item-desc">{{ $t(item.desc) }}</p>
-          </div>
-        </div>
-      </div>
-      <div class="question-chart">
-        <div class="question-chart-title">
-          <span>{{ $t('staticCheck.sensitiveUnresolvedChart') }}</span>
-        </div>
-        <div v-if="getBefore"></div>
-        <div v-if="sensitiveEchartsShow" class="sensitive-pin-echart"></div>
-        <div v-else class="no-data txt">
-          <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
-          <p>{{ $t('common.empty') }}</p>
-        </div>
-      </div>
-    </section>
-    <section class="code-trend" v-if="isTemlateMode">
-      <div class="code-trend-title">{{ $t('staticCheck.trendChart') }}</div>
-      <div class="code-trend-echart"></div>
-    </section>
-    <section class="rule-distribution">
-      <div class="rule-distribution-title">
-        {{ $t('staticCheck.chekcRuleIssues') }}
-      </div>
-      <div v-if="getBefore"></div>
-      <div v-else-if="lineShow" class="rule-distribution-echart"></div>
-      <div v-else class="no-data txt">
-        <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
-        <p>{{ $t('common.empty') }}</p>
-      </div>
-    </section>
+      </section>
     </div>
   </div>
   <NoPermission v-else></NoPermission>
@@ -260,7 +256,7 @@ export default {
         rule: '',
         trigger: ''
       },
-      defectNameReport: {},
+      defectNameReport: [],
       isTemlateMode: true
     }
   },
@@ -475,14 +471,15 @@ export default {
       } else if (flag === '2') {
         this.sensitiveEchartsShow = true
       }
-      this.defectNameReport = {
+      const typeFlagSuffix = flag === '2' ? 'Sens' : 'Code'
+      this.defectNameReport = [
         ...this.defectNameReport,
-        ...defectNameReport
-      }
+        ...(keys.map(k => ({ key: k, value: defectNameReport[k], typeFlagSuffix })))
+      ]
       this.lineData = []
-      if (Object.keys(this.defectNameReport).length) {
+      if (this.defectNameReport.length) {
         this.lineShow = true
-        this.setLineChart(this.defectNameReport)
+        this.setLineChart()
       } else {
         this.showData = this.$t('common.empty')
       }
@@ -491,14 +488,14 @@ export default {
         this.drawEcharts()
       })
     },
-    setLineChart (defectNameReport) {
-      const ruleKeys = Object.keys(defectNameReport)
-      ruleKeys.forEach((item, index) => {
+    setLineChart() {
+      this.defectNameReport.forEach((item, index) => {
         this.lineData.push({
-          toolName: item,
+          toolName: item.key,
           index,
-          ruleName: item,
-          total: defectNameReport[item]
+          ruleName: item.key,
+          total: item.value,
+          typeFlagSuffix: item.typeFlagSuffix,
         })
       })
       this.lineData.sort((a, b) => {
@@ -507,7 +504,10 @@ export default {
       this.lineOptions.series[0].data = []
       this.lineOptions.xAxis.data = []
       this.lineData.forEach(item => {
-        this.lineOptions.series[0].data.push(item.total)
+        this.lineOptions.series[0].data.push({
+          value: item.total,
+          typeFlagSuffix: item.typeFlagSuffix,
+        })
         this.lineOptions.xAxis.data.push(item.ruleName)
       })
       if (this.lineData.length <= 15) {
@@ -567,7 +567,7 @@ export default {
       }
       return valueData
     },
-    initPieEcharts (className, prop) {
+    initPieEcharts (className, prop, isCodeOrSens) {
       if (this[prop]) {
         this[prop].dispose() // 释放图表实例
         this[prop] = null
@@ -576,16 +576,17 @@ export default {
       this[prop] = init(severityDom)
       this[prop].on('click', params => {
         this.ckStore.setLineParams({})
+        const dashSuffix = isCodeOrSens ? 'Code' : 'Sens'
         if (this.isIncrement) {
           this.$router.push({ // StaticSeverity.vue
-            path: `/apps/entryCheckDashCode/${this.$route.params.taskid}/${this.$route.params.uuid}`,
+            path: `/apps/entryCheckDash${dashSuffix}/${this.$route.params.taskid}/${this.$route.params.uuid}`,
             query: {
               serverity: params.dataIndex
             }
           })
         } else {
           this.$router.push({ // StaticSeverity.vue
-            path: `/apps/versionCheckDashCode/${this.$route.params.id}/${this.$route.params.taskid}`,
+            path: `/apps/versionCheckDash${dashSuffix}/${this.$route.params.id}/${this.$route.params.taskid}`,
             query: {
               serverity: params.dataIndex
             }
@@ -625,16 +626,17 @@ export default {
             type: this.isIncrement ? 'inc' : 'dailycheck'
           })
         )
+        const dashSuffix = params.data?.typeFlagSuffix || 'Code'
         if (this.isIncrement) {
           this.$router.push({ // StaticSeverity.vue
-            path: `/apps/entryCheckDashCode/${this.$route.params.taskid}/${this.$route.params.uuid}`,
+            path: `/apps/entryCheckDash${dashSuffix}/${this.$route.params.taskid}/${this.$route.params.uuid}`,
             query: {
               ruleName: params.name
             }
           })
         } else {
           this.$router.push({ // StaticSeverity.vue
-            path: `/apps/versionCheckDashCode/${this.$route.params.id}/${this.$route.params.taskid}`,
+            path: `/apps/versionCheckDash${dashSuffix}/${this.$route.params.id}/${this.$route.params.taskid}`,
             query: {
               ruleName: params.name
             }
@@ -654,8 +656,8 @@ export default {
     },
     initEcharts () {
       this.initLine()
-      this.echartsShow && this.initPieEcharts('.question-pin-echart', 'severityInstance')
-      this.sensitiveEchartsShow && this.initPieEcharts('.sensitive-pin-echart', 'sensitiveInstance')
+      this.echartsShow && this.initPieEcharts('.question-pin-echart', 'severityInstance', true)
+      this.sensitiveEchartsShow && this.initPieEcharts('.sensitive-pin-echart', 'sensitiveInstance', false)
       this.isTemlateMode && this.initTrendEcharts()
     },
     drawEcharts () {
@@ -768,7 +770,7 @@ export default {
             line-height: 34px;
             font-weight: bold;
             margin: 30px 0 15px;
-            color: #22244E;
+            color: #22244e;
             font-family: Lato;
           }
           .question-item-desc {
@@ -813,7 +815,7 @@ export default {
         }
       }
       .question-pin-echart,
-      .sensitive-pin-echart{
+      .sensitive-pin-echart {
         width: 100%;
         height: 260px;
         background: #effaf2;
@@ -864,137 +866,7 @@ export default {
   section {
     margin-top: 15px;
   }
-  // section {
-  //   display: grid;
-  //   margin: 20px 0px;
 
-  //   .no-data {
-  //     margin-top: 5%;
-  //     // height: 355px;
-  //   }
-  //   .txt {
-  //     text-align: center;
-  //     > p {
-  //       margin-top: 10px;
-  //     }
-  //   }
-
-  //   &.code-analysis-report {
-  //     grid-template-columns: repeat(2, 50%);
-  //     > div {
-  //       color: #252b3a;
-  //       font-weight: 700;
-  //       font-size: 16px;
-  //       &.left,
-  //       &.right {
-  //         padding: 20px 0;
-  //         justify-content: space-around;
-  //         background: #fff;
-  //         border-radius: 3px;
-  //         border: 1px solid #dcdfe6;
-
-  //         > div {
-  //           height: 90px;
-  //           display: flex;
-  //           flex-direction: column;
-  //           justify-content: center;
-  //           align-items: center;
-  //           .count {
-  //             font-size: 28px;
-  //             font-weight: normal;
-  //             &:hover {
-  //               cursor: pointer;
-  //               color: #1387ff;
-  //             }
-  //           }
-  //           .sub {
-  //             font-size: 12px;
-  //             color: #8a8e99;
-  //             font-weight: normal;
-  //             white-space: nowrap;
-  //           }
-  //         }
-  //       }
-  //       &.center {
-  //         margin-right: 20px;
-  //       }
-
-  //       &.center:last-child {
-  //         margin-right: 0px;
-  //       }
-  //     }
-  //   }
-  //   &.code-statistic {
-  //     height: 400px;
-  //     &.chart {
-  //       grid-template-columns: repeat(2, 50%);
-  //     }
-  //     &.sigle-chart {
-  //       grid-template-columns: repeat(1, 100%);
-  //     }
-
-  //     .left {
-  //       // width: 100%;
-  //       background: #fff;
-  //       border-radius: 3px;
-  //       display: block;
-  //       // box-shadow: 0px 0px 10px #ccc;
-  //       border: 1px solid #dcdfe6;
-  //       // &.template {
-  //       //   margin-right: 20px;
-  //       // }
-  //       > div {
-  //         &.title {
-  //           color: #252b3a;
-  //           font-weight: 700;
-  //           font-size: 16px;
-  //           margin-left: 20px;
-  //           margin-top: 20px;
-  //         }
-  //         &.que {
-  //           width: 100%;
-  //           height: calc(100% - 45px);
-  //         }
-  //       }
-  //     }
-  //     .right {
-  //       position: relative;
-  //       flex: 1;
-  //       height: 100%;
-  //       background: #fff;
-  //       border: 1px solid #dcdfe6;
-  //       > div {
-  //         &.line {
-  //           width: 100%;
-  //           height: calc(100% - 45px);
-  //         }
-  //         &.title {
-  //           color: #252b3a;
-  //           font-weight: 700;
-  //           font-size: 16px;
-  //           margin-left: 20px;
-  //           margin-top: 20px;
-  //         }
-  //         &.trend {
-  //           width: 100%;
-  //           height: calc(100% - 45px);
-  //         }
-  //       }
-  //     }
-  //   }
-  //   &.split {
-  //     height: 300px;
-  //   }
-  // }
-  // @media screen and (min-width:1000px) and (max-width:1800px) {
-  //   section.code-analysis-report {
-  //     grid-template-columns: repeat(2,50%);
-  //     grid-row-gap: 20px;
-  //      div.center:nth-child(2n){
-  //          margin-right: 0px;
-  //       }
-  //   }
-  // }
   @media screen and (max-width: 1000px) {
     section.code-analysis-report {
       grid-template-columns: repeat(1, 100%);
