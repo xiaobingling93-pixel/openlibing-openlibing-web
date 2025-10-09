@@ -183,13 +183,13 @@
             </template>
             <template #main>
               <el-table :data="collaborationData" header-cell-class-name="center-cell" fit stripe>
-                <el-table-column label="操作" prop="type" align="center" width="200px">
+                <el-table-column label="操作" prop="type" align="center" min-width="100px">
                   <template #default="scope">
                     <el-button type="primary" @click="updateCrossRegionInfo(scope.row.type)"
                                v-uem-record="{ operationModule: '同步黄区MR' }">{{ scope.row.btnName }}</el-button>
                   </template>
                 </el-table-column>
-                <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
+                <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip min-width="200px">
                   <template #default="scope">
                     <div v-if="scope.row.status === 'start'">
                       <span>消息已同步发送黄区，任务待创建</span>
@@ -201,18 +201,20 @@
                       <span>{{ `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}` }}</span>
                     </div>
                     <div v-if="scope.row.status === 'running'">
-                      <span>任务创建中</span>
+                      <span v-if="scope.row?.pr?.yellowUrl">openLiBing协同任务执行成功，请点击黄区链接查看详情</span>
+                      <span v-else>协同任务创建中，请等待……</span>
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="黄区链接" align="center" show-overflow-tooltip>
+                <el-table-column label="黄区链接" align="center" show-overflow-tooltip min-width="120px">
                   <template #default="scope">
                     <el-button v-if="scope.row?.pr?.yellowUrl" type="primary" link
                                @click="goToNotice(scope.row?.pr?.yellowUrl)">{{ scope.row.pr.yellowUrl }}</el-button>
                   </template>
                 </el-table-column>
-                <el-table-column label="最近一次同步时间" align="center" prop="startTime" />
-                <el-table-column label="结果" align="center" width="200px">
+                <el-table-column label="开始时间" align="center" prop="startTime" min-width="100px" />
+                <el-table-column label="结束时间" align="center" prop="endTime" min-width="100px" />
+                <el-table-column label="结果" align="center" min-width="80px">
                   <template #default="scope">
                     <span class="cross-state" :class="scope.row.status">{{ collaborationStatus[scope.row.status] }}</span>
                   </template>
@@ -327,6 +329,19 @@
             </div>
           </el-descriptions-item>
         </el-descriptions>
+        <el-descriptions class="description" direction="vertical" :column="1">
+          <template #title>
+            <span>关联Issue</span>
+          </template>
+          <el-descriptions-item v-for="item in detail.issues" :key="item">
+            <a @click="goToNotice(item.html_url)">
+              <div class="dis-flex issue-title" >
+                <img class="issue-state" :src="item.state === 'open' ? issueOpen : issueClose" alt="">
+                <span class="ml-5 label-title">{{ item.title }}</span>
+              </div>
+            </a>
+          </el-descriptions-item>
+        </el-descriptions>
       </div>
     </div>
     <image-preview v-if="imgPreview.show" :url="imgPreview.imgUrl" v-model:show="imgPreview.show"
@@ -335,7 +350,7 @@
 </template>
 
 <script setup>
-import { computed, onActivated, reactive, ref, watch } from 'vue';
+import { computed, onActivated, reactive, ref, watch, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
@@ -357,6 +372,8 @@ import {
   deletePullComment,
   editPullComment,
   getGiteePrCommit,
+  getPrBuildCheck,
+  getPrIssues,
   getPullComments,
   getRepoAllLabel,
   mergePr,
@@ -368,6 +385,8 @@ import {
 } from '@/api/api';
 import {goToNotice, imgAdd, whiteListObj, xssFilter} from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
+import issueOpen from '@/assets/images/management/issueOpen.svg'
+import issueClose from '@/assets/images/management/issueClose.svg'
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
@@ -520,7 +539,9 @@ async function queryAllData() {
   if (!detail.value.number) {
     return
   }
-  await getLabels()
+  getBuildCheck()
+  getPrAssIssues()
+  getLabels()
   queryCrossRegionInfo();
   queryAllComments('refresh')
   queryAllCommits()
@@ -762,6 +783,38 @@ async function getDetail() {
   })
 }
 
+function getBuildCheck() {
+  if (!checkBuildLabel) {
+    return
+  }
+  getPrBuildCheck(
+      {
+        params: {
+          owner: repoInfo.value.owner,
+          repo: repoInfo.value.repo,
+          number: repoInfo.value.number,
+        }
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+        },
+        enabledAuth: active.value,
+        disabledLoading: true,
+      }
+  ).then(res => {
+    if (res.code === 200) {
+      detail.value.buildChecks = res?.data || []
+    }
+  })
+}
+
+function checkBuildLabel() {
+  const buildCheckLabels = ['ci-pipeline-passed', 'ci-pipeline-failed']
+  return detail.value.labels.some(label => buildCheckLabels.includes(label.name.toLowerCase()))
+}
+
+
 async function queryCrossRegionInfo() {
   const uniportalResult = await app.checkUniportal()
   if(!uniportalResult) {
@@ -800,6 +853,44 @@ async function queryCrossRegionInfo() {
   })
 }
 
+let intervalId = null; // 保存轮询的 ID
+
+// 开始轮询
+const startPolling = () => {
+  if (intervalId) return; // 防止重复启动轮询
+  intervalId = setInterval(queryCrossRegionInfo, 30000);
+};
+
+// 停止轮询
+const stopPolling = () => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+};
+
+watch(collaborationData, () => {
+  let flag = false;
+  collaborationData.value.forEach(item => {
+    if (item.status === 'running' || item.status === 'start') {
+      flag = true;
+    }
+  });
+
+  flag ? startPolling() : stopPolling();
+},{
+  deep: true
+});
+
+// 在组件销毁时清理轮询
+onUnmounted(() => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+});
+
+// 同步黄区MR
 async function updateCrossRegionInfo(type) {
   await updateCrossRegion(
     {
@@ -1013,8 +1104,34 @@ async function getLabels() {
   });
 }
 
+async function getPrAssIssues() {
+  await getPrIssues(
+    {
+      params: {
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
+        number: repoInfo.value.number
+      }
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      enabledAuth: active.value,
+      canCancel: true,
+      disabledLoading: true
+    }
+  ).then(res => {
+    if (res.code === 200) {
+      detail.value.issues = res?.data?.issues || []
+    }
+  }).catch(err => {
+    detail.value.issues = []
+  });
+}
+
 function getCheckedLabel(item) {
-  return prTagList.value.find(label => label.id === item)
+  return prTagList.value.find(label => label.id === item) ||  detail.value.labels.find(label => label.id === item)
 }
 
 function updateLabels() {
@@ -1042,6 +1159,9 @@ function updateLabels() {
 .dis-flex {
   display: flex;
   align-items: center;
+}
+.ml-5 {
+  margin-left: 5px;
 }
 .ml-10 {
   margin-left: 10px;
@@ -1072,16 +1192,35 @@ function updateLabels() {
       margin-left: 15%;
     }
     .right-content {
-      padding: 124px 0 0 10px;
+      margin: 124px 0 0 10px;
       width: 10%;
+      box-shadow: 2px 2px 5px rgb(163 163 163 / 50%);
+      max-height: 100vh;
       .description {
         min-height: 200px;
+        max-height: 300px;
         padding: 5px;
-        box-shadow: 2px 2px 5px rgb(163 163 163 / 50%);
+        border-bottom: 2px solid #dedee3;
         :deep(.el-descriptions__body) {
           .el-descriptions__cell {
             padding-bottom: 5px;
           }
+        }
+        .issue-title {
+          color: #252b3a;
+          &:hover {
+            color: #5e7ce0;
+          }
+        }
+        .issue-state {
+          width: 16px;
+          height: 16px;
+        }
+        .label-title {
+          max-width: 200px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
       }
     }
@@ -1343,5 +1482,17 @@ function updateLabels() {
 .labels-check-group {
   max-height: 200px;
   overflow: auto;
+  display: flex;
+  flex-direction: column;
+  .label-check-title {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.issue-state {
+  width: 16px;
+  height: 16px;
 }
 </style>

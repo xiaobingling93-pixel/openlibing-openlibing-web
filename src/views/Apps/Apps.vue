@@ -80,7 +80,12 @@
         </div>
       </div>
     </div>
-    <div class="right-part">
+    <div
+      class="right-part"
+      v-loading="routerLoading"
+      element-loading-text="资源加载中"
+      element-loading-custom-class="unscoped-apps-right-router-loading"
+    >
       <div class="right-top-tags">
         <div
           v-for="tag in tagsList"
@@ -134,6 +139,8 @@ import { saveMenuLastMemory } from '@/utils/tools';
 const projectInfo = useAppStore();
 const user = projectInfo.user;
 const permissions = user?.permissions || [];
+
+const routerLoading = ref(false);
 
 /**
  * 根据权限列表过滤菜单项
@@ -263,7 +270,10 @@ function handleMenuClick(tag) {
   if (!tag.fullPath) {
     tag.fullPath = router.resolve({ name: tag.name }).fullPath;
   }
-  router.push(tag.fullPath);
+  routerLoading.value = true;
+  router.push(tag.fullPath).finally(() => {
+    routerLoading.value = false;
+  });
 }
 
 async function deleteTag(tag) {
@@ -512,5 +522,8 @@ const closeDialog = () => {
     font-size: 12px;
     padding: 7px 0 5px 13px;
   }
+}
+.unscoped-apps-right-router-loading .el-loading-spinner {
+  display: block;
 }
 </style>

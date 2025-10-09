@@ -29,7 +29,7 @@
           {{ getRepoString(scope.row) }}
         </template>
       </el-table-column>
-      <el-table-column v-if="departmentData?.platform === 'gitee'" label="关联approver" min-width="200" show-overflow-tooltip>
+      <el-table-column v-if="departmentData?.platform === 'gitee'" label="关联committer" min-width="200" show-overflow-tooltip>
         <template #default="scope">
           {{ getCommittersLabel(scope.row.committers) }}
         </template>

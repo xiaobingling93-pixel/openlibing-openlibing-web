@@ -60,6 +60,7 @@ export const queryRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.QUERY_
 export const addRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.ADD_REPO_BRANCH, a, s);
 export const invalidRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.INVALID_REPO_BRANCH, a, s);
 export const deleteRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.DELETE_REPO_BRANCH, a, s);
+export const deletePlatfromRepoBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PLATFORM_REPO_BRANCH, a, s);
 export const getProjectSelectMemory: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_SELECT_MEMORY, a, s);
 export const getProjectSelect: RequestFunc = (a, s) => apiClient.post(urls.GET_PROJECT_SELECT, a, s);
 export const addProjectSelectMemory: RequestFunc = (a, s) => apiClient.post(urls.ADD_PROJECT_SELECT_MEMORY, a, s);
@@ -117,6 +118,7 @@ export const getCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.GET_C
 export const addCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.ADD_CUMMUNITY_USER, a, s);
 export const deleteCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.DELETE_CUMMUNITY_USER, a, s);
 export const updateCommunityUser: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_CUMMUNITY_USER, a, s);
+export const syncProjectUserAxios: RequestFunc = (a, s) => apiClient.get(urls.SYNC_PROJECT_USER, a, s);
 export const getCommunityRoleList: RequestFunc = (a, s) => apiClient.get(urls.GET_CUMMUNITY_USER_ROLE_LIST, a, s);
 export const getCommunityRoleListAll: RequestFunc = (a, s) => apiClient.get(urls.GET_CUMMUNITY_USER_ROLE_LIST_ALL, a, s);
 
@@ -171,6 +173,7 @@ export const postPipelineRun: RequestFunc = (a, s) => apiClient.post(urls.PIPELI
 export const postPipelineStop: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_STOP, a, s);
 export const getPipelineRunDetail: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_RUN_DETAIL, a, s);
 export const getPipelineDetailAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_DETAIL, a, s);
+export const updatePipelineDetailAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_DETAIL, a, s);
 export const getPipelineList: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LIST, a, s);
 export const getPipelineRunListAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
 export const getPipelineLogsAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LOGS, a, s);
@@ -270,6 +273,7 @@ export const getPublishReviewConfigUserList: RequestFunc = (a, s) => apiClient.p
 export const getPublishReviewConfigRoleList: RequestFunc = (a, s) => apiClient.post(urls.GET_PUBLISH_REVIEW_CONFIG_ROLE_LIST, a, s);
 export const triggerPublishVirusScan: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_PUBLISH_VIRUS_SCAN, a, s);
 export const triggerReleaseDecision: RequestFunc = (a, s) => apiClient.post(urls.TRIGGER_RELEASE_DECISION, a, s);
+export const savePublishReviewDetailTag: RequestFunc = (a, s) => apiClient.post(urls.SAVE_PUBLISH_REVIEW_DETAIL_TAG, a, s);
 export const addPublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.ADD_PUBLISH_TREE_NODE, a, s);
 export const updatePublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PUBLISH_TREE_NODE, a, s);
 export const deletePublishTreeNode: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PUBLISH_TREE_NODE, a, s);
@@ -358,4 +362,11 @@ export const checkSigRepo: RequestFunc = (a, s) => apiClient.post(urls.SIG_CHECK
 export const saveSigAllInfo: RequestFunc = (a, s) => apiClient.post(urls.SAVE_SIG_ALL_INFO, a, s);
 export const checkSigVersionSha: RequestFunc = (a, s) => apiClient.post(urls.CHECK_SIG_SHA, a, s);
 export const initializeSig: RequestFunc = (a, s) => apiClient.post(urls.INITIALIZE_SIG, a, s);
+export const getGitCodePrBuildCheck: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_PR_BUILD_CHECK, a, s);
+export const getPrBuildCheck: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_BUILD_CHECK, a, s);
+export const getPrIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_ISSUES, a, s);
+export const getGitcodePrIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_PR_ISSUES, a, s);
+export const associateGitcodePrIssues: RequestFunc = (a, s) => apiClient.post(urls.ASSOCIATE_GITCODE_PR_ISSUES, a, s);
+export const deleteGitcodePrIssues: RequestFunc = (a, s) => apiClient.post(urls.DELETE_GITCODE_PR_ISSUES, a, s);
+export const getGitcodeRepoIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_REPO_ISSUES, a, s);
 

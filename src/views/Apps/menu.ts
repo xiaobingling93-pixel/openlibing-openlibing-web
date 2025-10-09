@@ -60,6 +60,16 @@ export const menuList = [
             imgUrl: accessInspection,
           },
           {
+            label: '合法合规(新)',
+            name: 'sca',
+            imgUrl: crossTesting,
+          },
+          {
+            label: '合法合规(待下线)',
+            name: 'communityList',
+            imgUrl: crossTesting,
+          },
+          {
             label: '规则集',
             name: 'rule',
             imgUrl: versionLevel,
@@ -122,6 +132,18 @@ export const menuList = [
     ],
   },
   {
+    label: '测试管理',
+    imgUrl: testing,
+    children: [
+      {
+        label: '测试管理',
+        name: 'testManagement',
+        imgUrl: testDesign,
+        auth: '',
+      },
+    ],
+  },
+  {
     label: '发布',
     imgUrl: publish,
     children: [
@@ -140,22 +162,6 @@ export const menuList = [
     ],
   },
   {
-    label: '合法合规',
-    imgUrl: operate,
-    children: [
-      {
-        label: '合法合规(新)',
-        name: 'sca',
-        imgUrl: crossTesting,
-      },
-      {
-        label: '合法合规(待下线)',
-        name: 'communityList',
-        imgUrl: crossTesting,
-      },
-    ],
-  },
-  {
     label: '测试管理',
     imgUrl: testing,
     children: [
@@ -168,7 +174,7 @@ export const menuList = [
     ],
   },
   {
-    label: '漏洞',
+    label: '漏洞管理',
     imgUrl: vulnerability,
     children: [
       {

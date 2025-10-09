@@ -41,7 +41,7 @@
           <maintainer-list v-if="activeName === 'maintainer'" :department-data="departmentData"
                            :edit-permission="initPermission()" ></maintainer-list>
         </el-tab-pane>
-        <el-tab-pane label="approver管理" name="committer">
+        <el-tab-pane label="committer管理" name="committer">
           <committer-list v-if="activeName === 'committer'" :department-data="departmentData"
                           :edit-permission="editPermission()" />
         </el-tab-pane>
@@ -70,7 +70,7 @@ import CommitterList from '@/views/CommitterManage/CommitterList.vue';
 import ReviewerList from '@/views/CommitterManage/ReviewerList.vue';
 import BranchKeeperList from '@/views/CommitterManage/BranchKeeperList.vue';
 import OrganizationDialog from '@/views/CommitterManage/OrganizationDialog.vue';
-import {getCmcByName, getCmcPermission, getDepartment, queryCmcYaml} from '@/api/api';
+import {getCmcByName, getCmcPermission, getDepartment} from '@/api/api';
 import ResponsibilityFieldList from '@/views/CommitterManage/ResponsibilityFieldList.vue';
 import { ElMessage } from 'element-plus';
 import MaintainerList from "@/views/CommitterManage/MaintainerList.vue";

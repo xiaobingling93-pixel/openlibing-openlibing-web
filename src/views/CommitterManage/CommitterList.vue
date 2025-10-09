@@ -2,8 +2,8 @@
   <div class="committer-list">
     <div class="tabs-button">
       <el-button v-if="canHandle('committer:edit') && departmentData?.cmcId && editPermission"
-                 v-uem-record="{ operationModule: '新增approver' }" type="primary"
-                 @click="addCommitter">新增approver</el-button>
+                 v-uem-record="{ operationModule: '新增committer' }" type="primary"
+                 @click="addCommitter">新增committer</el-button>
     </div>
     <el-table ref="committerList" :data="committersList"
               max-height="calc(100vh - 400px)" fit stripe
@@ -38,12 +38,12 @@
       <el-table-column v-if="canHandle('committer:edit')" label="操作" width="100">
         <template v-if="editPermission" #default="scope">
           <template v-if="scope.row.committerId">
-            <el-tooltip :hide-after="0" effect="dark" content="编辑approver" placement="top">
-              <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑approver' }"
+            <el-tooltip :hide-after="0" effect="dark" content="编辑committer" placement="top">
+              <el-button style="padding: 2px" v-uem-record="{ operationModule: '编辑committer' }"
                          @click="editCommitter(scope.row)" :icon="Edit" link />
             </el-tooltip>
-            <el-tooltip :hide-after="0" effect="dark" content="删除approver" placement="top">
-              <el-button v-uem-record="{ operationModule: '删除approver' }" style="padding: 2px; margin-left: 10px;"
+            <el-tooltip :hide-after="0" effect="dark" content="删除committer" placement="top">
+              <el-button v-uem-record="{ operationModule: '删除committer' }" style="padding: 2px; margin-left: 10px;"
                          @click="deleteCommitterNotice(scope.row)" :icon="Delete" link />
             </el-tooltip>
           </template>
@@ -149,10 +149,9 @@ function editCommitter(committer) {
 }
 
 function deleteCommitterNotice(committer) {
-  const role = committer?.role?.includes('committer') ? 'approver' : 'maintainer'
   const userPlatFormNotice = committer.userPlatform.length > 1 ?
-      `${role} ${committer.userName}具备多平台权限，删除该成员会影响其余平台的数据，请谨慎删除。` :
-      `确定删除${role} ${committer.userName}。`
+      `${committer.role} ${committer.userName}具备多平台权限，删除该成员会影响其余平台的数据，请谨慎删除。` :
+      `确定删除${committer.role} ${committer.userName}。`
   ElMessageBox.alert(`${userPlatFormNotice}`, '通知', {
     cancelButtonText: '取消',
     confirmButtonText: '确认',
@@ -173,7 +172,7 @@ function doDelete(committer) {
     }
   ).then(res => {
     if (res.code === 200) {
-      ElMessage.success('删除approver成功')
+      ElMessage.success('删除committer成功')
       queryCommitterList()
     }
   })
