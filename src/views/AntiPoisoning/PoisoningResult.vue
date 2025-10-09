@@ -151,11 +151,10 @@
                     "
                     :disabled="!selects.length"
                     type="primary"
-                    size="small"
                     @click="batchOperation('批量屏蔽')"
                   >{{ $t('staticCheck.BatchBlocking') }}</el-button
                   >
-                  <el-button
+                  <!-- <el-button
                     v-if="
                       currentTag === 'all' && filterLine.defectStatus === '0'
                     "
@@ -167,7 +166,7 @@
                       alt
                     >
                     {{ $t("ruleConfigure.RuleGuide") }}
-                  </el-button>
+                  </el-button> -->
                   <el-button
                     v-if="currentTag === 'myExamine'"
                     :disabled="!selects.length"
