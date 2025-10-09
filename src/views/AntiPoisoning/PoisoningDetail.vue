@@ -339,7 +339,7 @@ export default {
       const data = {
         pageSize: this.pageSize,
         pageNum: this.pageNum,
-        projectName: this.formInline.projectName,
+        projectName: this.projectInfo.projectName,
         projectId: this.projectInfo.projectId,
         repoName: this.formInline.repoName,
         branch: this.formInline.branch,
