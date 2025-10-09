@@ -1,6 +1,6 @@
 <template>
   <div class="inspection-container cve-container" :style="{ minWidth: '1400px' }">
-    <el-tabs v-model="activeName" @tabClick="switchTab">
+    <el-tabs v-model="activeName" @tab-change="switchTab">
       <el-tab-pane label="CodeCheck" name="codeCheck" />
       <el-tab-pane label="AntiPoison" name="antiPoisoning" />
     </el-tabs>
@@ -367,7 +367,8 @@ function formatsTime (time) {
   return h ? pad(h) : m ? `${m}min${s ? `-${s}s` : ''}` : `${s}s`
 }
 
-function switchTab () {
+function switchTab (val) {
+  console.log(val)
   repoList.value = []
   branchList.value = []
   tableList.value = []
