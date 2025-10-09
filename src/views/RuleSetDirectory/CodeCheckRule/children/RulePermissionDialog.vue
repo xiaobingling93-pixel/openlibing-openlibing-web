@@ -14,7 +14,7 @@
         </div>
 
         <el-form label-width="auto" :model="queryList">
-          <el-form-item :label="$t('communityPanel.community')">
+          <el-form-item label="项目">
             <el-input v-model="app.projectInfo.projectName" :disabled="true" style="width: 300px"/>
           </el-form-item>
           <el-form-item :label="$t('ruleConfigure.language')">

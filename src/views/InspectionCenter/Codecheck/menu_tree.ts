@@ -13,6 +13,7 @@ const menuItem = [
   {
     menu: 'ignoreFile',
     name: 'ruleConfigure.IgnoringFiles',
+    canHandle: 'codecheckTaskId',
     component: 'IgnoreFile'
   }
 ]
