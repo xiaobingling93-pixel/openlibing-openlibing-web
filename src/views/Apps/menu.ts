@@ -51,22 +51,22 @@ export const menuList = [
         label: 'CleanCode',
         children: [
           {
-            label: '版本级检查',
+            label: '版本级检查(待迁移)',
             name: 'versionCheck',
             imgUrl: accessInspection,
           },
           {
-            label: '门禁检查',
+            label: '门禁检查(待迁移)',
             name: 'entryCheck',
             imgUrl: accessInspection,
           },
           {
-            label: '版本级检查-NEW',
+            label: '版本级检查',
             name: 'versionCheckNew',
             imgUrl: accessInspection,
           },
           {
-            label: '门禁检查-NEW',
+            label: '门禁检查',
             name: 'entryCheckNew',
             imgUrl: accessInspection,
           },

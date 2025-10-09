@@ -7,9 +7,6 @@
         </el-icon>
       </div>
       <div class="title" style="font-size: 16px; line-height: 18px">
-        <span>{{ $t('common.project') }}：</span>
-        <span style="font-weight:bold; color: var(--el-color-primary);">{{ getCodeCheckDetail.projectName }}</span>
-        <el-divider direction="vertical"></el-divider>
         <span>{{ $t('common.repo') }}：</span>{{ getCodeCheckDetail.repoNameEn }}
         <el-divider direction="vertical" />
         <span>{{ $t('common.branch') }}：</span>{{ getCodeCheckDetail.git_branch }}
