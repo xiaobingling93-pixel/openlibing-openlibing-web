@@ -92,10 +92,10 @@
                     <span>{{ item.created }}</span>
                     <img
                       v-if="item.unConfirmedFileNum > 0"
-                      src="@/assets/scan/不通过.png"
+                      src="@/assets/scan/noPass.png"
                       class="icon-img"
                     />
-                    <img v-else src="@/assets/scan/通过.png" class="icon-img" />
+                    <img v-else src="@/assets/scan/pass.png" class="icon-img" />
                   </div>
                 </div>
               </span>

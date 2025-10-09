@@ -51,21 +51,21 @@
       </div>
       <div class="file-infors">
         <span>
-          <img src="@/assets/scan/风险总数.png" alt />
+          <img src="@/assets/scan/riskCount.png" alt />
           <span class="item-label">风险总数:</span>
           <span class="isClick" @click="queryConditionList('All')">
             {{ PRCountFile.riskFileNum }}
           </span>
         </span>
         <span class="last-file">
-          <img src="@/assets/scan/待处理.png" alt />
+          <img src="@/assets/scan/unResolved.png" alt />
           <span class="item-label">待处理风险数:</span>
           <span class="isClick" @click="queryConditionList('riskBeHandle')">
             {{ PRCountFile.unConfirmedFileNum }}
           </span>
         </span>
         <span class="last-file">
-          <img src="@/assets/scan/已处理.png" alt />
+          <img src="@/assets/scan/resolved.png" alt />
           <span class="item-label">已处理风险数:</span>
           <span class="isClick" @click="queryConditionList('riskHandle')">
             {{
@@ -207,7 +207,7 @@
               :class="['file-table-item', { link: !showTips }]"
               @click="checkObjRecord(scope.row)"
             >
-              <img v-if="!showTips" src="@/assets/scan/文件图标.png" alt />
+              <img v-if="!showTips" src="@/assets/scan/file.png" alt />
               <img v-else src="@/assets/scan/fileNameGray.png" alt />
               <span class="ellipsis">{{ scope.row[column.id] || '--' }}</span>
             </span>
@@ -449,8 +449,8 @@ import Empty from '@/components/Empty.vue';
 import { column, reviewStatusMap } from '@/views/sca/analysisTable.config.js';
 import { GITEE_BASE_URL, GITCODE_BASE_URL } from '@/assets/js/config.json';
 import { drawerTableColumns } from '@/views/sca/softInformation/columns.js';
-import passImg from '@/assets/scan/通过.png';
-import failedImg from '@/assets/scan/不通过.png';
+import passImg from '@/assets/scan/pass.png';
+import failedImg from '@/assets/scan/noPass.png';
 
 const data = {
   checkedList: [], // 选择的表头内容

@@ -77,21 +77,21 @@
               <div class="data-list-title">数据列表</div>
               <div class="file-infors" v-if="activeName === 'openSourceCompliance'">
                 <span>
-                  <img src="@/assets/scan/风险总数.png" alt="" />
+                  <img src="@/assets/scan/riskCount.png" alt="" />
                   <span class="item-label">风险总数:</span>
                   <span class="isClick" @click="queryConditionList('All')">{{
                     CountFile.riskFileNum
                   }}</span>
                 </span>
                 <span class="last-file">
-                  <img src="@/assets/scan/待处理.png" alt="" />
+                  <img src="@/assets/scan/unResolved.png" alt="" />
                   <span class="item-label">待处理风险数:</span>
                   <span class="isClick" @click="queryConditionList('riskBeHandle')">{{
                     CountFile.unConfirmedFileNum
                   }}</span>
                 </span>
                 <span class="last-file">
-                  <img src="@/assets/scan/已处理.png" alt="" />
+                  <img src="@/assets/scan/resolved.png" alt="" />
                   <span class="item-label">已处理风险数:</span>
                   <span class="isClick" @click="queryConditionList('riskHandle')">{{
                     CountFile.riskFileNum ? CountFile.riskFileNum - CountFile.unConfirmedFileNum : 0
@@ -135,13 +135,13 @@
                     <el-dropdown-menu>
                       <el-dropdown-item command="excel">
                         <div class="dropdown-item" style="display: flex; align-items: center">
-                          <img style="padding-right: 10px" src="@/assets/scan/表格.png" alt="" />
+                          <img style="padding-right: 10px" src="@/assets/scan/table.png" alt="" />
                           导出Excel
                         </div>
                       </el-dropdown-item>
                       <el-dropdown-item command="pdf">
                         <div class="dropdown-item" style="display: flex; align-items: center">
-                          <img style="padding-right: 10px" src="@/assets/scan/报告.png" alt="" />
+                          <img style="padding-right: 10px" src="@/assets/scan/report.png" alt="" />
                           导出报告
                         </div>
                       </el-dropdown-item>
@@ -268,7 +268,7 @@
                       :class="['file-table-item', { link: !showTips }]"
                       @click="checkObjRecord(scope.row)"
                     >
-                      <img src="@/assets/scan/文件图标.png" alt="" />
+                      <img src="@/assets/scan/file.png" alt="" />
                       <span class="ellipsis">{{ scope.row[column.id] || '--' }}</span>
                     </span>
                     <!--许可证-->
@@ -382,7 +382,7 @@
                       :class="['file-table-item link']"
                       @click="checkObjRecord(scope.row)"
                     >
-                      <img src="@/assets/scan/文件图标.png" alt="" />
+                      <img src="@/assets/scan/file.png" alt="" />
                       <span class="ellipsis">{{
                         scope.row[column.id] || scope.row.file || '--'
                       }}</span>
@@ -632,8 +632,8 @@ import {
   headerDefaultFilter,
   clarifyTypeOpts,
 } from '@/views/sca/analysisTable.config.js';
-import passImg from '@/assets/scan/通过.png';
-import failedImg from '@/assets/scan/不通过.png';
+import passImg from '@/assets/scan/pass.png';
+import failedImg from '@/assets/scan/noPass.png';
 import unrecognizedImg from '@/assets/scan/unrecognized.png';
 import { useAppStore } from '@/stores/app';
 
@@ -1610,12 +1610,12 @@ export default {
         margin-right: 5px;
 
         &.folder {
-          background: url('../../../assets/scan/风险文件.png') no-repeat;
+          background: url('@/assets/scan/riskFile.png') no-repeat;
         }
 
         &.file {
           height: 16px;
-          background: url('../../../assets/scan/树形文件.png') no-repeat;
+          background: url('@/assets/scan/fileTree.png') no-repeat;
         }
       }
 
