@@ -6,7 +6,7 @@ import {
   getAppVersion,
   getUserInfor,
   judgeAccountIsVisitor,
-  queryProject,
+  queryProject, searchProjectById,
   searchProjectByName,
 } from '@/api/api';
 import { useAppStore } from '@/stores/app';
@@ -192,15 +192,13 @@ async function getProject(routeQuery: object ) {
       projectInfo = res.data.list[0]
     }
   } else if (routeQuery.projectId) {
-    const res = await queryProject({
-      data: {
+    const res = await searchProjectById({
+      params: {
         projectId: routeQuery.projectId,
-        pageNum: 1,
-        pageSize: 10,
       },
     })
-    if(res.code === 200 && res.data?.list?.length > 0) {
-      projectInfo = res.data.list[0]
+    if(res.code === 200 && res.data?.projectInfo) {
+      projectInfo = res.data.projectInfo
     }
   }
   await addProjectSelectMemory({
