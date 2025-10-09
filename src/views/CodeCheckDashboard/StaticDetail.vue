@@ -117,7 +117,6 @@
 </template>
 
 <script>
-// import { mapGetters, mapMutations } from 'vuex'
 import { useCodecheckStore, useVersionCheckStore } from '@/stores/codecheck.ts'
 import { init } from 'echarts'
 import DetailHeader from './DetailHeader'
@@ -576,6 +575,7 @@ export default {
       const severityDom = document.querySelector(className)
       this[prop] = init(severityDom)
       this[prop].on('click', params => {
+        this.ckStore.setLineParams({})
         if (this.isIncrement) {
           this.$router.push({ // StaticSeverity.vue
             path: `/apps/entryCheckDashCode/${this.$route.params.taskid}/${this.$route.params.uuid}`,

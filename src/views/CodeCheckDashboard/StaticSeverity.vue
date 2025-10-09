@@ -140,7 +140,7 @@
 </template>
 <script>
 import { Splitpanes, Pane } from 'splitpanes';
-import { useCodecheckStore } from '@/stores/codecheck.ts';
+import { useCodecheckStore, useVersionCheckStore } from '@/stores/codecheck.ts';
 import { filterNodes } from './staticCheck.echarts.config';
 import codeListComponent from './codeListComponent.vue';
 import {
@@ -240,7 +240,8 @@ export default {
   },
   setup() {
     return {
-      ckStore: useCodecheckStore(),
+      codeCheckStore: useCodecheckStore(),
+      versionStore: useVersionCheckStore(),
     };
   },
   data() {
@@ -280,6 +281,9 @@ export default {
   computed: {
     isIncrement() {
       return this.$route.meta.pathType === 'increment';
+    },
+    ckStore() {
+      return this.isIncrement ? this.codeCheckStore : this.versionStore;
     },
     treeData() {
       let data = [];
@@ -328,7 +332,7 @@ export default {
       this.metricType = type;
       await this.getReport();
     },
-    async switchTab(type, id) {
+    async switchTab(type, id, isInit) {
       const types = ['defectNameReport', 'filePathReport', 'fileNameReport'];
       this.filterNodes.forEach(node => {
         if (types.includes(node.type)) {
@@ -341,26 +345,29 @@ export default {
       this.currentTag = type;
       this.formInline.codeList = [];
       this.currentChildTag = 'GeneralRules';
-      this.filterLine = {
-        pageNum: 1,
-        pageSize: 20,
-        date: null,
-        defectLevel: '',
-        ruleType: '',
-        filePath: '',
-        fileName: '',
-        checkType: '',
-        trigger: '',
-        defectCheckerName: this.ckStore.lineParams?.ruleName || '', // 规则
-        applicant: '',
-        reviewerStatus: '',
-        isDelay: '',
-        applyId: id,
-      };
-      this.formatSwitchValue(type);
 
-      this.getReport();
-      this.getShieldCount();
+      if (!isInit) {
+        this.filterLine = {
+          pageNum: 1,
+          pageSize: 20,
+          date: null,
+          defectLevel: '',
+          ruleType: '',
+          filePath: '',
+          fileName: '',
+          checkType: '',
+          trigger: '',
+          defectCheckerName: this.ckStore.lineParams?.ruleName || '', // 规则
+          applicant: '',
+          reviewerStatus: '',
+          isDelay: '',
+          applyId: id,
+        };
+        this.formatSwitchValue(type);
+      }
+
+      await this.getReport();
+      await this.getShieldCount();
     },
     formatSwitchValue(type) {
       switch (type) {
@@ -885,7 +892,7 @@ export default {
           this.hightlightNodeClass.push(this.$route.params.defectStatus);
         }
       }
-      this.switchTab(this.currentTag, this.$route.query.id);
+      await this.switchTab(this.currentTag, this.$route.query.id, true);
     },
 
     setFilterNodes(result) {
@@ -1031,9 +1038,12 @@ export default {
           this.filterNodes[index].children.push({ mode: 2, label: type });
         }
       }
-    }
+    },
   },
-  mounted() {
+  async mounted() {
+    this.flag = this.$route.name?.endsWith?.('Sens') ? '2' : '1';
+    await this.init();
+
     const { ruleName } = this.$route.query;
     if (!ruleName) {
       this.ckStore.setLineParams(null);
@@ -1044,10 +1054,6 @@ export default {
       };
       this.ckStore.setLineParams(data);
     }
-  },
-  async created() {
-    this.flag = this.$route.name?.endsWith?.('Sens') ? '2' : '1';
-    await this.init();
   },
 };
 </script>
