@@ -369,11 +369,8 @@ async function searchById() {
   ).then(res => {
     const { code, data, msg } = res
     if (code === 200) {
-      tableData.value = data?.list?.map(item => {
-        item.loadingCheck = true
-        return item
-      }) || []
-      pageInfo.total = 1 || 0
+      tableData.value = data ? [{...data, loadingCheck: true}] : []
+      pageInfo.total = tableData.value.length
       getAllPrBuildCheck()
     }
   }).catch(() =>{
