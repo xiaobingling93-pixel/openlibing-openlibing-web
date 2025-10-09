@@ -14,7 +14,6 @@ const VersionCheck = () => import('../views/VersionCheck/VersionCheck.vue');
 const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
 const CommunityList = () => import('@/views/CommunityList/CommunityList.vue');
 const ManageCenter = () => import('../views/manageCenter/index.vue');
-const ProductLine = () => import('../views/ProductLine/index.vue');
 const Product = () => import('../views/Product/index.vue');
 const Repos = () => import('../views/Repos/index.vue');
 const Project = () => import('../views/Project/index.vue');
@@ -454,14 +453,6 @@ const router = createRouter({
                                 auth: 'manage_config',
                             },
                             children: [
-                                {
-                                    path: 'productLine',
-                                    name: 'productLine',
-                                    component: ProductLine,
-                                    meta: {
-                                        auth: 'productLine_manage',
-                                    },
-                                },
                                 {
                                     path: 'product',
                                     name: 'product',

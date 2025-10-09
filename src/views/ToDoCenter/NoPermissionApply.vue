@@ -6,7 +6,7 @@
     <div class="content-main">
       <div>抱歉，您暂无权限访问，可通过以下方式进行权限申请：</div>
       <div>
-        1.请根据您所属的产品，申请加入下面对应空间，加入成功后，即可获得对应空间权限。因权限发生变化，系统会自动登出，请重新登录即可（首选）
+        1.请根据您所属的产业，申请加入下面对应空间，加入成功后，即可获得对应空间权限。因权限发生变化，系统会自动登出，请重新登录即可（首选）
       </div>
       <div>
         <el-table
@@ -30,6 +30,7 @@
 
           <el-table-column
             v-for="columnItem in applyTableColumn"
+            :key="columnItem.prop"
             :column-key="columnItem.prop"
             :label="columnItem.label"
             :prop="columnItem.prop"
@@ -73,10 +74,7 @@
         :rules="rules"
         style="max-width: 600px"
       >
-        <el-form-item label="产线" prop="productLine">
-          <el-input disabled v-model="applyForm.productLine" />
-        </el-form-item>
-        <el-form-item label="产品" prop="productName">
+        <el-form-item label="产业" prop="productName">
           <el-input disabled v-model="applyForm.productName" />
         </el-form-item>
         <el-form-item label="项目" prop="projectName">
@@ -136,7 +134,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount, computed } from 'vue';
 import {
-  queryProductAxios,
+  getProductSelect,
   refreshPermissionAxios,
   getProjectSelectAxios,
   getRepoSelectAxios,
@@ -158,12 +156,7 @@ const applyTableRef = ref(null);
 const applyTableData = ref([]);
 const applyTableColumn = ref([
   {
-    label: '产线',
-    prop: 'productLine',
-    width: '350px',
-  },
-  {
-    label: '产品',
+    label: '产业',
     prop: 'productName',
     width: '350px',
   },
@@ -187,23 +180,9 @@ const rules = ref({
 
 const queryProduct = () => {
   applyTableData.value = [];
-  queryProductAxios().then(res => {
+  getProductSelect().then(res => {
     if (res?.data) {
-      const processedList = [];
-      for (const productLineKey in res.data) {
-        if (res.data?.[productLineKey]) {
-          const products = res.data[productLineKey];
-
-          products.forEach(product => {
-            const processedProduct = {
-              ...product,
-              productLine: productLineKey,
-            };
-            processedList.push(processedProduct);
-          });
-        }
-      }
-      applyTableData.value = processedList;
+      applyTableData.value =  res.data;
     }
   });
 };

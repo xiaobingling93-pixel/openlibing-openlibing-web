@@ -123,7 +123,6 @@
 import { Plus, Edit, Delete, WarnTriangleFilled } from '@element-plus/icons-vue';
 import { onMounted, reactive, ref, watch, nextTick } from 'vue';
 import {
-  getProductLine,
   getProduct,
   queryProject,
   invalidProject,

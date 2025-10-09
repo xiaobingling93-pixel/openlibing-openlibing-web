@@ -24,15 +24,10 @@ export const menuList = [
     imgUrl: codeRepository,
     children: [
       {
-        label: '项目管理服务',
-        children: [
-          {
-            label: '项目管理',
-            name: 'project',
-            imgUrl: projectManagement,
-            auth: 'project_manage',
-          },
-        ],
+        label: '项目管理',
+        name: 'project',
+        imgUrl: projectManagement,
+        auth: 'project_manage',
       },
       {
         label: '账号纳管',
@@ -114,15 +109,10 @@ export const menuList = [
     imgUrl: build,
     children: [
       {
-        label: '持续集成',
-        children: [
-          {
-            label: '流水线',
-            name: 'pipeline',
-            auth: 'pipeline',
-            imgUrl: continuouslyBuilding,
-          },
-        ],
+        label: '流水线',
+        name: 'pipeline',
+        auth: 'pipeline',
+        imgUrl: continuouslyBuilding,
       },
     ],
   },

@@ -100,12 +100,7 @@ const applyTableData = ref([]);
 const tableLoading = ref(false);
 const applyTableColumn = ref([
   {
-    label: '产线',
-    prop: 'productlineName',
-    width: '50px',
-  },
-  {
-    label: '产品',
+    label: '产业',
     prop: 'productName',
     width: '50px',
   },

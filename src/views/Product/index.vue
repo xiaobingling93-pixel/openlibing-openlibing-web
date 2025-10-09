@@ -1,20 +1,15 @@
 <template>
     <div class="product-container">
         <div class="top">
-            <h3>产品</h3>
+            <h3>产业</h3>
             <div>
-              <span style="padding-right: 10px">产品线</span>
-                <el-select @change="changeProdctLine" v-model="productLine" placeholder="请选择产品线" style="width: 240px">
-                    <el-option v-for="item in options" :key="item.productlineId" :label="item.productlineName"
-                        :value="item.productlineId" />
-                </el-select>
                 <el-button
                   v-if="canHandle('product_manage:add')"
                   style="margin-left: 20px;"
                   type="primary"
                   @click="openDialog('create', {})"
                 >
-                  新增产品
+                  新增产业
                 </el-button>
             </div>
         </div>
@@ -22,7 +17,7 @@
             <template #empty>
               <Empty />
             </template>
-            <el-table-column label="产品" prop="productName"></el-table-column>
+            <el-table-column label="产业" prop="productName"></el-table-column>
             <el-table-column label="创建人" prop="createBy"></el-table-column>
             <el-table-column label="创建时间" prop="createTime"></el-table-column>
             <el-table-column label="操作">
@@ -41,7 +36,7 @@
             @current-change="handleCurrentChange" />
         <el-dialog :title="title" v-model="showDialog">
             <el-form :rules="formRules" ref="ruleFormRef" :model="form" label-width="120px">
-                <el-form-item label="产品名称" required prop="name">
+                <el-form-item label="产业名称" required prop="name">
                     <el-input :disabled="operateType == 'edit'" v-model="form.name" />
                 </el-form-item>
                 <el-form-item v-if="operateType == 'edit'" label="状态" required prop="status">
@@ -54,12 +49,12 @@
             </el-form>
         </el-dialog>
 
-        <el-dialog v-model="showConfirm" title="删除产品" width="500">
+        <el-dialog v-model="showConfirm" title="删除产业" width="500">
             <el-form :model="deleteForm" ref="deleteFormRef">
                 <div>
                     <div style="background-color: #fff3e8; border-radius: 4px; padding: 16px; line-height: 18px">
                         <el-icon color="#fa9841" size="16"><WarnTriangleFilled /></el-icon>
-                        该产品下存在项目等信息，删除操作会将其下项目等信息全部清除，该操作不可逆，无法重新激活
+                        该产业下存在项目等信息，删除操作会将其下项目等信息全部清除，该操作不可逆，无法重新激活
                     </div>
                 </div>
                 <div style="padding: 16px 0">· 如您确定要删除，请输入<span style="font-weight: bold">DELETE</span></div>
@@ -87,7 +82,6 @@ import {
 } from '@element-plus/icons-vue';
 import { onMounted, reactive, ref } from 'vue';
 import {
-    getProductLine,
     getProduct,
     addProduct,
     invalidProduct,
@@ -97,12 +91,6 @@ import {
 import { ElMessage, ElMessageBox } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import Empty from '@/majun/src/components/Empty.vue';
-
-interface ProductLineType {
-    productlineName: string,
-    productlineId: string
-}
-
 interface Product {
     productName: string,
     productId: string,
@@ -116,12 +104,12 @@ interface Product {
 const ruleFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
     name: [
-        { required: true, message: '请输入产品名称', trigger: 'blur' }
+        { required: true, message: '请输入产业名称', trigger: 'blur' }
     ]
 })
 const submitLoading = ref(false);
 onMounted(() => {
-    getProductLineData();
+  getProductData();
 })
 
 const showConfirm = ref(false);
@@ -150,7 +138,6 @@ async function deleteRow(row) {
     } else {
         await deleteProductAll({ params: { productId: currentDeleteItem.value.productId } });
 
-        await getProductLineData(true);
         window.location.reload();
     }
 }
@@ -161,45 +148,14 @@ async function confirmDelete() {
     await deleteProductAll({ params: { productId: currentDeleteItem.value.productId } });
     showConfirm.value = false;
 
-    await getProductLineData(true);
-
     window.location.reload();
 }
 
-const productLine = ref('');
-const options = ref<ProductLineType[]>([]);
-function getProductLineData(reset) {
-    if (reset) {
-        currentPage.value = 1;
-    }
-    // 获取产品线数据
-    getProductLine({
-        params: {
-            pageNum: 1,
-            pageSize: 100
-        }
-    }).then(res => {
-        options.value = res.data.data;
-        productLine.value = res.data.data[0]?.productlineId;
-        getProductData();
-    }).catch(() => {
-        options.value = [];
-        productLine.value = '';
-    })
-}
-
-const changeProdctLine = (value => {
-    productLine.value = value;
-    currentPage.value = 1;
-    getProductData();
-})
-
 let tableData = ref<Product[]>([]);
 const getProductData = (() => {
-    // 获取产品线数据
+    // 获取产业数据
     getProduct({
         data: {
-            productlineId: productLine.value,
             productId: '',
             pageNum: currentPage.value,
             pageSize: pageSize.value
@@ -212,7 +168,7 @@ const getProductData = (() => {
         total.value = 0;
     })
 })
-let title = ref('新增产品');
+let title = ref('新增产业');
 const form = reactive({
     name: '',
     id: '',
@@ -223,7 +179,7 @@ let showDialog = ref(false);
 const operateType = ref('create');
 const openDialog = (type: string, row: any) => {
     operateType.value = type;
-    title.value = type == 'edit' ? '编辑产品' : "新增产品";
+    title.value = type == 'edit' ? '编辑产业' : "新增产业";
     showDialog.value = true;
     if (type == 'edit') {
         form.name = row.productName;
@@ -239,7 +195,7 @@ const submit = () => {
     console.log(form);
     if (operateType.value == 'edit') {
         ElMessageBox.confirm(
-            '确定废弃该产品吗，废弃操作不可逆，无法重新激活',
+            '确定废弃该产业吗，废弃操作不可逆，无法重新激活',
             'Warning',
             {
                 confirmButtonText: 'OK',
@@ -273,7 +229,6 @@ const submit = () => {
                 submitLoading.value = true;
                 addProduct({
                     params: {
-                        productlineId: productLine.value,
                         productName: form.name
                     }
                 }).then(() => {

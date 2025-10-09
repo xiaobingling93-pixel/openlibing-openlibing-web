@@ -66,7 +66,7 @@
           <template #default="scope">
             <el-button
               v-if="canHandle('menu_manage:add')"
-              type="text"
+              text
               class="buttonIcon"
               @click="addRow(scope.row)"
             >
@@ -74,7 +74,7 @@
             </el-button>
             <el-button
               v-if="canHandle('menu_manage:update')"
-              type="text"
+              text
               class="buttonIcon"
               :disabled="isDisabled(scope.row)"
               @click="updateRow(scope.row)"
@@ -83,7 +83,7 @@
             </el-button>
             <el-button
               v-if="canHandle('menu_manage:delete')"
-              type="text"
+              text
               class="buttonIcon"
               :disabled="isDisabled(scope.row)"
               @click="deleteRow(scope.row)"
@@ -212,7 +212,7 @@
           <el-form-item label="功能级别" prop="menuLevel">
             <el-radio-group v-model="dialogInfo.menuLevel">
               <el-radio value="menu_system" label="平台" />
-              <el-radio value="menu_product" label="产品" />
+              <el-radio value="menu_product" label="产业" />
               <el-radio value="menu_project" label="项目" />
               <el-radio value="menu_repo" label="仓库" />
               <el-radio value="menu_general" label="通用" />

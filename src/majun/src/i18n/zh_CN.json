@@ -1597,7 +1597,7 @@
   "management": {
     "CommunityUsers": "社区用户",
     "PlatformUsers": "平台用户",
-    "productUsers": "产品用户",
+    "productUsers": "产业用户",
     "plzEnterUserName": "请输入用户名搜索",
     "giteeUniqueIdentifier": "码云唯一标识",
     "plzEnterGiteeUniqueIdentifier": "请输入码云唯一标识",

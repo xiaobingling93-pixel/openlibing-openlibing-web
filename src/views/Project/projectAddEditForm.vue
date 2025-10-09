@@ -15,17 +15,8 @@
           placeholder="请输入项目名称"
         ></el-input>
       </el-form-item>
-      <el-form-item v-if="type === 'create'" label="产品线" required prop="productlineId">
-        <el-select
-          v-model="formData.productlineId"
-          placeholder="请选择产品线"
-          @change="changeProductline"
-        >
-          <el-option v-for="item in productLineOptions" :label="item.label" :value="item.value" />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-if="type === 'create'" label="产品" required prop="productId">
-        <el-select v-model="formData.productId" placeholder="请选择产品" @change="changeProduct">
+      <el-form-item v-if="type === 'create'" label="产业" required prop="productId">
+        <el-select v-model="formData.productId" placeholder="请选择产业" @change="changeProduct">
           <el-option v-for="item in productOptions" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
@@ -288,7 +279,6 @@ const projectInfo = useAppStore();
 
 const formData = ref({
   projectName: '',
-  productlineId: '',
   productId: '',
   projectId: '',
   isCve: '0',
@@ -316,8 +306,7 @@ const formData = ref({
 
 const formRules = ref({
   projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
-  productlineId: [{ required: true, message: '请选择产品线', trigger: 'change' }],
-  productId: [{ required: true, message: '请选择产品', trigger: 'change' }],
+  productId: [{ required: true, message: '请选择产业', trigger: 'change' }],
   hwProjectId: [{ required: true, message: '请输入华为云项目ID', trigger: 'blur' }],
   ak: [{ required: true, message: '请输入华为云项目AK', trigger: 'blur' }],
   sk: [{ required: true, message: '请输入华为云项目SK', trigger: 'blur' }],
@@ -369,28 +358,14 @@ const getSpaceSelect = async () => {
   spaceSelectData.value = data;
 };
 
-const productLineOptions = computed(() => {
-  return spaceSelectData.value.map(item => {
-    return {
-      label: item.productlineName,
-      value: item.productlineId,
-      ...item,
-    };
-  });
-});
-
 const productOptions = computed(() => {
   let tempData = [];
   spaceSelectData.value.forEach(item => {
-    if (item.productlineId === formData.value.productlineId) {
-      tempData = item.productList.map(productItem => {
-        return {
-          label: productItem.productName,
-          value: productItem.productId,
-          ...productItem,
-        };
-      });
-    }
+    tempData.push({
+      label: item.productName,
+      value: item.productId,
+      ...item,
+    })
   });
   return tempData;
 });
@@ -398,12 +373,8 @@ const productOptions = computed(() => {
 const projectOptions = computed(() => {
   let tempData = [];
   spaceSelectData.value.forEach(item => {
-    if (item.productlineId === formData.value.productlineId) {
-      item.productList.forEach(item2 => {
-        if (item2.productId === formData.value.productId) {
-          tempData = item2.projectInfos;
-        }
-      });
+    if (item.productId === formData.value.productId) {
+      tempData = item.projectInfos;
     }
   });
   return tempData;
@@ -413,11 +384,6 @@ const cascaderProps = {
   label: 'projectName',
   value: 'projectId',
   checkStrictly: true, // 父子节点不互相关联
-};
-
-const changeProductline = () => {
-  formData.value.productId = '';
-  formData.value.projectId = '';
 };
 
 const changeProduct = () => {

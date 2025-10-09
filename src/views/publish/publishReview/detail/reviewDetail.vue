@@ -22,36 +22,23 @@
             v-model="reviewTag"
             placeholder="请输入软件包路径，示例：25.09/firmware"
           ></el-input>
-          <div class="icons">
-            <el-tooltip
-              class="box-item"
-              effect="dark"
-              content="取消"
-              placement="top"
-            >
-              <el-button
-                text
-                v-uem-record="{ operationModule: '取消修改tag' }"
-                @click="cancelReviewTag"
-              >
-                <i class="icon icon-forbid-2"></i>
-              </el-button>
-            </el-tooltip>
-            <el-tooltip
-              class="box-item"
-              effect="dark"
-              content="确定"
-              placement="top"
-            >
-              <el-button
-                text
-                v-uem-record="{ operationModule: '确定修改tag' }"
-                @click="saveTag"
-              >
-                <i class="icon icon-right"></i>
-              </el-button>
-            </el-tooltip>
-          </div>
+        </div>
+        <div class="buttons">
+          <el-button
+            type="primary"
+            :disabled="btnDisabled"
+            v-uem-record="{ operationModule: '确定修改tag' }"
+            @click="saveTag"
+          >
+            保存
+          </el-button>
+          <el-button
+            v-if="!btnDisabled"
+            v-uem-record="{ operationModule: '取消修改tag' }"
+            @click="cancelReviewTag"
+          >
+            取消
+          </el-button>
         </div>
       </div>
     </div>
@@ -215,7 +202,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onBeforeUnmount, reactive } from 'vue';
+import { ref, watch, onBeforeUnmount, reactive, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 const router = useRouter();
@@ -276,6 +263,10 @@ const showVirusScanDialog = ref(false);
 const releaseTimer = ref(null);
 const runParameterList = ref([]);
 const reviewTag = ref('');
+const btnDisabled = computed(() => {
+  return (reviewTag.value === dataList.value.reviewTag)
+    || (!reviewTag.value && !dataList.value.reviewTag);
+});
 
 const publishDecisionFormRef = ref<FormInstance>();
 const publishDecisionRules = reactive<FormRules<any>>({
@@ -629,17 +620,11 @@ onBeforeUnmount(() => {
           color: #4971ff;
         }
       }
-      .icons{
-        display: flex;
-        align-items: center;
-        margin-left: 20px;
-        .el-button{
-          padding: 8px;
-          .icon{
-            font-size: 18px;
-          }
-        }
-      }
+    }
+    .buttons{
+      width: 100%;
+      margin-top: 12px;
+      margin-left: 60px;
     }
   }
 }

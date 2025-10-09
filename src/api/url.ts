@@ -44,7 +44,6 @@ export const SEARCH_PROJECT_BY_NAME = FRAME_WORK + '/select/only-one/get-project
 export const GET_USER_INFOR = FRAME_WORK + '/user/get-user-permission';
 export const GET_USER_ROOT_MENU = FRAME_WORK + '/user/get-user-root-permission'
 export const JUDGE_ACCOUNT_IS_VISITOR = FRAME_WORK + '/user/judge-account-visitor';
-export const GET_PRODUCT_LINE = FRAME_WORK + '/manage/product/query-product-line';
 export const ADD_PRODUCT_LINE = FRAME_WORK + '/manage/product/add-product-line';
 export const INVALID_PRODUCT_LINE = FRAME_WORK + '/manage/product/invalid-product-line';
 export const GET_PRODUCT_LINE_SELECT = FRAME_WORK + '/manage/product/get-product-line-select';
