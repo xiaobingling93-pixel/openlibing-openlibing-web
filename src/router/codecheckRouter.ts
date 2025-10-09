@@ -11,17 +11,17 @@ const codecheckRouter = [
     component: Header,
     name: 'entryCheckNew',
     meta: {
-      title: '门禁检查-NEW',
+      title: '门禁检查',
     },
   },
-  
+
   // 门禁检查 - 结果看板 - 概览
   {
     path: 'entryCheckDash/:taskid/:uuid',
     name: 'entryCheckDash',
     component: StaticDetail,
     meta: {
-      title: '门禁检查-NEW',
+      title: '门禁检查',
       noKeepAlive: true,
       pathType: 'increment' // 还有fulltask
     },
@@ -33,7 +33,7 @@ const codecheckRouter = [
     name: 'entryCheckDashCode',
     component: StaticSeverity,
     meta: {
-      title: '门禁检查-NEW',
+      title: '门禁检查',
       noKeepAlive: true,
       pathType: 'increment'
     },
@@ -45,7 +45,7 @@ const codecheckRouter = [
     name: 'entryCheckDashSens',
     component: StaticSeverity,
     meta: {
-      title: '门禁检查-NEW',
+      title: '门禁检查',
       noKeepAlive: true,
       pathType: 'increment'
     },
@@ -57,7 +57,7 @@ const codecheckRouter = [
     name: 'entryCheckReview',
     component: GatingCheckReview,
     meta: {
-      title: '门禁检查-NEW',
+      title: '门禁检查',
       noKeepAlive: true,
       pathType: 'increment'
     },
@@ -69,7 +69,7 @@ const codecheckRouter = [
     name: 'entryCheckAntipoisoningResult',
     component: PoisoningResult,
     meta: {
-      title: '门禁检查-NEW',
+      title: '门禁检查',
       noKeepAlive: true,
     },
   },
@@ -79,10 +79,10 @@ const codecheckRouter = [
     component: Header,
     name: 'versionCheckNew',
     meta: {
-      title: '版本级检查-NEW',
+      title: '版本级检查',
     },
   },
-  
+
 
   // 版本级检查 - 结果看板 - 概览
   {
@@ -90,7 +90,7 @@ const codecheckRouter = [
     name: 'versionCheckDash',
     component: StaticDetail,
     meta: {
-      title: '版本级检查-NEW',
+      title: '版本级检查',
       noKeepAlive: true,
       pathType: 'fulltask'
     },
@@ -102,7 +102,7 @@ const codecheckRouter = [
     name: 'versionCheckDashCode',
     component: StaticSeverity,
     meta: {
-      title: '版本级检查-NEW',
+      title: '版本级检查',
       noKeepAlive: true,
       pathType: 'fulltask'
     },
@@ -114,7 +114,7 @@ const codecheckRouter = [
     name: 'versionCheckDashSens',
     component: StaticSeverity,
     meta: {
-      title: '版本级检查-NEW',
+      title: '版本级检查',
       noKeepAlive: true,
       pathType: 'fulltask'
     },
@@ -126,7 +126,7 @@ const codecheckRouter = [
     name: 'versionCheckReview',
     component: GatingCheckReview,
     meta: {
-      title: '版本级检查-NEW',
+      title: '版本级检查',
       noKeepAlive: true,
       pathType: 'fulltask'
     },
@@ -138,7 +138,7 @@ const codecheckRouter = [
     name: 'versionCheckAntipoisoningResult',
     component: PoisoningResult,
     meta: {
-      title: '版本级检查-NEW',
+      title: '版本级检查',
       noKeepAlive: true,
     },
   },

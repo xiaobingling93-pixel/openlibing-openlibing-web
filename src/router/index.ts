@@ -147,7 +147,7 @@ const router = createRouter({
                                     name: 'versionCheck',
                                     component: EntryCheck,
                                     meta: {
-                                        title: '版本级检查',
+                                        title: '版本级检查(待迁移)',
                                         noKeepAlive: true
                                     },
                                 },
@@ -156,18 +156,18 @@ const router = createRouter({
                                     name: 'entryCheck',
                                     component: VersionCheck,
                                     meta: {
-                                        title: '门禁检查',
+                                        title: '门禁检查(待迁移)',
                                         noKeepAlive: true
                                     },
                                 },
-                                {	
-                                    path: 'communityList',	
-                                    name: 'communityList',	
-                                    component: CommunityList,	
-                                    meta: {	
-                                        title: '开源合规',	
-                                        noKeepAlive: true	
-                                    },	
+                                {
+                                    path: 'communityList',
+                                    name: 'communityList',
+                                    component: CommunityList,
+                                    meta: {
+                                        title: '开源合规',
+                                        noKeepAlive: true
+                                    },
                                 },
                                 {
                                     path: 'sca',

@@ -203,7 +203,7 @@ const activeMenu = computed(() => {
     name: route.name,
   };
 });
-const defaultTag = { name: 'versionCheck', label: '版本级检查', fullPath: '/apps/versionCheck' };
+const defaultTag = { name: 'versionCheck', label: '版本级检查(待迁移)', fullPath: '/apps/versionCheck' };
 const noMenuTags = ['noAppsPermission', 'transitionPrDetail'];
 
 const currentMenuList = computed(() => {
@@ -243,7 +243,7 @@ async function routeChange(route) {
     tag.label = '持续集成效率';
   }
   if (route.name === 'versionCheck') {
-    tag.label = '版本级检查';
+    tag.label = '版本级检查(待迁移)';
   }
   await doRouteChange(tag);
 }
