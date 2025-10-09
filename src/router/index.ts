@@ -2,6 +2,12 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { imageProps } from 'element-plus';
 
+import ruleSetRouter from '../router/ruleSetRouter.js'
+import inspectionCenterRouter from './inspectionCenterRouter.js'
+import platformRouter from './platformRouter.ts';
+import codecheckRouter from './codecheckRouter.ts';
+import sensDictRoutes from './sensitiveDict.ts';
+
 const Content = () => import('../views/Content.vue');
 const Login = () => import('../views/Login.vue');
 const About = () => import('../views/AboutView.vue');
@@ -13,6 +19,14 @@ const NoPermission = () => import('../views/Apps/NoPermission.vue');
 const VersionCheck = () => import('../views/VersionCheck/VersionCheck.vue');
 const EntryCheck = () => import('../views/EntryCheck/EntryCheck.vue');
 const CommunityList = () => import('@/views/CommunityList/CommunityList.vue');
+const Sca = () => import('@/views/sca/layout/index.vue');
+const personalScandTaskInfor = () => import('@/views/sca/personalScandTaskInfor/index.vue');
+const componentAnalysis = () => import('@/views/sca/componentAnalysis/index.vue');
+const PRComponentAnalysis = () => import('@/views/sca/PRComponentAnalysis/index.vue');
+const queryExportRecord = () => import('@/views/sca/queryExportRecord');
+const managerConfiguration = () => import('@/views/sca/managerConfiguration/index.vue');
+const complianceMeasure = () => import('@/views/sca/complianceMeasure/complianceMeasure.vue');
+const notification = () => import('@/views/sca/notification/index.vue');
 const ManageCenter = () => import('../views/manageCenter/index.vue');
 const Product = () => import('../views/Product/index.vue');
 const Repos = () => import('../views/Repos/index.vue');
@@ -23,8 +37,6 @@ const MenuManagement = () => import('../views/authorityManagement/menu.vue');
 const UserInfo = () => import('../views/UserInfo/UserInfo.vue');
 const AccountBind = () => import('../views/UserInfo/AccountBind.vue');
 const AccountSecurity = () => import('../views/UserInfo/AccountSecurity.vue');
-const Rule = () => import('../views/Rule/Rule.vue');
-const PoisoningRule = () => import('../views/Rule/PoisoningRule.vue');
 const Inspection = () => import('../views/Inspection/Inspection.vue');
 const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
 const Pv = () => import('../views/manageCenter/Pv/Pv.vue');
@@ -48,18 +60,18 @@ const PRManage = () => import('@/views/PRManage/list.vue');
 const PRDetail = () => import('@/views/PRManage/prDetail.vue');
 const GitcodePrDetail = () => import('@/views/PRManage/gitcodePrDetail.vue');
 const TransitionPrDetail = () => import('@/views/PRManage/transitionPrDetail.vue');
-const PublishReview = () => import('@/views/publish/publishReview/index.vue');
-const PublishReviewDetailLayout = () => import('@/views/publish/publishReview/detail/index.vue');
-const PublishReviewDetail = () => import('@/views/publish/publishReview/detail/reviewDetail.vue');
-const PublishSetting = () => import('@/views/publish/publishSetting/index.vue');
-const PublishReviewHistory = () => import('@/views/publish/publishReview/detail/executionHistory.vue');
+const PublishReview = () => import('@/views/Publish/publishReview/index.vue');
+const PublishReviewDetailLayout = () => import('@/views/Publish/publishReview/detail/index.vue');
+const PublishReviewDetail = () => import('@/views/Publish/publishReview/detail/reviewDetail.vue');
+const PublishSetting = () => import('@/views/Publish/publishSetting/index.vue');
+const PublishReviewHistory = () => import('@/views/Publish/publishReview/detail/executionHistory.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
 const MultRepoDebugging = () => import('@/views/PRManage/multRepoDebugging.vue');
 const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
 const AllFeedback = () => import('@/views/Feedback/AllFeedback.vue');
-const ObsArtifactRepository = () => import('@/views/publish/obs/obsArtifactRepository.vue');
-const ObsDetails = () => import('@/views/publish/obs/obsDetails.vue');
+const ObsArtifactRepository = () => import('@/views/Publish/obs/obsArtifactRepository.vue');
+const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
 const AccountManage = () => import('@/views/AccountManage/index.vue');
 const TestManagement = () => import('@/views/TestManagement/index.vue');
 
@@ -130,41 +142,11 @@ const router = createRouter({
                                     },
                                 },
                                 {
-                                    path: 'inspection',
-                                    name: 'inspection',
-                                    component: Inspection,
-                                    meta: {
-                                        title: '检测中心',
-                                        noKeepAlive: true,
-                                        auth: 'majun_inspection',
-                                    },
-                                },
-                                {
-                                    path: 'rule',
-                                    name: 'rule',
-                                    component: Rule,
-                                    meta: {
-                                        title: '规则集',
-                                        noKeepAlive: true,
-                                        auth: 'majun_rule',
-                                    },
-                                },
-                                {
-                                    path: 'poisoningRule',
-                                    name: 'poisoningRule',
-                                    component: PoisoningRule,
-                                    meta: {
-                                        title: '防投毒规则集',
-                                        noKeepAlive: true,
-                                        auth: 'majun_poisoning_rule',
-                                    },
-                                },
-                                {
                                     path: 'versionCheck',
                                     name: 'versionCheck',
                                     component: EntryCheck,
                                     meta: {
-                                        title: '版本级检查',
+                                        title: '版本级检查(待迁移)',
                                         noKeepAlive: true
                                     },
                                 },
@@ -173,7 +155,7 @@ const router = createRouter({
                                     name: 'entryCheck',
                                     component: VersionCheck,
                                     meta: {
-                                        title: '门禁检查',
+                                        title: '门禁检查(待迁移)',
                                         noKeepAlive: true
                                     },
                                 },
@@ -183,6 +165,61 @@ const router = createRouter({
                                     component: CommunityList,
                                     meta: {
                                         title: '开源合规',
+                                        noKeepAlive: true
+                                    },
+                                },
+                                {
+                                    path: 'sca',
+                                    name: 'sca',
+                                    component: Sca,
+                                    redirect: '/apps/sca/componentAnalysis',
+                                    meta: {
+                                        title: '开源合规(待迁移)',
+                                        noKeepAlive: true,
+                                        auth: 'sca',
+                                    },
+                                    children: [
+                                        {
+                                            path: 'componentAnalysis',
+                                            name: 'componentAnalysis',
+                                            component: componentAnalysis,
+                                        },
+                                        {
+                                            path: 'queryExportRecord',
+                                            name: 'queryExportRecord',
+                                            component: queryExportRecord,
+                                        },
+                                        {
+                                            path: 'PRComponentAnalysis',
+                                            name: 'PRComponentAnalysis',
+                                            component: PRComponentAnalysis,
+                                        },
+                                        {
+                                            path: 'managerConfiguration',
+                                            name: 'managerConfiguration',
+                                            component: managerConfiguration,
+                                            meta: {  auth: 'shield_config' },
+                                        },
+                                        {
+                                            path: 'complianceMeasure',
+                                            name: 'complianceMeasure',
+                                            component: complianceMeasure,
+                                            // meta: { title: '合规度量', auth: 'compliance_measure' },
+                                        },
+                                        {
+                                            path: 'notification', // 审核信息
+                                            name: 'notification',
+                                            component: notification,
+                                            meta: { auth: 'audit' },
+                                        }
+                                    ]
+                                },
+                                {
+                                    path: 'personalScandTaskInfor/:type?/:scanId?',
+                                    name: 'personalScandTaskInfor',
+                                    component: personalScandTaskInfor,
+                                    meta: {
+                                        title: '合规详情',
                                         noKeepAlive: true
                                     },
                                 },
@@ -329,7 +366,8 @@ const router = createRouter({
                                     component: PublishReview,
                                     meta: {
                                         title: '发布评审',
-                                        auth: 'platform_release'
+                                        auth: 'platform_release',
+                                        isPublishPlatform: true
                                     },
                                 },
                                 {
@@ -358,7 +396,8 @@ const router = createRouter({
                                     meta: {
                                         title: '发布评审详情',
                                         auth: 'platform_release_base',
-                                        noKeepAlive: true
+                                        noKeepAlive: true,
+                                        isPublishPlatform: true
                                     },
                                     children: [
                                       {
@@ -367,7 +406,8 @@ const router = createRouter({
                                         component: PublishReviewDetail,
                                         meta: {
                                             auth: 'platform_release_base',
-                                            noKeepAlive: true
+                                            noKeepAlive: true,
+                                            isPublishPlatform: true
                                         },
                                       },
                                       {
@@ -375,7 +415,8 @@ const router = createRouter({
                                         name: 'publishReviewHistory',
                                         component: PublishReviewHistory,
                                         meta: {
-                                            auth: 'platform_release_base'
+                                            auth: 'platform_release_base',
+                                            isPublishPlatform: true
                                         },
                                       }
                                     ]
@@ -386,7 +427,8 @@ const router = createRouter({
                                     component: PublishSetting,
                                     meta: {
                                         title: '评审设置',
-                                        auth: 'platform_release_config'
+                                        auth: 'platform_release_config',
+                                        isPublishPlatform: true
                                     },
                                 },
                                 {
@@ -416,6 +458,11 @@ const router = createRouter({
                                         auth: 'loophole_view:query',
                                     }
                                 },
+                                ...ruleSetRouter,
+                                ...inspectionCenterRouter,
+                                ...platformRouter,
+                                ...codecheckRouter,
+                                ...sensDictRoutes
                             ]
                         },
                         {
@@ -620,6 +667,9 @@ router.beforeEach(async (to, from, next) => {
     const app = useAppStore();
     const user: any = app.user;
     const permissions = user.permissions || [];
+    const projectInfo: any = app.projectInfo;
+    const projectName = projectInfo.projectName || ''
+    app.setPreRoute(from)
 
     if (whiteList.includes(to.name)) {
         next();
@@ -627,7 +677,11 @@ router.beforeEach(async (to, from, next) => {
         if (!to.meta || !to.meta.auth) {
             next()
         } else {
-            if (to.meta && to.meta.auth &&
+            if(to.meta.isPublishPlatform && projectName && projectName === 'openEuler') {
+              next('/apps/openeulerPublishReview');
+            } else if(to.meta.isOpeneulerPublishPlatform && projectName && projectName !== 'openEuler') {
+              next('/apps/publishReview');
+            } else if (to.meta && to.meta.auth &&
                 (!permissions.length || permissions.includes(to.meta.auth))
             ) {
                 next();

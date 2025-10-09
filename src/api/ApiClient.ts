@@ -117,8 +117,8 @@ export default class ApiClient {
             }
 
             if (code === 403 && enabledAuth) {
-              savePermissionLastMemory(router.currentRoute.value.name);
-              router.push({ name: 'noPermissionApply' });
+              // savePermissionLastMemory(router.currentRoute.value.name);
+              // router.push({ name: 'noPermissionApply' });
             }
 
             if (enabledErrorMsg && !whiteError[code]) {

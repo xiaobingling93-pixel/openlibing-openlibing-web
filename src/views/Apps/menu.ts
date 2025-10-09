@@ -17,6 +17,7 @@ import publishReview from '@/assets/images/home/publishReview.png';
 import committer from '@/assets/images/home/committer.png';
 import obsCloud from '@/assets/obs/img_cloud.svg';
 import vulnerability from '@/assets/images/home/vulnerability.png';
+import platformRelease from '@/assets/images/home/platformRelease.png';
 
 export const menuList = [
   {
@@ -45,14 +46,29 @@ export const menuList = [
         label: 'CleanCode',
         children: [
           {
-            label: '版本级检查',
+            label: '版本级检查(待迁移)',
             name: 'versionCheck',
             imgUrl: accessInspection,
           },
           {
-            label: '门禁检查',
+            label: '门禁检查(待迁移)',
             name: 'entryCheck',
             imgUrl: accessInspection,
+          },
+          {
+            label: '版本级检查',
+            name: 'versionCheckNew',
+            imgUrl: accessInspection,
+          },
+          {
+            label: '门禁检查',
+            name: 'entryCheckNew',
+            imgUrl: accessInspection,
+          },
+          {
+            label: '合法合规(待迁移)',
+            name: 'sca',
+            imgUrl: crossTesting,
           },
           {
             label: '合法合规',
@@ -70,6 +86,12 @@ export const menuList = [
             name: 'poisoningRule',
             imgUrl: versionLevel,
             auth: 'majun_poisoning_rule',
+          },
+          {
+            label: '敏感词集',
+            name: 'sensitiveDict',
+            imgUrl: versionLevel,
+            auth: 'sensitive_rule_set_config',
           },
           {
             label: '检测中心',

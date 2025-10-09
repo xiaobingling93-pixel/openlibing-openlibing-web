@@ -19,6 +19,7 @@ export const getUv: RequestFunc = (a, s) => apiClient.get(urls.UV, a, s);
 export const getPv: RequestFunc = (a, s) => apiClient.get(urls.PV, a, s);
 export const searchProject: RequestFunc = (a, s) => apiClient.get(urls.SEARCH_PROJECT, a, s);
 export const searchProjectByName: RequestFunc = (a, s) => apiClient.get(urls.SEARCH_PROJECT_BY_NAME, a, s);
+export const searchProjectById: RequestFunc = (a, s) => apiClient.get(urls.SEARCH_PROJECT_BY_ID, a, s);
 export const sendUemRecord: RequestFunc = (a, s) => apiClient.post(urls.UEM_RECORD, a, s);
 export const getOpenLibingToken: RequestFunc = (a, s) => apiClient.get(urls.OPENLIBING_TOKEN, a, s);
 export const unbindAccountPlatform: RequestFunc = (a, s) => apiClient.get(urls.UNBIND_ACCOUNT, a, s);
@@ -363,6 +364,9 @@ export const checkSigVersionSha: RequestFunc = (a, s) => apiClient.post(urls.CHE
 export const initializeSig: RequestFunc = (a, s) => apiClient.post(urls.INITIALIZE_SIG, a, s);
 export const getGitCodePrBuildCheck: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_PR_BUILD_CHECK, a, s);
 export const getPrBuildCheck: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_BUILD_CHECK, a, s);
+export const getProjectCodeCheckRuleset: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_CODE_CHECK_RULESET, a, s);
+export const getProjectAntiRuleset: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_ANTI_RULESET, a, s);
+export const getRepoRulesetAxios: RequestFunc = (a, s) => apiClient.get(urls.GET_REPO_RULESET, a, s);
 export const getPrIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_PR_ISSUES, a, s);
 export const getGitcodePrIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_PR_ISSUES, a, s);
 export const associateGitcodePrIssues: RequestFunc = (a, s) => apiClient.post(urls.ASSOCIATE_GITCODE_PR_ISSUES, a, s);
