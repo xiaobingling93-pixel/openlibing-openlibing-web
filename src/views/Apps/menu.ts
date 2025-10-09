@@ -77,19 +77,8 @@ export const menuList = [
           },
           {
             label: '合法合规',
-            imgUrl: operate,
-            children: [
-              {
-                label: '合法合规(新)',
-                name: 'sca',
-                imgUrl: crossTesting,
-              },
-              {
-                label: '合法合规(待下线)',
-                name: 'communityList',
-                imgUrl: crossTesting,
-              },
-            ],
+            name: 'communityList',
+            imgUrl: crossTesting,
           },
           {
             label: '规则集',
