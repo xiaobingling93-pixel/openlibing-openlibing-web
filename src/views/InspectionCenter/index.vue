@@ -367,8 +367,7 @@ function formatsTime (time) {
   return h ? pad(h) : m ? `${m}min${s ? `-${s}s` : ''}` : `${s}s`
 }
 
-function switchTab (val) {
-  console.log(val)
+function switchTab () {
   repoList.value = []
   branchList.value = []
   tableList.value = []
