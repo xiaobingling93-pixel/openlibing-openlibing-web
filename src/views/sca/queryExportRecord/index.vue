@@ -37,7 +37,7 @@
             >
               <template #default="scope">
                 <span v-if="item.prop === 'fileName'" class="file-name-table-header">
-                  <img src="@/assets/scan/文件图标.png" alt="" />
+                  <img src="@/assets/scan/file.png" alt="" />
                   <span class="ellipsis">{{ scope.row[item.prop] }}</span>
                 </span>
                 <span

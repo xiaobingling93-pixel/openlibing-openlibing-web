@@ -40,21 +40,21 @@
       <div class="data-list-title">数据列表</div>
       <div class="file-infors">
         <span>
-          <img src="@/assets/scan/风险总数.png" alt />
+          <img src="@/assets/scan/riskCount.png" alt />
           <span class="item-label">风险总数:</span>
           <span class="isClick" @click="queryConditionList('All')">
             {{ PRCountFile.riskFileNum }}
           </span>
         </span>
         <span class="last-file">
-          <img src="@/assets/scan/待处理.png" alt />
+          <img src="@/assets/scan/unResolved.png" alt />
           <span class="item-label">待处理风险数:</span>
           <span class="isClick" @click="queryConditionList('riskBeHandle')">
             {{ PRCountFile.unConfirmedFileNum }}
           </span>
         </span>
         <span class="last-file">
-          <img src="@/assets/scan/已处理.png" alt />
+          <img src="@/assets/scan/resolved.png" alt />
           <span class="item-label">已处理风险数:</span>
           <span class="isClick" @click="queryConditionList('riskHandle')">
             {{
@@ -101,13 +101,13 @@
             <el-dropdown-menu>
               <el-dropdown-item command="excel">
                 <div class="dropdown-item" style="display: flex; align-items: center">
-                  <img style="padding-right: 10px" src="@/assets/scan/表格.png" alt />
+                  <img style="padding-right: 10px" src="@/assets/scan/table.png" alt />
                   导出Excel
                 </div>
               </el-dropdown-item>
               <el-dropdown-item command="pdf">
                 <div class="dropdown-item" style="display: flex; align-items: center">
-                  <img style="padding-right: 10px" src="@/assets/scan/报告.png" alt />
+                  <img style="padding-right: 10px" src="@/assets/scan/report.png" alt />
                   导出报告
                 </div>
               </el-dropdown-item>
@@ -235,7 +235,7 @@
             >
               <img
                 v-if="!(scope.row.copyrightStatus === '0' || scope.row.licenseStatus === '0')"
-                src="@/assets/scan/文件图标.png"
+                src="@/assets/scan/file.png"
                 alt
               />
               <img v-else src="@/assets/scan/fileNameGray.png" alt />
@@ -481,8 +481,8 @@ import Empty from '@/components/Empty.vue';
 import { column, reviewStatusMap } from '@/views/sca/analysisTable.config.js';
 import { GITEE_BASE_URL, GITCODE_BASE_URL } from '@/assets/js/config.json';
 import { drawerTableColumns } from '@/views/sca/softInformation/columns.js';
-import passImg from '@/assets/scan/通过.png';
-import failedImg from '@/assets/scan/不通过.png';
+import passImg from '@/assets/scan/pass.png';
+import failedImg from '@/assets/scan/noPass.png';
 import { exportFile } from '@/utils/until.js';
 
 const data = {

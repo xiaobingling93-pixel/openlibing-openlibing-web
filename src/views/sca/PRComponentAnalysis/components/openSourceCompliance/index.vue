@@ -37,17 +37,17 @@
         <div class="titleTxt">开源片段引用合规看板</div>
         <div class="counts">
           <div class="item">
-            <img src="@/assets/scan/风险总数.png" alt="" />
+            <img src="@/assets/scan/riskCount.png" alt="" />
             <span class="item-label"> PR总数：</span>
             <span>{{ totalPrNum }}</span>
           </div>
           <div class="item">
-            <img src="@/assets/scan/待处理.png" alt="" />
+            <img src="@/assets/scan/unResolved.png" alt="" />
             <span class="item-label">PR通过总数：</span>
             <span>{{ totalPrPassNum }}</span>
           </div>
           <div class="item">
-            <img src="@/assets/scan/待处理.png" alt="" />
+            <img src="@/assets/scan/unResolved.png" alt="" />
             <span class="item-label">PR未通过总数：</span>
             <span>{{ totalPrNoPassNum }}</span>
           </div>

@@ -13,12 +13,12 @@
         <!-- 开源片段引用合规 -->
         <div class="counts" v-if="activeName === 'openSourceCompliance'">
           <div class="item">
-            <img src="@/assets/scan/风险总数.png" alt="" />
+            <img src="@/assets/scan/riskCount.png" alt="" />
             <span class="item-label"> 社区告警总数：</span>
             <span>{{ totalCount }}</span>
           </div>
           <div class="item">
-            <img src="@/assets/scan/待处理.png" alt="" />
+            <img src="@/assets/scan/unResolved.png" alt="" />
             <span class="item-label">社区待处理告警总数：</span>
             <span>{{ riskCount }}</span>
           </div>
@@ -94,12 +94,12 @@
               >
                 <img
                   v-if="scope.row[column.id] === 'success'"
-                  src="@/assets/scan/通过.png"
+                  src="@/assets/scan/pass.png"
                   class="icon-img"
                 />
                 <img
                   v-else-if="scope.row[column.id] === 'fail'"
-                  src="@/assets/scan/不通过.png"
+                  src="@/assets/scan/noPass.png"
                   class="icon-img"
                 />
                 {{ statusMap[scope.row[column.id]] || '--' }}
@@ -254,12 +254,12 @@
               >
                 <img
                   v-if="scope.row[column.id] === 'success'"
-                  src="@/assets/scan/通过.png"
+                  src="@/assets/scan/pass.png"
                   class="icon-img"
                 />
                 <img
                   v-else-if="scope.row[column.id] === 'fail'"
-                  src="@/assets/scan/不通过.png"
+                  src="@/assets/scan/noPass.png"
                   class="icon-img"
                 />
                 {{ statusMap[scope.row[column.id]] || '--' }}
