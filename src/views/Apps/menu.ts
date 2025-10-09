@@ -67,12 +67,12 @@ export const menuList = [
           },
           {
             label: '合法合规(待迁移)',
-            name: 'sca',
+            name: 'communityList',
             imgUrl: crossTesting,
           },
           {
             label: '合法合规',
-            name: 'communityList',
+            name: 'sca',
             imgUrl: crossTesting,
           },
           {
