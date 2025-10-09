@@ -65,13 +65,20 @@ export function getIncChildCheckList (data: any) {
 
 // 任务下载日志
 export function downloadLog (
-  projectName: string,
+  projectId: unknown,
   taskId: string,
   fileName: string
 ) {
   return apiClientInstant.get(
-    `${CK_EXCEL_DOWNLOAD_LOG(projectName, taskId)}?fileName=${fileName}`,
-    { responseType: 'blob' },
+    CK_EXCEL_DOWNLOAD_LOG,
+    {
+      params: {
+        fileName,
+        projectId,
+        taskId,
+      },
+      responseType: 'blob'
+    },
     {}
   )
 }

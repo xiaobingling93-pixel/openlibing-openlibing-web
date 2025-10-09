@@ -189,8 +189,7 @@ export const GET_FULL_TASK_RESULT_HISTORY = CODE_CHECK + '/FullTask/getFullTaskR
 export const CK_SELECT_SUMMARY_PROJECT = `${CODE_CHECK}/ci-portal/select/summary/project/repo`;
 export const CK_INC_TASK_RESULT_SUMMARY = `${CODE_CHECK}/ci-portal/v1/codecheck/inc/v1/task/result/summary`;
 export const CK_INC_TASK_SUM = `${CODE_CHECK}/ci-portal/v1/codecheck/inc/task/sum`;
-export const CK_EXCEL_DOWNLOAD_LOG = (projectName: string, taskId: string) =>
-  `${CODE_CHECK}/ci-portal/excel/v1/download/${projectName}/${taskId}/log`;
+export const CK_EXCEL_DOWNLOAD_LOG = `${CODE_CHECK}/ci-portal/excel/v1/download`;
 export const CK_SELF_SHIELD_PROJECTS = `${CODE_CHECK}/ci-portal/shield/getSelfShieldPorjectAndRepoName`;
 export const CK_SELF_SHIELD_DATA = `${CODE_CHECK}/ci-portal/shield/getSelfShieldData`;
 export const CK_EXCEL_PROCESS = (summaryId: string) => `${CODE_CHECK}/ci-portal/excel/v1/summary/${summaryId}/process`;
