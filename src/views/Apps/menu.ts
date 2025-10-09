@@ -60,12 +60,12 @@ export const menuList = [
             imgUrl: accessInspection,
           },
           {
-            label: '合法合规(新)',
+            label: '合法合规(待迁移)',
             name: 'sca',
             imgUrl: crossTesting,
           },
           {
-            label: '合法合规(待下线)',
+            label: '合法合规',
             name: 'communityList',
             imgUrl: crossTesting,
           },

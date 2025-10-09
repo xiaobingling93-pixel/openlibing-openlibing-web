@@ -27,14 +27,6 @@
               clearable
               @change="filterTree"
             />
-            <el-button
-              v-if="activeName === 'openSourceCompliance' && canHandle('repo_batch_analysis')"
-              type="primary"
-              :disabled="isUpdateResultByPath"
-              class="batch-button"
-              @click="confrimUpdatePath"
-              >批量分析</el-button
-            >
           </div>
           <span
             class="root-switch-content"
@@ -52,7 +44,6 @@
               ref="treeListContent"
               class="el-tree"
               :data="treedatas"
-              show-checkbox
               :props="defaultProps"
               node-key="pName"
               highlight-current
