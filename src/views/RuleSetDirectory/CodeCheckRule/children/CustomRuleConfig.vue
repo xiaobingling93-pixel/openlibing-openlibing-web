@@ -404,6 +404,7 @@ watch(
       if (app.projectInfo?.projectId) {
         if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
           await goBackList()
+          return
         }
         projectId.value = app.projectInfo?.projectId
         await init()
