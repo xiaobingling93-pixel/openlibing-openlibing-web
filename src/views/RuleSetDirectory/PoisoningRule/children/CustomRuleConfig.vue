@@ -19,7 +19,7 @@
         </div>
         <el-form :model="ruleInForm" :rules="rules" inline
                  ref="ruleFormRef" label-width="auto" class="demo-ruleForm">
-          <el-form-item :label="$t('communityPanel.community')" prop="projectName"
+          <el-form-item label="项目" prop="projectName"
                         :class="[option === 'copy' ? 'copy' : '']">
             <el-input v-model="ruleInForm.projectName" :disabled="true" style="width: 300px"/>
             <span class="copy-to" v-if="option === 'copy'">{{ $t('ruleConfigure.copyTo') }}</span>

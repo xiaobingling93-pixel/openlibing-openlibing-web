@@ -10,7 +10,7 @@
       </div>
       <div class="right">
         <el-form :model="formInfo" ref="ruleForm" label-width="auto" class="demo-ruleForm">
-          <el-form-item :label="$t('communityPanel.community')" prop="projectName">
+          <el-form-item label="项目" prop="projectName">
             <el-input readonly disabled v-model="formInfo.projectName" style="width: 400px"></el-input>
           </el-form-item>
         </el-form>

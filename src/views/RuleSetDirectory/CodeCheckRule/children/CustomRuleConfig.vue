@@ -31,7 +31,7 @@
                  :rules="rules" label-width="auto"
                  class="demo-ruleForm" inline>
           <!-- 社区 -->
-          <el-form-item :label="$t('communityPanel.community')" prop="projectName"
+          <el-form-item label="项目" prop="projectName"
                         :class="{ copy: option === 'copy' }">
             <el-input v-model="ruleInForm.projectName" :disabled="true" style="width: 300px"/>
             <span v-if="option === 'copy'" class="copy-to">{{ $t('ruleConfigure.copyTo') }}</span>
