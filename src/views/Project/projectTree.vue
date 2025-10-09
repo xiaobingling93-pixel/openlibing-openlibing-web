@@ -59,9 +59,6 @@ const formatList = ((value) => {
     })
     return tempData;
 })
-watch(() => props.treeData, (newValue) => {
-    treeList.value = formatList(newValue);
-}, { immediate: true });
 
 const toggleIcon = (node => {
     node.expand = !node.expand;
@@ -108,6 +105,17 @@ const getTitleType = () => {
     }
     return '项目'
 };
+
+watch(() => props.treeData, (newValue) => {
+    treeList.value = formatList(newValue);
+    if(props.treeDepth === 0){
+        treeList.value?.forEach(item=>{
+            if(item?.productlineId === 1){
+                toggleIcon(item)
+            }
+        })
+    }
+}, { immediate: true });
 </script>
 
 <style scoped lang="less">

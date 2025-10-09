@@ -94,7 +94,7 @@
                   :class="icon.icon"
                   class="icon"
                   v-uem-record="{
-                    operationModule: column.operationModule || '',
+                    operationModule: icon.operationModule || '',
                     operationUrl: route.path
                   }"
                   @click="handleIconClck(icon, column, row)"

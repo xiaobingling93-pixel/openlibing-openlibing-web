@@ -14,6 +14,7 @@ import { useAppStore } from '@/stores/app';
 import uemRecord from '@/directive/uemRecord';
 import selectScroll from '@/directive/selectScroll';
 import { disableCopy } from '@/directive/disableCopy';
+import focusDirective from '@/directive/focus';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import ScaPagination from '@/views/sca/component/Pagination/index.vue'
 
@@ -32,6 +33,7 @@ app.directive('uemRecord', {
 })
 app.directive('select-scroll', selectScroll);
 app.directive('disable-copy', disableCopy);
+app.directive(focusDirective.name, focusDirective);
 
 app.config.globalProperties.$ebus = {
   '$on': function () { }

@@ -1,6 +1,8 @@
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
+import duration from 'dayjs/plugin/duration';
 dayjs.extend(utc);
+dayjs.extend(duration);
 
 /**
     解析restful接口参数
@@ -33,6 +35,35 @@ export const convertSecondsToHMS = (start_Time, end_Time) => {
   } else {
     return '';
   }
+};
+
+// 时间转秒数
+export const dayjsTimeToSeconds = timeStr => {
+  const time = dayjs(timeStr, 'HH:mm:ss', true); // 第三个参数true表示严格模式校验格式
+
+  // 校验时间是否有效
+  if (!time.isValid()) {
+    throw new Error('无效的时间格式，请使用HH:mm:ss');
+  }
+
+  const hours = time.hour(); // 0-23
+  const minutes = time.minute(); // 0-59
+  const seconds = time.second(); // 0-59
+
+  // 计算总秒数
+  return hours * 3600 + minutes * 60 + seconds;
+};
+
+// 秒数转时间
+export const secondsToTime = seconds => {
+  const numSeconds = Number(seconds);
+
+  // 处理无效输入（非数字、负数）
+  if (isNaN(numSeconds) || numSeconds < 0) {
+    return '00:00:00';
+  }
+
+  return dayjs().startOf('day').add(numSeconds, 'second').format('HH:mm:ss');
 };
 
 // 格式化UTC时间
@@ -139,12 +170,47 @@ export const removeRouteParam = (url, param) => {
   return updatedQueryString ? `${baseUrl}?${updatedQueryString}` : baseUrl;
 };
 
-export const calculateTimeDifference = (targetDate : string) => {
+export const getTimeListWithDayjs = (timeRange, interval) => {
+  const [startTime, endTime] = timeRange;
+  const timeList = [];
+
+  // 解析开始时间和结束时间
+  const start = dayjs(`2000-01-01 ${startTime}`); // 使用固定日期避免跨天问题
+  const end = dayjs(`2000-01-01 ${endTime}`);
+
+  // 解析时间间隔（转换为毫秒）
+  const [hours, minutes, seconds = 0] = interval.split(':').map(Number);
+  const intervalMs = dayjs
+    .duration({
+      hours,
+      minutes,
+      seconds,
+    })
+    .asMilliseconds();
+
+  // 校验时间范围有效性
+  if (start.isAfter(end) || intervalMs <= 0) {
+    return [];
+  }
+
+  // 循环生成时间列表
+  let current = start.clone();
+  while (current.isSameOrBefore(end)) {
+    // 格式化为HH:MM
+    timeList.push(current.format('HH:mm'));
+    // 累加时间间隔
+    current = current.add(intervalMs, 'millisecond');
+  }
+
+  return timeList;
+};
+
+export const calculateTimeDifference = (targetDate: string) => {
   const target = dayjs(targetDate);
   const now = dayjs();
 
   if (!target.isValid()) {
-   return '错误日期格式'
+    return '错误日期格式';
   }
 
   const years = now.diff(target, 'year');
@@ -166,4 +232,4 @@ export const calculateTimeDifference = (targetDate : string) => {
   } else {
     return `${minutes}分钟`;
   }
-}
+};

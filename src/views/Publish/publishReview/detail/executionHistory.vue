@@ -208,6 +208,9 @@ const functionsMap = {
     const tmpQuery = {
       ...currentReview.value,
       reviewId: data.id,
+      runNumber: data.runNumber,
+      repoName: data.repoName,
+      targetBranch: data.targetBranch
     }
     router.push({
       name: 'publishReviewDetail',
