@@ -160,14 +160,14 @@ const router = createRouter({
                                         noKeepAlive: true
                                     },
                                 },
-                                {
-                                    path: 'communityList',
-                                    name: 'communityList',
-                                    component: CommunityList,
-                                    meta: {
-                                        title: '开源合规(待下线)',
-                                        noKeepAlive: true
-                                    },
+                                {	
+                                    path: 'communityList',	
+                                    name: 'communityList',	
+                                    component: CommunityList,	
+                                    meta: {	
+                                        title: '开源合规',	
+                                        noKeepAlive: true	
+                                    },	
                                 },
                                 {
                                     path: 'sca',
@@ -175,7 +175,7 @@ const router = createRouter({
                                     component: Sca,
                                     redirect: '/apps/sca/componentAnalysis',
                                     meta: {
-                                        title: '开源合规(新)',
+                                        title: '开源合规(待迁移)',
                                         noKeepAlive: true,
                                         auth: 'sca',
                                     },
