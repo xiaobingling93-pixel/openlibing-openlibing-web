@@ -607,7 +607,7 @@
   "controlCenter": {
     "Code": "Code",
     "Incrementcheck": "Code Inspection",
-    "Dailycheck": "Daily Inspection",
+    "Dailycheck": "Version-level Check",
     "PR_review": "PR Review",
     "Dashboard": "Quality Statistics",
     "Repos": "Repos",
@@ -1613,7 +1613,7 @@
   "management": {
     "CommunityUsers": "Community Users",
     "PlatformUsers": "Platform Users",
-    "productUsers": "Product Users",
+    "productUsers": "Industrial Users",
     "plzEnterUserName": "Please enter your username to search",
     "giteeUniqueIdentifier": "Gitee's Unique Identifier",
     "plzEnterGiteeUniqueIdentifier": "Please enter the unique identifier of Gitee",

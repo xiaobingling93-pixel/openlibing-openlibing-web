@@ -462,7 +462,7 @@
     "workbench": "工作台",
     "Code": "代码",
     "Incrementcheck": "门禁检查",
-    "Dailycheck": "每日检查",
+    "Dailycheck": "版本级检查",
     "PR_review": "PR审核",
     "Dashboard": "代码度量",
     "Repos": "仓库管理",
@@ -1597,7 +1597,7 @@
   "management": {
     "CommunityUsers": "社区用户",
     "PlatformUsers": "平台用户",
-    "productUsers": "产品用户",
+    "productUsers": "产业用户",
     "plzEnterUserName": "请输入用户名搜索",
     "giteeUniqueIdentifier": "码云唯一标识",
     "plzEnterGiteeUniqueIdentifier": "请输入码云唯一标识",

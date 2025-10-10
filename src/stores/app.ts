@@ -12,7 +12,7 @@ import { ElMessageBox } from 'element-plus';
 import router from '@/router/index';
 
 
-const defaultTag = { name: 'versionCheck', label: '版本级检查', fullPath: '/apps/versionCheck' };
+const defaultTag = { name: 'versionCheck', label: '版本级检查(待迁移)', fullPath: '/apps/versionCheck' };
 
 export const useAppStore = defineStore('app', () => {
     const user = ref({});
@@ -32,6 +32,7 @@ export const useAppStore = defineStore('app', () => {
     const showBroadcast = ref(
       sessionStorage.getItem('showBroadcast') || 'true'
     );
+    const preRoute = ref({})
 
     async function initTagList() {
         const res = await getUserMenuTags()
@@ -77,7 +78,7 @@ export const useAppStore = defineStore('app', () => {
     function setAddProjectStatus(val: boolean) {
         addProjectStatus.value = val;
     }
-    const updateProjectStatus = ref(false); 
+    const updateProjectStatus = ref(false);
 
     function setUpdateProjectStatus(val: boolean) {
         updateProjectStatus.value = val;
@@ -204,7 +205,7 @@ export const useAppStore = defineStore('app', () => {
           }
         )
     }
-    
+
     const showCookiePolicyDrawer = ref(false);
 
     function setShowCookiePolicy(val: boolean) {
@@ -257,11 +258,23 @@ export const useAppStore = defineStore('app', () => {
         showBroadcast.value = val;
     }
 
+    function setPreRoute(val: any) {
+        preRoute.value = val
+    }
+
+    const scaNoticeData = ref({applyNum: 0, reviewNum: 0});
+
+    function setScaNoticeData(val: any) {
+        scaNoticeData.value = val;
+    }
+
     watch(() => projectInfo, info => {
         if (info.value.projectName) initAppToken();
     }, { deep: true });
 
     return {
+        scaNoticeData,
+        setScaNoticeData,
         openLibingCsrfToken,
         setOpenLibingCsrfToken,
         user,
@@ -281,6 +294,7 @@ export const useAppStore = defineStore('app', () => {
         repoCount,
         branchCount,
         showBroadcast,
+        preRoute,
         setPermissionCount,
         setRepoCount,
         setBranchCount,
@@ -301,5 +315,6 @@ export const useAppStore = defineStore('app', () => {
         checkGitcodeLogin,
         setShowBroadcast,
         checkUniportal,
+        setPreRoute,
     };
 });

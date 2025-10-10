@@ -60,12 +60,12 @@
         <el-table-column prop="operated" label="操作" width="100">
           <template #default="{ row }">
             <el-tooltip content="编辑">
-              <el-button @click="handleEdit(row)" type="text" class="buttonIcon">
+              <el-button @click="handleEdit(row)" text class="buttonIcon">
                 <i class="iconfont icon-bianji1-copy"></i>
               </el-button>
             </el-tooltip>
             <el-tooltip content="删除">
-              <el-button @click="handleDelete(row)" type="text" class="buttonIcon">
+              <el-button @click="handleDelete(row)" text class="buttonIcon">
                 <i class="iconfont icon-shanchu"></i>
               </el-button>
             </el-tooltip>

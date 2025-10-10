@@ -4,6 +4,8 @@ import en from '@/majun/src/i18n/en_US.json';
 import zh from '@/majun/src/i18n/zh_CN.json';
 import cve_en from './i18n/en/cve.js';
 import cve_zh from './i18n/zh/cve.js';
+import platform_en from './i18n/en/platform.js';
+import platform_zh from './i18n/zh/platform.js';
 
 // 定义翻译内容
 const messages = {
@@ -11,13 +13,15 @@ const messages = {
         greeting: 'Hello!',
         farewell: 'Goodbye!',
         ...en,
-        ...cve_en
+        ...cve_en,
+        ...platform_en
     },
     zh: {
         greeting: '你好!',
         farewell: '再见!',
         ...zh,
-        ...cve_zh
+        ...cve_zh,
+        ...platform_zh
     }
 };
 
@@ -25,6 +29,7 @@ const messages = {
 const i18n = createI18n({
     locale: 'zh', // 设置默认语言
     messages, // 设置语言内容
+    legacy: false
 });
 
 export default i18n;

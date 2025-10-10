@@ -269,144 +269,191 @@
           v-model="showDialog"
           destroy-on-close
           :before-close="resetFormData"
+          width="50%"
         >
-          <el-form :model="formData" ref="formRef" label-width="200px" :rules="rules">
-            <el-form-item label="仓库名称" prop="repoName">
-              <el-input
-                v-if="!isUBMC || operateType == 'edit'"
-                :disabled="operateType == 'edit'"
-                v-model="formData.repoName"
-              />
-              <el-autocomplete
-                v-else
-                v-model="formData.repoName"
-                clearable
-                placeholder="请选择"
-                :fetch-suggestions="goSearch"
+          <el-form :model="formData" ref="formRef" label-width="auto"
+                   :rules="rules" class="repo-dialog" label-position="left">
+            <div class="repo-dialog-left">
+              <el-form-item label="仓库名称" prop="repoName">
+                <el-input
+                    v-if="!isUBMC || operateType == 'edit'"
+                    :disabled="operateType == 'edit'"
+                    v-model="formData.repoName"
+                />
+                <el-autocomplete
+                    v-else
+                    v-model="formData.repoName"
+                    clearable
+                    placeholder="请选择"
+                    :fetch-suggestions="goSearch"
+                >
+                </el-autocomplete>
+              </el-form-item>
+              <el-form-item v-if="operateType !== 'create'" label="仓库链接" prop="repoUrl">
+                <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl"/>
+              </el-form-item>
+              <el-form-item v-if="operateType !== 'create'" label="仓库责任人" prop="repoOwner">
+                <el-input v-model="formData.repoOwner"/>
+              </el-form-item>
+              <el-form-item label="代码托管平台" prop="platform">
+                <el-select
+                    v-model="formData.platform"
+                    :disabled="operateType === 'edit'"
+                    @change="changePlatform"
+                >
+                  <el-option label="gitcode" value="gitcode"></el-option>
+                  <el-option label="gitee" value="gitee"></el-option>
+                </el-select>
+              </el-form-item>
+              <el-form-item v-if="operateType === 'create'" label="审核人" prop="reviewerId">
+                <el-select v-model="formData.reviewerId">
+                  <el-option
+                      v-for="item in reviewerList"
+                      :key="item.userId"
+                      :label="item.accountName || item.userName"
+                      :value="item.userId"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="接管PR管理" prop="assumePr">
+                <el-radio-group v-model="formData.assumePr">
+                  <el-radio value="1">是</el-radio>
+                  <el-radio value="0">否</el-radio>
+                </el-radio-group>
+                <el-tooltip
+                    popper-class="webhook-tooltip"
+                    effect="light"
+                    trigger="hover"
+                    placement="right"
+                >
+                  <template #content>
+                    选择接管PR管理需将AtlasAccount(gitee)/openLiBingCI(gitcode)账号添加为代码仓管理员，<br/>系统将自动配置相关webhook
+                  </template>
+                  <el-icon class="ml-20">
+                    <question-filled/>
+                  </el-icon>
+                </el-tooltip>
+              </el-form-item>
+              <el-form-item
+                  v-if="formData.assumePr === '1'"
+                  label="禁止合并自己的PR"
+                  prop="disallowSelfMerge"
               >
-              </el-autocomplete>
-            </el-form-item>
-            <el-form-item v-if="operateType !== 'create'" label="仓库链接" prop="repoUrl">
-              <el-input :disabled="operateType == 'edit'" v-model="formData.repoUrl" />
-            </el-form-item>
-            <el-form-item v-if="operateType !== 'create'" label="仓库责任人" prop="repoOwner">
-              <el-input v-model="formData.repoOwner" />
-            </el-form-item>
-            <el-form-item label="代码托管平台" prop="platform">
-              <el-select
-                v-model="formData.platform"
-                :disabled="operateType === 'edit'"
-                @change="changePlatform"
+                <el-radio-group v-model="formData.disallowSelfMerge">
+                  <el-radio :value="1">是</el-radio>
+                  <el-radio :value="0">否</el-radio>
+                </el-radio-group>
+              </el-form-item>
+              <el-form-item
+                  v-if="formData.assumePr === '1' && formData.platform === 'gitcode'"
+                  label="评审问题全部解决才能合并"
+                  prop="disallowUnresolvedDiscussionsMerge"
               >
-                <el-option label="gitcode" value="gitcode"></el-option>
-                <el-option label="gitee" value="gitee"></el-option>
-              </el-select>
-            </el-form-item>
-            <el-form-item v-if="operateType === 'create'" label="审核人" prop="reviewerId">
-              <el-select v-model="formData.reviewerId">
-                <el-option
-                  v-for="item in reviewerList"
-                  :key="item.userId"
-                  :label="item.accountName || item.userName"
-                  :value="item.userId"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-            <el-form-item label="接管PR管理" prop="assumePr">
-              <el-radio-group v-model="formData.assumePr">
-                <el-radio value="1">是</el-radio>
-                <el-radio value="0">否</el-radio>
-              </el-radio-group>
-              <el-tooltip
-                popper-class="webhook-tooltip"
-                effect="light"
-                trigger="hover"
-                placement="right"
-              >
-                <template #content>
-                  选择接管PR管理需将AtlasAccount(gitee)/openLiBingCI(gitcode)账号添加为代码仓管理员，<br />系统将自动配置相关webhook
-                </template>
-                <el-icon class="ml-20"><question-filled /></el-icon>
-              </el-tooltip>
-            </el-form-item>
-            <el-form-item
-              v-if="formData.assumePr === '1'"
-              label="禁止合并自己的PR"
-              prop="disallowSelfMerge"
-            >
-              <el-radio-group v-model="formData.disallowSelfMerge">
-                <el-radio :value="1">是</el-radio>
-                <el-radio :value="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item
-              v-if="formData.assumePr === '1' && formData.platform === 'gitcode'"
-              label="评审问题全部解决才能合并"
-              prop="disallowUnresolvedDiscussionsMerge"
-            >
-              <el-radio-group v-model="formData.disallowUnresolvedDiscussionsMerge">
-                <el-radio :value="1">是</el-radio>
-                <el-radio :value="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item label="自动触发门禁流水线" prop="autoTrigger">
-              <el-radio-group v-model="formData.autoTrigger">
-                <el-radio value="1">是</el-radio>
-                <el-radio value="0">否</el-radio>
-              </el-radio-group>
-              <el-tooltip
-                popper-class="webhook-tooltip"
-                effect="light"
-                trigger="hover"
-                placement="right"
-              >
-                <template #content> 提交PR和更新代码时自动触发蓝区门禁流水线 </template>
-                <el-icon class="ml-20"><question-filled /></el-icon>
-              </el-tooltip>
-            </el-form-item>
-            <el-form-item label="是否同步仓库成员" prop="syncRepoUser">
-              <el-radio-group v-model="formData.syncRepoUser">
-                <el-radio value="1">是</el-radio>
-                <el-radio value="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item label="用途" prop="purpose">
-              <el-select v-model="formData.purpose">
-                <el-option
-                  v-for="item in purposeList"
-                  :key="item"
-                  :label="item"
-                  :value="item"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-            <el-form-item label="可见性" prop="visibility">
-              <el-select v-model="formData.visibility">
-                <el-option label="私有" value="private"></el-option>
-                <el-option label="内部开源" value="internal_source"></el-option>
-                <el-option label="外部开源" value="public"></el-option>
-              </el-select>
-            </el-form-item>
-            <el-form-item label="语言" prop="repoLanguage">
-              <el-select multiple v-model="formData.repoLanguage">
-                <el-option
-                  v-for="item in languageList"
-                  :key="item"
-                  :labal="item"
-                  :value="item"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-            <div class="form-btns">
-              <el-button
-                v-uem-record="{ operationModule: '编辑代码仓' }"
-                type="primary"
-                @click="submit"
-                >确定</el-button
-              >
-              <el-button @click="cancle">取消</el-button>
+                <el-radio-group v-model="formData.disallowUnresolvedDiscussionsMerge">
+                  <el-radio :value="1">是</el-radio>
+                  <el-radio :value="0">否</el-radio>
+                </el-radio-group>
+              </el-form-item>
+              <el-form-item label="自动触发门禁流水线" prop="autoTrigger">
+                <el-radio-group v-model="formData.autoTrigger">
+                  <el-radio value="1">是</el-radio>
+                  <el-radio value="0">否</el-radio>
+                </el-radio-group>
+                <el-tooltip
+                    popper-class="webhook-tooltip"
+                    effect="light"
+                    trigger="hover"
+                    placement="right"
+                >
+                  <template #content> 提交PR和更新代码时自动触发蓝区门禁流水线</template>
+                  <el-icon class="ml-20">
+                    <question-filled/>
+                  </el-icon>
+                </el-tooltip>
+              </el-form-item>
+              <el-form-item label="是否同步仓库成员" prop="syncRepoUser">
+                <el-radio-group v-model="formData.syncRepoUser">
+                  <el-radio value="1">是</el-radio>
+                  <el-radio value="0">否</el-radio>
+                </el-radio-group>
+              </el-form-item>
+              <el-form-item label="用途" prop="purpose">
+                <el-select v-model="formData.purpose">
+                  <el-option
+                      v-for="item in purposeList"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="可见性" prop="visibility">
+                <el-select v-model="formData.visibility">
+                  <el-option label="私有" value="private"></el-option>
+                  <el-option label="内部开源" value="internal_source"></el-option>
+                  <el-option label="外部开源" value="public"></el-option>
+                </el-select>
+              </el-form-item>
+            </div>
+            <div class="repo-dialog-right">
+              <el-form-item label="语言" prop="repoLanguage">
+                <el-select multiple v-model="formData.repoLanguage"
+                           @visible-change="changeLanguage" @remove-tag="changeLanguage(false)">
+                  <el-option
+                      v-for="item in languageList"
+                      :key="item"
+                      :labal="item"
+                      :value="item"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+              <div>
+                <div>
+                  <span>仓库规则集配置</span>
+                  <span v-if="operateTypeRow.codecheckParentTaskId" class="dis-rule">
+                    当前仓库codeCheck存在使用中的规则集，请前往<a @click="goInspection">检测中心</a>进行规则集变更
+                  </span>
+                </div>
+                <el-table class="repo-ruleset" max-height="350px" border :data="operateTypeRow.languageTableData">
+                  <el-table-column label="语言" prop="language"/>
+                  <el-table-column label="codeCheck规则集">
+                    <template #default="{ row }">
+                      <el-select v-model="row.selectedCodeCheckRulesetId" clearable
+                                 :disabled="operateTypeRow.codecheckParentTaskId"
+                                 @change="(val) => selectRule(row, val, 'codeCheck')"
+                                 @clear="(val) => selectRule(row, val, 'anti')">
+                        <el-option
+                            v-for="item in row.codeCheckRulesetList"
+                            :key="item.templateId"
+                            :label="item.templateName"
+                            :value="item.templateId"
+                        ></el-option>
+                      </el-select>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="防投毒规则集">
+                    <template #default="{ row }">
+                      <el-select v-model="row.selectedAntiRulesetId" clearable
+                                 @change="(val) => selectRule(row, val, 'anti')"
+                                 @clear="(val) => selectRule(row, val, 'anti')">
+                        <el-option
+                            v-for="item in row.antiRulesetList"
+                            :key="item.id"
+                            :label="item.templateName"
+                            :value="item.id"
+                        ></el-option>
+                      </el-select>
+                    </template>
+                  </el-table-column>
+                </el-table>
+
+              </div>
             </div>
           </el-form>
+          <div class="footer-btns form-btns" >
+            <el-button v-uem-record="{ operationModule: '编辑代码仓' }" type="primary" @click="submit">确定</el-button>
+            <el-button @click="cancle">取消</el-button>
+          </div>
         </el-dialog>
         <el-dialog
           title="代码仓删除"
@@ -480,41 +527,45 @@
         </el-icon>
         <span @click="branchBack" style="cursor: pointer"> 返回 </span>
       </div>
-      <branches @freshData="getRepos" :repo="branchData"></branches>
+      <branches @freshData="getRepos" :repo="branchData" @toUpdate="toUpdate"></branches>
     </div>
     <repoUserManage v-else :currentRepo="currentRepo" @returnRepo="returnRepo"></repoUserManage>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Back, Delete, Edit, Plus, QuestionFilled, Share, Document } from '@element-plus/icons-vue';
-import { reactive, ref, watch, onDeactivated, onActivated } from 'vue';
+import {Back, Delete, Edit, Plus, QuestionFilled, Share} from '@element-plus/icons-vue';
+import {reactive, ref, watch, getCurrentInstance} from 'vue';
 import branches from './branches.vue';
-import { useAppStore } from '@/stores/app';
+import {useAppStore} from '@/stores/app';
 import repoUserManage from './repoUserManage';
 import Empty from '@/components/Empty.vue';
 import {
   addRepo,
+  createNewRepoAxios,
+  deletePlatformRepoAxios,
   deleteProjectRepo,
   getCheckOpenUBMC,
   getOpenUBMCResources,
-  queryRepo,
-  updateRepo,
-  getRepoLanguageAxios,
+  getProjectAntiRuleset,
+  getProjectCodeCheckRuleset,
+  getRepoLanguageAxios, getRepoRulesetAxios,
   getRepoSelectApi,
-  setRepoWebhook,
+  queryRepo,
   queryRepoReviewerAxios,
-  deletePlatformRepoAxios,
-  createNewRepoAxios,
+  setRepoWebhook,
+  updateRepo,
 } from '@/api/api';
-import { ElMessage, ElMessageBox, type FormRules } from 'element-plus';
-import { useRouter } from 'vue-router';
-import { isExternalLink, safeOpen, validateSafeUrl } from '@/utils/until';
+import {ElMessage} from 'element-plus';
+import {useRouter} from 'vue-router';
+import {isExternalLink, safeOpen, validateSafeUrl} from '@/utils/until';
 import useRouterActive from '@/hooks/routerActive.js';
 import roleMappingDialog from './roleMappingDialog.vue';
+import {formatLanguage} from "@/majun/src/utils/common";
 
 const useApp = useAppStore();
 const active = useRouterActive();
+const { appContext } = getCurrentInstance()
 
 const purposeList = [
   '工程&配置文件',
@@ -565,6 +616,7 @@ watch(
     if (project.value.projectId) {
       topFormData.value.repoId = '';
       getRepos();
+      getRuleSetList()
       showEmpty.value = false;
     } else {
       showEmpty.value = true;
@@ -599,6 +651,11 @@ const rules = reactive({
   visibility: [{ required: true, message: '可见性不可为空', trigger: 'change' }],
   repoLanguage: [{ required: true, message: '语言不可为空', trigger: 'change' }],
 });
+
+function toUpdate(repo) {
+  branchBack()
+  openDialog('edit', repo)
+}
 
 function branchBack() {
   showUserManage.value = false;
@@ -710,7 +767,11 @@ const openDialog = (type: string, row: any) => {
       disallowSelfMerge: 1,
       disallowUnresolvedDiscussionsMerge: 0,
       autoTrigger: '0',
+      languageTableData: []
     });
+  }
+  if (type == 'edit') {
+    getRepoRuleset(row)
   }
   showDialog.value = true;
 };
@@ -725,12 +786,19 @@ const submit = () => {
   if (!formRef.value) {
     return;
   }
+
+  const checkRepoRule = checkRepoRuleset()
   formRef.value.validate((valid: boolean) => {
     if (valid) {
+      if (!checkRepoRule) {
+        return
+      }
+      const repoLanguageRuleset = getRepoRulesetSub()
       if (operateType.value == 'edit') {
         updateRepo({
           data: {
             ...formData,
+            ...repoLanguageRuleset,
             repoLanguage: formData.repoLanguage?.join(','),
             projectId: project.value?.projectId,
           },
@@ -742,6 +810,7 @@ const submit = () => {
         addRepo({
           data: {
             ...formData,
+            ...repoLanguageRuleset,
             repoLanguage: formData.repoLanguage?.join(','),
             projectId: project.value?.projectId,
           },
@@ -950,6 +1019,145 @@ const showRoleMappingDialog = ref(false);
 const openRoleMappingDialog = () => {
   showRoleMappingDialog.value = true;
 };
+
+const codeCheckRulesetList = ref([])
+const antiRulesetList = ref([])
+
+async function getRuleSetList() {
+  if (!appContext.config.globalProperties.canHandle('repo_manage:update')
+      && !appContext.config.globalProperties.canHandle('repo_manage:add')) {
+    return
+  }
+  const param = {
+    projectId: useApp.projectInfo.projectId
+  }
+  const res = await Promise.all([getProjectCodeCheckRuleset({params: {...param}}), getProjectAntiRuleset({params: {...param}})])
+  codeCheckRulesetList.value = res[0]?.data || []
+  antiRulesetList.value = res[1]?.data || []
+}
+
+function changeLanguage(val) {
+  if (operateTypeRow.value.codecheckParentTaskId) {
+    return
+  }
+  if (!val) {
+    initLanguageTableData(operateTypeRow.value)
+  }
+}
+
+function getRepoRuleset(repo) {
+  repo.languageTableData = []
+  getRepoRulesetAxios({
+    params: {
+      repoId: repo.repoId
+    }
+  }).then(res => {
+    if (res.code === 200) {
+      res?.data?.codecheck?.forEach(item => {
+        repo.languageTableData.push({
+          language: formatLanguage(item.language),
+          selectedCodeCheckRulesetId: item.ruleSetId,
+          selectedCodeCheckRulesetName: item.templateName,
+          codeCheckRulesetList: [],
+          selectedAntiRulesetId: '',
+          selectedAntiRulesetName: '',
+          antiRulesetList: [],
+        })
+      })
+      res?.data?.anti?.forEach(item => {
+        const antiRuleset = repo.languageTableData.find(rule => formatLanguage(rule.language) === formatLanguage(item.language))
+        if (antiRuleset) {
+          antiRuleset.selectedAntiRulesetId = item.ruleSetId
+          antiRuleset.selectedAntiRulesetName = item.templateName
+        } else {
+          repo.languageTableData.push({
+            language: formatLanguage(item.language),
+            selectedCodeCheckRulesetId: '',
+            selectedCodeCheckRulesetName: '',
+            codeCheckRulesetList: [],
+            selectedAntiRulesetId: item.ruleSetId,
+            selectedAntiRulesetName: item.templateName,
+            antiRulesetList: [],
+          })
+        }
+      })
+      initLanguageTableData(repo)
+    } else {
+      repo.languageTableData = []
+    }
+  }).catch(() => {
+    repo.languageTableData = []
+  })
+}
+
+function initLanguageTableData(repo) {
+  const tableData = formData.repoLanguage.map(language => {
+    const row = repo.languageTableData?.find(tableRow => formatLanguage(tableRow.language) === formatLanguage(language)) || {
+      language: formatLanguage(language),
+      selectedCodeCheckRulesetId: '',
+      selectedCodeCheckRulesetName: '',
+      codeCheckRulesetList: [],
+      selectedAntiRulesetId: '',
+      selectedAntiRulesetName: '',
+      antiRulesetList: [],
+    }
+    const codeCheckRuleList = codeCheckRulesetList.value.filter(rule => formatLanguage(rule.language) === formatLanguage(language)) || []
+    const poisonRuleList = antiRulesetList.value.filter(rule => formatLanguage(rule.language) === formatLanguage(language)) || []
+    row.codeCheckRulesetList = codeCheckRuleList
+    row.antiRulesetList = poisonRuleList
+    return row
+  }) || []
+
+  repo.languageTableData = tableData
+}
+
+function selectRule(row, val, type) {
+  if (type === 'codeCheck') {
+    row.selectedCodeCheckRulesetName = row.codeCheckRulesetList.find(rule => rule.templateId === val)?.templateName || ''
+  } else {
+    row.selectedAntiRulesetName = row.antiRulesetList.find(rule => rule.id === val)?.templateName || ''
+  }
+}
+
+function checkRepoRuleset() {
+  const allCodeCheckSelect = operateTypeRow.value.languageTableData.every(row => row.selectedCodeCheckRulesetId) ||
+      operateTypeRow.value.languageTableData.every(row => !row.selectedCodeCheckRulesetId)
+  const allAntiSelect = operateTypeRow.value.languageTableData.every(row => row.selectedAntiRulesetId) ||
+      operateTypeRow.value.languageTableData.every(row => !row.selectedAntiRulesetId)
+  if (!allCodeCheckSelect || !allAntiSelect) {
+    ElMessage.warning('仓库语言规则集配置错误，codeCheck或防投毒规则集需全部配置')
+  }
+  return allCodeCheckSelect && allAntiSelect
+}
+
+function getRepoRulesetSub() {
+  const codecheckRuleSet = []
+  const antiRuleSet = []
+  operateTypeRow.value.languageTableData?.forEach(row => {
+    if (row.selectedCodeCheckRulesetId) {
+      codecheckRuleSet.push({
+        language: row.language,
+        ruleSetId: row.selectedCodeCheckRulesetId
+      })
+    }
+    if (row.selectedAntiRulesetId) {
+      antiRuleSet.push({
+        language: row.language,
+        ruleSetId: row.selectedAntiRulesetId
+      })
+    }
+  })
+  return { codecheckRuleSet, antiRuleSet }
+}
+
+function goInspection() {
+  router.push({
+    name: 'inspection',
+    query: {
+      repo: operateTypeRow.value.repoId
+    }
+  })
+}
 </script>
 
 <style lang="less" scoped>
@@ -960,6 +1168,17 @@ const openRoleMappingDialog = () => {
 }
 .mr-10 {
   margin-right: 10px;
+}
+.dis-rule {
+  margin-left: 10px;
+  color: #f56c6c;
+  a  {
+    color: #5e7ce0;
+    &:hover {
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  }
 }
 .back-icon {
   margin: 0 0 20px 0;
@@ -993,6 +1212,7 @@ const openRoleMappingDialog = () => {
   display: flex;
   justify-content: center;
   align-items: center;
+  margin-top: 20px;
 }
 
 .delete-repo-btn {
@@ -1004,5 +1224,22 @@ const openRoleMappingDialog = () => {
 .reviewer-tip {
   margin-left: 10px;
   color: #999;
+}
+.repo-dialog {
+  display: flex;
+  flex-direction: row;
+  .repo-dialog-left {
+    width: 50%;
+    margin-bottom: 16px;
+    border-right: 3px dashed #cfd5e3;
+    padding-right: 20px;
+  }
+  .repo-dialog-right {
+    width: 50%;
+    padding-left: 20px;
+    .repo-ruleset {
+      margin-top: 10px;
+    }
+  }
 }
 </style>

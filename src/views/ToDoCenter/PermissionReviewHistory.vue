@@ -107,12 +107,7 @@ const reviewTableData = ref([]);
 const tableLoading = ref(false);
 const reviewTableColumn = ref([
   {
-    label: '产线',
-    prop: 'productlineName',
-    width: '50px',
-  },
-  {
-    label: '产品',
+    label: '产业',
     prop: 'productName',
     width: '50px',
   },

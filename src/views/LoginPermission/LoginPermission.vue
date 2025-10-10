@@ -25,8 +25,8 @@ function go(name) {
                         <img src="@/assets/img/permission/icon_permission.png" />
                         <div class="b">开发</div>
                         <div class="m">
-                            <span @click="go('versionCheck')">版本级检查</span><br/>
-                            <span @click="go('entryCheck')">门禁检查</span><br/>
+                            <span @click="go('versionCheck')">版本级检查(待迁移)</span><br/>
+                            <span @click="go('entryCheck')">门禁检查(待迁移)</span><br/>
                             <span @click="go('rule')">规则集</span><br/>
                             <span @click="go('inspection')">检测中心</span><br/>
                             <span @click="go('repos')">代码仓管理</span><br/>

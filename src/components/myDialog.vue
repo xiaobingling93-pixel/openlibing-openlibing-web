@@ -11,12 +11,12 @@
       <slot></slot>
     </div>
     <template #footer v-if="showCancel || showConfirm">
-      <span>
-        <el-button type="primary" @click="submitForm" v-if="showConfirm" size="small">{{
+      <div style="text-align: center">
+        <el-button type="primary" @click="submitForm" v-if="showConfirm">{{
           confirmText
         }}</el-button>
-        <el-button @click="handleCancel" v-if="showCancel" size="small">{{ cancelText }}</el-button>
-      </span>
+        <el-button @click="handleCancel" v-if="showCancel">{{ cancelText }}</el-button>
+      </div>
     </template>
   </el-dialog>
 </template>
@@ -96,7 +96,7 @@ export default {
   max-width: calc(100% - 30px);
   border-radius: 15px;
   .el-dialog__header {
-    padding: 20px;
+    padding: 10px 20px 20px 20px;
     border-bottom: 1px solid #dededf;
     .el-dialog__title {
       font-size: 16px;

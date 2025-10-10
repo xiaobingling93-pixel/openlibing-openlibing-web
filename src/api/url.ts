@@ -41,10 +41,10 @@ export const OPERATION_MODULE = FRAME_WORK + '/logging/get/log/operationModule/{
 export const GET_ALL_LOGGING = FRAME_WORK + '/logging/find/all/logging/{logType}';
 export const SEARCH_PROJECT = FRAME_WORK + '/select/get-project-by-name';
 export const SEARCH_PROJECT_BY_NAME = FRAME_WORK + '/select/only-one/get-project-by-name';
+export const SEARCH_PROJECT_BY_ID = FRAME_WORK + '/project/get-project-by-id';
 export const GET_USER_INFOR = FRAME_WORK + '/user/get-user-permission';
 export const GET_USER_ROOT_MENU = FRAME_WORK + '/user/get-user-root-permission'
 export const JUDGE_ACCOUNT_IS_VISITOR = FRAME_WORK + '/user/judge-account-visitor';
-export const GET_PRODUCT_LINE = FRAME_WORK + '/manage/product/query-product-line';
 export const ADD_PRODUCT_LINE = FRAME_WORK + '/manage/product/add-product-line';
 export const INVALID_PRODUCT_LINE = FRAME_WORK + '/manage/product/invalid-product-line';
 export const GET_PRODUCT_LINE_SELECT = FRAME_WORK + '/manage/product/get-product-line-select';
@@ -186,6 +186,46 @@ export const REPO_BRANCH_RETRY_APPLY = FRAME_WORK + '/apply-repoBranch/retry-app
 export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';
 export const GET_FULL_TASK_RESULT_HISTORY = CODE_CHECK + '/FullTask/getFullTaskResultHistory';
+export const CK_SELECT_SUMMARY_PROJECT = `${CODE_CHECK}/ci-portal/select/summary/project/repo`;
+export const CK_INC_TASK_RESULT_SUMMARY = `${CODE_CHECK}/ci-portal/v1/codecheck/inc/v1/task/result/summary`;
+export const CK_INC_TASK_SUM = `${CODE_CHECK}/ci-portal/v1/codecheck/inc/task/sum`;
+export const CK_EXCEL_DOWNLOAD_LOG = `${CODE_CHECK}/ci-portal/excel/v1/download`;
+export const CK_SELF_SHIELD_PROJECTS = `${CODE_CHECK}/ci-portal/shield/getSelfShieldPorjectAndRepoName`;
+export const CK_SELF_SHIELD_DATA = `${CODE_CHECK}/ci-portal/shield/getSelfShieldData`;
+export const CK_EXCEL_PROCESS = (summaryId: string) => `${CODE_CHECK}/ci-portal/excel/v1/summary/${summaryId}/process`;
+export const CK_EXCEL_STATUS = (summaryId: string) => `${CODE_CHECK}/ci-portal/excel/v1/summary/${summaryId}/status`;
+export const CK_EXCEL_DETAIL = (summaryId: string, tableName: string) => `${CODE_CHECK}/ci-portal/excel/v1/summary/${summaryId}/${tableName}/detail`;
+export const CK_SHIELD_COMMITTER = `${CODE_CHECK}/ci-portal/shield/getCommitter`;
+export const CK_SHIELD_COMMITTER_REF = `${CODE_CHECK}/ci-portal/shield/getReferralCommitter`;
+export const CK_SHIELD_SUBMIT = `${CODE_CHECK}/ci-portal/shield/submit`;
+export const CK_SHIELD_REVOKE = `${CODE_CHECK}/ci-portal/shield/revoke`;
+export const CK_SHIELD_REFERRAL = `${CODE_CHECK}/ci-portal/shield/referral`;
+export const CK_SHIELD_AUDIT = `${CODE_CHECK}/ci-portal/shield/audit`;
+export const CK_SHIELD_UPDATE_SOLUTION_TIME = `${CODE_CHECK}/ci-portal/shield/updateSolutionTime`;
+export const CK_SHIELD_AUDIT_REVOKE = `${CODE_CHECK}/ci-portal/shield/auditRevoke`;
+export const CK_SHIELD_APPLY_AUDIT_NUMBER = `${CODE_CHECK}/ci-portal/shield/applyAuditNumber`;
+export const CK_FILE_CONTENTS = `${CODE_CHECK}/ci-portal/v1/codecheck/full/task/file/contents`;
+export const CK_RULE_SUGGESTION = `${CODE_CHECK}/ci-portal/v2/grant/auth/problem/modify/example`;
+export const CK_ISSUES_REPORT = `${CODE_CHECK}/ci-portal/v1/codecheck/full/task/issues/report`;
+export const CK_ISSUES_TREND = `${CODE_CHECK}/ci-portal/v1/codecheck/full/task/issues/trend`;
+export const CK_ISSUES_INC_REPORT = `${CODE_CHECK}/ci-portal/v1/codecheck/event/task/issues/report`;
+export const CK_DETAIL_NUM = `${CODE_CHECK}/ci-portal/v1/codecheck/getDetailNum`;
+export const CK_RESULT_DETAIL = `${CODE_CHECK}/ci-portal/v1/codecheck/inc/task/result/details`;
+export const CK_TASK_BY_ID = `${CODE_CHECK}/ci-portal/v1/event/codecheck/task`;
+export const CK_VER_TASK_RESULT_SUMMARY = `${CODE_CHECK}/ci-portal/v1/codecheck/full/task/result/summary`;
+
+export const AI_CODEFIX = 'https://majun-ai.test.osinfra.cn';
+export const AI_CODEFIX_LIKE = `${AI_CODEFIX}/codefix/like`;
+export const AI_CODEFIX_STREAM = `${AI_CODEFIX}/codefix/stream`;
+
+export const SENS_RULES_TYPE = `${CODE_CHECK}/ci-portal/ci-sensitive/sensitive/query/rules/type`;
+export const SENS_RULES_CONFIG = `${CODE_CHECK}/ci-portal/ci-sensitive/sensitive/query/rules/config`;
+export const SENS_RULES_MOD = (type: string) => `${CODE_CHECK}/ci-portal/ci-sensitive/sensitive/${type}/rule`;
+export const SENS_RULES_MOD_SET = (type: string) => `${CODE_CHECK}/ci-portal/ci-sensitive/sensitive/${type}/rule/set`;
+export const SENS_SETTINGS_BY_ID = `${CODE_CHECK}/ci-portal/ci-sensitive/sensitive/query/settings/ruleSetById`;
+export const SENS_RULES_BY_PROJECT = `${CODE_CHECK}/ci-portal/ci-sensitive/sensitive/query/ruleSetByProjectName`;
+export const SENS_RULES_BY_ID = `${CODE_CHECK}/ci-portal/ci-sensitive/sensitive/query/ruleSetById`;
+export const SENS_QUERY_RULES = `${CODE_CHECK}/ci-portal/ci-sensitive/sensitive/query/rules`;
 
 export const GET_PROJECTID_FOR_USER = CICD + '/cross-region/getProjectId'
 export const PIPELINE_RUN = CICD + `/project/{projectId}/pipeline/run`;
@@ -386,3 +426,6 @@ export const SIG_CHECK_REPO = FRAME_WORK + '/sigInfo/check-repo';
 export const SAVE_SIG_ALL_INFO = FRAME_WORK + '/sigInfo/save-sig';
 export const CHECK_SIG_SHA = FRAME_WORK + '/sigInfo/check-sig-sha';
 export const INITIALIZE_SIG = FRAME_WORK + '/sigInfo/initialize-sig';
+export const GET_PROJECT_CODE_CHECK_RULESET = FRAME_WORK + '/project-config/get-project-codecheck-rule-set';
+export const GET_PROJECT_ANTI_RULESET = FRAME_WORK + '/project-config/get-project-anti-rule-set';
+export const GET_REPO_RULESET = FRAME_WORK + '/project-repo/get-repo-rule-set';
