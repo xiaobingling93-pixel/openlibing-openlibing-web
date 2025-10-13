@@ -1,0 +1,470 @@
+<template>
+  <div class="user-side-container backend-main">
+    <div class="user-side-main">
+      <div class="flex-center back-icon pointer" @click="returnProject">
+        <el-icon v-uem-record="{ operationModule: '返回' }" size="20" style="margin-right: 5px"
+          ><Back /></el-icon
+        >返回
+      </div>
+      <div class="right-table">
+        <div class="header">
+          <div class="flex-center">
+            <el-form class="user-form" inline :model="formInline">
+              <el-form-item label="账号类型" style="width: 500px">
+                <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
+              </el-form-item>
+              <el-form-item label="角色">
+                <el-select
+                  v-model="formInline.userRole"
+                  placeholder="请选择角色"
+                  clearable
+                  style="width: 250px"
+                  @change="searchUser"
+                >
+                  <el-option
+                    v-for="item in roleList"
+                    :key="item.id"
+                    :label="item.roleName"
+                    :value="item.role"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+            </el-form>
+          </div>
+          <div>
+            <el-button
+              v-uem-record="{ operationModule: '刷新' }"
+              type="primary"
+              @click="searchUser()"
+              >刷新</el-button
+            >
+            <el-button
+              v-uem-record="{ operationModule: '同步项目成员' }"
+              v-if="currentProject?.syncProjectUser == '1'"
+              type="primary"
+              @click="syncProjectUser()"
+              >同步项目成员</el-button
+            >
+            <el-button
+              v-if="canHandle('project_user_manage:add')"
+              type="primary"
+              v-uem-record="{ operationModule: '添加项目成员' }"
+              @click="openDialog('add', null)"
+              >添加项目成员</el-button
+            >
+          </div>
+        </div>
+        <div class="cl-table">
+          <el-table :data="usersData" class="list" max-height="calc(100vh - 320px)">
+            <template #empty>
+              <Empty />
+            </template>
+            <el-table-column prop="userName" label="用户名"> </el-table-column>
+            <el-table-column prop="userEmail" label="邮箱"></el-table-column>
+            <el-table-column label="角色" prop="role">
+              <template #default="scope">
+                {{ getDsc(scope.row.role) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="备注" prop="remark">
+              <template #default="{ row }">
+                {{
+                  row?.userEmail
+                    ? '--'
+                    : `${row.accountPlatform}用户名:${row.accountLogin} 昵称:${row.accountName}`
+                }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="createTime" label="创建时间">
+              <template #default="scope">
+                {{
+                  (scope.row.createTime &&
+                    scope.row.createTime.split('.')[0].replace(/[A-Z]/, ' ')) ||
+                  '--'
+                }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="100">
+              <template #default="scope">
+                <div class="center" style="color: #1387ff; cursor: pointer">
+                  <el-button
+                    @click="openDialog('update', scope.row)"
+                    text
+                    size="small"
+                    class="buttonIcon"
+                    v-uem-record="{ operationModule: '编辑' }"
+                    :disabled="
+                      !canHandle('project_user_manage:update') ||
+                      committerList.includes(scope.row.role) ||
+                      judgeSyncFlag(scope.row.syncFlag)
+                    "
+                  >
+                    <i class="iconfont icon-bianji1-copy"></i>
+                  </el-button>
+                  <el-button
+                    size="small"
+                    text
+                    class="buttonIcon"
+                    v-uem-record="{ operationModule: '删除' }"
+                    @click="deleteUser(scope.row)"
+                    :disabled="
+                      !canHandle('project_user_manage:delete') ||
+                      committerList.includes(scope.row.role) ||
+                      judgeSyncFlag(scope.row.syncFlag)
+                    "
+                  >
+                    <i class="iconfont icon-shanchu"></i>
+                  </el-button>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+        <div class="cl-pagenation">
+          <el-pagination
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="pageNum"
+            :page-sizes="[10, 20, 50, 100]"
+            :page-size="pageSize"
+            :total="total"
+            background
+            layout="total ,sizes, prev, pager, next , jumper"
+            class="pagination"
+          >
+          </el-pagination>
+        </div>
+        <div class="majun-dialog">
+          <el-dialog
+            :title="dialogType === 'add' ? '添加项目成员' : '修改用户信息'"
+            v-model="showDialog"
+            v-if="showDialog"
+            width="35%"
+          >
+            <el-form :model="userForm" label-width="100px" :rules="rules" ref="userSideElForm">
+              <el-form-item v-if="dialogType === 'add'" label="账号类型" :required="true">
+                <ContactInformation
+                  :userForm="userForm"
+                  @getFormInfor="
+                    value => {
+                      userForm = value;
+                    }
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="角色" prop="role">
+                <el-select v-model="userForm.role" placeholder="请选择角色">
+                  <el-option
+                    v-for="item in addRoleList"
+                    :key="item.id"
+                    :label="item.roleName"
+                    :value="item.role"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+            </el-form>
+            <div class="dialogBtns">
+              <el-button
+                v-uem-record="{ operationModule: '添加项目成员' }"
+                type="primary"
+                size="small"
+                @click="saveInfo()"
+                >确认</el-button
+              >
+              <el-button size="small" plain @click="closeDialog()">关闭</el-button>
+            </div>
+          </el-dialog>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import {
+  getCommunityUser,
+  addCommunityUser,
+  deleteCommunityUser,
+  updateCommunityUser,
+  getCommunityRoleList,
+  getCommunityRoleListAll,
+  getSpaceSelectApi,
+  syncProjectUserAxios,
+} from '@/api/api';
+import Empty from '@/majun/src/components/Empty.vue';
+import ContactInformation from '@/components/ContactInformation';
+import { Back } from '@element-plus/icons-vue';
+import { useAppStore } from '@/stores/app';
+import { ElMessage, ElMessageBox } from 'element-plus';
+
+const committerList = ['project_cmc', 'committer_project'];
+export default {
+  components: {
+    Empty,
+    Back,
+    ContactInformation,
+  },
+  props: {
+    currentProject: {
+      type: Object,
+    },
+  },
+  computed: {
+    addRoleList() {
+      return this.roleList.filter(item => !committerList.includes(item.role));
+    },
+  },
+  data() {
+    return {
+      committerList,
+      pageNum: 1,
+      pageSize: 10,
+      total: 0,
+      showDialog: false,
+      roleList: [],
+      checkType: 'project',
+      userForm: {
+        userEmail: '',
+        role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
+      },
+      formInline: {
+        userEmail: '',
+        userRole: '',
+        accountPlatform: 'email',
+        accountLogin: '',
+      },
+      usersData: [],
+      dialogType: '',
+      rules: {
+        userEmail: [{ required: true, message: '请输入', trigger: 'blur' }],
+        accountLogin: [{ required: true, message: '请输入', trigger: 'blur' }],
+        role: [{ required: true, message: '请选择', trigger: 'change' }],
+      },
+      appStore: useAppStore(),
+    };
+  },
+  methods: {
+    getDsc(name) {
+      let tempRoleList = this.roleList || [];
+      let data = tempRoleList.find(item => item.role === name);
+      return data ? data.roleName : name;
+    },
+    async getRoleList() {
+      const { code, data } = await getCommunityRoleListAll();
+      if (code == 200) {
+        this.roleList = data;
+      }
+    },
+    async openDialog(type, row) {
+      this.dialogType = type;
+      this.userForm = row
+        ? { ...row }
+        : {
+            userEmail: '',
+            role: '',
+            accountPlatform: 'email',
+            accountLogin: '',
+          };
+      this.showDialog = true;
+    },
+    deleteUser(row) {
+      this.$alert('确定删除此条数据', '提示', {
+        confirmButtonText: '确定',
+        callback: action => {
+          action === 'confirm' &&
+            deleteCommunityUser({
+              params: {
+                id: row.id,
+              },
+            }).then(res => {
+              if (res.code === 200) {
+                this.searchUser();
+                this.$message({
+                  type: 'success',
+                  message: '删除成功',
+                });
+              }
+            });
+        },
+      });
+    },
+    getFormInline(value) {
+      this.formInline = value;
+      this.searchUser();
+    },
+    searchUser() {
+      this.total = 0;
+      this.usersData = [];
+      this.pageNum = 1;
+      this.getCommunityUserList();
+    },
+    saveInfo() {
+      this.$refs.userSideElForm.validate(async valid => {
+        if (valid) {
+          let res = {};
+          let msg = '';
+          const { role, userEmail, id, accountLogin, accountPlatform } = this.userForm;
+          if (this.dialogType === 'add') {
+            msg = '添加成功';
+            res = await addCommunityUser({
+              data: {
+                userRole: role,
+                userEmail,
+                projectId: this.currentProject.projectId,
+                accountLogin,
+                accountPlatform,
+              },
+            });
+          } else {
+            msg = '修改成功';
+            res = await updateCommunityUser({
+              params: {
+                id,
+                userRole: role,
+              },
+            });
+          }
+          const { code } = res;
+          if (code === 200) {
+            this.searchUser();
+            this.showDialog = false;
+            this.$message.success(msg);
+          }
+        }
+      });
+    },
+    closeDialog() {
+      this.showDialog = false;
+    },
+    handleSizeChange(val) {
+      this.pageSize = val;
+      this.searchUser();
+    },
+    handleCurrentChange(val) {
+      this.pageNum = val;
+      this.getCommunityUserList();
+    },
+    async getCommunityUserList() {
+      const { userRole, userEmail, accountPlatform, accountLogin } = this.formInline;
+      const { code, data } = await getCommunityUser({
+        data: {
+          pageSize: this.pageSize,
+          pageNum: this.pageNum,
+          userEmail,
+          userRole,
+          projectId: this.currentProject.projectId,
+          accountPlatform,
+          accountLogin,
+        },
+      });
+      if (code === 200) {
+        this.total = data.total || 0;
+        this.usersData = data.data || [];
+      }
+    },
+    returnProject() {
+      this.$emit('returnProject');
+    },
+    async syncProjectUser() {
+      try {
+        const { code, data } = await syncProjectUserAxios({
+          params: {
+            projectId: this.currentProject.projectId,
+          },
+        });
+        if (code === 200) {
+          ElMessage({
+            message: '正在同步成员, 请稍后刷新查看',
+            type: 'success',
+          });
+        } else {
+          ElMessage({
+            message: '同步失败',
+            type: 'error',
+          });
+        }
+      } catch (e) {
+        ElMessage({
+          message: '同步失败',
+          type: 'error',
+        });
+      } finally {
+        this.searchUser();
+      }
+    },
+    judgeSyncFlag(value) {
+      // 额外处理 "0" 这种特殊情况
+      if (value === '0') return false;
+      return !!value;
+    },
+  },
+  mounted() {
+    this.getRoleList();
+    this.searchUser();
+  },
+  watch: {
+    'appStore.projectInfo': {
+      handler(newValue) {
+        this.returnProject();
+      },
+      deep: true,
+    },
+  },
+};
+</script>
+
+<style lang="less" scoped>
+@import '../../assets/css/backend.less';
+
+.user-side-container {
+  height: 100%;
+  background-color: #e2e5f1;
+  padding: 20px;
+
+  .user-side-main {
+    height: 100%;
+    background-color: #ffffff;
+    border-radius: 4px;
+    padding: 20px 0;
+
+    .back-icon {
+      margin: 0 0 20px 15px;
+      font-size: 18px;
+      font-weight: 700;
+      width: 70px;
+    }
+  }
+
+  .right-table {
+    width: 100%;
+  }
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 0 20px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  height: 35px;
+  margin-top: 35px;
+  background: #fff;
+}
+</style>

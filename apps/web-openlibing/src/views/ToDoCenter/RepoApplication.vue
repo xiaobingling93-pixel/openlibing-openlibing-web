@@ -1,0 +1,238 @@
+<template>
+  <div>
+    <div class="form-header">
+      <el-form :inline="true" :model="formInline">
+        <el-form-item label="仓库">
+          <el-input
+            v-model="formInline.repoName"
+            style="width: 200px"
+            clearable
+            placeholder="请输入仓库名称"
+            @change="handleSearch"
+          />
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select
+            style="width: 180px"
+            v-model="formInline.reviewResult"
+            placeholder="请选择仓库状态"
+            clearable
+            @change="handleSearch"
+          >
+            <el-option
+              v-for="(item, key, index) in reviewResultMap"
+              :key="index"
+              :label="item.label"
+              :value="key"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+    </div>
+    <el-table
+      ref="applyTableRef"
+      :data="applyTableData"
+      stripe
+      style="width: 100%"
+      :header-cell-style="{
+        background: '#eff3f8',
+        height: '48px',
+      }"
+      :row-style="{
+        height: '48px',
+        borderColor: '#DFE1E6',
+      }"
+      max-height="calc(100vh - 500px)"
+      show-overflow-tooltip
+      v-loading="tableLoading"
+    >
+      <template #empty>
+        <Empty />
+      </template>
+
+      <el-table-column
+        v-for="columnItem in applyTableColumn"
+        :column-key="columnItem.prop"
+        :label="columnItem.label"
+        :prop="columnItem.prop"
+        :min-width="columnItem.width"
+      >
+        <template #default="{ row }">
+          <div v-if="columnItem.prop === 'reviewResult'">
+            <el-tag
+              :style="{ width: '60px' }"
+              :type="reviewResultMap[row.reviewResult]?.type"
+              effect="light"
+            >
+              {{ reviewResultMap[row.reviewResult]?.label }}
+            </el-tag>
+          </div>
+          <div v-else-if="columnItem.prop === 'applyType'">
+            <div>{{ typeMap[row.applyType] }}</div>
+          </div>
+        </template>
+      </el-table-column>
+    </el-table>
+    <div class="cl-pagination">
+      <el-pagination
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+        :current-page="pagination.pageNum"
+        :page-sizes="pagination.pageSizes"
+        :page-size="pagination.pageSize"
+        :total="pagination.total"
+        background
+        layout="total, sizes , prev, pager, next , jumper"
+      >
+      </el-pagination>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
+import Empty from '@/components/Empty.vue';
+import { getApplyRepoListAxios } from '@/api/api';
+import { ElMessage } from 'element-plus';
+
+const applyTableRef = ref(null);
+const applyTableData = ref([]);
+const tableLoading = ref(false);
+const applyTableColumn = ref([
+  {
+    label: '产业',
+    prop: 'productName',
+    width: '50px',
+  },
+  {
+    label: '项目',
+    prop: 'projectName',
+    width: '80px',
+  },
+  {
+    label: '仓库',
+    prop: 'repoName',
+    width: '120px',
+  },
+  {
+    label: '类型',
+    prop: 'applyType',
+    width: '50px',
+  },
+  {
+    label: '申请日期',
+    prop: 'applyDate',
+    width: '80px',
+  },
+  {
+    label: '审批人',
+    prop: 'reviewerName',
+    width: '80px',
+  },
+  {
+    label: '审批日期',
+    prop: 'reviewDate',
+    width: '80px',
+  },
+  {
+    label: '状态',
+    prop: 'reviewResult',
+    width: '60px',
+  },
+  {
+    label: '备注',
+    prop: 'reviewComments',
+    width: '120px',
+  },
+  {
+    label: '操作',
+    prop: 'operate',
+    width: '40px',
+  },
+]);
+
+const reviewResultMap = ref({
+  0: {
+    label: '待审批',
+    type: 'info',
+  },
+  1: {
+    label: '通过',
+    type: 'success',
+  },
+  2: {
+    label: '未通过',
+    type: 'danger',
+  },
+  3: {
+    label: '失败',
+    type: 'warning',
+  },
+});
+
+const typeMap = ref({
+  1: '新建',
+  2: '删除',
+  3: '归档',
+});
+
+const formInline = ref({
+  repoName: '',
+  reviewResult: '',
+});
+
+const pagination = ref({
+  pageNum: 1,
+  pageSize: 10,
+  pageSizes: [10, 20, 50, 100],
+  total: 0,
+});
+
+const handleSizeChange = val => {
+  pagination.value.pageNum = 1;
+  pagination.value.pageSize = val;
+  getApplyTableData();
+};
+
+const handleCurrentChange = val => {
+  pagination.value.pageNum = val;
+  getApplyTableData();
+};
+
+const handleSearch = () => {
+  pagination.value.pageNum = 1;
+  getApplyTableData();
+};
+
+const getApplyTableData = () => {
+  tableLoading.value = true;
+  applyTableData.value = [];
+  getApplyRepoListAxios({
+    data: {
+      pageNum: pagination.value.pageNum,
+      pageSize: pagination.value.pageSize,
+      reviewResult: formInline.value.reviewResult,
+      repoName: formInline.value.repoName,
+    },
+  })
+    .then(res => {
+      applyTableData.value = res?.data?.data || [];
+      pagination.value.total = res?.data?.total || 0;
+    })
+    .finally(() => {
+      tableLoading.value = false;
+    });
+};
+
+onBeforeMount(() => {
+  getApplyTableData();
+});
+</script>
+
+<style lang="less" scoped>
+.cl-pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+</style>
