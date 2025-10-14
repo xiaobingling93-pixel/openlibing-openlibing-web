@@ -1,0 +1,20 @@
+{
+  "MAJUN_EMAIL": "majun_support@163.com",
+  "MAJUN_URL_PRODUCT": "majun.osinfra.cn",
+  "MAJUN_URL_BETA": "https://majun-beta.test.osinfra.cn",
+  "MAJUN_URL_MYOPEN": "https://majun.myopeninfra.com",
+  "SCA_URL_PRODUCT": "https://sca.osinfra.cn/#",
+  "SCA_URL_BETA": "https://sca-beta.test.osinfra.cn/#",
+  "SCA_URL_ICSL": "http://10.244.117.92:8090/#",
+  "SCA_URL_MYOPEN": "https://sca.myopeninfra.com/#",
+  "CVE_NVD_BASE_URL": "https://nvd.nist.gov/vuln/detail/",
+  "REPO_URL_EXAMPLE": "https://gitee.com/openeuler/radiaTest.git",
+  "ISSUE_URL_EXAMPLE": "https://gitee.com/src-openeuler/dpdk/pulls/278",
+  "GITEE_BASE_URL": "https://gitee.com",
+  "GITLAB_BASE_URL": "https://source.openeuler.sh",
+  "GITCODE_BASE_URL": "https://gitcode.com",
+  "MATERIAL_URL_EXAMPLE": "https://XXXX",
+  "OPENEULER_BASE_URL": "repo.openeuler.org/",
+	"LICENSE_URl":"https://compliance.openeuler.org/",
+	"IFRAME_URL":"https://openguardfuzz.test.osinfra.cn/index?token="
+}

@@ -1,0 +1,167 @@
+import axios from 'axios';
+import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import { parseRestfulUrl, savePermissionLastMemory } from '@/utils/tools';
+import { ElMessage, ElLoading } from 'element-plus';
+import { useAppStore } from '@/stores/app';
+import Cookies from 'js-cookie';
+import router from '@/router/index';
+
+const methods = ['get', 'post', 'put', 'patch', 'delete'];
+const sourceTokenMap: any = {};
+let loadingCount = 0;
+let loading = null;
+let timer = null;
+
+export interface ApiClientSetting {
+  canCancel?: boolean; // 连续调用可中断上次请求
+  fullRes?: boolean; // 需要获取响应得所有数据请配置
+  restfulParams?: any; // restfull接口的替换映射对象
+  enabledErrorMsg?: boolean; // 显示错误提示
+  disableToken?: boolean; // 屏蔽鉴权，接口401也不会跳转到登录
+  disabledLoading?: boolean; // 屏蔽全局loading
+  enabledAuth?: boolean; // 接口403跳转权限申请页面
+}
+
+const errorCodeMap = {
+  403: '暂无权限',
+};
+
+const whiteError = {
+  404: 1,
+  401: 1,
+  403: 1,
+};
+
+type ApiRequestFunc = (
+  p: string,
+  a?: AxiosRequestConfig,
+  s?: ApiClientSetting,
+) => AxiosResponse<any, any> | any;
+
+export default class ApiClient {
+  get: ApiRequestFunc = () => {};
+  post: ApiRequestFunc = () => {};
+  put: ApiRequestFunc = () => {};
+  patch: ApiRequestFunc = () => {};
+  delete: ApiRequestFunc = () => {};
+
+  constructor() {
+    methods.forEach((method: any) => {
+      (this as ApiClient)[method] = async (
+        path: string,
+        axiosConfig: AxiosRequestConfig,
+        setting: ApiClientSetting = {},
+      ) => {
+        const {
+          canCancel,
+          fullRes,
+          restfulParams,
+          disableToken,
+          disabledLoading,
+          enabledAuth = true,
+        } = setting;
+        let { enabledErrorMsg = true } = setting;
+        const requestConfig: any = { ...axiosConfig };
+        const app = useAppStore();
+
+        if (!disabledLoading) {
+          loadingCount += 1;
+          app.loading = loadingCount;
+        }
+
+        this.loadControl();
+
+        if (canCancel) {
+          enabledErrorMsg = false;
+          sourceTokenMap[path]?.cancel();
+
+          sourceTokenMap[path] = axios.CancelToken.source();
+          requestConfig.cancelToken = sourceTokenMap[path].token;
+        }
+
+        requestConfig.headers = {
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Csrf-Token-Open-Li-Bing': Cookies.get('csrf-token-open-li-bing') || '',
+          ...requestConfig.headers,
+        };
+
+        const config = {
+          url: restfulParams ? parseRestfulUrl(path, restfulParams) : path,
+          method,
+          withCredentials: true,
+          ...requestConfig,
+        };
+
+        return axios(config)
+          .then(res => {
+            const { data } = res;
+            const code = data?.code;
+
+            if (code !== undefined && code !== 200) {
+              return Promise.reject(data);
+            }
+
+            return fullRes ? res : data;
+          })
+          .catch(error => {
+            const code = error?.response?.status || error?.code || 500;
+            const msg =
+              error?.msg ||
+              errorCodeMap[code] ||
+              error?.response?.statusText ||
+              error?.message ||
+              '系统错误';
+
+            if (code === 401 && !disableToken) {
+              ApiClient.logout();
+            }
+
+            if (code === 403 && enabledAuth) {
+              // savePermissionLastMemory(router.currentRoute.value.name);
+              // router.push({ name: 'noPermissionApply' });
+            }
+
+            if (enabledErrorMsg && !whiteError[code]) {
+              ElMessage.closeAll();
+              ElMessage.error(msg);
+            }
+
+            return Promise.reject(error);
+          })
+          .finally(() => {
+            if (!disabledLoading) {
+              loadingCount -= 1;
+              app.loading = loadingCount;
+            }
+
+            if (loadingCount === 0) {
+              loading?.close();
+            }
+          });
+      };
+    });
+  }
+
+  loadControl() {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      if (loadingCount) {
+        loading = ElLoading.service({
+          lock: true,
+          text: 'Loading...',
+          fullscreen: true,
+          background: 'rgba(0, 0, 0, 0)',
+        });
+      }
+    }, 300);
+  }
+
+  static async logout() {
+    if (router.currentRoute.value.name === 'login' || router.currentRoute.value.fullPath === '/') {
+      return;
+    }
+    localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath);
+    await router.push({ name: 'login' });
+  }
+}

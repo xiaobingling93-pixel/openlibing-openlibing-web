@@ -1,0 +1,482 @@
+<template>
+  <div class="repo-member-mamagement-container backend-main">
+    <div class="repo-main">
+      <div class="flex-center back-icon pointer" @click="returnRepo">
+        <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
+      </div>
+      <div class="right-table">
+        <div class="header">
+          <el-form class="user-form" :inline="true" :model="formInline">
+            <el-form-item
+              label="账号类型"
+              style="width: 500px; margin-bottom: 0; margin-right: 20px"
+            >
+              <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
+            </el-form-item>
+            <el-form-item label="角色">
+              <el-select
+                style="width: 180px"
+                v-model="formInline.userRole"
+                placeholder="请选择角色"
+                clearable
+                @change="searchUser"
+              >
+                <el-option
+                  v-for="item in roleList || []"
+                  :key="item.id"
+                  :label="item.roleName"
+                  :value="item.role"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-form>
+          <div>
+            <el-button
+              v-uem-record="{ operationModule: '刷新' }"
+              type="primary"
+              @click="searchUser()"
+              >刷新</el-button
+            >
+            <el-button
+              v-uem-record="{ operationModule: '同步仓库成员' }"
+              v-if="currentRepo.syncRepoUser == '1'"
+              type="primary"
+              @click="syncRepoUser()"
+              >同步仓库成员</el-button
+            >
+            <el-button
+              v-uem-record="{ operationModule: '添加仓库成员' }"
+              v-if="canHandle('repo_user_manage:add')"
+              type="primary"
+              @click="openDialog('add', null)"
+              >添加仓库成员</el-button
+            >
+          </div>
+        </div>
+        <div class="cl-table">
+          <el-table
+            :data="repoUserData"
+            class="list"
+            ref="userTableRef"
+            :header-cell-style="{ background: '#eff3f8', height: '48px' }"
+            :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
+          >
+            <template #empty>
+              <Empty />
+            </template>
+            <el-table-column prop="userName" label="用户名"> </el-table-column>
+            <el-table-column prop="userEmail" label="邮箱"> </el-table-column>
+            <el-table-column label="角色" prop="role">
+              <template #default="scope">
+                {{ getDsc(scope.row.role) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="备注" prop="remark">
+              <template #default="{ row }">
+                {{
+                  row?.userEmail
+                    ? '--'
+                    : `${row.accountPlatform}用户名:${row.accountLogin} 昵称:${row.accountName}`
+                }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="createTime" label="创建时间">
+              <template #default="scope">
+                {{
+                  (scope.row.createTime &&
+                    scope.row.createTime.split('.')[0].replace(/[A-Z]/, ' ')) ||
+                  '--'
+                }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="100">
+              <template #default="scope">
+                <div class="center" style="color: #1387ff; cursor: pointer">
+                  <el-tooltip
+                    :disabled="
+                      canHandle('repo_user_manage:update') && !judgeSyncFlag(scope.row.syncFlag)
+                    "
+                    content="同步数据, 不可操作"
+                    placement="top"
+                    effect="light"
+                  >
+                    <el-button
+                      v-uem-record="{ operationModule: '编辑仓库' }"
+                      @click="openDialog('update', scope.row)"
+                      text
+                      size="small"
+                      class="buttonIcon"
+                      :disabled="
+                        !canHandle('repo_user_manage:update') || judgeSyncFlag(scope.row.syncFlag)
+                      "
+                    >
+                      <i class="iconfont icon-bianji1-copy"></i>
+                    </el-button>
+                  </el-tooltip>
+                  <el-tooltip
+                    :disabled="
+                      canHandle('repo_user_manage:update') && !judgeSyncFlag(scope.row.syncFlag)
+                    "
+                    content="同步数据, 不可操作"
+                    placement="top"
+                    effect="light"
+                  >
+                    <el-button
+                      v-uem-record="{ operationModule: '删除仓库' }"
+                      size="small"
+                      text
+                      class="buttonIcon"
+                      @click="deleteUser(scope.row)"
+                      :disabled="
+                        !canHandle('repo_user_manage:delete') || judgeSyncFlag(scope.row.syncFlag)
+                      "
+                    >
+                      <i class="iconfont icon-shanchu"></i>
+                    </el-button>
+                  </el-tooltip>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+        <div class="cl-pagenation">
+          <el-pagination
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="paginationOption.pageNum"
+            :page-sizes="[10, 20, 30, 50]"
+            :page-size="paginationOption.pageSize"
+            :total="paginationOption.total"
+            background
+            layout="total ,sizes, prev, pager, next , jumper"
+            class="pagination"
+          >
+          </el-pagination>
+        </div>
+        <div class="majun-dialog">
+          <el-dialog
+            v-if="showDialog"
+            :title="dialogType === 'add' ? '添加用户' : '修改用户信息'"
+            v-model="showDialog"
+            width="40%"
+          >
+            <el-form :model="userForm" label-width="100px" :rules="rules" ref="userDialogFormRef">
+              <el-form-item v-if="dialogType === 'add'" label="账号类型" :required="true">
+                <ContactInformation
+                  :userForm="userForm"
+                  @getFormInfor="
+                    value => {
+                      userForm = value;
+                    }
+                  "
+                />
+              </el-form-item>
+              <el-form-item label="角色" prop="role">
+                <el-select v-model="userForm.role" placeholder="请选择角色">
+                  <el-option
+                    v-for="item in roleList"
+                    :key="item.id"
+                    :label="item.roleName"
+                    :value="item.role"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+            </el-form>
+            <div class="dialogBtns">
+              <el-button
+                v-uem-record="{ operationModule: '添加仓库' }"
+                type="primary"
+                size="small"
+                @click="saveInfo()"
+                >确认</el-button
+              >
+              <el-button size="small" plain @click="closeDialog()">关闭</el-button>
+            </div>
+          </el-dialog>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, toRefs, nextTick } from 'vue';
+import {
+  getRepoUser,
+  addRepoUser,
+  deleteRepoUser,
+  updateRepoUser,
+  getCommunityRoleList,
+  syncRepoUserAxios,
+} from '@/api/api';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import Empty from '@/components/Empty.vue';
+import ContactInformation from '@/components/ContactInformation';
+import { Back } from '@element-plus/icons-vue';
+
+const props = defineProps(['currentRepo']);
+const { currentRepo } = toRefs(props);
+const emit = defineEmits(['returnRepo']);
+
+const paginationOption = ref({
+  pageNum: 1,
+  pageSize: 10,
+  total: 0,
+});
+const repoUserData = ref([]);
+const formInline = ref({
+  userEmail: '',
+  userRole: '',
+  accountPlatform: 'email',
+  accountLogin: '',
+});
+const roleList = ref([]);
+
+const judgeSyncFlag = value => {
+  // 额外处理 "0" 这种特殊情况
+  if (value === '0') return false;
+  return !!value;
+};
+
+const getRoleList = async () => {
+  const { code, data } = await getCommunityRoleList();
+  if (code == 200) {
+    roleList.value = data;
+  }
+};
+
+const handleSizeChange = val => {
+  paginationOption.value.pageNum = 1;
+  paginationOption.value.pageSize = val;
+  getRepoUserList();
+};
+
+const handleCurrentChange = val => {
+  paginationOption.value.pageNum = val;
+  getRepoUserList();
+};
+
+const tableLoading = ref(false);
+
+const getRepoUserList = async () => {
+  tableLoading.value = true;
+  const { userRole, userEmail, accountPlatform, accountLogin } = formInline.value;
+  try {
+    const { code, data } = await getRepoUser({
+      data: {
+        pageSize: paginationOption.value.pageSize,
+        pageNum: paginationOption.value.pageNum,
+        userEmail,
+        userRole,
+        repoId: currentRepo.value.repoId,
+        accountPlatform,
+        accountLogin,
+      },
+    });
+    tableLoading.value = false;
+    if (code === 200) {
+      paginationOption.value.total = data.total || 0;
+      repoUserData.value = data.data || [];
+    }
+  } catch (e) {
+    tableLoading.value = false;
+    paginationOption.value.total = 0;
+    repoUserData.value = [];
+  }
+};
+
+const syncRepoUser = async () => {
+  try {
+    const { code, data } = await syncRepoUserAxios({
+      params: {
+        repoId: currentRepo.value.repoId,
+      },
+    });
+    if (code === 200) {
+      ElMessage({
+        message: '正在同步成员, 请稍后刷新查看',
+        type: 'success',
+      });
+    } else {
+      ElMessage({
+        message: '同步失败',
+        type: 'error',
+      });
+    }
+  } catch (e) {
+    ElMessage({
+      message: '同步失败',
+      type: 'error',
+    });
+  } finally {
+    searchUser();
+  }
+};
+const getFormInline = value => {
+  formInline.value = value;
+  searchUser();
+};
+const searchUser = () => {
+  paginationOption.value.pageNum = 1;
+  getRepoUserList();
+};
+
+const getDsc = name => {
+  let data = roleList.value.find(item => item.role === name);
+  return data ? data.roleName : name;
+};
+
+const dialogType = ref('');
+const userForm = ref({
+  userEmail: '',
+  userRole: '',
+  accountPlatform: 'email',
+  accountLogin: '',
+});
+const showDialog = ref(false);
+const rules = {
+  userEmail: [{ required: true, message: '请输入', trigger: 'blur' }],
+  accountLogin: [{ required: true, message: '请输入', trigger: 'blur' }],
+  role: [{ required: true, message: '请选择角色', trigger: 'change' }],
+};
+const userDialogFormRef = ref(null);
+
+const openDialog = async (type, row) => {
+  dialogType.value = type;
+  userForm.value = row
+    ? { ...row }
+    : {
+        userEmail: '',
+        role: '',
+        accountPlatform: 'email',
+        accountLogin: '',
+      };
+  showDialog.value = true;
+};
+
+const saveInfo = () => {
+  userDialogFormRef.value.validate(async valid => {
+    if (valid) {
+      let res = {};
+      let msg = '';
+      const { role, userEmail, id, accountLogin, accountPlatform } = userForm.value;
+      if (dialogType.value === 'add') {
+        msg = '添加成功';
+        res = await addRepoUser({
+          data: {
+            userRole: role,
+            userEmail,
+            repoId: currentRepo.value.repoId,
+            accountLogin,
+            accountPlatform,
+          },
+        });
+      } else {
+        msg = '修改成功';
+        res = await updateRepoUser({
+          params: {
+            id,
+            userRole: role,
+          },
+        });
+      }
+      const { code } = res;
+      if (code === 200) {
+        searchUser();
+        showDialog.value = false;
+        ElMessage({
+          message: msg,
+          type: 'success',
+        });
+      }
+    }
+  });
+};
+
+const deleteUser = row => {
+  ElMessageBox.confirm('确定删除此条数据？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(() => {
+    deleteRepoUser({
+      params: {
+        id: row.id,
+      },
+    }).then(res => {
+      if (res.code === 200) {
+        searchUser();
+
+        ElMessage({
+          type: 'success',
+          message: '删除成功',
+        });
+      }
+    });
+  });
+};
+
+const closeDialog = () => {
+  showDialog.value = false;
+};
+
+const returnRepo = () => {
+  emit('returnRepo');
+};
+
+onMounted(() => {
+  getRoleList();
+  searchUser();
+});
+</script>
+
+<style lang="less" scoped>
+@import '../../assets/css/backend.less';
+
+.repo-member-mamagement-container {
+  height: 100%;
+
+  .repo-main {
+    height: 100%;
+    background-color: #ffffff;
+    border-radius: 4px;
+    padding: 20px 0;
+
+    .back-icon {
+      margin: 0 0 20px 15px;
+      font-size: 18px;
+      font-weight: 700;
+      width: 70px;
+    }
+  }
+
+  .right-table {
+    width: 100%;
+  }
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 0 20px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  height: 35px;
+  margin-top: 35px;
+}
+</style>
