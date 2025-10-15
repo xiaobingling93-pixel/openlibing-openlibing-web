@@ -77,7 +77,6 @@
     "npm-run-all2": "catalog:",
     "prettier": "catalog:",
     "rollup": "catalog:",
-    "sass-embedded": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",

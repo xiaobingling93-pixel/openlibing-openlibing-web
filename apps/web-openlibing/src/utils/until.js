@@ -1,26 +1,27 @@
-import xss, { parseAttr } from 'xss';
-import router from '../router';
-import { ElMessage } from 'element-plus';
-import dayjs from 'dayjs';
 import defaultImgMd from '@/assets/images/common/defaultImgMd.png';
 import {
-  CVE_NVD_BASE_URL,
-  GITEE_BASE_URL,
-  GITCODE_BASE_URL,
-  OPENEULER_REPO,
-  ANTI_TEST_URL,
   ANTI_PRO_URL,
-  MAJUN_TEST_URL,
-  MAJUN_PRO_URL,
-  REPO_URL,
-  OBS_CI,
-  CODEHUB,
-  HWAWEICLOUD,
-  MINDIE_ALL_MR_SMOKE,
+  ANTI_TEST_URL,
   BROADCAST_URL,
+  CODEHUB,
+  CVE_NVD_BASE_URL,
+  GITCODE_BASE_URL,
+  GITEE_BASE_URL,
   HUAWEI_CLOUD,
+  HWAWEICLOUD,
+  MAJUN_PRO_URL,
+  MAJUN_TEST_URL,
+  MINDIE_ALL_MR_SMOKE,
+  OBS_CI,
+  OPENEULER_REPO,
+  REPO_URL,
 } from '@/assets/js/config.json';
+import dayjs from 'dayjs';
+import { ElMessage } from 'element-plus';
 import * as imageConversion from 'image-conversion';
+import xss, { parseAttr } from 'xss';
+
+import router from '../router/router.js';
 
 const whiteLinks = [
   CVE_NVD_BASE_URL,
@@ -52,11 +53,11 @@ function sortDataHelper(data, current, length, property, value) {
 }
 
 function sorts(data, property) {
-  let length = data.length;
+  const length = data.length;
 
   for (let i = 0; i < length - 1; i++) {
-    let currentValue = data[i][property];
-    let nextValue = data[i + 1][property];
+    const currentValue = data[i][property];
+    const nextValue = data[i + 1][property];
 
     if (currentValue !== nextValue) {
       i = sortDataHelper(data, i, length, property, currentValue);
@@ -68,8 +69,8 @@ function sorts(data, property) {
 
 /**
  * 合并单元格
- * @param {array} data 表格渲染数据
- * @param {array} property 需要合并的属性列名
+ * @param {Array} data 表格渲染数据
+ * @param {Array} property 需要合并的属性列名
  * @returns 返回新的表格渲染数据
  */
 export function mergeTableRowMethod(data, property) {
@@ -82,21 +83,21 @@ export function mergeTableRowMethod(data, property) {
     let temp = {};
     data = data.map((k, index) => {
       const propertyName = k[p];
-      if (Object.keys(temp).length !== 0 && temp.colValue === propertyName) {
+      if (Object.keys(temp).length > 0 && temp.colValue === propertyName) {
         // 判断下一行和上一行的值是否一致
         temp.count++;
-        data[temp.index][p + '-expand'].rowspan++;
-        k[p + '-expand'] = {
+        data[temp.index][`${p}-expand`].rowspan++;
+        k[`${p}-expand`] = {
           rowspan: 0,
           colspan: 0,
         };
       } else {
         temp = {
           count: 1,
-          index: index,
+          index,
           colValue: propertyName,
         }; // 记录相同行的次数，第一次出现的下标和合并行的值。
-        k[p + '-expand'] = {
+        k[`${p}-expand`] = {
           rowspan: 1,
           colspan: 1,
         };
@@ -122,7 +123,7 @@ export const offsetDomTop = element => {
     _position = window.getComputedStyle(node).position;
 
     // position=static: 继续递归父节点
-    if (typeof init === 'undefined' && _position === 'static') {
+    if (init === undefined && _position === 'static') {
       getOffset(node.parentNode);
       return;
     }
@@ -141,7 +142,7 @@ export const scrolltoToc = position => {
   // scrollTop:设置或获取位于对象最顶端和窗口中可见内容的最顶端之间的距离
   let currTop = document.documentElement.scrollTop || window.pageYOffset || document.body.scrollTop;
   currTop += 50;
-  let timeId = setInterval(() => {
+  const timeId = setInterval(() => {
     currTop += 10;
     // 网页被卷去的高： document.body.scrollTop;
     document.body.scollTop = currTop;
@@ -157,7 +158,7 @@ export const scrolltoToc = position => {
 export function furionSetConfig(config) {
   try {
     window.__fr.setConfig(config);
-  } catch (e) {}
+  } catch {}
 }
 
 // 外部链接跳转提示
@@ -166,15 +167,15 @@ export function goToNotice(url, jumpForDownload = false) {
     path: '/jumpIntermediate',
     query: {
       url: encodeURIComponent(url),
-      jumpForDownload: jumpForDownload,
+      jumpForDownload,
     },
   });
-  if (!isExternalLink(url)) {
-    safeOpen(resultUrl.href);
-  } else {
-    console.log(url)
+  if (isExternalLink(url)) {
+    console.log(url);
     const windowUrl = new URL(url);
     router.push(windowUrl.pathname + windowUrl.search);
+  } else {
+    safeOpen(resultUrl.href);
   }
 }
 
@@ -204,7 +205,7 @@ export function safeOpenValidate(url) {
 }
 
 export function validateSafeUrl(url) {
-  let result = {
+  const result = {
     validate: true,
     message: '',
   };
@@ -269,7 +270,7 @@ const xssObj = new xss.FilterXSS({
 
     if (tag === 'img' && name === 'src') {
       const canPass =
-        value.startsWith('data:image/') || value.startsWith(window.location.origin + '/');
+        value.startsWith('data:image/') || value.startsWith(`${window.location.origin}/`);
 
       return canPass ? `${name}="${value}"` : '';
     }
@@ -295,7 +296,7 @@ const xssObj = new xss.FilterXSS({
       });
       if (
         src.startsWith('https://') &&
-        !(src.startsWith('https://openlibing') || src.startsWith(window.location.origin + '/'))
+        !(src.startsWith('https://openlibing') || src.startsWith(`${window.location.origin}/`))
       ) {
         src = defaultImgMd;
       }
@@ -315,7 +316,7 @@ export function handleContent(html) {
 
 const CSV_RULE = {
   pattern: /^[^\s=＝+＋\-－&＆\\＼@＠"＂](.+)?$/,
-  message: '禁止以=+-&@\\"等符号以及空格开头',
+  message: String.raw`禁止以=+-&@\"等符号以及空格开头`,
   trigger: 'blur',
 };
 
@@ -324,7 +325,7 @@ export { CSV_RULE };
 export function getSecurityRandom() {
   const crypto =
     window.crypto || window.webkitCrypto || window.mozCrypto || window.oCrypto || window.msCrypto;
-  return crypto.getRandomValues(new Uint32Array(1))[0] / (0xffffffff + 1);
+  return crypto.getRandomValues(new Uint32Array(1))[0] / (0xff_ff_ff_ff + 1);
 }
 
 // 返回值："Number"、"String"、"Boolean"、"Array"、"Object"、"Function"、"Null"、"Undefined"等
@@ -338,9 +339,9 @@ export function exportFile(file, fileName) {
   aLink.style.display = 'none';
   aLink.href = url;
   aLink.setAttribute('download', fileName);
-  document.body.appendChild(aLink);
+  document.body.append(aLink);
   aLink.click();
-  document.body.removeChild(aLink);
+  aLink.remove();
   window.URL.revokeObjectURL(url);
 }
 
@@ -375,7 +376,7 @@ export async function imgAdd(pos, $file, api, container) {
       type: file.type,
       lastModified: Date.now(),
     });
-    let formats = new FormData();
+    const formats = new FormData();
     formats.append('imageFile', file);
     // 上传图片
     api({ data: formats, headers: { 'Content-Type': 'mutipart/form-data' } }).then(res => {
@@ -401,8 +402,8 @@ export function compareArrays(arr1, arr2) {
   }
 
   // 逐个比较数组元素
-  for (let i = 0; i < arr1.length; i++) {
-    if (arr1[i] !== arr2[i]) {
+  for (const [i, element] of arr1.entries()) {
+    if (element !== arr2[i]) {
       return false;
     }
   }
@@ -410,24 +411,24 @@ export function compareArrays(arr1, arr2) {
   return true;
 }
 
-export function formatStatus (val, map) {
-  return map[val] || '--'
+export function formatStatus(val, map) {
+  return map[val] || '--';
 }
 
-export function formatTime (time, type = 'YYYY-MM-DD HH:mm:ss') {
-  return time ? dayjs(time).format(type) : '--'
+export function formatTime(time, type = 'YYYY-MM-DD HH:mm:ss') {
+  return time ? dayjs(time).format(type) : '--';
 }
 
-export function downloadLink(url, filename){
-  if (!(url.includes('blob:'))) {
+export function downloadLink(url, filename) {
+  if (!url.includes('blob:')) {
     goToNotice(url, true);
     return;
   }
   const alink = document.createElement('a');
-  alink.style.display = 'none'
-  alink.download = filename
+  alink.style.display = 'none';
+  alink.download = filename;
   alink.href = url;
-  document.body.appendChild(alink)
+  document.body.append(alink);
   alink.click();
-  document.body.removeChild(alink)
+  alink.remove();
 }

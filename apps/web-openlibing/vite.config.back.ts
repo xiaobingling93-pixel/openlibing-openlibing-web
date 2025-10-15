@@ -1,24 +1,20 @@
-import { fileURLToPath, URL } from 'node:url'
+import { fileURLToPath, URL } from 'node:url';
 
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import vueJsx from '@vitejs/plugin-vue-jsx'
-import vueDevTools from 'vite-plugin-vue-devtools'
+import vue from '@vitejs/plugin-vue';
+import vueJsx from '@vitejs/plugin-vue-jsx';
+import { defineConfig } from 'vite';
+import vueDevTools from 'vite-plugin-vue-devtools';
 
 export default defineConfig({
-  plugins: [
-    vue(),
-    vueJsx(),
-    vueDevTools(),
-  ],
+  plugins: [vue(), vueJsx(), vueDevTools()],
   build: {
-    sourcemap: true
+    sourcemap: true,
   },
   resolve: {
     extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
-    }
+      '@': fileURLToPath(new URL('src', import.meta.url)),
+    },
   },
   server: {
     host: 'localhost.beta.openlibing.com',
@@ -26,7 +22,7 @@ export default defineConfig({
       '/local': {
         target: 'http://192.168.0.74:8077',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/local\//, ''),
+        rewrite: path => path.replace(/^\/local\//, ''),
       },
       '/gateway': {
         target: 'https://beta.openlibing.com',
@@ -35,8 +31,8 @@ export default defineConfig({
         headers: {
           Host: 'beta.openlibing.com',
           Referer: 'https://beta.openlibing.com',
-        }
+        },
       },
-    }
-  }
-})
+    },
+  },
+});

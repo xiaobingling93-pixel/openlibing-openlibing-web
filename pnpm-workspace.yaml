@@ -22,7 +22,10 @@ catalog:
   '@commitlint/cli': ^19.8.1
   '@commitlint/config-conventional': ^19.8.1
   '@ctrl/tinycolor': ^4.1.0
+  '@devui-design/icons': ^1.4.0
+  '@element-plus/icons-vue': ^2.3.1
   '@eslint/js': ^9.30.1
+  '@f3ve/vue-markdown-it': 0.2.3
   '@faker-js/faker': ^9.9.0
   '@iconify/json': ^2.2.354
   '@iconify/tailwind': ^1.2.0
@@ -34,14 +37,18 @@ catalog:
   '@nolebase/vitepress-plugin-git-changelog': ^2.18.0
   '@playwright/test': ^1.53.2
   '@pnpm/workspace.read-manifest': ^1000.2.0
+  '@rushstack/eslint-patch': ^1.8.0
   '@stylistic/stylelint-plugin': ^3.1.3
   '@tailwindcss/nesting': 0.0.0-insiders.565cd3e
   '@tailwindcss/typography': ^0.5.16
   '@tanstack/vue-query': ^5.81.5
   '@tanstack/vue-store': ^0.7.1
+  '@tsconfig/node20': ^20.1.4
   '@types/archiver': ^6.0.3
   '@types/eslint': ^9.6.1
   '@types/html-minifier-terser': ^7.0.2
+  '@types/js-cookie': 2.2.7
+  '@types/jsdom': ^21.1.7
   '@types/json-bigint': ^1.0.4
   '@types/jsonwebtoken': ^9.0.10
   '@types/lodash.clonedeep': ^4.5.9
@@ -60,16 +67,21 @@ catalog:
   '@vite-pwa/vitepress': ^1.0.0
   '@vitejs/plugin-vue': ^6.0.1
   '@vitejs/plugin-vue-jsx': ^5.0.1
+  '@vue/eslint-config-prettier': ^9.0.0
+  '@vue/eslint-config-typescript': ^13.0.0
   '@vue/reactivity': ^3.5.17
   '@vue/shared': ^3.5.17
   '@vue/test-utils': ^2.4.6
+  '@vue/tsconfig': ^0.5.1
   '@vueuse/core': ^13.4.0
   '@vueuse/integrations': ^13.4.0
   '@vueuse/motion': ^3.0.3
   ant-design-vue: ^4.2.6
   archiver: ^7.0.1
   autoprefixer: ^10.4.21
+  axios: 1.7.4
   axios-mock-adapter: ^2.1.0
+  babel-polyfill: 6.26.0
   cac: ^6.7.14
   chalk: ^5.4.1
   cheerio: ^1.1.0
@@ -83,9 +95,13 @@ catalog:
   cssnano: ^7.0.7
   cz-git: ^1.11.2
   czg: ^1.11.1
+  dayjs: ^1.11.18
   defu: ^6.1.4
   depcheck: ^1.4.7
   dotenv: ^16.6.1
+  echarts: 5.4.3
+  element-plus: 2.8.2
+  element-ui: 2.15.12
   eslint: ^9.30.1
   eslint-config-turbo: ^2.5.4
   eslint-plugin-command: ^3.3.1
@@ -103,28 +119,47 @@ catalog:
   eslint-plugin-vitest: ^0.5.4
   eslint-plugin-vue: ^10.2.0
   execa: ^9.6.0
+  file-saver: 2.0.4
   find-up: ^7.0.0
   get-port: ^7.1.0
   globals: ^16.3.0
   h3: ^1.15.3
   happy-dom: ^17.6.3
   html-minifier-terser: ^7.2.0
+  html2canvas: 1.4.1
+  image-conversion: 2.1.1
   is-ci: ^4.1.0
+  jquery: 3.6.3
+  js-cookie: 3.0.5
+  jsdom: ^24.1.0
   json-bigint: ^1.0.0
   jsonc-eslint-parser: ^2.4.0
   jsonwebtoken: ^9.0.2
+  jszip: 3.10.1
   lefthook: ^1.11.14
+  less: ^4.2.0
+  lodash: ^4.17.21
   lodash.clonedeep: ^4.5.0
   lodash.get: ^4.4.2
   lodash.isequal: ^4.5.0
   lodash.set: ^4.3.2
   lucide-vue-next: ^0.507.0
+  markdown-it: ^14.1.0
+  markdown-it-vue: ^1.1.7
+  mavon-editor: 3.0.1
   medium-zoom: ^1.1.0
+  mockjs: ^1.1.0
+  monaco-editor: ^0.52.2
+  monaco-editor-webpack-plugin: 6.0.0
   naive-ui: ^2.42.0
+  nanoid: 3.3.7
   nitropack: ^2.11.13
+  normalize.css: ^8.0.1
+  npm-run-all2: ^6.2.0
   nprogress: ^0.2.0
   ora: ^8.2.0
-#  pinia: ^3.0.3
+  path-to-regexp: 6.2.1
+  pinia: 2.2.2
   pinia-plugin-persistedstate: ^4.4.1
   pkg-types: ^2.2.0
   playwright: ^1.53.2
@@ -145,8 +180,10 @@ catalog:
   rollup: ^4.44.1
   rollup-plugin-visualizer: ^5.14.0
   sass: ^1.89.2
+#  sass-embedded: 1.77.8
   secure-ls: ^2.0.0
   sortablejs: ^1.15.6
+  splitpanes: 4.0.4
   stylelint: ^16.21.0
   stylelint-config-recess-order: ^6.1.0
   stylelint-config-recommended: ^16.0.0
@@ -165,8 +202,9 @@ catalog:
   typescript: ^5.8.3
   unbuild: ^3.6.1
   unplugin-element-plus: ^0.10.0
+  uuid: 9.0.1
   vee-validate: ^4.15.1
-  vite: ^7.1.2
+  vite: ^7.1.10
   vite-plugin-compression: ^0.5.1
   vite-plugin-dts: ^4.5.4
   vite-plugin-html: ^3.2.2
@@ -178,64 +216,22 @@ catalog:
   vitest: ^3.2.4
   vue: ^3.5.17
   vue-eslint-parser: ^10.2.0
+  vue-fragment: 1.5.1
   vue-i18n: ^11.1.7
   vue-json-viewer: ^3.0.4
-#  vue-router: ^4.5.1
+  vue-router: 4.3.3
   vue-tippy: ^6.7.1
   vue-tsc: 2.2.10
+  vue3-treeselect: ^0.1.10
   vxe-pc-ui: ^4.9.29
   vxe-table: ^4.16.11
+  wangeditor: 4.7.13
   watermark-js-plus: ^1.6.2
+  wujie: ^1.0.29
+  wujie-vue3: ^1.0.29
+  xlsx: 0.18.5
+  xlsx-style: 0.8.13
+  xss: 1.0.14
   zod: ^3.25.67
   zod-defaults: ^0.1.3
-  wujie: ^1.0.29
-  'wujie-vue3': ^1.0.29
-#  openlibing
-  '@devui-design/icons': ^1.4.0
-  '@element-plus/icons-vue': ^2.3.1
-  '@f3ve/vue-markdown-it': 0.2.3
-  '@types/js-cookie': 2.2.7
-  'axios': 1.7.4
-  'babel-polyfill': 6.26.0
-  'dayjs': ^1.11.18
-  'echarts': 5.4.3
-  'element-plus': 2.8.2
-  'element-ui': 2.15.12
-  'file-saver': 2.0.4
-  'html2canvas': 1.4.1
-  'image-conversion': 2.1.1
-  'jquery': 3.6.3
-  'js-cookie': 3.0.5
-  'jszip': 3.10.1
-  'lodash': ^4.17.21
-  'markdown-it': ^14.1.0
-  'markdown-it-vue': ^1.1.7
-  'mavon-editor': 3.0.1
-  'monaco-editor': ^0.52.2
-  'monaco-editor-webpack-plugin': 6.0.0
-  'nanoid': 3.3.7
-  'normalize.css': ^8.0.1
-  'path-to-regexp': 6.2.1
-  'pinia': 2.2.2
-  'splitpanes': 4.0.4
-  'uuid': 9.0.1
-  'vue-fragment': 1.5.1
-  'vue-router': 4.3.3
-  'vue3-treeselect': ^0.1.10
-  'wangeditor': 4.7.13
-  'xlsx': 0.18.5
-  'xlsx-style': 0.8.13
-  'xss': 1.0.14
-  'ztree': ^3.5.24
-# openlibing-dev
-  '@rushstack/eslint-patch': ^1.8.0
-  '@tsconfig/node20': ^20.1.4
-  '@types/jsdom': ^21.1.7
-  '@vue/eslint-config-prettier': ^9.0.0
-  '@vue/eslint-config-typescript': ^13.0.0
-  '@vue/tsconfig': ^0.5.1
-  'jsdom': ^24.1.0
-  'less': ^4.2.0
-  'mockjs': ^1.1.0
-  'npm-run-all2': ^6.2.0
-  'sass-embedded': ^1.79.3
+  ztree: ^3.5.24

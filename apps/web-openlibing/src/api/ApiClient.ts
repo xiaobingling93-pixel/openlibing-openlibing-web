@@ -1,10 +1,11 @@
-import axios from 'axios';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
-import { parseRestfulUrl, savePermissionLastMemory } from '@/utils/tools';
-import { ElMessage, ElLoading } from 'element-plus';
+
+import router from '@/router/router';
 import { useAppStore } from '@/stores/app';
+import { parseRestfulUrl } from '@/utils/tools';
+import axios from 'axios';
+import { ElLoading, ElMessage } from 'element-plus';
 import Cookies from 'js-cookie';
-import router from '@/router/index';
 
 const methods = ['get', 'post', 'put', 'patch', 'delete'];
 const sourceTokenMap: any = {};
@@ -36,15 +37,9 @@ type ApiRequestFunc = (
   p: string,
   a?: AxiosRequestConfig,
   s?: ApiClientSetting,
-) => AxiosResponse<any, any> | any;
+) => any | AxiosResponse<any, any>;
 
 export default class ApiClient {
-  get: ApiRequestFunc = () => {};
-  post: ApiRequestFunc = () => {};
-  put: ApiRequestFunc = () => {};
-  patch: ApiRequestFunc = () => {};
-  delete: ApiRequestFunc = () => {};
-
   constructor() {
     methods.forEach((method: any) => {
       (this as ApiClient)[method] = async (
@@ -98,7 +93,7 @@ export default class ApiClient {
             const code = data?.code;
 
             if (code !== undefined && code !== 200) {
-              return Promise.reject(data);
+              throw data;
             }
 
             return fullRes ? res : data;
@@ -126,7 +121,7 @@ export default class ApiClient {
               ElMessage.error(msg);
             }
 
-            return Promise.reject(error);
+            throw error;
           })
           .finally(() => {
             if (!disabledLoading) {
@@ -141,7 +136,15 @@ export default class ApiClient {
       };
     });
   }
-
+  static async logout() {
+    if (router.currentRoute.value.name === 'login' || router.currentRoute.value.fullPath === '/') {
+      return;
+    }
+    localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath);
+    await router.push({ name: 'login' });
+  }
+  delete: ApiRequestFunc = () => {};
+  get: ApiRequestFunc = () => {};
   loadControl() {
     clearTimeout(timer);
 
@@ -157,11 +160,9 @@ export default class ApiClient {
     }, 300);
   }
 
-  static async logout() {
-    if (router.currentRoute.value.name === 'login' || router.currentRoute.value.fullPath === '/') {
-      return;
-    }
-    localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath);
-    await router.push({ name: 'login' });
-  }
+  patch: ApiRequestFunc = () => {};
+
+  post: ApiRequestFunc = () => {};
+
+  put: ApiRequestFunc = () => {};
 }

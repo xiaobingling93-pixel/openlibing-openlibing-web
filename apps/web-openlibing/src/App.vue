@@ -1,13 +1,25 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router';
+
+import { useElementPlusDesignTokens } from '@vben/hooks';
+
+import CookiePolicy from '@/views/cookiePolicy/cookiePolicy';
 import Loading from '@/views/Layout/Loading.vue';
-import CookiePolicy from "@/views/cookiePolicy/cookiePolicy";
+import { ElConfigProvider } from 'element-plus';
+
+import { elementLocale } from '#/locales';
+
+defineOptions({ name: 'App' });
+
+useElementPlusDesignTokens();
 </script>
 
 <template>
+  <ElConfigProvider :locale="elementLocale">
     <Loading />
     <RouterView />
-    <CookiePolicy></CookiePolicy>
+    <CookiePolicy />
+  </ElConfigProvider>
 </template>
 
 <style lang="less">
@@ -15,6 +27,6 @@ import CookiePolicy from "@/views/cookiePolicy/cookiePolicy";
 @import './assets/css/cve.less';
 
 #usp_yan {
-    display: none !important;
+  display: none !important;
 }
 </style>

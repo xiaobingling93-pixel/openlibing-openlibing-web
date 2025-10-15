@@ -1,56 +1,31 @@
-import './assets/main.css';
-import '@/assets/reset.scss';
-import '@/utils/jqueryMiddle';
-import "@/utils/uem.js"
-import { createApp } from 'vue';
-import stores from '@/stores';
-import ElementPlus from 'element-plus';
-import i18n from './i18n';
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
+import { initPreferences } from '@vben/preferences';
+import { unmountGlobalLoading } from '@vben/utils';
 
-import App from './App.vue';
-import router from './router';
-import { useAppStore } from '@/stores/app';
-import uemRecord from '@/directive/uemRecord';
-import selectScroll from '@/directive/selectScroll';
-import { disableCopy } from '@/directive/disableCopy';
-import focusDirective from '@/directive/focus';
-import * as ElementPlusIconsVue from '@element-plus/icons-vue'
-import ScaPagination from '@/views/sca/component/Pagination/index.vue'
+import { overridesPreferences } from './preferences';
 
+/**
+ * 应用初始化完成之后再进行页面加载渲染
+ */
+async function initApplication() {
+  // name用于指定项目唯一标识
+  // 用于区分不同项目的偏好设置以及存储数据的key前缀以及其他一些需要隔离的数据
+  const env = import.meta.env.PROD ? 'prod' : 'dev';
+  const appVersion = import.meta.env.VITE_APP_VERSION;
+  const namespace = `${import.meta.env.VITE_APP_NAMESPACE}-${appVersion}-${env}`;
 
-const app = createApp(App);
-for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
-  app.component(key, component)
+  // app偏好设置初始化
+  await initPreferences({
+    namespace,
+    overrides: overridesPreferences,
+  });
+
+  // 启动应用并挂载
+  // vue应用主要逻辑及视图
+  const { bootstrap } = await import('./bootstrap');
+  await bootstrap(namespace);
+
+  // 移除并销毁loading
+  unmountGlobalLoading();
 }
-app.component('sca-pagination', ScaPagination);
-app.directive('uemRecord', {
-  mounted(el, binding) {
-    el.onclick = () => {
-      uemRecord(binding.value || {});
-    }
-  },
-})
-app.directive('select-scroll', selectScroll);
-app.directive('disable-copy', disableCopy);
-app.directive(focusDirective.name, focusDirective);
 
-app.config.globalProperties.$ebus = {
-  '$on': function () { }
-};
-
-app.config.globalProperties.canHandle = function (auth: string) {
-  if (!auth) return true;
-
-  const app = useAppStore();
-  const user: any = app.user;
-  return user.permissions && user.permissions.includes(auth);
-}
-app.config.globalProperties.$t = i18n.global.t;
-app.use(i18n); // 使用 i18n
-app.use(stores);
-app.use(router);
-app.use(ElementPlus, { locale: zhCn, });
-
-
-app.mount('#app');
+initApplication();
