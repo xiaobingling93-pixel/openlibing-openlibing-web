@@ -166,13 +166,13 @@ if (element) {
 
 <template>
   <div class="login-container">
-    <div class="projectName">
-      <img style="width: 130px; height: auto" src="@/assets/img/login/logo.png" alt="logo" />
-    </div>
+<!--    <div class="projectName">-->
+<!--      <img style="width: 130px; height: auto" src="@/assets/img/login/logo.png" alt="logo" />-->
+<!--    </div>-->
     <div class="login-main">
       <div class="img"></div>
       <div class="loginCenter">
-        <div v-if="app.needEmail" class="email-c">
+        <div v-if=" app.needEmail" class="email-c">
           <div class="t-back">
             <el-link @click="goBack" type="primary" :underline="false">
               <el-icon><ArrowLeft /></el-icon>
@@ -315,17 +315,13 @@ if (element) {
 
 <style lang="less" scoped>
 .login-container {
-  height: 100vh;
-  min-height: 720px;
+  height: 100%;
   width: 100%;
   display: flex;
-  position: relative;
-  background-image: url(@/assets/img/login/bg.png);
-  background-color: #e8f4ff;
-  background-position: center;
-  background-size: auto;
-  background-repeat: no-repeat;
-  overflow: hidden;
+
+  img {
+    display: inline-block;
+  }
 
   .projectName {
     position: fixed;
@@ -346,35 +342,20 @@ if (element) {
   }
 
   .login-main {
-    height: auto;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     width: 100%;
-    z-index: 10;
     height: 100%;
-
-    .img {
-      width: calc(100% - 560px);
-      text-align: center;
-      height: 100%;
-
-      img {
-        width: auto;
-        height: 100%;
-      }
-    }
   }
 
   .loginCenter {
-    width: 416px;
-    height: 547px;
-    border-radius: 25px;
+    width: 100%;
+    height: 100%;
     margin-top: auto;
     margin-bottom: auto;
     padding-top: 60px;
     padding-bottom: 50px;
-    margin-right: 200px;
     background-color: #fff;
 
     .email-c {
@@ -531,7 +512,6 @@ if (element) {
     position: absolute;
     bottom: 0;
     left: 0;
-    background-color: rgba(255, 255, 255, .7);
     color: var(--el-text-color-primary);
     text-align: center;
     // .login-container 内多个子元素被添加了z=10。不加会导致链接无法点击

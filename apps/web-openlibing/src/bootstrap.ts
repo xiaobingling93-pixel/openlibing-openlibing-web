@@ -22,6 +22,8 @@ import { initComponentAdapter } from './adapter/component';
 import { initSetupVbenForm } from './adapter/form';
 import App from './app.vue';
 import { router } from './router';
+import ElementPlus from 'element-plus';
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 import '@/utils/jqueryMiddle';
 import '@/utils/uem.js';
@@ -69,6 +71,8 @@ async function bootstrap(namespace: string) {
     const user: any = app.user;
     return user.permissions && user.permissions.includes(auth);
   };
+
+  app.use(ElementPlus, { locale: zhCn, });
 
   // 注册Element Plus提供的v-loading指令
   app.directive('loading', ElLoading.directive);

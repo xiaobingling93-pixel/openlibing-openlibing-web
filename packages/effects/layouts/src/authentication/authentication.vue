@@ -22,7 +22,7 @@ interface Props {
 
 withDefaults(defineProps<Props>(), {
   appName: '',
-  copyright: true,
+  copyright: false,
   logo: '',
   pageDescription: '',
   pageTitle: '',
@@ -125,7 +125,7 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
     <!-- 右侧认证面板 -->
     <AuthenticationFormView
       v-if="authPanelRight"
-      class="min-h-full w-[34%] flex-1"
+      class="min-h-full w-[30%] flex-1"
     >
       <template v-if="copyright" #copyright>
         <slot name="copyright">
