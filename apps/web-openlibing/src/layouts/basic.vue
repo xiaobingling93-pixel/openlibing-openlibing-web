@@ -15,6 +15,7 @@ import { openWindow } from '@vben/utils';
 import { $t } from '#/locales';
 import { useAuthStore } from '#/store';
 import LoginForm from '#/views/_core/authentication/login.vue';
+import BaseApp from '@/views/BaseApp.vue';
 
 const notifications = ref<NotificationItem[]>([
   {
@@ -77,32 +78,34 @@ watch(
 </script>
 
 <template>
-  <BasicLayout @clear-preferences-and-logout="handleLogout">
-    <template #user-dropdown>
-      <UserDropdown
-        :avatar
-        :menus
-        :text="userStore.userInfo?.realName"
-        description="ann.vben@gmail.com"
-        tag-text="Pro"
-        @logout="handleLogout"
-      />
-    </template>
-    <template #notification>
-      <Notification
-        :dot="showDot"
-        :notifications="notifications"
-        @clear="handleNoticeClear"
-        @make-all="handleMakeAll"
-      />
-    </template>
-    <template #extra>
-      <AuthenticationLoginExpiredModal v-model:open="accessStore.loginExpired" :avatar>
-        <LoginForm />
-      </AuthenticationLoginExpiredModal>
-    </template>
-    <template #lock-screen>
-      <LockScreen :avatar @to-login="handleLogout" />
-    </template>
-  </BasicLayout>
+  <BaseApp>
+    <BasicLayout @clear-preferences-and-logout="handleLogout">
+      <template #user-dropdown>
+        <UserDropdown
+          :avatar
+          :menus
+          :text="userStore.userInfo?.realName"
+          description="ann.vben@gmail.com"
+          tag-text="Pro"
+          @logout="handleLogout"
+        />
+      </template>
+      <template #notification>
+        <Notification
+          :dot="showDot"
+          :notifications="notifications"
+          @clear="handleNoticeClear"
+          @make-all="handleMakeAll"
+        />
+      </template>
+      <template #extra>
+        <AuthenticationLoginExpiredModal v-model:open="accessStore.loginExpired" :avatar>
+          <LoginForm />
+        </AuthenticationLoginExpiredModal>
+      </template>
+      <template #lock-screen>
+        <LockScreen :avatar @to-login="handleLogout" />
+      </template>
+    </BasicLayout>
+  </BaseApp>
 </template>

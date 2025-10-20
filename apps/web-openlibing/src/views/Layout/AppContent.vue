@@ -1,10 +1,5 @@
 <template>
-    <div
-      class="app-content"
-      :style="{
-        paddingTop: paddingTop
-      }"
-    >
+    <div class="app-content">
         <slot></slot>
     </div>
 </template>

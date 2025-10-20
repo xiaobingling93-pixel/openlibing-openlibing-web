@@ -49,7 +49,7 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
     <!-- 左侧认证面板 -->
     <AuthenticationFormView
       v-if="authPanelLeft"
-      class="min-h-full w-2/5 flex-1"
+      class="min-h-full w-[30%] flex-1"
       transition-name="slide-left"
     >
       <template v-if="copyright" #copyright>
@@ -72,7 +72,7 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
         <div
           class="text-foreground lg:text-foreground ml-4 mt-4 flex flex-1 items-center sm:left-6 sm:top-6"
         >
-          <img v-if="logo" :alt="appName" :src="logo" class="mr-2" width="42" />
+          <img v-if="logo" :alt="appName" :src="logo" class="mr-2" width="102" />
           <p v-if="appName" class="m-0 text-xl font-medium">
             {{ appName }}
           </p>
@@ -109,7 +109,7 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
     <div v-if="authPanelCenter" class="flex-center relative w-full">
       <div class="login-background absolute left-0 top-0 size-full"></div>
       <AuthenticationFormView
-        class="md:bg-background shadow-primary/5 shadow-float w-full rounded-3xl pb-20 md:w-2/3 lg:w-1/2 xl:w-[36%]"
+        class="md:bg-background shadow-primary/5 shadow-float w-full rounded-3xl pb-20 md:w-2/3 lg:w-1/2 xl:w-[30%]"
       >
         <template v-if="copyright" #copyright>
           <slot name="copyright">

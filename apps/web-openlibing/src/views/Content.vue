@@ -214,5 +214,5 @@ startVersionTimer();
 </script>
 
 <template>
-    <RouterView v-if="app.initApp" />
+  <slot v-if="app.initApp"></slot>
 </template>

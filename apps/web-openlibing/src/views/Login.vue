@@ -172,7 +172,7 @@ if (element) {
     <div class="login-main">
       <div class="img"></div>
       <div class="loginCenter">
-        <div v-if=" app.needEmail" class="email-c">
+        <div v-if="app.needEmail" class="email-c">
           <div class="t-back">
             <el-link @click="goBack" type="primary" :underline="false">
               <el-icon><ArrowLeft /></el-icon>
@@ -354,9 +354,12 @@ if (element) {
     height: 100%;
     margin-top: auto;
     margin-bottom: auto;
-    padding-top: 60px;
-    padding-bottom: 50px;
+    padding-top: 50px;
+    padding-bottom: 60px;
     background-color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
     .email-c {
       text-align: center;
@@ -366,7 +369,6 @@ if (element) {
         text-align: left;
         display: flex;
         align-items: center;
-        padding-left: 28px;
       }
 
       .title-l {
@@ -491,8 +493,6 @@ if (element) {
       .el-button {
         width: 230px;
         height: 56px;
-        background-color: #4971ff;
-        border: 1px solid #4971ff;
         border-radius: 8px;
         font-size: 20px;
         letter-spacing: 2px;

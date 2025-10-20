@@ -31,7 +31,7 @@
     },
     {
       "type": "chrome",
-      "name": "vben admin openlibing dev",
+      "name": "openLiBing dev",
       "request": "launch",
       "url": "http://localhost:5888",
       "env": { "NODE_ENV": "development" },

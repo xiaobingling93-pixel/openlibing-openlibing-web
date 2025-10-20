@@ -1,15 +1,14 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-import { LOGIN_PATH } from '@vben/constants';
 import { preferences } from '@vben/preferences';
 
 import { $t } from '#/locales';
+import { LOGIN_PATH } from "@vben/constants";
 
 /** 无权限路由 policy login */
 // TODO
 
-const Content = () => import('@/views/Content.vue');
-const Container = () => import('@/views/Container.vue');
+const Policy = () => import('@/views/Policy/index.vue');
 const Login = () => import('@/views/Login.vue');
 const BasicLayout = () => import('#/layouts/basic.vue');
 const AuthPageLayout = () => import('#/layouts/auth.vue');
@@ -34,26 +33,25 @@ const coreRoutes: RouteRecordRaw[] = [
    * 此路由必须存在，且不应修改
    */
   {
-    component: Content,
+    component: BasicLayout,
     meta: {
       hideInBreadcrumb: true,
       title: 'Root',
     },
     name: 'Root',
     path: '/',
-    children: [
-      {
-        component: BasicLayout,
-        meta: {
-          hideInBreadcrumb: true,
-          title: 'Root',
-        },
-        name: 'Root',
-        path: '',
-        redirect: preferences.app.defaultHomePath,
-        children: [],
-      },
-    ],
+    redirect: preferences.app.defaultHomePath,
+    children: [],
+  },
+  {
+    component: Policy,
+    meta: {
+      hideInBreadcrumb: true,
+      title: 'Root',
+    },
+    name: 'Policy',
+    path: '/policy',
+    children: [],
   },
   {
     component: AuthPageLayout,
@@ -66,8 +64,29 @@ const coreRoutes: RouteRecordRaw[] = [
     redirect: LOGIN_PATH,
     children: [
       {
-        name: 'Login',
+        name: 'LoginBack',
         path: 'login',
+        redirect: '/login',
+        component: Login,
+        children: [],
+        meta: {
+          title: $t('page.auth.login'),
+        },
+      },
+    ],
+  },
+  {
+    component: AuthPageLayout,
+    meta: {
+      hideInTab: true,
+      title: 'Authentication',
+    },
+    name: 'AuthenticationOpen',
+    path: '/login',
+    children: [
+      {
+        name: 'login',
+        path: '',
         component: Login,
         meta: {
           title: $t('page.auth.login'),

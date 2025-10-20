@@ -62,28 +62,28 @@ function setupAccessGuard(router: Router) {
       return true;
     }
 
-    // accessToken 检查
-    if (!accessStore.accessToken) {
-      // 明确声明忽略权限访问权限，则可以访问
-      if (to.meta.ignoreAccess) {
-        return true;
-      }
-
-      // 没有访问权限，跳转登录页面
-      if (to.fullPath !== LOGIN_PATH) {
-        return {
-          path: LOGIN_PATH,
-          // 如不需要，直接删除 query
-          query:
-            to.fullPath === preferences.app.defaultHomePath
-              ? {}
-              : { redirect: encodeURIComponent(to.fullPath) },
-          // 携带当前跳转的页面，登录后重新跳转该页面
-          replace: true,
-        };
-      }
-      return to;
-    }
+    // // accessToken 检查
+    // if (!accessStore.accessToken) {
+    //   // 明确声明忽略权限访问权限，则可以访问
+    //   if (to.meta.ignoreAccess) {
+    //     return true;
+    //   }
+    //
+    //   // 没有访问权限，跳转登录页面
+    //   if (to.fullPath !== LOGIN_PATH) {
+    //     return {
+    //       path: LOGIN_PATH,
+    //       // 如不需要，直接删除 query
+    //       query:
+    //         to.fullPath === preferences.app.defaultHomePath
+    //           ? {}
+    //           : { redirect: encodeURIComponent(to.fullPath) },
+    //       // 携带当前跳转的页面，登录后重新跳转该页面
+    //       replace: true,
+    //     };
+    //   }
+    //   return to;
+    // }
 
     // 是否已经生成过动态路由
     if (accessStore.isAccessChecked) {
@@ -92,7 +92,19 @@ function setupAccessGuard(router: Router) {
 
     // 生成路由表
     // 当前登录用户拥有的角色标识列表
-    const userInfo = userStore.userInfo || (await authStore.fetchUserInfo());
+    const userInfo = userStore.userInfo || {
+      "code": 0,
+      "data": {
+        "id": 0,
+        "realName": "Vben",
+        "roles": [
+          "super"
+        ],
+        "username": "vben"
+      },
+      "error": null,
+      "message": "ok"
+    };
     const userRoles = userInfo.roles ?? [];
 
     // 生成菜单和路由

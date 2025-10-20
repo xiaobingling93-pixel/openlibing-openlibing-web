@@ -52,8 +52,13 @@ export const useUserStore = defineStore('core-user', {
     },
   },
   state: (): AccessState => ({
-    userInfo: null,
-    userRoles: [],
+    userInfo: {
+      id: 0,
+      realName: 'Vben',
+      roles: ['super'],
+      username: 'vben',
+    },
+    userRoles: ['super'],
   }),
 });
 

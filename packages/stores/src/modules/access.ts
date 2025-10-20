@@ -110,7 +110,7 @@ export const useAccessStore = defineStore('core-access', {
     ],
   },
   state: (): AccessState => ({
-    accessCodes: [],
+    accessCodes: ['AC_100100', 'AC_100110', 'AC_100120', 'AC_100010'],
     accessMenus: [],
     accessRoutes: [],
     accessToken: null,

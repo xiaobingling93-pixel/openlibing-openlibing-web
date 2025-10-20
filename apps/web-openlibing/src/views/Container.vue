@@ -32,9 +32,8 @@ if (env === 'production') {
 </script>
 
 <template>
-  <Banner />
   <AppContent>
-    <RouterView />
+    <slot></slot>
   </AppContent>
   <Feedback />
 </template>

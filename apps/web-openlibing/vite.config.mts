@@ -29,6 +29,20 @@ export default defineConfig(async () => {
             target: 'http://localhost:5320/api',
             ws: true,
           },
+          '/local': {
+            target: 'http://192.168.0.74:8077',
+            changeOrigin: true,
+            rewrite: (path) => path.replace(/^\/local\//, ''),
+          },
+          '/gateway': {
+            target: 'https://beta.openlibing.com',
+            changeOrigin: true,
+            secure: false,
+            headers: {
+              Host: 'beta.openlibing.com',
+              Referer: 'https://beta.openlibing.com',
+            }
+          },
         },
       },
     },

@@ -189,6 +189,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 .banner-container{
+  display: none;
   width: 100%;
   position: fixed;
   top: 0;
