@@ -20,7 +20,7 @@ export default defineConfig(async () => {
         },
       },
       server: {
-        host: 'localhost.beta.openlibing.com',
+        host: 'localhost.gamma.openlibing.com',
         proxy: {
           '/api': {
             changeOrigin: true,
@@ -35,12 +35,12 @@ export default defineConfig(async () => {
             rewrite: (path) => path.replace(/^\/local\//, ''),
           },
           '/gateway': {
-            target: 'https://beta.openlibing.com',
+            target: 'https://gamma.openlibing.com',
             changeOrigin: true,
             secure: false,
             headers: {
-              Host: 'beta.openlibing.com',
-              Referer: 'https://beta.openlibing.com',
+              Host: 'gamma.openlibing.com',
+              Referer: 'https://gamma.openlibing.com',
             }
           },
         },

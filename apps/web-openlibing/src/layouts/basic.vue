@@ -15,7 +15,13 @@ import { openWindow } from '@vben/utils';
 import { $t } from '#/locales';
 import { useAuthStore } from '#/store';
 import LoginForm from '#/views/_core/authentication/login.vue';
-import BaseApp from '@/views/BaseApp.vue';
+import Content from '@/views/Content.vue';
+import Container from '@/views/Container.vue';
+import ProjectSelect from '@/views/Apps/ProjectSelect.vue';
+import logo from '@/assets/img/login/logo.png';
+import AuthPageLayout from '#/layouts/auth.vue';
+import Login from '@/views/Login.vue';
+import { useRoute } from 'vue-router';
 
 const notifications = ref<NotificationItem[]>([
   {
@@ -27,6 +33,7 @@ const notifications = ref<NotificationItem[]>([
   },
 ]);
 
+const route = useRoute();
 const userStore = useUserStore();
 const authStore = useAuthStore();
 const accessStore = useAccessStore();
@@ -78,34 +85,42 @@ watch(
 </script>
 
 <template>
-  <BaseApp>
-    <BasicLayout @clear-preferences-and-logout="handleLogout">
-      <template #user-dropdown>
-        <UserDropdown
-          :avatar
-          :menus
-          :text="userStore.userInfo?.realName"
-          description="ann.vben@gmail.com"
-          tag-text="Pro"
-          @logout="handleLogout"
-        />
-      </template>
-      <template #notification>
-        <Notification
-          :dot="showDot"
-          :notifications="notifications"
-          @clear="handleNoticeClear"
-          @make-all="handleMakeAll"
-        />
-      </template>
-      <template #extra>
-        <AuthenticationLoginExpiredModal v-model:open="accessStore.loginExpired" :avatar>
-          <LoginForm />
-        </AuthenticationLoginExpiredModal>
-      </template>
-      <template #lock-screen>
-        <LockScreen :avatar @to-login="handleLogout" />
-      </template>
-    </BasicLayout>
-  </BaseApp>
+  <Content>
+    <Container v-if="route.path !== '/'" @clear-preferences-and-logout="handleLogout">
+      <BasicLayout>
+        <template #project>
+          <ProjectSelect />
+        </template>
+        <template #user-dropdown>
+          <UserDropdown
+            :avatar
+            :menus
+            :text="userStore.userInfo?.realName"
+            description="ann.vben@gmail.com"
+            tag-text="Pro"
+            @logout="handleLogout"
+          />
+        </template>
+        <template #notification>
+          <Notification
+            :dot="showDot"
+            :notifications="notifications"
+            @clear="handleNoticeClear"
+            @make-all="handleMakeAll"
+          />
+        </template>
+        <template #extra>
+          <AuthenticationLoginExpiredModal v-model:open="accessStore.loginExpired" :avatar>
+            <LoginForm />
+          </AuthenticationLoginExpiredModal>
+        </template>
+        <template #lock-screen>
+          <LockScreen :avatar @to-login="handleLogout" />
+        </template>
+      </BasicLayout>
+    </Container>
+    <AuthPageLayout v-else>
+      <Login />
+    </AuthPageLayout>
+  </Content>
 </template>

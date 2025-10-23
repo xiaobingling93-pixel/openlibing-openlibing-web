@@ -10,6 +10,7 @@ import { LOGIN_PATH } from "@vben/constants";
 
 const Policy = () => import('@/views/Policy/index.vue');
 const Login = () => import('@/views/Login.vue');
+const BaseApp = () => import('@/views/BaseApp.vue');
 const BasicLayout = () => import('#/layouts/basic.vue');
 const AuthPageLayout = () => import('#/layouts/auth.vue');
 /** 全局404页面 */
@@ -37,17 +38,19 @@ const coreRoutes: RouteRecordRaw[] = [
     meta: {
       hideInBreadcrumb: true,
       title: 'Root',
+      noBasicLayout: true,
     },
-    name: 'Root',
+    name: 'login',
     path: '/',
-    redirect: preferences.app.defaultHomePath,
+    // redirect: preferences.app.defaultHomePath,
+    // redirect: '/apps/project',
     children: [],
   },
   {
     component: Policy,
     meta: {
       hideInBreadcrumb: true,
-      title: 'Root',
+      title: 'policy',
     },
     name: 'Policy',
     path: '/policy',
@@ -66,7 +69,7 @@ const coreRoutes: RouteRecordRaw[] = [
       {
         name: 'LoginBack',
         path: 'login',
-        redirect: '/login',
+        redirect: '/',
         component: Login,
         children: [],
         meta: {
@@ -75,25 +78,25 @@ const coreRoutes: RouteRecordRaw[] = [
       },
     ],
   },
-  {
-    component: AuthPageLayout,
-    meta: {
-      hideInTab: true,
-      title: 'Authentication',
-    },
-    name: 'AuthenticationOpen',
-    path: '/login',
-    children: [
-      {
-        name: 'login',
-        path: '',
-        component: Login,
-        meta: {
-          title: $t('page.auth.login'),
-        },
-      },
-    ],
-  },
+  // {
+  //   component: AuthPageLayout,
+  //   meta: {
+  //     hideInTab: true,
+  //     title: 'Authentication',
+  //   },
+  //   name: 'AuthenticationOpen',
+  //   path: '/login',
+  //   children: [
+  //     {
+  //       name: 'login',
+  //       path: '',
+  //       component: Login,
+  //       meta: {
+  //         title: $t('page.auth.login'),
+  //       },
+  //     },
+  //   ],
+  // },
 ];
 
 export { coreRoutes, fallbackNotFoundRoute };

@@ -249,6 +249,10 @@ const headerSlots = computed(() => {
         updatePreferences({ sidebar: { extraCollapse: value } })
     "
   >
+    <template #project>
+      <slot name="project"></slot>
+    </template>
+
     <!-- logo -->
     <template #logo>
       <VbenLogo
@@ -256,7 +260,7 @@ const headerSlots = computed(() => {
         :fit="preferences.logo.fit"
         :class="logoClass"
         :collapsed="logoCollapsed"
-        :src="preferences.logo.source"
+        src="/icon.png"
         :text="preferences.app.name"
         :theme="showHeaderNav ? headerTheme : theme"
         @click="clickLogo"

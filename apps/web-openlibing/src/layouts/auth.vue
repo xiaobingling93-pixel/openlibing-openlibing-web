@@ -21,5 +21,8 @@ const appName = '';
   >
     <!-- 自定义工具栏 -->
     <!-- <template #toolbar></template> -->
+    <template #default>
+      <slot></slot>
+    </template>
   </AuthPageLayout>
 </template>

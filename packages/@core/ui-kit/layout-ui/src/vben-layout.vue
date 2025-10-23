@@ -522,6 +522,10 @@ const idMainContent = ELEMENT_ID_MAIN_CONTENT;
       <template #extra-title>
         <slot name="side-extra-title"></slot>
       </template>
+
+      <template #project>
+        <slot name="project"></slot>
+      </template>
     </LayoutSidebar>
 
     <div

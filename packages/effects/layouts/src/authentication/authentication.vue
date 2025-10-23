@@ -52,6 +52,9 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
       class="min-h-full w-[30%] flex-1"
       transition-name="slide-left"
     >
+      <template #default>
+        <slot></slot>
+      </template>
       <template v-if="copyright" #copyright>
         <slot name="copyright">
           <Copyright
@@ -111,6 +114,9 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
       <AuthenticationFormView
         class="md:bg-background shadow-primary/5 shadow-float w-full rounded-3xl pb-20 md:w-2/3 lg:w-1/2 xl:w-[30%]"
       >
+        <template #default>
+          <slot></slot>
+        </template>
         <template v-if="copyright" #copyright>
           <slot name="copyright">
             <Copyright
@@ -127,6 +133,9 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
       v-if="authPanelRight"
       class="min-h-full w-[30%] flex-1"
     >
+      <template #default>
+        <slot></slot>
+      </template>
       <template v-if="copyright" #copyright>
         <slot name="copyright">
           <Copyright

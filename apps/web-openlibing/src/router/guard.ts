@@ -46,6 +46,7 @@ function setupCommonGuard(router: Router) {
  */
 function setupAccessGuard(router: Router) {
   router.beforeEach(async (to, from) => {
+    debugger;
     const accessStore = useAccessStore();
     const userStore = useUserStore();
     const authStore = useAuthStore();

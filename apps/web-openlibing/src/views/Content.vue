@@ -22,6 +22,7 @@ const app = useAppStore();
 const { sign, update, client, code, state, loginFlag } = route.query
 
 async function init() {
+  debugger;
     try {
         if ((sign && sign === 'false') || (update && update === 'false')) {
             return
@@ -66,7 +67,7 @@ async function init() {
             await app.initTagList()
             const lastRoute = localStorage.getItem('openlibing_route_last_name')
             const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
-            await router.replace(routeLast ? routeLast.fullPath : { name: 'guest' });
+            await router.replace(routeLast ? routeLast.fullPath : { path: '/apps/project' });
           }
         }
 
