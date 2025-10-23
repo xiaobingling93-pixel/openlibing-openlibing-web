@@ -55,6 +55,7 @@ export function resetAllStores() {
   }
   const allStores = (pinia as any)._s;
   for (const [_key, store] of allStores) {
-    store.$reset();
+    // 需要实现每个store的reset方法
+    // store?.$reset?.();
   }
 }

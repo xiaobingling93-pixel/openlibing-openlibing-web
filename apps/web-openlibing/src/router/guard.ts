@@ -9,6 +9,7 @@ import { accessRoutes, coreRouteNames } from '#/router/routes';
 import { useAuthStore } from '#/store';
 
 import { generateAccess } from './access';
+import { useAppStore } from '@/stores/app';
 
 /**
  * 通用守卫配置
@@ -46,7 +47,6 @@ function setupCommonGuard(router: Router) {
  */
 function setupAccessGuard(router: Router) {
   router.beforeEach(async (to, from) => {
-    debugger;
     const accessStore = useAccessStore();
     const userStore = useUserStore();
     const authStore = useAuthStore();
@@ -94,17 +94,12 @@ function setupAccessGuard(router: Router) {
     // 生成路由表
     // 当前登录用户拥有的角色标识列表
     const userInfo = userStore.userInfo || {
-      "code": 0,
-      "data": {
-        "id": 0,
-        "realName": "Vben",
-        "roles": [
-          "super"
-        ],
-        "username": "vben"
-      },
-      "error": null,
-      "message": "ok"
+      "id": 0,
+      "realName": "Vben",
+      "roles": [
+        "super"
+      ],
+      "username": "vben"
     };
     const userRoles = userInfo.roles ?? [];
 
@@ -132,6 +127,48 @@ function setupAccessGuard(router: Router) {
   });
 }
 
+function setOpenlibingRouterGuard(router: Router) {
+  const whiteList = new Set([
+    '404',
+    'about',
+    'login',
+    'noAppsPermission',
+    'noManagementPermission',
+    'policy',
+  ]); // 白名单
+
+  router.beforeEach(async (to, from, next) => {
+    const app = useAppStore();
+    const user: any = app.user;
+    const permissions = user.permissions || [];
+    const projectInfo: any = app.projectInfo;
+    const projectName = projectInfo.projectName || '';
+    app.setPreRoute(from);
+
+    if (whiteList.has(to.name)) {
+      next();
+    } else {
+      if (!to.meta || !to.meta.auth) {
+        next();
+      } else {
+        if (to.meta.isPublishPlatform && projectName && projectName === 'openEuler') {
+          next('/apps/openeulerPublishReview');
+        } else if (to.meta.isOpeneulerPublishPlatform && projectName && projectName !== 'openEuler') {
+          next('/apps/publishReview');
+        } else if (
+          to.meta &&
+          to.meta.auth &&
+          (permissions.length === 0 || permissions.includes(to.meta.auth))
+        ) {
+          next();
+        } else {
+          next(to.path.includes('manageCenter') ? '/noPermission' : '/apps/noPermission');
+        }
+      }
+    }
+  });
+}
+
 /**
  * 项目守卫配置
  * @param router
@@ -141,6 +178,8 @@ function createRouterGuard(router: Router) {
   setupCommonGuard(router);
   /** 权限访问 */
   setupAccessGuard(router);
+
+  setOpenlibingRouterGuard(router);
 }
 
 export { createRouterGuard };

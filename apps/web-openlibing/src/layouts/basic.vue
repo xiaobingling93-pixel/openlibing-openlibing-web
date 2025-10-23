@@ -10,6 +10,7 @@ import { BookOpenText, CircleHelp, MdiGithub } from '@vben/icons';
 import { BasicLayout, LockScreen, Notification, UserDropdown } from '@vben/layouts';
 import { preferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
+import { useAppStore } from '@/stores/app';
 import { openWindow } from '@vben/utils';
 
 import { $t } from '#/locales';
@@ -21,7 +22,8 @@ import ProjectSelect from '@/views/Apps/ProjectSelect.vue';
 import logo from '@/assets/img/login/logo.png';
 import AuthPageLayout from '#/layouts/auth.vue';
 import Login from '@/views/Login.vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { goLogout } from '@/api/api';
 
 const notifications = ref<NotificationItem[]>([
   {
@@ -33,7 +35,9 @@ const notifications = ref<NotificationItem[]>([
   },
 ]);
 
+const app = useAppStore();
 const route = useRoute();
+const router = useRouter();
 const userStore = useUserStore();
 const authStore = useAuthStore();
 const accessStore = useAccessStore();
@@ -41,15 +45,15 @@ const { destroyWatermark, updateWatermark } = useWatermark();
 const showDot = computed(() => notifications.value.some(item => !item.isRead));
 
 const menus = computed(() => [
-  {
-    handler: () => {
-      openWindow(VBEN_DOC_URL, {
-        target: '_blank',
-      });
-    },
-    icon: BookOpenText,
-    text: $t('ui.widgets.document'),
-  },
+  // {
+  //   handler: () => {
+  //     openWindow(VBEN_DOC_URL, {
+  //       target: '_blank',
+  //     });
+  //   },
+  //   icon: BookOpenText,
+  //   text: $t('ui.widgets.document'),
+  // },
 ]);
 
 const avatar = computed(() => {
@@ -57,7 +61,10 @@ const avatar = computed(() => {
 });
 
 async function handleLogout() {
-  await authStore.logout(false);
+  await goLogout();
+  await router.push({ name: 'login' });
+
+  window.location.reload();
 }
 
 function handleNoticeClear() {
@@ -67,6 +74,7 @@ function handleNoticeClear() {
 function handleMakeAll() {
   notifications.value.forEach(item => (item.isRead = true));
 }
+
 watch(
   () => preferences.app.watermark,
   async enable => {
@@ -95,9 +103,9 @@ watch(
           <UserDropdown
             :avatar
             :menus
-            :text="userStore.userInfo?.realName"
-            description="ann.vben@gmail.com"
-            tag-text="Pro"
+            :text="app?.user?.userName"
+            :description="`ID: ${app?.user?.userId}`"
+            tag-text="V2"
             @logout="handleLogout"
           />
         </template>

@@ -22,7 +22,6 @@ const app = useAppStore();
 const { sign, update, client, code, state, loginFlag } = route.query
 
 async function init() {
-  debugger;
     try {
         if ((sign && sign === 'false') || (update && update === 'false')) {
             return
