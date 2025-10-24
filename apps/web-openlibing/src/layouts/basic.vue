@@ -47,9 +47,7 @@ const showDot = computed(() => notifications.value.some(item => !item.isRead));
 const menus = computed(() => [
   {
     handler: () => {
-      // openWindow(VBEN_DOC_URL, {
-      //   target: '_blank',
-      // });
+      router.push({ name: 'userInfo' });
     },
     icon: BookOpenText,
     text: '个人中心',

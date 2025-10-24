@@ -146,76 +146,76 @@ function handleDialogCancel() {
         </template>
       </el-descriptions>
     </div>
-  </div>
-  <el-dialog v-model="showConfirm" title="修改邮箱" width="374">
-    <el-form :model="emailForm" ref="emailFormRef">
-      <div style="padding-top: 10px">
-        <el-form-item required prop="email">
-          <el-input
-            size="large"
-            v-model="emailForm.email"
-            style="width: 342px"
-            placeholder="请输入邮箱"
-            :prefix-icon="Message"
-          />
-          <template #error>
-            <span style="color: red; font-size: 12px">请输入邮箱</span>
-          </template>
-        </el-form-item>
-      </div>
-      <div>
-        <el-form-item required prop="code">
-          <el-input
-            size="large"
-            v-model="emailForm.code"
-            style="width: 232px; padding-right: 20px"
-            placeholder="请输入验证码"
-            :prefix-icon="Paperclip"
-          />
-          <template #error>
-            <span style="color: red; font-size: 12px">请输入验证码</span>
-          </template>
+    <el-dialog v-model="showConfirm" title="修改邮箱" width="374">
+      <el-form :model="emailForm" ref="emailFormRef">
+        <div style="padding-top: 10px">
+          <el-form-item required prop="email">
+            <el-input
+              size="large"
+              v-model="emailForm.email"
+              style="width: 342px"
+              placeholder="请输入邮箱"
+              :prefix-icon="Message"
+            />
+            <template #error>
+              <span style="color: red; font-size: 12px">请输入邮箱</span>
+            </template>
+          </el-form-item>
+        </div>
+        <div>
+          <el-form-item required prop="code">
+            <el-input
+              size="large"
+              v-model="emailForm.code"
+              style="width: 232px; padding-right: 20px"
+              placeholder="请输入验证码"
+              :prefix-icon="Paperclip"
+            />
+            <template #error>
+              <span style="color: red; font-size: 12px">请输入验证码</span>
+            </template>
 
-          <el-button
-            type="primary"
-            :disabled="codeButtonDisabled"
-            plain
-            style="width: 110px"
-            @click="beginTimer"
-            size="large"
+            <el-button
+              type="primary"
+              :disabled="codeButtonDisabled"
+              plain
+              style="width: 110px"
+              @click="beginTimer"
+              size="large"
             >{{ codeText }}</el-button
-          >
-        </el-form-item>
+            >
+          </el-form-item>
+        </div>
+      </el-form>
+      <template #footer>
+        <div style="text-align: center">
+          <el-button type="primary" @click="confirmEmail"> 确定 </el-button>
+          <el-button @click="showConfirm = false">取消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+    <el-dialog
+      v-model="showUnbindEmailDialog"
+      v-if="showUnbindEmailDialog"
+      title="解除绑定"
+      width="450px"
+      class="accountSecurityDialog"
+      :close-on-click-modal="false"
+      @close="showUnbindEmailDialog = false"
+    >
+      <div class="deletePart">
+        <div class="img">
+          <img src="@/assets/images/release/tip.png" alt="" />
+          <span class="txt">是否确定解除绑定邮箱？</span>
+        </div>
+        <div class="tips">解除绑定邮箱 ，确定后将退出登录！</div>
       </div>
-    </el-form>
-    <template #footer>
-      <div style="text-align: center">
-        <el-button type="primary" @click="confirmEmail"> 确定 </el-button>
-        <el-button @click="showConfirm = false">取消</el-button>
+      <div class="dialogBtns">
+        <el-button type="primary" @click="confirmUnbind">确定</el-button>
+        <el-button type="" class="cancel" @click="handleDialogCancel">取消</el-button>
       </div>
-    </template>
-  </el-dialog>
-  <el-dialog
-    v-model="showUnbindEmailDialog"
-    v-if="showUnbindEmailDialog"
-    title="解除绑定"
-    width="450px"
-    class="accountSecurityDialog"
-    :close-on-click-modal="false"
-    @close="showUnbindEmailDialog = false"
-  >
-    <div class="deletePart">
-      <div class="img">
-        <img src="@/assets/images/release/tip.png" alt="" />
-        <span class="txt">是否确定解除绑定邮箱？</span>
-      </div>
-      <div class="tips">解除绑定邮箱 ，确定后将退出登录！</div>
-    </div>
-    <div class="dialogBtns">
-      <el-button type="primary" @click="confirmUnbind">确定</el-button>
-      <el-button type="" class="cancel" @click="handleDialogCancel">取消</el-button>
-    </div>
-  </el-dialog>
+    </el-dialog>
+  </div>
 </template>
 
 <style lang="scss" scoped>
