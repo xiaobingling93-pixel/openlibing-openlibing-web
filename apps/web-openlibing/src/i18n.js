@@ -1,5 +1,4 @@
 // src/i18n.js
-import { createI18n } from 'vue-i18n';
 import en from '@/majun/src/i18n/en_US.json';
 import zh from '@/majun/src/i18n/zh_CN.json';
 import cve_en from './i18n/en/cve.js';
@@ -25,11 +24,4 @@ const messages = {
     }
 };
 
-// 创建 i18n 实例
-const i18n = createI18n({
-    locale: 'zh', // 设置默认语言
-    messages, // 设置语言内容
-    legacy: false
-});
-
-export default i18n;
+export default messages;

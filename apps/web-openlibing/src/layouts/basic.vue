@@ -45,15 +45,15 @@ const { destroyWatermark, updateWatermark } = useWatermark();
 const showDot = computed(() => notifications.value.some(item => !item.isRead));
 
 const menus = computed(() => [
-  // {
-  //   handler: () => {
-  //     openWindow(VBEN_DOC_URL, {
-  //       target: '_blank',
-  //     });
-  //   },
-  //   icon: BookOpenText,
-  //   text: $t('ui.widgets.document'),
-  // },
+  {
+    handler: () => {
+      // openWindow(VBEN_DOC_URL, {
+      //   target: '_blank',
+      // });
+    },
+    icon: BookOpenText,
+    text: '个人中心',
+  },
 ]);
 
 const avatar = computed(() => {

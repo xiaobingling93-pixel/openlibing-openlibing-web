@@ -23,7 +23,8 @@ import { initSetupVbenForm } from './adapter/form';
 import App from './app.vue';
 import { router } from './router';
 import ElementPlus from 'element-plus';
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
+import zhCn from 'element-plus/es/locale/lang/zh-cn';
+import obI18n from '@/i18n.js';
 
 import '@/utils/jqueryMiddle';
 import '@/utils/uem.js';
@@ -84,7 +85,7 @@ async function bootstrap(namespace: string) {
   });
 
   // 国际化 i18n 配置
-  await setupI18n(app);
+  await setupI18n(app, {}, obI18n);
 
   // 配置 pinia-tore
   await initStores(app, { namespace });

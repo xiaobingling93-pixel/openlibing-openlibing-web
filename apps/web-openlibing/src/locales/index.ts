@@ -83,13 +83,21 @@ async function loadElementLocale(lang: SupportedLanguagesType) {
   }
 }
 
-async function setupI18n(app: App, options: LocaleSetupOptions = {}) {
-  await coreSetup(app, {
-    defaultLocale: preferences.app.locale,
-    loadMessages,
-    missingWarn: !import.meta.env.PROD,
-    ...options,
-  });
+async function setupI18n(
+  app: App,
+  options: LocaleSetupOptions = {},
+  obMessage: Record<string, unknown> = {},
+) {
+  await coreSetup(
+    app,
+    {
+      defaultLocale: preferences.app.locale,
+      loadMessages,
+      missingWarn: !import.meta.env.PROD,
+      ...options,
+    },
+    obMessage,
+  );
 }
 
 export { $t, elementLocale, setupI18n };
