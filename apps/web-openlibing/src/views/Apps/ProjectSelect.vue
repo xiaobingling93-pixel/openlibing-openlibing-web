@@ -69,8 +69,8 @@ const closeDialog = () => {
 .dir-change {
   height: 39px;
   width: 100%;
-  border-bottom: 1px solid #f0f0f0;
-  border-top: 1px solid #f0f0f0;
+  border-bottom: 1px solid hsl(var(--border));
+  border-top: 1px solid hsl(var(--border));
   font-weight: bold;
   font-size: 14px;
   color: #666666;

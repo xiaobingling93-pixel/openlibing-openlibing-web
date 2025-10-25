@@ -6,7 +6,7 @@ import { computed, ref, watch } from 'vue';
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui';
 import { VBEN_DOC_URL, VBEN_GITHUB_URL } from '@vben/constants';
 import { useWatermark } from '@vben/hooks';
-import { BookOpenText, CircleHelp, MdiGithub } from '@vben/icons';
+import { BookOpenText, CircleHelp, MdiGithub, UserRoundPen } from '@vben/icons';
 import { BasicLayout, LockScreen, Notification, UserDropdown } from '@vben/layouts';
 import { preferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
@@ -47,9 +47,16 @@ const showDot = computed(() => notifications.value.some(item => !item.isRead));
 const menus = computed(() => [
   {
     handler: () => {
+      router.push({ path: '/helpCenter' });
+    },
+    icon: CircleHelp,
+    text: '帮助中心',
+  },
+  {
+    handler: () => {
       router.push({ name: 'userInfo' });
     },
-    icon: BookOpenText,
+    icon: UserRoundPen,
     text: '个人中心',
   },
 ]);

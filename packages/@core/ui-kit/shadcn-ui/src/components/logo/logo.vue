@@ -63,6 +63,7 @@ withDefaults(defineProps<Props>(), {
       />
       <template v-if="!collapsed">
         <slot name="text">
+          <span style="display: inline-block; height: 14px; width: 1px; margin-right: 4px; background-color: #eee; margin-left: 5px"></span>
           <span class="text-foreground truncate text-nowrap font-semibold">
             {{ text }}
           </span>
