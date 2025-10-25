@@ -42,7 +42,7 @@ exports[`defaultPreferences immutability test > should not modify the config obj
     "companyName": "Vben",
     "companySiteLink": "https://www.vben.pro",
     "date": "2024",
-    "enable": true,
+    "enable": false,
     "icp": "",
     "icpLink": "",
     "settingShow": true,

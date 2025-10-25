@@ -256,6 +256,7 @@ const headerSlots = computed(() => {
     <!-- logo -->
     <template #logo>
       <VbenLogo
+        :logo-size="28"
         v-if="preferences.logo.enable"
         :fit="preferences.logo.fit"
         :class="logoClass"

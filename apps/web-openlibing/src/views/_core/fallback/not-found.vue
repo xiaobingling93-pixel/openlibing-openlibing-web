@@ -5,5 +5,5 @@ defineOptions({ name: 'Fallback404Demo' });
 </script>
 
 <template>
-  <Fallback status="404" />
+  <Fallback home-path="/apps/project" status="404" />
 </template>
