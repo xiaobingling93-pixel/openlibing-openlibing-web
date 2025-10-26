@@ -80,6 +80,10 @@ function handleMakeAll() {
   notifications.value.forEach(item => (item.isRead = true));
 }
 
+function goNotification() {
+  router.push({ path: '/toDoCenter' });
+}
+
 watch(
   () => preferences.app.watermark,
   async enable => {
@@ -116,10 +120,8 @@ watch(
         </template>
         <template #notification>
           <Notification
-            :dot="showDot"
-            :notifications="notifications"
-            @clear="handleNoticeClear"
-            @make-all="handleMakeAll"
+            @click="goNotification"
+            :dot="!app.pendingHandlerFeedBackCount"
           />
         </template>
         <template #extra>

@@ -10,4 +10,8 @@ export const overridesPreferences = defineOverridesPreferences({
   app: {
     name: import.meta.env.VITE_APP_TITLE,
   },
+  widget: {
+    languageToggle: false, // 关闭语言切换
+    themeToggle: false
+  },
 });

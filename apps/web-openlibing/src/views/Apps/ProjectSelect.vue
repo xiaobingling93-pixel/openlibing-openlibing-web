@@ -47,16 +47,13 @@ const closeDialog = () => {
 
 <template>
   <div>
-    <div class="dir-change ow-flex-center" @click="openProjectBox">
-      <div class="ow-flex-center tc">
-          <span>
-            {{ project.projectName || project.productName || '请选择项目' }}
-          </span>
-        <i
-          style="font-size: 18px; padding-left: 4px; color: #999"
-          class="icon icon-select-arrow"
-        ></i>
-      </div>
+    <div class="dir-change" @click="openProjectBox">
+      <span>
+        {{ project.projectName || project.productName || '请选择项目' }}
+      </span>
+      <i style="font-size: 18px; padding-left: 4px; color: #999"
+        class="icon icon-select-arrow"
+      ></i>
     </div>
 
     <el-dialog v-model="showProject" destroy-on-close title="项目" width="800px">
@@ -67,6 +64,10 @@ const closeDialog = () => {
 
 <style scoped lang="less">
 .dir-change {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   height: 39px;
   width: 100%;
   border-bottom: 1px solid hsl(var(--border));
@@ -76,17 +77,7 @@ const closeDialog = () => {
   color: #666666;
   cursor: pointer;
   padding: 0 4px;
-
-  .tc {
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-
-    & > * {
-      display: inline-block;
-    }
-  }
+  overflow: hidden;
 
   &:hover {
     background-color: #efefef;
