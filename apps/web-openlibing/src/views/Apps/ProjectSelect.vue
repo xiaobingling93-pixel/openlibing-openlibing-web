@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
-import Project from '@/views/Project/versionSpace.vue';
-import { useAppStore } from '@/stores/app';
+import { computed, onMounted, ref } from 'vue';
+
 import { getProjectSelectMemory } from '@/api/api';
+import { useAppStore } from '@/stores/app';
+import Project from '@/views/Project/versionSpace.vue';
+import { LibraryBig } from '@vben/icons';
 
 const projectInfo = useAppStore();
 const showProject = ref(false);
@@ -31,7 +33,7 @@ const getDefaultProject = () => {
     if (haveProject) {
       projectInfo.setProjectInfo(res.data[0]);
     } else {
-      openProjectBox()
+      openProjectBox();
     }
   });
 };
@@ -48,6 +50,7 @@ const closeDialog = () => {
 <template>
   <div>
     <div class="dir-change" @click="openProjectBox">
+      <LibraryBig :size="16" />
       <span>
         {{ project.projectName || project.productName || '请选择项目' }}
       </span>
@@ -57,7 +60,7 @@ const closeDialog = () => {
     </div>
 
     <el-dialog v-model="showProject" destroy-on-close title="项目" width="800px">
-      <Project @closeVersion="closeDialog"></Project>
+      <Project @close-version="closeDialog" />
     </el-dialog>
   </div>
 </template>
@@ -80,7 +83,7 @@ const closeDialog = () => {
   overflow: hidden;
 
   &:hover {
-    background-color: #efefef;
+    background-color: hsl(var(--border));
   }
 }
 </style>

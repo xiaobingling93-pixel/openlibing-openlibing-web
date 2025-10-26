@@ -129,13 +129,13 @@ useScrollLock();
           <VbenButton class="enter-x w-full" @click="handleSubmit">
             {{ $t('ui.widgets.lockScreen.entry') }}
           </VbenButton>
-          <VbenButton
-            class="enter-x my-2 w-full"
-            variant="ghost"
-            @click="$emit('toLogin')"
-          >
-            {{ $t('ui.widgets.lockScreen.backToLogin') }}
-          </VbenButton>
+<!--          <VbenButton-->
+<!--            class="enter-x my-2 w-full"-->
+<!--            variant="ghost"-->
+<!--            @click="$emit('toLogin')"-->
+<!--          >-->
+<!--            {{ $t('ui.widgets.lockScreen.backToLogin') }}-->
+<!--          </VbenButton>-->
           <VbenButton
             class="enter-x mr-2 w-full"
             variant="ghost"

@@ -37,7 +37,7 @@ const coreRoutes: RouteRecordRaw[] = [
     component: BasicLayout,
     meta: {
       hideInBreadcrumb: true,
-      title: 'Root',
+      title: 'login',
       noBasicLayout: true,
     },
     name: 'login',
