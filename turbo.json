@@ -23,6 +23,24 @@
         ".vitepress/dist/**"
       ]
     },
+    "build:gamma": {
+      "dependsOn": ["^build:gamma", "^build"],
+      "outputs": [
+        "dist/**",
+        "dist.zip",
+        ".vitepress/dist.zip",
+        ".vitepress/dist/**"
+      ]
+    },
+    "build:beta": {
+      "dependsOn": ["^build:beta", "^build"],
+      "outputs": [
+        "dist/**",
+        "dist.zip",
+        ".vitepress/dist.zip",
+        ".vitepress/dist/**"
+      ]
+    },
     "preview": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
