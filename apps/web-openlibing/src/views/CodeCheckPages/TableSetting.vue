@@ -237,9 +237,9 @@ export default {
   display: inline-block;
   cursor: pointer;
   width: 36px;
-  height: 36px;
+  height: 32px;
   text-align: center;
-  line-height: 36px;
+  line-height: 32px;
   font-size: 18px;
   color: #333662;
   background: #fff;

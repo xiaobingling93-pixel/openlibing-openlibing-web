@@ -747,6 +747,7 @@ const data = {
   scanTime: '', // 最新扫描时间
   localCopyrights: [],
   localLicenses: [],
+  reviewStatus: []
 };
 
 export default {
@@ -773,6 +774,12 @@ export default {
       default: 'openSourceCompliance',
       require: true,
     },
+    chooseConditionObject: {
+      type: Object,
+      default: () => {
+        return {}
+      }
+    }
   },
   data() {
     return {
@@ -811,6 +818,17 @@ export default {
         this.pagesConfig.pageNo = 1;
         this.initData();
       },
+    },
+    chooseConditionObject: {
+      deep: true,
+      immediate: true,
+      handler() {
+        this.condition = {
+          ...this.condition,
+          ...this.chooseConditionObject
+        };
+        this.initCondition();
+      }
     },
   },
   created() {
@@ -1358,7 +1376,19 @@ export default {
       return str;
     },
     // 快捷筛选
-    queryConditionList(value) {},
+    queryConditionList(value) {
+      const paramConfig = {
+        All: [],
+        riskHandle: ['审核通过'],
+        riskBeHandle: ['未分析', '待审核', '审核拒绝']
+      };
+      this.condition = { 
+        reviewStatus: paramConfig[value]
+      };
+      this.pagesConfig.pageNo = 1;
+      this.queryRiskData(true);
+      this.queryPersonFileCount();
+    },
     // 初始化个人问题文件个数
     queryPersonFileCount() {
       if (!this.chooseGitObject.id) {
@@ -1372,7 +1402,53 @@ export default {
         this.CountFile.riskFileNum = res.data.riskFileNum || 0;
       });
     },
-
+    /**
+     * 初始化筛选参数
+     */
+    initCondition() {
+      if (this.condition && this.condition.riskBeHandle) {
+        if (this.condition.riskBeHandle === 'License引用风险') {
+          this.condition.type = ['license']
+        } else if (this.condition.riskBeHandle === 'Copyright风险') {
+          this.condition.type = ['copyright']
+        } else if (this.condition.riskBeHandle === 'LicenseCopyright风险') {
+          this.condition.type = ['license', 'copyright']
+        }else if (this.condition.riskBeHandle === 'License兼容合规数') {
+          this.condition.compatible = ['Yes']
+        }else if (this.condition.riskBeHandle === 'License兼容未确认数') {
+          this.condition.compatible = ['No']
+        }else if (this.condition.riskBeHandle === 'License兼容未识别数') {
+          this.condition.compatible = ['Unrecognized']
+        }
+      }
+      switch (this.condition.riskBeHandle) {
+        case 'unConfirmedFileNum':
+          this.condition.reviewStatus = ['未分析', '待审核', '审核拒绝']
+          break
+        case '高风险':
+          this.condition.reviewStatus = ['未分析', '待审核', '审核拒绝']
+          this.condition.riskLevel = ['high']
+          break
+        case '低风险':
+          this.condition.reviewStatus = ['未分析', '待审核', '审核拒绝']
+          this.condition.riskLevel = ['low']
+          break
+        case 'confirmedFileNum':
+          // this.condition.clarifyType = ['有风险', '无风险', '误报', '非片段引用']
+          this.condition.reviewStatus = ['审核通过']
+          break
+        case '人工分析数量':
+          // this.condition.clarifyType = ['有风险', '无风险', '误报', '非片段引用']
+          this.condition.reviewStatus = ['审核通过']
+          this.condition.committerType = ['manual']
+          break
+        case '自动分析数量':
+          // this.condition.clarifyType = ['有风险', '无风险', '误报', '非片段引用']
+          this.condition.reviewStatus = ['审核通过']
+          this.condition.committerType = ['auto']
+          break
+      }
+    },
     /**
      * 支持双击编辑单条信息：分析结果|分析人
      */

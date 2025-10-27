@@ -144,17 +144,17 @@
           </template>
         </el-table-column>
         <el-table-column label="评审">
-          <el-table-column label="Committer" width="300px">
+          <el-table-column label="评审人" width="300px">
             <template #default="scope">
-              <div class="dis-flex">
+              <div class="dis-flex" v-if="prDetailTableData.has(scope.row.number)">
                 <el-tooltip placement="top" effect="light" :show-after="200">
                   <template #content>
                     <div style="max-height: 100px;overflow: auto">
-                      <div v-for="item in scope.row.assignees" :key="item.name"> {{ item.name }}</div>
+                      <div v-for="item in prDetailTableData.get(scope.row.number).assignees" :key="item.name"> {{ item.name }}</div>
                     </div>
                   </template>
-                  <div v-if="scope.row?.assignees?.length > 0" class="committer-tag">
-                    <div v-for="item in scope.row.assignees" :key="item.name">
+                  <div v-if="prDetailTableData.get(scope.row.number)?.assignees?.length > 0" class="committer-tag">
+                    <div v-for="item in prDetailTableData.get(scope.row.number).assignees" :key="item.name">
                       <div class="tag" :class="{'success': item.accept}"
                            :style="{'background-color': getRandomColor(item.name)}">
                         {{ getNameTag(item.name) }}
@@ -163,7 +163,7 @@
                   </div>
                 </el-tooltip>
                 <div>
-                  <template v-if="getAcceptStatus(scope.row, 'assignees')">
+                  <template v-if="getAcceptStatus(prDetailTableData.get(scope.row.number), 'assignees')">
                     <el-icon class="success-icon"><circle-check /></el-icon>
                     <span class="ml-5">已完成</span>
                   </template>
@@ -171,22 +171,22 @@
                     <el-icon class="progress-icon"><pie-chart /></el-icon>
                     <span class="ml-5">进行中</span>
                   </template>
-                  <span>{{ `( ${scope.row.assignees.filter(item => item.accept).length} / ${scope.row?.assignees_number} )` }}</span>
+                  <span>{{ `( ${prDetailTableData.get(scope.row.number).assignees.filter(item => item.accept).length} / ${prDetailTableData.get(scope.row.number)?.assignees_number} )` }}</span>
                 </div>
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="Tester" width="300px">
+          <el-table-column label="审查人" width="300px">
             <template #default="scope">
-              <div class="dis-flex">
+              <div class="dis-flex" v-if="prDetailTableData.has(scope.row.number)">
                 <el-tooltip placement="top" effect="light" :show-after="200">
                   <template #content>
                     <div style="max-height: 100px;overflow: auto">
-                      <div v-for="item in scope.row.testers" :key="item.name"> {{ item.name }}</div>
+                      <div v-for="item in prDetailTableData.get(scope.row.number).approval_reviewers" :key="item.name"> {{ item.name }}</div>
                     </div>
                   </template>
-                  <div v-if="scope.row?.testers?.length > 0" class="committer-tag">
-                    <div v-for="item in scope.row.testers" :key="item.name">
+                  <div v-if="prDetailTableData.get(scope.row.number)?.approval_reviewers?.length > 0" class="committer-tag">
+                    <div v-for="item in prDetailTableData.get(scope.row.number).approval_reviewers" :key="item.name">
                       <div class="tag" :class="{'success': item.accept}"
                            :style="{'background-color': getRandomColor(item.name)}">
                         {{ getNameTag(item.name) }}
@@ -195,7 +195,7 @@
                   </div>
                 </el-tooltip>
                 <div>
-                  <template v-if="getAcceptStatus(scope.row, 'testers')">
+                  <template v-if="getAcceptStatus(prDetailTableData.get(scope.row.number), 'approval_reviewers')">
                     <el-icon class="success-icon"><circle-check /></el-icon>
                     <span class="ml-5">已完成</span>
                   </template>
@@ -203,10 +203,9 @@
                     <el-icon class="progress-icon"><pie-chart /></el-icon>
                     <span class="ml-5">进行中</span>
                   </template>
-                  <span>{{ `( ${scope.row.testers.filter(item => item.accept).length} / ${scope.row?.testers_number} )` }}</span>
+                  <span>{{ `( ${prDetailTableData.get(scope.row.number).approval_reviewers.filter(item => item.accept).length} / ${approval_reviewers_number} )` }}</span>
                 </div>
               </div>
-
             </template>
           </el-table-column>
         </el-table-column>
@@ -315,6 +314,7 @@ const formData = reactive({
   base:'' // 目标分支
 })
 const tableData = ref([])
+const prDetailTableData = ref(new Map())
 const pageInfo = reactive({
   page: 1,
   per_page: 10,
@@ -326,6 +326,7 @@ const baseList = ref([])
 const authorList = ref([])
 const prId = ref()
 const platform = ref('gitee')
+const approval_reviewers_number = ref(0)
 let timer = null
 
 onActivated(() => {
@@ -402,6 +403,7 @@ function searchPr() {
     const { code, data, msg } = res;
     if(code === 200) {
       tableData.value = data?.list?.map(item => {
+        getDetail(item)
         item.loadingCheck = true
         return item
       }) || []
@@ -411,6 +413,31 @@ function searchPr() {
   }).catch(() => {
     pageInfo.total = 0
   });
+}
+
+function getDetail(row) {
+  const api = platform.value === 'gitee' ? queryPrDetail : queryGitCodePrDetail
+  api(
+    {
+      data: {
+        owner: formData.owner,
+        repo: formData.repo,
+      }
+    },
+    {
+      restfulParams: {
+        projectId: projectId.value,
+        number: row.number
+      },
+    }
+  ).then(res => {
+    const { code, data, msg } = res
+    if (code === 200) {
+      const detailData = data ? {...data, loadingCheck: true} : {}
+      prDetailTableData.value.set(row.number,detailData)
+    }
+  }).catch(() =>{
+  })
 }
 
 function getAllPrBuildCheck() {
@@ -474,7 +501,11 @@ function getRandomColor(item) {
 
 function getAcceptStatus(row, key) {
   const acceptList = row[key].filter(item => item.accept)
-  return acceptList.length >= row[`${key}_number`]
+  if(key === 'approval_reviewers') {
+    return acceptList.length >= approval_reviewers_number.value
+  } else {
+    return acceptList.length >= row[`${key}_number`]
+  }
 }
 
 function getBuildStatus(row) {

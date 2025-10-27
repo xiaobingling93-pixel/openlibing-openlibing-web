@@ -246,7 +246,7 @@ export default {
         this.$t('cve.perceptualStatistics'),
         xAxis,
         this.componentType === 'Majun' ? [
-          { name: 'Majun', data: majunData, type: 'bar' },
+          { name: 'openLiBing', data: majunData, type: 'bar' },
           { name: 'Vtopia', data: vtopiaData, type: 'bar' },
           { name: 'Other', data: otherData, type: 'bar' }
         ] : [

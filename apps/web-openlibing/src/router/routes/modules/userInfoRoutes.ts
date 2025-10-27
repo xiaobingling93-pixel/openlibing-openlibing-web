@@ -9,7 +9,6 @@ const routes: RouteRecordRaw[] = [
   {
     meta: {
       icon: 'lucide:layout-dashboard',
-      order: -1,
       title: '个人中心',
     },
     name: 'userInfo',

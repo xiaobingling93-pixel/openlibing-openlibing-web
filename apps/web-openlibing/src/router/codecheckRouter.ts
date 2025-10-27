@@ -5,7 +5,7 @@ const GatingCheckReview = () => import('../views/CodeCheckDashboard/selfShieldDa
 const StaticDetail = () => import('../views/CodeCheckDashboard/StaticDetail.vue');
 const StaticSeverity = () => import('../views/CodeCheckDashboard/StaticSeverity.vue');
 
-const codecheckRouter = [
+export const codecheckRouter = [
   {
     path: 'entryCheckNew',
     component: Header,
@@ -143,5 +143,3 @@ const codecheckRouter = [
     },
   },
 ]
-
-export default codecheckRouter;

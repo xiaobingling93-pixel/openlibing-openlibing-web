@@ -111,12 +111,8 @@
                 <el-table-column align="center" width="100px">
                   <template #default="scope">
                     <template v-if="detail.state === 'open'">
-                      <template v-if="scope.row.name === 'testers'">
-                        <el-button v-if="getBtnStatus(scope.row).status"
-                                   :type="getBtnStatus(scope.row).btnText === '测试通过' ? 'warning' : 'info'"
-                                   @click="changeTestStatus(getBtnStatus(scope.row).btnText)" >
-                          {{ getBtnStatus(scope.row).btnText }}
-                        </el-button>
+                      <template v-if="scope.row.name === 'approval_reviewers'">
+                        <el-button v-if="getBtnStatus(scope.row).status" type="primary" @click="goToNotice(detail.html_url)">去审查</el-button>
                       </template>
                       <template v-else>
                         <el-button v-if="getBtnStatus(scope.row).status" type="primary" @click="goToNotice(detail.html_url)">去捡视</el-button>
@@ -381,7 +377,7 @@ import {
   queryPrDetail,
   updateCrossRegion,
   updatePr, updatePrLabel,
-  updatePrTestStatus, uploadCommentImage,
+  uploadCommentImage,
 } from '@/api/api';
 import {goToNotice, imgAdd, whiteListObj, xssFilter} from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png'
@@ -422,11 +418,12 @@ const detail = ref()
 const editOldBody = ref()
 const markdown = ref()
 const imgPreview = ref({ imgUrl: '', show: false })
+const approval_reviewers_number = ref(0)
 const auditData = computed(() => {
   const result = []
   result.push(
     {
-      type: '检视门禁',
+      type: '评审门禁',
       name: 'assignees',
       numbers: detail.value.assignees_number,
       members: detail.value.assignees
@@ -434,10 +431,10 @@ const auditData = computed(() => {
   )
   result.push(
     {
-      type: '测试门禁',
-      name: 'testers',
-      numbers: detail.value.testers_number,
-      members: detail.value.testers
+      type: '审查门禁',
+      name: 'approval_reviewers',
+      numbers: approval_reviewers_number.value,
+      members: detail.value.approval_reviewers
     }
   )
   return result
@@ -586,10 +583,10 @@ function getAcceptStatus(row) {
 }
 
 function getAuditStatus() {
-  const { assignees, testers, assignees_number, testers_number } = {...detail.value}
+  const { assignees, approval_reviewers, assignees_number } = {...detail.value}
   const assigneesStatus = assignees.filter(item => item.accept).length >= assignees_number
-  const testersStatus = testers.filter(item => item.accept).length >= testers_number
-  const status = assigneesStatus & testersStatus
+  const approveStatus = approval_reviewers.filter(item => item.accept).length >= approval_reviewers_number.value
+  const status = assigneesStatus & approveStatus
   return {
     status: status ? 'success' : 'error',
     msg: status ? '评审已完成' : '评审未完成'
@@ -640,10 +637,9 @@ function getMergeStatus() {
 }
 
 function getBtnStatus(row) {
-  const { members, name } = row
+  const { members } = row
   const result = {
     status: false,
-    btnText: ''
   }
   const acceptStatus = getAcceptStatus(row)
   const personAccept = members.find(item => item.name === giteeLogin.value)
@@ -651,10 +647,6 @@ function getBtnStatus(row) {
     return result
   }else {
     result.status = !acceptStatus && !personAccept.accept
-    if(name === 'testers') {
-      result.btnText = result.status ? '测试通过' : '取消测试'
-      result.status = true
-    }
   }
   return result
 }
@@ -732,25 +724,6 @@ async function merge() {
     }
   })
   await queryAllData()
-}
-
-async function changeTestStatus(btnText) {
-  await updatePrTestStatus(
-    {
-      data: {
-        owner: repoInfo.value.owner,
-        repo: repoInfo.value.repo,
-        state: btnText === '测试通过'
-      }
-    },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-        number: detail.value.number
-      },
-    }
-  )
-  await getDetail()
 }
 
 async function getDetail() {

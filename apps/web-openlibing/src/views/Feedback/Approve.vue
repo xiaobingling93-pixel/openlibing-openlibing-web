@@ -74,7 +74,7 @@
         <el-table-column label="操作" width="220" fixed="right">
           <template #default="scope">
             <el-button @click="handleClick(scope.row.id)" type="text" size="small">查看详情</el-button>
-            <el-button :disabled="scope.row.status !== 0" @click="scope.row.status === 0 && closeServiceList(scope.row)"
+            <el-button :disabled="!(scope.row.status === 0 || scope.row.status === 2)" @click="openCloseServiceDialog(scope.row)"
               type="text" size="small">关闭服务单
             </el-button>
             <!-- <el-button :disabled="scope.row.status !== 0"
@@ -96,7 +96,7 @@
           <div class="title">
             <div class="column">服务单详情</div>
             <el-button v-if="serviceListDetails.status === 0" type="primary" class="close-btn"
-              @click="closeServiceList(serviceListDetails)">关闭服务单</el-button>
+              @click="openCloseServiceDialog(serviceListDetails)">关闭服务单</el-button>
           </div>
           <div class="service-detail">
             <div class="service-tl-cn">
@@ -232,15 +232,47 @@
         </div>
       </el-drawer>
     </div>
+    
+    <el-dialog
+      v-if="dialogVisible"
+      v-model="dialogVisible"
+      title="关闭服务单"
+      width="500"
+    >
+      <el-form
+        style="max-width: 600px"
+        :model="closeServiceForm"
+        :rules="closeServiceRules"
+        label-width="auto"
+        ref="closeServiceFormRef"
+      >
+        <el-form-item label="问题原因" prop="cause">
+          <el-input v-model="closeServiceForm.cause" />
+        </el-form-item>
+        <el-form-item label="解决方案" prop="solution">
+          <el-input v-model="closeServiceForm.solution" />
+        </el-form-item>
+        <el-form-item label="处理结果" prop="resolved">
+          <el-input v-model="closeServiceForm.resolved" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="closeServiceList">确定</el-button>
+          <el-button @click="dialogVisible = false">关闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import Empty from '@/components/Empty.vue';
 import { getFeedBackMaintainer, getFeedBackForManager, getFeedBackById, assignFeedBack, closeFeedBack, getUserRootMenu } from '@/api/api';
 import { handleContent } from '@/utils/until'
 import { ElMessage } from 'element-plus'
 import { useAppStore } from '@/stores/app';
+import type { FormInstance, FormRules } from 'element-plus';
 const app = useAppStore();
 const supportList = ref([])
 const serviceList = ref([])
@@ -280,6 +312,26 @@ const level = [
     color: 'success',
   },
 ];
+
+const dialogVisible = ref(false);
+const closeServiceForm = ref({
+  id: '',
+  cause: '',
+  solution: '',
+  resolved: ''
+})
+const closeServiceFormRef = ref<FormInstance>();
+const closeServiceRules = reactive<FormRules<any>>({
+  cause: [
+    { required: true, message: '请输入问题原因', trigger: 'blur' },
+  ],
+  solution: [
+    { required: true, message: '请输入解决方案', trigger: 'blur' },
+  ],
+  resolved: [
+    { required: true, message: '请输入处理结果', trigger: 'blur' },
+  ],
+})
 
 onMounted(() => {
   getUserRootMenu().then(res => {
@@ -392,17 +444,33 @@ const handleClick = (id) => {
 };
 
 // 关闭服务单
-const closeServiceList = async (row) => {
-  await closeFeedBack({ data: { id: row.id } }).then(res => {
-    if (res.code === 200) {
-      ElMessage.success('关闭成功');
-      isOpenDrawer.value = false
-      // 发起请求关闭服务单
-      // 请求成功后重新获取问题列表
-      getIssueList();
-    }
-  });
-
+const openCloseServiceDialog = (row) => {
+  dialogVisible.value = true;
+  closeServiceForm.value.id = row ? row.id : '';
+};
+const closeServiceList = () => {
+  if (!closeServiceFormRef.value) {
+    return;
+  }
+  closeServiceFormRef.value.validate((valid) => {
+    if (valid) {
+      closeFeedBack(
+        {
+          data: {
+            ...closeServiceForm.value
+          }
+        }
+      ).then(res => {
+        if (res.code === 200) {
+          ElMessage.success('关闭成功');
+          isOpenDrawer.value = false
+          // 发起请求关闭服务单
+          // 请求成功后重新获取问题列表
+          dialogVisible.value = false;
+          getIssueList();
+        }
+      });
+    }})
 };
 
 // 分配责任人

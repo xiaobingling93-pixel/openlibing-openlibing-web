@@ -8,7 +8,7 @@
             <ArrowLeft/>
           </el-icon>
         </el-button>
-        {{ $t('ruleConfigure.returnTestCenter') }}
+        返回
       </div>
       <el-breadcrumb v-else separator-icon="ArrowRight">
         <el-breadcrumb-item :to="{name: 'rule',query: { activeName: 'RulesList' }}">
@@ -59,7 +59,7 @@
           </el-form-item>
 
           <!-- 规则集名称 -->
-          <el-form-item label="规则及名称" prop="ruleSetName">
+          <el-form-item label="规则集名称" prop="ruleSetName">
             <el-input v-model="ruleInForm.ruleSetName" :disabled="option === 'config'"
                       :placeholder="$t('ruleConfigure.repeat')" style="width: 300px"/>
           </el-form-item>
@@ -70,6 +70,14 @@
                        @visible-change="getRuleSetData" @change="handleRuleSetID" style="width: 300px">
               <el-option v-for="(item, index) in baseList" :key="index"
                          :label="item.templateName" :value="item.templateId"/>
+            </el-select>
+          </el-form-item>
+          <!-- 规则集来源 -->
+          <el-form-item :label="$t('ruleConfigure.source')" prop="sourceType">
+            <el-select v-model="ruleInForm.sourceType" clearable style="width: 300px"
+                       :disabled="isConfig">
+              <el-option v-for="item in sourceTypeList" :label="item.name"
+                         :value="item.id" :key="item.id"/>
             </el-select>
           </el-form-item>
         </el-form>
@@ -258,7 +266,7 @@
     </my-dialog>
 
     <!-- 敏感词正则表达式配置 -->
-    <el-dialog v-model="sensitiveRegDialogShow" width="900px"
+    <el-dialog v-if="sensitiveRegDialogShow" v-model="sensitiveRegDialogShow" width="900px"
                :title="$t('common.SensitiveConfig')" custom-class="backendDialog">
       <sensitive-config :sensitive-info="tempSensitiveRule"
                         @close-dialog="sensitiveRegDialogShow = false"
@@ -329,6 +337,7 @@ const projectId = ref()
 
 /* --------------------------------- 响应式数据 --------------------------------- */
 const baseList = ref([])
+const sourceTypeList = ref([{id:'2',name:'公司最小集'},{id:'1',name:'计算产品线最小集'}])
 const ruleList = ref([])
 const ruleNodes = ref(JSON.parse(JSON.stringify(RuleNodes)))
 const ruleDetail = ref({})
@@ -371,7 +380,8 @@ const ruleInForm = reactive({
   language: '',
   baseRuleSet: '',
   projectName: '',
-  projectId: ''
+  projectId: '',
+  sourceType: ''
 })
 
 const rules = {
@@ -858,14 +868,15 @@ async function recordUseStatusReport(type) {
 }
 
 function handleSubmitData() {
-  const {ruleSetName, language, baseRuleSet} = ruleInForm
+  const {ruleSetName, language, baseRuleSet, sourceType} = ruleInForm
   const data = {
     templateId: baseRuleSet,
     templateName: ruleSetName,
     language,
     isDefault: '0',
     ruleIds: '',
-    uncheckIds: ''
+    uncheckIds: '',
+    ruleSetSourceType: sourceType
   }
   let filterRuleID = [...enableRuleIds.value]
   data.uncheckIds = oldRule.value.length ? oldRule.value.join(',') : ''
@@ -1114,6 +1125,7 @@ async function init(node = '') {
     await getRuleSet()
     if (option.value === 'config') ruleInForm.ruleSetName = ruleSet.value?.templateName || ''
     else ruleInForm.ruleSetName = ''
+    ruleInForm.sourceType = ruleSet.value?.sourceType || ''
     ruleInForm.language = ruleSet.value?.language || ''
     ruleSetItem.language = ruleSet.value?.language || ''
     groupForm.language = baseList.value[0]?.language || ''

@@ -63,6 +63,7 @@ export const deleteRepoBranch: RequestFunc = (a, s) => apiClient.post(urls.DELET
 export const deletePlatfromRepoBranchAxios: RequestFunc = (a, s) => apiClient.post(urls.DELETE_PLATFORM_REPO_BRANCH, a, s);
 export const getProjectSelectMemory: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_SELECT_MEMORY, a, s);
 export const getProjectSelect: RequestFunc = (a, s) => apiClient.post(urls.GET_PROJECT_SELECT, a, s);
+export const getProjectSelectByUser: RequestFunc = (a, s) => apiClient.get(urls.GET_PROJECT_SELECT_BY_USER, a, s);
 export const addProjectSelectMemory: RequestFunc = (a, s) => apiClient.post(urls.ADD_PROJECT_SELECT_MEMORY, a, s);
 export const getProductSelect: RequestFunc = (a, s) => apiClient.get(urls.GET_PRODUCT_SELECT, a, s);
 export const getSystemUser: RequestFunc = (a, s) => apiClient.post(urls.GET_SYSTEM_USER, a, s);
@@ -372,4 +373,7 @@ export const getGitcodePrIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_
 export const associateGitcodePrIssues: RequestFunc = (a, s) => apiClient.post(urls.ASSOCIATE_GITCODE_PR_ISSUES, a, s);
 export const deleteGitcodePrIssues: RequestFunc = (a, s) => apiClient.post(urls.DELETE_GITCODE_PR_ISSUES, a, s);
 export const getGitcodeRepoIssues: RequestFunc = (a, s) => apiClient.get(urls.GET_GITCODE_REPO_ISSUES, a, s);
+export const saveTrustDomains: RequestFunc = (a, s) => apiClient.post(urls.SAVE_TRUST_DOMAINS, a, s);
+export const getTrustDomains: RequestFunc = (a, s) => apiClient.get(urls.GET_TRUST_DOMAINS, a, s);
+export const selectGetCommitter: RequestFunc = (a, s) => apiClient.get(urls.SELECT_GET_COMMITTER, a, s);
 

@@ -499,6 +499,7 @@ const data = {
     combinedFlag: '',
   },
   isBatchStatus: true, // 默认支持批量更改确认
+  reviewStatus: []
 };
 
 export default {
@@ -671,6 +672,7 @@ export default {
         scanId: this.chooseScand.id || '',
         pageNo: this.pagesConfig.pageNo,
         pageSize: this.pagesConfig.pageSize,
+        reviewStatus: this.reviewStatus
       };
 
       this.reLoading = true;
@@ -774,7 +776,17 @@ export default {
       return str;
     },
     // 快捷筛选
-    queryConditionList(value) {},
+    queryConditionList(value) {
+      const paramConfig = {
+        All: [],
+        riskHandle: ['40'], // 审核通过
+        riskBeHandle: ['-10', '00', '10', '30'] //未分析, 未分析, 待审核, 审核拒绝
+      }
+      this.reviewStatus = paramConfig[value]
+      this.pagesConfig.pageNo = 1
+      this.queryRiskData(true)
+      this.queryPersonFileCount()
+    },
     /**
      * 支持双击编辑单条信息
      */

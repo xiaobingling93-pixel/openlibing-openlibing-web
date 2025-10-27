@@ -96,6 +96,23 @@
         <div class="code-trend-title">{{ $t('staticCheck.trendChart') }}</div>
         <div class="code-trend-echart"></div>
       </section>
+      <section class="rule-set">
+        <div class="rule-set-title">代码检查规则集</div>
+        <div v-if="ruleSetInfo.length > 0" class="rule-set-table">
+          <el-table :data="ruleSetInfo" max-height="400px" fit size="small" style="width: 100%">
+            <el-table-column prop="language" label="语言" />
+            <el-table-column prop="template_name" label="规则集名称">
+              <template #default="{ row }">
+                <span @click="goRulePage(row.template_id)" class="rule-set-column">{{ row.template_name }}</span>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+        <div v-else class="no-data txt">
+          <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
+          <p>{{ $t('common.empty') }}</p>
+        </div>
+      </section>
       <section class="rule-distribution">
         <div class="rule-distribution-title">
           {{ $t('staticCheck.chekcRuleIssues') }}
@@ -114,6 +131,7 @@
 
 <script>
 import { useCodecheckStore, useVersionCheckStore } from '@/stores/codecheck.ts'
+import { useAppStore } from "@/stores/app";
 import { init } from 'echarts'
 import DetailHeader from './DetailHeader'
 import NoPermission from '@/views/Apps/NoPermission.vue'
@@ -129,6 +147,7 @@ import duplicationRatioImg from '@/assets/images/staticCheck/bars_red.png'
 import codeLineImg from '@/assets/images/staticCheck/bars_orange.png'
 import codeLineTotalImg from '@/assets/images/staticCheck/bars_grey.png'
 import { xssFilter } from '@/utils/until.js'
+import { useUrlProjectWatcher } from './useUrlProjectWatcher.ts'
 
 const SUMMARY_ROUTE_NAMES = ['entryCheckDash', 'versionCheckDash']
 
@@ -217,9 +236,11 @@ export default {
     NoPermission
   },
   setup() {
+    useUrlProjectWatcher()
     return {
       codeCheckStore: useCodecheckStore(),
       versionStore: useVersionCheckStore(),
+      appStore: useAppStore(),
       xssFilter
     }
   },
@@ -242,6 +263,7 @@ export default {
       lineShow: false,
       showData: '',
       lineOptions,
+      ruleSetInfo: [],
       lineData: [],
       lineInstance: null,
       data: {
@@ -268,7 +290,6 @@ export default {
     // }
   },
   computed: {
-    // ...mapGetters(['getStaticData']),
     isIncrement () {
       return this.$route.meta?.pathType === 'increment'
     },
@@ -334,7 +355,6 @@ export default {
     }
   },
   methods: {
-    // ...mapMutations(['setLineParams']),
     getMetricsImg (key) {
       const imgs = {
         'cyclomatic_complexity_per_file': complexityImg,
@@ -343,6 +363,16 @@ export default {
         'code_line_total': codeLineTotalImg
       }
       return imgs[key]
+    },
+    goRulePage (templateId) {
+      this.$router.push({
+        path: '/apps/protectiveNet/ruleset/customConfig/config',
+        query: {
+          templateId,
+          projectName: this.appStore.projectInfo.projectName,
+          type: 'inspection'
+        }
+      })
     },
     formatChartLegend (legendData) {
       Object.keys(legendData).forEach(i => {
@@ -431,7 +461,8 @@ export default {
         ...this.getCodeCheckDetail,
         ...result
       }
-      const { statusReport, levelReport, defectNameReport } = result
+      const { statusReport, levelReport, defectNameReport, reportVo } = result
+      this.ruleSetInfo =JSON.parse(reportVo?.task_rule_info??'[]')
       const levelKeys = levelReport ? Object.keys(levelReport) : []
       if (flag === '1') {
         levelKeys.forEach(i => {
@@ -837,6 +868,33 @@ export default {
     .code-trend-echart {
       width: 100%;
       height: 400px;
+    }
+  }
+  .rule-set {
+    background: white;
+    border-radius: 12px;
+    width: 100%;
+    padding: 20px;
+    .rule-set-title {
+      font-size: 16px;
+      font-weight: bold;
+      padding-bottom: 20px;
+    }
+    .no-data {
+      height: 300px;
+    }
+    .rule-set-table {
+      width: 100%;
+      height: 400px;
+      :deep(.el-table__header thead th) {
+        background: #f8f8fa !important;
+      }
+      .rule-set-column {
+        cursor: pointer;
+        &:hover {
+          text-decoration: underline;
+        }
+      }
     }
   }
   .rule-distribution {

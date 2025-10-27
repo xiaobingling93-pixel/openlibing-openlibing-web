@@ -104,7 +104,7 @@ export default {
   data () {
     return {
       typeOtions: [
-        { value: 'majun-bot', label: 'Majun', type: 'Majun' },
+        { value: 'majun-bot', label: 'openLiBing', type: 'Majun' },
         { value: 'ci-bot', label: 'Vtopia' },
         { value: 'other', label: 'other' }
       ],

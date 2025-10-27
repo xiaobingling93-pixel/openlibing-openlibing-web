@@ -28,7 +28,7 @@ export default {
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
-import { getProjectSelect, addProjectSelectMemory } from '@/api/api';
+import { addProjectSelectMemory } from '@/api/api';
 import { useAppStore } from "@/stores/app";
 const projectInfo = useAppStore();
 
@@ -45,14 +45,20 @@ const formatList = ((value) => {
             productId,
             projectId,
             childExist,
-            productCount,
-            projectTotal
+            projectInfos,
+            children
         } = item
+        let list = [];
+        if(projectInfos && projectInfos.length) {
+          list = projectInfos;
+        } else if(childExist === '1' && children && children.length) {
+          list = children;
+        }
         tempData.push({
             ...item,
             label: productlineName || productName || projectName,
             id: productId || projectId,
-            children: (productCount > 0 || projectTotal > 0 || childExist === '1') ? [] : undefined,
+            children: list.length ? list : undefined,
             expand: false
         })
     })
@@ -61,7 +67,6 @@ const formatList = ((value) => {
 
 const toggleIcon = (node => {
     node.expand = !node.expand;
-    getChildNode(node);
 })
 const toggle = (node => {
     if (node.projectName) {
@@ -73,26 +78,6 @@ const toggle = (node => {
         }, { enabledErrorMsg: false })
         projectInfo.setProjectInfo(node);
     }
-})
-
-const getChildNode = (node => {
-    let data = {};
-    if (node.productlineName) {
-        data = {
-            productLineId: node.id
-        }
-    } else if (node.productName) {
-        data = {
-            productId: node.productId
-        }
-    } else {
-        data = {
-            projectId: node.projectId
-        }
-    }
-    getProjectSelect({ data }).then(res => {
-        node.children = res.data;
-    })
 })
 
 const getTitleType = () => {

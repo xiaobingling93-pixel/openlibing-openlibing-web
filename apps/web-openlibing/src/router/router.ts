@@ -1,11 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router';
-
 import { useAppStore } from '@/stores/app';
+import { checkScaWithQuery } from '@/utils/common';
 
-import ruleSetRouter from '../router/ruleSetRouter.js';
-import codecheckRouter from './codecheckRouter.ts';
-import inspectionCenterRouter from './inspectionCenterRouter.js';
+import ruleSetRouter from '../router/ruleSetRouter.js'
+import inspectionCenterRouter from './inspectionCenterRouter.js'
 import platformRouter from './platformRouter.ts';
+import { codecheckRouter } from './codecheckRouter.ts';
 import sensDictRoutes from './sensitiveDict.ts';
 
 const Content = () => import('../views/Content.vue');
@@ -50,10 +50,9 @@ const HelpCenter = () => import('../views/HelpCenter/helpCenter.vue');
 const ToDoCenter = () => import('../views/ToDoCenter/ToDoCenter.vue');
 const NoPermissionApply = () => import('../views/ToDoCenter/NoPermissionApply.vue');
 const Approve = () => import('../views/Feedback/Approve.vue');
-const MyOrder = () => import('../views/Feedback/MyOrder.vue');
+const MyOrder = () => import('../views/Feedback/MyOrder.vue')
 const PersonalInfo = () => import('../views/UserInfo/PersonalInfo.vue');
-const BuildEfficiency = () =>
-  import('../views/digitalOperation/buildEfficiency/buildEfficiency.vue');
+const BuildEfficiency = () => import('../views/digitalOperation/buildEfficiency/buildEfficiency.vue')
 const EmailControl = () => import('../views/UserInfo/EmailControl.vue');
 const JumpIntermediate = () => import('../views/noticeBlank/index.vue');
 const Majun = () => import('../views/Majun/Majun.vue');
@@ -65,8 +64,7 @@ const PublishReview = () => import('@/views/Publish/publishReview/index.vue');
 const PublishReviewDetailLayout = () => import('@/views/Publish/publishReview/detail/index.vue');
 const PublishReviewDetail = () => import('@/views/Publish/publishReview/detail/reviewDetail.vue');
 const PublishSetting = () => import('@/views/Publish/publishSetting/index.vue');
-const PublishReviewHistory = () =>
-  import('@/views/Publish/publishReview/detail/executionHistory.vue');
+const PublishReviewHistory = () => import('@/views/Publish/publishReview/detail/executionHistory.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
 const MultRepoDebugging = () => import('@/views/PRManage/multRepoDebugging.vue');
@@ -76,6 +74,7 @@ const ObsArtifactRepository = () => import('@/views/Publish/obs/obsArtifactRepos
 const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
 const AccountManage = () => import('@/views/AccountManage/index.vue');
 const TestManagement = () => import('@/views/TestManagement/index.vue');
+const PrAccessDashboard = () => import('@/views/digitalOperation/prAccess/prAccess.vue')
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -108,7 +107,7 @@ const router = createRouter({
               path: 'apps',
               name: 'apps',
               component: Apps,
-              redirect: '/apps/versionCheck',
+              redirect: '/apps/entryCheck',
               children: [
                 {
                   path: 'majun',
@@ -116,7 +115,7 @@ const router = createRouter({
                   component: Majun,
                   meta: {
                     title: '门禁扫描详情',
-                    noKeepAlive: true,
+                    noKeepAlive: true
                   },
                 },
                 {
@@ -148,8 +147,8 @@ const router = createRouter({
                   name: 'versionCheck',
                   component: EntryCheck,
                   meta: {
-                    title: '版本级检查(待迁移)',
-                    noKeepAlive: true,
+                    title: '版本级检查',
+                    noKeepAlive: true
                   },
                 },
                 {
@@ -157,8 +156,8 @@ const router = createRouter({
                   name: 'entryCheck',
                   component: VersionCheck,
                   meta: {
-                    title: '门禁检查(待迁移)',
-                    noKeepAlive: true,
+                    title: '门禁检查',
+                    noKeepAlive: true
                   },
                 },
                 {
@@ -166,8 +165,8 @@ const router = createRouter({
                   name: 'communityList',
                   component: CommunityList,
                   meta: {
-                    title: '开源合规(待迁移)',
-                    noKeepAlive: true,
+                    title: '开源合规',
+                    noKeepAlive: true
                   },
                 },
                 {
@@ -200,7 +199,7 @@ const router = createRouter({
                       path: 'managerConfiguration',
                       name: 'managerConfiguration',
                       component: managerConfiguration,
-                      meta: { auth: 'shield_config' },
+                      meta: {  auth: 'shield_config' },
                     },
                     {
                       path: 'complianceMeasure',
@@ -213,8 +212,8 @@ const router = createRouter({
                       name: 'notification',
                       component: notification,
                       meta: { auth: 'audit' },
-                    },
-                  ],
+                    }
+                  ]
                 },
                 {
                   path: 'personalScandTaskInfor/:type?/:scanId?',
@@ -222,7 +221,7 @@ const router = createRouter({
                   component: personalScandTaskInfor,
                   meta: {
                     title: '合规详情',
-                    noKeepAlive: true,
+                    noKeepAlive: true
                   },
                 },
                 {
@@ -274,7 +273,7 @@ const router = createRouter({
                   component: TransitionPrDetail,
                   meta: {
                     title: 'PR详情-过渡',
-                    noKeepAlive: true,
+                    noKeepAlive: true
                   },
                 },
                 {
@@ -330,7 +329,7 @@ const router = createRouter({
                   component: PipelineDetail,
                   meta: {
                     title: '流水线详情',
-                    noKeepAlive: true,
+                    noKeepAlive: true
                   },
                 },
                 {
@@ -339,6 +338,7 @@ const router = createRouter({
                   component: HelpCenter,
                   meta: {
                     title: '帮助中心',
+                    noKeepAlive: true
                   },
                 },
                 {
@@ -359,7 +359,7 @@ const router = createRouter({
                   component: NoPermissionApply,
                   meta: {
                     title: '权限申请',
-                    noKeepAlive: true,
+                    noKeepAlive: true
                   },
                 },
                 {
@@ -369,7 +369,7 @@ const router = createRouter({
                   meta: {
                     title: '发布评审',
                     auth: 'platform_release',
-                    isPublishPlatform: true,
+                    isPublishPlatform: true
                   },
                 },
                 {
@@ -378,7 +378,7 @@ const router = createRouter({
                   component: ObsArtifactRepository,
                   meta: {
                     title: 'OBS制品仓',
-                    auth: 'obs_package',
+                    auth: 'obs_package'
                   },
                 },
                 {
@@ -387,7 +387,7 @@ const router = createRouter({
                   component: ObsDetails,
                   meta: {
                     title: '桶对象',
-                    noKeepAlive: true,
+                    noKeepAlive: true
                   },
                 },
                 {
@@ -399,7 +399,7 @@ const router = createRouter({
                     title: '发布评审详情',
                     auth: 'platform_release_base',
                     noKeepAlive: true,
-                    isPublishPlatform: true,
+                    isPublishPlatform: true
                   },
                   children: [
                     {
@@ -409,7 +409,7 @@ const router = createRouter({
                       meta: {
                         auth: 'platform_release_base',
                         noKeepAlive: true,
-                        isPublishPlatform: true,
+                        isPublishPlatform: true
                       },
                     },
                     {
@@ -418,10 +418,10 @@ const router = createRouter({
                       component: PublishReviewHistory,
                       meta: {
                         auth: 'platform_release_base',
-                        isPublishPlatform: true,
+                        isPublishPlatform: true
                       },
-                    },
-                  ],
+                    }
+                  ]
                 },
                 {
                   path: 'publishSetting',
@@ -430,7 +430,7 @@ const router = createRouter({
                   meta: {
                     title: '评审设置',
                     auth: 'platform_release_config',
-                    isPublishPlatform: true,
+                    isPublishPlatform: true
                   },
                 },
                 {
@@ -439,7 +439,7 @@ const router = createRouter({
                   component: AccountManage,
                   meta: {
                     title: '账号纳管',
-                    auth: 'iam_manager',
+                    auth: 'iam_manager'
                   },
                 },
                 {
@@ -458,14 +458,14 @@ const router = createRouter({
                   meta: {
                     title: '漏洞视图',
                     auth: 'loophole_view:query',
-                  },
+                  }
                 },
                 ...ruleSetRouter,
                 ...inspectionCenterRouter,
                 ...platformRouter,
                 ...codecheckRouter,
-                ...sensDictRoutes,
-              ],
+                ...sensDictRoutes
+              ]
             },
             {
               path: 'digitalOperation',
@@ -476,13 +476,10 @@ const router = createRouter({
                 {
                   path: 'integrationEfficiency',
                   name: 'integrationEfficiency',
-                  component: () =>
-                    import(
-                      '@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue'
-                    ),
+                  component: () => import('@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue'),
                   meta: {
                     title: '持续集成效率',
-                    auth: 'cicd_efficiency',
+                    auth: 'cicd_efficiency'
                   },
                 },
                 {
@@ -491,10 +488,18 @@ const router = createRouter({
                   component: BuildEfficiency,
                   meta: {
                     title: '黄蓝协同PR',
-                    auth: 'buildEfficiency',
+                    auth: 'buildEfficiency'
                   },
                 },
-              ],
+                {
+                  path: 'prAccessDashboard',
+                  name: 'prAccessDashboard',
+                  component: PrAccessDashboard,
+                  meta: {
+                    title: 'PR门禁看板',
+                  },
+                },
+              ]
             },
             {
               path: 'manageCenter',
@@ -609,7 +614,7 @@ const router = createRouter({
                     // auth: 'operations _maintenance',
                   },
                 },
-              ],
+              ]
             },
             {
               path: 'noPermission',
@@ -641,9 +646,9 @@ const router = createRouter({
                   path: 'email',
                   name: 'email',
                   component: EmailControl,
-                },
-              ],
-            },
+                }
+              ]
+            }
           ],
         },
         {
@@ -656,52 +661,67 @@ const router = createRouter({
           name: 'jumpIntermediate',
           component: JumpIntermediate,
         },
-      ],
+      ]
     },
     {
       path: '/policy',
       name: 'policy',
       component: Policy,
-    },
+    }
   ],
 } as any);
 
-const whiteList = new Set([
-  '404',
-  'about',
-  'login',
-  'noAppsPermission',
-  'noManagementPermission',
-  'policy',
-]); // 白名单
+const whiteList = ['login', '404', 'about', 'noAppsPermission', 'noManagementPermission', 'policy'] // 白名单
 
 router.beforeEach(async (to, from, next) => {
   const app = useAppStore();
   const user: any = app.user;
   const permissions = user.permissions || [];
   const projectInfo: any = app.projectInfo;
-  const projectName = projectInfo.projectName || '';
-  app.setPreRoute(from);
+  const projectName = projectInfo.projectName || ''
+  app.setPreRoute(from)
 
-  if (whiteList.has(to.name)) {
-    next();
+  if (whiteList.includes(to.name)) {
+    return next();
+  }
+
+  // 三大门禁页面依据“是否为接入新页面的projectId”切换到新页面
+  // 这三个旧页面路由meta中均没有auth配置，可在此做if短路
+  // projectId和Set若没有初始化，则跳过此逻辑防止误跳转，在Apps.vue中有监听它们初始化后的逻辑
+  if (projectInfo?.projectId && app.newMenuProjectIdSet) {
+    if (app.newMenuProjectIdSet.has(projectInfo?.projectId)) {
+      // 切到新的
+      if (to.name === 'versionCheck' || to.name === 'entryCheck') {
+        return next(`/apps/${to.name}New`);
+      }
+      if (to.name === 'communityList' && !checkScaWithQuery(to)) {
+        return next('/apps/sca');
+      }
+    } else {
+      // 切到旧的
+      if (to.meta?.title === '门禁检查' && to.name !== 'entryCheck') {
+        return next('/apps/entryCheck');
+      }
+      if (to.meta?.title === '版本级检查' && to.name !== 'versionCheck') {
+        return next('/apps/versionCheck');
+      }
+      if (to.meta?.title === '开源合规' && to.name !== 'communityList') {
+        return next('/apps/communityList');
+      }
+    }
+  }
+
+  if (!to.meta || !to.meta.auth) {
+    next()
   } else {
-    if (!to.meta || !to.meta.auth) {
+    if (to.meta.isPublishPlatform && projectName && projectName === 'openEuler') {
+      next('/apps/openeulerPublishReview');
+    } else if (to.meta.isOpeneulerPublishPlatform && projectName && projectName !== 'openEuler') {
+      next('/apps/publishReview');
+    } else if (to.meta?.auth && (!permissions.length || permissions.includes(to.meta.auth))) {
       next();
     } else {
-      if (to.meta.isPublishPlatform && projectName && projectName === 'openEuler') {
-        next('/apps/openeulerPublishReview');
-      } else if (to.meta.isOpeneulerPublishPlatform && projectName && projectName !== 'openEuler') {
-        next('/apps/publishReview');
-      } else if (
-        to.meta &&
-        to.meta.auth &&
-        (permissions.length === 0 || permissions.includes(to.meta.auth))
-      ) {
-        next();
-      } else {
-        next(to.path.includes('manageCenter') ? '/noPermission' : '/apps/noPermission');
-      }
+      next(to.path.includes('manageCenter') ? '/noPermission' : '/apps/noPermission');
     }
   }
 });

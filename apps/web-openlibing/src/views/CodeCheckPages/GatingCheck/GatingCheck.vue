@@ -1,8 +1,8 @@
 <template>
   <div class="container-static-check">
-    <el-form label-width="auto" :model="formInline">
+    <el-form :model="formInline">
       <el-row :gutter="20" style="width:calc(100% + 10px)">
-        <el-col :span="5">
+        <el-col :span="4">
           <el-form-item :label="$t('common.repo')">
             <el-select
               filterable
@@ -23,7 +23,7 @@
             <!-- 分支 -->
           </el-form-item>
         </el-col>
-        <el-col :span="5">
+        <el-col :span="4">
           <el-form-item :label="$t('CVETable.branchFrom')">
             <el-select
               filterable
@@ -45,7 +45,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="6">
           <el-form-item :label="$t('daily.date')">
             <el-date-picker
               style="width: 100%"
@@ -72,17 +72,15 @@
             </el-input>
           </el-form-item>
         </el-col>
-        <el-col :span="1">
+        <el-col :span="6">
           <el-tooltip placement="bottom">
             <template #content>
               <div>{{ $t('staticCheck.reviewInfor') }}</div>
             </template>
-            <el-button style="padding: 8px 10px;" @click="goPath">
+            <el-button class="judge-btn-inline" @click="goPath">
               <i class="iconfont icon-shenhe" style="font-size: 18px"></i>
             </el-button>
           </el-tooltip>
-        </el-col>
-        <el-col :span="1" style="text-align:right; padding-right:0">
           <TableSetting
             :columns="columns"
             @changeColumn="changeColumn"
@@ -152,10 +150,7 @@ export default {
         type: ''
       },
       branchOptions: [],
-      // sigList: [],
       repoList: [],
-      // isDisabled: false,
-      // selectAllList: [],
       targetDomain: {}
     }
   },
@@ -170,78 +165,36 @@ export default {
       this.tableCol = col
     },
     handleTimeChange () {
-      // this.$ebus.$emit(GET_INC_CODE_CHECK_LIST, this.formInline)
       this.$refs['incrementCheckList']?.triggerFormInlineChange()
     },
-    // getBuildTarget () {
-    //   this.formInline.buildTargets =
-    //     this.branchOptions.find(x => x && x.label === this.formInline.branch) ||
-    //     {}
-    // },
-    // handleProChanged () {
-    //   if (!this.formInline.projectName) {
-    //     this.branchOptions = this.repoList = []
-    //     this.formInline.branch = ''
-    //     this.formInline.repoName = ''
-    //     this.formInline.mrId = ''
-    //     this.$ebus.$emit(GET_INC_CODE_CHECK_LIST, this.formInline)
-    //   }
-    // },
     handleBranchChanged () {
-      // this.formInline.sigName = ''
-      // this.$ebus.$emit(GET_INC_CODE_CHECK_LIST, this.formInline)
       this.$refs['incrementCheckList']?.triggerFormInlineChange()
     },
     handlePrChanged () {
-      // this.$ebus.$emit(GET_INC_CODE_CHECK_LIST, this.formInline)
       this.$refs['incrementCheckList']?.triggerFormInlineChange()
     },
     handleRepoChanged () {
       this.branchOptions = []
-      // this.formInline.sigName = ''
       this.formInline.branch = ''
-      // let { resultMap } = this.targetDomain
-      // let { projectName, repoName } = this.formInline
-      // this.branchOptions =
-      //   resultMap &&
-      //   resultMap[projectName] &&
-      //   this.sortLetterGlobal(resultMap[projectName][repoName])
-      // const resultMap = this.targetDomain || {}
-      // const mapObj = Object.values(resultMap)[0] || {}
       this.branchOptions = [...(this.targetDomain[this.formInline.repoName] || [])].sort((v1, v2) => {
         let keyA = v1.toUpperCase()
         let keyB = v2.toUpperCase()
         return keyA > keyB ? 1 : -1
       })
-      // this.$ebus.$emit(GET_INC_CODE_CHECK_LIST, this.formInline)
       this.$refs['incrementCheckList']?.triggerFormInlineChange()
     },
 
     handleSelectPro (projectId, projectName) {
       getSelect({
         type: 'code_detail',
-        isTrue: false, // ??????
-        // 已经改用ID查询，name应该不用了
+        isTrue: false,
+        // ID为主要查询条件
         projectName,
         projectId
       }).then(res => {
         this.targetDomain = res?.data || {}
         try {
-          // const { domainName, communityName } = project
-          // this.repoList = []
-          // this.targetDomain = this.selectAllList.find(
-          //   k => k.domain === domainName
-          // )
-          // let { resultMap } = this.targetDomain
-          // Object.keys(resultMap).forEach(i => {
-          //   if (i === communityName) {
-          //     this.repoList = this.sortLetterGlobal(Object.keys(resultMap[i]))
-          //   }
-          // })
-
           this.repoList = []
-          // this.targetDomain = this.selectAllList[0] || {}
-          // const resultMap = this.targetDomain.resultMap || {}
           this.repoList = Object.keys(this.targetDomain).sort((v1, v2) => {
             let keyA = v1.toUpperCase()
             let keyB = v2.toUpperCase()
@@ -251,54 +204,12 @@ export default {
           this.formInline.branch = ''
           this.formInline.repoName = ''
           this.formInline.mrId = ''
-          // this.$ebus.$emit(GET_INC_CODE_CHECK_LIST, this.formInline)
           this.$refs['incrementCheckList']?.triggerFormInlineChange()
         } catch (error) {
-          // this.$ebus.$emit(GET_INC_CODE_CHECK_LIST, this.formInline)
           this.$refs['incrementCheckList']?.triggerFormInlineChange()
         }
       })
-    },
-    // handleSelectBranch () {
-    //   this.formInline.sigName = ''
-    //   this.$ebus.$emit(GET_INC_CODE_CHECK_LIST, this.formInline)
-    // },
-    // handleSelectSIG () {
-    //   this.repoList = []
-    //   this.formInline.repoName = ''
-    //   this.$ebus.$emit(GET_INC_CODE_CHECK_LIST, this.formInline)
-    // },
-    // handleSelectRepo () {
-    //   this.sigList = this.branchOptions = []
-    //   this.formInline.sigName = ''
-    //   this.formInline.branch = ''
-    //   let { resultMap } = this.targetDomain
-    //   let { projectName, repoName } = this.formInline
-    //   this.branchOptions =
-    //     resultMap &&
-    //     resultMap[projectName] &&
-    //     this.sortLetterGlobal(resultMap[projectName][repoName])
-    //   this.$ebus.$emit(GET_INC_CODE_CHECK_LIST, this.formInline)
-    // },
-
-    // async init () {
-    //   const { result } = await getSelect({
-    //     type: 'inc'
-    //   })
-    //   if (result && Array.isArray(result)) {
-    //     this.selectAllList = result
-    //     this.getCurrentCommunity()
-    //   }
-    // },
-    // getCurrentCommunity () {
-    //   const community = this.getCommunity
-    //   this.isDisabled = true
-    //   this.formInline.projectName = community[1]
-    //   this.handleSelectPro({
-    //     domainName: community[0],
-    //     communityName: community[1]
-    //   })
-    // }
+    }
   },
   watch: {
     projectInfo: {
@@ -317,13 +228,7 @@ export default {
       deep: true,
       immediate: true
     }
-  },
-  // created () {
-  //   this.formInline.projectName = ''
-  // },
-  // mounted () {
-  //   this.init()
-  // }
+  }
 }
 </script>
 <style lang="less" scoped>
@@ -347,5 +252,12 @@ export default {
     margin-top: 35px;
     justify-content: flex-end;
   }
+}
+
+.judge-btn-inline {
+  margin-right: 20px;
+  padding: 8px 10px;
+  display: inline-block;
+  vertical-align: top;
 }
 </style>

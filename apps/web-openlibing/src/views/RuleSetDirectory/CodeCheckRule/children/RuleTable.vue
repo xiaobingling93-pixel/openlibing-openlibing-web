@@ -28,7 +28,11 @@
           </span>
         </template>
       </el-table-column>
-
+      <el-table-column :label="$t('ruleConfigure.source')" prop="sourceType" width="100">
+        <template #default="{ row }">
+          {{ formatStatusMap(row.sourceType, {'1': '计算产品线最小集', '2': '公司最小集'}) }}
+        </template>
+      </el-table-column>
       <el-table-column v-for="(item, index) in staticHeader" :key="index"
                        :label="$t(item.label)" :prop="item.property" :min-width="item.width">
         <template #default="{ row }">

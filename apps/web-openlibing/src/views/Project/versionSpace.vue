@@ -68,9 +68,9 @@ import { ref, onMounted, computed } from 'vue';
 import { Plus, Minus, Edit, Search } from '@element-plus/icons-vue';
 import {
   getProjectSelectMemory,
-  getProjectSelect,
   addProjectSelectMemory,
   searchProject,
+  getProjectSelectByUser
 } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import ProjectTree from './projectTree.vue';
@@ -131,7 +131,7 @@ const goSearch = async query => {
 };
 
 const getTreeData = () => {
-  getProjectSelect({ data: {} }).then(res => {
+  getProjectSelectByUser().then(res => {
     treeData.value = res.data;
   });
 };

@@ -1,14 +1,8 @@
 <template>
   <div class="container-static-check">
     <el-form label-width="auto" :model="formInline" class="el-form">
-      <el-form-item :label="$t('cve.type')" class="el-form-type">
-        <el-radio-group v-model="checkType" @input="changeCheckType">
-          <el-radio-button label="普通检查" value="普通检查">{{ $t('title.GeneralInspection') }}</el-radio-button>
-          <!-- <el-radio-button label="编译型检查" value="编译型检查">{{ $t('title.CompilationCheck') }}</el-radio-button> -->
-        </el-radio-group>
-      </el-form-item>
       <el-row :gutter="20" style="margin-right: 0; width: 100%;">
-        <el-col :span="5">
+        <el-col :span="4">
           <el-form-item :label="$t('common.repo')">
             <el-select
               style="width: 100%"
@@ -28,7 +22,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="5">
+        <el-col :span="4">
           <el-form-item :label="$t('home.branch')">
             <el-select
               style="width: 100%"
@@ -48,7 +42,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="6">
           <el-form-item :label="$t('daily.date')">
             <el-date-picker
               style="width: 100%"
@@ -64,20 +58,17 @@
             </el-date-picker>
           </el-form-item>
         </el-col>
-        <el-col :span="1">
+        <el-col :span="10">
           <el-tooltip placement="bottom">
             <template #content>
               <div>{{ $t('staticCheck.reviewInfor') }}</div>
             </template>
             <template #default>
-              <el-button style="padding: 8px 10px;" @click="goPath">
+              <el-button class="judge-btn-inline" @click="goPath">
                 <i class="iconfont icon-shenhe" style="font-size: 18px"></i>
               </el-button>
             </template>
           </el-tooltip>
-        </el-col>
-        <el-col :span="4" />
-        <el-col :span="1" style="text-align:right;padding-right:0">
           <TableSetting
             :columns="fullColumns"
             :position="{ top: '-58px', right: '0px' }"
@@ -98,12 +89,6 @@
 import { mapState } from 'pinia'
 import TableSetting from '../TableSetting.vue'
 import StaticCheckList from './StaticCheckList.vue'
-// import { getSelect } from '@/api/home'
-// import { fullColumns } from '../incrementCheck/tableConfig'
-// import {
-//   GET_CODE_CHECK_LIST
-// } from '@/utils/ebus'
-// import { mapGetters, mapState } from 'vuex'
 import { useAppStore } from '@/stores/app.ts'
 import { fullColumns } from '@/views/CodeCheckPages/tableConfig.ts'
 import { formInlineVersion, resetFormInline, getSelect } from '@/views/CodeCheckPages/shared.ts'
@@ -153,20 +138,6 @@ export default {
     return {
       tableCol: [],
       lock: false,
-      checkType: '',
-      // formInline: {
-      //   type: '',
-      //   projectName: '', // 设备level
-      //   branch: '', // 分支id
-      //   sigName: '',
-      //   repoName: '',
-      //   auth: '', // 权限管理,
-      //   triggerUser: '',
-      //   startTime: '',
-      //   endTime: '',
-      //   buildTargets: null,
-      //   time: ''
-      // },
       authOptions: [
         {
           label: 'Login',
@@ -200,60 +171,18 @@ export default {
     changeColumn (col) {
       this.tableCol = col
     },
-    changeCheckType () {
-      // 切换检查类型的回调，目前不可切换，暂时注释
-      // const route = this.checkType === '普通检查' ? '/code/dailychecks' : '/compile/compileresult'
-      // this.$router.replace(route)
-    },
     handleTimeChange () {
-      // this.$ebus.$emit(GET_CODE_CHECK_LIST, this.formInline)
       this.$refs['staticCheckListRef']?.triggerFormInlineChange()
     },
-    // login () {
-    //   this.$router.push('/daily')
-    // },
     goPath() {
       this.$router.push({ name: 'versionCheckReview' }) // selfShieldData.vue
     },
-    // getBuildTarget () {
-    //   this.formInline.buildTargets =
-    //     this.branchOptions.find(x => x && x.label === this.formInline.branch) ||
-    //     {}
-    // },
-    // handleProChanged () {
-    //   if (!this.formInline.projectName) {
-    //     this.branchOptions = this.sigList = this.repoList = []
-    //     this.formInline.branch = ''
-    //     this.formInline.sigName = ''
-    //     this.formInline.repoName = ''
-    //     this.$refs['staticCheckListRef']?.triggerFormInlineChange()
-    //   }
-    // },
     handleBranchChanged () {
-      // if (!this.formInline.branch) {
-      //   this.formInline.sigName = ''
-      // }
       this.$refs['staticCheckListRef']?.triggerFormInlineChange()
     },
-    // handleSigChanged () {
-    //   if (!this.formInline.sigName) {
-    //     this.repoList = []
-    //     this.formInline.repoName = ''
-    //   }
-    //   this.$refs['staticCheckListRef']?.triggerFormInlineChange()
-    // },
     handleRepoChanged () {
       this.branchOptions = []
-      // this.formInline.sigName = ''
       this.formInline.branch = ''
-      // let { resultMap } = this.targetDomain
-      // let { projectName, repoName } = this.formInline
-      // this.branchOptions =
-      //   resultMap &&
-      //   resultMap[projectName] &&
-      //   this.sortLetterGlobal(resultMap[projectName][repoName])
-      // const resultMap = this.targetDomain.resultMap || {}
-      // const mapObj = Object.values(resultMap)[0] || {}
       this.branchOptions = [...(this.targetDomain[this.formInline.repoName] || [])].sort((v1, v2) => {
         let keyA = v1.toUpperCase()
         let keyB = v2.toUpperCase()
@@ -272,21 +201,7 @@ export default {
       })
       this.targetDomain = resp?.data || []
       try {
-        // const { domainName, communityName } = project
-        // this.repoList = []
-        // this.targetDomain = this.selectAllList.find(
-        //   k => k.domain === domainName
-        // )
-        // let { resultMap } = this.targetDomain
-        // Object.keys(resultMap).forEach(i => {
-        //   if (i === communityName) {
-        //     this.repoList = this.sortLetterGlobal(Object.keys(resultMap[i]))
-        //   }
-        // })
-
         this.repoList = []
-        // this.targetDomain = this.selectAllList[0] || {}
-        // const resultMap = this.targetDomain.resultMap || {}
         this.repoList = Object.keys(this.targetDomain).sort((v1, v2) => {
           let keyA = v1.toUpperCase()
           let keyB = v2.toUpperCase()
@@ -299,54 +214,11 @@ export default {
       } catch (error) {
         this.$refs['staticCheckListRef']?.triggerFormInlineChange()
       }
-    },
-    // handleSelectBranch () {
-    //   this.formInline.sigName = ''
-    //   this.$refs['staticCheckListRef']?.triggerFormInlineChange()
-    // },
-    // handleSelectSIG () {
-    //   this.repoList = []
-    //   this.formInline.repoName = ''
-    //   this.$refs['staticCheckListRef']?.triggerFormInlineChange()
-    // },
-    // handleSelectRepo () {
-    //   this.sigList = this.branchOptions = []
-    //   this.formInline.sigName = ''
-    //   this.formInline.branch = ''
-    //   let { resultMap } = this.targetDomain
-    //   let { projectName, repoName } = this.formInline
-    //   this.branchOptions =
-    //     resultMap &&
-    //     resultMap[projectName] &&
-    //     this.sortLetterGlobal(resultMap[projectName][repoName])
-    //   this.$refs['staticCheckListRef']?.triggerFormInlineChange()
-    // },
-    //
-    // async init () {
-    //   const { result } = await getSelect({
-    //     type: 'full'
-    //   })
-    //   if (result && Array.isArray(result)) {
-    //     this.selectAllList = result
-    //     this.getCurrentCommunity()
-    //   }
-    // },
-    // getCurrentCommunity () {
-    //   const community = this.getCommunity
-    //   this.isDisabled = true
-    //   this.formInline.projectName = community[1]
-    //   this.handleSelectPro({
-    //     domainName: community[0],
-    //     communityName: community[1]
-    //   })
-    // }
+    }
   },
   created () {
     this.checkType = this.isCompile ? '编译型检查' : '普通检查'
   },
-  // mounted () {
-  //   this.init()
-  // },
   watch: {
     projectInfo: {
       handler: function (nv, ov) {
@@ -418,5 +290,12 @@ export default {
     margin-top: 35px;
     justify-content: flex-end;
   }
+}
+
+.judge-btn-inline {
+  margin-right: 20px;
+  padding: 8px 10px;
+  display: inline-block;
+  vertical-align: top;
 }
 </style>

@@ -1,0 +1,524 @@
+import type { RouteRecordRaw } from 'vue-router';
+
+const NoPermission = () => import('@/views/Apps/NoPermission.vue');
+const HelpCenter = () => import('@/views/HelpCenter/helpCenter.vue');
+const ToDoCenter = () => import('@/views/ToDoCenter/ToDoCenter.vue');
+const NoPermissionApply = () => import('@/views/ToDoCenter/NoPermissionApply.vue');
+const PRDetail = () => import('@/views/PRManage/prDetail.vue');
+const GitcodePrDetail = () => import('@/views/PRManage/gitcodePrDetail.vue');
+const TransitionPrDetail = () => import('@/views/PRManage/transitionPrDetail.vue');
+const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
+const MultRepoDebugging = () => import('@/views/PRManage/multRepoDebugging.vue');
+const InspectionEditor = () => import('@/views/InspectionCenter/Codecheck/EditorCodeCheck.vue');
+const InspectionEditorAnti = () =>
+  import('@/views/InspectionCenter/Antipoison/EditorCodeCheck.vue');
+const SensitiveConfig = () => import('@/views/SensitiveDict/CustomRuleConfig.vue');
+const PoisoningRuleConfig = () =>
+  import('@/views/RuleSetDirectory/PoisoningRule/children/CustomRuleConfig.vue');
+const codeCheckRuleConfig = () =>
+  import('@/views/RuleSetDirectory/CodeCheckRule/children/CustomRuleConfig.vue');
+const JumpIntermediate = () => import('@/views/noticeBlank/index.vue');
+const SensitiveDictHome = () => import('@/views/SensitiveDict/SensitiveDictHome.vue');
+const Header = () => import('@/views/AntiPoisoning/Header.vue');
+const PoisoningResult = () => import('@/views/AntiPoisoning/PoisoningResult.vue');
+const GatingCheckReview = () => import('@/views/CodeCheckDashboard/selfShieldData.vue');
+const StaticDetail = () => import('@/views/CodeCheckDashboard/StaticDetail.vue');
+const StaticSeverity = () => import('@/views/CodeCheckDashboard/StaticSeverity.vue');
+const personalScandTaskInfor = () => import('@/views/sca/personalScandTaskInfor/index.vue');
+const Majun = () => import('@/views/Majun/Majun.vue');
+const Progress = () => import('@/views/Feedback/Progress.vue');
+const Approve = () => import('@/views/Feedback/Approve.vue');
+const MyOrder = () => import('@/views/Feedback/MyOrder.vue');
+const PipelineManage = () => import('@/views/pipeline/PipelineManage.vue');
+const PipelineDetail = () => import('@/views/pipeline/pipelineDetail.vue');
+const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
+const PublishReviewDetailLayout = () => import('@/views/Publish/publishReview/detail/index.vue');
+const PublishReviewDetail = () => import('@/views/Publish/publishReview/detail/reviewDetail.vue');
+const PublishSetting = () => import('@/views/Publish/publishSetting/index.vue');
+const PublishReviewHistory = () =>
+  import('@/views/Publish/publishReview/detail/executionHistory.vue');
+const Sca = () => import('@/views/sca/layout/index.vue');
+const componentAnalysis = () => import('@/views/sca/componentAnalysis/index.vue');
+const PRComponentAnalysis = () => import('@/views/sca/PRComponentAnalysis/index.vue');
+const queryExportRecord = () => import('@/views/sca/queryExportRecord');
+const managerConfiguration = () => import('@/views/sca/managerConfiguration/index.vue');
+const complianceMeasure = () => import('@/views/sca/complianceMeasure/complianceMeasure.vue');
+const notification = () => import('@/views/sca/notification/index.vue');
+
+const routes: RouteRecordRaw[] = [
+  {
+    path: 'noMenu',
+    name: 'noMenu',
+    meta: {
+      hideInMenu: true,
+      title: '无菜单路由',
+    },
+    children: [
+      {
+        path: '/apps/noPermission',
+        name: 'noAppsPermission',
+        component: NoPermission,
+        meta: {
+          hideInMenu: true,
+          title: '无权限提示',
+        },
+      },
+      {
+        path: '/apps/helpCenter',
+        name: 'helpCenter',
+        component: HelpCenter,
+        meta: {
+          hideInMenu: true,
+          title: '帮助中心',
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/toDoCenter',
+        name: 'toDoCenter',
+        component: ToDoCenter,
+        meta: {
+          hideInMenu: true,
+          title: '待办中心',
+        },
+      },
+      {
+        path: 'protectiveNet/ruleset/customConfig/:option',
+        name: 'ruleConfig_protectiveNet',
+        meta: {
+          title: '规则集',
+          hideInMenu: true,
+          noKeepAlive: true,
+        },
+        component: codeCheckRuleConfig,
+      },
+      {
+        path: 'poisoningRuleset/customConfig/:option',
+        name: 'poisoningRuleConfig_protectiveNet',
+        meta: {
+          noKeepAlive: true,
+          title: '防投毒规则集',
+          hideInMenu: true,
+        },
+        component: PoisoningRuleConfig,
+      },
+      {
+        path: 'inspection/editor',
+        name: 'inspectionEditor',
+        component: InspectionEditor,
+        meta: {
+          title: '检测中心',
+          hideInMenu: true,
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: 'inspection-editor/antipoisoning/editor',
+        name: 'inspectionEditorAnti',
+        component: InspectionEditorAnti,
+        meta: {
+          title: '检测中心',
+          hideInMenu: true,
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/noPermissionApply',
+        name: 'noPermissionApply',
+        component: NoPermissionApply,
+        meta: {
+          title: '权限申请',
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: '/jumpIntermediate',
+        name: 'jumpIntermediate',
+        component: JumpIntermediate,
+        meta: {
+          title: '风险提示',
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/prManage/prDetail',
+        name: 'prDetail',
+        component: PRDetail,
+        meta: {
+          hideInMenu: true,
+          title: 'PR详情-gitee',
+        },
+      },
+      {
+        path: '/apps/prManage/gitcodePrDetail',
+        name: 'gitcodePrDetail',
+        component: GitcodePrDetail,
+        meta: {
+          hideInMenu: true,
+          title: 'PR详情-gitcode',
+        },
+      },
+      {
+        path: '/apps/prManage/transitionPrDetail',
+        name: 'transitionPrDetail',
+        component: TransitionPrDetail,
+        meta: {
+          title: 'PR详情-过渡',
+          hideInMenu: true,
+        },
+      },
+      {
+        path: '/apps/prManage/commentInstruction',
+        name: 'commentInstruction',
+        component: CommentInstruction,
+        meta: {
+          hideInMenu: true,
+          title: '评论指令管理',
+        },
+      },
+      {
+        path: '/apps/prManage/multRepoDebugging',
+        name: 'multRepoDebugging',
+        component: MultRepoDebugging,
+        meta: {
+          hideInMenu: true,
+          title: '多仓联调',
+        },
+      },
+      {
+        path: 'sensitiveWord',
+        name: 'sensitiveWord',
+        component: SensitiveDictHome,
+        meta: {
+          title: '敏感词集',
+          hideInMenu: true,
+          auth: 'sensitive_rule_set_config',
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: 'sensitiveCfg/:option',
+        name: 'sensitiveCfg',
+        component: SensitiveConfig,
+        meta: {
+          title: '敏感词集',
+          hideInMenu: true,
+          auth: 'sensitive_rule_set_config',
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/entryCheckNew',
+        component: Header,
+        name: 'entryCheckNew',
+        meta: {
+          title: '门禁检查',
+        },
+      },
+      {
+        path: '/apps/entryCheckDash/:taskid/:uuid',
+        name: 'entryCheckDash',
+        component: StaticDetail,
+        meta: {
+          title: '门禁检查',
+          noKeepAlive: true,
+          pathType: 'increment',
+        },
+      },
+      {
+        path: '/apps/entryCheckDashCode/:taskid/:uuid',
+        name: 'entryCheckDashCode',
+        component: StaticSeverity,
+        meta: {
+          title: '门禁检查',
+          noKeepAlive: true,
+          pathType: 'increment',
+        },
+      },
+      {
+        path: '/apps/entryCheckDashSens/:taskid/:uuid',
+        name: 'entryCheckDashSens',
+        component: StaticSeverity,
+        meta: {
+          title: '门禁检查',
+          noKeepAlive: true,
+          pathType: 'increment',
+        },
+      },
+      {
+        path: '/apps/entryCheckReview',
+        name: 'entryCheckReview',
+        component: GatingCheckReview,
+        meta: {
+          title: '门禁检查',
+          noKeepAlive: true,
+          pathType: 'increment',
+        },
+      },
+      {
+        path: '/apps/entryCheckNew/poisoningresult/:id/:community/:repoName',
+        name: 'entryCheckAntipoisoningResult',
+        component: PoisoningResult,
+        meta: {
+          title: '门禁检查',
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/versionCheckNew',
+        name: 'versionCheckNew',
+        component: Header,
+        meta: {
+          title: '版本级检查',
+        },
+      },
+      {
+        path: 'versionCheckDash/:id/:taskid',
+        name: 'versionCheckDash',
+        component: StaticDetail,
+        meta: {
+          title: '版本级检查',
+          noKeepAlive: true,
+          pathType: 'fulltask',
+        },
+      },
+      {
+        path: 'versionCheckDashCode/:id/:taskid',
+        name: 'versionCheckDashCode',
+        component: StaticSeverity,
+        meta: {
+          title: '版本级检查',
+          noKeepAlive: true,
+          pathType: 'fulltask',
+        },
+      },
+      {
+        path: 'versionCheckDashSens/:id/:taskid',
+        name: 'versionCheckDashSens',
+        component: StaticSeverity,
+        meta: {
+          title: '版本级检查',
+          noKeepAlive: true,
+          pathType: 'fulltask',
+        },
+      },
+      {
+        path: 'versionCheckReview',
+        name: 'versionCheckReview',
+        component: GatingCheckReview,
+        meta: {
+          title: '版本级检查',
+          noKeepAlive: true,
+          pathType: 'fulltask',
+        },
+      },
+      {
+        path: 'versionCheckNew/poisoningresult/:id/:community/:repoName',
+        name: 'versionCheckAntipoisoningResult',
+        component: PoisoningResult,
+        meta: {
+          title: '版本级检查',
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/personalScandTaskInfor/:type?/:scanId?',
+        name: 'personalScandTaskInfor',
+        component: personalScandTaskInfor,
+        meta: {
+          title: '合规详情',
+          noKeepAlive: true,
+          hideInMenu: true,
+        },
+      },
+      {
+        path: '/apps/pipelineManage',
+        name: 'pipelineManage',
+        component: PipelineManage,
+        meta: {
+          hideInMenu: true,
+          title: '流水线白名单管理',
+        },
+      },
+      {
+        path: '/apps/pipelineDetail',
+        name: 'pipelineDetail',
+        component: PipelineDetail,
+        meta: {
+          hideInMenu: true,
+          title: '流水线详情',
+          noKeepAlive: true,
+        },
+      },
+      {
+        name: 'publishReviewDetailLayout',
+        path: '/apps/publishReviewDetailLayout',
+        component: PublishReviewDetailLayout,
+        redirect: '/apps/publishReviewDetail/detail',
+        meta: {
+          title: '发布评审详情',
+          icon: 'lucide:area-chart',
+          auth: 'platform_release',
+          isPublishPlatform: true,
+          hideInMenu: true,
+          noKeepAlive: true,
+        },
+        children: [
+          {
+            name: 'publishReviewDetail',
+            path: '/apps/publishReviewDetail/detail',
+            component: PublishReviewDetail,
+            meta: {
+              title: '发布评审详情',
+              auth: 'platform_release_base',
+              hideInMenu: true,
+              isPublishPlatform: true,
+              noKeepAlive: true,
+            },
+          },
+          {
+            name: 'publishReviewHistory',
+            path: '/apps/publishReviewDetail/history',
+            component: PublishReviewHistory,
+            meta: {
+              title: '发布评审历史',
+              auth: 'platform_release_base',
+              isPublishPlatform: true,
+              noKeepAlive: true,
+            },
+          },
+          {
+            path: 'publishSetting',
+            name: '/apps/publishSetting',
+            component: PublishSetting,
+            meta: {
+              hideInMenu: true,
+              title: '评审设置',
+              auth: 'platform_release_config',
+              isPublishPlatform: true,
+            },
+          },
+        ],
+      },
+      {
+        path: '/apps/obsDetails',
+        name: 'obsDetails',
+        component: ObsDetails,
+        meta: {
+          title: '桶对象',
+          noKeepAlive: true,
+          hideInMenu: true,
+        },
+      },
+      {
+        path: 'majun',
+        name: 'majun',
+        component: Majun,
+        meta: {
+          title: '门禁扫描详情',
+          noKeepAlive: true,
+          hideInMenu: true,
+        },
+      },
+      {
+        path: 'progress',
+        name: 'progress',
+        component: Progress,
+        meta: {
+          title: '服务单进展',
+          hideInMenu: true,
+        },
+      },
+      {
+        path: 'approve',
+        name: 'approve',
+        component: Approve,
+        meta: {
+          title: '审核服务单',
+          hideInMenu: true,
+        },
+      },
+      {
+        path: 'myorder',
+        name: 'myorder',
+        component: MyOrder,
+        meta: {
+          title: '我的服务单',
+          hideInMenu: true,
+        },
+      },
+      {
+        name: 'sca',
+        path: '/apps/sca',
+        component: Sca,
+        redirect: '/apps/sca/componentAnalysis',
+        meta: {
+          noKeepAlive: true,
+          hideInMenu: true,
+          title: '合法合规',
+          auth: 'sca',
+        },
+        children: [
+          {
+            path: 'componentAnalysis',
+            name: '/apps/sca/componentAnalysis',
+            component: componentAnalysis,
+            meta: {
+              hideInMenu: true,
+              title: '合法合规',
+            },
+          },
+          {
+            path: 'queryExportRecord',
+            name: '/apps/sca/queryExportRecord',
+            component: queryExportRecord,
+            meta: {
+              hideInMenu: true,
+              title: '合法合规',
+            },
+          },
+          {
+            path: 'PRComponentAnalysis',
+            name: '/apps/sca/PRComponentAnalysis',
+            component: PRComponentAnalysis,
+            meta: {
+              hideInMenu: true,
+              title: '合法合规',
+            },
+          },
+          {
+            path: 'managerConfiguration',
+            name: '/apps/sca/managerConfiguration',
+            component: managerConfiguration,
+            meta: {
+              hideInMenu: true,
+              title: '合法合规',
+              auth: 'shield_config',
+            },
+          },
+          {
+            path: 'complianceMeasure',
+            name: '/apps/sca/complianceMeasure',
+            component: complianceMeasure,
+            meta: {
+              hideInMenu: true,
+              title: '合法合规',
+            },
+          },
+          {
+            path: 'notification', // 审核信息
+            name: '/apps/sca/notification',
+            component: notification,
+            meta: {
+              hideInMenu: true,
+              title: '开源合规',
+              auth: 'audit',
+            },
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export default routes;

@@ -143,6 +143,8 @@ import { Splitpanes, Pane } from 'splitpanes';
 import { useCodecheckStore, useVersionCheckStore } from '@/stores/codecheck.ts';
 import { filterNodes } from './staticCheck.echarts.config';
 import codeListComponent from './codeListComponent.vue';
+import { useUrlProjectWatcher } from './useUrlProjectWatcher.ts';
+
 import {
   getCodeDetails,
   getEventDetails,
@@ -239,9 +241,11 @@ export default {
     codeListComponent,
   },
   setup() {
+    const { storeProjectId } = useUrlProjectWatcher();
     return {
       codeCheckStore: useCodecheckStore(),
       versionStore: useVersionCheckStore(),
+      storeProjectId,
     };
   },
   data() {
@@ -474,7 +478,7 @@ export default {
       this.tags[2]['count'] = result.auditNumber;
     },
     async getReport(status = '', defectCheckName = '') {
-      const { projectName, projectId, repoNameEn, git_branch } =
+      const { projectName, repoNameEn, git_branch } =
         this.getCodeCheckDetail.reportVo || {};
       const datas = {
         ...this.filterLine,
@@ -485,7 +489,7 @@ export default {
         defectCheckName,
         flag: this.flag,
         projectName: projectName || '',
-        projectId: projectId || '',
+        projectId: this.storeProjectId || '',
         repoName: repoNameEn || '',
         branchName: git_branch || '',
       };
@@ -755,13 +759,13 @@ export default {
     },
     getCodeDetailsById() {
       this.loading = true;
-      const { projectName, projectId, repoNameEn, git_branch, repoUrl } =
+      const { projectName, repoNameEn, git_branch, repoUrl } =
         this.getCodeCheckDetail.reportVo || {};
       const data = {
         ...this.filterLine,
         flag: this.flag,
         projectName,
-        projectId,
+        projectId: this.storeProjectId || '',
         repoUrl,
         repoName: repoNameEn,
         branchName: git_branch,
@@ -810,13 +814,13 @@ export default {
         });
     },
     getCodeDetailsByUuid() {
-      const { projectName, projectId, repoNameEn, git_branch, task_id, repoUrl } =
+      const { projectName, repoNameEn, git_branch, task_id, repoUrl } =
         this.getCodeCheckDetail.reportVo || {};
       getEventDetails(this.$route.params.uuid, this.$route.params.taskid, {
         ...this.filterLine,
         flag: this.flag,
         projectName,
-        projectId,
+        projectId: this.storeProjectId || '',
         repoUrl,
         repoName: repoNameEn,
         branchName: git_branch,
@@ -859,6 +863,7 @@ export default {
       if (this.$route.query.examineStatus) {
         this.currentTag = this.$route.query.examineStatus;
       }
+      const defectStatusQuery = this.$route.query?.issueStatus;
       Object.assign(this.filterLine, {
         pageNum: 1,
         pageSize: 20,
@@ -866,7 +871,7 @@ export default {
         defectLevel: this.$route.params.defectLevel ? this.$route.params.defectLevel : '',
         filePath: '',
         fileName: '',
-        defectStatus: '0',
+        defectStatus: defectStatusQuery || '0',
         checkType: '',
         trigger: '',
         ruleType: '',
@@ -891,6 +896,9 @@ export default {
         if (this.$route.params.defectStatus) {
           this.hightlightNodeClass.push(this.$route.params.defectStatus);
         }
+      }
+      if (defectStatusQuery) {
+        this.hightlightNodeClass = [`statusReport-|-${defectStatusQuery}`];
       }
       await this.switchTab(this.currentTag, this.$route.query.id, true);
     },

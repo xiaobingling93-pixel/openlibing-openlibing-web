@@ -308,12 +308,17 @@
       <template v-else-if="operation === '批量转审' || operation === '转审'">
         <el-form-item :label="$t('staticCheck.reviewer')" prop="committer">
           <el-select v-model="dialogForm.committer" size="large" filterable>
-            <el-option
-              v-for="item in dialogForm.committerList"
-              :key="item"
-              :label="item"
-              :value="item"
-            />
+            <template :key="item" v-for="item in dialogForm.committerList">
+              <el-tooltip content="非openlibing注册用户无法选择"
+                          placement="top" :disabled="item.userId">
+                <el-option
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                    :disabled="!item.userId"
+                />
+              </el-tooltip>
+            </template>
           </el-select>
         </el-form-item>
       </template>
@@ -325,12 +330,17 @@
             filterable
             :placeholder="$t('common.pleaseSlect')"
           >
-            <el-option
-              v-for="item in dialogForm.committerList"
-              :key="item"
-              :label="item"
-              :value="item"
-            />
+            <template :key="item" v-for="item in dialogForm.committerList">
+              <el-tooltip content="非openlibing注册用户无法选择"
+                          placement="top" :disabled="item.userId">
+                <el-option
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                    :disabled="!item.userId"
+                />
+              </el-tooltip>
+            </template>
           </el-select>
         </el-form-item>
         <el-form-item :label="$t('staticCheck.shieldingType')" prop="type">
@@ -376,7 +386,7 @@ import { downloadLink } from '@/utils/until.js';
 import { typeMap, operationList } from './staticCheck.echarts.config';
 import ChangeAdvice from './ChangeAdvice.vue';
 import CodeLine from './CodeLine.vue';
-import { apiClientInstant } from '@/api/api.ts';
+import {apiClientInstant, selectGetCommitter} from '@/api/api.ts';
 import {
   CK_EXCEL_DETAIL,
   CK_EXCEL_PROCESS,
@@ -392,6 +402,7 @@ import {
   CK_SHIELD_UPDATE_SOLUTION_TIME,
 } from '@/api/url.ts';
 import { applyShield } from './staticCheck.js';
+import { useAppStore } from '@/stores/app.ts';
 
 const SEVERITY_MAP = [
   {
@@ -441,6 +452,11 @@ export default {
     ChangeAdvice,
     MajunDialog,
     CodeLine,
+  },
+  setup() {
+    return {
+      appStore: useAppStore(),
+    };
   },
   props: {
     formInline: {
@@ -696,7 +712,15 @@ export default {
         .then(async () => {
           const type = this.isIncrement ? 'inc' : 'full';
           const detailsId = id ? [id] : this.selects.map(item => item.id);
-          const { projectName, projectId } = reportVo;
+          const { projectName } = reportVo;
+          const projectId = this.appStore.projectInfo?.projectId;
+          if (!projectId) {
+            this.$message({
+              type: 'error',
+              message: '获取当前项目信息失败，请刷新页面重试',
+            });
+            return;
+          }
           apiClientInstant
             .post(CK_SHIELD_AUDIT_REVOKE, { data: { type, detailsId, projectName, projectId } })
             .then(res => {
@@ -721,17 +745,42 @@ export default {
           });
         });
     },
+
     async getReviewer() {
       const reportVo = this.getReportVo(this.reportVo);
-      const { projectId, repoUrl } = reportVo;
-      const { result } = await apiClientInstant.get(CK_SHIELD_COMMITTER, {
-        params: { projectId, repoUrl }
+      const { repoId } = reportVo;
+      const projectId = this.appStore.projectInfo?.projectId;
+      if (!projectId) {
+        return;
+      }
+      const { data } = await selectGetCommitter(
+          {
+            params: {
+              projectId,
+              repoId,
+              productId: this.appStore.projectInfo.productId,
+            }
+          }
+      )
+      this.dialogForm.committerList = (data || []).map(v => {
+        let label = v.userName ? v.userName : v.giteeName
+        label = label ? label : v.gitcodeName
+        let result = v.userName ? `${v.userName} ${v.userId}` : v.giteeName
+        result = result ? result : v.gitcodeName
+        return {
+          label: label,
+          value: result,
+          ...v
+        }
       });
-      this.dialogForm.committerList = (result || []).map(v => `${v.userName} ${v.userId}`);
     },
     async getReferralReviewer() {
       const reportVo = this.getReportVo(this.reportVo);
-      const { projectId, repoUrl } = reportVo;
+      const { repoUrl, repoId } = reportVo;
+      const projectId = this.appStore.projectInfo?.projectId;
+      if (!projectId) {
+        return;
+      }
       const { result } = await apiClientInstant.post(CK_SHIELD_COMMITTER_REF, {
         data: {
           projectId,
@@ -739,8 +788,22 @@ export default {
           type: this.isIncrement ? 'inc' : 'full',
           detailsId: this.dialogForm.data.map(item => item.id),
         },
+        params: {
+          repoId,
+          productId: this.appStore.projectInfo.productId,
+        }
       });
-      this.dialogForm.committerList = (result || []).map(v => `${v.userName} ${v.userId}`);
+      this.dialogForm.committerList = (result || []).map(v => {
+        let label = v.userName ? v.userName : v.giteeName
+        label = label ? label : v.gitcodeName
+        let result = v.userName ? `${v.userName} ${v.userId}` : v.giteeName
+        result = result ? result : v.gitcodeName
+        return {
+          label: label,
+          value: result,
+          ...v
+        }
+      });
     },
     // 查询导出状态
     async getDownloadStatus() {
@@ -832,7 +895,15 @@ export default {
       this.adviceShow = true;
       this.mainContentDom = this.$refs.mainContent;
       const reportVo = this.getReportVo(this.reportVo);
-      const { projectName, projectId } = reportVo;
+      const { projectName } = reportVo;
+      const projectId = this.appStore.projectInfo?.projectId;
+      if (!projectId) {
+        this.$message({
+          type: 'error',
+          message: '获取当前项目信息失败，请刷新页面重试',
+        });
+        return;
+      }
       apiClientInstant
         .post(
           CK_RULE_SUGGESTION,
@@ -886,6 +957,7 @@ export default {
       this.contextDialog.midLine = file.line;
       const reportVo = this.getReportVo(data);
       const { repoUrl, git_branch, gitBranch } = reportVo;
+      const projectId = this.appStore.projectInfo?.projectId || '';
       const {
         result,
         code,
@@ -893,7 +965,7 @@ export default {
       } = await apiClientInstant.post(CK_FILE_CONTENTS, {
         data: {
           projectName: repoUrl && repoUrl.split('/').reverse()[1],
-          projectId: reportVo.projectId,
+          projectId: projectId,
           repoUrl: reportVo.repoUrl,
           repoName: repoUrl && repoUrl.split('/').reverse()[0].replace('.git', ''),
           manifestBranch: git_branch || gitBranch,
@@ -1033,12 +1105,13 @@ export default {
         };
       } else if (type === 'examine') {
         const reportVo = this.getReportVo(this.reportVo);
+        const projectId = this.appStore.projectInfo?.projectId || '';
         return {
           auditResult: this.dialogForm.isPath ? 'pass' : 'fail',
           type: this.isIncrement ? 'inc' : 'full',
           detailsId: this.dialogForm.data.map(item => item.id),
           projectName: reportVo.projectName,
-          projectId: reportVo.projectId,
+          projectId: projectId,
           auditOpinion: this.dialogForm.suggestion,
           solutionTime: this.dialogForm.time,
         };

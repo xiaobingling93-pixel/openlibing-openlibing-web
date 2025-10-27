@@ -37,8 +37,14 @@
               :sort-method="(a, b) => sortNumericField(a, b, child.prop)"
             >
               <template #default="rowData">
-                <span :class="{ [child.prop]: true }">
-                  {{ handleData(rowData.row[child.prop]) || '0' }}
+                <span
+                  :class="{
+                    [child.prop]: true,
+                    'num-prop-link': handleData(rowData.row[child.prop]) !== '--'
+                  }"
+                  @click.stop="toStaticSeverity(rowData.row, child.prop)"
+                >
+                  {{ handleData(rowData.row[child.prop]) }}
                 </span>
               </template>
             </el-table-column>
@@ -84,15 +90,13 @@
                   : $t('staticCheck.list.failed') || '--'
             }}</span>
           </div>
-          <div v-else-if="item.prop === 'issue_count'" :class="item.prop">
-            {{ handleData(row[item.prop]) }}
-          </div>
-          <div v-else-if="item.prop === 'solve_count'" :class="item.prop">
-            {{ handleData(row[item.prop]) }}
-          </div>
-          <div v-else-if="item.prop === 'ignoreCount'" :class="item.prop">
-            {{ handleData(row[item.prop]) }}
-          </div>
+          <span
+            v-else-if="item.prop === 'solve_count'"
+            :class="{ [item.prop]: true, 'num-prop-link': handleData(row[item.prop]) !== '--' }"
+            @click.stop="toStaticSeverity(row, item.prop)"
+          >
+           {{ handleData(row[item.prop]) }}
+          </span>
           <div v-else-if="item.isStatus">
             {{ changeStatusI18n(row.codeCheckStatus) }}
           </div>
@@ -122,6 +126,14 @@ import { useVersionCheckStore } from '@/stores/codecheck.ts';
 import { goToNotice } from '@/utils/until.js';
 import { apiClientInstant } from '@/api/api.ts';
 import { CK_VER_TASK_RESULT_SUMMARY } from '@/api/url.ts';
+
+const NUM_PROPS_QUERY_MAP = new Map([
+  ['issue_count', '0'], // 未解决
+  ['solve_count', '1'], // 已解决
+  ['ignoreCount', '2'], // 已忽略
+  ['inReviewCount', '3'], // 审核中
+  ['invalidCount', '4'] // 已失效
+]);
 
 export default {
   name: 'StaticCheckList',
@@ -241,6 +253,14 @@ export default {
           taskId: row.task_id,
         },
       });
+    },
+    toStaticSeverity(row, propType) {
+      this.$router.push({
+        path: `/apps/versionCheckDashCode/${row.id}/${row.task_id}`,
+        query: {
+          issueStatus: NUM_PROPS_QUERY_MAP.get(propType)
+        }
+      })
     },
     close() {
       this.visible = false;
@@ -384,10 +404,10 @@ export default {
     cursor: unset;
     color: rgba(0, 0, 0, 0.5);
   }
-  .issueCount {
+  .issue_count {
     color: #f06077;
   }
-  .solveCount {
+  .solve_count {
     color: #41cf79;
   }
 
@@ -408,6 +428,13 @@ export default {
       height: 14px;
       margin-right: 9px;
     }
+  }
+}
+
+.num-prop-link {
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
   }
 }
 </style>

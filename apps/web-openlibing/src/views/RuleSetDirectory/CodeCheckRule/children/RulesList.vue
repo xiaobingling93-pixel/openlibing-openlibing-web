@@ -22,7 +22,7 @@
       </el-form>
 
       <div class="btns">
-        <el-button v-if="canHandle('rule_set_config:query')" type="info" @click="handleSynchronization">
+        <el-button v-if="canHandle('rule_set_config:query')" type="primary" @click="handleSynchronization">
           同步规则集和规则
         </el-button>
         <el-button v-if="canHandle('rule_set_config:add')" type="primary" @click="handleDialog({ option: 'add' })">

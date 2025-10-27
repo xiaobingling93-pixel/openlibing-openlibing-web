@@ -446,6 +446,7 @@ const confirmCreateTag = () => {
         branchNewDTOList: branchNewDTOList.value,
         operationType: '2', // 新建Tag
         isCodecheck: '0',
+        aniPoisoningCheck: '0',
       };
       addRepoNewBranchAxios({
         data: data,
