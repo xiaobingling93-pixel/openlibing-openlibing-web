@@ -148,6 +148,7 @@ import { useAppStore } from '@/stores/app';
 import { saveMenuLastMemory } from '@/utils/tools';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { getRoleListApproverRemoved } from '@/utils/common.ts';
 
 const app = useAppStore();
 const router = useRouter();
@@ -314,7 +315,12 @@ const roleOptions = ref({}); // 全量角色
 
 // 当前可选角色：只与是否是项目还是仓库有关，与具体值无关
 const currentRoleOptions = computed(() => {
-  return applyForm.value?.repoName ? roleOptions.value.repoRole : roleOptions.value.projectRole;
+  const list = applyForm.value?.repoName ? roleOptions.value.repoRole : roleOptions.value.projectRole;
+  const isUbmc = selectProjectItem.value?.isOpenubmc === '1';
+  if (isUbmc) {
+    return list;
+  }
+  return getRoleListApproverRemoved(list);
 });
 
 const getRoleOptions = () => {

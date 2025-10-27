@@ -269,9 +269,7 @@
               <el-radio v-model="dialogForm.isPath" :label="false">{{ $t('CVETable.no') }}</el-radio>
             </el-form-item>
           </template>
-          <template
-            v-else-if="operation === '批量转审' || operation === '转审'"
-          >
+          <template v-else-if="operation === '批量转审' || operation === '转审'">
             <el-form-item :label="$t('staticCheck.reviewer')" prop="committer">
               <el-select v-model="dialogForm.committer" filterable>
                 <el-option
@@ -286,12 +284,17 @@
           <template v-else>
             <el-form-item :label="$t('staticCheck.reviewer')" prop="committer">
               <el-select v-model="dialogForm.committer" filterable>
-                <el-option
-                  v-for="item in dialogForm.committerList"
-                  :key="item"
-                  :label="item"
-                  :value="item"
-                />
+                <template :key="item" v-for="item in dialogForm.committerList">
+                  <el-tooltip content="非openlibing注册用户无法选择"
+                              placement="top" :disabled="item.userId">
+                    <el-option
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"
+                        :disabled="!item.userId"
+                    />
+                  </el-tooltip>
+                </template>
               </el-select>
             </el-form-item>
             <el-form-item :label="$t('staticCheck.shieldingType')" prop="type">
@@ -462,7 +465,11 @@ import { Splitpanes, Pane } from 'splitpanes';
 import 'splitpanes/dist/splitpanes.css';
 import { formatTime, goToNotice, xssFilter } from '@/utils/until.js';
 import { ArrowLeft } from '@element-plus/icons-vue';
+import {selectGetCommitter} from "@/api/api";
+import {useAppStore} from "@/stores/app";
 
+
+const app = useAppStore()
 const tags = [
   { label: 'staticCheck.AllQuestions', value: 'all' },
   { label: 'staticCheck.MyApplication', value: 'myAplication', count: 0 },
@@ -1188,14 +1195,26 @@ export default {
 
     // 获取committer
     async getReviewer () {
-      const { result } = await getReviewer(
-        {
-          params: {
-            repoFullName: `${this.$route.params.community}/${this.$route.params.repoName}`
+      const { data } = await selectGetCommitter(
+          {
+            params: {
+              projectId: app.projectInfo.projectId,
+              repoId: this.repoDetail.repoId,
+              productId: app.projectInfo.productId,
+            }
           }
-        }
       )
-      this.dialogForm.committerList = result
+      this.dialogForm.committerList = (data || []).map(v => {
+        let label = v.userName ? v.userName : v.giteeName
+        label = label ? label : v.gitcodeName
+        let result = v.userName ? `${v.userName} ${v.userId}` : v.giteeName
+        result = result ? result : v.gitcodeName
+        return {
+          label: label,
+          value: result,
+          ...v
+        }
+      });
     },
     async getReferralReviewer () {
       let res = null

@@ -5,11 +5,13 @@ import { preferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
 
+import { useAppStore } from '@/stores/app';
+import { checkScaWithQuery } from "@/utils/common";
+
 import { accessRoutes, coreRouteNames } from '#/router/routes';
 import { useAuthStore } from '#/store';
 
 import { generateAccess } from './access';
-import { useAppStore } from '@/stores/app';
 
 /**
  * 通用守卫配置
@@ -145,25 +147,49 @@ function setOpenlibingRouterGuard(router: Router) {
     const projectName = projectInfo.projectName || '';
     app.setPreRoute(from);
 
-    if (whiteList.has(to.name)) {
+    if (whiteList.has(<string>to.name)) {
+      return next();
+    }
+    // 三大门禁页面依据“是否为接入新页面的projectId”切换到新页面
+    // 这三个旧页面路由meta中均没有auth配置，可在此做if短路
+    // projectId和Set若没有初始化，则跳过此逻辑防止误跳转，在Apps.vue中有监听它们初始化后的逻辑
+    if (projectInfo?.projectId && app.newMenuProjectIdSet) {
+      if (app.newMenuProjectIdSet.has(projectInfo?.projectId)) {
+        // 切到新的
+        if (to.name === 'versionCheck' || to.name === 'entryCheck') {
+          return next(`/apps/${to.name}New`);
+        }
+        if (to.name === 'communityList' && !checkScaWithQuery(to)) {
+          return next('/apps/sca');
+        }
+      } else {
+        // 切到旧的
+        if (to.meta?.title === '门禁检查' && to.name !== 'entryCheck') {
+          return next('/apps/entryCheck');
+        }
+        if (to.meta?.title === '版本级检查' && to.name !== 'versionCheck') {
+          return next('/apps/versionCheck');
+        }
+        if (to.meta?.title === '开源合规' && to.name !== 'communityList') {
+          return next('/apps/communityList');
+        }
+      }
+    }
+    if (!to.meta || !to.meta.auth) {
       next();
     } else {
-      if (!to.meta || !to.meta.auth) {
+      if (to.meta.isPublishPlatform && projectName && projectName === 'openEuler') {
+        next('/apps/openeulerPublishReview');
+      } else if (to.meta.isOpeneulerPublishPlatform && projectName && projectName !== 'openEuler') {
+        next('/apps/publishReview');
+      } else if (
+        to.meta &&
+        to.meta.auth &&
+        (permissions.length === 0 || permissions.includes(to.meta.auth))
+      ) {
         next();
       } else {
-        if (to.meta.isPublishPlatform && projectName && projectName === 'openEuler') {
-          next('/apps/openeulerPublishReview');
-        } else if (to.meta.isOpeneulerPublishPlatform && projectName && projectName !== 'openEuler') {
-          next('/apps/publishReview');
-        } else if (
-          to.meta &&
-          to.meta.auth &&
-          (permissions.length === 0 || permissions.includes(to.meta.auth))
-        ) {
-          next();
-        } else {
-          next(to.path.includes('manageCenter') ? '/noPermission' : '/apps/noPermission');
-        }
+        next(to.path.includes('manageCenter') ? '/noPermission' : '/apps/noPermission');
       }
     }
   });

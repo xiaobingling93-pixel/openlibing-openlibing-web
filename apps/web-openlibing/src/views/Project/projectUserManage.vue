@@ -22,7 +22,7 @@
                   @change="searchUser"
                 >
                   <el-option
-                    v-for="item in roleList"
+                    v-for="item in roleListFilterUBMC"
                     :key="item.id"
                     :label="item.roleName"
                     :value="item.role"
@@ -196,6 +196,7 @@ import ContactInformation from '@/components/ContactInformation';
 import { Back } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { getRoleListApproverRemoved } from '@/utils/common.ts';
 
 const committerList = ['project_cmc', 'committer_project'];
 export default {
@@ -210,8 +211,15 @@ export default {
     },
   },
   computed: {
+    roleListFilterUBMC() {
+      const isUbmc = this.appStore.projectInfo?.isOpenubmc === '1';
+      if (isUbmc) {
+        return this.roleList;
+      }
+      return getRoleListApproverRemoved(this.roleList);
+    },
     addRoleList() {
-      return this.roleList.filter(item => !committerList.includes(item.role));
+      return this.roleListFilterUBMC.filter(item => !committerList.includes(item.role));
     },
   },
   data() {

@@ -68,8 +68,16 @@
       />
       <el-dialog :title="title" v-model="showDialog" :append-to-body="true" width="500px">
         <el-form :model="form" label-width="120px" label-position="left">
-          <el-form-item label="分支名" required props="name">
-            <el-input :disabled="operateType == 'edit'" v-model="form.branchName" />
+          <el-form-item label="分支名" required props="name" v-if="operateType === 'edit'">
+            <el-input :disabled="operateType === 'edit'" v-model="form.branchName" />
+          </el-form-item>
+          <el-form-item label="分支名" required props="name" v-else>
+            <el-autocomplete
+              v-model="form.branchName"
+              placeholder="请选择分支"
+              :debounce="500"
+              :fetch-suggestions="getRepoBranchPoint"
+            />
           </el-form-item>
           <el-form-item label="接入codecheck">
             <el-radio-group v-model="form.isCodecheck">
@@ -146,7 +154,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="12" v-if="isCreateType">
-              <el-form-item label="接入codecheck">
+              <el-form-item label="接入防投毒">
                 <el-radio-group v-model="createBranchForm.aniPoisoningCheck">
                   <el-radio value="1" size="large">是</el-radio>
                   <el-radio value="0" size="large">否</el-radio>

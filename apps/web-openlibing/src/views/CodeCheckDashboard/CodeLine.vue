@@ -361,7 +361,7 @@ export default {
     }
   },
   computed: {
-    ...mapState(useAppStore, ['user']),
+    ...mapState(useAppStore, ['user', 'projectInfo']),
     border () {
       return this.fragment && this.fragment.length ? '' : 'heard-border'
     },
@@ -495,7 +495,15 @@ export default {
       if(this.aiSuggestionFlag) return;
       this.aiSuggestionFlag = true;
       let fixAuggestion = {};
-      const { projectName, projectId } = this.codeCheckDetail.reportVo || {};
+      const { projectName } = this.codeCheckDetail.reportVo || {};
+      const projectId = this.projectInfo?.projectId;
+      if (!projectId) {
+        this.$message({
+          type: 'error',
+          message: '获取当前项目信息失败，请刷新页面重试',
+        });
+        return;
+      }
       // getRuleSuggestion(this.defectCheckerName, projectName, true)
       apiClientInstant.post(
         CK_RULE_SUGGESTION,

@@ -200,22 +200,36 @@
                 <div v-else>--</div>
               </div>
               <div v-else-if="columnItem.prop === 'operate'">
-                <el-tooltip
-                  v-if="row.latest_run.status === 'RUNNING'"
-                  class="box-item"
-                  effect="dark"
-                  content="停止"
-                  placement="top"
-                >
-                  <el-icon class="operate-icon" size="24" @click="stopPipeline(row)"
-                    ><VideoPause
-                  /></el-icon>
-                </el-tooltip>
-                <el-tooltip v-else class="box-item" effect="dark" content="执行" placement="top">
-                  <el-icon class="operate-icon" size="24" @click="runPipeline(row)"
-                    ><VideoPlay
-                  /></el-icon>
-                </el-tooltip>
+                <template v-if="hasAuth">
+                  <el-tooltip
+                    v-if="row.latest_run.status === 'RUNNING'"
+                    class="box-item"
+                    effect="dark"
+                    content="停止"
+                    placement="top"
+                  >
+                    <el-icon class="operate-icon" size="24" @click="stopPipeline(row)"
+                      ><VideoPause
+                    /></el-icon>
+                  </el-tooltip>
+                  <el-tooltip v-else class="box-item" effect="dark" content="执行" placement="top">
+                    <el-icon class="operate-icon" size="24" @click="runPipeline(row)"
+                      ><VideoPlay
+                    /></el-icon>
+                  </el-tooltip>
+                </template>
+                <template v-else>
+                  <el-tooltip
+                    class="box-item"
+                    effect="dark"
+                    content="无操作权限，请联系CIE（流水线工程师）或项目管理员"
+                    placement="top"
+                  >
+                    <el-icon class="disabled-icon" size="24">
+                      <VideoPlay />
+                    </el-icon>
+                  </el-tooltip>
+                </template>
                 <!-- <el-tooltip class="box-item" effect="dark" content="更多操作" placement="top">
                   <el-icon class="operate-icon" size="24"><MoreFilled /></el-icon>
                 </el-tooltip> -->
@@ -252,7 +266,7 @@ import { ref, onMounted, onUnmounted, watch, reactive, onDeactivated, onActivate
 import Empty from '@/components/Empty.vue';
 import pipelineGroupTree from './pipelineGroupTree.vue';
 import { VideoPlay, VideoPause, Calendar, Clock, Pointer, Search } from '@element-plus/icons-vue';
-import { getPipelineList, postPipelineStop, getPipelineGroupTreeAxios } from '@/api/api';
+import { getPipelineList, postPipelineStop, getPipelineGroupTreeAxios, getUserRole } from '@/api/api';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
 import { useAppStore } from '@/stores/app';
@@ -342,6 +356,7 @@ const queryParam = reactive({
 
 const currentPipelineId = ref({});
 const showDrawer = ref(false);
+const hasAuth = ref(false);
 
 onActivated(() => {
   checkPolling()
@@ -594,11 +609,27 @@ const handleShowPipelineManage = () => {
   router.push({ name: 'pipelineManage' });
 };
 
+const getCurrentProjectAuth = () => {
+  getUserRole(
+    {
+      data: {
+        pageNum: 1,
+        pageSize: 100,
+        projectId: app.projectInfo?.projectId,
+      }
+    }
+  ).then(res => {
+    const list = res?.data?.list || [];
+    hasAuth.value = list.some(item => item.role === 'project_manager' || item.role === 'project_cie');
+  })
+}
+
 watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
       pipelineTableLoading.value = true;
+      getCurrentProjectAuth();
       getPipelineListData();
       getPipelineGroupTree();
     }
@@ -635,6 +666,10 @@ watch(
   .operate-icon {
     margin: 0 5px;
     cursor: pointer;
+  }
+  .disabled-icon{
+    cursor: not-allowed;
+    color: #999;
   }
 }
 

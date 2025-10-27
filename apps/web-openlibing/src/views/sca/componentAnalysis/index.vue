@@ -153,6 +153,7 @@
       :active-name="activeName"
       :choose-git-object="chooseBranchObject"
       :choosePlatformValue="choosePlatformValue"
+      :chooseConditionObject="chooseConditionObject"
       @returnBoard="returnBoard"
     />
     <!-- 开源片段引用合规/项目合规风险数据看板 -->
@@ -225,6 +226,9 @@ export default {
       chooseBranchObject: null, // 选择的分支对象
       choosePlatformValue: '', // 选择的平台
       platformOptions: ['gitee', 'gitcode'],
+      chooseConditionObject: {
+        riskBeHandle: ''
+      }
     };
   },
   watch: {
@@ -284,7 +288,8 @@ export default {
       this.choosePlatformValue = item.platform;
       this.chooseGitUrlValue = item.repoName;
       this.chooseBranchObject = item.branch;
-      this.changeSelectBranch(item.condition);
+      this.chooseConditionObject.riskBeHandle = item.condition.riskBeHandle;
+      // this.changeSelectBranch(item.condition);
     },
     queryVersion() {
       softWareCompent.getBinaryVersion().then(res => {

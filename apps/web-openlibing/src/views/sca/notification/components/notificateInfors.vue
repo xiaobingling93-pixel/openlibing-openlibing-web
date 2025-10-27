@@ -118,6 +118,12 @@
                   @click="submitInfor('referral', item)"
                   >转审</el-button
                 >
+                <el-button
+                  v-show="activeType === 'confirm'"
+                  type="success"
+                  @click="copyLink(item)"
+                  >复制审批链接</el-button
+                >
                 <el-popconfirm
                   title="确认要执行此操作？"
                   placement="left"
@@ -413,6 +419,17 @@ export default {
           return this.statusImgSrc[status] || '';
         }
       }
+    },
+    copyLink(item) {
+      let domUrl = document.createElement('input');
+      domUrl.value = item.copy;
+      domUrl.id = 'creatDom';
+      document.body.appendChild(domUrl);
+      domUrl.select(); // 选择对象
+      document.execCommand('Copy'); // 执行浏览器复制命令
+      let creatDom = document.getElementById('creatDom');
+      creatDom?.parentNode?.removeChild(creatDom);
+      this.$message.success('已复制');
     },
   },
 };

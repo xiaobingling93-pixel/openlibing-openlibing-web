@@ -108,8 +108,28 @@
             @click="stopPipeline"
             >停止</el-button
           >
-          <el-button type="default" text bg @click="editPipeline">编辑</el-button>
-          <el-button type="primary" @click="runPipeline">执行</el-button>
+          <template v-if="hasAuth">
+            <el-button type="default" text bg @click="editPipeline">编辑</el-button>
+            <el-button type="primary" @click="runPipeline">执行</el-button>
+          </template>
+          <template v-else>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="无操作权限，请联系CIE（流水线工程师）或项目管理员"
+              placement="top"
+            >
+              <el-button type="default" text bg disabled>编辑</el-button>
+            </el-tooltip>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="无操作权限，请联系CIE（流水线工程师）或项目管理员"
+              placement="top"
+            >
+              <el-button type="primary" disabled>执行</el-button>
+            </el-tooltip>
+          </template>
         </div>
       </el-header>
       <el-main style="padding-top: 0px">
@@ -197,6 +217,7 @@ import {
   pipelineRetry,
   postPipelineStop,
   getPublishReviewDetailById,
+  getUserRole,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
@@ -237,6 +258,7 @@ watch(
   () => {
     if (app.projectInfo?.projectId) {
       queryDetail();
+      getCurrentProjectAuth();
     }
   },
   {
@@ -511,6 +533,22 @@ const showEditPipelineDialog = ref(false);
 const editPipeline = () => {
   showEditPipelineDialog.value = true;
 };
+
+const hasAuth = ref(false);
+async function getCurrentProjectAuth() {
+await getUserRole(
+    {
+      data: {
+        pageNum: 1,
+        pageSize: 100,
+        projectId: app.projectInfo?.projectId,
+      }
+    }
+  ).then(res => {
+    const list = res?.data?.list || [];
+    hasAuth.value = list.some(item => item.role === 'project_manager' || item.role === 'project_cie');
+  })
+}
 </script>
 
 <style lang="less" scoped>

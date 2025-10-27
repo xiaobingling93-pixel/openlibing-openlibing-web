@@ -98,8 +98,12 @@
           <span>{{ tag.label }}</span>
           <div class="tagImg" @click.stop.prevent="deleteTag(tag)"></div>
         </div>
-        <el-dropdown placement="bottom" @command="handleCommand"
-                     :hide-on-click="true" :hide-timeout="100">
+        <el-dropdown
+          placement="bottom"
+          @command="handleCommand"
+          :hide-on-click="true"
+          :hide-timeout="100"
+        >
           <div class="tag deleteAll">
             <img src="@/assets/images/home/deleteAll.png" alt="" />
           </div>
@@ -111,7 +115,7 @@
           </template>
         </el-dropdown>
       </div>
-      <div class="right-content">
+      <div class="right-content" v-if="projectId">
         <RouterView v-slot="{ Component }">
           <keep-alive :max="10">
             <component v-if="!route?.meta?.noKeepAlive" :key="route.name" :is="Component" />
@@ -135,6 +139,18 @@ import { getProjectSelectMemory } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { menuList, digitalOperationMenuList } from './menu.ts';
 import { saveMenuLastMemory } from '@/utils/tools';
+import { checkScaWithQuery } from '@/utils/common';
+
+const THREE_GATING_NAME_PATH_MAP_OLD: Readonly<Map<string, string>> = new Map([
+  ['版本级检查', '/apps/versionCheck'],
+  ['门禁检查', '/apps/entryCheck'],
+  ['开源合规', '/apps/communityList'],
+]);
+const THREE_GATING_NAME_PATH_MAP_NEW: Readonly<Map<string, string>> = new Map([
+  ['版本级检查', '/apps/versionCheckNew'],
+  ['门禁检查', '/apps/entryCheckNew'],
+  ['开源合规', '/apps/sca'],
+]);
 
 const projectInfo = useAppStore();
 const user = projectInfo.user;
@@ -191,6 +207,8 @@ const project = computed(() => {
   return projectInfo.projectInfo;
 });
 
+const projectId = computed(() => projectInfo.projectInfo?.projectId);
+
 const tagsList = computed(() => {
   return projectInfo.tagList;
 });
@@ -203,7 +221,7 @@ const activeMenu = computed(() => {
     name: route.name,
   };
 });
-const defaultTag = { name: 'versionCheck', label: '版本级检查(待迁移)', fullPath: '/apps/versionCheck' };
+const defaultTag = { name: 'entryCheck', label: '门禁检查', fullPath: '/apps/entryCheck' };
 const noMenuTags = ['noAppsPermission', 'transitionPrDetail'];
 
 const currentMenuList = computed(() => {
@@ -233,6 +251,54 @@ watch(
   { immediate: true, deep: true },
 );
 
+// project切换时，根据project是否接入新门禁页面，替换相应的tag中的fullPath
+watch(
+  [projectId, () => projectInfo.newMenuProjectIdSet],
+  ([nv, nvSet], [ov]) => {
+    if (!nv || !nvSet || ov === nv) {
+      return;
+    }
+    const ovNewMenu = ov ? projectInfo.newMenuProjectIdSet!.has(ov) : null;
+    const nvNewMenu = projectInfo.newMenuProjectIdSet!.has(nv);
+    if (ovNewMenu === nvNewMenu) {
+      return;
+    }
+    const replaceTags = [] as (typeof defaultTag)[];
+    tagsList.value.forEach(item => {
+      const oldMenuPath = THREE_GATING_NAME_PATH_MAP_OLD.get(item.label);
+      if (!oldMenuPath) {
+        return;
+      }
+      const pathParts = (item.fullPath?.split('?')[0] || '').split('/');
+      const hasSlash = pathParts[0] === '';
+      const tagPrefix = `${hasSlash ? '' : '/'}${pathParts.slice(0, hasSlash ? 3 : 2).join('/')}`;
+      // 要切到新页面 -> 若当前是旧的页面要切成新的
+      if (
+        nvNewMenu &&
+        tagPrefix === oldMenuPath &&
+        !checkScaWithQuery(router.resolve(item.fullPath))
+      ) {
+        const newPath = THREE_GATING_NAME_PATH_MAP_NEW.get(item.label)!;
+        replaceTags.push({ ...item, fullPath: newPath });
+        if (item.fullPath === activeMenu.value.fullPath || item.name === activeMenu.value.name) {
+          router.replace(newPath);
+        }
+      }
+      // 要切到旧页面 -> 若当前是新的页面要切回旧的
+      if (!nvNewMenu && tagPrefix !== oldMenuPath) {
+        replaceTags.push({ ...item, fullPath: oldMenuPath });
+        if (item.fullPath === activeMenu.value.fullPath || item.name === activeMenu.value.name) {
+          router.replace(oldMenuPath);
+        }
+      }
+    });
+    if (replaceTags.length > 0) {
+      projectInfo.replaceMenuTag(replaceTags);
+    }
+  },
+  { immediate: true },
+);
+
 async function routeChange(route) {
   const tag = {
     name: route.name,
@@ -243,7 +309,7 @@ async function routeChange(route) {
     tag.label = '持续集成效率';
   }
   if (route.name === 'versionCheck') {
-    tag.label = '版本级检查(待迁移)';
+    tag.label = '版本级检查';
   }
   await doRouteChange(tag);
 }
@@ -260,7 +326,7 @@ async function doRouteChange(tag) {
     await projectInfo.addMenuTag(currentTag);
   }
   if (storageTag && storageTag.fullPath !== tag.fullPath) {
-    await projectInfo.replaceMenuTag(currentTag);
+    await projectInfo.replaceMenuTag([currentTag]);
   }
   saveMenuLastMemory(tag.name);
 }
@@ -291,10 +357,10 @@ async function deleteTag(tag) {
 
 function handleCommand(command) {
   if (command === 'deleteAll') {
-    deleteAllTags()
-    return
+    deleteAllTags();
+    return;
   }
-  deleteOtherTags()
+  deleteOtherTags();
 }
 
 async function deleteAllTags() {
@@ -304,7 +370,11 @@ async function deleteAllTags() {
 }
 
 async function deleteOtherTags() {
-  const currentTag = { name: route.name, label: route.query.tagName || route.meta.title, fullPath: route.fullPath };
+  const currentTag = {
+    name: route.name,
+    label: route.query.tagName || route.meta.title,
+    fullPath: route.fullPath,
+  };
   await projectInfo.setTagList([currentTag]);
   saveMenuLastMemory(currentTag.name);
 }
@@ -347,7 +417,7 @@ const getDefaultProject = () => {
     if (haveProject) {
       projectInfo.setProjectInfo(res.data[0]);
     } else {
-      openProjectBox()
+      openProjectBox();
     }
   });
 };

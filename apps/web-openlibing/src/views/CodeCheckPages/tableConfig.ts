@@ -1,6 +1,4 @@
-import i18nEntry from '@/i18n.js';
-
-const i18n = i18nEntry.global;
+import { $t } from "#/locales";
 
 export interface ColumnItem {
   pid: number
@@ -202,8 +200,7 @@ export const columns: Array<ColumnItem> = [
     width: 150,
     label: 'staticCheck.list.complexity',
     prop: 'cyclomaticComplexityPerFile',
-    isSort: true,
-    // isfixed: 'right'
+    isSort: true
   },
   {
     id: 13,
@@ -211,8 +208,7 @@ export const columns: Array<ColumnItem> = [
     width: 150,
     label: 'staticCheck.list.duplicationRatio',
     prop: 'duplicationRatio',
-    isSort: true,
-    // isfixed: 'right'
+    isSort: true
   },
   {
     id: 14,
@@ -230,7 +226,6 @@ export const columns: Array<ColumnItem> = [
     label: 'staticCheck.list.fileDuplicationRatio',
     prop: 'fileDuplicationRatio',
     isSort: true
-    // isfixed: 'right'
   },
   {
     id: 16,
@@ -243,8 +238,8 @@ export const columns: Array<ColumnItem> = [
     disabled: true,
     isfixed: 'right',
     filters: [
-      { label: i18n.t('staticCheck.list.pass'), value: 'pass' },
-      { label: i18n.t('staticCheck.list.failed'), value: 'failed' }
+      { label: $t('staticCheck.list.pass'), value: 'pass' },
+      { label: $t('staticCheck.list.failed'), value: 'failed' }
     ],
     filterType: 'radio'
   }
@@ -376,8 +371,7 @@ export const fullColumns: Array<ColumnItem> = [
     width: 180,
     label: 'staticCheck.list.complexity',
     prop: 'cyclomatic_complexity_per_file',
-    isSort: true,
-    isfixed: 'right'
+    isSort: true
   },
   {
     id: 12,
@@ -395,7 +389,6 @@ export const fullColumns: Array<ColumnItem> = [
     label: 'staticCheck.list.codeLine',
     prop: 'code_line',
     isSort: true,
-    // isfixed: 'right',
     isDefault: true
   },
   {
@@ -404,8 +397,7 @@ export const fullColumns: Array<ColumnItem> = [
     width: 180,
     label: 'staticCheck.list.fileDuplicationRatio',
     prop: 'file_duplication_ratio',
-    isSort: true
-    // isfixed: 'right'
+    isSort: true,
   },
   {
     id: 15,
@@ -418,8 +410,8 @@ export const fullColumns: Array<ColumnItem> = [
     disabled: true,
     isfixed: 'right',
     filters: [
-      { label: i18n.t('staticCheck.list.pass'), value: 'pass' },
-      { label: i18n.t('staticCheck.list.failed'), value: 'failed' }
+      { label: $t('staticCheck.list.pass'), value: 'pass' },
+      { label: $t('staticCheck.list.failed'), value: 'failed' }
     ],
     filterType: 'radio'
   }

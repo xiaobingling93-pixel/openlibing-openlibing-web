@@ -415,11 +415,15 @@
                   </span>
                 </div>
                 <el-table class="repo-ruleset" max-height="350px" border :data="operateTypeRow.languageTableData">
-                  <el-table-column label="语言" prop="language"/>
+                  <el-table-column label="语言" prop="language">
+                    <template #default="{ row }">
+                      <span>{{ formatLanguage(row.language) }}</span>
+                    </template>
+                  </el-table-column>
                   <el-table-column label="codeCheck规则集">
                     <template #default="{ row }">
                       <el-select v-model="row.selectedCodeCheckRulesetId" clearable
-                                 :disabled="operateTypeRow.codecheckParentTaskId"
+                                 :disabled="!!operateTypeRow?.codecheckParentTaskId"
                                  @change="(val) => selectRule(row, val, 'codeCheck')"
                                  @clear="(val) => selectRule(row, val, 'anti')">
                         <el-option
@@ -558,7 +562,7 @@ import {
 } from '@/api/api';
 import {ElMessage} from 'element-plus';
 import {useRouter} from 'vue-router';
-import {isExternalLink, safeOpen, validateSafeUrl} from '@/utils/until';
+import {isExternalLink, isTrustDomain, safeOpen, validateSafeUrl} from '@/utils/until';
 import useRouterActive from '@/hooks/routerActive.js';
 import roleMappingDialog from './roleMappingDialog.vue';
 import {formatLanguage} from "@/majun/src/utils/common";
@@ -973,7 +977,7 @@ const goToNotice = (row: any) => {
     },
   });
   if (!isExternalLink(url)) {
-    safeOpen(resultUrl.href);
+    isTrustDomain(url) ? safeOpen(url) : safeOpen(resultUrl.href);
   } else {
     safeOpen(url);
   }
@@ -1055,7 +1059,7 @@ function getRepoRuleset(repo) {
     if (res.code === 200) {
       res?.data?.codecheck?.forEach(item => {
         repo.languageTableData.push({
-          language: formatLanguage(item.language),
+          language: item.language,
           selectedCodeCheckRulesetId: item.ruleSetId,
           selectedCodeCheckRulesetName: item.templateName,
           codeCheckRulesetList: [],
@@ -1071,7 +1075,7 @@ function getRepoRuleset(repo) {
           antiRuleset.selectedAntiRulesetName = item.templateName
         } else {
           repo.languageTableData.push({
-            language: formatLanguage(item.language),
+            language: item.language,
             selectedCodeCheckRulesetId: '',
             selectedCodeCheckRulesetName: '',
             codeCheckRulesetList: [],
@@ -1093,7 +1097,7 @@ function getRepoRuleset(repo) {
 function initLanguageTableData(repo) {
   const tableData = formData.repoLanguage.map(language => {
     const row = repo.languageTableData?.find(tableRow => formatLanguage(tableRow.language) === formatLanguage(language)) || {
-      language: formatLanguage(language),
+      language: language,
       selectedCodeCheckRulesetId: '',
       selectedCodeCheckRulesetName: '',
       codeCheckRulesetList: [],

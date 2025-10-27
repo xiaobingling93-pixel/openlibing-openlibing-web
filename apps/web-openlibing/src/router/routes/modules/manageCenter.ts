@@ -21,7 +21,7 @@ const routes: RouteRecordRaw[] = [
       icon: 'lucide:layout-dashboard',
       order: -1,
       title: '管理中心',
-      // hideInMenu: true,
+      hideInMenu: true,
     },
     name: 'manageCenter',
     path: '/manageCenter',

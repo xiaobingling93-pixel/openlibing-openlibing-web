@@ -247,7 +247,7 @@
 import dayjs from 'dayjs'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import {reactive, ref, computed, watch} from 'vue'
+import {reactive, ref, computed, watch, onBeforeUnmount} from 'vue'
 import Empty from '@/components/Empty.vue'
 import {Edit, VideoPause, VideoPlay} from "@element-plus/icons-vue";
 import {xssFilter} from "@/utils/until";
@@ -260,7 +260,7 @@ import notCreatedPng from '@/assets/images/InspectionCenter/notCreated.png'
 import {useAppStore} from "@/stores/app";
 import {
   downloadCodeCheckLog,
-  getCodeCheckTask,
+  getCodeCheckTask, getExecutionStatus,
   getRepoBranchList,
   performTask, poisonScan, queryAntiTask,
   terminationTask
@@ -318,6 +318,7 @@ const branchList = ref([])
 const loading = ref(false)
 const logDialog = reactive({ show: false, content: '' })
 const firstTaskId = ref('')
+const codeCheckTimers = ref({})
 
 /* -------------------- computed -------------------- */
 const isCodeCheckData = computed(() => activeName.value === 'codeCheck')
@@ -342,14 +343,21 @@ watch(
       if (tableList.value.length > 0) {
         let processing = false
         if (isCodeCheckData.value) {
-          processing = tableList.value.some(row => row.processing === 0 || row.processing === 1)
+          processing = tableList.value.filter(row => row.processing === 0 || row.processing === 1)
+          processing.length > 0 ? startCodeCheckPolling(processing) : stopCodeCheckPolling()
         } else {
           processing = tableList.value.some(row => row.executionStatus === 1)
+          processing ? startPolling() : stopPolling()
         }
-        processing ? startPolling() : stopPolling()
+
       }
     }
 )
+
+onBeforeUnmount(() => {
+  stopPolling()
+  stopCodeCheckPolling()
+})
 
 /* -------------------- methods -------------------- */
 function formatStatus (val, map) {
@@ -543,6 +551,40 @@ async function getFullTask () {
     tableList.value = result?.list || []
     listCount.value = result?.total || 0
   }
+}
+
+function startCodeCheckPolling(processingList) {
+  processingList.forEach(row => {
+    codeCheckTimers.value[row.codecheckTaskId] = setInterval(() => {
+      getExecutionStatus({
+        params: {
+          taskId: row.codecheckTaskId
+        }
+      }).then(res => {
+        if (res?.data?.processing === 1) {
+          changeStatus(row.codecheckTaskId, res?.data?.processing)
+        }
+        if (res?.data?.processing === 2 || res?.data?.processing === 3) {
+          getFullTask()
+          clearInterval(codeCheckTimers.value[row.codecheckTaskId])
+          codeCheckTimers.value[row.codecheckTaskId] = null
+        }
+      }).catch(() => {
+        clearInterval(codeCheckTimers.value[row.codecheckTaskId])
+        codeCheckTimers.value[row.codecheckTaskId] = null
+      })
+    }, 10000)
+  })
+}
+
+function stopCodeCheckPolling() {
+  Object.keys(codeCheckTimers.value).forEach(key => {
+    if (codeCheckTimers.value[key]) {
+      clearInterval(codeCheckTimers.value[key])
+    }
+    codeCheckTimers.value[key] = null
+  })
+  codeCheckTimers.value = {}
 }
 
 let intervalId = null;

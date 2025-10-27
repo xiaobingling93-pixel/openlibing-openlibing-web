@@ -12,6 +12,11 @@
         您即将离开openLiBing,去往:<span class="link" :title="url">{{ url }}</span>
       </div>
       <div class="jump-button">
+        <div class="mr-10">
+          <el-tooltip content="信任该域名后下次跳转将不再进行风险提示" placement="top">
+            <el-checkbox v-model="trustDomain">信任域名</el-checkbox>
+          </el-tooltip>
+        </div>
         <el-button type="primary" plain @click="continueJump" >继续</el-button>
       </div>
     </div>
@@ -19,16 +24,24 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import {computed, ref, watch} from 'vue';
 import { useRoute } from 'vue-router';
 import { safeOpenValidate, safeOpen } from '@/utils/until.js';
+import {useAppStore} from "@/stores/app";
 
+const app = useAppStore()
 const route = useRoute();
+const trustDomain = ref(false)
+
+
 const url = computed(() => {
   return decodeURIComponent(useRoute().query.url) || '';
 });
 
 const continueJump = () => {
+  if (trustDomain.value) {
+    saveTrustDomain()
+  }
   if (route.query.jumpForDownload === 'true') {
     safeOpen(url.value, '_self');
     setTimeout(() => {
@@ -38,6 +51,13 @@ const continueJump = () => {
     safeOpenValidate(url.value);
   }
 };
+
+function saveTrustDomain() {
+  const href = new URL(url.value)
+  const domain = href.origin
+  app.saveTrustDomain(domain)
+}
+
 </script>
 <style lang="less" scoped>
 .jump-intermediate {
@@ -76,8 +96,13 @@ const continueJump = () => {
       color: #4971ff;
     }
     .jump-button {
-      text-align: right;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
     }
   }
+}
+.mr-10 {
+  margin-right: 10px;
 }
 </style>

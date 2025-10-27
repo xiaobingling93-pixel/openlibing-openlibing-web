@@ -75,6 +75,7 @@ export const DELETE_REPO_BRANCH = FRAME_WORK + '/project-repo/delete-repo-branch
 export const DELETE_PLATFORM_REPO_BRANCH = FRAME_WORK + '/project-repo/delete-branch';
 export const GET_PROJECT_SELECT_MEMORY = FRAME_WORK + '/select/get-project-select-memory';
 export const GET_PROJECT_SELECT = FRAME_WORK + '/select/get-project-select';
+export const GET_PROJECT_SELECT_BY_USER = FRAME_WORK + '/select/get-space-select-by-user';
 export const ADD_PROJECT_SELECT_MEMORY = FRAME_WORK + '/select/add-project-select-memory';
 export const GET_SYSTEM_USER = FRAME_WORK + '/manage/system/user/query-system-user';
 export const GET_SYSTEM_USER_ALL = FRAME_WORK + '/manage/product/user/query-product-user';
@@ -82,6 +83,7 @@ export const ADD_SYSTEM_USER = FRAME_WORK + '/manage/system/user/add-system-user
 export const ADD_PRODUCT_USER = FRAME_WORK + '/manage/product/user/add-product-user';
 export const DELETE_SYSTEM_USER = FRAME_WORK + '/manage/system/user/delete-system-user';
 export const DELETE_PRODUCT_USER = FRAME_WORK + '/manage/product/user/delete-product-user';
+export const NEW_MENU_PROJECT_ID_LIST = FRAME_WORK + '/select/get-new-menu-project';
 
 export const PERMISSION_QUERY_PRODUCT = FRAME_WORK + '/apply-permission/query-product';
 export const PERMISSION_GET_PROJECT_SELECT = FRAME_WORK + '/apply-permission/get-project-select';
@@ -182,6 +184,9 @@ export const GET_APPLY_BRANCH_LIST = FRAME_WORK + '/apply-repoBranch/get/apply-l
 export const GET_REVIEW_BRANCH_LIST = FRAME_WORK + '/apply-repoBranch/get/review-list';
 export const REPO_BRANCH_REVIEW = FRAME_WORK + '/apply-repoBranch/review-branch';
 export const REPO_BRANCH_RETRY_APPLY = FRAME_WORK + '/apply-repoBranch/retry-apply-branch';
+export const SAVE_TRUST_DOMAINS = FRAME_WORK + '/user/save/trust-domains';
+export const GET_TRUST_DOMAINS = FRAME_WORK + '/user/get/trust-domains';
+export const SELECT_GET_COMMITTER = FRAME_WORK + '/select/get-committer';
 
 export const PR_TASK = CODE_CHECK + '/PrTask/getPrTaskResult';
 export const GET_FULL_TASK_RESULT = CODE_CHECK + '/FullTask/getFullTaskResult';

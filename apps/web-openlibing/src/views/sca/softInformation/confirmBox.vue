@@ -89,12 +89,17 @@
           <el-form-item class="line"> </el-form-item>
           <el-form-item label="审核人" prop="committers">
             <el-select v-model="form.committers" filterable>
-              <el-option
-                v-for="it1 in committers"
-                :key="it1.userId"
-                :label="it1.userName"
-                :value="it1.userId"
-              />
+              <template :key="item" v-for="item in committers">
+                <el-tooltip content="非openlibing注册用户无法选择"
+                            placement="top" :disabled="item.userId">
+                  <el-option
+                      :key="item.userId"
+                      :label="item.label"
+                      :value="item.userId"
+                      :disabled="!item.userId"
+                  />
+                </el-tooltip>
+              </template>
             </el-select>
           </el-form-item>
           <div v-if="form.tip" class="tip">
@@ -144,6 +149,7 @@ import editor from '@/views/sca/component/wangEditor';
 import Empty from '@/components/Empty.vue';
 import { xssFilter } from '@/utils/until.js';
 import { useAppStore } from '@/stores/app';
+import {selectGetCommitter} from "@/api/api";
 
 const app = useAppStore();
 const riskOptions = [
@@ -158,6 +164,10 @@ const riskOptions = [
   {
     label: '未确认',
     value: '未确认',
+  },
+  {
+    label: '误报',
+    value: '误报',
   },
   {
     label: '非片段引用',
@@ -432,15 +442,22 @@ export default {
         : this.$parent.chooseScand;
       if (!util.isEmptyValue(obj)) {
         const params = {
-          community: obj.community,
-          repository: obj.repository,
-          platform: obj.platform,
           repoId: obj.repoId,
+          projectId: app.projectInfo.projectId,
+          productId: app.projectInfo.productId
         };
-        softWareCompent.queryCommiterList({ params }).then(res => {
-          const datas = (res && res.data) || [];
-          this.committers = datas;
-        });
+        selectGetCommitter({
+          params: { ...params }
+        }).then(res => {
+          this.committers = (res?.data || []).map(v => {
+            let label = v.userName ? v.userName : v.giteeName
+            label = label ? label : v.gitcodeName
+            return {
+              label: label,
+              ...v
+            }
+          });
+        })
       }
     },
     validateDesc(rule, value, callback) {

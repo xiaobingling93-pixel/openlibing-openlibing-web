@@ -48,8 +48,14 @@
                 :show-overflow-tooltip="true"
               >
                 <template #default="rowData">
-                  <span :class="{ [child.prop]: true }">
-                    {{ rowData.row[child.prop] || '0' }}
+                  <span
+                    :class="{
+                      [child.prop]: true,
+                      'num-prop-link': handleData(rowData.row[child.prop]) !== '--'
+                    }"
+                    @click.stop="toStaticSeverity(rowData.row, child.prop)"
+                  >
+                    {{ handleData(rowData.row[child.prop]) }}
                   </span>
                 </template>
               </el-table-column>
@@ -112,23 +118,13 @@
                     : $t('staticCheck.list.failed') || '--'
               }}</span>
             </div>
-            <div
-              v-else-if="
-                item.prop === 'issueCount' ||
-                item.prop === 'solveCount' ||
-                item.prop === 'ignoreCount'
-              "
-              :class="{ [item.prop]: true }"
+            <span
+              v-else-if="item.prop === 'solveCount'"
+              :class="{ [item.prop]: true, 'num-prop-link': handleData(row[item.prop]) !== '--' }"
+              @click.stop="toStaticSeverity(row, item.prop)"
             >
-              {{ handleData(row[item.prop]) }}
-            </div>
-            <!-- <div v-else-if="item.prop === 'solveCount'" :class="item.prop">
-              {{ handleData(row[item.prop]) }}
-            </div>
-            <div v-else-if="item.prop === 'ignoreCount'" :class="item.prop">
-              {{ handleData(row[item.prop]) }}
-            </div> -->
-
+             {{ handleData(row[item.prop]) }}
+            </span>
             <div v-else-if="item.isStatus" :class="item.prop">
               {{ changeStatusI18n(row.codeCheckStatus) || '--' }}
             </div>
@@ -165,16 +161,19 @@
 
 <script>
 import dayjs from 'dayjs';
-// import { getIncCheckList, getIncChildCheckList } from '../../api/home'
-// import { downloadLog } from '@/api/Inspection'
 import { downloadLink, goToNotice } from '@/utils/until.js';
-// import { GET_INC_CODE_CHECK_LIST } from '@/utils/ebus'
-// import { mapGetters } from 'vuex'
 import filterDropdown from '@/components/filterDropdown.vue';
-// import { windowOpenNewTab } from '@/utils/until'
 import MajunTable from '@/components/majun/MajunTable.vue';
 import { useCodecheckStore } from '@/stores/codecheck.ts';
 import { formInlineGating, getIncCheckList, getIncChildCheckList, downloadLog } from '../shared.ts';
+
+const NUM_PROPS_QUERY_MAP = new Map([
+  ['issueCount', '0'], // 未解决
+  ['solveCount', '1'], // 已解决
+  ['ignoreCount', '2'], // 已忽略
+  ['inReviewCount', '3'], // 审核中
+  ['invalidCount', '4'] // 已失效
+]);
 
 export default {
   name: 'incrementCheckList',
@@ -220,13 +219,23 @@ export default {
       filterResult: '',
     };
   },
-  computed: {
-    // ...mapGetters(['getUser', 'getLanguage'])
-  },
   components: { filterDropdown, MajunTable },
+  computed: {
+  },
   methods: {
     getRowKey(row) {
       return row.id;
+    },
+    getRenamedProps(item) {
+      return {
+        gitBranch: item.git_branch,
+        issueCount: item.issue_count,
+        solveCount: item.solve_count,
+        cyclomaticComplexityPerFile: item['cyclomatic_complexity_per_file'],
+        duplicationRatio: item.duplication_ratio,
+        codeLine: item.code_line,
+        fileDuplicationRatio: item['file_duplication_ratio']
+      };
     },
     async load(tree, treeNode, resolve) {
       const { mrUrl, projectName, gitBranch, repoNameEn } = tree;
@@ -242,14 +251,7 @@ export default {
         result = result.map((item, index) => {
           return {
             ...item,
-            gitBranch: item.git_branch,
-            issueCount: item.issue_count,
-            cyclomaticComplexityPerFile: item['cyclomatic_complexity_per_file'],
-            duplicationRatio: item.duplication_ratio,
-            codeLine: item.code_line,
-            fileLuplication_ratio: item['file_duplication_ratio'],
-            // 疑似上面一行原代码typo，额外加了下面这行
-            fileDuplicationRatio: item['file_duplication_ratio'],
+            ...this.getRenamedProps(item),
             isLast: index === result.length - 1,
           };
         });
@@ -325,6 +327,14 @@ export default {
         },
       });
     },
+    toStaticSeverity(row, propType) {
+      this.$router.push({
+        path: `/apps/entryCheckDashCode/${row.taskId || row.task_id}/${row.uuid}`,
+        query: {
+          issueStatus: NUM_PROPS_QUERY_MAP.get(propType)
+        }
+      })
+    },
     close() {
       this.visible = false;
     },
@@ -344,12 +354,6 @@ export default {
       this.getIncCheckList();
     },
     getIncCheckList() {
-      // this.$nextTick().then(() =>
-      //   this.$set(
-      //     this.$refs['table'].$refs['majunTable'].store.states,
-      //     'treeData',
-      //     {}
-      //   ))
       const startTime =
         this.formInline.time && this.formInline.time[0]
           ? dayjs(this.formInline.time[0]).format('YYYY-MM-DD HH:mm:ss')
@@ -373,13 +377,12 @@ export default {
       })
         .then(res => {
           if (res && res.data) {
-            // result -> data
             const { list, total } = res.data;
             this.codecheckList = (list || []).map(item => {
               return {
                 ...item,
                 hasChildren: item.total > 1,
-                // mrUrl: item.id
+                ...this.getRenamedProps(item)
               };
             });
             this.total = total || 0;
@@ -410,12 +413,12 @@ export default {
       return firstNumber > secondNumber || -1;
     },
     downloadFailureLog(row) {
-      const { taskId, projectId, projectName, gitBranch, repoNameEn, executeTime } = row;
+      const { projectId, projectName, gitBranch, repoNameEn, executeTime } = row;
       const executeTimeFormat = (executeTime && dayjs(executeTime).format('YYYYMMDDHHmmss')) || '';
       const tableName = `${projectName}_${repoNameEn || ''}_${gitBranch || ''}${
         executeTimeFormat && '_'
       }${executeTimeFormat}`;
-      downloadLog(projectId, taskId, tableName)
+      downloadLog(projectId, row.taskId || row.task_id, tableName)
         .then(res => {
           let blob = new Blob([res]);
           let url = URL.createObjectURL(blob);
@@ -437,18 +440,6 @@ export default {
       }
     },
   },
-  // mounted () {
-  //   this.$ebus.$on(GET_INC_CODE_CHECK_LIST, formInline => {
-  //     if (this.isChanged(formInline)) {
-  //       this.pageNum = 1
-  //       this.formInline = { ...formInline }
-  //       this.getIncCheckList()
-  //     }
-  //   })
-  // },
-  // beforeDestroy () {
-  //   this.$ebus.$off(GET_INC_CODE_CHECK_LIST)
-  // }
 };
 </script>
 <style lang="less" scoped>
@@ -529,6 +520,13 @@ export default {
       margin-right: 4px;
       border-bottom: 1px dashed #d9d9d9;
     }
+  }
+}
+
+.num-prop-link {
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
   }
 }
 </style>

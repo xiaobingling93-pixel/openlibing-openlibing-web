@@ -46,33 +46,18 @@ export const menuList = [
         label: 'CleanCode',
         children: [
           {
-            label: '版本级检查(待迁移)',
+            label: '版本级检查',
             name: 'versionCheck',
             imgUrl: accessInspection,
           },
           {
-            label: '门禁检查(待迁移)',
+            label: '门禁检查',
             name: 'entryCheck',
             imgUrl: accessInspection,
           },
           {
-            label: '版本级检查',
-            name: 'versionCheckNew',
-            imgUrl: accessInspection,
-          },
-          {
-            label: '门禁检查',
-            name: 'entryCheckNew',
-            imgUrl: accessInspection,
-          },
-          {
-            label: '合法合规(待迁移)',
-            name: 'communityList',
-            imgUrl: crossTesting,
-          },
-          {
             label: '合法合规',
-            name: 'sca',
+            name: 'communityList',
             imgUrl: crossTesting,
           },
           {
@@ -199,6 +184,11 @@ export const digitalOperationMenuList = [
             label: '黄蓝协同PR',
             name: 'buildEfficiency',
             auth: 'buildEfficiency',
+            imgUrl: versionLevel,
+          },
+          {
+            label: 'PR门禁看板',
+            name: 'prAccessDashboard',
             imgUrl: versionLevel,
           },
         ],
