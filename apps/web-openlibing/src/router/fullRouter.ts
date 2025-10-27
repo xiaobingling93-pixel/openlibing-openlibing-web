@@ -1,4 +1,4 @@
-const LoginPermission = () => import('../views/LoginPermission/LoginPermission.vue');
+const LoginPermission = () => import('#/views/LoginPermission/LoginPermission.vue');
 
 const router = [
   {
