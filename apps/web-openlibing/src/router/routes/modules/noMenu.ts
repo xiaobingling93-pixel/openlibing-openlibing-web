@@ -51,7 +51,8 @@ const routes: RouteRecordRaw[] = [
     name: 'noMenu',
     meta: {
       hideInMenu: true,
-      title: '无菜单路由',
+      title: 'Apps',
+      hideInBreadcrumb: true
     },
     children: [
       {
@@ -64,7 +65,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/helpCenter',
+        path: '/helpCenter',
         name: 'helpCenter',
         component: HelpCenter,
         meta: {
@@ -74,7 +75,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/toDoCenter',
+        path: '/toDoCenter',
         name: 'toDoCenter',
         component: ToDoCenter,
         meta: {

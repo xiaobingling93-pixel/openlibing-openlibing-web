@@ -26,9 +26,9 @@ const PrAccessDashboard = () => import('@/views/digitalOperation/prAccess/prAcce
 const routes: RouteRecordRaw[] = [
   {
     meta: {
-      icon: 'lucide:layout-dashboard',
+      icon: 'lucide:app-window',
       order: -1,
-      title: '项目',
+      title: '项目管理',
     },
     name: 'ProjectManage',
     path: '/projectManage',
@@ -39,7 +39,7 @@ const routes: RouteRecordRaw[] = [
         component: Project,
         meta: {
           affixTab: true,
-          icon: 'lucide:area-chart',
+          icon: 'lucide:app-window-mac',
           title: '项目管理',
         },
       },
@@ -48,7 +48,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/accountManage',
         component: AccountManage,
         meta: {
-          icon: 'carbon:workspace',
+          icon: 'lucide:pc-case',
           title: '账号纳管',
         },
       },
@@ -58,21 +58,11 @@ const routes: RouteRecordRaw[] = [
     meta: {
       icon: 'lucide:layout-dashboard',
       order: -1,
-      title: '开发',
+      title: '开发管理',
     },
     name: 'DevelopManage',
     path: '/developManage',
     children: [
-      {
-        name: 'versionCheck',
-        path: '/apps/versionCheck',
-        component: EntryCheck,
-        meta: {
-          icon: 'lucide:area-chart',
-          title: '版本级检查',
-          noKeepAlive: true,
-        },
-      },
       {
         name: 'entryCheck',
         path: '/apps/entryCheck',
@@ -80,6 +70,16 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: 'carbon:workspace',
           title: '门禁检查',
+          noKeepAlive: true,
+        },
+      },
+      {
+        name: 'versionCheck',
+        path: '/apps/versionCheck',
+        component: EntryCheck,
+        meta: {
+          icon: 'lucide:area-chart',
+          title: '版本级检查',
           noKeepAlive: true,
         },
       },
