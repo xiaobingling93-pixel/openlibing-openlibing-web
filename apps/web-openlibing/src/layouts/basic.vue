@@ -6,7 +6,7 @@ import { computed, ref, watch } from 'vue';
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui';
 import { VBEN_DOC_URL, VBEN_GITHUB_URL } from '@vben/constants';
 import { useWatermark } from '@vben/hooks';
-import { BookOpenText, CircleHelp, MdiGithub, UserRoundPen } from '@vben/icons';
+import { BookOpenText, CircleHelp, MdiGithub, UserRoundPen, FileBox } from '@vben/icons';
 import { BasicLayout, LockScreen, Notification, UserDropdown } from '@vben/layouts';
 import { preferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
@@ -44,22 +44,36 @@ const accessStore = useAccessStore();
 const { destroyWatermark, updateWatermark } = useWatermark();
 const showDot = computed(() => notifications.value.some(item => !item.isRead));
 
-const menus = computed(() => [
-  {
-    handler: () => {
-      router.push({ path: '/helpCenter' });
+const menus = computed(() => {
+  const tmpMenus = [
+    {
+      handler: () => {
+        router.push({ path: '/helpCenter' });
+      },
+      icon: CircleHelp,
+      text: '帮助中心',
     },
-    icon: CircleHelp,
-    text: '帮助中心',
-  },
-  {
-    handler: () => {
-      router.push({ name: 'userInfo' });
+    {
+      handler: () => {
+        router.push({ name: 'userInfo' });
+      },
+      icon: UserRoundPen,
+      text: '个人中心',
     },
-    icon: UserRoundPen,
-    text: '个人中心',
-  },
-]);
+  ];
+
+  if (app?.user?.permissions?.find?.(i => i === 'manage_config')) {
+    tmpMenus.unshift({
+      handler: () => {
+        openWindow('/manageCenter');
+      },
+      icon: FileBox,
+      text: '管理中心',
+    });
+  }
+
+  return tmpMenus;
+});
 
 const avatar = computed(() => {
   return userStore.userInfo?.avatar ?? preferences.app.defaultAvatar;

@@ -66,5 +66,6 @@ export {
   SwatchBook,
   UserRoundPen,
   X,
-  LibraryBig
+  LibraryBig,
+  FileBox
 } from 'lucide-vue-next';
