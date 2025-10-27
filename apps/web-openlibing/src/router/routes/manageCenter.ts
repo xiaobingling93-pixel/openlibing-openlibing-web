@@ -14,7 +14,6 @@ const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
 const AllFeedback = () => import('@/views/Feedback/AllFeedback.vue');
 const BulletinBoard = () => import('@/views/manageCenter/BulletinBoard/index.vue');
 
-
 const routes: RouteRecordRaw[] = [
   {
     meta: {
@@ -25,6 +24,7 @@ const routes: RouteRecordRaw[] = [
     },
     name: 'manageCenter',
     path: '/manageCenter',
+    redirect: '/manageCenter/roleManagement',
     children: [
       {
         meta: {
