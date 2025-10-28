@@ -140,7 +140,7 @@ export default class ApiClient {
     if (router.currentRoute.value.name === 'login' || router.currentRoute.value.fullPath === '/') {
       return;
     }
-    localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath);
+    localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath?.includes?.('manageCenter/') ? '/apps/entryCheck' : router.currentRoute.value.fullPath);
     await router.push({ name: 'login', query: { loginFlag: 'true' } });
   }
   delete: ApiRequestFunc = () => {};
