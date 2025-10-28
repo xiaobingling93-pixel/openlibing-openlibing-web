@@ -110,43 +110,43 @@
         </div>
       </div>
     </div>
+    <el-dialog
+      :title="dialogTitle"
+      v-model="showDialog"
+      destroy-on-close
+      append-to-body
+      :width="dialogType === 'groupManagement' ? '600px' : '800px'"
+      :close-on-click-modal="false"
+      class="publishDialog"
+    >
+      <div v-if="dialogType === 'add'">
+        <addReview
+          :currentReview="dialogInfo"
+          @refresh="refresh"
+          @cancel="closeDialog"
+        />
+      </div>
+      <div v-if="dialogType === 'config'">
+        <configReview
+          :currentReview="dialogInfo"
+          :currentGroup="currentGroup"
+          @refresh="refresh"
+          @cancel="closeDialog"
+        />
+      </div>
+      <div v-if="dialogType === 'groupManagement'">
+        <publishGroupTree
+          :treeData="treeConfigData"
+          :manageable="true"
+          :currentGroup="currentTreeData"
+          :hasEditing="hasEditing"
+          @handleCheckedGroup="changeCurrentTreeData"
+          @treeDataChange="configTreeDataChange"
+          @refresh="refreshTreeData"
+        ></publishGroupTree>
+      </div>
+    </el-dialog>
   </div>
-  <el-dialog
-    :title="dialogTitle"
-    v-model="showDialog"
-    destroy-on-close
-    append-to-body
-    :width="dialogType === 'groupManagement' ? '600px' : '800px'"
-    :close-on-click-modal="false"
-    class="publishDialog"
-  >
-    <div v-if="dialogType === 'add'">
-      <addReview
-        :currentReview="dialogInfo"
-        @refresh="refresh"
-        @cancel="closeDialog"
-      />
-    </div>
-    <div v-if="dialogType === 'config'">
-      <configReview
-        :currentReview="dialogInfo"
-        :currentGroup="currentGroup"
-        @refresh="refresh"
-        @cancel="closeDialog"
-      />
-    </div>
-    <div v-if="dialogType === 'groupManagement'">
-      <publishGroupTree
-        :treeData="treeConfigData"
-        :manageable="true"
-        :currentGroup="currentTreeData"
-        :hasEditing="hasEditing"
-        @handleCheckedGroup="changeCurrentTreeData"
-        @treeDataChange="configTreeDataChange"
-        @refresh="refreshTreeData"
-      ></publishGroupTree>
-    </div>
-  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -505,7 +505,7 @@ const modifyTreeData = (tree, operation, node, data, addNode) => {
       modifyTreeData(tmp.child, operation, node, data, addNode);
     }
   }
-  return tree;  
+  return tree;
 };
 
 const handleAddNode = (node, addNode) => {
