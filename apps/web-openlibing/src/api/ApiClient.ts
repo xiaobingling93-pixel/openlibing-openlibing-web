@@ -1,6 +1,6 @@
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 
-import router from '@/router/router';
+import { router } from '#/router';
 import { useAppStore } from '@/stores/app';
 import { parseRestfulUrl } from '@/utils/tools';
 import axios from 'axios';
@@ -141,7 +141,7 @@ export default class ApiClient {
       return;
     }
     localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath);
-    await router.push({ name: 'login' });
+    await router.push({ name: 'login', query: { loginFlag: 'true' } });
   }
   delete: ApiRequestFunc = () => {};
   get: ApiRequestFunc = () => {};

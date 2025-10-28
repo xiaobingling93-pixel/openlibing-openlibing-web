@@ -15,7 +15,6 @@ const AllFeedback = () => import('@/views/Feedback/AllFeedback.vue');
 const BulletinBoard = () => import('@/views/manageCenter/BulletinBoard/index.vue');
 const ManageCenter = () => import('@/views/manageCenter/index.vue');
 
-
 const routes: RouteRecordRaw[] = [
   {
     meta: {
