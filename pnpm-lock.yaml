@@ -51,6 +51,9 @@ catalogs:
     '@codemirror/lang-xml':
       specifier: ^6.1.0
       version: 6.1.0
+    '@codemirror/lint':
+      specifier: ^6.9.1
+      version: 6.9.1
     '@codemirror/state':
       specifier: ^6.5.2
       version: 6.5.2
@@ -790,6 +793,9 @@ importers:
       '@codemirror/lang-xml':
         specifier: 'catalog:'
         version: 6.1.0
+      '@codemirror/lint':
+        specifier: 'catalog:'
+        version: 6.9.1
       '@codemirror/state':
         specifier: 'catalog:'
         version: 6.5.2
