@@ -107,9 +107,8 @@ function transformComponent(
         mode="out-in"
       >
         <KeepAlive
-          v-if="keepAlive"
-          :exclude="getExcludeCachedTabs"
-          :include="getCachedTabs"
+          v-if="!route?.meta?.noKeepAlive"
+          :max="10"
         >
           <component
             :is="transformComponent(Component, route)"
@@ -126,9 +125,8 @@ function transformComponent(
       </Transition>
       <template v-else>
         <KeepAlive
-          v-if="keepAlive"
-          :exclude="getExcludeCachedTabs"
-          :include="getCachedTabs"
+          :max="10"
+          v-if="!route?.meta?.noKeepAlive"
         >
           <component
             :is="transformComponent(Component, route)"

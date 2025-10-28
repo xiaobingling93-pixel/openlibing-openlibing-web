@@ -33,7 +33,7 @@ const Inspection = () => import('@/views/InspectionCenter/index.vue');
 const Repos = () => import('@/views/Repos/index.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 const PRManage = () => import('@/views/PRManage/list.vue');
-const Pipeline = () => import('@/views/pipeline/pipeline.vue');
+const Pipeline = () => import('#/views/pipeline/pipeline.vue');
 const TestManagement = () => import('@/views/TestManagement/index.vue');
 const PublishReview = () => import('@/views/Publish/publishReview/index.vue');
 const ObsArtifactRepository = () => import('@/views/Publish/obs/obsArtifactRepository.vue');
@@ -63,7 +63,6 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/project',
         component: Project,
         meta: {
-          affixTab: true,
           icon: getIcon(projectManagement),
           title: '项目管理',
         },
@@ -93,6 +92,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/entryCheck',
         component: VersionCheck,
         meta: {
+          affixTab: true,
           icon: getIcon(accessInspection),
           title: '门禁检查',
           noKeepAlive: true,
@@ -193,8 +193,8 @@ const routes: RouteRecordRaw[] = [
       order: -1,
       title: '构建管理',
     },
-    name: 'pipelineManage',
-    path: '/pipelineManage',
+    name: 'pipelineManageG',
+    path: '/pipelineManageG',
     children: [
       {
         path: '/apps/pipeline',

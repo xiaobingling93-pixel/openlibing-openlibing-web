@@ -607,8 +607,9 @@ function isTabShown(tab: TabDefinition) {
 function getTabKey(tab: RouteLocationNormalized | RouteRecordNormalized) {
   const {
     fullPath,
+    name,
     path,
-    meta: { fullPathKey } = {},
+    meta: { fullPathKey, title } = {},
     query = {},
   } = tab as RouteLocationNormalized;
   // pageKey可能是数组（查询参数重复时可能出现）
@@ -619,8 +620,9 @@ function getTabKey(tab: RouteLocationNormalized | RouteRecordNormalized) {
   if (pageKey) {
     rawKey = pageKey;
   } else {
-    rawKey = fullPathKey === false ? path : (fullPath ?? path);
+    rawKey = fullPathKey === false ? path : (title || name || path || fullPath) as any;
   }
+
   try {
     return decodeURIComponent(rawKey);
   } catch {
