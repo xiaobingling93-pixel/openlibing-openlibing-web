@@ -1,5 +1,26 @@
 import type { RouteRecordRaw } from 'vue-router';
 
+import { h } from 'vue';
+
+import accessInspection from '@/assets/images/home/accessInspection.png';
+import build from '@/assets/images/home/build.png';
+import codeRepository from '@/assets/images/home/codeRepository.png';
+import committer from '@/assets/images/home/committer.png';
+import communityOperations from '@/assets/images/home/communityOperations.png';
+import continuouslyBuilding from '@/assets/images/home/continuouslyBuilding.png';
+import crossTesting from '@/assets/images/home/crossTesting.png';
+import development from '@/assets/images/home/development.png';
+import mergeRequest from '@/assets/images/home/mergeRequest.png';
+import projectManagement from '@/assets/images/home/projectManagement.png';
+import publish from '@/assets/images/home/publish.png';
+import publishReview from '@/assets/images/home/publishReview.png';
+import testDesign from '@/assets/images/home/testDesign.png';
+import testing from '@/assets/images/home/testing.png';
+import versionLevel from '@/assets/images/home/versionLevel.png';
+import vulnerability from '@/assets/images/home/vulnerability.png';
+import vulnerabilityManagement from '@/assets/images/home/vulnerabilityManagement.png';
+import obsCloud from '@/assets/obs/img_cloud.svg';
+
 const Project = () => import('@/views/Project/index.vue');
 const AccountManage = () => import('@/views/AccountManage/index.vue');
 const EntryCheck = () => import('@/views/EntryCheck/EntryCheck.vue');
@@ -23,10 +44,14 @@ const BuildEfficiency = () =>
   import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue');
 const PrAccessDashboard = () => import('@/views/digitalOperation/prAccess/prAccess.vue');
 
+const getIcon = (imgSrc: string) => {
+  return h('img', { src: imgSrc });
+};
+
 const routes: RouteRecordRaw[] = [
   {
     meta: {
-      icon: 'lucide:app-window',
+      icon: getIcon(codeRepository),
       order: -1,
       title: '项目管理',
     },
@@ -39,7 +64,7 @@ const routes: RouteRecordRaw[] = [
         component: Project,
         meta: {
           affixTab: true,
-          icon: 'lucide:app-window-mac',
+          icon: getIcon(projectManagement),
           title: '项目管理',
         },
       },
@@ -48,7 +73,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/accountManage',
         component: AccountManage,
         meta: {
-          icon: 'lucide:pc-case',
+          icon: getIcon(communityOperations),
           title: '账号纳管',
         },
       },
@@ -56,7 +81,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     meta: {
-      icon: 'lucide:layout-dashboard',
+      icon: getIcon(development),
       order: -1,
       title: '开发管理',
     },
@@ -68,7 +93,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/entryCheck',
         component: VersionCheck,
         meta: {
-          icon: 'carbon:workspace',
+          icon: getIcon(accessInspection),
           title: '门禁检查',
           noKeepAlive: true,
         },
@@ -78,7 +103,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/versionCheck',
         component: EntryCheck,
         meta: {
-          icon: 'lucide:area-chart',
+          icon: getIcon(accessInspection),
           title: '版本级检查',
           noKeepAlive: true,
         },
@@ -88,7 +113,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/communityList',
         component: CommunityList,
         meta: {
-          icon: 'carbon:workspace',
+          icon: getIcon(crossTesting),
           title: '合法合规',
           noKeepAlive: true,
         },
@@ -99,7 +124,7 @@ const routes: RouteRecordRaw[] = [
         component: codeCheckRule,
         meta: {
           noKeepAlive: true,
-          icon: 'carbon:workspace',
+          icon: getIcon(versionLevel),
           title: '规则集',
         },
       },
@@ -108,7 +133,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/poisoningRule',
         component: PoisoningRule,
         meta: {
-          icon: 'carbon:workspace',
+          icon: getIcon(versionLevel),
           title: '防投毒规则集',
           noKeepAlive: true,
         },
@@ -118,7 +143,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/sensitiveDict',
         component: SensitiveDictHome,
         meta: {
-          icon: 'carbon:workspace',
+          icon: getIcon(versionLevel),
           title: '敏感词集',
           noKeepAlive: true,
         },
@@ -128,7 +153,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/inspection/:project?/:repo?/:branch?',
         component: Inspection,
         meta: {
-          icon: 'carbon:workspace',
+          icon: getIcon(vulnerabilityManagement),
           title: '检测中心',
           noKeepAlive: true,
         },
@@ -138,7 +163,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/repos',
         component: Repos,
         meta: {
-          icon: 'carbon:workspace',
+          icon: getIcon(codeRepository),
           title: '代码仓管理',
         },
       },
@@ -147,7 +172,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/committerManage',
         component: CommitterManage,
         meta: {
-          icon: 'carbon:workspace',
+          icon: getIcon(committer),
           title: '技术委员会管理',
         },
       },
@@ -156,7 +181,7 @@ const routes: RouteRecordRaw[] = [
         path: '/apps/prManage',
         component: PRManage,
         meta: {
-          icon: 'carbon:workspace',
+          icon: getIcon(mergeRequest),
           title: 'PR管理',
         },
       },
@@ -164,7 +189,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     meta: {
-      icon: 'lucide:layout-dashboard',
+      icon: getIcon(build),
       order: -1,
       title: '构建管理',
     },
@@ -177,7 +202,7 @@ const routes: RouteRecordRaw[] = [
         component: Pipeline,
         meta: {
           title: '流水线',
-          icon: 'lucide:area-chart',
+          icon: getIcon(continuouslyBuilding),
           auth: 'pipeline',
         },
       },
@@ -185,7 +210,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     meta: {
-      icon: 'lucide:layout-dashboard',
+      icon: getIcon(testing),
       order: -1,
       title: '测试管理',
     },
@@ -198,7 +223,7 @@ const routes: RouteRecordRaw[] = [
         component: TestManagement,
         meta: {
           title: '测试管理',
-          icon: 'lucide:area-chart',
+          icon: getIcon(testDesign),
           auth: 'pipeline',
         },
       },
@@ -206,7 +231,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     meta: {
-      icon: 'lucide:layout-dashboard',
+      icon: getIcon(publish),
       order: -1,
       title: '发布管理',
     },
@@ -219,7 +244,7 @@ const routes: RouteRecordRaw[] = [
         component: PublishReview,
         meta: {
           title: '发布评审',
-          icon: 'lucide:area-chart',
+          icon: getIcon(publishReview),
           auth: 'platform_release',
           isPublishPlatform: true,
         },
@@ -230,7 +255,7 @@ const routes: RouteRecordRaw[] = [
         component: ObsArtifactRepository,
         meta: {
           title: 'OBS制品仓',
-          icon: 'lucide:area-chart',
+          icon: getIcon(obsCloud),
           auth: 'obs_package',
         },
       },
@@ -238,7 +263,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     meta: {
-      icon: 'lucide:layout-dashboard',
+      icon: getIcon(vulnerability),
       order: -1,
       title: '漏洞管理',
     },
@@ -250,6 +275,7 @@ const routes: RouteRecordRaw[] = [
         name: 'cve',
         component: Cve,
         meta: {
+          icon: getIcon(vulnerabilityManagement),
           title: '漏洞视图',
           auth: 'loophole_view:query',
         },
@@ -263,6 +289,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       title: '软件工程能力',
       order: -1,
+      icon: getIcon(development),
     },
     children: [
       {
@@ -270,6 +297,7 @@ const routes: RouteRecordRaw[] = [
         name: 'integrationEfficiency',
         component: IntegrationEfficiency,
         meta: {
+          icon: getIcon(accessInspection),
           title: '持续集成效率',
           auth: 'cicd_efficiency',
         },
@@ -279,6 +307,7 @@ const routes: RouteRecordRaw[] = [
         name: 'buildEfficiency',
         component: BuildEfficiency,
         meta: {
+          icon: getIcon(versionLevel),
           title: '黄蓝协同PR',
           auth: 'buildEfficiency',
         },
@@ -288,6 +317,7 @@ const routes: RouteRecordRaw[] = [
         name: 'prAccessDashboard',
         component: PrAccessDashboard,
         meta: {
+          icon: getIcon(versionLevel),
           title: 'PR门禁看板',
         },
       },
