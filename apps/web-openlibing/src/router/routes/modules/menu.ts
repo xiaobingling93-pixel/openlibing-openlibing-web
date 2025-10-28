@@ -37,7 +37,7 @@ const Pipeline = () => import('#/views/pipeline/pipeline.vue');
 const TestManagement = () => import('@/views/TestManagement/index.vue');
 const PublishReview = () => import('@/views/Publish/publishReview/index.vue');
 const ObsArtifactRepository = () => import('@/views/Publish/obs/obsArtifactRepository.vue');
-const Cve = () => import('@/views/cve/cveManager.vue');
+const Cve = () => import('#/views/cve/cveManager.vue');
 const IntegrationEfficiency = () =>
   import('@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue');
 const BuildEfficiency = () =>
@@ -271,7 +271,7 @@ const routes: RouteRecordRaw[] = [
     path: '/cveManage',
     children: [
       {
-        path: 'cve',
+        path: '/apps/cve',
         name: 'cve',
         component: Cve,
         meta: {

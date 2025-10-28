@@ -1,194 +1,196 @@
 <template>
-  <not-connected v-show="communityConnectedState === 0" />
-  <div class="cve-container" v-show="communityConnectedState !== 0">
-    <el-form
-      ref="form"
-      :model="cveFormInline"
-      class="container-header center topForm"
-      label-width="auto"
-    >
-      <el-form-item :label="$t('home.project')" label-width="auto">
-        <el-select
-          filterable
-          v-model="cveFormInline.community"
-          disabled
-          clearable
-          :placeholder="$t('home.hint.plzSelectPro')"
-        >
-          <el-option
-            v-for="(item, index) in communityList"
-            :key="index"
-            :label="item.label"
-            :value="item.value"
+  <div style="height:100%">
+    <not-connected v-show="communityConnectedState === 0" />
+    <div class="cve-container" v-show="communityConnectedState !== 0">
+      <el-form
+        ref="form"
+        :model="cveFormInline"
+        class="container-header center topForm"
+        label-width="auto"
+      >
+        <el-form-item :label="$t('home.project')" label-width="auto">
+          <el-select
+            filterable
+            v-model="cveFormInline.community"
+            disabled
+            clearable
+            :placeholder="$t('home.hint.plzSelectPro')"
           >
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item :label="$t('CVETable.date')">
-        <el-date-picker
-          v-model="cveFormInline.year"
-          type="monthrange"
-          :picker-options="dateOptions"
-          value-format="YYYY-MM"
-          :range-separator="$t('cve.to')"
-          :start-placeholder="$t('cve.startMonth')"
-          :end-placeholder="$t('cve.endMonth')"
-        >
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item :label="$t('cve.version')" label-width="auto">
-        <el-select
-          style="width: 272px"
-          filterable
-          v-model="cveFormInline.version"
-          :placeholder="$t('cve.versionTip')"
-          clearable
-          collapse-tags
-          multiple
-        >
-          <el-option
-            v-for="(item, index) in versionList"
-            :key="index"
-            :label="item.label"
-            :value="item.value"
+            <el-option
+              v-for="(item, index) in communityList"
+              :key="index"
+              :label="item.label"
+              :value="item.value"
+            >
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="$t('CVETable.date')">
+          <el-date-picker
+            v-model="cveFormInline.year"
+            type="monthrange"
+            :picker-options="dateOptions"
+            value-format="YYYY-MM"
+            :range-separator="$t('cve.to')"
+            :start-placeholder="$t('cve.startMonth')"
+            :end-placeholder="$t('cve.endMonth')"
           >
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item :label="$t('CVETable.repository')">
-        <el-select
-          v-model="cveFormInline.repository"
-          clearable
-          :placeholder="$t('cve.repositoryHolder')"
-          collapse-tags
-          multiple
-        >
-          <el-option
-            v-for="item in repositories"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item :label="$t('cve.version')" label-width="auto">
+          <el-select
+            style="width: 272px"
+            filterable
+            v-model="cveFormInline.version"
+            :placeholder="$t('cve.versionTip')"
+            clearable
+            collapse-tags
+            multiple
           >
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item :label="$t('cve.maintenance')">
-        <el-select
-          v-model="cveFormInline.maintenance"
-          clearable
-          :placeholder="$t('cve.maintenanceTip')"
-          collapse-tags
-          multiple
-        >
-          <el-option
-            v-for="item in maintenances"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+            <el-option
+              v-for="(item, index) in versionList"
+              :key="index"
+              :label="item.label"
+              :value="item.value"
+            >
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="$t('CVETable.repository')">
+          <el-select
+            v-model="cveFormInline.repository"
+            clearable
+            :placeholder="$t('cve.repositoryHolder')"
+            collapse-tags
+            multiple
           >
-          </el-option>
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <div class="cve-main">
-      <div class="topPart" v-show="cveFormInline.community">
-        <div class="tabs">
-          <div
-            v-for="(tab, tabIndex) in tabList"
-            :key="tabIndex"
-            class="tab"
-            :class="{ active: activeName === tab }"
-            @click="activeName = tab"
+            <el-option
+              v-for="item in repositories"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            >
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="$t('cve.maintenance')">
+          <el-select
+            v-model="cveFormInline.maintenance"
+            clearable
+            :placeholder="$t('cve.maintenanceTip')"
+            collapse-tags
+            multiple
           >
-            {{ $t('cve.' + tab) }}
+            <el-option
+              v-for="item in maintenances"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            >
+            </el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div class="cve-main">
+        <div class="topPart" v-show="cveFormInline.community">
+          <div class="tabs">
+            <div
+              v-for="(tab, tabIndex) in tabList"
+              :key="tabIndex"
+              class="tab"
+              :class="{ active: activeName === tab }"
+              @click="activeName = tab"
+            >
+              {{ $t('cve.' + tab) }}
+            </div>
           </div>
-        </div>
-        <div class="configBtns">
-          <div
-            class="btn"
-            @click="activeName = 'configure'"
-            v-if="canHandle('loophole_view_config:query')"
-          >
-            <i class="iconfont icon-shezhi"></i>
-            {{ $t('common.configuration') }}
-          </div>
-          <template v-if="canHandle('vulnerability_sync:button')">
-            <el-tooltip placement="top" popper-class="syncVulnerabilityTooltip">
-              <template #content>
-                <div>
-                  <div class="content">
-                    {{ $t('cve.SyncTips') }}
+          <div class="configBtns">
+            <div
+              class="btn"
+              @click="activeName = 'configure'"
+              v-if="canHandle('loophole_view_config:query')"
+            >
+              <i class="iconfont icon-shezhi"></i>
+              {{ $t('common.configuration') }}
+            </div>
+            <template v-if="canHandle('vulnerability_sync:button')">
+              <el-tooltip placement="top" popper-class="syncVulnerabilityTooltip">
+                <template #content>
+                  <div>
+                    <div class="content">
+                      {{ $t('cve.SyncTips') }}
+                    </div>
                   </div>
-                </div>
-              </template>
-              <!-- <img src="@/assets/images/release/question.png" alt="" class="imgIcon"> -->
-              <div
-                class="btn"
-                :class="{ disabled: syncVulnerabilityLoading }"
-                @click="syncVulnerabilityRefresh"
-              >
-                <i
-                  class="iconfont icon-shijiantongbu"
-                  style="display: inline-block"
-                  :class="{ 'infinite-rotation-right': syncVulnerabilityLoading }"
+                </template>
+                <!-- <img src="@/assets/images/release/question.png" alt="" class="imgIcon"> -->
+                <div
+                  class="btn"
+                  :class="{ disabled: syncVulnerabilityLoading }"
+                  @click="syncVulnerabilityRefresh"
                 >
-                </i>
-                {{ $t('cve.syncVulnerability') }}
-              </div>
-            </el-tooltip>
-            <el-tooltip placement="top" popper-class="syncVulnerabilityTooltip">
-              <template #content>
-                <div v-if="syncVulnerabilityLoading">
-                  <div class="content">{{ $t('cve.SynchronizingTime') }}</div>
+                  <i
+                    class="iconfont icon-shijiantongbu"
+                    style="display: inline-block"
+                    :class="{ 'infinite-rotation-right': syncVulnerabilityLoading }"
+                  >
+                  </i>
+                  {{ $t('cve.syncVulnerability') }}
                 </div>
-                <div v-else>
-                  <div class="content">{{ $t('cve.syncTime') }}</div>
-                  <div class="content">
-                    {{ synchronizeTime }}
+              </el-tooltip>
+              <el-tooltip placement="top" popper-class="syncVulnerabilityTooltip">
+                <template #content>
+                  <div v-if="syncVulnerabilityLoading">
+                    <div class="content">{{ $t('cve.SynchronizingTime') }}</div>
                   </div>
-                </div>
-              </template>
-              <span class="tipTxt active" v-if="syncVulnerabilityLoading">{{ $t('cve.Synchronizing') }}</span>
-              <span class="tipTxt" v-else>{{ $t('cve.SyncCompleted') }}</span>
-            </el-tooltip>
-          </template>
+                  <div v-else>
+                    <div class="content">{{ $t('cve.syncTime') }}</div>
+                    <div class="content">
+                      {{ synchronizeTime }}
+                    </div>
+                  </div>
+                </template>
+                <span class="tipTxt active" v-if="syncVulnerabilityLoading">{{ $t('cve.Synchronizing') }}</span>
+                <span class="tipTxt" v-else>{{ $t('cve.SyncCompleted') }}</span>
+              </el-tooltip>
+            </template>
+          </div>
         </div>
-      </div>
-      <div class="main-content" v-if="cveFormInline.community" :key="projectKey">
-        <div class="content-box" v-show="activeName === 'allView'">
-          <cve-allview
-            :contentWidth="contentWidth"
-            :formInline="cveFormInline"
-            :active="activeName"
-            @refresh="refresh"
-          />
-        </div>
-        <div class="content-box" v-show="activeName === 'awareness'">
-          <cve-perception
-            :contentWidth="contentWidth"
-            :formInline="cveFormInline"
-            :active="activeName"
-            @refresh="refresh"
-          />
-        </div>
-        <div class="content-box" v-show="activeName === 'repair'">
-          <cve-repair
-            :contentWidth="contentWidth"
-            :formInline="cveFormInline"
-            :active="activeName"
-            :repositories="repositories"
-            @refresh="refresh"
-          />
-        </div>
-        <div class="content-box" v-show="activeName === 'configure'">
-          <cve-configure
-            :contentWidth="contentWidth"
-            :formInline="cveFormInline"
-            :active="activeName"
-            :versionList="versionList"
-            :repositories="repositories"
-            :maintenances="maintenances"
-          />
+        <div class="main-content" v-if="cveFormInline.community" :key="projectKey">
+          <div class="content-box" v-show="activeName === 'allView'">
+            <cve-allview
+              :contentWidth="contentWidth"
+              :formInline="cveFormInline"
+              :active="activeName"
+              @refresh="refresh"
+            />
+          </div>
+          <div class="content-box" v-show="activeName === 'awareness'">
+            <cve-perception
+              :contentWidth="contentWidth"
+              :formInline="cveFormInline"
+              :active="activeName"
+              @refresh="refresh"
+            />
+          </div>
+          <div class="content-box" v-show="activeName === 'repair'">
+            <cve-repair
+              :contentWidth="contentWidth"
+              :formInline="cveFormInline"
+              :active="activeName"
+              :repositories="repositories"
+              @refresh="refresh"
+            />
+          </div>
+          <div class="content-box" v-show="activeName === 'configure'">
+            <cve-configure
+              :contentWidth="contentWidth"
+              :formInline="cveFormInline"
+              :active="activeName"
+              :versionList="versionList"
+              :repositories="repositories"
+              :maintenances="maintenances"
+            />
+          </div>
         </div>
       </div>
     </div>
