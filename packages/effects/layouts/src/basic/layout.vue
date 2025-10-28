@@ -388,10 +388,10 @@ const headerSlots = computed(() => {
 
     <template #extra>
       <slot name="extra"></slot>
-      <CheckUpdates
-        v-if="preferences.app.enableCheckUpdates"
-        :check-updates-interval="preferences.app.checkUpdatesInterval"
-      />
+<!--      <CheckUpdates-->
+<!--        v-if="preferences.app.enableCheckUpdates"-->
+<!--        :check-updates-interval="preferences.app.checkUpdatesInterval"-->
+<!--      />-->
 
       <Transition v-if="preferences.widget.lockScreen" name="slide-up">
         <slot v-if="accessStore.isLockScreen" name="lock-screen"></slot>
