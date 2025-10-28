@@ -84,7 +84,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'protectiveNet/ruleset/customConfig/:option',
+        path: '/apps/protectiveNet/ruleset/customConfig/:option',
         name: 'ruleConfig_protectiveNet',
         meta: {
           title: '规则集',
@@ -94,7 +94,7 @@ const routes: RouteRecordRaw[] = [
         component: codeCheckRuleConfig,
       },
       {
-        path: 'poisoningRuleset/customConfig/:option',
+        path: '/apps/poisoningRuleset/customConfig/:option',
         name: 'poisoningRuleConfig_protectiveNet',
         meta: {
           noKeepAlive: true,
@@ -104,7 +104,7 @@ const routes: RouteRecordRaw[] = [
         component: PoisoningRuleConfig,
       },
       {
-        path: 'inspection/editor',
+        path: '/apps/inspection/editor',
         name: 'inspectionEditor',
         component: InspectionEditor,
         meta: {
@@ -114,7 +114,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'inspection-editor/antipoisoning/editor',
+        path: '/apps/inspection-editor/antipoisoning/editor',
         name: 'inspectionEditorAnti',
         component: InspectionEditorAnti,
         meta: {
@@ -187,7 +187,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'sensitiveWord',
+        path: '/apps/sensitiveWord',
         name: 'sensitiveWord',
         component: SensitiveDictHome,
         meta: {
@@ -198,7 +198,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'sensitiveCfg/:option',
+        path: '/apps/sensitiveCfg/:option',
         name: 'sensitiveCfg',
         component: SensitiveConfig,
         meta: {
@@ -281,7 +281,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'versionCheckDash/:id/:taskid',
+        path: '/apps/versionCheckDash/:id/:taskid',
         name: 'versionCheckDash',
         component: StaticDetail,
         meta: {
@@ -292,7 +292,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'versionCheckDashCode/:id/:taskid',
+        path: '/apps/versionCheckDashCode/:id/:taskid',
         name: 'versionCheckDashCode',
         component: StaticSeverity,
         meta: {
@@ -303,7 +303,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'versionCheckDashSens/:id/:taskid',
+        path: '/apps/versionCheckDashSens/:id/:taskid',
         name: 'versionCheckDashSens',
         component: StaticSeverity,
         meta: {
@@ -314,7 +314,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'versionCheckReview',
+        path: '/apps/versionCheckReview',
         name: 'versionCheckReview',
         component: GatingCheckReview,
         meta: {
@@ -325,7 +325,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'versionCheckNew/poisoningresult/:id/:community/:repoName',
+        path: '/apps/versionCheckNew/poisoningresult/:id/:community/:repoName',
         name: 'versionCheckAntipoisoningResult',
         component: PoisoningResult,
         meta: {
@@ -425,7 +425,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'majun',
+        path: '/apps/majun',
         name: 'majun',
         component: Majun,
         meta: {
@@ -436,7 +436,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'progress',
+        path: '/apps/progress',
         name: 'progress',
         component: Progress,
         meta: {
@@ -445,7 +445,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'approve',
+        path: '/apps/approve',
         name: 'approve',
         component: Approve,
         meta: {
@@ -454,7 +454,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'myorder',
+        path: '/apps/myorder',
         name: 'myorder',
         component: MyOrder,
         meta: {
@@ -476,8 +476,8 @@ const routes: RouteRecordRaw[] = [
         },
         children: [
           {
-            path: 'componentAnalysis',
-            name: '/apps/sca/componentAnalysis',
+            path: '/apps/sca/componentAnalysis',
+            name: 'componentAnalysis',
             component: componentAnalysis,
             meta: {
               hideInMenu: true,
@@ -486,8 +486,8 @@ const routes: RouteRecordRaw[] = [
             },
           },
           {
-            path: 'queryExportRecord',
-            name: '/apps/sca/queryExportRecord',
+            path: '/apps/sca/queryExportRecord',
+            name: 'queryExportRecord',
             component: queryExportRecord,
             meta: {
               hideInMenu: true,
@@ -496,8 +496,8 @@ const routes: RouteRecordRaw[] = [
             },
           },
           {
-            path: 'PRComponentAnalysis',
-            name: '/apps/sca/PRComponentAnalysis',
+            path: '/apps/sca/PRComponentAnalysis',
+            name: 'PRComponentAnalysis',
             component: PRComponentAnalysis,
             meta: {
               hideInMenu: true,
@@ -506,8 +506,8 @@ const routes: RouteRecordRaw[] = [
             },
           },
           {
-            path: 'managerConfiguration',
-            name: '/apps/sca/managerConfiguration',
+            path: '/apps/sca/managerConfiguration',
+            name: 'managerConfiguration',
             component: managerConfiguration,
             meta: {
               hideInMenu: true,
@@ -517,8 +517,8 @@ const routes: RouteRecordRaw[] = [
             },
           },
           {
-            path: 'complianceMeasure',
-            name: '/apps/sca/complianceMeasure',
+            path: '/apps/sca/complianceMeasure',
+            name: 'complianceMeasure',
             component: complianceMeasure,
             meta: {
               hideInMenu: true,
@@ -527,8 +527,8 @@ const routes: RouteRecordRaw[] = [
             },
           },
           {
-            path: 'notification', // 审核信息
-            name: '/apps/sca/notification',
+            path: '/apps/sca/notification', // 审核信息
+            name: 'notification',
             component: notification,
             meta: {
               hideInMenu: true,
