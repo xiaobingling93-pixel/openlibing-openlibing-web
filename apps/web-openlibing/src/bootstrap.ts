@@ -25,12 +25,15 @@ import { router } from './router';
 import ElementPlus from 'element-plus';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import obI18n from '@/i18n.js';
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
 import '@/utils/jqueryMiddle';
 import '@/utils/uem.js';
 
 import './assets/main.css';
 import '@/assets/reset.scss';
+import '@/assets/font/iconfont.css';
+import '@/assets/css/cve.less';
 
 async function bootstrap(namespace: string) {
   // 初始化组件适配器
@@ -49,6 +52,9 @@ async function bootstrap(namespace: string) {
   // });
   const app = createApp(App);
 
+  for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+    app.component(key, component);
+  }
   app.component('ScaPagination', ScaPagination);
   app.directive('uemRecord', {
     mounted(el, binding) {
