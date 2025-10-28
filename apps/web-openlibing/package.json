@@ -77,7 +77,21 @@
     "xlsx": "catalog:",
     "xlsx-style": "catalog:",
     "xss": "catalog:",
-    "ztree": "catalog:"
+    "ztree": "catalog:",
+    "codemirror": "catalog:",
+    "@codemirror/commands": "catalog:",
+    "@codemirror/lang-cpp": "catalog:",
+    "@codemirror/lang-css": "catalog:",
+    "@codemirror/lang-html": "catalog:",
+    "@codemirror/lang-java": "catalog:",
+    "@codemirror/lang-javascript": "catalog:",
+    "@codemirror/lang-json": "catalog:",
+    "@codemirror/lang-markdown": "catalog:",
+    "@codemirror/lang-python": "catalog:",
+    "@codemirror/lang-sql": "catalog:",
+    "@codemirror/lang-xml": "catalog:",
+    "@codemirror/state": "catalog:",
+    "@codemirror/view": "catalog:"
   },
   "devDependencies": {
     "unplugin-element-plus": "catalog:",
