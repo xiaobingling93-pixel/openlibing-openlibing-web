@@ -150,7 +150,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         name: 'inspection',
-        path: '/apps/inspection/:project?/:repo?/:branch?',
+        path: '/apps/inspection',
         component: Inspection,
         meta: {
           icon: getIcon(vulnerabilityManagement),
@@ -224,7 +224,6 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: '测试管理',
           icon: getIcon(testDesign),
-          auth: 'pipeline',
         },
       },
     ],
