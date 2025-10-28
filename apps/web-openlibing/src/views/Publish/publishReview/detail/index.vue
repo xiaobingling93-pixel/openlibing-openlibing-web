@@ -1,6 +1,6 @@
 <template>
   <div class="publish-review-detail-container">
-    <div class="detail-header flex-center">
+    <div class="detail-header nj-flex-center">
       <div class="header-left">
         <el-icon
           class="back-icon"
@@ -11,14 +11,14 @@
           <Back />
         </el-icon>
         <div class="header-c">
-          <div class="flex-center">
+          <div class="nj-flex-center">
             <i class="icon icon-right-o header-status-icon" style="color: #50d4ab"></i>
             <span class="title">
               #{{ currentReview.runNumber }}
               {{ currentReview.templateName }}
             </span>
           </div>
-          <div class="flex-center" style="margin-top: 12px">
+          <div class="nj-flex-center" style="margin-top: 12px">
             <span class="txt1">仓库和分支：</span>
             <span class="txt2">{{ currentReview.repoName }}</span>
             <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
@@ -127,7 +127,7 @@ watch(
 .publish-review-detail-container{
   height: 100%;
   padding: 16px 20px;
-  .flex-center{
+  .nj-flex-center{
     display: flex;
     align-items: center;
   }

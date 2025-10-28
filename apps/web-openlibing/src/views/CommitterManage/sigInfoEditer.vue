@@ -100,7 +100,7 @@
                width="600" @close="addNodeVisible = false">
       <div>
         <template v-if="queryRoleMap.includes(editData.nodeData.type)">
-          <div class="flex-center">
+          <div class="nj-flex-center">
             <span>选择成员：</span>
             <el-select v-model="addSelectNode" style="width: 80%;" class="ml-10"
                        placeholder="请选择成员" multiple :max-collapse-tags="4"
@@ -956,7 +956,7 @@ onMounted(() => {
   align-items: center;
   justify-content: flex-end;
 }
-.flex-center {
+.nj-flex-center {
   display: flex;
   align-items: center;
 }

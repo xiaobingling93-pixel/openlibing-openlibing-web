@@ -168,7 +168,7 @@ watch(
   }
 }
 
-.flex-center {
+.nj-flex-center {
   display: flex;
   align-items: center;
 }

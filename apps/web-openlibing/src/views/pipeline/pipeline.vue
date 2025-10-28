@@ -26,19 +26,19 @@
         <div class="toolbar">
           <div
             :style="{ visibility: showGroupTree ? 'hidden' : 'visible' }"
-            class="pipeline-group-header flex-center"
+            class="pipeline-group-header nj-flex-center"
             @click="handleShowGroupTree"
           >
             <i class="icon-list-view"></i>
             <i class="icon-nav-expand"></i>
-            <div class="flex-center">
+            <div class="nj-flex-center">
               <i class="icon-file-close"></i>
               <div class="group-name ellipsis" :title="currentPipelineGroup.name">
                 {{ currentPipelineGroup.name }}
               </div>
             </div>
           </div>
-          <div class="ml-10 flex-center">
+          <div class="ml-10 nj-flex-center">
             <label>标题检索:</label>
             <el-input
               style="width: 300px"
@@ -92,7 +92,7 @@
             <template #default="{ row }">
               <div
                 v-if="columnItem.prop === 'name'"
-                class="flex-center"
+                class="nj-flex-center"
                 @click="handleShowHistory(row)"
               >
                 <i
@@ -141,7 +141,7 @@
               </div>
               <div v-else-if="columnItem.prop === 'startTime'">
                 <div>
-                  <div class="flex-center">
+                  <div class="nj-flex-center">
                     <el-icon size="14"><Calendar /></el-icon>
                     <span class="ml-5">
                       <div v-if="row.latest_run.start_time">
@@ -150,7 +150,7 @@
                       <div v-else>--</div>
                     </span>
                   </div>
-                  <div class="flex-center">
+                  <div class="nj-flex-center">
                     <el-icon size="14"><Clock /></el-icon>
                     <span class="ml-5">
                       <div v-if="row.latest_run.start_time">
@@ -164,10 +164,10 @@
                 </div>
               </div>
               <div v-else-if="columnItem.prop === 'process'">
-                <div v-if="row?.latest_run?.stage_status_list" class="flex-center">
+                <div v-if="row?.latest_run?.stage_status_list" class="nj-flex-center">
                   <div
                     v-for="(item, index) in row.latest_run.stage_status_list"
-                    class="flex-center"
+                    class="nj-flex-center"
                   >
                     <div
                       class="step-line"
@@ -835,7 +835,7 @@ watch(
   }
 }
 
-.flex-center {
+.nj-flex-center {
   display: flex;
   align-items: center;
 }

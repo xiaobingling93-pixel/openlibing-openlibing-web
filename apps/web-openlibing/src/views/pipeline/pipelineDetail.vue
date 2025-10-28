@@ -3,7 +3,7 @@
     <el-container v-if="currentPipelineId">
       <el-header style="display: flex; justify-content: space-between; align-items: center">
         <div class="header-left">
-          <div class="header-title flex-center">
+          <div class="header-title nj-flex-center">
             <el-icon class="back-icon" size="18" @click="returnPipeline">
               <Back />
             </el-icon>
@@ -30,7 +30,7 @@
               `#${currentPipelineRunDetail?.run_number} ${currentPipelineRunDetail?.name}`
             }}</span>
           </div>
-          <div class="header-subTitle flex-center">
+          <div class="header-subTitle nj-flex-center">
             <div class="subTitle-item">
               <span>仓库和分支：</span>
               <el-tooltip
@@ -567,7 +567,7 @@ await getUserRole(
   }
 }
 
-.flex-center {
+.nj-flex-center {
   display: flex;
   align-items: center;
 }
