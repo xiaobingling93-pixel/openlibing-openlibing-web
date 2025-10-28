@@ -3,9 +3,9 @@
     <div class="main">
       <div class="left-tree" :class="{ 'is-expand': showTree }">
         <div class="tree-main">
-          <div class="tree-header flex-center">
+          <div class="tree-header nj-flex-center">
             <span class="header-name">发布模版分组</span>
-            <div class="header-icons flex-center">
+            <div class="header-icons nj-flex-center">
               <el-tooltip
                 v-if="canHandle('platform_release_config')"
                 class="box-item"
@@ -39,16 +39,16 @@
         </div>
       </div>
       <div class="right-content">
-        <div class="right-top flex-center">
-          <div class="flex-center">
+        <div class="right-top nj-flex-center">
+          <div class="nj-flex-center">
             <div
               :style="{ display: showTree ? 'none' : 'flex' }"
-              class="icons flex-center"
+              class="icons nj-flex-center"
               @click="handleShowTree"
             >
               <i class="icon-list-view"></i>
               <i class="icon-nav-expand"></i>
-              <div class="label flex-center">
+              <div class="label nj-flex-center">
                 <i class="icon-file-close"></i>
                 <div class="txt" :title="currentGroup.name">
                   {{ currentGroup.groupName }}
@@ -69,7 +69,7 @@
               </el-input>
             </div>
           </div>
-          <div class="flex-center">
+          <div class="nj-flex-center">
             <el-button
               v-if="canHandle('platform_release_config')"
               type="primary"
@@ -590,7 +590,7 @@ watch(
   height: 100%;
   width: 100%;
   padding: 16px;
-  .flex-center {
+  .nj-flex-center {
     display: flex;
     align-items: center;
   }

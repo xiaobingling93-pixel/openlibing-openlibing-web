@@ -96,6 +96,7 @@ const routes: RouteRecordRaw[] = [
           icon: getIcon(accessInspection),
           title: '门禁检查',
           noKeepAlive: true,
+          newProjectUrl: false,
         },
       },
       {
@@ -106,6 +107,7 @@ const routes: RouteRecordRaw[] = [
           icon: getIcon(accessInspection),
           title: '版本级检查',
           noKeepAlive: true,
+          newProjectUrl: false,
         },
       },
       {
@@ -116,6 +118,7 @@ const routes: RouteRecordRaw[] = [
           icon: getIcon(crossTesting),
           title: '合法合规',
           noKeepAlive: true,
+          newProjectUrl: false,
         },
       },
       {

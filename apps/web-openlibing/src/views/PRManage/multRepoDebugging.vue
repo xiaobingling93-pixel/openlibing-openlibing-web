@@ -81,46 +81,46 @@
       >
       </el-pagination>
     </div>
-  </div>
-  <multRepoDrawer
-    v-if="showMultRepoDrawer"
-    v-model="showMultRepoDrawer"
-    ref="multRepoDrawerRef"
-    :owner-list="ownerList"
-    @close="closeMultRepoDrawer"
-  />
-  <el-dialog v-model="dialogVisible" title="PR详情" width="900">
-    <div>
-      <el-table
-        ref="detailTableRef"
-        :data="detailTableData"
-        stripe
-        style="width: 100%"
-        :header-cell-style="{
+    <multRepoDrawer
+      v-if="showMultRepoDrawer"
+      v-model="showMultRepoDrawer"
+      ref="multRepoDrawerRef"
+      :owner-list="ownerList"
+      @close="closeMultRepoDrawer"
+    />
+    <el-dialog v-model="dialogVisible" title="PR详情" width="900">
+      <div>
+        <el-table
+          ref="detailTableRef"
+          :data="detailTableData"
+          stripe
+          style="width: 100%"
+          :header-cell-style="{
           background: '#eff3f8',
           height: '48px',
         }"
-        :row-style="{
+          :row-style="{
           height: '48px',
           borderColor: '#DFE1E6',
         }"
-        show-overflow-tooltip
-      >
-        <template #empty>
-          <Empty />
-        </template>
-
-        <el-table-column
-          v-for="columnItem in detailTableColumn"
-          :column-key="columnItem.prop"
-          :label="columnItem.label"
-          :prop="columnItem.prop"
-          :min-width="columnItem.width"
+          show-overflow-tooltip
         >
-        </el-table-column>
-      </el-table>
-    </div>
-  </el-dialog>
+          <template #empty>
+            <Empty />
+          </template>
+
+          <el-table-column
+            v-for="columnItem in detailTableColumn"
+            :column-key="columnItem.prop"
+            :label="columnItem.label"
+            :prop="columnItem.prop"
+            :min-width="columnItem.width"
+          >
+          </el-table-column>
+        </el-table>
+      </div>
+    </el-dialog>
+  </div>
 </template>
 
 <script setup>

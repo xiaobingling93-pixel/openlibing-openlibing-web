@@ -1,7 +1,7 @@
 <template>
   <div class="repo-member-mamagement-container backend-main">
     <div class="repo-main">
-      <div class="flex-center back-icon pointer" @click="returnRepo">
+      <div class="nj-flex-center back-icon pointer" @click="returnRepo">
         <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
       </div>
       <div class="right-table">
@@ -455,7 +455,7 @@ onMounted(() => {
   }
 }
 
-.flex-center {
+.nj-flex-center {
   display: flex;
   align-items: center;
 }

@@ -5,9 +5,9 @@
       :key="index"
       class="field"
     >
-      <div class="field-top flex-center">
+      <div class="field-top nj-flex-center">
         <div class="top-title">{{ field.fieldName }}</div>
-        <div class="top-expert flex-center">
+        <div class="top-expert nj-flex-center">
           <div class="label">评审专家</div>
           <el-select
             v-model="field.reviewerIdList"
@@ -142,7 +142,7 @@ onMounted(() => {
 
 <style lang="less" scoped>
 .review-field-container{
-  .flex-center{
+  .nj-flex-center{
     display: flex;
     align-items: center;
   }

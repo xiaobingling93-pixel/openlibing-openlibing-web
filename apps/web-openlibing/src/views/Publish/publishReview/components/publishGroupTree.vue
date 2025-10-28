@@ -11,7 +11,7 @@
         v-uem-record="!manageable ? { operationModule: item.groupName } : {}"
         @click="handleClick(item)"
       >
-        <div class="flex-center">
+        <div class="nj-flex-center">
           <div class="icon">
             <img
               v-if="item.child && item.child.length && !item.expand"
@@ -45,7 +45,7 @@
             </div>
           </span>
         </div>
-        
+
         <div v-if="manageable" class="operate-icons">
           <template v-if="item.canEdit">
             <el-tooltip
@@ -423,7 +423,7 @@ li {
         height: 20px;
       }
     }
-    
+
     &.active,
     &:hover {
       background-color: #e9edfa;
@@ -435,7 +435,7 @@ li {
       }
     }
   }
-  .flex-center{
+  .nj-flex-center{
     display: flex;
     align-items: center;
   }

@@ -525,7 +525,7 @@
       v-else-if="showBranch"
       style="background-color: #fff; width: 100%; height: 100%; padding: 20px"
     >
-      <div class="flex-center back-icon pointer">
+      <div class="nj-flex-center back-icon pointer">
         <el-icon @click="branchBack" size="20" style="margin-right: 5px; cursor: pointer">
           <Back />
         </el-icon>
@@ -1191,7 +1191,7 @@ function goInspection() {
   width: 70px;
 }
 
-.flex-center {
+.nj-flex-center {
   display: flex;
   align-items: center;
 }

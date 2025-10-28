@@ -6,7 +6,7 @@
       @click="goBack"
     >
       <el-icon class="back-icon" size="18">
-        <Back /> 
+        <Back />
       </el-icon>
       返回
     </div>
@@ -14,7 +14,7 @@
       <div class="left-part">
         <div class="listBox">
           <div class="left-top">
-            <div class="txt flex-center">
+            <div class="txt nj-flex-center">
               <img src="@/assets/images/release/review.png" alt="" />
               <span>评审领域</span>
             </div>
@@ -27,7 +27,7 @@
           </div>
           <div class="left-list" v-if="fieldList && fieldList.length">
             <div
-              class="left-item flex-center"
+              class="left-item nj-flex-center"
               v-for="(item, itemIndex) in fieldList"
               :key="itemIndex"
               :class="{ active: checkedField.id === item.id }"
@@ -35,12 +35,12 @@
               <span class="dot"></span>
               <span
                 class="txt"
-                @click="handleCheck(item)" 
+                @click="handleCheck(item)"
                 v-uem-record="{ operationModule: `查看${item.fieldName}评审项` }"
               >
                 {{ item.fieldName }}
               </span>
-              <div class="icons flex-center" v-if="checkedField.id === item.id">
+              <div class="icons nj-flex-center" v-if="checkedField.id === item.id">
                 <el-dropdown>
                   <span class="el-dropdown-link">
                     <i class="iconfont icon-disanfangjicheng"></i>
@@ -345,11 +345,11 @@ watch(
     display: flex;
     justify-content: space-between;
   }
-  .flex-center {
+  .nj-flex-center {
     display: flex;
     align-items: center;
   }
-  
+
   .left-part {
     height: 100%;
     width: 260px;

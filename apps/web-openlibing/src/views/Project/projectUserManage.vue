@@ -1,14 +1,14 @@
 <template>
   <div class="user-side-container backend-main">
     <div class="user-side-main">
-      <div class="flex-center back-icon pointer" @click="returnProject">
+      <div class="nj-flex-center back-icon pointer" @click="returnProject">
         <el-icon v-uem-record="{ operationModule: '返回' }" size="20" style="margin-right: 5px"
           ><Back /></el-icon
         >返回
       </div>
       <div class="right-table">
         <div class="header">
-          <div class="flex-center">
+          <div class="nj-flex-center">
             <el-form class="user-form" inline :model="formInline">
               <el-form-item label="账号类型" style="width: 500px">
                 <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
@@ -454,7 +454,7 @@ export default {
   cursor: pointer;
 }
 
-.flex-center {
+.nj-flex-center {
   display: flex;
   align-items: center;
 }
