@@ -2,28 +2,27 @@
 import type { NotificationItem } from '@vben/layouts';
 
 import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui';
-import { VBEN_DOC_URL, VBEN_GITHUB_URL } from '@vben/constants';
 import { useWatermark } from '@vben/hooks';
-import { BookOpenText, CircleHelp, MdiGithub, UserRoundPen, FileBox } from '@vben/icons';
+import { CircleHelp, FileBox, UserRoundPen } from '@vben/icons';
 import { BasicLayout, LockScreen, Notification, UserDropdown } from '@vben/layouts';
 import { preferences } from '@vben/preferences';
-import { useAccessStore, useUserStore } from '@vben/stores';
-import { useAppStore } from '@/stores/app';
+import {useAccessStore, useTabbarStore, useUserStore} from '@vben/stores';
 import { openWindow } from '@vben/utils';
 
-import { $t } from '#/locales';
+import { goLogout } from '@/api/api';
+import { useAppStore } from '@/stores/app';
+import { checkScaWithQuery } from '@/utils/common';
+import ProjectSelect from '@/views/Apps/ProjectSelect.vue';
+import Container from '@/views/Container.vue';
+import Content from '@/views/Content.vue';
+import Login from '@/views/Login.vue';
+
+import AuthPageLayout from '#/layouts/auth.vue';
 import { useAuthStore } from '#/store';
 import LoginForm from '#/views/_core/authentication/login.vue';
-import Content from '@/views/Content.vue';
-import Container from '@/views/Container.vue';
-import ProjectSelect from '@/views/Apps/ProjectSelect.vue';
-import logo from '@/assets/img/login/logo.png';
-import AuthPageLayout from '#/layouts/auth.vue';
-import Login from '@/views/Login.vue';
-import { useRoute, useRouter } from 'vue-router';
-import { goLogout } from '@/api/api';
 
 const notifications = ref<NotificationItem[]>([
   {
@@ -43,6 +42,7 @@ const authStore = useAuthStore();
 const accessStore = useAccessStore();
 const { destroyWatermark, updateWatermark } = useWatermark();
 const showDot = computed(() => notifications.value.some(item => !item.isRead));
+const tabbarStore = useTabbarStore();
 
 const menus = computed(() => {
   const tmpMenus = [
@@ -113,6 +113,48 @@ watch(
     immediate: true,
   },
 );
+
+const projectId = computed(() => app.projectInfo?.projectId);
+
+watch(
+  [projectId, () => app.newMenuProjectIdSet],
+  ([nv, nvSet], [ov]) => {
+    if (!nv || !nvSet || ov === nv) {
+      return;
+    }
+    const ovNewMenu = ov ? app.newMenuProjectIdSet!.has(ov) : null;
+    const nvNewMenu = app.newMenuProjectIdSet!.has(nv);
+    if (ovNewMenu === nvNewMenu) {
+      return;
+    }
+    const closeTab: any[] = [];
+    tabbarStore.tabs.forEach(tab => {
+      if (tab.meta.newProjectUrl === undefined) {
+        return;
+      }
+      if (!tab.meta.newProjectUrl && nvNewMenu) {
+        closeTab.push(tab);
+      }
+      if (tab.meta.newProjectUrl && ovNewMenu) {
+        closeTab.push(tab);
+      }
+    });
+    if (closeTab.length === tabbarStore.tabs.length) {
+      tabbarStore.closeAllTabs(router);
+    } else {
+      closeTab.forEach(tab => {
+        tabbarStore.closeTab(tab, router);
+      });
+    }
+    if (router.currentRoute.value.name === 'entryCheck' && nvNewMenu) {
+      router.push({ name: 'entryCheckNew' });
+    }
+    if (router.currentRoute.value.name === 'entryCheckNew' && ovNewMenu) {
+      router.push({ name: 'entryCheck' });
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -133,10 +175,7 @@ watch(
           />
         </template>
         <template #notification>
-          <Notification
-            @click="goNotification"
-            :dot="!app.pendingHandlerFeedBackCount"
-          />
+          <Notification @click="goNotification" :dot="!app.pendingHandlerFeedBackCount" />
         </template>
         <template #extra>
           <AuthenticationLoginExpiredModal v-model:open="accessStore.loginExpired" :avatar>

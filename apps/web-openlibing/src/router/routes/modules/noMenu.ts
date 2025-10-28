@@ -52,7 +52,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       hideInMenu: true,
       title: 'Apps',
-      hideInBreadcrumb: true
+      hideInBreadcrumb: true,
     },
     children: [
       {
@@ -214,6 +214,7 @@ const routes: RouteRecordRaw[] = [
         name: 'entryCheckNew',
         meta: {
           title: '门禁检查',
+          newProjectUrl: true,
         },
       },
       {
@@ -224,6 +225,7 @@ const routes: RouteRecordRaw[] = [
           title: '门禁检查',
           noKeepAlive: true,
           pathType: 'increment',
+          newProjectUrl: true,
         },
       },
       {
@@ -234,6 +236,7 @@ const routes: RouteRecordRaw[] = [
           title: '门禁检查',
           noKeepAlive: true,
           pathType: 'increment',
+          newProjectUrl: true,
         },
       },
       {
@@ -244,6 +247,7 @@ const routes: RouteRecordRaw[] = [
           title: '门禁检查',
           noKeepAlive: true,
           pathType: 'increment',
+          newProjectUrl: true,
         },
       },
       {
@@ -254,6 +258,7 @@ const routes: RouteRecordRaw[] = [
           title: '门禁检查',
           noKeepAlive: true,
           pathType: 'increment',
+          newProjectUrl: true,
         },
       },
       {
@@ -263,6 +268,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: '门禁检查',
           noKeepAlive: true,
+          newProjectUrl: true,
         },
       },
       {
@@ -271,6 +277,7 @@ const routes: RouteRecordRaw[] = [
         component: Header,
         meta: {
           title: '版本级检查',
+          newProjectUrl: true,
         },
       },
       {
@@ -281,6 +288,7 @@ const routes: RouteRecordRaw[] = [
           title: '版本级检查',
           noKeepAlive: true,
           pathType: 'fulltask',
+          newProjectUrl: true,
         },
       },
       {
@@ -291,6 +299,7 @@ const routes: RouteRecordRaw[] = [
           title: '版本级检查',
           noKeepAlive: true,
           pathType: 'fulltask',
+          newProjectUrl: true,
         },
       },
       {
@@ -301,6 +310,7 @@ const routes: RouteRecordRaw[] = [
           title: '版本级检查',
           noKeepAlive: true,
           pathType: 'fulltask',
+          newProjectUrl: true,
         },
       },
       {
@@ -311,6 +321,7 @@ const routes: RouteRecordRaw[] = [
           title: '版本级检查',
           noKeepAlive: true,
           pathType: 'fulltask',
+          newProjectUrl: true,
         },
       },
       {
@@ -320,6 +331,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: '版本级检查',
           noKeepAlive: true,
+          newProjectUrl: true,
         },
       },
       {
@@ -330,6 +342,7 @@ const routes: RouteRecordRaw[] = [
           title: '合规详情',
           noKeepAlive: true,
           hideInMenu: true,
+          newProjectUrl: false,
         },
       },
       {
@@ -419,6 +432,7 @@ const routes: RouteRecordRaw[] = [
           title: '门禁扫描详情',
           noKeepAlive: true,
           hideInMenu: true,
+          newProjectUrl: false,
         },
       },
       {
@@ -458,6 +472,7 @@ const routes: RouteRecordRaw[] = [
           hideInMenu: true,
           title: '合法合规',
           auth: 'sca',
+          newProjectUrl: true,
         },
         children: [
           {
@@ -467,6 +482,7 @@ const routes: RouteRecordRaw[] = [
             meta: {
               hideInMenu: true,
               title: '合法合规',
+              newProjectUrl: true,
             },
           },
           {
@@ -476,6 +492,7 @@ const routes: RouteRecordRaw[] = [
             meta: {
               hideInMenu: true,
               title: '合法合规',
+              newProjectUrl: true,
             },
           },
           {
@@ -485,6 +502,7 @@ const routes: RouteRecordRaw[] = [
             meta: {
               hideInMenu: true,
               title: '合法合规',
+              newProjectUrl: true,
             },
           },
           {
@@ -495,6 +513,7 @@ const routes: RouteRecordRaw[] = [
               hideInMenu: true,
               title: '合法合规',
               auth: 'shield_config',
+              newProjectUrl: true,
             },
           },
           {
@@ -504,6 +523,7 @@ const routes: RouteRecordRaw[] = [
             meta: {
               hideInMenu: true,
               title: '合法合规',
+              newProjectUrl: true,
             },
           },
           {
@@ -514,6 +534,7 @@ const routes: RouteRecordRaw[] = [
               hideInMenu: true,
               title: '开源合规',
               auth: 'audit',
+              newProjectUrl: true,
             },
           },
         ],

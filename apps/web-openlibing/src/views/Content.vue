@@ -1,25 +1,25 @@
 <script setup lang="ts">
+import { h } from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';
+
 import {
-  addProjectSelectMemory,
+  addProjectSelectMemory, apiClientInstant,
   checkAppStatus,
   getAppVersion,
   getUserInfor,
   judgeAccountIsVisitor,
-  queryProject, searchProjectById,
+  searchProjectById,
   searchProjectByName,
 } from '@/api/api';
+import { NEW_MENU_PROJECT_ID_LIST, VERSION } from '@/api/url';
 import { useAppStore } from '@/stores/app';
-import { ElNotification, ElButton } from 'element-plus'
-import { VERSION } from '@/api/url';
-import { h } from 'vue';
-
+import { ElNotification, ElButton } from 'element-plus';
 import Cookies from "js-cookie"
 
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-const { sign, update, client, code, state, loginFlag } = route.query
+const { sign, update, client, code, state, loginFlag } = route.query;
 
 async function init() {
     try {
@@ -71,6 +71,9 @@ async function init() {
         }
 
         await getProjectInfo()
+        await reqNewMenuProjectIdList();
+
+        app.queryTrustDomains();
 
         judgeAccountIsVisitor();
 
@@ -196,17 +199,28 @@ async function getProject(routeQuery: object ) {
       params: {
         projectId: routeQuery.projectId,
       },
-    })
-    if(res.code === 200 && res.data?.projectInfo) {
+    });
+    if (res.code === 200 && res.data?.projectInfo) {
       projectInfo = res.data.projectInfo
     }
   }
   await addProjectSelectMemory({
-    data: {
-      scene: 'project',
-      projectId: projectInfo.projectId
-    }
-  }, { enabledErrorMsg: false });
+      data: {
+        scene: 'project',
+        projectId: projectInfo.projectId
+      },
+    },
+    { enabledErrorMsg: false },
+  );
+}
+
+async function reqNewMenuProjectIdList() {
+  const res = await apiClientInstant.get(NEW_MENU_PROJECT_ID_LIST).catch(() => {});
+  let idSet = new Set<string>();
+  if (Array.isArray(res?.data)) {
+    idSet = new Set(res.data);
+  }
+  app.setNewMenuProjectIdSet(idSet);
 }
 
 init();

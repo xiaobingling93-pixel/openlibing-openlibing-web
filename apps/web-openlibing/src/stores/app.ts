@@ -5,18 +5,16 @@ import {
   checkGiteeToken,
   getOpenLibingToken,
   getProjectName,
+  getTrustDomains,
   getUserMenuTags,
+  saveTrustDomains,
   updateUserMenuTags,
 } from '@/api/api';
 import router from '@/router/router';
 import { ElMessageBox } from 'element-plus';
 import { defineStore } from 'pinia';
 
-const defaultTag = {
-  name: 'versionCheck',
-  label: '版本级检查(待迁移)',
-  fullPath: '/apps/versionCheck',
-};
+const defaultTag = { name: 'entryCheck', label: '门禁检查', fullPath: '/apps/entryCheck' };
 
 export const useAppStore = defineStore('app', () => {
   const user = ref({});
@@ -32,9 +30,11 @@ export const useAppStore = defineStore('app', () => {
   const needEmail = ref(false);
   const initApp = ref(false);
   const projectInfo = ref({});
-  const tagList = ref([]);
+  const newMenuProjectIdSet = ref(null as null | Set<string>);
+  const tagList = ref([] as (typeof defaultTag)[]);
   const showBroadcast = ref(sessionStorage.getItem('showBroadcast') || 'true');
   const preRoute = ref({});
+  const trustDomains = ref([]);
 
   async function initTagList() {
     const res = await getUserMenuTags();
@@ -66,11 +66,13 @@ export const useAppStore = defineStore('app', () => {
     await saveTagListStorage();
   }
 
-  async function replaceMenuTag(menuTag) {
-    tagList.value.forEach(item => {
-      if (item.label === menuTag.label) {
-        item.fullPath = menuTag.fullPath;
-      }
+  async function replaceMenuTag(menuTags: (typeof defaultTag)[]) {
+    menuTags.forEach(menuTag => {
+      tagList.value.forEach(item => {
+        if (item.label === menuTag.label) {
+          item.fullPath = menuTag.fullPath;
+        }
+      });
     });
     await saveTagListStorage();
   }
@@ -80,13 +82,14 @@ export const useAppStore = defineStore('app', () => {
   function setAddProjectStatus(val: boolean) {
     addProjectStatus.value = val;
   }
+
   const updateProjectStatus = ref(false);
 
   function setUpdateProjectStatus(val: boolean) {
     updateProjectStatus.value = val;
   }
 
-  function setProjectInfo(val: {}) {
+  function setProjectInfo(val: object) {
     projectInfo.value = val;
   }
 
@@ -213,6 +216,23 @@ export const useAppStore = defineStore('app', () => {
     });
   }
 
+  function queryTrustDomains() {
+    getTrustDomains().then(res => {
+      if (res.code === 200) {
+        trustDomains.value = res.data;
+        localStorage.setItem('trustDomains', JSON.stringify(trustDomains.value));
+      }
+    });
+  }
+
+  function saveTrustDomain(domain: string) {
+    saveTrustDomains({
+      params: { trustDomains: domain },
+    }).then(() => {
+      queryTrustDomains();
+    });
+  }
+
   const showCookiePolicyDrawer = ref(false);
 
   function setShowCookiePolicy(val: boolean) {
@@ -292,6 +312,7 @@ export const useAppStore = defineStore('app', () => {
     needEmail,
     initApp,
     projectInfo,
+    newMenuProjectIdSet,
     addProjectStatus,
     appTokenInfo,
     updateProjectStatus,
@@ -306,6 +327,7 @@ export const useAppStore = defineStore('app', () => {
     branchCount,
     showBroadcast,
     preRoute,
+    trustDomains,
     setPermissionCount,
     setRepoCount,
     setBranchCount,
@@ -327,5 +349,10 @@ export const useAppStore = defineStore('app', () => {
     setShowBroadcast,
     checkUniportal,
     setPreRoute,
+    setNewMenuProjectIdSet: (newSet: Set<string>) => {
+      newMenuProjectIdSet.value = newSet;
+    },
+    queryTrustDomains,
+    saveTrustDomain,
   };
 });
