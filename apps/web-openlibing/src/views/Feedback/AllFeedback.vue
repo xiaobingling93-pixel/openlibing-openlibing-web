@@ -101,7 +101,7 @@
     <div class="el-drawer-main" v-if="isOpenDrawer">
       <el-drawer :before-close="handleClose" v-model="isOpenDrawer" :with-header="false" :size="800"
                  direction="rtl" ref="drawer">
-        <div class="container">
+        <div class="ow-container">
           <div class="title">
             <div class="column">服务单详情</div>
           </div>
@@ -468,7 +468,7 @@ const statusFormat = (num) => {
     width: 100%;
     height: 100%;
 
-    .container {
+    .ow-container {
       width: 100%;
       box-sizing: border-box;
       overflow-y: auto;

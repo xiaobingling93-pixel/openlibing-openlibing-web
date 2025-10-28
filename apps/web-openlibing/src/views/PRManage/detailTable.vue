@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-container class="container">
+    <el-container class="ow-container">
       <el-header class="header" @click="showMain = !showMain">
         <el-icon>
           <caret-bottom v-if="showMain" />
@@ -24,7 +24,7 @@ const showMain = ref(true)
 </script>
 
 <style scoped lang="less">
-.container {
+.ow-container {
   border: 1px solid #e3e9ed;
   border-radius: 4px;
   .header {
