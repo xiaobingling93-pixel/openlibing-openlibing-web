@@ -13,3 +13,4 @@ export function checkScaWithQuery(resolvedRoute: RouteLocationNormalized) {
   const resQuery = resolvedRoute.query || {};
   return !!(resQuery.scanId && !resQuery.projectId && !resQuery.projectName);
 }
+
