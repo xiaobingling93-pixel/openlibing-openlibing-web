@@ -5,6 +5,8 @@
       :rules="formRules"
       ref="addAccountFormRef"
       label-width="auto"
+      label-position="top"
+      class="form-common"
     >
       <el-form-item label="账号名称" prop="name">
         <el-input
@@ -65,7 +67,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="账号描述" prop="description">
+      <el-form-item label="账号描述" prop="description" class="row">
         <el-input
           v-model="formInfo.description"
           type="textarea"
@@ -205,12 +207,3 @@ watch(
 );
 
 </script>
-
-<style lang="less" scoped>
-.account-form-container{
-  .dialog-btns{
-    text-align: center;
-    margin-top: 30px;
-  }
-}
-</style>

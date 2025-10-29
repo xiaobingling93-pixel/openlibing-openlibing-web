@@ -21,7 +21,7 @@
       v-model="showDialog"
       :title="$t('platformRelease.reviewItemUpdate')"
       width="730px"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
@@ -29,8 +29,9 @@
         :model="formInfo"
         label-width="120px"
         :rules="fieldRules"
-        label-position="left"
+        label-position="top"
         ref="fieldForm"
+        class="form-common"
       >
         <el-form-item :label="$t('platformRelease.reviewItem')" prop="itemName">
           <el-input v-model="formInfo.itemName" :placeholder="$t('feedBack.enter')" disabled></el-input>
@@ -38,7 +39,7 @@
         <el-form-item :label="$t('CVETable.responsibleTeam')" prop="responsibleTeam">
           <el-input v-model="formInfo.responsibleTeam" :placeholder="$t('feedBack.enter')"></el-input>
         </el-form-item>
-        <el-form-item :label="$t('platformRelease.reviewSig')" prop="sigIds">
+        <el-form-item :label="$t('platformRelease.reviewSig')" prop="sigIds" class="row">
           <el-select
             v-model="formInfo.sigIds"
             transfer="true"
@@ -55,7 +56,7 @@
           </el-select>
         </el-form-item>
       </el-form>
-      <div class="dialogBtns">
+      <div class="dialog-btns">
         <el-button type="primary" @click="saveInfo">{{ $t('platformRelease.confirm') }}</el-button>
         <el-button type="" class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
       </div>
@@ -76,7 +77,7 @@ function defaultPagination() {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

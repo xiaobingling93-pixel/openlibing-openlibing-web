@@ -58,20 +58,15 @@
             </el-date-picker>
           </el-form-item>
         </el-col>
-        <el-col :span="10">
-          <el-tooltip placement="bottom">
-            <template #content>
-              <div>{{ $t('staticCheck.reviewInfor') }}</div>
-            </template>
-            <template #default>
-              <el-button class="judge-btn-inline" @click="goPath">
-                <i class="iconfont icon-shenhe" style="font-size: 18px"></i>
-              </el-button>
-            </template>
-          </el-tooltip>
+        <el-col :span="10" class="head-right-options">
+          <div class="header-option" @click="goPath">
+            <el-icon size="16">
+              <Stamp />
+            </el-icon>
+            {{ $t('staticCheck.reviewInfor') }}
+          </div>
           <TableSetting
             :columns="fullColumns"
-            :position="{ top: '-58px', right: '0px' }"
             @changeColumn="changeColumn"
             :mark="'full'"
           >
@@ -87,6 +82,7 @@
 
 <script>
 import { mapState } from 'pinia'
+import { Stamp } from '@element-plus/icons-vue';
 import TableSetting from '../TableSetting.vue'
 import StaticCheckList from './StaticCheckList.vue'
 import { useAppStore } from '@/stores/app.ts'
@@ -159,7 +155,8 @@ export default {
   },
   components: {
     StaticCheckList,
-    TableSetting
+    TableSetting,
+    Stamp
   },
   computed: {
     ...mapState(useAppStore, ['projectInfo']),
@@ -250,14 +247,15 @@ export default {
   padding: 20px 20px 15px;
   .el-form{
     display: flex;
-
-    & /deep/ .el-form-item .el-form-item__content {
-      display: flex;
-    }
-
     .el-form-type{
       flex-shrink: 0;
       margin-right: 20px;
+    }
+  }
+  .el-form-item {
+    margin-bottom: 12px;
+    :deep(.el-form-item__content) {
+      display: flex;
     }
   }
   .container-header {
@@ -297,5 +295,21 @@ export default {
   padding: 8px 10px;
   display: inline-block;
   vertical-align: top;
+}
+
+.head-right-options {
+  display: flex;
+  justify-content: flex-end;
+}
+.header-option {
+  margin-right: 16px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  color: #000;
+  cursor: pointer;
+  i {
+    margin-right: 4px;
+  }
 }
 </style>

@@ -3,6 +3,16 @@
     <div class="release-main">
       <div class="release-top">
         <div class="search">
+          <el-button
+            type="primary"
+            @click="openDetailDialog('add')"
+            >{{ $t('platformRelease.add') }}</el-button
+          >
+          <el-button
+            type="primary"
+            @click="openDeleteDialog('items')"
+            >{{ $t('platformRelease.deleteItems') }}</el-button
+          >
           <el-input
             v-model="keyword"
             :placeholder="$t('platformRelease.keyword')"
@@ -25,17 +35,6 @@
               ></el-option>
             </el-select>
           </div>
-        </div>
-        <div class="btns">
-          <el-button
-            type="primary"
-            @click="openDetailDialog('add')"
-            >{{ $t('platformRelease.add') }}</el-button
-          >
-          <el-button
-            @click="openDeleteDialog('items')"
-            >{{ $t('platformRelease.deleteItems') }}</el-button
-          >
         </div>
       </div>
       <div class="release-main">
@@ -68,7 +67,7 @@
       v-if="showDialog"
       :title="dialogTitle"
       :width="dialogType === 'delete' ? '376px' : '75%'"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
@@ -127,7 +126,7 @@ function defaultPagination () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -281,43 +280,4 @@ export default {
 </script>
 <style lang="less" scoped>
 @import '../updateComponents/common.less';
-.officialRelease-container{
-  .release-main {
-    width: 100%;
-    .release-top {
-      display: flex;
-      justify-content: space-between;
-      .search {
-        width: auto;
-        display: flex;
-        .input {
-          width: 272px;
-          margin-right: 48px;
-        }
-        .select {
-          .txt {
-            font-size: 14px;
-            color: @elFormItemLabelColor;
-            margin-right: 8px;
-          }
-          .el-select {
-            width: 125px;
-          }
-        }
-      }
-      .btns {
-        .el-button {
-          // padding: 12px 26px;
-          padding: @elTableButtonPadding;
-          font-size: @elButtonFontSize;
-          border-radius: @elButtonBorderRadius;
-          margin-left:12px;
-        }
-      }
-    }
-    .release-main {
-      margin-top: 16px;
-    }
-  }
-}
 </style>

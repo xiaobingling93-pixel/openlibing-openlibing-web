@@ -39,7 +39,7 @@
     </el-col>
     <el-col :span="11" class="right-block">
       <div class="selectTip-box">
-        <div class="block-title">最近访问版本</div>
+        <div class="block-title">最近访问项目</div>
         <div
           v-for="(item, index) in lastSelectProject"
           :key="index"

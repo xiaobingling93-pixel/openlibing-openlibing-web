@@ -11,10 +11,12 @@
       <div class="top-btns">
         <el-button
           v-if="canHandle('software_repair_branch_score:query')"
-          type="primary"
+          text
+          class="has-icon"
           :loading="btnLoading"
           @click="downloadExcel"
         >
+          <span class="iconfont icon-daochu"></span>
           {{ $t('common.exportRuleSet') }}
         </el-button>
       </div>
@@ -59,9 +61,8 @@
         </template>
       </div>
     </div>
-    <div class="overdue-pagination">
+    <div class="pagination-common">
       <el-pagination
-        background
         @size-change="sizeChange"
         @current-change="currentChange"
         :current-page="pagination.currentPage"
@@ -88,7 +89,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -258,7 +259,7 @@ export default {
             border-radius: 50%;
             &.blue{
               background-color: #AAB8FF;
-              margin-left: -10px;
+              margin-left: -7px;
             }
             &.black{
               background-color: #4971FF;
@@ -276,13 +277,12 @@ export default {
       }
     }
     .overdue-table{
-      border: 1px solid #ebeef5;
       .head{
         display: flex;
-        background-color: #F2F5FC;
+        background-color: #F4F6FA;
         .head-th{
           font-weight: bold;
-          color: #191A36;
+          color: #191919;
           border-right: 1px solid #EEF0F1;
         }
       }
@@ -293,7 +293,7 @@ export default {
       .content-row{
         display: flex;
         align-items: center;
-        border-bottom: 1px solid #EEF0F1;
+        border-bottom: 1px solid #DBDBDB;
         .row-list{
           width: 83.3%;
           .row-item{
@@ -314,18 +314,13 @@ export default {
       .head-th,
       .content-td{
         width: 16.6%;
-        min-height: 48px;
+        min-height: 40px;
         padding: 4px 20px;
         font-size: 14px;
         display: flex;
         align-items: center;
-        color: #000000;
+        color: #191919;
       }
-    }
-    .overdue-pagination{
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 10px;
     }
   }
 </style>

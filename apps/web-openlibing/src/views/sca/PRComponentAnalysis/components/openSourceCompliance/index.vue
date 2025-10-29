@@ -264,7 +264,7 @@ export default {
 <style lang="less" scoped>
 .openSource-container {
   background: #fff;
-  border-radius: 12px;
+  border-radius: 4px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -274,14 +274,14 @@ export default {
   .table {
     padding: 20px;
     .title {
-      margin: -10px 0 10px;
+      margin-bottom: 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
 
       .titleTxt {
         flex: 1;
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 700;
         display: flex;
         align-items: end;
@@ -312,13 +312,16 @@ export default {
           .item-label {
             color: #bbbfc8;
           }
+          &:last-child{
+            margin-right: 0;
+          }
         }
       }
     }
   }
 }
 .repo-list {
-  padding: 20px;
+  padding: 0 20px 12px 20px;
   border-bottom: 1px solid #e6e6e6;
   .selectLabel {
     color: #666;

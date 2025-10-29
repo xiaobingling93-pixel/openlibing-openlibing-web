@@ -9,11 +9,6 @@
         {{ $t('ruleConfigure.CodeCheckRuleDetails') }}
       </div>
       <div class="right">
-        <el-form :model="formInfo" ref="ruleForm" label-width="auto" class="demo-ruleForm">
-          <el-form-item label="项目" prop="projectName">
-            <el-input readonly disabled v-model="formInfo.projectName" style="width: 400px"></el-input>
-          </el-form-item>
-        </el-form>
         <el-button
             type="primary"
             :loading="!exporting"
@@ -418,5 +413,14 @@ const loadEnabled = computed(() => {
 </script>
 
 <style lang="less" scoped>
-
+:deep(.splitpanes__splitter) {
+  width: 2px;
+  background: linear-gradient(
+      to bottom,
+      #c0c4cc 0 4px,
+      transparent 4px 8px
+  );
+  background-size: 100% 8px;
+  margin: 0 4px;
+}
 </style>

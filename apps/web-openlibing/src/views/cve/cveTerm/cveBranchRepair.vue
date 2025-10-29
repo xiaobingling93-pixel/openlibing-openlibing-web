@@ -9,16 +9,16 @@
           </div>
           {{ $t('cve.branchRepairStatistics') }}
         </div>
-        <div class="btns">
-          <el-button
-            v-if="canHandle('branch_repair_rate:export')"
-            type="primary"
-            :loading="btnLoading"
-            @click="downloadExcel"
-          >
-            {{ $t('common.exportRuleSet') }}
-          </el-button>
-        </div>
+        <el-button
+          v-if="canHandle('branch_repair_rate:export')"
+          text
+          class="has-icon"
+          :loading="btnLoading"
+          @click="downloadExcel"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
       </div>
       <my-table
         v-loading="branchLoading"
@@ -29,7 +29,7 @@
         @handleDownload="handleDownload"
         ref="table"
         class="branch-repair-table"
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 445px)"
       />
     </div>
     <cveBranchOverdueStatistics
@@ -194,12 +194,12 @@ export default {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
-    height: 36px;
+    margin-bottom: 4px;
+    height: 32px;
     .title{
-      font-size: 15px;
+      font-size: 14px;
       font-weight: bold;
-      color: #191A35;
+      color: #191919;
       flex: none;
       .icons{
         display: inline-block;
@@ -210,7 +210,7 @@ export default {
           border-radius: 50%;
           &.blue{
             background-color: #AAB8FF;
-            margin-left: -10px;
+            margin-left: -7px;
           }
           &.black{
             background-color: #4971FF;
@@ -218,20 +218,6 @@ export default {
         }
       }
     }
-    .btns{
-      display: flex;
-      align-items: center;
-      .el-button{
-        padding: 10px 14px;
-        border-radius: 4px
-      }
-    }
   }
-}
-</style>
-
-<style lang="less">
-.cve-container .cve-table.branch-repair-table .el-table__body-wrapper{
-  max-height: calc(100vh - 530px)
 }
 </style>

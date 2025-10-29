@@ -1,13 +1,6 @@
 <template>
   <div class="tabContent">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('cve.stockVulnerability') }}
-      </div>
       <div class="queryList">
         <el-form label-width="auto" :model="queryList">
           <el-form-item :label="$t('CVETable.stockReason')" class="formQueryItem">
@@ -31,24 +24,31 @@
             </el-date-picker>
           </el-form-item>
         </el-form>
-        <div class="topBtns">
-          <el-button type="primary" v-if="canHandle('stock_vulnerability:revoke')" @click="openDialog" size="small">
-            {{ $t('CVETable.revoke') }}
-          </el-button>
-          <el-button
-            v-if="canHandle('stock_vulnerability:download')"
-            type="primary"
-            @click="downloadExcel"
-            style="margin-right:auto;display:inline-block"
-          >
-            {{ $t('common.exportRuleSet') }}
-          </el-button>
-        </div>
+      </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('stock_vulnerability:revoke')"
+          text
+          class="has-icon"
+          @click="openDialog"
+        >
+          <span class="iconfont icon-chexiao"></span>
+          {{ $t('CVETable.revoke') }}
+        </el-button>
+        <el-button
+          v-if="canHandle('stock_vulnerability:download')"
+          text
+          class="has-icon"
+          @click="downloadExcel"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
       </div>
     </div>
     <my-table
       ref="table"
-      height="calc(100vh - 420px)"
+      height="calc(100vh - 445px)"
       v-loading="tableLoading"
       :dataList="stockList"
       :columns="stockColumns"
@@ -75,11 +75,12 @@
     >
       <el-form
         :model="revokeInfo"
-        label-width="100px"
         :rules="ruleList"
         ref="stockInfoForm"
+        label-position="top"
+        class="form-common"
       >
-        <el-form-item :label="$t('cve.revokeReason')" prop="reason">
+        <el-form-item :label="$t('cve.revokeReason')" prop="reason" class="row">
           <el-input
             v-model="revokeInfo.reason"
             placeholder=""
@@ -87,7 +88,7 @@
           ></el-input>
         </el-form-item>
       </el-form>
-      <div class="dialogBtns">
+      <div class="dialog-btns">
         <el-button type="primary" class="txt-btn" @click="revokeStock">{{
           $t('CVETable.save')
         }}</el-button>
@@ -116,7 +117,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

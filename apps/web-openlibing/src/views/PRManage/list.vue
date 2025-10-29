@@ -1,246 +1,285 @@
 <template>
   <div class="pr-manage-container">
-    <div class="filter">
-      <div class="select-filter">
-        <el-form ref="formRef" :model="formData" inline>
-          <el-form-item label="所属平台" prop="platform">
-            <el-select size="default" style="width: 140px" v-model="platform" >
-              <el-option value="gitee" label="gitee"></el-option>
-              <el-option value="gitcode" label="gitcode"></el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="仓库所属空间" prop="owner">
-            <el-select size="default" style="width: 200px" v-model="formData.owner" @change="changeOwner">
-              <el-option v-for="item in ownerList" :key="item" :value="item.value" :label="item.label"></el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="代码仓" prop="repo">
-            <el-select size="default" style="width: 200px" v-model="formData.repo" @change="changeRepo">
-              <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoName" :label="item.repoName"></el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="目标分支" prop="base">
-            <el-select size="default" style="width: 180px" v-model="formData.base" @change="changeBase" filterable clearable>
-              <el-option v-for="(item, index) in baseList" :key="index" :value="item.name" :label="item.name"></el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="创建人" prop="author">
-            <el-select size="default" style="width: 180px" v-model="formData.author" @change="changeState" filterable clearable>
-              <el-option v-for="(item, index) in authorList" :key="index" :value="item.login" :label="item.name"></el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="状态" prop="state">
-            <el-select size="default" style="width: 120px" v-model="formData.state" @change="changeState">
-              <el-option v-for="item in stateList" :key="item" :value="item.value" :label="item.label"></el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="PR序号检索" prop="prId">
-            <el-input v-model="prId" style="width: 120px" size="default"
-                      placeholder="输入PR序号" @change="searchById" clearable>
-              <template #suffix>
-                <el-icon class="cu-pointer" @click="searchById"><Search /></el-icon>
-              </template>
-            </el-input>
-          </el-form-item>
-          <el-form-item label="标题检索" prop="search">
-            <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover" :disabled="formData.state === 'open'">
-              <el-input v-model="formData.search" :disabled="formData.state !== 'open'"
-                        placeholder="搜索 pull request" style="width: 250px" clearable
-                        @change="handleSizeChange(10)">
+    <div class="ow-container">
+      <div class="filter">
+        <div class="select-filter">
+          <el-form ref="formRef" :model="formData" inline>
+            <el-form-item label="所属平台" prop="platform">
+              <el-select size="default" style="width: 140px" v-model="platform">
+                <el-option value="gitee" label="gitee"></el-option>
+                <el-option value="gitcode" label="gitcode"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="仓库所属空间" prop="owner">
+              <el-select size="default" style="width: 200px" v-model="formData.owner" @change="changeOwner">
+                <el-option v-for="item in ownerList" :key="item" :value="item.value" :label="item.label"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="代码仓" prop="repo">
+              <el-select size="default" style="width: 200px" v-model="formData.repo" @change="changeRepo">
+                <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoName"
+                           :label="item.repoName"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="目标分支" prop="base">
+              <el-select size="default" style="width: 180px" v-model="formData.base" @change="changeBase" filterable
+                         clearable>
+                <el-option v-for="(item, index) in baseList" :key="index" :value="item.name"
+                           :label="item.name"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="创建人" prop="author">
+              <el-select size="default" style="width: 180px" v-model="formData.author" @change="changeState" filterable
+                         clearable>
+                <el-option v-for="(item, index) in authorList" :key="index" :value="item.login"
+                           :label="item.name"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="状态" prop="state">
+              <el-select size="default" style="width: 120px" v-model="formData.state" @change="changeState">
+                <el-option v-for="item in stateList" :key="item" :value="item.value" :label="item.label"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="PR序号检索" prop="prId">
+              <el-input v-model="prId" style="width: 120px" size="default"
+                        placeholder="输入PR序号" @change="searchById" clearable>
                 <template #suffix>
-                  <el-icon class="cu-pointer" @click="handleSizeChange(10)"><Search /></el-icon>
+                  <el-icon class="cu-pointer" @click="searchById">
+                    <Search/>
+                  </el-icon>
                 </template>
               </el-input>
-            </el-tooltip>
-          </el-form-item>
-        </el-form>
-      </div>
-      <div class="refresh-btn">
-        <el-button type="primary" :icon="Refresh" @click="searchPr"
-                   circle v-uem-record="{ operationModule: 'PR列表' }"></el-button>
-        <el-dropdown style="margin-left: 10px;" placement="bottom-end" @command="handleCommand">
-          <el-button :icon="More"></el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item v-if="platform === 'gitee'" command="multRepo">
-                <span v-uem-record="{ operationModule: '多仓联调' }">多仓联调</span>
-              </el-dropdown-item>
-              <el-dropdown-item command="commentInstruction">
-                <span v-uem-record="{ operationModule: '评论指令管理' }">评论指令管理</span>
-              </el-dropdown-item>
-              <el-dropdown-item v-if="canHandle('pr_access_label')" command="accessLabel"
-                                v-uem-record="{ operationModule: '准入标签维护' }">
-                <span v-uem-record="{ operationModule: '准入标签维护' }">准入标签维护</span>
+            </el-form-item>
+            <el-form-item label="标题检索" prop="search">
+              <el-tooltip content="仅支持对开启状态的PR进行标题检索" placement="top" trigger="hover"
+                          :disabled="formData.state === 'open'">
+                <el-input v-model="formData.search" :disabled="formData.state !== 'open'"
+                          placeholder="搜索 pull request" style="width: 250px" clearable
+                          @change="handleSizeChange(10)">
+                  <template #suffix>
+                    <el-icon class="cu-pointer" @click="handleSizeChange(10)">
+                      <Search/>
+                    </el-icon>
+                  </template>
+                </el-input>
+              </el-tooltip>
+            </el-form-item>
+          </el-form>
+        </div>
+        <div class="refresh-btn">
+          <el-button type="primary" :icon="Refresh" @click="searchPr"
+                     circle v-uem-record="{ operationModule: 'PR列表' }"></el-button>
+          <el-dropdown style="margin-left: 10px;" placement="bottom-end" @command="handleCommand">
+            <el-button :icon="More"></el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item v-if="platform === 'gitee'" command="multRepo">
+                  <span v-uem-record="{ operationModule: '多仓联调' }">多仓联调</span>
                 </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+                <el-dropdown-item command="commentInstruction">
+                  <span v-uem-record="{ operationModule: '评论指令管理' }">评论指令管理</span>
+                </el-dropdown-item>
+                <el-dropdown-item v-if="canHandle('pr_access_label')" command="accessLabel"
+                                  v-uem-record="{ operationModule: '准入标签维护' }">
+                  <span v-uem-record="{ operationModule: '准入标签维护' }">准入标签维护</span>
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
       </div>
-    </div>
-    <div class="result-table">
-      <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 250px)"
-                header-cell-class-name="center-cell" fit stripe>
-        <template #empty>
-          <Empty />
-        </template>
-        <el-table-column label="pr序号" prop="number" show-overflow-tooltip width="100">
-        </el-table-column>
-        <el-table-column label="标题" prop="title" show-overflow-tooltip>
-          <template #default="scope">
-            <a @click="toDetail(scope.row)" v-uem-record="{ operationModule: 'PR详情' }">{{ scope.row.title }}</a>
+      <div class="result-table">
+        <el-table ref="resultTable" :data="tableData" max-height="calc(100vh - 250px)"
+                  header-cell-class-name="center-cell" fit stripe>
+          <template #empty>
+            <Empty/>
           </template>
-        </el-table-column>
-        <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
-          <template #default="scope">
-            <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
-          </template>
-        </el-table-column>
-        <el-table-column label="源分支" width="130px" show-overflow-tooltip>
-          <template #default="scope">
-            <span>{{ scope.row?.head?.label }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="目标分支" width="130px" show-overflow-tooltip>
-          <template #default="scope">
-            <span>{{ scope.row?.base?.label }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="创建人" width="130px" show-overflow-tooltip>
-          <template #default="scope">
-            <span>{{ scope.row?.user?.name }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="创建时间" prop="created_at" width="180px"></el-table-column>
-        <el-table-column label="门禁检查项" width="150px" align="center">
-          <template #default="scope">
-            <template v-if="scope.row.loadingCheck">
-              <el-icon style="color: #409eff"><Loading /></el-icon>
+          <el-table-column label="pr序号" prop="number" show-overflow-tooltip width="100">
+          </el-table-column>
+          <el-table-column label="标题" prop="title" show-overflow-tooltip>
+            <template #default="scope">
+              <a @click="toDetail(scope.row)" v-uem-record="{ operationModule: 'PR详情' }">{{ scope.row.title }}</a>
             </template>
-            <el-tooltip v-else placement="right" effect="light" trigger="hover"
-                        popper-class="cooperate-table" :show-after="200"
-                        :disabled="getBuildStatus(scope.row).status === 'none'">
-              <template #content>
-                <el-table :data="scope.row.buildChecks" fit stripe header-cell-class-name="sub-center-cell">
-                  <el-table-column label="检查项" prop="title" align="center" width="120px" show-overflow-tooltip></el-table-column>
-                  <el-table-column label="状态" prop="state" align="center">
-                    <template #default="subScope">
-                      <el-icon :class="{'success-icon': subScope.row.state === 'success', 'failed-icon': subScope.row.state !== 'success'}">
-                        <circle-check-filled v-if="subScope.row.state === 'success'" class="success-icon" />
-                        <loading v-else-if="subScope.row.state === 'processing'" class="progress-icon" />
-                        <warning-filled v-else-if="subScope.row.state === 'warn'" class="warning-icon" />
-                        <circle-close-filled v-else class="failed-icon" />
+          </el-table-column>
+          <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
+            <template #default="scope">
+              <a @click="goToNotice(scope.row.html_url)" target="_blank">{{ scope.row.html_url }}</a>
+            </template>
+          </el-table-column>
+          <el-table-column label="源分支" width="130px" show-overflow-tooltip>
+            <template #default="scope">
+              <span>{{ scope.row?.head?.label }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="目标分支" width="130px" show-overflow-tooltip>
+            <template #default="scope">
+              <span>{{ scope.row?.base?.label }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="创建人" width="130px" show-overflow-tooltip>
+            <template #default="scope">
+              <span>{{ scope.row?.user?.name }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="创建时间" prop="created_at" width="180px"></el-table-column>
+          <el-table-column label="门禁检查项" width="150px" align="center">
+            <template #default="scope">
+              <template v-if="scope.row.loadingCheck">
+                <el-icon style="color: #409eff">
+                  <Loading/>
+                </el-icon>
+              </template>
+              <el-tooltip v-else placement="right" effect="light" trigger="hover"
+                          popper-class="cooperate-table" :show-after="200"
+                          :disabled="getBuildStatus(scope.row).status === 'none'">
+                <template #content>
+                  <el-table :data="scope.row.buildChecks" fit stripe header-cell-class-name="sub-center-cell">
+                    <el-table-column label="检查项" prop="title" align="center" width="120px"
+                                     show-overflow-tooltip></el-table-column>
+                    <el-table-column label="状态" prop="state" align="center">
+                      <template #default="subScope">
+                        <el-icon
+                            :class="{'success-icon': subScope.row.state === 'success', 'failed-icon': subScope.row.state !== 'success'}">
+                          <circle-check-filled v-if="subScope.row.state === 'success'" class="success-icon"/>
+                          <loading v-else-if="subScope.row.state === 'processing'" class="progress-icon"/>
+                          <warning-filled v-else-if="subScope.row.state === 'warn'" class="warning-icon"/>
+                          <circle-close-filled v-else class="failed-icon"/>
+                        </el-icon>
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="操作" align="center">
+                      <template #default="subScope">
+                        <a @click="goToNotice(subScope.row.url)" type="primary">链接</a>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </template>
+                <span class="build-status" :class="getBuildStatus(scope.row).status">{{
+                    getBuildStatus(scope.row).text
+                  }}</span>
+              </el-tooltip>
+            </template>
+          </el-table-column>
+          <el-table-column label="评审">
+            <el-table-column label="评审人" width="300px">
+              <template #default="scope">
+                <div class="dis-flex" v-if="prDetailTableData.has(scope.row.number)">
+                  <el-tooltip placement="top" effect="light" :show-after="200">
+                    <template #content>
+                      <div style="max-height: 100px;overflow: auto">
+                        <div v-for="item in prDetailTableData.get(scope.row.number).assignees" :key="item.name">
+                          {{ item.name }}
+                        </div>
+                      </div>
+                    </template>
+                    <div v-if="prDetailTableData.get(scope.row.number)?.assignees?.length > 0" class="committer-tag">
+                      <div v-for="item in prDetailTableData.get(scope.row.number).assignees" :key="item.name">
+                        <div class="tag" :class="{'success': item.accept}"
+                             :style="{'background-color': getRandomColor(item.name)}">
+                          {{ getNameTag(item.name) }}
+                        </div>
+                      </div>
+                    </div>
+                  </el-tooltip>
+                  <div>
+                    <template v-if="getAcceptStatus(prDetailTableData.get(scope.row.number), 'assignees')">
+                      <el-icon class="success-icon">
+                        <circle-check/>
                       </el-icon>
+                      <span class="ml-5">已完成</span>
                     </template>
-                  </el-table-column>
-                  <el-table-column label="操作" align="center">
-                    <template #default="subScope">
-                      <a @click="goToNotice(subScope.row.url)" type="primary">链接</a>
+                    <template v-else>
+                      <el-icon class="progress-icon">
+                        <pie-chart/>
+                      </el-icon>
+                      <span class="ml-5">进行中</span>
                     </template>
-                  </el-table-column>
-                </el-table>
-              </template>
-              <span class="build-status" :class="getBuildStatus(scope.row).status">{{ getBuildStatus(scope.row).text }}</span>
-            </el-tooltip>
-          </template>
-        </el-table-column>
-        <el-table-column label="评审">
-          <el-table-column label="评审人" width="300px">
-            <template #default="scope">
-              <div class="dis-flex" v-if="prDetailTableData.has(scope.row.number)">
-                <el-tooltip placement="top" effect="light" :show-after="200">
-                  <template #content>
-                    <div style="max-height: 100px;overflow: auto">
-                      <div v-for="item in prDetailTableData.get(scope.row.number).assignees" :key="item.name"> {{ item.name }}</div>
-                    </div>
-                  </template>
-                  <div v-if="prDetailTableData.get(scope.row.number)?.assignees?.length > 0" class="committer-tag">
-                    <div v-for="item in prDetailTableData.get(scope.row.number).assignees" :key="item.name">
-                      <div class="tag" :class="{'success': item.accept}"
-                           :style="{'background-color': getRandomColor(item.name)}">
-                        {{ getNameTag(item.name) }}
-                      </div>
-                    </div>
-                  </div>
-                </el-tooltip>
-                <div>
-                  <template v-if="getAcceptStatus(prDetailTableData.get(scope.row.number), 'assignees')">
-                    <el-icon class="success-icon"><circle-check /></el-icon>
-                    <span class="ml-5">已完成</span>
-                  </template>
-                  <template v-else>
-                    <el-icon class="progress-icon"><pie-chart /></el-icon>
-                    <span class="ml-5">进行中</span>
-                  </template>
-                  <span>{{ `( ${prDetailTableData.get(scope.row.number).assignees.filter(item => item.accept).length} / ${prDetailTableData.get(scope.row.number)?.assignees_number} )` }}</span>
-                </div>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="审查人" width="300px">
-            <template #default="scope">
-              <div class="dis-flex" v-if="prDetailTableData.has(scope.row.number)">
-                <el-tooltip placement="top" effect="light" :show-after="200">
-                  <template #content>
-                    <div style="max-height: 100px;overflow: auto">
-                      <div v-for="item in prDetailTableData.get(scope.row.number).approval_reviewers" :key="item.name"> {{ item.name }}</div>
-                    </div>
-                  </template>
-                  <div v-if="prDetailTableData.get(scope.row.number)?.approval_reviewers?.length > 0" class="committer-tag">
-                    <div v-for="item in prDetailTableData.get(scope.row.number).approval_reviewers" :key="item.name">
-                      <div class="tag" :class="{'success': item.accept}"
-                           :style="{'background-color': getRandomColor(item.name)}">
-                        {{ getNameTag(item.name) }}
-                      </div>
-                    </div>
-                  </div>
-                </el-tooltip>
-                <div>
-                  <template v-if="getAcceptStatus(prDetailTableData.get(scope.row.number), 'approval_reviewers')">
-                    <el-icon class="success-icon"><circle-check /></el-icon>
-                    <span class="ml-5">已完成</span>
-                  </template>
-                  <template v-else>
-                    <el-icon class="progress-icon"><pie-chart /></el-icon>
-                    <span class="ml-5">进行中</span>
-                  </template>
-                  <span>{{ `( ${prDetailTableData.get(scope.row.number).approval_reviewers.filter(item => item.accept).length} / ${approval_reviewers_number} )` }}</span>
-                </div>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table-column>
-        <el-table-column label="准入标签" prop="state" width="150px" align="center">
-          <template #default="scope">
-            <el-tooltip placement="left" effect="light" trigger="hover"
-                        :show-after="200" :disabled="getAccessLabelStatus(scope.row).stateText === '未维护准入标签'">
-              <template #content>
-                <div style="max-width: 300px">
-                  <div v-if="getAccessLabelStatus(scope.row).hasLabels.length > 0" style="color: #43d03c">
-                    已有标签：{{ getAccessLabelStatus(scope.row).hasLabels.join('，') }}
-                  </div>
-                  <div v-if="getAccessLabelStatus(scope.row).noLabels.length > 0" style="color: #f14333" class="mt-20">
-                    未具备标签：{{ getAccessLabelStatus(scope.row).noLabels.join('，') }}
+                    <span>{{
+                        `( ${prDetailTableData.get(scope.row.number).assignees.filter(item => item.accept).length} / ${prDetailTableData.get(scope.row.number)?.assignees_number} )`
+                      }}</span>
                   </div>
                 </div>
               </template>
-              <span :style="{ color: getAccessLabelStatus(scope.row).color }">{{ getAccessLabelStatus(scope.row).stateText }}</span>
-            </el-tooltip>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" prop="state" width="100px" align="center">
-          <template #default="scope">
-            <span class="state-text" :class="scope.row.state">{{ stateMap[scope.row.state] }}</span>
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-pagination background style="margin-top: 20px; float: right;" :current-page="pageInfo.page"
-                     :page-size="pageInfo.per_page" :page-sizes="[10, 20]"
-                     layout="total, sizes, prev, pager, next, jumper" :total="pageInfo.total" @size-change="handleSizeChange"
-                     @current-change="handleCurrentChange">
-      </el-pagination>
+            </el-table-column>
+            <el-table-column label="审查人" width="300px">
+              <template #default="scope">
+                <div class="dis-flex" v-if="prDetailTableData.has(scope.row.number)">
+                  <el-tooltip placement="top" effect="light" :show-after="200">
+                    <template #content>
+                      <div style="max-height: 100px;overflow: auto">
+                        <div v-for="item in prDetailTableData.get(scope.row.number).approval_reviewers"
+                             :key="item.name"> {{ item.name }}
+                        </div>
+                      </div>
+                    </template>
+                    <div v-if="prDetailTableData.get(scope.row.number)?.approval_reviewers?.length > 0"
+                         class="committer-tag">
+                      <div v-for="item in prDetailTableData.get(scope.row.number).approval_reviewers" :key="item.name">
+                        <div class="tag" :class="{'success': item.accept}"
+                             :style="{'background-color': getRandomColor(item.name)}">
+                          {{ getNameTag(item.name) }}
+                        </div>
+                      </div>
+                    </div>
+                  </el-tooltip>
+                  <div>
+                    <template v-if="getAcceptStatus(prDetailTableData.get(scope.row.number), 'approval_reviewers')">
+                      <el-icon class="success-icon">
+                        <circle-check/>
+                      </el-icon>
+                      <span class="ml-5">已完成</span>
+                    </template>
+                    <template v-else>
+                      <el-icon class="progress-icon">
+                        <pie-chart/>
+                      </el-icon>
+                      <span class="ml-5">进行中</span>
+                    </template>
+                    <span>{{
+                        `( ${prDetailTableData.get(scope.row.number).approval_reviewers.filter(item => item.accept).length} / ${approval_reviewers_number} )`
+                      }}</span>
+                  </div>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table-column>
+          <el-table-column label="准入标签" prop="state" width="150px" align="center">
+            <template #default="scope">
+              <el-tooltip placement="left" effect="light" trigger="hover"
+                          :show-after="200" :disabled="getAccessLabelStatus(scope.row).stateText === '未维护准入标签'">
+                <template #content>
+                  <div style="max-width: 300px">
+                    <div v-if="getAccessLabelStatus(scope.row).hasLabels.length > 0" style="color: #43d03c">
+                      已有标签：{{ getAccessLabelStatus(scope.row).hasLabels.join('，') }}
+                    </div>
+                    <div v-if="getAccessLabelStatus(scope.row).noLabels.length > 0" style="color: #f14333"
+                         class="mt-20">
+                      未具备标签：{{ getAccessLabelStatus(scope.row).noLabels.join('，') }}
+                    </div>
+                  </div>
+                </template>
+                <span :style="{ color: getAccessLabelStatus(scope.row).color }">{{
+                    getAccessLabelStatus(scope.row).stateText
+                  }}</span>
+              </el-tooltip>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" prop="state" width="100px" align="center">
+            <template #default="scope">
+              <span class="state-text" :class="scope.row.state">{{ stateMap[scope.row.state] }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
+        <el-pagination background style="margin-top: 20px;" :current-page="pageInfo.page"
+                       :page-size="pageInfo.per_page" :page-sizes="[10, 20]"
+                       layout="total, sizes, prev, pager, next, jumper" :total="pageInfo.total"
+                       @size-change="handleSizeChange"
+                       @current-change="handleCurrentChange">
+        </el-pagination>
+      </div>
+      <access-label-drawer v-if="showAccessLabel" :show-access-label="showAccessLabel" :repo-info="accessLabelRepo"
+                           @close="closeAccessLabel"/>
     </div>
-    <access-label-drawer v-if="showAccessLabel" :show-access-label="showAccessLabel" :repo-info="accessLabelRepo"
-                         @close="closeAccessLabel" />
   </div>
 </template>
 
@@ -619,7 +658,7 @@ async function queryBaseList() {
     return
   }
   const api = platform.value === 'gitee' ? getGiteeBranchAxios : getGitCodeBranchAxios
-  
+
   api(
     {
       data: {
@@ -689,6 +728,9 @@ function changePlatform(val) {
 }
 
 async function queryAllData() {
+  if (!active.value) {
+    return
+  }
   resetFromData()
   const api = platform.value === 'gitee' ? app.checkGiteeLogin : app.checkGitcodeLogin
   const checkPlatFormResult = await api()
@@ -821,7 +863,14 @@ function getAccessLabelStatus(row) {
   cursor: pointer;
 }
 .pr-manage-container {
-  padding: 10px;
+  padding: 20px;
+  height: 100%;
+  .ow-container {
+    background-color: #ffffff;
+    border-radius: 6px;
+    padding: 20px;
+    height: 100%;
+  }
   .filter {
     display: flex;
     align-items: center;

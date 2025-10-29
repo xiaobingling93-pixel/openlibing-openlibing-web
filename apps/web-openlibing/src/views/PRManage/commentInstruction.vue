@@ -1,51 +1,53 @@
 <template>
   <div class="instruction-container">
-    <div class="top back-icon pointer" @click="backToList">
-      <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
-    </div>
-    <el-button v-if="canHandle('instruction:add') && getAddPermission()" type="primary" class="add-btn" @click="addInstructionDialog">新增评论指令</el-button>
-    <el-table :data="instructionList" fit stripe
-              max-height="calc(100vh - 300px)">
-      <template #empty>
-        <Empty />
-      </template>
-      <el-table-column label="指令Id" prop="id" show-overflow-tooltip width="80"/>
-      <el-table-column label="指令" prop="code" show-overflow-tooltip />
-      <el-table-column label="指令名称" prop="name" show-overflow-tooltip width="140" />
-      <el-table-column label="指令功能介绍" prop="description" show-overflow-tooltip min-width="160"/>
-      <el-table-column label="作用范围类型" prop="scopeType" show-overflow-tooltip>
-        <template #default="scope">
-          {{ regionActionTypes.find(item => item.value === scope.row.scopeType)?.label || '' }}
+    <div class="ow-container">
+      <div class="top back-icon pointer" @click="backToList">
+        <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
+      </div>
+      <el-button v-if="canHandle('instruction:add') && getAddPermission()" type="primary" class="add-btn" @click="addInstructionDialog">新增评论指令</el-button>
+      <el-table :data="instructionList" fit stripe
+                max-height="calc(100vh - 300px)">
+        <template #empty>
+          <Empty />
         </template>
-      </el-table-column>
-      <el-table-column label="作用范围" prop="scope" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="createTime" show-overflow-tooltip />
-      <el-table-column label="创建人" prop="creatorName" show-overflow-tooltip />
-      <el-table-column label="操作" width="100">
-        <template #default="scope">
-          <el-tooltip :hide-after="0" effect="dark" content="编辑评论指令" placement="top">
-            <el-button v-if="canHandle('instruction:edit') && getEditPermission(scope.row)" style="padding: 2px" v-uem-record="{ operationModule: '编辑评论指令' }"
-                       @click="editInstructionDialog(scope.row)" :icon="Edit" link />
-          </el-tooltip>
-          <el-tooltip :hide-after="0" effect="dark" content="删除评论指令" placement="top">
-            <el-button v-if="canHandle('instruction:edit') && getEditPermission(scope.row)" v-uem-record="{ operationModule: '删除评论指令' }" style="padding: 2px; margin-left: 10px;"
-                       @click="deleteInstructionDialog(scope.row)" :icon="Delete" link />
-          </el-tooltip>
-        </template>
-      </el-table-column>
-    </el-table>
-    <div class="pagination">
-      <el-pagination
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        :current-page="pageInfo.pageNum"
-        :page-size="pageInfo.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="pageInfo.total"
-        background
-        layout="total, sizes, prev, pager, next, jumper"
-      >
-      </el-pagination>
+        <el-table-column label="指令Id" prop="id" show-overflow-tooltip width="80"/>
+        <el-table-column label="指令" prop="code" show-overflow-tooltip />
+        <el-table-column label="指令名称" prop="name" show-overflow-tooltip width="140" />
+        <el-table-column label="指令功能介绍" prop="description" show-overflow-tooltip min-width="160"/>
+        <el-table-column label="作用范围类型" prop="scopeType" show-overflow-tooltip>
+          <template #default="scope">
+            {{ regionActionTypes.find(item => item.value === scope.row.scopeType)?.label || '' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="作用范围" prop="scope" show-overflow-tooltip />
+        <el-table-column label="创建时间" prop="createTime" show-overflow-tooltip />
+        <el-table-column label="创建人" prop="creatorName" show-overflow-tooltip />
+        <el-table-column label="操作" width="100">
+          <template #default="scope">
+            <el-tooltip :hide-after="0" effect="dark" content="编辑评论指令" placement="top">
+              <el-button v-if="canHandle('instruction:edit') && getEditPermission(scope.row)" style="padding: 2px" v-uem-record="{ operationModule: '编辑评论指令' }"
+                         @click="editInstructionDialog(scope.row)" :icon="Edit" link />
+            </el-tooltip>
+            <el-tooltip :hide-after="0" effect="dark" content="删除评论指令" placement="top">
+              <el-button v-if="canHandle('instruction:edit') && getEditPermission(scope.row)" v-uem-record="{ operationModule: '删除评论指令' }" style="padding: 2px; margin-left: 10px;"
+                         @click="deleteInstructionDialog(scope.row)" :icon="Delete" link />
+            </el-tooltip>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="pagination">
+        <el-pagination
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="pageInfo.pageNum"
+            :page-size="pageInfo.pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            :total="pageInfo.total"
+            background
+            layout="total, sizes, prev, pager, next, jumper"
+        >
+        </el-pagination>
+      </div>
     </div>
     <el-dialog v-model="dialogVisible" :title="dialogTitle"
                :width="500" @close="dialogVisible = false">
@@ -389,8 +391,12 @@ function queryProductInfo() {
 <style scoped lang="less">
 .instruction-container {
   padding: 20px;
-  background-color: #ffffff;
   height: 100%;
+  .ow-container {
+    background-color: #ffffff;
+    height: 100%;
+    padding: 20px;
+  }
   .top {
     display: flex;
     justify-content: flex-start;
@@ -404,14 +410,12 @@ function queryProductInfo() {
     width: 70px;
   }
   .add-btn {
-    margin-left: auto;
     display: flex;
     margin-bottom: 20px;
   }
   .pagination {
     margin-top: 10px;
     display: flex;
-    flex-direction: row-reverse;
   }
 }
 .dialog-footer {

@@ -428,7 +428,7 @@ li {
     &:hover {
       background-color: #e9edfa;
       .title{
-        color: #4971ff;
+        color: #5e7ce0;
       }
       .operate-icons{
         display: flex;
@@ -455,7 +455,7 @@ li {
       display: inline-block;
       width: 40px;
       text-align: center;
-      color: #333333;
+      color: #191919;
       &.icon-right{
         font-size: 18px;
       }
@@ -477,7 +477,7 @@ li {
     border-radius: 6px;
     padding: 2px 16px;
     .el-button{
-      color: #333333;
+      color: #191919;
       padding: 0;
       &.is-disabled{
         color: #b9b9b9;

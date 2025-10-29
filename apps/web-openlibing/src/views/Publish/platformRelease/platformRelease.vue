@@ -83,6 +83,7 @@ export default {
 <style lang="less" scoped>
 .platformRelease-container {
   height: 100%;
+  padding: 20px;
   .tabs{
     height: 60px;
     background-color: #ffffff;

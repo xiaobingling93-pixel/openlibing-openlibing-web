@@ -126,7 +126,7 @@ watch(
 <style lang="less" scoped>
 .publish-review-detail-container{
   height: 100%;
-  padding: 16px 20px;
+  padding: 20px;
   .nj-flex-center{
     display: flex;
     align-items: center;
@@ -141,7 +141,7 @@ watch(
         cursor: pointer;
         margin-right: 6px;
         &:hover{
-          color: #4971ff;
+          color: #5e7ce0;
         }
       }
       .icon{
@@ -160,7 +160,7 @@ watch(
       .txt3{
         cursor: pointer;
         margin-left: 15px;
-        color: #4971ff;
+        color: #5e7ce0;
       }
       img{
         height: 16px;
@@ -200,11 +200,11 @@ watch(
         padding: 0px !important;
         margin-right: 60px;
         &:hover {
-          color: #4971ff;
+          color: #5e7ce0;
         }
         &.is-active {
-          color: #4971ff;
-          border-color: #4971ff;
+          color: #5e7ce0;
+          border-color: #5e7ce0;
         }
       }
     }

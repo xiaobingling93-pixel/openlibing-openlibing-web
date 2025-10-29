@@ -77,7 +77,7 @@
           </el-table-column>
         </el-table>
       </div>
-      <div class="cl-pagenation">
+      <div class="pagination-common">
         <el-pagination
           @size-change="sizeChange"
           @current-change="currentPageChange"
@@ -85,8 +85,7 @@
           :page-sizes="pagination.pageSizes"
           :page-size="pagination.pageSize"
           :total="pagination.total"
-          background
-          layout="total ,sizes, prev, pager, next , jumper"
+          layout="sizes, total, prev, pager, next"
           class="pagination"
         >
         </el-pagination>
@@ -228,11 +227,6 @@ const goPath = () => {
     cursor: pointer;
     padding: 0;
     color: #5e7ce0;
-  }
-  .cl-pagenation {
-    margin-top: 30px;
-    display: flex;
-    justify-content: flex-end;
   }
 }
 </style>

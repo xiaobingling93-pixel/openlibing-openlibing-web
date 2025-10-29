@@ -144,7 +144,7 @@ function goBack () {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 10px;
+    padding: 20px 20px 10px;
     .back {
       .el-button {
         padding: 5px;

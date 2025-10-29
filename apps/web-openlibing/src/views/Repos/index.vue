@@ -6,13 +6,45 @@
       </div>
       <div v-else>
         <div class="top">
+          <el-button
+            v-uem-record="{ operationModule: 'gitcode角色映射' }"
+            v-if="canHandle('repo_manage:add')"
+            type="primary"
+            @click="openRoleMappingDialog"
+          >
+            gitcode角色映射
+            <el-tooltip effect="light" trigger="hover" placement="top">
+              <template #content>
+                用于同步gitcode平台仓库成员。gitcode平台角色与openLiBing平台角色的映射关系，用于功能鉴权
+              </template>
+              <el-icon style="margin-left: 5px"><question-filled /></el-icon>
+            </el-tooltip>
+          </el-button>
+          <el-button
+            v-uem-record="{ operationModule: '录入仓库' }"
+            v-if="canHandle('repo_manage:add')"
+            type="primary"
+            @click="openDialog('add', {})"
+            :icon="Plus"
+          >
+            录入仓库
+          </el-button>
+          <el-button
+            v-uem-record="{ operationModule: '新建仓库' }"
+            v-if="canHandle('repo_manage:add')"
+            type="primary"
+            @click="openDialog('create', {})"
+            :icon="Plus"
+          >
+            新建仓库
+          </el-button>
           <el-form ref="topFormRef" :model="topFormData" inline>
             <el-form-item label="代码托管平台" prop="platform">
               <el-select
                 size="default"
                 v-model="topFormData.platform"
                 clearable
-                style="width: 200px"
+                style="width: 240px"
                 @change="handleSearchRepo"
               >
                 <el-option value="gitee" label="gitee"></el-option>
@@ -27,7 +59,7 @@
                 clearable
                 remote
                 :remote-method="getRepoOptions"
-                style="width: 200px"
+                style="width: 240px"
                 @change="handleSearchRepo"
               >
                 <el-option
@@ -39,63 +71,35 @@
               </el-select>
             </el-form-item>
           </el-form>
-          <div>
-            <el-button
-              v-uem-record="{ operationModule: 'gitcode角色映射' }"
-              v-if="canHandle('repo_manage:add')"
-              type="primary"
-              @click="openRoleMappingDialog"
-            >
-              gitcode角色映射
-              <el-tooltip effect="light" trigger="hover" placement="top">
-                <template #content>
-                  用于同步gitcode平台仓库成员。gitcode平台角色与openLiBing平台角色的映射关系，用于功能鉴权
-                </template>
-                <el-icon style="margin-left: 5px"><question-filled /></el-icon>
-              </el-tooltip>
-            </el-button>
-            <el-button
-              v-uem-record="{ operationModule: '录入仓库' }"
-              v-if="canHandle('repo_manage:add')"
-              type="primary"
-              @click="openDialog('add', {})"
-              :icon="Plus"
-            >
-              录入仓库
-            </el-button>
-            <el-button
-              v-uem-record="{ operationModule: '新建仓库' }"
-              v-if="canHandle('repo_manage:add')"
-              type="primary"
-              @click="openDialog('create', {})"
-              :icon="Plus"
-            >
-              新建仓库
-            </el-button>
-          </div>
         </div>
         <el-table
+          class="repo-manage-table"
           :data="tableData"
-          stripe
-          border
-          :header-cell-style="{ background: '#eff3f8', height: '48px' }"
-          :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
-          max-height="calc(100vh - 230px)"
+          :header-cell-style="{
+            background: '#f4f6fa',
+            height: '40px',
+            borderBottom: '1px solid #f0f0f0',
+            fontSize: '12px',
+            lineHeight: '20px'
+          }"
+          :row-style="{ height: '40px' }"
+          max-height="calc(100vh - 240px)"
+          :show-overflow-tooltip="true"
         >
           <template #empty>
             <Empty />
           </template>
-          <el-table-column label="仓库名称">
+            <el-table-column label="仓库名称" min-width="180px" fixed="left">
             <template #default="props">
               <a @click="goToNotice(props.row)" target="_blank" style="cursor: pointer">{{
                 props.row.repoName
               }}</a>
             </template>
           </el-table-column>
-          <el-table-column label="仓库责任人" prop="repoOwner"></el-table-column>
-          <el-table-column label="分支数量" prop="branchCount"></el-table-column>
-          <el-table-column label="代码托管平台" prop="platform"></el-table-column>
-          <el-table-column label="接管PR管理" prop="assumePr">
+          <el-table-column label="仓库责任人" prop="repoOwner" width="140px"></el-table-column>
+          <el-table-column label="分支数量" prop="branchCount" width="80px"></el-table-column>
+          <el-table-column label="代码托管平台" prop="platform" width="100px"></el-table-column>
+          <el-table-column label="接管PR管理" prop="assumePr" width="100px">
             <template #default="scope">
               <span>{{ scope.row.assumePr === '1' ? '是' : '否' }}</span>
               <el-tooltip
@@ -120,7 +124,7 @@
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column label="禁止合并自己的PR" prop="disallowSelfMerge">
+          <el-table-column label="禁止合并自己的PR" prop="disallowSelfMerge" width="100px">
             <template #default="scope">
               <span>{{
                 scope.row.assumePr === '1'
@@ -134,6 +138,7 @@
           <el-table-column
             label="评审问题全部解决才能合并"
             prop="disallowUnresolvedDiscussionsMerge"
+            width="100px"
           >
             <template #default="scope">
               <span>{{
@@ -145,7 +150,7 @@
               }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="自动触发门禁流水线" prop="autoTrigger">
+          <el-table-column label="自动触发门禁流水线" prop="autoTrigger" width="100px">
             <template #default="scope">
               <span>{{ scope.row.autoTrigger === '1' ? '是' : '否' }}</span>
               <el-tooltip
@@ -170,20 +175,20 @@
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column label="用途" prop="purpose"></el-table-column>
-          <el-table-column label="可见性" prop="visibility">
+          <el-table-column label="用途" prop="purpose" width="120px"></el-table-column>
+          <el-table-column label="可见性" prop="visibility" width="100px">
             <template #default="scope">{{ visibilityMap[scope.row.visibility] }}</template>
           </el-table-column>
-          <el-table-column label="语言" prop="repoLanguage"></el-table-column>
-          <el-table-column label="创建时间" prop="createTime" width="250"></el-table-column>
-          <el-table-column label="创建人" prop="createBy"></el-table-column>
-          <el-table-column label="更新时间" prop="modifyTime">
+          <el-table-column label="语言" prop="repoLanguage" min-width="120px"></el-table-column>
+          <el-table-column label="创建时间" prop="createTime" width="170px"></el-table-column>
+          <el-table-column label="创建人" prop="createBy" width="140px"></el-table-column>
+          <el-table-column label="更新时间" prop="modifyTime" width="170px">
             <template #default="scope">{{ scope.row.modifyTime || '--' }}</template>
           </el-table-column>
-          <el-table-column label="更新人" prop="updateBy">
+          <el-table-column label="更新人" prop="updateBy" width="140px">
             <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="120">
+          <el-table-column label="操作" width="140px" fixed="right">
             <template #default="scope">
               <el-tooltip
                 :hide-after="0"
@@ -193,7 +198,7 @@
                 placement="top"
               >
                 <el-button
-                  style="padding: 2px"
+                  class="repo-manage-table-op-btn"
                   :disabled="!canHandle('repo_manage:update')"
                   v-uem-record="{ operationModule: '编辑代码仓' }"
                   @click="openDialog('edit', scope.row)"
@@ -209,8 +214,8 @@
                 placement="top"
               >
                 <el-button
+                  class="repo-manage-table-op-btn"
                   v-uem-record="{ operationModule: '删除代码仓' }"
-                  style="padding: 2px; margin-left: 4px"
                   @click="handleDeleteRepo(scope.row)"
                   :icon="Delete"
                   link
@@ -224,13 +229,13 @@
                 placement="top"
               >
                 <el-button
+                  class="repo-manage-table-op-btn"
                   v-uem-record="{ operationModule: '仓库成员管理' }"
-                  style="padding: 2px; margin-left: 4px"
                   :disabled="!canHandle('repo_user_manage')"
                   link
                   @click="handleShowUserManage(scope.row)"
                 >
-                  <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
+                  <img src="@/assets/images/home/userManagement.png" class="user-manage-img" />
                 </el-button>
               </el-tooltip>
               <el-tooltip
@@ -241,8 +246,8 @@
                 placement="top"
               >
                 <el-button
+                  class="repo-manage-table-op-btn"
                   v-uem-record="{ operationModule: '仓库分支管理' }"
-                  style="padding: 2px; margin-left: 4px"
                   @click="goBranch(scope.row)"
                   :icon="Share"
                   link
@@ -252,12 +257,12 @@
           </el-table-column>
         </el-table>
         <el-pagination
-          style="margin-top: 20px; float: right"
+          class="repo-manage-pager"
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
           :page-sizes="[10, 20, 40, 50]"
           :size="size"
-          layout="total, sizes, prev, pager, next, jumper"
+          layout="sizes,total,prev,pager,next"
           :total="total"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
@@ -1203,9 +1208,16 @@ function goInspection() {
 
   .top {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
+    .el-button {
+      --el-button-bg-color: #006be6;
+      --el-button-font-weight: normal;
+      margin: 0 16px 0 0;
+      height: 32px;
+
+    }
   }
 }
 .webhook-tooltip {
@@ -1245,5 +1257,43 @@ function goInspection() {
       margin-top: 10px;
     }
   }
+}
+
+.el-table.repo-manage-table {
+  --el-table-border: 1px solid #dbdbdb;
+  --el-table-border-color: #dbdbdb;
+  --el-table-text-color: #000;
+}
+
+.el-pagination.repo-manage-pager {
+  --el-pagination-button-bg-color: transparent;
+  --el-disabled-bg-color: transparent;
+  width: 100%;
+  height: 35px;
+  margin-top: 12px;
+  background: #fff;
+  justify-content: flex-start;
+  :deep(li.is-active) {
+    background-color: #e6eeff;
+    color: #000;
+    font-weight: normal;
+    border-radius: 4px;
+  }
+}
+
+.el-button.repo-manage-table-op-btn {
+  --el-button-text-color: #000;
+  --el-button-hover-link-text-color: #000;
+  --el-button-hover-bg-color: transparent;
+  --el-button-hover-border-color: transparent;
+  --el-button-active-bg-color: transparent;
+  --el-button-active-border-color: transparent;
+  padding: 0;
+}
+
+.user-manage-img {
+  width: 14px;
+  height: 14px;
+  filter: brightness(0);
 }
 </style>

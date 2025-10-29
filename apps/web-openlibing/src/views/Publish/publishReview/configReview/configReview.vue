@@ -5,13 +5,14 @@
       :model="formInfo"
       :rules="formRules"
       label-width="auto"
-      class="demo-ruleForm"
       status-icon
+      label-position="top"
+      class="form-common"
     >
-      <el-form-item label="模板名称" prop="templateName">
+      <el-form-item label="模板名称" prop="templateName" class="row">
         <el-input v-model="formInfo.templateName" placeholder="请输入" />
       </el-form-item>
-      <el-form-item label="仓库" prop="repoIdSet">
+      <el-form-item label="仓库" prop="repoIdSet" class="row">
         <el-select
           v-model="formInfo.repoIdSet"
           multiple
@@ -26,13 +27,15 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="质量信息">
+      <el-form-item label="质量信息" class="row">
         <el-checkbox-group v-model="formInfo.qualityInfo">
           <el-checkbox value="virusScan" name="virusScan">病毒扫描</el-checkbox>
         </el-checkbox-group>
       </el-form-item>
-      <div v-if="(formInfo.qualityInfo && formInfo.qualityInfo.includes('virusScan') || formInfo.releaseMethod === 2)">
-        <el-form-item label="软件包下载途径" prop="softwareDownloadType">
+      <template
+        v-if="(formInfo.qualityInfo && formInfo.qualityInfo.includes('virusScan') || formInfo.releaseMethod === 2)"
+      >
+        <el-form-item label="软件包下载途径" prop="softwareDownloadType" class="row">
           <el-radio-group v-model="formInfo.softwareDownloadType">
             <el-radio :value="1">华为云OBS</el-radio>
           </el-radio-group>
@@ -43,7 +46,7 @@
         <el-form-item label="桶名称" prop="obsBucketName">
           <el-input v-model="formInfo.obsBucketName" placeholder="请输入" />
         </el-form-item>
-      </div>
+      </template>
       <el-form-item label="启用自动评审" prop="autoReview">
         <el-radio-group v-model="formInfo.autoReview" @change="autoReviewChange">
           <el-radio :value="1">是</el-radio>
@@ -62,7 +65,7 @@
         :currentReview="currentReview"
         @seleceChange="fieldSeleceChange"
       />
-      <el-form-item label="发布决策角色" prop="decisionUserIdList">
+      <el-form-item label="发布决策角色" prop="decisionUserIdList" class="row">
         <el-select
           v-model="formInfo.decisionUserIdList"
           filterable
@@ -91,24 +94,22 @@
       >
         <el-input v-model="formInfo.pipelineId" placeholder="请输入" />
       </el-form-item>
-      <el-form-item>
-        <div class="buttons">
-          <el-button
-            type="primary"
-            v-uem-record="{ operationModule: currentReview.id ? '配置发布模版' : '新建发布模板'}"
-            @click="saveInfo"
-          >
-            确定
-          </el-button>
-          <el-button
-            v-uem-record="{ operationModule: '取消新建/配置发布模版' }"
-            @click="cancel"
-          >
-            取消
-          </el-button>
-        </div>
-      </el-form-item>
     </el-form>
+    <div class="dialog-btns">
+      <el-button
+        type="primary"
+        v-uem-record="{ operationModule: currentReview.id ? '配置发布模版' : '新建发布模板'}"
+        @click="saveInfo"
+      >
+        确定
+      </el-button>
+      <el-button
+        v-uem-record="{ operationModule: '取消新建/配置发布模版' }"
+        @click="cancel"
+      >
+        取消
+      </el-button>
+    </div>
   </div>
 </template>
 
@@ -444,13 +445,3 @@ onMounted(() => {
 });
 
 </script>
-
-<style lang="less" scoped>
-.config-review-container{
-  .buttons{
-    width: 100%;
-    text-align: center;
-    margin-top: 20px;
-  }
-}
-</style>

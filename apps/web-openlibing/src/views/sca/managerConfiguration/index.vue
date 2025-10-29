@@ -76,6 +76,17 @@
             </div>
           </div>
           <el-col :span="24" class="table-head">
+            <div class="btns">
+              <el-button v-if="childChooseDatas.id" type="primary" @click="dialogVisible = true"
+                >添加规则</el-button
+              >
+              <el-button v-if="childChooseDatas.id" type="primary" @click="effective"
+                >全部生效</el-button
+              >
+              <el-button type="primary" :disabled="chooseTableList.length === 0" @click="deleteList"
+                >批量删除</el-button
+              >
+            </div>
             <el-autocomplete
               v-model="searchKeyword"
               class="inline-input"
@@ -90,17 +101,6 @@
                 </el-icon>
               </template>
             </el-autocomplete>
-            <div>
-              <el-button v-if="childChooseDatas.id" type="primary" @click="dialogVisible = true"
-                >添加规则</el-button
-              >
-              <el-button v-if="childChooseDatas.id" type="success" @click="effective"
-                >全部生效</el-button
-              >
-              <el-button type="info" :disabled="chooseTableList.length === 0" @click="deleteList"
-                >批量删除</el-button
-              >
-            </div>
           </el-col>
         </el-row>
         <div v-loading="tableLoading" class="table-content">
@@ -119,7 +119,7 @@
       v-model="dialogVisible"
       :close-on-click-modal="false"
       width="30%"
-      class="dialog-screen-content"
+      class="dialog-common"
     >
       <addRule
         :choose-datas="chooseDatas"

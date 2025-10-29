@@ -1,91 +1,92 @@
 <template>
   <div class="inspection-container cve-container" :style="{ minWidth: '1400px' }">
-    <el-tabs v-model="activeName" @tab-change="switchTab">
-      <el-tab-pane label="CodeCheck" name="codeCheck" />
-      <el-tab-pane label="AntiPoison" name="antiPoisoning" />
-    </el-tabs>
+    <div class="ow-container">
+      <el-tabs v-model="activeName" @tab-change="switchTab">
+        <el-tab-pane label="CodeCheck" name="codeCheck" />
+        <el-tab-pane label="AntiPoison" name="antiPoisoning" />
+      </el-tabs>
 
-    <div class="in-top">
-      <el-form label-position="right" label-width="80px" :model="formInSpection">
-        <el-form-item :label="$t('common.repo')">
-          <el-select
-              v-model="formInSpection.repoId"
-              filterable
-              placeholder="请选择仓库"
-              clearable
-              reserve-keyword
-              remote
-              :remote-method="getRepoOptions"
-              @change="handleRepo"
-          >
-            <el-option
-                v-for="item in repoList"
-                :key="item.repoId"
-                :label="item.repoName"
-                :value="item.repoId"
+      <div class="in-top">
+        <el-form label-position="right" :model="formInSpection">
+          <el-form-item>
+            <el-select
+                v-model="formInSpection.repoId"
+                filterable
+                placeholder="请选择仓库"
+                clearable
+                reserve-keyword
+                remote
+                :remote-method="getRepoOptions"
+                @change="handleRepo"
+            >
+              <el-option
+                  v-for="item in repoList"
+                  :key="item.repoId"
+                  :label="item.repoName"
+                  :value="item.repoId"
+              />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item>
+            <el-select
+                v-model="formInSpection.branchId"
+                filterable
+                placeholder="请选择分支"
+                clearable
+                remote
+                :remote-method="getBranchOptions"
+                @change="handleBranch"
+            >
+              <el-option
+                  v-for="item in branchList"
+                  :key="item.branchId"
+                  :label="item.branchName"
+                  :value="item.branchId"
+              />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item>
+            <el-select v-model="formInSpection.processing" clearable @change="handleProcess" placeholder="请选择任务状态">
+              <template v-if="isCodeCheckData">
+                <el-option :label="$t('ruleConfigure.inspecting')" value="0" />
+                <el-option :label="$t('ruleConfigure.CheckSuccessful')" value="2" />
+                <el-option :label="$t('ruleConfigure.CheckFailed')" value="3" />
+                <el-option :label="$t('ruleConfigure.dataProcessing')" value="1" />
+                <el-option :label="$t('ruleConfigure.TaskNotCreated')" value="-2" />
+                <el-option :label="$t('ruleConfigure.TaskNotExecuted')" value="-1" />
+              </template>
+              <template v-else>
+                <el-option :label="$t('ruleConfigure.InspectionNotPerformed')" value="0" />
+                <el-option :label="$t('ruleConfigure.inspecting')" value="1" />
+                <el-option :label="$t('ruleConfigure.CheckSuccessful')" value="2" />
+                <el-option :label="$t('ruleConfigure.CheckFailed')" value="3" />
+              </template>
+            </el-select>
+          </el-form-item>
+
+          <el-form-item v-if="isCodeCheckData">
+            <el-input
+                v-model="formInSpection.taskName"
+                clearable
+                placeholder="请输入任务名称"
+                @change="handleSearchByTask"
             />
-          </el-select>
-        </el-form-item>
+          </el-form-item>
+        </el-form>
+      </div>
 
-        <el-form-item :label="$t('common.branch')">
-          <el-select
-              v-model="formInSpection.branchId"
-              filterable
-              placeholder="请选择分支"
-              clearable
-              remote
-              :remote-method="getBranchOptions"
-              @change="handleBranch"
-          >
-            <el-option
-                v-for="item in branchList"
-                :key="item.branchId"
-                :label="item.branchName"
-                :value="item.branchId"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item :label="$t('staticCheck.list.taskResult')">
-          <el-select v-model="formInSpection.processing" clearable @change="handleProcess">
-            <template v-if="isCodeCheckData">
-              <el-option :label="$t('ruleConfigure.inspecting')" value="0" />
-              <el-option :label="$t('ruleConfigure.CheckSuccessful')" value="2" />
-              <el-option :label="$t('ruleConfigure.CheckFailed')" value="3" />
-              <el-option :label="$t('ruleConfigure.dataProcessing')" value="1" />
-              <el-option :label="$t('ruleConfigure.TaskNotCreated')" value="-2" />
-              <el-option :label="$t('ruleConfigure.TaskNotExecuted')" value="-1" />
-            </template>
-            <template v-else>
-              <el-option :label="$t('ruleConfigure.InspectionNotPerformed')" value="0" />
-              <el-option :label="$t('ruleConfigure.inspecting')" value="1" />
-              <el-option :label="$t('ruleConfigure.CheckSuccessful')" value="2" />
-              <el-option :label="$t('ruleConfigure.CheckFailed')" value="3" />
-            </template>
-          </el-select>
-        </el-form-item>
-
-        <el-form-item v-if="isCodeCheckData" :label="$t('vulnerabilityScanning.task')">
-          <el-input
-              v-model="formInSpection.taskName"
-              clearable
-              :placeholder="$t('feedBack.enter')"
-              @change="handleSearchByTask"
-          />
-        </el-form-item>
-      </el-form>
-    </div>
-
-    <div class="in-mian cve-table">
-      <el-table v-if="activeName === 'codeCheck'" border
-                :data="tableList" max-height="calc(100% - 350px)">
-        <template #empty>
-          <Empty />
-        </template>
-        <el-table-column v-for="item in codeCheckTableHeader" :key="item.value"
-                         :prop="item.value" :label="$t(item.label)" :min-width="item.minWidth"
-                         :width="item.width" show-overflow-tooltip>
-          <template #default="{ row }">
+      <div class="in-mian cve-table">
+        <el-table v-if="activeName === 'codeCheck'" border
+                  :data="tableList" max-height="calc(100% - 350px)">
+          <template #empty>
+            <Empty />
+          </template>
+          <el-table-column v-for="item in codeCheckTableHeader" :key="item.value"
+                           :prop="item.value" :label="$t(item.label)" :min-width="item.minWidth"
+                           :width="item.width" show-overflow-tooltip>
+            <template #default="{ row }">
             <span>
               <template v-if="item.value === 'codecheckTaskName'">
                 <div class="check-result">
@@ -154,18 +155,18 @@
                 {{ row[item.value] || '--' }}
               </template>
             </span>
-          </template>
-        </el-table-column>
-      </el-table>
+            </template>
+          </el-table-column>
+        </el-table>
 
-      <el-table v-else border :data="tableList" max-height="calc(100% - 350px)">
-        <template #empty>
-          <Empty />
-        </template>
-        <el-table-column v-for="item in antipoisoningTableHeader"
-                         :key="item.value" :prop="item.value" :label="$t(item.label)"
-                         :min-width="item.minWidth" :width="item.width" show-overflow-tooltip>
-          <template #default="{ row }">
+        <el-table v-else border :data="tableList" max-height="calc(100% - 350px)">
+          <template #empty>
+            <Empty />
+          </template>
+          <el-table-column v-for="item in antipoisoningTableHeader"
+                           :key="item.value" :prop="item.value" :label="$t(item.label)"
+                           :min-width="item.minWidth" :width="item.width" show-overflow-tooltip>
+            <template #default="{ row }">
             <span>
               <template v-if="item.value === 'createTime'">
                 {{ formatTime(row.createTime) }}
@@ -213,21 +214,22 @@
                 {{ row[item.value] || '--' }}
               </template>
             </span>
-          </template>
-        </el-table-column>
-      </el-table>
-    </div>
-    <div class="in-footer">
-      <el-pagination
-          background
-          :current-page="formInSpection.pageNum"
-          :page-sizes="[10, 20, 50, 100]"
-          :page-size="formInSpection.pageSize"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="listCount"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-      />
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+      <div class="in-footer" v-if="listCount > 0">
+        <el-pagination
+            background
+            :current-page="formInSpection.pageNum"
+            :page-sizes="[10, 20, 50, 100]"
+            :page-size="formInSpection.pageSize"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="listCount"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+        />
+      </div>
     </div>
 
     <el-dialog v-if="logDialog.show" v-model="logDialog.show"
@@ -743,19 +745,23 @@ function handleClose () {
 .inspection-container {
   width: 100%;
   height: 100%;
-  background: #fff;
-  padding: 0 20px 20px 20px;
-  box-sizing: border-box;
-  overflow-y: auto;
-  border-radius: 12px;
+  padding: 20px;
+  .ow-container {
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 6px;
+  }
   .el-form {
     width: 100%;
     display: flex;
     align-items: center;
     margin-bottom: 22px;
     .el-form-item {
-      width: 20%;
-      margin-left: -25px;
+      width: 10%;
       .el-select {
         width: 100%;
       }
@@ -818,7 +824,6 @@ function handleClose () {
     margin-top: 20px;
     display: flex;
     flex-direction: row;
-    justify-content: flex-end;
   }
   .log-dialog {
     .log-dialog-content {

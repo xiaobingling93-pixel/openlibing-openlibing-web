@@ -9,11 +9,6 @@
         规则集集合权限
       </div>
       <div class="query-list">
-        <el-form label-width="auto" :model="queryList">
-          <el-form-item label="社区">
-            <el-input v-model="app.projectInfo.projectName" :disabled="true" style="width: 300px"/>
-          </el-form-item>
-        </el-form>
         <el-button v-if="canHandle('rule_set_config:add')" type="primary" @click="openDialog(null)">
           <el-icon><Plus /></el-icon> 新增权限
         </el-button>
@@ -129,14 +124,15 @@ function openDialog(data) {
 
 <style lang="less" scoped>
 .rule-list-container {
+  padding: 0 !important;
   .subTitle {
     margin-bottom: 0;
   }
   .query-list {
     display: flex;
     align-items: center;
+    margin-left: 10px;
     gap: 12px;
-    margin-bottom: 12px;
   }
   .rule-set-table {
     padding: 0 20px;

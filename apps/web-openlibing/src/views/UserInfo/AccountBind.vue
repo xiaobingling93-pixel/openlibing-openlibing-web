@@ -67,75 +67,88 @@ onMounted(() => {
 
 <template>
   <div class="account-bind">
-    <el-table stripe border :data="tableData" style="width: 100%">
-      <el-table-column type="index" label="序号" width="80" />
-      <el-table-column prop="accountName" label="绑定账号信息" width="180" />
-      <el-table-column prop="accountPlatform" label="详情" width="150" />
-      <el-table-column prop="createTime" label="绑定时间" width="180" />
-      <el-table-column label="操作" min-width="120">
-        <template #default="scope">
-          <el-tooltip
-            :disabled="!scope.row.current"
-            class="box-item"
-            effect="dark"
-            content="当前登录账号不支持解除绑定"
-            placement="top"
-          >
-            <el-button
-              :disabled="scope.row.current"
-              type="warning"
-              size="small"
-              @click="unbindAccount(scope)"
-              >解除绑定</el-button
+    <div class="ow-container">
+      <el-table
+        border
+        :data="tableData"
+        style="width: 100%"
+        class="table-common"
+      >
+        <el-table-column type="index" label="序号" width="80" />
+        <el-table-column prop="accountName" label="绑定账号信息" width="180" />
+        <el-table-column prop="accountPlatform" label="详情" width="150" />
+        <el-table-column prop="createTime" label="绑定时间" width="180" />
+        <el-table-column label="操作" min-width="120">
+          <template #default="scope">
+            <el-tooltip
+              :disabled="!scope.row.current"
+              class="box-item"
+              effect="dark"
+              content="当前登录账号不支持解除绑定"
+              placement="top"
             >
-          </el-tooltip>
-          <el-button
-            v-if="
+              <el-button
+                :disabled="scope.row.current"
+                type="warning"
+                size="small"
+                @click="unbindAccount(scope)"
+              >解除绑定</el-button
+              >
+            </el-tooltip>
+            <el-button
+              v-if="
               (scope.row.accountPlatform === 'gitee' || scope.row.accountPlatform === 'gitcode') &&
               currentUserInfo?.accountPlatform !== 'gitee' &&
               currentUserInfo?.accountPlatform !== 'gitcode'
             "
-            :disabled="!!scope.row.checkPlatformFlag"
-            :type="scope.row.checkPlatformFlag ? 'success' : 'warning'"
-            size="small"
-            @click="changeCheckPlatform(scope.row)"
+              :disabled="!!scope.row.checkPlatformFlag"
+              :type="scope.row.checkPlatformFlag ? 'success' : 'warning'"
+              size="small"
+              @click="changeCheckPlatform(scope.row)"
             >{{ scope.row.checkPlatformFlag ? '当前门禁账户' : '设为门禁账户' }}</el-button
-          >
-        </template>
-      </el-table-column>
-    </el-table>
+            >
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <h4>你还可以绑定以下第三方账号</h4>
+      <h4>你还可以绑定以下第三方账号</h4>
 
-    <div class="account-list">
-      <div @click="goLogin('gitee')">
-        <img src="@/assets/img/login/gitee-active.png" alt="" />
-        <br />
-        <span>gitee</span>
-      </div>
-      <div @click="goLogin('gitcode')">
-        <img src="@/assets/img/login/gitlib-active.png" alt="" />
-        <br />
-        <span>gitcode</span>
-      </div>
-      <div @click="goLogin('uniportal')">
-        <img src="@/assets/img/login/uniport_active.png" alt="" />
-        <br />
-        <span>uniportal</span>
-      </div>
-      <div @click="goLogin('openubmc')">
-        <img src="@/assets/img/login/u_active.png" alt="" />
-        <br />
-        <span>openubmc</span>
+      <div class="account-list">
+        <div @click="goLogin('gitee')">
+          <img src="@/assets/img/login/gitee-active.png" alt="" />
+          <br />
+          <span>gitee</span>
+        </div>
+        <div @click="goLogin('gitcode')">
+          <img src="@/assets/img/login/gitlib-active.png" alt="" />
+          <br />
+          <span>gitcode</span>
+        </div>
+        <div @click="goLogin('uniportal')">
+          <img src="@/assets/img/login/uniport_active.png" alt="" />
+          <br />
+          <span>uniportal</span>
+        </div>
+        <div @click="goLogin('openubmc')">
+          <img src="@/assets/img/login/u_active.png" alt="" />
+          <br />
+          <span>openubmc</span>
+        </div>
       </div>
     </div>
+
   </div>
 </template>
 
 <style lang="scss" scoped>
 .account-bind {
-  padding: 32px;
-
+  padding: 20px;
+  height: 100%;
+  .ow-container {
+    background-color: #ffffff;
+    padding: 20px;
+    height: 100%;
+  }
   h4 {
     margin: 20px 0;
   }

@@ -1,7 +1,6 @@
 <template>
-  <div :class="{ hidden: hidden }" class="pagination-container">
+  <div :class="{ hidden: hidden }" class="pagination-container pagination-common">
     <el-pagination
-      :background="background"
       v-model:current-page="currentPage"
       v-model:page-size="pageSize"
       :layout="layout"
@@ -38,7 +37,7 @@ export default {
     },
     layout: {
       type: String,
-      default: 'total, sizes, prev, pager, next, jumper',
+      default: 'sizes, total, prev, pager, next',
     },
     background: {
       type: Boolean,
@@ -82,13 +81,6 @@ export default {
 </script>
 
 <style scoped>
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  background: #fff;
-  padding-top: 10px;
-  text-align: right;
-}
 .pagination-container.hidden {
   display: none;
 }

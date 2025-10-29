@@ -1,78 +1,74 @@
 <template>
   <div v-if="!showBucketManage" class="obs-container">
-    <div class="top-content">
-      <el-form :inline="true" :model="formInline" @submit.prevent>
-        <el-form-item label="桶名称">
-          <el-input
-            v-model="formInline.bucketName"
-            placeholder="请输入桶名称"
-            clearable
-            @change="handleSearch"
-            style="width: 200px"
-          ></el-input>
-        </el-form-item>
-      </el-form>
-      <el-button
-        v-if="canHandle('bucket_white')"
-        type="primary"
-        @click="handleShowBucketManage"
-        v-uem-record="{ operationModule: 'OBS桶白名单管理' }"
-        >白名单管理</el-button
+    <div class="obs-main">
+      <div class="top-content">
+        <el-form :inline="true" :model="formInline" @submit.prevent>
+          <el-form-item label="">
+            <el-input
+              v-model="formInline.bucketName"
+              placeholder="请输入桶名称"
+              clearable
+              @change="handleSearch"
+              style="width: 300px"
+            ></el-input>
+          </el-form-item>
+        </el-form>
+        <el-button
+          v-if="canHandle('bucket_white')"
+          text
+          class="has-icon"
+          @click="handleShowBucketManage"
+          v-uem-record="{ operationModule: 'OBS桶白名单管理' }"
+        >
+          <el-icon><Document /></el-icon>
+          白名单管理
+        </el-button>
+      </div>
+      <el-table
+        :data="bucketTableData"
+        max-height="calc(100vh - 230px)"
+        show-overflow-tooltip
+        class="table-common"
       >
-    </div>
-    <el-table
-      :data="bucketTableData"
-      stripe
-      style="width: 100%"
-      :header-cell-style="{
-        background: '#eff3f8',
-        height: '48px',
-      }"
-      :row-style="{
-        height: '48px',
-        borderColor: '#DFE1E6',
-      }"
-      max-height="calc(100vh - 230px)"
-      show-overflow-tooltip
-    >
-      <template #empty>
-        <Empty />
-      </template>
-
-      <el-table-column
-        v-for="columnItem in bucketTableColumn"
-        :column-key="columnItem.prop"
-        :label="columnItem.label"
-        :prop="columnItem.prop"
-        :min-width="columnItem.width"
-      >
-        <template #default="{ row }">
-          <div v-if="columnItem.prop === 'bucketName'">
-            <el-button
-              type="text"
-              @click="showDetail(row)"
-              v-uem-record="{ operationModule: '查询桶对象' }"
-              >{{ row.bucketName }}</el-button
-            >
-          </div>
-          <div v-if="columnItem.prop === 'objectNum'">
-            {{ row.objectNum || '-' }}
-          </div>
+        <template #empty>
+          <Empty />
         </template>
-      </el-table-column>
-    </el-table>
-    <div class="cl-pagination">
-      <el-pagination
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        :current-page="pagination.pageNum"
-        :page-sizes="pagination.pageSizes"
-        :page-size="pagination.pageSize"
-        :total="pagination.total"
-        background
-        layout="total, sizes , prev, pager, next , jumper"
-      >
-      </el-pagination>
+
+        <el-table-column
+          v-for="columnItem in bucketTableColumn"
+          :key="columnItem.prop"
+          :column-key="columnItem.prop"
+          :label="columnItem.label"
+          :prop="columnItem.prop"
+          :min-width="columnItem.width"
+        >
+          <template #default="{ row }">
+            <div v-if="columnItem.prop === 'bucketName'">
+              <el-button
+                type="text"
+                @click="showDetail(row)"
+                v-uem-record="{ operationModule: '查询桶对象' }"
+                >{{ row.bucketName }}</el-button
+              >
+            </div>
+            <div v-if="columnItem.prop === 'objectNum'">
+              {{ row.objectNum || '-' }}
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="pagination-common">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="pagination.pageNum"
+          :page-sizes="pagination.pageSizes"
+          :page-size="pagination.pageSize"
+          :total="pagination.total"
+          layout="sizes, total, prev, pager, next"
+        >
+        </el-pagination>
+      </div>
     </div>
   </div>
   <obsManagement v-else @returnBucketList="returnBucketList"></obsManagement>
@@ -88,6 +84,7 @@ import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
 import obsManagement from './obsManagement.vue';
 import { formatBytes } from '@/utils/tools.ts';
+import { Document } from '@element-plus/icons-vue';
 
 const router = useRouter();
 const app = useAppStore();
@@ -215,18 +212,20 @@ watch(
 <style lang="less" scoped>
 .obs-container {
   padding: 20px;
-  background-color: #ffffff;
   height: 100%;
+  .obs-main{
+    background-color: #ffffff;
+    padding: 20px;
+    height: 100%;
+    border-radius: 4px;
+  }
+  .el-form-item{
+    margin-bottom: 12px;
+  }
 
   .top-content {
     display: flex;
     justify-content: space-between;
-  }
-
-  .cl-pagination {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 20px;
   }
 }
 

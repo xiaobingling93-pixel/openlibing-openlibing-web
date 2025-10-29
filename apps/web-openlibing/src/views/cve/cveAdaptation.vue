@@ -17,11 +17,11 @@
       <div v-show="activeName === 'project'">
         <div class="main">
           <div class="topBtns" v-if="canHandle('community_adaptation:update')">
-            <el-button type="info" @click="proDisabled = true">
-              {{ $t('feedBack.cancel') }}
-            </el-button>
             <el-button type="primary" @click="proDisabled = false">
               {{ $t('cve.edit') }}
+            </el-button>
+            <el-button type="info" @click="proDisabled = true">
+              {{ $t('feedBack.cancel') }}
             </el-button>
           </div>
           <div class="part1">
@@ -422,12 +422,8 @@ export default {
     .main{
       width:600px;
       .el-button{
-        padding: 10px 14px;
-        border-radius: 4px;
+        width: 88px;
         margin-left: 10px;
-      }
-      .topBtns{
-        text-align: right;
       }
       .item{
         display: flex;

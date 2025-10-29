@@ -105,7 +105,7 @@
               <div class="cl-config-cnt">
                 <div class="cl-config-table">
                   <el-table ref="multipleTableRef" border
-                            height="400px" :data="ruleList" tooltip-effect="dark"
+                            height="480px" :data="ruleList" tooltip-effect="dark"
                             @select="handleSelectionChange" @select-all="handleSelectAll">
                     <template #empty>
                       <Empty/>
@@ -140,38 +140,25 @@
                     </el-table-column>
                   </el-table>
                 </div>
-
-                <div class="cl-submit">
-                  <el-button type="primary" :disabled="isSave" @click="submitForm">
-                    {{ $t('ruleConfigure.save') }}
-                  </el-button>
-                  <div v-if="newRule.length || oldRule.length" class="cl-new-num">
-                    <span v-if="newRule.length">
-                      {{ $t('ruleConfigure.newOpen') }} {{ newRule.length }}
-                      {{ $t('ruleConfigure.twig') }},
-                    </span>
-                    <span v-if="oldRule.length">
-                      {{ $t('ruleConfigure.newClose') }} {{ oldRule.length }}
-                      {{ $t('ruleConfigure.twig') }}
-                    </span>
-                  </div>
-                </div>
               </div>
             </pane>
           </Splitpanes>
         </el-container>
-      </div>
-
-      <!-- 阈值配置（仅 config 模式） -->
-      <div v-if="option === 'config'" class="rule-config-main">
-        <div class="subTitle">
-          <div class="icons"><span class="blue"></span><span class="black"></span></div>
-          {{ $t('ruleConfigure.RuleThresholdConfiguration') }}
+        <div class="cl-submit">
+          <el-button type="primary" :disabled="isSave" @click="submitForm">
+            {{ $t('ruleConfigure.save') }}
+          </el-button>
+          <div v-if="newRule.length || oldRule.length" class="cl-new-num">
+                    <span v-if="newRule.length">
+                      {{ $t('ruleConfigure.newOpen') }} {{ newRule.length }}
+                      {{ $t('ruleConfigure.twig') }},
+                    </span>
+            <span v-if="oldRule.length">
+                      {{ $t('ruleConfigure.newClose') }} {{ oldRule.length }}
+                      {{ $t('ruleConfigure.twig') }}
+                    </span>
+          </div>
         </div>
-        <rule-threshold-config
-            :language="ruleInForm.language"
-            :template-name="ruleSet?.templateName || ''"
-        />
       </div>
     </div>
 
@@ -286,7 +273,6 @@ import 'splitpanes/dist/splitpanes.css'
 import Empty from '@/components/Empty.vue'
 import MyDialog from '@/components/myDialog.vue'
 import RuleMenu from '../../PoisoningRule/children/RuleMenu.vue'
-import RuleThresholdConfig from './RuleThresholdConfig.vue'
 import RuleDetailCode from '../../PoisoningRule/children/RuleDetailCode.vue'
 import SensitiveConfig from './SensitiveConfig.vue'
 
@@ -300,7 +286,7 @@ import {
   getCodeCheckRuleGroup,
   getCodeCheckRuleSetConfig,
   getCodeCheckRuleSetList,
-  sensitiveWords, setSensitiveConfig,
+  setSensitiveConfig,
   thresholdConfig
 } from "@/api/ruleSetAndInspection/api";
 import { languageList } from "@/majun/src/utils/common";
@@ -1204,6 +1190,17 @@ const editorRef = ref()
       display: flex;
       flex-direction: column;
 
+      :deep(.splitpanes__splitter) {
+        width: 2px;
+        background: linear-gradient(
+            to bottom,
+            #c0c4cc 0 4px,
+            transparent 4px 8px
+        );
+        background-size: 100% 8px;
+        margin: 0 4px;
+      }
+
       .subTitle {
         margin-bottom: 8px;
       }
@@ -1218,13 +1215,14 @@ const editorRef = ref()
           flex: 1;
           min-height: 0;
         }
+      }
 
-        .cl-submit {
-          margin-top: 12px;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-        }
+      .cl-submit {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
       }
     }
   }

@@ -129,11 +129,11 @@
       v-model="showDialog"
       :title="dialogTitle"
       :width="dialogType === 'delete' ? '380px' : '730px'"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
-      <div class="deletePart" v-if="dialogType === 'delete'">
+      <div v-if="dialogType === 'delete'">
         <DeleteConfirmBox @confirm="confirmDelete" @cancel="cancel" />
       </div>
       <template v-else>
@@ -141,10 +141,11 @@
           :model="formInfo"
           label-width="auto"
           :rules="reviewFieldRuleList"
-          label-position="left"
+          label-position="top"
           ref="reviewField"
+          class="form-common"
         >
-          <el-form-item :label="$t('platformRelease.name')" prop="fieldName">
+          <el-form-item :label="$t('platformRelease.name')" prop="fieldName" class="row">
             <el-input
               v-model="formInfo.sigName"
               :placeholder="$t('platformRelease.name')"
@@ -152,7 +153,7 @@
             ></el-input>
           </el-form-item>
         </el-form>
-        <div class="dialogBtns">
+        <div class="dialog-btns">
           <el-button type="primary" @click="saveInfo">{{
             $t('platformRelease.confirm')
           }}</el-button>

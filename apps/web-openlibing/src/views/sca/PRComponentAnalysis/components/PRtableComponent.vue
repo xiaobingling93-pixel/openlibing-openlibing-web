@@ -4,15 +4,8 @@
       <el-table
         ref="multipleTable"
         :data="dataList"
-        :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }"
-        :row-style="{
-          height: '48px',
-          borderColor: '#DFE1E6',
-        }"
-        max-height="calc(100vh - 480px)"
+        class="table-common"
+        max-height="calc(100vh - 470px)"
         border
       >
         <template #empty>

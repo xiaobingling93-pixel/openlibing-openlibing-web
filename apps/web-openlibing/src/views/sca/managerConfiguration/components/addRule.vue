@@ -5,9 +5,10 @@
       :model="ruleForm"
       :rules="shieldRules"
       label-width="auto"
-      label-position="left"
+      label-position="top"
+      class="rule-form form-common"
     >
-      <el-form-item prop="vendor">
+      <el-form-item prop="vendor" class="row">
         <template #label>
           <div>
             供应商
@@ -21,7 +22,7 @@
         </template>
         <el-input v-model="ruleForm.vendor" />
       </el-form-item>
-      <el-form-item prop="shieldRole">
+      <el-form-item prop="shieldRole" class="row">
         <template #label>
           <div>
             组件名称
@@ -41,7 +42,7 @@
         </el-tag>
       </el-form-item>
     </el-form>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button type="primary" @click="submitForm('ruleForm')">确定</el-button>
       <el-button @click="resetForm('ruleForm')">重置</el-button>
     </div>
@@ -159,5 +160,14 @@ export default {
 <style lang="less" scoped>
 .el-icon-question {
   color: #a7a8bc;
+}
+</style>
+<style lang="less">
+.rule-form.el-form{
+  .el-form-item__label{
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
 }
 </style>

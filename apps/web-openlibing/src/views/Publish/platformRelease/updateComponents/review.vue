@@ -96,6 +96,20 @@
         </template>
         <template v-else>
           <div class="right-top">
+            <div class="btns">
+              <el-button
+                v-if="hasReleaseAuth"
+                type="primary"
+                @click="openDialog('reviewItem', 'add')"
+                >{{ $t('platformRelease.add') }}</el-button
+              >
+              <el-button
+                v-if="hasReleaseAuth"
+                type="primary"
+                @click="openDialog('deleteItems', 'reviewItem')"
+                >{{ $t('platformRelease.deleteItems') }}</el-button
+              >
+            </div>
             <div class="search">
               <el-input
                 v-model="keyword"
@@ -107,19 +121,6 @@
                   <el-icon><search /></el-icon>
                 </template>
               </el-input>
-            </div>
-            <div class="btns">
-              <el-button
-                v-if="hasReleaseAuth"
-                type="primary"
-                @click="openDialog('reviewItem', 'add')"
-                >{{ $t('platformRelease.add') }}</el-button
-              >
-              <el-button
-                v-if="hasReleaseAuth"
-                @click="openDialog('deleteItems', 'reviewItem')"
-                >{{ $t('platformRelease.deleteItems') }}</el-button
-              >
             </div>
           </div>
           <div class="right-main">
@@ -151,7 +152,7 @@
       v-model="showDialog"
       :title="dialogTitle"
       :width="dialogType === 'deleteItems' ? '380px' : '730px'"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
@@ -160,12 +161,14 @@
         :model="reviewFieldInfo"
         label-width="auto"
         :rules="reviewFieldRuleList"
-        label-position="left"
+        label-position="top"
         ref="reviewField"
+        class="form-common"
       >
         <el-form-item
           :label="$t('platformRelease.reviewField')"
           prop="fieldName"
+          class="row"
         >
           <el-input
             v-model="reviewFieldInfo.fieldName"
@@ -179,10 +182,15 @@
         :model="reviewItemInfo"
         label-width="auto"
         :rules="reviewItemRuleList"
-        label-position="left"
+        label-position="top"
         ref="reviewItem"
+        class="form-common"
       >
-        <el-form-item :label="$t('platformRelease.version')" prop="versionType">
+        <el-form-item
+          :label="$t('platformRelease.version')"
+          prop="versionType"
+          class="row"
+        >
           <el-select
             v-model="reviewItemInfo.versionType"
             multiple
@@ -200,6 +208,7 @@
         <el-form-item
           :label="$t('platformRelease.reviewContent')"
           prop="content"
+          class="row"
         >
           <el-input
             v-model="reviewItemInfo.content"
@@ -223,7 +232,7 @@
           {{ $t('platformRelease.deleteTips') }}
         </div>
       </div>
-      <div class="dialogBtns">
+      <div class="dialog-btns">
         <el-button type="primary" @click="saveInfo">{{
           $t('platformRelease.confirm')
         }}</el-button>
@@ -256,7 +265,7 @@ function defaultPagination () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -610,4 +619,28 @@ export default {
 </script>
 <style lang="less" scoped>
 @import './common.less';
+.deletePart {
+  margin-top: 10px;
+  .img {
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    img {
+      width: 35px;
+      height: 40px;
+    }
+    .txt {
+      font-size: 16px;
+      color: #000000;
+      margin-left: 16px;
+    }
+  }
+  .tips {
+    text-align: center;
+    color: #999999;
+    font-size: 14px;
+    margin-top: 24px;
+  }
+}
 </style>

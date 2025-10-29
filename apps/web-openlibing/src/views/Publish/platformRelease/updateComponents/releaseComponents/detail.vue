@@ -74,7 +74,7 @@
           <a
             target="_blank"
             rel="noopener noreferrer"
-            style="color:#4971FF"
+            style="color:#5e7ce0"
             :href="formInfo.reviewInfo.testReport"
             class="txt2"
             >
@@ -1261,7 +1261,7 @@ export default {
         color: @elDrawerColor-mainTxt;
         &.link{
           cursor: pointer;
-          color: #4971FF;
+          color: #5e7ce0;
         }
       }
       .btn {
@@ -1386,11 +1386,13 @@ export default {
         }
 
         .item-btn-wrap{
-
           .btn-item{
             padding: 6px 8px;
-            background-color: #4971FF;
-            border: 1px solid #4971FF
+            background-color: #5e7ce0;
+            border: 1px solid #5e7ce0;
+            .el-icon{
+              margin-right: 4px;
+            }
           }
         }
       }

@@ -4,8 +4,8 @@
       v-loading="reLoading"
       :title="isShowTipInfor ? '确认结果' : '批量分析'"
       v-model="dialogVisible"
-      width="600px"
-      class="batch-update-infor"
+      width="700px"
+      class="batch-update-infor dialog-common"
       @close="close"
     >
       <div v-if="!isShowTipInfor">
@@ -13,8 +13,14 @@
           <el-icon style="margin-right: 5px"><InfoFilled /></el-icon>
           此次提交只针对左边目录树上选中的文件以及文件夹
         </div>
-        <el-form ref="form" :model="form" :rules="rules" label-width="100px" label-position="left">
-          <el-form-item label="分析人" prop="clarifyAuthor">
+        <el-form
+          ref="form"
+          :model="form"
+          :rules="rules"
+          label-position="top"
+          class="form-common"
+        >
+          <el-form-item label="分析人" prop="clarifyAuthor" class="row">
             <el-input
               v-model="form.clarifyAuthor"
               type="input"
@@ -22,7 +28,7 @@
               placeholder="请输入完整账号"
             />
           </el-form-item>
-          <el-form-item label="分析结果" prop="result" required>
+          <el-form-item label="分析结果" prop="result" required class="row">
             <template #label>
               <span>
                 <span>分析结果</span>
@@ -63,20 +69,20 @@
             </el-tooltip>
           </el-form-item>
           <template v-if="form.result === '非片段引用'">
-            <el-form-item label="确认类型" prop="type">
+            <el-form-item label="确认类型" prop="type" class="row">
               <el-select v-model="form.type">
                 <el-option label="开源软件" value="开源软件" />
                 <el-option label="其他" value="其他" />
               </el-select>
             </el-form-item>
-            <el-form-item label="软件名称" prop="softwareName">
+            <el-form-item label="软件名称" prop="softwareName" class="row">
               <el-input v-model="form.softwareName" placeholder="请输入软件名称" />
             </el-form-item>
-            <el-form-item label="软件版本" prop="softwareVersion">
+            <el-form-item label="软件版本" prop="softwareVersion" class="row">
               <el-input v-model="form.softwareVersion" placeholder="请输入软件版本" />
             </el-form-item>
           </template>
-          <el-form-item label="分析说明" prop="desc">
+          <el-form-item label="分析说明" prop="desc" class="row">
             <editor
               v-model:placeholder="form.desc"
               v-model:type="form.result"
@@ -86,8 +92,8 @@
               :menus="editorConfig"
             />
           </el-form-item>
-          <el-form-item class="line"> </el-form-item>
-          <el-form-item label="审核人" prop="committers">
+          <el-form-item class="line row"> </el-form-item>
+          <el-form-item label="审核人" prop="committers" class="row">
             <el-select v-model="form.committers" filterable>
               <template :key="item" v-for="item in committers">
                 <el-tooltip content="非openlibing注册用户无法选择"
@@ -106,25 +112,18 @@
             <span class="tip-dsc">注: </span><span v-html="xssFilter(form.tip)" />
           </div>
         </el-form>
-        <div class="dialog-footer">
+        <div class="dialog-btns">
           <el-button type="primary" @click="confirm('form')">确 定</el-button>
           <el-button @click="close">取 消</el-button>
         </div>
       </div>
-      <div v-else="isShowTipInfor" class="tip-list-content">
+      <div v-else class="tip-list-content">
         <div class="sca-table">
           <el-table
-            :header-cell-style="{
-              background: '#eff3f8',
-              height: '48px',
-            }"
-            :row-style="{
-              height: '48px',
-              borderColor: '#DFE1E6',
-            }"
             :data="tipListData"
             :max-height="300"
             style="width: 100%"
+            class="table-common"
           >
             <template #empty>
               <Empty />
@@ -133,7 +132,7 @@
             <el-table-column prop="results" label="结果" show-overflow-tooltip width="150px" />
           </el-table>
         </div>
-        <div class="dialog-footer">
+        <div class="dialog-btns">
           <el-button type="primary" @click="closeTipDialog">我知道了</el-button>
         </div>
       </div>
@@ -487,24 +486,6 @@ export default {
     margin-bottom: 15px !important;
   }
   .el-dialog {
-    border-radius: 8px;
-    .el-dialog__header {
-      border-bottom: 2px solid #f1f1f1;
-      padding: 16px !important;
-      .el-dialog__title {
-        font-size: 18px;
-        font-weight: bold;
-      }
-    }
-    .el-dialog__body {
-      padding: 16px 24px 24px;
-      max-height: 70vh;
-      overflow: auto;
-      .dialog-footer {
-        text-align: center;
-        margin-top: 20px;
-      }
-    }
     .el-select {
       width: 100%;
     }

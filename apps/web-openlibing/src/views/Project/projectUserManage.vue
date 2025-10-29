@@ -9,49 +9,53 @@
       <div class="right-table">
         <div class="header">
           <div class="nj-flex-center">
-            <el-form class="user-form" inline :model="formInline">
-              <el-form-item label="账号类型" style="width: 500px">
-                <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
-              </el-form-item>
-              <el-form-item label="角色">
-                <el-select
-                  v-model="formInline.userRole"
-                  placeholder="请选择角色"
-                  clearable
-                  style="width: 250px"
-                  @change="searchUser"
-                >
-                  <el-option
-                    v-for="item in roleListFilterUBMC"
-                    :key="item.id"
-                    :label="item.roleName"
-                    :value="item.role"
-                  ></el-option>
-                </el-select>
-              </el-form-item>
-            </el-form>
+            <div class="mr10">
+              <el-button
+                  v-if="canHandle('project_user_manage:add')"
+                  type="primary"
+                  v-uem-record="{ operationModule: '添加项目成员' }"
+                  @click="openDialog('add', null)">添加项目成员
+              </el-button>
+            </div>
+
+            <div class="nj-flex-center">
+              <el-form class="user-form" inline :model="formInline">
+                <el-form-item label="账号类型" style="width: 500px">
+                  <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
+                </el-form-item>
+                <el-form-item label="角色">
+                  <el-select
+                      v-model="formInline.userRole"
+                      placeholder="请选择角色"
+                      clearable
+                      style="width: 250px"
+                      @change="searchUser"
+                  >
+                    <el-option
+                        v-for="item in roleListFilterUBMC"
+                        :key="item.id"
+                        :label="item.roleName"
+                        :value="item.role"
+                    ></el-option>
+                  </el-select>
+                </el-form-item>
+              </el-form>
+            </div>
           </div>
+
+
           <div>
             <el-button
-              v-uem-record="{ operationModule: '刷新' }"
-              type="primary"
-              @click="searchUser()"
-              >刷新</el-button
-            >
+                v-uem-record="{ operationModule: '刷新' }"
+                type="primary"
+                @click="searchUser()">刷新
+            </el-button>
             <el-button
-              v-uem-record="{ operationModule: '同步项目成员' }"
-              v-if="currentProject?.syncProjectUser == '1'"
-              type="primary"
-              @click="syncProjectUser()"
-              >同步项目成员</el-button
-            >
-            <el-button
-              v-if="canHandle('project_user_manage:add')"
-              type="primary"
-              v-uem-record="{ operationModule: '添加项目成员' }"
-              @click="openDialog('add', null)"
-              >添加项目成员</el-button
-            >
+                v-uem-record="{ operationModule: '同步项目成员' }"
+                v-if="currentProject?.syncProjectUser == '1'"
+                type="primary"
+                @click="syncProjectUser()">同步项目成员
+            </el-button>
           </div>
         </div>
         <div class="cl-table">
@@ -434,7 +438,7 @@ export default {
   .user-side-main {
     height: 100%;
     background-color: #ffffff;
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 20px 0;
 
     .back-icon {
@@ -461,15 +465,18 @@ export default {
 
 .header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
   padding: 0 20px;
+  justify-content: space-between;
+}
+
+.mr10 {
+  margin-right: 10px;
 }
 
 .pagination {
   display: flex;
-  justify-content: flex-end;
   width: 100%;
   height: 35px;
   margin-top: 35px;

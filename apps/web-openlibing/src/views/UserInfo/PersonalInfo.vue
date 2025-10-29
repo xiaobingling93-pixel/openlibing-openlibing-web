@@ -137,73 +137,78 @@ onBeforeMount(() => {
 
 <template>
   <div class="personal-info">
-    <el-form ref="topFormRef" :model="topFormData" inline>
-      <el-form-item label="角色" prop="userRole">
-        <el-select
-          size="default"
-          v-model="topFormData.userRole"
-          clearable
-          style="width: 200px"
-          @change="handleSearch"
-        >
-          <el-option
-            v-for="(value, key) in userRoleList"
-            :value="key"
-            :label="value"
-            :key="key"
-          ></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="空间" prop="space">
-        <el-tree-select
-          :data="spaceTreeData"
-          v-model="topFormData.space"
-          :render-after-expand="false"
-          check-strictly
-          style="width: 300px"
-          clearable
-          @clear="handleNodeClick"
-          @node-click="handleNodeClick"
-        >
-          <template #default="{ node, data }">
-            <div :title="data.label">{{ data.label }}</div>
-          </template>
-        </el-tree-select>
-      </el-form-item>
-    </el-form>
-    <el-table stripe border :data="tableData" style="width: 100%" max-height="calc(100vh - 210px)">
-      <el-table-column type="index" label="序号" width="80" />
-      <el-table-column prop="roleName" label="角色" />
-      <el-table-column prop="productName" label="产业" />
-      <el-table-column prop="projectName" label="项目" />
-      <el-table-column prop="repoName" label="仓库" />
-      <el-table-column prop="createTime" label="创建时间" />
-    </el-table>
-    <div class="p-p">
-      <el-pagination
-        v-model:current-page="page.page"
-        v-model:page-size="page.pageSize"
-        :page-sizes="[10, 20, 30, 40]"
-        background
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="page.total"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
+    <div class="ow-container">
+      <el-form ref="topFormRef" :model="topFormData" inline>
+        <el-form-item label="角色" prop="userRole">
+          <el-select
+            size="default"
+            v-model="topFormData.userRole"
+            clearable
+            style="width: 200px"
+            @change="handleSearch"
+          >
+            <el-option
+              v-for="(value, key) in userRoleList"
+              :value="key"
+              :label="value"
+              :key="key"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="空间" prop="space">
+          <el-tree-select
+            :data="spaceTreeData"
+            v-model="topFormData.space"
+            :render-after-expand="false"
+            check-strictly
+            style="width: 300px"
+            clearable
+            @clear="handleNodeClick"
+            @node-click="handleNodeClick"
+          >
+            <template #default="{ node, data }">
+              <div :title="data.label">{{ data.label }}</div>
+            </template>
+          </el-tree-select>
+        </el-form-item>
+      </el-form>
+      <el-table
+        border
+        :data="tableData"
+        max-height="calc(100vh - 210px)"
+        class="table-common"
+      >
+        <el-table-column type="index" label="序号" width="80" />
+        <el-table-column prop="roleName" label="角色" />
+        <el-table-column prop="productName" label="产业" />
+        <el-table-column prop="projectName" label="项目" />
+        <el-table-column prop="repoName" label="仓库" />
+        <el-table-column prop="createTime" label="创建时间" />
+      </el-table>
+      <div class="pagination-common">
+        <el-pagination
+          v-model:current-page="page.page"
+          v-model:page-size="page.pageSize"
+          :page-sizes="[10, 20, 30, 40]"
+          layout="sizes, total, prev, pager, next"
+          :total="page.total"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
 .personal-info {
-  padding: 32px;
-
-  .p-p {
-    margin-top: 20px;
-    display: flex;
-    flex-direction: row-reverse;
+  padding: 20px;
+  height: 100%;
+  .ow-container {
+    background-color: #ffffff;
+    padding: 20px;
+    height: 100%;
   }
-
   h4 {
     margin: 20px 0;
   }

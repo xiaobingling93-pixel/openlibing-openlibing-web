@@ -5,7 +5,7 @@
       v-model="showDialog"
       :title="$t('platformRelease.scanResult')"
       width="1100px"
-      class="releaseDialog"
+      class="dialog-common"
       append-to-body
       @close="showDialog = false"
     >

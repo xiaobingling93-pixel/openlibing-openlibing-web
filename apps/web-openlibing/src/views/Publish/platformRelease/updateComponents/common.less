@@ -1,22 +1,23 @@
 // el-form
-@elFormItemLabelColor: #666666;
+@elFormItemLabelColor: #999999;
 @elFormItemBglColor: #F7F8FC;
-@elFormItemBorder: 1px solid #e5e5e5;
+@elFormItemBorder: 1px solid #c4c4c4;
 @elFormItemBorderRadius: 4px;
 @elFormColor: #000000;
 @elFormFontSize: 14px;
 @placeholderColor: #bebebe;
-@elFormItemHeight: 34px;
+@elFormItemHeight: 30px;
 
 // el-button
 @elButtonBorderRadius: 4px;
 @elButtonPadding: 12px 29px;
 @elButtonFontSize: 14px;
 @infoButtonColor: #000 !important;
+@elButtonWidth: 88px;
 
 // el-table
 @elTableFontSize: 14px;
-@elTableColor-th: #191a36;
+@elTableColor-th: #191919;
 @elTableColor-td: #000000;
 @elTableColor-icon: #333662;
 @elTableBgColor-hover: #f2f4fc;
@@ -25,7 +26,7 @@
 // el-dialog
 @elDialogFontSize-title: 18px;
 @elDialogFontWeight: bold;
-@elDialogColor-title: #191a36;
+@elDialogColor-title: #191919;
 @elDialogColor-subTxt: #999999;
 @elDialogColor-mainTxt: #000000;
 
@@ -33,49 +34,18 @@
 @elDrawerFontSize-title: 18px;
 @elDrawerFontSize-txt: 14px;
 @elDrawerFontWeight: bold;
-@elDrawerColor-title: #191a36;
+@elDrawerColor-title: #191919;
 @elDrawerColor-subTxt: #999999;
 @elDrawerColor-mainTxt: #000000;
 
 @maskBgColor: rgba(51, 71, 98, 0.5);
 
 
-.el-dialog.releaseDialog {
-  display: flex;
-  display: -ms-flex; /* 兼容IE */
-  flex-direction: column;
-  -ms-flex-direction: column; /* 兼容IE */
-  margin: 0 !important;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 15px;
-  max-height: calc(100% - 30px);
-  overflow: auto;
-  padding: 0px;
-  .el-dialog__header {
-    padding: 20px 20px 10px;
-    .el-dialog__title {
-      font-size: @elDialogFontSize-title;
-      font-weight: @elDialogFontWeight;
-      color: @elDialogColor-title;
-    }
-    .el-dialog__headerbtn {
-      font-size: 16px;
-    }
-  }
+.el-dialog.dialog-common {
   .el-dialog__body {
-    padding: 27px 20px 0 20px;
-    height: calc(100% - 54px);
-    overflow: auto;
     .el-form {
-      .el-form-item__label {
-        color: @elFormItemLabelColor;
-      }
       .el-form-item__content {
         .el-input__wrapper{
-          background-color: @elFormItemBglColor;
           border-radius: @elFormItemBorderRadius;
         }
         .el-input__inner,
@@ -104,7 +74,6 @@
           }
           .el-select__wrapper {
             color: @elFormColor;
-            background-color: @elFormItemBglColor;
             border-radius: @elFormItemBorderRadius;
             font-size: @elFormFontSize;
           }
@@ -117,48 +86,9 @@
         }
       }
     }
-    .deletePart {
-      margin-top: 10px;
-      .img {
-        height: 40px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        img {
-          width: 35px;
-          height: 40px;
-        }
-        .txt {
-          font-size: 16px;
-          color: #000000;
-          margin-left: 16px;
-        }
-      }
-      .tips {
-        text-align: center;
-        color: #999999;
-        font-size: 14px;
-        margin-top: 24px;
-      }
-    }
-    .dialogBtns {
-      padding-top: 46px;
-      padding-bottom: 60px;
-      text-align: center;
-      .el-button {
-        padding: @elButtonPadding;
-        border-radius: @elButtonBorderRadius;
-        height: auto;
-        &.cancel {
-          margin-left: 40px;
-          color: @infoButtonColor;
-        }
-      }
-    }
   }
   .publishResultPart {
     margin-bottom: 27px;
-    margin-top: -27px;
     .topTip{
       width: 100%;
       display: flex;
@@ -222,7 +152,6 @@
     }
   }
   .historyListPart{
-    margin-top: -27px;
     .historyItem{
       margin-bottom: 20px;
       padding:20px;
@@ -253,7 +182,7 @@
               border-radius: 13px;
               padding: 3px 10px;
               &.darkBlue {
-                color: #4971ff;
+                color: #5e7ce0;
                 background-color: rgba(73, 113, 255, 0.1);
               }
               &.red {
@@ -363,6 +292,66 @@
   }
 }
 
+.release-main {
+  width: 100%;
+  .release-top {
+    display: flex;
+    justify-content: space-between;
+    .search {
+      width: auto;
+      display: flex;
+      .el-button {
+        width: @elButtonWidth;
+        font-size: @elButtonFontSize;
+        border-radius: @elButtonBorderRadius;
+        margin-right:12px;
+        margin-left: 0;
+      }
+      .input {
+        width: 272px;
+        margin-right: 12px;
+      }
+      .select {
+        .txt {
+          font-size: 14px;
+          color: @elFormItemLabelColor;
+          margin-right: 8px;
+        }
+        .el-select {
+          width: 125px;
+        }
+      }
+    }
+    .setting{
+      display: flex;
+      align-items: center;
+      .txt{
+        color: #191919;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        .el-icon{
+          margin-right: 6px;
+        }
+        &:hover{
+          color: #5e7ce0;
+        }
+      }
+      .el-dropdown{
+        margin-left: 30px;
+        cursor: pointer;
+        color: #191919;
+        &:hover{
+          color: #5e7ce0;
+        }
+      }
+    }
+  }
+  .release-main {
+    margin-top: 16px;
+  }
+}
+
 // 发布设置
 .review-container {
   .top-Main{
@@ -430,14 +419,14 @@
           i {
             font-size: 14px;
             margin-left: 4px;
-            color: #4971ff;
+            color: #5e7ce0;
           }
         }
         &:hover,
         &.active {
-          color: #4971ff;
+          color: #5e7ce0;
           .dot {
-            background-color: #4971ff;
+            background-color: #5e7ce0;
           }
         }
       }
@@ -447,17 +436,18 @@
     width: calc(100% - 215px);
     .right-top {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
       .search {
         width: 272px;
       }
       .btns {
         .el-button {
-          padding: @elTableButtonPadding;
+          width: @elButtonWidth;
           font-size: @elButtonFontSize;
           border-radius: @elButtonBorderRadius;
-          margin-left:12px;
+          margin-right: 12px;
+          margin-left: 0;
         }
       }
     }
@@ -465,27 +455,27 @@
       margin-top: 16px;
     }
   }
-  .el-input{
-    .el-input__wrapper{
-      padding: 0px 10px;
-      border-radius: @elFormItemBorderRadius;
-    }
-    .el-input__inner {
-      height: @elFormItemHeight;
-      line-height: @elFormItemHeight;
-      color: @elFormColor;
-    }
-    .el-input__icon {
-      height: @elFormItemHeight;
-      line-height: @elFormItemHeight;
-    }
-    .el-input.is-disabled .el-input__inner{
-      -webkit-text-fill-color: @elFormColor;
-    }
-  }
-  .el-dialog__wrapper {
-    background-color: @maskBgColor;
-  }
+  // .el-input{
+  //   .el-input__wrapper{
+  //     padding: 0px 10px;
+  //     border-radius: @elFormItemBorderRadius;
+  //   }
+  //   .el-input__inner {
+  //     height: @elFormItemHeight;
+  //     line-height: @elFormItemHeight;
+  //     color: @elFormColor;
+  //   }
+  //   .el-input__icon {
+  //     height: @elFormItemHeight;
+  //     line-height: @elFormItemHeight;
+  //   }
+  //   .el-input.is-disabled .el-input__inner{
+  //     -webkit-text-fill-color: @elFormColor;
+  //   }
+  // }
+  // .el-dialog__wrapper {
+  //   background-color: @maskBgColor;
+  // }
 }
 
 // 发布流程
@@ -546,7 +536,7 @@
         white-space: nowrap;
         max-width: 800px;
         &.txt {
-          color: #4971ff;
+          color: #5e7ce0;
           cursor: pointer;
         }
         &.error {
@@ -556,8 +546,8 @@
     }
     .el-button {
       padding: 6px 8px;
-      background-color: #4971ff;
-      border: 1px solid #4971ff;
+      background-color: #5e7ce0;
+      border: 1px solid #5e7ce0;
       border-radius: 4px;
       font-size: 14px;
       color: #ffffff;
@@ -635,7 +625,7 @@
           color: #666666;
           &.el-button--primary{
             border: 1px solid #F0F4F5;
-            background-color: #4971FF;
+            background-color: #5e7ce0;
             color: #ffffff;
           }
           &.el-button--danger{
@@ -655,7 +645,7 @@
           transform: rotate(180deg);
         }
         .iconfont{
-          color: #4971ff;
+          color: #5e7ce0;
           cursor: pointer;
           display: inline-block;
           &.rotate {
@@ -729,9 +719,9 @@
         }
         &.is-active{
           border-bottom-color: transparent;
-          border-top-color: #4971FF;
+          border-top-color: #5e7ce0;
           background-color: #ffffff;
-          color: #4971FF;
+          color: #5e7ce0;
         }
       }
     }
@@ -745,12 +735,12 @@
       justify-content: space-between;
       flex-wrap: nowrap;
       align-items: center;
-      margin-bottom: 15px;
-      height: 38px;
+      margin-bottom: 12px;
+      height: 32px;
       .title{
-        font-size: 16px;
+        font-size: 14px;
         font-weight: bold;
-        color: #191A35;
+        color: #191919;
         flex: none;
         .icons{
           display: inline-block;
@@ -763,29 +753,22 @@
               background-color: #4971FF;
             }
             &.black{
-              background-color: #021457;
-              margin-left: -10px;
+              // background-color: #021457;
+              background-color: #AAB8FF;
+              margin-left: -7px;
             }
           }
         }
       }
       .tab-content-query{
         display: flex;
+        align-items: center;
         .el-form{
           display: flex;
           align-items: center;
           .el-form-item{
             margin-bottom: 0;
-            margin-right: 0;
-          }
-        }
-        .tab-content-btn{
-          display: flex;
-          align-items: center;
-          .el-button{
-            padding: 10px 14px;
-            border-radius: 4px;
-            margin-left: 10px;
+            margin-left: 20px;
           }
         }
       }

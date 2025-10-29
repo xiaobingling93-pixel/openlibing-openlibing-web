@@ -98,23 +98,23 @@
                     <el-table-column prop="ruleTages" :label="$t('ruleConfigure.tag')" width="180"/>
                   </el-table>
                 </div>
-                <div class="cl-submit">
-                  <el-button type="primary" :disabled="isSave" @click="submitForm">
-                    {{ $t('ruleConfigure.save') }}
-                  </el-button>
-                  <div class="cl-new-num" v-if="newRule.length || oldRule.length">
-                    <span v-if="newRule.length">
-                      {{ $t('ruleConfigure.newOpen') }} {{ newRule.length }} {{ $t('ruleConfigure.twig') }},
-                    </span>
-                    <span v-if="oldRule.length">
-                      {{ $t('ruleConfigure.newClose') }} {{ oldRule.length }} {{ $t('ruleConfigure.twig') }}
-                    </span>
-                  </div>
-                </div>
               </div>
             </pane>
           </Splitpanes>
         </el-container>
+        <div class="cl-submit">
+          <el-button type="primary" :disabled="isSave" @click="submitForm">
+            {{ $t('ruleConfigure.save') }}
+          </el-button>
+          <div class="cl-new-num" v-if="newRule.length || oldRule.length">
+                    <span v-if="newRule.length">
+                      {{ $t('ruleConfigure.newOpen') }} {{ newRule.length }} {{ $t('ruleConfigure.twig') }},
+                    </span>
+            <span v-if="oldRule.length">
+                      {{ $t('ruleConfigure.newClose') }} {{ oldRule.length }} {{ $t('ruleConfigure.twig') }}
+                    </span>
+          </div>
+        </div>
       </div>
     </div>
     <!-- 规则详情弹窗 -->
@@ -776,5 +776,15 @@ function handleUpdateTable (enableCount, disenable, type) {
   .el-form-item__label-wrap {
     margin-left: 10px !important;
   }
+}
+:deep(.splitpanes__splitter) {
+  width: 2px;
+  background: linear-gradient(
+      to bottom,
+      #c0c4cc 0 4px,
+      transparent 4px 8px
+  );
+  background-size: 100% 8px;
+  margin: 0 4px;
 }
 </style>

@@ -1,6 +1,10 @@
 <template>
   <div class="container-check-list">
-    <MajunTable v-if="tableCol.length" tableHeight="calc(100vh - 340px)" :tableData="codecheckList">
+    <MajunTable
+      v-if="tableCol.length"
+      tableMaxHeight="calc(100vh - 340px)"
+      :tableData="codecheckList"
+    >
       <el-table-column
         v-for="item in tableCol"
         :key="item.id"
@@ -10,6 +14,7 @@
         :prop="item.prop"
         :fixed="item.isfixed"
         :sort-method="(a, b) => sortNumericField(a, b, item.prop)"
+        :class-name="item.tdClass || ''"
       >
         <template #header>
           <filter-dropdown
@@ -20,6 +25,7 @@
             :type="item.filterType"
             :label="$t(item.label)"
             :options="item.filters"
+            :new-filter-icon="true"
             style="color: #000; cursor: pointer; font-size: 13px"
           />
           <span v-else>{{ $t(item.label) }}</span>
@@ -49,19 +55,19 @@
               </template>
             </el-table-column>
           </template>
-          <div
+          <span
             style="color: #1387ff; cursor: pointer"
             v-if="item.isLink"
             @click="linkPr(row[item.linkUrl])"
           >
             {{ row[item.prop] || '--' }}
-          </div>
-          <div v-else-if="item.prop === 'projectName'">
+          </span>
+          <span v-else-if="item.prop === 'projectName'">
             {{ row['projectName'] }}
-          </div>
-          <div v-else-if="item.isTime || item.isTimeStamp">
+          </span>
+          <span v-else-if="item.isTime || item.isTimeStamp">
             {{ handleTime(item, row) || '--' }}
-          </div>
+          </span>
           <div
             v-else-if="item.isResult"
             :class="[
@@ -97,10 +103,10 @@
           >
            {{ handleData(row[item.prop]) }}
           </span>
-          <div v-else-if="item.isStatus">
+          <span v-else-if="item.isStatus">
             {{ changeStatusI18n(row.codeCheckStatus) }}
-          </div>
-          <div v-else>{{ handleData(row[item.prop]) }}</div>
+          </span>
+          <span v-else>{{ handleData(row[item.prop]) }}</span>
         </template>
       </el-table-column>
     </MajunTable>
@@ -112,7 +118,7 @@
       :page-size="pageSize"
       :total="total"
       background
-      layout="total ,sizes, prev, pager, next , jumper"
+      layout="sizes,total,prev,pager,next"
       class="pagination center"
     ></el-pagination>
   </div>
@@ -393,12 +399,19 @@ export default {
     }
   }
   .pagination {
-    justify-content: flex-end;
+    --el-pagination-button-bg-color: transparent;
+    --el-disabled-bg-color: transparent;
+    justify-content: flex-start;
     width: 100%;
     height: 35px;
-    margin-top: 35px;
-    bottom: 10px;
+    margin-top: 12px;
     background: #fff;
+    :deep(li.is-active) {
+      background-color: #e6eeff;
+      color: #000;
+      font-weight: normal;
+      border-radius: 4px;
+    }
   }
   .failedStatus {
     cursor: unset;
@@ -442,9 +455,12 @@ export default {
 <style lang="less">
 .container-check-list {
   .el-table {
-    // border: 1px solid #ccc;
     .el-table__empty-block {
       width: 100% !important;
+    }
+    th.th-text-center .cell {
+      display: block;
+      text-align: center;
     }
   }
   thead {

@@ -1,48 +1,56 @@
 <template>
   <div class="pipeline-container">
-    <div class="top back-icon pointer" @click="returnPipeline">
-      <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
+    <div class="top back-icon" @click="returnPipeline">
+      <el-icon size="16" style="margin-right: 5px"> <Back /> </el-icon>返回
     </div>
-    <el-table :data="tableData" stripe max-height="calc(100vh - 220px)" style="width: 100%">
-      <template #empty>
-        <Empty />
-      </template>
-      <el-table-column label="名称" prop="pipelineName"></el-table-column>
-      <el-table-column label="操作者" prop="updateUser">
-        <template #default="scope">
-          <div>{{ scope.row.updateUser || '--' }}</div>
+    <div class="pipeline-main">
+      <el-table
+        :data="tableData"
+        max-height="calc(100vh - 260px)"
+        style="width: 100%"
+        class="table-common"
+      >
+        <template #empty>
+          <Empty />
         </template>
-      </el-table-column>
-      <el-table-column label="更新时间" prop="updateTime">
-        <template #default="scope">
-          <div>{{ scope.row.updateTime || '--' }}</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="流水线白名单">
-        <template #default="scope">
-          <el-switch
-            v-model="scope.row.status"
-            :active-value="1"
-            :inactive-value="0"
-            inline-prompt
-            active-text="开启"
-            inactive-text="关闭"
-            @change="changeStatus($event, scope.row)"
-          />
-        </template>
-      </el-table-column>
-    </el-table>
-    <el-pagination
-      background
-      style="margin-top: 20px; float: right"
-      v-model:current-page="currentPage"
-      v-model:page-size="pageSize"
-      :page-sizes="[10, 20, 30, 50]"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="total"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    />
+        <el-table-column label="名称" prop="pipelineName"></el-table-column>
+        <el-table-column label="操作者" prop="updateUser">
+          <template #default="scope">
+            <div>{{ scope.row.updateUser || '--' }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="更新时间" prop="updateTime">
+          <template #default="scope">
+            <div>{{ scope.row.updateTime || '--' }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="流水线白名单">
+          <template #default="scope">
+            <el-switch
+              v-model="scope.row.status"
+              :active-value="1"
+              :inactive-value="0"
+              inline-prompt
+              active-text="开启"
+              inactive-text="关闭"
+              @change="changeStatus($event, scope.row)"
+            />
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="pagination-common">
+        <el-pagination
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 30, 50]"
+          layout="sizes, total, prev, pager, next"
+          :total="total"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -151,20 +159,28 @@ watch(
 <style lang="less" scoped>
 .pipeline-container {
   padding: 20px;
-  background-color: #ffffff;
   height: 100%;
+  .pipeline-main{
+    background-color: #ffffff;
+    border-radius: 4px;
+    padding: 20px;
+    height: calc(100% - 20px);
+  }
   .top {
     display: flex;
     justify-content: flex-start;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
 
   .back-icon {
-    margin: 0 0 20px 15px;
-    font-size: 18px;
+    font-size: 14px;
     font-weight: 700;
     width: 70px;
+    cursor: pointer;
+    &:hover{
+      color: #5e7ce0;
+    }
   }
 }
 

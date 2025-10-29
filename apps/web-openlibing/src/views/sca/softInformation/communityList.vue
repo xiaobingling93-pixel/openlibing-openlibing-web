@@ -7,7 +7,7 @@
           风险数据看板
           <div class="link-text">
             可在帮助中心，查看
-            <span style="color: #4971ff; cursor: pointer" @click="jumpHelp">“风险治理政策”</span>
+            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp">“风险治理政策”</span>
           </div>
         </div>
         <!-- 开源片段引用合规 -->
@@ -25,11 +25,14 @@
           <div class="btns">
             <el-button
               v-if="canHandle('community_export')"
-              type="primary"
+              text
+              class="has-icon"
               :loading="exportLoading"
               @click="exportExcel"
-              >导出</el-button
             >
+              <span class="iconfont icon-daochu"></span>
+              导出
+            </el-button>
           </div>
         </div>
         <!-- 项目合规 -->
@@ -50,17 +53,10 @@
           v-if="activeName === 'openSourceCompliance'"
           ref="openSourceTable"
           v-loading="reLoading"
-          :header-cell-style="{
-            background: '#eff3f8',
-            height: '48px',
-          }"
-          :row-style="{
-            height: '48px',
-            borderColor: '#DFE1E6',
-          }"
-          max-height="calc(100vh - 460px)"
+          max-height="calc(100vh - 465px)"
           :data="table.list"
           border
+          class="table-common"
           @sort-change="handleCustomSort"
         >
           <template #empty>
@@ -210,17 +206,10 @@
         <el-table
           v-else-if="activeName === 'projectCompliance'"
           v-loading="reLoading"
-          :header-cell-style="{
-            background: '#eff3f8',
-            height: '48px',
-          }"
-          :row-style="{
-            height: '48px',
-            borderColor: '#DFE1E6',
-          }"
           max-height="calc(100vh - 500px)"
           :data="table.list"
           border
+          class="table-common"
         >
           <template #empty>
             <Empty />
@@ -663,26 +652,21 @@ export default {
 .tableList {
   height: 100%;
   overflow: auto;
-  padding: 20px;
+  padding: 12px 20px 0 20px;
   background: #fff;
   display: flex;
   flex-direction: column;
-
-  .sca-table {
-    flex: 1;
-    overflow: auto;
-  }
 }
 
 .title {
-  margin: -10px 0 10px;
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 
   .titleTxt {
     flex: 1;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     display: flex;
     align-items: end;
@@ -715,14 +699,11 @@ export default {
       }
     }
   }
-
-  .btns {
-  }
 }
 
 .isClick {
   cursor: pointer;
-  color: #4971ff;
+  color: #5e7ce0;
 }
 
 .scan-result {
@@ -754,14 +735,6 @@ export default {
   .el-table__body-wrapper {
     .el-table__cell {
       border-right: none;
-    }
-  }
-
-  .el-table__header-wrapper {
-    .el-table__cell {
-      .cell {
-        display: unset;
-      }
     }
   }
 }

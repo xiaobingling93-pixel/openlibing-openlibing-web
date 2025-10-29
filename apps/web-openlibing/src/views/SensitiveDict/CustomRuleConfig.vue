@@ -74,7 +74,7 @@
               v-model="ruleInForm.sensitiveSetName"
               :disabled="isDisabled && option !== 'copy'"
               placeholder="敏感词集名称不可重复"
-              style="width: 160px;"
+              style="width: 240px;"
             ></el-input>
           </el-form-item>
           <el-form-item :label="$t('ruleConfigure.base')" prop="defaultSetId">
@@ -808,6 +808,7 @@ export default {
       align-items: center;
       flex-wrap: wrap;
       .el-form-item {
+        margin-right: 16px;
         margin-bottom: 20px;
       }
     }
@@ -834,7 +835,6 @@ export default {
     }
     .el-container {
       height: 100%;
-      min-height: 500px;
       padding-bottom: 20px;
       .el-scrollbar__view {
         height: 100%;
@@ -1163,7 +1163,7 @@ export default {
 }
 
 .demo-ruleForm .el-select {
-  width: 160px;
-  min-width: 160px;
+  width: 240px;
+  min-width: 240px;
 }
 </style>

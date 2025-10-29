@@ -56,7 +56,22 @@
               </div>
             </div>
             <div class="input">
-              <label>发布模版名称:</label>
+              <el-button
+                v-if="canHandle('platform_release_config')"
+                type="primary"
+                v-uem-record="{ operationModule: '新建发布模板' }"
+                @click="addPublishConfig"
+              >
+                新建发布模板
+              </el-button>
+              <el-button
+                v-if="canHandle('platform_release_config')"
+                type="primary"
+                v-uem-record="{ operationModule: '批量删除发布模板' }"
+                @click="deleteTableData(null)"
+              >
+                批量删除
+              </el-button>
               <el-input
                 v-model="templateName"
                 style="width: 300px"
@@ -72,26 +87,12 @@
           <div class="nj-flex-center">
             <el-button
               v-if="canHandle('platform_release_config')"
-              type="primary"
-              v-uem-record="{ operationModule: '新建发布模板' }"
-              @click="addPublishConfig"
-            >
-              新建发布模板
-            </el-button>
-            <el-button
-              v-if="canHandle('platform_release_config')"
-              type=""
-              v-uem-record="{ operationModule: '批量删除发布模板' }"
-              @click="deleteTableData(null)"
-            >
-              批量删除
-            </el-button>
-            <el-button
-              v-if="canHandle('platform_release_config')"
-              type=""
+              text
+              class="has-icon"
               v-uem-record="{ operationModule: '评审设置' }"
               @click="goPath"
             >
+              <el-icon :size="16"><Setting /></el-icon>
               评审设置
             </el-button>
           </div>
@@ -117,7 +118,7 @@
       append-to-body
       :width="dialogType === 'groupManagement' ? '600px' : '800px'"
       :close-on-click-modal="false"
-      class="publishDialog"
+      class="dialog-common"
     >
       <div v-if="dialogType === 'add'">
         <addReview
@@ -147,6 +148,7 @@
       </div>
     </el-dialog>
   </div>
+
 </template>
 
 <script setup lang="ts">
@@ -159,7 +161,8 @@ import addReview from './addReview.vue';
 import configReview from './configReview/configReview.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import {
-  Search
+  Search,
+  Setting
 } from '@element-plus/icons-vue';
 import {
   getPublishReviewTreeData,
@@ -589,7 +592,7 @@ watch(
 .publish-review-container{
   height: 100%;
   width: 100%;
-  padding: 16px;
+  padding: 20px;
   .nj-flex-center {
     display: flex;
     align-items: center;
@@ -702,22 +705,5 @@ watch(
       }
     }
   }
-}
-</style>
-
-<style lang="less">
-.el-dialog.publishDialog{
-  display: flex;
-  display: -ms-flex;
-  flex-direction: column;
-  -ms-flex-direction: column;
-  margin: 0 !important;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 8px;
-  max-height: calc(100% - 30px);
-  overflow: auto;
 }
 </style>

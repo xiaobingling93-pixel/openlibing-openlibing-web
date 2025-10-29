@@ -345,7 +345,7 @@ export default {
 <style lang="less" scoped>
 .app-wrapper {
   background: #fff;
-  border-radius: 12px;
+  border-radius: 4px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -355,7 +355,7 @@ export default {
 }
 
 .repo-list {
-  padding: 15px 20px;
+  padding: 0px 20px 12px 20px;
   border-bottom: 1px solid #e6e6e6;
   display: flex;
   align-items: center;
@@ -363,7 +363,6 @@ export default {
   .item-wrap {
     display: flex;
     align-items: center;
-    width: 320px;
   }
 
   .selectLabel {
@@ -404,14 +403,14 @@ export default {
     padding: 0 25px;
     font-size: 14px;
     font-weight: bold;
-    color: #000000;
+    color: #191919;
     border-color: #eef0f1;
     border-top: 3px solid #fff;
     min-width: 150px;
     text-align: center;
     &.is-active {
-      border-top: 3px solid #4971ff;
-      color: #4971ff;
+      border-top: 3px solid #5e7ce0;
+      color: #5e7ce0;
     }
   }
   .el-tabs.PRAnalysisDetail {
@@ -422,6 +421,13 @@ export default {
 }
 
 .projectComplianceTab {
-  margin: -10px 0 -15px 20px;
+  .el-tabs__nav-wrap{
+    .el-tabs__nav-scroll{
+      padding: 0 20px;
+    }
+    &::after{
+      height: 1px;
+    }
+  }
 }
 </style>

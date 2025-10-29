@@ -20,6 +20,7 @@ export interface ColumnItem {
   list?: Array<ColumnItem>
   filters?: Array<any>
   filterType?: string
+  tdClass?: string
 }
 export const columns: Array<ColumnItem> = [
   {
@@ -31,7 +32,9 @@ export const columns: Array<ColumnItem> = [
     linkUrl: 'mrUrl',
     isLink: true,
     isDefault: true,
-    disabled: true
+    disabled: true,
+    isfixed: 'left',
+    tdClass: 'td-pr-line'
   },
   {
     id: 5,
@@ -42,7 +45,8 @@ export const columns: Array<ColumnItem> = [
     linkUrl: 'gitUrl',
     isLink: true,
     isDefault: true,
-    disabled: true
+    disabled: true,
+    isfixed: 'left'
   },
   {
     id: 6,
@@ -140,6 +144,7 @@ export const columns: Array<ColumnItem> = [
     label: 'staticCheck.list.unresolvedCount',
     prop: 'issueCount',
     isDefault: true,
+    tdClass: 'th-text-center',
     list: [
       {
         id: 120,
@@ -163,7 +168,7 @@ export const columns: Array<ColumnItem> = [
     id: 20,
     pid: 0,
     label: 'staticCheck.list.resolvedCount',
-    width: 180,
+    width: 100,
     prop: 'solveCount',
     isSort: true,
     isDefault: true
@@ -175,6 +180,7 @@ export const columns: Array<ColumnItem> = [
     width: 180,
     prop: 'ignoreCount',
     isDefault: true,
+    tdClass: 'th-text-center',
     list: [
       {
         id: 140,
@@ -311,6 +317,7 @@ export const fullColumns: Array<ColumnItem> = [
     label: 'staticCheck.list.unresolvedCount',
     prop: 'issueCount',
     isDefault: true,
+    tdClass: 'th-text-center',
     list: [
       {
         id: 120,
@@ -346,6 +353,7 @@ export const fullColumns: Array<ColumnItem> = [
     width: 180,
     prop: 'ignoreCount',
     isDefault: true,
+    tdClass: 'th-text-center',
     list: [
       {
         id: 140,
@@ -397,7 +405,7 @@ export const fullColumns: Array<ColumnItem> = [
     width: 180,
     label: 'staticCheck.list.fileDuplicationRatio',
     prop: 'file_duplication_ratio',
-    isSort: true,
+    isSort: true
   },
   {
     id: 15,

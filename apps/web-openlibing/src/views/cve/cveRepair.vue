@@ -8,91 +8,81 @@
       >
         <div class="tabContent">
           <div class="tableTop cus-tableTop">
-            <div class="title">
-              <div class="icons">
-                <span class="blue"></span>
-                <span class="black"></span>
+            <div class="queryList">
+              <div class="topBtns">
+                <el-button
+                  type="primary"
+                  @click="openDialog(null)"
+                  v-if="canHandle('loophole_repair_detail:update')"
+                >
+                  {{ $t('cve.setting') }}
+                </el-button>
+                <el-button
+                  type="primary"
+                  @click="openRemarkDialog('startTime')"
+                  v-if="canHandle('loophole_repair_detail:overdueStartTime')"
+                >
+                  {{ $t('CVETable.repairStartTime') }}
+                </el-button>
+                <el-button
+                  type="primary"
+                  @click="openRemarkDialog('remark')"
+                  v-if="canHandle('loophole_repair_detail:overdueRemark')"
+                >
+                  {{ $t('CVETable.overdueRemark') }}
+                </el-button>
               </div>
-              {{ $t('cve.repairDetails') }}
+              <el-form label-width="auto" inline>
+                <el-form-item :label="$t('CVETable.rpmPublicTime')" class="formQueryItem">
+                  <el-date-picker
+                    v-model="rpmPublicTimeScope"
+                    type="daterange"
+                    value-format="YYYY-MM-DD"
+                    format="YYYY-MM-DD"
+                    :range-separator="$t('cve.to')"
+                    :start-placeholder="$t('daily.start')"
+                    :end-placeholder="$t('daily.end')"
+                    @change="searchRepairDetail"
+                  >
+                  </el-date-picker>
+                </el-form-item>
+                <el-form-item :label="$t('cve.issueCreateMonth')" class="formQueryItem">
+                  <el-date-picker
+                    v-model="cveMonth"
+                    @change="getCVEData()"
+                    value-format="YYYY-MM"
+                    type="month"
+                    :picker-options="dateOptions"
+                    :placeholder="$t('cve.monthTip')"
+                  >
+                  </el-date-picker>
+                </el-form-item>
+                <el-form-item :label="$t('CVETable.planClosedTime')" class="formQueryItem">
+                  <el-date-picker
+                    v-model="issuePlanClosedTime"
+                    type="daterange"
+                    value-format="YYYY-MM-DD"
+                    format="YYYY-MM-DD"
+                    :range-separator="$t('cve.to')"
+                    :start-placeholder="$t('daily.start')"
+                    :end-placeholder="$t('daily.end')"
+                    @change="searchRepairDetail"
+                  >
+                  </el-date-picker>
+                </el-form-item>
+              </el-form>
             </div>
-            <div
-              class="m-queryList"
-              :style="$i18n.locale === 'en' ? { height: '125px' } : { height: '90px' }"
-            >
-              <div class="form-list">
-                <el-form label-width="auto" inline>
-                  <el-form-item :label="$t('CVETable.rpmPublicTime')" class="formQueryItem">
-                    <el-date-picker
-                      v-model="rpmPublicTimeScope"
-                      type="daterange"
-                      value-format="YYYY-MM-DD"
-                      format="YYYY-MM-DD"
-                      :range-separator="$t('cve.to')"
-                      :start-placeholder="$t('daily.start')"
-                      :end-placeholder="$t('daily.end')"
-                      @change="searchRepairDetail"
-                    >
-                    </el-date-picker>
-                  </el-form-item>
-                  <el-form-item :label="$t('cve.issueCreateMonth')" class="formQueryItem">
-                    <el-date-picker
-                      v-model="cveMonth"
-                      @change="getCVEData()"
-                      value-format="YYYY-MM"
-                      type="month"
-                      :picker-options="dateOptions"
-                      :placeholder="$t('cve.monthTip')"
-                    >
-                    </el-date-picker>
-                  </el-form-item>
-                  <el-form-item :label="$t('CVETable.planClosedTime')" class="formQueryItem">
-                    <el-date-picker
-                      v-model="issuePlanClosedTime"
-                      type="daterange"
-                      value-format="YYYY-MM-DD"
-                      format="YYYY-MM-DD"
-                      :range-separator="$t('cve.to')"
-                      :start-placeholder="$t('daily.start')"
-                      :end-placeholder="$t('daily.end')"
-                      @change="searchRepairDetail"
-                    >
-                    </el-date-picker>
-                  </el-form-item>
-                </el-form>
-              </div>
-              <div class="btn-list">
-                <div class="topBtns">
-                  <el-button
-                    type="info"
-                    @click="openDialog(null)"
-                    v-if="canHandle('loophole_repair_detail:update')"
-                  >
-                    {{ $t('cve.setting') }}
-                  </el-button>
-                  <el-button
-                    type="info"
-                    @click="openRemarkDialog('startTime')"
-                    v-if="canHandle('loophole_repair_detail:overdueStartTime')"
-                  >
-                    {{ $t('CVETable.repairStartTime') }}
-                  </el-button>
-                  <el-button
-                    type="primary"
-                    @click="openRemarkDialog('remark')"
-                    v-if="canHandle('loophole_repair_detail:overdueRemark')"
-                  >
-                    {{ $t('CVETable.overdueRemark') }}
-                  </el-button>
-                  <el-button
-                    v-if="canHandle('loophole_repair_detail:download')"
-                    type="primary"
-                    @click="downloadCVE"
-                    :loading="downLoading"
-                  >
-                    {{ $t('common.exportRuleSet') }}
-                  </el-button>
-                </div>
-              </div>
+            <div class="setting-btns">
+              <el-button
+                v-if="canHandle('loophole_repair_detail:download')"
+                text
+                class="has-icon"
+                :loading="downLoading"
+                @click="downloadCVE"
+              >
+                <span class="iconfont icon-daochu"></span>
+                {{ $t('common.exportRuleSet') }}
+              </el-button>
             </div>
           </div>
           <my-table
@@ -113,7 +103,7 @@
             }"
             ref="table"
             class="repair-table"
-            height="calc(100vh - 420px)"
+            height="calc(100vh - 445px)"
           />
         </div>
       </el-tab-pane>
@@ -197,7 +187,7 @@
               :pagination="TopSLOPagination"
               @sizeChange="TopSizeChange"
               @pageChange="TopCurrentChange"
-              height="calc(100vh - 420px)"
+              height="calc(100vh - 445px)"
             />
             <my-table
               v-loading="SIGLoading"
@@ -208,7 +198,7 @@
               :pagination="SIGPagination"
               @sizeChange="SIGSizeChange"
               @pageChange="SIGCurrentChange"
-              height="calc(100vh - 420px)"
+              height="calc(100vh - 445px)"
             />
           </div>
           <div class="tabCenterPart" v-if="canHandle('slo_achievement_rate:query')">
@@ -256,7 +246,7 @@
               :dataList="sloTableData"
               :columns="sloRateColumns"
               :showPagination="false"
-              height="calc(100vh - 420px)"
+              height="calc(100vh - 445px)"
             />
           </div>
           <div class="tabBottomPart">
@@ -429,16 +419,22 @@
       @cancelClick="showDialog = false"
       @close="showDialog = false"
     >
-      <el-form :model="abnormalInfo" label-width="100px" :rules="ruleList" ref="abnormalInfoForm">
-        <el-form-item :label="$t('cve.abnormalReason')" prop="reason">
+      <el-form
+        :model="abnormalInfo"
+        :rules="ruleList"
+        ref="abnormalInfoForm"
+        label-position="top"
+        class="form-common"
+      >
+        <el-form-item :label="$t('cve.abnormalReason')" prop="reason" class="row">
           <el-input v-model="abnormalInfo.reason" placeholder="" type="textarea"></el-input>
         </el-form-item>
       </el-form>
-      <div class="dialogBtns">
+      <div class="dialog-btns">
         <el-button type="primary" class="txt-btn" @click="saveInfo">{{
           $t('CVETable.save')
         }}</el-button>
-        <el-button type="info" class="txt-btn" @click="showDialog = false">{{
+        <el-button type="" class="txt-btn" @click="showDialog = false">{{
           $t('platformRelease.cancel')
         }}</el-button>
       </div>
@@ -504,7 +500,7 @@ function paginationSetting() {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -1269,10 +1265,5 @@ export default {
       margin: 10px 0;
     }
   }
-}
-</style>
-<style lang="less">
-.cve-container .cve-table.repair-table .el-table__body-wrapper{
-  max-height: calc(100vh - 525px)
 }
 </style>

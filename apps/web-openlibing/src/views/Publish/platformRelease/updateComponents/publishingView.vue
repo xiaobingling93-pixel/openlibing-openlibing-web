@@ -45,7 +45,4 @@ export default {
 </script>
 <style lang="less" scoped>
 @import './common.less';
-.publishingView-container{
-  
-}
 </style>

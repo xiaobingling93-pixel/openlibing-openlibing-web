@@ -35,7 +35,7 @@
     </div>
     <my-table
       ref="table"
-      height="calc(100vh - 420px)"
+      height="calc(100vh - 445px)"
       v-loading="tableLoading"
       :dataList="logList"
       :columns="opetationLogColumns"
@@ -76,7 +76,7 @@
         :columns="dialogColumns"
         :showPagination="false"
         border
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 445px)"
       />
     </my-dialog>
   </div>
@@ -104,7 +104,7 @@ function paginationSetting() {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0,
   };
 }

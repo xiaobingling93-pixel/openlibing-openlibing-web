@@ -4,6 +4,7 @@
     <el-table
       :data="tableData"
       fit
+      class="table-common"
     >
       <el-table-column label="名称">
         <template #default="{ row }">

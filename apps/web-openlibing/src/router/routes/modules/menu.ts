@@ -3,6 +3,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { h } from 'vue';
 
 import accessInspection from '@/assets/images/home/accessInspection.png';
+import aiManagement from '@/assets/images/home/aislogo.png';
 import build from '@/assets/images/home/build.png';
 import codeRepository from '@/assets/images/home/codeRepository.png';
 import committer from '@/assets/images/home/committer.png';
@@ -43,6 +44,7 @@ const IntegrationEfficiency = () =>
 const BuildEfficiency = () =>
   import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue');
 const PrAccessDashboard = () => import('@/views/digitalOperation/prAccess/prAccess.vue');
+const AiTools = () => import('@/views/AiTools/AiTools.vue');
 
 const getIcon = (imgSrc: string) => {
   return h('img', { src: imgSrc });
@@ -259,6 +261,25 @@ const routes: RouteRecordRaw[] = [
           title: 'OBS制品仓',
           icon: getIcon(obsCloud),
           auth: 'obs_package',
+        },
+      },
+    ],
+  },
+  {
+    path: 'aiManagement',
+    name: 'aiManagement',
+    meta: {
+      title: 'AI工具管理',
+      icon: getIcon(aiManagement),
+    },
+    children: [
+      {
+        path: '/apps/ai',
+        name: 'aiTools',
+        component: AiTools,
+        meta: {
+          title: 'AI开发工具',
+          icon: getIcon(aiManagement),
         },
       },
     ],

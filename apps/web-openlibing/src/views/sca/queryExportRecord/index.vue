@@ -3,27 +3,25 @@
     <div class="moudle-content">
       <div class="query-export-title">
         <div class="title-text">系统只保留2周内的导出记录</div>
-        <span class="label-refresh" @click="refreshList">
+        <el-button
+          text
+          class="has-icon"
+          @click="refreshList"
+        >
           <el-icon>
             <RefreshLeft />
           </el-icon>
-        </span>
+          刷新
+        </el-button>
       </div>
       <div class="query-table-list">
         <div class="sca-table">
           <el-table
             v-loading="reloading"
-            :header-cell-style="{
-              background: '#eff3f8',
-              height: '48px',
-            }"
-            :row-style="{
-              height: '48px',
-              borderColor: '#DFE1E6',
-            }"
             :data="tableData"
             :min-height="200"
             style="width: 100%"
+            class="table-common"
           >
             <template #empty>
               <Empty />
@@ -191,15 +189,7 @@ export default {
 
 <style lang="less" scoped>
 .query-export-moudle {
-  background-color: #fff;
-  height: 100%;
-  overflow: auto;
-  border-radius: 12px;
-  padding: 20px;
-
   .moudle-content {
-    background-color: #fff;
-
     .query-export-title {
       display: flex;
       justify-content: space-between;
@@ -220,18 +210,6 @@ export default {
       .label-hight {
         color: #f6706b;
         font-size: 700;
-      }
-
-      .label-refresh {
-        line-height: 34px;
-        width: 36px;
-        text-align: center;
-        display: inline-block;
-        border: 1px solid #dddced;
-        border-radius: 7px;
-        cursor: pointer;
-        font-size: 20px;
-        font-weight: bold;
       }
     }
 

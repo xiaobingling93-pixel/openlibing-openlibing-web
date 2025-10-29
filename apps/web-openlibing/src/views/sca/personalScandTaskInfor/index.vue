@@ -64,12 +64,19 @@ export default {
     },
     beforeDestroy() {},
   },
+  beforeCreate() {
+    // 只在生产环境引入  注册漏洞视图UEM
+    const env = import.meta.env.MODE;
+    if (env === 'production') {
+      window.hwa('trackPageView', 'P22029B36A75AD7', { appId: 'efd1d519912b4f16334e1d5f2b792884' });
+    }
+  }
 };
 </script>
 
 <style lang="less" scoped>
 .personal-scand-task-infor {
   height: 100%;
-  background-color: #fff;
+  padding: 20px;
 }
 </style>

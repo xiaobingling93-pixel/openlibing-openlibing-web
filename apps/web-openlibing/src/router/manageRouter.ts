@@ -14,6 +14,7 @@ const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
 const AllFeedback = () => import('@/views/Feedback/AllFeedback.vue');
 const BulletinBoard = () => import('@/views/manageCenter/BulletinBoard/index.vue');
 const ManageCenter = () => import('#/views/manageCenter/index.vue');
+const UserDashboard = () => import('#/views/manageCenter/UserDashboard/index.vue');
 
 const routes: RouteRecordRaw[] = [
   {
@@ -173,6 +174,14 @@ const routes: RouteRecordRaw[] = [
             component: BulletinBoard,
             meta: {
               title: '信息公告栏',
+            },
+          },
+          {
+            path: 'userDashboard',
+            name: 'userDashboard',
+            component: UserDashboard,
+            meta: {
+              title: '用户看板',
             },
           },
         ],

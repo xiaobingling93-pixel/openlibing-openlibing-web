@@ -27,17 +27,16 @@
             {{ $t('cve.table') }}
           </div>
         </div>
-        <div class="queryList">
-          <div class="topBtns">
-            <el-button
-              v-if="canHandle('loophole_perception_month_trend:download')"
-              type="primary"
-              @click="downloadStatistics"
-              style="margin-right:auto;display:inline-block"
-            >
-              {{ $t('common.exportRuleSet') }}
-            </el-button>
-          </div>
+        <div class="setting-btns">
+          <el-button
+            v-if="canHandle('loophole_perception_month_trend:download')"
+            text
+            class="has-icon"
+            @click="downloadStatistics"
+          >
+            <span class="iconfont icon-daochu"></span>
+            {{ $t('common.exportRuleSet') }}
+          </el-button>
         </div>
       </div>
       <div class="tab-pane-root">

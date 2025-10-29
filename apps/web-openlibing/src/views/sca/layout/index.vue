@@ -31,7 +31,7 @@
     <app-main />
     <el-dialog
       v-if="exportListVisible"
-      class="sca-dialog"
+      class="dialog-common"
       v-model="exportListVisible"
       width="60%"
       title="导出记录查询"
@@ -167,6 +167,13 @@ export default {
       });
     },
   },
+  beforeCreate() {
+    // 只在生产环境引入  注册漏洞视图UEM
+    const env = import.meta.env.MODE;
+    if (env === 'production') {
+      window.hwa('trackPageView', 'P22029B36A75AD7', { appId: 'efd1d519912b4f16334e1d5f2b792884' });
+    }
+  }
 };
 </script>
 
@@ -197,7 +204,7 @@ export default {
   .default-bg-color.isThirdPart {
     margin: 20px 20px 20px;
     background: #fff;
-    border-radius: 12px;
+    border-radius: 4px;
     padding: 0 20px;
     .left-btn-group {
       display: flex;
@@ -205,7 +212,7 @@ export default {
       align-items: center;
       height: 100%;
       .el-button--text {
-        color: #333662;
+        color: #191919;
         font-size: 14px;
         margin-left: 20px;
         padding-left: 5px;
@@ -220,25 +227,25 @@ export default {
           }
         }
         &.active {
-          color: #4971ff;
+          color: #5e7ce0;
         }
       }
     }
   }
   .isThirdPart {
     border-radius: 12px;
-    line-height: 54px;
+    line-height: 60px;
     .el-menu {
       .el-menu-item {
-        height: 54px;
-        line-height: 54px;
+        height: 60px;
+        line-height: 60px;
         font-size: 16px;
-        color: #191a35;
+        color: #191919;
         margin-right: 60px;
         background-color: transparent !important;
 
         &.is-active {
-          color: #4971ff;
+          color: #5e7ce0;
           font-weight: bold;
         }
       }
@@ -246,10 +253,6 @@ export default {
 
     .el-menu--horizontal {
       border-bottom: none !important;
-    }
-  }
-  .sca-dialog {
-    .dialog-content {
     }
   }
 }

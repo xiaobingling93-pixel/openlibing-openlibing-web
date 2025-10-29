@@ -71,7 +71,7 @@
         </div>
       </div>
     </el-form>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button type="primary" @click="saveInfo" :disabled="btnDisabled">{{
         $t('platformRelease.confirm')
       }}</el-button>

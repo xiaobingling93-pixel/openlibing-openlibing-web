@@ -72,15 +72,13 @@
             </el-input>
           </el-form-item>
         </el-col>
-        <el-col :span="6">
-          <el-tooltip placement="bottom">
-            <template #content>
-              <div>{{ $t('staticCheck.reviewInfor') }}</div>
-            </template>
-            <el-button class="judge-btn-inline" @click="goPath">
-              <i class="iconfont icon-shenhe" style="font-size: 18px"></i>
-            </el-button>
-          </el-tooltip>
+        <el-col :span="6" class="head-right-options">
+          <div class="header-option" @click="goPath">
+            <el-icon size="16">
+              <Stamp />
+            </el-icon>
+            {{ $t('staticCheck.reviewInfor') }}
+          </div>
           <TableSetting
             :columns="columns"
             @changeColumn="changeColumn"
@@ -99,6 +97,7 @@
 
 <script>
 import { mapState } from 'pinia'
+import { Stamp } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app.ts'
 import IncrementCheckList from './IncrementCheckList.vue'
 import { columns } from '../tableConfig.ts'
@@ -132,7 +131,8 @@ export default {
   name: 'GatingCheck',
   components: {
     IncrementCheckList,
-    TableSetting
+    TableSetting,
+    Stamp
   },
   setup() {
     return {
@@ -243,11 +243,12 @@ export default {
   width: 100%;
   background-color: #fff;
   padding: 20px 20px 0;
-
-  & /deep/ .el-form-item .el-form-item__content {
-    display: flex;
+  .el-form-item {
+    margin-bottom: 12px;
+    :deep(.el-form-item__content) {
+      display: flex;
+    }
   }
-
   .pagination {
     margin-top: 35px;
     justify-content: flex-end;
@@ -259,5 +260,21 @@ export default {
   padding: 8px 10px;
   display: inline-block;
   vertical-align: top;
+}
+
+.head-right-options {
+  display: flex;
+  justify-content: flex-end;
+}
+.header-option {
+  margin-right: 16px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: #000;
+  i {
+    margin-right: 4px;
+  }
 }
 </style>

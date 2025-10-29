@@ -47,7 +47,6 @@
   padding: 16px 0;
   .rule-list-head {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     margin-bottom: 18px;
     padding: 0 20px 0 20px;
@@ -225,37 +224,37 @@
 
         .cl-config-table {
           padding: 0 20px 20px;
-          height: calc(100% - 49px);
+          height: 100%;
           overflow: auto;
           box-sizing: border-box;
         }
-
-        .cl-submit {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          background-color: #fff;
-          width: 100%;
-          position: relative;
-          bottom: 0px;
-          z-index: 999;
-          box-sizing: border-box;
-
-          .cl-new-num {
-            padding: 0 15px;
-            box-sizing: border-box;
-            height: 36px;
-            line-height: 36px;
-            margin-left: 15px;
-            border: 1px solid #faebcc;
-            background-color: rgb(252, 248, 227);
-            border-radius: 4px;
-            font-size: 14px;
-            color: #8a6d3b;
-          }
-
-        }
       }
+    }
+
+    .cl-submit {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #fff;
+      width: 100%;
+      position: relative;
+      bottom: 0px;
+      z-index: 999;
+      box-sizing: border-box;
+
+      .cl-new-num {
+        padding: 0 15px;
+        box-sizing: border-box;
+        height: 36px;
+        line-height: 36px;
+        margin-left: 15px;
+        border: 1px solid #faebcc;
+        background-color: rgb(252, 248, 227);
+        border-radius: 4px;
+        font-size: 14px;
+        color: #8a6d3b;
+      }
+
     }
 
     .el-table .el-table__body-wrapper {

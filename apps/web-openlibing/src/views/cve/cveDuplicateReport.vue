@@ -1,30 +1,27 @@
 <template>
   <div class="tabContent">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('cve.duplicateReport') }}
-      </div>
       <div class="queryList">
         <div class="topBtns">
           <el-button
             v-if="canHandle('duplicate_single_report:update')"
-            type="info"
+            type="primary"
             @click="openDialog"
           >
             {{ $t('cve.setting') }}
           </el-button>
-          <el-button
-            v-if="canHandle('duplicate_single_report:download')"
-            type="primary"
-            @click="downloadExcel"
-          >
-            {{ $t('common.exportRuleSet') }}
-          </el-button>
         </div>
+      </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('duplicate_single_report:download')"
+          text
+          class="has-icon"
+          @click="downloadExcel"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
       </div>
     </div>
     <my-table
@@ -39,7 +36,7 @@
       @selectionChange="handleSelectionChange"
       @getOptions="(info, qType) => getOptions($refs.table, info, qType)"
       ref="table"
-      height="calc(100vh - 420px)"
+      height="calc(100vh - 445px)"
       :options="{
         community: formInline.community,
         queryType: 'duplicateCveNum'
@@ -60,7 +57,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

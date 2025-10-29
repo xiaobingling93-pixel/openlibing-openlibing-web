@@ -474,6 +474,16 @@ function handleListener () {
 </script>
 
 <style lang="less" scoped>
+:deep(.splitpanes__splitter) {
+  width: 2px;
+  background: linear-gradient(
+      to bottom,
+      #c0c4cc 0 4px,
+      transparent 4px 8px
+  );
+  background-size: 100% 8px;
+  margin: 0 4px;
+}
 .cl-detail .cl-detail-top-spec {
   width: 100%;
   display: flex;

@@ -6,6 +6,41 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "45886603",
+      "name": "撤销",
+      "font_class": "chexiao",
+      "unicode": "e64d",
+      "unicode_decimal": 58957
+    },
+    {
+      "icon_id": "42873295",
+      "name": "画板2",
+      "font_class": "huaban22",
+      "unicode": "e64b",
+      "unicode_decimal": 58955
+    },
+    {
+      "icon_id": "42873392",
+      "name": "画板2",
+      "font_class": "huaban21",
+      "unicode": "e64a",
+      "unicode_decimal": 58954
+    },
+    {
+      "icon_id": "42873212",
+      "name": "画板2",
+      "font_class": "huaban2",
+      "unicode": "e648",
+      "unicode_decimal": 58952
+    },
+    {
+      "icon_id": "42871585",
+      "name": "画板 1",
+      "font_class": "a-huaban1",
+      "unicode": "e647",
+      "unicode_decimal": 58951
+    },
+    {
       "icon_id": "41879192",
       "name": "全选",
       "font_class": "quanxuan",

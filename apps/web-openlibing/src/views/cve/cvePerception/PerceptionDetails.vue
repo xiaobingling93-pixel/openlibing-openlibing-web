@@ -1,37 +1,34 @@
 <template>
   <div class="tabContent">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('cve.awarenessDetail') }}
-      </div>
       <div class="queryList">
         <div class="topBtns">
           <el-button
-            type="info"
+            type="primary"
             @click="openDialog('stock')"
             v-if="canHandle('loophole_perception_details:stock')"
           >
             {{ $t('cve.stockVulnerabilitySetting') }}
           </el-button>
           <el-button
-            type="info"
+            type="primary"
             @click="openDialog('abnormal')"
             v-if="canHandle('loophole_perception_details:update')"
           >
             {{ $t('cve.setting') }}
           </el-button>
-          <el-button
-            v-if="canHandle('loophole_perception_details:download')"
-            type="primary"
-            @click="downloadAwareness"
-          >
-            {{ $t('common.exportRuleSet') }}
-          </el-button>
         </div>
+      </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('loophole_perception_details:download')"
+          text
+          class="has-icon"
+          @click="downloadAwareness"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
       </div>
     </div>
     <my-table
@@ -52,7 +49,7 @@
         queryType: 'perceive'
       }"
       ref="table"
-      height="calc(100vh - 420px)"
+      height="calc(100vh - 445px)"
     />
 
     <my-dialog
@@ -69,12 +66,15 @@
         label-width="auto"
         :rules="ruleList"
         ref="abnormalInfoForm"
+        label-position="top"
+        class="form-common"
       >
         <el-form-item
           :label="dialogType === 'stock'
             ? $t('CVETable.stockReason')
             : $t('cve.abnormalReason')"
           prop="reason"
+          class="row"
         >
           <el-input
             v-model="abnormalInfo.reason"
@@ -83,7 +83,7 @@
           ></el-input>
         </el-form-item>
       </el-form>
-      <div class="dialogBtns">
+      <div class="dialog-btns">
         <el-button type="primary" class="txt-btn" @click="saveInfo">{{
           $t('CVETable.save')
         }}</el-button>
@@ -115,7 +115,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

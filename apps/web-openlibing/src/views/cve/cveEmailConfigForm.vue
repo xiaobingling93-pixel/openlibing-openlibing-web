@@ -3,7 +3,9 @@
     :model="localEmailInfo"
     :disabled="isDisabled"
     ref="emailInfoForm"
-    label-width="120px"
+    label-width="auto"
+    label-position="top"
+    class="form-common"
   >
     <el-form-item :label="$t('cve.version')">
       <el-select

@@ -1,3 +1,5 @@
+import {Delete, Edit} from "@element-plus/icons-vue";
+
 export const filterNodes = [
   {
     label: 'ruleConfigure.languages',
@@ -353,22 +355,22 @@ export const ruleSetPermissionColumns = [
     button: [
       {
         text: 'platformRelease.edit',
-        type: 'info',
+        type: 'elIcon',
         size: 'mini',
         plain: true,
         fnName: 'handleUpdate',
         disabled: false,
-        icon: 'iconfont icon-bianji1-copy',
+        icon: Edit,
         auth: 'person_liable_data:update'
       },
       {
         text: 'platformRelease.delete',
-        type: 'info',
+        type: 'elIcon',
         size: 'mini',
         plain: true,
         fnName: 'handleDelete',
         disabled: false,
-        icon: 'iconfont icon-shanchu',
+        icon: Delete,
         auth: 'person_liable_data:delete'
       }
     ]

@@ -483,7 +483,7 @@ const closeDialog = () => {
 
   .right-part {
     width: calc(100% - 200px);
-    background-color: #f6f6f8;
+    background-color: #f1f3f6;
     overflow: auto;
     .right-top-tags {
       height: 32px;

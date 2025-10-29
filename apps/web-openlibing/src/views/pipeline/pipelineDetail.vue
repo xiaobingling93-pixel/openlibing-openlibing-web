@@ -1,7 +1,7 @@
 <template>
   <div class="pipeline-detail-container">
-    <el-container v-if="currentPipelineId">
-      <el-header style="display: flex; justify-content: space-between; align-items: center">
+    <div class="pipeline-detail-main" v-if="currentPipelineId">
+      <div class="pipeline-detail-title">
         <div class="header-left">
           <div class="header-title nj-flex-center">
             <el-icon class="back-icon" size="18" @click="returnPipeline">
@@ -131,8 +131,8 @@
             </el-tooltip>
           </template>
         </div>
-      </el-header>
-      <el-main style="padding-top: 0px">
+      </div>
+      <div class="pipeline-detail-tab">
         <el-tabs v-model="activeName" type="card" class="pipeline-tab">
           <el-tab-pane name="detail" label="流水线详情"> </el-tab-pane>
           <el-tab-pane name="history" label="执行历史"></el-tab-pane>
@@ -151,9 +151,16 @@
           :pipeline-id="currentPipelineId"
           @showPipelineRunDetail="showPipelineRunDetail"
         ></pipelineHistory>
-      </el-main>
-    </el-container>
-    <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body width="1200">
+      </div>
+    </div>
+    <el-dialog
+      title="参数列表"
+      v-model="showDialog"
+      destroy-on-close
+      append-to-body
+      width="1200"
+      class="dialog-common"
+    >
       <div>
         <el-tabs v-model="activeParamName" type="card" class="pipeline-tab">
           <el-tab-pane name="define" label="自定义参数"> </el-tab-pane>
@@ -165,14 +172,7 @@
           :data="paramData[activeParamName]"
           stripe
           style="width: 100%"
-          :header-cell-style="{
-            background: '#eff3f8',
-            height: '48px',
-          }"
-          :row-style="{
-            height: '48px',
-            borderColor: '#DFE1E6',
-          }"
+          class="table-common"
           height="450px"
         >
           <template #empty>
@@ -534,8 +534,12 @@ const editPipeline = () => {
   showEditPipelineDialog.value = true;
 };
 
-const hasAuth = ref(false);
+const hasAuth = ref(true);
 async function getCurrentProjectAuth() {
+// Turing才做此权限判断，其他项目默认有权限
+if(app.projectInfo.projectId !== 300033) {
+  return;
+}
 await getUserRole(
     {
       data: {
@@ -579,9 +583,19 @@ await getUserRole(
 .pipeline-detail-container {
   height: 100%;
   width: 100%;
-  background-color: #fff;
+  padding: 10px 20px;
+  .pipeline-detail-main{
+    height: 100%;
+  }
+  .pipeline-detail-title{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0;
+  }
 
   .header-title {
+    margin-bottom: 6px;
     .back-icon {
       cursor: pointer;
     }
@@ -633,26 +647,40 @@ await getUserRole(
       }
     }
   }
+  .pipeline-detail-tab{
+    margin-top: 12px;
+    height: calc(100% - 140px);
+  }
 }
 
 :deep(.pipeline-tab) {
-  .el-tabs__header {
+  .el-tabs__header{
+    width: 100%;
+    height: 60px;
+    background-color: #ffffff;
+    border-radius: 4px;
     border: none;
-    margin: 0;
-  }
-
-  .el-tabs__nav {
-    border: none;
-  }
-
-  .el-tabs__item {
-    border: none;
-  }
-
-  .is-active {
-    font-weight: 700;
-    background: #f6f6f8;
-    border-radius: 2px 2px 0 0;
+    padding-left: 20px;
+    .el-tabs__nav {
+      border: none;
+    }
+    .el-tabs__item {
+      font-size: 16px;
+      font-weight: bold;
+      line-height: 60px;
+      height: 58px;
+      border-left: none;
+      border-bottom: 2px solid transparent;
+      padding: 0px !important;
+      margin-right: 60px;
+      &:hover {
+        color: #5e7ce0;
+      }
+      &.is-active {
+        color: #5e7ce0;
+        border-color: #5e7ce0;
+      }
+    }
   }
 }
 </style>

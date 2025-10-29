@@ -1,32 +1,24 @@
 <template>
   <div class="tabContent">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('cve.abnormal') }}
-        <el-tooltip
-          effect="dark"
-          placement="top"
-          popper-class="abnormalTipsTooltip"
-        >
-          <template #content>
-            <div>
-              <div class="content">
-                {{ $t('CVETable.abnormalTip1') }}：<br />1.{{ $t('CVETable.abnormalTip2') }}<br />2.{{ $t('CVETable.abnormalTip3') }}
-              </div>
-              <div class="content">{{ $t('CVETable.abnormalTip4') }}：<br />1.{{ $t('CVETable.abnormalTip5') }}</div>
-            </div>
-          </template>
-          <img src="@/assets/images/release/question.png" alt="" class="imgIcon">
-        </el-tooltip>
-      </div>
       <div class="queryList">
-        <el-form label-width="150px" :model="queryList">
-          <el-form-item :label="$t('cve.abnormalReason')" class="formQueryItem">
-            <el-input v-model="abnormalReason" @change="search" :placeholder="$t('cve.enterReason')"></el-input>
+        <el-form label-width="auto" :model="queryList">
+          <el-form-item
+            :label="$t('CVETable.planClosedTime')"
+            class="formQueryItem"
+          >
+            <el-date-picker
+              style="width:300px"
+              v-model="issuePlanClosedTime"
+              type="daterange"
+              value-format="YYYY-MM-DD"
+              format="YYYY-MM-DD"
+              :range-separator="$t('cve.to')"
+              :start-placeholder="$t('daily.start')"
+              :end-placeholder="$t('daily.end')"
+              @change="search"
+            >
+            </el-date-picker>
           </el-form-item>
           <el-form-item
             :label="$t('CVETable.abnormalCreateTime')"
@@ -46,52 +38,48 @@
             </el-date-picker>
           </el-form-item>
           <el-form-item
-            :label="$t('CVETable.planClosedTime')"
+            :label="$t('cve.abnormalReason')"
             class="formQueryItem"
+            label-width="90px"
           >
-            <el-date-picker
-              style="width:300px"
-              v-model="issuePlanClosedTime"
-              type="daterange"
-              value-format="YYYY-MM-DD"
-              format="YYYY-MM-DD"
-              :range-separator="$t('cve.to')"
-              :start-placeholder="$t('daily.start')"
-              :end-placeholder="$t('daily.end')"
-              @change="search"
-            >
-            </el-date-picker>
+            <el-input v-model="abnormalReason" @change="search" :placeholder="$t('cve.enterReason')"></el-input>
           </el-form-item>
         </el-form>
-        <div class="topBtns">
-          <el-button type="primary" v-if="canHandle('abnormal_data:revoke')" @click="openDialog">
-            {{ $t('CVETable.revoke') }}
-          </el-button>
-          <el-button
-            v-if="canHandle('abnormal_data:download')"
-            type="primary"
-            @click="downloadExcel"
-            style="margin-right:auto;display:inline-block"
-          >
-            {{ $t('common.exportRuleSet') }}
-          </el-button>
-          <!-- 此为原代码注释 <el-tooltip
-            v-if="!canHandle('abnormal_data:download')"
-            class="item"
-            effect="dark"
-            :content="$t('cve.dataReportExport')"
-            placement="top"
-          >
-            <el-button
-              type="text"
-              @click="downloadExcel"
-              style="margin:0 10px;"
-              size="small"
-            >
-              <i class="iconfont icon-download1641806197857"></i>
-            </el-button>
-          </el-tooltip> -->
-        </div>
+      </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('abnormal_data:revoke')"
+          text
+          class="has-icon"
+          @click="openDialog"
+        >
+          <span class="iconfont icon-chexiao"></span>
+          {{ $t('CVETable.revoke') }}
+        </el-button>
+        <el-button
+          v-if="canHandle('abnormal_data:download')"
+          text
+          class="has-icon"
+          @click="downloadExcel"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
+        <el-tooltip
+          effect="dark"
+          placement="top"
+          popper-class="abnormalTipsTooltip"
+        >
+          <template #content>
+            <div>
+              <div class="content">
+                {{ $t('CVETable.abnormalTip1') }}：<br />1.{{ $t('CVETable.abnormalTip2') }}<br />2.{{ $t('CVETable.abnormalTip3') }}
+              </div>
+              <div class="content">{{ $t('CVETable.abnormalTip4') }}：<br />1.{{ $t('CVETable.abnormalTip5') }}</div>
+            </div>
+          </template>
+          <img src="@/assets/images/release/question.png" alt="" style="margin-left: 15px;">
+        </el-tooltip>
       </div>
     </div>
     <my-table
@@ -110,7 +98,7 @@
       @filter="abnormalFilter"
       @selectionChange="handleSelectionChange"
       @getOptions="getOptions"
-      height="calc(100vh - 420px)"
+      height="calc(100vh - 445px)"
     />
     <my-dialog
       v-model:showDialog="showDialog"
@@ -123,11 +111,12 @@
     >
       <el-form
         :model="revokeInfo"
-        label-width="100px"
         :rules="ruleList"
         ref="abnormalInfoForm"
+        label-position="top"
+        class="form-common"
       >
-        <el-form-item :label="$t('cve.revokeReason')" prop="reason">
+        <el-form-item :label="$t('cve.revokeReason')" prop="reason" class="row">
           <el-input
             v-model="revokeInfo.reason"
             placeholder=""
@@ -135,7 +124,7 @@
           ></el-input>
         </el-form-item>
       </el-form>
-      <div class="dialogBtns">
+      <div class="dialog-btns">
         <el-button type="primary" class="txt-btn" @click="revokeAbnormal">{{
           $t('CVETable.save')
         }}</el-button>
@@ -164,7 +153,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

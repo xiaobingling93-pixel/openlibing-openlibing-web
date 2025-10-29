@@ -69,9 +69,10 @@
       </div>
       <template #reference>
         <div>
-          <el-icon>
-            <Tools />
+          <el-icon size="16">
+            <Setting />
           </el-icon>
+          列配置
         </div>
       </template>
     </el-popover>
@@ -79,7 +80,7 @@
 </template>
 
 <script>
-import { Tools } from '@element-plus/icons-vue';
+import { Setting } from '@element-plus/icons-vue';
 import { useCodecheckStore } from '@/stores/codecheck.ts'
 
 export default {
@@ -114,7 +115,7 @@ export default {
     }
   },
 
-  components: { Tools },
+  components: { Setting },
   watch: {
     visited: {
       deep: true,
@@ -234,18 +235,20 @@ export default {
 </script>
 <style lang="less" scoped>
 .setting {
-  display: inline-block;
-  cursor: pointer;
-  width: 36px;
   height: 32px;
   text-align: center;
   line-height: 32px;
-  font-size: 18px;
-  color: #333662;
+  font-size: 14px;
+  color: #000;
   background: #fff;
-  border: 1px solid #dcdfe6;
-  border-radius: 5px;
-  z-index: 999;
+  cursor: pointer;
+  > div {
+    display: flex;
+    align-items: center;
+    i {
+      margin-right: 4px;
+    }
+  }
 }
 .vertical-top {
   display: flex;

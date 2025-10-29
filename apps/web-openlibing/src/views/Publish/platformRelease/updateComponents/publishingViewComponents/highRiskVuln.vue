@@ -1,14 +1,14 @@
 <template>
   <div class="tab-content">
     <div class="tab-content-top">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('platformRelease.highRiskOverview') }}
-      </div>
       <div class="tab-content-query">
+        <div class="title">
+          <div class="icons">
+            <span class="blue"></span>
+            <span class="black"></span>
+          </div>
+          {{ $t('platformRelease.highRiskOverview') }}
+        </div>
         <el-form :inline="true" :model="queryList">
           <el-form-item :label="$t('platformRelease.createTime')">
             <el-date-picker
@@ -26,15 +26,17 @@
             </el-date-picker>
           </el-form-item>
         </el-form>
-        <div class="tab-content-btn">
-          <el-button
-            :loading="exportLoading"
-            type="primary"
-            @click="downloadExcel"
-          >
-            {{ $t('common.exportRuleSet') }}
-          </el-button>
-        </div>
+      </div>
+      <div class="tab-content-btn">
+        <el-button
+          :loading="exportLoading"
+          text
+          class="has-icon"
+          @click="downloadExcel"
+        >
+          <span class="iconfont icon-daochu"></span>  
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
       </div>
     </div>
     <PlatformTable
@@ -61,7 +63,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

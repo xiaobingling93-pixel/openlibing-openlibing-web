@@ -1,13 +1,6 @@
 <template>
   <div class="tabContent">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        CVE-DATA
-      </div>
       <div class="queryList">
         <el-form label-width="auto" :model="queryList">
           <el-form-item
@@ -27,15 +20,17 @@
             </el-date-picker>
           </el-form-item>
         </el-form>
-        <div class="topBtns">
-          <el-button
-            v-if="canHandle('cve_data:download')"
-            type="primary"
-            @click="downloadExcel"
-          >
-            {{ $t('common.exportRuleSet') }}
-          </el-button>
-        </div>
+      </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('cve_data:download')"
+          text
+          class="has-icon"
+          @click="downloadExcel"
+        >
+          <span class="iconfont icon-daochu"></span> 
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
       </div>
     </div>
     <my-table
@@ -54,7 +49,7 @@
       @filter="cveFilter"
       @getOptions="(info, qType) => getOptions($refs.table, info, qType)"
       ref="table"
-      height="calc(100vh - 420px)"
+      height="calc(100vh - 445px)"
     />
   </div>
 </template>
@@ -77,7 +72,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

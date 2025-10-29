@@ -765,11 +765,9 @@ export default {
       this.dialogForm.committerList = (data || []).map(v => {
         let label = v.userName ? v.userName : v.giteeName
         label = label ? label : v.gitcodeName
-        let result = v.userName ? `${v.userName} ${v.userId}` : v.giteeName
-        result = result ? result : v.gitcodeName
         return {
           label: label,
-          value: result,
+          value: v.userId,
           ...v
         }
       });
@@ -796,11 +794,9 @@ export default {
       this.dialogForm.committerList = (result || []).map(v => {
         let label = v.userName ? v.userName : v.giteeName
         label = label ? label : v.gitcodeName
-        let result = v.userName ? `${v.userName} ${v.userId}` : v.giteeName
-        result = result ? result : v.gitcodeName
         return {
           label: label,
-          value: result,
+          value: v.userId,
           ...v
         }
       });
@@ -1095,7 +1091,10 @@ export default {
       if (type === 'apply') {
         const reportVo = this.getReportVo(this.reportVo);
         return {
-          user: this.dialogForm.committer,
+          userId: this.dialogForm.committer,
+          user: ((this.dialogForm.committerList || []).find(
+            v => v.userId === this.dialogForm.committer
+          ) || {}).label || '',
           shieldType: this.dialogForm.type,
           reason: this.dialogForm.reason,
           type: this.isIncrement ? 'inc' : 'full',
@@ -1117,7 +1116,10 @@ export default {
         };
       } else if (type === 'switch') {
         return {
-          user: this.dialogForm.committer,
+          userId: this.dialogForm.committer,
+          user: ((this.dialogForm.committerList || []).find(
+            v => v.userId === this.dialogForm.committer
+          ) || {}).label || '',
           type: this.isIncrement ? 'inc' : 'full',
           detailsId: this.dialogForm.data.map(item => item.id),
         };
@@ -1129,7 +1131,10 @@ export default {
         };
       } else {
         const data = {
-          user: this.dialogForm.committer,
+          userId: this.dialogForm.committer,
+          user: ((this.dialogForm.committerList || []).find(
+            v => v.userId === this.dialogForm.committer
+          ) || {}).label || '',
           type: this.isIncrement ? 'inc' : 'full',
           uuid: this.$route.params.uuid,
           summaryId: this.$route.params.id,

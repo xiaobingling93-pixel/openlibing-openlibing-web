@@ -153,7 +153,7 @@
       v-model="showDeleteDialog"
       :title="$t('platformRelease.deletePrompt')"
       width="376px"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showDeleteDialog = false"
     >
@@ -433,6 +433,9 @@ export default {
         z-index: 11;
         background: #fff;
         padding: 10px 0;
+        .el-button{
+          width: 88px;
+        }
       }
     }
   }

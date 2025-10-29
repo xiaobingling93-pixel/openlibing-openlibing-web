@@ -454,7 +454,7 @@ export default {
     }
     &:deep .el-checkbox__label {
       padding-left: 25px;
-      color: #000000;
+      color: #191919;
     }
   }
   .infor-content {
@@ -485,12 +485,12 @@ export default {
             margin-right: 20px;
           }
           .value {
-            color: #000000;
+            color: #191919;
             a {
-              color: #4971ff;
+              color: #5e7ce0;
             }
             span {
-              color: #4971ff;
+              color: #5e7ce0;
             }
           }
         }
@@ -579,7 +579,7 @@ export default {
       background-color: #ffffff;
       border: 1px solid #eef0f1;
       box-shadow: 0px 5px 20px 0px rgba(73, 113, 255, 0.1);
-      border-radius: 12px;
+      border-radius: 8px;
       padding: 20px 16px;
       display: flex;
       justify-content: space-between;

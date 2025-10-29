@@ -4,7 +4,7 @@
       :rules="formRules"
       ref="formRef"
       :model="formData"
-      label-width="180"
+      label-width="auto"
       :before-close="resetFormData"
       class="project-form"
     >
@@ -17,7 +17,7 @@
       </el-form-item>
       <el-form-item v-if="type === 'create'" label="产业" required prop="productId">
         <el-select v-model="formData.productId" placeholder="请选择产业" @change="changeProduct">
-          <el-option v-for="item in productOptions" :label="item.label" :value="item.value" />
+          <el-option v-for="item in productOptions" :label="item.label" :value="item.value" :key="item.value" />
         </el-select>
       </el-form-item>
       <el-form-item v-if="type === 'create'" label="项目" prop="projectId">
@@ -28,6 +28,7 @@
           :show-all-levels="false"
           popper-class="dropDownPanel"
           clearable
+          style="width: 100%"
         />
       </el-form-item>
       <!-- <el-form-item label="是否接入漏洞试图">
@@ -248,14 +249,16 @@
         </template>
       </template>
       <el-form-item>
-        <el-button
-          v-uem-record="{ operationModule: '编辑项目' }"
-          type="primary"
-          @click="submit"
-          :loading="submitLoading"
+        <div class="footer-btn">
+          <el-button
+              v-uem-record="{ operationModule: '编辑项目' }"
+              type="primary"
+              @click="submit"
+              :loading="submitLoading"
           >确定</el-button
-        >
-        <el-button @click="cancle">取消</el-button>
+          >
+          <el-button @click="cancle">取消</el-button>
+        </div>
       </el-form-item>
     </el-form>
   </div>
@@ -580,6 +583,12 @@ onMounted(() => {
   .el-form-item {
     align-items: center;
     margin-bottom: 15px;
+    padding: 0 20px;
   }
+}
+
+.footer-btn {
+  text-align: center;
+  width: 100%;
 }
 </style>

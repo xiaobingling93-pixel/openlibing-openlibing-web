@@ -97,9 +97,6 @@ export default {
         if (!nv?.projectName || ov?.projectName === nv.projectName) {
           return;
         }
-        // this.projectId = nv.projectName
-        // this.formatCommunity()
-        // this.getAuth()
       }
     }
   },
@@ -156,8 +153,8 @@ export default {
       padding: 5px 0 20px 0;
       text-align: center;
       &.active {
-        color: #4971ff;
-        border-bottom-color: #4971ff;
+        color: #5e7ce0;
+        border-bottom-color: #5e7ce0;
         font-weight: bolder;
       }
     }

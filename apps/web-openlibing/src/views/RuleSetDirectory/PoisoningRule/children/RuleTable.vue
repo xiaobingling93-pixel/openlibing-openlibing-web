@@ -45,33 +45,29 @@
         </template>
       </el-table-column>
 
-      <el-table-column :label="$t('common.operated')" width="100">
+      <el-table-column :label="$t('common.operated')" width="170">
         <template #default="{ row }">
-          <el-popover :ref="row.templateId" popper-class="rule-popover"
-                      placement="bottom-end" trigger="click">
-            <div style="margin: 0">
-              <ul>
-                <li>
-                  <el-button @click="handleOption('config', row)"
-                             :disabled="!canHandle('anti-poison-ruleset:config') || isOption('config', row)"
-                             :icon="Setting" link>{{ $t('common.configuration') }}</el-button>
-                </li>
-                <li>
-                  <el-button :disabled="!canHandle('anti-poison-ruleset:add')"
-                             @click="handleOption('copy', row)"
-                             :icon="CopyDocument" link>{{ $t('ruleConfigure.copy') }}</el-button>
-                </li>
-                <li>
-                  <el-button @click="handleOption('delete', row)"
-                             :disabled="!canHandle('anti-poison-ruleset:delete') || isOption('delete', row)"
-                             :icon="Delete" link>{{ $t('common.deleted') }}</el-button>
-                </li>
-              </ul>
-            </div>
-            <template #reference>
-              <i class="iconfont icon-gengduo-shuxiang"></i>
-            </template>
-          </el-popover>
+          <div class="operation-btns">
+            <el-button @click="handleOption('config', row)"
+                       :disabled="!canHandle('anti-poison-ruleset:config') || isOption('config', row)"
+                       :icon="Setting" link>{{ $t('common.configuration') }}</el-button>
+            <el-button :disabled="!canHandle('anti-poison-ruleset:add')"
+                       @click="handleOption('copy', row)" class="ml-5"
+                       :icon="CopyDocument" link>{{ $t('ruleConfigure.copy') }}</el-button>
+            <el-popover :ref="row.templateId" popper-class="rule-popover"
+                        placement="bottom-end" trigger="click">
+              <div style="margin: 0">
+                <el-button @click="handleOption('delete', row)"
+                           :disabled="!canHandle('anti-poison-ruleset:delete') || isOption('delete', row)"
+                           :icon="Delete" link>{{ $t('common.deleted') }}</el-button>
+              </div>
+              <template #reference>
+                <i class="iconfont icon-gengduo-shuxiang ml-5"></i>
+              </template>
+            </el-popover>
+          </div>
+
+
         </template>
       </el-table-column>
     </el-table>
@@ -118,6 +114,9 @@ function isOption (option, row) {
 </script>
 
 <style lang="less" scoped>
+.ml-5 {
+  margin-left: 5px;
+}
 .rule-table {
   box-sizing: border-box;
   &:not(:first-child) {
@@ -248,6 +247,10 @@ function isOption (option, row) {
       border: 1px solid #BFC4D3;
       color: #BFC4D3;
     }
+  }
+  .operation-btns {
+    display: flex;
+    align-items: center;
   }
 }
 </style>

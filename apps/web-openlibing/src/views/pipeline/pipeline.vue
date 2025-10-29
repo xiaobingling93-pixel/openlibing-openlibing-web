@@ -25,7 +25,7 @@
       <div class="right-content-wrap">
         <div class="toolbar">
           <div
-            :style="{ visibility: showGroupTree ? 'hidden' : 'visible' }"
+            :style="{ display: showGroupTree ? 'none' : 'flex' }"
             class="pipeline-group-header nj-flex-center"
             @click="handleShowGroupTree"
           >
@@ -38,11 +38,9 @@
               </div>
             </div>
           </div>
-          <div class="ml-10 nj-flex-center">
-            <label>标题检索:</label>
+          <div class="nj-flex-center">
             <el-input
               style="width: 300px"
-              class="ml-10"
               v-model="queryParam.name"
               :prefix-icon="Search"
               @change="query"
@@ -52,29 +50,21 @@
           </div>
           <el-button
             v-if="canHandle('pipeline_whitelist')"
-            type="primary"
-            class="manage-btn"
+            text
+            class="manage-btn has-icon"
             @click="handleShowPipelineManage"
             v-uem-record="{ operationModule: '流水线白名单管理' }"
           >
+            <el-icon><Document /></el-icon>
             白名单管理
           </el-button>
         </div>
         <el-table
           ref="pipelineTableRef"
-          class="pipelineTable"
+          class="pipelineTable table-common"
           :data="pipelineTableData"
-          stripe
           style="width: 100%"
-          :header-cell-style="{
-            background: '#eff3f8',
-            height: '48px',
-          }"
-          :row-style="{
-            height: '48px',
-            borderColor: '#DFE1E6',
-          }"
-          max-height="calc(100vh - 200px)"
+          height="calc(100vh - 280px)"
           @filter-change="filterChange"
         >
           <template #empty>
@@ -83,6 +73,7 @@
 
           <el-table-column
             v-for="columnItem in pipelineTableColumn"
+            :key="columnItem.prop"
             :column-key="columnItem.prop"
             :label="columnItem.label"
             :prop="columnItem.prop"
@@ -167,6 +158,7 @@
                 <div v-if="row?.latest_run?.stage_status_list" class="nj-flex-center">
                   <div
                     v-for="(item, index) in row.latest_run.stage_status_list"
+                    :key="index"
                     class="nj-flex-center"
                   >
                     <div
@@ -237,7 +229,7 @@
             </template>
           </el-table-column>
         </el-table>
-        <div class="cl-pagination">
+        <div class="pagination-common">
           <el-pagination
             @size-change="handleSizeChange"
             @current-change="handleCurrentChange"
@@ -245,8 +237,7 @@
             :page-sizes="pagination.pageSizes"
             :page-size="pagination.pageSize"
             :total="pagination.total"
-            background
-            layout="total, sizes , prev, pager, next , jumper"
+            layout="sizes, total, prev, pager, next"
           >
           </el-pagination>
         </div>
@@ -265,7 +256,7 @@
 import { ref, onMounted, onUnmounted, watch, reactive, onDeactivated, onActivated } from 'vue';
 import Empty from '@/components/Empty.vue';
 import pipelineGroupTree from './pipelineGroupTree.vue';
-import { VideoPlay, VideoPause, Calendar, Clock, Pointer, Search } from '@element-plus/icons-vue';
+import { VideoPlay, VideoPause, Calendar, Clock, Pointer, Search, Document } from '@element-plus/icons-vue';
 import { getPipelineList, postPipelineStop, getPipelineGroupTreeAxios, getUserRole } from '@/api/api';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
@@ -356,7 +347,7 @@ const queryParam = reactive({
 
 const currentPipelineId = ref({});
 const showDrawer = ref(false);
-const hasAuth = ref(false);
+const hasAuth = ref(true);
 
 onActivated(() => {
   checkPolling()
@@ -610,6 +601,10 @@ const handleShowPipelineManage = () => {
 };
 
 const getCurrentProjectAuth = () => {
+  // Turing才做此权限判断，其他项目默认有权限
+  if(app.projectInfo.projectId !== 300033) {
+    return;
+  }
   getUserRole(
     {
       data: {
@@ -656,8 +651,7 @@ watch(
 .pipeline-container {
   height: 100%;
   width: 100%;
-  background-color: #fff;
-
+  padding: 20px;
   .step-line {
     width: 5px;
     height: 1px;
@@ -677,6 +671,7 @@ watch(
   height: 100%;
   width: 100%;
   display: flex;
+  justify-content: space-between;
 
   .pipeline-groups-aside {
     background: #ffffff;
@@ -686,9 +681,12 @@ watch(
     flex-shrink: 0;
     z-index: 10;
     transition: width 0.2s linear;
+    border-radius: 4px;
+    margin-right: 0px;
 
     &.is-expand {
       width: 260px;
+      margin-right: 20px;
     }
 
     .pipeline-groups-container {
@@ -697,7 +695,7 @@ watch(
       top: 0;
       width: 260px;
       height: 100%;
-      padding: 12px;
+      padding: 12px 21px 12px 12px;
 
       .pipeline-groups-header {
         display: flex;
@@ -734,11 +732,12 @@ watch(
   }
 
   .right-content-wrap {
-    background: #f5f5f5;
+    background: #ffffff;
     padding: 20px 20px;
     width: 100%;
     flex: auto;
     overflow: hidden;
+    border-radius: 4px;
 
     .toolbar {
       display: flex;
@@ -748,6 +747,7 @@ watch(
       .pipeline-group-header {
         padding: 0 8px;
         border-radius: 4px;
+        margin-right: 10px;
 
         &:hover {
           background: #ebebeb;
@@ -780,7 +780,7 @@ watch(
           display: inline-block;
           font-size: 14px;
           font-weight: 700;
-          color: #252b3a;
+          color: #191919;
           line-height: 22px;
           max-width: 240px;
         }
@@ -810,7 +810,7 @@ watch(
         display: inline-block;
         height: 22px;
         font-size: 14px;
-        color: #252b3a;
+        color: #191919;
         line-height: 22px;
         margin-right: 4px;
         cursor: pointer;
@@ -842,12 +842,6 @@ watch(
 
 .ml-5 {
   margin-left: 5px;
-}
-
-.cl-pagination {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
 }
 
 .icon-is-loading {

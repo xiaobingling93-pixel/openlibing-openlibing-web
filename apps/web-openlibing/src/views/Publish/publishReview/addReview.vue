@@ -6,8 +6,9 @@
       :model="formInfo"
       :rules="formRules"
       label-width="auto"
-      class="demo-ruleForm"
       status-icon
+      label-position="top"
+      class="form-common"
     >
       <el-form-item label="流水线编号" prop="runNumber">
         <el-input v-model="formInfo.runNumber" placeholder="请输入" />

@@ -2,16 +2,11 @@
   <div class="table-list">
     <div class="sca-table">
       <el-table
-        :header-cell-style="{
-          height: '48px',
-        }"
-        :row-style="{
-          height: '48px',
-        }"
         :data="tableShowDatas"
         style="width: 100%"
         row-key="id"
         :tree-props="{ children: 'children' }"
+        class="table-common"
         @selection-change="handleSelectionChange"
       >
         <template #empty>

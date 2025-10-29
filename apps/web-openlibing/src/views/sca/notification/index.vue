@@ -68,7 +68,7 @@ export default {
   height: auto;
   min-height: 100%;
   padding: 15px 20px;
-  border-radius: 12px;
+  border-radius: 4px;
   background-color: #fff;
 }
 </style>
@@ -86,12 +86,12 @@ export default {
       padding: 0 25px;
       font-size: 14px;
       font-weight: bold;
-      color: #000000;
+      color: #191919;
       border-color: #eef0f1;
       border-top: 3px solid #fff;
       &.is-active {
-        border-top: 3px solid #4971ff;
-        color: #4971ff;
+        border-top: 3px solid #5e7ce0;
+        color: #5e7ce0;
         border-bottom-color: #fff;
       }
     }

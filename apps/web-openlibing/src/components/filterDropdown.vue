@@ -8,10 +8,18 @@
     <span class="el-dropdown-link" ref="">
       {{ label }}
       <img
+        v-if="!newFilterIcon"
         class="arrowImg"
         :src="checkedOptions.length || radioOption || radioOption === 0 ? arrowBlue : arrowGrey"
         alt=""
       />
+      <el-icon
+        v-else
+        size="12"
+        :color="checkedOptions.length || radioOption || radioOption === 0 ? '#006be6' : '#000'"
+      >
+        <FilterIcon />
+      </el-icon>
     </span>
     <template #dropdown>
       <el-dropdown-menu class="filterDropdown">
@@ -85,8 +93,11 @@
   </el-dropdown>
 </template>
 <script>
+import { Filter as FilterIcon } from '@element-plus/icons-vue';
+
 export default {
   name: 'FilterDropdown',
+  components: { FilterIcon },
   props: {
     options: Array,
     label: String,
@@ -95,6 +106,7 @@ export default {
     prop: String,
     queryProp: String,
     refresh: Boolean,
+    newFilterIcon: Boolean
   },
   data() {
     return {

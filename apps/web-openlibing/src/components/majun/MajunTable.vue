@@ -3,17 +3,18 @@
     <el-table
       :data="tableData"
       :header-cell-style="{
-        background: '#eff3f8',
-        height: '48px',
+        background: '#f4f6fa',
+        height: '40px',
+        borderBottom: '1px solid #f0f0f0',
+        fontSize: '12px',
+        lineHeight: '20px'
       }"
       :row-style="{
-        height: '48px',
-        borderColor: '#DFE1E6',
+        height: '40px'
       }"
-      stripe
       class="list"
       style="width: 100%"
-      :height="tableHeight"
+      :height="tableHeight || undefined"
       :max-height="tableMaxHeight"
       @sort-change="sortChange"
       :row-key="rowKey"
@@ -21,6 +22,7 @@
       :load="load"
       :tree-props="treeProps"
       :expand-row-keys="expands"
+      :show-overflow-tooltip="true"
       @expand-change="expandChange"
       ref="majunTable"
       @selection-change="selectionChange"
@@ -94,17 +96,34 @@ export default {
 </script>
 
 <style lang="less" scoped>
+.el-table {
+  --el-table-border: 1px solid #dbdbdb;
+  --el-table-border-color: #dbdbdb;
+  --el-table-text-color: #000;
+}
 .majun-table {
   .el-table {
-    // border: 1px solid #ccc;
     .el-table__empty-block {
       width: 100% !important;
+    }
+    :deep(.el-table__border-left-patch),
+    &.el-table--border::before,
+    &.el-table--border::after,
+    &.el-table--border :deep(.el-table__inner-wrapper::after) {
+      background: transparent;
     }
   }
   thead {
     tr {
-      border: 1px solid #e2e3e8;
+      border: none;
     }
+  }
+  :deep(th), :deep(td) {
+    border-left: none !important;
+    border-right: none !important;
+  }
+  :deep(th .cell) {
+    align-items: center;
   }
 }
 </style>

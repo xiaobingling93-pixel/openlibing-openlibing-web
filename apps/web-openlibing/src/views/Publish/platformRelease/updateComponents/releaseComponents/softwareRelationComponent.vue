@@ -1,6 +1,20 @@
 <template>
   <div class="softwareRelation-container">
     <div class="right-top">
+      <div class="btns">
+        <el-button
+          v-if="hasReleaseAuth"
+          type="primary"
+          @click="openDialog('add')"
+          >{{ $t('platformRelease.add') }}</el-button
+        >
+        <el-button
+          v-if="hasReleaseAuth"
+          type="primary"
+          @click="openDialog('delete', 'items')"
+          >{{ $t('platformRelease.deleteItems') }}</el-button
+        >
+      </div>
       <div class="search">
         <el-input
           v-model="software"
@@ -22,19 +36,6 @@
             <el-icon><search /></el-icon>
           </template>
         </el-input>
-      </div>
-      <div class="btns">
-        <el-button
-          v-if="hasReleaseAuth"
-          type="primary"
-          @click="openDialog('add')"
-          >{{ $t('platformRelease.add') }}</el-button
-        >
-        <el-button
-          v-if="hasReleaseAuth"
-          @click="openDialog('delete', 'items')"
-          >{{ $t('platformRelease.deleteItems') }}</el-button
-        >
       </div>
     </div>
     <div class="right-main">
@@ -64,7 +65,7 @@
       v-model="showDialog"
       :title="dialogTitle"
       :width="dialogType === 'delete' ? '380px' : '730px'"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
@@ -79,8 +80,9 @@
           :model="formInfo"
           label-width="120px"
           :rules="softwareRuleList"
-          label-position="left"
           ref="softwareForm"
+          label-position="top"
+          class="form-common"
         >
           
           <el-form-item
@@ -104,6 +106,7 @@
           <el-form-item
             :label="$t('platformRelease.specName')"
             prop="specName"
+            class="row"
           >
             <el-input
               v-model="formInfo.specName"
@@ -111,7 +114,7 @@
             ></el-input>
           </el-form-item>
         </el-form>
-        <div class="dialogBtns">
+        <div class="dialog-btns">
           <el-button type="primary" @click="saveInfo">{{
             $t('platformRelease.confirm')
           }}</el-button>
@@ -140,7 +143,7 @@ function defaultPagination () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -313,7 +316,7 @@ export default {
       align-items: center;
       .el-input{
         width: 272px;
-        margin-right: 20px;
+        margin-right: 12px;
       }
     }
   }

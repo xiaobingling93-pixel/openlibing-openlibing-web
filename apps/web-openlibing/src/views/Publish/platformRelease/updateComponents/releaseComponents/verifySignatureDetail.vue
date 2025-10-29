@@ -5,7 +5,7 @@
       v-model="showDialog"
       :title="$t('platformRelease.VerifySignatureDetail')"
       width="1100px"
-      class="releaseDialog"
+      class="dialog-common"
       append-to-body
       @close="closeDialog"
     >
@@ -58,7 +58,7 @@ export default {
         currentPage: 1,
         pageSizes: [10, 20, 50, 100],
         pageSize: 10,
-        layout: "total, sizes, prev, pager, next, jumper",
+        layout: "sizes, total, prev, pager, next",
         total: 0,
       },
     };

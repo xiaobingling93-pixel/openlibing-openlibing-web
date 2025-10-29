@@ -11,24 +11,7 @@
       :data="tableData"
       height="auto"
       style="width: 100%"
-      :header-row-style="{
-        border: '1px solid #E2E3E8',
-      }"
-      :header-cell-style="{
-        background: '#F0F3F7',
-        height: '48px',
-        fontWeight: 'bold',
-        color: '#000000',
-        border: 'none',
-      }"
-      :row-style="{
-        height: '48px',
-      }"
-      :cell-style="{
-        color: '#000000',
-        fontSize: '14px',
-        borderColor: '#EEF0F1',
-      }"
+      class="table-common"
     >
       <template #empty>
         <Empty />
@@ -49,7 +32,7 @@
                   <div v-for="(tip, index) in item.tip" :key="index">{{ tip }}</div>
                   <div v-if="item.prop === 'approveStatus'">
                     当前准入规则为openEuler社区许可证表清单，具体清单请
-                    <span style="color: #4971ff; cursor: pointer" @click="jumpToUrl">点击</span>
+                    <span style="color: #5e7ce0; cursor: pointer" @click="jumpToUrl">点击</span>
                   </div>
                 </div>
               </template>

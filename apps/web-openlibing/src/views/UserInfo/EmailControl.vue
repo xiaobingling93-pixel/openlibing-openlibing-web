@@ -116,105 +116,107 @@ function handleDialogCancel() {
 
 <template>
   <div class="basicInfor-container">
-    <div class="title">基本信息</div>
-    <div class="content">
-      <el-descriptions column="1" :border="true">
-        <template v-for="(item, itemIndex) in userFormItems" :key="itemIndex">
-          <el-descriptions-item :label="item.label" v-if="item.prop === 'bindEmail'">
-            <div class="email-c">
-              <div class="e-t">{{ email || '--' }}</div>
-              <div class="e-c">
-                <el-link
-                  @click="showConfirm = true"
-                  style="margin-right: 16px"
-                  :underline="false"
-                  type="primary"
-                >
-                  <el-icon style="margin-right: 3px"><Edit /></el-icon>
-                  修改
-                </el-link>
-                <el-link :underline="false" type="danger" @click="handleShowUnbindEmailDialog">
-                  <el-icon style="margin-right: 3px"><CloseBold /></el-icon>
-                  解除绑定
-                </el-link>
+    <div class="ow-container">
+      <div class="title">基本信息</div>
+      <div class="content">
+        <el-descriptions column="1" :border="true">
+          <template v-for="(item, itemIndex) in userFormItems" :key="itemIndex">
+            <el-descriptions-item :label="item.label" v-if="item.prop === 'bindEmail'">
+              <div class="email-c">
+                <div class="e-t">{{ email || '--' }}</div>
+                <div class="e-c">
+                  <el-link
+                    @click="showConfirm = true"
+                    style="margin-right: 16px"
+                    :underline="false"
+                    type="primary"
+                  >
+                    <el-icon style="margin-right: 3px"><Edit /></el-icon>
+                    修改
+                  </el-link>
+                  <el-link :underline="false" type="danger" @click="handleShowUnbindEmailDialog">
+                    <el-icon style="margin-right: 3px"><CloseBold /></el-icon>
+                    解除绑定
+                  </el-link>
+                </div>
               </div>
-            </div>
-          </el-descriptions-item>
-          <el-descriptions-item :label="item.label" v-else>{{
-            userInfo[item.prop]
-          }}</el-descriptions-item>
-        </template>
-      </el-descriptions>
-    </div>
-    <el-dialog v-model="showConfirm" title="修改邮箱" width="374">
-      <el-form :model="emailForm" ref="emailFormRef">
-        <div style="padding-top: 10px">
-          <el-form-item required prop="email">
-            <el-input
-              size="large"
-              v-model="emailForm.email"
-              style="width: 342px"
-              placeholder="请输入邮箱"
-              :prefix-icon="Message"
-            />
-            <template #error>
-              <span style="color: red; font-size: 12px">请输入邮箱</span>
-            </template>
-          </el-form-item>
-        </div>
-        <div>
-          <el-form-item required prop="code">
-            <el-input
-              size="large"
-              v-model="emailForm.code"
-              style="width: 232px; padding-right: 20px"
-              placeholder="请输入验证码"
-              :prefix-icon="Paperclip"
-            />
-            <template #error>
-              <span style="color: red; font-size: 12px">请输入验证码</span>
-            </template>
+            </el-descriptions-item>
+            <el-descriptions-item :label="item.label" v-else>{{
+                userInfo[item.prop]
+              }}</el-descriptions-item>
+          </template>
+        </el-descriptions>
+      </div>
+      <el-dialog v-model="showConfirm" title="修改邮箱" width="374">
+        <el-form :model="emailForm" ref="emailFormRef">
+          <div style="padding-top: 10px">
+            <el-form-item required prop="email">
+              <el-input
+                size="large"
+                v-model="emailForm.email"
+                style="width: 342px"
+                placeholder="请输入邮箱"
+                :prefix-icon="Message"
+              />
+              <template #error>
+                <span style="color: red; font-size: 12px">请输入邮箱</span>
+              </template>
+            </el-form-item>
+          </div>
+          <div>
+            <el-form-item required prop="code">
+              <el-input
+                size="large"
+                v-model="emailForm.code"
+                style="width: 232px; padding-right: 20px"
+                placeholder="请输入验证码"
+                :prefix-icon="Paperclip"
+              />
+              <template #error>
+                <span style="color: red; font-size: 12px">请输入验证码</span>
+              </template>
 
-            <el-button
-              type="primary"
-              :disabled="codeButtonDisabled"
-              plain
-              style="width: 110px"
-              @click="beginTimer"
-              size="large"
-            >{{ codeText }}</el-button
-            >
-          </el-form-item>
+              <el-button
+                type="primary"
+                :disabled="codeButtonDisabled"
+                plain
+                style="width: 110px"
+                @click="beginTimer"
+                size="large"
+              >{{ codeText }}</el-button
+              >
+            </el-form-item>
+          </div>
+        </el-form>
+        <template #footer>
+          <div style="text-align: center">
+            <el-button type="primary" @click="confirmEmail"> 确定 </el-button>
+            <el-button @click="showConfirm = false">取消</el-button>
+          </div>
+        </template>
+      </el-dialog>
+      <el-dialog
+        v-model="showUnbindEmailDialog"
+        v-if="showUnbindEmailDialog"
+        title="解除绑定"
+        width="450px"
+        class="accountSecurityDialog"
+        :close-on-click-modal="false"
+        @close="showUnbindEmailDialog = false"
+      >
+        <div class="deletePart">
+          <div class="img">
+            <img src="@/assets/images/release/tip.png" alt="" />
+            <span class="txt">是否确定解除绑定邮箱？</span>
+          </div>
+          <div class="tips">解除绑定邮箱 ，确定后将退出登录！</div>
         </div>
-      </el-form>
-      <template #footer>
-        <div style="text-align: center">
-          <el-button type="primary" @click="confirmEmail"> 确定 </el-button>
-          <el-button @click="showConfirm = false">取消</el-button>
+        <div class="dialogBtns">
+          <el-button type="primary" @click="confirmUnbind">确定</el-button>
+          <el-button type="" class="cancel" @click="handleDialogCancel">取消</el-button>
         </div>
-      </template>
-    </el-dialog>
-    <el-dialog
-      v-model="showUnbindEmailDialog"
-      v-if="showUnbindEmailDialog"
-      title="解除绑定"
-      width="450px"
-      class="accountSecurityDialog"
-      :close-on-click-modal="false"
-      @close="showUnbindEmailDialog = false"
-    >
-      <div class="deletePart">
-        <div class="img">
-          <img src="@/assets/images/release/tip.png" alt="" />
-          <span class="txt">是否确定解除绑定邮箱？</span>
-        </div>
-        <div class="tips">解除绑定邮箱 ，确定后将退出登录！</div>
-      </div>
-      <div class="dialogBtns">
-        <el-button type="primary" @click="confirmUnbind">确定</el-button>
-        <el-button type="" class="cancel" @click="handleDialogCancel">取消</el-button>
-      </div>
-    </el-dialog>
+      </el-dialog>
+    </div>
   </div>
 </template>
 
@@ -234,16 +236,20 @@ function handleDialogCancel() {
 }
 
 .basicInfor-container {
-  padding: 20px 25px;
+  padding: 20px;
+  height: 100%;
+  .ow-container {
+    background-color: #ffffff;
+    padding: 20px;
+    height: 100%;
+  }
   .title {
     font-size: 16px;
-    color: #020202;
+    color: #191919;
     font-weight: 500;
-    border-bottom: 1px solid #e6e9f2;
-    padding-bottom: 15px;
   }
   .content {
-    margin-top: 20px;
+    margin-top: 12px;
     .btn {
       padding-left: 100px;
     }

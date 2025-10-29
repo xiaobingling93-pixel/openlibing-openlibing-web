@@ -3,58 +3,52 @@
     <div class="top back-icon pointer" @click="returnBucketList">
       <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
     </div>
-    <el-table
-      :data="tableData"
-      stripe
-      :header-cell-style="{
-        background: '#eff3f8',
-        height: '48px',
-      }"
-      :row-style="{
-        height: '48px',
-        borderColor: '#DFE1E6',
-      }"
-      max-height="calc(100vh - 220px)"
-      show-overflow-tooltip
-      style="width: 100%"
-    >
-      <template #empty>
-        <Empty />
-      </template>
-      <el-table-column
-        v-for="columnItem in tableColumn"
-        :column-key="columnItem.prop"
-        :label="columnItem.label"
-        :prop="columnItem.prop"
-        :min-width="columnItem.width"
+    <div class="bucket-whitelist-main">
+      <el-table
+        :data="tableData"
+        max-height="calc(100vh - 220px)"
+        show-overflow-tooltip
+        style="width: 100%"
+        class="table-common"
       >
-        <template #default="{ row }">
-          <div v-if="columnItem.prop === 'status'">
-            <el-switch
-              v-model="row.status"
-              active-value="1"
-              inactive-value="0"
-              inline-prompt
-              active-text="开启"
-              inactive-text="关闭"
-              @change="changeStatus($event, row)"
-            />
-          </div>
+        <template #empty>
+          <Empty />
         </template>
-      </el-table-column>
-    </el-table>
-    <div class="cl-pagination">
-      <el-pagination
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        :current-page="pagination.pageNum"
-        :page-sizes="pagination.pageSizes"
-        :page-size="pagination.pageSize"
-        :total="pagination.total"
-        background
-        layout="total, sizes , prev, pager, next , jumper"
-      >
-      </el-pagination>
+        <el-table-column
+          v-for="columnItem in tableColumn"
+          :key="columnItem.prop"
+          :column-key="columnItem.prop"
+          :label="columnItem.label"
+          :prop="columnItem.prop"
+          :min-width="columnItem.width"
+        >
+          <template #default="{ row }">
+            <div v-if="columnItem.prop === 'status'">
+              <el-switch
+                v-model="row.status"
+                active-value="1"
+                inactive-value="0"
+                inline-prompt
+                active-text="开启"
+                inactive-text="关闭"
+                @change="changeStatus($event, row)"
+              />
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="pagination-common">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="pagination.pageNum"
+          :page-sizes="pagination.pageSizes"
+          :page-size="pagination.pageSize"
+          :total="pagination.total"
+          layout="sizes, total, prev, pager, next"
+        >
+        </el-pagination>
+      </div>
     </div>
   </div>
 </template>
@@ -167,26 +161,28 @@ watch(
 <style lang="less" scoped>
 .bucket-whitelist-container {
   padding: 20px;
-  background-color: #ffffff;
   height: 100%;
 
   .top {
     display: flex;
     justify-content: flex-start;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
+  }
+  .bucket-whitelist-main{
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 4px;
+    height: calc(100% - 32px);
   }
 
   .back-icon {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     width: 70px;
-  }
-
-  .cl-pagination {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 20px;
+    &:hover{
+      color: #5e7ce0;
+    }
   }
 }
 

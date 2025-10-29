@@ -251,7 +251,7 @@
         </div>
       </div>
     </el-form>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button type="primary" @click="saveInfo" :disabled="btnDisabled">{{
         $t('platformRelease.confirm')
       }}</el-button>
@@ -263,7 +263,7 @@
       v-model="showDialog"
       :title="$t('platformRelease.choosePackage')"
       width="60%"
-      class="releaseDialog"
+      class="dialog-common"
       append-to-body
       @close="showDialog = false"
     >
@@ -338,7 +338,7 @@
           </div>
         </template>
       </el-tree>
-      <div class="dialogBtns">
+      <div class="dialog-btns">
         <el-button type="primary" @click="confirmSelected">{{
           $t('platformRelease.confirm')
         }}</el-button>
@@ -385,7 +385,7 @@ function defaultPagination () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -1055,7 +1055,7 @@ export default {
     }
   }
 }
-.releaseDialog {
+.dialog-common {
   .el-tree {
     .el-tree-node {
       .el-tree-node__content {

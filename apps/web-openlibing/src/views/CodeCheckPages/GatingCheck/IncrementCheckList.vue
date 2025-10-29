@@ -1,7 +1,7 @@
 <template>
   <div class="container-inc-check-list">
     <MajunTable
-      tableHeight="calc(100vh - 340px)"
+      tableMaxHeight="calc(100vh - 340px)"
       :tableData="codecheckList"
       :rowKey="getRowKey"
       :lazy="true"
@@ -19,6 +19,7 @@
           :prop="item.prop"
           :fixed="item.isfixed"
           :show-overflow-tooltip="true"
+          :class-name="item.tdClass || ''"
         >
           <template #header>
             <filter-dropdown
@@ -29,6 +30,7 @@
               :type="item.filterType"
               :label="$t(item.label)"
               :options="item.filters"
+              :new-filter-icon="true"
               style="color: #000; cursor: pointer; font-size: 13px"
             />
             <span v-else :style="{ paddingLeft: item.props === 'mrId' && '18px' }">
@@ -81,13 +83,12 @@
             <span class="ellipsis link" v-else-if="item.isLink" @click="linkPr(row[item.linkUrl])">
               {{ row[item.prop] || '--' }}
             </span>
-            <div v-else-if="item.prop === 'projectName'">
-              <!--{{ renameProjectName(row["projectName"]) }}-->
+            <span v-else-if="item.prop === 'projectName'">
               {{ row['projectName'] }}
-            </div>
-            <div v-else-if="item.prop === 'dateTime'">
+            </span>
+            <span v-else-if="item.prop === 'dateTime'">
               {{ formatsTime(row['dateTime']) }}
-            </div>
+            </span>
             <div
               v-else-if="item.isResult"
               :class="[
@@ -125,22 +126,22 @@
             >
              {{ handleData(row[item.prop]) }}
             </span>
-            <div v-else-if="item.isStatus" :class="item.prop">
+            <span v-else-if="item.isStatus" :class="item.prop">
               {{ changeStatusI18n(row.codeCheckStatus) || '--' }}
-            </div>
-            <div v-else-if="item.prop === 'FailureLog'">
-              <span
-                v-if="row.codeCheckStatus === 'Failed'"
-                class="link"
-                @click="downloadFailureLog(row)"
-              >
+            </span>
+            <span
+              v-else-if="item.prop === 'FailureLog'"
+              :class="{ link: row.codeCheckStatus === 'Failed' }"
+              @click="downloadFailureLog(row)"
+            >
+              <template v-if="row.codeCheckStatus === 'Failed'">
                 {{ $t('staticCheck.scanning.downloadLink') }}
-              </span>
-              <span v-else> -- </span>
-            </div>
-            <div v-else :class="[item.prop, 'ellipsis']">
+              </template>
+              <template v-else> -- </template>
+            </span>
+            <span v-else :class="[item.prop]">
               {{ handleData(row[item.prop]) }}
-            </div>
+            </span>
           </template>
         </el-table-column>
       </template>
@@ -153,7 +154,7 @@
       :page-size="pageSize"
       :total="total"
       background
-      layout="total ,sizes, prev, pager, next , jumper"
+      layout="sizes,total,prev,pager,next"
       class="pagination center"
     ></el-pagination>
   </div>
@@ -413,6 +414,9 @@ export default {
       return firstNumber > secondNumber || -1;
     },
     downloadFailureLog(row) {
+      if (row.codeCheckStatus !== 'Failed') {
+        return;
+      }
       const { projectId, projectName, gitBranch, repoNameEn, executeTime } = row;
       const executeTimeFormat = (executeTime && dayjs(executeTime).format('YYYYMMDDHHmmss')) || '';
       const tableName = `${projectName}_${repoNameEn || ''}_${gitBranch || ''}${
@@ -464,12 +468,19 @@ export default {
     }
   }
   .pagination {
-    justify-content: flex-end;
+    --el-pagination-button-bg-color: transparent;
+    --el-disabled-bg-color: transparent;
+    justify-content: flex-start;
     width: 100%;
     height: 35px;
-    margin-top: 35px;
-    bottom: 10px;
+    margin-top: 12px;
     background: #fff;
+    :deep(li.is-active) {
+      background-color: #e6eeff;
+      color: #000;
+      font-weight: normal;
+      border-radius: 4px;
+    }
   }
   .failedStatus {
     cursor: unset;
@@ -505,12 +516,12 @@ export default {
     display: flex;
     align-items: center;
     .col-line {
-      height: 46px;
+      height: 40px;
       border-right: 1px dashed #d9d9d9;
     }
     .last-col-line {
-      height: 23px;
-      margin-bottom: 23px;
+      height: 20px;
+      margin-bottom: 20px;
       border-right: 1px dashed #d9d9d9;
     }
     .row-line {
@@ -534,13 +545,19 @@ export default {
 <style lang="less">
 .container-inc-check-list {
   .el-table {
-    // border: 1px solid #ccc;
     .el-table__empty-block {
       width: 100% !important;
     }
-    .cell {
-      display: flex;
-      align-items: center;
+    th.th-text-center .cell {
+      display: block;
+      text-align: center;
+    }
+    td.td-pr-line {
+      padding: 0;
+      .cell {
+        display: flex;
+        align-items: center;
+      }
     }
     .el-table__indent {
       padding-left: 8px !important;
@@ -548,7 +565,7 @@ export default {
   }
   thead {
     tr {
-      border: 1px solid #e2e3e8;
+      border: none;
     }
   }
   .el-table__placeholder {

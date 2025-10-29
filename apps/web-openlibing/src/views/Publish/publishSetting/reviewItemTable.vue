@@ -1,6 +1,22 @@
 <template>
   <div class="review-item-container">
     <div class="query-list">
+      <div class="btns">
+        <el-button
+          type="primary"
+          @click="openDialog('add')"
+          v-uem-record="{ operationModule: '新建评审项' }"
+        >
+          新建
+        </el-button>
+        <el-button
+          type="primary"
+          @click="confirmDelete(null)"
+          v-uem-record="{ operationModule: '批量删除评审项' }"
+        >
+          批量删除
+        </el-button>
+      </div>
       <div class="query-item">
         <el-input
           v-model="keyword"
@@ -12,22 +28,6 @@
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-      </div>
-      
-      <div class="btns">
-        <el-button
-          type="primary"
-          @click="openDialog('add')"
-          v-uem-record="{ operationModule: '新建评审项' }"
-        >
-          新建
-        </el-button>
-        <el-button
-          @click="confirmDelete(null)"
-          v-uem-record="{ operationModule: '批量删除评审项' }"
-        >
-          批量删除
-        </el-button>
       </div>
     </div>
     <div class="table">
@@ -49,17 +49,20 @@
     :append-to-body="false"
     width="600px"
     :close-on-click-modal="false"
+    class="dialog-common"
   >
     <el-form
       :model="dialogFormInfor"
       label-width="auto"
       :rules="formRules"
-      label-position="left"
+      label-position="top"
       ref="reviewItemForm"
+      class="form-common"
     >
       <el-form-item
         label="评审内容"
         prop="itemContent"
+        class="row"
       >
         <el-input
           v-model="dialogFormInfor.itemContent"
@@ -72,7 +75,7 @@
         </el-input>
       </el-form-item>
     </el-form>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button
         type="primary"
         v-uem-record="{ operationModule: '新建/修改评审项' }"
@@ -373,9 +376,9 @@ watch(
 .review-item-container{
   .query-list{
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
     .query-item{
       display: flex;
       align-items: center;
@@ -383,16 +386,11 @@ watch(
       text-align: right;
     }
     .btns {
+      margin-right: 12px;
       .el-button {
-        padding: 9px 13px;
-        border-radius: 4px;
-        margin-left:12px;
+        width: 88px;
       }
     }
-  }
-  .dialogBtns{
-    text-align: center;
-    margin-top: 20px;
   }
 }
 </style>

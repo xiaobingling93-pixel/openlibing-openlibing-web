@@ -345,6 +345,8 @@ export const updateBulletinBoard: RequestFunc = (a, s) => apiClient.post(urls.UP
 export const deleteBulletinBoard: RequestFunc = (a, s) => apiClient.post(urls.DELETE_BULLETIN_BOARD, a, s);
 export const deleteBulletinBoards: RequestFunc = (a, s) => apiClient.post(urls.DELETE_BULLETIN_BOARDS, a, s);
 export const getBulletinBoardInformation: RequestFunc = (a, s) => apiClient.get(urls.GET_BULLETIN_BOARD_INFORMATION, a, s);
+export const getUserDashboard: RequestFunc = (a, s) => apiClient.post(urls.GET_USER_DASHBOARD, a, s);
+export const downloadUserDashboard: RequestFunc = (a, s) => apiClient.post(urls.DOWNLOAD_USER_DASHBOARD, a, s);
 export const addMaintainer: RequestFunc = (a, s) => apiClient.post(urls.ADD_MAINTAINER, a, s);
 export const queryMaintainer: RequestFunc = (a, s) => apiClient.post(urls.QUERY_MAINTAINER, a, s);
 export const deleteMaintainer: RequestFunc = (a, s) => apiClient.post(urls.DELETE_MAINTAINER, a, s);

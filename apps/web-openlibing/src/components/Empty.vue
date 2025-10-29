@@ -18,9 +18,8 @@ import emptyPic from '@/assets/images/common/no-data.png';
   width: 100%;
   justify-content: center;
   align-items: center;
-  
   .no-data {
-    color: #000;
+    color: #191919;
     font-size: 14px;
     text-align: center;
   }

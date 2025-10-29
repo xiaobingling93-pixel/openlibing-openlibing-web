@@ -4,7 +4,7 @@
     v-model="showDialog"
     :title="$t('platformRelease.cveAndBugfixList')"
     width="90%"
-    class="releaseDialog"
+    class="dialog-common"
     :close-on-click-modal="false"
     append-to-body
     @close="showDialog = false"
@@ -98,7 +98,7 @@
       </div>
     </div>
     
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button type="primary" @click="confirm">{{
         $t('platformRelease.confirm')
       }}</el-button>
@@ -454,7 +454,7 @@ export default {
           }
           &.black{
             background-color: #AAB8FF;
-            margin-left: -10px;
+            margin-left: -7px;
           }
         }
       }

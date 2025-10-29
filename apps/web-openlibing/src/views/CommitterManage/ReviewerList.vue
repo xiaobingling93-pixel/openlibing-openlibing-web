@@ -68,7 +68,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <div class="pagination">
+    <div class="pagination" v-if="pageInfo.total > 0">
       <el-pagination
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
@@ -213,13 +213,11 @@ function closeReviewerDialog(refresh) {
 .reviewer-list {
   margin-top: 10px;
   .tabs-button {
-    text-align: right;
     margin-bottom: 10px;
   }
   .pagination {
     margin-top: 10px;
     display: flex;
-    flex-direction: row-reverse;
   }
   :deep(.max-popper) {
     max-width: 300px;

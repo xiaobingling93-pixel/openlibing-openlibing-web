@@ -13,6 +13,7 @@
       :load="loadSpan"
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
       :empty-text="$t('common.empty')"
+      class="table-common"
     >
       <template #empty>
         <Empty />
@@ -115,7 +116,7 @@
                   <span
                     v-else-if="subItem.link && (scope.row[subItem.prop] || scope.row[subItem.prop] === 0)"
                     class="my-table-fake-a"
-                    @click.stop="goToNotice(scope.row[item.url || item.prop])"
+                    @click.stop="goToNotice(scope.row[subItem.url || subItem.prop])"
                   >
                     {{ scope.row[subItem.prop] }}
                   </span>
@@ -214,7 +215,19 @@
               </template>
               <template v-else-if="item.button">
                 <template v-for="(ix, index) in item.button">
-                  <template v-if="ix.icon && formatAuth()">
+                  <template v-if="ix.type === 'elIcon' && formatAuth()">
+                    <el-tooltip
+                        :key="index"
+                        effect="dark"
+                        :content="$t(ix.text)"
+                        placement="top"
+                    >
+                      <el-icon @click="handle(item.prop, scope.row, ix.fnName)" class="mr-10">
+                        <component :is="ix.icon"></component>
+                      </el-icon>
+                    </el-tooltip>
+                  </template>
+                  <template v-else-if="ix.icon && formatAuth()">
                     <el-tooltip
                       :key="index"
                       effect="dark"
@@ -316,7 +329,7 @@
       </template>
       <slot></slot>
     </el-table>
-    <div class="flex-right marginTop10" v-if="showPagination || showDownload">
+    <div class="pagination-common" v-if="showPagination || showDownload">
       <el-tooltip
         class="item"
         effect="dark"
@@ -336,7 +349,6 @@
       </el-tooltip>
       <el-pagination
         v-if="showPagination"
-        background
         @size-change="sizeChange"
         @current-change="pageChange"
         :current-page="pagination.currentPage"
@@ -382,7 +394,7 @@ export default {
           currentPage: 1,
           pageSizes: [10, 20, 50, 100],
           pageSize: 10,
-          layout: 'total, sizes, prev, pager, next, jumper',
+          layout: 'sizes, total, prev, pager, next',
           total: 1,
           selection: []
         }
@@ -519,6 +531,9 @@ export default {
 }
 </script>
 <style scoped lang="less">
+.mr-10 {
+  margin-right: 10px;
+}
 .cve-table {
   .el-table::before {
     height: 0;

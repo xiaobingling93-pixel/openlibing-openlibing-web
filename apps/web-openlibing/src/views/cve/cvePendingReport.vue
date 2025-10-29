@@ -1,29 +1,8 @@
 <template>
   <div class="tabContent">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('cve.cvePendingReport') }}
-      </div>
       <div class="queryList">
         <el-form label-width="auto" :model="queryList">
-          <el-form-item
-            :label="$t('cve.issueCreateMonth')"
-            class="formQueryItem"
-          >
-            <el-date-picker
-              v-model="cveMonth"
-              @change="getpendingReportData"
-              value-format="YYYY-MM"
-              type="month"
-              :picker-options="dateOptions"
-              :placeholder="$t('cve.monthTip')"
-            >
-            </el-date-picker>
-          </el-form-item>
           <el-form-item
             :label="$t('CVETable.planClosedTime')"
             class="formQueryItem"
@@ -40,33 +19,37 @@
             >
             </el-date-picker>
           </el-form-item>
-          <!--原代码中注释↓-->
-          <!-- <el-form-item :label="$t('cve.type')" class="formQueryItem">
-            <el-select
-              v-model="queryList.getToBeReleasedDetails"
-              :placeholder="$t('cve.selectType')"
-              @change="getpendingReportData"
-              clearable
-            >
-              <el-option label="待办的" value="待办的"></el-option>
-              <el-option label="已完成" value="已完成"></el-option>
-            </el-select>
-          </el-form-item> -->
-        </el-form>
-        <div class="topBtns">
-          <el-button
-            v-if="canHandle('unpublished_cve_report:download')"
-            type="primary"
-            @click="downloadExcel"
+          <el-form-item
+            :label="$t('cve.issueCreateMonth')"
+            class="formQueryItem"
           >
-            {{ $t('common.exportRuleSet') }}
-          </el-button>
-        </div>
+            <el-date-picker
+              v-model="cveMonth"
+              @change="getpendingReportData"
+              value-format="YYYY-MM"
+              type="month"
+              :picker-options="dateOptions"
+              :placeholder="$t('cve.monthTip')"
+            >
+            </el-date-picker>
+          </el-form-item>
+        </el-form>
+      </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('unpublished_cve_report:download')"
+          text
+          class="has-icon"
+          @click="downloadExcel"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
       </div>
     </div>
     <my-table
       ref="table"
-      height="calc(100vh - 420px)"
+      height="calc(100vh - 445px)"
       v-loading="tableLoading"
       :dataList="pendingReportDataList"
       :columns="cvePendingReportColumns"
@@ -101,7 +84,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

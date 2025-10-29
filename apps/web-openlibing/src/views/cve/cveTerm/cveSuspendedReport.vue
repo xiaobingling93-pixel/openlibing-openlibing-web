@@ -3,10 +3,12 @@
     <div class="topBtns">
       <el-button
         v-if="canHandle('overdue_pending:export')"
-        type="primary"
+        text
+        class="has-icon"
         :loading="btnLoading"
         @click="downloadExcel"
       >
+        <span class="iconfont icon-daochu"></span>
         {{ $t('common.exportRuleSet') }}
       </el-button>
     </div>
@@ -26,7 +28,7 @@
         community: formInline.community,
         queryType: 'overdueWarning'
       }"
-      height="calc(100vh - 420px)"
+      height="calc(100vh - 490px)"
     />
   </div>
 </template>
@@ -47,7 +49,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -213,19 +215,9 @@ export default {
 <style scoped lang="less">
   .suspended-report{
     .topBtns{
-      position: absolute;
-      right: 20px;
-      top: 16px;
-      .el-button{
-        padding: 10px 14px;
-        border-radius: 4px;
-      }
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 4px;
     }
   }
-</style>
-
-<style lang="less">
-.cve-container .cve-table.suspended-report-table .el-table__body-wrapper{
-  max-height: calc(100vh - 472px)
-}
 </style>

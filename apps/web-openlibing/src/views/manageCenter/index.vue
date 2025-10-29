@@ -56,6 +56,7 @@
               <el-menu-item index="allFeedback">反馈管理</el-menu-item>
               <el-menu-item index="allEvaluation">评价管理</el-menu-item>
               <el-menu-item index="bulletinBoard">信息公告栏</el-menu-item>
+              <el-menu-item index="userDashboard">用户数据看板</el-menu-item>
             </el-sub-menu>
           </el-menu>
         </div>

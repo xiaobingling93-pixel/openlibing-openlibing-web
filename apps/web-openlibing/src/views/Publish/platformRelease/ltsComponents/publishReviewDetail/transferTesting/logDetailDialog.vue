@@ -4,7 +4,7 @@
     v-model="showDialog"
     :title="`${fieldDetail.itemName}-操作详情`"
     width="60%"
-    class="releaseDialog"
+    class="dialog-common"
     :close-on-click-modal="false"
     @close="showDialog = false"
   >

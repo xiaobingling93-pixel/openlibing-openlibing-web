@@ -577,11 +577,11 @@ const convertSecondsToHMS = (start_Time, end_Time) => {
   const minutes = Math.floor((durationInSeconds % 3600) / 60); // 余下秒数计算分钟
   const seconds = durationInSeconds % 60; // 余下秒数
 
-  if (!!hours) {
+  if (hours) {
     return `${hours}h ${minutes}m ${seconds}s`;
-  } else if (!!minutes) {
+  } else if (minutes) {
     return `${minutes}m ${seconds}s`;
-  } else if (!!seconds) {
+  } else if (seconds) {
     return `${seconds}s`;
   } else {
     return '';
@@ -673,10 +673,12 @@ defineExpose({
 
 <style lang="less" scoped>
 .detail-tab-container {
-  background-color: #f6f6f8;
   width: 100%;
-  height: calc(100vh - 210px);
-  overflow: scroll;
+  height: calc(100vh - 270px);
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 4px;
+  min-height: 100%;
 
   .flow-sketch-content {
     padding: 12px 20px;

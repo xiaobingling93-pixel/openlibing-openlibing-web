@@ -123,6 +123,7 @@
               :rules="publishDecisionRules"
               :disabled="getStatus('reviewStatus') === 'execute_success'"
               label-width="auto"
+              label-position="top"
             >
               <template v-if="dataList.releaseMethod === 2">
                 <el-form-item label="tag 名称" prop="tagName">
@@ -625,6 +626,9 @@ onBeforeUnmount(() => {
       width: 100%;
       margin-top: 12px;
       margin-left: 60px;
+      .el-button{
+        width: 88px;
+      }
     }
   }
 }

@@ -326,7 +326,7 @@ watch(
 .publish-setting-container{
   height: 100%;
   width: 100%;
-  padding: 16px;
+  padding: 20px;
   .goback{
     display: flex;
     align-items: center;
@@ -341,7 +341,7 @@ watch(
     }
   }
   .main{
-    height: 100%;
+    height: calc(100% - 30px);
     display: flex;
     justify-content: space-between;
   }

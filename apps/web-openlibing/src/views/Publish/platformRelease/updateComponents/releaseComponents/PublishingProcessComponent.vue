@@ -277,7 +277,7 @@
           : $t('platformRelease.SetVersionStatus')
       "
       width="730px"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       append-to-body
       @close="showDialog = false"
@@ -344,7 +344,7 @@
           </el-select>
         </el-form-item>
       </el-form>
-      <div class="dialogBtns">
+      <div class="dialog-btns">
         <el-button
           type="primary"
           v-if="!disabled && hasAuth()"
@@ -1635,11 +1635,12 @@ export default {
         .catch(() => {})
     },
     openVulnerabilityDialog (data) {
+      const { task_id, name } = data.data;
       this.$router.push({
         name: 'openeulerVulnerabilityScanningReport',
         query: {
-          id: data.data.task_id,
-          fileName: data.data.name,
+          id: task_id,
+          fileName: name,
           isUpdate: '1',
           reviewId: this.reviewId
         }
@@ -1747,7 +1748,7 @@ export default {
     }
   }
 }
-.el-dialog.releaseDialog{
+.el-dialog.dialog-common{
   .el-form{
     .issue{
       display: flex;
@@ -1756,7 +1757,7 @@ export default {
         border-radius: 4px;
         font-size: 14px;
         margin-left: 15px;
-        color: #4971FF;
+        color: #5e7ce0;
       }
     }
   }

@@ -13,10 +13,12 @@
         </div>
       </div>
       <el-button
-        type=""
         :loading="exportLoading"
+        text
         @click="exportList"
+        class="has-icon"
       >
+        <span class="iconfont icon-daochu"></span>  
         {{ $t('platformRelease.exportList') }}
       </el-button>
     </div>
@@ -94,7 +96,7 @@ function defaultPagination () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 };

@@ -1,90 +1,73 @@
 <template>
   <div class="backend-main" style="height: 100%">
-    <div v-if="!showUserManage" style="padding: 20px" class="project-container">
-      <div class="top">
-        <h3>项目</h3>
-        <div>
-          <!-- <el-select @change="getProductData" v-model="productLine" placeholder="请选择产品线" style="width: 240px">
-            <el-option v-for="item in options" :key="item.productlineId" :label="item.productlineName"
-              :value="item.productlineId" />
-          </el-select>
-          <el-select @change="getProjectData" v-model="product" placeholder="请选择产品"
-            style="width: 240px;margin-left: 20px;">
-            <el-option v-for="item in productList" :key="item.productId" :label="item.productName"
-              :value="item.productId" />
-          </el-select> -->
-        </div>
+    <div v-if="!showUserManage" class="project-container">
+      <div class="ow-container">
+        <el-table
+            :data="tableData"
+            fit
+            stripe
+            row-key="projectId"
+            lazy
+            :load="loadProject"
+            max-height="calc(100vh - 220px)"
+        >
+          <el-table-column label="项目名称" prop="projectName"></el-table-column>
+          <el-table-column label="创建人" prop="createBy"></el-table-column>
+          <el-table-column label="创建时间" prop="createTime"></el-table-column>
+          <el-table-column label="更新人" prop="updateBy">
+            <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
+          </el-table-column>
+          <el-table-column label="更新时间" prop="updateTime">
+            <template #default="scope">{{ scope.row.updateTime || '--' }}</template>
+          </el-table-column>
+          <el-table-column label="操作">
+            <template #default="scope">
+              <div class="operations">
+                <el-tooltip effect="dark" content="编辑" placement="top">
+                  <el-button
+                      :disabled="!canHandle('project_manage:update')"
+                      :icon="Edit"
+                      v-uem-record="{ operationModule: '编辑' }"
+                      link
+                      @click="openDialog(scope.row)"
+                  />
+                </el-tooltip>
+                <el-tooltip effect="dark" content="成员管理" placement="top">
+                  <el-button
+                      :disabled="!canHandle('project_user_manage')"
+                      link
+                      v-uem-record="{ operationModule: '成员管理' }"
+                      @click="handleShowUserManage(scope.row)"
+                      :icon="User"
+                  />
+                </el-tooltip>
+                <el-popconfirm title="确定要删除吗?" @confirm="deleteRow(scope.row)">
+                  <template #reference>
+                    <div class="table-btn-wrapper">
+                      <el-tooltip effect="dark" content="删除" placement="top">
+                        <el-button v-uem-record="{ operationModule: '删除' }" :icon="Delete" link />
+                      </el-tooltip>
+                    </div>
+                  </template>
+                </el-popconfirm>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+        <el-dialog
+            title="编辑项目"
+            v-model="showDialog"
+            destroy-on-close
+            append-to-body
+            style="width: 600px"
+        >
+          <projectAddEditForm
+              type="edit"
+              :editFormData="editFormData"
+              @closeDialog="closeDialog"
+          ></projectAddEditForm>
+        </el-dialog>
       </div>
-      <el-table
-        :data="tableData"
-        fit
-        stripe
-        row-key="projectId"
-        lazy
-        :load="loadProject"
-        max-height="calc(100vh - 220px)"
-      >
-        <el-table-column label="项目名称" prop="projectName"></el-table-column>
-        <!-- <el-table-column label="是否接入漏洞试图" prop="status">
-          <template #default="scope">{{ scope.row.isCve === '1' ? '是' : '否' }}</template>
-        </el-table-column>
-        <el-table-column label="是否接入发布平台" prop="status">
-          <template #default="scope">{{ scope.row.isRelease === '1' ? '是' : '否' }}</template>
-        </el-table-column> -->
-        <el-table-column label="创建人" prop="createBy"></el-table-column>
-        <el-table-column label="创建时间" prop="createTime"></el-table-column>
-        <el-table-column label="更新人" prop="updateBy">
-          <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
-        </el-table-column>
-        <el-table-column label="更新时间" prop="updateTime">
-          <template #default="scope">{{ scope.row.updateTime || '--' }}</template>
-        </el-table-column>
-        <el-table-column label="操作">
-          <template #default="scope">
-            <el-tooltip effect="dark" content="编辑" placement="top">
-              <el-button
-                :disabled="!canHandle('project_manage:update')"
-                :icon="Edit"
-                v-uem-record="{ operationModule: '编辑' }"
-                link
-                @click="openDialog(scope.row)"
-              />
-            </el-tooltip>
-            <el-tooltip effect="dark" content="成员管理" placement="top">
-              <el-button
-                :disabled="!canHandle('project_user_manage')"
-                link
-                v-uem-record="{ operationModule: '成员管理' }"
-                @click="handleShowUserManage(scope.row)"
-              >
-                <img src="@/assets/images/home/userManagement.png" style="width: 14px" />
-              </el-button>
-            </el-tooltip>
-            <el-popconfirm title="确定要删除吗?" @confirm="deleteRow(scope.row)">
-              <template #reference>
-                <div class="table-btn-wrapper">
-                  <el-tooltip effect="dark" content="删除" placement="top">
-                    <el-button v-uem-record="{ operationModule: '删除' }" :icon="Delete" link />
-                  </el-tooltip>
-                </div>
-              </template>
-            </el-popconfirm>
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-dialog
-        title="编辑项目"
-        v-model="showDialog"
-        destroy-on-close
-        append-to-body
-        style="width: 600px"
-      >
-        <projectAddEditForm
-          type="edit"
-          :editFormData="editFormData"
-          @closeDialog="closeDialog"
-        ></projectAddEditForm>
-      </el-dialog>
     </div>
     <projectUserManage
       v-else
@@ -120,7 +103,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, Edit, Delete, WarnTriangleFilled } from '@element-plus/icons-vue';
+import {Plus, Edit, Delete, WarnTriangleFilled, User} from '@element-plus/icons-vue';
 import { onMounted, reactive, ref, watch, nextTick } from 'vue';
 import {
   getProduct,
@@ -317,10 +300,14 @@ const returnProject = () => {
 @import '@/assets/css/backend.less';
 
 .project-container {
-  padding: 20px;
-  background-color: #ffffff;
   height: 100%;
-
+  padding: 20px;
+  .ow-container {
+    background-color: #ffffff;
+    border-radius: 6px;
+    padding: 20px;
+    height: 100%;
+  }
   .top {
     display: flex;
     justify-content: space-between;
@@ -328,12 +315,17 @@ const returnProject = () => {
     margin-bottom: 16px;
   }
 
+  .operations {
+    .el-button {
+      padding: 0;
+      margin-right: 10px;
+      margin-left: 0;
+    }
+  }
+
   .table-btn-wrapper {
     height: auto;
     display: inline-block;
-    button {
-      margin-left: 12px;
-    }
   }
 }
 </style>

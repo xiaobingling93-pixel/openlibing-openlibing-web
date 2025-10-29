@@ -4,25 +4,32 @@
     v-model="showDialog"
     :title="$t('platformRelease.reviewContent')"
     width="730px"
-    class="releaseDialog"
+    class="dialog-common"
     :close-on-click-modal="false"
     @close="showDialog = false"
   >
     <el-form
       ref="reviewCommentForm"
       label-width="auto"
-      label-position="left"
+      label-position="top"
       :model="fieldDetail"
       :rules="rules"
-      class="reviewCommentForm"
+      class="reviewCommentForm form-common"
     >
-      <el-form-item :label="$t('platformRelease.userName')">
+      <el-form-item
+        :label="$t('platformRelease.userName')"
+        class="row"
+      >
         <el-input
           :value="fieldDetail.approvalUserName || userName"
           disabled
         ></el-input>
       </el-form-item>
-      <el-form-item :label="$t('platformRelease.reviewComments')" prop="approvalContent">
+      <el-form-item
+        :label="$t('platformRelease.reviewComments')"
+        prop="approvalContent"
+        class="row"
+      >
         <el-input
           type="textarea"
           v-model="fieldDetail.approvalContent"
@@ -31,7 +38,11 @@
           show-word-limit
         ></el-input>
       </el-form-item>
-      <el-form-item :label="$t('platformRelease.assessmentResults')" prop="approvalStatus">
+      <el-form-item
+        :label="$t('platformRelease.assessmentResults')"
+        prop="approvalStatus"
+        class="row"
+      >
         <el-select v-model="fieldDetail.approvalStatus">
           <el-option
             v-for="item in reviewStatusList"
@@ -43,7 +54,7 @@
         </el-select>
       </el-form-item>
     </el-form>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button type="primary" @click="saveInfo">{{
         $t('platformRelease.confirm')
       }}</el-button>

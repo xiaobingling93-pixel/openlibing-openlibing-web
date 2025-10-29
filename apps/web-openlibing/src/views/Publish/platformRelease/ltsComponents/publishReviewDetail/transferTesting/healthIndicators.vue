@@ -6,6 +6,7 @@
       style="width: 100%"
       :span-method="spanMethod"
       :header-cell-style="headerCellStyle"
+      class="table-common"
     >
       <template #empty>
         <Empty />
@@ -278,15 +279,6 @@ export default {
     }
     th.el-table__cell > .cell,
     td > .cell {
-      height: 48px;
-      padding: 0px 20px !important;
-      font-size: @elTableFontSize;
-      font-weight: 500;
-      line-height: 48px;
-      color: @elTableColor-td;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       span {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -315,8 +307,6 @@ export default {
       }
     }
     th.el-table__cell > .cell {
-      font-weight: bold;
-      color: @elTableColor-th;
       .el-tooltip{
         margin-left: 5px;
         cursor: pointer;
@@ -325,18 +315,13 @@ export default {
     &::before {
       height: 0px;
     }
-    .el-table__header-wrapper{
-      border: 1px solid #eef0f1;
-    }
-    .el-table__header {
-      .has-gutter tr th{
-        background-color: #F3F4FC;
-      }
-    }
   }
   .btns{
     margin-top: 30px;
     text-align: center;
+    .el-button{
+      width: 88px;
+    }
   }
 }
 </style>

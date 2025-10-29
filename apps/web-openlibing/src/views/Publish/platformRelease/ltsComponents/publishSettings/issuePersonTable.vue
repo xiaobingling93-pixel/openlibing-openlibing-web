@@ -1,6 +1,17 @@
 <template>
   <div class="issuePerson-container">
     <div class="right-top">
+      <div class="btns">
+        <el-button v-if="hasReleaseAuth" type="primary" @click="openDialog('add')">{{
+          $t('platformRelease.add')
+        }}</el-button>
+        <el-button
+          v-if="hasReleaseAuth"
+          type="primary"
+          @click="openDialog('batchDelete', null, 'items')"
+          >{{ $t('platformRelease.deleteItems') }}</el-button
+        >
+      </div>
       <div class="search">
         <el-input
           v-model="keyword"
@@ -12,16 +23,6 @@
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-      </div>
-      <div class="btns">
-        <el-button v-if="hasReleaseAuth" type="primary" @click="openDialog('add')">{{
-          $t('platformRelease.add')
-        }}</el-button>
-        <el-button
-          v-if="hasReleaseAuth"
-          @click="openDialog('batchDelete', null, 'items')"
-          >{{ $t('platformRelease.deleteItems') }}</el-button
-        >
       </div>
     </div>
     <div class="right-main">
@@ -51,7 +52,7 @@
       v-model="showDialog"
       :title="dialogTitle"
       :width="dialogType === 'delete' || dialogType === 'batchDelete' ? '380px' : '730px'"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
@@ -66,8 +67,9 @@
           :model="formInfo"
           label-width="120px"
           :rules="rules"
-          label-position="left"
+          label-position="top"
           ref="ltsIssuePersonForm"
+          class="form-common"
         >
           <el-form-item
             :label="$t('ruleConfigure.uniqueIdentification')"
@@ -98,7 +100,7 @@
             ></el-input>
           </el-form-item>
         </el-form>
-        <div class="dialogBtns">
+        <div class="dialog-btns">
           <el-button type="primary" @click="saveInfo">{{ $t('platformRelease.confirm') }}</el-button>
           <el-button type="" class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
         </div>
@@ -124,7 +126,7 @@ function defaultPagination() {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

@@ -1,0 +1,199 @@
+<template>
+  <div class="userDashboard-container">
+    <div class="userDashboard-header">
+      <el-form class="user-form" :inline="true" :model="formInfo">
+        <el-form-item :label="$t('issueTrack.accountType')" style="width: 500px">
+          <ContactInformation :userForm="formInfo" @getFormInfor="getFormInfor" />
+        </el-form-item>
+        <el-form-item label="是否绑定三方账号">
+          <el-select
+            v-model="bindFlag"
+            placeholder="请选择"
+            @change="search"
+          >
+            <el-option
+              v-for="item in options"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div class="btns">
+        <el-button
+          type="primary"
+          :loading="btnLoading"
+          @click="handleDownload"
+        >
+          导出
+        </el-button>
+      </div>
+    </div>
+    <el-table
+      border
+      :data="tableData"
+      style="width: 100%"
+      max-height="calc(100vh - 240px)"
+      class="table-common"
+    >
+      <template #empty>
+        <Empty />
+      </template>
+      <el-table-column
+        v-for="column in columns"
+        :key="column.prop"
+        :prop="column.prop"
+        :label="column.label"
+        show-overflow-tooltip
+      >
+        <template #default="{ row }">
+          {{ row[column.prop] || '--' }}
+        </template>
+      </el-table-column>
+    </el-table>
+    <div class="pagenation-common">
+      <el-pagination
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+        :current-page="currentPage"
+        :page-sizes="[10, 20, 50, 100]"
+        :page-size="pageSize"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="totalNum"
+      >
+      </el-pagination>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import Empty from '@/components/Empty.vue';
+import {
+  getUserDashboard,
+  downloadUserDashboard,
+} from '@/api/api';
+import ContactInformation from '@/components/ContactInformation';
+import { exportFile } from '@/utils/until.js';
+import dayjs from 'dayjs';
+
+const columns = ref([
+  { label: '用户ID', prop: 'userId' },
+  { label: '用户名', prop: 'userName' },
+  { label: '用户邮箱', prop: 'userEmail' },
+  { label: 'uniportal用户名', prop: 'uniportalAccountLogin' },
+  { label: 'openUBMC用户名', prop: 'openubmcAccountLogin' },
+  { label: 'gitee用户名', prop: 'giteeAccountLogin' },
+  { label: 'gitCode用户名', prop: 'gitcodeAccountLogin' },
+]);
+const tableData = ref([]);
+const totalNum = ref(0);
+const currentPage = ref(1);
+const pageSize = ref(10);
+const formInfo = ref({});
+const options = ref([
+  { label: '全部', value: 0 },
+  { label: '邮箱已绑定三方账号', value: 1 },
+  { label: '邮箱未绑定三方账号', value: 2 },
+]);
+const bindFlag = ref(0);
+const btnLoading = ref(false);
+
+const search = () => {
+  currentPage.value = 1;
+  getTableData();
+};
+
+const getTableData = () => {
+  getUserDashboard(
+    {
+      data: {
+        pageNum: currentPage.value,
+        pageSize: pageSize.value,
+        ...formInfo.value
+      },
+      params: {
+        bindFlag: bindFlag.value
+      }
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      const { data, count } = res.data;
+      tableData.value = data || [];
+      totalNum.value = count || 0;
+    } else {
+      tableData.value = [];
+      totalNum.value = 0;
+    }
+  }).catch(() => {
+    tableData.value = [];
+    totalNum.value = 0;
+  })
+};
+
+const handleSizeChange = (val) => {
+  pageSize.value = val;
+  search();
+};
+
+const handleCurrentChange = (val) => {
+  currentPage.value = val;
+  getTableData();
+};
+
+const getFormInfor = (value) => {
+    formInfo.value = value;
+    search();
+};
+
+const handleDownload = () => {
+  btnLoading.value = true;
+  downloadUserDashboard(
+    {
+      data: {
+        ...formInfo.value
+      },
+      params: {
+        bindFlag: bindFlag.value
+      },
+      responseType: 'blob'
+    }
+  ).then(res => {
+    exportFile(res, `用户数据报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`);
+    btnLoading.value = false;
+  })
+};
+
+onMounted(() => {
+  search();
+});
+
+</script>
+
+<style lang="less" scoped>
+.userDashboard-container {
+  background-color: #ffffff;
+  border-radius: 4px;
+  padding: 20px;
+  height: 100%;
+  .userDashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    .query-list {
+      display: flex;
+      align-items: center;
+    }
+    .btns {
+      margin-left: 25px;
+      .el-button {
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+    }
+  }
+}
+</style>
+

@@ -3,6 +3,18 @@
     <div class="release-main">
       <div class="release-top">
         <div class="search">
+          <el-button
+            v-if="hasReleaseAuth"
+            type="primary"
+            @click="openDialog('release', 'add')"
+            >{{ $t('platformRelease.add') }}</el-button
+          >
+          <el-button
+            v-if="hasReleaseAuth"
+            type="primary"
+            @click="openDialog('delete', 'items')"
+            >{{ $t('platformRelease.deleteItems') }}</el-button
+          >
           <el-input
             v-model="keyword"
             :placeholder="$t('platformRelease.keyword')"
@@ -26,32 +38,30 @@
             </el-select>
           </div>
         </div>
-        <div class="btns">
-          <el-button
+        <div class="setting">
+          <div
             v-if="hasReleaseAuth"
-            type="primary"
-            @click="openDialog('release', 'add')"
-            >{{ $t('platformRelease.add') }}</el-button
+            class="txt"
+            @click="openTransferTestEmailDialog('transferTest')"
           >
-          <el-button
-            v-if="hasReleaseAuth"
-            @click="openDialog('delete', 'items')"
-            >{{ $t('platformRelease.deleteItems') }}</el-button
-          >
+            <el-icon>
+              <Promotion />
+            </el-icon>
+            {{ $t('platformRelease.SendTransferTestEmail') }}
+          </div>
           <el-dropdown
             v-if="hasReleaseAuth"
             :hide-on-click="false"
-            trigger="click"
+            trigger="hover"
           >
-            <el-button>
-              {{ $t('platformRelease.more') }}
-              <el-icon><ArrowDown /></el-icon>
-            </el-button>
+            <el-icon :size="16">
+              <MoreFilled />
+            </el-icon>
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item
-                v-for="(button, index) in dropdownButtons"
-                :key="index"
+                  v-for="(button, index) in dropdownButtons"
+                  :key="index"
                 >
                   <div v-if="button.type === 'email'" @click="openTransferTestEmailDialog(button.prop)">
                     {{ $t(button.label) }}
@@ -97,7 +107,7 @@
       v-if="showDialog"
       :title="dialogTitle"
       :width="dialogType === 'delete' ? '376px' : '75%'"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
@@ -144,7 +154,7 @@
       v-if="showPublishResultDialog"
       :title="$t('platformRelease.publishDetail')"
       width="75%"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showPublishResultDialog = false"
     >
@@ -183,7 +193,7 @@
       v-if="showHistoryDialog"
       :title="$t('platformRelease.OperationDetails')"
       width="63%"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showHistoryDialog=false"
     >
@@ -262,14 +272,14 @@ import failedGray from '@/assets/images/release/failedGray.png';
 import pass from '@/assets/images/release/pass.png';
 import failStatus from '@/assets/images/release/failStatus.png';
 import notInvolving from '@/assets/images/release/notInvolving.png';
-import { Search, ArrowDown } from '@element-plus/icons-vue';
+import { Search, MoreFilled, Promotion } from '@element-plus/icons-vue';
 
 function defaultPagination () {
   return {
     currentPage: 1,
     pageSizes: [5, 10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -351,7 +361,7 @@ const historyStatusImgs = {
 }
 
 const dropdownButtons = [
-  { label: 'platformRelease.SendTransferTestEmail', prop: 'transferTest', type: 'email' },
+  // { label: 'platformRelease.SendTransferTestEmail', prop: 'transferTest', type: 'email' },
   { label: 'platformRelease.SendPublishingEmail', prop: 'release', type: 'email' },
   { label: 'platformRelease.GenerateAnnouncements', prop: 'generate' },
   { label: 'platformRelease.GenerateDefectAnnouncements', prop: 'defect' },
@@ -761,43 +771,6 @@ export default {
 @import './common.less';
 .release-container {
   background-color: #ffffff;
-  .release-main {
-    width: 100%;
-    .release-top {
-      display: flex;
-      justify-content: space-between;
-      .search {
-        width: auto;
-        display: flex;
-        .input {
-          width: 272px;
-          margin-right: 48px;
-        }
-        .select {
-          .txt {
-            font-size: 14px;
-            color: @elFormItemLabelColor;
-            margin-right: 8px;
-          }
-          .el-select {
-            width: 125px;
-          }
-        }
-      }
-      .btns {
-        .el-button {
-          // padding: 12px 26px;
-          padding: @elTableButtonPadding;
-          font-size: @elButtonFontSize;
-          border-radius: @elButtonBorderRadius;
-          margin-left:12px;
-        }
-      }
-    }
-    .release-main {
-      margin-top: 16px;
-    }
-  }
 }
 </style>
 
@@ -805,6 +778,9 @@ export default {
 @import './common.less';
 .release-container {
   .el-input{
+    .el-input__wrapper{
+      height: 32px;
+    }
     .el-input__inner {
       height: @elFormItemHeight;
       line-height: @elFormItemHeight;
@@ -817,11 +793,6 @@ export default {
     .el-input__icon {
       height: @elFormItemHeight;
       line-height: @elFormItemHeight;
-    }
-  }
-  .el-select {
-    .el-select__wrapper{
-      min-height: 34px;
     }
   }
 

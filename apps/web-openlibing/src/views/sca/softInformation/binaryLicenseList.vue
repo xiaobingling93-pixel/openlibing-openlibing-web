@@ -7,7 +7,7 @@
           风险数据看板
           <div class="link-text">
             可在帮助中心，查看
-            <span style="color: #4971ff; cursor: pointer" @click="jumpHelp">“风险治理政策”</span>
+            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp">“风险治理政策”</span>
           </div>
         </div>
         <div class="counts">
@@ -19,15 +19,8 @@
       <div class="sca-table">
         <el-table
           v-loading="reLoading"
-          :header-cell-style="{
-            background: '#eff3f8',
-            height: '48px',
-          }"
-          :row-style="{
-            height: '48px',
-            borderColor: '#DFE1E6',
-          }"
-          height="auto"
+          max-height="calc(100vh - 470px)"
+          class="table-common"
           :data="table.list"
           border
         >
@@ -227,11 +220,6 @@ export default {
   background: #fff;
   display: flex;
   flex-direction: column;
-
-  .sca-table {
-    flex: 1;
-    overflow: auto;
-  }
 }
 
 .title {
@@ -243,7 +231,7 @@ export default {
 
   .titleTxt {
     flex: 1;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     display: flex;
     align-items: end;
@@ -279,13 +267,16 @@ export default {
       .item-label {
         color: #bbbfc8;
       }
+      &:last-child{
+        margin-right: 0;
+      }
     }
   }
 }
 
 .isClick {
   cursor: pointer;
-  color: #4971ff;
+  color: #5e7ce0;
 }
 
 .scan-result {

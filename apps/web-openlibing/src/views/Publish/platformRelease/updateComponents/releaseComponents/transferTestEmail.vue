@@ -9,24 +9,44 @@
             : $t('platformRelease.SendPublishingEmail')
       "
       width="1100px"
-      class="releaseDialog transferTestEmail"
+      class="dialog-common transferTestEmail"
       append-to-body
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
-      <el-form ref="form" :model="emailInfo" label-width="80px">
-        <el-form-item :label="$t('platformRelease.emailContent')">
+      <el-form
+        ref="form"
+        :model="emailInfo"
+        label-width="80px"
+        label-position="top"
+        class="form-common"
+      >
+        <el-form-item
+          :label="$t('platformRelease.emailContent')"
+          class="row"
+        >
           <div v-html="emailInfo.content" class="content"></div>
         </el-form-item>
-        <el-form-item :label="$t('platformRelease.versionNum')">
+        <el-form-item
+          :label="$t('platformRelease.versionNum')"
+          class="row"
+        >
           <div class="versionList">
             <div class="version" v-for="(version, index) in versions" :key="index">{{ version }}</div>
           </div>
         </el-form-item>
-        <el-form-item v-if="emailType === 'transferTest'" :label="$t('platformRelease.attachment')">
+        <el-form-item
+          v-if="emailType === 'transferTest'"
+          :label="$t('platformRelease.attachment')"
+          class="row"
+        >
           <span class="link" @click="downloadExcel">{{ $t('platformRelease.downloadAttachment') }}</span>
         </el-form-item>
-        <el-form-item :label="$t('platformRelease.recipient')" :required="true">
+        <el-form-item
+          :label="$t('platformRelease.recipient')"
+          :required="true"
+          class="row"
+        >
           <div v-for="(item, index) in recipientList" :key="index" class="con-item">
             <el-input v-model="item.url"></el-input>
             <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer">
@@ -40,7 +60,7 @@
             </el-icon>
           </div>
         </el-form-item>
-        <el-form-item :label="$t('platformRelease.CcTo')">
+        <el-form-item :label="$t('platformRelease.CcTo')" class="row">
           <div v-for="(item, index) in carBonCopyList" :key="index" class="con-item">
             <el-input v-model="item.url"></el-input>
             <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer">
@@ -62,7 +82,7 @@
           </div>
         </el-form-item>
       </el-form>
-      <div class="dialogBtns">
+      <div class="dialog-btns">
         <el-button type="primary" @click="saveInfo">{{
           $t('platformRelease.confirm')
         }}</el-button>
@@ -249,7 +269,7 @@ export default {
 }
 </script>
 <style lang="less">
-.releaseDialog.transferTestEmail {
+.dialog-common.transferTestEmail {
   .el-form-item{
     margin-bottom: 15px;
   }

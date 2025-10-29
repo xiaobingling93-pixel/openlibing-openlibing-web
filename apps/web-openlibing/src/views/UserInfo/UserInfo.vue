@@ -1,29 +1,31 @@
 <template>
     <div class="user-info">
+      <div class="ow-container">
         <div class="l">
-            <div class="l-menu">
-                <el-menu
-                    :default-active="defaultName"
-                    @select="menuSelect"
-                >
-                    <el-sub-menu index="2">
-                        <template #title>
-                            <div class="menu-img">
-                                <img :src="build" />
-                            </div>
-                            <span>个人中心</span>
-                        </template>
-                        <el-menu-item index="accountBind">账号绑定</el-menu-item>
-                        <el-menu-item index="accountSecurity">账号安全</el-menu-item>
-                        <el-menu-item index="personalInfo">账号角色</el-menu-item>
-                        <el-menu-item index="email">账号信息</el-menu-item>
-                    </el-sub-menu>
-                </el-menu>
-            </div>
+          <div class="l-menu">
+            <el-menu
+              :default-active="defaultName"
+              @select="menuSelect"
+            >
+              <el-sub-menu index="2">
+                <template #title>
+                  <div class="menu-img">
+                    <img :src="build" />
+                  </div>
+                  <span>个人中心</span>
+                </template>
+                <el-menu-item index="accountBind">账号绑定</el-menu-item>
+                <el-menu-item index="accountSecurity">账号安全</el-menu-item>
+                <el-menu-item index="personalInfo">账号角色</el-menu-item>
+                <el-menu-item index="email">账号信息</el-menu-item>
+              </el-sub-menu>
+            </el-menu>
+          </div>
         </div>
         <div class="r">
-            <RouterView />
+          <RouterView />
         </div>
+      </div>
     </div>
 </template>
 
@@ -48,12 +50,19 @@ function menuSelect(e) {
 <style lang="scss" scoped>
 .user-info {
     display: flex;
+    justify-content: space-between;
+    padding: 20px;
     height: 100%;
-
+    .ow-container {
+      background-color: #ffffff;
+      padding: 20px;
+      height: 100%;
+    }
     .l {
         width: 200px;
         height: 100%;
         border-right: 1px solid #efefef;
+        background-color: #ffffff;
 
         .l-menu {
             height: calc(100% - 78px);
@@ -104,8 +113,9 @@ function menuSelect(e) {
 
     .r {
         width: calc(100% - 200px);
-        //background-color: #eee;
         overflow: auto;
+        margin: 20px;
+        background-color: #ffffff;
     }
 }
 

@@ -1,8 +1,7 @@
 <template>
   <div class="rule-list-container">
     <div class="rule-list-head">
-      <div />
-      <div class="operat-button">
+      <div class="operate-button">
         <el-button
           v-if="canHandle('sensitive_rule_set_add')"
           type="primary"
@@ -209,15 +208,15 @@ export default {
   padding: 16px 0;
 }
 .rule-list-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-  padding: 0 20px 16px;
-  border-bottom: 1px solid #eee;
+  margin-bottom: 12px;
+  padding: 0 20px;
 }
 .cl-table {
   height: calc(100% - 67px);
   padding: 0 20px;
+}
+.operate-button .el-button {
+  --el-button-bg-color: #006be6;
+  --el-button-font-weight: normal;
 }
 </style>

@@ -101,7 +101,7 @@ li {
     }
     .title {
       //   margin-left: 8px;
-      color: #333333;
+      color: #191919;
       cursor: pointer;
       font-size: 14px;
       display: flex;
@@ -109,7 +109,7 @@ li {
       width: 100%;
 
       &:hover {
-        color: #4971ff;
+        color: #5e7ce0;
       }
 
       .title-name {
@@ -128,6 +128,7 @@ li {
     }
     .icon {
       z-index: 99;
+      height: 20px;
       img {
         width: 20px;
         height: 20px;

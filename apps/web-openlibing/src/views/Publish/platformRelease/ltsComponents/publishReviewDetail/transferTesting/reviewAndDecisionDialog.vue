@@ -4,7 +4,7 @@
     v-model="showDialog"
     :title="$t('platformRelease.decisionMake')"
     width="65%"
-    class="releaseDialog"
+    class="dialog-common"
     :close-on-click-modal="false"
     @close="showDialog = false"
   >
@@ -59,7 +59,7 @@
         ></el-input>
       </div>
     </div>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <template v-if="roundDetail.haveApproval === '1' && roundDetail.approvalStatus !== '1'">
         <el-button type="primary" @click="confirm('1')">{{
           $t('platformRelease.pass')

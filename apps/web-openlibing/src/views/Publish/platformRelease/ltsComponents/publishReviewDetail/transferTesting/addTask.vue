@@ -4,18 +4,19 @@
     v-model="showDialog"
     :title="dialogType === 'add' ? $t('platformRelease.addTask') : $t('platformRelease.modifyTask')"
     width="730px"
-    class="releaseDialog"
+    class="dialog-common"
     :close-on-click-modal="false"
     @close="showDialog = false"
   >
     <el-form
       ref="roundForm"
       label-width="auto"
-      label-position="left"
+      label-position="top"
       :model="formInfor"
       :rules="rules"
+      class="form-common"
     >
-      <el-form-item :label="$t('platformRelease.roundName')" prop="roundName">
+      <el-form-item :label="$t('platformRelease.roundName')" prop="roundName" class="row">
         <el-select
           v-model="formInfor.roundName"
           transfer="true"
@@ -29,7 +30,7 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item :label="$t('CVETable.milestone')" prop="milestoneList">
+      <el-form-item :label="$t('CVETable.milestone')" prop="milestoneList" class="row">
         <el-select
           v-model="formInfor.milestoneList"
           multiple
@@ -64,6 +65,7 @@
       <el-form-item
         :label="$t('platformRelease.transferTestingField')"
         :required="true"
+        class="row"
       >
         <div
           style="height:350px;
@@ -86,7 +88,7 @@
         </div>
       </el-form-item>
     </el-form>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button type="primary" @click="saveInfo">{{
         $t('platformRelease.confirm')
       }}</el-button>

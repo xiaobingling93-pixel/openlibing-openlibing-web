@@ -1,34 +1,16 @@
 <template>
   <div class="tabContent">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('cve.softwareRepair') }}
-      </div>
-      <div class="iconBtns">
-        <div
-          v-if="canHandle('software_repair_branch_score:query')"
-          :class="{ activeTab: activeTab === 'software' }"
-          class="iconBtn"
-          @click="tabChange('software')"
-        >
-          {{ $t('CVETable.softwarePackage') }}
-        </div>
-        <div
-          v-if="canHandle('sig_cve_repair:query')"
-          :class="{ activeTab: activeTab === 'sig' }"
-          @click="tabChange('sig')"
-          class="iconBtn"
-        >
-          {{ $t('CVETable.SIG') }}
-        </div>
-      </div>
       <div class="queryList">
+        <!-- <div class="title">
+          <div class="icons">
+            <span class="blue"></span>
+            <span class="black"></span>
+          </div>
+          {{ $t('cve.softwareRepair') }}
+        </div> -->
         <div v-show="activeTab === 'software'" style="display: flex">
-          <el-form label-width="130px" label-position="right" :model="queryList">
+          <el-form label-width="auto" label-position="right" :model="queryList">
             <el-form-item :label="$t('common.branch')">
               <el-select
                 v-model="queryList.branches"
@@ -51,7 +33,7 @@
           </el-form>
         </div>
         <div v-show="activeTab === 'sig'" style="display: flex">
-          <el-form label-width="130px" label-position="right" :model="queryList">
+          <el-form label-width="auto" label-position="right" :model="queryList">
             <el-form-item :label="$t('cve.statisticsSIG')">
               <cve-sigs-pulldown-component
                 ref="cveSoftwareSigsPulldownComponent"
@@ -59,17 +41,37 @@
               />
             </el-form-item>
           </el-form>
-          <div class="topBtns">
-            <el-button
-              v-if="canHandle('unpublished_cve_report:download')"
-              type="primary"
-              :loading="downLoading.sig"
-              @click="downloadSigExcel"
-            >
-              {{ $t('common.exportRuleSet') }}
-            </el-button>
+        </div>
+      </div>
+        <div class="iconBtns">
+          <div
+            v-if="canHandle('software_repair_branch_score:query')"
+            :class="{ activeTab: activeTab === 'software' }"
+            class="iconBtn"
+            @click="tabChange('software')"
+          >
+            {{ $t('CVETable.softwarePackage') }}
+          </div>
+          <div
+            v-if="canHandle('sig_cve_repair:query')"
+            :class="{ activeTab: activeTab === 'sig' }"
+            @click="tabChange('sig')"
+            class="iconBtn"
+          >
+            {{ $t('CVETable.SIG') }}
           </div>
         </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('unpublished_cve_report:download') && activeTab === 'sig'"
+          text
+          class="has-icon"
+          :loading="downLoading.sig"
+          @click="downloadSigExcel"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
       </div>
     </div>
     <template v-if="activeTab === 'software'">
@@ -88,7 +90,7 @@
         @filter="filter"
         @getOptions="getSoftwareOptions"
         @openDialog="(data) => { openCveDialog(data, 'software') }"
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 445px)"
         ref="softwareRepairTable"
       />
       <div class="table-list">
@@ -109,10 +111,12 @@
             <div class="btns">
               <el-button
                 v-if="table.downloadFn && canHandle(table.downloadAuth)"
-                type="primary"
+                text
+                class="has-icon"
                 @click="() => { handleDownloadFn(table.dataProp) }"
                 :loading="downLoading[table.dataProp]"
               >
+                <span class="iconfont icon-daochu"></span>
                 {{ $t('common.exportRuleSet') }}
               </el-button>
             </div>
@@ -131,7 +135,7 @@
             @openDialog="(data) => { handleTableFn(table.openDialogFn, data, table.dataProp) }"
             @sort="(sort) => { handleTableSort(sort, table.dataProp) }"
             :ref="`${table.dataProp}_tables`"
-            height="calc(100vh - 420px)"
+            height="calc(100vh - 445px)"
           />
         </div>
         <div class="table-item line">
@@ -152,7 +156,7 @@
         :pagination="sigPagination"
         @sizeChange="sigSizeChange"
         @pageChange="sigCurrentChange"
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 445px)"
       />
     </template>
 
@@ -174,10 +178,12 @@
         <div class="btns">
           <el-button
             v-if="canHandle('kpi_software_comparer_detail:download')"
-            type="primary"
+            text
+            class="has-icon"
             @click="downloadPartnerDetailExcel"
             :loading="downLoading.partnerDetail"
           >
+            <span class="iconfont icon-daochu"></span> 
             {{ $t('common.exportRuleSet') }}
           </el-button>
         </div>
@@ -192,7 +198,7 @@
         @getOptions="getDialogTableOptions"
         @sizeChange="dialogSizeChange"
         @pageChange="dialogCurrentChange"
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 445px)"
       />
     </my-dialog>
   </div>
@@ -226,7 +232,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -1148,7 +1154,7 @@ export default {
             border-radius: 50%;
             &.blue{
               background-color: #AAB8FF;
-              margin-left: -10px;
+              margin-left: -7px;
             }
             &.black{
               background-color: #4971FF;

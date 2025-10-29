@@ -2,14 +2,16 @@
   <div class="startTimeAndRemark-container">
     <el-form
       :model="formInfo"
-      label-width="120px"
       :rules="ruleList"
       ref="repairStartTimeForm"
+      label-position="top"
+      class="form-common"
     >
       <el-form-item
         v-if="type === 'remark'"
         :label="$t('CVETable.overdueRemark')"
         prop="overdueRemark"
+        class="row"
       >
         <el-input
           v-model="formInfo.overdueRemark"
@@ -27,7 +29,7 @@
           >
           </el-date-picker>
         </el-form-item>
-        <el-form-item :label="$t('cve.modifyReason')" prop="reason">
+        <el-form-item :label="$t('cve.modifyReason')" prop="reason" class="row">
           <el-input
             v-model="formInfo.reason"
             placeholder=""
@@ -36,11 +38,11 @@
         </el-form-item>
       </template>
     </el-form>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button type="primary" class="txt-btn" @click="saveInfo">{{
         $t('CVETable.save')
       }}</el-button>
-        <el-button type="info" class="txt-btn" @click="cancle">{{
+        <el-button type="" class="txt-btn" @click="cancle">{{
           $t('platformRelease.cancel')
         }}</el-button>
     </div>

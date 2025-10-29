@@ -9,7 +9,7 @@
         {{ $t('platformRelease.deleteTips') }}
       </div>
     </div>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button type="primary" @click="$emit('confirm')">{{
         $t('platformRelease.confirm')
       }}</el-button>
@@ -49,7 +49,7 @@ export default {
       }
       .txt {
         font-size: 16px;
-        color: #000000;
+        color: #191919;
         margin-left: 16px;
       }
     }

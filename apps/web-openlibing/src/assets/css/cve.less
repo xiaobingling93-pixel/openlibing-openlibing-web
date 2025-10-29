@@ -3,7 +3,7 @@
 @elFormItemBgColor: #ffffff;
 @elFormFontSize: 14px;
 @txtColor:#000000;
-@iconColor:#191a35;
+@iconColor:#191919;
 @elTableRowHeight: 48px;
 @elTableFontSize: 14px;
 // el-dialog
@@ -16,6 +16,7 @@
   box-sizing: border-box;
   font-size: 14px;
   min-width: 1400px;
+  padding: 20px;
   .el-form-item {
     margin-bottom: 0px;
     margin-right: 20px;
@@ -24,7 +25,6 @@
     }
     .el-form-item__label{
       color: #666666;
-      line-height: @elFormItemHeight;
     }
     .el-form-item__content{
       line-height: @elFormItemHeight;
@@ -58,7 +58,7 @@
       }
       .el-checkbox.is-disabled{
         .el-checkbox__input.is-disabled.is-checked .el-checkbox__inner{
-          background-color: #4971FF;
+          background-color: #5e7ce0;
           &::after{
             border-color: #ffffff;
           }
@@ -92,13 +92,13 @@
     display: flex;
     justify-content: space-between;
     flex-wrap: nowrap;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 
   }
   .cve-main{
     background-color: #ffffff;
     border-radius: 4px;
-    min-height: calc(100% - 58px);
+    min-height: calc(100% - 48px);
     .topPart{
       display: flex;
       justify-content: space-between;
@@ -146,20 +146,20 @@
             }
             &.active{
               &::before{
-                background-color: #4971FF;
+                background-color: #5e7ce0;
               }
             }
           }
           &.active{
             color:#ffffff;
-            background-color: #4971FF;
+            background-color: #5e7ce0;
             font-weight: bold;
             &::after{
               // border: 16px solid transparent;
-              border-left-color: #4971FF;
+              border-left-color: #5e7ce0;
             }
             &::before{
-              border-color:#4971FF;
+              border-color:#5e7ce0;
               border-left-color: transparent;
             }
           }
@@ -168,14 +168,13 @@
       .configBtns{
         display: flex;
         align-items: center;
-        // margin-right: 150px;
         div.btn{
           font-size: 14px;
           color: @txtColor;
           margin-left: 50px;
           cursor: pointer;
           .iconfont{
-            color:#4971FF;
+            color:#5e7ce0;
             font-size: 16px;
             margin-right: 5px;
           }
@@ -196,7 +195,7 @@
           border-radius: 6px;
           font-size: 12px;
           &.active{
-            background-color: #4A71FD;
+            background-color: #5e7ce0;
           }
         }
       }
@@ -204,8 +203,6 @@
     .main-content{
       padding: 14px 20px;
       .content-box{
-        // padding-left:20px;
-        // padding-right:20px;
         .el-tabs{
           .el-tabs__nav-wrap::after{
             height: 0px;
@@ -230,9 +227,9 @@
               }
               &.is-active{
                 border-bottom-color: transparent;
-                border-top-color: #4971FF;
+                border-top-color: #5e7ce0;
                 background-color: #ffffff;
-                color: #4971FF;
+                color: #5e7ce0;
               }
             }
           }
@@ -249,13 +246,14 @@
         justify-content: space-between;
         flex-wrap: nowrap;
         align-items: center;
-        margin-bottom: 15px;
-        height: 38px;
+        margin-bottom: 12px;
+        height: 32px;
         .title{
-          font-size: 16px;
+          font-size: 14px;
           font-weight: bold;
-          color: #191A35;
+          color: #191919;
           flex: none;
+          margin-right: 30px;
           .icons{
             display: inline-block;
             span{
@@ -267,8 +265,9 @@
                 background-color: #4971FF;
               }
               &.black{
-                background-color: #021457;
-                margin-left: -10px;
+                // background-color: #021457;
+                background-color: #AAB8FF;
+                margin-left: -7px;
               }
             }
           }
@@ -307,6 +306,7 @@
         }
         .queryList{
           display: flex;
+          align-items: center;
           .el-form{
             display: flex;
             align-items: center;
@@ -314,13 +314,16 @@
           .topBtns{
             display: flex;
             align-items: center;
-            // margin-left: 30px;
             .el-button{
+              min-width: 88px;
               padding: 8px 14px;
               border-radius: 4px;
-              margin-left: 10px;
             }
           }
+        }
+        .setting-btns{
+          display: flex;
+          align-items: center;
         }
         .el-radio{
           color: @txtColor;
@@ -343,21 +346,13 @@
     }
     //table body
     .el-table__body-wrapper{
-      max-height: calc(100vh - 472px);
-      // min-height: 250px;
+      // max-height: calc(100vh - 472px);
       height: auto !important;
       overflow: auto;
     }
 
     th.el-table__cell > .cell,
     td.el-table__cell > .cell {
-      min-height: @elTableRowHeight;
-      padding: 4px 20px;
-      font-size: @elTableFontSize;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      color: @txtColor;
       span {
         display: inline-flex;
         align-items: center;
@@ -366,7 +361,7 @@
         white-space: nowrap;
       }
       a, .my-table-fake-a {
-        color: #4971FF;
+        color: #5e7ce0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -391,17 +386,13 @@
         color: #889683 !important;
       }
       .canClick{
-        color:#4971FF;
+        color:#5e7ce0;
         cursor: pointer;
       }
     }
     .el-table__header{
       tr th{
-        background-color: #F2F5FC;
-        border-right: 1px solid #EEF0F1;
         .cell {
-          font-weight: bold;
-          color: #191A36;
           .el-dropdown-link{
             .iconfont{
               font-size: 12px;
@@ -437,15 +428,6 @@
     .el-table__body {
       tr.el-table__row {
         td {
-          border-bottom-color: #EEF0F1;
-          border-right-color: transparent;
-          padding: 0;
-          &:first-child .cell{
-            border-radius: 12px 0 0 12px;
-          }
-          &:last-child .cell{
-            border-radius: 0 12px 12px 0;
-          }
           .colorModule{
             display: inline-block;
             height: 20px;
@@ -484,7 +466,7 @@
               font-size: 16px;
               &.primary,
               &:hover{
-                color:#4971FF;
+                color:#5e7ce0;
               }
               &.danger{
                 color: #f3092f;
@@ -508,8 +490,8 @@
       justify-content: flex-end;
       align-items: center;
     }
-    .marginTop10 {
-      margin-top: 10px;
+    .marginTop15 {
+      margin-top: 15px;
     }
   }
   .el-button--info{
@@ -527,7 +509,6 @@
       }
       .dialogBtns {
         padding-top: 46px;
-        // padding-bottom: 30px;
         text-align: center;
         .el-button {
           padding: 10px 14px;
@@ -542,7 +523,6 @@
 }
 
 .syncVulnerabilityTooltip.el-tooltip__popper.is-dark{
-  // background-color: #6DCB81 !important;
   border-radius: 6px;
   padding: 10px 10px;
   max-width: 250px;
@@ -629,7 +609,7 @@
         .btn{
           cursor: pointer;
           font-size: 14px;
-          color: #4A71FD;
+          color: #5e7ce0;
         }
       }
     }
@@ -641,7 +621,7 @@
         font-size: 14px;
         cursor: pointer;
         padding: 10px;
-        color: #4A71FD;
+        color: #5e7ce0;
         border-radius: 4px;
         background-color: #dae3ff;
         &.btn{
@@ -660,12 +640,12 @@
       margin-bottom: 20px;
       .el-tabs__item{
         font-size: 16px;
-        color: #191A35;
+        color: #191919;
         font-weight: 500;
         padding: 14px 20px;
         height: auto;
         &.is-active{
-          color: #4971FF;
+          color: #5e7ce0;
           font-weight: bold;
         }
       }
@@ -677,7 +657,7 @@
   }
   .el-table{
     .el-table__body-wrapper{
-      max-height: calc(100vh - 380px);
+      // max-height: calc(100vh - 380px);
     }
   }
 }
@@ -691,7 +671,7 @@
   .menu-item {
     font-size: 16px;
     // font-weight: bold;
-    color: #191A35;
+    color: #191919;
     div{
       // border-bottom: 2px solid transparent;
       // padding-bottom: 15px;
@@ -702,7 +682,7 @@
       padding: 0 20px;
       cursor: pointer;
       &.isactive{
-      color: #4971FF;
+      color: #5e7ce0;
       background: #F2F4FC;
       }
       &:hover{
@@ -882,7 +862,7 @@
               white-space: nowrap;
               &:hover{
                 cursor: pointer;
-                color: #4971FF;
+                color: #5e7ce0;
               }
             }
             .mj-out {
@@ -903,7 +883,7 @@
               }
             }
             .borderSize {
-              background-color: #4971FF;
+              background-color: #5e7ce0;
             }
           }
           .mj-li-minddle {
@@ -930,8 +910,8 @@
           }
           &.higglight {
             background-color: #F4F7FF;
-            border: 1px solid #4971FF;
-            border-left: 5px solid #4971FF;
+            border: 1px solid #5e7ce0;
+            border-left: 5px solid #5e7ce0;
             .mj-li-top span{
               color: #000;
             }
@@ -963,7 +943,7 @@
         }
         .el-button{
           padding: 9px 12px;
-          background-color: #4971FF;
+          background-color: #5e7ce0;
           border-radius: 4px;
           font-size: 14px;
           color: #fff;

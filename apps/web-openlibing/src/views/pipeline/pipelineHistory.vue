@@ -42,23 +42,16 @@
       <el-table
         :data="tableData"
         ref="tableRef"
-        stripe
         @sort-change="sortChange"
-        :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }"
-        :row-style="{
-          borderColor: '#DFE1E6',
-          height: '48px',
-        }"
-        max-height="calc(100vh - 350px)"
+        class="table-common"
+        max-height="calc(100vh - 400px)"
       >
         <template #empty>
           <Empty />
         </template>
         <el-table-column
           v-for="columnItem in tableColumns"
+          :key="columnItem.prop"
           :label="columnItem.label"
           :prop="columnItem.prop"
           :min-width="columnItem.width"
@@ -164,7 +157,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="cl-pagination">
+      <div class="pagination-common">
         <el-pagination
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
@@ -172,8 +165,7 @@
           :page-sizes="pagination.pageSizes"
           :page-size="pagination.pageSize"
           :total="pagination.total"
-          background
-          layout="total, sizes , prev, pager, next , jumper"
+          layout="sizes, total, prev, pager, next"
         >
         </el-pagination>
       </div>
@@ -191,14 +183,7 @@
         :data="paramData[activeParamName]"
         stripe
         style="width: 100%"
-        :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }"
-        :row-style="{
-          height: '48px',
-          borderColor: '#DFE1E6',
-        }"
+        class="table-common"
         height="450px"
       >
         <template #empty>
@@ -539,19 +524,19 @@ defineExpose({
 }
 
 .history-tab-container {
-  background-color: #f6f6f8;
   width: 100%;
-  height: calc(100vh - 210px);
-  overflow: scroll;
+  height: calc(100vh - 270px);
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 4px;
 
   .search-wrap {
     display: flex;
     justify-content: flex-start;
-    margin: 10px 0;
+    margin-bottom: 12px;
 
     .m-date-picker {
       width: 350px;
-      margin-left: 20px;
     }
 
     .status-select {
@@ -573,7 +558,6 @@ defineExpose({
 
   .m-table {
     width: 100%;
-    padding: 0px 20px;
 
     :deep(.cell) {
       display: flex;
@@ -684,13 +668,6 @@ defineExpose({
       color: #526ecc;
       cursor: pointer;
     }
-  }
-
-  .cl-pagination {
-    padding: 0 20px;
-    margin-top: 30px;
-    display: flex;
-    justify-content: flex-end;
   }
 }
 

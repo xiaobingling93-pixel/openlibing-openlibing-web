@@ -56,64 +56,66 @@
         </template>
       </el-table-column>
 
-      <el-table-column :label="$t('common.operated')" width="100">
+      <el-table-column :label="$t('common.operated')" width="150">
         <template #default="{ row }">
-          <el-popover popper-class="rule-popover" placement="bottom-end"
-                      trigger="click" :width="160" :persistent="false">
-            <template #reference>
-              <i class="iconfont icon-gengduo-shuxiang"></i>
-            </template>
-            <ul>
-              <!-- 配置 -->
-              <el-tooltip :disabled="!row.hasEditAuth" effect="dark"
-                          content="白名单管控" placement="top" :persistent="false">
-                <li :class="!row.hasEditAuth ? 'isdelete' : isOption('config', row)" @click="handleOption('config', row)">
-                  <el-icon><Setting /></el-icon>
-                  <span>{{ $t('common.configuration') }}</span>
+          <div class="operation-btn">
+            <!-- 配置 -->
+            <el-tooltip :disabled="!row.hasEditAuth" effect="dark"
+                        content="白名单管控" placement="top" :persistent="false">
+              <div :class="!row.hasEditAuth ? 'isdelete' : isOption('config', row)" class="btn" @click="handleOption('config', row)">
+                <el-icon><Setting /></el-icon>
+                <span>{{ $t('common.configuration') }}</span>
+              </div>
+            </el-tooltip>
+            <!-- 复制 -->
+            <div class="btn" @click="handleOption('copy', row)">
+              <el-icon><CopyDocument /></el-icon>
+              <span>{{ $t('ruleConfigure.copy') }}</span>
+            </div>
+            <el-popover popper-class="rule-popover" placement="bottom-end"
+                        trigger="click" :width="160" :persistent="false">
+              <template #reference>
+                <i class="iconfont icon-gengduo-shuxiang"></i>
+              </template>
+              <ul>
+
+                <!-- 删除 -->
+                <el-tooltip :disabled="!row.hasDeleteAuth" effect="dark"
+                            content="白名单管控" placement="top" :persistent="false">
+                  <li :class="!row.hasDeleteAuth ? 'isdelete' : isOption('delete', row)" @click="handleOption('delete', row)">
+                    <el-icon><Delete /></el-icon>
+                    <span>{{ $t('common.deleted') }}</span>
+                  </li>
+                </el-tooltip>
+
+                <!-- 默认 -->
+                <li @click="setDefaultRuleSet(row)">
+                  <el-icon><DocumentChecked /></el-icon>
+                  <span>{{ $t('common.default') }}</span>
                 </li>
-              </el-tooltip>
-              <!-- 复制 -->
-              <li @click="handleOption('copy', row)">
-                <el-icon><CopyDocument /></el-icon>
-                <span>{{ $t('ruleConfigure.copy') }}</span>
-              </li>
 
-              <!-- 删除 -->
-              <el-tooltip :disabled="!row.hasDeleteAuth" effect="dark"
-                          content="白名单管控" placement="top" :persistent="false">
-                <li :class="!row.hasDeleteAuth ? 'isdelete' : isOption('delete', row)" @click="handleOption('delete', row)">
-                  <el-icon><Delete /></el-icon>
-                  <span>{{ $t('common.deleted') }}</span>
+                <!-- 导出 -->
+                <li @click="exportRuleSet(row)">
+                  <el-icon><Download /></el-icon>
+                  <span>{{ $t('common.exportRuleSet') }}</span>
                 </li>
-              </el-tooltip>
 
-              <!-- 默认 -->
-              <li @click="setDefaultRuleSet(row)">
-                <el-icon><DocumentChecked /></el-icon>
-                <span>{{ $t('common.default') }}</span>
-              </li>
-
-              <!-- 导出 -->
-              <li @click="exportRuleSet(row)">
-                <el-icon><Download /></el-icon>
-                <span>{{ $t('common.exportRuleSet') }}</span>
-              </li>
-
-              <!-- 修改创建者 -->
-              <el-tooltip v-if="!row.hasEditAuth" content="白名单管控"
-                          effect="dark" placement="top" :persistent="false">
-                <li class="isdelete" >
+                <!-- 修改创建者 -->
+                <el-tooltip v-if="!row.hasEditAuth" content="白名单管控"
+                            effect="dark" placement="top" :persistent="false">
+                  <li class="isdelete" >
+                    <el-icon><Edit /></el-icon>
+                    <span>修改创建者</span>
+                  </li>
+                </el-tooltip>
+                <li v-else @click="changeCreator(row)" :class="[row.userLogin === 'System' ? 'isdelete' : '']">
                   <el-icon><Edit /></el-icon>
                   <span>修改创建者</span>
                 </li>
-              </el-tooltip>
-              <li v-else @click="changeCreator(row)" :class="[row.userLogin === 'System' ? 'isdelete' : '']">
-                <el-icon><Edit /></el-icon>
-                <span>修改创建者</span>
-              </li>
 
-            </ul>
-          </el-popover>
+              </ul>
+            </el-popover>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -242,6 +244,16 @@ const staticHeader = [
 </style>
 
 <style lang="less">
+.operation-btn {
+  display: flex;
+  align-items: center;
+  .btn {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    margin-right: 10px;
+  }
+}
 .rule-popover {
   min-width: 100px !important;
   padding: 0;
@@ -250,7 +262,7 @@ const staticHeader = [
     height: 35px;
     line-height: 35px;
     padding: 0 10px;
-    font-size: 12px;
+    font-size: 14px;
     display: flex;
     align-items: center;
     gap: 6px;

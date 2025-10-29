@@ -71,7 +71,7 @@
       v-model="showDeleteDialog"
       :title="$t('platformRelease.deletePrompt')"
       width="376px"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showDeleteDialog = false"
     >
@@ -259,11 +259,11 @@ export default {
       return res
     },
     viewVulnReport(data) {
-      const { reviewId, taskName, binaryVulnerabilityScanTaskId } = data.data
+      const { reviewId, taskName, id } = data.data
       this.$router.push({
         name: 'openeulerVulnerabilityScanningReport',
         query: {
-          id: binaryVulnerabilityScanTaskId,
+          id,
           fileName: taskName,
           isUpdate: '0',
           reviewId,

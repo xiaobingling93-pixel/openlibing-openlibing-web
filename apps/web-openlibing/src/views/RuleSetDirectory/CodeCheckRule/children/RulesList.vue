@@ -1,37 +1,37 @@
 <template>
   <div class="rule-list-container">
     <div class="rule-list-head">
-      <el-form
-          class="container-header center"
-          label-width="auto"
-          :model="ruleSet"
-          inline="inline"
-      >
-        <el-form-item :label="$t('ruleConfigure.filterLanguage')">
-          <el-select v-model="ruleSet.language" @change="getRuleSetList"
-                     style="width: 400px" clearable>
-            <el-option v-for="(item, index) in language" :label="item.lg"
-                       :value="item.value" :key="index"/>
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="按名称过滤">
-          <el-input v-model="ruleSet.templateName" :placeholder="$t('feedBack.enter')"
-                    style="width: 400px" @change="getRuleSetList" clearable/>
-        </el-form-item>
-      </el-form>
-
       <div class="btns">
-        <el-button v-if="canHandle('rule_set_config:query')" type="primary" @click="handleSynchronization">
-          同步规则集和规则
-        </el-button>
         <el-button v-if="canHandle('rule_set_config:add')" type="primary" @click="handleDialog({ option: 'add' })">
           <el-icon>
             <Plus/>
           </el-icon>
           {{ $t('ruleConfigure.addRulseSet') }}
         </el-button>
+
+        <el-form
+            class="container-header center"
+            :model="ruleSet"
+            inline="inline"
+        >
+          <el-form-item>
+            <el-select v-model="ruleSet.language" @change="getRuleSetList"
+                       style="width: 400px" placeholder="全部语言" clearable>
+              <el-option v-for="(item, index) in language" :label="item.lg"
+                         :value="item.value" :key="index"/>
+            </el-select>
+          </el-form-item>
+
+          <el-form-item>
+            <el-input v-model="ruleSet.templateName" placeholder="请输入名称"
+                      style="width: 400px" @change="getRuleSetList" clearable/>
+          </el-form-item>
+        </el-form>
       </div>
+
+      <el-button v-if="canHandle('rule_set_config:query')" type="primary" @click="handleSynchronization">
+        同步规则集和规则
+      </el-button>
     </div>
 
     <div class="cl-table">
@@ -479,6 +479,11 @@ function handleSynchronization() {
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
+      margin-left: 10px;
+
+      .el-form-item {
+        margin-right: 10px !important;
+      }
     }
 
     .btns {

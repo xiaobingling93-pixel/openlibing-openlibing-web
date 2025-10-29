@@ -1,33 +1,26 @@
 <template>
   <div class="tabContent cve-blacklist-container">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('CVETable.blacklistConfiguration') }}
-        <el-tooltip
-          effect="dark"
-          placement="top"
-          popper-class="abnormalTipsTooltip"
-        >
-          <template #content>
-            <div>
-              {{ $t('CVETable.blacklistTip') }}
-            </div>
-          </template>
-          <img src="@/assets/images/release/question.png" alt="" class="imgIcon">
-        </el-tooltip>
-      </div>
       <div class="queryList">
         <div class="topBtns" v-if="canHandle('repo_black_config:add')">
-          <el-button type="info" @click="cancel">
-            {{ $t('feedBack.cancel') }}
-          </el-button>
           <el-button type="primary" @click="isDisabled = false">
             {{ $t('cve.edit') }}
           </el-button>
+          <el-button type="info" @click="cancel">
+            {{ $t('feedBack.cancel') }}
+          </el-button>
+          <el-tooltip
+            effect="dark"
+            placement="top"
+            popper-class="abnormalTipsTooltip"
+          >
+            <template #content>
+              <div>
+                {{ $t('CVETable.blacklistTip') }}
+              </div>
+            </template>
+            <img src="@/assets/images/release/question.png" alt="" style="margin-left: 20px;">
+          </el-tooltip>
         </div>
       </div>
     </div>

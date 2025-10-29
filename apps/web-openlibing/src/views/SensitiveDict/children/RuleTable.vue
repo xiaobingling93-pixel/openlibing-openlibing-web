@@ -3,8 +3,19 @@
     <el-table
       :row-class-name="handleRowClassName"
       :data="tableData"
-      border
+      :header-cell-style="{
+        background: '#f4f6fa',
+        height: '40px',
+        borderBottom: '1px solid #f0f0f0',
+        fontSize: '12px',
+        lineHeight: '20px'
+      }"
+      :row-style="{
+        height: '40px'
+      }"
       style="width: 100%"
+      max-height="calc(100vh - 310px)"
+      :show-overflow-tooltip="true"
     >
       <template #empty>
         <Empty />
@@ -12,6 +23,7 @@
       <el-table-column
         :label="$t('ruleConfigure.SensitivesName')"
         prop="sensitiveSetName"
+        min-width="300px"
       >
         <template #default="scope">
           <span @click="handleOption('query', scope.row)" class="cl-title-link">
@@ -20,19 +32,19 @@
         </template>
       </el-table-column>
       <el-table-column
-        v-for="(item, index) in staticHeader"
-        :key="index"
-        :label="$t(item.label)"
-        :prop="item.property"
-        :min-width="item.width"
-      >
-        <template #default="scope">
-          <span> {{ scope.row[scope.column.property] }}</span>
-        </template>
-      </el-table-column>
+        :label="$t('ruleConfigure.ruleCount')"
+        prop="ruleCount"
+        width="100px"
+      />
+      <el-table-column
+        :label="$t('ruleConfigure.createUser')"
+        prop="createrName"
+        width="240px"
+      />
       <el-table-column
         :label="$t('ruleConfigure.createTime')"
         prop="createTime"
+        width="240px"
       >
         <template #default="scope">
           <span>
@@ -43,7 +55,8 @@
       <el-table-column
         :label="$t('ruleConfigure.useStatus')"
         prop="isUsed"
-        width="180px"
+        width="200px"
+        class-name="no-padding-vertical"
       >
         <template #default="scope">
           <div class="center">
@@ -55,7 +68,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column :label="$t('common.operated')" width="120">
+      <el-table-column :label="$t('common.operated')" width="200px">
         <template #default="scope">
           <div class="center" style="color:#1387FF;cursor: pointer;">
             <el-button
@@ -65,7 +78,9 @@
               size="small"
               class="buttonIcon"
             >
-              <i class="iconfont icon-bianji1-copy"></i>
+              <el-icon size="16" color="#000">
+                <EditPen />
+              </el-icon>
             </el-button>
             <el-button
               v-if="canHandle('sensitive_rule_set_del')"
@@ -74,24 +89,28 @@
               class="buttonIcon"
               @click="handleOption('delete', scope.row)"
             >
-              <i class="iconfont icon-shanchu"></i>
+              <el-icon size="16" color="#000">
+                <Delete />
+              </el-icon>
             </el-button>
             <el-popover
               :ref="scope.row.templateId"
               popper-class="rule-popover"
               placement="bottom"
               trigger="click"
+              width="auto"
             >
               <div style="margin: 0">
                 <ul>
                   <li @click="handleOption('copy', scope.row)">
-                    <i class="icbg iconfont icon-fuzhi"></i>
                     <span>{{ $t('ruleConfigure.copy') }}</span>
                   </li>
                 </ul>
               </div>
               <template #reference>
-                <i class="iconfont icon-gengduo-shuxiang" style="margin-left: 10px"></i>
+                <el-icon size="16" color="#000">
+                  <MoreFilled />
+                </el-icon>
               </template>
             </el-popover>
           </div>
@@ -116,11 +135,13 @@
 </template>
 
 <script>
-import Empty from '@/components/Empty.vue'
 import dayjs from 'dayjs';
+import { EditPen, Delete, MoreFilled } from '@element-plus/icons-vue';
+import Empty from '@/components/Empty.vue'
+
 export default {
   components: {
-    Empty
+    Empty, EditPen, Delete, MoreFilled
   },
   props: {
     tableData: {
@@ -145,20 +166,7 @@ export default {
     }
   },
   data () {
-    return {
-      staticHeader: [
-        {
-          label: 'ruleConfigure.ruleCount',
-          property: 'ruleCount',
-          width: '100px'
-        },
-        {
-          label: 'ruleConfigure.createUser',
-          property: 'createrName',
-          width: '100px'
-        }
-      ]
-    }
+    return {}
   },
 
   computed: {},
@@ -263,6 +271,12 @@ export default {
 <style lang="less" scoped>
 .rule-table {
   box-sizing: border-box;
+  height: auto;
+
+  .el-table {
+    --el-table-text-color: #000;
+  }
+
   &:not(:first-child) {
     margin-top: 28px;
   }
@@ -329,32 +343,39 @@ export default {
     background-color: #9faad7;
   }
 
-  .buttonIcon {
-    margin: 0 0 0 10px;
+  .el-button.buttonIcon {
+    margin: 0 12px 0 0;
     padding: 0;
+  }
+
+  :deep(td.no-padding-vertical) {
+    padding-top: 0;
+    padding-bottom: 0;
   }
 }
 </style>
 
 <style lang="less">
 
-.rule-popover {
-  min-width: 100px !important;
-  padding: 0;
+.el-popover.rule-popover {
+  min-width: 92px;
+  padding: 4px;
 }
 
 .rule-popover ul li {
+  min-width: 84px;
+  border-radius: 4px;
   list-style: none;
-  height: 35px;
-  line-height: 35px;
-  padding: 0 10px;
+  height: 36px;
+  line-height: 36px;
+  padding: 0 8px;
   box-sizing: border-box;
-  font-size: 12px;
+  font-size: 14px;
+  color: #000;
 }
 
 .rule-popover ul li:hover {
-  background-color: #f2f5fc;
-  color: #526ecc;
+  background-color: rgba(25, 25, 25, .05);
   cursor: pointer;
 }
 

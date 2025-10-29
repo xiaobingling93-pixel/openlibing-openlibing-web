@@ -421,7 +421,6 @@ export default {
         flex-direction: column;
         overflow: auto;
         .sca-table {
-          flex: 1;
           max-height: calc(100% + 60px);
         }
       }

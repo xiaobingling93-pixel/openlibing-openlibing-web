@@ -46,7 +46,7 @@
         数据列表
         <span class="link-text">
           可在帮助中心，查看
-          <span style="color: #4971ff; cursor: pointer" @click="jumpHelp">“风险治理政策”</span>
+          <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp">“风险治理政策”</span>
         </span>
       </div>
       <div class="file-infors">
@@ -75,20 +75,36 @@
         </span>
       </div>
     </div>
-    <div style="position: relative; height: 40px">
-      <div v-if="showTips" class="tips">
-        <img src="@/assets/sca/tip.png" alt="" />
-        {{
-          type && type === 'version'
-            ? '合规版本正在分析中，请稍后~'
-            : '当前PR正在合规分析中，请稍后~'
-        }}
+    <div class="table-top">
+      <div class="top-left">
+        <el-button
+          type="primary"
+          :disabled="!batchUpdateStatus"
+          @click="openBox"
+        >
+          批量分析
+        </el-button>
+        <div v-if="showTips" class="tips">
+          <img src="@/assets/sca/tip.png" alt="" />
+          {{
+            type && type === 'version'
+              ? '合规版本正在分析中，请稍后~'
+              : '当前PR正在合规分析中，请稍后~'
+          }}
+        </div>
       </div>
 
       <div class="export-list-content">
-        <el-button v-if="canHandle('audit')" @click="jumpNotification"> 审核信息 </el-button>
+        <el-button
+          v-if="canHandle('audit')"
+          text
+          class="has-icon"
+          @click="jumpNotification"
+        >
+          <el-icon><BellFilled /></el-icon>
+          审核信息
+        </el-button>
         <!-- v-if="canHandle('batch_analysis')" -->
-        <el-button :disabled="!batchUpdateStatus" @click="openBox">批量分析</el-button>
         <div class="select-field-icon">
           <el-popover
             v-model:visible="tebelHeaderSelectVisible"
@@ -132,9 +148,13 @@
               </div>
             </div>
             <template #reference>
-              <el-button style="width: 32px; margin-left: 10px"
-                ><el-icon><Tools /></el-icon
-              ></el-button>
+              <el-button
+                text
+                class="has-icon"
+              >
+                <el-icon :size="16"><Tools /></el-icon>
+                列配置
+              </el-button>
             </template>
           </el-popover>
         </div>
@@ -145,22 +165,14 @@
       <el-table
         ref="multipleTable"
         :data="table.list"
-        max-height="calc(100vh - 400px)"
-        stripe
-        :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }"
-        :row-style="{
-          height: '48px',
-          borderColor: '#DFE1E6',
-        }"
+        max-height="calc(100vh - 420px)"
+        class="table-common"
         @selection-change="handleSelectionChange"
       >
         <template #empty>
           <Empty />
         </template>
-        <el-table-column type="selection" width="65" />
+        <el-table-column type="selection" width="55" />
         <el-table-column
           v-for="column in table.column.filter(it => it.show)"
           :key="column.id"
@@ -914,7 +926,7 @@ export default {
     padding: 20px 20px 14px 35px;
     font-size: 16px;
     font-weight: bold;
-    color: #000000;
+    color: #191919;
     border: 1px solid #dededf;
     margin-bottom: 10px;
     .el-dialog__close {
@@ -931,10 +943,10 @@ export default {
           .el-tabs__item.is-top {
             font-size: 14px;
             font-weight: bold;
-            color: #000000;
+            color: #191919;
             padding: 0 30px;
             &.is-active {
-              color: #4971ff;
+              color: #5e7ce0;
             }
             &:nth-child(2) {
               padding-left: 0;
@@ -966,7 +978,7 @@ export default {
   }
 
   .el-table__column-filter-trigger i {
-    color: #5170ff !important;
+    color: #5e7ce0 !important;
     font-size: 16px;
     font-weight: bold;
     margin-left: 5px;
@@ -1046,7 +1058,7 @@ export default {
   font-size: 18px;
   font-family: PingFang SC;
   font-weight: bold;
-  color: #191a36;
+  color: #191919;
   line-height: 24px;
   margin-bottom: 20px;
   display: flex;
@@ -1082,12 +1094,14 @@ export default {
 }
 
 .analysis-table-list {
+  background-color: #ffffff;
+  border-radius: 4px;
   flex: 1;
   height: 100%;
   display: flex;
   flex-direction: column;
   overflow: auto;
-  padding-right: 10px;
+  padding: 20px;
 
   .sca-table {
     max-height: calc(100% - 100px);
@@ -1097,11 +1111,18 @@ export default {
     font-size: 16px;
     font-weight: bold;
   }
+  .table-top{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    .top-left{
+      display: flex;
+      align-items: center;
+    }
+  }
 
   .export-list-content {
-    position: absolute;
-    top: 0;
-    right: 0;
     display: flex;
     align-items: center;
 
@@ -1115,9 +1136,6 @@ export default {
     }
   }
   .tips {
-    position: absolute;
-    top: 0;
-    left: calc(50% - 200px);
     display: flex;
     align-items: center;
     line-height: 32px;
@@ -1128,6 +1146,7 @@ export default {
     font-size: 12px;
     font-weight: 400;
     color: #ffa800;
+    margin-left: 12px;
     img {
       margin-right: 5px;
     }
@@ -1136,18 +1155,16 @@ export default {
   .scand-detail-des {
     background: #f4f7ff;
     border-radius: 8px;
-    margin: 10px 0 0px;
-    padding: 15px;
+    padding: 20px;
 
     .scand-detail-title {
-      color: #4971ff;
+      color: #5e7ce0;
       font-size: 22px;
       font-weight: bold;
-      padding-bottom: 14px;
       cursor: pointer;
 
       .base-infor {
-        color: #333;
+        color: #191919;
         cursor: default;
       }
 
@@ -1187,7 +1204,7 @@ export default {
           cursor: pointer;
 
           .can-click {
-            color: #4971ff;
+            color: #5e7ce0;
           }
         }
 
@@ -1225,7 +1242,7 @@ export default {
 
       .create-repo {
         padding-left: 10px;
-        color: #4971ff;
+        color: #5e7ce0;
         cursor: pointer;
         font-size: 14px;
       }
@@ -1240,7 +1257,9 @@ export default {
 
   .vulner {
     color: #fff;
-    padding: 5px;
+    padding: 5px 8px;
+    border-radius: 16px;
+    margin-right: 3px;
   }
 
   .vulner-CRITICAL {
@@ -1274,7 +1293,7 @@ export default {
   }
 
   .title {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     margin-bottom: 20px;
     display: inline-block;
@@ -1287,12 +1306,11 @@ export default {
   }
 
   .dispatch-confirm {
-    margin-top: 15px;
+    margin-top: 20px;
     .data-list-title {
-      font-size: 18px;
-      font-family: PingFang SC;
+      font-size: 16px;
       font-weight: bold;
-      color: #191a35;
+      color: #191919;
 
       .link-text {
         font-size: 14px;
@@ -1325,7 +1343,7 @@ export default {
       > span {
         display: flex;
         align-items: center;
-        color: #4971ff;
+        color: #5e7ce0;
         padding-left: 30px;
 
         img {
@@ -1368,7 +1386,7 @@ export default {
   .isClick,
   .link {
     cursor: pointer;
-    color: #00f;
+    color: #5e7ce0;
   }
 
   .file-table-item {
@@ -1384,7 +1402,7 @@ export default {
     white-space: nowrap;
     color: #c0c0c0;
     &.link {
-      color: #4971ff;
+      color: #5e7ce0;
       cursor: pointer;
     }
   }

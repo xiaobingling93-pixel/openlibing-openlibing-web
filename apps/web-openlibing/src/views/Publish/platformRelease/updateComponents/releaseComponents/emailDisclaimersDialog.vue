@@ -4,7 +4,7 @@
     v-model="showDisclaimersDialog"
     :title="$t('platformRelease.DisclaimerTitle')"
     width="900px"
-    class="releaseDialog transferTestEmail"
+    class="dialog-common transferTestEmail"
     append-to-body
     @close="showDisclaimersDialog = false"
   >
@@ -34,7 +34,7 @@ export default {
 }
 </script>
 <style lang="less">
-.releaseDialog.transferTestEmail {
+.dialog-common.transferTestEmail {
   .DisclaimersContent{
     padding-bottom: 40px;
     line-height: 30px;

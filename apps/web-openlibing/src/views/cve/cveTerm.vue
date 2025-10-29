@@ -1,255 +1,252 @@
 <template>
   <div class="tabContent">
-    <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('cve.term') }}
-        <el-radio-group v-model="activeName" @change="tabChange">
-          <el-radio label="overdueStatistics" v-if="canHandle('overdue_statistics:query')">{{
-            $t('cve.overdueStatistics')
-          }}</el-radio>
-          <el-radio label="overdueAlertReport" v-if="canHandle('overdue_alert_report:query')">{{
-            $t('cve.overdueAlertReport')
-          }}</el-radio>
-          <el-radio label="overdueAlarmReport" v-if="canHandle('overdue_alarm_report:query')">{{
-            $t('cve.overdueAlarmReport')
-          }}</el-radio>
-          <el-radio
-            v-if="canHandle('cve_repair_rate:query') && formInline?.community?.toLowerCase() === 'openeuler'"
-            label="cveRepairRate"
-          >
-            {{ $t('cve.vulnerabilityRepairRate') }}
-          </el-radio>
-          <el-radio
-            v-if="canHandle('branch_repair_rate:query') && formInline?.community?.toLowerCase() === 'openeuler'"
-            label="branchRepair"
-          >
-            {{ $t('cve.branchRepairStatistics') }}
-          </el-radio>
-          <el-radio
-            v-if="canHandle('overdue_pending:query') && formInline?.community?.toLowerCase() === 'openeuler'"
-            label="suspendedReport"
-          >
-            {{ $t('cve.suspendedReport') }}
-          </el-radio>
-          <el-radio
-            v-if="canHandle('overdue_count:query') && formInline?.community?.toLowerCase() === 'openeuler'"
-            label="overdueRepairStatistics"
-          >
-            {{ $t('cve.overdueRepairStatistics') }}
-          </el-radio>
-        </el-radio-group>
-      </div>
-      <div v-show="activeName === 'overdueStatistics'">
-        <div class="queryList">
-          <el-form label-width="auto" :model="queryList">
-            <el-form-item :label="$t('cve.status')" label-width="50px">
-              <el-select
-                filterable
-                @change="getOverdueData"
-                v-model="overdueType"
-                clearable
-                multiple
-                :placeholder="$t('cve.typeSelect')"
+    <el-radio-group v-model="activeName" @change="tabChange">
+      <el-radio label="overdueStatistics" v-if="canHandle('overdue_statistics:query')">{{
+        $t('cve.overdueStatistics')
+      }}</el-radio>
+      <el-radio label="overdueAlertReport" v-if="canHandle('overdue_alert_report:query')">{{
+        $t('cve.overdueAlertReport')
+      }}</el-radio>
+      <el-radio label="overdueAlarmReport" v-if="canHandle('overdue_alarm_report:query')">{{
+        $t('cve.overdueAlarmReport')
+      }}</el-radio>
+      <el-radio
+        v-if="canHandle('cve_repair_rate:query') && formInline?.community?.toLowerCase() === 'openeuler'"
+        label="cveRepairRate"
+      >
+        {{ $t('cve.vulnerabilityRepairRate') }}
+      </el-radio>
+      <el-radio
+        v-if="canHandle('branch_repair_rate:query') && formInline?.community?.toLowerCase() === 'openeuler'"
+        label="branchRepair"
+      >
+        {{ $t('cve.branchRepairStatistics') }}
+      </el-radio>
+      <el-radio
+        v-if="canHandle('overdue_pending:query') && formInline?.community?.toLowerCase() === 'openeuler'"
+        label="suspendedReport"
+      >
+        {{ $t('cve.suspendedReport') }}
+      </el-radio>
+      <el-radio
+        v-if="canHandle('overdue_count:query') && formInline?.community?.toLowerCase() === 'openeuler'"
+        label="overdueRepairStatistics"
+      >
+        {{ $t('cve.overdueRepairStatistics') }}
+      </el-radio>
+    </el-radio-group>
+    <div v-show="activeName === 'overdueStatistics'" class="tableTop">
+      <div class="queryList">
+        <el-form label-width="auto" :model="queryList">
+          <el-form-item :label="$t('cve.status')">
+            <el-select
+              filterable
+              @change="getOverdueData"
+              v-model="overdueType"
+              clearable
+              multiple
+              :placeholder="$t('cve.typeSelect')"
+            >
+              <el-option
+                v-for="(item, index) in typeList"
+                :key="index"
+                :label="item.label"
+                :value="item.value"
               >
-                <el-option
-                  v-for="(item, index) in typeList"
-                  :key="index"
-                  :label="item.label"
-                  :value="item.value"
-                >
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-form>
-          <div class="topBtns">
-            <el-button
-              v-if="canHandle('overdue_statistics:download')"
-              type="primary"
-              :loading="downloadBtnLoading.term"
-              @click="downloadTerm"
-            >
-              {{ $t('common.exportRuleSet') }}
-            </el-button>
-          </div>
-        </div>
+              </el-option>
+            </el-select>
+          </el-form-item>
+        </el-form>
       </div>
-      <div v-show="activeName === 'cveRepairRate'">
-        <div class="queryList">
-          <el-form label-width="auto" :model="queryList">
-            <el-form-item :label="$t('home.sig')" label-width="80px">
-              <cve-sigs-pulldown-component
-                ref="cveTermSigsPulldownComponent"
-                @change="getRepairRateData"
-              />
-            </el-form-item>
-          </el-form>
-          <div class="topBtns">
-            <el-button
-              v-if="canHandle('cve_repair_rate:download')"
-              type="primary"
-              :loading="downloadBtnLoading.rate"
-              @click="downloadRepairRate"
-            >
-              {{ $t('common.exportRuleSet') }}
-            </el-button>
-          </div>
-        </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('overdue_statistics:download')"
+          text
+          class="has-icon"
+          :loading="downloadBtnLoading.term"
+          @click="downloadTerm"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
       </div>
     </div>
-    <div
-      v-show="activeName === 'overdueAlertReport' || activeName === 'overdueAlarmReport'"
-      class="tableTop"
-    >
-      <div
-        class="queryList"
-        style="width: 100%;justify-content: space-between;"
-      >
-        <template v-if="activeName === 'overdueAlertReport'">
-          <el-form label-width="auto" :model="queryList">
-            <el-form-item :label="$t('CVETable.creationDate')">
-              <el-date-picker
-                v-model="warningIssueCreatedTime"
-                type="daterange"
-                value-format="YYYY-MM-DD"
-                format="YYYY-MM-DD"
-                :range-separator="$t('cve.to')"
-                :start-placeholder="$t('daily.start')"
-                :end-placeholder="$t('daily.end')"
-                @change="searchWarningData"
-              >
-              </el-date-picker>
-            </el-form-item>
-            <el-form-item :label="$t('CVETable.plannedSettlementDate')">
-              <el-date-picker
-                v-model="warningIssuePlanClosedTime"
-                type="daterange"
-                value-format="YYYY-MM-DD"
-                format="YYYY-MM-DD"
-                :range-separator="$t('cve.to')"
-                :start-placeholder="$t('daily.start')"
-                :end-placeholder="$t('daily.end')"
-                @change="searchWarningData"
-              >
-              </el-date-picker>
-            </el-form-item>
-            <el-form-item :label="$t('cve.status')">
-              <el-select
-                filterable
-                @change="getOverdueWarningData"
-                v-model="overdueReportType"
-                clearable
-                :placeholder="$t('cve.typeSelect')"
-              >
-                <el-option
-                  v-for="(item, index) in overdueTypeList"
-                  :key="index"
-                  :label="item.label"
-                  :value="item.value"
-                >
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-form>
-          <div class="topBtns">
-            <el-button
-              type="info"
-              @click="openDialog('warning', 'startTime')"
-              v-if="canHandle('overdue_alert_report:overdueStartTime')"
+    <div v-show="activeName === 'cveRepairRate'" class="tableTop">
+      <div class="queryList">
+        <el-form label-width="auto" :model="queryList">
+          <el-form-item :label="$t('home.sig')">
+            <cve-sigs-pulldown-component
+              ref="cveTermSigsPulldownComponent"
+              @change="getRepairRateData"
+            />
+          </el-form-item>
+        </el-form>
+      </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('cve_repair_rate:download')"
+          text
+          class="has-icon"
+          :loading="downloadBtnLoading.rate"
+          @click="downloadRepairRate"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
+      </div>
+    </div>
+    <div v-show="activeName === 'overdueAlertReport'" class="tableTop">
+      <div class="queryList">
+        <div class="topBtns">
+          <el-button
+            type="primary"
+            @click="openDialog('warning', 'startTime')"
+            v-if="canHandle('overdue_alert_report:overdueStartTime')"
+          >
+            {{ $t('CVETable.repairStartTime') }}
+          </el-button>
+          <el-button
+            type="primary"
+            @click="openDialog('warning', 'remark')"
+            v-if="canHandle('overdue_alert_report:overdueRemark')"
+          >
+            {{ $t('CVETable.overdueRemark') }}
+          </el-button>
+        </div>
+        <el-form label-width="auto" :model="queryList">
+          <el-form-item :label="$t('CVETable.creationDate')">
+            <el-date-picker
+              v-model="warningIssueCreatedTime"
+              type="daterange"
+              value-format="YYYY-MM-DD"
+              format="YYYY-MM-DD"
+              :range-separator="$t('cve.to')"
+              :start-placeholder="$t('daily.start')"
+              :end-placeholder="$t('daily.end')"
+              @change="searchWarningData"
             >
-              {{ $t('CVETable.repairStartTime') }}
-            </el-button>
-            <el-button
-              type="primary"
-              @click="openDialog('warning', 'remark')"
-              v-if="canHandle('overdue_alert_report:overdueRemark')"
+            </el-date-picker>
+          </el-form-item>
+          <el-form-item :label="$t('CVETable.plannedSettlementDate')">
+            <el-date-picker
+              v-model="warningIssuePlanClosedTime"
+              type="daterange"
+              value-format="YYYY-MM-DD"
+              format="YYYY-MM-DD"
+              :range-separator="$t('cve.to')"
+              :start-placeholder="$t('daily.start')"
+              :end-placeholder="$t('daily.end')"
+              @change="searchWarningData"
             >
-              {{ $t('CVETable.overdueRemark') }}
-            </el-button>
-            <el-button
-              v-if="canHandle('overdue_alert_report:download')"
-              type="primary"
-              :loading="downloadBtnLoading.warning"
-              @click="downloadWarn"
+            </el-date-picker>
+          </el-form-item>
+          <el-form-item :label="$t('cve.status')" label-width="50px">
+            <el-select
+              filterable
+              @change="getOverdueWarningData"
+              v-model="overdueReportType"
+              clearable
+              :placeholder="$t('cve.typeSelect')"
             >
-              {{ $t('common.exportRuleSet') }}
-            </el-button>
-          </div>
-        </template>
-        <template v-if="activeName === 'overdueAlarmReport'">
-          <el-form label-width="auto" :model="queryList">
-            <el-form-item :label="$t('CVETable.creationDate')">
-              <el-date-picker
-                v-model="alarmIssueCreatedTime"
-                type="daterange"
-                value-format="YYYY-MM-DD"
-                format="YYYY-MM-DD"
-                :range-separator="$t('cve.to')"
-                :start-placeholder="$t('daily.start')"
-                :end-placeholder="$t('daily.end')"
-                @change="searchAlarmData"
+              <el-option
+                v-for="(item, index) in overdueTypeList"
+                :key="index"
+                :label="item.label"
+                :value="item.value"
               >
-              </el-date-picker>
-            </el-form-item>
-            <el-form-item :label="$t('CVETable.plannedSettlementDate')">
-              <el-date-picker
-                v-model="alarmIssuePlanClosedTime"
-                type="daterange"
-                value-format="YYYY-MM-DD"
-                format="YYYY-MM-DD"
-                :range-separator="$t('cve.to')"
-                :start-placeholder="$t('daily.start')"
-                :end-placeholder="$t('daily.end')"
-                @change="searchAlarmData"
+              </el-option>
+            </el-select>
+          </el-form-item>
+        </el-form>
+      </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('overdue_alert_report:download')"
+          text
+          class="has-icon"
+          :loading="downloadBtnLoading.warning"
+          @click="downloadWarn"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
+      </div>
+    </div>
+    <div v-show="activeName === 'overdueAlarmReport'" class="tableTop">
+      <div class="queryList">
+        <div class="topBtns">
+          <el-button
+            type="primary"
+            @click="openDialog('alarm', 'startTime')"
+            v-if="canHandle('overdue_alarm_report:overdueStartTime')"
+          >
+            {{ $t('CVETable.repairStartTime') }}
+          </el-button>
+          <el-button
+            type="primary"
+            @click="openDialog('alarm', 'remark')"
+            v-if="canHandle('overdue_alarm_report:overdueRemark')"
+          >
+            {{ $t('CVETable.overdueRemark') }}
+          </el-button>
+        </div>
+        <el-form label-width="auto" :model="queryList">
+          <el-form-item :label="$t('CVETable.creationDate')">
+            <el-date-picker
+              v-model="alarmIssueCreatedTime"
+              type="daterange"
+              value-format="YYYY-MM-DD"
+              format="YYYY-MM-DD"
+              :range-separator="$t('cve.to')"
+              :start-placeholder="$t('daily.start')"
+              :end-placeholder="$t('daily.end')"
+              @change="searchAlarmData"
+            >
+            </el-date-picker>
+          </el-form-item>
+          <el-form-item :label="$t('CVETable.plannedSettlementDate')">
+            <el-date-picker
+              v-model="alarmIssuePlanClosedTime"
+              type="daterange"
+              value-format="YYYY-MM-DD"
+              format="YYYY-MM-DD"
+              :range-separator="$t('cve.to')"
+              :start-placeholder="$t('daily.start')"
+              :end-placeholder="$t('daily.end')"
+              @change="searchAlarmData"
+            >
+            </el-date-picker>
+          </el-form-item>
+          <el-form-item :label="$t('cve.status')">
+            <el-select
+              filterable
+              @change="getOverdueAlarmData"
+              v-model="overdueAlarmType"
+              clearable
+              :placeholder="$t('cve.typeSelect')"
+            >
+              <el-option
+                v-for="(item, index) in overdueTypeList"
+                :key="index"
+                :label="item.label"
+                :value="item.value"
               >
-              </el-date-picker>
-            </el-form-item>
-            <el-form-item :label="$t('cve.status')">
-              <el-select
-                filterable
-                @change="getOverdueAlarmData"
-                v-model="overdueAlarmType"
-                clearable
-                :placeholder="$t('cve.typeSelect')"
-              >
-                <el-option
-                  v-for="(item, index) in overdueTypeList"
-                  :key="index"
-                  :label="item.label"
-                  :value="item.value"
-                >
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-form>
-          <div class="topBtns">
-            <el-button
-              type="info"
-              @click="openDialog('alarm', 'startTime')"
-              v-if="canHandle('overdue_alarm_report:overdueStartTime')"
-            >
-              {{ $t('CVETable.repairStartTime') }}
-            </el-button>
-            <el-button
-              type="primary"
-              @click="openDialog('alarm', 'remark')"
-              v-if="canHandle('overdue_alarm_report:overdueRemark')"
-            >
-              {{ $t('CVETable.overdueRemark') }}
-            </el-button>
-            <el-button
-              v-if="canHandle('overdue_alarm_report:download')"
-              type="primary"
-              :loading="downloadBtnLoading.alarm"
-              @click="downloadAlarm"
-            >
-              {{ $t('common.exportRuleSet') }}
-            </el-button>
-          </div>
-        </template>
+              </el-option>
+            </el-select>
+          </el-form-item>
+        </el-form>
+      </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('overdue_alarm_report:download')"
+          text
+          class="has-icon"
+          :loading="downloadBtnLoading.alarm"
+          @click="downloadAlarm"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('common.exportRuleSet') }}
+        </el-button>
       </div>
     </div>
 
@@ -261,7 +258,7 @@
         :showPagination="false"
         @downloadMonthExcel="downloadMonthExcel"
         class="overdue-table"
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 445px)"
       />
     </div>
     <div class="" v-if="activeName === 'overdueAlertReport' && canHandle('overdue_alert_report:query')">
@@ -290,7 +287,7 @@
         }"
         ref="table"
         class="alert-table"
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 490px)"
       />
     </div>
     <div class="" v-if="activeName === 'overdueAlarmReport' && canHandle('overdue_alarm_report:query')">
@@ -319,7 +316,7 @@
         }"
         ref="table"
         class="alert-table"
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 490px)"
       />
     </div>
     <div class="" v-show="activeName === 'cveRepairRate' && canHandle('cve_repair_rate:query')">
@@ -329,7 +326,7 @@
         :columns="repairRateColumns"
         :showPagination="false"
         @downloadMonthExcel="downloadrRepairRateMonthExcel"
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 445px)"
       />
     </div>
     <div class="" v-show="activeName === 'branchRepair' && canHandle('branch_repair_rate:query')">
@@ -406,7 +403,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -1020,14 +1017,6 @@ export default {
 </script>
 <style lang="less" scoped>
 .el-radio-group {
-  margin-left: 70px;
-}
-</style>
-<style lang="less">
-.cve-container .cve-table.overdue-table .el-table__body-wrapper{
-  max-height: calc(100vh - 480px)
-}
-.cve-container .cve-table.alert-table .el-table__body-wrapper{
-  max-height: calc(100vh - 525px)
+  margin-bottom: 12px;
 }
 </style>

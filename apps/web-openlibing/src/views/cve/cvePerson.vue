@@ -1,19 +1,8 @@
 <template>
   <div class="tabContent">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('CVETable.person') }}
-      </div>
       <div class="queryList">
         <div class="topBtns">
-          <div class="icon-btn" @click="downloadExcel" v-if="canHandle('person_liable_data:download')">
-            <i class="iconfont icon-download16418061978571"></i>
-            {{ $t('cve.dataReportExport') }}
-          </div>
           <el-button
             v-if="canHandle('person_liable_data:add')"
             type="primary"
@@ -23,12 +12,23 @@
           </el-button>
           <el-button
             v-if="canHandle('unpublished_cve_report:download')"
-            type="info"
+            type="primary"
             @click="openSelectionDialog"
           >
             {{ $t('staticCheck.BatchModify') }}
           </el-button>
         </div>
+      </div>
+      <div class="setting-btns">
+        <el-button
+          v-if="canHandle('person_liable_data:download')"
+          text
+          class="has-icon"
+          @click="downloadExcel"
+        >
+          <span class="iconfont icon-daochu"></span>
+          {{ $t('cve.dataReportExport') }}
+        </el-button>
       </div>
     </div>
     <div id="person">
@@ -54,7 +54,7 @@
           queryType: 'person_label'
         }"
         ref="table"
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 445px)"
       />
     </div>
     <my-dialog
@@ -71,7 +71,8 @@
         :model="personInfo"
         :rules="ruleList"
         ref="personInfoForm"
-        label-width="100px"
+        label-position="top"
+        class="form-common"
       >
         <template v-for="(item, itemIndex) in personFormItems" :key="itemIndex">
           <el-form-item
@@ -88,11 +89,12 @@
         <el-form-item
           :label="$t('cve.modifyReason')"
           v-if="dialogType !== 'add'"
+          class="row"
         >
           <el-input v-model="personInfo.reason"></el-input>
         </el-form-item>
       </el-form>
-      <div class="dialogBtns">
+      <div class="dialog-btns">
         <template v-if="dialogType === 'batchUpdate'">
           <el-popconfirm
             v-if="!personInfo.personLabels || !personInfo.persons"
@@ -150,7 +152,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

@@ -2,14 +2,14 @@
   <div class="tab-content">
     <div class="part">
       <div class="tab-content-top">
-        <div class="title">
-          <div class="icons">
-            <span class="blue"></span>
-            <span class="black"></span>
-          </div>
-          {{ $t('platformRelease.cveReleasesStatistics') }}
-        </div>
         <div class="tab-content-query">
+          <div class="title">
+            <div class="icons">
+              <span class="blue"></span>
+              <span class="black"></span>
+            </div>
+            {{ $t('platformRelease.cveReleasesStatistics') }}
+          </div>
           <el-form :inline="true" :model="queryList">
             <el-form-item
               :label="$t('platformRelease.createTime')"
@@ -29,15 +29,17 @@
               </el-date-picker>
             </el-form-item>
           </el-form>
-          <div class="tab-content-btn">
-            <el-button
-              :loading="exportLoading"
-              type="primary"
-              @click="downloadExcel"
-            >
-              {{ $t('common.exportRuleSet') }}
-            </el-button>
-          </div>
+        </div>
+        <div class="tab-content-btn">
+          <el-button
+            :loading="exportLoading"
+            text
+            class="has-icon"
+            @click="downloadExcel"
+          >
+            <span class="iconfont icon-daochu"></span>  
+            {{ $t('common.exportRuleSet') }}
+          </el-button>
         </div>
       </div>
       <PlatformTable
@@ -72,6 +74,7 @@ import PlatformTable from '../platformTable';
 import dayjs from 'dayjs';
 import { exportFile } from '../columns.js';
 import { defaultDateRange, diffInMonths } from './columns.js';
+
 import {
   getCveAndBugfixReleasesStatistics,
   exportCveAndBugfixReleasesStatistics
@@ -81,7 +84,7 @@ function paginationSetting () {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }

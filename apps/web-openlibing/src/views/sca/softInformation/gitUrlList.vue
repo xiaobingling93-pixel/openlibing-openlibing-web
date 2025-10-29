@@ -99,18 +99,21 @@
                 </span>
               </div>
             </div>
-            <div style="position: relative; height: 40px">
-              <div v-if="showTips" class="tips">
-                <img src="@/assets/sca/tip.png" alt="" />
-                合规版本正在分析中，请稍后~
-              </div>
-              <div class="operate-btn-list" v-if="activeName === 'openSourceCompliance'">
+            <div class="table-top">
+              <div class="top-left">
                 <el-button
                   v-if="canHandle('repo_batch_analysis')"
+                  type="primary"
                   :disabled="!batchUpdateStatus"
                   @click="openBox"
                   >批量分析</el-button
                 >
+                <div v-if="showTips" class="tips">
+                  <img src="@/assets/sca/tip.png" alt="" />
+                  合规版本正在分析中，请稍后~
+                </div>
+              </div>
+              <div class="operate-btn-list" v-if="activeName === 'openSourceCompliance'">
                 <!-- 暂时下线 -->
                 <el-button
                   v-if="
@@ -125,9 +128,11 @@
                 <el-dropdown type="primary" class="export-dropdown-btn" @command="expandCommand">
                   <el-button
                     v-if="canHandle('repo_export')"
-                    type="primary"
+                    text
+                    class="has-icon"
                     :loading="exportLoading"
                   >
+                    <span class="iconfont icon-daochu"></span>
                     导出
                     <el-icon style="margin-left: 5px"><ArrowDown /></el-icon>
                   </el-button>
@@ -194,9 +199,13 @@
                       </div>
                     </div>
                     <template #reference>
-                      <el-button style="width: 32px; margin-left: 10px"
-                        ><el-icon><Tools /></el-icon
-                      ></el-button>
+                      <el-button
+                        text
+                        class="has-icon"
+                      >
+                        <el-icon :size="16"><Tools /></el-icon>
+                        列配置
+                      </el-button>
                     </template>
                   </el-popover>
                 </div>
@@ -208,16 +217,8 @@
                 v-if="activeName === 'openSourceCompliance'"
                 ref="multipleTable"
                 :data="table.list"
-                stripe
                 max-height="calc(100vh - 550px)"
-                :header-cell-style="{
-                  background: '#eff3f8',
-                  height: '48px',
-                }"
-                :row-style="{
-                  height: '48px',
-                  borderColor: '#DFE1E6',
-                }"
+                class="table-common"
                 @selection-change="handleSelectionChange"
               >
                 <template #empty>
@@ -1634,7 +1635,7 @@ export default {
             color: #000000;
             padding: 0 30px;
             &.is-active {
-              color: #4971ff;
+              color: #5e7ce0;
             }
             &:nth-child(2) {
               padding-left: 0;
@@ -1829,10 +1830,10 @@ export default {
 
 .version-path-moudle {
   .el-input {
-    position: relative;
-    font-size: 14px;
-    display: inline-block;
-    width: calc(100% - 80px);
+    width: 100%;
+    .el-input__wrapper{
+      width: 100%;
+    }
   }
 }
 
@@ -1877,6 +1878,9 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+  &:hover{
+    color: #5e7ce0;
+  }
 }
 
 #svgLeft {
@@ -1974,15 +1978,14 @@ export default {
   .dispatch-confirm {
     .data-list-title {
       font-size: 16px;
-      font-family: PingFang SC;
       font-weight: bold;
-      color: #191a35;
+      color: #191919;
     }
 
     display: flex;
     justify-content: space-between;
-    padding: 10px 0 15px;
-    margin-bottom: 15px;
+    padding: 15px 0 12px;
+    margin-bottom: 12px;
     border-bottom: 1px solid #eef0f1;
 
     .table-title {
@@ -1999,7 +2002,7 @@ export default {
       > span {
         display: flex;
         align-items: center;
-        color: #4971ff;
+        color: #5e7ce0;
         padding-left: 30px;
 
         img {
@@ -2008,6 +2011,7 @@ export default {
 
         .item-label {
           color: #bbbfc8;
+          margin-right: 6px;
         }
       }
     }
@@ -2091,7 +2095,7 @@ export default {
 
 .isClick {
   cursor: pointer;
-  color: #4971ff;
+  color: #5e7ce0;
 }
 
 .file-table-item {
@@ -2107,7 +2111,7 @@ export default {
   white-space: nowrap;
   color: #c0c0c0;
   &.link {
-    color: #4971ff;
+    color: #5e7ce0;
     cursor: pointer;
   }
 }
@@ -2123,9 +2127,6 @@ export default {
   }
 
   .tips {
-    position: absolute;
-    top: 0;
-    left: calc(50% - 200px);
     display: flex;
     align-items: center;
     line-height: 32px;
@@ -2136,15 +2137,23 @@ export default {
     font-size: 12px;
     font-weight: 400;
     color: #ffa800;
+    margin-left: 12px;
     img {
       margin-right: 5px;
     }
   }
+  .table-top{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    .top-left{
+      display: flex;
+      align-items: center;
+    }
+  }
 
   .operate-btn-list {
-    position: absolute;
-    top: 0;
-    right: 0;
     display: flex;
     align-items: center;
 

@@ -142,6 +142,7 @@ onMounted(() => {
 
 <style lang="less" scoped>
 .review-field-container{
+  width: 100%;
   .nj-flex-center{
     display: flex;
     align-items: center;

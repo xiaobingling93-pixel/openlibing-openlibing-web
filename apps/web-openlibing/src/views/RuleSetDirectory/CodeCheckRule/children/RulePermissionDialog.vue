@@ -1,6 +1,6 @@
 <template>
   <el-dialog v-model="showDialog" title="规则集权限配置"
-             width="70%" custom-class="releaseDialog ruleDialog"
+             width="70%" custom-class="dialog-common ruleDialog"
              :close-on-click-modal="false" append-to-body
              @close="showDialog = false" center>
     <div class="ruleSet-permission">

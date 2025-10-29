@@ -1,33 +1,27 @@
 <template>
   <div class="tabContent cve-email-container">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('CVETable.emailConfig') }}
-        <el-tooltip
-          effect="dark"
-          placement="top"
-          popper-class="abnormalTipsTooltip"
-        >
-          <template #content>
-            <div>
-              {{ $t('CVETable.emailTip') }}
-            </div>
-          </template>
-          <img src="@/assets/images/release/question.png" alt="" class="imgIcon">
-        </el-tooltip>
-      </div>
       <div class="queryList">
         <div class="topBtns" v-if="canHandle('overdue_mail:update')">
-          <el-button type="info" @click="cancel">
-            {{ $t('feedBack.cancel') }}
-          </el-button>
           <el-button type="primary" @click="isDisabled = false">
             {{ $t('cve.edit') }}
           </el-button>
+          <el-button type="info" @click="cancel">
+            {{ $t('feedBack.cancel') }}
+          </el-button>
+          
+          <el-tooltip
+            effect="dark"
+            placement="top"
+            popper-class="abnormalTipsTooltip"
+          >
+            <template #content>
+              <div>
+                {{ $t('CVETable.emailTip') }}
+              </div>
+            </template>
+            <img src="@/assets/images/release/question.png" alt="" style="margin-left: 20px;">
+          </el-tooltip>
         </div>
       </div>
     </div>
@@ -214,9 +208,10 @@ export default {
     text-align: center;
     margin-top: 40px;
     .el-button{
+      width: 88px;
       padding: 10px 12px;
       border-radius: 4px;
-      background-color: #4971ff;
+      background-color: #5e7ce0;
       color: #ffffff;
       font-size: 14px;
     }

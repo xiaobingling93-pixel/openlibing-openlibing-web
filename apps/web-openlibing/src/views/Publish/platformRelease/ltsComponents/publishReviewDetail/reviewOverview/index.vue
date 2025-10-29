@@ -120,7 +120,7 @@ export default {
             background-color: #4971FF;
           }
           &.lightBlue{
-            margin-left: -10px;
+            margin-left: -7px;
             background-color: #AAB8FF;
           }
         }

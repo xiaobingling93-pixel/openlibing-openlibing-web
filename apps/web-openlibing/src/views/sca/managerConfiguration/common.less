@@ -28,13 +28,13 @@
             align-items: center;
           }
           .active-child {
-            color: #4971ff;
+            color: #5e7ce0;
           }
         }
       }
       &.is-current > .el-tree-node__content {
         background-color: #f2f4fc;
-        color: #4971ff;
+        color: #5e7ce0;
       }
     }
     .el-tree-node__expand-icon {
@@ -46,28 +46,27 @@
   }
   .table-head {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
     .el-autocomplete {
       width: 280px;
+      margin-left: 12px;
       .el-input {
         .el-input__inner {
-          height: 34px;
-          line-height: 34px;
+          height: 30px;
+          line-height: 30px;
           background-color: #ffffff;
-          // border: 1px solid #cfd5e3;
           border-radius: 4px;
           font-size: 14px;
-          color: #000000;
+          color: #191919;
           &::placeholder {
             color: #98a0a7;
           }
         }
         .el-input__suffix {
           .el-input__icon {
-            line-height: 34px;
-            color: #000000;
+            line-height: 30px;
+            color: #191919;
             font-weight: bold;
           }
         }
@@ -79,7 +78,7 @@
       border-radius: 4px;
       &.el-button--info {
         background-color: #ffffff;
-        color: #000000;
+        color: #191919;
         border: 1px solid #e8ecef;
         &.is-disabled {
           color: #999999;
@@ -121,7 +120,7 @@
         font-size: 16px;
         margin-right: 15px;
         &.active {
-          color: #4971ff;
+          color: #5e7ce0;
           background-color: #f1f4fb;
         }
       }
@@ -158,102 +157,4 @@
     }
   }
 }
-// elDialog
-.el-dialog.dialog-screen-content {
-  display: flex;
-  display: -ms-flex; /* 兼容IE */
-  flex-direction: column;
-  -ms-flex-direction: column; /* 兼容IE */
-  margin: 0 !important;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  max-width: calc(100% - 30px);
-  border-radius: 8px;
-  .el-dialog__header {
-    height: 60px;
-    display: flex;
-    align-items: center;
-    padding: 0 24px;
-    border-bottom: 1px solid #dededf;
-    .el-dialog__title {
-      font-size: 16px;
-      font-weight: bold;
-      color: #191a36;
-    }
-    .el-dialog__headerbtn {
-      font-size: 16px;
-    }
-  }
-  .el-dialog__body {
-    padding: 18px 20px;
-    max-height: calc(100vh - 80px);
-    overflow: auto;
-    .el-form {
-      .el-form-item {
-        margin-bottom: 16px;
-        margin-right: 0px;
-        &:last-child {
-          margin-bottom: 0;
-        }
-      }
-      .el-form-item__label {
-        color: #666666;
-        font-weight: normal;
-      }
-      .el-form-item__content {
-        .el-input__inner,
-        .el-textarea__inner {
-          background-color: #ffffff;
-          border-radius: 4px;
-          // border: 1px solid #cfd5e3;
-          color: #000000;
-          font-size: 14px;
-          &::placeholder {
-            color: #cfd5e3;
-            font-size: 14px;
-          }
-        }
-        .el-select {
-          width: 100%;
-          .el-select__input {
-            background-color: #ffffff;
-            border-radius: 4px;
-            border: 1px solid #cfd5e3;
-            color: #000000;
-            &::placeholder {
-              color: #cfd5e3;
-              font-size: 14px;
-            }
-          }
-          .el-input__icon {
-            line-height: 36px;
-          }
-        }
-        .el-input__count {
-          background-color: transparent;
-        }
-        .el-radio-group,
-        .el-radio {
-          .el-radio__label {
-            color: #010101;
-          }
-        }
-      }
-    }
-    .dialogBtns {
-      padding-top: 46px;
-      text-align: center;
-      .el-button {
-        padding: 12px 20px;
-        border-radius: 4px;
-        font-size: 14px;
-        &.cancel {
-          margin-left: 12px;
-          color: #000000;
-        }
-      }
-    }
-  }
-}
+

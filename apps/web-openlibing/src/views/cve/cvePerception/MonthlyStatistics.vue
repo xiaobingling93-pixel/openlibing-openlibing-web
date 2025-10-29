@@ -1,14 +1,14 @@
 <template>
   <div class="tabContent">
     <div class="tableTop">
-      <div class="title">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
-        </div>
-        {{ $t('CVETable.averagePerception') }}
-      </div>
       <div class="queryList">
+        <div class="title">
+          <div class="icons">
+            <span class="blue"></span>
+            <span class="black"></span>
+          </div>
+          {{ $t('CVETable.averagePerception') }}
+        </div>
         <el-form label-width="auto">
           <el-form-item :label="$t('cve.type')" class="formQueryItem">
             <el-select
@@ -41,24 +41,25 @@
     />
     <template v-if="canHandle('loophole_perception_time:query')">
       <div class="tableTop">
-        <div class="title">
-          <div class="icons">
-            <span class="blue"></span>
-            <span class="black"></span>
-          </div>
-          {{ $t('cve.monthPerceived') }}
-        </div>
         <div class="queryList">
-          <div class="topBtns">
-            <el-button
-              v-if="canHandle('loophole_perception_time:download')"
-              type="primary"
-              @click="downloadVulnerability"
-              style="margin-right:auto;display:inline-block"
-            >
-              {{ $t('common.exportRuleSet') }}
-            </el-button>
+          <div class="title">
+            <div class="icons">
+              <span class="blue"></span>
+              <span class="black"></span>
+            </div>
+            {{ $t('cve.monthPerceived') }}
           </div>
+        </div>
+        <div class="setting-btns">
+          <el-button
+            v-if="canHandle('loophole_perception_time:download')"
+            text
+            class="has-icon"
+            @click="downloadVulnerability"
+          >
+            <span class="iconfont icon-daochu"></span>
+            {{ $t('common.exportRuleSet') }}
+          </el-button>
         </div>
       </div>
       <my-table
@@ -68,7 +69,7 @@
         :showPagination="false"
         border
         @exportData="downloadVulnerability"
-        height="calc(100vh - 420px)"
+        height="calc(100vh - 445px)"
       />
     </template>
   </div>

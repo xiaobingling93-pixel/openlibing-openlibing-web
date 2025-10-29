@@ -5,7 +5,7 @@
     v-model="dialogVisible"
     :close-on-click-modal="false"
     width="380px"
-    class="dialog-screen-content"
+    class="dialog-common"
   >
     <div class="main">
       <div class="img">
@@ -14,7 +14,7 @@
       </div>
       <div class="tips">删除内容不可恢复，请谨慎删除哦~</div>
     </div>
-    <div class="dialogBtns">
+    <div class="dialog-btns">
       <el-button type="primary" @click="confirm">确 定</el-button>
       <el-button @click="cancel">取 消</el-button>
     </div>
@@ -43,7 +43,7 @@ export default {
 };
 </script>
 <style lang="less" scoped>
-.dialog-screen-content.el-dialog {
+.dialog-common.el-dialog {
   .main {
     margin-top: 10px;
     .img {

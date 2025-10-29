@@ -1,126 +1,129 @@
 <template>
   <div class="muti-repo-container">
-    <div class="top back-icon pointer" @click="backToList">
-      <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
-    </div>
-    <div class="top-content">
-      <el-form :inline="true" :model="formInline">
-        <el-form-item label="时间">
-          <el-date-picker
-            style="width: 380px"
-            v-model="formInline.time"
-            type="datetimerange"
-            range-separator="至"
-            start-placeholder="开始时间"
-            end-placeholder="结束时间"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            @change="handleSearch"
-          >
-          </el-date-picker>
-        </el-form-item>
-      </el-form>
-      <el-button
-        type="primary"
-        @click="addMultRepoDebugging"
-        v-uem-record="{ operationModule: '新增多仓联调' }"
-        >新增多仓联调</el-button
-      >
-    </div>
-    <el-table
-      ref="multRepoTableRef"
-      :data="multRepoTableData"
-      stripe
-      style="width: 100%"
-      :header-cell-style="{
+    <div class="ow-container" >
+      <div class="top back-icon pointer" @click="backToList">
+        <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
+      </div>
+      <div class="top-content">
+        <el-button
+            type="primary"
+            @click="addMultRepoDebugging"
+            v-uem-record="{ operationModule: '新增多仓联调' }">
+          新增多仓联调</el-button>
+        <el-form :inline="true" :model="formInline" class="ml-10">
+          <el-form-item>
+            <el-date-picker
+                style="width: 380px"
+                v-model="formInline.time"
+                type="datetimerange"
+                range-separator="至"
+                start-placeholder="开始时间"
+                end-placeholder="结束时间"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                @change="handleSearch"
+            >
+            </el-date-picker>
+          </el-form-item>
+        </el-form>
+
+      </div>
+      <el-table
+          ref="multRepoTableRef"
+          :data="multRepoTableData"
+          stripe
+          style="width: 100%"
+          :header-cell-style="{
         background: '#eff3f8',
         height: '48px',
       }"
-      :row-style="{
+          :row-style="{
         height: '48px',
         borderColor: '#DFE1E6',
       }"
-      max-height="calc(100vh - 270px)"
-      show-overflow-tooltip
-    >
-      <template #empty>
-        <Empty />
-      </template>
-
-      <el-table-column
-        v-for="columnItem in multRepoTableColumn"
-        :column-key="columnItem.prop"
-        :label="columnItem.label"
-        :prop="columnItem.prop"
-        :min-width="columnItem.width"
+          max-height="calc(100vh - 270px)"
+          show-overflow-tooltip
       >
-        <template #default="{ row }">
-          <div v-if="columnItem.prop === 'status'">
-            <el-tag :style="{ width: '60px' }" :type="statusMap[row.status].type" effect="light">
-              {{ statusMap[row.status].label }}
-            </el-tag>
-          </div>
-          <div v-if="columnItem.prop === 'prDetail'">
-            <el-button type="text" @click="showDetail(row)">展示详情</el-button>
-          </div>
-          <div v-if="columnItem.prop === 'yellowUrl'">
-            <el-button type="text" @click="jumpYellowLink">跳转</el-button>
-          </div>
+        <template #empty>
+          <Empty />
         </template>
-      </el-table-column>
-    </el-table>
-    <div class="cl-pagination">
-      <el-pagination
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        :current-page="pagination.pageNum"
-        :page-sizes="pagination.pageSizes"
-        :page-size="pagination.pageSize"
-        :total="pagination.total"
-        background
-        layout="total, sizes , prev, pager, next , jumper"
-      >
-      </el-pagination>
+
+        <el-table-column
+            v-for="columnItem in multRepoTableColumn"
+            :column-key="columnItem.prop"
+            :label="columnItem.label"
+            :prop="columnItem.prop"
+            :min-width="columnItem.width"
+        >
+          <template #default="{ row }">
+            <div v-if="columnItem.prop === 'status'">
+              <el-tag :style="{ width: '60px' }" :type="statusMap[row.status].type" effect="light">
+                {{ statusMap[row.status].label }}
+              </el-tag>
+            </div>
+            <div v-if="columnItem.prop === 'prDetail'">
+              <el-button type="text" @click="showDetail(row)">展示详情</el-button>
+            </div>
+            <div v-if="columnItem.prop === 'yellowUrl'">
+              <el-button type="text" @click="jumpYellowLink">跳转</el-button>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="cl-pagination">
+        <el-pagination
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="pagination.pageNum"
+            :page-sizes="pagination.pageSizes"
+            :page-size="pagination.pageSize"
+            :total="pagination.total"
+            background
+            layout="total, sizes , prev, pager, next , jumper"
+        >
+        </el-pagination>
+      </div>
     </div>
     <multRepoDrawer
-      v-if="showMultRepoDrawer"
-      v-model="showMultRepoDrawer"
-      ref="multRepoDrawerRef"
-      :owner-list="ownerList"
-      @close="closeMultRepoDrawer"
+        v-if="showMultRepoDrawer"
+        v-model="showMultRepoDrawer"
+        ref="multRepoDrawerRef"
+        :owner-list="ownerList"
+        @close="closeMultRepoDrawer"
     />
     <el-dialog v-model="dialogVisible" title="PR详情" width="900">
       <div>
         <el-table
-          ref="detailTableRef"
-          :data="detailTableData"
-          stripe
-          style="width: 100%"
-          :header-cell-style="{
+            ref="detailTableRef"
+            :data="detailTableData"
+            stripe
+            style="width: 100%"
+            :header-cell-style="{
           background: '#eff3f8',
           height: '48px',
         }"
-          :row-style="{
+            :row-style="{
           height: '48px',
           borderColor: '#DFE1E6',
         }"
-          show-overflow-tooltip
+            show-overflow-tooltip
         >
           <template #empty>
             <Empty />
           </template>
 
           <el-table-column
-            v-for="columnItem in detailTableColumn"
-            :column-key="columnItem.prop"
-            :label="columnItem.label"
-            :prop="columnItem.prop"
-            :min-width="columnItem.width"
+              v-for="columnItem in detailTableColumn"
+              :column-key="columnItem.prop"
+              :label="columnItem.label"
+              :prop="columnItem.prop"
+              :min-width="columnItem.width"
           >
           </el-table-column>
         </el-table>
       </div>
     </el-dialog>
   </div>
+
 </template>
 
 <script setup>
@@ -337,11 +340,17 @@ watch(
 </script>
 
 <style lang="less" scoped>
+.ml-10 {
+  margin-left: 10px;
+}
 .muti-repo-container {
   padding: 20px;
-  background-color: #ffffff;
   height: 100%;
-
+  .ow-container {
+    background-color: #ffffff;
+    height: 100%;
+    padding: 20px;
+  }
   .top {
     display: flex;
     justify-content: flex-start;
@@ -358,12 +367,10 @@ watch(
 
   .top-content {
     display: flex;
-    justify-content: space-between;
   }
 
   .cl-pagination {
     display: flex;
-    justify-content: flex-end;
     margin-top: 20px;
   }
 }

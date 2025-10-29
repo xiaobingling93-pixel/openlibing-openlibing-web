@@ -7,6 +7,7 @@
         }}</el-button>
         <el-button
           v-if="hasReleaseAuth"
+          type="primary"
           @click="openDialog('batchDelete', null, 'items')"
           >{{ $t('platformRelease.deleteItems') }}</el-button
         >
@@ -39,7 +40,7 @@
       v-model="showDialog"
       :title="dialogTitle"
       :width="dialogType === 'delete' || dialogType === 'batchDelete' ? '380px' : '730px'"
-      class="releaseDialog"
+      class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
@@ -54,16 +55,17 @@
           :model="formInfo"
           label-width="100px"
           :rules="sigRules"
-          label-position="left"
+          label-position="top"
           ref="sigForm"
+          class="form-common"
         >
-          <el-form-item :label="$t('common.userGroupManage')" prop="sigMemberRole">
+          <el-form-item :label="$t('common.userGroupManage')" prop="sigMemberRole" class="row">
             <el-select v-model="formInfo.sigMemberRole" clearable>
               <el-option label="maintainer" value="maintainer"></el-option>
               <el-option label="committer" value="committer"></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item :label="$t('platformRelease.personnel')" prop="sigMemberId">
+          <el-form-item :label="$t('platformRelease.personnel')" prop="sigMemberId" class="row">
             <el-select
               v-model="formInfo.sigMemberId"
               transfer="true"
@@ -80,7 +82,7 @@
             </el-select>
           </el-form-item>
         </el-form>
-        <div class="dialogBtns">
+        <div class="dialog-btns">
           <el-button type="primary" @click="saveInfo">{{ $t('platformRelease.confirm') }}</el-button>
           <el-button type="" class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
         </div>
@@ -106,7 +108,7 @@ function defaultPagination() {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
-    layout: 'total, sizes, prev, pager, next, jumper',
+    layout: 'sizes, total, prev, pager, next',
     total: 0
   }
 }
@@ -296,7 +298,4 @@ export default {
 </script>
 <style lang="less" scoped>
 @import '../../updateComponents/common.less';
-.sigTable-container .right-top{
-  justify-content: flex-end !important;
-}
 </style>

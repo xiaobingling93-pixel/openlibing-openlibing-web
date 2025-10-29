@@ -1,8 +1,12 @@
 <template>
   <div class="field-list">
     <div class="tabs-button">
-      <el-dropdown v-if="departmentData.platform === 'gitcode'" placement="bottom-end" @command="operatorCommand">
-        <el-button style="width: 80px">{{ queryParam.ownerField === '1' ? '全部' : '我创建的' }}</el-button>
+      <el-button v-if="departmentData?.cmcId && editPermission"
+                 v-uem-record="{ operationModule: '新增sig组' }"
+                 type="primary" @click="initField" class="mr-10">新增sig组
+      </el-button>
+      <el-dropdown v-if="departmentData?.platform === 'gitcode'" placement="bottom-end" @command="operatorCommand">
+        <el-button style="width: 80px">{{ queryParam?.ownerField === '1' ? '全部' : '我创建的' }}</el-button>
         <template #dropdown>
           <el-dropdown-menu>
             <el-dropdown-item command="1">全部</el-dropdown-item>
@@ -10,10 +14,6 @@
           </el-dropdown-menu>
         </template>
       </el-dropdown>
-      <el-button v-if="departmentData?.cmcId && editPermission"
-                 v-uem-record="{ operationModule: '新增sig组' }"
-                 class="ml-auto"
-                 type="primary" @click="initField">新增sig组</el-button>
     </div>
     <el-table ref="fieldList" :data="fieldsList"
               max-height="calc(100vh - 300px)" fit stripe
@@ -86,7 +86,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <div class="pagination">
+    <div class="pagination" v-if="pageInfo.total > 0">
       <el-pagination
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
@@ -383,21 +383,19 @@ function validateOwner(row) {
 </script>
 
 <style scoped lang="less">
+.mr-10 {
+  margin-right: 10px;
+}
 .field-list {
   margin-top: 10px;
-  .ml-auto {
-    margin-left: auto;
-  }
   .tabs-button {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
   }
   .pagination {
     margin-top: 10px;
     display: flex;
-    flex-direction: row-reverse;
   }
   :deep(.max-popper) {
     max-width: 300px;

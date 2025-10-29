@@ -1,66 +1,69 @@
 <template>
   <div class="committer-container">
-    <div class="top-btn">
-      <div class="left-select">
-        <div class="dis-flex">
-          <label>项目:</label>
-          <el-cascader ref="cascader" class="cmc-cascader" v-model="departmentKey" :options="departmentList"
-                       :props="cascaderProps" style="width: 350px;"
-                       placeholder="请选择产业" popper-class="disable-parent"
-                       @change="changeDepartment" @clear="clearDepartment" clearable filterable />
+    <div class="ow-container">
+      <div class="top-btn">
+        <div class="left-select">
+          <el-form inline label-position="left">
+            <el-form-item label="项目">
+              <el-cascader ref="cascader" class="cmc-cascader" v-model="departmentKey" :options="departmentList"
+                           :props="cascaderProps" style="width: 350px;"
+                           placeholder="请选择产业" popper-class="disable-parent"
+                           @change="changeDepartment" @clear="clearDepartment" clearable filterable />
+            </el-form-item>
+            <el-form-item label="技术委员会">
+              <el-autocomplete v-model="cmcName"
+                               :fetch-suggestions="querySearch"
+                               @select="selectCmcData"
+                               @clear="clearDepartment"
+                               placeholder="请选择技术委员会" style="width: 250px"
+                               clearable />
+            </el-form-item>
+          </el-form>
         </div>
-        <div class="ml-20 dis-flex">
-          <label>技术委员会:</label>
-          <el-autocomplete v-model="cmcName"
-                           :fetch-suggestions="querySearch"
-                           @select="selectCmcData"
-                           @clear="clearDepartment"
-                           placeholder="请选择技术委员会" style="width: 250px"
-                           clearable />
+        <div class="right-btn">
+          <el-button v-if="canHandle('cmc:init') && !departmentData?.cmcId && initPermission()"
+                     v-uem-record="{ operationModule: '初始化技术委员会' }"
+                     type="primary" @click="editDepartment('init')">初始化技术委员会</el-button>
+          <el-button v-else-if="canHandle('cmc:edit') && departmentData?.cmcId && initPermission()"
+                     v-uem-record="{ operationModule: '编辑技术委员会' }"
+                     type="primary" @click="editDepartment('edit')">编辑技术委员会</el-button>
         </div>
       </div>
-      <div class="right-btn">
-        <el-button v-if="canHandle('cmc:init') && !departmentData?.cmcId && initPermission()"
-                   v-uem-record="{ operationModule: '初始化技术委员会' }"
-                   type="primary" @click="editDepartment('init')">初始化技术委员会</el-button>
-        <el-button v-else-if="canHandle('cmc:edit') && departmentData?.cmcId && initPermission()"
-                   v-uem-record="{ operationModule: '编辑技术委员会' }"
-                   type="primary" @click="editDepartment('edit')">编辑技术委员会</el-button>
+      <div v-if="departmentData?.cmcId" class="mt-20">
+        <label>管理平台</label>
+        <el-select class="ml-10" size="default" style="width: 140px" v-model="platform" @change="changePlatform" >
+          <el-option value="gitee" label="gitee"></el-option>
+          <el-option value="gitcode" label="gitcode"></el-option>
+        </el-select>
       </div>
-    </div>
-    <div v-if="departmentData?.cmcId" class="mt-20">
-      <label>管理平台：</label>
-      <el-select class="ml-10" size="default" style="width: 140px" v-model="platform" @change="changePlatform" >
-        <el-option value="gitee" label="gitee"></el-option>
-        <el-option value="gitcode" label="gitcode"></el-option>
-      </el-select>
-    </div>
-    <div class="list-content">
-      <el-tabs v-model="activeName" type="card">
-        <el-tab-pane label="maintainer管理" name="maintainer">
-          <maintainer-list v-if="activeName === 'maintainer'" :department-data="departmentData"
-                           :edit-permission="initPermission()" ></maintainer-list>
-        </el-tab-pane>
-        <el-tab-pane label="committer管理" name="committer">
-          <committer-list v-if="activeName === 'committer'" :department-data="departmentData"
+      <div class="list-content">
+        <el-tabs v-model="activeName">
+          <el-tab-pane label="maintainer管理" name="maintainer">
+            <maintainer-list v-if="activeName === 'maintainer'" :department-data="departmentData"
+                             :edit-permission="initPermission()" ></maintainer-list>
+          </el-tab-pane>
+          <el-tab-pane label="committer管理" name="committer">
+            <committer-list v-if="activeName === 'committer'" :department-data="departmentData"
+                            :edit-permission="editPermission()" />
+          </el-tab-pane>
+          <el-tab-pane label="reviewer管理" name="reviewer">
+            <ReviewerList v-if="activeName === 'reviewer'" :department-data="departmentData"
                           :edit-permission="editPermission()" />
-        </el-tab-pane>
-        <el-tab-pane label="reviewer管理" name="reviewer">
-          <ReviewerList v-if="activeName === 'reviewer'" :department-data="departmentData"
-                          :edit-permission="editPermission()" />
-        </el-tab-pane>
-        <el-tab-pane label="branchKeeper管理" name="branchKeeper">
-          <BranchKeeperList v-if="activeName === 'branchKeeper'" :department-data="departmentData"
-                          :edit-permission="editPermission()" />
-        </el-tab-pane>
-        <el-tab-pane label="sig组管理" name="responsibility">
-          <responsibility-field-list v-if="activeName === 'responsibility'" :department-data="departmentData"
-                                     :permission-roles="permissionRoles" :edit-permission="editPermission()"/>
-        </el-tab-pane>
-      </el-tabs>
+          </el-tab-pane>
+          <el-tab-pane label="branchKeeper管理" name="branchKeeper">
+            <BranchKeeperList v-if="activeName === 'branchKeeper'" :department-data="departmentData"
+                              :edit-permission="editPermission()" />
+          </el-tab-pane>
+          <el-tab-pane label="sig组管理" name="responsibility">
+            <responsibility-field-list v-if="activeName === 'responsibility'" :department-data="departmentData"
+                                       :permission-roles="permissionRoles" :edit-permission="editPermission()"/>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+      <organization-dialog v-if="dialogVisible" :visible="dialogVisible" :department-data="departmentData"
+                           :dialog-type="dialogType" @close="closeCmc"/>
     </div>
-    <organization-dialog v-if="dialogVisible" :visible="dialogVisible" :department-data="departmentData"
-                         :dialog-type="dialogType" @close="closeCmc"/>
+
   </div>
 </template>
 
@@ -275,8 +278,13 @@ onMounted(async () => {
 }
 .committer-container {
   padding: 20px;
-  background-color: #ffffff;
   height: 100%;
+  .ow-container {
+    height: 100%;
+    background: #fff;
+    border-radius: 6px;
+    padding: 20px;
+  }
   .top-btn {
     height: 40px;
     display: flex;
@@ -284,9 +292,6 @@ onMounted(async () => {
     .left-select {
       display: flex;
       align-items: center;
-      label {
-        width: 80px;
-      }
       :deep(.cmc-cascader) {
         .el-input__suffix {
           .icon-arrow-down {
@@ -295,6 +300,9 @@ onMounted(async () => {
             }
           }
         }
+      }
+      .el-form-item {
+        margin-bottom: 0 !important;
       }
     }
     .right-btn {

@@ -26,7 +26,7 @@ export default {
           background-color: #4971FF;
         }
         &.black{
-          background-color: #021457;
+          background-color: #AAB8FF;
           margin-left: -7px;
         }
       }

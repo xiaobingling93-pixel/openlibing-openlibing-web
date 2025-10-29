@@ -2,20 +2,10 @@
   <div class="publish-table-container">
     <el-table
       ref="publishTableRef"
-      class="pipelineTable"
+      class="table-common"
       :data="dataList"
-      stripe
       style="width: 100%"
-      :header-cell-style="{
-        background: '#eff3f8',
-        height: '48px',
-      }"
-      :row-style="{
-        height: '48px',
-        borderColor: '#DFE1E6',
-      }"
       :row-key="rowKey"
-      max-height="calc(100vh - 200px)"
       @filter-change="filterChange"
       @selection-change="handleSelectionChange"
     >
@@ -108,7 +98,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <div v-if="!hidePagination" class="cl-pagination">
+    <div v-if="!hidePagination" class="pagination-common">
       <el-pagination
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
@@ -116,8 +106,7 @@
         :page-sizes="pagination ? pagination.pageSizes: [10, 20, 50, 100]"
         :page-size="pagination ? pagination.pageSize : 10"
         :total="pagination ? pagination.total : 0"
-        background
-        layout="total, sizes , prev, pager, next , jumper"
+        layout="sizes, total, prev, pager, next"
       >
       </el-pagination>
     </div>
@@ -214,7 +203,7 @@ defineExpose({
 .publish-table-container{
   .link{
     cursor: pointer;
-    color: #4971ff;
+    color: #5e7ce0;
   }
   .txtColor {
     padding: 3px 8px;
@@ -257,7 +246,7 @@ defineExpose({
     margin-right: 25px;
     color: #333662;
     &:hover{
-      color: #4971ff;
+      color: #5e7ce0;
     }
   }
   .inline-txt{
@@ -265,11 +254,6 @@ defineExpose({
     overflow: hidden;
     white-space: nowrap;
     width: 100%;
-  }
- .cl-pagination {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 20px;
   }
 }
 </style>

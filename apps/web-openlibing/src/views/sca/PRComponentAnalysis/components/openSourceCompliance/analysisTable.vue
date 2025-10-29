@@ -64,22 +64,26 @@
         </span>
       </div>
     </div>
-    <div style="position: relative; height: 40px">
-      <div v-if="showTips" class="tips">
-        <img src="@/assets/sca/tip.png" alt="" />
-        {{
-          type && type === 'version'
-            ? '合规版本正在分析中，请稍后~'
-            : '当前PR正在合规分析中，请稍后~'
-        }}
-      </div>
-      <div class="export-list-content">
+    <div class="table-top">
+      <div class="top-left">
         <el-button
           v-if="canHandle('batch_analysis')"
+          type="primary"
           :disabled="!batchUpdateStatus"
           @click="openBox"
           >批量分析</el-button
         >
+        <div v-if="showTips" class="tips">
+          <img src="@/assets/sca/tip.png" alt="" />
+          {{
+            type && type === 'version'
+              ? '合规版本正在分析中，请稍后~'
+              : '当前PR正在合规分析中，请稍后~'
+          }}
+        </div>
+
+      </div>
+      <div class="export-list-content">
         <!-- 暂时下线 -->
         <el-button
           v-if="
@@ -93,7 +97,13 @@
           >下载原始报告</el-button
         >
         <el-dropdown type="primary" class="export-dropdown-btn" @command="expandCommand">
-          <el-button v-if="canHandle('pr_export')" type="primary" :loading="exportLoading">
+          <el-button
+            v-if="canHandle('pr_export')"
+            text
+            class="has-icon"
+            :loading="exportLoading"
+          >
+            <span class="iconfont icon-daochu"></span>
             导出
             <el-icon style="margin-left: 5px"><ArrowDown /></el-icon>
           </el-button>
@@ -157,9 +167,13 @@
               </div>
             </div>
             <template #reference>
-              <el-button style="width: 32px; margin-left: 10px"
-                ><el-icon><Tools /></el-icon
-              ></el-button>
+              <el-button
+                text
+                class="has-icon"
+              >
+                <el-icon :size="16"><Tools /></el-icon>
+                列配置
+              </el-button>
             </template>
           </el-popover>
         </div>
@@ -171,21 +185,13 @@
         ref="multipleTable"
         :data="table.list"
         height="auto"
-        stripe
-        :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }"
-        :row-style="{
-          height: '48px',
-          borderColor: '#DFE1E6',
-        }"
+        class="table-common"
         @selection-change="handleSelectionChange"
       >
         <template #empty>
           <Empty />
         </template>
-        <el-table-column type="selection" width="65" />
+        <el-table-column type="selection" width="55" />
         <el-table-column
           v-for="column in table.column.filter(it => it.show)"
           :key="column.id"
@@ -1013,7 +1019,7 @@ export default {
     padding: 20px 20px 14px 35px;
     font-size: 16px;
     font-weight: bold;
-    color: #000000;
+    color: #191919;
     border: 1px solid #dededf;
     margin-bottom: 10px;
     .el-dialog__close {
@@ -1038,7 +1044,7 @@ export default {
             color: #000000;
             padding: 0 30px;
             &.is-active {
-              color: #4971ff;
+              color: #5e7ce0;
             }
             &:nth-child(2) {
               padding-left: 0;
@@ -1149,7 +1155,7 @@ export default {
   font-size: 18px;
   font-family: PingFang SC;
   font-weight: bold;
-  color: #191a36;
+  color: #191919;
   line-height: 24px;
   margin-bottom: 20px;
   display: flex;
@@ -1200,11 +1206,18 @@ export default {
     font-size: 16px;
     font-weight: bold;
   }
+  .table-top{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    .top-left{
+      display: flex;
+      align-items: center;
+    }
+  }
 
   .export-list-content {
-    position: absolute;
-    top: 0;
-    right: 0;
     display: flex;
     align-items: center;
 
@@ -1218,9 +1231,6 @@ export default {
     }
   }
   .tips {
-    position: absolute;
-    top: 0;
-    left: calc(50% - 200px);
     display: flex;
     align-items: center;
     line-height: 32px;
@@ -1231,6 +1241,7 @@ export default {
     font-size: 12px;
     font-weight: 400;
     color: #ffa800;
+    margin-left: 12px;
     img {
       margin-right: 5px;
     }
@@ -1243,14 +1254,14 @@ export default {
     padding: 15px;
 
     .scand-detail-title {
-      color: #4971ff;
+      color: #5e7ce0;
       font-size: 22px;
       font-weight: bold;
       padding-bottom: 14px;
       cursor: pointer;
 
       .base-infor {
-        color: #333;
+        color: #191919;
         cursor: default;
       }
 
@@ -1290,7 +1301,7 @@ export default {
           cursor: pointer;
 
           .can-click {
-            color: #4971ff;
+            color: #5e7ce0;
           }
         }
 
@@ -1328,7 +1339,7 @@ export default {
 
       .create-repo {
         padding-left: 10px;
-        color: #4971ff;
+        color: #5e7ce0;
         cursor: pointer;
         font-size: 14px;
       }
@@ -1394,7 +1405,7 @@ export default {
       font-size: 16px;
       font-family: PingFang SC;
       font-weight: bold;
-      color: #191a35;
+      color: #191919;
     }
 
     display: flex;
@@ -1408,7 +1419,7 @@ export default {
     }
 
     .file-infors {
-      color: #333;
+      color: #191919;
       display: flex;
       text-align: right;
       justify-content: right;
@@ -1417,7 +1428,7 @@ export default {
       > span {
         display: flex;
         align-items: center;
-        color: #4971ff;
+        color: #5e7ce0;
         padding-left: 30px;
 
         img {
@@ -1426,6 +1437,7 @@ export default {
 
         .item-label {
           color: #bbbfc8;
+          margin-right: 6px;
         }
       }
     }
@@ -1460,7 +1472,7 @@ export default {
   .isClick,
   .link {
     cursor: pointer;
-    color: #00f;
+    color: #5e7ce0;
   }
 
   .file-table-item {
@@ -1476,7 +1488,7 @@ export default {
     white-space: nowrap;
     color: #c0c0c0;
     &.link {
-      color: #4971ff;
+      color: #5e7ce0;
       cursor: pointer;
     }
   }

@@ -13,6 +13,8 @@
       @selection-change="handleSelectionChange"
       @select="handleSelectSingle"
       @select-all="handleSelectAll"
+      class="table-common"
+      max-height="calc(100vh - 430px)"
     >
       <template #empty>
         <Empty />
@@ -47,7 +49,7 @@
                     :name="i.name || i.prop"
                     :label="$t(i.label)"
                     :options="i.filters"
-                    style="color:#000;cursor:pointer"
+                    style="color:#191919;cursor:pointer"
                     @getOptions="getFilterOptions"
                     :ref="'dropdown' + i.prop"
                   />
@@ -235,9 +237,8 @@
     <div v-if="addRow" class="addRow" @click="handleAddRow">
       <el-icon><Plus /></el-icon> {{ $t('CVETable.add') }}
     </div>
-    <div class="paginationContainer" v-if="showPagination">
+    <div class="pagination-common" v-if="showPagination">
       <el-pagination
-        background
         @size-change="sizeChange"
         @current-change="pageChange"
         :current-page="pagination.currentPage"
@@ -289,7 +290,7 @@ export default {
           currentPage: 1,
           pageSizes: [10, 20, 50, 100],
           pageSize: 10,
-          layout: 'total, sizes, prev, pager, next, jumper',
+          layout: 'sizes, total, prev, pager, next',
           total: 0
         }
       }
@@ -462,48 +463,18 @@ export default {
   }
 }
 </script>
-<style lang="less" scoped>
-.platformReleaseTable-container {
-  .no-data {
-    height: calc(100vh - 400px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    > p {
-      font-size: 14px;
-      color: #000000;
-    }
-  }
-}
-</style>
 
 <style lang="less">
 @import './common.less';
 .platformReleaseTable-container {
   .el-table {
-    max-height: calc(100vh - 400px);
-    overflow: auto;
     th.is-leaf{
       border-bottom: none !important;
     }
-    td {
-      border-bottom: 1px solid #eef0f1;
-    }
-    .el-table__cell{
-      padding: 0px;
-    }
     th.el-table__cell > .cell,
     td > .cell {
-      height: 48px;
-      padding: 0px 20px;
-      font-size: @elTableFontSize;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      color: @elTableColor-td;
       .txt {
-        color: #4971ff;
+        color: #5e7ce0;
         cursor: pointer;
         margin-right: 25px;
       }
@@ -512,11 +483,11 @@ export default {
         margin-right: 25px;
         color: @elTableColor-icon;
         &:hover{
-          color: #4971ff;
+          color: #5e7ce0;
         }
       }
       .txtIcon {
-        color: #4971ff;
+        color: #5e7ce0;
         cursor: pointer;
         margin-right: 20px;
         i {
@@ -525,19 +496,18 @@ export default {
         }
         &:last-child{
           color: #FF1414;
-        margin-right: 0px;
+          margin-right: 0px;
         }
       }
       .img {
         display: flex;
         align-items: center;
         img{
-          margin:auto 16px auto 0;
-          height: 16px;
-          width: 20px;
+          margin:auto 10px auto 0;
+          height: 14px;
           &.avatar {
-            height: 32px;
-            width: 32px;
+            height: 26px;
+            width: 26px;
             border-radius: 50%;
           }
           &.txt {
@@ -571,13 +541,11 @@ export default {
       }
     }
     th.el-table__cell > .cell {
-      font-weight: bold;
-      color: @elTableColor-th;
       .deleteAll{
         font-weight: normal;
         cursor: pointer;
         i:hover{
-          color: #4971FF;
+          color: #5e7ce0;
         }
       }
     }
@@ -587,66 +555,19 @@ export default {
     .el-table__header-wrapper{
       border: 1px solid #eef0f1;
     }
-    .el-table__header {
-      .has-gutter {
-        tr {
-          th {
-            background-color: #F3F4FC;
-            .cell{
-              display: flex;
-              justify-content: center;
-            }
-            &.is-leaf .cell{
-              justify-content: flex-start;
-            }
-          }
-        }
-      }
-    }
-    .el-table__body-wrapper{
-      border-left: 1px solid #eef0f1;
-      border-right: 1px solid #eef0f1;
-    }
-    .el-table__body {
-      tr.el-table__row {
-        td {
-          &:first-child {
-            .cell {
-              border-radius: 12px 0 0 12px;
-            }
-          }
-          &:last-child {
-            .cell {
-              border-radius: 0 12px 12px 0;
-            }
-          }
-        }
-        &:hover {
-          .cell {
-            background-color: @elTableBgColor-hover;
-          }
-        }
-        .cell img.txt {
-          display: block;
-        }
-        .cell .el-table__expand-icon + .img img.txt {
-          display: none;
-        }
-      }
-    }
     .link {
       cursor: pointer;
-      color: #4971ff;
+      color: #5e7ce0;
     }
     .txtColor {
-      padding: 3px 8px;
-      border-radius: 25px;
+      padding: 2px 10px;
+      border-radius: 15px;
       &.lightBlue {
         color: #38c9ff;
         background-color: rgba(56, 201, 255, 0.1);
       }
       &.darkBlue {
-        color: #4971ff;
+        color: #5e7ce0;
         background-color: rgba(73, 113, 255, 0.1);
       }
       &.red {
@@ -677,74 +598,21 @@ export default {
   .el-table--border .el-table__cell:first-child .cell{
     padding-left: 20px;
   }
-  .paginationContainer {
-    padding-top: 20px;
-    display: flex;
-    background-color: #ffffff;
-    justify-content: flex-end;
-  }
-  .el-pagination {
-    .btn-prev,
-    .btn-next {
-      background-color: #ffffff;
-      height: 30px;
-      line-height: 30px;
-    }
-    .el-pager {
-      .number {
-        height: 31px;
-        // line-height: 30px;
-        background-color: #f4f4f5;
-        border: 2px solid #f5f6fa;
-        border-radius: 4px;
-        font-size: 14px;
-        font-weight: 500;
-        color: #333333;
-        &:not(.disabled).active {
-          background-color: #4971ff;
-          color: #ffffff;
-        }
-      }
-    }
-    .el-input__wrapper{
-      padding: 0;
-      border-radius: 4px;
-    }
-    .el-input__inner {
-      font-size: 14px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #333333;
-    }
-    .el-select .el-input.is-focus .el-input__inner {
-      border-color: transparent;
-    }
-    .el-pagination__sizes {
-      .el-select .el-input {
-        width: 120px;
-        .el-select__caret {
-          color: #333333;
-        }
-      }
-    }
-    .el-pagination__sizes .el-input .el-input__inner:hover {
-      border-color: transparent;
-    }
-    .el-pagination__jump {
-      color: #333333;
-      margin-left: 15px;
-    }
-  }
   .addRow{
-    height: 50px;
+    height: 40px;
     background-color: rgba(73, 113, 255, 0.1);
     border: 1px solid #eef0f1;
-    line-height: 50px;
     text-align: center;
     font-size: 16px;
-    color: #4971FF;
+    color: #5e7ce0;
     cursor: pointer;
     border-top: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    .el-icon{
+      margin-right: 6px;
+    }
   }
 }
 .el-popover.platformTablePopover {
@@ -771,7 +639,7 @@ export default {
   .popoverBtns {
     padding-bottom: 16px;
     .el-button {
-      padding: 12px 29px;
+      width: 88px;
       &.cancel {
         margin-left: 10px;
       }

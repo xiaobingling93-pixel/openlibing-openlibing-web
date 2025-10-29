@@ -2,14 +2,7 @@
   <div class="execution-history-container">
     <div class="query-list">
       <div class="query-item">
-        <label>仓库:</label>
-        <repoSelect
-          :currentReview="currentReview"
-          @change="getRepoValue"
-        />
-      </div>
-      <div class="query-item">
-        <label>创建时间:</label>
+        <div class="label">创建时间:</div>
         <el-date-picker
           v-model="dateRange"
           type="daterange"
@@ -22,6 +15,13 @@
           :clearable="false"
           value-format="YYYY-MM-DD"
           @change="search"
+        />
+      </div>
+      <div class="query-item">
+        <div class="label">仓库:</div>
+        <repoSelect
+          :currentReview="currentReview"
+          @change="getRepoValue"
         />
       </div>
     </div>
@@ -243,18 +243,19 @@ watch(
 .execution-history-container{
   .query-list{
     display: flex;
-    justify-content: flex-end;
+    justify-content: flex-start;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
     .query-item{
       display: flex;
       align-items: center;
-      margin-left: 20px;
+      margin-right: 12px;
       width: 400px;
       text-align: right;
-      label{
-      width: 70px;
+      .label{
+        width: 65px;
         margin-right: 12px;
+        color: #666666;
       }
     }
   }
