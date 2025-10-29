@@ -250,18 +250,18 @@ const headerSlots = computed(() => {
     "
   >
     <template #project>
-      <slot name="project"></slot>
+      <slot name="project" :logo-collapsed="logoCollapsed"></slot>
     </template>
 
     <!-- logo -->
     <template #logo>
       <VbenLogo
-        :logo-size="!logoCollapsed ? 30 : 30"
+        :logo-size="30"
         v-if="preferences.logo.enable"
         :fit="preferences.logo.fit"
         :class="logoClass"
         :collapsed="logoCollapsed"
-        :src="!logoCollapsed ? '/icon.png' : '/icon.png'"
+        src="/icon.png"
         :text="preferences.app.name"
         :theme="showHeaderNav ? headerTheme : theme"
         @click="clickLogo"

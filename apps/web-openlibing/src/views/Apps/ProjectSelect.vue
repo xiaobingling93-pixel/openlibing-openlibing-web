@@ -9,6 +9,10 @@ import { LibraryBig } from '@vben/icons';
 const projectInfo = useAppStore();
 const showProject = ref(false);
 
+const props = defineProps({
+  logoCollapsed: { type: Boolean, default: false },
+});
+
 onMounted(() => {
   getDefaultProject();
 });
@@ -51,12 +55,14 @@ const closeDialog = () => {
   <div>
     <div class="dir-change" @click="openProjectBox">
       <LibraryBig :size="16" />
-      <span>
-        {{ project.projectName || project.productName || '请选择项目' }}
-      </span>
-      <i style="font-size: 18px; padding-left: 4px; color: #999"
-        class="icon icon-select-arrow"
-      ></i>
+      <template v-if="!props.logoCollapsed">
+        <span>
+          {{ project.projectName || project.productName || '请选择项目' }}
+        </span>
+        <i style="font-size: 18px; padding-left: 4px; color: #999"
+           class="icon icon-select-arrow"
+        ></i>
+      </template>
     </div>
 
     <el-dialog v-model="showProject" destroy-on-close title="项目" width="800px">
