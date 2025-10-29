@@ -94,7 +94,7 @@ function go(name) {
                 .b {
                     font-size: 18px;
                     font-weight: bold;
-                    padding: 16px 0 24px 0;
+                    padding: 16px 0 16px 0;
                     color: #000;
                 }
 
