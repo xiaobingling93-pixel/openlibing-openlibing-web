@@ -28,4 +28,8 @@ body {
   img {
     display: inline-block;
   }
+
+  .v-note-wrapper {
+    z-index: 20;
+  }
 }
