@@ -1,72 +1,74 @@
 <template>
+  <BaseApp>
     <div class="apps">
-        <div class="l">
-            <div class="l-menu">
-                <el-menu :default-active="defaultName" @select="menuSelect">
-                    <el-sub-menu index="1">
-                        <template #title>
-                            <div class="menu-img">
-                                <img :src="projectManagement" />
-                            </div>
-                            <span>产业管理</span>
-                        </template>
-                        <el-menu-item index="product">产业管理</el-menu-item>
-                    </el-sub-menu>
-                    <el-sub-menu index="2">
-                        <template #title>
-                            <div class="menu-img">
-                                <img :src="versionLevel" />
-                            </div>
-                            <span>权限管理</span>
-                        </template>
-                        <el-menu-item index="userManagement">用户管理</el-menu-item>
-                        <el-menu-item index="roleManagement">角色管理</el-menu-item>
-                        <el-menu-item index="menuManagement">菜单管理</el-menu-item>
-                    </el-sub-menu>
-                    <el-sub-menu index="3">
-                        <template #title>
-                            <div class="menu-img">
-                                <img :src="development" />
-                            </div>
-                            <span>机机管理</span>
-                        </template>
-                        <el-menu-item index="machineInterface">机机接口管理</el-menu-item>
-                        <el-menu-item index="machineAccount">机机账号管理</el-menu-item>
-                        <el-menu-item index="machineLog">调用日志</el-menu-item>
-                    </el-sub-menu>
-                    <el-sub-menu index="4">
-                        <template #title>
-                            <div class="menu-img">
-                                <img :src="accessInspection" />
-                            </div>
-                            <span>日志管理</span>
-                        </template>
-                        <el-menu-item index="businessLog">业务日志</el-menu-item>
-                        <el-menu-item index="securityLog">安全日志</el-menu-item>
-                    </el-sub-menu>
-                    <el-sub-menu index="5">
-                        <template #title>
-                            <div class="menu-img">
-                                <img :src="codeRepository" />
-                            </div>
-                            <span>运营运维</span>
-                        </template>
-                        <el-menu-item index="pv">运维看板</el-menu-item>
-                        <el-menu-item index="allFeedback">反馈管理</el-menu-item>
-                        <el-menu-item index="allEvaluation">评价管理</el-menu-item>
-                        <el-menu-item index="bulletinBoard">信息公告栏</el-menu-item>
-                    </el-sub-menu>
-                </el-menu>
-            </div>
+      <div class="l">
+        <div class="l-menu">
+          <el-menu :default-active="defaultName" @select="menuSelect">
+            <el-sub-menu index="1">
+              <template #title>
+                <div class="menu-img">
+                  <img :src="projectManagement" />
+                </div>
+                <span>产业管理</span>
+              </template>
+              <el-menu-item index="product">产业管理</el-menu-item>
+            </el-sub-menu>
+            <el-sub-menu index="2">
+              <template #title>
+                <div class="menu-img">
+                  <img :src="versionLevel" />
+                </div>
+                <span>权限管理</span>
+              </template>
+              <el-menu-item index="userManagement">用户管理</el-menu-item>
+              <el-menu-item index="roleManagement">角色管理</el-menu-item>
+              <el-menu-item index="menuManagement">菜单管理</el-menu-item>
+            </el-sub-menu>
+            <el-sub-menu index="3">
+              <template #title>
+                <div class="menu-img">
+                  <img :src="development" />
+                </div>
+                <span>机机管理</span>
+              </template>
+              <el-menu-item index="machineInterface">机机接口管理</el-menu-item>
+              <el-menu-item index="machineAccount">机机账号管理</el-menu-item>
+              <el-menu-item index="machineLog">调用日志</el-menu-item>
+            </el-sub-menu>
+            <el-sub-menu index="4">
+              <template #title>
+                <div class="menu-img">
+                  <img :src="accessInspection" />
+                </div>
+                <span>日志管理</span>
+              </template>
+              <el-menu-item index="businessLog">业务日志</el-menu-item>
+              <el-menu-item index="securityLog">安全日志</el-menu-item>
+            </el-sub-menu>
+            <el-sub-menu index="5">
+              <template #title>
+                <div class="menu-img">
+                  <img :src="codeRepository" />
+                </div>
+                <span>运营运维</span>
+              </template>
+              <el-menu-item index="pv">运维看板</el-menu-item>
+              <el-menu-item index="allFeedback">反馈管理</el-menu-item>
+              <el-menu-item index="allEvaluation">评价管理</el-menu-item>
+              <el-menu-item index="bulletinBoard">信息公告栏</el-menu-item>
+            </el-sub-menu>
+          </el-menu>
         </div>
-        <div class="r backend-main">
-            <RouterView :key="route.path" />
-            <!--            <img src="@/assets/img/build.png"/>-->
-        </div>
+      </div>
+      <div class="r backend-main">
+        <RouterView :key="route.path" />
+        <!--            <img src="@/assets/img/build.png"/>-->
+      </div>
     </div>
     <el-dialog v-model="showProject" width="800px">
-        <Project></Project>
+      <Project></Project>
     </el-dialog>
+  </BaseApp>
 </template>
 
 <script setup lang="ts">
@@ -91,6 +93,7 @@ import build from '@/assets/images/home/build.png';
 import operate from '@/assets/images/home/operate.png';
 import crossTesting from '@/assets/images/home/crossTesting.png';
 import communityOperations from '@/assets/images/home/communityOperations.png';
+import BaseApp from '#/views/BaseApp.vue';
 
 const menuData = ref('');
 const router = useRouter();

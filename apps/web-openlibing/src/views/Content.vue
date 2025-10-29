@@ -66,7 +66,7 @@ async function init() {
             await app.initTagList()
             const lastRoute = localStorage.getItem('openlibing_route_last_name')
             const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
-            await router.replace(routeLast ? routeLast.fullPath : { path: '/guest' });
+            await router.replace(routeLast ? routeLast.fullPath : { path: '/apps/entryCheck' });
           }
         }
 
@@ -104,7 +104,7 @@ async function init() {
           await app.initTagList()
           const lastRoute = localStorage.getItem('openlibing_route_last_name')
           const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
-          await router.replace(routeLast ? routeLast.fullPath : { path: '/guest' });
+          await router.replace(routeLast ? routeLast.fullPath : { path: '/apps/entryCheck' });
         } finally {
           app.user = data;
         }
