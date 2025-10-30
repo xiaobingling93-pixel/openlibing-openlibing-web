@@ -146,7 +146,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/prManage/prDetail',
+        path: '/apps/prDetail',
         name: 'prDetail',
         component: PRDetail,
         meta: {
@@ -155,7 +155,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/prManage/gitcodePrDetail',
+        path: '/apps/gitcodePrDetail',
         name: 'gitcodePrDetail',
         component: GitcodePrDetail,
         meta: {
@@ -164,7 +164,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/prManage/transitionPrDetail',
+        path: '/apps/transitionPrDetail',
         name: 'transitionPrDetail',
         component: TransitionPrDetail,
         meta: {
@@ -173,7 +173,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/prManage/commentInstruction',
+        path: '/apps/commentInstruction',
         name: 'commentInstruction',
         component: CommentInstruction,
         meta: {
@@ -182,7 +182,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/prManage/multRepoDebugging',
+        path: '/apps/multRepoDebugging',
         name: 'multRepoDebugging',
         component: MultRepoDebugging,
         meta: {
