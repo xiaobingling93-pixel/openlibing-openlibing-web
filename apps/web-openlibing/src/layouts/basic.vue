@@ -176,7 +176,7 @@ watch(
           />
         </template>
         <template #notification>
-          <Notification @click="goNotification" :dot="!app.pendingHandlerFeedBackCount" />
+          <Notification @click="goNotification" :dot="!!app.pendingHandlerFeedBackCount" />
         </template>
         <template #extra>
           <AuthenticationLoginExpiredModal v-model:open="accessStore.loginExpired" :avatar>
