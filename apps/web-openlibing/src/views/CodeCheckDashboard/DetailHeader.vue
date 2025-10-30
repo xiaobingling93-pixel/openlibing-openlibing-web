@@ -9,7 +9,7 @@
       <div class="title" style="font-size: 16px; line-height: 18px">
         <span>{{ $t('common.repo') }}：</span>{{ getCodeCheckDetail.repoNameEn }}
         <el-divider direction="vertical" />
-        <span>{{ $t('common.branch') }}：</span>{{ getCodeCheckDetail.git_branch }}
+        <span>目标分支：</span>{{ getCodeCheckDetail.targetBranch }}
         <template v-if="isIncrement">
           <el-divider direction="vertical" />
           <span>{{ $t('detail.request') }}:</span>

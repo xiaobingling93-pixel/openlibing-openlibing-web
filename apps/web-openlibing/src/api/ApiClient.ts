@@ -1,11 +1,12 @@
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 
-import { router } from '#/router';
 import { useAppStore } from '@/stores/app';
-import { parseRestfulUrl } from '@/utils/tools';
+import { parseRestfulUrl, savePermissionLastMemory } from '@/utils/tools';
 import axios from 'axios';
 import { ElLoading, ElMessage } from 'element-plus';
 import Cookies from 'js-cookie';
+
+import { router } from '#/router';
 
 const methods = ['get', 'post', 'put', 'patch', 'delete'];
 const sourceTokenMap: any = {};
@@ -112,8 +113,8 @@ export default class ApiClient {
             }
 
             if (code === 403 && enabledAuth) {
-              // savePermissionLastMemory(router.currentRoute.value.name);
-              // router.push({ name: 'noPermissionApply' });
+              savePermissionLastMemory(router.currentRoute.value.name);
+              router.push({ name: 'noPermissionApply' });
             }
 
             if (enabledErrorMsg && !whiteError[code]) {

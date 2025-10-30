@@ -92,7 +92,7 @@
                 <img v-else src="@/assets/obs/img_other.svg" alt="" />
                 <el-button
                   v-if="row.type === 'folder'"
-                  type="text"
+                  text
                   @click="showSubList(row)"
                   v-uem-record="{ operationModule: '查询桶对象' }"
                   >{{ row.fileName }}</el-button
@@ -101,12 +101,21 @@
               </div>
             </div>
             <div v-if="columnItem.prop === 'operation' && row.type !== 'folder'">
-              <el-button
-                type="text"
-                @click="downloadObject(row)"
-                v-uem-record="{ operationModule: '下载桶对象文件' }"
-                >下载</el-button
+              <el-tooltip
+                content="下载"
+                class="item"
+                effect="dark"
+                placement="top"
               >
+                <el-button
+                  text
+                  style="padding: 0"
+                  @click="downloadObject(row)"
+                  v-uem-record="{ operationModule: '下载桶对象文件' }"
+                >
+                  <span class="iconfont icon-download16418061978571"></span>
+                </el-button>
+              </el-tooltip>
             </div>
           </template>
         </el-table-column>
