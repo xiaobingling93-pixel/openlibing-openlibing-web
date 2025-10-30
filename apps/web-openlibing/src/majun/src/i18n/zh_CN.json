@@ -574,6 +574,7 @@
     "filterCommunity": "按社区过滤",
     "filterLanguage": "按语言过滤",
     "addRulseSet": "新增规则集",
+    "source": "来源",
     "ruleCount": "规则数",
     "tenant": "租户",
     "createTime": "创建时间",

@@ -530,7 +530,7 @@
       v-else-if="showBranch"
       style="background-color: #fff; width: 100%; height: 100%; padding: 20px"
     >
-      <div class="nj-flex-center back-icon pointer">
+      <div class="flex-center back-icon pointer">
         <el-icon @click="branchBack" size="20" style="margin-right: 5px; cursor: pointer">
           <Back />
         </el-icon>
@@ -1176,6 +1176,9 @@ function goInspection() {
   height: 100%;
   padding: 20px;
   background: unset;
+  > div {
+    border-radius: 6px;
+  }
 }
 
 .ml-20 {
@@ -1202,7 +1205,7 @@ function goInspection() {
   width: 70px;
 }
 
-.nj-flex-center {
+.flex-center {
   display: flex;
   align-items: center;
 }
@@ -1223,7 +1226,6 @@ function goInspection() {
       --el-button-font-weight: normal;
       margin: 0 16px 0 0;
       height: 32px;
-
     }
   }
 }

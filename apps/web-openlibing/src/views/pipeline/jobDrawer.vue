@@ -67,10 +67,37 @@
               </div>
             </div>
           </el-tab-pane>
-          <el-tab-pane label="构建产物" name="product">
-            <div v-for="product in productData.obs_products" :key="product" class="product-item">
-              <a :href="product" download>{{ product }}</a>
-            </div>
+          <el-tab-pane label="OBS产物" name="product">
+            <el-alert
+              v-if="productData.message && productData.message !== 'success'"
+              type="info"
+              :title="productData.message"
+            ></el-alert>
+            <el-table
+              :data="productData.obs_products"
+              stripe
+              style="width: 100%; margin-top: 12px"
+              :header-cell-style="{
+                background: '#eff3f8',
+                height: '48px',
+              }"
+              :row-style="{
+                height: '48px',
+                borderColor: '#DFE1E6',
+              }"
+            >
+              <template #empty>
+                <Empty />
+              </template>
+              <el-table-column label="任务" prop="taskName" show-overflow-tooltip />
+              <el-table-column label="产物" prop="productName" show-overflow-tooltip>
+                <template #default="scope">
+                  <a :href="scope.row.url" download class="product-link">{{
+                    scope.row.productName
+                  }}</a>
+                </template>
+              </el-table-column>
+            </el-table>
           </el-tab-pane>
         </el-tabs>
       </div>
@@ -82,6 +109,7 @@
 import { ref, toRefs, onMounted, computed, reactive, watch, onUnmounted, nextTick } from 'vue';
 import * as monaco from 'monaco-editor';
 import { convertSecondsToHMS, getClassName } from '@/utils/tools';
+import Empty from '@/components/Empty.vue';
 import {
   getPipelineLogsAxios,
   getPipelineExecLogsAxios,
@@ -202,8 +230,9 @@ const exportPinelineBuildLog = async buildNo => {
 const productData = reactive({
   obs_products: [],
   total: 0,
-  success_count: 0,
-  failure_count: 0,
+  success: 0,
+  failure: 0,
+  message: '',
 });
 const getPinelineObsProduct = () => {
   getPinelineObsProductAxios(
@@ -222,10 +251,23 @@ const getPinelineObsProduct = () => {
   ).then(res => {
     const { code, data, msg } = res;
     if (code === 200) {
-      productData.obs_products = data.obs_products || [];
+      const productList = data.obs_products
+        .map(item => {
+          const taskName = item.task_name;
+          return item.products
+            .map(v => ({ taskName, productName: v.product_name, url: v.url }))
+            .filter(v => Boolean(v.productName));
+        })
+        .flat(2);
+      productData.obs_products = productList;
       productData.total = data.total || 0;
-      productData.success_count = data.success_count || 0;
-      productData.failure_count = data.failure_count || 0;
+      productData.success = data.success || 0;
+      productData.failure = data.failure || 0;
+      if (productData.total === 0) {
+        productData.message = msg;
+      } else {
+        productData.message = `分析任务总数${productData.total}，执行中${productData.total - productData.success - productData.failure}，成功${productData.success}，失败${productData.failure}`;
+      }
     } else {
       ElMessage({ message: msg || '获取流水线构建产物信息失败', type: 'error' });
     }

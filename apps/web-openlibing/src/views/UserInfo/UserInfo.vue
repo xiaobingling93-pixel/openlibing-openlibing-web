@@ -57,6 +57,7 @@ function menuSelect(e) {
       background-color: #ffffff;
       padding: 20px;
       height: 100%;
+      overflow: auto;
     }
     .l {
         width: 200px;

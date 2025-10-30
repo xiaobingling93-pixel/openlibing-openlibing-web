@@ -6,7 +6,7 @@
       @click="goBack"
     >
       <el-icon class="back-icon" size="18">
-        <Back />
+        <Back /> 
       </el-icon>
       返回
     </div>
@@ -14,7 +14,7 @@
       <div class="left-part">
         <div class="listBox">
           <div class="left-top">
-            <div class="txt nj-flex-center">
+            <div class="txt flex-center">
               <img src="@/assets/images/release/review.png" alt="" />
               <span>评审领域</span>
             </div>
@@ -27,7 +27,7 @@
           </div>
           <div class="left-list" v-if="fieldList && fieldList.length">
             <div
-              class="left-item nj-flex-center"
+              class="left-item flex-center"
               v-for="(item, itemIndex) in fieldList"
               :key="itemIndex"
               :class="{ active: checkedField.id === item.id }"
@@ -35,12 +35,12 @@
               <span class="dot"></span>
               <span
                 class="txt"
-                @click="handleCheck(item)"
+                @click="handleCheck(item)" 
                 v-uem-record="{ operationModule: `查看${item.fieldName}评审项` }"
               >
                 {{ item.fieldName }}
               </span>
-              <div class="icons nj-flex-center" v-if="checkedField.id === item.id">
+              <div class="icons flex-center" v-if="checkedField.id === item.id">
                 <el-dropdown>
                   <span class="el-dropdown-link">
                     <i class="iconfont icon-disanfangjicheng"></i>
@@ -77,50 +77,53 @@
         />
       </div>
     </div>
-    <el-dialog
-      :title="dialogType === 'add' ? '新建评审领域' : '修改评审领域'"
-      v-model="showDialog"
-      destroy-on-close
-      width="600px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        :model="dialogFormInfor"
-        label-width="auto"
-        :rules="formRules"
-        label-position="left"
-        ref="reviewFieldForm"
-      >
-        <el-form-item
-          label="评审领域"
-          prop="fieldName"
-        >
-          <el-input
-            v-model="dialogFormInfor.fieldName"
-            placeholder="请输入领域名称"
-            maxlength="50"
-          ></el-input>
-        </el-form-item>
-      </el-form>
-      <div style="text-align: center; margin-top: 40px;">
-        <el-button
-          type="primary"
-          v-uem-record="{ operationModule: '保存评审领域' }"
-          @click="saveInfo"
-        >
-          确定
-        </el-button>
-        <el-button
-          type=""
-          class="cancel"
-          v-uem-record="{ operationModule: '取消新建/修改评审领域' }"
-          @click="cancel"
-        >
-          取消
-        </el-button>
-      </div>
-    </el-dialog>
   </div>
+  <el-dialog
+    :title="dialogType === 'add' ? '新建评审领域' : '修改评审领域'"
+    v-model="showDialog"
+    destroy-on-close
+    width="600px"
+    :close-on-click-modal="false"
+    class="dialog-common"
+  >
+    <el-form
+      :model="dialogFormInfor"
+      label-width="auto"
+      :rules="formRules"
+      label-position="top"
+      ref="reviewFieldForm"
+      class="form-common"
+    >
+      <el-form-item
+        label="评审领域"
+        prop="fieldName"
+        class="row"
+      >
+        <el-input
+          v-model="dialogFormInfor.fieldName"
+          placeholder="请输入领域名称"
+          maxlength="50"
+        ></el-input>
+      </el-form-item>
+    </el-form>
+    <div class="dialog-btns">
+      <el-button
+        type="primary"
+        v-uem-record="{ operationModule: '保存评审领域' }"
+        @click="saveInfo"
+      >
+        确定
+      </el-button>
+      <el-button
+        type=""
+        class="cancel"
+        v-uem-record="{ operationModule: '取消新建/修改评审领域' }"
+        @click="cancel"
+      >
+        取消
+      </el-button>
+    </div>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -345,11 +348,11 @@ watch(
     display: flex;
     justify-content: space-between;
   }
-  .nj-flex-center {
+  .flex-center {
     display: flex;
     align-items: center;
   }
-
+  
   .left-part {
     height: 100%;
     width: 260px;

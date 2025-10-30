@@ -307,6 +307,7 @@ const returnProject = () => {
     border-radius: 6px;
     padding: 20px;
     height: 100%;
+    overflow: auto;
   }
   .top {
     display: flex;

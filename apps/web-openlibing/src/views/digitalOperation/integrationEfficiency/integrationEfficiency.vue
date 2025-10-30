@@ -317,6 +317,7 @@ onMounted(() => {});
     padding: 16px 24px;
     background-color: #ffffff;
     border-radius: 6px;
+    overflow: auto;
   }
 
   .search-wrap {

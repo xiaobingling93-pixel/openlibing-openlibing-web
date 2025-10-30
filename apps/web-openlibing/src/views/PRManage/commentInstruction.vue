@@ -396,6 +396,7 @@ function queryProductInfo() {
     background-color: #ffffff;
     height: 100%;
     padding: 20px;
+    overflow: auto;
   }
   .top {
     display: flex;

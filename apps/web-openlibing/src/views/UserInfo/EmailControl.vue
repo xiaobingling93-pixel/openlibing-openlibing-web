@@ -242,6 +242,7 @@ function handleDialogCancel() {
     background-color: #ffffff;
     padding: 20px;
     height: 100%;
+    overflow: auto;
   }
   .title {
     font-size: 16px;

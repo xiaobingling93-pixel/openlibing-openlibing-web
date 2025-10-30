@@ -1,11 +1,34 @@
 <template>
-  <div class="repo-member-mamagement-container">
+  <div class="repo-member-mamagement-container backend-main">
     <div class="repo-main">
-      <div class="nj-flex-center back-icon pointer" @click="returnRepo">
+      <div class="flex-center back-icon pointer" @click="returnRepo">
         <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
       </div>
       <div class="right-table">
         <div class="header">
+          <el-button
+            v-uem-record="{ operationModule: '刷新' }"
+            type="primary"
+            @click="searchUser()"
+          >
+            刷新
+          </el-button>
+          <el-button
+            v-uem-record="{ operationModule: '同步仓库成员' }"
+            v-if="currentRepo.syncRepoUser == '1'"
+            type="primary"
+            @click="syncRepoUser()"
+          >
+            同步仓库成员
+          </el-button>
+          <el-button
+            v-uem-record="{ operationModule: '添加仓库成员' }"
+            v-if="canHandle('repo_user_manage:add')"
+            type="primary"
+            @click="openDialog('add', null)"
+          >
+            添加仓库成员
+          </el-button>
           <el-form class="user-form" :inline="true" :model="formInline">
             <el-form-item
               label="账号类型"
@@ -31,26 +54,7 @@
             </el-form-item>
           </el-form>
           <div>
-            <el-button
-              v-uem-record="{ operationModule: '刷新' }"
-              type="primary"
-              @click="searchUser()"
-              >刷新</el-button
-            >
-            <el-button
-              v-uem-record="{ operationModule: '同步仓库成员' }"
-              v-if="currentRepo.syncRepoUser == '1'"
-              type="primary"
-              @click="syncRepoUser()"
-              >同步仓库成员</el-button
-            >
-            <el-button
-              v-uem-record="{ operationModule: '添加仓库成员' }"
-              v-if="canHandle('repo_user_manage:add')"
-              type="primary"
-              @click="openDialog('add', null)"
-              >添加仓库成员</el-button
-            >
+
           </div>
         </div>
         <div class="cl-table">
@@ -58,8 +62,14 @@
             :data="repoUserData"
             class="list"
             ref="userTableRef"
-            :header-cell-style="{ background: '#eff3f8', height: '48px' }"
-            :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
+            :header-cell-style="{
+              background: '#f4f6fa',
+              height: '40px',
+              borderBottom: '1px solid #f0f0f0',
+              fontSize: '12px',
+              lineHeight: '20px'
+            }"
+            :row-style="{ height: '40px' }"
           >
             <template #empty>
               <Empty />
@@ -139,20 +149,17 @@
             </el-table-column>
           </el-table>
         </div>
-        <div class="cl-pagenation">
-          <el-pagination
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            :current-page="paginationOption.pageNum"
-            :page-sizes="[10, 20, 30, 50]"
-            :page-size="paginationOption.pageSize"
-            :total="paginationOption.total"
-            background
-            layout="total ,sizes, prev, pager, next , jumper"
-            class="pagination"
-          >
-          </el-pagination>
-        </div>
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="paginationOption.pageNum"
+          :page-sizes="[10, 20, 30, 50]"
+          :page-size="paginationOption.pageSize"
+          :total="paginationOption.total"
+          background
+          layout="sizes,total,prev,pager,next"
+          class="pagination"
+        />
         <div class="majun-dialog">
           <el-dialog
             v-if="showDialog"
@@ -436,6 +443,10 @@ onMounted(() => {
 .repo-member-mamagement-container {
   height: 100%;
 
+  &.backend-main {
+    padding: 0;
+  }
+
   .repo-main {
     height: 100%;
     background-color: #ffffff;
@@ -455,7 +466,7 @@ onMounted(() => {
   }
 }
 
-.nj-flex-center {
+.flex-center {
   display: flex;
   align-items: center;
 }
@@ -466,17 +477,54 @@ onMounted(() => {
 
 .header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   padding: 0 20px;
+
+  .el-button {
+    --el-button-bg-color: #006be6;
+    --el-button-font-weight: normal;
+    margin: 0 16px 0 0;
+    height: 32px;
+  }
 }
 
 .pagination {
   display: flex;
-  justify-content: flex-end;
+  --el-pagination-button-bg-color: transparent;
+  --el-disabled-bg-color: transparent;
   width: 100%;
   height: 35px;
-  margin-top: 35px;
+  margin-top: 12px;
+  padding: 0 20px;
+  background: #fff;
+  justify-content: flex-start;
+  :deep(li.is-active) {
+    background-color: #e6eeff;
+    color: #000;
+    font-weight: normal;
+    border-radius: 4px;
+  }
+}
+
+.user-form {
+  margin-left: 12px;
+}
+
+.el-table.list {
+  --el-table-border: 1px solid #dbdbdb;
+  --el-table-border-color: #dbdbdb;
+  --el-table-text-color: #000;
+}
+
+.el-button.buttonIcon {
+  --el-button-text-color: #000;
+  --el-button-hover-link-text-color: #000;
+  --el-button-hover-bg-color: transparent;
+  --el-button-hover-border-color: transparent;
+  --el-button-active-bg-color: transparent;
+  --el-button-active-border-color: transparent;
+  padding: 0;
 }
 </style>

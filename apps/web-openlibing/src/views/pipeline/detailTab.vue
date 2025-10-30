@@ -711,7 +711,7 @@ defineExpose({
             opacity: 1;
 
             .start-tail {
-              z-index: 999;
+              z-index: 9;
               position: absolute;
               top: 0px;
               left: -10px;
@@ -727,7 +727,7 @@ defineExpose({
             }
 
             .arrow-head {
-              z-index: 1000;
+              z-index: 10;
               position: absolute;
               top: 0px;
               right: -18px;
@@ -995,7 +995,7 @@ defineExpose({
               }
 
               .arrow-tail {
-                z-index: 999;
+                z-index: 9;
                 position: absolute;
                 top: 0px;
                 left: -10px;
@@ -1006,7 +1006,7 @@ defineExpose({
               }
 
               .arrow-head {
-                z-index: 1000;
+                z-index: 10;
                 position: absolute;
                 top: 0px;
                 right: -18px;
@@ -1018,7 +1018,7 @@ defineExpose({
               }
 
               .end-head {
-                z-index: 1000;
+                z-index: 10;
                 position: absolute;
                 top: 0px;
                 right: -19px;
@@ -1156,7 +1156,7 @@ defineExpose({
 
           .flow-stage-driven {
             position: absolute;
-            z-index: 150;
+            z-index: 5;
             top: 23px;
             left: -17px;
             width: 34px;
@@ -1254,7 +1254,7 @@ defineExpose({
               position: relative;
               display: flex;
               align-items: center;
-              z-index: 120;
+              z-index: 2;
 
               &.no-background {
                 padding: 8px 0;
@@ -1527,7 +1527,7 @@ defineExpose({
       position: relative;
       height: 100%;
       width: 0px;
-      z-index: 200;
+      z-index: 4;
 
       .end-icon {
         position: absolute;

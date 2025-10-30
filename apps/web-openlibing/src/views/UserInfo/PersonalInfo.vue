@@ -208,6 +208,7 @@ onBeforeMount(() => {
     background-color: #ffffff;
     padding: 20px;
     height: 100%;
+    overflow: auto;
   }
   h4 {
     margin: 20px 0;

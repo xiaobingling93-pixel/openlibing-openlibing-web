@@ -875,6 +875,7 @@ function submitAnalyse() {
     height: 100%;
     background: #fff;
     padding: 5px;
+    overflow: auto;
   }
   .header {
     background: #fff;

@@ -77,9 +77,9 @@
         </el-form>
       </div>
 
-      <div class="in-mian cve-table">
+      <div class="in-mian cve-table" style="max-height: calc(100% - 180px); overflow-y: auto">
         <el-table v-if="activeName === 'codeCheck'" border
-                  :data="tableList" max-height="calc(100% - 350px)">
+                  :data="tableList">
           <template #empty>
             <Empty />
           </template>
@@ -159,7 +159,7 @@
           </el-table-column>
         </el-table>
 
-        <el-table v-else border :data="tableList" max-height="calc(100% - 350px)">
+        <el-table v-else border :data="tableList" >
           <template #empty>
             <Empty />
           </template>
@@ -220,14 +220,14 @@
       </div>
       <div class="in-footer" v-if="listCount > 0">
         <el-pagination
-            background
-            :current-page="formInSpection.pageNum"
-            :page-sizes="[10, 20, 50, 100]"
-            :page-size="formInSpection.pageSize"
-            layout="total, sizes, prev, pager, next, jumper"
-            :total="listCount"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
+          background
+          :current-page="formInSpection.pageNum"
+          :page-sizes="[10, 20, 50, 100]"
+          :page-size="formInSpection.pageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="listCount"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
         />
       </div>
     </div>
@@ -751,7 +751,7 @@ function handleClose () {
     height: 100%;
     padding: 10px;
     box-sizing: border-box;
-    overflow-y: auto;
+    overflow: auto;
     background: #fff;
     border-radius: 6px;
   }

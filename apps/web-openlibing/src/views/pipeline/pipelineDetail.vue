@@ -78,9 +78,8 @@
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
-              <span>构建产物：</span>
+              <span>OBS产物：</span>
               <a class="show-param" @click="showObsProduct">查看详情</a>
-              <el-divider direction="vertical" />
             </div>
             <div v-if="showReviewButton" class="subTitle-item">
               <span>发布评审：</span>
@@ -199,11 +198,15 @@
       append-to-body
       width="1200"
     >
+      <el-alert
+        v-if="productData.message && productData.message !== 'success'"
+        type="info"
+        :title="productData.message"
+      ></el-alert>
       <el-table
-        ref="paramTable"
-        :data="paramData[activeParamName]"
+        :data="productData.obs_products"
         stripe
-        style="width: 100%"
+        style="width: 100%; margin-top: 12px"
         :header-cell-style="{
           background: '#eff3f8',
           height: '48px',
@@ -217,17 +220,13 @@
         <template #empty>
           <Empty />
         </template>
-
-        <el-table-column label="名称" prop="name" show-overflow-tooltip />
-        <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
-        <el-table-column label="值" prop="value" show-overflow-tooltip />
-        <el-table-column label="描述" prop="description" show-overflow-tooltip />
+        <el-table-column label="任务" prop="taskName" show-overflow-tooltip />
+        <el-table-column label="产物" prop="productName" show-overflow-tooltip>
+          <template #default="scope">
+            <a :href="scope.row.url" download class="product-link">{{ scope.row.productName }}</a>
+          </template>
+        </el-table-column>
       </el-table>
-      <div class="product-container">
-        <div v-for="product in productData.obs_products" :key="product" class="product-item">
-          <a :href="product" download class="product-link">{{ product }}</a>
-        </div>
-      </div>
     </el-dialog>
     <el-dialog
       title="产物列表"
@@ -528,8 +527,9 @@ const showParams = async () => {
 const productData = reactive({
   obs_products: [],
   total: 0,
-  success_count: 0,
-  failure_count: 0,
+  success: 0,
+  failure: 0,
+  message: '',
 });
 const showObsProduct = async () => {
   await getPinelineObsProductAxios(
@@ -547,16 +547,23 @@ const showObsProduct = async () => {
   ).then(res => {
     const { code, data, msg } = res;
     if (code === 200) {
-      productData.obs_products =
-        data.obs_products
-          .concat(data.obs_products)
-          .concat(data.obs_products)
-          .concat(data.obs_products)
-          .concat(data.obs_products)
-          .concat(data.obs_products) || [];
+      const productList = data.obs_products
+        .map(item => {
+          const taskName = item.task_name;
+          return item.products
+            .map(v => ({ taskName, productName: v.product_name, url: v.url }))
+            .filter(v => Boolean(v.productName));
+        })
+        .flat(2);
+      productData.obs_products = productList;
       productData.total = data.total || 0;
-      productData.success_count = data.success_count || 0;
-      productData.failure_count = data.failure_count || 0;
+      productData.success = data.success || 0;
+      productData.failure = data.failure || 0;
+      if (productData.total === 0) {
+        productData.message = msg;
+      } else {
+        productData.message = `分析任务总数${productData.total}，执行中${productData.total - productData.success - productData.failure}，成功${productData.success}，失败${productData.failure}`;
+      }
     } else {
       ElMessage({ message: msg || '获取流水线构建产物信息失败', type: 'error' });
     }
@@ -680,35 +687,6 @@ await getUserRole(
 .icon-is-loading {
   animation: rotateInfinite 2s linear infinite;
   /* 无限旋转 */
-}
-.product-container {
-  padding: 20px 80px 20px 10px;
-  max-height: 800px;
-  overflow: auto;
-  .product-item {
-    margin-bottom: 12px;
-    width: 100%;
-    overflow: hidden;
-    .product-link {
-      font-weight: 600;
-      text-decoration: underline;
-      color: #73727a;
-      overflow: hidden;
-      display: inline-block;
-      white-space: nowrap;
-      max-width: 100%;
-      text-overflow: ellipsis;
-      direction: rtl;
-      text-align: left;
-      &:hover {
-        color: black;
-      }
-      &::before {
-        content: '';
-        direction: ltr;
-      }
-    }
-  }
 }
 
 @keyframes rotateInfinite {

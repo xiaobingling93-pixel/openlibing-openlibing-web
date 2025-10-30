@@ -870,6 +870,7 @@ function getAccessLabelStatus(row) {
     border-radius: 6px;
     padding: 20px;
     height: 100%;
+    overflow: auto;
   }
   .filter {
     display: flex;

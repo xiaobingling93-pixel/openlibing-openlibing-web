@@ -94,7 +94,6 @@ const confirmEditJobSettings = () => {
   ).then(res => {
     const { code, data, msg } = res;
     if (code === 200) {
-      getPipelineDetail()
       showEditPipelineDialog.value = false;
       ElMessage.success(`保存成功`);
     } else {

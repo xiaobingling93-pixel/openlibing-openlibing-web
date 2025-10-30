@@ -26,7 +26,20 @@
           录入分支
         </el-button>
       </div>
-      <el-table :data="tableData" stripe border max-height="calc(100vh - 320px)">
+      <el-table
+        :data="tableData"
+        max-height="calc(100vh - 320px)"
+        class="branch-manage-table"
+        show-overflow-tooltip
+        :header-cell-style="{
+          background: '#f4f6fa',
+          height: '40px',
+          borderBottom: '1px solid #f0f0f0',
+          fontSize: '12px',
+          lineHeight: '20px'
+        }"
+        :row-style="{ height: '40px' }"
+      >
         <el-table-column label="分支名称" prop="branchName"></el-table-column>
         <el-table-column label="创建人" prop="createBy"></el-table-column>
         <el-table-column label="创建时间" prop="createTime"></el-table-column>
@@ -39,6 +52,7 @@
         <el-table-column label="操作">
           <template #default="scope">
             <el-button
+              class="branch-manage-table-op-btn"
               :disabled="!canHandle('repo_branch_manage:edit')"
               @click="openDialog('edit', scope.row)"
               :icon="Edit"
@@ -46,6 +60,7 @@
               link
             />
             <el-button
+              class="branch-manage-table-op-btn"
               :disabled="!canHandle('repo_branch_manage:delete')"
               v-uem-record="{ operationModule: '删除' }"
               @click="deleteRow(scope.row)"
@@ -56,12 +71,12 @@
         </el-table-column>
       </el-table>
       <el-pagination
-        style="margin-top: 20px; float: right"
+        class="branch-manage-pager"
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"
         :page-sizes="[10, 20, 30, 50]"
         :size="size"
-        layout="total, sizes, prev, pager, next, jumper"
+        layout="sizes,total,prev,pager,next"
         :total="total"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
@@ -771,8 +786,14 @@ onMounted(() => {
 <style lang="less" scoped>
 .branch-header {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   margin-bottom: 10px;
+  .el-button {
+    --el-button-bg-color: #006be6;
+    --el-button-font-weight: normal;
+    margin: 0 16px 0 0;
+    height: 32px;
+  }
 }
 
 .custom-table-header {
@@ -820,5 +841,37 @@ onMounted(() => {
     cursor: pointer;
     text-decoration: underline;
   }
+}
+
+.el-table.branch-manage-table {
+  --el-table-border: 1px solid #dbdbdb;
+  --el-table-border-color: #dbdbdb;
+  --el-table-text-color: #000;
+}
+
+.el-pagination.branch-manage-pager {
+  --el-pagination-button-bg-color: transparent;
+  --el-disabled-bg-color: transparent;
+  width: 100%;
+  height: 35px;
+  margin-top: 12px;
+  background: #fff;
+  justify-content: flex-start;
+  :deep(li.is-active) {
+    background-color: #e6eeff;
+    color: #000;
+    font-weight: normal;
+    border-radius: 4px;
+  }
+}
+
+.el-button.branch-manage-table-op-btn {
+  --el-button-text-color: #000;
+  --el-button-hover-link-text-color: #000;
+  --el-button-hover-bg-color: transparent;
+  --el-button-hover-border-color: transparent;
+  --el-button-active-bg-color: transparent;
+  --el-button-active-border-color: transparent;
+  padding: 0;
 }
 </style>

@@ -284,6 +284,7 @@ onMounted(async () => {
     background: #fff;
     border-radius: 6px;
     padding: 20px;
+    overflow: auto;
   }
   .top-btn {
     height: 40px;

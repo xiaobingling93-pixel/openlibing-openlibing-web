@@ -12,17 +12,16 @@
     </div>
     <el-table
       ref="tableRef"
+      class="tag-manage-table"
       :data="tableData"
-      stripe
-      style="width: 100%"
       :header-cell-style="{
-        background: '#eff3f8',
-        height: '48px',
+        background: '#f4f6fa',
+        height: '40px',
+        borderBottom: '1px solid #f0f0f0',
+        fontSize: '12px',
+        lineHeight: '20px'
       }"
-      :row-style="{
-        height: '48px',
-        borderColor: '#DFE1E6',
-      }"
+      :row-style="{ height: '40px' }"
       max-height="calc(100vh - 320px)"
       show-overflow-tooltip
       v-loading="tableLoading"
@@ -47,19 +46,17 @@
         </template>
       </el-table-column>
     </el-table>
-    <div class="cl-pagination">
-      <el-pagination
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        :current-page="pagination.pageNum"
-        :page-sizes="pagination.pageSizes"
-        :page-size="pagination.pageSize"
-        :total="pagination.total"
-        background
-        layout="total, sizes , prev, pager, next , jumper"
-      >
-      </el-pagination>
-    </div>
+    <el-pagination
+      class="tag-manage-pager"
+      @size-change="handleSizeChange"
+      @current-change="handleCurrentChange"
+      :current-page="pagination.pageNum"
+      :page-sizes="pagination.pageSizes"
+      :page-size="pagination.pageSize"
+      :total="pagination.total"
+      layout="sizes,total,prev,pager,next"
+    >
+    </el-pagination>
     <el-dialog
       :title="`${tagDialogType === 'create' ? '新建' : '删除'}Tag`"
       v-model="showTagDialog"
@@ -482,8 +479,14 @@ onBeforeMount(() => {
 <style lang="less" scoped>
 .tag-management-header {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   margin-bottom: 10px;
+  .el-button {
+    --el-button-bg-color: #006be6;
+    --el-button-font-weight: normal;
+    margin: 0 16px 0 0;
+    height: 32px;
+  }
 }
 
 .cl-pagination {
@@ -507,5 +510,37 @@ onBeforeMount(() => {
 .custom-table-header {
   display: flex;
   align-items: center;
+}
+
+.el-table.tag-manage-table {
+  --el-table-border: 1px solid #dbdbdb;
+  --el-table-border-color: #dbdbdb;
+  --el-table-text-color: #000;
+}
+
+.el-pagination.tag-manage-pager {
+  --el-pagination-button-bg-color: transparent;
+  --el-disabled-bg-color: transparent;
+  width: 100%;
+  height: 35px;
+  margin-top: 12px;
+  background: #fff;
+  justify-content: flex-start;
+  :deep(li.is-active) {
+    background-color: #e6eeff;
+    color: #000;
+    font-weight: normal;
+    border-radius: 4px;
+  }
+}
+
+.el-button.tag-manage-table-op-btn {
+  --el-button-text-color: #000;
+  --el-button-hover-link-text-color: #000;
+  --el-button-hover-bg-color: transparent;
+  --el-button-hover-border-color: transparent;
+  --el-button-active-bg-color: transparent;
+  --el-button-active-border-color: transparent;
+  padding: 0;
 }
 </style>
