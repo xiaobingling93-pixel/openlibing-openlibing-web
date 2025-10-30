@@ -123,7 +123,7 @@
         </div>
       </div>
       <div
-        class="table"
+        class="ow-table"
         v-if="dataList && dataList.testingRepos && dataList.testingRepos.length"
       >
         <div class="tableTitle">
@@ -231,7 +231,7 @@
             <div :class="['vertical-line', { solid: getBorderStyle(step.publishStatusProp) }]" v-if="index < (taskSteps.length - 1)"></div>
             <template v-if="step.taskResultTable">
               <div
-                class="table"
+                class="ow-table"
                 v-if="dataList &&
                   dataList[step.taskResultTable.dataProp] &&
                   dataList[step.taskResultTable.dataProp].length
@@ -846,7 +846,7 @@ export default {
           params: param
         }
       ).then((res) => {
-        if (res.code === 200) {          
+        if (res.code === 200) {
           this.setStatus(publishStatusProp, EXECUTE_SUCCESS);
           this.$emit("refresh");
         }
@@ -1142,7 +1142,7 @@ export default {
           ) {
             this.clearReleaseInterval(publishStatusProp);
             this.$emit("refresh");
-          } 
+          }
         }
       });
     },

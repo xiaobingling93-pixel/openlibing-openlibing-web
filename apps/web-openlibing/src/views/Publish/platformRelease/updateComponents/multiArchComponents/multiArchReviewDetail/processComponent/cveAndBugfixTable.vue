@@ -1,5 +1,5 @@
 <template>
-  <div class="table">
+  <div class="ow-table">
     <div class="tableTitle">
       <div class="txt">
         <img :src="iconImgSrc" alt="" />

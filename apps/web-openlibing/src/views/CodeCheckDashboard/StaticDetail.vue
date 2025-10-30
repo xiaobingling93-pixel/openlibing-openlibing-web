@@ -1,132 +1,134 @@
 <template>
-  <div class="static-detail-container" v-if="permission">
-    <DetailHeader
-      :isIncrement="isIncrement"
-      :getCodeCheckDetail="getCodeCheckDetail.reportVo || {}"
-      :codeCheckTaskIncVo="{ mrUrl: prUrl, prId: prId }"
-    />
-    <div class="main">
-      <section class="metrics">
-        <div class="metrics-item" v-for="item in defectSet.metrics" :key="item.key">
-          <div>
-            <div class="metrics-title">
-              <p>{{ $t(item.title) }}</p>
-              <el-tooltip v-if="item.desc" effect="dark" placement="bottom-start">
-                <template #content>
-                  <div
-                    class="tip-content"
-                    style="max-width: 300px"
-                    v-html="xssFilter($t(item.desc))"
-                  />
-                </template>
-                <template #default>
-                  <img
-                    style="height: 18px; margin-left: 5px; vertical-align: top"
-                    src="@/assets/images/release/question.png"
-                  />
-                </template>
-              </el-tooltip>
+  <div style="height: 100%">
+    <div class="static-detail-container" v-if="permission">
+      <DetailHeader
+        :isIncrement="isIncrement"
+        :getCodeCheckDetail="getCodeCheckDetail.reportVo || {}"
+        :codeCheckTaskIncVo="{ mrUrl: prUrl, prId: prId }"
+      />
+      <div class="main">
+        <section class="metrics">
+          <div class="metrics-item" v-for="item in defectSet.metrics" :key="item.key">
+            <div>
+              <div class="metrics-title">
+                <p>{{ $t(item.title) }}</p>
+                <el-tooltip v-if="item.desc" effect="dark" placement="bottom-start">
+                  <template #content>
+                    <div
+                      class="tip-content"
+                      style="max-width: 300px"
+                      v-html="xssFilter($t(item.desc))"
+                    />
+                  </template>
+                  <template #default>
+                    <img
+                      style="height: 18px; margin-left: 5px; vertical-align: top"
+                      src="@/assets/images/release/question.png"
+                    />
+                  </template>
+                </el-tooltip>
+              </div>
+              <p class="count">
+                {{ item.count }}
+              </p>
             </div>
-            <p class="count">
-              {{ item.count }}
-            </p>
+            <img :src="getMetricsImg(item.key)" alt="" />
           </div>
-          <img :src="getMetricsImg(item.key)" alt="" />
-        </div>
-      </section>
-      <section class="question">
-        <div class="question-count">
-          <div class="question-count-title">
-            {{ $t('staticCheck.ProblemSolvingStatistics') }}
-          </div>
-          <div class="question-list">
-            <div
-              v-for="item in defectSet.questions"
-              :class="['question-item', item.key]"
-              :key="item.key"
-            >
-              <p class="question-item-title">{{ $t(item.title) }}</p>
-              <p class="question-item-count">{{ item.count }}</p>
-              <p class="question-item-desc">{{ $t(item.desc) }}</p>
+        </section>
+        <section class="question">
+          <div class="question-count">
+            <div class="question-count-title">
+              {{ $t('staticCheck.ProblemSolvingStatistics') }}
+            </div>
+            <div class="question-list">
+              <div
+                v-for="item in defectSet.questions"
+                :class="['question-item', item.key]"
+                :key="item.key"
+              >
+                <p class="question-item-title">{{ $t(item.title) }}</p>
+                <p class="question-item-count">{{ item.count }}</p>
+                <p class="question-item-desc">{{ $t(item.desc) }}</p>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="question-chart">
-          <div class="question-chart-title">
-            <span>{{ $t('staticCheck.unresolvedChart') }}</span>
+          <div class="question-chart">
+            <div class="question-chart-title">
+              <span>{{ $t('staticCheck.unresolvedChart') }}</span>
+            </div>
+            <div v-if="getBefore"></div>
+            <div v-if="echartsShow" class="question-pin-echart"></div>
+            <div v-else class="no-data txt">
+              <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
+              <p>{{ $t('common.empty') }}</p>
+            </div>
           </div>
-          <div v-if="getBefore"></div>
-          <div v-if="echartsShow" class="question-pin-echart"></div>
+        </section>
+        <section class="question">
+          <div class="question-count">
+            <div class="question-count-title">
+              {{ $t('staticCheck.SensitiveSolvingStatistics') }}
+            </div>
+            <div class="question-list">
+              <div
+                v-for="item in defectSet.sensitives"
+                :class="['question-item', item.key]"
+                :key="item.key"
+              >
+                <p class="question-item-title">{{ $t(item.title) }}</p>
+                <p class="question-item-count">{{ item.count }}</p>
+                <p class="question-item-desc">{{ $t(item.desc) }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="question-chart">
+            <div class="question-chart-title">
+              <span>{{ $t('staticCheck.sensitiveUnresolvedChart') }}</span>
+            </div>
+            <div v-if="getBefore"></div>
+            <div v-if="sensitiveEchartsShow" class="sensitive-pin-echart"></div>
+            <div v-else class="no-data txt">
+              <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
+              <p>{{ $t('common.empty') }}</p>
+            </div>
+          </div>
+        </section>
+        <section class="code-trend" v-if="isTemlateMode">
+          <div class="code-trend-title">{{ $t('staticCheck.trendChart') }}</div>
+          <div class="code-trend-echart"></div>
+        </section>
+        <section class="rule-set">
+          <div class="rule-set-title">代码检查规则集</div>
+          <div v-if="ruleSetInfo.length > 0" class="rule-set-table">
+            <el-table :data="ruleSetInfo" max-height="400px" fit size="small" style="width: 100%">
+              <el-table-column prop="language" label="语言" />
+              <el-table-column prop="template_name" label="规则集名称">
+                <template #default="{ row }">
+                  <span @click="goRulePage(row.template_id)" class="rule-set-column">{{ row.template_name }}</span>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
           <div v-else class="no-data txt">
             <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
             <p>{{ $t('common.empty') }}</p>
           </div>
-        </div>
-      </section>
-      <section class="question">
-        <div class="question-count">
-          <div class="question-count-title">
-            {{ $t('staticCheck.SensitiveSolvingStatistics') }}
-          </div>
-          <div class="question-list">
-            <div
-              v-for="item in defectSet.sensitives"
-              :class="['question-item', item.key]"
-              :key="item.key"
-            >
-              <p class="question-item-title">{{ $t(item.title) }}</p>
-              <p class="question-item-count">{{ item.count }}</p>
-              <p class="question-item-desc">{{ $t(item.desc) }}</p>
-            </div>
-          </div>
-        </div>
-        <div class="question-chart">
-          <div class="question-chart-title">
-            <span>{{ $t('staticCheck.sensitiveUnresolvedChart') }}</span>
+        </section>
+        <section class="rule-distribution">
+          <div class="rule-distribution-title">
+            {{ $t('staticCheck.chekcRuleIssues') }}
           </div>
           <div v-if="getBefore"></div>
-          <div v-if="sensitiveEchartsShow" class="sensitive-pin-echart"></div>
+          <div v-else-if="lineShow" class="rule-distribution-echart"></div>
           <div v-else class="no-data txt">
             <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
             <p>{{ $t('common.empty') }}</p>
           </div>
-        </div>
-      </section>
-      <section class="code-trend" v-if="isTemlateMode">
-        <div class="code-trend-title">{{ $t('staticCheck.trendChart') }}</div>
-        <div class="code-trend-echart"></div>
-      </section>
-      <section class="rule-set">
-        <div class="rule-set-title">代码检查规则集</div>
-        <div v-if="ruleSetInfo.length > 0" class="rule-set-table">
-          <el-table :data="ruleSetInfo" max-height="400px" fit size="small" style="width: 100%">
-            <el-table-column prop="language" label="语言" />
-            <el-table-column prop="template_name" label="规则集名称">
-              <template #default="{ row }">
-                <span @click="goRulePage(row.template_id)" class="rule-set-column">{{ row.template_name }}</span>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
-        <div v-else class="no-data txt">
-          <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
-          <p>{{ $t('common.empty') }}</p>
-        </div>
-      </section>
-      <section class="rule-distribution">
-        <div class="rule-distribution-title">
-          {{ $t('staticCheck.chekcRuleIssues') }}
-        </div>
-        <div v-if="getBefore"></div>
-        <div v-else-if="lineShow" class="rule-distribution-echart"></div>
-        <div v-else class="no-data txt">
-          <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
-          <p>{{ $t('common.empty') }}</p>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
+    <NoPermission v-else></NoPermission>
   </div>
-  <NoPermission v-else></NoPermission>
 </template>
 
 <script>

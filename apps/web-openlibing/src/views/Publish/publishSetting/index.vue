@@ -77,50 +77,50 @@
         />
       </div>
     </div>
-  </div>
-  <el-dialog
-    :title="dialogType === 'add' ? '新建评审领域' : '修改评审领域'"
-    v-model="showDialog"
-    destroy-on-close
-    width="600px"
-    :close-on-click-modal="false"
-  >
-    <el-form
-      :model="dialogFormInfor"
-      label-width="auto"
-      :rules="formRules"
-      label-position="left"
-      ref="reviewFieldForm"
+    <el-dialog
+      :title="dialogType === 'add' ? '新建评审领域' : '修改评审领域'"
+      v-model="showDialog"
+      destroy-on-close
+      width="600px"
+      :close-on-click-modal="false"
     >
-      <el-form-item
-        label="评审领域"
-        prop="fieldName"
+      <el-form
+        :model="dialogFormInfor"
+        label-width="auto"
+        :rules="formRules"
+        label-position="left"
+        ref="reviewFieldForm"
       >
-        <el-input
-          v-model="dialogFormInfor.fieldName"
-          placeholder="请输入领域名称"
-          maxlength="50"
-        ></el-input>
-      </el-form-item>
-    </el-form>
-    <div style="text-align: center; margin-top: 40px;">
-      <el-button
-        type="primary"
-        v-uem-record="{ operationModule: '保存评审领域' }"
-        @click="saveInfo"
-      >
-        确定
-      </el-button>
-      <el-button
-        type=""
-        class="cancel"
-        v-uem-record="{ operationModule: '取消新建/修改评审领域' }"
-        @click="cancel"
-      >
-        取消
-      </el-button>
-    </div>
-  </el-dialog>
+        <el-form-item
+          label="评审领域"
+          prop="fieldName"
+        >
+          <el-input
+            v-model="dialogFormInfor.fieldName"
+            placeholder="请输入领域名称"
+            maxlength="50"
+          ></el-input>
+        </el-form-item>
+      </el-form>
+      <div style="text-align: center; margin-top: 40px;">
+        <el-button
+          type="primary"
+          v-uem-record="{ operationModule: '保存评审领域' }"
+          @click="saveInfo"
+        >
+          确定
+        </el-button>
+        <el-button
+          type=""
+          class="cancel"
+          v-uem-record="{ operationModule: '取消新建/修改评审领域' }"
+          @click="cancel"
+        >
+          取消
+        </el-button>
+      </div>
+    </el-dialog>
+  </div>
 </template>
 
 <script setup lang="ts">

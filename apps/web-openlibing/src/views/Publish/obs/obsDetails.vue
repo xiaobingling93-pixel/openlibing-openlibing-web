@@ -126,21 +126,21 @@
         </el-pagination>
       </div>
     </div>
+    <el-dialog
+      v-model="dialogVisible"
+      title="提示"
+      width="500"
+      class="dialog-common"
+    >
+      <span>当前文件为非公开文件，是否跳转至华为云进行下载？</span>
+      <template #footer>
+        <div class="dialog-btns">
+          <el-button type="primary" @click="confirmJump"> 确定 </el-button>
+          <el-button @click="cancelJump">取消</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
-  <el-dialog
-    v-model="dialogVisible"
-    title="提示"
-    width="500"
-    class="dialog-common"
-  >
-    <span>当前文件为非公开文件，是否跳转至华为云进行下载？</span>
-    <template #footer>
-      <div class="dialog-btns">
-        <el-button type="primary" @click="confirmJump"> 确定 </el-button>
-        <el-button @click="cancelJump">取消</el-button>
-      </div>
-    </template>
-  </el-dialog>
 </template>
 
 <script setup>

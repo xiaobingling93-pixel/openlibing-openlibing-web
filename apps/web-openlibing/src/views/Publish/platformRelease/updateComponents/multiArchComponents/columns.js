@@ -1,5 +1,5 @@
-import i18n from '@/i18n.js'
-const { t } = i18n.global
+import { $t } from "#/locales";
+
 const multiArchColumns = [
   {
     label: 'platformRelease.reviewFormName',
@@ -20,8 +20,8 @@ const multiArchColumns = [
     filterAble: true,
     filterType: 'radio',
     filters: [
-      { label: t('platformRelease.underReview'), value: '评审中' },
-      { label: t('platformRelease.complete'), value: '完成' },
+      { label: $t('platformRelease.underReview'), value: '评审中' },
+      { label: $t('platformRelease.complete'), value: '完成' },
     ]
   },
   { label: 'platformRelease.operation',
@@ -46,7 +46,7 @@ const multiArchColumns = [
 
 // CVE&Bugfix
 const cveAndBugfixColumns = [
-  { 
+  {
     label: 'platformRelease.name',
     prop: 'issueTitle',
     showToolTip: true,
@@ -82,7 +82,7 @@ const cveAndBugfixColumns = [
     prop: 'sourceCodeTestName',
     minWidth: '120',
     showToolTip: true,
-    filterAble: true 
+    filterAble: true
   },
   { label: 'platformRelease.status',
     prop: 'status',

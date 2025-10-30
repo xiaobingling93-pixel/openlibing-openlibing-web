@@ -1,5 +1,5 @@
-import i18n from '@/i18n.js'
-const { t } = i18n.global
+import { $t } from "#/locales";
+
 import { getPlatformReleaseReviewExperts } from '@/api/PlatformRelease/api'
 const reviewColumns = [
   { label: 'platformRelease.ReviewContent', prop: 'content', minWidth: '300', showToolTip: true },
@@ -46,9 +46,9 @@ const releaseColumns = [
     filterAble: true,
     filterType: 'radio',
     filters: [
-      { label: t('platformRelease.underReview'), value: '评审中' },
-      { label: t('platformRelease.pass'), value: '通过' },
-      { label: t('platformRelease.complete'), value: '完成' },
+      { label: $t('platformRelease.underReview'), value: '评审中' },
+      { label: $t('platformRelease.pass'), value: '通过' },
+      { label: $t('platformRelease.complete'), value: '完成' },
     ]
   },
   { label: 'platformRelease.operation',
@@ -267,7 +267,7 @@ const verifySignatureDetailColumns = [
 
 // 发布流程部分-需求基线
 const pubishProcessColumns = [
-  { 
+  {
     label: 'platformRelease.name',
     prop: 'issueTitle',
     showToolTip: true,
@@ -275,7 +275,7 @@ const pubishProcessColumns = [
     filterAble: true,
     filters: []
   },
-  { 
+  {
     label: 'CVETable.IssueID',
     prop: 'issueId',
     link: true,
@@ -284,14 +284,14 @@ const pubishProcessColumns = [
     filterAble: true,
     filters: []
   },
-  { 
+  {
     label: 'cve.type',
     prop: 'type',
     filterAble: true,
     minWidth: '100',
     filters: []
   },
-  { 
+  {
     label: 'platformRelease.score',
     prop: 'score',
     filterAble: true,
@@ -332,7 +332,7 @@ const pubishProcessColumns = [
     prop: 'sourceCodeTestName',
     minWidth: '150',
     showToolTip: true,
-    filterAble: true 
+    filterAble: true
   },
   { label: 'platformRelease.status',
     prop: 'status',
@@ -345,7 +345,7 @@ const pubishProcessColumns = [
     prop: 'versionStatus',
     minWidth: '100',
     fnName: 'handleVersionStatus',
-    filterAble: true 
+    filterAble: true
   },
   {
     label: 'platformRelease.operation',
@@ -356,9 +356,9 @@ const pubishProcessColumns = [
     filterAble: true,
     minWidth: '100',
     filters: [
-      { label: t('platformRelease.Accepted'), value: 'accept' },
-      { label: t('cve.rejected'), value: 'refuse' },
-      { label: t('feedBack.PendingProcessing'), value: 'unresolved' }
+      { label: $t('platformRelease.Accepted'), value: 'accept' },
+      { label: $t('cve.rejected'), value: 'refuse' },
+      { label: $t('feedBack.PendingProcessing'), value: 'unresolved' }
     ]
   },
   {
@@ -370,8 +370,8 @@ const pubishProcessColumns = [
     filterAble: true,
     minWidth: '120',
     filters: [
-      { label: t('platformRelease.published'), value: '已发布' },
-      { label: t('platformRelease.unpublished'), value: '未发布' },
+      { label: $t('platformRelease.published'), value: '已发布' },
+      { label: $t('platformRelease.unpublished'), value: '未发布' },
     ]
   }
 ]

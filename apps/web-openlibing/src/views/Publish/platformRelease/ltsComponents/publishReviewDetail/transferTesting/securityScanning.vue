@@ -50,7 +50,7 @@
         {{ $t('platformRelease.scanResults') }}
       </div>
       <div class="table-list" v-if="tableList && tableList.length">
-        <div class="table"
+        <div class="ow-table"
           v-for="table in tableList"
           :key="table.id"
         >
@@ -75,7 +75,7 @@
       :close-on-click-modal="false"
       @close="showDeleteDialog = false"
     >
-      <DeleteConfirmBox 
+      <DeleteConfirmBox
         @confirm="deleteScan"
         @cancel="showDeleteDialog = false"
       />
@@ -167,13 +167,13 @@ export default {
             this.showDeleteButton = true
           } else {
             this.showAddButton = true
-          } 
+          }
         }
       })
     },
     formatScanType(result) {
       const types = []
-      let columns = [] 
+      let columns = []
       this.scanTypeList.map(item => {
         const val = result[item.prop]
         if(val === '1') {
@@ -317,7 +317,7 @@ export default {
   }
   .main-part{
     .table-list{
-      .table{
+      .ow-table{
         padding-bottom: 20px;
         border-bottom: 2px dashed #ACB7C3;
         margin-bottom: 20px;

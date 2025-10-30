@@ -44,6 +44,10 @@ const queryExportRecord = () => import('@/views/sca/queryExportRecord');
 const managerConfiguration = () => import('@/views/sca/managerConfiguration/index.vue');
 const complianceMeasure = () => import('@/views/sca/complianceMeasure/complianceMeasure.vue');
 const notification = () => import('@/views/sca/notification/index.vue');
+const PlatformRelease = () => import('@/views/Publish/platformRelease/platformRelease.vue');
+const PlatformReleaseLtsReviewDetail = () => import('@/views/Publish/platformRelease/ltsComponents/publishReviewDetail/index.vue');
+const VulnerabilityScanningReport = () => import('@/views/Publish/platformRelease/vulnerabilityScanningReport/index.vue');
+
 
 const routes: RouteRecordRaw[] = [
   {
@@ -401,18 +405,51 @@ const routes: RouteRecordRaw[] = [
               noKeepAlive: true,
             },
           },
-          {
-            path: 'publishSetting',
-            name: '/apps/publishSetting',
-            component: PublishSetting,
-            meta: {
-              hideInMenu: true,
-              title: '评审设置',
-              auth: 'platform_release_config',
-              isPublishPlatform: true,
-            },
-          },
         ],
+      },
+      {
+        path: '/apps/publishSetting',
+        name: 'publishSetting',
+        component: PublishSetting,
+        meta: {
+          hideInMenu: true,
+          title: '评审设置',
+          auth: 'platform_release_config',
+          isPublishPlatform: true,
+        },
+      },
+      {
+        path: '/apps/openeulerPublishReview',
+        name: 'openeulerPublishReview',
+        component: PlatformRelease,
+        meta: {
+          title: '发布评审',
+          auth: 'platform_release_openeuler',
+          isOpeneulerPublishPlatform: true,
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/openeulerPublishReview/lts/reviewDetail',
+        name: 'openeulerReleaseReviewDetail',
+        component: PlatformReleaseLtsReviewDetail,
+        meta: {
+          title: '发布评审',
+          noKeepAlive: true,
+          auth: 'platform_release_lts_config',
+          isOpeneulerPublishPlatform: true,
+        },
+      },
+      {
+        path: '/apps/openeulerVulnerabilityScanningReport',
+        name: 'openeulerVulnerabilityScanningReport',
+        component: VulnerabilityScanningReport,
+        meta: {
+          title: '发布评审',
+          noKeepAlive: true,
+          auth: 'platform_release_update_review',
+          isOpeneulerPublishPlatform: true,
+        },
       },
       {
         path: '/apps/obsDetails',

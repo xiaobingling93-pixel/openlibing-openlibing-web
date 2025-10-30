@@ -1,47 +1,48 @@
 <template>
-  <div v-if="permission" ref="mainContent" class="severity-container template">
-    <DetailHeader
-      :is-increment="isIncrement"
-      :get-code-check-detail="getCodeCheckDetail.reportVo || {}"
-      :code-check-task-inc-vo="getCodeCheckDetail.reportVo || {}"
-      path-name="detail"
-    />
-    <div class="problem-detail">
-      <Splitpanes style="width: 100%">
-        <Pane :size="defaultPercent" :min-size="defaultPercent">
-          <div class="filter-tree">
-            <div class="filter-tree-header">
-              <div class="center">
-                <div class="title">{{ $t('staticCheck.filter') }}</div>
-                <el-tooltip
-                  :content="$t('staticCheck.multipleSelection')"
-                  class="item"
-                  effect="dark"
-                  placement="top"
-                >
-                  <i class="el-icon-question" style="color: #b4b4b4" />
-                </el-tooltip>
+  <div style="height: 100%">
+    <div v-if="permission" ref="mainContent" class="severity-container template">
+      <DetailHeader
+        :is-increment="isIncrement"
+        :get-code-check-detail="getCodeCheckDetail.reportVo || {}"
+        :code-check-task-inc-vo="getCodeCheckDetail.reportVo || {}"
+        path-name="detail"
+      />
+      <div class="problem-detail">
+        <Splitpanes style="width: 100%">
+          <Pane :size="defaultPercent" :min-size="defaultPercent">
+            <div class="filter-tree">
+              <div class="filter-tree-header">
+                <div class="center">
+                  <div class="title">{{ $t('staticCheck.filter') }}</div>
+                  <el-tooltip
+                    :content="$t('staticCheck.multipleSelection')"
+                    class="item"
+                    effect="dark"
+                    placement="top"
+                  >
+                    <i class="el-icon-question" style="color: #b4b4b4" />
+                  </el-tooltip>
+                </div>
+                <div class="clear" @click.stop="clear">
+                  <i class="el-icon-delete" />
+                  <span>{{ $t('staticCheck.clear') }}</span>
+                </div>
               </div>
-              <div class="clear" @click.stop="clear">
-                <i class="el-icon-delete" />
-                <span>{{ $t('staticCheck.clear') }}</span>
-              </div>
-            </div>
-            <div class="filter-line" />
-            <el-tree
-              ref="tree"
-              :data="treeData"
-              :props="defaultProps"
-              :expand-on-click-node="true"
-              :default-expanded-keys="defaultExpandKeys"
-              class="el-tree"
-              default-expand-all
-              highlight-current
-              node-key="StaticType"
-            >
-              <template #default="{ node, data }">
-                <div
-                  :class="[
+              <div class="filter-line" />
+              <el-tree
+                ref="tree"
+                :data="treeData"
+                :props="defaultProps"
+                :expand-on-click-node="true"
+                :default-expanded-keys="defaultExpandKeys"
+                class="el-tree"
+                default-expand-all
+                highlight-current
+                node-key="StaticType"
+              >
+                <template #default="{ node, data }">
+                  <div
+                    :class="[
                     'tree-line',
                     {
                       active: isNodeActive(node, data),
@@ -50,93 +51,94 @@
                     },
                     ...(data.lineClassName || []),
                   ]"
-                  @click.stop="handleNodeClick(node, data, $event)"
-                >
-                  <template v-if="data.mode === 1">
-                    <div class="search">
-                      <el-input
-                        v-model="data.search"
-                        :placeholder="$t(data.label)"
-                        :ref="data.type"
-                        :clearable="true"
-                        class="input-with-select"
-                        style="height: 26px; margin-bottom: 5px"
-                        size="small"
-                        @keyup.enter="handleSearch(data)"
-                        @input="handleSearch(data)"
-                      />
-                    </div>
-                  </template>
-                  <template v-if="data.mode === 2">
-                    <p
-                      style="width: 100%; text-align: right; color: #1387ff"
-                      @click="showMoreHandle(node)"
-                    >
-                      {{ $t('common.showMore') }}
-                    </p>
-                  </template>
-                  <template v-if="!data.mode">
-                    <div v-if="data.iconClassName" :class="['icon', ...data.iconClassName]" />
-                    <div
-                      :class="[...data.textClassName]"
-                      :title="isI18n(node) ? $t(node.label) : node.label"
-                    >
-                      {{ isI18n(node) ? $t(node.label) : node.label }}
-                    </div>
-                    <div v-if="node.level !== 1" class="count">
+                    @click.stop="handleNodeClick(node, data, $event)"
+                  >
+                    <template v-if="data.mode === 1">
+                      <div class="search">
+                        <el-input
+                          v-model="data.search"
+                          :placeholder="$t(data.label)"
+                          :ref="data.type"
+                          :clearable="true"
+                          class="input-with-select"
+                          style="height: 26px; margin-bottom: 5px"
+                          size="small"
+                          @keyup.enter="handleSearch(data)"
+                          @input="handleSearch(data)"
+                        />
+                      </div>
+                    </template>
+                    <template v-if="data.mode === 2">
+                      <p
+                        style="width: 100%; text-align: right; color: #1387ff"
+                        @click="showMoreHandle(node)"
+                      >
+                        {{ $t('common.showMore') }}
+                      </p>
+                    </template>
+                    <template v-if="!data.mode">
+                      <div v-if="data.iconClassName" :class="['icon', ...data.iconClassName]" />
+                      <div
+                        :class="[...data.textClassName]"
+                        :title="isI18n(node) ? $t(node.label) : node.label"
+                      >
+                        {{ isI18n(node) ? $t(node.label) : node.label }}
+                      </div>
+                      <div v-if="node.level !== 1" class="count">
                       <span style="display: inline-block; padding: 0 10px 0 2px">
                         {{ data.count || 0 }}
                       </span>
-                    </div>
-                  </template>
-                </div>
-              </template>
-            </el-tree>
-          </div>
-        </Pane>
-
-        <Pane>
-          <div class="problem-content">
-            <div class="tags">
-              <p
-                v-for="item in tags"
-                :key="item.value"
-                :class="{ tag: true, 'current-tag': currentTag === item.value }"
-                @click="switchTab(item.value)"
-              >
-                {{ $t(item.label) }}
-                <span v-if="item.count" class="tag-count">{{ item.count }}</span>
-              </p>
+                      </div>
+                    </template>
+                  </div>
+                </template>
+              </el-tree>
             </div>
-            <div class="tags-line" />
+          </Pane>
 
-            <code-list-component
-              ref="codeListComponent"
-              :formInline="formInline"
-              :currentTag="currentTag"
-              :defectStatus="filterLine.defectStatus"
-              :isIncrement="isIncrement"
-              :getCodeCheckDetail="getCodeCheckDetail"
-              :flag="flag"
-              @getShieldCount="getShieldCount"
-              @refresh="refresh"
-            />
-            <el-pagination
-              :current-page="this.filterLine.pageNum"
-              :page-sizes="[20, 50, 100]"
-              :page-size="filterLine.pageSize"
-              :total="formInline.total"
-              class="pagination"
-              layout="total, sizes, prev, pager, next, jumper"
-              @size-change="handleSizeChange"
-              @current-change="handleCurrentChange"
-            />
-          </div>
-        </Pane>
-      </Splitpanes>
+          <Pane>
+            <div class="problem-content">
+              <div class="tags">
+                <p
+                  v-for="item in tags"
+                  :key="item.value"
+                  :class="{ tag: true, 'current-tag': currentTag === item.value }"
+                  @click="switchTab(item.value)"
+                >
+                  {{ $t(item.label) }}
+                  <span v-if="item.count" class="tag-count">{{ item.count }}</span>
+                </p>
+              </div>
+              <div class="tags-line" />
+
+              <code-list-component
+                ref="codeListComponent"
+                :formInline="formInline"
+                :currentTag="currentTag"
+                :defectStatus="filterLine.defectStatus"
+                :isIncrement="isIncrement"
+                :getCodeCheckDetail="getCodeCheckDetail"
+                :flag="flag"
+                @getShieldCount="getShieldCount"
+                @refresh="refresh"
+              />
+              <el-pagination
+                :current-page="this.filterLine.pageNum"
+                :page-sizes="[20, 50, 100]"
+                :page-size="filterLine.pageSize"
+                :total="formInline.total"
+                class="pagination"
+                layout="total, sizes, prev, pager, next, jumper"
+                @size-change="handleSizeChange"
+                @current-change="handleCurrentChange"
+              />
+            </div>
+          </Pane>
+        </Splitpanes>
+      </div>
     </div>
+    <noPermission v-else />
   </div>
-  <noPermission v-else />
 </template>
 <script>
 import { Splitpanes, Pane } from 'splitpanes';

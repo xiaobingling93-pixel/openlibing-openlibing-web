@@ -1,6 +1,6 @@
 <template>
   <div
-    class="table"
+    class="ow-table"
     v-if="tableData && tableData.length"
   >
     <div class="tableTitle">

@@ -1,5 +1,5 @@
-import i18n from '@/i18n.js'
-const { t } = i18n.global
+import { $t } from "#/locales";
+
 const officialReleaseColumns = [
   {
     label: 'platformRelease.reviewFormName',
@@ -20,8 +20,8 @@ const officialReleaseColumns = [
     filterAble: true,
     filterType: 'radio',
     filters: [
-      { label: t('platformRelease.underReview'), value: '评审中' },
-      { label: t('platformRelease.complete'), value: '完成' },
+      { label: $t('platformRelease.underReview'), value: '评审中' },
+      { label: $t('platformRelease.complete'), value: '完成' },
     ]
   },
   { label: 'platformRelease.operation',
@@ -46,7 +46,7 @@ const officialReleaseColumns = [
 // 安全扫描--扫描项
 const securityScanTypeList = [
   // 病毒
-  { 
+  {
     label: 'platformRelease.VirusScanning',
     prop: 'haveVirusScan',
     children: [
@@ -56,7 +56,7 @@ const securityScanTypeList = [
     ]
   },
   // 验签
-  { 
+  {
     label: 'platformRelease.VerifySignatureResult',
     prop: 'haveVerifySignature',
     children: [
@@ -66,7 +66,7 @@ const securityScanTypeList = [
     ]
   },
   // Sbom
-  { 
+  {
     label: 'common.sbomTaskInfor',
     prop: 'haveSbomStatus',
     children: []
@@ -351,7 +351,7 @@ const versionIssueColumn = [
 const healthIndicatorsColumn = [
   { label: 'platformRelease.name', prop: 'firstName', center: true },
   { label: '', prop: 'secondName', center: true },
-  { 
+  {
     label: 'platformRelease.versionDeliverables',
     prop: 'deliverableName',
     minWidth: 200

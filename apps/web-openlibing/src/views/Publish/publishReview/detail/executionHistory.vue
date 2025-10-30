@@ -25,8 +25,8 @@
         />
       </div>
     </div>
-    <div class="table">
-      <publishTable 
+    <div class="ow-table">
+      <publishTable
         :data-list="tableData"
         :columns="columns"
         :pagination="pagination"

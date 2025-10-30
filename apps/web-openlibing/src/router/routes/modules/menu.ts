@@ -251,6 +251,7 @@ const routes: RouteRecordRaw[] = [
           icon: getIcon(publishReview),
           auth: 'platform_release',
           isPublishPlatform: true,
+          noKeepAlive: true,
         },
       },
       {

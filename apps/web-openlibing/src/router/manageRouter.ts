@@ -23,6 +23,7 @@ const routes: RouteRecordRaw[] = [
       order: -1,
       title: '管理中心',
       hideInMenu: true,
+      auth: 'manage_config',
     },
     component: ManageCenter,
     name: 'manageCenter',
@@ -42,13 +43,14 @@ const routes: RouteRecordRaw[] = [
             component: Product,
             meta: {
               title: '产业管理',
+              auth: 'product_manage',
             },
           },
         ],
       },
       {
         meta: {
-          title: '产业管理',
+          title: '权限管理',
         },
         name: 'permissionManager',
         path: '/permissionManager',
@@ -59,6 +61,7 @@ const routes: RouteRecordRaw[] = [
             component: UserManagement,
             meta: {
               title: '用户管理',
+              auth: 'user_manage',
             },
           },
           {
@@ -67,6 +70,7 @@ const routes: RouteRecordRaw[] = [
             component: RoleManagement,
             meta: {
               title: '角色管理',
+              auth: 'role_manage',
             },
           },
           {
@@ -75,6 +79,7 @@ const routes: RouteRecordRaw[] = [
             component: MenuManagement,
             meta: {
               title: '菜单管理',
+              auth: 'menu_manage',
             },
           },
         ],
@@ -92,6 +97,7 @@ const routes: RouteRecordRaw[] = [
             component: MachineInterface,
             meta: {
               title: '机机接口管理',
+              auth: 'interface_manager',
             },
           },
           {
@@ -100,6 +106,7 @@ const routes: RouteRecordRaw[] = [
             component: MachineAccount,
             meta: {
               title: '机机账号管理',
+              auth: 'account_manager',
             },
           },
           {
@@ -108,6 +115,7 @@ const routes: RouteRecordRaw[] = [
             component: MachineLog,
             meta: {
               title: '调用日志',
+              auth: 'log_manager',
             },
           },
         ],
@@ -125,6 +133,7 @@ const routes: RouteRecordRaw[] = [
             component: BusinessLog,
             meta: {
               title: '业务日志',
+              auth: 'log_manage',
             },
           },
           {
@@ -133,6 +142,7 @@ const routes: RouteRecordRaw[] = [
             component: SecurityLog,
             meta: {
               title: '安全日志',
+              auth: 'log_manage',
             },
           },
         ],
@@ -150,6 +160,7 @@ const routes: RouteRecordRaw[] = [
             component: Pv,
             meta: {
               title: '运维看板',
+              auth: 'operations _maintenance',
             },
           },
           {
@@ -158,6 +169,7 @@ const routes: RouteRecordRaw[] = [
             component: AllFeedback,
             meta: {
               title: '反馈管理',
+              auth: 'operations _maintenance',
             },
           },
           {
@@ -166,6 +178,7 @@ const routes: RouteRecordRaw[] = [
             component: AllEvaluation,
             meta: {
               title: '评价管理',
+              auth: 'operations _maintenance',
             },
           },
           {
@@ -181,7 +194,7 @@ const routes: RouteRecordRaw[] = [
             name: 'userDashboard',
             component: UserDashboard,
             meta: {
-              title: '用户看板',
+              title: '用户数据看板',
             },
           },
         ],
