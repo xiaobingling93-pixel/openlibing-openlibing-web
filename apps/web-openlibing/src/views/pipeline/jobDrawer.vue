@@ -106,7 +106,17 @@
 </template>
 
 <script setup>
-import { ref, toRefs, onMounted, computed, reactive, watch, onUnmounted, nextTick } from 'vue';
+import {
+  ref,
+  toRefs,
+  onMounted,
+  computed,
+  reactive,
+  watch,
+  onUnmounted,
+  onBeforeUnmount,
+  nextTick,
+} from 'vue';
 import * as monaco from 'monaco-editor';
 import { convertSecondsToHMS, getClassName } from '@/utils/tools';
 import Empty from '@/components/Empty.vue';
@@ -135,7 +145,7 @@ const editorContainer = ref(null);
 const currentLog = ref('execLog'); // 调度日志
 
 let editor;
-
+let timer = null;
 const currentJobId = computed(() => {
   return jobData.value.steps[0].inputs.find(v => v.key === 'jobId')?.value;
 });
@@ -408,7 +418,7 @@ const getPipelineExecLogs = () => {
       if (res.data.has_more && showLogDrawer.value) {
         execLogParams.value.start_offset = res.data.start_offset;
         execLogParams.value.end_offset = res.data.end_offset;
-        setTimeout(() => {
+        timer = setTimeout(() => {
           getPipelineExecLogs();
         }, 3000);
       }
@@ -470,7 +480,12 @@ const handleChangeLog = data => {
 };
 
 onMounted(() => {});
-
+onBeforeUnmount(() => {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+});
 defineExpose({
   showDrawer,
 });

@@ -56,7 +56,17 @@
 </template>
 
 <script setup>
-import { ref, toRefs, onMounted, computed, watch, onUnmounted, nextTick } from 'vue';
+import {
+  ref,
+  toRefs,
+  onMounted,
+  computed,
+  watch,
+  onUnmounted,
+  nextTick,
+  onBeforeMount,
+  onBeforeUnmount,
+} from 'vue';
 import * as monaco from 'monaco-editor';
 import { convertSecondsToHMS, getClassName } from '@/utils/tools';
 import { getPipelineLogsAxios, getPipelineExecLogsAxios } from '@/api/api';
@@ -74,7 +84,7 @@ const editorContainer = ref(null);
 const currentLog = ref('execLog'); // 调度日志
 
 let editor;
-
+let timer = null;
 const getPipelineLogs = () => {
   getPipelineLogsAxios(
     {
@@ -99,7 +109,6 @@ const execLogParams = ref({
   start_offset: 0,
   end_offset: 0,
 });
-
 const getPipelineExecLogs = () => {
   getPipelineExecLogsAxios(
     {
@@ -128,7 +137,7 @@ const getPipelineExecLogs = () => {
       if (res.data.has_more && showLogDrawer.value) {
         execLogParams.value.start_offset = res.data.start_offset;
         execLogParams.value.end_offset = res.data.end_offset;
-        setTimeout(() => {
+        timer = setTimeout(() => {
           getPipelineExecLogs();
         }, 3000);
       }
@@ -176,7 +185,12 @@ const handleChangeLog = name => {
 };
 
 onMounted(() => {});
-
+onBeforeUnmount(() => {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+});
 defineExpose({
   showDrawer,
 });
