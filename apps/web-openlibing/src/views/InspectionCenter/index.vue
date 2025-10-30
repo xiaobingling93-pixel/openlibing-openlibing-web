@@ -77,9 +77,9 @@
         </el-form>
       </div>
 
-      <div class="in-mian cve-table" style="max-height: calc(100% - 180px); overflow-y: auto">
+      <div class="in-mian cve-table">
         <el-table v-if="activeName === 'codeCheck'" border
-                  :data="tableList">
+                  :data="tableList" max-height="calc(100vh - 350px)">
           <template #empty>
             <Empty />
           </template>
@@ -159,7 +159,7 @@
           </el-table-column>
         </el-table>
 
-        <el-table v-else border :data="tableList" >
+        <el-table v-else border :data="tableList" max-height="calc(100vh - 350px)">
           <template #empty>
             <Empty />
           </template>

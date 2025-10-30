@@ -251,6 +251,11 @@ const getPinelineObsProduct = () => {
   ).then(res => {
     const { code, data, msg } = res;
     if (code === 200) {
+      if (data === null) {
+        productData.message = msg;
+        showObsProductDialog.value = true;
+        return;
+      }
       const productList = data.obs_products
         .map(item => {
           const taskName = item.task_name;

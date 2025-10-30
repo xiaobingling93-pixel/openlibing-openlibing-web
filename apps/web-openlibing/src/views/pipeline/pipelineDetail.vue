@@ -228,43 +228,6 @@
         </el-table-column>
       </el-table>
     </el-dialog>
-    <el-dialog
-      title="产物列表"
-      v-model="showObsProductDialog"
-      destroy-on-close
-      append-to-body
-      width="1200"
-    >
-      <el-table
-        ref="paramTable"
-        :data="paramData[activeParamName]"
-        stripe
-        style="width: 100%"
-        :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }"
-        :row-style="{
-          height: '48px',
-          borderColor: '#DFE1E6',
-        }"
-        height="450px"
-      >
-        <template #empty>
-          <Empty />
-        </template>
-
-        <el-table-column label="名称" prop="name" show-overflow-tooltip />
-        <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
-        <el-table-column label="值" prop="value" show-overflow-tooltip />
-        <el-table-column label="描述" prop="description" show-overflow-tooltip />
-      </el-table>
-      <div class="product-container">
-        <div v-for="product in productData.obs_products" :key="product" class="product-item">
-          <a :href="product" download class="product-link">{{ product }}</a>
-        </div>
-      </div>
-    </el-dialog>
     <pipeline-run-dialog
       v-if="showDrawer"
       :visible="showDrawer"
@@ -547,6 +510,11 @@ const showObsProduct = async () => {
   ).then(res => {
     const { code, data, msg } = res;
     if (code === 200) {
+      if (data === null) {
+        productData.message = msg;
+        showObsProductDialog.value = true;
+        return;
+      }
       const productList = data.obs_products
         .map(item => {
           const taskName = item.task_name;
