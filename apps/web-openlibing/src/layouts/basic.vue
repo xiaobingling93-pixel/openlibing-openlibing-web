@@ -16,7 +16,7 @@ import { goLogout } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { checkScaWithQuery } from '@/utils/common';
 import ProjectSelect from '#/views/Apps/ProjectSelect.vue';
-import Container from '@/views/Container.vue';
+import Container from '#/views/Container.vue';
 import Content from '@/views/Content.vue';
 import Login from '@/views/Login.vue';
 
