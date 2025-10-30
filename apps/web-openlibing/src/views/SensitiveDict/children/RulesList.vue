@@ -204,7 +204,7 @@ export default {
   width: 100%;
   height: calc(100% - 80px);
   background-color: #fff;
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 16px 0;
 }
 .rule-list-head {

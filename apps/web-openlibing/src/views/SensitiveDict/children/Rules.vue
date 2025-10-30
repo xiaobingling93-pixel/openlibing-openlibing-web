@@ -276,7 +276,7 @@ export default {
   height: calc(100% - 80px);
   width: 100%;
   background-color: #ffffff;
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 16px 0;
   .cl-export {
     display: flex;

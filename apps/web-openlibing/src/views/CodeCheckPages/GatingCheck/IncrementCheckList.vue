@@ -1,7 +1,7 @@
 <template>
   <div class="container-inc-check-list">
     <MajunTable
-      tableMaxHeight="calc(100vh - 340px)"
+      tableMaxHeight="calc(100vh - 360px)"
       :tableData="codecheckList"
       :rowKey="getRowKey"
       :lazy="true"

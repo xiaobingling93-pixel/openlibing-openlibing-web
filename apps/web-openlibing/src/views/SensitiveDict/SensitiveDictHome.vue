@@ -53,7 +53,7 @@ export default {
 
 :deep(.box-card-tabs .el-tabs__header) {
   background-color: #fff;
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 0 20px;
   margin-bottom: 20px;
 }

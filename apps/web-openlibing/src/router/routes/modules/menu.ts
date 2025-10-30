@@ -67,6 +67,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: getIcon(projectManagement),
           title: '项目管理',
+          auth: 'project_manage',
         },
       },
       {
@@ -76,6 +77,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: getIcon(communityOperations),
           title: '账号纳管',
+          auth: 'iam_manager',
         },
       },
     ],
@@ -131,6 +133,7 @@ const routes: RouteRecordRaw[] = [
           noKeepAlive: true,
           icon: getIcon(versionLevel),
           title: '规则集',
+          auth: 'majun_rule',
         },
       },
       {
@@ -141,6 +144,7 @@ const routes: RouteRecordRaw[] = [
           icon: getIcon(versionLevel),
           title: '防投毒规则集',
           noKeepAlive: true,
+          auth: 'majun_poisoning_rule',
         },
       },
       {
@@ -151,6 +155,7 @@ const routes: RouteRecordRaw[] = [
           icon: getIcon(versionLevel),
           title: '敏感词集',
           noKeepAlive: true,
+          auth: 'sensitive_rule_set_config',
         },
       },
       {
@@ -161,6 +166,7 @@ const routes: RouteRecordRaw[] = [
           icon: getIcon(vulnerabilityManagement),
           title: '检测中心',
           noKeepAlive: true,
+          auth: 'majun_inspection',
         },
       },
       {
@@ -170,6 +176,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: getIcon(codeRepository),
           title: '代码仓管理',
+          auth: 'repo_manage',
         },
       },
       {
@@ -179,6 +186,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: getIcon(committer),
           title: '技术委员会管理',
+          auth: 'committer',
         },
       },
       {
@@ -188,6 +196,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: getIcon(mergeRequest),
           title: 'PR管理',
+          auth: 'prManage',
         },
       },
     ],

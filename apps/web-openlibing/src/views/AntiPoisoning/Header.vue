@@ -69,6 +69,7 @@ export default {
 <style lang="less" scoped>
 .anti-poisoning {
   height: 100%;
+  padding: 20px;
   overflow-y: auto;
   background: #f5f5f5;
   display: flex;
@@ -76,7 +77,7 @@ export default {
   .header-menu {
     height: 60px;
     background-color: #ffffff;
-    border-radius: 4px;
+    border-radius: 6px;
     display: flex;
     align-items: center;
     margin-bottom: 20px;
@@ -101,6 +102,7 @@ export default {
   .poisoning-content {
     flex: 1;
     overflow-y: auto;
+    border-radius: 6px;
   }
 }
 </style>

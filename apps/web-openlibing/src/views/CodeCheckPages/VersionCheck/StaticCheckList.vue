@@ -2,7 +2,7 @@
   <div class="container-check-list">
     <MajunTable
       v-if="tableCol.length"
-      tableMaxHeight="calc(100vh - 340px)"
+      tableMaxHeight="calc(100vh - 360px)"
       :tableData="codecheckList"
     >
       <el-table-column

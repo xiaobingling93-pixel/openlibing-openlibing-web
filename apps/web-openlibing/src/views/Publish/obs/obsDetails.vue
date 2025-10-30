@@ -392,6 +392,7 @@ watch(
   height: 100%;
 
   .back-icon {
+    display: flex;
     font-size: 16px;
     font-weight: 700;
     width: 70px;

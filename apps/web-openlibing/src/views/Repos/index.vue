@@ -1,5 +1,5 @@
 <template>
-  <div class="backend-main" style="height: 100%">
+  <div class="backend-main">
     <div v-if="!showUserManage" class="repo-container">
       <div v-if="showEmpty">
         <el-empty description="仅支持展示项目下的代码仓"></el-empty>
@@ -83,7 +83,7 @@
             lineHeight: '20px'
           }"
           :row-style="{ height: '40px' }"
-          max-height="calc(100vh - 240px)"
+          max-height="calc(100vh - 280px)"
           :show-overflow-tooltip="true"
         >
           <template #empty>
@@ -530,7 +530,7 @@
       v-else-if="showBranch"
       style="background-color: #fff; width: 100%; height: 100%; padding: 20px"
     >
-      <div class="nj-flex-center back-icon pointer">
+      <div class="flex-center back-icon pointer">
         <el-icon @click="branchBack" size="20" style="margin-right: 5px; cursor: pointer">
           <Back />
         </el-icon>
@@ -1172,6 +1172,12 @@ function goInspection() {
 <style lang="less" scoped>
 @import '@/assets/css/backend.less';
 
+.backend-main {
+  height: 100%;
+  padding: 20px;
+  background: unset;
+}
+
 .ml-20 {
   margin-left: 20px;
 }
@@ -1196,7 +1202,7 @@ function goInspection() {
   width: 70px;
 }
 
-.nj-flex-center {
+.flex-center {
   display: flex;
   align-items: center;
 }
@@ -1205,6 +1211,7 @@ function goInspection() {
   padding: 20px;
   background-color: #ffffff;
   height: 100%;
+  border-radius: 6px;
 
   .top {
     display: flex;

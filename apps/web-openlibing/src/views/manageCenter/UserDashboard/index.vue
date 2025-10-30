@@ -52,7 +52,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <div class="pagenation-common">
+    <div class="pagination-common">
       <el-pagination
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
