@@ -91,7 +91,9 @@ const tableData = ref([]);
 const totalNum = ref(0);
 const currentPage = ref(1);
 const pageSize = ref(10);
-const formInfo = ref({});
+const formInfo = ref({
+  accountPlatform: 'email'
+});
 const options = ref([
   { label: '全部', value: 0 },
   { label: '邮箱已绑定三方账号', value: 1 },

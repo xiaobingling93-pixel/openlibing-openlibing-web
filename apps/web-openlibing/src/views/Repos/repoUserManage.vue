@@ -1,5 +1,5 @@
 <template>
-  <div class="repo-member-mamagement-container backend-main">
+  <div class="repo-member-mamagement-container">
     <div class="repo-main">
       <div class="nj-flex-center back-icon pointer" @click="returnRepo">
         <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
