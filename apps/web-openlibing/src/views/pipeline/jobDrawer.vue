@@ -15,38 +15,61 @@
           <el-tab-pane label="任务日志" name="log">
             <div class="log-container">
               <div class="left-content">
-                <div
-                  class="step-node"
-                  :class="{ active: currentLog === 'execLog' }"
-                  @click="handleChangeLog('execLog')"
+                <el-tree
+                  :data="stepTreeData"
+                  :props="defaultProps"
+                  @node-click="handleChangeLog"
+                  :indent="8"
+                  :expand-on-click-node="false"
                 >
-                  <div class="step-decoration">
-                    <div class="step-number" :class="getClassName(jobData.status)">1</div>
-                  </div>
-                  <div class="step-content">
-                    <div class="step-name">{{ jobData.name }}</div>
-                    <div class="running-time">
-                      {{ convertSecondsToHMS(jobData.start_time, jobData.end_time) }}
+                  <template #default="{ node, data }">
+                    <div class="step-node" :class="{ active: currentLog === data.logName }">
+                      <div class="step-decoration">
+                        <div class="step-number" :class="getClassName(data.status)">
+                          {{ data.step }}
+                        </div>
+                      </div>
+                      <div class="step-content">
+                        <div class="step-name" :title="data.name">{{ data.name }}</div>
+                        <div class="running-time">
+                          {{ convertSecondsToHMS(data.start_time, data.end_time) }}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-                <div
-                  class="step-node"
-                  :class="{ active: currentLog === 'dispatchLog' }"
-                  @click="handleChangeLog('dispatchLog')"
-                >
-                  <div class="step-decoration">
-                    <div class="step-number" :class="getClassName(jobData.status)">2</div>
-                  </div>
-                  <div class="step-content">
-                    <div class="step-name">流水线调度日志</div>
-                    <div class="running-time">
-                      {{ convertSecondsToHMS(jobData.start_time, jobData.end_time) }}
-                    </div>
-                  </div>
-                </div>
+                  </template>
+                </el-tree>
               </div>
-              <div ref="editorContainer" class="log-content"></div>
+              <div class="editer-wrapper">
+                <div class="logs-header">
+                  <div v-if="currentLog === 'execLog'">{{ jobData.name }}日志</div>
+                  <div v-else-if="currentLog === 'dispatchLog'">流水线调度日志</div>
+                  <div v-else>日志详情</div>
+                  <div class="tool-bar">
+                    <div class="tool-list">
+                      <div class="tool-item" @click="exportLog">
+                        <el-icon class="is-loading" v-if="exportLogLoading" :size="16"
+                          ><Loading></Loading
+                        ></el-icon>
+                        <img
+                          v-else
+                          src="@/majun/src/assets/images/management/download.png"
+                          alt=""
+                          width="14px"
+                          height="14px"
+                          style="margin-right: 2px"
+                        />
+                        <span>全量日志</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div ref="editorContainer" class="log-content"></div>
+              </div>
+            </div>
+          </el-tab-pane>
+          <el-tab-pane label="构建产物" name="product">
+            <div v-for="product in productData.obs_products" :key="product" class="product-item">
+              <a :href="product" download>{{ product }}</a>
             </div>
           </el-tab-pane>
         </el-tabs>
@@ -56,11 +79,21 @@
 </template>
 
 <script setup>
-import { ref, toRefs, onMounted, computed, watch, onUnmounted, nextTick } from 'vue';
+import { ref, toRefs, onMounted, computed, reactive, watch, onUnmounted, nextTick } from 'vue';
 import * as monaco from 'monaco-editor';
 import { convertSecondsToHMS, getClassName } from '@/utils/tools';
-import { getPipelineLogsAxios, getPipelineExecLogsAxios } from '@/api/api';
+import {
+  getPipelineLogsAxios,
+  getPipelineExecLogsAxios,
+  getPinelineBuildLogAxios,
+  getPinelineObsProductAxios,
+  exportPinelineBuildLogAxios,
+  exportPipelineLogsAxios,
+  exportPipelineExecLogsAxios,
+  getPinelineFlowAxios,
+} from '@/api/api';
 import { useAppStore } from '@/stores/app';
+import { download } from '@/majun/src/utils/common';
 
 const app = useAppStore();
 const props = defineProps(['jobData', 'pipelineRunIdDetail']);
@@ -75,6 +108,129 @@ const currentLog = ref('execLog'); // 调度日志
 
 let editor;
 
+const currentJobId = computed(() => {
+  return jobData.value.steps[0].inputs.find(v => v.key === 'jobId')?.value;
+});
+const buildList = ref([]);
+const getPipelineFlow = () => {
+  getPinelineFlowAxios(
+    {
+      params: {
+        pipelineId: pipelineRunIdDetail.value.pipeline_id,
+        pipelineRunId: pipelineRunIdDetail.value.id,
+        stepRunIds: jobData.value.steps?.[0].id,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    buildList.value = res.data?.[0]?.builds ?? [];
+  });
+};
+const defaultProps = {
+  children: 'children',
+  label: 'label',
+};
+const stepTreeData = computed(() => {
+  const buildJobList = buildList.value.map(item => ({
+    label: item.display_name,
+    status: item.status,
+    name: item.display_name,
+    start_time: item.start_time,
+    end_time: item.finish_time,
+    logName: item.build_no,
+  }));
+  return [
+    {
+      label: jobData.value.name,
+      step: 1,
+      logName: 'execLog',
+      status: jobData.value.status,
+      name: jobData.value.name,
+      start_time: jobData.value.start_time,
+      end_time: jobData.value.end_time,
+      children: buildJobList,
+    },
+    {
+      label: '流水线调度日志',
+      step: 2,
+      logName: 'dispatchLog',
+      status: jobData.value.status,
+      name: '流水线调度日志',
+      start_time: jobData.value.start_time,
+      end_time: jobData.value.end_time,
+      children: [],
+    },
+  ];
+});
+
+const exportPinelineBuildLog = async buildNo => {
+  exportLogLoading.value = true;
+  const response = await exportPinelineBuildLogAxios(
+    {
+      params: {
+        jobId: currentJobId.value,
+        buildNo,
+        stepRunId: jobData.value.steps?.[0].id,
+      },
+      responseType: 'blob',
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      fullRes: true,
+    },
+  );
+  exportLogLoading.value = false;
+  let filename = `${currentLog.value}.log`;
+  const disposition = response.headers['content-disposition'];
+  if (disposition) {
+    const match = disposition.match(/filename\*?=(?:UTF-8''|)([^;\n]*)/i);
+    if (match && match[1]) {
+      filename = decodeURIComponent(match[1].replace(/["']/g, '').trim());
+    }
+  }
+  const blob = new Blob([response.data]);
+  const url = URL.createObjectURL(blob);
+  download(url, filename);
+  URL.revokeObjectURL(url);
+};
+const productData = reactive({
+  obs_products: [],
+  total: 0,
+  success_count: 0,
+  failure_count: 0,
+});
+const getPinelineObsProduct = () => {
+  getPinelineObsProductAxios(
+    {
+      params: {
+        pipelineId: pipelineRunIdDetail.value.pipeline_id,
+        pipelineRunId: pipelineRunIdDetail.value.id,
+        stepRunIds: jobData.value.steps?.[0].id,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      productData.obs_products = data.obs_products || [];
+      productData.total = data.total || 0;
+      productData.success_count = data.success_count || 0;
+      productData.failure_count = data.failure_count || 0;
+    } else {
+      ElMessage({ message: msg || '获取流水线构建产物信息失败', type: 'error' });
+    }
+  });
+};
 const getPipelineLogs = () => {
   getPipelineLogsAxios(
     {
@@ -94,12 +250,89 @@ const getPipelineLogs = () => {
     logData.value = res.data?.log || '无日志';
   });
 };
-
+const exportLogLoading = ref(false);
+const exportPipelineLogs = async () => {
+  if (currentLog.value !== 'execLog' && currentLog.value !== 'dispatchLog') {
+    return;
+  }
+  const AxiosRequestConfig = {
+    data: {
+      pipelineId: pipelineRunIdDetail.value.pipeline_id,
+      pipelineRunId: pipelineRunIdDetail.value.id,
+      jobRunId: jobData.value.id,
+      stepRunId: jobData.value.steps?.[0].id,
+    },
+    responseType: 'blob',
+  };
+  const ApiClientSetting = {
+    restfulParams: {
+      projectId: app.projectInfo?.projectId,
+    },
+    fullRes: true,
+  };
+  let response;
+  exportLogLoading.value = true;
+  const api =
+    currentLog.value === 'execLog' ? exportPipelineExecLogsAxios : exportPipelineLogsAxios;
+  response = await api(AxiosRequestConfig, ApiClientSetting);
+  exportLogLoading.value = false;
+  let filename = `${currentLog.value}.log`;
+  const disposition = response.headers['content-disposition'];
+  if (disposition) {
+    const match = disposition.match(/filename\*?=(?:UTF-8''|)([^;\n]*)/i);
+    if (match && match[1]) {
+      filename = decodeURIComponent(match[1].replace(/["']/g, '').trim());
+    }
+  }
+  const blob = new Blob([response.data]);
+  const url = URL.createObjectURL(blob);
+  download(url, filename);
+  URL.revokeObjectURL(url);
+};
+const exportLog = () => {
+  if (currentLog.value === 'execLog' || currentLog.value === 'dispatchLog') {
+    exportPipelineLogs();
+  } else {
+    exportPinelineBuildLog(currentLog.value);
+  }
+};
+const buildLogParams = ref({
+  start_offset: 0,
+  end_offset: 0,
+});
+const buildLogMap = ref(new Map());
+const getPinelineBuildLog = buildNo => {
+  return new Promise((resolve, reject) => {
+    getPinelineBuildLogAxios(
+      {
+        params: {
+          jobId: currentJobId.value,
+          buildNo,
+          stepRunId: jobData.value.steps?.[0].id,
+          startOffset: buildLogParams.value.start_offset,
+          endOffset: buildLogParams.value.end_offset,
+          sort: 'DESC',
+        },
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+        },
+      },
+    )
+      .then(res => {
+        buildLogMap.value.set(currentLog.value, res.data?.log || '无日志');
+        resolve();
+      })
+      .catch(err => {
+        reject(err);
+      });
+  });
+};
 const execLogParams = ref({
   start_offset: 0,
   end_offset: 0,
 });
-
 const getPipelineExecLogs = () => {
   getPipelineExecLogsAxios(
     {
@@ -151,6 +384,8 @@ const showDrawer = () => {
     });
     getPipelineLogs();
     getPipelineExecLogs();
+    getPipelineFlow();
+    getPinelineObsProduct();
   });
 };
 
@@ -165,13 +400,25 @@ const closeDrawer = () => {
   showLogDrawer.value = false;
 };
 
-const handleChangeLog = name => {
-  currentLog.value = name;
+const handleChangeLog = data => {
+  const { logName } = data;
+  currentLog.value = logName;
   const model = editor.getModel();
-  if (name === 'dispatchLog') {
+  if (logName === 'dispatchLog') {
     model.setValue(logData.value);
-  } else {
+  } else if (logName === 'execLog') {
     model.setValue(execLogData.value);
+  } else {
+    if (buildLogMap.value.has(logName)) {
+      const buildLog = buildLogMap.value.get(logName);
+      model.setValue(buildLog);
+    } else {
+      model.setValue('loading...');
+      getPinelineBuildLog(logName).then(() => {
+        const buildLog = buildLogMap.value.get(logName);
+        model.setValue(buildLog);
+      });
+    }
   }
 };
 
@@ -183,12 +430,27 @@ defineExpose({
 </script>
 
 <style lang="less" scoped>
+:deep(.el-tree-node__content) {
+  height: 36px;
+}
 .job-drawer-container {
   .task-name {
     font-size: 20px;
     font-weight: 700;
     color: #252b3a;
     line-height: 28px;
+  }
+
+  .product-item {
+    margin-bottom: 12px;
+    a {
+      text-decoration: underline;
+      color: #73727a;
+      font-weight: 600;
+      &:hover {
+        color: black;
+      }
+    }
   }
 
   .log-container {
@@ -205,9 +467,9 @@ defineExpose({
       .step-node {
         display: flex;
         align-items: center;
-        width: 288px;
+        width: 100%;
         height: 36px;
-        padding-left: 12px;
+        padding-left: 4px;
         padding-right: 8px;
         border-radius: 2px;
         user-select: none;
@@ -255,7 +517,9 @@ defineExpose({
           display: flex;
           justify-content: space-between;
           align-items: center;
-          width: 250px;
+          width: 100%;
+          overflow: hidden;
+          gap: 10px;
           height: 36px;
           padding: 0 12px;
           border-radius: 2px;
@@ -264,24 +528,58 @@ defineExpose({
           .step-name {
             font-size: 14px;
             overflow: hidden;
+            flex: 1 1 auto;
+            min-width: 0;
             white-space: nowrap;
             text-overflow: ellipsis;
           }
           .running-time {
             font-size: 14px;
+            flex: 0 0 auto;
             margin: 0 10px;
           }
         }
       }
     }
 
-    .log-content {
+    .editer-wrapper {
       flex-grow: 1;
-      overflow: hidden;
-      overflow-y: auto;
-      //   background: black;
-      height: 100%;
       position: relative;
+      height: 100%;
+      overflow: hidden;
+      .logs-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 42px;
+        padding: 0 12px 0 20px;
+        font-size: 16px;
+        font-weight: bold;
+        color: #d4d4d4;
+        background-color: #1e1e1e;
+        .tool-bar {
+          .tool-list {
+            color: #afafaf;
+            display: flex;
+            font-weight: normal;
+            font-size: 14px;
+            .tool-item {
+              color: #23c6c8;
+              padding: 0 8px;
+              height: 42px;
+              cursor: pointer;
+              display: inline-flex;
+              align-items: center;
+              &:hover {
+                color: #4fd1d3;
+              }
+            }
+          }
+        }
+      }
+      .log-content {
+        height: 100%;
+      }
     }
   }
 }

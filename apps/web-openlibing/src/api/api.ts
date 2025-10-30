@@ -176,8 +176,16 @@ export const getPipelineRunDetail: RequestFunc = (a, s) => apiClient.get(urls.PI
 export const getPipelineDetailAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_DETAIL, a, s);
 export const updatePipelineDetailAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_DETAIL, a, s);
 export const getPipelineList: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LIST, a, s);
+export const getPinelineJobTypesAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_JOB_TYPES, a, s);
+export const updatePinelineJobTypeAxios: RequestFunc = (a, s) => apiClient.post(urls.UPDATE_PIPELINE_JOB_TYPE, a, s);
+export const getPinelineFlowAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_FLOW, a, s);
+export const getPinelineBuildLogAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_BUILD_LOG, a, s);
+export const exportPinelineBuildLogAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_BUILD_LOG_DOWNLOAD, a, s);
+export const getPinelineObsProductAxios: RequestFunc = (a, s) => apiClient.get(urls.PIPELINE_OBS_PRODUCT, a, s);
 export const getPipelineRunListAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
 export const getPipelineLogsAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LOGS, a, s);
+export const exportPipelineExecLogsAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_EXEC_LOGS_DOWNLOAD, a, s);
+export const exportPipelineLogsAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_LOGS_DOWNLOAD, a, s);
 export const getPipelineExecLogsAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_EXEC_LOGS, a, s);
 export const getRegion: RequestFunc = (a, s) => apiClient.get(urls.GET_REGION, a, s);
 export const getPipelineRunSummaryAxios: RequestFunc = (a, s) => apiClient.post(urls.PIPELINE_RUN_SUMMARY, a, s);

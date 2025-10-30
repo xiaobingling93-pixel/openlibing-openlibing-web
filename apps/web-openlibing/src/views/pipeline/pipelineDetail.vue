@@ -77,6 +77,11 @@
               <a class="show-param" @click="showParams">查看详情</a>
               <el-divider direction="vertical" />
             </div>
+            <div class="subTitle-item">
+              <span>构建产物：</span>
+              <a class="show-param" @click="showObsProduct">查看详情</a>
+              <el-divider direction="vertical" />
+            </div>
             <div v-if="showReviewButton" class="subTitle-item">
               <span>发布评审：</span>
               <a
@@ -187,6 +192,80 @@
       </div>
       <template #footer> </template>
     </el-dialog>
+    <el-dialog
+      title="产物列表"
+      v-model="showObsProductDialog"
+      destroy-on-close
+      append-to-body
+      width="1200"
+    >
+      <el-table
+        ref="paramTable"
+        :data="paramData[activeParamName]"
+        stripe
+        style="width: 100%"
+        :header-cell-style="{
+          background: '#eff3f8',
+          height: '48px',
+        }"
+        :row-style="{
+          height: '48px',
+          borderColor: '#DFE1E6',
+        }"
+        height="450px"
+      >
+        <template #empty>
+          <Empty />
+        </template>
+
+        <el-table-column label="名称" prop="name" show-overflow-tooltip />
+        <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
+        <el-table-column label="值" prop="value" show-overflow-tooltip />
+        <el-table-column label="描述" prop="description" show-overflow-tooltip />
+      </el-table>
+      <div class="product-container">
+        <div v-for="product in productData.obs_products" :key="product" class="product-item">
+          <a :href="product" download class="product-link">{{ product }}</a>
+        </div>
+      </div>
+    </el-dialog>
+    <el-dialog
+      title="产物列表"
+      v-model="showObsProductDialog"
+      destroy-on-close
+      append-to-body
+      width="1200"
+    >
+      <el-table
+        ref="paramTable"
+        :data="paramData[activeParamName]"
+        stripe
+        style="width: 100%"
+        :header-cell-style="{
+          background: '#eff3f8',
+          height: '48px',
+        }"
+        :row-style="{
+          height: '48px',
+          borderColor: '#DFE1E6',
+        }"
+        height="450px"
+      >
+        <template #empty>
+          <Empty />
+        </template>
+
+        <el-table-column label="名称" prop="name" show-overflow-tooltip />
+        <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
+        <el-table-column label="值" prop="value" show-overflow-tooltip />
+        <el-table-column label="描述" prop="description" show-overflow-tooltip />
+      </el-table>
+      <div class="product-container">
+        <div v-for="product in productData.obs_products" :key="product" class="product-item">
+          <a :href="product" download class="product-link">{{ product }}</a>
+        </div>
+      </div>
+    </el-dialog>
     <pipeline-run-dialog
       v-if="showDrawer"
       :visible="showDrawer"
@@ -218,6 +297,7 @@ import {
   postPipelineStop,
   getPublishReviewDetailById,
   getUserRole,
+  getPinelineObsProductAxios,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
@@ -241,6 +321,7 @@ const activeParamName = ref('define');
 const detailTabRef = ref();
 const activeName = ref('');
 const showDialog = ref(false);
+const showObsProductDialog = ref(false);
 const showDrawer = ref(false);
 const currentPipelineId = computed(() => {
   return currentPipelineRunDetail.value?.pipeline_id;
@@ -444,6 +525,44 @@ const showParams = async () => {
   showDialog.value = true;
 };
 
+const productData = reactive({
+  obs_products: [],
+  total: 0,
+  success_count: 0,
+  failure_count: 0,
+});
+const showObsProduct = async () => {
+  await getPinelineObsProductAxios(
+    {
+      params: {
+        pipelineId: currentPipelineId.value,
+        pipelineRunId: currentPipelineRunId.value,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      productData.obs_products =
+        data.obs_products
+          .concat(data.obs_products)
+          .concat(data.obs_products)
+          .concat(data.obs_products)
+          .concat(data.obs_products)
+          .concat(data.obs_products) || [];
+      productData.total = data.total || 0;
+      productData.success_count = data.success_count || 0;
+      productData.failure_count = data.failure_count || 0;
+    } else {
+      ElMessage({ message: msg || '获取流水线构建产物信息失败', type: 'error' });
+    }
+  });
+  showObsProductDialog.value = true;
+};
 // 获取流水线详情
 async function queryDetail() {
   if (!queryParam.pipelineId) {
@@ -550,8 +669,10 @@ await getUserRole(
     }
   ).then(res => {
     const list = res?.data?.list || [];
-    hasAuth.value = list.some(item => item.role === 'project_manager' || item.role === 'project_cie');
-  })
+    hasAuth.value = list.some(
+      item => item.role === 'project_manager' || item.role === 'project_cie',
+    );
+  });
 }
 </script>
 
@@ -559,6 +680,35 @@ await getUserRole(
 .icon-is-loading {
   animation: rotateInfinite 2s linear infinite;
   /* 无限旋转 */
+}
+.product-container {
+  padding: 20px 80px 20px 10px;
+  max-height: 800px;
+  overflow: auto;
+  .product-item {
+    margin-bottom: 12px;
+    width: 100%;
+    overflow: hidden;
+    .product-link {
+      font-weight: 600;
+      text-decoration: underline;
+      color: #73727a;
+      overflow: hidden;
+      display: inline-block;
+      white-space: nowrap;
+      max-width: 100%;
+      text-overflow: ellipsis;
+      direction: rtl;
+      text-align: left;
+      &:hover {
+        color: black;
+      }
+      &::before {
+        content: '';
+        direction: ltr;
+      }
+    }
+  }
 }
 
 @keyframes rotateInfinite {

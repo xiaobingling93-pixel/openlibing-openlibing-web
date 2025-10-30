@@ -45,6 +45,7 @@
         :key="column.prop"
         :prop="column.prop"
         :label="column.label"
+        :min-width="column.width || 180"
         show-overflow-tooltip
       >
         <template #default="{ row }">
@@ -79,13 +80,17 @@ import { exportFile } from '@/utils/until.js';
 import dayjs from 'dayjs';
 
 const columns = ref([
-  { label: '用户ID', prop: 'userId' },
+  { label: '账号标识', prop: 'userId', width: 300 },
   { label: '用户名', prop: 'userName' },
-  { label: '用户邮箱', prop: 'userEmail' },
+  { label: '用户邮箱', prop: 'userEmail', width: 250 },
   { label: 'uniportal用户名', prop: 'uniportalAccountLogin' },
+  { label: 'uniportal用户昵称', prop: 'uniportalAccountName' },
   { label: 'openUBMC用户名', prop: 'openubmcAccountLogin' },
+  { label: 'openUBMC用户昵称', prop: 'openubmcAccountName' },
   { label: 'gitee用户名', prop: 'giteeAccountLogin' },
+  { label: 'gitee用户昵称', prop: 'giteeAccountName' },
   { label: 'gitCode用户名', prop: 'gitcodeAccountLogin' },
+  { label: 'gitCode用户昵称', prop: 'gitcodeAccountName' },
 ]);
 const tableData = ref([]);
 const totalNum = ref(0);

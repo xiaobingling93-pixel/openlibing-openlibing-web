@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc';
 import duration from 'dayjs/plugin/duration';
+import utc from 'dayjs/plugin/utc';
+
 dayjs.extend(utc);
 dayjs.extend(duration);
 
@@ -26,11 +27,11 @@ export const convertSecondsToHMS = (start_Time, end_Time) => {
   const minutes = Math.floor((durationInSeconds % 3600) / 60); // 余下秒数计算分钟
   const seconds = durationInSeconds % 60; // 余下秒数
 
-  if (!!hours) {
+  if (hours) {
     return `${hours}h ${minutes}m ${seconds}s`;
-  } else if (!!minutes) {
+  } else if (minutes) {
     return `${minutes}m ${seconds}s`;
-  } else if (!!seconds) {
+  } else if (seconds) {
     return `${seconds}s`;
   } else {
     return '';
@@ -84,23 +85,41 @@ export const formatUtcDate = (
 export const getClassName = status => {
   let name = '';
   switch (status) {
-    case 'FAILED':
+    case 'ABORTED': {
       name = 'failed';
       break;
-    case 'CANCELED':
+    }
+    case 'CANCELED': {
       name = 'failed';
       break;
-    case 'COMPLETED':
+    }
+    case 'COMPLETED': {
       name = 'completed';
       break;
-    case 'RUNNING':
+    }
+    case 'FAILED': {
+      name = 'failed';
+      break;
+    }
+    case 'FAILURE': {
+      name = 'failed';
+      break;
+    }
+    case 'INIT': {
+      name = 'init';
+      break;
+    }
+    case 'RUNNING': {
       name = 'running';
       break;
-    case 'INIT':
-      name = 'init';
+    }
+    case 'SUCCESS': {
+      name = 'completed';
       break;
-    default:
+    }
+    default: {
       name = 'init';
+    }
   }
   return name;
 };
@@ -108,20 +127,37 @@ export const getClassName = status => {
 export const getStatusName = status => {
   let name = '';
   switch (status) {
-    case 'FAILED':
-      name = '失败';
-      break;
-    case 'CANCELED':
+    case 'ABORTED': {
       name = '已停止';
       break;
-    case 'COMPLETED':
+    }
+    case 'CANCELED': {
+      name = '已停止';
+      break;
+    }
+    case 'COMPLETED': {
       name = '已完成';
       break;
-    case 'RUNNING':
+    }
+    case 'FAILED': {
+      name = '失败';
+      break;
+    }
+    case 'FAILURE': {
+      name = '失败';
+      break;
+    }
+    case 'RUNNING': {
       name = '运行中';
       break;
-    default:
+    }
+    case 'SUCCESS': {
+      name = '已完成';
+      break;
+    }
+    default: {
       name = '';
+    }
   }
   return name;
 };
@@ -142,7 +178,7 @@ export const formatBytes = (bytes, decimals = 2) => {
   const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
 
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(decimals)) + ' ' + sizes[i];
+  return `${Number.parseFloat((bytes / k ** i).toFixed(decimals))} ${sizes[i]}`;
 };
 
 export const getRouteParamValue = (fullPath, paramName) => {
@@ -151,7 +187,7 @@ export const getRouteParamValue = (fullPath, paramName) => {
     return null;
   }
 
-  const queryString = fullPath.substring(queryStringStart + 1);
+  const queryString = fullPath.slice(Math.max(0, queryStringStart + 1));
   const params = new URLSearchParams(queryString);
 
   return params.get(paramName);
