@@ -10,7 +10,7 @@ import {
   saveTrustDomains,
   updateUserMenuTags,
 } from '@/api/api';
-import router from '@/router/router';
+import { router } from '#/router';
 import { ElMessageBox } from 'element-plus';
 import { defineStore } from 'pinia';
 
