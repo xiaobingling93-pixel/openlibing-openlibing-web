@@ -1,140 +1,27 @@
-<template>
-  <el-drawer
-    v-model="showLogDrawer"
-    class="job-drawer-container"
-    size="90%"
-    destroy-on-close
-    @close="closeDrawer"
-  >
-    <template #header>
-      <div class="task-name">{{ jobData.name }}</div>
-    </template>
-    <template #default>
-      <div>
-        <el-tabs v-model="activeName">
-          <el-tab-pane label="任务日志" name="log">
-            <div class="log-container">
-              <div class="left-content">
-                <el-tree
-                  :data="stepTreeData"
-                  :props="defaultProps"
-                  @node-click="handleChangeLog"
-                  :indent="8"
-                  :expand-on-click-node="false"
-                >
-                  <template #default="{ node, data }">
-                    <div class="step-node" :class="{ active: currentLog === data.logName }">
-                      <div class="step-decoration">
-                        <div class="step-number" :class="getClassName(data.status)">
-                          {{ data.step }}
-                        </div>
-                      </div>
-                      <div class="step-content">
-                        <div class="step-name" :title="data.name">{{ data.name }}</div>
-                        <div class="running-time">
-                          {{ convertSecondsToHMS(data.start_time, data.end_time) }}
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                </el-tree>
-              </div>
-              <div class="editer-wrapper">
-                <div class="logs-header">
-                  <div v-if="currentLog === 'execLog'">{{ jobData.name }}日志</div>
-                  <div v-else-if="currentLog === 'dispatchLog'">流水线调度日志</div>
-                  <div v-else>日志详情</div>
-                  <div class="tool-bar">
-                    <div class="tool-list">
-                      <div class="tool-item" @click="exportLog">
-                        <el-icon class="is-loading" v-if="exportLogLoading" :size="16"
-                          ><Loading></Loading
-                        ></el-icon>
-                        <img
-                          v-else
-                          src="@/majun/src/assets/images/management/download.png"
-                          alt=""
-                          width="14px"
-                          height="14px"
-                          style="margin-right: 2px"
-                        />
-                        <span>全量日志</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div ref="editorContainer" class="log-content"></div>
-              </div>
-            </div>
-          </el-tab-pane>
-          <el-tab-pane label="OBS产物" name="product">
-            <el-alert
-              v-if="productData.message && productData.message !== 'success'"
-              type="info"
-              :title="productData.message"
-            ></el-alert>
-            <el-table
-              :data="productData.obs_products"
-              stripe
-              style="width: 100%; margin-top: 12px"
-              :header-cell-style="{
-                background: '#eff3f8',
-                height: '48px',
-              }"
-              :row-style="{
-                height: '48px',
-                borderColor: '#DFE1E6',
-              }"
-            >
-              <template #empty>
-                <Empty />
-              </template>
-              <el-table-column label="任务" prop="taskName" show-overflow-tooltip />
-              <el-table-column label="产物" prop="productName" show-overflow-tooltip>
-                <template #default="scope">
-                  <a :href="scope.row.url" download class="product-link">{{
-                    scope.row.productName
-                  }}</a>
-                </template>
-              </el-table-column>
-            </el-table>
-          </el-tab-pane>
-        </el-tabs>
-      </div>
-    </template>
-  </el-drawer>
-</template>
-
 <script setup>
-import {
-  ref,
-  toRefs,
-  onMounted,
-  computed,
-  reactive,
-  watch,
-  onUnmounted,
-  onBeforeUnmount,
-  nextTick,
-} from 'vue';
-import * as monaco from 'monaco-editor';
-import { convertSecondsToHMS, getClassName } from '@/utils/tools';
-import Empty from '@/components/Empty.vue';
-import {
-  getPipelineLogsAxios,
-  getPipelineExecLogsAxios,
-  getPinelineBuildLogAxios,
-  getPinelineObsProductAxios,
-  exportPinelineBuildLogAxios,
-  exportPipelineLogsAxios,
-  exportPipelineExecLogsAxios,
-  getPinelineFlowAxios,
-} from '@/api/api';
-import { useAppStore } from '@/stores/app';
-import { download } from '@/majun/src/utils/common';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRefs } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
-const app = useAppStore();
+import {
+  exportPinelineBuildLogAxios,
+  exportPipelineExecLogsAxios,
+  exportPipelineLogsAxios,
+  getPinelineBuildLogAxios,
+  getPinelineFlowAxios,
+  getPinelineObsProductAxios,
+  getPipelineExecLogsAxios,
+  getPipelineLogsAxios,
+} from '@/api/api';
+import Empty from '@/components/Empty.vue';
+import { download } from '@/majun/src/utils/common';
+import { useAppStore } from '@/stores/app';
+import { convertSecondsToHMS, getClassName } from '@/utils/tools';
+import * as monaco from 'monaco-editor';
+
 const props = defineProps(['jobData', 'pipelineRunIdDetail']);
+const app = useAppStore();
+const router = useRouter();
+const route = useRoute();
 const { jobData, pipelineRunIdDetail } = toRefs(props);
 const showLogDrawer = ref(false);
 const logData = ref('');
@@ -227,9 +114,9 @@ const exportPinelineBuildLog = async buildNo => {
   let filename = `${currentLog.value}.log`;
   const disposition = response.headers['content-disposition'];
   if (disposition) {
-    const match = disposition.match(/filename\*?=(?:UTF-8''|)([^;\n]*)/i);
+    const match = disposition.match(/filename\*?=(?:UTF-8'')?([^;\n]*)/i);
     if (match && match[1]) {
-      filename = decodeURIComponent(match[1].replace(/["']/g, '').trim());
+      filename = decodeURIComponent(match[1].replaceAll(/["']/g, '').trim());
     }
   }
   const blob = new Blob([response.data]);
@@ -263,7 +150,6 @@ const getPinelineObsProduct = () => {
     if (code === 200) {
       if (data === null) {
         productData.message = msg;
-        showObsProductDialog.value = true;
         return;
       }
       const productList = data.obs_products
@@ -278,11 +164,10 @@ const getPinelineObsProduct = () => {
       productData.total = data.total || 0;
       productData.success = data.success || 0;
       productData.failure = data.failure || 0;
-      if (productData.total === 0) {
-        productData.message = msg;
-      } else {
-        productData.message = `分析任务总数${productData.total}，执行中${productData.total - productData.success - productData.failure}，成功${productData.success}，失败${productData.failure}`;
-      }
+      productData.message =
+        productData.total === 0
+          ? msg
+          : `分析任务总数${productData.total}，执行中${productData.total - productData.success - productData.failure}，成功${productData.success}，失败${productData.failure}`;
     } else {
       ElMessage({ message: msg || '获取流水线构建产物信息失败', type: 'error' });
     }
@@ -336,9 +221,9 @@ const exportPipelineLogs = async () => {
   let filename = `${currentLog.value}.log`;
   const disposition = response.headers['content-disposition'];
   if (disposition) {
-    const match = disposition.match(/filename\*?=(?:UTF-8''|)([^;\n]*)/i);
+    const match = disposition.match(/filename\*?=(?:UTF-8'')?([^;\n]*)/i);
     if (match && match[1]) {
-      filename = decodeURIComponent(match[1].replace(/["']/g, '').trim());
+      filename = decodeURIComponent(match[1].replaceAll(/["']/g, '').trim());
     }
   }
   const blob = new Blob([response.data]);
@@ -381,8 +266,8 @@ const getPinelineBuildLog = buildNo => {
         buildLogMap.value.set(currentLog.value, res.data?.log || '无日志');
         resolve();
       })
-      .catch(err => {
-        reject(err);
+      .catch(error => {
+        reject(error);
       });
   });
 };
@@ -455,6 +340,8 @@ const closeDrawer = () => {
     end_offset: 0,
   };
   showLogDrawer.value = false;
+  const { jobRunId, ...rest } = route.query;
+  router.replace({ path: route.path, query: rest });
 };
 
 const handleChangeLog = data => {
@@ -490,6 +377,113 @@ defineExpose({
   showDrawer,
 });
 </script>
+
+<template>
+  <el-drawer
+    v-model="showLogDrawer"
+    class="job-drawer-container"
+    size="90%"
+    destroy-on-close
+    @close="closeDrawer"
+  >
+    <template #header>
+      <div class="task-name">{{ jobData.name }}</div>
+    </template>
+    <template #default>
+      <div>
+        <el-tabs v-model="activeName">
+          <el-tab-pane label="任务日志" name="log">
+            <div class="log-container">
+              <div class="left-content">
+                <el-tree
+                  :data="stepTreeData"
+                  :props="defaultProps"
+                  @node-click="handleChangeLog"
+                  :indent="8"
+                  :expand-on-click-node="false"
+                >
+                  <template #default="{ node, data }">
+                    <div class="step-node" :class="{ active: currentLog === data.logName }">
+                      <div class="step-decoration">
+                        <div class="step-number" :class="getClassName(data.status)">
+                          {{ data.step }}
+                        </div>
+                      </div>
+                      <div class="step-content">
+                        <div class="step-name" :title="data.name">{{ data.name }}</div>
+                        <div class="running-time">
+                          {{ convertSecondsToHMS(data.start_time, data.end_time) }}
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                </el-tree>
+              </div>
+              <div class="editer-wrapper">
+                <div class="logs-header">
+                  <div v-if="currentLog === 'execLog'">{{ jobData.name }}日志</div>
+                  <div v-else-if="currentLog === 'dispatchLog'">流水线调度日志</div>
+                  <div v-else>日志详情</div>
+                  <div class="tool-bar">
+                    <div class="tool-list">
+                      <div class="tool-item" @click="exportLog">
+                        <el-icon class="is-loading" v-if="exportLogLoading" :size="16">
+                          <Loading />
+                        </el-icon>
+                        <img
+                          v-else
+                          src="@/majun/src/assets/images/management/download.png"
+                          alt=""
+                          width="14px"
+                          height="14px"
+                          style="margin-right: 2px"
+                        />
+                        <span>全量日志</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div ref="editorContainer" class="log-content"></div>
+              </div>
+            </div>
+          </el-tab-pane>
+          <el-tab-pane label="OBS产物" name="product">
+            <el-alert
+              v-if="productData.message && productData.message !== 'success'"
+              type="info"
+              :title="productData.message"
+            />
+            <el-table
+              :data="productData.obs_products"
+              stripe
+              style="width: 100%; margin-top: 12px"
+              :header-cell-style="{
+                background: '#eff3f8',
+                height: '48px',
+              }"
+              :row-style="{
+                height: '48px',
+                borderColor: '#DFE1E6',
+              }"
+            >
+              <template #empty>
+                <Empty />
+              </template>
+              <el-table-column label="任务" prop="taskName" show-overflow-tooltip />
+              <el-table-column label="产物" prop="productName" show-overflow-tooltip>
+                <template #default="scope">
+                  <a :href="scope.row.url" download class="product-link">{{
+                    scope.row.productName
+                  }}</a>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+    </template>
+  </el-drawer>
+</template>
 
 <style lang="less" scoped>
 :deep(.el-tree-node__content) {
