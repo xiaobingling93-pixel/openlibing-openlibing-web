@@ -41,7 +41,7 @@
       </template>
     </div>
     <div :class="['step-table', { solid: getBorderStyle(repo) }]">
-      <div class="table">
+      <div class="publish-table">
         <div class="tableTitle">
           <div class="txt">
             <img :src="iconImgSrc" alt="" />

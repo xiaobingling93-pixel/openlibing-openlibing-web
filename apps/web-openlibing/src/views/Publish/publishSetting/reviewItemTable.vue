@@ -30,7 +30,7 @@
         </el-input>
       </div>
     </div>
-    <div class="ow-table">
+    <div class="publish-table">
       <publishTable
         :data-list="tableData"
         :columns="columns"
