@@ -62,7 +62,7 @@
       </el-row>
     </el-form>
       <majun-table
-        tableHeight="calc(100vh - 330px)"
+        table-max-height="calc(100vh - 340px)"
         :tableData="tableDetal"
         @sortChange="sortChange"
         :rowKey="getRowKey"
@@ -78,6 +78,7 @@
           :sortable="item.sortable"
           :prop="item.value"
           :show-overflow-tooltip="true"
+          :class-name="item.tdClass || ''"
         >
           <template #default="{ row, treeNode }">
             <div
@@ -163,7 +164,7 @@
         :page-size="pageSize"
         :total="total"
         background
-        layout="total , prev, pager,sizes, next , jumper"
+        layout="sizes,total,prev,pager,next"
         class="pagination"
       ></el-pagination>
   </div>
@@ -179,7 +180,7 @@ import {
 import { formatTime } from '@/utils/until.js';
 import { mapState } from 'pinia';
 import { useAppStore } from '@/stores/app';
-import MajunTable from '@/components/MajunTable.vue';
+import MajunTable from '@/components/majun/MajunTable.vue';
 import dayjs from 'dayjs';
 const pickerOptions = {
   shortcuts: [
@@ -214,12 +215,12 @@ const pickerOptions = {
 }
 
 const fulltableHeader = [
-  { label: 'common.project', value: 'projectName' },
   { label: 'common.repo', value: 'repoName' },
   { label: 'common.branch', value: 'branch' },
+  { label: 'common.project', value: 'projectName' },
   { label: 'daily.date', value: 'createTime', width: 180 },
-  { label: 'staticCheck.list.taskStatus', value: 'isSuccess' },
   { label: 'common.dataTime', value: 'timeConsuming' },
+  { label: 'staticCheck.list.taskStatus', value: 'isSuccess' },
   { label: 'ruleConfigure.language', value: 'language' },
   { label: 'common.totalIssues',
     value: 'resultCount',
@@ -231,14 +232,14 @@ const fulltableHeader = [
   { label: 'common.isPass', value: 'isPass' }
 ]
 const incTableHeader = [
-  { label: 'incrementView.pr', value: 'prNumber', width: 100 },
-  { label: 'common.owner', value: 'executorName' },
-  { label: 'common.project', value: 'projectName' },
+  { label: 'incrementView.pr', value: 'prNumber', width: 100, tdClass: 'td-pr-line' },
   { label: 'common.repo', value: 'repoName' },
   { label: 'common.branch', value: 'branch' },
+  { label: 'common.project', value: 'projectName' },
   { label: 'daily.date', value: 'createTime', width: 180 },
-  { label: 'staticCheck.list.taskStatus', value: 'isSuccess' },
   { label: 'common.dataTime', value: 'timeConsuming' },
+  { label: 'common.owner', value: 'executorName' },
+  { label: 'staticCheck.list.taskStatus', value: 'isSuccess' },
   { label: 'common.totalIssues', value: 'resultCount', type: 'number' },
   { label: 'staticCheck.list.unresolvedCount',
     value: 'issueCount',
@@ -443,10 +444,24 @@ export default {
   height: 100%;
   overflow-y: auto;
   padding: 20px;
+
+  .el-form-item {
+    margin-bottom: 12px;
+  }
   .pagination {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 35px;
+    --el-pagination-button-bg-color: transparent;
+    --el-disabled-bg-color: transparent;
+    justify-content: flex-start;
+    width: 100%;
+    height: 35px;
+    margin-top: 12px;
+    background: #fff;
+    :deep(li.is-active) {
+      background-color: #e6eeff;
+      color: #000;
+      font-weight: normal;
+      border-radius: 4px;
+    }
   }
   .result {
     cursor: pointer;
@@ -468,12 +483,12 @@ export default {
     display: flex;
     align-items: center;
     .col-line {
-      height: 46px;
+      height: 40px;
       border-right: 1px dashed #d9d9d9;
     }
     .last-col-line {
-      height: 23px;
-      margin-bottom: 23px;
+      height: 20px;
+      margin-bottom: 20px;
       border-right: 1px dashed #d9d9d9;
     }
     .row-line {
@@ -489,21 +504,23 @@ export default {
 <style lang="less">
 .poisoning-detail {
   .el-table {
-    // border: 1px solid #ccc;
     .el-table__empty-block {
       width: 100% !important;
-    }
-    .cell {
-      display: flex;
-      align-items: center;
     }
     .el-table__indent {
       padding-left: 8px !important;
     }
+    td.td-pr-line {
+      padding: 0;
+      .cell {
+        display: flex;
+        align-items: center;
+      }
+    }
   }
   thead {
     tr {
-      border: 1px solid #e2e3e8;
+      border: none;
     }
   }
   .el-table__placeholder {
