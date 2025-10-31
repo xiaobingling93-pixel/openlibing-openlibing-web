@@ -123,7 +123,7 @@
         </div>
       </div>
       <div
-        class="ow-table"
+        class="publish-table"
         v-if="dataList && dataList.testingRepos && dataList.testingRepos.length"
       >
         <div class="tableTitle">
@@ -231,7 +231,7 @@
             <div :class="['vertical-line', { solid: getBorderStyle(step.publishStatusProp) }]" v-if="index < (taskSteps.length - 1)"></div>
             <template v-if="step.taskResultTable">
               <div
-                class="ow-table"
+                class="publish-table"
                 v-if="dataList &&
                   dataList[step.taskResultTable.dataProp] &&
                   dataList[step.taskResultTable.dataProp].length
