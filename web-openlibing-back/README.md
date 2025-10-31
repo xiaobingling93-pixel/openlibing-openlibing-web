@@ -1,2 +1,0 @@
-# openlibing-web
-
