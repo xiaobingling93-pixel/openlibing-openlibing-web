@@ -30,7 +30,7 @@
         </el-button>
       </div>
     </div>
-    <div class="publish-table">
+    <div class="table">
       <publishTable 
         :data-list="tableData"
         :columns="columns"

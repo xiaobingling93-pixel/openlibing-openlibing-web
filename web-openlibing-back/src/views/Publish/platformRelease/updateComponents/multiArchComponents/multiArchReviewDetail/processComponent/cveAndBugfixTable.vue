@@ -1,5 +1,5 @@
 <template>
-  <div class="publish-table">
+  <div class="table">
     <div class="tableTitle">
       <div class="txt">
         <img :src="iconImgSrc" alt="" />

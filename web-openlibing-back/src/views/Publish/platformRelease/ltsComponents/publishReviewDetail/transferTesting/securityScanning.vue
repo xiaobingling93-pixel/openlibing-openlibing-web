@@ -50,7 +50,7 @@
         {{ $t('platformRelease.scanResults') }}
       </div>
       <div class="table-list" v-if="tableList && tableList.length">
-        <div class="publish-table"
+        <div class="table"
           v-for="table in tableList"
           :key="table.id"
         >
@@ -317,7 +317,7 @@ export default {
   }
   .main-part{
     .table-list{
-      .publish-table{
+      .table{
         padding-bottom: 20px;
         border-bottom: 2px dashed #ACB7C3;
         margin-bottom: 20px;

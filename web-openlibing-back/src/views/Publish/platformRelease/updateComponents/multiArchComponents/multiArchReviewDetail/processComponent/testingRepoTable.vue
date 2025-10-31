@@ -1,6 +1,6 @@
 <template>
   <div
-    class="publish-table"
+    class="table"
     v-if="tableData && tableData.length"
   >
     <div class="tableTitle">
