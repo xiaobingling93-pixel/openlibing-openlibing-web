@@ -1,26 +1,26 @@
-import { $t } from "#/locales";
+import { $t } from '#/locales';
 
 export interface ColumnItem {
-  pid: number
-  id: number
-  label: string
-  width?: number
-  prop: string
-  linkUrl?: string
-  isLink?: boolean
-  isTime?: boolean
-  isSort?: boolean
-  isDefault?: boolean
-  isTimeStamp?: boolean
-  isStatus?: boolean
-  isResult?: boolean
-  disabled?: boolean
-  isfixed?: string
-  children?: Array<ColumnItem>
-  list?: Array<ColumnItem>
-  filters?: Array<any>
-  filterType?: string
-  tdClass?: string
+  pid: number;
+  id: number;
+  label: string;
+  width?: number;
+  prop: string;
+  linkUrl?: string;
+  isLink?: boolean;
+  isTime?: boolean;
+  isSort?: boolean;
+  isDefault?: boolean;
+  isTimeStamp?: boolean;
+  isStatus?: boolean;
+  isResult?: boolean;
+  disabled?: boolean;
+  isfixed?: string;
+  children?: Array<ColumnItem>;
+  list?: Array<ColumnItem>;
+  filters?: Array<any>;
+  filterType?: string;
+  tdClass?: string;
 }
 export const columns: Array<ColumnItem> = [
   {
@@ -34,7 +34,7 @@ export const columns: Array<ColumnItem> = [
     isDefault: true,
     disabled: true,
     isfixed: 'left',
-    tdClass: 'td-pr-line'
+    tdClass: 'td-pr-line',
   },
   {
     id: 5,
@@ -46,7 +46,7 @@ export const columns: Array<ColumnItem> = [
     isLink: true,
     isDefault: true,
     disabled: true,
-    isfixed: 'left'
+    isfixed: 'left',
   },
   {
     id: 6,
@@ -55,7 +55,7 @@ export const columns: Array<ColumnItem> = [
     width: 140,
     prop: 'sourceBranch',
     isDefault: true,
-    disabled: true
+    disabled: true,
   },
   {
     id: 21,
@@ -64,7 +64,7 @@ export const columns: Array<ColumnItem> = [
     width: 140,
     prop: 'targetBranch',
     isDefault: true,
-    disabled: true
+    disabled: true,
   },
   {
     id: 4,
@@ -73,7 +73,7 @@ export const columns: Array<ColumnItem> = [
     width: 140,
     prop: 'projectName',
     isDefault: true,
-    disabled: true
+    disabled: true,
   },
 
   {
@@ -84,7 +84,7 @@ export const columns: Array<ColumnItem> = [
     prop: 'executeDate',
     isDefault: true,
     // isTime: true,
-    disabled: true
+    disabled: true,
   },
   {
     id: 2,
@@ -92,7 +92,7 @@ export const columns: Array<ColumnItem> = [
     label: 'common.owner',
     width: 120,
     prop: 'owner',
-    isDefault: true
+    isDefault: true,
   },
   {
     id: 7,
@@ -101,7 +101,7 @@ export const columns: Array<ColumnItem> = [
     width: 100,
     prop: 'codeCheckStatus',
     isDefault: true,
-    isStatus: true
+    isStatus: true,
   },
   {
     id: 17,
@@ -109,7 +109,7 @@ export const columns: Array<ColumnItem> = [
     label: 'staticCheck.list.failureErrorCode',
     width: 120,
     prop: 'errorCode',
-    isDefault: true
+    isDefault: true,
   },
   {
     id: 18,
@@ -117,7 +117,7 @@ export const columns: Array<ColumnItem> = [
     label: 'home.failReason',
     width: 200,
     prop: 'errorMsg',
-    isDefault: true
+    isDefault: true,
   },
   {
     id: 19,
@@ -125,7 +125,7 @@ export const columns: Array<ColumnItem> = [
     width: 150,
     label: 'ruleConfigure.FailureLog',
     prop: 'FailureLog',
-    isDefault: true
+    isDefault: true,
   },
   {
     id: 8,
@@ -135,7 +135,7 @@ export const columns: Array<ColumnItem> = [
     prop: 'dateTime',
     isSort: true,
     isDefault: true,
-    isTimeStamp: true
+    isTimeStamp: true,
   },
   {
     id: 9,
@@ -161,17 +161,17 @@ export const columns: Array<ColumnItem> = [
         isSort: true,
         label: 'staticCheck.detail.question.examine',
         prop: 'inReviewCount',
-      }
-    ]
+      },
+    ],
   },
   {
     id: 20,
     pid: 0,
     label: 'staticCheck.list.resolvedCount',
-    width: 100,
+    width: 120,
     prop: 'solveCount',
     isSort: true,
-    isDefault: true
+    isDefault: true,
   },
   {
     id: 11,
@@ -197,8 +197,8 @@ export const columns: Array<ColumnItem> = [
         isSort: true,
         label: 'staticCheck.detail.question.invalid',
         prop: 'invalidCount',
-      }
-    ]
+      },
+    ],
   },
   {
     id: 12,
@@ -206,7 +206,7 @@ export const columns: Array<ColumnItem> = [
     width: 150,
     label: 'staticCheck.list.complexity',
     prop: 'cyclomaticComplexityPerFile',
-    isSort: true
+    isSort: true,
   },
   {
     id: 13,
@@ -214,7 +214,7 @@ export const columns: Array<ColumnItem> = [
     width: 150,
     label: 'staticCheck.list.duplicationRatio',
     prop: 'duplicationRatio',
-    isSort: true
+    isSort: true,
   },
   {
     id: 14,
@@ -223,7 +223,7 @@ export const columns: Array<ColumnItem> = [
     label: 'staticCheck.list.codeLine',
     prop: 'codeLine',
     isSort: true,
-    isDefault: true
+    isDefault: true,
   },
   {
     id: 15,
@@ -231,7 +231,7 @@ export const columns: Array<ColumnItem> = [
     width: 150,
     label: 'staticCheck.list.fileDuplicationRatio',
     prop: 'fileDuplicationRatio',
-    isSort: true
+    isSort: true,
   },
   {
     id: 16,
@@ -245,11 +245,11 @@ export const columns: Array<ColumnItem> = [
     isfixed: 'right',
     filters: [
       { label: $t('staticCheck.list.pass'), value: 'pass' },
-      { label: $t('staticCheck.list.failed'), value: 'failed' }
+      { label: $t('staticCheck.list.failed'), value: 'failed' },
     ],
-    filterType: 'radio'
-  }
-]
+    filterType: 'radio',
+  },
+];
 export const fullColumns: Array<ColumnItem> = [
   {
     id: 1,
@@ -258,7 +258,7 @@ export const fullColumns: Array<ColumnItem> = [
     width: 140,
     prop: 'projectName',
     isDefault: true,
-    disabled: true
+    disabled: true,
   },
   {
     id: 2,
@@ -269,7 +269,7 @@ export const fullColumns: Array<ColumnItem> = [
     linkUrl: 'gitUrl',
     isLink: true,
     isDefault: true,
-    disabled: true
+    disabled: true,
   },
   {
     id: 3,
@@ -278,7 +278,7 @@ export const fullColumns: Array<ColumnItem> = [
     width: 140,
     prop: 'git_branch',
     isDefault: true,
-    disabled: true
+    disabled: true,
   },
   {
     id: 4,
@@ -288,7 +288,7 @@ export const fullColumns: Array<ColumnItem> = [
     prop: 'executeTime',
     isDefault: true,
     isTime: true,
-    disabled: true
+    disabled: true,
   },
 
   {
@@ -298,7 +298,7 @@ export const fullColumns: Array<ColumnItem> = [
     width: 100,
     prop: 'codeCheckStatus',
     isDefault: true,
-    isStatus: true
+    isStatus: true,
   },
   {
     id: 6,
@@ -308,7 +308,7 @@ export const fullColumns: Array<ColumnItem> = [
     prop: 'dateTime',
     isSort: true,
     isDefault: true,
-    isTimeStamp: true
+    isTimeStamp: true,
   },
   {
     id: 7,
@@ -334,17 +334,17 @@ export const fullColumns: Array<ColumnItem> = [
         isSort: true,
         label: 'staticCheck.detail.question.examine',
         prop: 'inReviewCount',
-      }
-    ]
+      },
+    ],
   },
   {
     id: 8,
     pid: 0,
     label: 'staticCheck.list.resolvedCount',
-    width: 180,
+    width: 120,
     prop: 'solve_count',
     isSort: true,
-    isDefault: true
+    isDefault: true,
   },
   {
     id: 10,
@@ -370,8 +370,8 @@ export const fullColumns: Array<ColumnItem> = [
         isSort: true,
         label: 'staticCheck.detail.question.invalid',
         prop: 'invalidCount',
-      }
-    ]
+      },
+    ],
   },
   {
     id: 11,
@@ -379,7 +379,7 @@ export const fullColumns: Array<ColumnItem> = [
     width: 180,
     label: 'staticCheck.list.complexity',
     prop: 'cyclomatic_complexity_per_file',
-    isSort: true
+    isSort: true,
   },
   {
     id: 12,
@@ -388,7 +388,7 @@ export const fullColumns: Array<ColumnItem> = [
     label: 'staticCheck.list.duplicationRatio',
     prop: 'duplication_ratio',
     isSort: true,
-    isfixed: 'right'
+    isfixed: 'right',
   },
   {
     id: 13,
@@ -397,7 +397,7 @@ export const fullColumns: Array<ColumnItem> = [
     label: 'staticCheck.list.codeLine',
     prop: 'code_line',
     isSort: true,
-    isDefault: true
+    isDefault: true,
   },
   {
     id: 14,
@@ -405,7 +405,7 @@ export const fullColumns: Array<ColumnItem> = [
     width: 180,
     label: 'staticCheck.list.fileDuplicationRatio',
     prop: 'file_duplication_ratio',
-    isSort: true
+    isSort: true,
   },
   {
     id: 15,
@@ -419,8 +419,8 @@ export const fullColumns: Array<ColumnItem> = [
     isfixed: 'right',
     filters: [
       { label: $t('staticCheck.list.pass'), value: 'pass' },
-      { label: $t('staticCheck.list.failed'), value: 'failed' }
+      { label: $t('staticCheck.list.failed'), value: 'failed' },
     ],
-    filterType: 'radio'
-  }
-]
+    filterType: 'radio',
+  },
+];
