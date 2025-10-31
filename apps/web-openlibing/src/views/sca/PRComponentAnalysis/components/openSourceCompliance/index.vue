@@ -31,7 +31,7 @@
         />
       </el-select>
     </div>
-    <div v-if="current === 'list'" class="table">
+    <div v-if="current === 'list'" class="sca-list-table">
       <div class="title">
         <scaTitleIcon />
         <div class="titleTxt">开源片段引用合规看板</div>
@@ -271,7 +271,7 @@ export default {
   height: 100%;
   width: 100%;
   overflow: auto;
-  .table {
+  .sca-list-table {
     padding: 20px;
     .title {
       margin-bottom: 15px;

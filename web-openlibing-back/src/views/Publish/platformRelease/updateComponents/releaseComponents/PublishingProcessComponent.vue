@@ -41,7 +41,7 @@
       </template>
     </div>
     <div :class="['step-table', { solid: getBorderStyle(repo) }]">
-      <div class="table">
+      <div class="publish-table">
         <div class="tableTitle">
           <div class="txt">
             <img :src="iconImgSrc" alt="" />
@@ -123,7 +123,7 @@
         </div>
       </div>
       <div
-        class="table"
+        class="publish-table"
         v-if="dataList && dataList.testingRepos && dataList.testingRepos.length"
       >
         <div class="tableTitle">
@@ -231,7 +231,7 @@
             <div :class="['vertical-line', { solid: getBorderStyle(step.publishStatusProp) }]" v-if="index < (taskSteps.length - 1)"></div>
             <template v-if="step.taskResultTable">
               <div
-                class="table"
+                class="publish-table"
                 v-if="dataList &&
                   dataList[step.taskResultTable.dataProp] &&
                   dataList[step.taskResultTable.dataProp].length

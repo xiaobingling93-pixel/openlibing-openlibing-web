@@ -31,7 +31,7 @@
                 :class="{ rotate: isHidden[item.fieldName] }"
               ></span>
             </div>
-            <div v-if="!isHidden[item.fieldName]" class="table">
+            <div v-if="!isHidden[item.fieldName]" class="publish-table">
               <platform-table
                 :tableData="item.fieldItemList"
                 :columns="columns"

@@ -25,7 +25,7 @@
         />
       </div>
     </div>
-    <div class="table">
+    <div class="publish-table">
       <publishTable 
         :data-list="tableData"
         :columns="columns"
