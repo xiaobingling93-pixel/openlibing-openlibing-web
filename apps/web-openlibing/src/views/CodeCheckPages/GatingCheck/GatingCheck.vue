@@ -1,7 +1,147 @@
+<script>
+import { useAppStore } from '@/stores/app.ts';
+import { Stamp } from '@element-plus/icons-vue';
+import { mapState } from 'pinia';
+
+import { formInlineGating, getSelect, resetFormInline } from '../shared.ts';
+import { columns } from '../tableConfig.ts';
+import TableSetting from '../TableSetting.vue';
+import IncrementCheckList from './IncrementCheckList.vue';
+
+const pickerOptions = {
+  shortcuts: [
+    {
+      text: '最近一个月',
+      onClick(picker) {
+        const end = new Date();
+        const start = new Date();
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+        picker.$emit('pick', [start, end]);
+      },
+    },
+    {
+      text: '最近三个月',
+      onClick(picker) {
+        const end = new Date();
+        const start = new Date();
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+        picker.$emit('pick', [start, end]);
+      },
+    },
+  ],
+};
+
+export default {
+  name: 'GatingCheck',
+  components: {
+    IncrementCheckList,
+    TableSetting,
+    Stamp,
+  },
+  setup() {
+    return {
+      columns,
+      formInline: formInlineGating,
+      pickerOptions,
+    };
+  },
+  data() {
+    return {
+      tableCol: [],
+      formLabelAlign: {
+        name: '',
+        region: '',
+        type: '',
+      },
+      branchOptions: [],
+      repoList: [],
+      targetDomain: {},
+    };
+  },
+  computed: {
+    ...mapState(useAppStore, ['projectInfo']),
+  },
+  watch: {
+    projectInfo: {
+      handler(nv, ov) {
+        if (!nv?.projectId || ov?.projectId === nv.projectId) {
+          return;
+        }
+        resetFormInline(this.formInline);
+        this.repoList = [];
+        this.branchOptions = [];
+        // init
+        this.formInline.projectName = nv.projectName;
+        this.formInline.projectId = `${nv.projectId}`;
+        this.handleSelectPro(nv.projectId, nv.projectName);
+      },
+      deep: true,
+      immediate: true,
+    },
+  },
+  methods: {
+    goPath() {
+      this.$router.push({ name: 'entryCheckReview' }); // selfShieldData.vue
+    },
+    changeColumn(col) {
+      this.tableCol = col;
+    },
+    handleTimeChange() {
+      this.$refs.incrementCheckList?.triggerFormInlineChange();
+    },
+    handleBranchChanged() {
+      this.$refs.incrementCheckList?.triggerFormInlineChange();
+    },
+    handlePrChanged() {
+      this.$refs.incrementCheckList?.triggerFormInlineChange();
+    },
+    handleRepoChanged() {
+      this.branchOptions = [];
+      this.formInline.branch = '';
+      this.branchOptions = [...(this.targetDomain[this.formInline.repoName] || [])].sort(
+        (v1, v2) => {
+          const keyA = v1.toUpperCase();
+          const keyB = v2.toUpperCase();
+          return keyA > keyB ? 1 : -1;
+        },
+      );
+      this.$refs.incrementCheckList?.triggerFormInlineChange();
+    },
+
+    handleSelectPro(projectId, projectName) {
+      getSelect({
+        type: 'code_detail',
+        isTrue: false,
+        // ID为主要查询条件
+        projectName,
+        projectId,
+      }).then(res => {
+        this.targetDomain = res?.data || {};
+        try {
+          this.repoList = [];
+          this.repoList = Object.keys(this.targetDomain).sort((v1, v2) => {
+            const keyA = v1.toUpperCase();
+            const keyB = v2.toUpperCase();
+            return keyA > keyB ? 1 : -1;
+          });
+          this.branchOptions = [];
+          this.formInline.branch = '';
+          this.formInline.repoName = '';
+          this.formInline.mrId = '';
+          this.$refs.incrementCheckList?.triggerFormInlineChange();
+        } catch {
+          this.$refs.incrementCheckList?.triggerFormInlineChange();
+        }
+      });
+    },
+  },
+};
+</script>
+
 <template>
   <div class="container-static-check">
     <el-form :model="formInline">
-      <el-row :gutter="20" style="width:calc(100% + 10px)">
+      <el-row :gutter="20" style="width: calc(100% + 10px)">
         <el-col :span="4">
           <el-form-item :label="$t('common.repo')">
             <el-select
@@ -10,15 +150,14 @@
               v-model="formInline.repoName"
               :placeholder="$t('home.hint.plzSelectRepo')"
               clearable
-              style="width:100%"
+              style="width: 100%"
             >
               <el-option
                 v-for="(item, index) of repoList"
                 :key="`${item}/${index}`"
                 :label="item"
                 :value="item"
-              >
-              </el-option>
+              />
             </el-select>
             <!-- 分支 -->
           </el-form-item>
@@ -31,16 +170,10 @@
               v-model="formInline.branch"
               :placeholder="$t('home.hint.plzSelectBranch')"
               clearable
-              style="width:100%"
+              style="width: 100%"
             >
               <template v-for="(item, index) in branchOptions">
-                <el-option
-                  v-if="item"
-                  :key="`${item}/${index}`"
-                  :label="item"
-                  :value="item"
-                >
-                </el-option>
+                <el-option v-if="item" :key="`${item}/${index}`" :label="item" :value="item" />
               </template>
             </el-select>
           </el-form-item>
@@ -57,8 +190,7 @@
               :picker-options="pickerOptions"
               value-format="YYYY-MM-DD HH:mm:ss"
               @change="handleTimeChange"
-            >
-            </el-date-picker>
+            />
           </el-form-item>
         </el-col>
         <el-col :span="4">
@@ -68,8 +200,7 @@
               v-model="formInline.mrId"
               @change="handlePrChanged"
               clearable
-            >
-            </el-input>
+            />
           </el-form-item>
         </el-col>
         <el-col :span="6" class="head-right-options">
@@ -79,158 +210,16 @@
             </el-icon>
             {{ $t('staticCheck.reviewInfor') }}
           </div>
-          <TableSetting
-            :columns="columns"
-            @changeColumn="changeColumn"
-            :mark="'inc'"
-          >
-          </TableSetting>
+          <TableSetting :columns="columns" @change-column="changeColumn" mark="inc" />
         </el-col>
       </el-row>
       <!-- 仓库 -->
     </el-form>
     <div class="view-container">
-      <IncrementCheckList ref="incrementCheckList" :tableCol="tableCol" />
+      <IncrementCheckList ref="incrementCheckList" :table-col="tableCol" />
     </div>
   </div>
 </template>
-
-<script>
-import { mapState } from 'pinia'
-import { Stamp } from '@element-plus/icons-vue';
-import { useAppStore } from '@/stores/app.ts'
-import IncrementCheckList from './IncrementCheckList.vue'
-import { columns } from '../tableConfig.ts'
-import TableSetting from '../TableSetting.vue'
-import { formInlineGating, resetFormInline, getSelect } from '../shared.ts'
-
-const pickerOptions = {
-  shortcuts: [
-    {
-      text: '最近一个月',
-      onClick (picker) {
-        const end = new Date()
-        const start = new Date()
-        start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
-        picker.$emit('pick', [start, end])
-      }
-    },
-    {
-      text: '最近三个月',
-      onClick (picker) {
-        const end = new Date()
-        const start = new Date()
-        start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
-        picker.$emit('pick', [start, end])
-      }
-    },
-  ]
-}
-
-export default {
-  name: 'GatingCheck',
-  components: {
-    IncrementCheckList,
-    TableSetting,
-    Stamp
-  },
-  setup() {
-    return {
-      columns,
-      formInline: formInlineGating,
-      pickerOptions
-    }
-  },
-  data () {
-    return {
-      tableCol: [],
-      formLabelAlign: {
-        name: '',
-        region: '',
-        type: ''
-      },
-      branchOptions: [],
-      repoList: [],
-      targetDomain: {}
-    }
-  },
-  computed: {
-    ...mapState(useAppStore, ['projectInfo'])
-  },
-  methods: {
-    goPath() {
-      this.$router.push({ name: 'entryCheckReview' }) // selfShieldData.vue
-    },
-    changeColumn (col) {
-      this.tableCol = col
-    },
-    handleTimeChange () {
-      this.$refs['incrementCheckList']?.triggerFormInlineChange()
-    },
-    handleBranchChanged () {
-      this.$refs['incrementCheckList']?.triggerFormInlineChange()
-    },
-    handlePrChanged () {
-      this.$refs['incrementCheckList']?.triggerFormInlineChange()
-    },
-    handleRepoChanged () {
-      this.branchOptions = []
-      this.formInline.branch = ''
-      this.branchOptions = [...(this.targetDomain[this.formInline.repoName] || [])].sort((v1, v2) => {
-        let keyA = v1.toUpperCase()
-        let keyB = v2.toUpperCase()
-        return keyA > keyB ? 1 : -1
-      })
-      this.$refs['incrementCheckList']?.triggerFormInlineChange()
-    },
-
-    handleSelectPro (projectId, projectName) {
-      getSelect({
-        type: 'code_detail',
-        isTrue: false,
-        // ID为主要查询条件
-        projectName,
-        projectId
-      }).then(res => {
-        this.targetDomain = res?.data || {}
-        try {
-          this.repoList = []
-          this.repoList = Object.keys(this.targetDomain).sort((v1, v2) => {
-            let keyA = v1.toUpperCase()
-            let keyB = v2.toUpperCase()
-            return keyA > keyB ? 1 : -1
-          })
-          this.branchOptions = []
-          this.formInline.branch = ''
-          this.formInline.repoName = ''
-          this.formInline.mrId = ''
-          this.$refs['incrementCheckList']?.triggerFormInlineChange()
-        } catch (error) {
-          this.$refs['incrementCheckList']?.triggerFormInlineChange()
-        }
-      })
-    }
-  },
-  watch: {
-    projectInfo: {
-      handler: function (nv, ov) {
-        if (!nv?.projectId || ov?.projectId === nv.projectId) {
-          return
-        }
-        resetFormInline(this.formInline)
-        this.repoList = []
-        this.branchOptions = []
-        // init
-        this.formInline.projectName = nv.projectName
-        this.formInline.projectId = `${nv.projectId}`
-        this.handleSelectPro(nv.projectId, nv.projectName)
-      },
-      deep: true,
-      immediate: true
-    }
-  }
-}
-</script>
 <style lang="less" scoped>
 @import '@/assets/css/shared/majun/code_check_header.less';
 
