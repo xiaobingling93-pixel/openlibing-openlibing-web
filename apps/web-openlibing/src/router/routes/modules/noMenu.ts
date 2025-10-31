@@ -339,14 +339,14 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/personalScandTaskInfor/:type?/:scanId?',
+        path: '/apps/personalScandTaskInfor/:type/:scanId',
         name: 'personalScandTaskInfor',
         component: personalScandTaskInfor,
         meta: {
           title: '合规详情',
           noKeepAlive: true,
           hideInMenu: true,
-          newProjectUrl: false,
+          newProjectUrl: true,
         },
       },
       {
