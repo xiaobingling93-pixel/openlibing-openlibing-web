@@ -7,22 +7,26 @@ import { useRoute, useRouter } from 'vue-router';
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui';
 import { useWatermark } from '@vben/hooks';
 import { CircleHelp, FileBox, UserRoundPen } from '@vben/icons';
-import { BasicLayout, LockScreen, Notification, UserDropdown } from '@vben/layouts';
+import {
+  BasicLayout,
+  LockScreen,
+  Notification,
+  UserDropdown,
+} from '@vben/layouts';
 import { preferences } from '@vben/preferences';
-import {useAccessStore, useTabbarStore, useUserStore} from '@vben/stores';
+import { useAccessStore, useTabbarStore, useUserStore } from '@vben/stores';
 import { openWindow } from '@vben/utils';
 
 import { goLogout } from '@/api/api';
 import { useAppStore } from '@/stores/app';
-import { checkScaWithQuery } from '@/utils/common';
-import ProjectSelect from '#/views/Apps/ProjectSelect.vue';
-import Container from '#/views/Container.vue';
 import Content from '@/views/Content.vue';
 import Login from '@/views/Login.vue';
 
 import AuthPageLayout from '#/layouts/auth.vue';
 import { useAuthStore } from '#/store';
 import LoginForm from '#/views/_core/authentication/login.vue';
+import ProjectSelect from '#/views/Apps/ProjectSelect.vue';
+import Container from '#/views/Container.vue';
 
 const notifications = ref<NotificationItem[]>([
   {
@@ -41,7 +45,9 @@ const userStore = useUserStore();
 const authStore = useAuthStore();
 const accessStore = useAccessStore();
 const { destroyWatermark, updateWatermark } = useWatermark();
-const showDot = computed(() => notifications.value.some(item => !item.isRead));
+const showDot = computed(() =>
+  notifications.value.some((item) => !item.isRead),
+);
 const tabbarStore = useTabbarStore();
 
 const menus = computed(() => {
@@ -62,7 +68,7 @@ const menus = computed(() => {
     },
   ];
 
-  if (app?.user?.permissions?.find?.(i => i === 'manage_config')) {
+  if (app?.user?.permissions?.find?.((i) => i === 'manage_config')) {
     tmpMenus.unshift({
       handler: () => {
         openWindow('/manageCenter');
@@ -91,7 +97,7 @@ function handleNoticeClear() {
 }
 
 function handleMakeAll() {
-  notifications.value.forEach(item => (item.isRead = true));
+  notifications.value.forEach((item) => (item.isRead = true));
 }
 
 function goNotification() {
@@ -100,7 +106,7 @@ function goNotification() {
 
 watch(
   () => preferences.app.watermark,
-  async enable => {
+  async (enable) => {
     if (enable) {
       await updateWatermark({
         content: `${userStore.userInfo?.username} - ${userStore.userInfo?.realName}`,
@@ -128,7 +134,7 @@ watch(
       return;
     }
     const closeTab: any[] = [];
-    tabbarStore.tabs.forEach(tab => {
+    tabbarStore.tabs.forEach((tab) => {
       if (tab.meta.newProjectUrl === undefined) {
         return;
       }
@@ -142,7 +148,7 @@ watch(
     if (closeTab.length === tabbarStore.tabs.length) {
       tabbarStore.closeAllTabs(router);
     } else {
-      closeTab.forEach(tab => {
+      closeTab.forEach((tab) => {
         tabbarStore.closeTab(tab, router);
       });
     }
@@ -156,11 +162,21 @@ watch(
   { immediate: true },
 );
 
+const noticeVisible = computed(() => {
+  return !!(
+    app.pendingHandlerFeedBackCount +
+    app.pendingManagerFeedBackCount +
+    app.pendingReviewCount
+  );
+});
 </script>
 
 <template>
   <Content>
-    <Container v-if="route.path !== '/'" @clear-preferences-and-logout="handleLogout">
+    <Container
+      v-if="route.path !== '/'"
+      @clear-preferences-and-logout="handleLogout"
+    >
       <BasicLayout>
         <template #project="{ logoCollapsed }">
           <ProjectSelect :logo-collapsed="logoCollapsed" />
@@ -176,10 +192,13 @@ watch(
           />
         </template>
         <template #notification>
-          <Notification @click="goNotification" :dot="!!app.pendingHandlerFeedBackCount" />
+          <Notification @click="goNotification" :dot="noticeVisible" />
         </template>
         <template #extra>
-          <AuthenticationLoginExpiredModal v-model:open="accessStore.loginExpired" :avatar>
+          <AuthenticationLoginExpiredModal
+            v-model:open="accessStore.loginExpired"
+            :avatar
+          >
             <LoginForm />
           </AuthenticationLoginExpiredModal>
         </template>

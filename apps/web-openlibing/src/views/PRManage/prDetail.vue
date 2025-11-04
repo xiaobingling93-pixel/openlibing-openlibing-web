@@ -757,7 +757,7 @@ async function getDetail() {
 }
 
 function getBuildCheck() {
-  if (!checkBuildLabel) {
+  if (!checkBuildLabel()) {
     return
   }
   getPrBuildCheck(
