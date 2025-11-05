@@ -1,14 +1,14 @@
 <template>
   <div class="ruleconfigure-container">
     <div class="cl-export">
-      <div class="subTitle">
-        <div class="icons">
-          <span class="blue"></span>
-          <span class="black"></span>
+      <div class="left">
+        <div class="subTitle">
+          <div class="icons">
+            <span class="blue"></span>
+            <span class="black"></span>
+          </div>
+          {{ $t('ruleConfigure.PoisoningRulesDetails') }}
         </div>
-        {{ $t('ruleConfigure.PoisoningRulesDetails') }}
-      </div>
-      <div class="right">
         <el-button
           v-if="!canHandle('poisoning_rule:add')"
           type="primary"
@@ -16,6 +16,8 @@
         >
           <el-icon><Plus /></el-icon> {{ $t('ruleConfigure.addRule') }}
         </el-button>
+      </div>
+      <div class="right">
         <el-button
           v-if="!canHandle('poisoning_rule:export')"
           type="primary"
@@ -578,6 +580,15 @@ function handleListener() {
     margin-bottom: 0;
     &.cursor {
       cursor: pointer;
+    }
+  }
+}
+.cl-export {
+  .left {
+    display: flex;
+    align-items: center;
+    .el-button {
+      margin-left: 10px;
     }
   }
 }

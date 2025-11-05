@@ -1,18 +1,28 @@
 <template>
   <div class="rule-list-container">
     <div class="rule-list-head">
+      <div class="operate-button">
+        <el-button
+          v-if="canHandle('anti-poison-ruleset:add')"
+          type="primary"
+          @click="handleDialog({ option: 'add' })"
+        >
+          <el-icon><Plus /></el-icon> {{ $t('ruleConfigure.addRulseSet') }}
+        </el-button>
+      </div>
+
       <el-form
-        class="container-header center"
-        label-width="auto"
+        class="container-header center ml-10"
         :model="ruleSet"
         inline="inline"
       >
-        <el-form-item :label="$t('ruleConfigure.filterLanguage')">
+        <el-form-item>
           <el-select
             v-model="ruleSet.language"
             clearable
             @change="handFilter"
             style="width: 400px"
+            placeholder="全部语言"
           >
             <el-option
               v-for="(item, index) in language"
@@ -23,16 +33,6 @@
           </el-select>
         </el-form-item>
       </el-form>
-
-      <div class="operate-button">
-        <el-button
-          v-if="canHandle('anti-poison-ruleset:add')"
-          type="primary"
-          @click="handleDialog({ option: 'add' })"
-        >
-          <el-icon><Plus /></el-icon> {{ $t('ruleConfigure.addRulseSet') }}
-        </el-button>
-      </div>
     </div>
 
     <div class="cl-table">
@@ -188,5 +188,7 @@ async function init() {
 </script>
 
 <style lang="less" scoped>
-/* 原样式保留 */
+.ml-10 {
+  margin-left: 10px;
+}
 </style>

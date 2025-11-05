@@ -12,6 +12,13 @@
           </el-icon>
           {{ $t('ruleConfigure.addRulseSet') }}
         </el-button>
+        <el-button
+          v-if="canHandle('rule_set_config:query')"
+          type="primary"
+          @click="handleSynchronization"
+        >
+          同步规则集和规则
+        </el-button>
 
         <el-form
           class="container-header center"
@@ -46,14 +53,6 @@
           </el-form-item>
         </el-form>
       </div>
-
-      <el-button
-        v-if="canHandle('rule_set_config:query')"
-        type="primary"
-        @click="handleSynchronization"
-      >
-        同步规则集和规则
-      </el-button>
     </div>
 
     <div class="cl-table">
