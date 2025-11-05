@@ -215,8 +215,4 @@ export default {
   height: calc(100% - 67px);
   padding: 0 20px;
 }
-.operate-button .el-button {
-  --el-button-bg-color: #006be6;
-  --el-button-font-weight: normal;
-}
 </style>

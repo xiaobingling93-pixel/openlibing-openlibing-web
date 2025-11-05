@@ -132,18 +132,18 @@
         </div>
         <div class="refresh-btn">
           <el-button
-            type="primary"
+            link
             :icon="Refresh"
             @click="searchPr"
-            circle
             v-uem-record="{ operationModule: 'PR列表' }"
-          ></el-button>
+          >刷新</el-button>
           <el-dropdown
             style="margin-left: 10px"
             placement="bottom-end"
+            trigger="click"
             @command="handleCommand"
           >
-            <el-button :icon="More"></el-button>
+            <el-button link :icon="More" class="ml-5"></el-button>
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item

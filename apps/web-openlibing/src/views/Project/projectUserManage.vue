@@ -20,6 +20,13 @@
                 @click="openDialog('add', null)"
                 >添加项目成员
               </el-button>
+              <el-button
+                v-uem-record="{ operationModule: '同步项目成员' }"
+                v-if="currentProject?.syncProjectUser == '1'"
+                type="primary"
+                @click="syncProjectUser()"
+              >同步项目成员
+              </el-button>
             </div>
 
             <div class="nj-flex-center">
@@ -52,18 +59,11 @@
 
           <div>
             <el-button
-              v-uem-record="{ operationModule: '刷新' }"
-              type="primary"
-              @click="searchUser()"
-              >刷新
-            </el-button>
-            <el-button
-              v-uem-record="{ operationModule: '同步项目成员' }"
-              v-if="currentProject?.syncProjectUser == '1'"
-              type="primary"
-              @click="syncProjectUser()"
-              >同步项目成员
-            </el-button>
+              link
+              :icon="Refresh"
+              @click="searchUser"
+              v-uem-record="{ operationModule: '刷新仓库成员' }"
+            >刷新</el-button>
           </div>
         </div>
         <div class="cl-table">
@@ -220,7 +220,7 @@ import {
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import ContactInformation from '@/components/ContactInformation';
-import { Back } from '@element-plus/icons-vue';
+import {Back, Refresh} from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getRoleListApproverRemoved } from '@/utils/common.ts';
@@ -238,6 +238,9 @@ export default {
     },
   },
   computed: {
+    Refresh() {
+      return Refresh
+    },
     roleListFilterUBMC() {
       const isUbmc = this.appStore.projectInfo?.isOpenubmc === '1';
       if (isUbmc) {
