@@ -2,10 +2,22 @@
   <div class="noPermission-container">
     <div class="noPermission-main">
       <img src="@/assets/images/home/noPermission.png" alt="" />
-      <div class="txt1">暂无权限</div>
+      <div class="txt1">暂无权限，可通过右侧{{ getNoticeMsg() }}联系客服</div>
     </div>
   </div>
 </template>
+
+<script setup>
+
+import { useAppStore } from "@/stores/app.js";
+
+const app = useAppStore()
+
+function getNoticeMsg() {
+  return app.user?.haveUniportal ? '12345' : '反馈组件'
+}
+
+</script>
 
 <style lang="less" scoped>
 .noPermission-container {
