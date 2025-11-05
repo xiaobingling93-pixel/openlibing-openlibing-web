@@ -1,7 +1,12 @@
 <template>
   <div class="notification-content">
     <el-tabs v-model="activeName" type="card" class="notificationModule">
-      <el-tab-pane v-for="item in tabList" :key="item.props" :label="item.label" :name="item.props">
+      <el-tab-pane
+        v-for="item in tabList"
+        :key="item.props"
+        :label="item.label"
+        :name="item.props"
+      >
         <template #label>
           <el-badge
             v-if="['review', 'confirm'].includes(item.props)"
@@ -15,7 +20,10 @@
           <span v-else>{{ item.label }}</span>
         </template>
         <div>
-          <notificateInfors v-if="activeName === item.props" :active-type="activeName" />
+          <notificateInfors
+            v-if="activeName === item.props"
+            :active-type="activeName"
+          />
         </div>
       </el-tab-pane>
     </el-tabs>
@@ -44,7 +52,7 @@ export default {
   },
   computed: {
     statisticsNum(key) {
-      return key => {
+      return (key) => {
         let val = 0;
 
         if (key === 'confirm') {

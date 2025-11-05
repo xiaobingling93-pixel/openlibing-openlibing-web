@@ -74,8 +74,16 @@
             >
               <template #reference>
                 <div>
-                  <el-tooltip effect="dark" content="撤销" placement="top" show-after="1000">
-                    <el-button link v-uem-record="{ operationModule: '权限申请撤销' }">
+                  <el-tooltip
+                    effect="dark"
+                    content="撤销"
+                    placement="top"
+                    show-after="1000"
+                  >
+                    <el-button
+                      link
+                      v-uem-record="{ operationModule: '权限申请撤销' }"
+                    >
                       <img
                         src="@/assets/images/feedback/revocationBill.png"
                         style="height: 14px; cursor: pointer"
@@ -119,7 +127,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+} from 'vue';
 import Empty from '@/components/Empty.vue';
 import { applyListAxios, getRoleAxios, cancelApplyAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
@@ -207,13 +222,13 @@ const pagination = ref({
   total: 0,
 });
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
   getApplyTableData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getApplyTableData();
 };
@@ -234,9 +249,9 @@ const getApplyTableData = () => {
       reviewResult: formInline.value.reviewResult,
     },
   })
-    .then(res => {
+    .then((res) => {
       applyTableData.value =
-        res?.data?.data?.map(item => {
+        res?.data?.data?.map((item) => {
           return {
             roleName: getRoleName(item.role),
             ...item,
@@ -250,12 +265,12 @@ const getApplyTableData = () => {
 };
 
 // 撤销申请
-const revokeApplication = row => {
+const revokeApplication = (row) => {
   cancelApplyAxios({
     params: {
       id: row.id,
     },
-  }).then(res => {
+  }).then((res) => {
     if (res.code === 200) {
       ElMessage.success('申请已撤销');
       pagination.value.pageNum = 1;
@@ -267,7 +282,7 @@ const revokeApplication = row => {
 const roleOptions = ref([]);
 
 const getRoleOptions = () => {
-  getRoleAxios().then(res => {
+  getRoleAxios().then((res) => {
     if (res?.data) {
       roleOptions.value = [...res.data?.projectRole, ...res.data?.repoRole];
     } else {
@@ -277,8 +292,8 @@ const getRoleOptions = () => {
   });
 };
 
-const getRoleName = roleParam => {
-  const roleItem = roleOptions.value.find(item => item.role === roleParam);
+const getRoleName = (roleParam) => {
+  const roleItem = roleOptions.value.find((item) => item.role === roleParam);
   if (roleItem) {
     return roleItem.roleName;
   } else {

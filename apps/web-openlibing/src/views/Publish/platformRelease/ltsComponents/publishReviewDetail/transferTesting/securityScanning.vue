@@ -9,7 +9,11 @@
         {{ $t('platformRelease.basicInfo') }}
       </div>
       <div class="top-content">
-        <el-form label-width="auto" label-position="left" :disabled="!showAddButton">
+        <el-form
+          label-width="auto"
+          label-position="left"
+          :disabled="!showAddButton"
+        >
           <el-form-item :label="$t('platformRelease.scanPath')">
             <el-input v-model="formInfor.scanUrl"></el-input>
           </el-form-item>
@@ -18,18 +22,14 @@
               <el-checkbox
                 v-for="item in scanTypeList"
                 :key="item.prop"
-               :label="item.prop"
+                :label="item.prop"
               >
                 {{ $t(item.label) }}
               </el-checkbox>
             </el-checkbox-group>
           </el-form-item>
         </el-form>
-        <el-button
-          v-if="showAddButton"
-          type="primary"
-          @click="addScan"
-        >
+        <el-button v-if="showAddButton" type="primary" @click="addScan">
           {{ $t('platformRelease.execute') }}
         </el-button>
         <el-button
@@ -50,10 +50,7 @@
         {{ $t('platformRelease.scanResults') }}
       </div>
       <div class="table-list" v-if="tableList && tableList.length">
-        <div class="publish-table"
-          v-for="table in tableList"
-          :key="table.id"
-        >
+        <div class="publish-table" v-for="table in tableList" :key="table.id">
           <div class="table-title">{{ table.scanName }}</div>
           <PlatformTable
             :tableData="table.taskList"
@@ -84,182 +81,189 @@
 </template>
 
 <script>
-
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
 import DeleteConfirmBox from '@/views/Publish/platformRelease/updateComponents/deleteConfirmBox.vue';
 import {
   getRoundScanDetails,
   addRoundScan,
-  deleteRoundScanByRoundId
-} from '@/api/PlatformRelease/api'
+  deleteRoundScanByRoundId,
+} from '@/api/PlatformRelease/api';
 import {
   securityScanTypeList,
   defaultScanColumns,
-  scanStatusConfig
-} from '@/views/Publish/platformRelease/ltsComponents/columns.js'
-import Empty from '@/components/Empty.vue'
+  scanStatusConfig,
+} from '@/views/Publish/platformRelease/ltsComponents/columns.js';
+import Empty from '@/components/Empty.vue';
 
 export default {
   name: 'securityScanning',
   props: {
     roundId: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
-  data () {
+  data() {
     return {
       query: {},
       formInfor: {
         scanUrl: '',
-        scanTypes: []
+        scanTypes: [],
       },
       tableList: [],
       showAddButton: false,
       showDeleteButton: false,
       scanTypeList: securityScanTypeList,
       columns: [],
-      showDeleteDialog: false
-    }
+      showDeleteDialog: false,
+    };
   },
   components: {
     PlatformTable,
     Empty,
-    DeleteConfirmBox
+    DeleteConfirmBox,
   },
   computed: {},
-  mounted () {
-    this.query = this.$route.query.query ? JSON.parse(decodeURIComponent(this.$route.query.query)) : {}
-    this.getScanDetails()
+  mounted() {
+    this.query = this.$route.query.query
+      ? JSON.parse(decodeURIComponent(this.$route.query.query))
+      : {};
+    this.getScanDetails();
   },
-  created () {},
+  created() {},
   watch: {
     roundId() {
-      this.getScanDetails()
-    }
+      this.getScanDetails();
+    },
   },
   methods: {
     clear() {
-      this.showAddButton = false
-      this.showDeleteButton = false
-      this.tableList = []
+      this.showAddButton = false;
+      this.showDeleteButton = false;
+      this.tableList = [];
       this.formInfor = {
         scanUrl: '',
-        scanTypes: []
-      }
+        scanTypes: [],
+      };
     },
     getScanDetails() {
-      this.clear()
-      getRoundScanDetails(
-        {
-          params: {
-            roundId: this.roundId
-          }
-        }
-      ).then(res => {
-        const { code, result } = res
-        if(code === 200) {
-          if(result) {
-            const { addressList, scanUrl } = res.result
-            this.formInfor.scanUrl = scanUrl
-            this.formatScanType(res.result)
-            this.formatTableInfor(addressList)
-            this.showDeleteButton = true
+      this.clear();
+      getRoundScanDetails({
+        params: {
+          roundId: this.roundId,
+        },
+      }).then((res) => {
+        const { code, result } = res;
+        if (code === 200) {
+          if (result) {
+            const { addressList, scanUrl } = res.result;
+            this.formInfor.scanUrl = scanUrl;
+            this.formatScanType(res.result);
+            this.formatTableInfor(addressList);
+            this.showDeleteButton = true;
           } else {
-            this.showAddButton = true
+            this.showAddButton = true;
           }
         }
-      })
+      });
     },
     formatScanType(result) {
-      const types = []
-      let columns = []
-      this.scanTypeList.map(item => {
-        const val = result[item.prop]
-        if(val === '1') {
-          types.push(item.prop)
-          columns.push(item)
+      const types = [];
+      let columns = [];
+      this.scanTypeList.map((item) => {
+        const val = result[item.prop];
+        if (val === '1') {
+          types.push(item.prop);
+          columns.push(item);
         }
-      })
-      this.formInfor.scanTypes = types
-      this.columns = defaultScanColumns.concat(columns)
+      });
+      this.formInfor.scanTypes = types;
+      this.columns = defaultScanColumns.concat(columns);
     },
     addScan() {
-      this.$confirm(this.$t('platformRelease.addScanConfirmTip'), this.$t('ruleConfigure.tipTitle'), {
-        confirmButtonText: this.$t('platformRelease.confirm'),
-        cancelButtonText: this.$t('feedBack.cancel')
-      }).then(() => {
-        const { scanUrl, scanTypes } = this.formInfor
-        let data = {
-          roundId: this.roundId,
-          reviewId: this.query.reviewId || '',
-          scanUrl,
-          haveBinaryVulnerabilityScan: '0',
-          haveVirusScan: '0',
-          haveVerifySignature: '0',
-          haveSbomStatus: '0'
-        }
-        scanTypes.forEach(type => data[type] = '1')
-        addRoundScan(
-          {
-            data
-          }
-        ).then(res => {
-          if(res.code === 200) {
-            this.getScanDetails()
-          }
+      this.$confirm(
+        this.$t('platformRelease.addScanConfirmTip'),
+        this.$t('ruleConfigure.tipTitle'),
+        {
+          confirmButtonText: this.$t('platformRelease.confirm'),
+          cancelButtonText: this.$t('feedBack.cancel'),
+        },
+      )
+        .then(() => {
+          const { scanUrl, scanTypes } = this.formInfor;
+          let data = {
+            roundId: this.roundId,
+            reviewId: this.query.reviewId || '',
+            scanUrl,
+            haveBinaryVulnerabilityScan: '0',
+            haveVirusScan: '0',
+            haveVerifySignature: '0',
+            haveSbomStatus: '0',
+          };
+          scanTypes.forEach((type) => (data[type] = '1'));
+          addRoundScan({
+            data,
+          }).then((res) => {
+            if (res.code === 200) {
+              this.getScanDetails();
+            }
+          });
         })
-      })
-      .catch(() => {
-        this.$message.info(this.$t('ruleConfigure.Canceled'))
-      })
+        .catch(() => {
+          this.$message.info(this.$t('ruleConfigure.Canceled'));
+        });
     },
     deleteScan() {
-      deleteRoundScanByRoundId(
-        {
-          params: {
-            roundId: this.roundId
-          }
+      deleteRoundScanByRoundId({
+        params: {
+          roundId: this.roundId,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          this.showDeleteDialog = false;
+          this.getScanDetails();
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.showDeleteDialog = false
-          this.getScanDetails()
-        }
-      })
+      });
     },
     formatTableInfor(data) {
-      const list = data.map(item => {
-        item.taskList = item.taskList.map(row => {
-          const newValue = this.getScanRowResult(row)
-          if(row.scanStatus) {
-            const tmp = scanStatusConfig.find(task => task.value === row.scanStatus)
-            row.statusColor = tmp ? tmp.color : ''
-            row.scanStatusZh = tmp ? this.$t(tmp.label) : ''
+      const list = data.map((item) => {
+        item.taskList = item.taskList.map((row) => {
+          const newValue = this.getScanRowResult(row);
+          if (row.scanStatus) {
+            const tmp = scanStatusConfig.find(
+              (task) => task.value === row.scanStatus,
+            );
+            row.statusColor = tmp ? tmp.color : '';
+            row.scanStatusZh = tmp ? this.$t(tmp.label) : '';
           }
           return {
             ...row,
-            ...newValue
-          }
-        })
-        return item
-      })
-      this.tableList = list
+            ...newValue,
+          };
+        });
+        return item;
+      });
+      this.tableList = list;
     },
     getScanRowResult(row) {
-      let res = {}
-      const props = ['binaryVulnerabilitySummary', 'virusScanSummary', 'verifySignatureSummary', 'sbomSummary']
-      props.forEach(prop => {
-        const obj = row[prop] ? JSON.parse(row[prop]) : {}
-        const keys = Object.keys(obj)
-        keys.forEach(key => {
-          res[`${prop}_${key}`] = obj[key]
-        })
-      })
-      return res
+      let res = {};
+      const props = [
+        'binaryVulnerabilitySummary',
+        'virusScanSummary',
+        'verifySignatureSummary',
+        'sbomSummary',
+      ];
+      props.forEach((prop) => {
+        const obj = row[prop] ? JSON.parse(row[prop]) : {};
+        const keys = Object.keys(obj);
+        keys.forEach((key) => {
+          res[`${prop}_${key}`] = obj[key];
+        });
+      });
+      return res;
     },
     viewVulnReport(data) {
-      const { reviewId, taskName, id } = data.data
+      const { reviewId, taskName, id } = data.data;
       this.$router.push({
         name: 'openeulerVulnerabilityScanningReport',
         query: {
@@ -267,70 +271,70 @@ export default {
           fileName: taskName,
           isUpdate: '0',
           reviewId,
-          reviewName: this.query.reviewName
-        }
-      })
-    }
-  }
-}
+          reviewName: this.query.reviewName,
+        },
+      });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .publishReviewDetail-scanning-container {
-  .title{
+  .title {
     font-size: 16px;
     font-weight: bold;
-    color: #191A35;
+    color: #191a35;
     flex: none;
     margin-bottom: 16px;
     height: 40px;
     line-height: 40px;
-    .icons{
+    .icons {
       display: inline-block;
       margin-right: 7px;
-      span{
+      span {
         display: inline-block;
         height: 14px;
         width: 14px;
         border-radius: 50%;
-        &.blue{
-          background-color: #4971FF;
+        &.blue {
+          background-color: #4971ff;
         }
-        &.lightBlue{
-          background-color: #AAB8FF;
+        &.lightBlue {
+          background-color: #aab8ff;
           margin-left: -6px;
         }
       }
     }
   }
-  .top-part{
-    .top-content{
+  .top-part {
+    .top-content {
       display: flex;
       align-items: flex-start;
-      .el-form{
+      .el-form {
         width: 65%;
         margin-right: 30px;
-        .el-form-item{
+        .el-form-item {
           margin-bottom: 15px;
         }
       }
     }
   }
-  .main-part{
-    .table-list{
-      .publish-table{
+  .main-part {
+    .table-list {
+      .publish-table {
         padding-bottom: 20px;
-        border-bottom: 2px dashed #ACB7C3;
+        border-bottom: 2px dashed #acb7c3;
         margin-bottom: 20px;
-        &:last-child{
+        &:last-child {
           border-bottom: none;
           margin-bottom: 0;
           padding-bottom: 0px;
         }
       }
-      .table-title{
+      .table-title {
         font-weight: bold;
         font-size: 16px;
-        color: #191A35;
+        color: #191a35;
         margin-bottom: 15px;
       }
     }

@@ -17,7 +17,7 @@
       @click="openDialog"
     >
       <div class="img">
-        <img src="@/assets/images/testPlan.png" alt="">
+        <img src="@/assets/images/testPlan.png" alt="" />
       </div>
     </div>
     <el-dialog
@@ -39,10 +39,7 @@
             账号管理
           </el-button>
         </div>
-        <el-table
-          :data="tableData"
-          border
-        >
+        <el-table :data="tableData" border>
           <template #empty>
             <Empty />
           </template>
@@ -61,7 +58,11 @@
               {{ scope.row.userName || '--' }}
             </template>
           </el-table-column>
-          <el-table-column v-if="canHandle('iam_manager_login')" label="操作" width="200">
+          <el-table-column
+            v-if="canHandle('iam_manager_login')"
+            label="操作"
+            width="200"
+          >
             <template #default="scope">
               <div class="center">
                 <el-button
@@ -104,10 +105,7 @@ const app = useAppStore();
 const active = useRouterActive();
 import { goToNotice } from '@/utils/until.js';
 import Empty from '@/majun/src/components/Empty.vue';
-import { 
- getAccountData,
- handleHuaweiCloudLogin
-} from '@/api/api';
+import { getAccountData, handleHuaweiCloudLogin } from '@/api/api';
 
 const showDialog = ref(false);
 const tableData = ref([]);
@@ -131,25 +129,27 @@ const getTableData = () => {
         projectId: app.projectInfo?.projectId,
         pageNum,
         pageSize,
-      }
+      },
     },
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
-    const { code, data } = res;
-    if(code === 200) {
-      const { accounts, total } = data;
-      tableData.value = accounts || [];
-      pagination.value.total = total || 0;
-    } else {
+  )
+    .then((res) => {
+      const { code, data } = res;
+      if (code === 200) {
+        const { accounts, total } = data;
+        tableData.value = accounts || [];
+        pagination.value.total = total || 0;
+      } else {
+        tableData.value = [];
+        pagination.value.total = 0;
+      }
+    })
+    .catch(() => {
       tableData.value = [];
       pagination.value.total = 0;
-    }
-  }).catch(() => {
-    tableData.value = [];
-    pagination.value.total = 0;
-  });
+    });
 };
 
 const search = () => {
@@ -168,47 +168,44 @@ const sizeChange = (val) => {
 };
 
 const oneClickLogin = (row) => {
-  handleHuaweiCloudLogin(
-    {
-      data: {
-        resourceId: row.resourceId,
-        projectId: row.projectId,
-        scene: 'testplan',
-        serviceUrl: ''
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
-      if(res.data.federationProxyUrl) {
+  handleHuaweiCloudLogin({
+    data: {
+      resourceId: row.resourceId,
+      projectId: row.projectId,
+      scene: 'testplan',
+      serviceUrl: '',
+    },
+  }).then((res) => {
+    if (res.code === 200) {
+      if (res.data.federationProxyUrl) {
         goToNotice(res.data.federationProxyUrl);
       }
     }
-  })
+  });
 };
 
 const goPath = () => {
   showDialog.value = false;
   router.push({
-    name: 'accountManage'
+    name: 'accountManage',
   });
 };
-
 </script>
 
 <style lang="less" scoped>
-.test-manage-container{
+.test-manage-container {
   background-color: #ffffff;
   border-radius: 4px;
   padding: 20px;
   min-height: 100%;
   overflow: auto;
-  .test-top{
+  .test-top {
     display: flex;
     justify-content: flex-end;
   }
-  .test-main{
+  .test-main {
     cursor: pointer;
-    img{
+    img {
       width: 100%;
       height: auto;
     }
@@ -216,14 +213,14 @@ const goPath = () => {
 }
 </style>
 <style lang="less">
-.el-dialog.testPlanDialog{
-  .cl-table{
-    .top{
+.el-dialog.testPlanDialog {
+  .cl-table {
+    .top {
       margin-bottom: 16px;
       text-align: right;
     }
   }
-  .button-text{
+  .button-text {
     cursor: pointer;
     padding: 0;
     color: #5e7ce0;

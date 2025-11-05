@@ -1,7 +1,11 @@
 <template>
   <div class="noPermission-container">
     <div class="img-main">
-      <img class="lock-img" src="@/assets/images/home/noPermission.png" alt="" />
+      <img
+        class="lock-img"
+        src="@/assets/images/home/noPermission.png"
+        alt=""
+      />
     </div>
     <div class="content-main">
       <div>抱歉，您暂无权限访问，可通过以下方式进行权限申请：</div>
@@ -59,11 +63,15 @@
           </el-table-column>
         </el-table>
       </div>
-      <div>2.通过12345客服或以服务单形式，联系openLiBing运维人员，进行权限配置</div>
+      <div>
+        2.通过12345客服或以服务单形式，联系openLiBing运维人员，进行权限配置
+      </div>
       <div>3.若对权限申请有疑问，请通过12345客服或服务单联系运维人员</div>
       <div>
         4.查看角色权限信息，请前往
-        <el-button type="primary" link class="desc-txt" @click="jumpWiki"> 权限说明 </el-button>
+        <el-button type="primary" link class="desc-txt" @click="jumpWiki">
+          权限说明
+        </el-button>
       </div>
     </div>
     <el-dialog v-model="showApplyDialog" width="600" title="权限申请">
@@ -101,7 +109,11 @@
           />
         </el-form-item>
         <el-form-item label="角色" prop="role">
-          <el-select v-model="applyForm.role" placeholder="请选择角色" @change="handleRoleChange">
+          <el-select
+            v-model="applyForm.role"
+            placeholder="请选择角色"
+            @change="handleRoleChange"
+          >
             <el-option
               v-for="(item, index) in currentRoleOptions"
               :key="index"
@@ -132,7 +144,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount, computed } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+  computed,
+} from 'vue';
 import {
   getProductSelect,
   refreshPermissionAxios,
@@ -181,15 +201,15 @@ const rules = ref({
 
 const queryProduct = () => {
   applyTableData.value = [];
-  getProductSelect().then(res => {
+  getProductSelect().then((res) => {
     if (res?.data) {
-      applyTableData.value =  res.data;
+      applyTableData.value = res.data;
     }
   });
 };
 
 const handleRefresh = () => {
-  refreshPermissionAxios().then(res => {
+  refreshPermissionAxios().then((res) => {
     if (res.code === 200) {
       location.reload();
     }
@@ -211,7 +231,7 @@ const setTagsList = () => {
 
 const jumpWiki = () => {
   const tag = { name: 'helpCenter', label: '帮助中心' };
-  const index = tagsList.value.findIndex(item => item.name === tag.name);
+  const index = tagsList.value.findIndex((item) => item.name === tag.name);
   if (index < 0) {
     tagsList.value.push(tag);
   }
@@ -237,10 +257,10 @@ const getProjectOptions = (queryString, cb) => {
       pageSize: 100,
       pageNum: 1,
     },
-  }).then(res => {
+  }).then((res) => {
     if (res.code === 200) {
       const result =
-        res?.data?.data?.map(item => {
+        res?.data?.data?.map((item) => {
           return {
             value: item.projectId,
             ...item,
@@ -253,7 +273,7 @@ const getProjectOptions = (queryString, cb) => {
   });
 };
 
-const handleProjectChange = data => {
+const handleProjectChange = (data) => {
   selectProjectItem.value = data;
   applyForm.value.repoName = '';
   applyForm.value.reviewer = '';
@@ -281,10 +301,10 @@ const getRepoOptions = (queryString, cb) => {
     {
       enabledErrorMsg: false,
     },
-  ).then(res => {
+  ).then((res) => {
     if (res.code === 200) {
       const result =
-        res?.data?.data?.map(item => {
+        res?.data?.data?.map((item) => {
           return {
             value: item.repoId,
             ...item,
@@ -297,7 +317,7 @@ const getRepoOptions = (queryString, cb) => {
   });
 };
 
-const handleRepoChange = data => {
+const handleRepoChange = (data) => {
   selectRepoItem.value = data;
   applyForm.value.reviewer = '';
   applyForm.value.role = ''; // 防止选择了项目角色
@@ -315,7 +335,9 @@ const roleOptions = ref({}); // 全量角色
 
 // 当前可选角色：只与是否是项目还是仓库有关，与具体值无关
 const currentRoleOptions = computed(() => {
-  const list = applyForm.value?.repoName ? roleOptions.value.repoRole : roleOptions.value.projectRole;
+  const list = applyForm.value?.repoName
+    ? roleOptions.value.repoRole
+    : roleOptions.value.projectRole;
   const isUbmc = selectProjectItem.value?.isOpenubmc === '1';
   if (isUbmc) {
     return list;
@@ -324,19 +346,21 @@ const currentRoleOptions = computed(() => {
 });
 
 const getRoleOptions = () => {
-  getRoleAxios().then(res => {
+  getRoleAxios().then((res) => {
     roleOptions.value = res?.data || {};
   });
 };
 
-const handleRoleChange = data => {
+const handleRoleChange = (data) => {
   applyForm.value.reviewer = '';
 };
 
 const reviewerOptions = ref({}); // 当前项目/仓库对应审核人
 // 当前角色对应审核人
 const currentReviewerOptions = computed(() => {
-  return reviewerOptions.value[applyForm.value.role] || reviewerOptions.value.other;
+  return (
+    reviewerOptions.value[applyForm.value.role] || reviewerOptions.value.other
+  );
 });
 
 // 获取审核人
@@ -352,12 +376,12 @@ const getReviewerOptions = () => {
   }
   getReviewerAxios({
     data: params,
-  }).then(res => {
+  }).then((res) => {
     reviewerOptions.value = res?.data || {};
   });
 };
 
-const handleApply = rowData => {
+const handleApply = (rowData) => {
   applyForm.value = { ...rowData };
   showApplyDialog.value = true;
   reviewerOptions.value = {};
@@ -399,7 +423,7 @@ const confirmApply = () => {
       }
       applyPermissionAxios({
         data: params,
-      }).then(res => {
+      }).then((res) => {
         if (res.code === 200) {
           ElMessage.success('权限申请已提交，请等待审核人审核');
         }
@@ -414,7 +438,7 @@ const getSpace = () => {
     params: {
       projectId: app.projectInfo?.projectId,
     },
-  }).then(res => {
+  }).then((res) => {
     if (res.code === 200) {
       showApplyDialog.value = true;
       applyForm.value.productLine = res.data.productlineName;
@@ -430,16 +454,18 @@ let pageFlag = false; // 页面初始化标识
 
 watch(
   () => app.projectInfo?.projectId,
-  newVal => {
+  (newVal) => {
     if (!newVal) return;
     if (!pageFlag) {
       pageFlag = true;
       getSpace();
       getRoleOptions();
     } else {
-      let permissionLastRoute = localStorage.getItem('openlibing_permissionRoute_last_name');
+      let permissionLastRoute = localStorage.getItem(
+        'openlibing_permissionRoute_last_name',
+      );
       let routeLast = permissionLastRoute
-        ? app?.tagList?.find(item => item.name === permissionLastRoute)
+        ? app?.tagList?.find((item) => item.name === permissionLastRoute)
         : '';
       if (routeLast) {
         router.push(routeLast.fullPath);

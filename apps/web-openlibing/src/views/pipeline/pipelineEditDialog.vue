@@ -14,7 +14,9 @@
         <span class="title">{{ currentPipelineRunDetail.name }}</span>
         <div class="header-button">
           <el-button type="default" @click="cancelEditPipeline">取消</el-button>
-          <el-button type="primary" @click="confirmEditPipeline">保存</el-button>
+          <el-button type="primary" @click="confirmEditPipeline"
+            >保存</el-button
+          >
         </div>
       </template>
       <div class="m-dialog-body">
@@ -91,7 +93,7 @@ const confirmEditJobSettings = () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       showEditPipelineDialog.value = false;
@@ -102,22 +104,27 @@ const confirmEditJobSettings = () => {
   });
 };
 const confirmEditTriggerSettings = () => {
-  let scheduleTaskListParams = triggerSettings.value.scheduleTaskList.map(item => {
-    return {
-      type: 'periodic',
-      interval_unit: 's',
-      time_zone: 'China Standard Time',
-      execution_plan_id: null,
-      enable: item.enable,
-      name: item.name,
-      days_of_week: item.days_of_week,
-      interval_time: dayjsTimeToSeconds(item.intervalTime),
-      start_time: item.timeSlot[0],
-      end_time: item.timeSlot[1],
-    };
-  });
+  let scheduleTaskListParams = triggerSettings.value.scheduleTaskList.map(
+    (item) => {
+      return {
+        type: 'periodic',
+        interval_unit: 's',
+        time_zone: 'China Standard Time',
+        execution_plan_id: null,
+        enable: item.enable,
+        name: item.name,
+        days_of_week: item.days_of_week,
+        interval_time: dayjsTimeToSeconds(item.intervalTime),
+        start_time: item.timeSlot[0],
+        end_time: item.timeSlot[1],
+      };
+    },
+  );
 
-  let paramData = { ...pipelineDetailData.value, schedules: scheduleTaskListParams };
+  let paramData = {
+    ...pipelineDetailData.value,
+    schedules: scheduleTaskListParams,
+  };
   updatePipelineDetailAxios(
     {
       data: paramData,
@@ -128,7 +135,7 @@ const confirmEditTriggerSettings = () => {
         pipelineId: currentPipelineRunDetail.value.pipeline_id,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     showEditPipelineDialog.value = false;
     ElMessage.success(`保存信息成功`);
   });
@@ -142,7 +149,7 @@ const getPipelineDetail = () => {
         pipelineId: currentPipelineRunDetail.value.pipeline_id,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     pipelineDetailData.value = res.data || {};
   });
 };

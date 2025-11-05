@@ -73,7 +73,7 @@ function handleSearch() {
 }
 
 function getUserRoleSelect() {
-  getUserRoleSelectAxios().then(res => {
+  getUserRoleSelectAxios().then((res) => {
     if (res.code === 200) {
       userRoleList.value = res.data?.role || [];
       spaceData.value = res.data?.space || [];
@@ -82,7 +82,7 @@ function getUserRoleSelect() {
 }
 
 function convertToTreeData(spaceData) {
-  return spaceData.map(product => {
+  return spaceData.map((product) => {
     const productNode = {
       id: product.productId,
       label: product.productName,
@@ -92,7 +92,7 @@ function convertToTreeData(spaceData) {
     };
 
     if (product.projects && product.projects.length > 0) {
-      productNode.children = product.projects.map(project => {
+      productNode.children = product.projects.map((project) => {
         const projectNode = {
           id: project.projectId,
           label: project.projectName,
@@ -102,7 +102,7 @@ function convertToTreeData(spaceData) {
         };
 
         if (project.repos && project.repos.length > 0) {
-          projectNode.children = project.repos.map(repo => ({
+          projectNode.children = project.repos.map((repo) => ({
             id: repo.repoId,
             label: repo.repoName,
             value: `${repo.repoName}=${repo.repoId}`,

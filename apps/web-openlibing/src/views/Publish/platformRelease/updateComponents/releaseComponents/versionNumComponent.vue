@@ -2,9 +2,12 @@
   <div class="versionNum-container">
     <div class="right-top">
       <div class="btns">
-        <el-button v-if="hasReleaseAuth" type="primary" @click="openDialog('add')">{{
-          $t('platformRelease.add')
-        }}</el-button>
+        <el-button
+          v-if="hasReleaseAuth"
+          type="primary"
+          @click="openDialog('add')"
+          >{{ $t('platformRelease.add') }}</el-button
+        >
         <el-button
           v-if="hasReleaseAuth"
           type="primary"
@@ -35,13 +38,13 @@
         @currentPageChange="currentPageChange"
         @selectionChange="selectionChange"
         @handleEdit="
-          val => {
-            openDialog('update', val)
+          (val) => {
+            openDialog('update', val);
           }
         "
         @handleDelete="
-          val => {
-            openDialog('delete', val)
+          (val) => {
+            openDialog('delete', val);
           }
         "
         multiple
@@ -51,16 +54,17 @@
       v-if="showDialog"
       v-model="showDialog"
       :title="dialogTitle"
-      :width="dialogType === 'delete' || dialogType === 'batchDelete' ? '380px' : '730px'"
+      :width="
+        dialogType === 'delete' || dialogType === 'batchDelete'
+          ? '380px'
+          : '730px'
+      "
       class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
       <template v-if="dialogType === 'delete' || dialogType === 'batchDelete'">
-        <DeleteConfirmBox 
-          @confirm="saveInfo"
-          @cancel="cancel"
-        />
+        <DeleteConfirmBox @confirm="saveInfo" @cancel="cancel" />
       </template>
       <template v-else>
         <el-form
@@ -76,7 +80,10 @@
             prop="versionNumber"
             class="row"
           >
-            <el-input v-model="formInfo.versionNumber" :placeholder="$t('platformRelease.versionNum')"></el-input>
+            <el-input
+              v-model="formInfo.versionNumber"
+              :placeholder="$t('platformRelease.versionNum')"
+            ></el-input>
           </el-form-item>
           <el-form-item
             :label="$t('CVETable.milestone')"
@@ -114,10 +121,7 @@
               ></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item
-            :label="$t('platformRelease.executeTag')"
-            prop="hasTag"
-          >
+          <el-form-item :label="$t('platformRelease.executeTag')" prop="hasTag">
             <el-switch
               v-model="formInfo.hasTag"
               active-value="1"
@@ -136,8 +140,12 @@
           </el-form-item>
         </el-form>
         <div class="dialog-btns">
-          <el-button type="primary" @click="saveInfo">{{ $t('platformRelease.confirm') }}</el-button>
-          <el-button type="" class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
+          <el-button type="primary" @click="saveInfo">{{
+            $t('platformRelease.confirm')
+          }}</el-button>
+          <el-button type="" class="cancel" @click="cancel">{{
+            $t('platformRelease.cancel')
+          }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -145,9 +153,9 @@
 </template>
 
 <script>
-import PlatformTable from '../platformTable'
-import DeleteConfirmBox from '../deleteConfirmBox'
-import { versionNumManagementColumns } from '../columns'
+import PlatformTable from '../platformTable';
+import DeleteConfirmBox from '../deleteConfirmBox';
+import { versionNumManagementColumns } from '../columns';
 import {
   getReleaseVersion,
   addReleaseVersion,
@@ -155,8 +163,8 @@ import {
   deleteReleaseVersion,
   batchDeleteReleaseVersion,
   getRoundMilestoneList,
-} from '@/api/PlatformRelease/api'
-import { Search } from '@element-plus/icons-vue'
+} from '@/api/PlatformRelease/api';
+import { Search } from '@element-plus/icons-vue';
 
 function defaultPagination() {
   return {
@@ -164,20 +172,20 @@ function defaultPagination() {
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 export default {
   props: {
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
@@ -193,253 +201,257 @@ export default {
         versionNumber: [
           { required: true, message: '请输入版本号', trigger: 'blur' },
           { max: 50, message: '长度不超过50', trigger: 'blur' },
-          { validator: this.validatePass, trigger: 'blur' }
+          { validator: this.validatePass, trigger: 'blur' },
         ],
-        hasTag: [
-          { required: true, message: this.$t('common.pleaseSlect') },
-        ],
+        hasTag: [{ required: true, message: this.$t('common.pleaseSlect') }],
         isMultiVersion: [
           { required: true, message: this.$t('common.pleaseSlect') },
         ],
-        milestoneList: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'blur' }],
+        milestoneList: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'blur',
+          },
+        ],
       },
       dialogTitleList: {
         add: 'platformRelease.addVersionNum',
         update: 'platformRelease.updateVersionNum',
         delete: 'platformRelease.deletePrompt',
-        batchDelete: 'platformRelease.deletePrompt'
+        batchDelete: 'platformRelease.deletePrompt',
       },
       selectedData: [],
       deleteInfo: {},
       milestoneQuery: {
         pageSize: 10,
         currentPage: 1,
-        milestoneName: ''
+        milestoneName: '',
       },
       milestoneTotalNum: 0,
       milestoneOptions: [],
       selectLoading: false,
-      milestoneResult: []
-    }
+      milestoneResult: [],
+    };
   },
   components: {
     PlatformTable,
-    DeleteConfirmBox
+    DeleteConfirmBox,
   },
   mounted() {
-    this.getversionNumList()
+    this.getversionNumList();
   },
   watch: {
     projectId: function () {
-      this.getversionNumList()
-    }
+      this.getversionNumList();
+    },
   },
   computed: {},
   created() {},
   methods: {
     validatePass(rule, value, callback) {
       if (value.trim() === '') {
-        callback(new Error('版本号不能为空格'))
+        callback(new Error('版本号不能为空格'));
       } else {
-        callback()
+        callback();
       }
     },
     openDialog(type, info, subType) {
-      this.dialogType = type
-      this.dialogTitle = this.$t(this.dialogTitleList[type])
+      this.dialogType = type;
+      this.dialogTitle = this.$t(this.dialogTitleList[type]);
       if (type === 'delete' || type === 'batchDelete') {
         // 判断批量删除是否勾选数据
         if (subType === 'items' && !info && !this.selectedData.length) {
-          this.$message.warning('请选择需删除的数据！')
-          return
+          this.$message.warning('请选择需删除的数据！');
+          return;
         }
-        this.deleteInfo = info ? { ...info.data } : {}
+        this.deleteInfo = info ? { ...info.data } : {};
       } else {
-        this.milestoneResult = info ? info.data.milestoneList : []
+        this.milestoneResult = info ? info.data.milestoneList : [];
         this.formInfo = info
           ? {
               ...info.data,
-              milestoneList: info.data.milestoneList ? info.data.milestoneList.map(m => m.milestoneName) : []
+              milestoneList: info.data.milestoneList
+                ? info.data.milestoneList.map((m) => m.milestoneName)
+                : [],
             }
-          : {}
+          : {};
       }
-      this.showDialog = true
+      this.showDialog = true;
     },
     cancel() {
-      this.deleteInfo = {}
-      this.showDialog = false
+      this.deleteInfo = {};
+      this.showDialog = false;
     },
     getversionNumList() {
-      const { currentPage, pageSize } = this.pagination
+      const { currentPage, pageSize } = this.pagination;
       const param = {
         versionNumber: this.keyword || '',
         currentPage,
         pageSize,
-        projectId: this.projectId
-      }
-      getReleaseVersion(
-        {
-          data: param
-        }
-      )
-        .then(res => {
+        projectId: this.projectId,
+      };
+      getReleaseVersion({
+        data: param,
+      })
+        .then((res) => {
           if (res.code === 200) {
-            let { totalNumber, releaseVersions } = res.result
-            const yes = this.$t('staticCheck.scanning.yes')
-            const no = this.$t('staticCheck.scanning.no')
+            let { totalNumber, releaseVersions } = res.result;
+            const yes = this.$t('staticCheck.scanning.yes');
+            const no = this.$t('staticCheck.scanning.no');
             if (releaseVersions && releaseVersions.length) {
               releaseVersions.forEach((item, index) => {
-                item.index = index + 1
-                item.executeTag = item.hasTag === '1' ? yes : no
-                item.multiArchitectureRelease = item.isMultiVersion === '1' ? yes : no
-              })
+                item.index = index + 1;
+                item.executeTag = item.hasTag === '1' ? yes : no;
+                item.multiArchitectureRelease =
+                  item.isMultiVersion === '1' ? yes : no;
+              });
             }
-            this.pagination.total = totalNumber
-            this.versionNumData = releaseVersions
+            this.pagination.total = totalNumber;
+            this.versionNumData = releaseVersions;
           } else {
-            this.versionNumData = []
+            this.versionNumData = [];
           }
         })
         .catch(() => {
-          this.versionNumData = []
-        })
+          this.versionNumData = [];
+        });
     },
     sizeChange(val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getversionNumList()
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getversionNumList();
     },
     currentPageChange(val) {
-      this.pagination.currentPage = val
-      this.getversionNumList()
+      this.pagination.currentPage = val;
+      this.getversionNumList();
     },
     selectionChange(val) {
-      this.selectedData = val
+      this.selectedData = val;
     },
     search() {
-      this.pagination.currentPage = 1
-      this.getversionNumList()
+      this.pagination.currentPage = 1;
+      this.getversionNumList();
     },
     visibleChange(status) {
-      if(status) {
-        this.getFilterMilestoneData('')
+      if (status) {
+        this.getFilterMilestoneData('');
       }
     },
     getRoundMilestoneData() {
-      this.selectLoading = true
+      this.selectLoading = true;
       getRoundMilestoneList(
         {
-          data: this.milestoneQuery
+          data: this.milestoneQuery,
         },
         {
-          disabledLoading: true
+          disabledLoading: true,
+        },
+      ).then((res) => {
+        const { code, result } = res;
+        if (code === 200) {
+          const { totalNumber, list } = result;
+          this.milestoneTotalNum = totalNumber;
+          this.milestoneOptions = this.milestoneOptions.concat(list);
         }
-      ).then(res => {
-        const { code, result } = res
-        if(code === 200) {
-          const { totalNumber, list } = result
-          this.milestoneTotalNum = totalNumber
-          this.milestoneOptions = this.milestoneOptions.concat(list)
-        }
-        this.selectLoading = false
-      })
+        this.selectLoading = false;
+      });
     },
     getFilterMilestoneData(val) {
-      this.milestoneQuery.milestoneName = val
-      this.milestoneTotalNum = 0
-      this.milestoneOptions = []
-      this.milestoneQuery.currentPage = 1
-      this.getRoundMilestoneData()
+      this.milestoneQuery.milestoneName = val;
+      this.milestoneTotalNum = 0;
+      this.milestoneOptions = [];
+      this.milestoneQuery.currentPage = 1;
+      this.getRoundMilestoneData();
     },
     loadMore() {
-      const { currentPage, pageSize } = this.milestoneQuery
-      if(currentPage * pageSize < this.milestoneTotalNum) {
-        this.milestoneQuery.currentPage++
-        this.getRoundMilestoneData()
+      const { currentPage, pageSize } = this.milestoneQuery;
+      if (currentPage * pageSize < this.milestoneTotalNum) {
+        this.milestoneQuery.currentPage++;
+        this.getRoundMilestoneData();
       }
     },
     getMilestoneResult(milestoneNames) {
-      const initArr = this.milestoneResult || []
-      const resArr = []
-      milestoneNames.forEach(name => {
-        const newItem = this.milestoneOptions.find(option => option.milestoneName === name)
-        const oldItem = initArr.find(option => option.milestoneName === name)
-        if(newItem) {
+      const initArr = this.milestoneResult || [];
+      const resArr = [];
+      milestoneNames.forEach((name) => {
+        const newItem = this.milestoneOptions.find(
+          (option) => option.milestoneName === name,
+        );
+        const oldItem = initArr.find((option) => option.milestoneName === name);
+        if (newItem) {
           resArr.push({
-            milestoneName: newItem.milestoneName
-          })
-        } else if(oldItem) {
+            milestoneName: newItem.milestoneName,
+          });
+        } else if (oldItem) {
           resArr.push({
-            milestoneName: oldItem.milestoneName
-          })
+            milestoneName: oldItem.milestoneName,
+          });
         }
-      })
-      this.milestoneResult = resArr
+      });
+      this.milestoneResult = resArr;
     },
     saveInfo() {
-      const dialogType = this.dialogType
-      let param = {}
-      let data = {}
-      let flag = true
+      const dialogType = this.dialogType;
+      let param = {};
+      let data = {};
+      let flag = true;
       if (dialogType === 'delete' || dialogType === 'batchDelete') {
         // 单条数据删除
         if (JSON.stringify(this.deleteInfo) !== '{}') {
           param = {
             ids: this.deleteInfo.id,
-            projectId: this.projectId
-          }
+            projectId: this.projectId,
+          };
         } else {
           // 批量删除
           param = {
-            ids: this.selectedData.map(item => item.id).join(','),
-            projectId: this.projectId
-          }
+            ids: this.selectedData.map((item) => item.id).join(','),
+            projectId: this.projectId,
+          };
         }
       } else {
-        this.$refs['versionNumForm'].validate(valid => {
+        this.$refs['versionNumForm'].validate((valid) => {
           if (!valid) {
-            flag = false
+            flag = false;
           }
-        })
+        });
         data = {
           ...this.formInfo,
-          milestoneList: this.milestoneResult
-        }
-        data.projectId = this.projectId
-        delete data.executeTag
-        delete data.multiArchitectureRelease
+          milestoneList: this.milestoneResult,
+        };
+        data.projectId = this.projectId;
+        delete data.executeTag;
+        delete data.multiArchitectureRelease;
       }
-      if (!flag) return
+      if (!flag) return;
       const funMap = {
         add: addReleaseVersion,
         update: updateReleaseVersion,
         delete: deleteReleaseVersion,
-        batchDelete: batchDeleteReleaseVersion
-      }
-      funMap[dialogType](
-        {
-          data,
-          params: param
-        }
-      )
-        .then(res => {
-          if (res.code === 200) {
-            const msg =
-              dialogType === 'add'
-                ? this.$t('ruleConfigure.AddedSuccessfully')
-                : dialogType === 'update'
+        batchDelete: batchDeleteReleaseVersion,
+      };
+      funMap[dialogType]({
+        data,
+        params: param,
+      }).then((res) => {
+        if (res.code === 200) {
+          const msg =
+            dialogType === 'add'
+              ? this.$t('ruleConfigure.AddedSuccessfully')
+              : dialogType === 'update'
                 ? this.$t('ruleConfigure.ModifiedSuccessfully')
-                : this.$t('ruleConfigure.DeleteSuccessfully')
-            this.$message.success(msg)
-            this.deleteInfo = {}
-            this.formInfo = {}
-            this.getversionNumList()
-          }
-          this.showDialog = false
-        })
-    }
-  }
-}
+                : this.$t('ruleConfigure.DeleteSuccessfully');
+          this.$message.success(msg);
+          this.deleteInfo = {};
+          this.formInfo = {};
+          this.getversionNumList();
+        }
+        this.showDialog = false;
+      });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../common.less';

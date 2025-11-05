@@ -8,7 +8,12 @@
       :clearable="!config.repoNotClear"
       @change="changeSelectPlatform"
     >
-      <el-option v-for="item in platformOptions" :key="item" :label="item" :value="item" />
+      <el-option
+        v-for="item in platformOptions"
+        :key="item"
+        :label="item"
+        :value="item"
+      />
     </el-select>
     <span class="selectLabel">代码仓</span>
     <el-select
@@ -122,14 +127,18 @@ export default {
   },
   methods: {
     getCommunityTreeData() {
-      softWareCompent.getCommunityTreeData({ params: this.config.communityParams }).then(res => {
-        this.communityOptions = res.data || [];
-        this.init();
-      });
+      softWareCompent
+        .getCommunityTreeData({ params: this.config.communityParams })
+        .then((res) => {
+          this.communityOptions = res.data || [];
+          this.init();
+        });
     },
     init() {
       const checked =
-        this.communityOptions.find(item => item.nameCommunity === this.currentCommunit) || {};
+        this.communityOptions.find(
+          (item) => item.nameCommunity === this.currentCommunit,
+        ) || {};
       this.repoOptions = checked.repositories || [];
       this.changeSelectCommunity();
     },
@@ -175,7 +184,9 @@ export default {
     },
     changeSelectRepo() {
       this.chooseGitObject = {};
-      const checkedUrl = this.repoOptions.find(it => it.repository === this.selectedRepo);
+      const checkedUrl = this.repoOptions.find(
+        (it) => it.repository === this.selectedRepo,
+      );
       this.chooseGitObject = checkedUrl || {};
       this.$emit('updateSelectData', {
         selectedCommunity: this.currentCommunit,
@@ -202,7 +213,10 @@ export default {
     let end = new Date();
     let start = new Date();
     this.dateRangeValue = [
-      parseTime(start.setTime(start.getTime() - 3600 * 1000 * 24 * 180), '{y}-{m}-{d}'),
+      parseTime(
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * 180),
+        '{y}-{m}-{d}',
+      ),
       parseTime(end, '{y}-{m}-{d}'),
     ];
   },

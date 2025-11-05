@@ -13,7 +13,7 @@ export const overridesPreferences = defineOverridesPreferences({
   app: {
     name: import.meta.env.VITE_APP_TITLE,
     enableCheckUpdates: false,
-    enablePreferences: false
+    enablePreferences: false,
   },
   widget: {
     languageToggle: false, // 关闭语言切换

@@ -24,37 +24,36 @@ const { label, prop, isHide } = toRefs(props);
 const emit = defineEmits(['togglePart']);
 
 const toggle = () => {
-  emit('togglePart', prop.value)
+  emit('togglePart', prop.value);
 };
-
 </script>
 
 <style lang="less" scoped>
-.part-header-container{
+.part-header-container {
   display: flex;
   align-items: center;
   margin-bottom: 15px;
   font-size: 16px;
   font-weight: bold;
-  color: #191A35;
+  color: #191a35;
   flex: none;
-  .arrow-icon{
+  .arrow-icon {
     cursor: pointer;
   }
-  .icons{
+  .icons {
     display: inline-block;
     margin-left: 10px;
     margin-right: 7px;
-    span{
+    span {
       display: inline-block;
       height: 14px;
       width: 14px;
       border-radius: 50%;
-      &.blue{
+      &.blue {
         background-color: #aab8ff;
         margin-left: -6px;
       }
-      &.black{
+      &.black {
         background-color: #4971ff;
       }
     }

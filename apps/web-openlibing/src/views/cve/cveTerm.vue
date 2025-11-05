@@ -1,35 +1,53 @@
 <template>
   <div class="tabContent">
     <el-radio-group v-model="activeName" @change="tabChange">
-      <el-radio label="overdueStatistics" v-if="canHandle('overdue_statistics:query')">{{
-        $t('cve.overdueStatistics')
-      }}</el-radio>
-      <el-radio label="overdueAlertReport" v-if="canHandle('overdue_alert_report:query')">{{
-        $t('cve.overdueAlertReport')
-      }}</el-radio>
-      <el-radio label="overdueAlarmReport" v-if="canHandle('overdue_alarm_report:query')">{{
-        $t('cve.overdueAlarmReport')
-      }}</el-radio>
       <el-radio
-        v-if="canHandle('cve_repair_rate:query') && formInline?.community?.toLowerCase() === 'openeuler'"
+        label="overdueStatistics"
+        v-if="canHandle('overdue_statistics:query')"
+        >{{ $t('cve.overdueStatistics') }}</el-radio
+      >
+      <el-radio
+        label="overdueAlertReport"
+        v-if="canHandle('overdue_alert_report:query')"
+        >{{ $t('cve.overdueAlertReport') }}</el-radio
+      >
+      <el-radio
+        label="overdueAlarmReport"
+        v-if="canHandle('overdue_alarm_report:query')"
+        >{{ $t('cve.overdueAlarmReport') }}</el-radio
+      >
+      <el-radio
+        v-if="
+          canHandle('cve_repair_rate:query') &&
+          formInline?.community?.toLowerCase() === 'openeuler'
+        "
         label="cveRepairRate"
       >
         {{ $t('cve.vulnerabilityRepairRate') }}
       </el-radio>
       <el-radio
-        v-if="canHandle('branch_repair_rate:query') && formInline?.community?.toLowerCase() === 'openeuler'"
+        v-if="
+          canHandle('branch_repair_rate:query') &&
+          formInline?.community?.toLowerCase() === 'openeuler'
+        "
         label="branchRepair"
       >
         {{ $t('cve.branchRepairStatistics') }}
       </el-radio>
       <el-radio
-        v-if="canHandle('overdue_pending:query') && formInline?.community?.toLowerCase() === 'openeuler'"
+        v-if="
+          canHandle('overdue_pending:query') &&
+          formInline?.community?.toLowerCase() === 'openeuler'
+        "
         label="suspendedReport"
       >
         {{ $t('cve.suspendedReport') }}
       </el-radio>
       <el-radio
-        v-if="canHandle('overdue_count:query') && formInline?.community?.toLowerCase() === 'openeuler'"
+        v-if="
+          canHandle('overdue_count:query') &&
+          formInline?.community?.toLowerCase() === 'openeuler'
+        "
         label="overdueRepairStatistics"
       >
         {{ $t('cve.overdueRepairStatistics') }}
@@ -250,7 +268,13 @@
       </div>
     </div>
 
-    <div class="" v-show="activeName === 'overdueStatistics' && canHandle('overdue_statistics:query')">
+    <div
+      class=""
+      v-show="
+        activeName === 'overdueStatistics' &&
+        canHandle('overdue_statistics:query')
+      "
+    >
       <my-table
         v-loading="termLoading"
         :dataList="termTableData"
@@ -261,7 +285,13 @@
         height="calc(100vh - 445px)"
       />
     </div>
-    <div class="" v-if="activeName === 'overdueAlertReport' && canHandle('overdue_alert_report:query')">
+    <div
+      class=""
+      v-if="
+        activeName === 'overdueAlertReport' &&
+        canHandle('overdue_alert_report:query')
+      "
+    >
       <my-table
         v-loading="warningLoading"
         :dataList="overdueWarningTableData"
@@ -272,25 +302,31 @@
         border
         @getOptions="(info, qType) => getOptions($refs.table, info, qType)"
         @filter="
-          val => {
-            overDueFilter(val, 'overdueAlertReport')
+          (val) => {
+            overDueFilter(val, 'overdueAlertReport');
           }
         "
         @selectionChange="
-          val => {
-            overDueSelection(val, 'warning')
+          (val) => {
+            overDueSelection(val, 'warning');
           }
         "
         :options="{
           community: formInline.community,
-          queryType: 'overdueWarning'
+          queryType: 'overdueWarning',
         }"
         ref="table"
         class="alert-table"
         height="calc(100vh - 490px)"
       />
     </div>
-    <div class="" v-if="activeName === 'overdueAlarmReport' && canHandle('overdue_alarm_report:query')">
+    <div
+      class=""
+      v-if="
+        activeName === 'overdueAlarmReport' &&
+        canHandle('overdue_alarm_report:query')
+      "
+    >
       <my-table
         v-loading="alarmLoading"
         :dataList="overdueAlarmTableData"
@@ -301,25 +337,30 @@
         border
         @getOptions="(info, qType) => getOptions($refs.table, info, qType)"
         @filter="
-          val => {
-            overDueFilter(val, 'overdueAlarmReport')
+          (val) => {
+            overDueFilter(val, 'overdueAlarmReport');
           }
         "
         @selectionChange="
-          val => {
-            overDueSelection(val, 'alarm')
+          (val) => {
+            overDueSelection(val, 'alarm');
           }
         "
         :options="{
           community: formInline.community,
-          queryType: 'overdueAlarm'
+          queryType: 'overdueAlarm',
         }"
         ref="table"
         class="alert-table"
         height="calc(100vh - 490px)"
       />
     </div>
-    <div class="" v-show="activeName === 'cveRepairRate' && canHandle('cve_repair_rate:query')">
+    <div
+      class=""
+      v-show="
+        activeName === 'cveRepairRate' && canHandle('cve_repair_rate:query')
+      "
+    >
       <my-table
         v-loading="repairRateLoading"
         :dataList="repairRateTableData"
@@ -329,21 +370,37 @@
         height="calc(100vh - 445px)"
       />
     </div>
-    <div class="" v-show="activeName === 'branchRepair' && canHandle('branch_repair_rate:query')">
+    <div
+      class=""
+      v-show="
+        activeName === 'branchRepair' && canHandle('branch_repair_rate:query')
+      "
+    >
       <cve-branch-repair
         :formInline="formInline"
         :active="active"
         :sub-active="activeName"
       />
     </div>
-    <div class="" v-show="activeName === 'suspendedReport' && canHandle('overdue_pending:query')">
+    <div
+      class=""
+      v-show="
+        activeName === 'suspendedReport' && canHandle('overdue_pending:query')
+      "
+    >
       <cve-suspended-report
         :formInline="formInline"
         :active="active"
         :sub-active="activeName"
       />
     </div>
-    <div class="" v-show="activeName === 'overdueRepairStatistics' && canHandle('overdue_count:query')">
+    <div
+      class=""
+      v-show="
+        activeName === 'overdueRepairStatistics' &&
+        canHandle('overdue_count:query')
+      "
+    >
       <cve-overdue-repair-statistics
         :formInline="formInline"
         :active="active"
@@ -375,15 +432,15 @@
   </div>
 </template>
 <script>
-import myTable from '@/components/myTable.vue'
-import myDialog from '@/components/myDialog.vue'
-import dayjs from 'dayjs'
-import { exportExcelData, downloadFile } from './exportMethods'
-import startTimeAndRemark from './components/startTimeAndRemark.vue'
-import cveSigsPulldownComponent from './components/sigsPulldownComponent.vue'
-import cveBranchRepair from './cveTerm/cveBranchRepair.vue'
-import cveSuspendedReport from './cveTerm/cveSuspendedReport.vue'
-import cveOverdueRepairStatistics from './cveTerm/cveOverdueRepairStatistics.vue'
+import myTable from '@/components/myTable.vue';
+import myDialog from '@/components/myDialog.vue';
+import dayjs from 'dayjs';
+import { exportExcelData, downloadFile } from './exportMethods';
+import startTimeAndRemark from './components/startTimeAndRemark.vue';
+import cveSigsPulldownComponent from './components/sigsPulldownComponent.vue';
+import cveBranchRepair from './cveTerm/cveBranchRepair.vue';
+import cveSuspendedReport from './cveTerm/cveSuspendedReport.vue';
+import cveOverdueRepairStatistics from './cveTerm/cveOverdueRepairStatistics.vue';
 import {
   TERM_COLUMNS,
   OVERDUE_WARNING_COLUMNS,
@@ -392,26 +449,26 @@ import {
   formatSeriesTime,
   addMonth,
   baseCveUrl,
-  REPAIR_RATE_COLUMNS
-} from './columns'
+  REPAIR_RATE_COLUMNS,
+} from './columns';
 import { getOptions } from './shared.ts';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
 
-function paginationSetting () {
+function paginationSetting() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 export default {
   setup() {
     return {
-      getOptions
-    }
+      getOptions,
+    };
   },
   props: ['formInline', 'active', 'contentWidth'],
   components: {
@@ -421,9 +478,9 @@ export default {
     cveSigsPulldownComponent,
     cveBranchRepair,
     cveSuspendedReport,
-    cveOverdueRepairStatistics
+    cveOverdueRepairStatistics,
   },
-  data () {
+  data() {
     return {
       changeScreen: true,
       typeList: [],
@@ -444,12 +501,12 @@ export default {
         overdueStatistics: true,
         overdueAlertReport: true,
         overdueAlarmReport: true,
-        cveRepairRate: false
+        cveRepairRate: false,
       },
       queryList: {
         overdueAlarmReport: {},
         overdueAlertReport: {},
-        cveRepairRate: {}
+        cveRepairRate: {},
       },
       warningIssueCreatedTime: [],
       warningIssuePlanClosedTime: [],
@@ -459,11 +516,11 @@ export default {
       repairStartTimeInfo: {},
       overDueSelectionData: {
         alarm: [],
-        warning: []
+        warning: [],
       },
       repairStartTimeType: {
         type: '',
-        subType: ''
+        subType: '',
       },
       termLoading: false,
       warningLoading: false,
@@ -475,60 +532,62 @@ export default {
         term: false,
         warning: false,
         alarm: false,
-        rate: false
+        rate: false,
       },
-    }
+    };
   },
-  mounted () {
-    this.formatActiveName()
+  mounted() {
+    this.formatActiveName();
   },
   methods: {
-    formatActiveName () {
-      let name = ''
+    formatActiveName() {
+      let name = '';
       if (this.canHandle('overdue_statistics:query')) {
-        name = 'overdueStatistics'
+        name = 'overdueStatistics';
       } else if (this.canHandle('overdue_alert_report:query')) {
-        name = 'overdueAlertReport'
+        name = 'overdueAlertReport';
       } else if (this.canHandle('overdue_alarm_report:query')) {
-        name = 'overdueAlarmReport'
+        name = 'overdueAlarmReport';
       } else {
-        name = ''
+        name = '';
       }
-      this.activeName = name
+      this.activeName = name;
     },
-    downloadTerm () {
-      this.downloadBtnLoading.term = true
-      apiClientInstant.post(
-        `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdue`,
-        {
-          data: {
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            ignoreTime: [],
-            organization: this.formInline.community,
-            state: '',
-            stateList: this.overdueType,
+    downloadTerm() {
+      this.downloadBtnLoading.term = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdue`,
+          {
+            data: {
+              seriesTime: formatSeriesTime(this.formInline.year),
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              branchesName: this.formInline.version,
+              ignoreTime: [],
+              organization: this.formInline.community,
+              state: '',
+              stateList: this.overdueType,
+            },
+            responseType: 'blob',
           },
-          responseType: 'blob'
-        },
-        {}
-      ).then(res => {
-        if (res) {
-          downloadFile(
-            res,
-            `未超期统计-${this.formInline.year[0]}_${this.formInline.year[1]}`
-          )
-        } else {
-          this.$message.error(res.message)
-        }
-        this.downloadBtnLoading.term = false
-      })
+          {},
+        )
+        .then((res) => {
+          if (res) {
+            downloadFile(
+              res,
+              `未超期统计-${this.formInline.year[0]}_${this.formInline.year[1]}`,
+            );
+          } else {
+            this.$message.error(res.message);
+          }
+          this.downloadBtnLoading.term = false;
+        });
     },
-    downloadWarn () {
+    downloadWarn() {
       if (this.overdueWarningTableData.length) {
-        this.downloadBtnLoading.warning = true
+        this.downloadBtnLoading.warning = true;
         const options = {
           seriesTime: formatSeriesTime(this.formInline.year),
           repositoryType: this.formInline.repository,
@@ -538,23 +597,23 @@ export default {
           organization: this.formInline.community,
           state: this.overdueReportType,
           ...this.queryList.overdueAlertReport,
-        }
+        };
         exportExcelData(
           'cveRepair/export-overdue-warning-info',
           options,
-          this.$t('cve.overdueAlertReport')
-        )
-        this.downloadBtnLoading.warning = false
+          this.$t('cve.overdueAlertReport'),
+        );
+        this.downloadBtnLoading.warning = false;
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
     },
-    downloadAlarm () {
+    downloadAlarm() {
       if (this.overdueAlarmTableData.length) {
-        this.downloadBtnLoading.alarm = true
+        this.downloadBtnLoading.alarm = true;
         const options = {
           seriesTime: formatSeriesTime(this.formInline.year),
           repositoryType: this.formInline.repository,
@@ -564,456 +623,485 @@ export default {
           organization: this.formInline.community,
           state: this.overdueAlarmType,
           ...this.queryList.overdueAlarmReport,
-        }
+        };
         exportExcelData(
           'cveRepair/export-overdue-alarm-info',
           options,
-          this.$t('cve.overdueAlarmReport')
-        )
-        this.downloadBtnLoading.alarm = false
+          this.$t('cve.overdueAlarmReport'),
+        );
+        this.downloadBtnLoading.alarm = false;
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
     },
-    searchAlarmData () {
-      this.overdueAlarmPagination.currentPage = 1
-      this.getOverdueAlarmData()
+    searchAlarmData() {
+      this.overdueAlarmPagination.currentPage = 1;
+      this.getOverdueAlarmData();
     },
-    overDueAlarmCurrentChange (page) {
-      this.overdueAlarmPagination.currentPage = page
-      this.getOverdueAlarmData()
+    overDueAlarmCurrentChange(page) {
+      this.overdueAlarmPagination.currentPage = page;
+      this.getOverdueAlarmData();
     },
-    overDueAlarmSizeChange (size) {
-      this.overdueAlarmPagination.pageSize = size
-      this.overdueAlarmPagination.currentPage = 1
-      this.getOverdueAlarmData()
+    overDueAlarmSizeChange(size) {
+      this.overdueAlarmPagination.pageSize = size;
+      this.overdueAlarmPagination.currentPage = 1;
+      this.getOverdueAlarmData();
     },
-    getOverdueAlarmData () {
-      this.alarmLoading = true
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/get-overdue-info/1`,
-        {
-          data: {
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            ignoreTime: [],
-            organization: this.formInline.community,
-            pageNum: this.overdueAlarmPagination.currentPage,
-            pageSize: this.overdueAlarmPagination.pageSize,
-            ...this.queryList.overdueAlarmReport,
-            state: this.overdueAlarmType || this.queryList.overdueAlarmReport.state,
-            issueCreatedTime: formatQueryTime(this.alarmIssueCreatedTime),
-            issuePlanClosedTime: formatQueryTime(this.alarmIssuePlanClosedTime)
+    getOverdueAlarmData() {
+      this.alarmLoading = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/get-overdue-info/1`,
+          {
+            data: {
+              seriesTime: formatSeriesTime(this.formInline.year),
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              branchesName: this.formInline.version,
+              ignoreTime: [],
+              organization: this.formInline.community,
+              pageNum: this.overdueAlarmPagination.currentPage,
+              pageSize: this.overdueAlarmPagination.pageSize,
+              ...this.queryList.overdueAlarmReport,
+              state:
+                this.overdueAlarmType ||
+                this.queryList.overdueAlarmReport.state,
+              issueCreatedTime: formatQueryTime(this.alarmIssueCreatedTime),
+              issuePlanClosedTime: formatQueryTime(
+                this.alarmIssuePlanClosedTime,
+              ),
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.overdueAlarmTableData = res.result.alarm.map((item) => {
+              item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              return { ...item };
+            });
+            this.overdueTypeList = this.formatTypes(res.result.allstate);
+            this.overdueAlarmPagination.total = res.result.alarmSize;
+          } else {
+            this.overdueAlarmTableData = [];
+            this.overdueAlarmPagination.total = 0;
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.overdueAlarmTableData = res.result.alarm.map(item => {
-            item.cveNumUrl = `${baseCveUrl}${item.cveNum}`
-            return { ...item }
-          })
-          this.overdueTypeList = this.formatTypes(res.result.allstate)
-          this.overdueAlarmPagination.total = res.result.alarmSize
-        } else {
-          this.overdueAlarmTableData = []
-          this.overdueAlarmPagination.total = 0
-          this.$message.error(res.message)
-        }
-        this.alarmLoading = false
-      })
-      .catch(() => {
-        this.overdueAlarmTableData = []
-        this.overdueAlarmPagination.total = 0
-        this.alarmLoading = false
-      })
+          this.alarmLoading = false;
+        })
+        .catch(() => {
+          this.overdueAlarmTableData = [];
+          this.overdueAlarmPagination.total = 0;
+          this.alarmLoading = false;
+        });
     },
-    searchWarningData () {
-      this.overDueWarningPagination.currentPage = 1
-      this.getOverdueWarningData()
+    searchWarningData() {
+      this.overDueWarningPagination.currentPage = 1;
+      this.getOverdueWarningData();
     },
-    overDueDetailCurrentChange (page) {
-      this.overDueWarningPagination.currentPage = page
-      this.getOverdueWarningData()
+    overDueDetailCurrentChange(page) {
+      this.overDueWarningPagination.currentPage = page;
+      this.getOverdueWarningData();
     },
-    overDueDetailSizeChange (size) {
-      this.overDueWarningPagination.pageSize = size
-      this.overDueWarningPagination.currentPage = 1
-      this.getOverdueWarningData()
+    overDueDetailSizeChange(size) {
+      this.overDueWarningPagination.pageSize = size;
+      this.overDueWarningPagination.currentPage = 1;
+      this.getOverdueWarningData();
     },
-    getOverdueWarningData () {
-      this.warningLoading = true
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/get-overdue-info/0`,
-        {
-          data: {
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            ignoreTime: [],
-            organization: this.formInline.community,
-            pageNum: this.overDueWarningPagination.currentPage,
-            pageSize: this.overDueWarningPagination.pageSize,
-            ...this.queryList.overdueAlertReport,
-            state: this.overdueReportType || this.queryList.overdueAlertReport.state,
-            issueCreatedTime: formatQueryTime(this.warningIssueCreatedTime),
-            issuePlanClosedTime: formatQueryTime(this.warningIssuePlanClosedTime)
+    getOverdueWarningData() {
+      this.warningLoading = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/get-overdue-info/0`,
+          {
+            data: {
+              seriesTime: formatSeriesTime(this.formInline.year),
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              branchesName: this.formInline.version,
+              ignoreTime: [],
+              organization: this.formInline.community,
+              pageNum: this.overDueWarningPagination.currentPage,
+              pageSize: this.overDueWarningPagination.pageSize,
+              ...this.queryList.overdueAlertReport,
+              state:
+                this.overdueReportType ||
+                this.queryList.overdueAlertReport.state,
+              issueCreatedTime: formatQueryTime(this.warningIssueCreatedTime),
+              issuePlanClosedTime: formatQueryTime(
+                this.warningIssuePlanClosedTime,
+              ),
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.overdueWarningTableData = res.result.warning.map((item) => {
+              item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              return { ...item };
+            });
+            this.overdueTypeList = this.formatTypes(res.result.allstate);
+            this.overDueWarningPagination.total = res.result.warningSize;
+          } else {
+            this.overdueWarningTableData = [];
+            this.overDueWarningPagination.total = 0;
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.overdueWarningTableData = res.result.warning.map(item => {
-            item.cveNumUrl = `${baseCveUrl}${item.cveNum}`
-            return { ...item }
-          })
-          this.overdueTypeList = this.formatTypes(res.result.allstate)
-          this.overDueWarningPagination.total = res.result.warningSize
-        } else {
-          this.overdueWarningTableData = []
-          this.overDueWarningPagination.total = 0
-          this.$message.error(res.message)
-        }
-        this.warningLoading = false
-      })
-      .catch(() => {
-        this.overdueWarningTableData = []
-        this.overDueWarningPagination.total = 0
-        this.warningLoading = false
-      })
+          this.warningLoading = false;
+        })
+        .catch(() => {
+          this.overdueWarningTableData = [];
+          this.overDueWarningPagination.total = 0;
+          this.warningLoading = false;
+        });
     },
-    getOverdueData () {
-      this.termLoading = true
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/not-overdue-info`,
-        {
-          data: {
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            ignoreTime: [],
-            organization: this.formInline.community,
-            state: '',
-            stateList: this.overdueType,
-            sort: '1'
+    getOverdueData() {
+      this.termLoading = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/not-overdue-info`,
+          {
+            data: {
+              seriesTime: formatSeriesTime(this.formInline.year),
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              branchesName: this.formInline.version,
+              ignoreTime: [],
+              organization: this.formInline.community,
+              state: '',
+              stateList: this.overdueType,
+              sort: '1',
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.typeList = this.formatTypes(res.result.allstate);
+            this.termTableData = res.result.list;
+          } else {
+            this.termTableData = [];
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.typeList = this.formatTypes(res.result.allstate)
-          this.termTableData = res.result.list
-        } else {
-          this.termTableData = []
-          this.$message.error(res.message)
-        }
-        this.termLoading = false
-      })
-      .catch(() => {
-        this.termLoading = false
-        this.termTableData = []
-      })
+          this.termLoading = false;
+        })
+        .catch(() => {
+          this.termLoading = false;
+          this.termTableData = [];
+        });
     },
-    formatTypes (list) {
+    formatTypes(list) {
       return list && list.length
-        ? list.map(item => {
-          return {
-            value: item,
-            label:
+        ? list.map((item) => {
+            return {
+              value: item,
+              label:
                 this.$t('cve.' + item) === 'cve.' + item
                   ? item
-                  : this.$t('cve.' + item)
-          }
-        })
-        : []
+                  : this.$t('cve.' + item),
+            };
+          })
+        : [];
     },
-    initData () {
-      const keys = Object.keys(this.changeSubScreen)
-      keys.forEach(key => {
-        this.changeSubScreen[key] = true
-      })
-      this.tabChange()
-      this.changeScreen = false
-      this.overdueType = []
-      this.overdueReportType = ''
+    initData() {
+      const keys = Object.keys(this.changeSubScreen);
+      keys.forEach((key) => {
+        this.changeSubScreen[key] = true;
+      });
+      this.tabChange();
+      this.changeScreen = false;
+      this.overdueType = [];
+      this.overdueReportType = '';
     },
-    resetData () {
-      this.termTableData = []
-      this.overdueWarningTableData = []
-      this.overdueAlarmTableData = []
+    resetData() {
+      this.termTableData = [];
+      this.overdueWarningTableData = [];
+      this.overdueAlarmTableData = [];
     },
-    tabChange () {
+    tabChange() {
       if (!this.formInline.community) {
-        this.resetData()
-        return
+        this.resetData();
+        return;
       }
-      const activeName = this.activeName
-      this.$refs.table && this.$refs.table.initOptions()
-      const str = activeName === 'overdueStatistics' ? '' : JSON.stringify(this.queryList[activeName])
+      const activeName = this.activeName;
+      this.$refs.table && this.$refs.table.initOptions();
+      const str =
+        activeName === 'overdueStatistics'
+          ? ''
+          : JSON.stringify(this.queryList[activeName]);
       if (!this.changeSubScreen[this.activeName] && str === '{}') {
-        return
+        return;
       }
       if (activeName === 'overdueStatistics') {
-        this.getOverdueData()
+        this.getOverdueData();
       } else if (activeName === 'overdueAlertReport') {
-        this.queryList.overdueAlertReport = {}
-        this.searchWarningData()
+        this.queryList.overdueAlertReport = {};
+        this.searchWarningData();
       } else if (activeName === 'overdueAlarmReport') {
-        this.queryList.overdueAlarmReport = {}
-        this.searchAlarmData()
+        this.queryList.overdueAlarmReport = {};
+        this.searchAlarmData();
       } else if (activeName === 'cveRepairRate') {
-        this.queryList.cveRepairRate = {}
-        this.$refs.cveTermSigsPulldownComponent.init(this.formInline.community)
-        this.getRepairRateData()
+        this.queryList.cveRepairRate = {};
+        this.$refs.cveTermSigsPulldownComponent.init(this.formInline.community);
+        this.getRepairRateData();
       }
-      this.changeSubScreen[activeName] = false
+      this.changeSubScreen[activeName] = false;
     },
-    formatQuryList (dataList, colums) {
-      const keys = Object.keys(dataList)
+    formatQuryList(dataList, colums) {
+      const keys = Object.keys(dataList);
       if (keys && keys.length) {
-        keys.forEach(key => {
-          const item = colums.find(col => col.prop === key)
+        keys.forEach((key) => {
+          const item = colums.find((col) => col.prop === key);
           if (item) {
-            item.filters = this.formatOption(dataList[key])
+            item.filters = this.formatOption(dataList[key]);
           }
-        })
+        });
       }
-      return colums
+      return colums;
     },
-    formatOption (data) {
-      let res = []
+    formatOption(data) {
+      let res = [];
       if (data && data.length) {
-        data.forEach(d => {
+        data.forEach((d) => {
           if (d || d === 0) {
-            res.push({ label: d, value: d })
+            res.push({ label: d, value: d });
           }
-        })
+        });
       }
-      return res
+      return res;
     },
-    overDueFilter ({ name, data }, type) {
+    overDueFilter({ name, data }, type) {
       if (name === 'state') {
-        this.queryList[type][name] = data[0].value
+        this.queryList[type][name] = data[0].value;
       } else {
-        this.queryList[type][name] = data.map(item => item.value)
+        this.queryList[type][name] = data.map((item) => item.value);
       }
       if (type === 'overdueAlarmReport') {
-        this.searchAlarmData()
+        this.searchAlarmData();
       } else {
-        this.searchWarningData()
+        this.searchWarningData();
       }
     },
-    downloadMonthExcel (data) {
-      const yearMonth = data.row['year_month']
+    downloadMonthExcel(data) {
+      const yearMonth = data.row['year_month'];
       if (!yearMonth) {
-        this.$message.error('请选择月份！')
-        return
+        this.$message.error('请选择月份！');
+        return;
       }
-      let fileName = yearMonth
-      let startTime = ''
-      let endTime = ''
-      if(yearMonth === '合计') {
-        const { year } = this.formInline
-        if(year && year.length) {
-          startTime = year[0]
-          endTime = addMonth(year[1])
-          fileName = `${year[0]}至${year[1]}`
+      let fileName = yearMonth;
+      let startTime = '';
+      let endTime = '';
+      if (yearMonth === '合计') {
+        const { year } = this.formInline;
+        if (year && year.length) {
+          startTime = year[0];
+          endTime = addMonth(year[1]);
+          fileName = `${year[0]}至${year[1]}`;
         } else {
-          fileName = '全部'
+          fileName = '全部';
         }
       } else {
-        startTime = yearMonth
-        endTime = addMonth(yearMonth)
+        startTime = yearMonth;
+        endTime = addMonth(yearMonth);
       }
-      apiClientInstant.post(
-        `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdueDetails`,
-        {
-          data: {
-            seriesTime: [
-              {
-                startTime,
-                endTime
-              }
-            ],
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            ignoreTime: [],
-            organization: this.formInline.community,
-            state: '',
-            stateList: this.overdueType,
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdueDetails`,
+          {
+            data: {
+              seriesTime: [
+                {
+                  startTime,
+                  endTime,
+                },
+              ],
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              branchesName: this.formInline.version,
+              ignoreTime: [],
+              organization: this.formInline.community,
+              state: '',
+              stateList: this.overdueType,
+            },
+            responseType: 'blob',
           },
-          responseType: 'blob'
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res) {
-          downloadFile(res, `${fileName}未超期数据统计`)
-        } else {
-          this.$message.error(res.message)
-        }
-      })
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res) {
+            downloadFile(res, `${fileName}未超期数据统计`);
+          } else {
+            this.$message.error(res.message);
+          }
+        });
     },
-    overDueSelection (data, type) {
-      this.overDueSelectionData[type] = [...data]
+    overDueSelection(data, type) {
+      this.overDueSelectionData[type] = [...data];
     },
-    openDialog (type, subType) {
+    openDialog(type, subType) {
       if (
         !this.overDueSelectionData[type] ||
         !this.overDueSelectionData[type].length
       ) {
-        this.$message.warning('请选择数据！')
-        return
+        this.$message.warning('请选择数据！');
+        return;
       }
-      this.repairStartTimeInfo = {}
+      this.repairStartTimeInfo = {};
       this.repairStartTimeType = {
         type,
-        subType
-      }
-      this.showDialog = true
+        subType,
+      };
+      this.showDialog = true;
     },
-    submitSuccess (params) {
-      const type = this.repairStartTimeType.type
-      const subType = this.repairStartTimeType.subType
-      this.overDueSelectionData[type] = []
+    submitSuccess(params) {
+      const type = this.repairStartTimeType.type;
+      const subType = this.repairStartTimeType.subType;
+      this.overDueSelectionData[type] = [];
       if (subType === 'startTime') {
-        this.searchWarningData()
-        this.searchAlarmData()
+        this.searchWarningData();
+        this.searchAlarmData();
       } else {
         if (type === 'warning') {
-          this.searchWarningData()
+          this.searchWarningData();
         } else {
-          this.searchAlarmData()
+          this.searchAlarmData();
         }
       }
-      this.showDialog = false
+      this.showDialog = false;
     },
     getRepairRateData(sigs) {
-      this.repairRateLoading = true
-      const { year, repository, maintenance, version, community } = this.formInline
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/sig/repair/rate`,
-        {
-          data: {
-            seriesTime: formatSeriesTime(year),
-            repositoryType: repository,
-            personLabel: maintenance,
-            branchesName: version,
-            organization: community,
-            sig: sigs || []
-          }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-          const { code, result, message } = res
+      this.repairRateLoading = true;
+      const { year, repository, maintenance, version, community } =
+        this.formInline;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/sig/repair/rate`,
+          {
+            data: {
+              seriesTime: formatSeriesTime(year),
+              repositoryType: repository,
+              personLabel: maintenance,
+              branchesName: version,
+              organization: community,
+              sig: sigs || [],
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          const { code, result, message } = res;
           if (code === 200) {
-            this.repairRateTableData = result.data
+            this.repairRateTableData = result.data;
           } else {
-            this.repairRateTableData = []
-            this.$message.error(message)
+            this.repairRateTableData = [];
+            this.$message.error(message);
           }
-          this.repairRateLoading = false
+          this.repairRateLoading = false;
         })
         .catch(() => {
-          this.repairRateLoading = false
-          this.repairRateTableData = []
-        })
+          this.repairRateLoading = false;
+          this.repairRateTableData = [];
+        });
     },
     downloadrRepairRateMonthExcel(data) {
-      let yearMonth = data.row.month || ''
+      let yearMonth = data.row.month || '';
       if (!yearMonth) {
-        this.$message.error('请选择月份！')
-        return
+        this.$message.error('请选择月份！');
+        return;
       }
-      let fileName = data.row.month
-      const { repository, maintenance, version, community, year } = this.formInline
-      if(yearMonth === '合计') {
-        if(year && year.length) {
-          yearMonth = `${year[0]},${addMonth(year[1])}`
-          fileName = `${year[0]}至${year[1]}`
+      let fileName = data.row.month;
+      const { repository, maintenance, version, community, year } =
+        this.formInline;
+      if (yearMonth === '合计') {
+        if (year && year.length) {
+          yearMonth = `${year[0]},${addMonth(year[1])}`;
+          fileName = `${year[0]}至${year[1]}`;
         } else {
-          yearMonth = ''
-          fileName = '全部'
+          yearMonth = '';
+          fileName = '全部';
         }
       }
-      apiClientInstant.post(
-        `${vulnerabilityView}/excel/v1/cveRepair/export-sig-repair-details`,
-        {
-          data: {
-            yearMonth,
-            repositoryType: repository,
-            personLabel: maintenance,
-            branchesName: version,
-            organization: community,
-            sig: this.sigs
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/excel/v1/cveRepair/export-sig-repair-details`,
+          {
+            data: {
+              yearMonth,
+              repositoryType: repository,
+              personLabel: maintenance,
+              branchesName: version,
+              organization: community,
+              sig: this.sigs,
+            },
+            responseType: 'blob',
           },
-          responseType: 'blob'
-        },
-        {}
-      ).then(res => {
-        if (res) {
-          downloadFile(res, `${fileName}漏洞修复率统计${dayjs().format('YYYYMMDDHHmmss')}`)
-        } else {
-          this.$message.error(res.message)
-        }
-      })
+          {},
+        )
+        .then((res) => {
+          if (res) {
+            downloadFile(
+              res,
+              `${fileName}漏洞修复率统计${dayjs().format('YYYYMMDDHHmmss')}`,
+            );
+          } else {
+            this.$message.error(res.message);
+          }
+        });
     },
     downloadRepairRate() {
       if (this.repairRateTableData.length) {
-        this.downloadBtnLoading.rate = true
-        const { year, repository, maintenance, version, community } = this.formInline
+        this.downloadBtnLoading.rate = true;
+        const { year, repository, maintenance, version, community } =
+          this.formInline;
         const options = {
           seriesTime: formatSeriesTime(year),
           repositoryType: repository,
           personLabel: maintenance,
           branchesName: version,
           organization: community,
-          sig: this.sigs
-        }
+          sig: this.sigs,
+        };
         exportExcelData(
           'cveRepair/export-sig-repair-info',
           options,
-          this.$t('cve.vulnerabilityRepairRate')
-        )
-        this.downloadBtnLoading.rate = false
+          this.$t('cve.vulnerabilityRepairRate'),
+        );
+        this.downloadBtnLoading.rate = false;
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
-    }
+    },
   },
   watch: {
     formInline: {
       handler: function () {
         if (this.active === 'term') {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
     active: function (newVal) {
       if (newVal === 'term') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     '$i18n.locale': function () {
-      this.initData()
-    }
-  }
-}
+      this.initData();
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .el-radio-group {

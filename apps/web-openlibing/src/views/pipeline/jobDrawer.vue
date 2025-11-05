@@ -23,16 +23,26 @@
                   :expand-on-click-node="false"
                 >
                   <template #default="{ node, data }">
-                    <div class="step-node" :class="{ active: currentLog === data.logName }">
+                    <div
+                      class="step-node"
+                      :class="{ active: currentLog === data.logName }"
+                    >
                       <div class="step-decoration">
-                        <div class="step-number" :class="getClassName(data.status)">
+                        <div
+                          class="step-number"
+                          :class="getClassName(data.status)"
+                        >
                           {{ data.step }}
                         </div>
                       </div>
                       <div class="step-content">
-                        <div class="step-name" :title="data.name">{{ data.name }}</div>
+                        <div class="step-name" :title="data.name">
+                          {{ data.name }}
+                        </div>
                         <div class="running-time">
-                          {{ convertSecondsToHMS(data.start_time, data.end_time) }}
+                          {{
+                            convertSecondsToHMS(data.start_time, data.end_time)
+                          }}
                         </div>
                       </div>
                     </div>
@@ -41,13 +51,20 @@
               </div>
               <div class="editer-wrapper">
                 <div class="logs-header">
-                  <div v-if="currentLog === 'execLog'">{{ jobData.name }}日志</div>
-                  <div v-else-if="currentLog === 'dispatchLog'">流水线调度日志</div>
+                  <div v-if="currentLog === 'execLog'">
+                    {{ jobData.name }}日志
+                  </div>
+                  <div v-else-if="currentLog === 'dispatchLog'">
+                    流水线调度日志
+                  </div>
                   <div v-else>日志详情</div>
                   <div class="tool-bar">
                     <div class="tool-list">
                       <div class="tool-item" @click="exportLog">
-                        <el-icon class="is-loading" v-if="exportLogLoading" :size="16"
+                        <el-icon
+                          class="is-loading"
+                          v-if="exportLogLoading"
+                          :size="16"
                           ><Loading></Loading
                         ></el-icon>
                         <img
@@ -89,8 +106,16 @@
               <template #empty>
                 <Empty />
               </template>
-              <el-table-column label="任务" prop="taskName" show-overflow-tooltip />
-              <el-table-column label="产物" prop="productName" show-overflow-tooltip>
+              <el-table-column
+                label="任务"
+                prop="taskName"
+                show-overflow-tooltip
+              />
+              <el-table-column
+                label="产物"
+                prop="productName"
+                show-overflow-tooltip
+              >
                 <template #default="scope">
                   <a :href="scope.row.url" download class="product-link">{{
                     scope.row.productName
@@ -147,7 +172,7 @@ const currentLog = ref('execLog'); // 调度日志
 let editor;
 let timer = null;
 const currentJobId = computed(() => {
-  return jobData.value.steps[0].inputs.find(v => v.key === 'jobId')?.value;
+  return jobData.value.steps[0].inputs.find((v) => v.key === 'jobId')?.value;
 });
 const buildList = ref([]);
 const getPipelineFlow = () => {
@@ -164,7 +189,7 @@ const getPipelineFlow = () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     buildList.value = res.data?.[0]?.builds ?? [];
   });
 };
@@ -173,7 +198,7 @@ const defaultProps = {
   label: 'label',
 };
 const stepTreeData = computed(() => {
-  const buildJobList = buildList.value.map(item => ({
+  const buildJobList = buildList.value.map((item) => ({
     label: item.display_name,
     status: item.status,
     name: item.display_name,
@@ -205,7 +230,7 @@ const stepTreeData = computed(() => {
   ];
 });
 
-const exportPinelineBuildLog = async buildNo => {
+const exportPinelineBuildLog = async (buildNo) => {
   exportLogLoading.value = true;
   const response = await exportPinelineBuildLogAxios(
     {
@@ -258,7 +283,7 @@ const getPinelineObsProduct = () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       if (data === null) {
@@ -267,11 +292,11 @@ const getPinelineObsProduct = () => {
         return;
       }
       const productList = data.obs_products
-        .map(item => {
+        .map((item) => {
           const taskName = item.task_name;
           return item.products
-            .map(v => ({ taskName, productName: v.product_name, url: v.url }))
-            .filter(v => Boolean(v.productName));
+            .map((v) => ({ taskName, productName: v.product_name, url: v.url }))
+            .filter((v) => Boolean(v.productName));
         })
         .flat(2);
       productData.obs_products = productList;
@@ -284,7 +309,10 @@ const getPinelineObsProduct = () => {
         productData.message = `分析任务总数${productData.total}，执行中${productData.total - productData.success - productData.failure}，成功${productData.success}，失败${productData.failure}`;
       }
     } else {
-      ElMessage({ message: msg || '获取流水线构建产物信息失败', type: 'error' });
+      ElMessage({
+        message: msg || '获取流水线构建产物信息失败',
+        type: 'error',
+      });
     }
   });
 };
@@ -303,7 +331,7 @@ const getPipelineLogs = () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     logData.value = res.data?.log || '无日志';
   });
 };
@@ -330,7 +358,9 @@ const exportPipelineLogs = async () => {
   let response;
   exportLogLoading.value = true;
   const api =
-    currentLog.value === 'execLog' ? exportPipelineExecLogsAxios : exportPipelineLogsAxios;
+    currentLog.value === 'execLog'
+      ? exportPipelineExecLogsAxios
+      : exportPipelineLogsAxios;
   response = await api(AxiosRequestConfig, ApiClientSetting);
   exportLogLoading.value = false;
   let filename = `${currentLog.value}.log`;
@@ -358,7 +388,7 @@ const buildLogParams = ref({
   end_offset: 0,
 });
 const buildLogMap = ref(new Map());
-const getPinelineBuildLog = buildNo => {
+const getPinelineBuildLog = (buildNo) => {
   return new Promise((resolve, reject) => {
     getPinelineBuildLogAxios(
       {
@@ -377,11 +407,11 @@ const getPinelineBuildLog = buildNo => {
         },
       },
     )
-      .then(res => {
+      .then((res) => {
         buildLogMap.value.set(currentLog.value, res.data?.log || '无日志');
         resolve();
       })
-      .catch(err => {
+      .catch((err) => {
         reject(err);
       });
   });
@@ -410,7 +440,7 @@ const getPipelineExecLogs = () => {
       },
     },
   )
-    .then(res => {
+    .then((res) => {
       execLogData.value = execLogData.value + res.data?.log || '无日志';
       if (currentLog.value === 'execLog') {
         editor.getModel().setValue(execLogData.value);
@@ -457,7 +487,7 @@ const closeDrawer = () => {
   showLogDrawer.value = false;
 };
 
-const handleChangeLog = data => {
+const handleChangeLog = (data) => {
   const { logName } = data;
   currentLog.value = logName;
   const model = editor.getModel();

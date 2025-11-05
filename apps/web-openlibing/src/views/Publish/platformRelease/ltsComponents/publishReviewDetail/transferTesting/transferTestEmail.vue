@@ -23,10 +23,25 @@
         <el-form-item :label="$t('platformRelease.versionNum')" class="row">
           <div class="version">{{ version }}</div>
         </el-form-item>
-        <el-form-item :label="$t('platformRelease.recipient')" :required="true" class="row">
-          <div v-for="(item, index) in recipientList" :key="index" class="con-item">
+        <el-form-item
+          :label="$t('platformRelease.recipient')"
+          :required="true"
+          class="row"
+        >
+          <div
+            v-for="(item, index) in recipientList"
+            :key="index"
+            class="con-item"
+          >
             <el-input v-model="item.url"></el-input>
-            <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer">
+            <el-icon
+              style="
+                color: #409eff;
+                font-size: 18px;
+                margin: 0 5px;
+                cursor: pointer;
+              "
+            >
               <CirclePlus @click="addUrl(index, 'recipientList')" />
             </el-icon>
             <el-icon style="color: #f78686; font-size: 18px; cursor: pointer">
@@ -38,9 +53,20 @@
           </div>
         </el-form-item>
         <el-form-item :label="$t('platformRelease.CcTo')" class="row">
-          <div v-for="(item, index) in carBonCopyList" :key="index" class="con-item">
+          <div
+            v-for="(item, index) in carBonCopyList"
+            :key="index"
+            class="con-item"
+          >
             <el-input v-model="item.url"></el-input>
-            <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer">
+            <el-icon
+              style="
+                color: #409eff;
+                font-size: 18px;
+                margin: 0 5px;
+                cursor: pointer;
+              "
+            >
               <CirclePlus @click="addUrl(index, 'carBonCopyList')" />
             </el-icon>
             <el-icon style="color: #f78686; font-size: 18px; cursor: pointer">
@@ -55,7 +81,9 @@
           <div class="con-item">
             <el-checkbox v-model="isRead"></el-checkbox>
             {{ $t('platformRelease.readAndAgree') }}
-            <span class="canclick" @click="openDisclaimersDialog">{{ $t('platformRelease.Disclaimers') }}</span>
+            <span class="canclick" @click="openDisclaimersDialog">{{
+              $t('platformRelease.Disclaimers')
+            }}</span>
           </div>
         </el-form-item>
       </el-form>
@@ -68,15 +96,12 @@
         }}</el-button>
       </div>
     </el-dialog>
-    
-    <emailDisclaimersDialog 
-      ref="ltsDisclaimersDialog"
-    />
+
+    <emailDisclaimersDialog ref="ltsDisclaimersDialog" />
   </div>
 </template>
 
 <script>
-
 import {
   getLtsTransferTestEmailInfo,
   sendLtsTransferTestEmailInfo,
@@ -90,143 +115,131 @@ export default {
   props: {
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   watch: {},
-  data () {
+  data() {
     return {
       showDialog: false,
       emailInfo: {
-        content: ''
+        content: '',
       },
-      recipientList: [
-        { url: '' }
-      ],
-      carBonCopyList: [
-        { url: '' }
-      ],
+      recipientList: [{ url: '' }],
+      carBonCopyList: [{ url: '' }],
       version: '',
       isRead: false,
-    }
+    };
   },
   components: {
-    emailDisclaimersDialog
+    emailDisclaimersDialog,
   },
   computed: {},
-  mounted () {
-
-  },
+  mounted() {},
   methods: {
-    getEmailInfo (roundId, version) {
+    getEmailInfo(roundId, version) {
       this.isRead = false;
       this.version = version;
-      getLtsTransferTestEmailInfo(
-        {
-          params: {
-            roundId
-          }
-        }
-      ).then(res => {
+      getLtsTransferTestEmailInfo({
+        params: {
+          roundId,
+        },
+      }).then((res) => {
         if (res && res.code === 200) {
-          const { recipientList, carBonCopyList } = res.result
-          this.recipientList = this.formatArray(recipientList)
-          this.carBonCopyList = this.formatArray(carBonCopyList)
-          res.result.content = xssFilter(res.result?.content || '')
-          this.emailInfo = res.result
+          const { recipientList, carBonCopyList } = res.result;
+          this.recipientList = this.formatArray(recipientList);
+          this.carBonCopyList = this.formatArray(carBonCopyList);
+          res.result.content = xssFilter(res.result?.content || '');
+          this.emailInfo = res.result;
         }
-      })
+      });
     },
-    formatArray (arr) {
-      let res = []
+    formatArray(arr) {
+      let res = [];
       if (arr && arr.length) {
-        res = arr.map(item => {
+        res = arr.map((item) => {
           return {
-            url: item
-          }
-        })
+            url: item,
+          };
+        });
       } else {
-        res = [
-          { url: '' }
-        ]
+        res = [{ url: '' }];
       }
-      return res
+      return res;
     },
-    addUrl (index, prop) {
-      const tmp = { url: '' }
-      this[prop].splice(index + 1, 0, tmp)
+    addUrl(index, prop) {
+      const tmp = { url: '' };
+      this[prop].splice(index + 1, 0, tmp);
     },
-    subUrl (index, prop) {
-      this[prop].splice(index, 1)
+    subUrl(index, prop) {
+      this[prop].splice(index, 1);
     },
-    saveInfo () {
+    saveInfo() {
       if (!this.isRead) {
         this.$message({
           type: 'error',
-          message: this.$t('platformRelease.plzReadAndAgree')
-        })
-        return
+          message: this.$t('platformRelease.plzReadAndAgree'),
+        });
+        return;
       }
-      const recipientList = this.getArray(this.recipientList)
-      const carBonCopyList = this.getArray(this.carBonCopyList)
+      const recipientList = this.getArray(this.recipientList);
+      const carBonCopyList = this.getArray(this.carBonCopyList);
       if (!recipientList || !recipientList.length) {
-        this.$message.error(this.$t('platformRelease.plzEnterEmail'))
-        return
+        this.$message.error(this.$t('platformRelease.plzEnterEmail'));
+        return;
       }
       const data = {
         roundId: this.emailInfo.roundId,
         recipientList,
-        carBonCopyList
-      }
+        carBonCopyList,
+      };
       const headers = {
-        'Sendtransfertestemail-Header': '1'
-      }
-      sendLtsTransferTestEmailInfo(
-        {
-          data,
-          headers
-        }
-      ).then(res => {
+        'Sendtransfertestemail-Header': '1',
+      };
+      sendLtsTransferTestEmailInfo({
+        data,
+        headers,
+      }).then((res) => {
         if (res && res.code === 200) {
-          this.$message.success(res.message)
-          this.cancel()
+          this.$message.success(res.message);
+          this.cancel();
         }
-      })
+      });
     },
-    cancel () {
-      this.emailInfo = {}
-      this.recipientList = [{ url: '' }]
-      this.carBonCopyList = [{ url: '' }]
-      this.showDialog = false
+    cancel() {
+      this.emailInfo = {};
+      this.recipientList = [{ url: '' }];
+      this.carBonCopyList = [{ url: '' }];
+      this.showDialog = false;
     },
-    getArray (arr) {
-      let res = []
-      arr.forEach(item => {
+    getArray(arr) {
+      let res = [];
+      arr.forEach((item) => {
         if (item.url) {
-          res.push(item.url)
+          res.push(item.url);
         }
-      })
-      return res
+      });
+      return res;
     },
-    openDisclaimersDialog () {
-      this.$refs.ltsDisclaimersDialog.showDisclaimersDialog = true
-    }
-  }
-}
+    openDisclaimersDialog() {
+      this.$refs.ltsDisclaimersDialog.showDisclaimersDialog = true;
+    },
+  },
+};
 </script>
 <style lang="less">
 .dialog-common.transferTestEmail {
-  .el-form-item{
+  .el-form-item {
     margin-bottom: 15px;
   }
-  .content{
-    background-color: #F7F8FC;
+  .content {
+    background-color: #f7f8fc;
     border: 1px solid #e5e5e5;
     border-radius: 4px;
     color: #000000;
     padding: 10px 20px;
   }
-  .link{
+  .link {
     cursor: pointer;
     color: #4971ff;
   }
@@ -240,19 +253,19 @@ export default {
       width: 94%;
       margin-right: 10px;
     }
-    i{
+    i {
       font-size: 18px;
       cursor: pointer;
       color: #f78686;
-      &.add{
+      &.add {
         color: #4971ff;
         margin: 0 5px;
       }
     }
-    .el-checkbox{
+    .el-checkbox {
       margin-right: 10px;
     }
-    .canclick{
+    .canclick {
       cursor: pointer;
       color: #4971ff;
     }

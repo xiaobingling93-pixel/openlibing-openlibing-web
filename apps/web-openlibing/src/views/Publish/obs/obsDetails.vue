@@ -36,14 +36,14 @@
             class="has-icon"
             @click="goToParentLevel"
           >
-            <img src="@/assets/images/feedback/revocationBill.png" style="height: 14px;margin-right: 5px;" alt="" />
+            <img
+              src="@/assets/images/feedback/revocationBill.png"
+              style="height: 14px; margin-right: 5px"
+              alt=""
+            />
             返回上一级
           </el-button>
-          <el-button
-            text
-            class="has-icon"
-            @click="handleSearch"
-          >
+          <el-button text class="has-icon" @click="handleSearch">
             <el-icon><Refresh /></el-icon>
             刷新
           </el-button>
@@ -70,10 +70,26 @@
           <template #default="{ row }">
             <div v-if="columnItem.prop === 'fileName'">
               <div class="object-name">
-                <img v-if="row.type === 'folder'" src="@/assets/obs/img_folder.svg" alt="" />
-                <img v-else-if="['log'].includes(row.type)" src="@/assets/obs/img_log.svg" alt="" />
-                <img v-else-if="['html'].includes(row.type)" src="@/assets/obs/img_html.svg" alt="" />
-                <img v-else-if="['csv'].includes(row.type)" src="@/assets/obs/img_form.svg" alt="" />
+                <img
+                  v-if="row.type === 'folder'"
+                  src="@/assets/obs/img_folder.svg"
+                  alt=""
+                />
+                <img
+                  v-else-if="['log'].includes(row.type)"
+                  src="@/assets/obs/img_log.svg"
+                  alt=""
+                />
+                <img
+                  v-else-if="['html'].includes(row.type)"
+                  src="@/assets/obs/img_html.svg"
+                  alt=""
+                />
+                <img
+                  v-else-if="['csv'].includes(row.type)"
+                  src="@/assets/obs/img_form.svg"
+                  alt=""
+                />
                 <img
                   v-else-if="['jar', 'css'].includes(row.type)"
                   src="@/assets/obs/img_program.svg"
@@ -100,7 +116,9 @@
                 <span v-else>{{ row.fileName }}</span>
               </div>
             </div>
-            <div v-if="columnItem.prop === 'operation' && row.type !== 'folder'">
+            <div
+              v-if="columnItem.prop === 'operation' && row.type !== 'folder'"
+            >
               <el-tooltip
                 content="下载"
                 class="item"
@@ -131,7 +149,12 @@
           :page-count="pagination.pageCount"
           layout="sizes, prev, pager, slot, next"
         >
-          <div class="page-more" v-show="pagination.pageNum !== prevMarkerArray.length + 1">...</div>
+          <div
+            class="page-more"
+            v-show="pagination.pageNum !== prevMarkerArray.length + 1"
+          >
+            ...
+          </div>
         </el-pagination>
       </div>
     </div>
@@ -153,7 +176,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, nextTick, reactive, computed } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  nextTick,
+  reactive,
+  computed,
+} from 'vue';
 import { queryBucketFileInfoAxios, obsInfoDownloadFileAxios } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import Empty from '@/majun/src/components/Empty.vue';
@@ -215,7 +246,7 @@ const pathArray = ref(['']);
 const prevMarkerArray = ref([]);
 
 // 获取后缀名
-const getFileExtension = filename => {
+const getFileExtension = (filename) => {
   if (!filename || typeof filename !== 'string') {
     return '';
   }
@@ -262,7 +293,7 @@ const getBucketFileData = () => {
       prevMarker: prevMarkerArray.value[pagination.value.pageNum - 2],
       prefix: searchValue.value,
     },
-  }).then(res => {
+  }).then((res) => {
     if (res.code === 200) {
       let { pageData, isTruncated, nextMarker, total } = res.data;
       if (isTruncated) {
@@ -271,11 +302,12 @@ const getBucketFileData = () => {
         pagination.value.total = `${prevMarkerArray.value.length * pagination.value.pageSize}+`;
       } else {
         // 最后一页
-        pagination.value.total = total + prevMarkerArray.value.length * pagination.value.pageSize;
+        pagination.value.total =
+          total + prevMarkerArray.value.length * pagination.value.pageSize;
       }
       pagination.value.pageCount = prevMarkerArray.value.length + 1;
 
-      tableData.value = pageData.map(item => {
+      tableData.value = pageData.map((item) => {
         if (typeof item === 'string') {
           return {
             type: 'folder',
@@ -289,7 +321,8 @@ const getBucketFileData = () => {
           return {
             type: getFileExtension(item.objectKey),
             fileName: getLastPathComponent(item.objectKey),
-            objectStorageClass: storageClassEnum?.[item?.metadata?.objectStorageClass] || '-',
+            objectStorageClass:
+              storageClassEnum?.[item?.metadata?.objectStorageClass] || '-',
             contentLength: formatBytes(item?.metadata?.contentLength),
             lastModified: item?.metadata?.lastModified
               ? formatUtcDate(item?.metadata?.lastModified)
@@ -302,14 +335,14 @@ const getBucketFileData = () => {
   });
 };
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
   prevMarkerArray.value = [];
   getBucketFileData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getBucketFileData();
 };
@@ -320,7 +353,7 @@ const handleSearch = () => {
   getBucketFileData();
 };
 
-const showSubList = row => {
+const showSubList = (row) => {
   pagination.value.pageNum = 1;
   prevMarkerArray.value = [];
   searchValue.value = '';
@@ -336,7 +369,7 @@ const goToParentLevel = () => {
   getBucketFileData();
 };
 
-const jumpToLevel = pathIndex => {
+const jumpToLevel = (pathIndex) => {
   pagination.value.pageNum = 1;
   prevMarkerArray.value = [];
   searchValue.value = '';
@@ -356,14 +389,14 @@ const cancelJump = () => {
   dialogVisible.value = false;
 };
 
-const downloadObject = row => {
+const downloadObject = (row) => {
   obsInfoDownloadFileAxios({
     params: {
       objectKey: row.objectKey,
       bucketName: bucketName.value,
       projectId: app.projectInfo.projectId,
     },
-  }).then(res => {
+  }).then((res) => {
     if (res?.data?.isPublicRead) {
       goToNotice(res?.data?.downloadUrl, true);
     } else {
@@ -407,11 +440,11 @@ watch(
     width: 70px;
     cursor: pointer;
     margin-bottom: 12px;
-    &:hover{
+    &:hover {
       color: #5e7ce0;
     }
   }
-  .bucket-object-main{
+  .bucket-object-main {
     padding: 16px 20px;
     background-color: #ffffff;
     border-radius: 4px;

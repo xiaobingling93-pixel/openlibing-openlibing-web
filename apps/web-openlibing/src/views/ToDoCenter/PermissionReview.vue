@@ -2,7 +2,10 @@
   <div>
     <el-form class="user-form" :inline="true" :model="formInline">
       <el-form-item label="申请人" style="width: 500px">
-        <ContactInformation :userForm="formInline" @getFormInfor="handleSearch" />
+        <ContactInformation
+          :userForm="formInline"
+          @getFormInfor="handleSearch"
+        />
       </el-form-item>
     </el-form>
     <el-table
@@ -35,7 +38,12 @@
       >
         <template #default="{ row }">
           <div v-if="columnItem.prop === 'operate'">
-            <el-tooltip effect="dark" content="审批" placement="top" show-after="1000">
+            <el-tooltip
+              effect="dark"
+              content="审批"
+              placement="top"
+              show-after="1000"
+            >
               <el-button
                 link
                 @click="reviewApplication(row)"
@@ -52,16 +60,16 @@
           </div>
           <div v-else-if="columnItem.prop === 'thirdPartyAccount'">
             <div v-if="row.applGiteeLogin">
-              <span>gitee用户名:</span>{{ row.applGiteeLogin }} <span>昵称:</span
-              >{{ row.applGiteeName }}
+              <span>gitee用户名:</span>{{ row.applGiteeLogin }}
+              <span>昵称:</span>{{ row.applGiteeName }}
             </div>
             <div v-if="row.applGitcodeLogin">
-              <span>gitcode用户名:</span>{{ row.applGitcodeLogin }} <span>昵称:</span
-              >{{ row.applGitcodeName }}
+              <span>gitcode用户名:</span>{{ row.applGitcodeLogin }}
+              <span>昵称:</span>{{ row.applGitcodeName }}
             </div>
             <div v-if="row.applOpenubmcLogin">
-              <span>openubmc用户名:</span>{{ row.applOpenubmcLogin }} <span>昵称:</span
-              >{{ row.applOpenubmcName }}
+              <span>openubmc用户名:</span>{{ row.applOpenubmcLogin }}
+              <span>昵称:</span>{{ row.applOpenubmcName }}
             </div>
           </div>
         </template>
@@ -114,9 +122,20 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+} from 'vue';
 import Empty from '@/components/Empty.vue';
-import { reviewListAxios, getRoleAxios, reviewPermissionAxios } from '@/api/api';
+import {
+  reviewListAxios,
+  getRoleAxios,
+  reviewPermissionAxios,
+} from '@/api/api';
 import { ElMessage } from 'element-plus';
 import ContactInformation from '@/components/ContactInformation';
 import { useAppStore } from '@/stores/app';
@@ -185,13 +204,13 @@ const pagination = ref({
   total: 0,
 });
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
   getReviewTableData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getReviewTableData();
 };
@@ -216,9 +235,9 @@ const getReviewTableData = () => {
       accountLogin,
     },
   })
-    .then(res => {
+    .then((res) => {
       reviewTableData.value =
-        res?.data?.data?.map(item => {
+        res?.data?.data?.map((item) => {
           return {
             roleName: getRoleName(item.role),
             ...item,
@@ -234,7 +253,7 @@ const getReviewTableData = () => {
 const roleOptions = ref([]);
 
 const getRoleOptions = () => {
-  getRoleAxios().then(res => {
+  getRoleAxios().then((res) => {
     if (res?.data) {
       roleOptions.value = [...res.data?.projectRole, ...res.data?.repoRole];
     } else {
@@ -244,8 +263,8 @@ const getRoleOptions = () => {
   });
 };
 
-const getRoleName = roleParam => {
-  const roleItem = roleOptions.value.find(item => item.role === roleParam);
+const getRoleName = (roleParam) => {
+  const roleItem = roleOptions.value.find((item) => item.role === roleParam);
   if (roleItem) {
     return roleItem.roleName;
   } else {
@@ -256,7 +275,7 @@ const getRoleName = roleParam => {
 const currentReviewItem = ref({});
 const showReviewDialog = ref(false);
 
-const reviewApplication = row => {
+const reviewApplication = (row) => {
   currentReviewItem.value = row;
   showReviewDialog.value = true;
   reviewFormRef.value?.resetFields();
@@ -290,7 +309,7 @@ const confirmReview = () => {
           reviewResult: reviewForm.value.result,
           reviewComments: reviewForm.value.comment,
         },
-      }).then(res => {
+      }).then((res) => {
         if (res.code === 200) {
           ElMessage.success('审批成功');
           pagination.value.pageNum = 1;

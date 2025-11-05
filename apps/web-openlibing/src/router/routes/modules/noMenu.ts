@@ -3,28 +3,44 @@ import type { RouteRecordRaw } from 'vue-router';
 const NoPermission = () => import('@/views/Apps/NoPermission.vue');
 const HelpCenter = () => import('@/views/HelpCenter/helpCenter.vue');
 const ToDoCenter = () => import('@/views/ToDoCenter/ToDoCenter.vue');
-const NoPermissionApply = () => import('@/views/ToDoCenter/NoPermissionApply.vue');
+const NoPermissionApply = () =>
+  import('@/views/ToDoCenter/NoPermissionApply.vue');
 const PRDetail = () => import('@/views/PRManage/prDetail.vue');
 const GitcodePrDetail = () => import('@/views/PRManage/gitcodePrDetail.vue');
-const TransitionPrDetail = () => import('@/views/PRManage/transitionPrDetail.vue');
-const CommentInstruction = () => import('@/views/PRManage/commentInstruction.vue');
-const MultRepoDebugging = () => import('@/views/PRManage/multRepoDebugging.vue');
-const InspectionEditor = () => import('@/views/InspectionCenter/Codecheck/EditorCodeCheck.vue');
+const TransitionPrDetail = () =>
+  import('@/views/PRManage/transitionPrDetail.vue');
+const CommentInstruction = () =>
+  import('@/views/PRManage/commentInstruction.vue');
+const MultRepoDebugging = () =>
+  import('@/views/PRManage/multRepoDebugging.vue');
+const InspectionEditor = () =>
+  import('@/views/InspectionCenter/Codecheck/EditorCodeCheck.vue');
 const InspectionEditorAnti = () =>
   import('@/views/InspectionCenter/Antipoison/EditorCodeCheck.vue');
-const SensitiveConfig = () => import('@/views/SensitiveDict/CustomRuleConfig.vue');
+const SensitiveConfig = () =>
+  import('@/views/SensitiveDict/CustomRuleConfig.vue');
 const PoisoningRuleConfig = () =>
-  import('@/views/RuleSetDirectory/PoisoningRule/children/CustomRuleConfig.vue');
+  import(
+    '@/views/RuleSetDirectory/PoisoningRule/children/CustomRuleConfig.vue'
+  );
 const codeCheckRuleConfig = () =>
-  import('@/views/RuleSetDirectory/CodeCheckRule/children/CustomRuleConfig.vue');
+  import(
+    '@/views/RuleSetDirectory/CodeCheckRule/children/CustomRuleConfig.vue'
+  );
 const JumpIntermediate = () => import('@/views/noticeBlank/index.vue');
-const SensitiveDictHome = () => import('@/views/SensitiveDict/SensitiveDictHome.vue');
+const SensitiveDictHome = () =>
+  import('@/views/SensitiveDict/SensitiveDictHome.vue');
 const Header = () => import('@/views/AntiPoisoning/Header.vue');
-const PoisoningResult = () => import('@/views/AntiPoisoning/PoisoningResult.vue');
-const GatingCheckReview = () => import('@/views/CodeCheckDashboard/selfShieldData.vue');
-const StaticDetail = () => import('@/views/CodeCheckDashboard/StaticDetail.vue');
-const StaticSeverity = () => import('@/views/CodeCheckDashboard/StaticSeverity.vue');
-const personalScandTaskInfor = () => import('@/views/sca/personalScandTaskInfor/index.vue');
+const PoisoningResult = () =>
+  import('@/views/AntiPoisoning/PoisoningResult.vue');
+const GatingCheckReview = () =>
+  import('@/views/CodeCheckDashboard/selfShieldData.vue');
+const StaticDetail = () =>
+  import('@/views/CodeCheckDashboard/StaticDetail.vue');
+const StaticSeverity = () =>
+  import('@/views/CodeCheckDashboard/StaticSeverity.vue');
+const personalScandTaskInfor = () =>
+  import('@/views/sca/personalScandTaskInfor/index.vue');
 const Majun = () => import('@/views/Majun/Majun.vue');
 const Progress = () => import('@/views/Feedback/Progress.vue');
 const Approve = () => import('@/views/Feedback/Approve.vue');
@@ -32,22 +48,34 @@ const MyOrder = () => import('@/views/Feedback/MyOrder.vue');
 const PipelineManage = () => import('@/views/pipeline/PipelineManage.vue');
 const PipelineDetail = () => import('@/views/pipeline/pipelineDetail.vue');
 const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
-const PublishReviewDetailLayout = () => import('@/views/Publish/publishReview/detail/index.vue');
-const PublishReviewDetail = () => import('@/views/Publish/publishReview/detail/reviewDetail.vue');
+const PublishReviewDetailLayout = () =>
+  import('@/views/Publish/publishReview/detail/index.vue');
+const PublishReviewDetail = () =>
+  import('@/views/Publish/publishReview/detail/reviewDetail.vue');
 const PublishSetting = () => import('@/views/Publish/publishSetting/index.vue');
 const PublishReviewHistory = () =>
   import('@/views/Publish/publishReview/detail/executionHistory.vue');
 const Sca = () => import('@/views/sca/layout/index.vue');
-const componentAnalysis = () => import('@/views/sca/componentAnalysis/index.vue');
-const PRComponentAnalysis = () => import('@/views/sca/PRComponentAnalysis/index.vue');
+const componentAnalysis = () =>
+  import('@/views/sca/componentAnalysis/index.vue');
+const PRComponentAnalysis = () =>
+  import('@/views/sca/PRComponentAnalysis/index.vue');
 const queryExportRecord = () => import('@/views/sca/queryExportRecord');
-const managerConfiguration = () => import('@/views/sca/managerConfiguration/index.vue');
-const complianceMeasure = () => import('@/views/sca/complianceMeasure/complianceMeasure.vue');
+const managerConfiguration = () =>
+  import('@/views/sca/managerConfiguration/index.vue');
+const complianceMeasure = () =>
+  import('@/views/sca/complianceMeasure/complianceMeasure.vue');
 const notification = () => import('@/views/sca/notification/index.vue');
-const PlatformRelease = () => import('@/views/Publish/platformRelease/platformRelease.vue');
-const PlatformReleaseLtsReviewDetail = () => import('@/views/Publish/platformRelease/ltsComponents/publishReviewDetail/index.vue');
-const VulnerabilityScanningReport = () => import('@/views/Publish/platformRelease/vulnerabilityScanningReport/index.vue');
-
+const PlatformRelease = () =>
+  import('@/views/Publish/platformRelease/platformRelease.vue');
+const PlatformReleaseLtsReviewDetail = () =>
+  import(
+    '@/views/Publish/platformRelease/ltsComponents/publishReviewDetail/index.vue'
+  );
+const VulnerabilityScanningReport = () =>
+  import(
+    '@/views/Publish/platformRelease/vulnerabilityScanningReport/index.vue'
+  );
 
 const routes: RouteRecordRaw[] = [
   {

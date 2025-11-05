@@ -6,7 +6,7 @@ import { useAccessStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
 
 import { useAppStore } from '@/stores/app';
-import { checkScaWithQuery } from "@/utils/common";
+import { checkScaWithQuery } from '@/utils/common';
 
 import { accessRoutes, coreRouteNames } from '#/router/routes';
 import { useAuthStore } from '#/store';
@@ -21,7 +21,7 @@ function setupCommonGuard(router: Router) {
   // 记录已经加载的页面
   const loadedPaths = new Set<string>();
 
-  router.beforeEach(to => {
+  router.beforeEach((to) => {
     to.meta.loaded = loadedPaths.has(to.path);
 
     // 页面加载进度条
@@ -31,7 +31,7 @@ function setupCommonGuard(router: Router) {
     return true;
   });
 
-  router.afterEach(to => {
+  router.afterEach((to) => {
     // 记录页面是否加载,如果已经加载，后续的页面切换动画等效果不在重复执行
 
     loadedPaths.add(to.path);
@@ -96,12 +96,10 @@ function setupAccessGuard(router: Router) {
     // 生成路由表
     // 当前登录用户拥有的角色标识列表
     const userInfo = userStore.userInfo || {
-      "id": 0,
-      "realName": "Vben",
-      "roles": [
-        "super"
-      ],
-      "username": "vben"
+      id: 0,
+      realName: 'Vben',
+      roles: ['super'],
+      username: 'vben',
     };
     const userRoles = userInfo.roles ?? [];
 
@@ -178,9 +176,17 @@ function setOpenlibingRouterGuard(router: Router) {
     if (!to.meta || !to.meta.auth) {
       next();
     } else {
-      if (to.meta.isPublishPlatform && projectName && projectName === 'openEuler') {
+      if (
+        to.meta.isPublishPlatform &&
+        projectName &&
+        projectName === 'openEuler'
+      ) {
         next('/apps/openeulerPublishReview');
-      } else if (to.meta.isOpeneulerPublishPlatform && projectName && projectName !== 'openEuler') {
+      } else if (
+        to.meta.isOpeneulerPublishPlatform &&
+        projectName &&
+        projectName !== 'openEuler'
+      ) {
         next('/apps/publishReview');
       } else if (
         to.meta &&
@@ -189,7 +195,11 @@ function setOpenlibingRouterGuard(router: Router) {
       ) {
         next();
       } else {
-        next(to.path.includes('manageCenter') ? '/noPermission' : '/apps/noPermission');
+        next(
+          to.path.includes('manageCenter')
+            ? '/noPermission'
+            : '/apps/noPermission',
+        );
       }
     }
   });

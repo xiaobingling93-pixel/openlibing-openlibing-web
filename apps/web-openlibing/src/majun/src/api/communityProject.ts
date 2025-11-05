@@ -1,14 +1,14 @@
-import request from './interceptor'
-export function getCommunity () {
+import request from './interceptor';
+export function getCommunity() {
   return request({
     url: `/ci-backend/ci-portal/community-engineering/capability/improvement/status/queryInfo`,
-    method: 'get'
-  })
+    method: 'get',
+  });
 }
-export function updateCommunity (data: any) {
+export function updateCommunity(data: any) {
   return request({
     url: `/ci-backend/ci-portal/community-engineering/capability/improvement/status/saveInfo`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }

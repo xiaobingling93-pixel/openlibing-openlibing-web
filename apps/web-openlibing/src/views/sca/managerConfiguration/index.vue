@@ -1,6 +1,11 @@
 <template>
   <div class="app-wrapper">
-    <el-tabs v-model="activeName" class="systemModule" type="card" @tab-click="handleClick">
+    <el-tabs
+      v-model="activeName"
+      class="systemModule"
+      type="card"
+      @tab-click="handleClick"
+    >
       <el-tab-pane label="屏蔽设置" name="Shield" />
     </el-tabs>
     <div class="main-content">
@@ -25,8 +30,17 @@
             <div class="custom-tree-node">
               <span v-if="data?.repositories" class="imgIcon" />
               <span v-else>
-                <el-tag v-if="data.platform === 'gitee'" type="primary" size="small">gitee</el-tag>
-                <el-tag v-else-if="data.platform === 'gitcode'" type="success" size="small">
+                <el-tag
+                  v-if="data.platform === 'gitee'"
+                  type="primary"
+                  size="small"
+                  >gitee</el-tag
+                >
+                <el-tag
+                  v-else-if="data.platform === 'gitcode'"
+                  type="success"
+                  size="small"
+                >
                   gitcode
                 </el-tag>
               </span>
@@ -77,13 +91,22 @@
           </div>
           <el-col :span="24" class="table-head">
             <div class="btns">
-              <el-button v-if="childChooseDatas.id" type="primary" @click="dialogVisible = true"
+              <el-button
+                v-if="childChooseDatas.id"
+                type="primary"
+                @click="dialogVisible = true"
                 >添加规则</el-button
               >
-              <el-button v-if="childChooseDatas.id" type="primary" @click="effective"
+              <el-button
+                v-if="childChooseDatas.id"
+                type="primary"
+                @click="effective"
                 >全部生效</el-button
               >
-              <el-button type="primary" :disabled="chooseTableList.length === 0" @click="deleteList"
+              <el-button
+                type="primary"
+                :disabled="chooseTableList.length === 0"
+                @click="deleteList"
                 >批量删除</el-button
               >
             </div>
@@ -127,7 +150,11 @@
         @submitForm="submitForm"
       />
     </el-dialog>
-    <DeleteMessage ref="deleteMessage" @confirm="confirmDelete" @cancel="cancelDelete" />
+    <DeleteMessage
+      ref="deleteMessage"
+      @confirm="confirmDelete"
+      @cancel="cancelDelete"
+    />
   </div>
 </template>
 
@@ -187,7 +214,7 @@ export default {
       const params = { repositoryType: 'all' };
       this.tableLoading = true;
 
-      softWareCompent.getCommunityTreeData({ params }).then(res => {
+      softWareCompent.getCommunityTreeData({ params }).then((res) => {
         this.tableLoading = false;
         const data = (res && res.data) || [];
         data.forEach((item, index) => {
@@ -244,13 +271,15 @@ export default {
     getShieldList() {
       const params = {
         communityName: this.chooseDatas.community,
-        repository: (this.childChooseDatas && this.childChooseDatas.repository) || '',
+        repository:
+          (this.childChooseDatas && this.childChooseDatas.repository) || '',
         vendor: this.searchKeyword,
         scanId: this.childChooseDatas.id,
-        platform: (this.childChooseDatas && this.childChooseDatas.platform) || '',
+        platform:
+          (this.childChooseDatas && this.childChooseDatas.platform) || '',
       };
       this.tableLoading = true;
-      systemConfiguration.shieldList({ params }).then(res => {
+      systemConfiguration.shieldList({ params }).then((res) => {
         this.tableLoading = false;
         const data = (res && res.data) || [];
         this.total = (res && res.total) || 0;
@@ -278,7 +307,10 @@ export default {
     fetchFrontData(pages) {
       const pageNo = (pages && pages.page) || this.pageNum;
       const pageSize = (pages && pages.limit) || this.pageSize;
-      const list = this.tableDatas.slice((pageNo - 1) * pageSize, pageNo * pageSize);
+      const list = this.tableDatas.slice(
+        (pageNo - 1) * pageSize,
+        pageNo * pageSize,
+      );
       this.tableShowDatas = list;
     },
     // 批量删除
@@ -306,18 +338,20 @@ export default {
     // 删除屏蔽规则
     handleShield() {
       const arr = [];
-      this.chooseTableList.forEach(item => {
+      this.chooseTableList.forEach((item) => {
         arr.push(item.id);
       });
       const params = {
         communityName: this.chooseDatas.community,
-        repository: (this.childChooseDatas && this.childChooseDatas.repository) || '',
+        repository:
+          (this.childChooseDatas && this.childChooseDatas.repository) || '',
         ids: arr,
-        platform: (this.childChooseDatas && this.childChooseDatas.platform) || '',
+        platform:
+          (this.childChooseDatas && this.childChooseDatas.platform) || '',
       };
       systemConfiguration
         .shieldDelete({ data: params })
-        .then(res => {
+        .then((res) => {
           if (res && res.code === 200) {
             this.chooseTableList = [];
             this.$message({
@@ -332,7 +366,7 @@ export default {
             });
           }
         })
-        .catch(e => {
+        .catch((e) => {
           this.$message({
             type: 'error',
             message: (e && e.message) || '删除失败',
@@ -347,20 +381,22 @@ export default {
     effective() {
       const params = {
         communityName: this.chooseDatas.community,
-        repository: (this.childChooseDatas && this.childChooseDatas.repository) || '',
+        repository:
+          (this.childChooseDatas && this.childChooseDatas.repository) || '',
         vendor: '',
         shieldRole: '',
-        platform: (this.childChooseDatas && this.childChooseDatas.platform) || '',
+        platform:
+          (this.childChooseDatas && this.childChooseDatas.platform) || '',
       };
       systemConfiguration
         .effective({ data: params })
-        .then(res => {
+        .then((res) => {
           this.$message({
             type: 'success',
             message: res.message || '已生效',
           });
         })
-        .catch(e => {
+        .catch((e) => {
           this.$message({
             type: 'error',
             message: e.message || '未生效',

@@ -9,7 +9,7 @@
           <el-button type="info" @click="cancel">
             {{ $t('feedBack.cancel') }}
           </el-button>
-          
+
           <el-tooltip
             effect="dark"
             placement="top"
@@ -20,7 +20,11 @@
                 {{ $t('CVETable.emailTip') }}
               </div>
             </template>
-            <img src="@/assets/images/release/question.png" alt="" style="margin-left: 20px;">
+            <img
+              src="@/assets/images/release/question.png"
+              alt=""
+              style="margin-left: 20px"
+            />
           </el-tooltip>
         </div>
       </div>
@@ -34,20 +38,17 @@
         :isDisabled="isDisabled"
       />
       <div class="addBtn" v-if="!isDisabled">
-        <el-button
-          type="primary"
-          @click="saveEmailInfo"
-        >
-          {{ $t("feedBack.submit") }}
+        <el-button type="primary" @click="saveEmailInfo">
+          {{ $t('feedBack.submit') }}
         </el-button>
       </div>
     </div>
   </div>
 </template>
 <script>
-import cveEmailConfigFormVue from './cveEmailConfigForm.vue'
-import { apiClientInstant } from '@/api/api.ts'
-import { vulnerabilityView } from '@/views/cve/constant.ts'
+import cveEmailConfigFormVue from './cveEmailConfigForm.vue';
+import { apiClientInstant } from '@/api/api.ts';
+import { vulnerabilityView } from '@/views/cve/constant.ts';
 
 export default {
   name: 'cveEmailConfig',
@@ -55,159 +56,157 @@ export default {
     formInline: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     active: {
       type: String,
-      default: ''
+      default: '',
     },
     cveActive: {
       type: String,
-      default: ''
+      default: '',
     },
     contentWidth: {
       type: Number,
-      default: 0
+      default: 0,
     },
     versionList: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     repositories: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     maintenances: {
       type: Array,
       default: () => {
-        return []
-      }
-    }
+        return [];
+      },
+    },
   },
   components: {
-    cveEmailConfigFormVue
+    cveEmailConfigFormVue,
   },
-  data () {
+  data() {
     return {
       changeScreen: true,
       emailInfo: {},
       ruleList: {},
       loading: false,
       isDisabled: true,
-      initInfo: {}
-    }
+      initInfo: {},
+    };
   },
-  mounted () {
-
-  },
-  computed: {
-  },
+  mounted() {},
+  computed: {},
   methods: {
-    getEmailData () {
-      this.loading = true
-      const url = `/cve-recognize/overdue-cve-filter-info/${this.formInline.community}`
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        {},
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.emailInfo = { ...res.result }
-          this.initInfo = { ...res.result }
-        } else {
-          this.emailInfo = {}
-          this.initInfo = {}
-          this.$message.error(res.message)
-        }
-        this.loading = false
-      })
-      .catch(() => {
-        this.loading = false
-        this.emailInfo = {}
-        this.initInfo = {}
-      })
+    getEmailData() {
+      this.loading = true;
+      const url = `/cve-recognize/overdue-cve-filter-info/${this.formInline.community}`;
+      apiClientInstant
+        .post(`${vulnerabilityView}${url}`, {}, { disabledLoading: true })
+        .then((res) => {
+          if (res.code === 200) {
+            this.emailInfo = { ...res.result };
+            this.initInfo = { ...res.result };
+          } else {
+            this.emailInfo = {};
+            this.initInfo = {};
+            this.$message.error(res.message);
+          }
+          this.loading = false;
+        })
+        .catch(() => {
+          this.loading = false;
+          this.emailInfo = {};
+          this.initInfo = {};
+        });
     },
-    initData () {
+    initData() {
       if (!this.formInline.community) {
-        this.emailInfo = {}
-        return
+        this.emailInfo = {};
+        return;
       }
-      this.getEmailData()
-      this.changeScreen = false
+      this.getEmailData();
+      this.changeScreen = false;
     },
-    cancel () {
-      this.emailInfo = { ...this.initInfo }
-      this.isDisabled = true
+    cancel() {
+      this.emailInfo = { ...this.initInfo };
+      this.isDisabled = true;
     },
-    saveEmailInfo () {
+    saveEmailInfo() {
       if (this.isDisabled) {
-        this.isDisabled = false
-        return
+        this.isDisabled = false;
+        return;
       }
-      const url = `/cve-recognize/update-overdue-cve-filter-info/${this.formInline.community}`
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        { data: this.emailInfo },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.$message.success('修改成功！')
-          this.getEmailData()
-          this.isDisabled = true
-        } else {
-          this.$message.error(res.message)
-        }
-      }).catch(error => {
-        this.$message.error(error.message)
-      })
-    }
+      const url = `/cve-recognize/update-overdue-cve-filter-info/${this.formInline.community}`;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}${url}`,
+          { data: this.emailInfo },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.$message.success('修改成功！');
+            this.getEmailData();
+            this.isDisabled = true;
+          } else {
+            this.$message.error(res.message);
+          }
+        })
+        .catch((error) => {
+          this.$message.error(error.message);
+        });
+    },
   },
   watch: {
     formInline: {
       handler: function () {
         if (this.active === 'configure' && this.cveActive === 'emailConfig') {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
     cveActive: function (newVal) {
       if (this.active === 'configure' && newVal === 'emailConfig') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     active: function (newVal) {
       if (newVal === 'configure' && this.cveActive === 'emailConfig') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     '$i18n.locale': function () {
-      this.initData()
-    }
-  }
-}
+      this.initData();
+    },
+  },
+};
 </script>
 <style lang="less">
-.tabContent.cve-email-container{
-  .tableTop{
+.tabContent.cve-email-container {
+  .tableTop {
     width: calc(50% + 120px) !important;
   }
-  .addBtn{
+  .addBtn {
     width: 50%;
     text-align: center;
     margin-top: 40px;
-    .el-button{
+    .el-button {
       width: 88px;
       padding: 10px 12px;
       border-radius: 4px;
@@ -217,5 +216,4 @@ export default {
     }
   }
 }
-
 </style>

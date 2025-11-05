@@ -10,7 +10,10 @@
       >
         <i class="el-icon-user-solid"></i>
         {{ $t(tab.label) }}
-        <span class="border" :class="{active: activeName === tab.prop}"></span>
+        <span
+          class="border"
+          :class="{ active: activeName === tab.prop }"
+        ></span>
       </div>
     </div>
     <div class="rightPart" v-loading="loading">
@@ -41,7 +44,6 @@
                 >
                 </el-option>
               </el-select>
-
             </div>
           </div>
           <div class="part2">
@@ -55,7 +57,9 @@
                 v-model="item.originalValue"
                 :disabled="proDisabled"
               ></el-input>
-              <template v-if="!proDisabled && canHandle('community_adaptation:detele')">
+              <template
+                v-if="!proDisabled && canHandle('community_adaptation:detele')"
+              >
                 <i
                   class="icon el-icon-error"
                   @click="handleProClick('delete', item, itemIndex)"
@@ -66,14 +70,14 @@
               v-if="!proDisabled && canHandle('community_adaptation:add')"
               class="addBtn"
               @click="handleProClick('add')"
-              >
+            >
               +{{ $t('CVETable.add') }}
             </div>
           </div>
           <div class="btns" v-if="!proDisabled">
-            <el-button type="primary" @click="submitPro('project')"
-              >{{ $t("feedBack.submit") }}</el-button
-            >
+            <el-button type="primary" @click="submitPro('project')">{{
+              $t('feedBack.submit')
+            }}</el-button>
           </div>
         </div>
       </div>
@@ -143,12 +147,14 @@
               v-if="!comDisabled"
               class="addBtn"
               @click="handleComClick('add')"
-            >+{{ $t('CVETable.add') }}</div>
+            >
+              +{{ $t('CVETable.add') }}
+            </div>
           </div>
           <div class="btns" v-if="!comDisabled">
-            <el-button type="primary" @click="submitPro('community')"
-              >{{ $t("feedBack.submit") }}</el-button
-            >
+            <el-button type="primary" @click="submitPro('community')">{{
+              $t('feedBack.submit')
+            }}</el-button>
           </div>
         </div>
       </div>
@@ -162,11 +168,11 @@ import { vulnerabilityView } from '@/views/cve/constant.ts';
 export default {
   props: ['formInline', 'active', 'cveActive'],
   components: {},
-  data () {
+  data() {
     return {
       fieldNameList: [
         { label: 'issue_customize_state', value: 'issue_customize_state' },
-        { label: 'user_login', value: 'user_login' }
+        { label: 'user_login', value: 'user_login' },
       ],
       projectData: {},
       communityData: {},
@@ -181,314 +187,315 @@ export default {
       changeScreen: true,
       typeList: [
         { label: 'cve.projectAdministrator', prop: 'project' },
-        { label: 'cve.communityAdministrator', prop: 'community' }
+        { label: 'cve.communityAdministrator', prop: 'community' },
       ],
-      loading: false
-    }
+      loading: false,
+    };
   },
-  mounted () {
-
-  },
+  mounted() {},
   methods: {
-    getProjectData () {
-      this.projectData = {}
-      this.proDisabled = true
-      const url = '/cve-repair/query-cve-adaptation-menu'
-      apiClientInstant.get(
-        `${vulnerabilityView}${url}`,
-        {},
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          if (JSON.stringify(res.result) !== '{}') {
-            const keys = Object.keys(res.result)
-            keys.forEach(key => {
-              const tmpData = res.result[key]
-              const subKeys = Object.keys(tmpData)
-              this.originalValue[key] = []
-              let data = []
-              subKeys.forEach(subKey => {
-                data.push({
-                  originalValue: subKey,
-                  adaptationValue: tmpData[subKey]
-                })
-                this.originalValue[key].push(subKey)
-              })
-              this.projectData[key] = data
-            })
+    getProjectData() {
+      this.projectData = {};
+      this.proDisabled = true;
+      const url = '/cve-repair/query-cve-adaptation-menu';
+      apiClientInstant
+        .get(`${vulnerabilityView}${url}`, {}, { disabledLoading: true })
+        .then((res) => {
+          if (res.code === 200) {
+            if (JSON.stringify(res.result) !== '{}') {
+              const keys = Object.keys(res.result);
+              keys.forEach((key) => {
+                const tmpData = res.result[key];
+                const subKeys = Object.keys(tmpData);
+                this.originalValue[key] = [];
+                let data = [];
+                subKeys.forEach((subKey) => {
+                  data.push({
+                    originalValue: subKey,
+                    adaptationValue: tmpData[subKey],
+                  });
+                  this.originalValue[key].push(subKey);
+                });
+                this.projectData[key] = data;
+              });
+            }
+            this.handleProChange();
+          } else {
+            this.$message.error(res.message);
           }
-          this.handleProChange()
-        } else {
-          this.$message.error(res.message)
-        }
-      })
+        });
     },
-    handleProChange () {
-      const data = JSON.parse(JSON.stringify(this.projectData))
+    handleProChange() {
+      const data = JSON.parse(JSON.stringify(this.projectData));
       this.proDataList = data[this.proFieldName]
         ? data[this.proFieldName]
-        : [{}]
+        : [{}];
     },
-    handleComChange () {
-      const data = JSON.parse(JSON.stringify(this.communityData))
+    handleComChange() {
+      const data = JSON.parse(JSON.stringify(this.communityData));
       this.comDataList = data[this.comFieldName]
         ? data[this.comFieldName]
-        : [{}]
+        : [{}];
     },
-    getCommunityData () {
-      this.communityData = {}
-      this.comDisabled = true
-      const url = '/cve-repair/query-cve-adaptation'
-      this.loading = true
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        {
-          data: {
-            organization: this.formInline.community
+    getCommunityData() {
+      this.communityData = {};
+      this.comDisabled = true;
+      const url = '/cve-repair/query-cve-adaptation';
+      this.loading = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}${url}`,
+          {
+            data: {
+              organization: this.formInline.community,
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            if (JSON.stringify(res.result) !== '{}') {
+              const keys = Object.keys(res.result);
+              keys.forEach((key) => {
+                const tmpData = res.result[key];
+                const subKeys = Object.keys(tmpData);
+                let data = [];
+                subKeys.forEach((subKey) => {
+                  data.push({
+                    originalValue: subKey,
+                    adaptationValue: tmpData[subKey],
+                  });
+                });
+                this.communityData[key] = data;
+              });
+            }
+            this.handleComChange();
+          } else {
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          if (JSON.stringify(res.result) !== '{}') {
-            const keys = Object.keys(res.result)
-            keys.forEach(key => {
-              const tmpData = res.result[key]
-              const subKeys = Object.keys(tmpData)
-              let data = []
-              subKeys.forEach(subKey => {
-                data.push({
-                  originalValue: subKey,
-                  adaptationValue: tmpData[subKey]
-                })
-              })
-              this.communityData[key] = data
-            })
-          }
-          this.handleComChange()
-        } else {
-          this.$message.error(res.message)
-        }
-        this.loading = false
-      }).catch(() => {
-        this.loading = false
-      })
+          this.loading = false;
+        })
+        .catch(() => {
+          this.loading = false;
+        });
     },
-    handleProClick (type, item, index) {
+    handleProClick(type, item, index) {
       if (type === 'add') {
         const tmp = {
-          originalValue: ''
-        }
-        this.proDataList.splice(this.proDataList.length, 0, tmp)
+          originalValue: '',
+        };
+        this.proDataList.splice(this.proDataList.length, 0, tmp);
       } else {
-        this.proDataList.splice(index, 1)
+        this.proDataList.splice(index, 1);
       }
     },
-    handleComClick (type, item, index) {
+    handleComClick(type, item, index) {
       if (type === 'add') {
         const tmp = {
-          originalValue: ''
-        }
-        this.comDataList.splice(this.comDataList.length, 0, tmp)
+          originalValue: '',
+        };
+        this.comDataList.splice(this.comDataList.length, 0, tmp);
       } else {
         if (this.comDataList.length === 1) {
-          return
+          return;
         }
-        this.comDataList.splice(index, 1)
+        this.comDataList.splice(index, 1);
       }
     },
-    submitPro (type) {
-      const flag = type === 'project'
-      const url = `/cve-repair/add-or-update-cve-adaptation/${flag}`
-      let data = []
-      const dataList = flag ? this.proDataList : this.comDataList
-      dataList.forEach(item => {
+    submitPro(type) {
+      const flag = type === 'project';
+      const url = `/cve-repair/add-or-update-cve-adaptation/${flag}`;
+      let data = [];
+      const dataList = flag ? this.proDataList : this.comDataList;
+      dataList.forEach((item) => {
         data.push({
           organization: flag ? 'cve-organization' : this.formInline.community,
           fieldName: flag ? this.proFieldName : this.comFieldName,
           originalValue: item.originalValue,
-          adaptationValue: item.adaptationValue || ''
+          adaptationValue: item.adaptationValue || '',
+        });
+      });
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}${url}`,
+          { data: { cveAdaptations: data } },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.$message.success('保存成功');
+            if (flag) {
+              this.getProjectData();
+            } else {
+              this.getCommunityData();
+            }
+          } else {
+            this.$message.error(res.message);
+            if (flag) {
+              this.handleProChange();
+            } else {
+              this.handleComChange();
+            }
+          }
         })
-      })
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        { data: { cveAdaptations: data } },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.$message.success('保存成功')
-          if(flag) {
-            this.getProjectData()
-          } else {
-            this.getCommunityData()
-          }
-        } else {
-          this.$message.error(res.message)
-          if(flag) {
-            this.handleProChange()
-          } else {
-            this.handleComChange()
-          }
-        }
-      }).catch(error => {
-        this.$message.error(error.message)
-      })
+        .catch((error) => {
+          this.$message.error(error.message);
+        });
     },
-    initData () {
+    initData() {
       if (!this.formInline.community) {
-        this.projectData = {}
-        this.communityData = {}
-        return
+        this.projectData = {};
+        this.communityData = {};
+        return;
       }
-      this.getProjectData()
-      this.getCommunityData()
-      this.changeScreen = false
-    }
+      this.getProjectData();
+      this.getCommunityData();
+      this.changeScreen = false;
+    },
   },
-  computed: {
-  },
+  computed: {},
   watch: {
     formInline: {
       handler: function () {
         if (this.active === 'configure' && this.cveActive === 'adaptation') {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
     cveActive: function (newVal) {
       if (this.active === 'configure' && newVal === 'adaptation') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     active: function (newVal) {
       if (newVal === 'configure' && this.cveActive === 'adaptation') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     '$i18n.locale': function () {
-      this.initData()
-    }
-  }
-}
+      this.initData();
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
-.adaptation-container{
+.adaptation-container {
   display: flex;
   justify-content: space-between;
   flex-wrap: nowrap;
-  margin-top:40px;
-  .leftPart{
+  margin-top: 40px;
+  .leftPart {
     width: 230px;
-    border-right: 1px solid #F4F4F4;
-    .tabItem{
+    border-right: 1px solid #f4f4f4;
+    .tabItem {
       height: 40px;
       padding: 10px 10px;
       color: #333333;
       font-size: 14px;
       margin-bottom: 10px;
       cursor: pointer;
-      i{
+      i {
         font-size: 18px;
-        color: #A0A6BA;
+        color: #a0a6ba;
         margin-right: 10px;
       }
-      .border{
+      .border {
         float: right;
         height: 20px;
         width: 3px;
         background-color: transparent;
         border-radius: 2px;
-        &.active{
-          background-color: #4971FF;
+        &.active {
+          background-color: #4971ff;
         }
       }
-      &.active{
-        color:#4971FF
+      &.active {
+        color: #4971ff;
       }
     }
   }
-  .rightPart{
+  .rightPart {
     width: calc(100% - 300px);
     min-height: 300px;
     max-height: calc(100vh - 340px);
     overflow: auto;
-    .main{
-      width:600px;
-      .el-button{
+    .main {
+      width: 600px;
+      .el-button {
         width: 88px;
         margin-left: 10px;
       }
-      .item{
+      .item {
         display: flex;
         height: 36px;
         align-items: center;
         justify-content: flex-start;
-        .label{
+        .label {
           color: #666666;
           width: 80px;
           text-align: right;
           padding-right: 15px;
         }
-        .el-select{
+        .el-select {
           width: 480px;
         }
-        .el-input{
+        .el-input {
           width: 480px;
           .el-input__inner {
-            background-color: #F5F7FA;
+            background-color: #f5f7fa;
             height: 36px;
             line-height: 36px;
             border-radius: 4px;
-            border: 1px solid #CFD5E3;
+            border: 1px solid #cfd5e3;
             color: #000000;
             &::placeholder {
-              color: #CFD5E3;
+              color: #cfd5e3;
               font-size: 14;
             }
           }
         }
-        .icon{
+        .icon {
           cursor: pointer;
-          color:#adabab;
+          color: #adabab;
           margin-left: 25px;
         }
       }
-      .part1{
+      .part1 {
         margin-top: 40px;
       }
-      .part2{
-        .addBtn{
-          color:#4971FF;
+      .part2 {
+        .addBtn {
+          color: #4971ff;
           font-size: 14px;
           cursor: pointer;
           margin-left: 95px;
           margin-top: 15px;
         }
-        .item{
+        .item {
           padding: 15px 0;
           border-bottom: 1px solid #ededef;
           height: 80px;
-          &.community{
+          &.community {
             .el-select,
-            .el-input{
+            .el-input {
               width: 190px;
             }
-            .input{
+            .input {
               margin-left: 20px;
             }
           }
         }
       }
-      .btns{
+      .btns {
         text-align: center;
-        margin-top:40px;
+        margin-top: 40px;
       }
     }
   }

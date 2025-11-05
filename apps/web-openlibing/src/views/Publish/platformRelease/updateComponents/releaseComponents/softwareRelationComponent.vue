@@ -48,13 +48,13 @@
         @currentPageChange="currentPageChange"
         @selectionChange="selectionChange"
         @handleEdit="
-          val => {
-            openDialog('update', val)
+          (val) => {
+            openDialog('update', val);
           }
         "
         @handleDelete="
-          val => {
-            openDialog('delete', val)
+          (val) => {
+            openDialog('delete', val);
           }
         "
         multiple
@@ -70,10 +70,7 @@
       @close="showDialog = false"
     >
       <template v-if="dialogType === 'delete'">
-        <DeleteConfirmBox 
-          @confirm="handleDelete"
-          @cancel="cancel"
-        />
+        <DeleteConfirmBox @confirm="handleDelete" @cancel="cancel" />
       </template>
       <template v-else>
         <el-form
@@ -84,11 +81,7 @@
           label-position="top"
           class="form-common"
         >
-          
-          <el-form-item
-            :label="$t('warehouse.WarehouseName')"
-            prop="software"
-          >
+          <el-form-item :label="$t('warehouse.WarehouseName')" prop="software">
             <el-input
               v-model="formInfo.software"
               :placeholder="$t('warehouse.enterWarehouseName')"
@@ -128,35 +121,34 @@
 </template>
 
 <script>
-import PlatformTable from '../platformTable'
-import DeleteConfirmBox from '../deleteConfirmBox'
-import { softwareRelationColumns } from '../columns'
+import PlatformTable from '../platformTable';
+import DeleteConfirmBox from '../deleteConfirmBox';
+import { softwareRelationColumns } from '../columns';
 import {
   getSoftwareRelationModule,
   addSoftwareRelationModule,
   updateSoftwareRelationModule,
   deleteSoftwareRelationModule,
-} from '@/api/PlatformRelease/api'
-import { Search } from '@element-plus/icons-vue'
-function defaultPagination () {
+} from '@/api/PlatformRelease/api';
+import { Search } from '@element-plus/icons-vue';
+function defaultPagination() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 export default {
   name: 'softwareRelation',
   props: {
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
-
+      default: false,
+    },
   },
-  data () {
+  data() {
     return {
       pagination: defaultPagination(),
       softwareData: [],
@@ -169,142 +161,143 @@ export default {
       formInfo: {},
       softwareRuleList: {
         software: [
-          { required: true, message: this.$t('platformRelease.required'), trigger: 'blur' }
+          {
+            required: true,
+            message: this.$t('platformRelease.required'),
+            trigger: 'blur',
+          },
         ],
       },
       dialogTitleList: {
         add: 'platformRelease.add',
         update: 'platformRelease.modify',
-        delete: 'platformRelease.deletePrompt'
+        delete: 'platformRelease.deletePrompt',
       },
       selectedData: [],
-      deleteInfo: {}
-    }
+      deleteInfo: {},
+    };
   },
   components: {
     PlatformTable,
-    DeleteConfirmBox
+    DeleteConfirmBox,
   },
-  mounted () {
-    this.getDataList()
+  mounted() {
+    this.getDataList();
   },
-  watch: {
-  },
+  watch: {},
   computed: {},
-  created () {},
+  created() {},
   methods: {
-    openDialog (type, info) {
-      this.dialogType = type
-      this.dialogTitle = this.$t(this.dialogTitleList[type])
+    openDialog(type, info) {
+      this.dialogType = type;
+      this.dialogTitle = this.$t(this.dialogTitleList[type]);
       if (type === 'delete') {
         // 删除弹出框，判断批量删除是否勾选数据
         if (info === 'items' && !this.selectedData.length) {
-          this.$message.warning('请选择需删除的数据！')
-          return
+          this.$message.warning('请选择需删除的数据！');
+          return;
         }
-        this.deleteInfo = info ? { ...info.data } : {}
+        this.deleteInfo = info ? { ...info.data } : {};
       } else {
-        this.formInfo = info ? {
-          ...info.data,
-        } : {}
+        this.formInfo = info
+          ? {
+              ...info.data,
+            }
+          : {};
       }
-      this.showDialog = true
+      this.showDialog = true;
     },
-    cancel () {
-      this.deleteInfo = {}
-      this.showDialog = false
+    cancel() {
+      this.deleteInfo = {};
+      this.showDialog = false;
     },
-    getDataList () {
-      const { currentPage, pageSize } = this.pagination
+    getDataList() {
+      const { currentPage, pageSize } = this.pagination;
       const param = {
         currentPage: currentPage,
         pageSize,
         software: this.software,
-        sourceCode: this.sourceCode
-      }
-      getSoftwareRelationModule(
-        {
-          data: param
-        }
-      ).then(res => {
-        if (res.code === 200) {
-          let { totalNumber, list } = res.result
-          this.pagination.total = totalNumber
-          this.softwareData = list
-        } else {
-          this.softwareData = []
-        }
-      }).catch(() => {
-        this.softwareData = []
+        sourceCode: this.sourceCode,
+      };
+      getSoftwareRelationModule({
+        data: param,
       })
+        .then((res) => {
+          if (res.code === 200) {
+            let { totalNumber, list } = res.result;
+            this.pagination.total = totalNumber;
+            this.softwareData = list;
+          } else {
+            this.softwareData = [];
+          }
+        })
+        .catch(() => {
+          this.softwareData = [];
+        });
     },
-    sizeChange (val) {
-      this.pagination.pageSize = val
-      this.search()
+    sizeChange(val) {
+      this.pagination.pageSize = val;
+      this.search();
     },
-    currentPageChange (val) {
-      this.pagination.currentPage = val
-      this.getDataList()
+    currentPageChange(val) {
+      this.pagination.currentPage = val;
+      this.getDataList();
     },
-    selectionChange (val) {
-      this.selectedData = val
+    selectionChange(val) {
+      this.selectedData = val;
     },
-    search () {
-      this.pagination.currentPage = 1
-      this.getDataList()
+    search() {
+      this.pagination.currentPage = 1;
+      this.getDataList();
     },
     handleDelete() {
-      let ids = ''
+      let ids = '';
       if (JSON.stringify(this.deleteInfo) !== '{}') {
         // 单条数据删除
-       ids = this.deleteInfo.id
+        ids = this.deleteInfo.id;
       } else {
         // 批量删除
-        ids = this.selectedData.map(item => item.id).join(',')
+        ids = this.selectedData.map((item) => item.id).join(',');
       }
-      deleteSoftwareRelationModule(
-        {
-          params: { ids }
-        }
-      ).then(res => {
+      deleteSoftwareRelationModule({
+        params: { ids },
+      }).then((res) => {
         if (res.code === 200) {
-          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-          this.deleteInfo = {}
-          this.search()
+          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'));
+          this.deleteInfo = {};
+          this.search();
         }
-        this.showDialog = false
-      })
+        this.showDialog = false;
+      });
     },
-    saveInfo () {
-      const dialogType = this.dialogType
+    saveInfo() {
+      const dialogType = this.dialogType;
       const funMap = {
         add: addSoftwareRelationModule,
-        update: updateSoftwareRelationModule
-      }
-      this.$refs['softwareForm'].validate(valid => {
+        update: updateSoftwareRelationModule,
+      };
+      this.$refs['softwareForm'].validate((valid) => {
         if (valid) {
-          const data = { ...this.formInfo }
-          funMap[dialogType](
-            {
-              data
-            }
-          ).then(res => {
+          const data = { ...this.formInfo };
+          funMap[dialogType]({
+            data,
+          }).then((res) => {
             if (res.code === 200) {
               const msg =
                 dialogType === 'add'
                   ? this.$t('ruleConfigure.AddedSuccessfully')
-                  : this.$t('ruleConfigure.ModifiedSuccessfully')
-              this.$message.success(msg)
-              this.formInfo = {}
-              this.search()
+                  : this.$t('ruleConfigure.ModifiedSuccessfully');
+              this.$message.success(msg);
+              this.formInfo = {};
+              this.search();
             }
-            this.showDialog = false
-          })
+            this.showDialog = false;
+          });
         }
-      })
-    }
-  }
-}
+      });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../common.less';
@@ -314,7 +307,7 @@ export default {
       width: auto !important;
       display: flex;
       align-items: center;
-      .el-input{
+      .el-input {
         width: 272px;
         margin-right: 12px;
       }

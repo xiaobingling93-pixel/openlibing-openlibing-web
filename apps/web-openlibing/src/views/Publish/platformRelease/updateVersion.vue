@@ -35,27 +35,27 @@
         v-if="checkedTab === 'review'"
         :projectId="projectId"
         :hasReleaseAuth="hasReleaseAuth"
-        />
+      />
     </div>
   </div>
 </template>
 
 <script>
-import Review from './updateComponents/review'
-import Release from './updateComponents/release'
-import MultiArchitecture from './updateComponents/multiArchitecture'
-import PublishingView from './updateComponents/publishingView'
-import { mapState } from 'pinia'
-import { useAppStore } from '@/stores/app'
-import { getPlatformReleaseRoleInformation } from '@/api/PlatformRelease/api'
+import Review from './updateComponents/review';
+import Release from './updateComponents/release';
+import MultiArchitecture from './updateComponents/multiArchitecture';
+import PublishingView from './updateComponents/publishingView';
+import { mapState } from 'pinia';
+import { useAppStore } from '@/stores/app';
+import { getPlatformReleaseRoleInformation } from '@/api/PlatformRelease/api';
 export default {
-  data () {
+  data() {
     return {
       topTabs: [
         {
           label: 'platformRelease.softwarePublishing',
           value: 'software',
-          auth: 'platform_release_update_review'
+          auth: 'platform_release_update_review',
         },
         {
           label: 'platformRelease.multiArchitectureRelease',
@@ -70,24 +70,24 @@ export default {
         {
           label: 'platformRelease.reviewSetting',
           value: 'review',
-          auth: 'platform_release_update_config'
-        }
+          auth: 'platform_release_update_config',
+        },
       ],
       checkedTab: 'software',
-      projectId: 'openeuler',  // 仅openEuler社区有此模块功能权限
+      projectId: 'openeuler', // 仅openEuler社区有此模块功能权限
       isOpeneuler: true,
       isMindspore: false,
       hasReleaseAuth: false,
-    }
+    };
   },
   components: {
     Review,
     Release,
     MultiArchitecture,
-    PublishingView
+    PublishingView,
   },
   computed: {
-    ...mapState(useAppStore, ['projectInfo'])
+    ...mapState(useAppStore, ['projectInfo']),
   },
   watch: {
     projectInfo: {
@@ -97,44 +97,42 @@ export default {
         if (!nv?.projectName || ov?.projectName === nv.projectName) {
           return;
         }
-      }
-    }
+      },
+    },
   },
   methods: {
-    checkTab (tabName) {
-      this.checkedTab = tabName
+    checkTab(tabName) {
+      this.checkedTab = tabName;
     },
-    formatCommunity () {
-      this.isOpeneuler = this.projectId === 'openEuler'
-      this.isMindspore = this.projectId === 'mindspore'
+    formatCommunity() {
+      this.isOpeneuler = this.projectId === 'openEuler';
+      this.isMindspore = this.projectId === 'mindspore';
     },
-    getProjectId (val) {
+    getProjectId(val) {
       // this.projectId = val
       // this.formatCommunity()
     },
-    getAuth () {
-      getPlatformReleaseRoleInformation(
-        {
-          params: {
-            projectName: this.projectId,
-          }
-        }
-      ).then(res => {
+    getAuth() {
+      getPlatformReleaseRoleInformation({
+        params: {
+          projectName: this.projectId,
+        },
+      }).then((res) => {
         if (res.code === 200 && res.result.length) {
           // 判断当前用户是否有当前社区权限
-          this.hasReleaseAuth = res.result.includes('version_manager')
+          this.hasReleaseAuth = res.result.includes('version_manager');
         }
-      })
+      });
     },
     hasAuth(item) {
-      const { auth } = item
-      return !auth || (this.canHandle(auth) && this.hasReleaseAuth)
-    }
+      const { auth } = item;
+      return !auth || (this.canHandle(auth) && this.hasReleaseAuth);
+    },
   },
   mounted() {
-    this.getAuth()
-  }
-}
+    this.getAuth();
+  },
+};
 </script>
 <style lang="less" scoped>
 .platformRelease-main {

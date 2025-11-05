@@ -10,7 +10,7 @@
       <template v-if="!item.hide">
         <el-submenu v-if="item.children" :key="item.label" :index="item.index">
           <template #title>
-            {{item.label}}
+            {{ item.label }}
           </template>
           <el-menu-item
             v-for="route in item.children"
@@ -20,11 +20,7 @@
             {{ route.label }}
           </el-menu-item>
         </el-submenu>
-        <el-menu-item
-          v-else
-          :key="item.label"
-          :index="item.index"
-        >
+        <el-menu-item v-else :key="item.label" :index="item.index">
           {{ item.label }}
         </el-menu-item>
       </template>
@@ -33,38 +29,38 @@
 </template>
 
 <script>
-import { Fragment } from 'vue-fragment'
+import { Fragment } from 'vue-fragment';
 export default {
   name: 'HeaderMenu',
   components: { Fragment },
   props: {
     defaultActive: {
-      type: String
+      type: String,
     },
     router: {
       type: Boolean,
-      default: true
+      default: true,
     },
     menus: {
-      type: Array
-    }
+      type: Array,
+    },
   },
   methods: {
-    handleSelect () {
-      this.$emit('handleSelect')
-    }
-  }
-}
+    handleSelect() {
+      this.$emit('handleSelect');
+    },
+  },
+};
 </script>
 
 <style lang="less">
-.el-menu--horizontal{
+.el-menu--horizontal {
   .el-menu--popup {
     min-width: 160px !important;
-}
-  .el-menu-item{
+  }
+  .el-menu-item {
     text-align: center;
-    &.is-active{
+    &.is-active {
       color: #4971ff !important;
     }
   }

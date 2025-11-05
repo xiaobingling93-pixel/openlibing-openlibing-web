@@ -1,11 +1,8 @@
 <template>
   <div>
-    <div
-      v-for="item in data"
-      :key="item.tar"
-    >
+    <div v-for="item in data" :key="item.tar">
       <div
-        :style="{width:parentWidth +'px'}"
+        :style="{ width: parentWidth + 'px' }"
         class="anchor-link-item"
         @click="goAnchor(item.tar)"
       >
@@ -36,20 +33,20 @@ export default {
   props: {
     data: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     parentWidth: Number,
     currentAnchor: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
   methods: {
-    goAnchor (tar) {
-      this.$emit('goAnchor', tar)
-    }
-  }
-}
+    goAnchor(tar) {
+      this.$emit('goAnchor', tar);
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 a {

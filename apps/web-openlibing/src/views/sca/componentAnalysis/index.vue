@@ -1,8 +1,13 @@
 <template>
   <div class="app-wrapper front">
     <el-tabs v-model="activeName" type="card" class="PRAnalysis">
-      <el-tab-pane label="开源片段引用合规" name="openSourceCompliance"> </el-tab-pane>
-      <el-tab-pane v-if="checkShow('comm_version')" label="项目合规" name="projectCompliance">
+      <el-tab-pane label="开源片段引用合规" name="openSourceCompliance">
+      </el-tab-pane>
+      <el-tab-pane
+        v-if="checkShow('comm_version')"
+        label="项目合规"
+        name="projectCompliance"
+      >
       </el-tab-pane>
     </el-tabs>
     <el-tabs
@@ -12,7 +17,11 @@
       class="projectComplianceTab"
     >
       <el-tab-pane v-if="false" label="文件级兼容性" name="file"> </el-tab-pane>
-      <el-tab-pane v-if="checkShow('binary_comm')" label="二进制包级兼容性" name="binary">
+      <el-tab-pane
+        v-if="checkShow('binary_comm')"
+        label="二进制包级兼容性"
+        name="binary"
+      >
       </el-tab-pane>
       <el-tab-pane
         v-if="checkShow('binary_license')"
@@ -32,7 +41,12 @@
           clearable
           @change="changeSelectPlatform"
         >
-          <el-option v-for="item in platformOptions" :key="item" :label="item" :value="item" />
+          <el-option
+            v-for="item in platformOptions"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
         </el-select>
       </span>
 
@@ -44,7 +58,12 @@
           placeholder="请选择版本"
           @change="changeSelectVersion"
         >
-          <el-option v-for="item in versionOpts" :key="item" :label="item" :value="item" />
+          <el-option
+            v-for="item in versionOpts"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
         </el-select>
       </span>
 
@@ -70,7 +89,12 @@
           collapse-tags-tooltip
           :max-collapse-tags="1"
         >
-          <el-option v-for="item in compatibilityOpts" :key="item" :label="item" :value="item" />
+          <el-option
+            v-for="item in compatibilityOpts"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
         </el-select>
       </span>
 
@@ -86,7 +110,12 @@
           collapse-tags-tooltip
           :max-collapse-tags="1"
         >
-          <el-option v-for="item in compatibilityOpts" :key="item" :label="item" :value="item" />
+          <el-option
+            v-for="item in compatibilityOpts"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
         </el-select>
       </span>
 
@@ -141,7 +170,10 @@
     ></binaryList>
     <!-- 二进制License合规性 -->
     <binaryLicenseList
-      v-else-if="activeName === 'projectCompliance' && secondActiveName === 'binary_license'"
+      v-else-if="
+        activeName === 'projectCompliance' &&
+        secondActiveName === 'binary_license'
+      "
       :choose-community-value="chooseCommunityValue"
       :chooseVersionValue="chooseVersionValue"
       :packageNameSearch="packageNameSearch"
@@ -227,8 +259,8 @@ export default {
       choosePlatformValue: '', // 选择的平台
       platformOptions: ['gitee', 'gitcode'],
       chooseConditionObject: {
-        riskBeHandle: ''
-      }
+        riskBeHandle: '',
+      },
     };
   },
   watch: {
@@ -263,7 +295,7 @@ export default {
       this.changeSelectBranch({ riskBeHandle: true });
     },
     getCommunityTreeData() {
-      softWareCompent.getCommunityRepoBranch().then(res => {
+      softWareCompent.getCommunityRepoBranch().then((res) => {
         this.communityOpts = res.data || [];
         this.changeSelectCommunity();
       });
@@ -292,7 +324,7 @@ export default {
       // this.changeSelectBranch(item.condition);
     },
     queryVersion() {
-      softWareCompent.getBinaryVersion().then(res => {
+      softWareCompent.getBinaryVersion().then((res) => {
         this.versionOpts = res.data || [];
       });
     },
@@ -317,14 +349,22 @@ export default {
           break;
         case 'packageName':
           isShow =
-            (!isOpenSource && this.secondActiveName === 'binary' && !this.binaryShowDetail) ||
+            (!isOpenSource &&
+              this.secondActiveName === 'binary' &&
+              !this.binaryShowDetail) ||
             (!isOpenSource && this.secondActiveName === 'binary_license');
           break;
         case 'compatibility':
-          isShow = !isOpenSource && this.secondActiveName === 'binary' && !this.binaryShowDetail;
+          isShow =
+            !isOpenSource &&
+            this.secondActiveName === 'binary' &&
+            !this.binaryShowDetail;
           break;
         case 'deptCompatibility':
-          isShow = !isOpenSource && this.secondActiveName === 'binary' && this.binaryShowDetail;
+          isShow =
+            !isOpenSource &&
+            this.secondActiveName === 'binary' &&
+            this.binaryShowDetail;
           break;
         case 'platform':
           isShow = isOpenSource || this.secondActiveName === 'file';
@@ -421,11 +461,11 @@ export default {
 }
 
 .projectComplianceTab {
-  .el-tabs__nav-wrap{
-    .el-tabs__nav-scroll{
+  .el-tabs__nav-wrap {
+    .el-tabs__nav-scroll {
       padding: 0 20px;
     }
-    &::after{
+    &::after {
       height: 1px;
     }
   }

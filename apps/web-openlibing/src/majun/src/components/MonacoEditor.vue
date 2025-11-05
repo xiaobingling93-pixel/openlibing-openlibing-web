@@ -24,32 +24,32 @@
   </div>
 </template>
 <script>
-import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
-import 'monaco-editor/esm/vs/basic-languages/javascript/javascript.contribution'
-import { getOpenCode, getLocalCode } from '../api/home'
+import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
+import 'monaco-editor/esm/vs/basic-languages/javascript/javascript.contribution';
+import { getOpenCode, getLocalCode } from '../api/home';
 export default {
   name: 'AcMonaco',
   props: {
     opts: {
       type: Object,
-      default () {
-        return {}
-      }
+      default() {
+        return {};
+      },
     },
     row: {
-      type: Object
+      type: Object,
     },
     type: {
-      type: String
+      type: String,
     },
     getCodeCheckDetail: {
-      type: Object
+      type: Object,
     },
     filePath: {
-      type: String
-    }
+      type: String,
+    },
   },
-  data () {
+  data() {
     return {
       loading: true,
       lineCount: 0,
@@ -60,96 +60,94 @@ export default {
         value: '', // 编辑器的值
         theme: 'vs', // 编辑器主题：vs, hc-black, or vs-dark，更多选择详见官网
         roundedSelection: true, // 右侧不显示编辑器预览框
-        autoIndent: true // 自动缩进
+        autoIndent: true, // 自动缩进
       },
       // 编辑器对象
       monacoEditor: {},
       monacoEditorRight: {},
-      code: {}
-    }
+      code: {},
+    };
   },
   watch: {
     row: {
-      handler () {
-        this.init()
+      handler() {
+        this.init();
       },
-      deep: true
-    }
+      deep: true,
+    },
   },
-  mounted () {
-    this.init()
+  mounted() {
+    this.init();
   },
   computed: {
-    height () {
-      return window.screen.height - 280 + 'px'
-    }
+    height() {
+      return window.screen.height - 280 + 'px';
+    },
   },
   methods: {
-    test () {
-      this.monacoEditor.revealLineInCenter(50)
+    test() {
+      this.monacoEditor.revealLineInCenter(50);
     },
-    jump () {
-      let index = this.LineList.indexOf(this.currentLine)
+    jump() {
+      let index = this.LineList.indexOf(this.currentLine);
       if (index >= 0 && index < this.LineList.length - 1) {
-        this.monacoEditor.revealLineInCenter(this.LineList[index + 1] + 10)
-        this.currentLine = this.LineList[index + 1]
+        this.monacoEditor.revealLineInCenter(this.LineList[index + 1] + 10);
+        this.currentLine = this.LineList[index + 1];
       } else {
-        this.monacoEditor.revealLineInCenter(this.LineList[0] + 10)
+        this.monacoEditor.revealLineInCenter(this.LineList[0] + 10);
 
-        this.currentLine = this.LineList[0]
+        this.currentLine = this.LineList[0];
       }
     },
-    async init () {
+    async init() {
       // 初始化container的内容，销毁之前生成的编辑器
       // 生成编辑器配置
-      let editorOptions = Object.assign(this.defaultOpts, this.opts)
+      let editorOptions = Object.assign(this.defaultOpts, this.opts);
       try {
         if (this.type === 'local') {
-          this.code = await getLocalCode(
-            {
-              taskId: this.$route.params.taskid,
-              path: this.filePath
-            }
-          )
+          this.code = await getLocalCode({
+            taskId: this.$route.params.taskid,
+            path: this.filePath,
+          });
         } else {
           this.code = await getOpenCode(
             this.row.hash,
-            this.getCodeCheckDetail.projectName
-          )
+            this.getCodeCheckDetail.projectName,
+          );
         }
-        this.loading = false
+        this.loading = false;
       } catch (error) {
-        this.loading = false
+        this.loading = false;
       }
-      const { code, result, message } = this.code
+      const { code, result, message } = this.code;
       if (!result || code !== 200) {
-        this.$message.error(message)
-        return
+        this.$message.error(message);
+        return;
       }
-      editorOptions.value = result
+      editorOptions.value = result;
       this.$nextTick(() => {
-        this.$refs.container.innerHTML = ''
-        editorOptions.readOnly = true
-        editorOptions.language = 'java'
+        this.$refs.container.innerHTML = '';
+        editorOptions.readOnly = true;
+        editorOptions.language = 'java';
         this.monacoEditor = monaco.editor.create(
           this.$refs.container,
-          editorOptions
-        )
+          editorOptions,
+        );
         // 生成编辑器配置
-        this.monacoEditor.updateOptions({ minimap: { enabled: false } })
+        this.monacoEditor.updateOptions({ minimap: { enabled: false } });
         // 获取代码行数
-        this.lineCount = this.monacoEditor.getModel().getLineCount()
-        this.currentLine = ''
-        this.LineList = []
+        this.lineCount = this.monacoEditor.getModel().getLineCount();
+        this.currentLine = '';
+        this.LineList = [];
         // 高亮特定行
-        this.lineHeight()
-        this.jump()
-      })
+        this.lineHeight();
+        this.jump();
+      });
     },
-    lineHeight () {
+    lineHeight() {
       if (this.type === 'local') {
-        this.row.hits.forEach(item => {
-          this.LineList.push(item.startLine)
+        this.row.hits.forEach((item) => {
+          this.LineList.push(item.startLine);
           this.monacoEditor.deltaDecorations(
             [],
             [
@@ -158,15 +156,15 @@ export default {
                 options: {
                   isWholeLine: true,
                   className: 'markLines',
-                  glyphMarginClassName: 'markLines'
-                }
-              }
-            ]
-          )
-        })
+                  glyphMarginClassName: 'markLines',
+                },
+              },
+            ],
+          );
+        });
       } else {
-        this.row.hits.forEach(item => {
-          this.LineList.push(item.hitStartLine)
+        this.row.hits.forEach((item) => {
+          this.LineList.push(item.hitStartLine);
           this.monacoEditor.deltaDecorations(
             [],
             [
@@ -175,21 +173,21 @@ export default {
                   item.hitStartLine,
                   1,
                   item.hitEndLine,
-                  1
+                  1,
                 ),
                 options: {
                   isWholeLine: true,
                   className: 'markLines',
-                  glyphMarginClassName: 'markLines'
-                }
-              }
-            ]
-          )
-        })
+                  glyphMarginClassName: 'markLines',
+                },
+              },
+            ],
+          );
+        });
       }
-    }
-  }
-}
+    },
+  },
+};
 </script>
 <style scoped lang="less">
 .monaco-header {

@@ -25,23 +25,23 @@
 </template>
 
 <script>
-import { mapState } from 'pinia'
-import { useAppStore } from '@/stores/app'
-import PlatformTable from "../platformTable";
-import { verifySignatureDetailColumns } from "../columns.js";
-import { releaseaJenkinsVerifySignatureResult } from "@/api/PlatformRelease/api";
+import { mapState } from 'pinia';
+import { useAppStore } from '@/stores/app';
+import PlatformTable from '../platformTable';
+import { verifySignatureDetailColumns } from '../columns.js';
+import { releaseaJenkinsVerifySignatureResult } from '@/api/PlatformRelease/api';
 
 const verifySignatureResultColor = {
-  fail: "red",
-  success: "lightGreen",
+  fail: 'red',
+  success: 'lightGreen',
 };
 
 export default {
-  name: "verifySignatureDetail",
+  name: 'verifySignatureDetail',
   props: {
     reviewId: {
       type: String,
-      default: "",
+      default: '',
     },
     hasReleaseAuth: {
       type: Boolean,
@@ -58,7 +58,7 @@ export default {
         currentPage: 1,
         pageSizes: [10, 20, 50, 100],
         pageSize: 10,
-        layout: "sizes, total, prev, pager, next",
+        layout: 'sizes, total, prev, pager, next',
         total: 0,
       },
     };
@@ -72,7 +72,7 @@ export default {
       const { currentPage, pageSize } = this.verifySignaturePagination;
       return this.dataList.slice(
         (currentPage - 1) * pageSize,
-        currentPage * pageSize
+        currentPage * pageSize,
       );
     },
   },
@@ -87,29 +87,28 @@ export default {
         reviewId: this.reviewId,
         userId: this.user.userId,
       };
-      if (prop !== "total") {
+      if (prop !== 'total') {
         query.status = prop;
       }
-      releaseaJenkinsVerifySignatureResult(
-        {
-          params: query
-        }
-      ).then((res) => {
-        if (res && res.code === 200) {
-          res.result.files.forEach((item, index) => {
-            item.index = index + 1;
-            item.verifyResultColor =
-              verifySignatureResultColor[item.verifyResult] || "red";
-          });
-          this.verifySignaturePagination.total = res.result.files.length;
-          this.dataList = res.result.files;
-        } else {
-          this.dataList = [];
-        }
+      releaseaJenkinsVerifySignatureResult({
+        params: query,
       })
-      .catch(() => {
-        this.dataList = [];
-      });
+        .then((res) => {
+          if (res && res.code === 200) {
+            res.result.files.forEach((item, index) => {
+              item.index = index + 1;
+              item.verifyResultColor =
+                verifySignatureResultColor[item.verifyResult] || 'red';
+            });
+            this.verifySignaturePagination.total = res.result.files.length;
+            this.dataList = res.result.files;
+          } else {
+            this.dataList = [];
+          }
+        })
+        .catch(() => {
+          this.dataList = [];
+        });
     },
     verifySignatureSizeChange(val) {
       this.verifySignaturePagination.pageSize = val;

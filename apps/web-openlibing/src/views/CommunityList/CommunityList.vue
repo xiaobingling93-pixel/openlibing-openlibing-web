@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import MajunIframe from '@/components/MajunIframe.vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ref, onMounted, onUnmounted, watch, nextTick, reactive, computed } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  nextTick,
+  reactive,
+  computed,
+} from 'vue';
 
 const route = useRoute();
 

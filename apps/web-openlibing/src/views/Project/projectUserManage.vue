@@ -2,7 +2,10 @@
   <div class="user-side-container backend-main">
     <div class="user-side-main">
       <div class="nj-flex-center back-icon pointer" @click="returnProject">
-        <el-icon v-uem-record="{ operationModule: '返回' }" size="20" style="margin-right: 5px"
+        <el-icon
+          v-uem-record="{ operationModule: '返回' }"
+          size="20"
+          style="margin-right: 5px"
           ><Back /></el-icon
         >返回
       </div>
@@ -11,31 +14,35 @@
           <div class="nj-flex-center">
             <div class="mr10">
               <el-button
-                  v-if="canHandle('project_user_manage:add')"
-                  type="primary"
-                  v-uem-record="{ operationModule: '添加项目成员' }"
-                  @click="openDialog('add', null)">添加项目成员
+                v-if="canHandle('project_user_manage:add')"
+                type="primary"
+                v-uem-record="{ operationModule: '添加项目成员' }"
+                @click="openDialog('add', null)"
+                >添加项目成员
               </el-button>
             </div>
 
             <div class="nj-flex-center">
               <el-form class="user-form" inline :model="formInline">
                 <el-form-item label="账号类型" style="width: 500px">
-                  <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
+                  <ContactInformation
+                    :userForm="formInline"
+                    @getFormInfor="getFormInline"
+                  />
                 </el-form-item>
                 <el-form-item label="角色">
                   <el-select
-                      v-model="formInline.userRole"
-                      placeholder="请选择角色"
-                      clearable
-                      style="width: 250px"
-                      @change="searchUser"
+                    v-model="formInline.userRole"
+                    placeholder="请选择角色"
+                    clearable
+                    style="width: 250px"
+                    @change="searchUser"
                   >
                     <el-option
-                        v-for="item in roleListFilterUBMC"
-                        :key="item.id"
-                        :label="item.roleName"
-                        :value="item.role"
+                      v-for="item in roleListFilterUBMC"
+                      :key="item.id"
+                      :label="item.roleName"
+                      :value="item.role"
                     ></el-option>
                   </el-select>
                 </el-form-item>
@@ -43,23 +50,28 @@
             </div>
           </div>
 
-
           <div>
             <el-button
-                v-uem-record="{ operationModule: '刷新' }"
-                type="primary"
-                @click="searchUser()">刷新
+              v-uem-record="{ operationModule: '刷新' }"
+              type="primary"
+              @click="searchUser()"
+              >刷新
             </el-button>
             <el-button
-                v-uem-record="{ operationModule: '同步项目成员' }"
-                v-if="currentProject?.syncProjectUser == '1'"
-                type="primary"
-                @click="syncProjectUser()">同步项目成员
+              v-uem-record="{ operationModule: '同步项目成员' }"
+              v-if="currentProject?.syncProjectUser == '1'"
+              type="primary"
+              @click="syncProjectUser()"
+              >同步项目成员
             </el-button>
           </div>
         </div>
         <div class="cl-table">
-          <el-table :data="usersData" class="list" max-height="calc(100vh - 320px)">
+          <el-table
+            :data="usersData"
+            class="list"
+            max-height="calc(100vh - 320px)"
+          >
             <template #empty>
               <Empty />
             </template>
@@ -145,12 +157,21 @@
             v-if="showDialog"
             width="35%"
           >
-            <el-form :model="userForm" label-width="100px" :rules="rules" ref="userSideElForm">
-              <el-form-item v-if="dialogType === 'add'" label="账号类型" :required="true">
+            <el-form
+              :model="userForm"
+              label-width="100px"
+              :rules="rules"
+              ref="userSideElForm"
+            >
+              <el-form-item
+                v-if="dialogType === 'add'"
+                label="账号类型"
+                :required="true"
+              >
                 <ContactInformation
                   :userForm="userForm"
                   @getFormInfor="
-                    value => {
+                    (value) => {
                       userForm = value;
                     }
                   "
@@ -175,7 +196,9 @@
                 @click="saveInfo()"
                 >确认</el-button
               >
-              <el-button size="small" plain @click="closeDialog()">关闭</el-button>
+              <el-button size="small" plain @click="closeDialog()"
+                >关闭</el-button
+              >
             </div>
           </el-dialog>
         </div>
@@ -223,7 +246,9 @@ export default {
       return getRoleListApproverRemoved(this.roleList);
     },
     addRoleList() {
-      return this.roleListFilterUBMC.filter(item => !committerList.includes(item.role));
+      return this.roleListFilterUBMC.filter(
+        (item) => !committerList.includes(item.role),
+      );
     },
   },
   data() {
@@ -260,7 +285,7 @@ export default {
   methods: {
     getDsc(name) {
       let tempRoleList = this.roleList || [];
-      let data = tempRoleList.find(item => item.role === name);
+      let data = tempRoleList.find((item) => item.role === name);
       return data ? data.roleName : name;
     },
     async getRoleList() {
@@ -284,13 +309,13 @@ export default {
     deleteUser(row) {
       this.$alert('确定删除此条数据', '提示', {
         confirmButtonText: '确定',
-        callback: action => {
+        callback: (action) => {
           action === 'confirm' &&
             deleteCommunityUser({
               params: {
                 id: row.id,
               },
-            }).then(res => {
+            }).then((res) => {
               if (res.code === 200) {
                 this.searchUser();
                 this.$message({
@@ -313,11 +338,12 @@ export default {
       this.getCommunityUserList();
     },
     saveInfo() {
-      this.$refs.userSideElForm.validate(async valid => {
+      this.$refs.userSideElForm.validate(async (valid) => {
         if (valid) {
           let res = {};
           let msg = '';
-          const { role, userEmail, id, accountLogin, accountPlatform } = this.userForm;
+          const { role, userEmail, id, accountLogin, accountPlatform } =
+            this.userForm;
           if (this.dialogType === 'add') {
             msg = '添加成功';
             res = await addCommunityUser({
@@ -359,7 +385,8 @@ export default {
       this.getCommunityUserList();
     },
     async getCommunityUserList() {
-      const { userRole, userEmail, accountPlatform, accountLogin } = this.formInline;
+      const { userRole, userEmail, accountPlatform, accountLogin } =
+        this.formInline;
       const { code, data } = await getCommunityUser({
         data: {
           pageSize: this.pageSize,

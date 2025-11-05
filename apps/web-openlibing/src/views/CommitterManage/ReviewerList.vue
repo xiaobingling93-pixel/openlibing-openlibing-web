@@ -2,7 +2,9 @@
   <div class="reviewer-list">
     <div class="tabs-button">
       <el-button
-        v-if="canHandle('reviewer:edit') && departmentData?.cmcId && editPermission"
+        v-if="
+          canHandle('reviewer:edit') && departmentData?.cmcId && editPermission
+        "
         v-uem-record="{ operationModule: `新增reviewer` }"
         type="primary"
         @click="addReviewer"
@@ -22,7 +24,11 @@
         <Empty />
       </template>
       <el-table-column label="账号名" prop="userName" show-overflow-tooltip />
-      <el-table-column label="唯一标识" prop="userEmail" show-overflow-tooltip />
+      <el-table-column
+        label="唯一标识"
+        prop="userEmail"
+        show-overflow-tooltip
+      />
       <el-table-column label="已绑定三方平台" show-overflow-tooltip>
         <template #default="scope">
           {{ (scope.row?.userPlatform || []).join(',') }}
@@ -30,11 +36,21 @@
       </el-table-column>
       <el-table-column label="真实姓名" prop="name" show-overflow-tooltip />
       <el-table-column label="任命人" prop="operator" show-overflow-tooltip />
-      <el-table-column label="任命时间" prop="operation_time" show-overflow-tooltip />
+      <el-table-column
+        label="任命时间"
+        prop="operation_time"
+        show-overflow-tooltip
+      />
       <el-table-column label="工作语言" prop="language" show-overflow-tooltip />
-      <el-table-column v-if="departmentData?.platform === 'gitee'" label="sig组" show-overflow-tooltip>
+      <el-table-column
+        v-if="departmentData?.platform === 'gitee'"
+        label="sig组"
+        show-overflow-tooltip
+      >
         <template #default="scope">
-          {{ scope.row?.fieldInfoList?.map(field => field.fieldName).join('，') }}
+          {{
+            scope.row?.fieldInfoList?.map((field) => field.fieldName).join('，')
+          }}
         </template>
       </el-table-column>
       <el-table-column v-else label="归属sig组" show-overflow-tooltip>
@@ -43,10 +59,19 @@
         </template>
       </el-table-column>
       <el-table-column label="描述" prop="description" show-overflow-tooltip />
-      <el-table-column v-if="canHandle('reviewer:edit')" label="操作" width="100">
+      <el-table-column
+        v-if="canHandle('reviewer:edit')"
+        label="操作"
+        width="100"
+      >
         <template v-if="editPermission" #default="scope">
           <template v-if="scope.row.reviewerId">
-            <el-tooltip :hide-after="0" effect="dark" :content="`编辑reviewer`" placement="top">
+            <el-tooltip
+              :hide-after="0"
+              effect="dark"
+              :content="`编辑reviewer`"
+              placement="top"
+            >
               <el-button
                 style="padding: 2px"
                 v-uem-record="{ operationModule: `编辑reviewer` }"
@@ -55,7 +80,12 @@
                 link
               />
             </el-tooltip>
-            <el-tooltip :hide-after="0" effect="dark" :content="`删除reviewer`" placement="top">
+            <el-tooltip
+              :hide-after="0"
+              effect="dark"
+              :content="`删除reviewer`"
+              placement="top"
+            >
               <el-button
                 v-uem-record="{ operationModule: `删除reviewer` }"
                 style="padding: 2px; margin-left: 10px"
@@ -96,7 +126,11 @@ import Empty from '@/components/Empty.vue';
 import { Delete, Edit } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import ReviewerDialog from '@/views/CommitterManage/ReviewerDialog.vue';
-import {deleteReviewerAxios, queryCmcRoleList, queryReviewerAxios} from '@/api/api';
+import {
+  deleteReviewerAxios,
+  queryCmcRoleList,
+  queryReviewerAxios,
+} from '@/api/api';
 
 const props = defineProps({
   departmentData: {
@@ -119,7 +153,7 @@ const pageInfo = reactive({
 
 watch(
   departmentData,
-  newValue => {
+  (newValue) => {
     if (newValue?.cmcId) {
       queryReviewerList();
     } else {
@@ -148,14 +182,14 @@ function queryReviewerList() {
     pageSize: pageInfo.pageSize,
     platform: departmentData.value.platform,
   };
-  let api = queryReviewerAxios
+  let api = queryReviewerAxios;
   if (departmentData.value.platform === 'gitcode') {
-    param.role = 'reviewer'
-    api = queryCmcRoleList
+    param.role = 'reviewer';
+    api = queryCmcRoleList;
   }
   api({
     params: { ...param },
-  }).then(res => {
+  }).then((res) => {
     const { code, data, msg } = res;
     reviewersList.value = code === 200 ? data.list : [];
     pageInfo.total = data?.total || 0;
@@ -173,13 +207,14 @@ function editReviewer(reviewer) {
 }
 
 function deleteReviewerNotice(reviewer) {
-  const userPlatFormNotice = reviewer.userPlatform.length > 1 ?
-      `reviewer ${reviewer.userName}具备多平台权限，删除该成员会影响其余平台的数据，请谨慎删除。` :
-      `确定删除reviewer ${reviewer.userName}。`
+  const userPlatFormNotice =
+    reviewer.userPlatform.length > 1
+      ? `reviewer ${reviewer.userName}具备多平台权限，删除该成员会影响其余平台的数据，请谨慎删除。`
+      : `确定删除reviewer ${reviewer.userName}。`;
   ElMessageBox.alert(`${userPlatFormNotice}`, '通知', {
     cancelButtonText: '取消',
     confirmButtonText: '确认',
-    callback: action => {
+    callback: (action) => {
       if (action === 'confirm') {
         doDelete(reviewer);
       }
@@ -192,7 +227,7 @@ function doDelete(reviewer) {
     params: {
       reviewerId: reviewer.reviewerId,
     },
-  }).then(res => {
+  }).then((res) => {
     if (res.code === 200) {
       ElMessage.success(`删除reviewer成功`);
       queryReviewerList();

@@ -7,7 +7,9 @@
       </div>
       <div class="editor-info">
         <div>
-          {{ $t('vulnerabilityScanning.task') }}：<span>{{ detailData?.codecheckTaskName || '--' }}</span>
+          {{ $t('vulnerabilityScanning.task') }}：<span>{{
+            detailData?.codecheckTaskName || '--'
+          }}</span>
         </div>
         <el-divider direction="vertical" />
         <div>
@@ -19,17 +21,32 @@
     <div class="editor-main">
       <div class="editor-menu">
         <div v-for="(item, index) in menuItem" :key="index" class="menu-item">
-          <div @click="changeActive(item)"
-               :class="[ 'menu-link',{ 'is-active': item.menu === activeMenu },{ disabled: isDisabled(item) }]">
+          <div
+            @click="changeActive(item)"
+            :class="[
+              'menu-link',
+              { 'is-active': item.menu === activeMenu },
+              { disabled: isDisabled(item) },
+            ]"
+          >
             <span>{{ $t(item.name) }}</span>
           </div>
         </div>
       </div>
 
       <div class="editor-content">
-        <BasicInformation v-if="activeMenu === 'basicInfo'" :detail-data="detailData"/>
-        <RuleSetEditor v-if="activeMenu === 'ruleSet'" :detail-data="detailData"/>
-        <IgnoreFile v-if="activeMenu === 'ignoreFile'" :detail-data="detailData"/>
+        <BasicInformation
+          v-if="activeMenu === 'basicInfo'"
+          :detail-data="detailData"
+        />
+        <RuleSetEditor
+          v-if="activeMenu === 'ruleSet'"
+          :detail-data="detailData"
+        />
+        <IgnoreFile
+          v-if="activeMenu === 'ignoreFile'"
+          :detail-data="detailData"
+        />
       </div>
     </div>
   </div>
@@ -37,72 +54,72 @@
 
 <script setup>
 /* -------------------- imports -------------------- */
-import { ref, watch} from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft } from '@element-plus/icons-vue'
-import { menuItem } from './menu_tree'
-import {useAppStore} from "@/stores/app";
-import {getCodeCheckTask} from "@/api/ruleSetAndInspection/api";
-import BasicInformation from "@/views/InspectionCenter/Codecheck/editorChildren/BasicInformation.vue";
-import IgnoreFile from "@/views/InspectionCenter/Codecheck/editorChildren/IgnoreFile.vue";
-import RuleSetEditor from "@/views/InspectionCenter/Codecheck/editorChildren/RuleSetEditor.vue";
+import { ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { ArrowLeft } from '@element-plus/icons-vue';
+import { menuItem } from './menu_tree';
+import { useAppStore } from '@/stores/app';
+import { getCodeCheckTask } from '@/api/ruleSetAndInspection/api';
+import BasicInformation from '@/views/InspectionCenter/Codecheck/editorChildren/BasicInformation.vue';
+import IgnoreFile from '@/views/InspectionCenter/Codecheck/editorChildren/IgnoreFile.vue';
+import RuleSetEditor from '@/views/InspectionCenter/Codecheck/editorChildren/RuleSetEditor.vue';
 
 /* -------------------- setup -------------------- */
-const route = useRoute()
-const router = useRouter()
-const app = useAppStore()
-const projectId = ref()
+const route = useRoute();
+const router = useRouter();
+const app = useAppStore();
+const projectId = ref();
 
-const detailData = ref()
-const activeMenu = ref('basicInfo')
+const detailData = ref();
+const activeMenu = ref('basicInfo');
 
 /* -------------------- computed -------------------- */
-const taskInformation = ref()
+const taskInformation = ref();
 
 watch(
-    () => app.projectInfo,
-    async () => {
-      if (app.projectInfo?.projectId) {
-        if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
-          goBack()
-        }
-        projectId.value = app.projectInfo?.projectId
-        await initParam()
-        await getDetail()
+  () => app.projectInfo,
+  async () => {
+    if (app.projectInfo?.projectId) {
+      if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
+        goBack();
       }
-    },
-    {
-      immediate: true, deep: true
-    },
+      projectId.value = app.projectInfo?.projectId;
+      await initParam();
+      await getDetail();
+    }
+  },
+  {
+    immediate: true,
+    deep: true,
+  },
 );
 
 /* -------------------- methods -------------------- */
 function changeActive(menu) {
-  activeMenu.value = menu.menu
+  activeMenu.value = menu.menu;
   router.replace({
-    query: { ...route.query, activeMenu: activeMenu.value }
-  })
-
+    query: { ...route.query, activeMenu: activeMenu.value },
+  });
 }
 
-function isDisabled (menuItem) {
-  const arr = ['undefined', 'false', 'null', null, undefined, false, '']
+function isDisabled(menuItem) {
+  const arr = ['undefined', 'false', 'null', null, undefined, false, ''];
   if (menuItem.canHandle) {
-    return arr.includes(detailData.value?.[menuItem.canHandle])
+    return arr.includes(detailData.value?.[menuItem.canHandle]);
   }
-  return false
+  return false;
 }
 
 async function initParam() {
   taskInformation.value = {
     ...route.params,
-    ...route.query
-  }
+    ...route.query,
+  };
 }
 
 async function getDetail() {
-  if (!taskInformation.value.branch || !taskInformation.value.repo){
-    return
+  if (!taskInformation.value.branch || !taskInformation.value.repo) {
+    return;
   }
   const res = await getCodeCheckTask({
     data: {
@@ -112,26 +129,28 @@ async function getDetail() {
       projectName: app.projectInfo.projectName,
       pageNum: 1,
       pageSize: 10,
-    }
-  })
+    },
+  });
   if (res.code === 200) {
-    detailData.value = res?.result?.fullTaskVos?.[0]
-    initActiveMenu()
+    detailData.value = res?.result?.fullTaskVos?.[0];
+    initActiveMenu();
   }
 }
 
 function initActiveMenu() {
-  const menu = menuItem.find(menu => menu.menu === (taskInformation.value.activeMenu || 'basicInfo') )
-  const disabled = isDisabled(menu)
+  const menu = menuItem.find(
+    (menu) => menu.menu === (taskInformation.value.activeMenu || 'basicInfo'),
+  );
+  const disabled = isDisabled(menu);
   if (disabled) {
-    changeActive({menu: 'basicInfo'})
+    changeActive({ menu: 'basicInfo' });
   } else {
-    changeActive(menu)
+    changeActive(menu);
   }
 }
 
-function goBack () {
-  router.push({name: 'inspection', query:{ activeMenu: 'codeCheck' }})
+function goBack() {
+  router.push({ name: 'inspection', query: { activeMenu: 'codeCheck' } });
 }
 </script>
 
@@ -177,16 +196,16 @@ function goBack () {
   .editor-main {
     height: calc(100% - 70px);
     display: flex;
-    .editor-menu{
-      background: #FFFFFF;
+    .editor-menu {
+      background: #ffffff;
       border-radius: 12px;
-      margin:0 20px;
+      margin: 0 20px;
     }
-    .editor-content{
+    .editor-content {
       flex: 1;
       border-radius: 12px;
       height: 100%;
-      background: #FFFFFF;
+      background: #ffffff;
       overflow-y: auto;
     }
   }
@@ -195,7 +214,7 @@ function goBack () {
     cursor: pointer;
     pointer-events: none;
   }
-  .is-active{
+  .is-active {
     color: #4971ff;
     background: #f2f4fc;
   }

@@ -1,62 +1,64 @@
 <template>
   <div class="platformReleaseTable-container">
     <el-table
-        :data="tableData"
-        style="width: 100%"
-        :row-key="rowKey"
-        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-        :default-expand-all="false"
-        :lazy="lazy"
-        :load="load"
-        :border="hasBorder"
-        :ref="refName"
-        @selection-change="handleSelectionChange"
-        @select="handleSelectSingle"
-        @select-all="handleSelectAll"
+      :data="tableData"
+      style="width: 100%"
+      :row-key="rowKey"
+      :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+      :default-expand-all="false"
+      :lazy="lazy"
+      :load="load"
+      :border="hasBorder"
+      :ref="refName"
+      @selection-change="handleSelectionChange"
+      @select="handleSelectSingle"
+      @select-all="handleSelectAll"
     >
       <template #empty>
-        <Empty/>
+        <Empty />
       </template>
 
-      <el-table-column v-if="multiple" type="selection" width="55"/>
+      <el-table-column v-if="multiple" type="selection" width="55" />
 
       <template v-for="(item, index) in columns" :key="index">
         <el-table-column
-            v-if="formatAuth(item.auth)"
-            :type="item.type"
-            :prop="item.prop"
-            :label="$t(item.label)"
-            :width="item.width"
-            :show-overflow-tooltip="item.showToolTip"
-            :min-width="item.minWidth"
+          v-if="formatAuth(item.auth)"
+          :type="item.type"
+          :prop="item.prop"
+          :label="$t(item.label)"
+          :width="item.width"
+          :show-overflow-tooltip="item.showToolTip"
+          :min-width="item.minWidth"
         >
           <!-- 多级表头 -->
           <template v-if="item.children && item.children.length">
             <el-table-column
-                v-for="(i, ix) in item.children"
-                :key="ix"
-                :fixed="i.fixed"
-                :min-width="i.minWidth"
-                :show-overflow-tooltip="i.showToolTip"
+              v-for="(i, ix) in item.children"
+              :key="ix"
+              :fixed="i.fixed"
+              :min-width="i.minWidth"
+              :show-overflow-tooltip="i.showToolTip"
             >
               <template #header>
                 <filter-dropdown
-                    v-if="i.filterAble"
-                    @change="filter"
-                    :type="i.filterType"
-                    :prop="i.prop"
-                    :name="i.name || i.prop"
-                    :label="$t(i.label)"
-                    :options="i.filters"
-                    style="color:#000;cursor:pointer"
-                    @getOptions="getFilterOptions"
-                    :ref="'dropdown' + i.prop"
+                  v-if="i.filterAble"
+                  @change="filter"
+                  :type="i.filterType"
+                  :prop="i.prop"
+                  :name="i.name || i.prop"
+                  :label="$t(i.label)"
+                  :options="i.filters"
+                  style="color: #000; cursor: pointer"
+                  @getOptions="getFilterOptions"
+                  :ref="'dropdown' + i.prop"
                 />
-                <span v-else-if="i.tip" style="line-height:16px">
+                <span v-else-if="i.tip" style="line-height: 16px">
                   {{ $t(i.label) }}
                   <el-tooltip placement="top">
                     <template #content>{{ $t(i.tip) }}</template>
-                    <el-icon style="font-size:16px"><QuestionFilled/></el-icon>
+                    <el-icon style="font-size: 16px"
+                      ><QuestionFilled
+                    /></el-icon>
                   </el-tooltip>
                 </span>
                 <span v-else>{{ $t(i.label) }}</span>
@@ -64,28 +66,33 @@
 
               <template #default="scope">
                 <template v-if="i.icons && i.icons.length">
-                  <template v-for="(icon, iconIndex) in i.icons" :key="iconIndex">
+                  <template
+                    v-for="(icon, iconIndex) in i.icons"
+                    :key="iconIndex"
+                  >
                     <template
-                        v-if="!(icon.auth && canHandle(icon.auth)) && hasReleaseAuth"
+                      v-if="
+                        !(icon.auth && canHandle(icon.auth)) && hasReleaseAuth
+                      "
                     >
                       <el-tooltip
-                          v-if="icon.type==='icon'"
-                          effect="dark"
-                          :content="$t(icon.label)"
-                          placement="top"
+                        v-if="icon.type === 'icon'"
+                        effect="dark"
+                        :content="$t(icon.label)"
+                        placement="top"
                       >
                         <el-icon
-                            :class="icon.icon"
-                            class="icon"
-                            @click="handleIconClck(icon, i, scope.row)"
+                          :class="icon.icon"
+                          class="icon"
+                          @click="handleIconClck(icon, i, scope.row)"
                         >
-                          <component :is="icon.icon"/>
+                          <component :is="icon.icon" />
                         </el-icon>
                       </el-tooltip>
                       <span
-                          v-else
-                          class="txtIcon"
-                          @click="handleIconClck(icon, i, scope.row)"
+                        v-else
+                        class="txtIcon"
+                        @click="handleIconClck(icon, i, scope.row)"
                       >
                         {{ $t(icon.label) }}
                       </span>
@@ -94,14 +101,19 @@
                 </template>
 
                 <span
-                    v-else
-                    @click="handleCellClick(i, scope.row)"
-                    :class="{ link: i.fnName && (scope.row[i.prop] || scope.row[i.prop] === 0) && hasClickAuth(i) }"
+                  v-else
+                  @click="handleCellClick(i, scope.row)"
+                  :class="{
+                    link:
+                      i.fnName &&
+                      (scope.row[i.prop] || scope.row[i.prop] === 0) &&
+                      hasClickAuth(i),
+                  }"
                 >
                   {{
                     scope.row[i.prop] || scope.row[i.prop] === 0
-                        ? scope.row[i.prop]
-                        : '--'
+                      ? scope.row[i.prop]
+                      : '--'
                   }}
                 </span>
               </template>
@@ -111,68 +123,68 @@
           <!-- 一级表头 -->
           <template #header>
             <filter-dropdown
-                v-if="item.filterAble"
-                @change="filter"
-                :type="item.filterType"
-                :prop="item.prop"
-                :name="item.name || item.prop"
-                :label="$t(item.label)"
-                :options="item.filters"
-                style="color:#000;cursor:pointer"
-                @getOptions="getFilterOptions"
-                :ref="'dropdown' + item.prop"
+              v-if="item.filterAble"
+              @change="filter"
+              :type="item.filterType"
+              :prop="item.prop"
+              :name="item.name || item.prop"
+              :label="$t(item.label)"
+              :options="item.filters"
+              style="color: #000; cursor: pointer"
+              @getOptions="getFilterOptions"
+              :ref="'dropdown' + item.prop"
             />
             <el-tooltip
-                v-else-if="item.canDeleteAll"
-                placement="top"
-                class="deleteAll"
+              v-else-if="item.canDeleteAll"
+              placement="top"
+              class="deleteAll"
             >
               <template #content>{{ $t('platformRelease.delete') }}</template>
-              <el-icon class="iconfont icon-shanchu" @click="handleDeleteAll"/>
+              <el-icon class="iconfont icon-shanchu" @click="handleDeleteAll" />
             </el-tooltip>
             <span v-else>{{ $t(item.label) }}</span>
           </template>
 
           <template
-              #default="scope"
-              v-if="!item.children || !item.children.length"
+            #default="scope"
+            v-if="!item.children || !item.children.length"
           >
             <template v-if="item.type">
               <span
-                  v-if="item.type === 'txtColored' && scope.row[item.prop]"
-                  class="txtColor"
-                  :class="[
-                  scope.row[item.className],
-                  { canClick: item.fnName }
-                ]"
-                  @click="handleCellClick(item, scope.row)"
+                v-if="item.type === 'txtColored' && scope.row[item.prop]"
+                class="txtColor"
+                :class="[scope.row[item.className], { canClick: item.fnName }]"
+                @click="handleCellClick(item, scope.row)"
               >
                 {{ scope.row[item.prop] }}
               </span>
               <span
-                  v-if="item.type === 'matchValue'"
-                  :class="['txtColor', matchValue(scope.row[item.prop], item.options).color]"
+                v-if="item.type === 'matchValue'"
+                :class="[
+                  'txtColor',
+                  matchValue(scope.row[item.prop], item.options).color,
+                ]"
               >
                 {{
                   scope.row[item.prop]
-                      ? matchValue(scope.row[item.prop], item.options).value
-                      : '--'
+                    ? matchValue(scope.row[item.prop], item.options).value
+                    : '--'
                 }}
               </span>
             </template>
 
             <template v-else-if="item.showImg">
               <div
-                  class="img"
-                  :class="{ link: item.fnName && hasClickAuth(item) }"
-                  @click="handleCellClick(item, scope.row)"
+                class="img"
+                :class="{ link: item.fnName && hasClickAuth(item) }"
+                @click="handleCellClick(item, scope.row)"
               >
                 <img
-                    :src="scope.row.image || defaultImgUrl[item.defaultImg]"
-                    alt=""
-                    :class="{
+                  :src="scope.row.image || defaultImgUrl[item.defaultImg]"
+                  alt=""
+                  :class="{
                     avatar: item.defaultImg === 'avatar',
-                    txt: item.defaultImg === 'txt'
+                    txt: item.defaultImg === 'txt',
                   }"
                 />
                 <span>{{ scope.row[item.prop] }}</span>
@@ -180,56 +192,66 @@
             </template>
 
             <template v-else-if="item.icons && item.icons.length">
-              <template v-for="(icon, iconIndex) in item.icons" :key="iconIndex">
+              <template
+                v-for="(icon, iconIndex) in item.icons"
+                :key="iconIndex"
+              >
                 <template
-                    v-if="
+                  v-if="
                     (!icon.toggleProp || scope.row[icon.toggleProp]) &&
-                      !(icon.auth && canHandle(icon.auth)) && hasReleaseAuth
+                    !(icon.auth && canHandle(icon.auth)) &&
+                    hasReleaseAuth
                   "
                 >
                   <CommentTable
-                      v-if="icon.hasPopover"
-                      :data="scope.row[item.prop]"
-                      :reviewFieldInfo="reviewFieldInfo"
-                      :reviewItemInfo="scope.row"
-                      :label="icon.label"
-                      :disabled="disabled"
-                      :isMindspore="isMindspore"
-                      :hasReleaseAuth="hasReleaseAuth"
-                      @reviewItemChange="() => $emit('refresh')"
-                      @rowInfoChange="(val) => rowInfoChange(item, scope.row, val)"
+                    v-if="icon.hasPopover"
+                    :data="scope.row[item.prop]"
+                    :reviewFieldInfo="reviewFieldInfo"
+                    :reviewItemInfo="scope.row"
+                    :label="icon.label"
+                    :disabled="disabled"
+                    :isMindspore="isMindspore"
+                    :hasReleaseAuth="hasReleaseAuth"
+                    @reviewItemChange="() => $emit('refresh')"
+                    @rowInfoChange="
+                      (val) => rowInfoChange(item, scope.row, val)
+                    "
                   />
 
                   <template v-else>
                     <template
-                        v-if="item.prop!=='operation' || (item.prop === 'operation' && (!icon.show || scope.row[icon.show]))"
+                      v-if="
+                        item.prop !== 'operation' ||
+                        (item.prop === 'operation' &&
+                          (!icon.show || scope.row[icon.show]))
+                      "
                     >
                       <span
-                          v-if="icon.type==='txt'"
-                          @click="handleIconClck(icon,item,scope.row)"
-                          class="txt"
-                          :class="icon.icon"
+                        v-if="icon.type === 'txt'"
+                        @click="handleIconClck(icon, item, scope.row)"
+                        class="txt"
+                        :class="icon.icon"
                       >
                         {{ $t(icon.label) }}
                       </span>
                       <el-tooltip
-                          v-else-if="icon.type==='icon'"
-                          effect="dark"
-                          :content="$t(icon.label)"
-                          placement="top"
+                        v-else-if="icon.type === 'icon'"
+                        effect="dark"
+                        :content="$t(icon.label)"
+                        placement="top"
                       >
                         <el-icon
-                            :class="icon.icon"
-                            class="icon"
-                            @click="handleIconClck(icon, item, scope.row)"
+                          :class="icon.icon"
+                          class="icon"
+                          @click="handleIconClck(icon, item, scope.row)"
                         >
-                          <component :is="icon.icon"/>
+                          <component :is="icon.icon" />
                         </el-icon>
                       </el-tooltip>
                       <span
-                          v-else
-                          class="txtIcon"
-                          @click="handleIconClck(icon, item, scope.row)"
+                        v-else
+                        class="txtIcon"
+                        @click="handleIconClck(icon, item, scope.row)"
                       >
                         {{ $t(icon.label) }}
                       </span>
@@ -240,14 +262,19 @@
             </template>
 
             <span
-                v-else
-                @click="handleCellClick(item, scope.row)"
-                :class="{ link: item.fnName && (scope.row[item.prop] || scope.row[item.prop] === 0) && hasClickAuth(item) }"
+              v-else
+              @click="handleCellClick(item, scope.row)"
+              :class="{
+                link:
+                  item.fnName &&
+                  (scope.row[item.prop] || scope.row[item.prop] === 0) &&
+                  hasClickAuth(item),
+              }"
             >
               {{
                 scope.row[item.prop] || scope.row[item.prop] === 0
-                    ? scope.row[item.prop]
-                    : '--'
+                  ? scope.row[item.prop]
+                  : '--'
               }}
             </span>
           </template>
@@ -257,42 +284,42 @@
 
     <div v-if="addRow" class="addRow" @click="handleAddRow">
       <el-icon>
-        <Plus/>
+        <Plus />
       </el-icon>
       {{ $t('CVETable.add') }}
     </div>
 
     <div class="paginationContainer" v-if="showPagination">
       <el-pagination
-          background
-          @size-change="sizeChange"
-          @current-change="pageChange"
-          :current-page="pagination.currentPage"
-          :page-sizes="pagination.pageSizes"
-          :page-size="pagination.pageSize"
-          :layout="pagination.layout"
-          :total="pagination.total"
+        background
+        @size-change="sizeChange"
+        @current-change="pageChange"
+        :current-page="pagination.currentPage"
+        :page-sizes="pagination.pageSizes"
+        :page-size="pagination.pageSize"
+        :layout="pagination.layout"
+        :total="pagination.total"
       />
     </div>
   </div>
 </template>
 
 <script setup>
-import {ref, reactive, nextTick} from 'vue'
-import filterDropdown from '@/components/filterDropdown.vue'
-import CommentTable from './CommentTable.vue'
-import Empty from '@/components/Empty.vue'
-import {QuestionFilled, Plus} from '@element-plus/icons-vue'
-import avatarPng from '@/majun/src/assets/images/release/defaultImg.png'
-import txtPng from '@/majun/src/assets/images/release/filePlain.png'
-import filePng from '@/majun/src/assets/images/release/file.png'
+import { ref, reactive, nextTick } from 'vue';
+import filterDropdown from '@/components/filterDropdown.vue';
+import CommentTable from './CommentTable.vue';
+import Empty from '@/components/Empty.vue';
+import { QuestionFilled, Plus } from '@element-plus/icons-vue';
+import avatarPng from '@/majun/src/assets/images/release/defaultImg.png';
+import txtPng from '@/majun/src/assets/images/release/filePlain.png';
+import filePng from '@/majun/src/assets/images/release/file.png';
 
 /* props */
 const props = defineProps({
-  tableData: {type: Array, default: () => []},
-  columns: {type: Array, default: () => []},
-  multiple: {type: Boolean, default: false},
-  lazy: {type: Boolean, default: false},
+  tableData: { type: Array, default: () => [] },
+  columns: { type: Array, default: () => [] },
+  multiple: { type: Boolean, default: false },
+  lazy: { type: Boolean, default: false },
   pagination: {
     type: Object,
     default: () => ({
@@ -300,137 +327,146 @@ const props = defineProps({
       pageSizes: [10, 20, 50, 100],
       pageSize: 10,
       layout: 'total, sizes, prev, pager, next, jumper',
-      total: 0
-    })
+      total: 0,
+    }),
   },
-  showPagination: {type: Boolean, default: true},
-  addRow: {type: Boolean, default: false},
-  disabled: {type: Boolean, default: false},
-  rowKey: {type: String, default: 'id'},
-  projectId: {type: String, default: ''},
-  isOpeneuler: {type: Boolean, default: false},
-  isMindspore: {type: Boolean, default: false},
-  hasReleaseAuth: {type: Boolean, default: false},
-  hasBorder: {type: Boolean, default: false},
-  reviewFieldInfo: {type: Object, default: () => ({})},
-  refName: {type: String, default: 'platformTableRef'}
-})
+  showPagination: { type: Boolean, default: true },
+  addRow: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
+  rowKey: { type: String, default: 'id' },
+  projectId: { type: String, default: '' },
+  isOpeneuler: { type: Boolean, default: false },
+  isMindspore: { type: Boolean, default: false },
+  hasReleaseAuth: { type: Boolean, default: false },
+  hasBorder: { type: Boolean, default: false },
+  reviewFieldInfo: { type: Object, default: () => ({}) },
+  refName: { type: String, default: 'platformTableRef' },
+});
 
 /* emit */
 const emit = defineEmits([
-  'selectionChange', 'select', 'selectAll', 'refresh',
-  'rowInfoChange', 'sizeChange', 'currentPageChange', 'load',
-  'getFilterOptions', 'filter', 'handleAddRow', 'deleteAll'
-])
+  'selectionChange',
+  'select',
+  'selectAll',
+  'refresh',
+  'rowInfoChange',
+  'sizeChange',
+  'currentPageChange',
+  'load',
+  'getFilterOptions',
+  'filter',
+  'handleAddRow',
+  'deleteAll',
+]);
 
 /* data */
 const defaultImgUrl = reactive({
   avatar: avatarPng,
   txt: txtPng,
-  file: filePng
-})
+  file: filePng,
+});
 
 /* methods */
 function handleSelectionChange(val) {
-  emit('selectionChange', val)
+  emit('selectionChange', val);
 }
 
 function handleSelectSingle(selection, row) {
-  emit('select', selection, row)
+  emit('select', selection, row);
 }
 
 function handleSelectAll(val) {
-  emit('selectAll', val)
+  emit('selectAll', val);
 }
 
 function handleIconClck(icon, item, rowInfo) {
-  emit(icon.fnName, {prop: item.prop, data: rowInfo})
+  emit(icon.fnName, { prop: item.prop, data: rowInfo });
 }
 
 function rowInfoChange(item, rowInfo, value) {
-  emit('rowInfoChange', {prop: item.prop, data: rowInfo, changeData: value})
+  emit('rowInfoChange', { prop: item.prop, data: rowInfo, changeData: value });
 }
 
 function sizeChange(val) {
-  emit('sizeChange', val)
+  emit('sizeChange', val);
 }
 
 function pageChange(val) {
-  emit('currentPageChange', val)
+  emit('currentPageChange', val);
 }
 
 function load(row, treeNode, resolve) {
-  emit('load', row, treeNode, resolve)
+  emit('load', row, treeNode, resolve);
 }
 
 function formatAuth(auth) {
-  if (!auth) return true
-  const auths = auth.split(';')
-  let flag = false
-  auths.forEach(a => {
-    flag = flag || (!canHandle(a) && props.hasReleaseAuth)
-  })
-  return flag
+  if (!auth) return true;
+  const auths = auth.split(';');
+  let flag = false;
+  auths.forEach((a) => {
+    flag = flag || (!canHandle(a) && props.hasReleaseAuth);
+  });
+  return flag;
 }
 
 function hasClickAuth(item) {
-  const {clickAuth} = item
-  if (clickAuth && canHandle(clickAuth)) return false
-  return true
+  const { clickAuth } = item;
+  if (clickAuth && canHandle(clickAuth)) return false;
+  return true;
 }
 
 function handleCellClick(item, rowInfo) {
-  if (!hasClickAuth(item)) return
+  if (!hasClickAuth(item)) return;
   if (item.fnName && (rowInfo[item.prop] || rowInfo[item.prop] === 0)) {
-    emit(item.fnName, {prop: item.prop, data: rowInfo})
+    emit(item.fnName, { prop: item.prop, data: rowInfo });
   }
 }
 
 function handleAddRow() {
-  emit('handleAddRow')
+  emit('handleAddRow');
 }
 
 function getFilterOptions(info) {
-  emit('getFilterOptions', info)
+  emit('getFilterOptions', info);
 }
 
 function filter(filters) {
-  emit('filter', filters)
+  emit('filter', filters);
 }
 
 function matchValue(value, options) {
-  const tmp = options.find(opt => opt.value === value)
-  return tmp
-      ? {value: tmp.label, color: tmp.color}
-      : {value, color: ''}
+  const tmp = options.find((opt) => opt.value === value);
+  return tmp ? { value: tmp.label, color: tmp.color } : { value, color: '' };
 }
 
 function handleToggleRowSelection(data, status) {
-  const tmp = props.tableData.find(d => d[props.rowKey] === data[props.rowKey])
+  const tmp = props.tableData.find(
+    (d) => d[props.rowKey] === data[props.rowKey],
+  );
   if (tmp) {
-    platformTableRef.value?.toggleRowSelection(tmp, status)
+    platformTableRef.value?.toggleRowSelection(tmp, status);
   }
 }
 
 function handleClearSelection() {
   nextTick(() => {
-    platformTableRef.value?.clearSelection()
-  })
+    platformTableRef.value?.clearSelection();
+  });
 }
 
 function handleDeleteAll() {
-  if (!props.tableData || !props.tableData.length) return
-  emit('deleteAll')
+  if (!props.tableData || !props.tableData.length) return;
+  emit('deleteAll');
 }
 
 /* ref */
-const platformTableRef = ref(null)
+const platformTableRef = ref(null);
 
 /* expose 供父组件调用 */
 defineExpose({
   handleToggleRowSelection,
-  handleClearSelection
-})
+  handleClearSelection,
+});
 </script>
 
 <style lang="less" scoped>
@@ -485,7 +521,7 @@ defineExpose({
         }
 
         &:last-child {
-          color: #FF1414;
+          color: #ff1414;
           margin-right: 0;
         }
       }
@@ -516,7 +552,8 @@ defineExpose({
         transform: rotate(0deg);
 
         .el-icon-arrow-right:before {
-          background: url('@/majun/src/assets/images/release/plus.png') no-repeat;
+          background: url('@/majun/src/assets/images/release/plus.png')
+            no-repeat;
           content: '';
           display: block;
           width: 21px;
@@ -550,7 +587,7 @@ defineExpose({
         cursor: pointer;
 
         i:hover {
-          color: #4971FF;
+          color: #4971ff;
         }
       }
     }
@@ -567,7 +604,7 @@ defineExpose({
       .has-gutter {
         tr {
           th {
-            background-color: #F3F4FC;
+            background-color: #f3f4fc;
 
             .cell {
               display: flex;
@@ -633,7 +670,7 @@ defineExpose({
       }
 
       &.red {
-        color: #F06077;
+        color: #f06077;
         background-color: rgba(240, 96, 119, 0.1);
       }
 
@@ -653,7 +690,7 @@ defineExpose({
       }
 
       &.lightGray {
-        color: #8594A8;
+        color: #8594a8;
         background-color: rgba(133, 148, 168, 0.2);
       }
 
@@ -674,7 +711,8 @@ defineExpose({
   }
 
   :deep(.el-pagination) {
-    .btn-prev, .btn-next {
+    .btn-prev,
+    .btn-next {
       background-color: #ffffff;
       height: 30px;
       line-height: 30px;
@@ -734,7 +772,7 @@ defineExpose({
     line-height: 50px;
     text-align: center;
     font-size: 16px;
-    color: #4971FF;
+    color: #4971ff;
     cursor: pointer;
     border-top: none;
   }

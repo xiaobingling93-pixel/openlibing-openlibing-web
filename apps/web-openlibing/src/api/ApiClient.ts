@@ -77,7 +77,8 @@ export default class ApiClient {
 
         requestConfig.headers = {
           'Content-Type': 'application/json; charset=UTF-8',
-          'Csrf-Token-Open-Li-Bing': Cookies.get('csrf-token-open-li-bing') || '',
+          'Csrf-Token-Open-Li-Bing':
+            Cookies.get('csrf-token-open-li-bing') || '',
           ...requestConfig.headers,
         };
 
@@ -89,7 +90,7 @@ export default class ApiClient {
         };
 
         return axios(config)
-          .then(res => {
+          .then((res) => {
             const { data } = res;
             const code = data?.code;
 
@@ -99,7 +100,7 @@ export default class ApiClient {
 
             return fullRes ? res : data;
           })
-          .catch(error => {
+          .catch((error) => {
             const code = error?.response?.status || error?.code || 500;
             const msg =
               error?.msg ||
@@ -138,10 +139,18 @@ export default class ApiClient {
     });
   }
   static async logout() {
-    if (router.currentRoute.value.name === 'login' || router.currentRoute.value.fullPath === '/') {
+    if (
+      router.currentRoute.value.name === 'login' ||
+      router.currentRoute.value.fullPath === '/'
+    ) {
       return;
     }
-    localStorage.setItem('openlibing_route_entry_cache', router.currentRoute.value.fullPath?.includes?.('manageCenter/') ? '/apps/entryCheck' : router.currentRoute.value.fullPath);
+    localStorage.setItem(
+      'openlibing_route_entry_cache',
+      router.currentRoute.value.fullPath?.includes?.('manageCenter/')
+        ? '/apps/entryCheck'
+        : router.currentRoute.value.fullPath,
+    );
     await router.push({ name: 'login', query: { loginFlag: 'true' } });
   }
   delete: ApiRequestFunc = () => {};

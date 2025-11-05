@@ -35,7 +35,7 @@ const confirmCancelSigning = async () => {
 };
 
 // 打开对话框
-const openDialog = type => {
+const openDialog = (type) => {
   showDialog.value = true;
   dialogType.value = type;
 };
@@ -54,7 +54,7 @@ const confirm = () => {
 };
 
 const sendDeleteAccountCode = async () => {
-  sendDeleteAccountCodeAxios().then(res => {
+  sendDeleteAccountCodeAxios().then((res) => {
     if (res.code === 200) {
       ElMessage.success('验证码发送成功');
     }
@@ -87,7 +87,8 @@ const handleDialogCancel = () => {
 
 // 处理输入
 const handleInput = () => {
-  showTip.value = deleteMsg.value && deleteMsg.value === 'delete' ? false : true;
+  showTip.value =
+    deleteMsg.value && deleteMsg.value === 'delete' ? false : true;
 };
 
 // 退出登录的函数
@@ -99,7 +100,7 @@ const logout = async () => {
 function handleExport() {
   exportUserInfo({
     responseType: 'blob',
-  }).then(res => {
+  }).then((res) => {
     if (res.size > 0) {
       exportFile(res, '个人信息.csv');
     } else {
@@ -134,8 +135,8 @@ function handleExport() {
               <div class="txt2">
                 {{ $t('userCenter.cancelSigningTip1') }}
                 <span class="link" @click="jump('policyStatement')">{{
-                    $t('userCenter.cancelSigningTip2')
-                  }}</span>
+                  $t('userCenter.cancelSigningTip2')
+                }}</span>
               </div>
             </div>
             <div class="right-img">
@@ -144,8 +145,8 @@ function handleExport() {
           </div>
           <div class="card-btn">
             <el-button type="primary" @click="openDialog('cancelSigning')">{{
-                $t('userCenter.cancelSigning')
-              }}</el-button>
+              $t('userCenter.cancelSigning')
+            }}</el-button>
           </div>
         </div>
         <div class="card deleteAccount">
@@ -160,8 +161,8 @@ function handleExport() {
           </div>
           <div class="card-btn">
             <el-button type="primary" @click="openDialog('delete')">{{
-                $t('userCenter.deleteAccount')
-              }}</el-button>
+              $t('userCenter.deleteAccount')
+            }}</el-button>
           </div>
         </div>
       </div>
@@ -169,8 +170,10 @@ function handleExport() {
         v-model="showDialog"
         v-if="showDialog"
         :title="
-        dialogType === 'delete' ? $t('userCenter.deleteAccount') : $t('userCenter.cancelSigning')
-      "
+          dialogType === 'delete'
+            ? $t('userCenter.deleteAccount')
+            : $t('userCenter.cancelSigning')
+        "
         width="450px"
         class="accountSecurityDialog"
         :close-on-click-modal="false"
@@ -180,12 +183,12 @@ function handleExport() {
           <div class="img">
             <img src="@/assets/images/release/tip.png" alt="" />
             <span class="txt">
-            {{
+              {{
                 dialogType === 'delete'
                   ? $t('platformRelease.deleteConfirm')
                   : $t('userCenter.cancelSigningTip')
               }}
-          </span>
+            </span>
           </div>
           <div class="tips" v-if="dialogType === 'delete'">
             {{ $t('userCenter.deleteAccountPrompt') }}
@@ -193,15 +196,21 @@ function handleExport() {
           <div class="tips" v-else>
             {{ $t('userCenter.cancelSigningTip1') }}
             <span class="link" @click="jump('policyStatement')">{{
-                $t('userCenter.cancelSigningTip2')
-              }}</span>
+              $t('userCenter.cancelSigningTip2')
+            }}</span>
             {{ $t('userCenter.cancelSigningTip5') }}
           </div>
           <div class="input delete-wrap" v-if="dialogType === 'delete'">
-            <el-button class="sent-btn" type="primary" @click="sendDeleteAccountCode"
-            >发送验证码</el-button
+            <el-button
+              class="sent-btn"
+              type="primary"
+              @click="sendDeleteAccountCode"
+              >发送验证码</el-button
             >
-            <el-input v-model="deleteMsg" placeholder="请输入邮箱验证码进行验证"></el-input>
+            <el-input
+              v-model="deleteMsg"
+              placeholder="请输入邮箱验证码进行验证"
+            ></el-input>
           </div>
           <div class="input" v-else>
             <el-input
@@ -209,14 +218,18 @@ function handleExport() {
               :placeholder="$t('userCenter.plzVerfication')"
               @blur="handleInput"
             ></el-input>
-            <div class="deleteTip" v-if="showTip">{{ $t('userCenter.plzEnterDelete') }}</div>
+            <div class="deleteTip" v-if="showTip">
+              {{ $t('userCenter.plzEnterDelete') }}
+            </div>
           </div>
         </div>
         <div class="dialogBtns">
-          <el-button type="primary" @click="confirm">{{ $t('platformRelease.confirm') }}</el-button>
+          <el-button type="primary" @click="confirm">{{
+            $t('platformRelease.confirm')
+          }}</el-button>
           <el-button type="" class="cancel" @click="handleDialogCancel">{{
-              $t('platformRelease.cancel')
-            }}</el-button>
+            $t('platformRelease.cancel')
+          }}</el-button>
         </div>
       </el-dialog>
     </div>

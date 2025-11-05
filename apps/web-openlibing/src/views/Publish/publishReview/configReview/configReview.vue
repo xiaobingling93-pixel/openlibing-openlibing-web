@@ -33,9 +33,17 @@
         </el-checkbox-group>
       </el-form-item>
       <template
-        v-if="(formInfo.qualityInfo && formInfo.qualityInfo.includes('virusScan') || formInfo.releaseMethod === 2)"
+        v-if="
+          (formInfo.qualityInfo &&
+            formInfo.qualityInfo.includes('virusScan')) ||
+          formInfo.releaseMethod === 2
+        "
       >
-        <el-form-item label="软件包下载途径" prop="softwareDownloadType" class="row">
+        <el-form-item
+          label="软件包下载途径"
+          prop="softwareDownloadType"
+          class="row"
+        >
           <el-radio-group v-model="formInfo.softwareDownloadType">
             <el-radio :value="1">华为云OBS</el-radio>
           </el-radio-group>
@@ -48,13 +56,19 @@
         </el-form-item>
       </template>
       <el-form-item label="启用自动评审" prop="autoReview">
-        <el-radio-group v-model="formInfo.autoReview" @change="autoReviewChange">
+        <el-radio-group
+          v-model="formInfo.autoReview"
+          @change="autoReviewChange"
+        >
           <el-radio :value="1">是</el-radio>
           <el-radio :value="0">否</el-radio>
         </el-radio-group>
       </el-form-item>
       <el-form-item label="启用多人评审" prop="haveReview">
-        <el-radio-group v-model="formInfo.haveReview" @change="haveReviewChange">
+        <el-radio-group
+          v-model="formInfo.haveReview"
+          @change="haveReviewChange"
+        >
           <el-radio :value="1">是</el-radio>
           <el-radio :value="0">否</el-radio>
         </el-radio-group>
@@ -98,7 +112,9 @@
     <div class="dialog-btns">
       <el-button
         type="primary"
-        v-uem-record="{ operationModule: currentReview.id ? '配置发布模版' : '新建发布模板'}"
+        v-uem-record="{
+          operationModule: currentReview.id ? '配置发布模版' : '新建发布模板',
+        }"
         @click="saveInfo"
       >
         确定
@@ -143,40 +159,24 @@ const formInfo = ref({
   templateName: '',
   haveReview: 0,
   autoReview: 0,
-  releaseMethod: 1
+  releaseMethod: 1,
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
-  templateName: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  repoIdSet: [
-    { required: true, message: '请选择', trigger: 'change' }
-  ],
+  templateName: [{ required: true, message: '请输入', trigger: 'blur' }],
+  repoIdSet: [{ required: true, message: '请选择', trigger: 'change' }],
   softwareDownloadType: [
-    { required: true, message: '请选择', trigger: 'change' }
+    { required: true, message: '请选择', trigger: 'change' },
   ],
-  obsEndpoint: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  obsBucketName: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
+  obsEndpoint: [{ required: true, message: '请输入', trigger: 'blur' }],
+  obsBucketName: [{ required: true, message: '请输入', trigger: 'blur' }],
   decisionUserIdList: [
-    { required: true, message: '请选择', trigger: 'change' }
+    { required: true, message: '请选择', trigger: 'change' },
   ],
-  pipelineId: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  haveReview: [
-    { required: true, message: '请选择', trigger: 'change' }
-  ],
-  autoReview: [
-    { required: true, message: '请选择', trigger: 'change' }
-  ],
-  releaseMethod: [
-    { required: true, message: '请选择', trigger: 'change' }
-  ],
+  pipelineId: [{ required: true, message: '请输入', trigger: 'blur' }],
+  haveReview: [{ required: true, message: '请选择', trigger: 'change' }],
+  autoReview: [{ required: true, message: '请选择', trigger: 'change' }],
+  releaseMethod: [{ required: true, message: '请选择', trigger: 'change' }],
 });
 const repoList = ref([]);
 const userList = ref([]);
@@ -195,19 +195,20 @@ const getRepoOptions = () => {
       },
     },
     {
-      disabledLoading: true
-    }
-  ).then(res => {
-    const { code, data } = res;
+      disabledLoading: true,
+    },
+  )
+    .then((res) => {
+      const { code, data } = res;
       if (code === 200) {
         repoList.value = data;
       } else {
         repoList.value = [];
       }
-  })
+    })
     .catch(() => {
       repoList.value = [];
-    })
+    });
 };
 
 const getUserOptions = () => {
@@ -221,19 +222,20 @@ const getUserOptions = () => {
       },
     },
     {
-      disabledLoading: true
-    }
-  ).then(res => {
-    const { code, data } = res;
+      disabledLoading: true,
+    },
+  )
+    .then((res) => {
+      const { code, data } = res;
       if (code === 200) {
         userList.value = data;
       } else {
         userList.value = [];
       }
-  })
+    })
     .catch(() => {
       userList.value = [];
-    })
+    });
 };
 
 const getRoleOptions = () => {
@@ -244,19 +246,20 @@ const getRoleOptions = () => {
       },
     },
     {
-      disabledLoading: true
-    }
-  ).then(res => {
-    const { code, data } = res;
+      disabledLoading: true,
+    },
+  )
+    .then((res) => {
+      const { code, data } = res;
       if (code === 200) {
         roleList.value = data;
       } else {
         roleList.value = [];
       }
-  })
+    })
     .catch(() => {
       roleList.value = [];
-    })
+    });
 };
 
 const cancel = () => {
@@ -269,18 +272,18 @@ const saveInfo = () => {
   }
   configReviewFormRef.value.validate((valid) => {
     if (valid) {
-      if(currentReview.value.id) {
+      if (currentReview.value.id) {
         handleUpdateConfig();
       } else {
         handleAddConfig();
       }
     }
-  })
+  });
 };
 
 const handleUpdateConfig = () => {
   const data = getParams();
-  if(expertFlag.value) {
+  if (expertFlag.value) {
     ElMessage({
       type: 'warning',
       message: '请选择评审专家！',
@@ -288,30 +291,28 @@ const handleUpdateConfig = () => {
     expertFlag.value = false;
     return;
   }
-  updateConfigTemplate(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        ...data,
-        id: currentReview.value.id
-      }
+  updateConfigTemplate({
+    params: {
+      projectId: app.projectInfo?.projectId,
     },
-  ).then(res => {
-    if(res.code === 200) {
+    data: {
+      ...data,
+      id: currentReview.value.id,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '配置成功',
       });
       emit('refresh');
     }
-  })
+  });
 };
 
 const handleAddConfig = () => {
   const data = getParams();
-  if(expertFlag.value) {
+  if (expertFlag.value) {
     ElMessage({
       type: 'warning',
       message: '请选择评审专家！',
@@ -319,25 +320,23 @@ const handleAddConfig = () => {
     expertFlag.value = false;
     return;
   }
-  addConfigTemplate(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        ...data,
-        groupId: currentGroup.value.id
-      }
+  addConfigTemplate({
+    params: {
+      projectId: app.projectInfo?.projectId,
     },
-  ).then(res => {
-    if(res.code === 200) {
+    data: {
+      ...data,
+      groupId: currentGroup.value.id,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '配置成功',
       });
       emit('refresh');
     }
-  })
+  });
 };
 
 const getParams = () => {
@@ -354,24 +353,27 @@ const getParams = () => {
     autoReview,
     releaseMethod,
   } = formInfo.value;
-  if((qualityInfo && qualityInfo.includes('virusScan')) || releaseMethod === 2) {
+  if (
+    (qualityInfo && qualityInfo.includes('virusScan')) ||
+    releaseMethod === 2
+  ) {
     data = {
       haveVirusScan: 1,
       softwareDownloadType,
       obsEndpoint,
-      obsBucketName
+      obsBucketName,
     };
   } else {
     data = {
-      haveVirusScan: 0
+      haveVirusScan: 0,
     };
   }
   const fieldList = JSON.parse(JSON.stringify(fieldData.value));
   formatFieldExpert(fieldList);
-  fieldList.forEach(item => {
+  fieldList.forEach((item) => {
     item.reviewerIds = item.reviewerIdList ? item.reviewerIdList.join(',') : '';
     delete item.reviewerIdList;
-  })
+  });
   const roleInfoEntities = getRoleData();
 
   return {
@@ -383,19 +385,19 @@ const getParams = () => {
     autoReview,
     releaseMethod,
     fieldVoList: fieldList,
-    ...data
+    ...data,
   };
 };
 
 const getRoleData = () => {
   let arr = [];
-  if(formInfo.value.decisionUserIdList) {
-    formInfo.value.decisionUserIdList.forEach(role => {
-      const tmp = roleList.value.find(item => item.role === role);
-      if(tmp) {
+  if (formInfo.value.decisionUserIdList) {
+    formInfo.value.decisionUserIdList.forEach((role) => {
+      const tmp = roleList.value.find((item) => item.role === role);
+      if (tmp) {
         arr.push(tmp);
       }
-    })
+    });
   }
   return arr;
 };
@@ -405,25 +407,27 @@ const fieldSeleceChange = (data) => {
 };
 
 const formatFieldExpert = (data) => {
-  if(data && data.length) {
-    data.forEach(field => {
+  if (data && data.length) {
+    data.forEach((field) => {
       const { reviewerIdList, releaseFieldItemsList } = field;
-      const tmp = releaseFieldItemsList.find(item => item.enableStatus === true);
-      if(tmp && (!reviewerIdList || !reviewerIdList.length)) {
+      const tmp = releaseFieldItemsList.find(
+        (item) => item.enableStatus === true,
+      );
+      if (tmp && (!reviewerIdList || !reviewerIdList.length)) {
         expertFlag.value = true;
       }
-    })
+    });
   }
 };
 
 const autoReviewChange = (val) => {
-  if(val === 1) {
+  if (val === 1) {
     formInfo.value.haveReview = 0;
   }
 };
 
 const haveReviewChange = (val) => {
-  if(val === 1) {
+  if (val === 1) {
     formInfo.value.autoReview = 0;
   }
 };
@@ -433,15 +437,14 @@ onMounted(() => {
   getRoleOptions();
   getRepoOptions();
   const { haveVirusScan, repoIdList, decisionUserId } = currentReview.value;
-  if(haveVirusScan && haveVirusScan === 1) {
+  if (haveVirusScan && haveVirusScan === 1) {
     formInfo.value.qualityInfo.push('virusScan');
   }
   formInfo.value = {
     ...formInfo.value,
     ...currentReview.value,
     repoIdSet: repoIdList,
-    decisionUserIdList: decisionUserId ? decisionUserId.split(',') : []
+    decisionUserIdList: decisionUserId ? decisionUserId.split(',') : [],
   };
 });
-
 </script>

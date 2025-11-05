@@ -9,7 +9,11 @@
       {{ label }}
       <img
         class="arrowImg"
-        :src="checkedOptions.length || radioOption || radioOption === 0 ? arrowBlue : arrowGrey"
+        :src="
+          checkedOptions.length || radioOption || radioOption === 0
+            ? arrowBlue
+            : arrowGrey
+        "
         alt=""
       />
     </span>
@@ -66,7 +70,9 @@
           <el-dropdown-item>
             <el-button
               type="primary"
-              :disabled="checkedOptions.length === 0 && !radioOption && radioOption !== 0"
+              :disabled="
+                checkedOptions.length === 0 && !radioOption && radioOption !== 0
+              "
               @click="search"
             >
               {{ $t('common.screen') }}
@@ -92,7 +98,7 @@ export default {
     type: String,
     prop: String,
     queryProp: String,
-    refresh: Boolean
+    refresh: Boolean,
   },
   data() {
     return {
@@ -111,143 +117,147 @@ export default {
       loading: false,
       radioOption: '',
       arrowGrey: require('@/majun/src/assets/images/arrowGrey.png'),
-      arrowBlue: require('@/majun/src/assets/images/arrowBlue.png')
-    }
+      arrowBlue: require('@/majun/src/assets/images/arrowBlue.png'),
+    };
   },
   methods: {
     setOptions(dataList) {
-      const { data, count } = dataList
-      this.total = count
-      let arr = data
+      const { data, count } = dataList;
+      this.total = count;
+      let arr = data;
       if (data && data.length === 1 && Array.isArray(data[0])) {
-        arr = data[0]
+        arr = data[0];
       }
       this.showOptions = this.showOptions.concat(
-        arr.map(item => {
+        arr.map((item) => {
           return {
             label: item,
-            value: item
-          }
-        })
-      )
+            value: item,
+          };
+        }),
+      );
       if (this.checkAll) {
-        this.checkedOptions = this.showOptions.map(item => item.value)
+        this.checkedOptions = this.showOptions.map((item) => item.value);
       }
-      this.loading = false
+      this.loading = false;
     },
     init() {
       if (this.options && this.options.length) {
-        this.showOptions = this.filterOptions()
+        this.showOptions = this.filterOptions();
       } else {
         if (!this.showOptions.length) {
-          this.loading = true
-          this.count = 0
+          this.loading = true;
+          this.count = 0;
           this.$emit('getOptions', {
             searchInfo: this.searchInfo,
             pageSize: this.pageSize,
             pageNum: this.pageNum,
-            queryField: this.queryProp || this.prop
-          })
+            queryField: this.queryProp || this.prop,
+          });
         }
       }
     },
     load() {
       if (this.pageNum * this.pageSize < this.total) {
-        this.loading = true
-        this.pageNum++
+        this.loading = true;
+        this.pageNum++;
         this.$emit('getOptions', {
           searchInfo: this.searchInfo,
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          queryField: this.queryProp || this.prop
-        })
+          queryField: this.queryProp || this.prop,
+        });
       }
     },
     subOptions(sourceOptions) {
-      const source = JSON.parse(JSON.stringify(sourceOptions))
-      return source.splice(this.count * this.step, this.step)
+      const source = JSON.parse(JSON.stringify(sourceOptions));
+      return source.splice(this.count * this.step, this.step);
     },
     visibleChange(status) {
       if (status) {
         if (this.refresh) {
-          this.searchInfo = ''
-          this.showOptions = []
-          this.pageNum = 1
-          this.init()
+          this.searchInfo = '';
+          this.showOptions = [];
+          this.pageNum = 1;
+          this.init();
         } else {
-          this.init()
+          this.init();
         }
       }
     },
     filterOptions() {
-      return this.options.filter(item => String(item.label).indexOf(this.searchInfo) !== -1);
+      return this.options.filter(
+        (item) => String(item.label).indexOf(this.searchInfo) !== -1,
+      );
     },
     setEmpty() {
-      this.count = 1
-      this.showOptions = []
-      this.checkedOptions = []
-      this.pageNum = 1
+      this.count = 1;
+      this.showOptions = [];
+      this.checkedOptions = [];
+      this.pageNum = 1;
     },
     searchInput(value) {
-      this.setEmpty()
+      this.setEmpty();
       if (this.options && this.options.length) {
-        this.showOptions = this.filterOptions()
+        this.showOptions = this.filterOptions();
       } else {
         this.$emit('getOptions', {
           searchInfo: this.searchInfo,
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          queryField: this.queryProp || this.prop
-        })
+          queryField: this.queryProp || this.prop,
+        });
       }
     },
     findOption(value) {
-      return this.options.find(item => item.value === value)
+      return this.options.find((item) => item.value === value);
     },
     search() {
-      let result = []
+      let result = [];
       if (this.type === 'radio') {
-        result = [this.findOption(this.radioOption)]
+        result = [this.findOption(this.radioOption)];
       } else {
-        result = this.checkedOptions.map(item => {
+        result = this.checkedOptions.map((item) => {
           return {
             label: item,
-            value: item
-          }
-        })
+            value: item,
+          };
+        });
       }
-      this.$emit('change', { name: this.name, data: result, label: this.prop })
+      this.$emit('change', { name: this.name, data: result, label: this.prop });
     },
     selectAll(checked) {
       if (checked) {
         if (this.searchInfo) {
-          this.checkedOptions = this.showOptions.map(item => item.value)
+          this.checkedOptions = this.showOptions.map((item) => item.value);
         } else {
-          this.checkedOptions = this.showOptions.map(item => item.value)
+          this.checkedOptions = this.showOptions.map((item) => item.value);
         }
       } else {
-        this.checkedOptions = []
+        this.checkedOptions = [];
       }
-      const checkedCount = this.checkedOptions.length
-      this.isIndeterminate = checkedCount > 0 && checkedCount < this.showOptions.length
-      this.checkAll = checkedCount === this.showOptions.length
+      const checkedCount = this.checkedOptions.length;
+      this.isIndeterminate =
+        checkedCount > 0 && checkedCount < this.showOptions.length;
+      this.checkAll = checkedCount === this.showOptions.length;
     },
     checkedChanges(value) {
-      const checkedCount = this.checkedOptions.length
-      this.isIndeterminate = checkedCount > 0 && checkedCount < this.showOptions.length
-      this.checkAll = checkedCount === this.showOptions.length
+      const checkedCount = this.checkedOptions.length;
+      this.isIndeterminate =
+        checkedCount > 0 && checkedCount < this.showOptions.length;
+      this.checkAll = checkedCount === this.showOptions.length;
     },
     reset() {
-      this.searchInfo = ''
-      this.showOptions = []
-      this.checkedOptions = []
-      this.pageNum = 1
-      this.radioOption = ''
-      this.init()
-      this.$emit('change', { name: this.name, data: [], label: this.prop })
-    }
-  }
-}
+      this.searchInfo = '';
+      this.showOptions = [];
+      this.checkedOptions = [];
+      this.pageNum = 1;
+      this.radioOption = '';
+      this.init();
+      this.$emit('change', { name: this.name, data: [], label: this.prop });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .divider {

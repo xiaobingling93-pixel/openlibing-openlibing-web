@@ -18,11 +18,7 @@
           {{ $t('platformRelease.reviewContent') }}
         </div>
         <template v-for="(item, index) in dataList">
-          <div
-            v-if="item.fieldItemList.length"
-            :key="index"
-            class="field"
-          >
+          <div v-if="item.fieldItemList.length" :key="index" class="field">
             <div class="field-title">
               {{ item.fieldName }}
               <span
@@ -48,7 +44,9 @@
             <span class="lightBlue"></span>
           </div>
           {{ $t('platformRelease.decisionMake') }}
-          <div class="user-name">{{ roundDetail.decisionMakerName || '--' }}</div>
+          <div class="user-name">
+            {{ roundDetail.decisionMakerName || '--' }}
+          </div>
         </div>
         <el-input
           type="textarea"
@@ -60,7 +58,11 @@
       </div>
     </div>
     <div class="dialog-btns">
-      <template v-if="roundDetail.haveApproval === '1' && roundDetail.approvalStatus !== '1'">
+      <template
+        v-if="
+          roundDetail.haveApproval === '1' && roundDetail.approvalStatus !== '1'
+        "
+      >
         <el-button type="primary" @click="confirm('1')">{{
           $t('platformRelease.pass')
         }}</el-button>
@@ -75,103 +77,101 @@
 <script>
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
 import { reviewAndDecisionColumns } from '@/views/Publish/platformRelease/ltsComponents/columns.js';
-import {
-  saveFiledDecision,
-} from '@/api/PlatformRelease/api';
+import { saveFiledDecision } from '@/api/PlatformRelease/api';
 
 export default {
   name: 'reviewCommentDialog',
   props: {},
-  data () {
+  data() {
     return {
       showDialog: false,
       columns: reviewAndDecisionColumns,
       dataList: [],
       decisionContent: '',
       isHidden: {
-        'issue解决': false,
-        '需求管理': false,
-        '构建及AT冒烟': false,
-        '安全扫描': false,
+        issue解决: false,
+        需求管理: false,
+        构建及AT冒烟: false,
+        安全扫描: false,
       },
       roundDetail: {},
-      approvalContent: ''
-    }
+      approvalContent: '',
+    };
   },
   components: {
-    PlatformTable
+    PlatformTable,
   },
   computed: {},
-  mounted () {},
-  created () {},
+  mounted() {},
+  created() {},
   watch: {},
   methods: {
     openDialog(data) {
-      this.roundDetail = { ...data }
-      this.dataList = data.fieldRoundList || []
-      this.approvalContent = data.approvalContent || ''
-      this.showDialog = true
+      this.roundDetail = { ...data };
+      this.dataList = data.fieldRoundList || [];
+      this.approvalContent = data.approvalContent || '';
+      this.showDialog = true;
     },
     confirm(status) {
       const data = {
         approvalContent: this.approvalContent,
         dataId: this.roundDetail.id,
-        approvalStatus: status
-      }
-      saveFiledDecision(
-        {
-          data
+        approvalStatus: status,
+      };
+      saveFiledDecision({
+        data,
+      }).then((res) => {
+        if (res.code === 200) {
+          this.$message.success(
+            this.$t('platformRelease.SubmittedSuccessfully'),
+          );
+          this.showDialog = false;
+          this.$emit('refresh', this.roundDetail.id);
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.$message.success(this.$t('platformRelease.SubmittedSuccessfully'))
-          this.showDialog = false
-          this.$emit('refresh', this.roundDetail.id)
-        }
-      })
+      });
     },
     toggleShow(prop) {
-      this.isHidden[prop] = !this.isHidden[prop]
-    }
-  }
-}
+      this.isHidden[prop] = !this.isHidden[prop];
+    },
+  },
+};
 </script>
 
 <style lang="less" scoped>
 @import '../../../updateComponents/common.less';
-.review-content{
-  .title{
+.review-content {
+  .title {
     font-size: 16px;
     color: #000;
     margin-bottom: 20px;
     display: flex;
     align-items: center;
-    .icons{
+    .icons {
       display: inline-block;
       margin-right: 7px;
-      span{
+      span {
         display: inline-block;
         border-radius: 50%;
         width: 14px;
         height: 14px;
-        &.blue{
-          background-color: #4971FF;
+        &.blue {
+          background-color: #4971ff;
         }
-        &.lightBlue{
+        &.lightBlue {
           margin-left: -10px;
-          background-color: #AAB8FF;
+          background-color: #aab8ff;
         }
       }
     }
   }
-  .field{
+  .field {
     margin-bottom: 20px;
     padding-bottom: 20px;
-    border-bottom: 2px dashed #CFD5E3;
-    &:last-child{
+    border-bottom: 2px dashed #cfd5e3;
+    &:last-child {
       border-bottom: 0;
     }
-    .field-title{
+    .field-title {
       margin-bottom: 10px;
       color: #666;
       .iconfont {
@@ -184,8 +184,8 @@ export default {
       }
     }
   }
-  .decision-input{
-    .user-name{
+  .decision-input {
+    .user-name {
       color: #000;
       background-color: #f2f4fc;
       border-radius: 4px;

@@ -18,14 +18,16 @@ function formInlineFactory() {
     endTime: '',
     // buildTargets: null,
     time: [] as string[],
-    mrId: ''
-  }
+    mrId: '',
+  };
 }
 
 export const formInlineGating = reactive(formInlineFactory());
 export const formInlineVersion = reactive(formInlineFactory());
 
-export function resetFormInline(formInline: ReturnType<typeof formInlineFactory>) {
+export function resetFormInline(
+  formInline: ReturnType<typeof formInlineFactory>,
+) {
   formInline.projectName = '';
   formInline.projectId = '';
   formInline.branch = '';
@@ -43,31 +45,27 @@ export async function getSelect(data: any) {
   return apiClientInstant.post(
     CK_SELECT_SUMMARY_PROJECT,
     { data },
-    { disabledLoading: true }
-  )
+    { disabledLoading: true },
+  );
 }
 
-export function getIncCheckList (data: any) {
-  return apiClientInstant.post(
-    CK_INC_TASK_RESULT_SUMMARY,
-    { data },
-    {}
-  )
+export function getIncCheckList(data: any) {
+  return apiClientInstant.post(CK_INC_TASK_RESULT_SUMMARY, { data }, {});
 }
 
-export function getIncChildCheckList (data: any) {
+export function getIncChildCheckList(data: any) {
   return apiClientInstant.post(
     CK_INC_TASK_SUM,
     { data },
-    { disabledLoading: true }
-  )
+    { disabledLoading: true },
+  );
 }
 
 // 任务下载日志
-export function downloadLog (
+export function downloadLog(
   projectId: unknown,
   taskId: string,
-  fileName: string
+  fileName: string,
 ) {
   return apiClientInstant.get(
     CK_EXCEL_DOWNLOAD_LOG,
@@ -77,8 +75,8 @@ export function downloadLog (
         projectId,
         taskId,
       },
-      responseType: 'blob'
+      responseType: 'blob',
     },
-    {}
-  )
+    {},
+  );
 }

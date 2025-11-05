@@ -9,7 +9,11 @@
   >
     <div v-if="Object.keys(dataList).length" class="account-content">
       <el-collapse v-model="activeNames">
-        <el-collapse-item v-for="(list, prop) in dataList" :key="prop" :name="prop">
+        <el-collapse-item
+          v-for="(list, prop) in dataList"
+          :key="prop"
+          :name="prop"
+        >
           <template #title>
             <div class="drawer-title">
               <div class="icons">
@@ -19,10 +23,18 @@
               {{ prop }}
             </div>
           </template>
-          <div class="interface" v-for="(items, interfacesKey) in list" :key="interfacesKey">
+          <div
+            class="interface"
+            v-for="(items, interfacesKey) in list"
+            :key="interfacesKey"
+          >
             <el-checkbox v-model="items.havePermission"></el-checkbox>
             <div class="interface-content">
-              <div v-for="(item, itemKey) in configList" :key="itemKey" class="interface-item">
+              <div
+                v-for="(item, itemKey) in configList"
+                :key="itemKey"
+                class="interface-item"
+              >
                 <span class="left">{{ item.label }}：</span>
                 <span class="right">{{ items[item.prop] }}</span>
               </div>
@@ -32,7 +44,9 @@
       </el-collapse>
       <div class="btns">
         <el-button type="primary" @click="submit"> 确定 </el-button>
-        <el-button class="cancel" @click="drawerVisible = false">取消</el-button>
+        <el-button class="cancel" @click="drawerVisible = false"
+          >取消</el-button
+        >
       </div>
     </div>
     <Empty v-else />
@@ -41,7 +55,10 @@
 
 <script>
 import Empty from '@/components/Empty.vue';
-import { queryInterfaceListByAccount, updateInterfacePermission } from '@/api/api.ts';
+import {
+  queryInterfaceListByAccount,
+  updateInterfacePermission,
+} from '@/api/api.ts';
 
 const configList = [
   { prop: 'module', label: '所属模块' },
@@ -69,7 +86,7 @@ export default {
         params: {
           id: info.id,
         },
-      }).then(res => {
+      }).then((res) => {
         if (res.code === 200) {
           this.dataList = { ...res.data };
         }
@@ -79,9 +96,9 @@ export default {
       let checkedIds = [];
       const keys = Object.keys(this.dataList);
       if (keys && keys.length) {
-        keys.forEach(key => {
+        keys.forEach((key) => {
           const list = this.dataList[key];
-          list.forEach(item => {
+          list.forEach((item) => {
             if (item.havePermission) {
               checkedIds.push(item.interfaceId);
             }
@@ -94,7 +111,7 @@ export default {
       const data = {
         interfaceIds: checkedIds,
       };
-      updateInterfacePermission({ params, data }).then(res => {
+      updateInterfacePermission({ params, data }).then((res) => {
         if (res.code === 200) {
           this.$message.success(res.msg);
           this.drawerVisible = false;

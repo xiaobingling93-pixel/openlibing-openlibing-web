@@ -74,17 +74,17 @@
 
 <script setup lang="ts">
 import {
-    Setting,
-    Clock,
-    Position,
-    Odometer,
-    ChatDotRound,
-    Lock,
-    Location,
+  Setting,
+  Clock,
+  Position,
+  Odometer,
+  ChatDotRound,
+  Lock,
+  Location,
 } from '@element-plus/icons-vue';
 import { ref } from 'vue';
 import { useRoute, useRouter, RouterView } from 'vue-router';
-import Project from "@/views/Project/versionSpace.vue";
+import Project from '@/views/Project/versionSpace.vue';
 import development from '@/assets/images/home/development.png';
 import versionLevel from '@/assets/images/home/versionLevel.png';
 import accessInspection from '@/assets/images/home/accessInspection.png';
@@ -103,82 +103,81 @@ const defaultName: any = ref(route.name || 'product');
 
 // 路由访问为apps跳转到默认路由或者根据业务场景跳转
 if (route.name === 'manageCenter') {
-    console.log('为apps路由，需看业务场景跳转，同步无性能问题，异步需要等待');
+  console.log('为apps路由，需看业务场景跳转，同步无性能问题，异步需要等待');
 
-    router.replace({ name: defaultName.value });
+  router.replace({ name: defaultName.value });
 }
 
 function menuSelect(e) {
-    menuData.value = e;
+  menuData.value = e;
 
-    router.push({ name: e });
+  router.push({ name: e });
 }
-
 </script>
 
 <style lang="scss" scoped>
 .apps {
-    display: flex;
+  display: flex;
+  height: 100%;
+
+  .l {
+    width: 200px;
     height: 100%;
+    border-right: 1px solid #efefef;
 
-    .l {
-        width: 200px;
-        height: 100%;
-        border-right: 1px solid #efefef;
+    .l-menu {
+      height: calc(100% - 78px);
+      overflow: auto;
 
-        .l-menu {
-            height: calc(100% - 78px);
-            overflow: auto;
+      &:deep .el-menu {
+        padding: 0 2px;
 
-            &:deep .el-menu {
-                padding: 0 2px;
+        .el-menu-item {
+          height: 40px;
+          border-radius: 6px;
+          margin-bottom: 1px;
 
-                .el-menu-item {
-                    height: 40px;
-                    border-radius: 6px;
-                    margin-bottom: 1px;
-
-                    &.is-active {
-                        color: #444;
-                    }
-                }
-            }
-
-            &:deep .menu-img {
-                width: 34px;
-                height: 100%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-
-                img {
-                    height: 50%;
-                    margin-right: 12px;
-                }
-            }
-        }
-
-        .dir-change {
-            height: 78px;
-            border-bottom: 1px solid #efefef;
-            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.3);
-            font-weight: bold;
+          &.is-active {
             color: #444;
-            cursor: pointer;
-            background-color: #fafafa;
-
-            &:hover {
-                background-color: #efefef;
-            }
+          }
         }
+      }
+
+      &:deep .menu-img {
+        width: 34px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        img {
+          height: 50%;
+          margin-right: 12px;
+        }
+      }
     }
 
-    .r {
-        width: calc(100% - 200px);
-        background-color: #e2e5f1;
-        overflow: auto;
-        padding: 20px;
+    .dir-change {
+      height: 78px;
+      border-bottom: 1px solid #efefef;
+      text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.3);
+      font-weight: bold;
+      color: #444;
+      cursor: pointer;
+      background-color: #fafafa;
+
+      &:hover {
+        background-color: #efefef;
+      }
     }
+  }
+
+  .r {
+    width: calc(100% - 200px);
+    background-color: #e2e5f1;
+    overflow: auto;
+    padding: 20px;
+  }
 }
 </style>
 

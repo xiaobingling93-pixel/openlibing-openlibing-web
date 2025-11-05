@@ -1,49 +1,49 @@
 export default {
   data() {
     return {
-      req: {}
-    }
+      req: {},
+    };
   },
   created() {
-    const req = this.$route.params.req
+    const req = this.$route.params.req;
     if (req) {
       try {
-        this.req = JSON.parse(decodeURI(window.atob(req)))
+        this.req = JSON.parse(decodeURI(window.atob(req)));
       } catch {
-        this.req = {}
+        this.req = {};
       }
     }
   },
   methods: {
     updateReq(...keys) {
-      const params = this.$route.params
+      const params = this.$route.params;
       try {
-        let pr = {}
+        let pr = {};
         if (params.req) {
-          pr = JSON.parse(decodeURI(window.atob(params.req)))
+          pr = JSON.parse(decodeURI(window.atob(params.req)));
         }
         for (let i = 0; i < keys.length; i++) {
-          const key = keys[i]
-          pr[key] = this.req[key]
+          const key = keys[i];
+          pr[key] = this.req[key];
         }
-        params.req = this.encodeReq(pr)
+        params.req = this.encodeReq(pr);
       } catch {
-        params.req = this.encodeReq(this.req)
+        params.req = this.encodeReq(this.req);
       }
-      this.$router.replace({ name: this.$route.name, params })
+      this.$router.replace({ name: this.$route.name, params });
     },
     parseReq() {
-      const req = this.$route.params.req
+      const req = this.$route.params.req;
       if (req) {
         try {
-          return JSON.parse(decodeURI(window.atob(req)))
+          return JSON.parse(decodeURI(window.atob(req)));
         } catch {
-          return null
+          return null;
         }
       }
     },
     encodeReq(req) {
-      return window.btoa(encodeURI(JSON.stringify(req)))
-    }
-  }
-}
+      return window.btoa(encodeURI(JSON.stringify(req)));
+    },
+  },
+};

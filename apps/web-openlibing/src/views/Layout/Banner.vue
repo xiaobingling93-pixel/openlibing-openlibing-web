@@ -8,7 +8,7 @@ const app = useAppStore();
 const timer = ref(null);
 
 const getCount = () => {
-  getReviewCountAxios().then(res => {
+  getReviewCountAxios().then((res) => {
     if (res.code == 200) {
       app.setPendingReviewCount(res?.data?.pendingReviewCount || 0);
       app.setPermissionCount(res?.data?.permissionCount || 0);

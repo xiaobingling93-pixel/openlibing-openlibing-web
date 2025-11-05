@@ -3,7 +3,8 @@ import { h } from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';
 
 import {
-  addProjectSelectMemory, apiClientInstant,
+  addProjectSelectMemory,
+  apiClientInstant,
   checkAppStatus,
   getAppVersion,
   getUserInfor,
@@ -14,7 +15,7 @@ import {
 import { NEW_MENU_PROJECT_ID_LIST, VERSION } from '@/api/url';
 import { useAppStore } from '@/stores/app';
 import { ElNotification, ElButton } from 'element-plus';
-import Cookies from "js-cookie"
+import Cookies from 'js-cookie';
 
 const router = useRouter();
 const route = useRoute();
@@ -22,116 +23,145 @@ const app = useAppStore();
 const { sign, update, client, code, state, loginFlag } = route.query;
 
 async function init() {
-    try {
-        if ((sign && sign === 'false') || (update && update === 'false')) {
-            return
-        }
-
-        if ((client && client === 'vscode') && state) {
-          if (code) {
-            window.location.href = `vscode://Openlibing.continue-openlibing?code=${code}&state=${state}`;
-          }
-          else {
-            return
-          }
-        }
-
-        if (route.path === '/' && loginFlag) {
-          await checkAppStatus({}, { enabledErrorMsg: false, disableToken: true, fullRes:true }).then(res => {
-            if (import.meta.env.MODE === 'production') {
-              Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '')
-            } else {
-              Cookies.set('csrf-token-open-li-bing', res.headers['csrf-token-open-li-bing'] || '', {
-                domain: `.${window.location.hostname}`
-              })
-            }
-            if (!res.data.data) {
-              app.needEmail = true;
-            }
-          });
-
-          if (app.needEmail) {
-            return
-          }
-        }
-
-        if (route.name === 'login') {
-          const entryCache = localStorage.getItem('openlibing_route_entry_cache');
-
-          if (entryCache) {
-            await router.replace(entryCache);
-
-            localStorage.removeItem('openlibing_route_entry_cache');
-          } else {
-            await app.initTagList()
-            const lastRoute = localStorage.getItem('openlibing_route_last_name')
-            const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
-            await router.replace(routeLast ? routeLast.fullPath : { path: '/apps/entryCheck' });
-          }
-        }
-
-        await getProjectInfo()
-        await reqNewMenuProjectIdList();
-
-        app.queryTrustDomains();
-
-        judgeAccountIsVisitor();
-
-        let data = {
-          permissions: [],
-          userName: '访客',
-          haveUniportal: false
-        };
-
-        try {
-          const res = await getUserInfor({}, { enabledErrorMsg: false, disableToken: true });
-
-          data = res.data;
-
-          if (data.haveUniportal) {
-            const el = document.querySelector('#usp_yan');
-
-            if (el) {
-              el.style = 'display: block !important';
-            }
-          }
-
-          if (route.name !== 'login') {
-            await app.initTagList()
-          }
-        } catch (e) {
-          console.log(e);
-          await app.initTagList()
-          const lastRoute = localStorage.getItem('openlibing_route_last_name')
-          const routeLast = lastRoute ? app?.tagList?.find(item => item.name === lastRoute) : ''
-          await router.replace(routeLast ? routeLast.fullPath : { path: '/apps/entryCheck' });
-        } finally {
-          app.user = data;
-        }
-
-        if (route.meta && route.meta.auth && !data.permissions.includes(route.meta.auth)) {
-          const name = route.path.includes('manageCenter') ? 'noManagementPermission' : 'noAppsPermission';
-
-          router.replace({ name });
-        }
-    } catch (e) {
-        if (route.name !== 'login') {
-          localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
-        }
-
-        router.replace({
-            name: 'login'
-        });
-    } finally {
-        app.initApp = true;
+  try {
+    if ((sign && sign === 'false') || (update && update === 'false')) {
+      return;
     }
+
+    if (client && client === 'vscode' && state) {
+      if (code) {
+        window.location.href = `vscode://Openlibing.continue-openlibing?code=${code}&state=${state}`;
+      } else {
+        return;
+      }
+    }
+
+    if (route.path === '/' && loginFlag) {
+      await checkAppStatus(
+        {},
+        { enabledErrorMsg: false, disableToken: true, fullRes: true },
+      ).then((res) => {
+        if (import.meta.env.MODE === 'production') {
+          Cookies.set(
+            'csrf-token-open-li-bing',
+            res.headers['csrf-token-open-li-bing'] || '',
+          );
+        } else {
+          Cookies.set(
+            'csrf-token-open-li-bing',
+            res.headers['csrf-token-open-li-bing'] || '',
+            {
+              domain: `.${window.location.hostname}`,
+            },
+          );
+        }
+        if (!res.data.data) {
+          app.needEmail = true;
+        }
+      });
+
+      if (app.needEmail) {
+        return;
+      }
+    }
+
+    if (route.name === 'login') {
+      const entryCache = localStorage.getItem('openlibing_route_entry_cache');
+
+      if (entryCache) {
+        await router.replace(entryCache);
+
+        localStorage.removeItem('openlibing_route_entry_cache');
+      } else {
+        await app.initTagList();
+        const lastRoute = localStorage.getItem('openlibing_route_last_name');
+        const routeLast = lastRoute
+          ? app?.tagList?.find((item) => item.name === lastRoute)
+          : '';
+        await router.replace(
+          routeLast ? routeLast.fullPath : { path: '/apps/entryCheck' },
+        );
+      }
+    }
+
+    await getProjectInfo();
+    await reqNewMenuProjectIdList();
+
+    app.queryTrustDomains();
+
+    judgeAccountIsVisitor();
+
+    let data = {
+      permissions: [],
+      userName: '访客',
+      haveUniportal: false,
+    };
+
+    try {
+      const res = await getUserInfor(
+        {},
+        { enabledErrorMsg: false, disableToken: true },
+      );
+
+      data = res.data;
+
+      if (data.haveUniportal) {
+        const el = document.querySelector('#usp_yan');
+
+        if (el) {
+          el.style = 'display: block !important';
+        }
+      }
+
+      if (route.name !== 'login') {
+        await app.initTagList();
+      }
+    } catch (e) {
+      console.log(e);
+      await app.initTagList();
+      const lastRoute = localStorage.getItem('openlibing_route_last_name');
+      const routeLast = lastRoute
+        ? app?.tagList?.find((item) => item.name === lastRoute)
+        : '';
+      await router.replace(
+        routeLast ? routeLast.fullPath : { path: '/apps/entryCheck' },
+      );
+    } finally {
+      app.user = data;
+    }
+
+    if (
+      route.meta &&
+      route.meta.auth &&
+      !data.permissions.includes(route.meta.auth)
+    ) {
+      const name = route.path.includes('manageCenter')
+        ? 'noManagementPermission'
+        : 'noAppsPermission';
+
+      router.replace({ name });
+    }
+  } catch (e) {
+    if (route.name !== 'login') {
+      localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
+    }
+
+    router.replace({
+      name: 'login',
+    });
+  } finally {
+    app.initApp = true;
+  }
 }
 
 let preVersion = '';
 let versionTimer;
 
 async function checkVersion() {
-  const version = await getAppVersion({ url: `${VERSION}?_=${new Date().valueOf()}` }, { enabledErrorMsg: false });
+  const version = await getAppVersion(
+    { url: `${VERSION}?_=${new Date().valueOf()}` },
+    { enabledErrorMsg: false },
+  );
   const closeCb = () => {
     window.location.reload();
   };
@@ -143,14 +173,18 @@ async function checkVersion() {
       ElNotification({
         title: '版本更新',
         message: h('div', null, [
-            h('div', { style: 'font-size: 14px' }, '版本已更新，为保证服务质量，请刷新页面！'),
-            h('div', { style: 'text-align: right' }, [
-                h(ElButton, { type: 'primary', onClick: closeCb }, '刷新页面')
-            ])
+          h(
+            'div',
+            { style: 'font-size: 14px' },
+            '版本已更新，为保证服务质量，请刷新页面！',
+          ),
+          h('div', { style: 'text-align: right' }, [
+            h(ElButton, { type: 'primary', onClick: closeCb }, '刷新页面'),
+          ]),
         ]),
         type: 'warning',
-        duration: 0
-      })
+        duration: 0,
+      });
     }
   } else {
     preVersion = version?.version;
@@ -166,10 +200,10 @@ function startVersionTimer() {
 
 async function getProjectInfo() {
   const tempQuery = { ...route.query };
-  if(!tempQuery.projectName && !tempQuery.projectId) {
-    return
+  if (!tempQuery.projectName && !tempQuery.projectId) {
+    return;
   }
-  await getProject(tempQuery)
+  await getProject(tempQuery);
   delete tempQuery.projectName; // 移除route query上的projectName，避免url影响项目选择
   delete tempQuery.projectId; // 移除route query上的projectId，避免url影响项目选择
   router.replace({ name: route.name, query: tempQuery });
@@ -179,20 +213,18 @@ async function getProjectInfo() {
  * route query带projectName或projectId时，获取projectInfo，并更新缓存
  * @params { routeQuery }
  */
-async function getProject(routeQuery: object ) {
+async function getProject(routeQuery: object) {
   let projectInfo = {
-    projectId: import.meta.env.MODE === 'production' ? 1 : 100129
-  }
+    projectId: import.meta.env.MODE === 'production' ? 1 : 100129,
+  };
   if (routeQuery.projectName) {
-    const res = await searchProjectByName(
-      {
-        params: {
-          projectName: routeQuery.projectName
-        }
-      }
-    )
-    if(res.code === 200 && res.data?.list?.length > 0) {
-      projectInfo = res.data.list[0]
+    const res = await searchProjectByName({
+      params: {
+        projectName: routeQuery.projectName,
+      },
+    });
+    if (res.code === 200 && res.data?.list?.length > 0) {
+      projectInfo = res.data.list[0];
     }
   } else if (routeQuery.projectId) {
     const res = await searchProjectById({
@@ -201,13 +233,14 @@ async function getProject(routeQuery: object ) {
       },
     });
     if (res.code === 200 && res.data?.projectInfo) {
-      projectInfo = res.data.projectInfo
+      projectInfo = res.data.projectInfo;
     }
   }
-  await addProjectSelectMemory({
+  await addProjectSelectMemory(
+    {
       data: {
         scene: 'project',
-        projectId: projectInfo.projectId
+        projectId: projectInfo.projectId,
       },
     },
     { enabledErrorMsg: false },
@@ -215,7 +248,9 @@ async function getProject(routeQuery: object ) {
 }
 
 async function reqNewMenuProjectIdList() {
-  const res = await apiClientInstant.get(NEW_MENU_PROJECT_ID_LIST).catch(() => {});
+  const res = await apiClientInstant
+    .get(NEW_MENU_PROJECT_ID_LIST)
+    .catch(() => {});
   let idSet = new Set<string>();
   if (Array.isArray(res?.data)) {
     idSet = new Set(res.data);

@@ -122,7 +122,7 @@
               :offset="
                 (2 -
                   (combinationCondition.filter((v) => !v.hidden).length % 3)) *
-                  8
+                8
               "
               class="buttons"
               style="text-align: right"
@@ -131,12 +131,11 @@
                 type="primary"
                 size="small"
                 @click="updateConditionList"
-              >搜索</el-button>
-              <el-button
-                type="info"
-                size="small"
-                @click="clear"
-              >重置</el-button>
+                >搜索</el-button
+              >
+              <el-button type="info" size="small" @click="clear"
+                >重置</el-button
+              >
             </el-col>
           </el-row>
         </el-form>
@@ -165,12 +164,14 @@
           primary"
             size="small"
             @click="updateConditionList(false, true, false)"
-          >修改过滤条件</el-button>
+            >修改过滤条件</el-button
+          >
           <el-button
             size="small"
             type="info"
             @click="updateConditionList(false, false)"
-          >清空过滤条件</el-button>
+            >清空过滤条件</el-button
+          >
         </div>
       </div>
     </div>
@@ -187,84 +188,82 @@
           v-model="checkAll"
           :indeterminate="isIndeterminate"
           @change="ccHandleCheckAllChange"
-        >全选</el-checkbox>
+          >全选</el-checkbox
+        >
         <div style="margin: 15px 0" />
         <el-checkbox-group v-model="checkedCC" @change="cchandleCheckedChange">
           <el-checkbox
             v-for="cc in newCombinationCondition"
             :key="cc.key"
             :label="cc.key"
-          >{{ cc.label }}</el-checkbox>
+            >{{ cc.label }}</el-checkbox
+          >
         </el-checkbox-group>
         <template v-slot:footer>
-<span  class="dialog-footer">
-          <el-button
-            size="small"
-            @click="dialogVisible = false"
-          >取 消</el-button>
-          <el-button
-            size="small"
-            type="primary"
-            @click="settingSubmit"
-          >确 定</el-button>
-        </span>
-</template>
+          <span class="dialog-footer">
+            <el-button size="small" @click="dialogVisible = false"
+              >取 消</el-button
+            >
+            <el-button size="small" type="primary" @click="settingSubmit"
+              >确 定</el-button
+            >
+          </span>
+        </template>
       </el-dialog>
     </template>
   </div>
 </template>
 
 <script>
-import { mapGetters } from 'pinia'
-import util from '@/sca/src/utils/UtilCompent'
-import mixinReq from '@/sca/src/minixs/mixinReqs'
-import bus from '@/sca/src/utils/eventBus'
+import { mapGetters } from 'pinia';
+import util from '@/sca/src/utils/UtilCompent';
+import mixinReq from '@/sca/src/minixs/mixinReqs';
+import bus from '@/sca/src/utils/eventBus';
 
 export default {
   name: 'CombinationCondition',
   mixins: [mixinReq],
   model: {
     prop: 'condition',
-    event: 'updateCondition'
+    event: 'updateCondition',
   },
   props: {
     condition: {
       type: Object,
-      default: function() {
-        return {}
-      }
+      default: function () {
+        return {};
+      },
     },
     combinationCondition: {
       required: true,
       type: Array,
-      default: function() {
-        return []
-      }
+      default: function () {
+        return [];
+      },
     },
     conditionStr: {
       // 筛选条件需要回填的时候，去mixinReq中拿该业务对应的key
       type: String,
-      default: function() {
-        return ''
-      }
+      default: function () {
+        return '';
+      },
     },
     isMore: {
       type: Boolean,
-      default: function() {
-        return false
-      }
+      default: function () {
+        return false;
+      },
     },
     labelWidth: {
       type: Number,
-      default: function() {
-        return 150
-      }
-    }
+      default: function () {
+        return 150;
+      },
+    },
   },
   data() {
     return {
-      conditionList: [
-      ],
+      conditionList: [],
       oldCondition: {}, // 用来记录上一次的条件，如果没变化的话，就不调用上层组件的change方法
       isSubmit: true, // 用来阻止 手动触发条件变更时watch的监听动作
       isIndeterminate: false, // 更多条件设置-半选状态
@@ -273,11 +272,11 @@ export default {
       newCombinationCondition: [], // 更多条件设置-条件集合
       dialogVisible: false,
       onSelect: false, // 条件选择打开的状态，默认是关闭上的，需用户手动触发打开
-      isEmptyValue: util.isEmptyValue
-    }
+      isEmptyValue: util.isEmptyValue,
+    };
   },
   computed: {
-    ...mapGetters(['conditionSetting'])
+    ...mapGetters(['conditionSetting']),
   },
   watch: {
     condition: {
@@ -285,84 +284,84 @@ export default {
         // 这个watch主要用来监听 外部业务触发condition的改变时 的逻辑
         if (!this.isSubmit) {
           if (JSON.stringify(nVal) !== JSON.stringify(oVal)) {
-            this.init(nVal)
-            this.reqUpdate(nVal)
-            this.$emit('change', nVal)
+            this.init(nVal);
+            this.reqUpdate(nVal);
+            this.$emit('change', nVal);
 
             // 判断条件筛选中是否含有意义的筛选项
-            this.onSelect = false
+            this.onSelect = false;
             for (const key in this.condition) {
               if (this.combinationCondition.some((item) => item.key === key)) {
-                this.onSelect = true
+                this.onSelect = true;
               }
             }
           }
         }
       },
-      deep: true
-    }
+      deep: true,
+    },
   },
   created() {
     // 要set Value,否则无法自适应响应
     this.combinationCondition.forEach((con) => {
       if (['input', 'radio', 'datetime', 'date'].includes(con.type)) {
-        this.$set(con, 'value', '')
+        this.$set(con, 'value', '');
       } else {
-        this.$set(con, 'value', [])
+        this.$set(con, 'value', []);
       }
-    })
+    });
 
-    bus.$on('clearFilter', this.clearCon)
+    bus.$on('clearFilter', this.clearCon);
   },
   mounted() {
     // 初始化时，若url上有筛选参数信息，需要回填
     if (!util.isEmptyValue(this.req[this.conditionStr])) {
-      const reqCondition = this.req[this.conditionStr] || {}
-      const condition = {}
-      Object.keys(reqCondition).forEach(key => {
-        const c = this.combinationCondition.find(c => c.key === key) || null
+      const reqCondition = this.req[this.conditionStr] || {};
+      const condition = {};
+      Object.keys(reqCondition).forEach((key) => {
+        const c = this.combinationCondition.find((c) => c.key === key) || null;
         if (c) {
-          condition[key] = reqCondition[key]
+          condition[key] = reqCondition[key];
         }
-      })
-      this.$emit('updateCondition', condition)
+      });
+      this.$emit('updateCondition', condition);
     }
     this.$nextTick().then(() => {
-      this.init(this.condition)
-      this.isSubmit = false
+      this.init(this.condition);
+      this.isSubmit = false;
 
       // 判断条件筛选中是否含有意义的筛选项
       for (const key in this.condition) {
         if (!util.isEmptyValue(this.condition[key])) {
-          this.onSelect = true
+          this.onSelect = true;
         }
       }
-    })
+    });
 
     if (this.isMore) {
-      this.parseCheckedCC()
-      this.newCombinationCondition = util.clone(this.combinationCondition)
+      this.parseCheckedCC();
+      this.newCombinationCondition = util.clone(this.combinationCondition);
     }
   },
   beforeUnmount() {
-    bus.$off('clearFilter', this.clearCon)
+    bus.$off('clearFilter', this.clearCon);
   },
   methods: {
     clearCon: function () {
-      this.updateConditionList(false, false)
+      this.updateConditionList(false, false);
     },
     init(cd = {}) {
       // 将格式化好的条件进行还原，并初始化conditionList
-      this.conditionList = []
-      Object.keys(cd).forEach(key => {
-        const c = this.combinationCondition.find(c => c.key === key) || null
+      this.conditionList = [];
+      Object.keys(cd).forEach((key) => {
+        const c = this.combinationCondition.find((c) => c.key === key) || null;
         if (c) {
-          c.value = cd[key]
+          c.value = cd[key];
           if (this.conSwitch(c)) {
-            this.conditionList.push(c)
+            this.conditionList.push(c);
           }
         }
-      })
+      });
     },
 
     /** *****************筛选条件配置 开始******************* */
@@ -370,64 +369,64 @@ export default {
     parseCheckedCC() {
       if (!util.isEmptyValue(this.conditionSetting[this.conditionStr])) {
         // 缓存里有用户设置过的条件显隐，按缓存的走
-        this.checkedCC = this.conditionSetting[this.conditionStr]
-        this.setHidden()
+        this.checkedCC = this.conditionSetting[this.conditionStr];
+        this.setHidden();
       } else {
         // 没有缓存的情况，按照实际业务配置来走
         this.checkedCC = this.combinationCondition
           .filter((v) => {
-            return !v.hidden
+            return !v.hidden;
           })
           .map((v) => {
-            return v.key
-          })
+            return v.key;
+          });
       }
-      return this.checkedCC
+      return this.checkedCC;
     },
 
     // 打开条件设置
     settingCC() {
       // 存在选取后点取消按钮的操作,所以每次打开都要更新全选和半选状态
-      this.cchandleCheckedChange(this.parseCheckedCC())
-      this.dialogVisible = true
+      this.cchandleCheckedChange(this.parseCheckedCC());
+      this.dialogVisible = true;
     },
 
     // 为条件列表中的条件设置显隐
     setHidden() {
       this.combinationCondition.forEach((cc) => {
-        cc.hidden = this.checkedCC.indexOf(cc.key) === -1
-      })
+        cc.hidden = this.checkedCC.indexOf(cc.key) === -1;
+      });
     },
 
     // 条件设置确认
     settingSubmit() {
-      this.dialogVisible = false
-      this.setHidden()
+      this.dialogVisible = false;
+      this.setHidden();
 
       // 更新vuex里的配置，方便后续使用
-      this.conditionSetting[this.conditionStr] = this.checkedCC
-      this.$store.dispatch('config/setConditionSetting', this.conditionSetting)
+      this.conditionSetting[this.conditionStr] = this.checkedCC;
+      this.$store.dispatch('config/setConditionSetting', this.conditionSetting);
     },
 
     // 条件设置-全选
     ccHandleCheckAllChange(value) {
       this.checkedCC = value
         ? this.newCombinationCondition.map((v) => {
-          return v.key
-        })
-        : []
+            return v.key;
+          })
+        : [];
       this.newCombinationCondition.forEach((cc) => {
-        cc.hidden = !value
-      })
-      this.isIndeterminate = false
+        cc.hidden = !value;
+      });
+      this.isIndeterminate = false;
     },
 
     // 条件设置-单选
     cchandleCheckedChange(value) {
-      const checkedCount = value.length
-      const cl = this.newCombinationCondition.length
-      this.checkAll = checkedCount === cl
-      this.isIndeterminate = checkedCount > 0 && checkedCount < cl
+      const checkedCount = value.length;
+      const cl = this.newCombinationCondition.length;
+      this.checkAll = checkedCount === cl;
+      this.isIndeterminate = checkedCount > 0 && checkedCount < cl;
     },
 
     /** *****************筛选条件配置 结束******************* */
@@ -437,26 +436,26 @@ export default {
     // 先择好条件后，需要将对应条件进行初始化：value
     initCd(condition) {
       if (['input', 'radio', 'datetime', 'date'].includes(condition.type)) {
-        condition.value = ''
+        condition.value = '';
       } else {
-        condition.value = []
+        condition.value = [];
       }
-      return condition
+      return condition;
     },
 
     // 关闭已选的条件
     tagHandleClose(index) {
       // 存在设值框打开，点击X来关闭条件的情况，会再走一次close()方法，进而再次调用该方法的情况，此时conditionList里已经没该值了，会报错的问题
       if (this.conditionList[index]) {
-        this.initCd(this.conditionList[index])
+        this.initCd(this.conditionList[index]);
 
         // 关闭已选的条件时候，把conditionList里对应的内容都删除调
-        this.conditionList.splice(index, 1)
-        this.submit()
+        this.conditionList.splice(index, 1);
+        this.submit();
 
         if (this.conditionList.length === 0) {
           // 条件都清空完了，回到初始状态
-          this.onSelect = false
+          this.onSelect = false;
         }
       }
     },
@@ -464,8 +463,8 @@ export default {
     // 清空所有筛选条件
     clear() {
       this.combinationCondition.forEach((con) => {
-        this.initCd(con)
-      })
+        this.initCd(con);
+      });
     },
 
     /** *****************选择条件 结束******************* */
@@ -475,128 +474,128 @@ export default {
     updateConditionList(flag = true, onSelect = true, hasSubmit = true) {
       if (!onSelect) {
         // 回归初始状态，需要走一遍重置重置
-        this.clear()
+        this.clear();
       }
-      this.conditionList = []
+      this.conditionList = [];
       if (flag) {
         this.combinationCondition.forEach((con) => {
           if (this.conSwitch(con)) {
-            this.conditionList.push(con)
+            this.conditionList.push(con);
           }
-        })
+        });
 
         if (this.conditionList.length === 0) {
-          this.onSelect = false
+          this.onSelect = false;
         }
       } else {
-        this.onSelect = onSelect
+        this.onSelect = onSelect;
       }
 
       // 修改过滤条件时，不需要重新提交
       if (hasSubmit) {
-        this.submit()
+        this.submit();
       }
     },
 
     // 点击单个条件，直接快速修改
     updateConditionListByTag(con) {
-      this.updateConditionList(false, true, false)
+      this.updateConditionList(false, true, false);
       setTimeout(() => {
         if (con.type !== 'input') {
-          this.$refs[con.type + con.key][0].$el.click()
+          this.$refs[con.type + con.key][0].$el.click();
         } else {
-          this.$refs[con.type + con.key][0].focus()
+          this.$refs[con.type + con.key][0].focus();
         }
-      }, 300)
+      }, 300);
     },
 
     // 提交
     submit() {
-      const params = {}
+      const params = {};
       this.conditionList.forEach((cd) => {
-        params[cd.key] = cd.value
-      })
+        params[cd.key] = cd.value;
+      });
 
       // 有历史条件时，判断最新的条件和历史条件是否一致
-      let noChange = false
+      let noChange = false;
       if (!util.isEmptyValue(this.oldCondition)) {
-        noChange = JSON.stringify(this.oldCondition) === JSON.stringify(params)
+        noChange = JSON.stringify(this.oldCondition) === JSON.stringify(params);
       }
 
       // 条件有变化的时候，才需要触发
       if (!noChange) {
-        this.reqUpdate(params)
+        this.reqUpdate(params);
 
         // 如果是通过手动选择条件->点击确定提交 的情况，改变了condtion后，无需走conditon的watch
-        this.isSubmit = true
-        this.$emit('updateCondition', params)
+        this.isSubmit = true;
+        this.$emit('updateCondition', params);
         this.$nextTick(() => {
-          this.$emit('change', params)
+          this.$emit('change', params);
 
           // 回调触发后，将标记改回false，外部业务触发condition的改变时，需要走watch的逻辑
-          this.isSubmit = false
-        })
+          this.isSubmit = false;
+        });
       }
-      this.oldCondition = params
+      this.oldCondition = params;
     },
 
     // 用来生成条件展示内容
     conSwitch(con) {
-      let flag = true // 用于判断该条件是否被选上
+      let flag = true; // 用于判断该条件是否被选上
       if (!util.isEmptyValue(con.value)) {
         switch (con.type) {
           case 'input':
           case 'date':
           case 'datetime':
-            con.valueLabel = con.value
-            break
+            con.valueLabel = con.value;
+            break;
           case 'radio':
             // 单选条件是个字符串，需要将值对应的label拿出来
             con.valueList.forEach((v) => {
               if (v.value === con.value) {
-                con.valueLabel = v.label
+                con.valueLabel = v.label;
               }
-            })
-            break
+            });
+            break;
           case 'checkbox': {
             // 多选条件是个数组，需要将值对应的label拿出来格式化
-            let str = ''
+            let str = '';
             con.valueList.forEach((v) => {
               if (con.value.includes(v.value)) {
-                str += v.label + '|'
+                str += v.label + '|';
               }
-            })
-            con.valueLabel = str.substr(0, str.length - 1)
-            break
+            });
+            con.valueLabel = str.substr(0, str.length - 1);
+            break;
           }
           case 'daterange':
           case 'datetimerange': {
             // 日期、时间选择是个数组，需要将对应的值拿出来格式化
-            con.valueLabel = con.value.join('至')
-            break
+            con.valueLabel = con.value.join('至');
+            break;
           }
           default:
-            flag = false
-            break
+            flag = false;
+            break;
         }
       } else {
-        flag = false
+        flag = false;
       }
 
-      return flag
+      return flag;
     },
 
     // 需要回填筛选条件时，将格式化好的条件放到req中
     reqUpdate(params) {
       if (this.conditionStr) {
-        this.req[this.conditionStr] = params
-        this.updateReq(this.conditionStr)
+        this.req[this.conditionStr] = params;
+        this.updateReq(this.conditionStr);
       }
-    }
+    },
 
     /** *****************填充条件 结束******************* */
-  }
-}
+  },
+};
 </script>
 
 <style lang="scss" scoped>

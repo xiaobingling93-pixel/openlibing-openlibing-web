@@ -28,21 +28,18 @@
 </template>
 
 <script setup>
-import {toRefs} from 'vue'
-import {useAppStore} from "@/stores/app";
+import { toRefs } from 'vue';
+import { useAppStore } from '@/stores/app';
 
-const app = useAppStore()
+const app = useAppStore();
 
 const props = defineProps({
   detailData: {
     type: Object,
-  }
-})
+  },
+});
 
-const { detailData } = toRefs(props)
-
-
-
+const { detailData } = toRefs(props);
 </script>
 <style lang="less" scoped>
 .cl-basic-item {

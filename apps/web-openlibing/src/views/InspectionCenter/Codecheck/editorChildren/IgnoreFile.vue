@@ -4,14 +4,25 @@
       <div class="title">{{ $t('ruleConfigure.IgnoringFileDetails') }}</div>
     </div>
     <div class="file-tree">
-      <el-tree ref="lazyTree"
-               :props="{label: 'file_name',isLeaf: 'is_leaf'}" :load="loadNode" 
-               :default-checked-keys="defaultChecked" node-key="file_path" 
-               lazy show-checkbox @check="handleCheckChange">
+      <el-tree
+        ref="lazyTree"
+        :props="{ label: 'file_name', isLeaf: 'is_leaf' }"
+        :load="loadNode"
+        :default-checked-keys="defaultChecked"
+        node-key="file_path"
+        lazy
+        show-checkbox
+        @check="handleCheckChange"
+      >
         <template #default="{ data }">
           <div class="leafNode">
-            <img v-if="data.is_leaf" :src="defaultTxtImg" class="txtImg" alt=""/>
-            <img v-else :src="defaultFileImg" class="fileImg" alt=""/>
+            <img
+              v-if="data.is_leaf"
+              :src="defaultTxtImg"
+              class="txtImg"
+              alt=""
+            />
+            <img v-else :src="defaultFileImg" class="fileImg" alt="" />
             <span class="nodeLabel">{{ data.file_name }}</span>
           </div>
         </template>
@@ -21,61 +32,68 @@
 </template>
 
 <script setup>
-import {nextTick, ref, toRefs} from 'vue'
-import defaultTxtImg from '@/assets/images/management/file.png'
-import defaultFileImg from '@/assets/images/management/resetFolder.svg'
-import {getIgnoreFiles, updateIgnoreFiles} from "@/api/ruleSetAndInspection/api";
+import { nextTick, ref, toRefs } from 'vue';
+import defaultTxtImg from '@/assets/images/management/file.png';
+import defaultFileImg from '@/assets/images/management/resetFolder.svg';
+import {
+  getIgnoreFiles,
+  updateIgnoreFiles,
+} from '@/api/ruleSetAndInspection/api';
 
 const props = defineProps({
   detailData: {
     type: Object,
-  }
-})
+  },
+});
 
-const defaultChecked = ref([])
-const defaultHalf = ref([])
-const lazyTree = ref()
-const { detailData } = toRefs(props)
+const defaultChecked = ref([]);
+const defaultHalf = ref([]);
+const lazyTree = ref();
+const { detailData } = toRefs(props);
 
-async function loadNode (node, resolve) {
-  const currentPath = node?.data?.file_path || ''
+async function loadNode(node, resolve) {
+  const currentPath = node?.data?.file_path || '';
   const { data } = await getIgnoreFiles({
     params: {
       taskId: detailData.value.codecheckTaskId,
-      currentPath: currentPath
-    }
-  })
-  data.info.forEach(item => {
-    if (item.checkbox_status === 'half') defaultHalf.value.push(item.file_path)
-    if (item.checkbox_status === 'all') defaultChecked.value.push(item.file_path)
-  })
-  resolve(data.info.map(item => ({ ...item })))
-  defaultHalf.value.forEach(key => {
-    nextTick(() => setHalfCheckedNodes(key))
-  })
+      currentPath: currentPath,
+    },
+  });
+  data.info.forEach((item) => {
+    if (item.checkbox_status === 'half') defaultHalf.value.push(item.file_path);
+    if (item.checkbox_status === 'all')
+      defaultChecked.value.push(item.file_path);
+  });
+  resolve(data.info.map((item) => ({ ...item })));
+  defaultHalf.value.forEach((key) => {
+    nextTick(() => setHalfCheckedNodes(key));
+  });
 }
 
-function setHalfCheckedNodes (key) {
-  const node = lazyTree.value?.getNode(key)
-  if (node) node.indeterminate = true
+function setHalfCheckedNodes(key) {
+  const node = lazyTree.value?.getNode(key);
+  if (node) node.indeterminate = true;
 }
 
-function handleCheckChange (data) {
-  const checked = lazyTree.value?.getNode(data.file_path)?.checked
+function handleCheckChange(data) {
+  const checked = lazyTree.value?.getNode(data.file_path)?.checked;
   updateIgnoreFiles(
-      {
-        data: {
-          ignore_path_settings: [{
+    {
+      data: {
+        ignore_path_settings: [
+          {
             ...data,
-            checkbox_status: checked ? 'all' : 'unchecked'
-          }]
-        },
+            checkbox_status: checked ? 'all' : 'unchecked',
+          },
+        ],
       },
-      {
-        restfulParams: {
-          taskId: detailData.value.codecheckTaskId,
-        },
-      })
+    },
+    {
+      restfulParams: {
+        taskId: detailData.value.codecheckTaskId,
+      },
+    },
+  );
 }
 </script>
 

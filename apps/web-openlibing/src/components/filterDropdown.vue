@@ -10,13 +10,21 @@
       <img
         v-if="!newFilterIcon"
         class="arrowImg"
-        :src="checkedOptions.length || radioOption || radioOption === 0 ? arrowBlue : arrowGrey"
+        :src="
+          checkedOptions.length || radioOption || radioOption === 0
+            ? arrowBlue
+            : arrowGrey
+        "
         alt=""
       />
       <el-icon
         v-else
         size="12"
-        :color="checkedOptions.length || radioOption || radioOption === 0 ? '#006be6' : '#000'"
+        :color="
+          checkedOptions.length || radioOption || radioOption === 0
+            ? '#006be6'
+            : '#000'
+        "
       >
         <FilterIcon />
       </el-icon>
@@ -48,7 +56,10 @@
             </el-radio-group>
           </template>
           <template v-else>
-            <el-checkbox-group @change="checkedChanges" v-model="checkedOptions">
+            <el-checkbox-group
+              @change="checkedChanges"
+              v-model="checkedOptions"
+            >
               <el-checkbox
                 class="infinite-list-item"
                 style="display: block"
@@ -75,7 +86,11 @@
             <el-dropdown-item>
               <el-button
                 type="primary"
-                :disabled="checkedOptions.length === 0 && !radioOption && radioOption !== 0"
+                :disabled="
+                  checkedOptions.length === 0 &&
+                  !radioOption &&
+                  radioOption !== 0
+                "
                 @click="search"
               >
                 {{ $t('common.screen') }}
@@ -106,7 +121,7 @@ export default {
     prop: String,
     queryProp: String,
     refresh: Boolean,
-    newFilterIcon: Boolean
+    newFilterIcon: Boolean,
   },
   data() {
     return {
@@ -124,8 +139,10 @@ export default {
       total: 0,
       loading: false,
       radioOption: '',
-      arrowGrey: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGBAMAAAD9IJlFAAAAJFBMVEUAAACHi5OFiZOGipODipGGipOGipKFipKGi5KDiZCAgJWGipOFkijRAAAAC3RSTlMAgEzwJdTTm2UnDJ2BlwwAAAAlSURBVAjXY1AUFGxgqN69O4Fh6e7NExhYrDcxMDBoCwAJFgYGAIR0BujXkyFCAAAAAElFTkSuQmCC',
-      arrowBlue: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGBAMAAAD9IJlFAAAALVBMVEUAAABJb/9IcP9Fb/9Icf9Icf9JcP9Jcf9Icf9Jcf9Kcf9Ib/9Hcv9Ed/9Jcf/q6bXYAAAADnRSTlMAd1Ys9PPa2aKMYUcvD3nbyiAAAAAlSURBVAjXY9goKLiAoe/duwKGa++eGDAwxz1iYGDQmwAkeBgYALA2CTMi5TOcAAAAAElFTkSuQmCC',
+      arrowGrey:
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGBAMAAAD9IJlFAAAAJFBMVEUAAACHi5OFiZOGipODipGGipOGipKFipKGi5KDiZCAgJWGipOFkijRAAAAC3RSTlMAgEzwJdTTm2UnDJ2BlwwAAAAlSURBVAjXY1AUFGxgqN69O4Fh6e7NExhYrDcxMDBoCwAJFgYGAIR0BujXkyFCAAAAAElFTkSuQmCC',
+      arrowBlue:
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGBAMAAAD9IJlFAAAALVBMVEUAAABJb/9IcP9Fb/9Icf9Icf9JcP9Jcf9Icf9Jcf9Kcf9Ib/9Hcv9Ed/9Jcf/q6bXYAAAADnRSTlMAd1Ys9PPa2aKMYUcvD3nbyiAAAAAlSURBVAjXY9goKLiAoe/duwKGa++eGDAwxz1iYGDQmwAkeBgYALA2CTMi5TOcAAAAAElFTkSuQmCC',
     };
   },
   methods: {
@@ -137,7 +154,7 @@ export default {
         arr = data[0];
       }
       this.showOptions = this.showOptions.concat(
-        arr.map(item => {
+        arr.map((item) => {
           return {
             label: item,
             value: item,
@@ -145,7 +162,7 @@ export default {
         }),
       );
       if (this.checkAll) {
-        this.checkedOptions = this.showOptions.map(item => item.value);
+        this.checkedOptions = this.showOptions.map((item) => item.value);
       }
       this.loading = false;
     },
@@ -194,7 +211,9 @@ export default {
       }
     },
     filterOptions() {
-      return this.options.filter(item => (item.label + '').indexOf(this.searchInfo) !== -1);
+      return this.options.filter(
+        (item) => (item.label + '').indexOf(this.searchInfo) !== -1,
+      );
     },
     setEmpty() {
       this.count = 1;
@@ -216,14 +235,14 @@ export default {
       }
     },
     findOption(value) {
-      return this.options.find(item => item.value === value);
+      return this.options.find((item) => item.value === value);
     },
     search() {
       let result = [];
       if (this.type === 'radio') {
         result = [this.findOption(this.radioOption)];
       } else {
-        result = this.checkedOptions.map(item => {
+        result = this.checkedOptions.map((item) => {
           return {
             label: item,
             value: item,
@@ -235,20 +254,22 @@ export default {
     selectAll(checked) {
       if (checked) {
         if (this.searchInfo) {
-          this.checkedOptions = this.showOptions.map(item => item.value);
+          this.checkedOptions = this.showOptions.map((item) => item.value);
         } else {
-          this.checkedOptions = this.showOptions.map(item => item.value);
+          this.checkedOptions = this.showOptions.map((item) => item.value);
         }
       } else {
         this.checkedOptions = [];
       }
       const checkedCount = this.checkedOptions.length;
-      this.isIndeterminate = checkedCount > 0 && checkedCount < this.showOptions.length;
+      this.isIndeterminate =
+        checkedCount > 0 && checkedCount < this.showOptions.length;
       this.checkAll = checkedCount === this.showOptions.length;
     },
     checkedChanges(value) {
       const checkedCount = this.checkedOptions.length;
-      this.isIndeterminate = checkedCount > 0 && checkedCount < this.showOptions.length;
+      this.isIndeterminate =
+        checkedCount > 0 && checkedCount < this.showOptions.length;
       this.checkAll = checkedCount === this.showOptions.length;
     },
     reset() {
@@ -330,9 +351,9 @@ export default {
       // overflow: auto;
       margin: 15px 0;
     }
-    .el-radio-group{
+    .el-radio-group {
       display: flex;
-      .el-radio{
+      .el-radio {
         width: 100%;
       }
     }

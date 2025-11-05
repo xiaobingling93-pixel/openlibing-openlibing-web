@@ -8,7 +8,11 @@ const systemConfiguration = {
    * @params { community repository }
    */
   searchCommunity: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/find/sys/community', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/find/sys/community',
+      a,
+      s,
+    );
   },
 
   /**
@@ -26,7 +30,11 @@ const systemConfiguration = {
    * type  add delete
    */
   handleAdmin: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'user/config/community/admin', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'user/config/community/admin',
+      a,
+      s,
+    );
   },
 
   /**
@@ -34,7 +42,11 @@ const systemConfiguration = {
    * @params { community repository userName}
    */
   findAdmin: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/find/admin', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/find/admin',
+      a,
+      s,
+    );
   },
 
   /**
@@ -42,7 +54,11 @@ const systemConfiguration = {
    * @params { community repository }
    */
   getOpenlibingUserAxios: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'user/openlibing/users', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'user/openlibing/users',
+      a,
+      s,
+    );
   },
 
   /**
@@ -50,7 +66,11 @@ const systemConfiguration = {
    * @params { community repository }
    */
   setContributors: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'user/simultaneous/users', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'user/simultaneous/users',
+      a,
+      s,
+    );
   },
 
   /**
@@ -73,7 +93,11 @@ const systemConfiguration = {
    * @params { ids }
    */
   shieldDelete: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'shield/role/delete', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'shield/role/delete',
+      a,
+      s,
+    );
   },
 
   /**
@@ -89,7 +113,11 @@ const systemConfiguration = {
    * @params { pageNo pageSize}
    */
   getLogList: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/logging/list', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/logging/list',
+      a,
+      s,
+    );
   },
 
   /**
@@ -97,7 +125,11 @@ const systemConfiguration = {
    * @params { pageNo pageSize}
    */
   getlargeRepoList: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'super/repository/list', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'super/repository/list',
+      a,
+      s,
+    );
   },
 
   /**
@@ -105,7 +137,11 @@ const systemConfiguration = {
    * @params { communityName repository vendor shieldRole}
    */
   effective: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'shield/role/effective', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'shield/role/effective',
+      a,
+      s,
+    );
   },
 
   /**
@@ -137,7 +173,11 @@ const systemConfiguration = {
    * @description 删除sbom屏蔽，支持批量
    */
   deletedSbomShield: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'sbom/shield/delete', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'sbom/shield/delete',
+      a,
+      s,
+    );
   },
 
   /**
@@ -146,7 +186,11 @@ const systemConfiguration = {
    * @description 获取供应商列表
    */
   getVendors: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'shield/role/find/version', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'shield/role/find/version',
+      a,
+      s,
+    );
   },
 
   /**
@@ -155,7 +199,11 @@ const systemConfiguration = {
    * @description 获取一条规则能屏蔽的问题个数
    */
   getHitNumber: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'shield/role/get/shield/hit/number', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'shield/role/get/shield/hit/number',
+      a,
+      s,
+    );
   },
 
   getCycleList: (a, s) => {
@@ -168,12 +216,20 @@ const systemConfiguration = {
 
   // 自动分析
   autoAnalyse: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'super/repository/autoSubmitReview', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'super/repository/autoSubmitReview',
+      a,
+      s,
+    );
   },
 
   // 大仓操作
   editLargeRepo: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'super/repository/save', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'super/repository/save',
+      a,
+      s,
+    );
   },
 
   // 权限管理
@@ -211,7 +267,11 @@ const systemConfiguration = {
 
   // 菜单权限
   getMenu: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'RBAC/queryMenuWithTree', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'RBAC/queryMenuWithTree',
+      a,
+      s,
+    );
   },
 
   addMenu: (a, s) => {
@@ -228,7 +288,11 @@ const systemConfiguration = {
 
   // 获取用户权限
   getPermission: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'RBAC/userPermission', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'RBAC/userPermission',
+      a,
+      s,
+    );
   },
 };
 

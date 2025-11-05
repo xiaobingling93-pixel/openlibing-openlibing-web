@@ -1,10 +1,6 @@
 <template>
   <div class="publishReviewDetail-overview-container">
-    <div
-      v-for="item in configList"
-      :key="item.prop"
-      class="overview-item"
-    >
+    <div v-for="item in configList" :key="item.prop" class="overview-item">
       <div class="title">
         <div class="icons">
           <span class="blue"></span>
@@ -22,11 +18,10 @@
           :disabled="true"
         >
         </WangEditor>
-        <div
-          v-else-if="item.prop === 'reviewSigs'"
-          class="sig-content"
-        >
-          <template v-if="reviewInfo.reviewSigs && reviewInfo.reviewSigs.length">
+        <div v-else-if="item.prop === 'reviewSigs'" class="sig-content">
+          <template
+            v-if="reviewInfo.reviewSigs && reviewInfo.reviewSigs.length"
+          >
             <div
               v-for="(sig, index) in reviewInfo.reviewSigs"
               :key="index"
@@ -46,106 +41,103 @@
 </template>
 
 <script>
-
 const configList = [
   { label: 'platformRelease.reviewFormName', prop: 'reviewName' },
   { label: 'platformRelease.decisionMaker', prop: 'decisionMakerName' },
   { label: 'platformRelease.reviewSigGroup', prop: 'reviewSigs' },
   { label: 'platformRelease.richTextEditing', prop: 'releaseDescription' },
-]
+];
 
 import WangEditor from '@/components/WangEditor.vue';
-import {
-  getLtsReviewByReviewId
-} from '@/api/PlatformRelease/api';
+import { getLtsReviewByReviewId } from '@/api/PlatformRelease/api';
 
 export default {
   name: 'reviewOverview',
-  data () {
+  data() {
     return {
       configList,
       reviewInfo: {},
-      query: {}
-    }
+      query: {},
+    };
   },
   components: {
-    WangEditor
+    WangEditor,
   },
   computed: {},
-  mounted () {
-    this.query = this.$route.query.query ? JSON.parse(decodeURIComponent(this.$route.query.query)) : {}
-    this.getLtsReviewInfo()
+  mounted() {
+    this.query = this.$route.query.query
+      ? JSON.parse(decodeURIComponent(this.$route.query.query))
+      : {};
+    this.getLtsReviewInfo();
   },
-  created () {},
+  created() {},
   watch: {},
   methods: {
     getLtsReviewInfo() {
-      getLtsReviewByReviewId(
-        {
-          params: {
-            reviewId: this.query.reviewId
-          }
+      getLtsReviewByReviewId({
+        params: {
+          reviewId: this.query.reviewId,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          this.reviewInfo = { ...res.result };
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.reviewInfo = { ...res.result }
-        }
-      })
-    }
-  }
-}
+      });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .publishReviewDetail-overview-container {
   height: 100%;
-  .overview-item{
+  .overview-item {
     margin-bottom: 20px;
-    .title{
+    .title {
       font-size: 16px;
       font-weight: bold;
-      color: #191A35;
+      color: #191a35;
       margin-bottom: 16px;
       height: 40px;
       flex: none;
       line-height: 40px;
-      .icons{
+      .icons {
         display: inline-block;
         margin-right: 7px;
-        span{
+        span {
           display: inline-block;
           border-radius: 50%;
           width: 14px;
           height: 14px;
-          &.blue{
-            background-color: #4971FF;
+          &.blue {
+            background-color: #4971ff;
           }
-          &.lightBlue{
+          &.lightBlue {
             margin-left: -7px;
-            background-color: #AAB8FF;
+            background-color: #aab8ff;
           }
         }
       }
     }
-    .overview-content{
+    .overview-content {
       padding: 0 35px;
-      .content{
+      .content {
         color: #666666;
       }
-      .sig-content{
+      .sig-content {
         display: flex;
         align-items: center;
-        .item{
+        .item {
           text-align: center;
           color: #000000;
           border-radius: 8px;
-          border: 1px solid #E5E5E5;
+          border: 1px solid #e5e5e5;
           padding: 7px 10px;
           margin-right: 15px;
-          .dot{
+          .dot {
             width: 8px;
             height: 8px;
             display: inline-block;
-            background-color: #626CD9;
+            background-color: #626cd9;
             border-radius: 50%;
             margin-right: 2px;
           }
@@ -157,11 +149,11 @@ export default {
 </style>
 
 <style lang="less">
-  #wang-editor-LTSRelease-detail{
-    .w-e-toolbar,
-    .w-e-text-container,
-    .w-e-content-mantle {
-      z-index: 10 !important;
-    }
+#wang-editor-LTSRelease-detail {
+  .w-e-toolbar,
+  .w-e-text-container,
+  .w-e-content-mantle {
+    z-index: 10 !important;
   }
+}
 </style>

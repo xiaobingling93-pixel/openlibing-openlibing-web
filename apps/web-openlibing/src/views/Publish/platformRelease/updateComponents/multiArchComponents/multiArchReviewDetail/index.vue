@@ -1,40 +1,40 @@
 <template>
   <el-drawer
-      v-if="showDrawer"
-      :title="$t('platformRelease.multiArchReleaseDetail')"
-      v-model="showDrawer"
-      :size="1400"
-      :close-on-click-modal="false"
-      class="releaseDrawer"
-      @close="closeDrawer"
-     >
-      <div
+    v-if="showDrawer"
+    :title="$t('platformRelease.multiArchReleaseDetail')"
+    v-model="showDrawer"
+    :size="1400"
+    :close-on-click-modal="false"
+    class="releaseDrawer"
+    @close="closeDrawer"
+  >
+    <div
       class="releaseDetail-container"
       :class="{ en: $t('platformRelease.communityName') === 'Community Name' }"
     >
-      <div
-        v-for="item in formItemConfig"
-        :key="item.prop"
-        class="subTitle spe"
-      >
+      <div v-for="item in formItemConfig" :key="item.prop" class="subTitle spe">
         <div class="left">
           <span class="txt1">{{ $t(item.label) }}</span>
           <span v-if="item.prop === 'decisionMakerId'" class="txt2">
             {{ getZhName(formInfo.reviewsModel.decisionMakerId) }}
           </span>
-          <span v-else class="txt2">{{ formInfo.reviewsModel[item.prop] }}</span>
+          <span v-else class="txt2">{{
+            formInfo.reviewsModel[item.prop]
+          }}</span>
         </div>
       </div>
       <div class="part">
         <div class="subTitle">
           <div class="left">
-            <span class="txt1">{{ $t("platformRelease.richTextEditing") }}</span>
+            <span class="txt1">{{
+              $t('platformRelease.richTextEditing')
+            }}</span>
           </div>
           <div class="upDown" @click="togglePartShow('richText')">
             <span>{{
               isPartHidden.richText
-                ? $t("platformRelease.expand")
-                : $t("platformRelease.collapse")
+                ? $t('platformRelease.expand')
+                : $t('platformRelease.collapse')
             }}</span>
             <span
               class="iconfont icon-zhankai"
@@ -64,29 +64,26 @@
       />
     </div>
   </el-drawer>
-  
 </template>
 
 <script>
-import WangEditor from "@/components/WangEditor.vue";
-import ProcessComponent from "./processComponent/index.vue";
-import {
-  getMultiArchReviewByReviewId
-} from '@/api/PlatformRelease/api';
+import WangEditor from '@/components/WangEditor.vue';
+import ProcessComponent from './processComponent/index.vue';
+import { getMultiArchReviewByReviewId } from '@/api/PlatformRelease/api';
 import { getPlatformExpertList } from '../../columns.js';
 
 const formItemConfig = [
   { label: 'platformRelease.communityName', prop: 'projectId' },
   { label: 'platformRelease.reviewFormName', prop: 'reviewName' },
-  { label: 'platformRelease.decisionMaker', prop: 'decisionMakerId' }
-]
+  { label: 'platformRelease.decisionMaker', prop: 'decisionMakerId' },
+];
 
 export default {
   name: 'multiArchReviewDetail',
   props: {
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     hasReleaseAuth: {
       type: Boolean,
@@ -105,9 +102,9 @@ export default {
       formInfo: {
         cveAndBugfixModelList: [],
         reviewsModel: {},
-        reviewsStatusModel: {}
+        reviewsStatusModel: {},
       },
-      expertList: []
+      expertList: [],
     };
   },
   components: {
@@ -119,39 +116,37 @@ export default {
     async openDrawer(item) {
       this.showDrawer = true;
       this.manyFrameworkReviewId = item.id;
-      this.expertList = await getPlatformExpertList(item.projectId)
+      this.expertList = await getPlatformExpertList(item.projectId);
       this.getDetailByReviewId();
     },
     closeDrawer() {
       this.showDrawer = false;
     },
     getDetailByReviewId() {
-      getMultiArchReviewByReviewId(
-        {
-          params: {
-            id: this.manyFrameworkReviewId
-          }
+      getMultiArchReviewByReviewId({
+        params: {
+          id: this.manyFrameworkReviewId,
+        },
+      }).then((res) => {
+        const { code, result } = res;
+        if (code === 200) {
+          this.formInfo = { ...result };
         }
-      ).then(res => {
-        const { code, result } = res
-        if(code === 200) {
-          this.formInfo = { ...result }
-        }
-      })
+      });
     },
     togglePartShow(prop) {
       this.isPartHidden[prop] = !this.isPartHidden[prop];
       this.isPartHidden = { ...this.isPartHidden };
     },
     getZhName(id) {
-      const user = this.expertList.find(exp => exp.userId === id)
-      return user ? user.userName : ''
-    }
+      const user = this.expertList.find((exp) => exp.userId === id);
+      return user ? user.userName : '';
+    },
   },
 };
 </script>
 <style lang="less" scoped>
-@import "../../common.less";
+@import '../../common.less';
 .releaseDetail-container {
   background-color: #ffffff;
   .subTitle {
@@ -201,4 +196,3 @@ export default {
   }
 }
 </style>
-

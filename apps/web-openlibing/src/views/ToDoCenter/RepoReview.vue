@@ -2,7 +2,10 @@
   <div>
     <el-form class="form-header" :inline="true" :model="formInline">
       <el-form-item label="申请人" style="width: 500px">
-        <ContactInformation :userForm="formInline" @getFormInfor="handleSearch" />
+        <ContactInformation
+          :userForm="formInline"
+          @getFormInfor="handleSearch"
+        />
       </el-form-item>
       <el-button
         type="primary"
@@ -44,7 +47,12 @@
       >
         <template #default="{ row }">
           <div v-if="columnItem.prop === 'operate'">
-            <el-tooltip effect="dark" content="审批" placement="top" show-after="1000">
+            <el-tooltip
+              effect="dark"
+              content="审批"
+              placement="top"
+              show-after="1000"
+            >
               <el-button
                 link
                 @click="reviewApplication(row)"
@@ -109,7 +117,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+} from 'vue';
 import Empty from '@/components/Empty.vue';
 import { getReviewRepoListAxios, reviewRepoAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
@@ -171,13 +186,13 @@ const pagination = ref({
   total: 0,
 });
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
   getReviewTableData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getReviewTableData();
 };
@@ -202,7 +217,7 @@ const getReviewTableData = () => {
       accountLogin,
     },
   })
-    .then(res => {
+    .then((res) => {
       reviewTableData.value = res?.data?.data || [];
       pagination.value.total = res?.data?.total || 0;
     })
@@ -215,7 +230,7 @@ const currentReviewItem = ref({});
 const showReviewDialog = ref(false);
 const isBatchedReview = ref(false); // 是否批量审批
 
-const reviewApplication = row => {
+const reviewApplication = (row) => {
   if (row) {
     currentReviewItem.value = row;
     isBatchedReview.value = false;
@@ -239,7 +254,7 @@ const formRules = ref({
 
 const selectedRows = ref([]);
 
-const handleSelectionChange = val => {
+const handleSelectionChange = (val) => {
   selectedRows.value = val;
 };
 
@@ -258,13 +273,13 @@ const confirmReview = () => {
       reviewRepoAxios({
         data: {
           ids: isBatchedReview.value
-            ? selectedRows.value.map(item => item.id)
+            ? selectedRows.value.map((item) => item.id)
             : [currentReviewItem.value.id],
           reviewResult: reviewForm.value.result,
           reviewComments: reviewForm.value.comment,
         },
       })
-        .then(res => {
+        .then((res) => {
           let { msg } = res;
           if (msg === 'success') {
             ElMessage.success('审批成功');

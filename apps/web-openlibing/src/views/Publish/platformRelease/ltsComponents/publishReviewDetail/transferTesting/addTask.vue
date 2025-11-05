@@ -2,7 +2,11 @@
   <el-dialog
     v-if="showDialog"
     v-model="showDialog"
-    :title="dialogType === 'add' ? $t('platformRelease.addTask') : $t('platformRelease.modifyTask')"
+    :title="
+      dialogType === 'add'
+        ? $t('platformRelease.addTask')
+        : $t('platformRelease.modifyTask')
+    "
     width="730px"
     class="dialog-common"
     :close-on-click-modal="false"
@@ -16,11 +20,12 @@
       :rules="rules"
       class="form-common"
     >
-      <el-form-item :label="$t('platformRelease.roundName')" prop="roundName" class="row">
-        <el-select
-          v-model="formInfor.roundName"
-          transfer="true"
-        >
+      <el-form-item
+        :label="$t('platformRelease.roundName')"
+        prop="roundName"
+        class="row"
+      >
+        <el-select v-model="formInfor.roundName" transfer="true">
           <el-option
             v-for="(round, index) in roundNameList"
             :key="index"
@@ -30,7 +35,11 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item :label="$t('CVETable.milestone')" prop="milestoneList" class="row">
+      <el-form-item
+        :label="$t('CVETable.milestone')"
+        prop="milestoneList"
+        class="row"
+      >
         <el-select
           v-model="formInfor.milestoneList"
           multiple
@@ -68,12 +77,14 @@
         class="row"
       >
         <div
-          style="height:350px;
+          style="
+            height: 350px;
             width: 100%;
-            border:1px solid #CFD5E3;
-            border-radius:4px;
-            overflow:auto;
-            padding:20px 15px"
+            border: 1px solid #cfd5e3;
+            border-radius: 4px;
+            overflow: auto;
+            padding: 20px 15px;
+          "
         >
           <el-tree
             ref="fieldTree"
@@ -105,241 +116,255 @@ import {
   getRoundField,
   getRoundMilestoneList,
   addRound,
-  updateRound
-} from '@/api/PlatformRelease/api'
+  updateRound,
+} from '@/api/PlatformRelease/api';
 
 export default {
   name: 'reviewOverviewAddTask',
   props: {
     reviewId: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
-  data () {
+  data() {
     return {
       showDialog: false,
       formInfor: {},
       dialogTitle: '',
       rules: {
-        roundName: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
-        milestoneList: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'blur' }],
+        roundName: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
+        milestoneList: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'blur',
+          },
+        ],
       },
       roundNameList: [],
       fieldList: [],
       defaultProps: {
         children: 'fieldItemList',
-        label: 'itemName'
+        label: 'itemName',
       },
       checkedKeys: [],
       dialogType: '',
       milestoneQuery: {
         pageSize: 10,
         currentPage: 1,
-        milestoneName: ''
+        milestoneName: '',
       },
       milestoneTotalNum: 0,
       milestoneOptions: [],
       selectLoading: false,
-      milestoneResult: []
-    }
+      milestoneResult: [],
+    };
   },
   components: {},
   computed: {},
-  mounted () {},
-  created () {},
+  mounted() {},
+  created() {},
   watch: {},
   methods: {
     openDialog(round, type) {
-      this.dialogType = type
-      this.roundNameList = []
-      this.fieldList = []
-      this.checkedKeys = []
-      this.milestoneResult = round ? round.milestoneList : []
-      this.formInfor = round ? { 
-        ...round,
-        milestoneList: round.milestoneList.map(m => m.milestoneName)
-      } : {}
-      this.getRoundNameList()
-      this.getFieldTreeData()
-      this.showDialog = true
+      this.dialogType = type;
+      this.roundNameList = [];
+      this.fieldList = [];
+      this.checkedKeys = [];
+      this.milestoneResult = round ? round.milestoneList : [];
+      this.formInfor = round
+        ? {
+            ...round,
+            milestoneList: round.milestoneList.map((m) => m.milestoneName),
+          }
+        : {};
+      this.getRoundNameList();
+      this.getFieldTreeData();
+      this.showDialog = true;
     },
     getRoundNameList() {
-      getRoundName().then(res => {
-        const { code, result } = res
-        if(code === 200) {
-          this.roundNameList = result
+      getRoundName().then((res) => {
+        const { code, result } = res;
+        if (code === 200) {
+          this.roundNameList = result;
         }
-      })
+      });
     },
     getFieldTreeData() {
-      getRoundField(
-        {
-          params: {
-            roundId: this.formInfor.id || ''
+      getRoundField({
+        params: {
+          roundId: this.formInfor.id || '',
+        },
+      }).then((res) => {
+        const { code, result } = res;
+        if (code === 200) {
+          if (result && result.length) {
+            result.forEach((data) => (data.itemName = data.fieldName));
+            this.fieldList = result;
+            this.getCheckedFields(result);
           }
         }
-      ).then(res => {
-        const { code, result } = res
-        if(code === 200) {
-          if(result && result.length) {
-            result.forEach(data => data.itemName = data.fieldName)
-            this.fieldList = result
-            this.getCheckedFields(result)
-          }
-        }
-      })
+      });
     },
     getCheckedFields(data) {
-      if(data && data.length && this.dialogType === 'update') {
-        data.forEach(d => {
-          const { selectStatus, fieldItemList } = d
-          if(selectStatus && fieldItemList && fieldItemList.length) {
-            let flag = true
-            fieldItemList.forEach(item => {
-              flag = flag && item.selectStatus
-              if(item.selectStatus) {
-                this.checkedKeys.push(item.id)
+      if (data && data.length && this.dialogType === 'update') {
+        data.forEach((d) => {
+          const { selectStatus, fieldItemList } = d;
+          if (selectStatus && fieldItemList && fieldItemList.length) {
+            let flag = true;
+            fieldItemList.forEach((item) => {
+              flag = flag && item.selectStatus;
+              if (item.selectStatus) {
+                this.checkedKeys.push(item.id);
               }
-            })
-            if(flag) {
-              this.checkedKeys.push(d.id)
+            });
+            if (flag) {
+              this.checkedKeys.push(d.id);
             }
           }
-        })
+        });
       }
     },
     getFieldListResult(fieldIds) {
-      let res = []
-      if(this.fieldList && this.fieldList.length) {
-        this.fieldList.forEach(field => {
-          if(fieldIds.includes(field.id)) {
+      let res = [];
+      if (this.fieldList && this.fieldList.length) {
+        this.fieldList.forEach((field) => {
+          if (fieldIds.includes(field.id)) {
             const data = {
               ...field,
               selectStatus: true,
-              fieldItemList: []
-            }
-            const list = field.fieldItemList
-            list.forEach(item => {
-              if(fieldIds.includes(item.id)) {
+              fieldItemList: [],
+            };
+            const list = field.fieldItemList;
+            list.forEach((item) => {
+              if (fieldIds.includes(item.id)) {
                 data.fieldItemList.push({
                   ...item,
-                  selectStatus: true
-                })
+                  selectStatus: true,
+                });
               }
-            })
-            delete data.itemName
-            res.push(data)
+            });
+            delete data.itemName;
+            res.push(data);
           }
-        })
+        });
       }
-      return res
+      return res;
     },
     visibleChange(status) {
-      if(status) {
-        this.getFilterMilestoneData('')
+      if (status) {
+        this.getFilterMilestoneData('');
       }
     },
     getRoundMilestoneData() {
-      this.selectLoading = true
+      this.selectLoading = true;
       getRoundMilestoneList(
         {
-          data: this.milestoneQuery
+          data: this.milestoneQuery,
         },
         {
-          disabledLoading: true
+          disabledLoading: true,
+        },
+      ).then((res) => {
+        const { code, result } = res;
+        if (code === 200) {
+          const { totalNumber, list } = result;
+          this.milestoneTotalNum = totalNumber;
+          this.milestoneOptions = this.milestoneOptions.concat(list);
         }
-      ).then(res => {
-        const { code, result } = res
-        if(code === 200) {
-          const { totalNumber, list } = result
-          this.milestoneTotalNum = totalNumber
-          this.milestoneOptions = this.milestoneOptions.concat(list)
-        }
-        this.selectLoading = false
-      })
+        this.selectLoading = false;
+      });
     },
     getFilterMilestoneData(val) {
-      this.milestoneQuery.milestoneName = val
-      this.milestoneTotalNum = 0
-      this.milestoneOptions = []
-      this.milestoneQuery.currentPage = 1
-      this.getRoundMilestoneData()
+      this.milestoneQuery.milestoneName = val;
+      this.milestoneTotalNum = 0;
+      this.milestoneOptions = [];
+      this.milestoneQuery.currentPage = 1;
+      this.getRoundMilestoneData();
     },
     loadMore() {
-      const { currentPage, pageSize } = this.milestoneQuery
-      if(currentPage * pageSize < this.milestoneTotalNum) {
-        this.milestoneQuery.currentPage++
-        this.getRoundMilestoneData()
+      const { currentPage, pageSize } = this.milestoneQuery;
+      if (currentPage * pageSize < this.milestoneTotalNum) {
+        this.milestoneQuery.currentPage++;
+        this.getRoundMilestoneData();
       }
     },
     getMilestoneResult(milestoneNames) {
-      const initArr = this.milestoneResult
-      const resArr = []
-      milestoneNames.forEach(name => {
-        const newItem = this.milestoneOptions.find(option => option.milestoneName === name)
-        const oldItem = initArr.find(option => option.milestoneName === name)
-        if(newItem) {
+      const initArr = this.milestoneResult;
+      const resArr = [];
+      milestoneNames.forEach((name) => {
+        const newItem = this.milestoneOptions.find(
+          (option) => option.milestoneName === name,
+        );
+        const oldItem = initArr.find((option) => option.milestoneName === name);
+        if (newItem) {
           resArr.push({
-            milestoneName: newItem.milestoneName
-          })
-        } else if(oldItem) {
+            milestoneName: newItem.milestoneName,
+          });
+        } else if (oldItem) {
           resArr.push({
-            milestoneName: oldItem.milestoneName
-          })
+            milestoneName: oldItem.milestoneName,
+          });
         }
-      })
-      this.milestoneResult = resArr
+      });
+      this.milestoneResult = resArr;
     },
     saveInfo() {
-      this.$refs.roundForm.validate(valid => {
-        if(valid) {
-          const { roundName, id } = this.formInfor
-          const fieldIds = this.$refs.fieldTree.getCheckedKeys()
-          const halfFieldIds = this.$refs.fieldTree.getHalfCheckedKeys()
-          const fieldList = this.getFieldListResult(fieldIds.concat(halfFieldIds))
+      this.$refs.roundForm.validate((valid) => {
+        if (valid) {
+          const { roundName, id } = this.formInfor;
+          const fieldIds = this.$refs.fieldTree.getCheckedKeys();
+          const halfFieldIds = this.$refs.fieldTree.getHalfCheckedKeys();
+          const fieldList = this.getFieldListResult(
+            fieldIds.concat(halfFieldIds),
+          );
           const data = {
             roundName,
             reviewId: this.reviewId,
             fieldList,
-            milestoneList: this.milestoneResult
-          }
-          if(this.dialogType === 'update') {
-            data.id = id
+            milestoneList: this.milestoneResult,
+          };
+          if (this.dialogType === 'update') {
+            data.id = id;
           }
           const funMap = {
             add: addRound,
-            update: updateRound
-          }
-          funMap[this.dialogType](
-            {
-              data
-            }
-          ).then(res => {
-            if(res.code === 200) {
+            update: updateRound,
+          };
+          funMap[this.dialogType]({
+            data,
+          }).then((res) => {
+            if (res.code === 200) {
               const msg =
                 this.dialogType === 'add'
                   ? this.$t('ruleConfigure.AddedSuccessfully')
-                  : this.$t('ruleConfigure.ModifiedSuccessfully')
-              this.$emit('refresh', res.result || '')
-              this.$message.success(msg)
-              this.showDialog = false
+                  : this.$t('ruleConfigure.ModifiedSuccessfully');
+              this.$emit('refresh', res.result || '');
+              this.$message.success(msg);
+              this.showDialog = false;
             }
-          })
+          });
         }
-      })
+      });
     },
     cancel() {
-      this.showDialog = false
-      this.formInfor = {}
-    }
-  }
-}
+      this.showDialog = false;
+      this.formInfor = {};
+    },
+  },
+};
 </script>
 
 <style lang="less" scoped>
 @import '../../../updateComponents/common.less';
-/deep/.el-form-item{
+/deep/.el-form-item {
   margin-right: 0 !important;
 }
 </style>

@@ -3,16 +3,12 @@
     <div class="release-main">
       <div class="release-top">
         <div class="search">
-          <el-button
-            type="primary"
-            @click="openDetailDialog('add')"
-            >{{ $t('platformRelease.add') }}</el-button
-          >
-          <el-button
-            type="primary"
-            @click="openDeleteDialog('items')"
-            >{{ $t('platformRelease.deleteItems') }}</el-button
-          >
+          <el-button type="primary" @click="openDetailDialog('add')">{{
+            $t('platformRelease.add')
+          }}</el-button>
+          <el-button type="primary" @click="openDeleteDialog('items')">{{
+            $t('platformRelease.deleteItems')
+          }}</el-button>
           <el-input
             v-model="keyword"
             :placeholder="$t('platformRelease.keyword')"
@@ -48,13 +44,13 @@
           @selectionChange="selectionChange"
           @filter="filter"
           @handleEdit="
-            val => {
-              openDetailDialog('update', val)
+            (val) => {
+              openDetailDialog('update', val);
             }
           "
           @handleDelete="
-            val => {
-              openDeleteDialog('item', val)
+            (val) => {
+              openDeleteDialog('item', val);
             }
           "
           @openMultiArchDetail="openMultiArchDetail"
@@ -80,10 +76,7 @@
         />
       </template>
       <template v-if="dialogType === 'delete'">
-        <delete-confirm-box
-          @confirm="confirmDelete"
-          @cancel="cancel"
-        />
+        <delete-confirm-box @confirm="confirmDelete" @cancel="cancel" />
       </template>
     </el-dialog>
     <multiArchReviewDetail
@@ -97,45 +90,43 @@
 <script>
 const statusColors = {
   评审中: 'lightBlue',
-  完成: 'lightGreen'
-}
+  完成: 'lightGreen',
+};
 import {
   getMultiArchReviewList,
-  deleteMultiArchReview
+  deleteMultiArchReview,
 } from '@/api/PlatformRelease/api';
 import releaseForm from './multiArchComponents/addForm.vue';
 import platformTable from './platformTable';
 import deleteConfirmBox from './deleteConfirmBox';
 import multiArchReviewDetail from './multiArchComponents/multiArchReviewDetail/index.vue';
-import {
-  multiArchColumns
-} from './multiArchComponents/columns.js';
+import { multiArchColumns } from './multiArchComponents/columns.js';
 import { Search } from '@element-plus/icons-vue';
 
 const taskList = [
   { label: 'platformRelease.myReview', value: 'myTask' },
-  { label: 'platformRelease.allReview', value: 'allTask' }
-]
+  { label: 'platformRelease.allReview', value: 'allTask' },
+];
 
 const dialogTitleList = {
   release: {
     add: 'platformRelease.releaseReviewAdd',
-    update: 'platformRelease.releaseReviewUpdate'
+    update: 'platformRelease.releaseReviewUpdate',
   },
   delete: {
     items: 'platformRelease.deletePrompt',
-    item: 'platformRelease.deletePrompt'
-  }
-}
+    item: 'platformRelease.deletePrompt',
+  },
+};
 
-function defaultPagination () {
+function defaultPagination() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 export default {
@@ -143,14 +134,14 @@ export default {
   props: {
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
-  data () {
+  data() {
     return {
       pagination: defaultPagination(),
       keyword: '',
@@ -164,139 +155,141 @@ export default {
       showDialog: false,
       publishStatus: '',
       checkedItem: {},
-      isUpdate: false
-    }
+      isUpdate: false,
+    };
   },
   components: {
     platformTable,
     releaseForm,
     deleteConfirmBox,
-    multiArchReviewDetail
+    multiArchReviewDetail,
   },
   computed: {},
-  mounted () {
-    this.getMultiArchData()
+  mounted() {
+    this.getMultiArchData();
   },
-  created () {},
-  unmounted () {},
+  created() {},
+  unmounted() {},
   watch: {},
   methods: {
     getMultiArchData() {
-      const { currentPage, pageSize } = this.pagination
+      const { currentPage, pageSize } = this.pagination;
       const data = {
         reviewName: this.keyword,
         mainReviewer: this.task === 'myTask' ? '我的评审单' : '',
         currentPage,
         pageSize,
-        reviewStatus: this.publishStatus
-      }
-      getMultiArchReviewList(
-        {
-          data
-        }
-      ).then(res => {
-        if(res.code === 200) {
-          const { totalNumber, list } = res.result
-          this.pagination.total = totalNumber
-          this.multiArchitectureData = list.map(item => {
-            item.statusColor = statusColors[item.reviewStatus] || ''
-            return { ...item }
-          })
-        } else {
-          this.multiArchitectureData = []
-          this.pagination.total = 0
-        }
-      }).catch(() => {
-        this.multiArchitectureData = []
-        this.pagination.total = 0
+        reviewStatus: this.publishStatus,
+      };
+      getMultiArchReviewList({
+        data,
       })
+        .then((res) => {
+          if (res.code === 200) {
+            const { totalNumber, list } = res.result;
+            this.pagination.total = totalNumber;
+            this.multiArchitectureData = list.map((item) => {
+              item.statusColor = statusColors[item.reviewStatus] || '';
+              return { ...item };
+            });
+          } else {
+            this.multiArchitectureData = [];
+            this.pagination.total = 0;
+          }
+        })
+        .catch(() => {
+          this.multiArchitectureData = [];
+          this.pagination.total = 0;
+        });
     },
     search() {
-      this.pagination.currentPage = 1
-      this.getMultiArchData()
+      this.pagination.currentPage = 1;
+      this.getMultiArchData();
     },
-    sizeChange (val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getMultiArchData()
+    sizeChange(val) {
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getMultiArchData();
     },
-    currentPageChange (val) {
-      this.pagination.currentPage = val
-      this.getMultiArchData()
+    currentPageChange(val) {
+      this.pagination.currentPage = val;
+      this.getMultiArchData();
     },
-    selectionChange (val) {
-      this.selectedData = val
+    selectionChange(val) {
+      this.selectedData = val;
     },
     openDetailDialog(subType, rowInfo) {
-      const type = 'release'
-      this.showDialog = true
-      this.dialogType = 'release'
-      this.dialogTitle = this.$t(this.dialogTitleList[type][subType])
-      this.checkedItem = rowInfo ? { ...rowInfo.data } : {}
-      this.isUpdate = subType === 'update'
+      const type = 'release';
+      this.showDialog = true;
+      this.dialogType = 'release';
+      this.dialogTitle = this.$t(this.dialogTitleList[type][subType]);
+      this.checkedItem = rowInfo ? { ...rowInfo.data } : {};
+      this.isUpdate = subType === 'update';
     },
     openDeleteDialog(type, rowInfo) {
-      if(type === 'items' && !(this.selectedData && this.selectedData.length)) {
-        this.$message.warning(this.$t('platformRelease.PleaseSelectData'))
-        return
+      if (
+        type === 'items' &&
+        !(this.selectedData && this.selectedData.length)
+      ) {
+        this.$message.warning(this.$t('platformRelease.PleaseSelectData'));
+        return;
       }
-      this.showDialog = true
-      this.dialogType = 'delete'
-      this.dialogTitle = this.$t(this.dialogTitleList.delete[type])
-      this.checkedItem = rowInfo ? { ...rowInfo.data } : {}
+      this.showDialog = true;
+      this.dialogType = 'delete';
+      this.dialogTitle = this.$t(this.dialogTitleList.delete[type]);
+      this.checkedItem = rowInfo ? { ...rowInfo.data } : {};
     },
     cancel(val) {
-      this.showDialog = false
-      this.checkedItem = {}
+      this.showDialog = false;
+      this.checkedItem = {};
       if (val === 'refresh') {
-        this.search()
+        this.search();
       }
     },
-    filter ({ name, data, label }) {
+    filter({ name, data, label }) {
       if (label === 'reviewStatus') {
-        this.publishStatus = (data && data.length) ? data[0].value : ''
-        this.search()
+        this.publishStatus = data && data.length ? data[0].value : '';
+        this.search();
       }
     },
     confirmDelete() {
-      const ids = this.checkedItem.id ? this.checkedItem.id : this.selectedData.map(item => item.id).join(',')
-      deleteMultiArchReview(
-        {
-          params: { ids }
+      const ids = this.checkedItem.id
+        ? this.checkedItem.id
+        : this.selectedData.map((item) => item.id).join(',');
+      deleteMultiArchReview({
+        params: { ids },
+      }).then((res) => {
+        if (res.code == 200) {
+          this.search();
+          this.checkedItem = {};
+          this.showDialog = false;
+          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'));
         }
-      ).then(res => {
-        if(res.code == 200) {
-          this.search()
-          this.checkedItem = {}
-          this.showDialog = false
-          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-        }
-      })
+      });
     },
     openMultiArchDetail(row) {
-      this.$refs.multiArchReviewDetail.openDrawer(row.data)
-    }
-  }
-}
+      this.$refs.multiArchReviewDetail.openDrawer(row.data);
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import './common.less';
-.multiarch-container{
-
+.multiarch-container {
 }
 </style>
 <style lang="less">
 @import './common.less';
-.multiarch-container{
-  .el-input{
+.multiarch-container {
+  .el-input {
     .el-input__inner {
       height: @elFormItemHeight;
       line-height: @elFormItemHeight;
       border-radius: @elFormItemBorderRadius;
       color: @elFormColor;
     }
-    .el-input__prefix{
-      color:#191a35;
+    .el-input__prefix {
+      color: #191a35;
     }
     .el-input__icon {
       height: @elFormItemHeight;
@@ -304,7 +297,7 @@ export default {
     }
   }
   .el-select {
-    .el-select__wrapper{
+    .el-select__wrapper {
       min-height: 32px;
     }
   }

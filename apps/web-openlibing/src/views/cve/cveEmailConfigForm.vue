@@ -56,9 +56,7 @@
         </el-option>
       </el-select>
     </el-form-item>
-    <el-form-item
-      prop="overdueDay"
-    >
+    <el-form-item prop="overdueDay">
       <template #label>
         <span>
           {{ $t('CVETable.AlertDays') }}
@@ -70,12 +68,16 @@
             <template #content>
               <div>
                 <div class="content">
-                  本周邮件预警漏洞信息范围设置：<br>
+                  本周邮件预警漏洞信息范围设置：<br />
                   本周一后XX天内的预警漏洞数据。
                 </div>
               </div>
             </template>
-            <img src="@/assets/images/release/question.png" alt="" class="imgIcon">
+            <img
+              src="@/assets/images/release/question.png"
+              alt=""
+              class="imgIcon"
+            />
           </el-tooltip>
         </span>
       </template>
@@ -84,81 +86,69 @@
         clearable
         placeholder="请选择"
       >
-        <el-option
-          v-for="num in 30"
-          :key="num"
-          :label="num"
-          :value="num"
-        >
+        <el-option v-for="num in 30" :key="num" :label="num" :value="num">
         </el-option>
       </el-select>
     </el-form-item>
   </el-form>
 </template>
 <script>
-
 export default {
   props: {
     emailInfo: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     isDisabled: {
       type: Boolean,
-      default: true
+      default: true,
     },
     versionList: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     repositories: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     maintenances: {
       type: Array,
       default: () => {
-        return []
-      }
-    }
+        return [];
+      },
+    },
   },
   components: {},
-  data () {
-    return {}
+  data() {
+    return {};
   },
-  mounted () {
-
-  },
+  mounted() {},
   computed: {
     localEmailInfo() {
       return this.emailInfo;
-    }
+    },
   },
-  methods: {
-
-  },
-  watch: {
-  }
-}
+  methods: {},
+  watch: {},
+};
 </script>
 <style lang="less" scoped>
-  .el-form{
-    .el-form-item{
-      margin-bottom: 20px;
-      margin-right: 0;
-      /deep/.el-form-item__content{
-        width: 50%;
-      }
-      .el-select{
-        width: 100%;
-      }
+.el-form {
+  .el-form-item {
+    margin-bottom: 20px;
+    margin-right: 0;
+    /deep/.el-form-item__content {
+      width: 50%;
+    }
+    .el-select {
+      width: 100%;
     }
   }
-
+}
 </style>

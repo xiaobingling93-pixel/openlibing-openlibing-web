@@ -1,8 +1,8 @@
-import request from './interceptor'
-import {board} from './apiConfig'
+import request from './interceptor';
+import { board } from './apiConfig';
 interface Time {
-  startTime: string
-  endTime: string
+  startTime: string;
+  endTime: string;
 }
 
 //获取用户需求与问题
@@ -10,8 +10,8 @@ export function getUserQuestion(data: Time) {
   return request({
     url: `${board}/run-status/user/question`,
     method: 'get',
-    params: data
-  })
+    params: data,
+  });
 }
 //社区接入的仓库数
 export function getRepoStatistical(data: Time) {
@@ -20,9 +20,9 @@ export function getRepoStatistical(data: Time) {
     method: 'get',
     params: data,
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 //版本级代码扫描
 export function getFullScanning(data: Time) {
@@ -31,9 +31,9 @@ export function getFullScanning(data: Time) {
     method: 'get',
     params: data,
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 //pr提交个数的统计（get）
 export function getPrCommitStatistics(data: Time) {
@@ -42,9 +42,9 @@ export function getPrCommitStatistics(data: Time) {
     method: 'get',
     params: data,
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 
 //特性
@@ -52,15 +52,15 @@ export function saveRelease(data: any) {
   return request({
     url: `${board}/releaseNotes/save/release`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 export function modifyRelease(data: any) {
   return request({
     url: `${board}/releaseNotes/modify`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 export function queryRelease(data: any) {
   return request({
@@ -68,17 +68,17 @@ export function queryRelease(data: any) {
     method: 'get',
     params: data,
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 //用户统计
 export function getUserAccess(data: any) {
   return request({
     url: `${board}/run-status/user/access`,
     method: 'get',
-    params: data
-  })
+    params: data,
+  });
 }
 
 //运营概览
@@ -90,9 +90,9 @@ export function getcodeCheckTime(data: any) {
     method: 'post',
     data,
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 //运营运维表格
 export function getRunstatusData(data: any) {
@@ -101,9 +101,9 @@ export function getRunstatusData(data: any) {
     method: 'post',
     data,
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 //平均检查时间---仓库维度方面
 export function getRepoInspection(data: any) {
@@ -112,9 +112,9 @@ export function getRepoInspection(data: any) {
     method: 'post',
     data,
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 //平均检查时间----时间维度方面
 export function getMonthinspection(data: any) {
@@ -123,9 +123,9 @@ export function getMonthinspection(data: any) {
     method: 'post',
     data,
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 //代码检查覆盖率
 export function getRepoCover(data: any) {
@@ -134,9 +134,9 @@ export function getRepoCover(data: any) {
     method: 'post',
     data,
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 
 //代码量和检查时间导出（post）
@@ -147,9 +147,9 @@ export function exportCountCodeScale(data: any) {
     data,
     responseType: 'blob',
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 
 //统计当前的规则情况（get）
@@ -160,24 +160,24 @@ export function getRuleScanning(type: string) {
     url: `${board}/run-status/rule/scanning`,
     method: 'get',
     params: {
-      type
-    }
-  })
+      type,
+    },
+  });
 }
 //规则情况表格展示统计数据（get）
 export function getRuleScanningQuery(
   pageSize: string | number,
   pageNum: string | number,
-  type: string
+  type: string,
 ) {
   return request({
     url: `${board}/run-status/rule/scanning/query`,
     method: 'get',
     params: { pageSize, pageNum, type },
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 
 //规则情况折线图统计
@@ -187,9 +187,9 @@ export function getRuleScanningLine(type: string) {
     method: 'get',
     params: { type },
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 /**
  * 规则变化导出
@@ -206,9 +206,9 @@ export function exportChangeRule(data: any) {
     data,
     responseType: 'blob',
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }
 //删除规则便化
 export function deleteChangeRule(createDate: string) {
@@ -216,40 +216,40 @@ export function deleteChangeRule(createDate: string) {
     url: `${board}/run-status/rule/scanning/dele`,
     method: 'delete',
     params: {
-      createDate
-    }
-  })
+      createDate,
+    },
+  });
 }
 
 // 门禁监控
 
-export function incMonitor(data:any){
+export function incMonitor(data: any) {
   return request({
-    url:`${board}/run-status/inc/back/monitoring`,
-    method:'post',
-    data
-  })
+    url: `${board}/run-status/inc/back/monitoring`,
+    method: 'post',
+    data,
+  });
 }
 
-export function getCodeCheckConcurrency(data:any) {
+export function getCodeCheckConcurrency(data: any) {
   return request({
-    url:`${board}/run-status/codecheck/dimension`,
-    method:'post',
-    data
-  })
+    url: `${board}/run-status/codecheck/dimension`,
+    method: 'post',
+    data,
+  });
 }
 
-export function getScaStatistics(data:any) {
+export function getScaStatistics(data: any) {
   return request({
-    url:`${board}/run-status/countSCATime`,
-    method:'post',
-    data
-  })
+    url: `${board}/run-status/countSCATime`,
+    method: 'post',
+    data,
+  });
 }
 
-export function getCommunityInfor(){
+export function getCommunityInfor() {
   return request({
     url: `${board}/project/domain/community`,
-    method: 'get'
-  })
+    method: 'get',
+  });
 }

@@ -2,7 +2,10 @@
   <div>
     <el-form class="form-header" :inline="true" :model="formInline">
       <el-form-item label="申请人" style="width: 500px">
-        <ContactInformation :userForm="formInline" @getFormInfor="handleSearch" />
+        <ContactInformation
+          :userForm="formInline"
+          @getFormInfor="handleSearch"
+        />
       </el-form-item>
       <el-form-item label="审批结果">
         <el-select
@@ -82,7 +85,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+} from 'vue';
 import Empty from '@/components/Empty.vue';
 import { getReviewBranchListAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
@@ -176,13 +186,13 @@ const pagination = ref({
   total: 0,
 });
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
   getReviewTableData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getReviewTableData();
 };
@@ -195,7 +205,8 @@ const handleSearch = () => {
 const getReviewTableData = () => {
   tableLoading.value = true;
   reviewTableData.value = [];
-  const { reviewResult, userEmail, accountPlatform, accountLogin } = formInline.value;
+  const { reviewResult, userEmail, accountPlatform, accountLogin } =
+    formInline.value;
 
   getReviewBranchListAxios({
     data: {
@@ -207,7 +218,7 @@ const getReviewTableData = () => {
       accountLogin,
     },
   })
-    .then(res => {
+    .then((res) => {
       reviewTableData.value = res?.data?.data || [];
       pagination.value.total = res?.data?.total || 0;
     })

@@ -23,7 +23,10 @@
             >
             </el-date-picker>
           </el-form-item>
-          <el-form-item :label="$t('staticCheck.scanning.remark')" class="formQueryItem">
+          <el-form-item
+            :label="$t('staticCheck.scanning.remark')"
+            class="formQueryItem"
+          >
             <el-input
               v-model="queryList.remark"
               @change="search"
@@ -189,9 +192,12 @@ export default {
   methods: {
     getLog() {
       this.tableLoading = true;
-      const operationStartDate = this.dateRange && this.dateRange[0] ? this.dateRange[0] : '';
+      const operationStartDate =
+        this.dateRange && this.dateRange[0] ? this.dateRange[0] : '';
       const operationEndDate =
-        this.dateRange && this.dateRange[1] ? this.addDate(this.dateRange[1]) : '';
+        this.dateRange && this.dateRange[1]
+          ? this.addDate(this.dateRange[1])
+          : '';
       const loggingModel = {
         projectName: this.formInline.community,
         operationStartDate,
@@ -202,12 +208,12 @@ export default {
       };
       apiClientInstant
         .post(vulGetLog, { data: loggingModel }, {})
-        .then(res => {
+        .then((res) => {
           const { result, code, message } = res;
           if (code === 200) {
             this.Pagination.total = result ? result.count : 0;
             if (result && result.detail && result.detail.length) {
-              this.logList = result.detail.map(item => {
+              this.logList = result.detail.map((item) => {
                 item.operationDate = this.formatTime(item.operationDate);
                 return { ...item };
               });
@@ -230,7 +236,7 @@ export default {
     formatOption(data) {
       let res = [];
       if (data && data.length) {
-        res = data.map(d => {
+        res = data.map((d) => {
           return { label: d, value: d };
         });
       }
@@ -257,7 +263,7 @@ export default {
       this.getLog();
     },
     logFilter({ name, data }) {
-      this.queryList[name] = data.map(item => item.value);
+      this.queryList[name] = data.map((item) => item.value);
       this.Pagination.currentPage = 1;
       this.getLog();
     },
@@ -283,7 +289,8 @@ export default {
         type === OPERATION_TYPE.abnormalRevoke ||
         type === OPERATION_TYPE.duplicateReport
           ? 'abnormal'
-          : type === OPERATION_TYPE.repairStartTime || type === OPERATION_TYPE.overdueRemark
+          : type === OPERATION_TYPE.repairStartTime ||
+              type === OPERATION_TYPE.overdueRemark
             ? 'overdue'
             : type === OPERATION_TYPE.submitIssueBill
               ? 'submitIssueBill'
@@ -295,33 +302,33 @@ export default {
       this.operateType = flag;
       this.dialogColumns = this.formatColumns(flag);
       const url = `/cve-repair/get-cveLog-operationData/${params.row._id}`;
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        {},
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          if (flag === 'email') {
-            this.emailInfo = { ...res.result };
-          } else {
-            if (flag === 'person') {
-              res.result &&
-                res.result.forEach(item => {
-                  item.personNotice = item.personNotices ? item.personNotices.join(';') : '';
-                });
+      apiClientInstant
+        .post(`${vulnerabilityView}${url}`, {}, { disabledLoading: true })
+        .then((res) => {
+          if (res.code === 200) {
+            if (flag === 'email') {
+              this.emailInfo = { ...res.result };
+            } else {
+              if (flag === 'person') {
+                res.result &&
+                  res.result.forEach((item) => {
+                    item.personNotice = item.personNotices
+                      ? item.personNotices.join(';')
+                      : '';
+                  });
+              }
+              this.dialogDataList = res.result;
             }
-            this.dialogDataList = res.result;
+          } else {
+            this.$message.error(res.message);
+            this.dialogDataList = [];
           }
-        } else {
-          this.$message.error(res.message);
-          this.dialogDataList = [];
-        }
-        this.dialogLoading = false;
-      })
-      .catch(error => {
-        this.dialogLoading = false;
-        this.$message.error(error.message);
-      });
+          this.dialogLoading = false;
+        })
+        .catch((error) => {
+          this.dialogLoading = false;
+          this.$message.error(error.message);
+        });
       this.dialogTitle = type;
       this.showDialog = true;
     },
@@ -339,12 +346,11 @@ export default {
       } else {
         columns = this.personColumns;
       }
-      columns.forEach(col => delete col.filters);
+      columns.forEach((col) => delete col.filters);
       return columns;
     },
   },
-  computed: {
-  },
+  computed: {},
   watch: {
     formInline: {
       deep: true,

@@ -2,7 +2,11 @@
   <div class="authorrity-management">
     <div class="header">
       <div class="txt">{{ $t('management.menuManagement') }}</div>
-      <el-button v-if="canHandle('menu_manage:add')" size="small" type="primary" @click="addRow()"
+      <el-button
+        v-if="canHandle('menu_manage:add')"
+        size="small"
+        type="primary"
+        @click="addRow()"
         ><i class="el-icon-plus"></i> {{ $t('CVETable.add') }}
       </el-button>
     </div>
@@ -16,7 +20,11 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column prop="menuName" :label="$t('platformRelease.name')" width="320">
+        <el-table-column
+          prop="menuName"
+          :label="$t('platformRelease.name')"
+          width="320"
+        >
           <template #default="{ row }">
             <img
               src="@/majun/src/assets/images/management/frontIcon.png"
@@ -35,16 +43,32 @@
             {{ row.menuName }}
           </template>
         </el-table-column>
-        <el-table-column prop="menuNumber" :label="$t('management.sort')"> </el-table-column>
-        <el-table-column prop="identification" :label="$t('management.identification')" width="300">
+        <el-table-column prop="menuNumber" :label="$t('management.sort')">
         </el-table-column>
-        <el-table-column prop="menuLevel" label="功能级别" width="300"> </el-table-column>
+        <el-table-column
+          prop="identification"
+          :label="$t('management.identification')"
+          width="300"
+        >
+        </el-table-column>
+        <el-table-column prop="menuLevel" label="功能级别" width="300">
+        </el-table-column>
 
         <el-table-column prop="menuType" :label="$t('cve.type')" width="100px">
           <template #default="{ row }">
-            <img v-if="row.menuType === '0'" src="@/majun/src/assets/images/菜单.png" alt="" />
-            <img v-if="row.menuType === '1'" src="@/majun/src/assets/images/按钮.png" alt="" />
-            {{ row.menuType === '0' ? $t('common.menu') : $t('management.button') }}
+            <img
+              v-if="row.menuType === '0'"
+              src="@/majun/src/assets/images/菜单.png"
+              alt=""
+            />
+            <img
+              v-if="row.menuType === '1'"
+              src="@/majun/src/assets/images/按钮.png"
+              alt=""
+            />
+            {{
+              row.menuType === '0' ? $t('common.menu') : $t('management.button')
+            }}
           </template>
         </el-table-column>
         <el-table-column
@@ -100,7 +124,9 @@
         v-model="dialogVisible"
         @close="closeForm"
         :title="
-          dialogInfo.operationType === 'add' ? $t('CVETable.add') : $t('platformRelease.modify')
+          dialogInfo.operationType === 'add'
+            ? $t('CVETable.add')
+            : $t('platformRelease.modify')
         "
         width="50%"
         :close-on-click-modal="false"
@@ -125,10 +151,16 @@
             />
           </el-form-item>
           <el-form-item :label="$t('platformRelease.name')" prop="menuName">
-            <el-input v-model="dialogInfo.menuName" :placeholder="$t('daily.plzIptUser')">
+            <el-input
+              v-model="dialogInfo.menuName"
+              :placeholder="$t('daily.plzIptUser')"
+            >
             </el-input>
           </el-form-item>
-          <el-form-item :label="$t('management.identification')" prop="identification">
+          <el-form-item
+            :label="$t('management.identification')"
+            prop="identification"
+          >
             <el-input
               v-model="dialogInfo.identification"
               :placeholder="$t('management.plzEnterPermissionIdentifier')"
@@ -192,7 +224,12 @@
                 </div>
                 <div>
                   <el-icon
-                    style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
+                    style="
+                      color: #409eff;
+                      font-size: 18px;
+                      margin: 0 5px;
+                      cursor: pointer;
+                    "
                     @click="addUrl(index)"
                   >
                     <CirclePlus />
@@ -220,9 +257,12 @@
           </el-form-item>
           <el-form-item :label="$t('cve.type')" prop="menuType">
             <el-radio-group v-model="dialogInfo.menuType">
-              <el-radio v-for="item in typeList" :key="item.value" :label="item.value">{{
-                $t(item.label)
-              }}</el-radio>
+              <el-radio
+                v-for="item in typeList"
+                :key="item.value"
+                :label="item.value"
+                >{{ $t(item.label) }}</el-radio
+              >
             </el-radio-group>
           </el-form-item>
           <el-form-item :label="$t('platformRelease.number')" prop="menuNumber">
@@ -235,8 +275,12 @@
           </el-form-item>
         </el-form>
         <div class="dialogBtns">
-          <el-button type="primary" @click="submit">{{ $t('platformRelease.confirm') }}</el-button>
-          <el-button type="info" @click="closeForm">{{ $t('feedBack.cancel') }}</el-button>
+          <el-button type="primary" @click="submit">{{
+            $t('platformRelease.confirm')
+          }}</el-button>
+          <el-button type="info" @click="closeForm">{{
+            $t('feedBack.cancel')
+          }}</el-button>
         </div>
       </el-dialog>
     </div>
@@ -287,9 +331,19 @@ export default {
       authManageData: [],
       rules: {
         menuLevel: [{ required: true }],
-        menuName: [{ required: true, message: this.$t('daily.plzIptUser'), trigger: 'blur' }],
+        menuName: [
+          {
+            required: true,
+            message: this.$t('daily.plzIptUser'),
+            trigger: 'blur',
+          },
+        ],
         menuNumber: [
-          { required: true, message: this.$t('management.plzEnterNumber'), trigger: 'blur' },
+          {
+            required: true,
+            message: this.$t('management.plzEnterNumber'),
+            trigger: 'blur',
+          },
         ],
         identification: [
           {
@@ -299,10 +353,21 @@ export default {
           },
         ],
         menuType: [
-          { required: true, message: this.$t('management.plzSelectType'), trigger: 'change' },
+          {
+            required: true,
+            message: this.$t('management.plzSelectType'),
+            trigger: 'change',
+          },
         ],
       },
-      urlList: [{ menuUrl: '', requestMethod: 'GET', availableValue: '', unavailableValue: '' }],
+      urlList: [
+        {
+          menuUrl: '',
+          requestMethod: 'GET',
+          availableValue: '',
+          unavailableValue: '',
+        },
+      ],
       methodList: ['GET', 'POST'],
     };
   },
@@ -348,7 +413,7 @@ export default {
       }
     },
     getMenuList() {
-      getOpretionPermission().then(res => {
+      getOpretionPermission().then((res) => {
         const { code, data } = res;
         if (code === 200) {
           this.authManageData = this.sortMenu(data);
@@ -356,7 +421,7 @@ export default {
       });
     },
     sortMenu(data) {
-      data.forEach(element => {
+      data.forEach((element) => {
         if (Array.isArray(element.children)) {
           this.sortMenu(element.children);
         }
@@ -376,7 +441,7 @@ export default {
       this.dialogInfo.operationType = 'update';
       this.dialogInfo = { ...row };
       this.urlList = row.urls?.length
-        ? row.urls.map(url => {
+        ? row.urls.map((url) => {
             return {
               menuUrl: url.menuUrl || '',
               requestMethod: url.requestMethod || '',
@@ -384,7 +449,14 @@ export default {
               unavailableValue: url.unavailableValue || '',
             };
           })
-        : [{ menuUrl: '', requestMethod: 'GET', availableValue: '', unavailableValue: '' }];
+        : [
+            {
+              menuUrl: '',
+              requestMethod: 'GET',
+              availableValue: '',
+              unavailableValue: '',
+            },
+          ];
       this.dialogVisible = true;
     },
     addRow(row) {
@@ -401,28 +473,42 @@ export default {
       this.dialogVisible = true;
     },
     deleteRow(row) {
-      this.$confirm(this.$t('ruleConfigure.confirmDelete'), this.$t('ruleConfigure.tipTitle'), {
-        confirmButtonText: this.$t('platformRelease.confirm'),
-        cancelButtonText: this.$t('feedBack.cancel'),
-        type: 'warning',
-      }).then(async () => {
+      this.$confirm(
+        this.$t('ruleConfigure.confirmDelete'),
+        this.$t('ruleConfigure.tipTitle'),
+        {
+          confirmButtonText: this.$t('platformRelease.confirm'),
+          cancelButtonText: this.$t('feedBack.cancel'),
+          type: 'warning',
+        },
+      ).then(async () => {
         const { code } = await deleteOpretionPermission({
           params: {
             menuId: row.id,
           },
         });
         if (code === 200) {
-          this.$message({ type: 'success', message: this.$t('ruleConfigure.DeleteSuccessfully') });
+          this.$message({
+            type: 'success',
+            message: this.$t('ruleConfigure.DeleteSuccessfully'),
+          });
           this.getMenuList();
         }
       });
     },
     submit() {
-      this.$refs['menuElForm'].validate(async valid => {
+      this.$refs['menuElForm'].validate(async (valid) => {
         if (valid) {
           const urls = this.urlList.length ? this.urlList : [];
-          const { menuName, identification, parentId, menuType, menuNumber, id, menuLevel } =
-            this.dialogInfo;
+          const {
+            menuName,
+            identification,
+            parentId,
+            menuType,
+            menuNumber,
+            id,
+            menuLevel,
+          } = this.dialogInfo;
           const data = {
             identification,
             parentId: parentId || 0,
@@ -473,11 +559,21 @@ export default {
         urls: '',
       });
       this.urlList = [
-        { menuUrl: '', requestMethod: 'GET', availableValue: '', unavailableValue: '' },
+        {
+          menuUrl: '',
+          requestMethod: 'GET',
+          availableValue: '',
+          unavailableValue: '',
+        },
       ];
     },
     addUrl(index) {
-      const tmp = { menuUrl: '', requestMethod: 'GET', availableValue: '', unavailableValue: '' };
+      const tmp = {
+        menuUrl: '',
+        requestMethod: 'GET',
+        availableValue: '',
+        unavailableValue: '',
+      };
       this.urlList.splice(index + 1, 0, tmp);
     },
     subUrl(index) {

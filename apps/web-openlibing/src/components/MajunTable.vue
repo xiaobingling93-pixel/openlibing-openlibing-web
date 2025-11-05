@@ -4,15 +4,15 @@
       :data="tableData"
       :header-cell-style="{
         background: '#eff3f8',
-        height: '48px'
+        height: '48px',
       }"
       :row-style="{
         height: '48px',
-        borderColor:'#DFE1E6'
+        borderColor: '#DFE1E6',
       }"
       stripe
       class="list"
-      style="width:100%"
+      style="width: 100%"
       :height="tableHeight"
       @sort-change="sortChange"
       :row-key="rowKey"
@@ -33,50 +33,50 @@
 </template>
 
 <script>
-import Empty from '@/majun/src/components/Empty.vue'
+import Empty from '@/majun/src/components/Empty.vue';
 export default {
   name: 'MajunTable',
   components: {
-    Empty
+    Empty,
   },
   props: {
     tableData: {
-      default: () => []
+      default: () => [],
     },
     rowKey: {
-      default: null
+      default: null,
     },
     tableHeight: {
       type: String,
-      default: ''
+      default: '',
     },
     lazy: {
-      default: false
+      default: false,
     },
     load: {
-      default: null
+      default: null,
     },
     treeProps: {
       default: () => {
-        return { children: 'children', hasChildren: 'hasChildren' }
-      }
+        return { children: 'children', hasChildren: 'hasChildren' };
+      },
     },
     expands: {
-      default: () => {}
-    }
+      default: () => {},
+    },
   },
   methods: {
-    sortChange (val) {
-      this.$emit('sortChange', val)
+    sortChange(val) {
+      this.$emit('sortChange', val);
     },
-    expandChange (row, expanded) {
-      this.$emit('expandChange', { row, expanded })
+    expandChange(row, expanded) {
+      this.$emit('expandChange', { row, expanded });
     },
-    selectionChange (val) {
-      this.$emit('selectionChange', val)
-    }
-  }
-}
+    selectionChange(val) {
+      this.$emit('selectionChange', val);
+    },
+  },
+};
 </script>
 
 <style lang="less">
@@ -92,8 +92,8 @@ export default {
       border: 1px solid #e2e3e8;
     }
   }
-  .el-tooltip{
-    *{
+  .el-tooltip {
+    * {
       // overflow: hidden;
     }
   }

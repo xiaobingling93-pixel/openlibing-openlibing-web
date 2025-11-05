@@ -76,10 +76,16 @@
               </el-select>
             </el-form-item>
             <el-form-item label="软件名称" prop="softwareName" class="row">
-              <el-input v-model="form.softwareName" placeholder="请输入软件名称" />
+              <el-input
+                v-model="form.softwareName"
+                placeholder="请输入软件名称"
+              />
             </el-form-item>
             <el-form-item label="软件版本" prop="softwareVersion" class="row">
-              <el-input v-model="form.softwareVersion" placeholder="请输入软件版本" />
+              <el-input
+                v-model="form.softwareVersion"
+                placeholder="请输入软件版本"
+              />
             </el-form-item>
           </template>
           <el-form-item label="分析说明" prop="desc" class="row">
@@ -96,20 +102,24 @@
           <el-form-item label="审核人" prop="committers" class="row">
             <el-select v-model="form.committers" filterable>
               <template :key="item" v-for="item in committers">
-                <el-tooltip content="非openlibing注册用户无法选择"
-                            placement="top" :disabled="item.userId">
+                <el-tooltip
+                  content="非openlibing注册用户无法选择"
+                  placement="top"
+                  :disabled="item.userId"
+                >
                   <el-option
-                      :key="item.userId"
-                      :label="item.label"
-                      :value="item.userId"
-                      :disabled="!item.userId"
+                    :key="item.userId"
+                    :label="item.label"
+                    :value="item.userId"
+                    :disabled="!item.userId"
                   />
                 </el-tooltip>
               </template>
             </el-select>
           </el-form-item>
           <div v-if="form.tip" class="tip">
-            <span class="tip-dsc">注: </span><span v-html="xssFilter(form.tip)" />
+            <span class="tip-dsc">注: </span
+            ><span v-html="xssFilter(form.tip)" />
           </div>
         </el-form>
         <div class="dialog-btns">
@@ -128,8 +138,18 @@
             <template #empty>
               <Empty />
             </template>
-            <el-table-column prop="label" label="文件名" show-overflow-tooltip width="" />
-            <el-table-column prop="results" label="结果" show-overflow-tooltip width="150px" />
+            <el-table-column
+              prop="label"
+              label="文件名"
+              show-overflow-tooltip
+              width=""
+            />
+            <el-table-column
+              prop="results"
+              label="结果"
+              show-overflow-tooltip
+              width="150px"
+            />
           </el-table>
         </div>
         <div class="dialog-btns">
@@ -148,7 +168,7 @@ import editor from '@/views/sca/component/wangEditor';
 import Empty from '@/components/Empty.vue';
 import { xssFilter } from '@/utils/until.js';
 import { useAppStore } from '@/stores/app';
-import {selectGetCommitter} from "@/api/api";
+import { selectGetCommitter } from '@/api/api';
 
 const app = useAppStore();
 const riskOptions = [
@@ -234,12 +254,24 @@ export default {
       },
       options: riskOptions,
       rules: {
-        result: [{ required: true, message: '请选择分析结果', trigger: 'change' }],
-        clarifyAuthor: [{ required: true, message: '请输入完整账号', trigger: 'change' }],
-        committers: [{ required: true, message: '请选择审核人', trigger: 'change' }],
-        type: [{ required: true, message: '请选择确认类型', trigger: 'change' }],
-        softwareName: [{ required: true, message: '请输入软件名称', trigger: 'change' }],
-        softwareVersion: [{ required: true, message: '请输入软件版本', trigger: 'change' }],
+        result: [
+          { required: true, message: '请选择分析结果', trigger: 'change' },
+        ],
+        clarifyAuthor: [
+          { required: true, message: '请输入完整账号', trigger: 'change' },
+        ],
+        committers: [
+          { required: true, message: '请选择审核人', trigger: 'change' },
+        ],
+        type: [
+          { required: true, message: '请选择确认类型', trigger: 'change' },
+        ],
+        softwareName: [
+          { required: true, message: '请输入软件名称', trigger: 'change' },
+        ],
+        softwareVersion: [
+          { required: true, message: '请输入软件版本', trigger: 'change' },
+        ],
         desc: [{ validator: this.validateDesc, trigger: 'change' }],
       },
       dialogVisible: true,
@@ -278,7 +310,10 @@ export default {
         this.form.desc = this.$parent.multipleSelection[0].clarifyRemark;
       }
     } else {
-      if (this.$parent.chooseObj && this.$parent.chooseObj.clarifyType !== '未确认') {
+      if (
+        this.$parent.chooseObj &&
+        this.$parent.chooseObj.clarifyType !== '未确认'
+      ) {
         this.form.result = this.$parent.chooseObj.clarifyType;
         this.form.desc = this.$parent.chooseObj.clarifyRemark;
       }
@@ -301,8 +336,8 @@ export default {
     // 处理参数
     getConfirmParams() {
       const obj = util.isEmptyValue(this.$parent.chooseScand)
-      ? this.$parent.chooseGitObject
-      : this.$parent.chooseScand;
+        ? this.$parent.chooseGitObject
+        : this.$parent.chooseScand;
       return {
         clarifyType: this.form.result,
         clarifyRemark: this.form.desc,
@@ -318,7 +353,7 @@ export default {
     },
     confirm(formName) {
       this.form.desc = this.wangeditorObj.txt.html();
-      this.$refs[formName].validate(valid => {
+      this.$refs[formName].validate((valid) => {
         if (valid) {
           const params = this.getConfirmParams();
           if (this.isPersonal) {
@@ -348,7 +383,9 @@ export default {
             this.reqairedUpdateByPath(params);
           } else {
             if (this.isBatchStatus) {
-              const ids = this.$parent.multipleSelection.map(item => item._id);
+              const ids = this.$parent.multipleSelection.map(
+                (item) => item._id,
+              );
               params.ids = ids;
             } else {
               params.ids = [this.$parent.chooseObj.id];
@@ -365,7 +402,7 @@ export default {
       this.tipListData = [];
       softWareCompent
         .batchUpdateResultByPath({ data: params })
-        .then(res => {
+        .then((res) => {
           this.reLoading = false;
           this.getSystemConfigCallBack();
 
@@ -376,7 +413,7 @@ export default {
             type: 'success',
           });
         })
-        .catch(e => {
+        .catch((e) => {
           this.reLoading = false;
           this.$message({
             type: 'error',
@@ -402,15 +439,17 @@ export default {
     },
     // 更新数据统计结果
     getSystemConfigCallBack() {
-      systemConfigAPI.queryNotificateStatics({ data: { type: 'confirm' } }).then(res => {
-        app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
-      });
+      systemConfigAPI
+        .queryNotificateStatics({ data: { type: 'confirm' } })
+        .then((res) => {
+          app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
+        });
     },
     // 勾选的批量修改的操作
     multipleSelectUpdate(params) {
       softWareCompent
         .confirm({ data: params })
-        .then(res => {
+        .then((res) => {
           this.reLoading = false;
           this.$parent.fetchData(true);
           this.getSystemConfigCallBack();
@@ -418,7 +457,7 @@ export default {
           // 审核结果显示
           this.adjustTipListData(res.data || {});
         })
-        .catch(e => {
+        .catch((e) => {
           this.reLoading = false;
           this.$message({
             type: 'error',
@@ -443,20 +482,20 @@ export default {
         const params = {
           repoId: obj.repoId,
           projectId: app.projectInfo.projectId,
-          productId: app.projectInfo.productId
+          productId: app.projectInfo.productId,
         };
         selectGetCommitter({
-          params: { ...params }
-        }).then(res => {
-          this.committers = (res?.data || []).map(v => {
-            let label = v.userName ? v.userName : v.giteeName
-            label = label ? label : v.gitcodeName
+          params: { ...params },
+        }).then((res) => {
+          this.committers = (res?.data || []).map((v) => {
+            let label = v.userName ? v.userName : v.giteeName;
+            label = label ? label : v.gitcodeName;
             return {
               label: label,
-              ...v
-            }
+              ...v,
+            };
           });
-        })
+        });
       }
     },
     validateDesc(rule, value, callback) {

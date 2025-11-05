@@ -1,13 +1,15 @@
 <template>
-  <div style="text-align: center;">
+  <div style="text-align: center">
     <div class="scaTabs">
       <div
         v-for="tab in tabs"
         :key="tab.key"
         class="tab"
-        :class="{active:aTab===tab.key}"
+        :class="{ active: aTab === tab.key }"
         @click="changeTab(tab)"
-      >{{ tab.label }}</div>
+      >
+        {{ tab.label }}
+      </div>
     </div>
   </div>
 </template>
@@ -19,50 +21,46 @@ export default {
     tabs: {
       type: Array,
       default() {
-        return []
-      }
+        return [];
+      },
     },
     activeTab: {
       type: String,
       default() {
-        return ''
-      }
-    }
+        return '';
+      },
+    },
   },
   data() {
     return {
-      aTab: ''
-    }
+      aTab: '',
+    };
   },
-  computed: {
-  },
+  computed: {},
   watch: {
-    'activeTab': {
+    activeTab: {
       handler(val) {
-        this.changeActive()
+        this.changeActive();
       },
-      deep: true
-    }
+      deep: true,
+    },
   },
   mounted() {
-    this.changeActive()
+    this.changeActive();
   },
   methods: {
     changeActive() {
       if (this.activeTab) {
-        this.aTab = this.activeTab
+        this.aTab = this.activeTab;
       } else if (this.tabs[0] && this.tabs[0].key) {
-        this.aTab = this.tabs[0].key
+        this.aTab = this.tabs[0].key;
       }
     },
     changeTab(tab) {
-      this.aTab = tab.key
-      this.$emit('changeTab', tab)
-    }
-  }
-
-}
+      this.aTab = tab.key;
+      this.$emit('changeTab', tab);
+    },
+  },
+};
 </script>
-<style lang="scss" scoped>
-
-</style>
+<style lang="scss" scoped></style>

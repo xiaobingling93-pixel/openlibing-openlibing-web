@@ -10,7 +10,12 @@
         </span>
       </div>
       <el-container id="content-svg-box" class="data-detail-content">
-        <el-aside id="svg-left" v-loading="geMRLoading" width="328px" class="left-content">
+        <el-aside
+          id="svg-left"
+          v-loading="geMRLoading"
+          width="328px"
+          class="left-content"
+        >
           <span class="root-switch-content">
             <span class="root-switch-label"> PR列表 </span>
           </span>
@@ -63,7 +68,10 @@
                 <div
                   v-for="item in passStatusList"
                   :key="item.value"
-                  :class="[{ 'is-current': passStatus === item.value }, 'pr-type-item']"
+                  :class="[
+                    { 'is-current': passStatus === item.value },
+                    'pr-type-item',
+                  ]"
                 >
                   <div @click="switchPrType(item.value)">
                     {{ item.text }}
@@ -72,7 +80,11 @@
               </el-row>
             </div>
             <span v-if="mrTableList.length > 0" class="mr-content">
-              <span v-for="item in mrTableList" :key="item.id" class="root-switch-label">
+              <span
+                v-for="item in mrTableList"
+                :key="item.id"
+                class="root-switch-label"
+              >
                 <div
                   class="mr-list"
                   :class="{
@@ -83,10 +95,14 @@
                   <span
                     class="mr-list-title"
                     :class="{
-                      'active-mr-title': chooseScand && chooseScand.id === item.id,
+                      'active-mr-title':
+                        chooseScand && chooseScand.id === item.id,
                     }"
                   >
-                    <textTooltip ref="scandMergeName" :content="item.mergeName" />
+                    <textTooltip
+                      ref="scandMergeName"
+                      :content="item.mergeName"
+                    />
                   </span>
                   <div class="mr-list-time">
                     <span>{{ item.created }}</span>
@@ -287,7 +303,7 @@ export default {
       }
       this.mrTableList = [];
       this.geMRLoading = true;
-      softWareCompent.queryScandInforList({ data: params }).then(res => {
+      softWareCompent.queryScandInforList({ data: params }).then((res) => {
         this.geMRLoading = false;
         this.mrTableList = (res && res.data && res.data.list) || [];
         if (!util.isEmptyValue(this.mrTableList)) {
@@ -304,7 +320,8 @@ export default {
     chooseScandCheck(item) {
       if (
         util.isEmptyValue(this.chooseScand) ||
-        (!util.isEmptyValue(this.chooseScand) && this.chooseScand.id !== item.id)
+        (!util.isEmptyValue(this.chooseScand) &&
+          this.chooseScand.id !== item.id)
       ) {
         this.chooseScand = item;
       }

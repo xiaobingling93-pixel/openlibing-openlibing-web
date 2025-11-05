@@ -46,7 +46,7 @@
       @getOptions="(info, qType) => getOptions($refs.table, info, qType)"
       :options="{
         community: formInline.community,
-        queryType: 'perceive'
+        queryType: 'perceive',
       }"
       ref="table"
       height="calc(100vh - 445px)"
@@ -70,9 +70,11 @@
         class="form-common"
       >
         <el-form-item
-          :label="dialogType === 'stock'
-            ? $t('CVETable.stockReason')
-            : $t('cve.abnormalReason')"
+          :label="
+            dialogType === 'stock'
+              ? $t('CVETable.stockReason')
+              : $t('cve.abnormalReason')
+          "
           prop="reason"
           class="row"
         >
@@ -95,50 +97,50 @@
   </div>
 </template>
 <script>
-import dayjs from 'dayjs'
+import dayjs from 'dayjs';
 import {
   AWARENESS_DETAIL_COLUMNS,
   formatSeriesTime,
-  baseCveUrl
-} from '../columns.js'
-import myTable from '@/components/myTable.vue'
-import myDialog from '@/components/myDialog.vue'
-import { exportExcelData } from '../exportMethods'
-import { CSV_RULE } from '@/utils/until.js'
-import { vulnerabilityView } from '@/views/cve/constant.ts'
-import { getOptions } from '../shared.ts'
+  baseCveUrl,
+} from '../columns.js';
+import myTable from '@/components/myTable.vue';
+import myDialog from '@/components/myDialog.vue';
+import { exportExcelData } from '../exportMethods';
+import { CSV_RULE } from '@/utils/until.js';
+import { vulnerabilityView } from '@/views/cve/constant.ts';
+import { getOptions } from '../shared.ts';
 import { apiClientInstant } from '@/api/api.ts';
 
-
-function paginationSetting () {
+function paginationSetting() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 export default {
   name: 'PerceptionDetails',
   setup() {
     return {
-      getOptions
-    }
+      getOptions,
+    };
   },
   props: {
     formInline: {
       type: Object,
-      required: true
+      required: true,
     },
     active: String,
     contentWidth: Number,
-    cveActive: String
+    cveActive: String,
   },
   components: {
-    myTable, myDialog
+    myTable,
+    myDialog,
   },
-  data () {
+  data() {
     return {
       awarenessDetailList: [],
       awarenessDetailColumns: AWARENESS_DETAIL_COLUMNS,
@@ -149,104 +151,108 @@ export default {
       ruleList: {
         reason: [
           { required: true, message: '必填', trigger: 'blur' },
-          CSV_RULE
-        ]
+          CSV_RULE,
+        ],
       },
       awarenessDetailLoading: false,
       dialogType: '',
       cveDataFilters: {},
-      changeScreen: true
-
-    }
+      changeScreen: true,
+    };
   },
   watch: {
     formInline: {
       handler: function () {
-        if (this.active === 'awareness' && this.cveActive === 'awarenessDetail') {
-          this.initData()
+        if (
+          this.active === 'awareness' &&
+          this.cveActive === 'awarenessDetail'
+        ) {
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
     cveActive: function (newVal) {
       if (this.active === 'awareness' && newVal === 'awarenessDetail') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     active: function (newVal) {
       if (newVal === 'awareness' && this.cveActive === 'awarenessDetail') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
-    }
+    },
   },
   methods: {
-    initData () {
-      this.awarenessDetailPagination.currentPage = 1
-      this.cveDataFilters = {}
-      this.getAwareness()
-      this.changeScreen = false
+    initData() {
+      this.awarenessDetailPagination.currentPage = 1;
+      this.cveDataFilters = {};
+      this.getAwareness();
+      this.changeScreen = false;
     },
-    getAwareness (sort) {
-      this.awarenessDetailLoading = true
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/details`,
-        {
-          data: {
-            branchesName: this.formInline.version,
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            pageNum: this.awarenessDetailPagination.currentPage,
-            pageSize: this.awarenessDetailPagination.pageSize,
-            organization: this.formInline.community,
-            sort: sort,
-            queryType: 'perceive',
-            userLogin: undefined, // this.filterCreators,
-            affectedSoftware: this.filterWares,
-            ...this.cveDataFilters
+    getAwareness(sort) {
+      this.awarenessDetailLoading = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/details`,
+          {
+            data: {
+              branchesName: this.formInline.version,
+              seriesTime: formatSeriesTime(this.formInline.year),
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              pageNum: this.awarenessDetailPagination.currentPage,
+              pageSize: this.awarenessDetailPagination.pageSize,
+              organization: this.formInline.community,
+              sort: sort,
+              queryType: 'perceive',
+              userLogin: undefined, // this.filterCreators,
+              affectedSoftware: this.filterWares,
+              ...this.cveDataFilters,
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.awarenessDetailList = res.result.list.map((item) => {
+              item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              return { ...item };
+            });
+            this.awarenessDetailPagination.total = res.result.size;
+          } else {
+            this.awarenessDetailList = [];
+            this.$message.error(res.message);
+            this.awarenessDetailPagination.total = 0;
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.awarenessDetailList = res.result.list.map(item => {
-            item.cveNumUrl = `${baseCveUrl}${item.cveNum}`
-            return { ...item }
-          })
-          this.awarenessDetailPagination.total = res.result.size
-        } else {
-          this.awarenessDetailList = []
-          this.$message.error(res.message)
-          this.awarenessDetailPagination.total = 0
-        }
-        this.awarenessDetailLoading = false
-      })
-      .catch(() => {
-        this.awarenessDetailLoading = false
-      })
+          this.awarenessDetailLoading = false;
+        })
+        .catch(() => {
+          this.awarenessDetailLoading = false;
+        });
     },
-    awarenessCurrentChange (page) {
-      this.awarenessDetailPagination.currentPage = page
-      this.getAwareness()
+    awarenessCurrentChange(page) {
+      this.awarenessDetailPagination.currentPage = page;
+      this.getAwareness();
     },
-    awarenessSizeChange (size) {
-      this.awarenessDetailPagination.pageSize = size
-      this.awarenessDetailPagination.currentPage = 1
-      this.getAwareness()
+    awarenessSizeChange(size) {
+      this.awarenessDetailPagination.pageSize = size;
+      this.awarenessDetailPagination.currentPage = 1;
+      this.getAwareness();
     },
-    awarenessSelectionChange (val) {
-      this.awarenessSelection = val
+    awarenessSelectionChange(val) {
+      this.awarenessSelection = val;
     },
-    sortAwareness ({ order }) {
-      this.getAwareness(order === 'descending' ? 'publicDesc' : 'publicAsc')
+    sortAwareness({ order }) {
+      this.getAwareness(order === 'descending' ? 'publicDesc' : 'publicAsc');
     },
-    downloadAwareness () {
+    downloadAwareness() {
       if (this.awarenessDetailList.length) {
         const options = {
           branchesName: this.formInline.version,
@@ -257,86 +263,83 @@ export default {
           queryType: 'perceive',
           userLogin: undefined, // this.filterCreators,
           affectedSoftware: this.filterWares,
-          ...this.cveDataFilters
-        }
+          ...this.cveDataFilters,
+        };
         exportExcelData(
           'cveRepair/export-cve-perceive-data',
           options,
-          '漏洞感知详情报表'
-        )
+          '漏洞感知详情报表',
+        );
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
     },
-    filter ({ name, data }) {
-      this.cveDataFilters[name] = data.map(item => item.value)
-      this.awarenessDetailPagination.currentPage = 1
-      this.getAwareness()
+    filter({ name, data }) {
+      this.cveDataFilters[name] = data.map((item) => item.value);
+      this.awarenessDetailPagination.currentPage = 1;
+      this.getAwareness();
     },
-    openDialog (type) {
+    openDialog(type) {
       if (!this.awarenessSelection.length) {
-        this.$message.warning('请选择至少一条数据！')
-        return
+        this.$message.warning('请选择至少一条数据！');
+        return;
       }
       if (this.$refs['abnormalInfoForm']) {
-        this.$refs['abnormalInfoForm'].resetFields()
+        this.$refs['abnormalInfoForm'].resetFields();
       }
-      this.abnormalInfo.reason = ''
-      this.showDialog = true
-      this.dialogType = type
+      this.abnormalInfo.reason = '';
+      this.showDialog = true;
+      this.dialogType = type;
     },
-    saveInfo () {
-      this.$refs['abnormalInfoForm'].validate(valid => {
+    saveInfo() {
+      this.$refs['abnormalInfoForm'].validate((valid) => {
         if (valid) {
-          const cveIds = this.awarenessSelection.map(item => item.id)
-          let data = {}
-          let url = ''
+          const cveIds = this.awarenessSelection.map((item) => item.id);
+          let data = {};
+          let url = '';
           if (this.dialogType === 'stock') {
-            url = `${vulnerabilityView}/cve-repair/add-lnventory-state/${this.formInline.community}`
+            url = `${vulnerabilityView}/cve-repair/add-lnventory-state/${this.formInline.community}`;
             data = {
               cveIds,
               lnventoryState: '1',
               lnventoryReason: this.abnormalInfo.reason,
-              lnventoryCreateTime: dayjs(new Date()).format('YYYY-MM-DD HH:mm:ss')
-            }
+              lnventoryCreateTime: dayjs(new Date()).format(
+                'YYYY-MM-DD HH:mm:ss',
+              ),
+            };
           } else {
-            url = `${vulnerabilityView}/cve-repair/add-abnormal-state/${this.formInline.community}`
+            url = `${vulnerabilityView}/cve-repair/add-abnormal-state/${this.formInline.community}`;
             data = {
               cveIds,
               abnormalState: '感知异常',
-              abnormalReason: this.abnormalInfo.reason
-            }
+              abnormalReason: this.abnormalInfo.reason,
+            };
           }
-          apiClientInstant.post(
-            url,
-            { data },
-            { disabledLoading: true }
-          ).then(res => {
-            if (res.code === 200) {
-              this.awarenessDetailPagination.currentPage = 1
-              this.getAwareness()
-              this.$message.success('已设置')
-              this.showDialog = false
-              this.$emit('refresh')
-            } else {
-              this.$message.error(res.message)
-            }
-          }).catch((error) => {
-            this.$message.error(error.message)
-          })
+          apiClientInstant
+            .post(url, { data }, { disabledLoading: true })
+            .then((res) => {
+              if (res.code === 200) {
+                this.awarenessDetailPagination.currentPage = 1;
+                this.getAwareness();
+                this.$message.success('已设置');
+                this.showDialog = false;
+                this.$emit('refresh');
+              } else {
+                this.$message.error(res.message);
+              }
+            })
+            .catch((error) => {
+              this.$message.error(error.message);
+            });
         }
-      })
-    }
+      });
+    },
   },
-  computed: {
-  },
-  mounted () {
-  }
-}
+  computed: {},
+  mounted() {},
+};
 </script>
-<style scoped lang="less">
-
-</style>
+<style scoped lang="less"></style>

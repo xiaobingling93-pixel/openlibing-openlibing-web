@@ -10,79 +10,73 @@
     >
       <div class="adviceContent">
         <div class="ci-detail-etime">
-            <ul>
-              <li>
-                {{ $t('ruleConfigure.severity') }}：
-                <span>
-                  <i
-                    :class="
-                      hadnleRuleSeverity(changeAdvice.ruleSeverity, true)
-                    "
-                  ></i>
-                  {{
-                    $t(
-                      hadnleRuleSeverity(changeAdvice.ruleSeverity, false)
-                    )
-                  }}
-                </span>
-              </li>
-              <li v-if="changeAdvice.ruleTages">
-                {{ $t('ruleConfigure.tag') }}：
-                <span class="cl-tag">{{ changeAdvice.ruleTages }}</span>
-              </li>
-              <li v-if="changeAdvice.ruleLanguage">
-                {{ $t('ruleConfigure.language') }}：
-                <span>{{ changeAdvice.ruleLanguage }}</span>
-              </li>
-            </ul>
-          </div>
+          <ul>
+            <li>
+              {{ $t('ruleConfigure.severity') }}：
+              <span>
+                <i
+                  :class="hadnleRuleSeverity(changeAdvice.ruleSeverity, true)"
+                ></i>
+                {{ $t(hadnleRuleSeverity(changeAdvice.ruleSeverity, false)) }}
+              </span>
+            </li>
+            <li v-if="changeAdvice.ruleTages">
+              {{ $t('ruleConfigure.tag') }}：
+              <span class="cl-tag">{{ changeAdvice.ruleTages }}</span>
+            </li>
+            <li v-if="changeAdvice.ruleLanguage">
+              {{ $t('ruleConfigure.language') }}：
+              <span>{{ changeAdvice.ruleLanguage }}</span>
+            </li>
+          </ul>
+        </div>
         <div class="errorExample">
           <div class="title">
             <img src="@/assets/images/release/question.png" alt="" />
-            {{ $t("staticCheck.changeAdvice.ruledec") }}
+            {{ $t('staticCheck.changeAdvice.ruledec') }}
           </div>
           <div
             v-html="xssFilter('<pre>' + changeAdvice.ruleDesc + '</pre>')"
             class="bg"
             v-if="changeAdvice.ruleDesc"
           ></div>
-          <div v-else class="bg">{{ $t("CVETable.None") }}</div>
+          <div v-else class="bg">{{ $t('CVETable.None') }}</div>
         </div>
         <div class="rightExample">
           <div class="title">
             <img src="@/assets/images/staticCheck/pass.png" alt="" />
-            {{ $t("staticCheck.changeAdvice.rightExample") }}
+            {{ $t('staticCheck.changeAdvice.rightExample') }}
           </div>
           <div
             v-html="xssFilter('<pre>' + changeAdvice.rightExample + '</pre>')"
             class="bg"
             v-if="changeAdvice.rightExample"
           ></div>
-          <div v-else class="bgNone">{{ $t("CVETable.None") }}</div>
+          <div v-else class="bgNone">{{ $t('CVETable.None') }}</div>
         </div>
         <div class="errorExample">
           <div class="title">
             <img src="@/assets/images/staticCheck/fail.png" alt="" />
-            {{ $t("staticCheck.changeAdvice.errorExample") }}
+            {{ $t('staticCheck.changeAdvice.errorExample') }}
           </div>
           <div
             v-html="xssFilter('<pre>' + changeAdvice.errorExample + '</pre>')"
             class="bg"
             v-if="changeAdvice.errorExample"
           ></div>
-          <div v-else class="bgNone">{{ $t("CVETable.None") }}</div>
+          <div v-else class="bgNone">{{ $t('CVETable.None') }}</div>
         </div>
         <div class="changeAdvice">
           <div class="title">
             <img src="@/assets/images/staticCheck/edit.png" alt="" />
-            {{ $t("staticCheck.changeAdvice.changeAdvice") }}
+            {{ $t('staticCheck.changeAdvice.changeAdvice') }}
           </div>
           <div
             v-html="xssFilter('<pre>' + changeAdvice.reviseOpinion + '</pre>')"
             class="bg"
             v-if="changeAdvice.reviseOpinion"
           ></div>
-          <div v-else class="bgNone">{{ $t("CVETable.None") }}</div>
+          <div v-else class="bgNone">{{ $t('CVETable.None') }}</div>
         </div>
       </div>
     </el-drawer>
@@ -90,35 +84,35 @@
 </template>
 
 <script>
-import { xssFilter } from '@/utils/until.js'
+import { xssFilter } from '@/utils/until.js';
 
 export default {
   name: 'ChangeAdvice',
   setup() {
     return {
-      xssFilter
-    }
+      xssFilter,
+    };
   },
-  data () {
+  data() {
     return {
       timeStart: '',
       timeEnd: '',
       time: '',
       changeDialogOldH: 350,
-      isFull: false
-    }
+      isFull: false,
+    };
   },
   props: {
     mainContentDom: {
-      type: Object
+      type: Object,
     },
     changeAdvice: {
-      type: Object
+      type: Object,
     },
     adviceShow: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   computed: {
     adviceShowComputed: {
@@ -131,78 +125,78 @@ export default {
     },
   },
   methods: {
-    hadnleRuleSeverity (value, isClass) {
+    hadnleRuleSeverity(value, isClass) {
       if (value === '0') {
-        return isClass ? 'deadly' : 'staticCheck.detail.question.terminal'
+        return isClass ? 'deadly' : 'staticCheck.detail.question.terminal';
       }
       if (value === '1') {
-        return isClass ? 'serious' : 'staticCheck.detail.question.serious'
+        return isClass ? 'serious' : 'staticCheck.detail.question.serious';
       }
       if (value === '2') {
-        return isClass ? 'general' : 'staticCheck.detail.question.normal'
+        return isClass ? 'general' : 'staticCheck.detail.question.normal';
       }
       if (value === '3') {
-        return isClass ? 'prompt' : 'staticCheck.detail.question.hint'
+        return isClass ? 'prompt' : 'staticCheck.detail.question.hint';
       }
     },
-    drawerClose () {
-      this.$emit('drawerClose')
+    drawerClose() {
+      this.$emit('drawerClose');
     },
     // 获取此刻时间
-    getTimeNow () {
-      let now = new Date()
-      return now.getTime()
+    getTimeNow() {
+      let now = new Date();
+      return now.getTime();
     },
     // 鼠标按下触发
-    holdDown () {
-      this.timeStart = this.getTimeNow()
+    holdDown() {
+      this.timeStart = this.getTimeNow();
       this.time = setInterval(() => {
-        this.timeEnd = this.getTimeNow()
+        this.timeEnd = this.getTimeNow();
         if (this.timeEnd - this.timeStart > 30) {
-          clearInterval(this.time)
+          clearInterval(this.time);
           this.mainContentDom.addEventListener(
             'mousemove',
             this.mouserMoveListen,
-            false
-          )
+            false,
+          );
           this.mainContentDom.addEventListener(
             'mouseup',
             () => {
               this.mainContentDom.removeEventListener(
                 'mousemove',
                 this.mouserMoveListen,
-                false
-              )
+                false,
+              );
             },
-            false
-          )
+            false,
+          );
         }
-      })
+      });
     },
     // 鼠标移动
-    mouserMoveListen (e) {
+    mouserMoveListen(e) {
       this.$refs.changeAdviceDialog.style.height =
-        document.body.clientHeight - e.clientY + 'px'
-      this.changeDialogOldH = document.body.clientHeight - e.clientY
+        document.body.clientHeight - e.clientY + 'px';
+      this.changeDialogOldH = document.body.clientHeight - e.clientY;
     },
-    holdUp () {
-      clearInterval(this.time)
+    holdUp() {
+      clearInterval(this.time);
     },
-    changeDialogSize () {
+    changeDialogSize() {
       if (!this.isFull) {
-        this.changeDialogOldH = this.$refs.changeAdviceDialog.style.heigh
-        this.isFull = true
+        this.changeDialogOldH = this.$refs.changeAdviceDialog.style.heigh;
+        this.isFull = true;
       } else {
-        this.isFull = false
-        this.changeDialogOldH = 350
+        this.isFull = false;
+        this.changeDialogOldH = 350;
       }
     },
-    closeDialog () {
-      this.$emit('closeDialog', { key: 'close' })
-    }
+    closeDialog() {
+      this.$emit('closeDialog', { key: 'close' });
+    },
   },
-  mounted () {}
-}
+  mounted() {},
+};
 </script>
 
 <style lang="less" scoped>
@@ -222,31 +216,31 @@ export default {
     }
     .ci-detail-etime {
       .deadly {
-          background-color: #f06178;
-        }
-        .serious {
-          background-color: #f06178;
-        }
-        .general {
-          background-color: #7361e1;
-        }
-        .prompt {
-          background-color: #e4bb7d;
-        }
+        background-color: #f06178;
+      }
+      .serious {
+        background-color: #f06178;
+      }
+      .general {
+        background-color: #7361e1;
+      }
+      .prompt {
+        background-color: #e4bb7d;
+      }
       ul {
         display: flex;
         justify-content: flex-start;
         align-items: center;
         font-size: 14px;
-        li{
-          background-color: #FFFFFF;
+        li {
+          background-color: #ffffff;
           border-radius: 4px;
           padding: 6px 8px;
           color: #999999;
           margin-right: 20px;
-          span{
+          span {
             color: #333;
-            >i{
+            > i {
               display: inline-block;
               width: 8px;
               height: 8px;
@@ -291,7 +285,7 @@ export default {
       }
     }
     .title::before {
-      content: "";
+      content: '';
       position: absolute;
       left: 0;
       top: 2px;

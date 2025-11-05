@@ -9,10 +9,8 @@
 <script>
 export default {
   name: 'AppMain',
-  computed: {
-
-  }
-}
+  computed: {},
+};
 </script>
 
 <style scoped>
@@ -24,7 +22,7 @@ export default {
   /* width: 100%; */
   margin: 0 20px 20px;
 }
-.fixed-header+.app-main {
+.fixed-header + .app-main {
   padding-top: 50px;
 }
 </style>

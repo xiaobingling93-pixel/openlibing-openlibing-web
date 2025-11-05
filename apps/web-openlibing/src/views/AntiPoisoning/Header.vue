@@ -22,9 +22,7 @@
 
         <VersionCheck v-else />
       </template>
-      <PoisoningDetail
-        v-if="activeName === 'antiPoison'"
-      />
+      <PoisoningDetail v-if="activeName === 'antiPoison'" />
     </div>
   </div>
 </template>
@@ -35,35 +33,35 @@ import GatingCheck from '@/views/CodeCheckPages/GatingCheck/GatingCheck.vue';
 import VersionCheck from '@/views/CodeCheckPages/VersionCheck/StaticCheck.vue';
 export default {
   computed: {
-    isInc () {
-      return this.$route.path.includes('entryCheckNew')
+    isInc() {
+      return this.$route.path.includes('entryCheckNew');
     },
   },
   watch: {},
   components: {
     GatingCheck,
     VersionCheck,
-    PoisoningDetail
+    PoisoningDetail,
   },
-  data () {
+  data() {
     return {
-      activeName: 'codecheck'
-    }
+      activeName: 'codecheck',
+    };
   },
   methods: {
     tabChange(tab) {
-      if(this.$route.query && this.$route.query.activeName) {
+      if (this.$route.query && this.$route.query.activeName) {
         this.$router.replace({ query: {} });
       }
-      this.activeName = tab
+      this.activeName = tab;
+    },
+  },
+  mounted() {
+    if (this.$route.query) {
+      this.activeName = this.$route.query.activeName || 'codecheck';
     }
   },
-  mounted () {
-    if(this.$route.query) {
-      this.activeName = this.$route.query.activeName || 'codecheck'
-    }
-  }
-}
+};
 </script>
 
 <style lang="less" scoped>
@@ -82,7 +80,7 @@ export default {
     align-items: center;
     margin-bottom: 20px;
     padding-left: 20px;
-    .tab{
+    .tab {
       font-size: 16px;
       color: #191a35;
       margin-right: 60px;
@@ -92,7 +90,7 @@ export default {
       cursor: pointer;
       min-width: 55px;
       text-align: center;
-      &.active{
+      &.active {
         font-weight: bold;
         color: #4971ff;
         border-color: #4971ff;

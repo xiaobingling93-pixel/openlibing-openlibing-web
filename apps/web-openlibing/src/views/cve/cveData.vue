@@ -28,7 +28,7 @@
           class="has-icon"
           @click="downloadExcel"
         >
-          <span class="iconfont icon-daochu"></span> 
+          <span class="iconfont icon-daochu"></span>
           {{ $t('common.exportRuleSet') }}
         </el-button>
       </div>
@@ -40,7 +40,7 @@
       :dataList="CVEList"
       :options="{
         community: formInline.community,
-        queryType: ''
+        queryType: '',
       }"
       :columns="CVEColumns"
       @sizeChange="CVESizeChange"
@@ -54,59 +54,59 @@
   </div>
 </template>
 <script>
-import myTable from '@/components/myTable.vue'
+import myTable from '@/components/myTable.vue';
 import { vulnerabilityView } from './constant.ts';
 import {
   CVE_COLUMNS,
   formatQueryTime,
   formatSeriesTime,
   CVE_LEVEL_COLORS,
-  baseCveUrl
-} from './columns'
-import { exportExcelData } from './exportMethods'
+  baseCveUrl,
+} from './columns';
+import { exportExcelData } from './exportMethods';
 import { apiClientInstant } from '@/api/api.ts';
 import { getOptions } from './shared.ts';
 
-function paginationSetting () {
+function paginationSetting() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 export default {
   setup() {
     return {
-      getOptions
-    }
+      getOptions,
+    };
   },
   props: {
     formInline: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     active: {
       type: String,
-      default: ''
+      default: '',
     },
     cveActive: {
       type: String,
-      default: ''
+      default: '',
     },
     contentWidth: {
       type: Number,
-      default: 0
-    }
+      default: 0,
+    },
   },
   components: {
-    myTable
+    myTable,
   },
-  data () {
+  data() {
     return {
       CVEPagination: paginationSetting(),
       CVEColumns: CVE_COLUMNS,
@@ -122,119 +122,121 @@ export default {
       changeScreen: true,
       issuePlanClosedTime: [],
       cveDataLoading: false,
-      queryList: {}
-    }
+      queryList: {},
+    };
   },
   watch: {
     formInline: {
       handler: function () {
         if (this.active === 'allView' && this.cveActive === 'cve') {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
     cveActive: function (newVal) {
       if (this.active === 'allView' && newVal === 'cve') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     active: function (newVal) {
       if (newVal === 'allView' && this.cveActive === 'cve') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     '$i18n.locale': function () {
-      this.initData()
-    }
+      this.initData();
+    },
   },
   methods: {
-    initData () {
+    initData() {
       if (!this.formInline.community) {
-        this.CVEList = []
-        return
+        this.CVEList = [];
+        return;
       }
-      this.CVEPagination.currentPage = 1
-      this.cveDataFilters = {}
-      this.getCVEData()
-      this.changeScreen = false
+      this.CVEPagination.currentPage = 1;
+      this.cveDataFilters = {};
+      this.getCVEData();
+      this.changeScreen = false;
     },
-    cveFilter ({ name, data }) {
-      this.cveDataFilters[name] = data.map(item => item.value)
-      this.CVEPagination.currentPage = 1
-      this.getCVEData()
+    cveFilter({ name, data }) {
+      this.cveDataFilters[name] = data.map((item) => item.value);
+      this.CVEPagination.currentPage = 1;
+      this.getCVEData();
     },
-    CVESizeChange (size) {
-      this.CVEPagination.pageSize = size
-      this.CVEPagination.currentPage = 1
-      this.getCVEData()
+    CVESizeChange(size) {
+      this.CVEPagination.pageSize = size;
+      this.CVEPagination.currentPage = 1;
+      this.getCVEData();
     },
-    searchCVEData () {
-      this.CVEPagination.currentPage = 1
-      this.getCVEData()
+    searchCVEData() {
+      this.CVEPagination.currentPage = 1;
+      this.getCVEData();
     },
-    CVECurrentChange (page) {
-      this.CVEPagination.currentPage = page
-      this.getCVEData()
+    CVECurrentChange(page) {
+      this.CVEPagination.currentPage = page;
+      this.getCVEData();
     },
-    sortCVE ({ order }) {
-      this.getCVEData(order === 'ascending' ? 'createdTime' : '')
+    sortCVE({ order }) {
+      this.getCVEData(order === 'ascending' ? 'createdTime' : '');
     },
-    getCVEData (sort) {
-      this.cveDataLoading = true
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/details`,
-        {
-          data: {
-            branchesName: this.formInline.version,
-            seriesTime: formatSeriesTime(this.formInline.year),
-            pageNum: this.CVEPagination.currentPage,
-            pageSize: this.CVEPagination.pageSize,
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            organization: this.formInline.community,
-            state: this.issueStatus,
-            sort: sort,
-            ...this.cveDataFilters,
-            issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime)
-          }
-        },
-        { disabledLoading: true }
-      ).then(res => {
+    getCVEData(sort) {
+      this.cveDataLoading = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/details`,
+          {
+            data: {
+              branchesName: this.formInline.version,
+              seriesTime: formatSeriesTime(this.formInline.year),
+              pageNum: this.CVEPagination.currentPage,
+              pageSize: this.CVEPagination.pageSize,
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              organization: this.formInline.community,
+              state: this.issueStatus,
+              sort: sort,
+              ...this.cveDataFilters,
+              issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime),
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
           if (res.code === 200) {
-            this.CVEPagination.total = res.result.size
-            res.result.list.forEach(item => {
+            this.CVEPagination.total = res.result.size;
+            res.result.list.forEach((item) => {
               item.colorClass = item.cveLevel
                 ? CVE_LEVEL_COLORS[item.cveLevel]
-                : ''
+                : '';
               item.cveLevel = item.cveLevel
                 ? this.$t(`CVETable.${item.cveLevel}`)
-                : ''
+                : '';
               item.isSlo = item.isSlo
                 ? this.$t('CVETable.yes')
-                : this.$t('CVETable.no')
-              item.cveNumUrl = `${baseCveUrl}${item.cveNum}`
-            })
-            this.CVEList = res.result.list
-            this.cveDataLoading = false
+                : this.$t('CVETable.no');
+              item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+            });
+            this.CVEList = res.result.list;
+            this.cveDataLoading = false;
           } else {
-            this.CVEList = []
-            this.CVEPagination.total = 0
-            this.$message.error(res.message)
+            this.CVEList = [];
+            this.CVEPagination.total = 0;
+            this.$message.error(res.message);
           }
         })
         .catch(() => {
-          this.CVEList = []
-          this.cveDataLoading = false
-        })
+          this.CVEList = [];
+          this.cveDataLoading = false;
+        });
     },
-    downloadExcel () {
+    downloadExcel() {
       if (this.CVEList.length) {
         const options = {
           branchesName: this.formInline.version,
@@ -245,25 +247,24 @@ export default {
           state: this.issueStatus,
           sort: '',
           ...this.cveDataFilters,
-          issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime)
-        }
-        exportExcelData('cveRepair/exportCveDetails', options, 'CVE-DATA')
+          issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime),
+        };
+        exportExcelData('cveRepair/exportCveDetails', options, 'CVE-DATA');
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
-    }
+    },
   },
-  computed: {
-  },
-  mounted () {
-    if (!this.formInline.community) return
+  computed: {},
+  mounted() {
+    if (!this.formInline.community) return;
     if (this.active === 'allView' && this.cveActive === 'cve') {
-      this.initData()
+      this.initData();
     }
-  }
-}
+  },
+};
 </script>
 <style scoped lang="less"></style>

@@ -12,7 +12,7 @@
         :style="{ width: computeWidth }"
         @mouseover="onMouseOver(refName)"
       >
-        <span :ref="refName">{{ content || "--" }}</span>
+        <span :ref="refName">{{ content || '--' }}</span>
       </div>
     </el-tooltip>
   </div>
@@ -26,48 +26,48 @@ export default {
     content: {
       type: String,
       default: () => {
-        return ''
-      }
+        return '';
+      },
     },
     width: {
       type: String,
       default: () => {
-        return ''
-      }
+        return '';
+      },
     },
 
     // 为页面文字标识
     refName: {
       type: String,
       default: () => {
-        return ''
-      }
-    }
+        return '';
+      },
+    },
   },
   data() {
     return {
-      isShowTooltip: true
-    }
+      isShowTooltip: true,
+    };
   },
   computed: {
     computeWidth() {
-      return this.width
-    }
+      return this.width;
+    },
   },
   methods: {
     onMouseOver(str) {
-      const parentWidth = this.$refs[str].parentNode.offsetWidth
-      const contentWidth = this.$refs[str].offsetWidth
+      const parentWidth = this.$refs[str].parentNode.offsetWidth;
+      const contentWidth = this.$refs[str].offsetWidth;
 
       // 判断是否开启tooltip功能
       if (contentWidth > parentWidth) {
-        this.isShowTooltip = false
+        this.isShowTooltip = false;
       } else {
-        this.isShowTooltip = true
+        this.isShowTooltip = true;
       }
-    }
-  }
-}
+    },
+  },
+};
 </script>
 
 <style lang="scss" scoped>

@@ -8,31 +8,27 @@
           v-uem-record="{ operationModule: '添加账号' }"
           @click="openDialog('add', '添加账号', null)"
         >
-          <i class="el-icon-plus"></i> 
+          <i class="el-icon-plus"></i>
           添加账号
         </el-button>
       </div>
       <div class="cl-table">
-        <el-table
-          :data="tableData"
-          border
-          class="table-common"
-        >
+        <el-table :data="tableData" border class="table-common">
           <template #empty>
             <Empty />
           </template>
           <el-table-column prop="name" label="账号名称" show-overflow-tooltip>
-              <template #default="scope">
-                <span
-                  v-if="scope.row.name"
-                  class="link"
-                  v-uem-record="{ operationModule: '查看账号详情' }"
-                  @click="openDrawer(scope.row)"
-                >
-                  {{ scope.row.name }}
-                </span>
-                <span v-else>--</span>
-              </template>
+            <template #default="scope">
+              <span
+                v-if="scope.row.name"
+                class="link"
+                v-uem-record="{ operationModule: '查看账号详情' }"
+                @click="openDrawer(scope.row)"
+              >
+                {{ scope.row.name }}
+              </span>
+              <span v-else>--</span>
+            </template>
           </el-table-column>
           <el-table-column label="租户名">
             <template #default="scope">
@@ -50,8 +46,12 @@
                 个人创建
               </span>
               <div v-else-if="scope.row.source && !scope.row.source.personal">
-                <div>授权人邮箱：{{ scope.row.source.authorizedUserEmail }}</div>
-                <div>授权人用户名：{{ scope.row.source.authorizedUserName }}</div>
+                <div>
+                  授权人邮箱：{{ scope.row.source.authorizedUserEmail }}
+                </div>
+                <div>
+                  授权人用户名：{{ scope.row.source.authorizedUserName }}
+                </div>
               </div>
               <span v-else>--</span>
             </template>
@@ -74,7 +74,11 @@
           <el-table-column label="操作" width="250">
             <template #default="scope">
               <div class="center">
-                <el-tooltip v-if="canHandle('iam_manager_login')" placement="top" content="一键登录">
+                <el-tooltip
+                  v-if="canHandle('iam_manager_login')"
+                  placement="top"
+                  content="一键登录"
+                >
                   <el-icon>
                     <el-button
                       text
@@ -86,7 +90,11 @@
                     </el-button>
                   </el-icon>
                 </el-tooltip>
-                <el-tooltip v-if="canHandle('iam_manager_grants_create')" placement="top" content="授权">
+                <el-tooltip
+                  v-if="canHandle('iam_manager_grants_create')"
+                  placement="top"
+                  content="授权"
+                >
                   <el-icon>
                     <el-button
                       text
@@ -99,7 +107,11 @@
                     </el-button>
                   </el-icon>
                 </el-tooltip>
-                <el-tooltip v-if="canHandle('iam_manager_account_update')" placement="top" content="更新">
+                <el-tooltip
+                  v-if="canHandle('iam_manager_account_update')"
+                  placement="top"
+                  content="更新"
+                >
                   <el-icon>
                     <el-button
                       text
@@ -112,7 +124,11 @@
                     </el-button>
                   </el-icon>
                 </el-tooltip>
-                <el-tooltip v-if="canHandle('iam_manager_account_delete')" placement="top" content="删除">
+                <el-tooltip
+                  v-if="canHandle('iam_manager_account_delete')"
+                  placement="top"
+                  content="删除"
+                >
                   <el-icon>
                     <el-button
                       text
@@ -200,7 +216,7 @@ import {
   getRegion,
   getAccountData,
   deleteAccountData,
-  handleHuaweiCloudLogin
+  handleHuaweiCloudLogin,
 } from '@/api/api';
 import Empty from '@/components/Empty.vue';
 import accountFormInfor from './accountFormInfor.vue';
@@ -223,7 +239,7 @@ const showDrawer = ref(false);
 const regionOptions = ref([]);
 
 const getRegionData = () => {
-  getRegion().then(res => {
+  getRegion().then((res) => {
     if (res.code === 200) {
       regionOptions.value = res.data;
     }
@@ -231,10 +247,10 @@ const getRegionData = () => {
 };
 
 const getEndpoint = (endpoint) => {
-  if(!endpoint) {
+  if (!endpoint) {
     return '--';
   } else {
-    const tmp = regionOptions.value.find(item => item.value === endpoint);
+    const tmp = regionOptions.value.find((item) => item.value === endpoint);
     return tmp ? tmp.label : endpoint;
   }
 };
@@ -247,25 +263,27 @@ const getTableData = () => {
         projectId: app.projectInfo?.projectId,
         pageNum,
         pageSize,
-      }
+      },
     },
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
-    const { code, data } = res;
-    if(code === 200) {
-      const { accounts, total } = data;
-      tableData.value = accounts || [];
-      pagination.value.total = total || 0;
-    } else {
+  )
+    .then((res) => {
+      const { code, data } = res;
+      if (code === 200) {
+        const { accounts, total } = data;
+        tableData.value = accounts || [];
+        pagination.value.total = total || 0;
+      } else {
+        tableData.value = [];
+        pagination.value.total = 0;
+      }
+    })
+    .catch(() => {
       tableData.value = [];
       pagination.value.total = 0;
-    }
-  }).catch(() => {
-    tableData.value = [];
-    pagination.value.total = 0;
-  });
+    });
 };
 
 const search = () => {
@@ -296,57 +314,49 @@ const openDrawer = (row) => {
 };
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm(
-    '是否确定删除？',
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  )
+  ElMessageBox.confirm('是否确定删除？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
     .then(() => {
-      deleteAccountData(
-        {
-          params: {
-            resource_id: row.resourceId
-          },
-        }
-      ).then(res => {
-        if(res.code === 200) {
+      deleteAccountData({
+        params: {
+          resource_id: row.resourceId,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
           ElMessage({
             type: 'success',
             message: '删除成功',
           });
           search();
         }
-      })
+      });
     })
     .catch(() => {
       ElMessage({
         type: 'info',
         message: '已取消',
-      })
-    })
+      });
+    });
 };
 
 const oneClickLogin = (row) => {
-  handleHuaweiCloudLogin(
-    {
-      data: {
-        resourceId: row.resourceId,
-        projectId: row.projectId,
-        scene: 'codearts',
-        serviceUrl: ''
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
-      if(res.data.federationProxyUrl) {
+  handleHuaweiCloudLogin({
+    data: {
+      resourceId: row.resourceId,
+      projectId: row.projectId,
+      scene: 'codearts',
+      serviceUrl: '',
+    },
+  }).then((res) => {
+    if (res.code === 200) {
+      if (res.data.federationProxyUrl) {
         goToNotice(res.data.federationProxyUrl);
       }
     }
-  })
+  });
 };
 
 const handleCloseDialog = () => {
@@ -359,7 +369,7 @@ const refresh = () => {
 };
 
 const isDisabled = (row) => {
- return row.source && !row.source.personal;
+  return row.source && !row.source.personal;
 };
 
 watch(
@@ -377,14 +387,13 @@ watch(
 onMounted(() => {
   getRegionData();
 });
-
 </script>
 
 <style lang="less" scoped>
-.account-manage-container{
+.account-manage-container {
   padding: 20px;
   height: 100%;
-  .account-manage-main{
+  .account-manage-main {
     background-color: #ffffff;
     border-radius: 4px;
     padding: 20px;
@@ -395,29 +404,29 @@ onMounted(() => {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 12px;
-    .el-button{
+    .el-button {
       width: 88px;
       font-size: 14px;
     }
   }
-  .link{
+  .link {
     cursor: pointer;
     color: #5e7ce0;
   }
-  .center{
+  .center {
     display: flex;
     align-items: center;
-    .el-icon{
+    .el-icon {
       margin-right: 15px;
     }
-    .button-text{
+    .button-text {
       cursor: pointer;
       padding: 0;
       font-size: 16px;
-      &:hover{
+      &:hover {
         color: #5e7ce0;
       }
-      &.is-disabled{
+      &.is-disabled {
         color: #a8abb2;
         cursor: not-allowed;
       }
@@ -427,9 +436,9 @@ onMounted(() => {
 </style>
 
 <style lang="less">
-.el-drawer.account-drawer{
-  .el-drawer__header{
-    color: #191A36;
+.el-drawer.account-drawer {
+  .el-drawer__header {
+    color: #191a36;
     font-weight: bold;
     font-size: 16px;
     border-bottom: 1px solid #dfe1e6;

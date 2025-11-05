@@ -9,7 +9,6 @@
 
 <script setup>
 import emptyPic from '@/assets/images/common/no-data.png';
-
 </script>
 <style lang="less" scoped>
 .no-data-wrap {

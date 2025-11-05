@@ -34,7 +34,10 @@
               label="账号类型"
               style="width: 500px; margin-bottom: 0; margin-right: 20px"
             >
-              <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
+              <ContactInformation
+                :userForm="formInline"
+                @getFormInfor="getFormInline"
+              />
             </el-form-item>
             <el-form-item label="角色">
               <el-select
@@ -53,9 +56,7 @@
               </el-select>
             </el-form-item>
           </el-form>
-          <div>
-
-          </div>
+          <div></div>
         </div>
         <div class="cl-table">
           <el-table
@@ -67,7 +68,7 @@
               height: '40px',
               borderBottom: '1px solid #f0f0f0',
               fontSize: '12px',
-              lineHeight: '20px'
+              lineHeight: '20px',
             }"
             :row-style="{ height: '40px' }"
           >
@@ -104,7 +105,8 @@
                 <div class="center" style="color: #1387ff; cursor: pointer">
                   <el-tooltip
                     :disabled="
-                      canHandle('repo_user_manage:update') && !judgeSyncFlag(scope.row.syncFlag)
+                      canHandle('repo_user_manage:update') &&
+                      !judgeSyncFlag(scope.row.syncFlag)
                     "
                     content="同步数据, 不可操作"
                     placement="top"
@@ -117,7 +119,8 @@
                       size="small"
                       class="buttonIcon"
                       :disabled="
-                        !canHandle('repo_user_manage:update') || judgeSyncFlag(scope.row.syncFlag)
+                        !canHandle('repo_user_manage:update') ||
+                        judgeSyncFlag(scope.row.syncFlag)
                       "
                     >
                       <i class="iconfont icon-bianji1-copy"></i>
@@ -125,7 +128,8 @@
                   </el-tooltip>
                   <el-tooltip
                     :disabled="
-                      canHandle('repo_user_manage:update') && !judgeSyncFlag(scope.row.syncFlag)
+                      canHandle('repo_user_manage:update') &&
+                      !judgeSyncFlag(scope.row.syncFlag)
                     "
                     content="同步数据, 不可操作"
                     placement="top"
@@ -138,7 +142,8 @@
                       class="buttonIcon"
                       @click="deleteUser(scope.row)"
                       :disabled="
-                        !canHandle('repo_user_manage:delete') || judgeSyncFlag(scope.row.syncFlag)
+                        !canHandle('repo_user_manage:delete') ||
+                        judgeSyncFlag(scope.row.syncFlag)
                       "
                     >
                       <i class="iconfont icon-shanchu"></i>
@@ -167,12 +172,21 @@
             v-model="showDialog"
             width="40%"
           >
-            <el-form :model="userForm" label-width="100px" :rules="rules" ref="userDialogFormRef">
-              <el-form-item v-if="dialogType === 'add'" label="账号类型" :required="true">
+            <el-form
+              :model="userForm"
+              label-width="100px"
+              :rules="rules"
+              ref="userDialogFormRef"
+            >
+              <el-form-item
+                v-if="dialogType === 'add'"
+                label="账号类型"
+                :required="true"
+              >
                 <ContactInformation
                   :userForm="userForm"
                   @getFormInfor="
-                    value => {
+                    (value) => {
                       userForm = value;
                     }
                   "
@@ -197,7 +211,9 @@
                 @click="saveInfo()"
                 >确认</el-button
               >
-              <el-button size="small" plain @click="closeDialog()">关闭</el-button>
+              <el-button size="small" plain @click="closeDialog()"
+                >关闭</el-button
+              >
             </div>
           </el-dialog>
         </div>
@@ -239,7 +255,7 @@ const formInline = ref({
 });
 const roleList = ref([]);
 
-const judgeSyncFlag = value => {
+const judgeSyncFlag = (value) => {
   // 额外处理 "0" 这种特殊情况
   if (value === '0') return false;
   return !!value;
@@ -252,13 +268,13 @@ const getRoleList = async () => {
   }
 };
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   paginationOption.value.pageNum = 1;
   paginationOption.value.pageSize = val;
   getRepoUserList();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   paginationOption.value.pageNum = val;
   getRepoUserList();
 };
@@ -267,7 +283,8 @@ const tableLoading = ref(false);
 
 const getRepoUserList = async () => {
   tableLoading.value = true;
-  const { userRole, userEmail, accountPlatform, accountLogin } = formInline.value;
+  const { userRole, userEmail, accountPlatform, accountLogin } =
+    formInline.value;
   try {
     const { code, data } = await getRepoUser({
       data: {
@@ -319,7 +336,7 @@ const syncRepoUser = async () => {
     searchUser();
   }
 };
-const getFormInline = value => {
+const getFormInline = (value) => {
   formInline.value = value;
   searchUser();
 };
@@ -328,8 +345,8 @@ const searchUser = () => {
   getRepoUserList();
 };
 
-const getDsc = name => {
-  let data = roleList.value.find(item => item.role === name);
+const getDsc = (name) => {
+  let data = roleList.value.find((item) => item.role === name);
   return data ? data.roleName : name;
 };
 
@@ -362,11 +379,12 @@ const openDialog = async (type, row) => {
 };
 
 const saveInfo = () => {
-  userDialogFormRef.value.validate(async valid => {
+  userDialogFormRef.value.validate(async (valid) => {
     if (valid) {
       let res = {};
       let msg = '';
-      const { role, userEmail, id, accountLogin, accountPlatform } = userForm.value;
+      const { role, userEmail, id, accountLogin, accountPlatform } =
+        userForm.value;
       if (dialogType.value === 'add') {
         msg = '添加成功';
         res = await addRepoUser({
@@ -400,7 +418,7 @@ const saveInfo = () => {
   });
 };
 
-const deleteUser = row => {
+const deleteUser = (row) => {
   ElMessageBox.confirm('确定删除此条数据？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -410,7 +428,7 @@ const deleteUser = row => {
       params: {
         id: row.id,
       },
-    }).then(res => {
+    }).then((res) => {
       if (res.code === 200) {
         searchUser();
 

@@ -1,5 +1,8 @@
 <template>
-  <div :class="{ hidden: hidden }" class="pagination-container pagination-common">
+  <div
+    :class="{ hidden: hidden }"
+    class="pagination-container pagination-common"
+  >
     <el-pagination
       v-model:current-page="currentPage"
       v-model:page-size="pageSize"

@@ -3,14 +3,22 @@
     <div v-if="!app.appTokenInfo.initToken" class="empty-wrapper">
       <div><img style="height: 300px" :src="emptyPic" /></div>
       <div class="tip-text">
-        需要绑定代码托管平台，请到<span class="link" @click="goToAccountCenter">个人中心</span>绑定
-        gitee 或 gitcode 账号，具体操作可参考<span class="link" @click="goToHelpCenter2">指导</span
+        需要绑定代码托管平台，请到<span class="link" @click="goToAccountCenter"
+          >个人中心</span
+        >绑定 gitee 或 gitcode 账号，具体操作可参考<span
+          class="link"
+          @click="goToHelpCenter2"
+          >指导</span
         >。
       </div>
     </div>
     <iframe
       v-else
-      :key="app.projectInfo.projectName + app.appTokenInfo.initToken + app.appTokenInfo.projectName"
+      :key="
+        app.projectInfo.projectName +
+        app.appTokenInfo.initToken +
+        app.appTokenInfo.projectName
+      "
       id="majun-iframe"
       :src="finalUrl"
       style="border: none; width: 100%; height: 100%"
@@ -19,7 +27,14 @@
 </template>
 
 <script setup>
-import { defineProps, watch, nextTick, onUnmounted, onMounted, computed } from 'vue';
+import {
+  defineProps,
+  watch,
+  nextTick,
+  onUnmounted,
+  onMounted,
+  computed,
+} from 'vue';
 import { useAppStore } from '@/stores/app.ts';
 import { ElMessageBox } from 'element-plus';
 import { useRouter } from 'vue-router';
@@ -59,7 +74,7 @@ function readMsg(e) {
 
 function goToHelpCenter() {
   const tag = { name: 'helpCenter', label: '帮助中心' };
-  const index = app.tagList.findIndex(item => item.name === tag.name);
+  const index = app.tagList.findIndex((item) => item.name === tag.name);
 
   if (index < 0) {
     app.tagList.push(tag);
@@ -106,14 +121,18 @@ watch(
   () => {
     if (app.appTokenInfo.initToken && app.appTokenInfo?.token?.message) {
       ElMessageBox.close();
-      ElMessageBox.alert('该功能需绑定代码托管平台账号，确认是否跳转绑定？', '通知', {
-        confirmButtonText: '确认',
-        callback: action => {
-          if (action === 'confirm') {
-            router.push({ name: 'accountBind' });
-          }
+      ElMessageBox.alert(
+        '该功能需绑定代码托管平台账号，确认是否跳转绑定？',
+        '通知',
+        {
+          confirmButtonText: '确认',
+          callback: (action) => {
+            if (action === 'confirm') {
+              router.push({ name: 'accountBind' });
+            }
+          },
         },
-      });
+      );
     }
   },
 );

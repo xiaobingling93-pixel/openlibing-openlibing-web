@@ -1,10 +1,21 @@
 <template>
   <div class="dialog-submit-infor">
-    <el-dialog :title="label" v-model="dialogVisible" width="35%" :before-close="handleClose">
+    <el-dialog
+      :title="label"
+      v-model="dialogVisible"
+      width="35%"
+      :before-close="handleClose"
+    >
       <span>勾选条数{{ selectRowData.length || 0 }}条</span>
       <div class="file-list-content">
-        <div v-for="item in selectRowData" :key="item.id" class="row-list-content">
-          <p>【文件名】{{ item.scanFile }}；【屏蔽类型】{{ item.clarifyType }}</p>
+        <div
+          v-for="item in selectRowData"
+          :key="item.id"
+          class="row-list-content"
+        >
+          <p>
+            【文件名】{{ item.scanFile }}；【屏蔽类型】{{ item.clarifyType }}
+          </p>
           <p>【代码行】{{ item.scanIssue?.lines }}</p>
         </div>
       </div>
@@ -22,7 +33,11 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="审核意见" prop="reviewComments">
-          <el-input v-model="ruleForm.reviewComments" type="textarea" maxlength="200" />
+          <el-input
+            v-model="ruleForm.reviewComments"
+            type="textarea"
+            maxlength="200"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -76,7 +91,7 @@ export default {
       this.$emit('closeSubmit', status);
     },
     submitForm() {
-      this.$refs['ruleForm'].validate(valid => {
+      this.$refs['ruleForm'].validate((valid) => {
         if (valid) {
           const ids = [];
           const params = {
@@ -86,12 +101,12 @@ export default {
           if (util.isEmptyValue(this.selectRowData)) {
             return;
           } else {
-            this.selectRowData.forEach(it => {
+            this.selectRowData.forEach((it) => {
               ids.push(it.id);
             });
           }
           params.ids = ids;
-          systemConfigAPI.updateBatchExamine({ data: params }).then(res => {
+          systemConfigAPI.updateBatchExamine({ data: params }).then((res) => {
             this.getSystemConfigCallBack();
             this.handleClose(true);
           });
@@ -103,16 +118,18 @@ export default {
 
     // 更新数据统计结果
     getSystemConfigCallBack() {
-      systemConfigAPI.queryNotificateStatics({ data: { type: 'confirm' } }).then(res => {
-        app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
-      });
+      systemConfigAPI
+        .queryNotificateStatics({ data: { type: 'confirm' } })
+        .then((res) => {
+          app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
+        });
 
       // 批量更新确认结果通过路径需要重新刷新一下统计信息
       // 检验数据scandId是否重复
       if (!util.isEmptyValue(this.selectRowData)) {
         const keys = {};
         const scandIds = [];
-        this.selectRowData.forEach(it => {
+        this.selectRowData.forEach((it) => {
           if (it.scanIssue && it.scanIssue.scanId) {
             if (!keys[it.scanIssue.scanId]) {
               keys[it.scanIssue.scanId] = true;
@@ -124,7 +141,7 @@ export default {
           const params = {
             scanId: scandIds.join('|'),
           };
-          softWareCompent.refreshConfirmNum({ params }).then(res => {});
+          softWareCompent.refreshConfirmNum({ params }).then((res) => {});
         }
       }
     },

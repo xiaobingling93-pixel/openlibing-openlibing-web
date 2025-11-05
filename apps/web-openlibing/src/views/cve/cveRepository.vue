@@ -52,8 +52,8 @@ function paginationSetting() {
 export default {
   setup() {
     return {
-      getOptions
-    }
+      getOptions,
+    };
   },
   props: {
     formInline: {
@@ -134,7 +134,7 @@ export default {
       this.changeScreen = false;
     },
     softwareFilter({ name, data }) {
-      this.queryList[name] = data.map(item => item.value);
+      this.queryList[name] = data.map((item) => item.value);
       this.repositoryPagination.currentPage = 1;
       this.getRepository();
     },
@@ -149,37 +149,39 @@ export default {
     },
     getRepository() {
       this.repositoryLoading = true;
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-recognize/getRepositoryType`,
-        {
-          data: {
-            organization: this.formInline.community,
-            // name: this.filterWares,
-            pageNum: this.repositoryPagination.currentPage,
-            pageSize: this.repositoryPagination.pageSize,
-            branchesName: this.formInline.version,
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            ...this.queryList,
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-recognize/getRepositoryType`,
+          {
+            data: {
+              organization: this.formInline.community,
+              // name: this.filterWares,
+              pageNum: this.repositoryPagination.currentPage,
+              pageSize: this.repositoryPagination.pageSize,
+              branchesName: this.formInline.version,
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              ...this.queryList,
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.repositoryList = res.result.data;
+            this.repositoryPagination.total = res.result.size;
+          } else {
+            this.repositoryList = [];
+            this.repositoryPagination.total = 0;
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.repositoryList = res.result.data;
-          this.repositoryPagination.total = res.result.size;
-        } else {
-          this.repositoryList = [];
+          this.repositoryLoading = false;
+        })
+        .catch(() => {
+          this.repositoryLoading = false;
           this.repositoryPagination.total = 0;
-          this.$message.error(res.message);
-        }
-        this.repositoryLoading = false;
-      })
-      .catch(() => {
-        this.repositoryLoading = false;
-        this.repositoryPagination.total = 0;
-        this.repositoryList = [];
-      });
+          this.repositoryList = [];
+        });
     },
     downloadExcel() {
       if (this.repositoryList.length) {
@@ -190,7 +192,11 @@ export default {
           personLabel: this.formInline.maintenance,
           ...this.queryList,
         };
-        exportExcelData('cveRepair/export-repository-type-info', options, '仓库标签报表');
+        exportExcelData(
+          'cveRepair/export-repository-type-info',
+          options,
+          '仓库标签报表',
+        );
       } else {
         this.$message({
           type: 'warning',
@@ -199,13 +205,12 @@ export default {
       }
     },
   },
-  computed: {
-  },
-  mounted() {}
+  computed: {},
+  mounted() {},
 };
 </script>
 <style scoped lang="less">
-.setting-btns{
+.setting-btns {
   width: 100%;
   justify-content: flex-end;
 }

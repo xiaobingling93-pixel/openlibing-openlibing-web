@@ -5,16 +5,21 @@
       size="1000px"
       :destroy-on-close="true"
       :show-close="false"
-      @close="close">
+      @close="close"
+    >
       <template v-slot:header>
         <div class="drawer-header">
           <p class="drawer-title">服务详情</p>
           <div class="notice" v-if="currentRecord.status === 1">
             <div>
               <img src="@/assets/images/feedback/time.png" alt="" />
-              <span v-if="closeSupportListTime(currentRecord.waitVerifyTime)">距离关闭服务单：还剩
-              <span style="color: #FAB623">{{ closeSupportListTime(currentRecord.waitVerifyTime) }}</span>天
-            </span>
+              <span v-if="closeSupportListTime(currentRecord.waitVerifyTime)"
+                >距离关闭服务单：还剩
+                <span style="color: #fab623">{{
+                  closeSupportListTime(currentRecord.waitVerifyTime)
+                }}</span
+                >天
+              </span>
               <span v-else>服务单即将关闭!!!</span>
             </div>
           </div>
@@ -24,11 +29,28 @@
         <div class="detail">
           <div class="step">
             <p class="title">服务进度</p>
-            <el-steps class="step-content" :active="currentRecord.status" align-center finish-status="success">
-              <el-step title="待处理" :description="currentRecord.createTime"></el-step>
-              <el-step title="处理中" :description="currentRecord.startTime"></el-step>
-              <el-step title="待验证" :description="currentRecord.waitVerifyTime"></el-step>
-              <el-step title="已关闭" :description="currentRecord.endTime"></el-step>
+            <el-steps
+              class="step-content"
+              :active="currentRecord.status"
+              align-center
+              finish-status="success"
+            >
+              <el-step
+                title="待处理"
+                :description="currentRecord.createTime"
+              ></el-step>
+              <el-step
+                title="处理中"
+                :description="currentRecord.startTime"
+              ></el-step>
+              <el-step
+                title="待验证"
+                :description="currentRecord.waitVerifyTime"
+              ></el-step>
+              <el-step
+                title="已关闭"
+                :description="currentRecord.endTime"
+              ></el-step>
             </el-steps>
           </div>
           <div class="main">
@@ -60,7 +82,10 @@
             </div>
             <div>
               <p>服务单描述</p>
-              <p v-html="handleBillDes(currentRecord.content)" style="color: #000"></p>
+              <p
+                v-html="handleBillDes(currentRecord.content)"
+                style="color: #000"
+              ></p>
             </div>
             <div>
               <p>处理结果</p>
@@ -82,7 +107,10 @@
               <p>服务评价</p>
               <p class="star">
                 <span>本次服务，您的综合评价是：</span>
-                <el-rate v-model="currentRecord.serviceLevel" disabled></el-rate>
+                <el-rate
+                  v-model="currentRecord.serviceLevel"
+                  disabled
+                ></el-rate>
               </p>
             </div>
           </div>
@@ -111,11 +139,9 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 const close = () => {
   emit('close');
-}
+};
 const closeSupportListTime = (time) => {
-  let closeTime = dayjs(time)
-    .add(3, 'day')
-    .format('YYYY-MM-DD HH:mm:ss');
+  let closeTime = dayjs(time).add(3, 'day').format('YYYY-MM-DD HH:mm:ss');
   return dayjs(closeTime).diff(dayjs().format('YYYY-MM-DD HH:mm:ss'), 'day');
 };
 const handleBillDes = (des) => {
@@ -255,10 +281,10 @@ onMounted(() => {
       color: #666666;
       font-weight: 500;
       font-size: 14px;
-      &.is-process{
+      &.is-process {
         color: #000;
       }
-      &.is-success{
+      &.is-success {
         color: #666666;
       }
     }
@@ -284,5 +310,4 @@ onMounted(() => {
     }
   }
 }
-
 </style>

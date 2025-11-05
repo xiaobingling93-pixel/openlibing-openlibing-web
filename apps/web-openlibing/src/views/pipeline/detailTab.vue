@@ -29,7 +29,10 @@
         </div>
         <div class="flow-source-content-and-add">
           <div class="flow-source-content">
-            <div v-for="item in pipelineRunIdDetail.sources" class="flow-source-item">
+            <div
+              v-for="item in pipelineRunIdDetail.sources"
+              class="flow-source-item"
+            >
               <div class="next-line"></div>
               <div class="source-content">
                 <div class="source-title">
@@ -42,12 +45,22 @@
                     effect="dark"
                     show-after="500"
                   >
-                    <span @click="goToNotice(item.params.git_url)" class="title-name">{{ extractRepoName(item.params.git_url) }}</span>
+                    <span
+                      @click="goToNotice(item.params.git_url)"
+                      class="title-name"
+                      >{{ extractRepoName(item.params.git_url) }}</span
+                    >
                   </el-tooltip>
                 </div>
                 <div class="source-branch">
-                  <img src="@/assets/images/pipeline/Branches.svg" style="width: 16px" />
-                  <span class="branch-name" @click="goToNotice(item.params.git_url)">
+                  <img
+                    src="@/assets/images/pipeline/Branches.svg"
+                    style="width: 16px"
+                  />
+                  <span
+                    class="branch-name"
+                    @click="goToNotice(item.params.git_url)"
+                  >
                     {{ item.params.build_params.target_branch }}
                   </span>
                 </div>
@@ -61,12 +74,17 @@
         <div v-for="(stageItem, index) in stageList" class="flow-stage">
           <div class="flow-stage-header">
             <div class="stage-header">
-              <div class="header-background" :class="getClassName(stageItem.status)">
+              <div
+                class="header-background"
+                :class="getClassName(stageItem.status)"
+              >
                 <div class="arrow-tail" :class="getClassName(stageItem.status)">
                   <svg width="0" height="0">
                     <defs>
                       <clipPath id="arrow-tail">
-                        <path d="M11,66H3a3,3,0,0,1-3-3L10.47,33,0,3A3,3,0,0,1,3,0h8Z"></path>
+                        <path
+                          d="M11,66H3a3,3,0,0,1-3-3L10.47,33,0,3A3,3,0,0,1,3,0h8Z"
+                        ></path>
                       </clipPath>
                     </defs>
                   </svg>
@@ -86,22 +104,40 @@
                     </defs>
                   </svg>
                 </div>
-                <div v-else class="end-head" :class="getClassName(stageItem.status)"></div>
+                <div
+                  v-else
+                  class="end-head"
+                  :class="getClassName(stageItem.status)"
+                ></div>
               </div>
               <div class="stage-content">
                 <div class="stage-title">
-                  <div class="stage-name" :class="getClassName(stageItem.status)">
+                  <div
+                    class="stage-name"
+                    :class="getClassName(stageItem.status)"
+                  >
                     {{ stageItem.name }}
                   </div>
                 </div>
-                <div class="header-detail" :class="getClassName(stageItem.status)">
+                <div
+                  class="header-detail"
+                  :class="getClassName(stageItem.status)"
+                >
                   <span class="mr10">{{ getDetail(stageItem.status) }}</span>
                   <span
                     class="mr10"
                     :class="{
-                      'show-time': !!convertSecondsToHMS(stageItem.start_time, stageItem.end_time),
+                      'show-time': !!convertSecondsToHMS(
+                        stageItem.start_time,
+                        stageItem.end_time,
+                      ),
                     }"
-                    >{{ convertSecondsToHMS(stageItem.start_time, stageItem.end_time) }}</span
+                    >{{
+                      convertSecondsToHMS(
+                        stageItem.start_time,
+                        stageItem.end_time,
+                      )
+                    }}</span
                   >
                 </div>
                 <div class="stage-icon" :class="getClassName(stageItem.status)">
@@ -129,13 +165,17 @@
               <div class="flow-stage-driven-wrapper">
                 <div
                   class="detail-driven-content"
-                  :class="getClassName(stageItem.pre[0].status, stageItem.status)"
+                  :class="
+                    getClassName(stageItem.pre[0].status, stageItem.status)
+                  "
                 >
                   <div class="driven-content">
                     <div
                       :id="'dv-icon__container_' + index"
                       class="dv-icon__container"
-                      :class="getClassName(stageItem.pre[0].status, stageItem.status)"
+                      :class="
+                        getClassName(stageItem.pre[0].status, stageItem.status)
+                      "
                     >
                       <i
                         class="icon icon-access-new"
@@ -152,7 +192,9 @@
                         cy="23"
                         r="20"
                         fill="none"
-                        :stroke="getSvgStroke(stageItem.calcJobs[1], stageItem.status)"
+                        :stroke="
+                          getSvgStroke(stageItem.calcJobs[1], stageItem.status)
+                        "
                         stroke-width="3"
                       />
                     </svg>
@@ -187,7 +229,9 @@
                       <div
                         v-for="(i, iIndex) in stageItem.calcJobs"
                         class="calc-job content-circle"
-                        :style="{ 'z-index': stageItem.calcJobs.length - iIndex }"
+                        :style="{
+                          'z-index': stageItem.calcJobs.length - iIndex,
+                        }"
                         :class="getBackground(i, stageItem.status)"
                         :key="iIndex"
                       >
@@ -216,8 +260,14 @@
                             ></div>
                           </template>
                           <template v-else-if="iIndex !== 0 && jIndex === 0">
-                            <div class="before-svg" :style="getBeforeSygStyle(stageItem, iIndex)">
-                              <svg class="svg-line" :style="getSvgHeight(stageItem, iIndex)">
+                            <div
+                              class="before-svg"
+                              :style="getBeforeSygStyle(stageItem, iIndex)"
+                            >
+                              <svg
+                                class="svg-line"
+                                :style="getSvgHeight(stageItem, iIndex)"
+                              >
                                 <line
                                   x1="0"
                                   y1="0"
@@ -243,17 +293,26 @@
                           </template>
                           <div class="content show-time">
                             <i
-                              v-if="getIconShow(j.status, stageItem.status) === 'completed'"
+                              v-if="
+                                getIconShow(j.status, stageItem.status) ===
+                                'completed'
+                              "
                               class="icon icon-right-o content-icon"
                               :class="getClassName(j.status, stageItem.status)"
                             ></i>
                             <i
-                              v-else-if="getIconShow(j.status, stageItem.status) === 'failed'"
+                              v-else-if="
+                                getIconShow(j.status, stageItem.status) ===
+                                'failed'
+                              "
                               class="icon icon-error-o content-icon"
                               :class="getClassName(j.status, stageItem.status)"
                             ></i>
                             <i
-                              v-else-if="getIconShow(j.status, stageItem.status) === 'running'"
+                              v-else-if="
+                                getIconShow(j.status, stageItem.status) ===
+                                'running'
+                              "
                               class="icon icon-running-o icon-is-loading content-icon"
                               :class="getClassName(j.status, stageItem.status)"
                             ></i>
@@ -266,9 +325,13 @@
                               <span class="content-title">{{ j.name }}</span>
                             </el-tooltip>
                             <span
-                              v-if="!!convertSecondsToHMS(j.start_time, j.end_time)"
+                              v-if="
+                                !!convertSecondsToHMS(j.start_time, j.end_time)
+                              "
                               class="job-time"
-                              >{{ convertSecondsToHMS(j.start_time, j.end_time) }}</span
+                              >{{
+                                convertSecondsToHMS(j.start_time, j.end_time)
+                              }}</span
                             >
                           </div>
                           <template v-if="iIndex === 0 && jIndex === 0">
@@ -278,8 +341,14 @@
                             ></div>
                           </template>
                           <template v-else-if="iIndex !== 0 && jIndex === 0">
-                            <div class="after-svg" :style="getBeforeSygStyle(stageItem, iIndex)">
-                              <svg class="svg-line" :style="getSvgHeight(stageItem, iIndex)">
+                            <div
+                              class="after-svg"
+                              :style="getBeforeSygStyle(stageItem, iIndex)"
+                            >
+                              <svg
+                                class="svg-line"
+                                :style="getSvgHeight(stageItem, iIndex)"
+                              >
                                 <line
                                   x1="0"
                                   y1="0"
@@ -308,7 +377,9 @@
                             :class="getIconShow(j.status, stageItem.status)"
                           ></div>
                         </div>
-                        <div class="line after-content-line show-background"></div>
+                        <div
+                          class="line after-content-line show-background"
+                        ></div>
                       </div>
                     </div>
                   </div>
@@ -382,7 +453,7 @@ const getPipelineRunDetailData = () => {
       enabledAuth: active.value,
     },
   )
-    .then(res => {
+    .then((res) => {
       if (res.code === 200) {
         pipelineRunIdDetail.value = res.data;
       } else {
@@ -408,7 +479,7 @@ watch(
 );
 
 const stageList = computed(() => {
-  pipelineRunIdDetail.value?.stages?.forEach(item => {
+  pipelineRunIdDetail.value?.stages?.forEach((item) => {
     const stageMap = {};
     let preIdentifier;
     if (item.jobs.length === 0) {
@@ -435,13 +506,17 @@ const stageList = computed(() => {
 
     const tmp = [];
 
-    Object.keys(stageMap).forEach(key => tmp.push(stageMap[key]));
+    Object.keys(stageMap).forEach((key) => tmp.push(stageMap[key]));
     tmp.sort((a, b) => a[0].__index - b[0].__index);
 
     item.calcJobs = tmp;
   });
 
-  return pipelineRunIdDetail.value?.stages?.filter(i => i.status !== 'UNSELECTED') || [];
+  return (
+    pipelineRunIdDetail.value?.stages?.filter(
+      (i) => i.status !== 'UNSELECTED',
+    ) || []
+  );
 });
 
 let intervalId = null; // 保存轮询的 ID
@@ -470,7 +545,7 @@ onUnmounted(() => {
 
 watch(stageList, () => {
   let flag = false;
-  stageList.value.forEach(item => {
+  stageList.value.forEach((item) => {
     if (item.status === 'RUNNING') {
       flag = true;
     }
@@ -485,7 +560,7 @@ const extractRepoName = (url = '') => {
   return match ? match[1] : '';
 };
 
-const showCircle = stageItem => {
+const showCircle = (stageItem) => {
   return stageItem?.calcJobs.length > 1 && stageItem.calcJobs[1].length > 0;
 };
 
@@ -519,13 +594,16 @@ const getBackground = (list, parentStatus) => {
 };
 
 const checkParentStatus = (status, parentStatus, name) => {
-  if (parentStatus === 'RUNNING' && (status === 'INIT' || status === 'QUEUED')) {
+  if (
+    parentStatus === 'RUNNING' &&
+    (status === 'INIT' || status === 'QUEUED')
+  ) {
     name = 'running';
   }
   return name;
 };
 
-const getStatusName = status => {
+const getStatusName = (status) => {
   let name = '';
   switch (status) {
     case 'FAILED':
@@ -549,7 +627,7 @@ const getStatusName = status => {
   return name;
 };
 
-const getDetail = status => {
+const getDetail = (status) => {
   let str = '';
   switch (status) {
     case 'FAILED':
@@ -591,7 +669,7 @@ const convertSecondsToHMS = (start_Time, end_Time) => {
 const currentJobData = ref({});
 const jobDrawerRef = ref(null);
 
-const handleShowLogDrawer = data => {
+const handleShowLogDrawer = (data) => {
   if (data.noTask) {
     return;
   }
@@ -634,7 +712,11 @@ const getSvgStroke = (list, parentStatus) => {
   if (list?.length > 0) {
     for (let item of list) {
       status = item.status;
-      if (status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING') {
+      if (
+        status === 'FAILED' ||
+        status === 'CANCELED' ||
+        status === 'RUNNING'
+      ) {
         break;
       }
     }
@@ -658,7 +740,10 @@ const getSvgStroke = (list, parentStatus) => {
     default:
       color = '#0000001a';
   }
-  if (parentStatus === 'RUNNING' && (status === 'INIT' || status === 'QUEUED')) {
+  if (
+    parentStatus === 'RUNNING' &&
+    (status === 'INIT' || status === 'QUEUED')
+  ) {
     color = '#5e7ce0';
   }
   return color;

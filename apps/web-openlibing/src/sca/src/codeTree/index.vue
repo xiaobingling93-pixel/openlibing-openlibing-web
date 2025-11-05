@@ -9,25 +9,25 @@
 </template>
 
 <script>
-import ResizeMixin from '@/sca/src/layout/mixin/ResizeHandler'
-import ztreeCom from './ztreeCompent'
+import ResizeMixin from '@/sca/src/layout/mixin/ResizeHandler';
+import ztreeCom from './ztreeCompent';
 export default {
   name: 'Layout',
   components: {
-    ztreeCom
+    ztreeCom,
   },
   mixins: [ResizeMixin],
   computed: {
     classObj() {
       return {
-        withoutAnimation: this.sidebar.withoutAnimation
-      }
-    }
+        withoutAnimation: this.sidebar.withoutAnimation,
+      };
+    },
   },
   methods: {
-    handleClickOutside() {}
-  }
-}
+    handleClickOutside() {},
+  },
+};
 </script>
 
 <style lang="scss" scoped>

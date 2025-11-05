@@ -1,10 +1,6 @@
 <template>
   <div>
-    <el-tabs
-      tab-position="top"
-      v-model="activeName"
-      type="card"
-    >
+    <el-tabs tab-position="top" v-model="activeName" type="card">
       <el-tab-pane
         v-if="canHandle('loophole_perception_daily_trends:query')"
         :label="$t('cve.dailyTrends')"
@@ -53,7 +49,11 @@
           :formInline="formInline"
           :active="active"
           :cveActive="activeName"
-          @refresh="() => { $emit('refresh') }"
+          @refresh="
+            () => {
+              $emit('refresh');
+            }
+          "
         />
       </el-tab-pane>
       <el-tab-pane
@@ -86,62 +86,59 @@
   </div>
 </template>
 <script>
-import VulnerabilityTrends from './cvePerception/VulnerabilityTrends.vue'
-import MonthlyStatistics from './cvePerception/MonthlyStatistics.vue'
-import PerceptionSourceAnalysis from './cvePerception/PerceptionSourceAnalysis.vue'
-import PerceptionDetails from './cvePerception/PerceptionDetails.vue'
+import VulnerabilityTrends from './cvePerception/VulnerabilityTrends.vue';
+import MonthlyStatistics from './cvePerception/MonthlyStatistics.vue';
+import PerceptionSourceAnalysis from './cvePerception/PerceptionSourceAnalysis.vue';
+import PerceptionDetails from './cvePerception/PerceptionDetails.vue';
 
 export default {
   props: {
     formInline: {
       type: Object,
-      required: true
+      required: true,
     },
     active: String,
-    contentWidth: Number
+    contentWidth: Number,
   },
   components: {
     VulnerabilityTrends,
     MonthlyStatistics,
     PerceptionSourceAnalysis,
-    PerceptionDetails
+    PerceptionDetails,
   },
-  data () {
+  data() {
     return {
-      activeName: ''
-    }
+      activeName: '',
+    };
   },
-  watch: {
-
-  },
-  computed: {
-  },
+  watch: {},
+  computed: {},
   methods: {
-    formatActiveName () {
-      let name = ''
+    formatActiveName() {
+      let name = '';
       if (this.canHandle('loophole_perception_daily_trends:query')) {
-        name = 'dailyTrends'
+        name = 'dailyTrends';
       } else if (this.canHandle('loophole_perception_time:query')) {
-        name = 'vulnerabilityStatistics'
+        name = 'vulnerabilityStatistics';
       } else if (this.canHandle('loophole_perception_month_trend:query')) {
-        name = 'vtopiaStatistics'
+        name = 'vtopiaStatistics';
       } else if (this.canHandle('loophole_perception_details:query')) {
-        name = 'awarenessDetail'
+        name = 'awarenessDetail';
       } else if (this.canHandle('loophole_majun_perception_time:query')) {
-        name = 'majunStatistics'
-      } else if (this.canHandle('loophole_majun_perception_month_trend:query')) {
-        name = 'majunSourceStatistics'
+        name = 'majunStatistics';
+      } else if (
+        this.canHandle('loophole_majun_perception_month_trend:query')
+      ) {
+        name = 'majunSourceStatistics';
       } else {
-        name = ''
+        name = '';
       }
-      this.activeName = name
-    }
+      this.activeName = name;
+    },
   },
-  mounted () {
-    this.formatActiveName()
-  }
-}
+  mounted() {
+    this.formatActiveName();
+  },
+};
 </script>
-<style lang="less" scoped>
-
-</style>
+<style lang="less" scoped></style>

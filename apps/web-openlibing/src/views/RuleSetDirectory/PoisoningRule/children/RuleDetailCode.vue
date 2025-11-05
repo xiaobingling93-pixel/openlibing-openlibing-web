@@ -45,39 +45,43 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
-import { xssFilter } from '@/utils/until.js'
-import successPng from '@/majun/src/assets/images/management/success.png'
-import failedPng from '@/majun/src/assets/images/management/failed.png'
-import modifyPng from '@/majun/src/assets/images/management/modify.png'
+import { ref, watch } from 'vue';
+import { xssFilter } from '@/utils/until.js';
+import successPng from '@/majun/src/assets/images/management/success.png';
+import failedPng from '@/majun/src/assets/images/management/failed.png';
+import modifyPng from '@/majun/src/assets/images/management/modify.png';
 
 /* -------------------- props -------------------- */
 const props = defineProps({
-  ruleDetail: { type: Object, default: () => ({}) }
-})
+  ruleDetail: { type: Object, default: () => ({}) },
+});
 
 /* -------------------- state -------------------- */
-const rightExample = ref({})
-const errorExample = ref({})
-const reviseOpinion = ref({})
+const rightExample = ref({});
+const errorExample = ref({});
+const reviseOpinion = ref({});
 
 /* -------------------- watch -------------------- */
 watch(
   () => props.ruleDetail,
   () => getData(),
-  { deep: true, immediate: true }
-)
+  { deep: true, immediate: true },
+);
 
 /* -------------------- methods -------------------- */
-function getData () {
-  const { rightExample: r, errorExample: e, reviseOpinion: v } = props.ruleDetail
-  rightExample.value = r || {}
-  errorExample.value = e || {}
-  reviseOpinion.value = v || {}
+function getData() {
+  const {
+    rightExample: r,
+    errorExample: e,
+    reviseOpinion: v,
+  } = props.ruleDetail;
+  rightExample.value = r || {};
+  errorExample.value = e || {};
+  reviseOpinion.value = v || {};
 }
 
-function handleShow (val) {
-  return val && !!val.content
+function handleShow(val) {
+  return val && !!val.content;
 }
 </script>
 

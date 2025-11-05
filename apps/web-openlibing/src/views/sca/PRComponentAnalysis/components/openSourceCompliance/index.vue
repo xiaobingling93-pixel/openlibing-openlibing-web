@@ -10,7 +10,12 @@
         @change="changeSelectPlatform"
         @clear="changeSelectCommunity"
       >
-        <el-option v-for="item in platformOptions" :key="item" :label="item" :value="item" />
+        <el-option
+          v-for="item in platformOptions"
+          :key="item"
+          :label="item"
+          :value="item"
+        />
       </el-select>
 
       <span class="selectLabel">代码仓</span>
@@ -142,7 +147,7 @@ export default {
       const params = {
         repositoryType: 'person',
       };
-      softWareCompent.getCommunityTreeData({ params }).then(res => {
+      softWareCompent.getCommunityTreeData({ params }).then((res) => {
         this.communityOpts = res.data || [];
         this.changeSelectCommunity();
       });
@@ -178,7 +183,10 @@ export default {
      * 选择代码仓
      */
     changeSelectGitUrl() {
-      this.getChooseRepository(this.chooseCommunityValue, this.chooseGitUrlValue);
+      this.getChooseRepository(
+        this.chooseCommunityValue,
+        this.chooseGitUrlValue,
+      );
     },
 
     /**
@@ -186,10 +194,14 @@ export default {
      */
     getChooseRepository(commitId, gitUrl) {
       // 匹配数据
-      const checked = this.communityOpts.find(item => item.nameCommunity === commitId);
+      const checked = this.communityOpts.find(
+        (item) => item.nameCommunity === commitId,
+      );
       if (!util.isEmptyValue(checked)) {
         if (gitUrl && !util.isEmptyValue(checked.repositories)) {
-          const checkedUrl = checked.repositories.find(it => it.id === gitUrl);
+          const checkedUrl = checked.repositories.find(
+            (it) => it.id === gitUrl,
+          );
           if (!util.isEmptyValue(checkedUrl)) {
             this.chooseGitObject = checkedUrl;
           }
@@ -210,7 +222,7 @@ export default {
         pageSize: this.pageSize,
         platform: this.choosePlatformValue,
       };
-      softWareCompent.getOpenSourceComplianceData({ params }).then(res => {
+      softWareCompent.getOpenSourceComplianceData({ params }).then((res) => {
         if (res.code === 200) {
           const { totalPrNum, totalPrNoPassNum, totalPrPassNum } = res.data;
           const { list, total } =
@@ -244,9 +256,10 @@ export default {
       this.choosePlatformValue = data.platform || '';
       this.changeSelectPlatform();
       this.chooseGitObject = { ...data };
-      const repo = this.gitUrlOpts.find(repo => repo.repoId === data.repoId);
+      const repo = this.gitUrlOpts.find((repo) => repo.repoId === data.repoId);
       this.chooseGitUrlValue = repo ? repo.id : '';
-      this.checkedProp = prop === 'prPassNum' ? 'success' : prop === 'prNoPassNum' ? 'fail' : '';
+      this.checkedProp =
+        prop === 'prPassNum' ? 'success' : prop === 'prNoPassNum' ? 'fail' : '';
       this.current = 'detail';
     },
 
@@ -312,7 +325,7 @@ export default {
           .item-label {
             color: #bbbfc8;
           }
-          &:last-child{
+          &:last-child {
             margin-right: 0;
           }
         }

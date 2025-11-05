@@ -14,77 +14,78 @@ import {
 export const SEVERITY_MAP = [
   {
     level: '0',
-    label: 'terminal'
+    label: 'terminal',
   },
   {
     level: '1',
-    label: 'serious'
+    label: 'serious',
   },
   {
     level: '2',
-    label: 'normal'
+    label: 'normal',
   },
   {
     level: '3',
-    label: 'hint'
-  }
+    label: 'hint',
+  },
 ];
 
 export const STATUS_MAP = [
   {
     level: '0',
-    label: 'unhandled'
+    label: 'unhandled',
   },
   {
     level: '1',
-    label: 'handled'
+    label: 'handled',
   },
   {
     level: '2',
-    label: 'ignored'
+    label: 'ignored',
   },
   {
     level: '3',
-    label: 'examine'
+    label: 'examine',
   },
   {
     level: '4',
-    label: 'invalid'
-  }
+    label: 'invalid',
+  },
 ];
 
 // 门禁/每日检查获取未解决问题数
 export function getUnresolvedNum(type, routeParams) {
   const { uuid, taskid, id } = routeParams;
-  const params = type === 'inc' ? {
-    type,
-    uuid,
-    taskId: taskid
-  } : {
-    type,
-    summaryId: id
-  };
-  apiClientInstant.get(
-    CK_DETAIL_NUM,
-    { params },
-    { disabledLoading: true }
-  ).then(res => {
-    const ckStore = useCodecheckStore();
-    if (res.code === 200) {
-      const { fossNum, codeNum, sensitiveNum } = res.result
-      ckStore.setIssueCount({
-        codeNum,
-        sensitiveNum,
-        fossNum
-      })
-    } else {
-      ckStore.setIssueCount({
-        codeNum: 0,
-        sensitiveNum: 0,
-        fossNum: 0
-      })
-    }
-  })
+  const params =
+    type === 'inc'
+      ? {
+          type,
+          uuid,
+          taskId: taskid,
+        }
+      : {
+          type,
+          summaryId: id,
+        };
+  apiClientInstant
+    .get(CK_DETAIL_NUM, { params }, { disabledLoading: true })
+    .then((res) => {
+      const ckStore = useCodecheckStore();
+      if (res.code === 200) {
+        const { fossNum, codeNum, sensitiveNum } = res.result;
+        ckStore.setIssueCount({
+          codeNum,
+          sensitiveNum,
+          fossNum,
+        });
+      } else {
+        ckStore.setIssueCount({
+          codeNum: 0,
+          sensitiveNum: 0,
+          fossNum: 0,
+        });
+      }
+    });
 }
 
 export function applyShield(data) {
@@ -92,10 +93,10 @@ export function applyShield(data) {
     CK_SHIELD_SUBMIT,
     {
       data,
-      timeout: 1000 * 30
+      timeout: 1000 * 30,
     },
-    {}
-  )
+    {},
+  );
 }
 
 export function getReport(id, data) {
@@ -103,10 +104,10 @@ export function getReport(id, data) {
     CK_ISSUES_REPORT,
     {
       data,
-      params: { id }
+      params: { id },
     },
-    { disabledLoading: true }
-  )
+    { disabledLoading: true },
+  );
 }
 
 export function getTrend(id) {
@@ -118,10 +119,10 @@ export function getINCReport(uuid, taskId, data) {
     CK_ISSUES_INC_REPORT,
     {
       data,
-      params: { uuid, taskId }
+      params: { uuid, taskId },
     },
-    {}
-  )
+    {},
+  );
 }
 
 export function getCodeDetails(id, data) {
@@ -129,26 +130,27 @@ export function getCodeDetails(id, data) {
     CK_RESULT_DETAIL,
     {
       data,
-      params: { id }
+      params: { id },
     },
-    {}
-  )
+    {},
+  );
 }
 
 export function getEventDetails(uuid, taskId, data) {
   return apiClientInstant.post(
     CK_TASK_BY_ID,
     {
-      data: { ...data, ruleName: data.rule, projectId: `${data.projectId || ''}` },
-      params: { uuid, taskId }
+      data: {
+        ...data,
+        ruleName: data.rule,
+        projectId: `${data.projectId || ''}`,
+      },
+      params: { uuid, taskId },
     },
-    {}
-  )
+    {},
+  );
 }
 
 export function getShieldCount(params) {
-  return apiClientInstant.get(
-    CK_SHIELD_APPLY_AUDIT_NUMBER,
-    { params }
-  )
+  return apiClientInstant.get(CK_SHIELD_APPLY_AUDIT_NUMBER, { params });
 }

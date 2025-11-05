@@ -22,7 +22,11 @@
         <span>{{ $t('statistic.tool') }}：</span>
         AntiPoison
       </div>
-      <div class="date"> {{ $t('staticCheck.list.executeTime') }}：{{ repoDetail.executeStartTime }}</div>
+      <div class="date">
+        {{ $t('staticCheck.list.executeTime') }}：{{
+          repoDetail.executeStartTime
+        }}
+      </div>
     </el-header>
     <div class="problem-detail">
       <Splitpanes
@@ -35,7 +39,7 @@
           <div class="filter-tree">
             <div class="filter-tree-header">
               <div class="center">
-                <div class="title">{{ $t("staticCheck.filter") }}</div>
+                <div class="title">{{ $t('staticCheck.filter') }}</div>
                 <el-tooltip
                   :content="$t('staticCheck.multipleSelection')"
                   class="item"
@@ -47,7 +51,7 @@
               </div>
               <div class="clear" @click.stop="clear">
                 <i class="el-icon-delete" />
-                <span>{{ $t("staticCheck.clear") }}</span>
+                <span>{{ $t('staticCheck.clear') }}</span>
               </div>
             </div>
             <div class="filter-line" />
@@ -66,9 +70,9 @@
                     {
                       active: isNodeActive(node, data),
                       isLeaf: node.isLeaf && !data.mode,
-                      disabled: node.isLeaf && !data.mode && !data.count
+                      disabled: node.isLeaf && !data.mode && !data.count,
                     },
-                    ...data.lineClassName || ''
+                    ...(data.lineClassName || ''),
                   ]"
                   @click.stop="handleNodeClick(node, data, $event)"
                 >
@@ -91,17 +95,20 @@
                       style="width: 100%; text-align: right; color: #1387ff"
                       @click="showMoreHandle(node)"
                     >
-                      {{ $t("common.showMore") }}
+                      {{ $t('common.showMore') }}
                     </p>
                   </template>
                   <template v-if="!data.mode">
-                    <div :class="[...data.textClassName]" :title="$t(node.label)">
+                    <div
+                      :class="[...data.textClassName]"
+                      :title="$t(node.label)"
+                    >
                       {{ $t(node.label) }}
                     </div>
                     <div v-if="node.level !== 1" class="count">
                       <span
                         style="display: inline-block; padding: 0 10px 0 2px"
-                      >{{ data.count || 0 }}</span
+                        >{{ data.count || 0 }}</span
                       >
                     </div>
                   </template>
@@ -152,7 +159,7 @@
                     :disabled="!selects.length"
                     type="primary"
                     @click="batchOperation('批量屏蔽')"
-                  >{{ $t('staticCheck.BatchBlocking') }}</el-button
+                    >{{ $t('staticCheck.BatchBlocking') }}</el-button
                   >
                   <!-- <el-button
                     v-if="
@@ -173,7 +180,7 @@
                     type="success"
                     size="small"
                     @click="batchOperation('批量审核')"
-                  >{{ $t('staticCheck.BatchReview') }}</el-button
+                    >{{ $t('staticCheck.BatchReview') }}</el-button
                   >
                   <el-button
                     v-if="currentTag === 'myExamine'"
@@ -181,7 +188,7 @@
                     type="primary"
                     size="small"
                     @click="batchOperation('批量转审')"
-                  >{{ $t('staticCheck.BatchTransferReview') }}</el-button
+                    >{{ $t('staticCheck.BatchTransferReview') }}</el-button
                   >
                   <el-button
                     v-if="currentTag === 'myAplication'"
@@ -189,7 +196,7 @@
                     type="primary"
                     size="small"
                     @click="batchOperation('批量撤销')"
-                  >{{ $t('staticCheck.BatchRevocation') }}</el-button
+                    >{{ $t('staticCheck.BatchRevocation') }}</el-button
                   >
                   <el-button
                     v-if="currentTag === 'examineHistory'"
@@ -197,7 +204,7 @@
                     type="primary"
                     size="small"
                     @click="batchOperation('批量撤销历史')"
-                  >{{ $t('staticCheck.BatchRevocation') }}</el-button
+                    >{{ $t('staticCheck.BatchRevocation') }}</el-button
                   >
                 </div>
               </div>
@@ -216,7 +223,7 @@
               </div>
               <div v-else-if="!contentLoading" class="no-data">
                 <div class="img">
-                  <img src="@/assets/images/common/no-data.png" alt >
+                  <img src="@/assets/images/common/no-data.png" alt />
                   <p>{{ $t('common.empty') }}</p>
                 </div>
               </div>
@@ -255,7 +262,10 @@
             <div>{{ dialogForm.data.length }}</div>
           </el-form-item>
           <template v-if="operation === '批量审核' || operation === '审核'">
-            <el-form-item :label="$t('staticCheck.reviewComments')" prop="suggestion">
+            <el-form-item
+              :label="$t('staticCheck.reviewComments')"
+              prop="suggestion"
+            >
               <el-input
                 v-model="dialogForm.suggestion"
                 :autosize="{ minRows: 2 }"
@@ -265,11 +275,17 @@
               />
             </el-form-item>
             <el-form-item :label="$t('common.isPass')" prop="isPath">
-              <el-radio v-model="dialogForm.isPath" :label="true">{{ $t('CVETable.yes') }}</el-radio>
-              <el-radio v-model="dialogForm.isPath" :label="false">{{ $t('CVETable.no') }}</el-radio>
+              <el-radio v-model="dialogForm.isPath" :label="true">{{
+                $t('CVETable.yes')
+              }}</el-radio>
+              <el-radio v-model="dialogForm.isPath" :label="false">{{
+                $t('CVETable.no')
+              }}</el-radio>
             </el-form-item>
           </template>
-          <template v-else-if="operation === '批量转审' || operation === '转审'">
+          <template
+            v-else-if="operation === '批量转审' || operation === '转审'"
+          >
             <el-form-item :label="$t('staticCheck.reviewer')" prop="committer">
               <el-select v-model="dialogForm.committer" filterable>
                 <el-option
@@ -285,13 +301,16 @@
             <el-form-item :label="$t('staticCheck.reviewer')" prop="committer">
               <el-select v-model="dialogForm.committer" filterable>
                 <template :key="item" v-for="item in dialogForm.committerList">
-                  <el-tooltip content="非openlibing注册用户无法选择"
-                              placement="top" :disabled="item.userId">
+                  <el-tooltip
+                    content="非openlibing注册用户无法选择"
+                    placement="top"
+                    :disabled="item.userId"
+                  >
                     <el-option
-                        :key="item.value"
-                        :label="item.label"
-                        :value="item.value"
-                        :disabled="!item.userId"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                      :disabled="!item.userId"
                     />
                   </el-tooltip>
                 </template>
@@ -324,8 +343,12 @@
           </template>
         </el-form>
         <div class="dialog-footer">
-          <el-button plain @click="cancelSubmit()">{{ $t('platformRelease.cancel') }}</el-button>
-          <el-button type="primary" @click="sureSubmit()">{{ $t('platformRelease.confirm') }}</el-button>
+          <el-button plain @click="cancelSubmit()">{{
+            $t('platformRelease.cancel')
+          }}</el-button>
+          <el-button type="primary" @click="sureSubmit()">{{
+            $t('platformRelease.confirm')
+          }}</el-button>
         </div>
       </el-dialog>
     </div>
@@ -346,8 +369,14 @@
               >
                 <el-card>
                   <h4>{{ $t('staticCheck.ApplyForBlocking') }}</h4>
-                  <p>{{ $t('staticCheck.applicationReason') }}：{{ drawerData.reason }}</p>
-                  <p>{{ $t('staticCheck.applicant') }}：{{ drawerData.userName }}</p>
+                  <p>
+                    {{ $t('staticCheck.applicationReason') }}：{{
+                      drawerData.reason
+                    }}
+                  </p>
+                  <p>
+                    {{ $t('staticCheck.applicant') }}：{{ drawerData.userName }}
+                  </p>
                 </el-card>
               </el-timeline-item>
               <el-timeline-item
@@ -369,14 +398,22 @@
                 <el-card>
                   <h4>
                     {{
-                      drawerData["auditResult"] === "pass"
+                      drawerData['auditResult'] === 'pass'
                         ? $t('staticCheck.Approved')
                         : $t('staticCheck.ReviewFailed')
                     }}
                   </h4>
                   <!-- <h4>{{drawerData['auditResult']|formatStatus({pass: '审核通过',fail: '审核不通过'})}}</h4> -->
-                  <p>{{ $t('staticCheck.reviewComments') }}：{{ drawerData.auditOpinion }}</p>
-                  <p>{{ $t('staticCheck.reviewer') }}：{{ drawerData.reviewerName }}</p>
+                  <p>
+                    {{ $t('staticCheck.reviewComments') }}：{{
+                      drawerData.auditOpinion
+                    }}
+                  </p>
+                  <p>
+                    {{ $t('staticCheck.reviewer') }}：{{
+                      drawerData.reviewerName
+                    }}
+                  </p>
                 </el-card>
               </el-timeline-item>
             </el-timeline>
@@ -395,8 +432,8 @@
         <div class="adviceContent">
           <div class="rightExample">
             <div class="title">
-              <img src="@/assets/images/staticCheck/pass.png" alt >
-              {{ $t("staticCheck.changeAdvice.rightExample") }}
+              <img src="@/assets/images/staticCheck/pass.png" alt />
+              {{ $t('staticCheck.changeAdvice.rightExample') }}
             </div>
             <div
               v-if="adviceDialog.data.right_example"
@@ -407,8 +444,8 @@
           </div>
           <div class="errorExample">
             <div class="title">
-              <img src="@/assets/images/staticCheck/fail.png" alt >
-              {{ $t("staticCheck.changeAdvice.errorExample") }}
+              <img src="@/assets/images/staticCheck/fail.png" alt />
+              {{ $t('staticCheck.changeAdvice.errorExample') }}
             </div>
             <div
               v-if="adviceDialog.data.error_example"
@@ -419,8 +456,11 @@
           </div>
           <div class="changeAdvice">
             <div class="title">
-              <img src="@/assets/images/staticCheck/modifySuggestions.png" alt >
-              {{ $t("staticCheck.changeAdvice.changeAdvice") }}
+              <img
+                src="@/assets/images/staticCheck/modifySuggestions.png"
+                alt
+              />
+              {{ $t('staticCheck.changeAdvice.changeAdvice') }}
             </div>
             <div
               v-if="adviceDialog.data.revise_opinion"
@@ -457,7 +497,7 @@ import {
   getPrPoisoningResultById,
   getReviewer,
   getReferralReviewer,
-  getIncReferralReviewer
+  getIncReferralReviewer,
 } from '@/api/Poisoning/api';
 import CodeLine from './components/CodeLine.vue';
 import { treeConfig, typeMap } from './tree-config';
@@ -465,37 +505,36 @@ import { Splitpanes, Pane } from 'splitpanes';
 import 'splitpanes/dist/splitpanes.css';
 import { formatTime, goToNotice, xssFilter } from '@/utils/until.js';
 import { ArrowLeft } from '@element-plus/icons-vue';
-import {selectGetCommitter} from "@/api/api";
-import {useAppStore} from "@/stores/app";
+import { selectGetCommitter } from '@/api/api';
+import { useAppStore } from '@/stores/app';
 
-
-const app = useAppStore()
+const app = useAppStore();
 const tags = [
   { label: 'staticCheck.AllQuestions', value: 'all' },
   { label: 'staticCheck.MyApplication', value: 'myAplication', count: 0 },
   { label: 'staticCheck.PendingMyApproval', value: 'myExamine', count: 0 },
   { label: 'staticCheck.ApprovalHistory', value: 'examineHistory', count: 0 },
-  { label: 'staticCheck.undoHistory', value: 'revokeHistory' }
-]
+  { label: 'staticCheck.undoHistory', value: 'revokeHistory' },
+];
 
 const operationList = {
-  '撤销历史': 'undoHistory',
-  '批量撤销历史': 'BatchRevocationHistory',
-  '批量屏蔽': 'BatchBlocking',
-  '批量撤销': 'BatchRevocation',
-  '批量审核': 'BatchReview',
-  '批量转审': 'BatchTransferReview',
-  '消息推送': 'MessagePush',
-  '批量修改': 'BatchModify',
-  '申请屏蔽': 'ApplyForBlocking',
-  '修改': 'Modify',
-  '延期': 'Extension',
-  '审核': 'Examine',
-  '转审': 'Transfer',
-  '屏蔽': 'Shield',
-  '撤销': 'Revoke',
-  '详情': 'Detail'
-}
+  撤销历史: 'undoHistory',
+  批量撤销历史: 'BatchRevocationHistory',
+  批量屏蔽: 'BatchBlocking',
+  批量撤销: 'BatchRevocation',
+  批量审核: 'BatchReview',
+  批量转审: 'BatchTransferReview',
+  消息推送: 'MessagePush',
+  批量修改: 'BatchModify',
+  申请屏蔽: 'ApplyForBlocking',
+  修改: 'Modify',
+  延期: 'Extension',
+  审核: 'Examine',
+  转审: 'Transfer',
+  屏蔽: 'Shield',
+  撤销: 'Revoke',
+  详情: 'Detail',
+};
 
 export default {
   components: {
@@ -503,15 +542,51 @@ export default {
     Splitpanes,
     Pane,
   },
-  data () {
+  data() {
     return {
       rules: {
-        type: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
-        committer: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
-        isPath: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
-        reason: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
-        suggestion: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
-        time: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
+        type: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
+        committer: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
+        isPath: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
+        reason: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
+        suggestion: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
+        time: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
       },
       drawer: false,
       drawerData: {},
@@ -529,7 +604,7 @@ export default {
         suggestion: '',
         isPath: true,
         committerList: [],
-        typeList: typeMap
+        typeList: typeMap,
       },
       tags,
       ruleChildren: [],
@@ -547,7 +622,7 @@ export default {
         checkType: '',
         trigger: '',
         ruleNameReport: '', // 规则
-        isDelay: ''
+        isDelay: '',
       },
       isSelectAll: false,
       selects: [],
@@ -556,17 +631,17 @@ export default {
       hightlightNodeClass: ['statusReport-|-0'],
       adviceShow: false,
       adviceDialog: {
-        data: {}
+        data: {},
       },
       contentLoading: true,
       repoDetail: {},
       operationList,
-      operation: ''
-    }
+      operation: '',
+    };
   },
   computed: {
-    treeData () {
-      let data = []
+    treeData() {
+      let data = [];
       if (
         this.currentTag === 'all'
 
@@ -574,92 +649,88 @@ export default {
         // (this.filterLine.defectStatus === '0' ||
         //   this.filterLine.defectStatus === '1')
       ) {
-        data = this.treeConfig.filter(item => item.type !== 'shieldType')
+        data = this.treeConfig.filter((item) => item.type !== 'shieldType');
       } else if (
         this.currentTag === 'myAplication' ||
         this.currentTag === 'myExamine' ||
         this.currentTag === 'examineHistory' ||
         this.currentTag === 'revokeHistory'
       ) {
-        data = this.treeConfig.filter(item => item.type !== 'statusReport')
+        data = this.treeConfig.filter((item) => item.type !== 'statusReport');
       } else if (this.currentTag === 'delay') {
         data = this.treeConfig.filter(
-          item => item.type !== 'statusReport' && item.type !== 'shieldType'
-        )
+          (item) => item.type !== 'statusReport' && item.type !== 'shieldType',
+        );
       } else {
-        data = this.treeConfig
+        data = this.treeConfig;
       }
-      return data
+      return data;
     },
-    community () {
-      return this.$route.params.community
+    community() {
+      return this.$route.params.community;
     },
-    repoName () {
-      return this.$route.params.repoName
+    repoName() {
+      return this.$route.params.repoName;
     },
-    isInc () {
-      return this.$route.path.includes('entryCheckNew')
-    }
+    isInc() {
+      return this.$route.path.includes('entryCheckNew');
+    },
   },
-  mounted () {
-    this.getSelect()
-    this.getPoisoningResult()
-    this.getShieldCount()
-    this.getRepoDetail()
+  mounted() {
+    this.getSelect();
+    this.getPoisoningResult();
+    this.getShieldCount();
+    this.getRepoDetail();
   },
   methods: {
-    linkPr () {
-      goToNotice(this.repoDetail.prUrl)
+    linkPr() {
+      goToNotice(this.repoDetail.prUrl);
     },
-    goback () {
+    goback() {
       if (this.isInc) {
         this.$router.push({
           name: 'entryCheckNew',
           query: {
-            activeName: 'antiPoison'
-          }
-        })
+            activeName: 'antiPoison',
+          },
+        });
       } else {
         this.$router.push({
           name: 'versionCheckNew',
           query: {
-            activeName: 'antiPoison'
-          }
-        })
+            activeName: 'antiPoison',
+          },
+        });
       }
     },
     formatTimeStr(time) {
-      return formatTime(time)
+      return formatTime(time);
     },
     getContent(str) {
-      return xssFilter('<pre>' + str + '</pre>')
+      return xssFilter('<pre>' + str + '</pre>');
     },
-    async getRepoDetail () {
+    async getRepoDetail() {
       const { result } = this.isInc
-        ? await getPrPoisoningResultById(
-          {
-            params: { scanId: this.$route.params.id }
-          }
-        )
-        : await getPoisoningResultById(
-          {
-            params: { scanId: this.$route.params.id }
-          }
-        )
-      this.repoDetail = result || {}
+        ? await getPrPoisoningResultById({
+            params: { scanId: this.$route.params.id },
+          })
+        : await getPoisoningResultById({
+            params: { scanId: this.$route.params.id },
+          });
+      this.repoDetail = result || {};
     },
-    changeAdviceShow (data) {
-      this.adviceShow = true
-      this.adviceDialog.data = data.link || {}
+    changeAdviceShow(data) {
+      this.adviceShow = true;
+      this.adviceDialog.data = data.link || {};
     },
-    async switchTab (type, id) {
-      this.treeConfig[1].children[0].search = ''
-      this.treeConfig[2].children[0].search = ''
-      this.clearSelect()
-      this.contentLoading = true
-      this.currentTag = type
-      this.scanResultList = []
-      this.currentChildTag = 'GeneralRules'
+    async switchTab(type, id) {
+      this.treeConfig[1].children[0].search = '';
+      this.treeConfig[2].children[0].search = '';
+      this.clearSelect();
+      this.contentLoading = true;
+      this.currentTag = type;
+      this.scanResultList = [];
+      this.currentChildTag = 'GeneralRules';
       this.filterLine = {
         pageNum: 1,
         pageSize: 20,
@@ -672,254 +743,256 @@ export default {
         ruleNameReport: '', // 规则
         reviewerStatus: '',
         isDelay: '',
-        applyId: id
-      }
-      this.formatSwitchValue(type)
-      this.refresh()
+        applyId: id,
+      };
+      this.formatSwitchValue(type);
+      this.refresh();
     },
-    formatSwitchValue (type) {
+    formatSwitchValue(type) {
       switch (type) {
         case 'myAplication': {
-          this.hightlightNodeClass = []
-          this.filterLine.defectStatus = '1'
-          this.filterLine.applicant = true
-          this.filterLine.reviewerStatus = '1'
-          break
+          this.hightlightNodeClass = [];
+          this.filterLine.defectStatus = '1';
+          this.filterLine.applicant = true;
+          this.filterLine.reviewerStatus = '1';
+          break;
         }
         case 'myExamine': {
-          this.hightlightNodeClass = []
-          this.filterLine.defectStatus = '1'
-          this.filterLine.reviewerStatus = '1'
-          break
+          this.hightlightNodeClass = [];
+          this.filterLine.defectStatus = '1';
+          this.filterLine.reviewerStatus = '1';
+          break;
         }
         case 'all': {
-          this.hightlightNodeClass = ['statusReport-|-0']
-          this.filterLine.defectStatus = '0'
-          break
+          this.hightlightNodeClass = ['statusReport-|-0'];
+          this.filterLine.defectStatus = '0';
+          break;
         }
         case 'examineHistory': {
-          this.hightlightNodeClass = []
-          this.filterLine.defectStatus = ''
-          this.filterLine.reviewerStatus = '2'
-          break
+          this.hightlightNodeClass = [];
+          this.filterLine.defectStatus = '';
+          this.filterLine.reviewerStatus = '2';
+          break;
         }
         case 'revokeHistory': {
-          this.hightlightNodeClass = []
-          this.filterLine.reviewerStatus = '4'
-          break
+          this.hightlightNodeClass = [];
+          this.filterLine.reviewerStatus = '4';
+          break;
         }
         case 'delay': {
-          this.hightlightNodeClass = []
-          this.filterLine.isDelay = 'delay'
+          this.hightlightNodeClass = [];
+          this.filterLine.isDelay = 'delay';
         }
       }
     },
-    clearSelect () {
-      this.selects = []
-      this.isSelectAll = false
+    clearSelect() {
+      this.selects = [];
+      this.isSelectAll = false;
     },
-    handleChangeSelect (val) {
+    handleChangeSelect(val) {
       if (val) {
         this.selects = [...this.scanResultList].filter(
-          item =>
+          (item) =>
             (item.defectStatus !== '0' ||
               this.currentTag !== 'examineHistory') &&
-            item.defectStatus !== '4'
-        )
-        this.scanResultList.forEach(k => {
+            item.defectStatus !== '4',
+        );
+        this.scanResultList.forEach((k) => {
           (k.defectStatus === '0' && this.currentTag === 'examineHistory') ||
             k.defectStatus === '4' ||
-            (k.isSelect = true)
-        })
+            (k.isSelect = true);
+        });
       } else {
-        this.selects = []
-        this.scanResultList.forEach(k => {
-          k.isSelect = false
-        })
+        this.selects = [];
+        this.scanResultList.forEach((k) => {
+          k.isSelect = false;
+        });
       }
     },
 
-    handleNodeClick (node, data) {
-      this.clearSelect()
+    handleNodeClick(node, data) {
+      this.clearSelect();
       if (this.lock) {
-        this.lock = false
-        return
+        this.lock = false;
+        return;
       }
-      this.clickType = data.type
+      this.clickType = data.type;
       if (node.isLeaf) {
-        const nodeClass = this.computedNodeClass(node, data)
-        const index = this.hightlightNodeClass.findIndex(x => x === nodeClass)
+        const nodeClass = this.computedNodeClass(node, data);
+        const index = this.hightlightNodeClass.findIndex(
+          (x) => x === nodeClass,
+        );
         if (index === -1) {
           window.event.ctrlKey
             ? this.multiSelectNode(nodeClass)
-            : this.computedHightNode(nodeClass)
+            : this.computedHightNode(nodeClass);
         } else {
           if (nodeClass.includes('statusReport')) {
-            this.hightlightNodeClass = [nodeClass]
+            this.hightlightNodeClass = [nodeClass];
           } else {
-            this.hightlightNodeClass.splice(index, 1)
+            this.hightlightNodeClass.splice(index, 1);
           }
         }
       } else {
-        node.expanded = !node.expanded
+        node.expanded = !node.expanded;
         setTimeout(() => {
           if (this.$refs[data.type] && this.$refs[data.type].$el) {
-            const parent = this.$refs[data.type].$el
-            const inputDOM = parent && parent.children[0]
-            inputDOM && inputDOM.focus()
+            const parent = this.$refs[data.type].$el;
+            const inputDOM = parent && parent.children[0];
+            inputDOM && inputDOM.focus();
           }
-        }, 0)
+        }, 0);
       }
       if (data.pType) {
-        this.contentLoading = true
+        this.contentLoading = true;
         if (
           this.hightlightNodeClass.length &&
           this.hightlightNodeClass.length !== 1
         ) {
-          this.formatHightlightNodes()
+          this.formatHightlightNodes();
         } else if (this.hightlightNodeClass.length === 1) {
-          this.formatHightlightNode()
+          this.formatHightlightNode();
         } else {
-          this.formatHightlightNodeNone()
+          this.formatHightlightNodeNone();
         }
-        this.filterLine.pageNum = 1
-        this.scanResultList = []
-        this.getPoisoningResult()
-        this.getSelect()
+        this.filterLine.pageNum = 1;
+        this.scanResultList = [];
+        this.getPoisoningResult();
+        this.getSelect();
       }
     },
-    formatHightlightNodes () {
-      this.hightlightNodeClass.forEach(k => {
+    formatHightlightNodes() {
+      this.hightlightNodeClass.forEach((k) => {
         if (k.split('-|-')[0] === 'statusReport' && this.currentTag === 'all') {
-          this.filterLine.defectStatus = k.split('-|-')[1]
+          this.filterLine.defectStatus = k.split('-|-')[1];
         }
         if (k.split('-|-')[0] === 'shieldType') {
-          this.filterLine.shieldType = k.split('-|-')[1]
+          this.filterLine.shieldType = k.split('-|-')[1];
         }
         if (k.split('-|-')[0] === 'ruleNameReport') {
-          this.filterLine.ruleNameReport = k.split('-|-')[1]
+          this.filterLine.ruleNameReport = k.split('-|-')[1];
         }
         if (k.split('-|-')[0] === 'fileNameReport') {
-          this.filterLine.fileName = k.split('-|-')[1]
+          this.filterLine.fileName = k.split('-|-')[1];
         }
         if (k.split('-|-')[0] === 'filePathReport') {
-          this.filterLine.filePath = k.split('-|-')[1]
+          this.filterLine.filePath = k.split('-|-')[1];
         }
-      })
+      });
     },
-    formatHightlightNode () {
+    formatHightlightNode() {
       this.filterLine.defectLevel =
         this.hightlightNodeClass[0].split('-|-')[0] === 'levelReport'
           ? this.hightlightNodeClass[0].split('-|-')[1]
-          : ''
+          : '';
       if (this.currentTag === 'all') {
         this.filterLine.defectStatus =
           this.hightlightNodeClass[0].split('-|-')[0] === 'statusReport'
             ? this.hightlightNodeClass[0].split('-|-')[1]
-            : ''
+            : '';
       }
       this.filterLine.shieldType =
         this.hightlightNodeClass[0].split('-|-')[0] === 'shieldType'
           ? this.hightlightNodeClass[0].split('-|-')[1]
-          : ''
+          : '';
       this.filterLine.ruleNameReport =
         this.hightlightNodeClass[0].split('-|-')[0] === 'ruleNameReport'
           ? this.hightlightNodeClass[0].split('-|-')[1]
-          : ''
+          : '';
       this.filterLine.fileName =
         this.hightlightNodeClass[0].split('-|-')[0] === 'fileNameReport'
           ? this.hightlightNodeClass[0].split('-|-')[1]
-          : ''
+          : '';
       this.filterLine.filePath =
         this.hightlightNodeClass[0].split('-|-')[0] === 'filePathReport'
           ? this.hightlightNodeClass[0].split('-|-')[1]
-          : ''
+          : '';
     },
-    formatHightlightNodeNone () {
-      this.filterLine.defectStatus = ''
-      this.filterLine.defectLevel = ''
-      this.filterLine.shieldType = ''
-      this.filterLine.ruleNameReport = ''
-      this.filterLine.filePath = ''
-      this.filterLine.fileName = ''
+    formatHightlightNodeNone() {
+      this.filterLine.defectStatus = '';
+      this.filterLine.defectLevel = '';
+      this.filterLine.shieldType = '';
+      this.filterLine.ruleNameReport = '';
+      this.filterLine.filePath = '';
+      this.filterLine.fileName = '';
     },
-    handleSearch (data) {
-      const { type, search } = data
-      this.setSearchInput(type, search)
+    handleSearch(data) {
+      const { type, search } = data;
+      this.setSearchInput(type, search);
     },
-    setSearchInput (type, search) {
-      search = search.trim()
+    setSearchInput(type, search) {
+      search = search.trim();
       if (type === 'ruleNameReport') {
-        this.treeConfig[1].children = this.treeConfig[1].children.splice(0, 1)
+        this.treeConfig[1].children = this.treeConfig[1].children.splice(0, 1);
 
-        const ruleLists = this.ruleChildren.children.slice(1)
-        const filterRuleChildren = ruleLists.filter(k => {
-          return k.label.indexOf(search) !== -1
-        })
-        this.treeConfig[1].children.push(...filterRuleChildren)
+        const ruleLists = this.ruleChildren.children.slice(1);
+        const filterRuleChildren = ruleLists.filter((k) => {
+          return k.label.indexOf(search) !== -1;
+        });
+        this.treeConfig[1].children.push(...filterRuleChildren);
       }
 
       if (type === 'fileNameReport') {
-        this.treeConfig[2].children = this.treeConfig[2].children.splice(0, 1)
-        const filterFilePath = this.fileNameChildren.children.slice(1)
-        const filterFilePathChildren = filterFilePath.filter(k => {
-          return k.label.indexOf(search) !== -1
-        })
-        this.treeConfig[2].children.push(...filterFilePathChildren)
+        this.treeConfig[2].children = this.treeConfig[2].children.splice(0, 1);
+        const filterFilePath = this.fileNameChildren.children.slice(1);
+        const filterFilePathChildren = filterFilePath.filter((k) => {
+          return k.label.indexOf(search) !== -1;
+        });
+        this.treeConfig[2].children.push(...filterFilePathChildren);
       }
     },
-    computedNodeClass (node, data) {
-      const { parent } = node
-      return `${parent.data.type}-|-${data.value}`
+    computedNodeClass(node, data) {
+      const { parent } = node;
+      return `${parent.data.type}-|-${data.value}`;
     },
-    isNodeActive (node, data) {
-      const nodeClass = this.computedNodeClass(node, data)
-      return this.hightlightNodeClass.includes(nodeClass)
+    isNodeActive(node, data) {
+      const nodeClass = this.computedNodeClass(node, data);
+      return this.hightlightNodeClass.includes(nodeClass);
     },
-    multiSelectNode (nodeType) {
-      let tempHightClass = null
-      const nodeTypeList = nodeType.split('-|-')
-      tempHightClass = this.hightlightNodeClass.filter(item => {
-        return !item.includes(nodeTypeList[0])
-      })
-      this.hightlightNodeClass = [...tempHightClass, nodeType]
+    multiSelectNode(nodeType) {
+      let tempHightClass = null;
+      const nodeTypeList = nodeType.split('-|-');
+      tempHightClass = this.hightlightNodeClass.filter((item) => {
+        return !item.includes(nodeTypeList[0]);
+      });
+      this.hightlightNodeClass = [...tempHightClass, nodeType];
     },
-    computedHightNode (nodeType) {
-      const nodeTypeList = nodeType.split('-|-')
+    computedHightNode(nodeType) {
+      const nodeTypeList = nodeType.split('-|-');
 
-      const isLevel = this.hightlightNodeClass.some(item => {
-        return item.split('-|-')[0] === nodeTypeList[0]
-      })
+      const isLevel = this.hightlightNodeClass.some((item) => {
+        return item.split('-|-')[0] === nodeTypeList[0];
+      });
       if (isLevel && nodeTypeList[0] === 'statusReport') {
-        this.hightlightNodeClass = [nodeType]
+        this.hightlightNodeClass = [nodeType];
       } else {
-        const statusNodeClass = this.hightlightNodeClass.filter(item => {
-          return item.includes('statusReport')
-        })
-        this.hightlightNodeClass = [...statusNodeClass, nodeType]
+        const statusNodeClass = this.hightlightNodeClass.filter((item) => {
+          return item.includes('statusReport');
+        });
+        this.hightlightNodeClass = [...statusNodeClass, nodeType];
       }
     },
 
-    typeChange () {
+    typeChange() {
       this.dialogForm.reason = this.dialogForm.typeList.find(
-        item => item.value === this.dialogForm.type
-      ).dsc
+        (item) => item.value === this.dialogForm.type,
+      ).dsc;
     },
-    checkDetail (row) {
-      this.$router.push(`antipoisoning/poisoningresult/${row.scanId}`)
+    checkDetail(row) {
+      this.$router.push(`antipoisoning/poisoningresult/${row.scanId}`);
     },
-    handleSizeChange (size) {
-      this.pageSize = size
-      this.filterLine.pageNum = 1
-      this.getPoisoningResult()
+    handleSizeChange(size) {
+      this.pageSize = size;
+      this.filterLine.pageNum = 1;
+      this.getPoisoningResult();
     },
-    handleCurrentChange (curNumber) {
-      this.filterLine.pageNum = curNumber
-      this.getPoisoningResult()
+    handleCurrentChange(curNumber) {
+      this.filterLine.pageNum = curNumber;
+      this.getPoisoningResult();
     },
-    async getPoisoningResult () {
-      this.contentLoading = true
-      const scanId = this.$route.params.id
+    async getPoisoningResult() {
+      this.contentLoading = true;
+      const scanId = this.$route.params.id;
       const data = {
         applicant: this.filterLine.applicant,
         status: this.filterLine.defectStatus,
@@ -930,52 +1003,44 @@ export default {
         fileName: this.filterLine.fileName,
         ruleName: this.filterLine.ruleNameReport,
         pageSize: this.filterLine.pageSize,
-        pageNum: this.filterLine.pageNum
-      }
+        pageNum: this.filterLine.pageNum,
+      };
       if (this.isInc) {
-        const { result } = await getIncPoisoningResult(
-          {
-            params: { scanId },
-            data
-          }
-        )
-        this.total = result.count
-        this.scanResultList = result.data
+        const { result } = await getIncPoisoningResult({
+          params: { scanId },
+          data,
+        });
+        this.total = result.count;
+        this.scanResultList = result.data;
       } else {
-        const { result } = await getPoisoningResult(
-          {
-            params: { scanId },
-            data
-          }
-        )
-        this.total = result.count
-        this.scanResultList = result.data
+        const { result } = await getPoisoningResult({
+          params: { scanId },
+          data,
+        });
+        this.total = result.count;
+        this.scanResultList = result.data;
       }
-      this.contentLoading = false
+      this.contentLoading = false;
     },
-    async getShieldCount () {
+    async getShieldCount() {
       const data = {
-        scanId: this.$route.params.id
-      }
+        scanId: this.$route.params.id,
+      };
       if (this.isInc) {
-        const { result } = await getIncShieldCount(
-          {
-            params: data
-          }
-        )
-        this.tags[1]['count'] = result.apply
-        this.tags[2]['count'] = result.audit
+        const { result } = await getIncShieldCount({
+          params: data,
+        });
+        this.tags[1]['count'] = result.apply;
+        this.tags[2]['count'] = result.audit;
       } else {
-        const { result } = await getShieldCount(
-          {
-            params: data
-          }
-        )
-        this.tags[1]['count'] = result.apply
-        this.tags[2]['count'] = result.audit
+        const { result } = await getShieldCount({
+          params: data,
+        });
+        this.tags[1]['count'] = result.apply;
+        this.tags[2]['count'] = result.audit;
       }
     },
-    async getSelect () {
+    async getSelect() {
       const data = {
         scanId: this.$route.params.id,
         status: '',
@@ -983,50 +1048,50 @@ export default {
           this.currentTag === 'all' ? '' : this.filterLine.reviewerStatus,
 
         // applicant: this.currentTag === 'myAplication' ? this.getUser.userId : ''
-        applicant: ''
-      }
+        applicant: '',
+      };
 
       const { result } = await (this.isInc
         ? getIncSelect({ data })
-        : getSelect({ data }))
+        : getSelect({ data }));
 
-      if (!result) return
+      if (!result) return;
 
       result.statusReport = {
         0: result.statusReport['0'] || 0,
         1: result.statusReport['1'] || 0,
-        2: result.statusReport['2'] || 0
-      }
+        2: result.statusReport['2'] || 0,
+      };
 
-      this.updateTreeConfig(result)
-      data.status = this.filterLine.defectStatus
-      this.updateFileNameAndRuleChildren(result)
+      this.updateTreeConfig(result);
+      data.status = this.filterLine.defectStatus;
+      this.updateFileNameAndRuleChildren(result);
     },
 
-    updateTreeConfig (result) {
-      this.treeConfig.forEach(item => {
-        Object.keys(result).forEach(i => {
+    updateTreeConfig(result) {
+      this.treeConfig.forEach((item) => {
+        Object.keys(result).forEach((i) => {
           if (item.type === i) {
-            item.children.forEach(element => {
+            item.children.forEach((element) => {
               Object.entries(result[i]).forEach(([j, count]) => {
                 if (Number(element.value) === Number(j)) {
-                  element.count = count
+                  element.count = count;
                 }
-              })
-            })
+              });
+            });
           }
-        })
-      })
+        });
+      });
     },
 
-    updateFileNameAndRuleChildren (result) {
-      this.treeConfig.forEach(item => {
-        Object.keys(result).forEach(i => {
+    updateFileNameAndRuleChildren(result) {
+      this.treeConfig.forEach((item) => {
+        Object.keys(result).forEach((i) => {
           if (
             item.type === i &&
             ['fileNameReport', 'ruleNameReport'].includes(i)
           ) {
-            item.children = [item.children[0]]
+            item.children = [item.children[0]];
             Object.entries(result[i]).forEach(([j, count]) => {
               item.children.push({
                 label: j,
@@ -1034,275 +1099,249 @@ export default {
                 value: j,
                 pType: 1,
                 textClassName: ['file-text'],
-                lineClassName: ['border']
-              })
-            })
+                lineClassName: ['border'],
+              });
+            });
 
             if (i === 'ruleNameReport') {
-              this.ruleChildren = { ...item }
+              this.ruleChildren = { ...item };
             }
 
             if (i === 'fileNameReport') {
-              this.fileNameChildren = { ...item }
+              this.fileNameChildren = { ...item };
             }
           }
-        })
-      })
+        });
+      });
     },
-    selectChange (res) {
-      this.scanResultList.forEach(item => {
+    selectChange(res) {
+      this.scanResultList.forEach((item) => {
         if (item.id === res.data.id) {
-          item.isSelect = res.isSelect
+          item.isSelect = res.isSelect;
           res.isSelect
             ? this.selects.push(res.data)
             : this.selects.splice(
-              this.selects.findIndex(x => {
-                return x.id === res.id
-              }),
-              1
-            )
+                this.selects.findIndex((x) => {
+                  return x.id === res.id;
+                }),
+                1,
+              );
         }
-      })
-      this.isSelectAll = this.scanResultList.length === this.selects.length
+      });
+      this.isSelectAll = this.scanResultList.length === this.selects.length;
     },
 
     // 批量操作
-    async batchOperation (operation) {
-      this.mode = 'batch'
-      this.operation = operation
-      this.dialogForm.data = this.selects
+    async batchOperation(operation) {
+      this.mode = 'batch';
+      this.operation = operation;
+      this.dialogForm.data = this.selects;
       switch (operation) {
         case '批量修改':
         case '批量审核':
         case '批量屏蔽': {
-          this.getReviewer()
-          this.dialogStatusVisible = true
-          break
+          this.getReviewer();
+          this.dialogStatusVisible = true;
+          break;
         }
         case '批量转审': {
-          this.getReferralReviewer()
-          this.dialogStatusVisible = true
-          break
+          this.getReferralReviewer();
+          this.dialogStatusVisible = true;
+          break;
         }
         case '批量撤销': {
-          this.confirmReturn()
-          break
+          this.confirmReturn();
+          break;
         }
 
         case '批量撤销历史': {
-          this.confirmRevoce()
-          break
+          this.confirmRevoce();
+          break;
         }
       }
     },
-    async singleOperation ({ operation, data }) {
-      this.operation = operation
-      this.mode = 'single'
-      this.singleSelect = data
-      this.dialogForm.data = [this.singleSelect]
+    async singleOperation({ operation, data }) {
+      this.operation = operation;
+      this.mode = 'single';
+      this.singleSelect = data;
+      this.dialogForm.data = [this.singleSelect];
       switch (operation) {
         case '修改':
         case '审核': {
-          this.dialogForm.type = this.dialogForm.data[0].revision.shieldType
+          this.dialogForm.type = this.dialogForm.data[0].revision.shieldType;
         }
         // eslint-disable-next-line no-fallthrough
         case '转审': {
-          this.getReferralReviewer()
-          this.dialogStatusVisible = true
-          break
+          this.getReferralReviewer();
+          this.dialogStatusVisible = true;
+          break;
         }
         case '屏蔽': {
-          this.getReviewer()
-          this.dialogStatusVisible = true
-          break
+          this.getReviewer();
+          this.dialogStatusVisible = true;
+          break;
         }
         case '撤销': {
-          this.confirmReturn(data.id)
-          break
+          this.confirmReturn(data.id);
+          break;
         }
         case '撤销历史': {
-          this.confirmRevoce(data.id)
-          break
+          this.confirmRevoce(data.id);
+          break;
         }
         case '详情': {
-          this.drawerData = this.singleSelect.revision || {}
-          this.drawer = true
+          this.drawerData = this.singleSelect.revision || {};
+          this.drawer = true;
         }
       }
     },
 
     // 撤销申请
-    confirmReturn (id) {
+    confirmReturn(id) {
       this.$confirm('撤销后再次屏蔽需要重新申请,是否继续', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning'
+        type: 'warning',
       })
         .then(async () => {
-          const detailsId = id ? [id] : this.selects.map(item => item.id)
+          const detailsId = id ? [id] : this.selects.map((item) => item.id);
           if (this.isInc) {
-            await cancelIncShield(
-              {
-                data: { detailsId }
-              }
-            )
+            await cancelIncShield({
+              data: { detailsId },
+            });
           } else {
-            await cancelShield(
-              {
-                data: { detailsId }
-              }
-            )
+            await cancelShield({
+              data: { detailsId },
+            });
           }
-          await this.refresh()
+          await this.refresh();
           this.$message({
             type: 'success',
-            message: '撤销成功!'
-          })
+            message: '撤销成功!',
+          });
         })
         .catch(() => {
-          throw new Error()
-        })
+          throw new Error();
+        });
     },
-    confirmRevoce (id) {
+    confirmRevoce(id) {
       this.$confirm('撤销后再次屏蔽需要重新申请,是否继续', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning'
+        type: 'warning',
       })
         .then(async () => {
-          const detailsId = id ? [id] : this.selects.map(item => item.id)
+          const detailsId = id ? [id] : this.selects.map((item) => item.id);
           if (this.isInc) {
-            await revokeIncShield(
-              {
-                data: { detailsId }
-              }
-            )
+            await revokeIncShield({
+              data: { detailsId },
+            });
           } else {
-            await revokeShield(
-              {
-                data: { detailsId }
-              }
-            )
+            await revokeShield({
+              data: { detailsId },
+            });
           }
-          await this.refresh()
+          await this.refresh();
           this.$message({
             type: 'success',
-            message: '撤销成功!'
-          })
+            message: '撤销成功!',
+          });
         })
-        .catch(() => {})
+        .catch(() => {});
     },
 
     // 获取committer
-    async getReviewer () {
-      const { data } = await selectGetCommitter(
-          {
-            params: {
-              projectId: app.projectInfo.projectId,
-              repoId: this.repoDetail.repoId,
-              productId: app.projectInfo.productId,
-            }
-          }
-      )
-      this.dialogForm.committerList = (data || []).map(v => {
-        let label = v.userName ? v.userName : v.giteeName
-        label = label ? label : v.gitcodeName
-        let result = v.userName ? `${v.userName} ${v.userId}` : v.giteeName
-        result = result ? result : v.gitcodeName
+    async getReviewer() {
+      const { data } = await selectGetCommitter({
+        params: {
+          projectId: app.projectInfo.projectId,
+          repoId: this.repoDetail.repoId,
+          productId: app.projectInfo.productId,
+        },
+      });
+      this.dialogForm.committerList = (data || []).map((v) => {
+        let label = v.userName ? v.userName : v.giteeName;
+        label = label ? label : v.gitcodeName;
+        let result = v.userName ? `${v.userName} ${v.userId}` : v.giteeName;
+        result = result ? result : v.gitcodeName;
         return {
           label: label,
           value: result,
-          ...v
-        }
+          ...v,
+        };
       });
     },
-    async getReferralReviewer () {
-      let res = null
+    async getReferralReviewer() {
+      let res = null;
       if (this.isInc) {
-        res = await getIncReferralReviewer(
-          {
-            data: {
-              repoFullName: `${this.$route.params.community}/${this.$route.params.repoName}`,
-              detailsId: this.dialogForm.data.map(item => item.id)
-            }
-          }
-        )
+        res = await getIncReferralReviewer({
+          data: {
+            repoFullName: `${this.$route.params.community}/${this.$route.params.repoName}`,
+            detailsId: this.dialogForm.data.map((item) => item.id),
+          },
+        });
       } else {
-        res = await getReferralReviewer(
-          {
-            data: {
-              repoFullName: `${this.$route.params.community}/${this.$route.params.repoName}`,
-              detailsId: this.dialogForm.data.map(item => item.id)
-            }
-          }
-        )
+        res = await getReferralReviewer({
+          data: {
+            repoFullName: `${this.$route.params.community}/${this.$route.params.repoName}`,
+            detailsId: this.dialogForm.data.map((item) => item.id),
+          },
+        });
       }
-      this.dialogForm.committerList = res.result
+      this.dialogForm.committerList = res.result;
     },
 
     // 点击确认，批量推送
-    async shieldData (params, data) {
+    async shieldData(params, data) {
       if (this.isInc) {
-        await applyIncShield(
-          {
-            params,
-            data
-          }
-        )
+        await applyIncShield({
+          params,
+          data,
+        });
       } else {
-        await applyShield(
-          {
-            params,
-            data
-          }
-        )
+        await applyShield({
+          params,
+          data,
+        });
       }
-      this.$message({ message: '屏蔽成功', type: 'success' })
+      this.$message({ message: '屏蔽成功', type: 'success' });
     },
 
-    async auditData (params, data) {
-      let result
+    async auditData(params, data) {
+      let result;
       if (this.isInc) {
-        result = await examineIncProblem(
-          {
-            data
-          }
-        )
+        result = await examineIncProblem({
+          data,
+        });
       } else {
-        result = await examineProblem(
-          {
-            data
-          }
-        )
+        result = await examineProblem({
+          data,
+        });
       }
-      const { code } = result
+      const { code } = result;
       if (code === 400) {
         this.$message({
           type: 'error',
-          message: '审核失败'
-        })
+          message: '审核失败',
+        });
       }
     },
 
-    async switchData (params, data) {
+    async switchData(params, data) {
       if (this.isInc) {
-        await switchIncShield(
-          {
-            data
-          }
-        )
+        await switchIncShield({
+          data,
+        });
       } else {
-        await switchShield(
-          {
-            data
-          }
-        )
+        await switchShield({
+          data,
+        });
       }
     },
 
-    async sureSubmit () {
-      const params = {}
-      this.$refs['el-form'].validate(async valid => {
+    async sureSubmit() {
+      const params = {};
+      this.$refs['el-form'].validate(async (valid) => {
         if (valid) {
           switch (this.operation) {
             case '批量屏蔽':
@@ -1311,67 +1350,67 @@ export default {
                 user: this.dialogForm.committer,
                 shieldType: this.dialogForm.type,
                 reason: this.dialogForm.reason,
-                detailsId: this.dialogForm.data.map(item => item.id)
-              }
-              await this.shieldData(params, data)
-              break
+                detailsId: this.dialogForm.data.map((item) => item.id),
+              };
+              await this.shieldData(params, data);
+              break;
             }
             case '审核':
             case '批量审核': {
               const data = {
                 auditResult: this.dialogForm.isPath ? 'pass' : 'fail',
-                detailsId: this.dialogForm.data.map(item => item.id),
-                auditOpinion: this.dialogForm.suggestion
-              }
-              await this.auditData(params, data)
-              break
+                detailsId: this.dialogForm.data.map((item) => item.id),
+                auditOpinion: this.dialogForm.suggestion,
+              };
+              await this.auditData(params, data);
+              break;
             }
             case '批量转审':
             case '转审': {
               const data = {
                 user: this.dialogForm.committer,
-                detailsId: this.dialogForm.data.map(item => item.id)
-              }
-              await this.switchData(params, data)
-              break
+                detailsId: this.dialogForm.data.map((item) => item.id),
+              };
+              await this.switchData(params, data);
+              break;
             }
           }
 
-          this.filterLine.pageNum = 1
-          await this.refresh()
-          this.dialogStatusVisible = false
+          this.filterLine.pageNum = 1;
+          await this.refresh();
+          this.dialogStatusVisible = false;
         }
-      })
+      });
     },
-    cancelSubmit () {
-      this.clearForm()
-      this.dialogStatusVisible = false
+    cancelSubmit() {
+      this.clearForm();
+      this.dialogStatusVisible = false;
     },
-    async refresh () {
-      this.clearSelect()
-      this.getPoisoningResult()
-      this.getSelect()
-      this.getShieldCount()
+    async refresh() {
+      this.clearSelect();
+      this.getPoisoningResult();
+      this.getSelect();
+      this.getShieldCount();
     },
-    clear (length) {
-      this.switchTab(this.currentTag)
+    clear(length) {
+      this.switchTab(this.currentTag);
     },
-    clearForm () {
-      this.dialogForm.type = ''
-      this.dialogForm.reason = ''
-      this.dialogForm.isPath = true
-      this.dialogForm.committer = ''
-      this.dialogForm.suggestion = ''
-      this.dialogForm.data = []
-      this.dialogForm.time = ''
-      this.$refs['el-form'] && this.$refs['el-form'].resetFields()
+    clearForm() {
+      this.dialogForm.type = '';
+      this.dialogForm.reason = '';
+      this.dialogForm.isPath = true;
+      this.dialogForm.committer = '';
+      this.dialogForm.suggestion = '';
+      this.dialogForm.data = [];
+      this.dialogForm.time = '';
+      this.$refs['el-form'] && this.$refs['el-form'].resetFields();
     },
-    goPath () {
+    goPath() {
       // 跳转到帮助中心，并定位到AntiPoison规则指南位置
       // this.goToHelpCenterPoisoning(null, '_self')
-    }
-  }
-}
+    },
+  },
+};
 </script>
 
 <style lang="less" scoped>
@@ -1461,7 +1500,7 @@ export default {
         }
       }
       .title::before {
-        content: "";
+        content: '';
         position: absolute;
         left: 0;
         top: 2px;
@@ -1717,7 +1756,7 @@ export default {
 .poisoning-result {
   .splitter-pane-resizer {
     background: transparent !important;
-    &::after{
+    &::after {
       background-color: #d1d4db;
       width: 33px;
     }
