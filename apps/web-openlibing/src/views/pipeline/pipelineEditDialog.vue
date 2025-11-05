@@ -1,69 +1,33 @@
-<template>
-  <div>
-    <el-dialog
-      v-model="showEditPipelineDialog"
-      destroy-on-close
-      align-center
-      :close-on-click-modal="false"
-      :close-on-press-escape="false"
-      :show-close="false"
-      class="m-dialog"
-      width="80%"
-    >
-      <template #header>
-        <span class="title">{{ currentPipelineRunDetail.name }}</span>
-        <div class="header-button">
-          <el-button type="default" @click="cancelEditPipeline">取消</el-button>
-          <el-button type="primary" @click="confirmEditPipeline">保存</el-button>
-        </div>
-      </template>
-      <div class="m-dialog-body">
-        <el-tabs v-model="activeTabName" type="card" class="pipeline-tab">
-          <el-tab-pane name="triggerSettings" label="执行计划"> </el-tab-pane>
-          <el-tab-pane name="jobSettings" label="任务配置"> </el-tab-pane>
-        </el-tabs>
-        <pipelineTriggerSettings
-          v-if="activeTabName === 'triggerSettings'"
-          ref="triggerSettings"
-          :pipelineDetailData="pipelineDetailData"
-        ></pipelineTriggerSettings>
-        <pipelineJobSettings
-          v-if="activeTabName === 'jobSettings'"
-          ref="jobSettings"
-          :pipelineDetailData="pipelineDetailData"
-          :currentPipelineRunDetail="currentPipelineRunDetail"
-        >
-        </pipelineJobSettings>
-      </div>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup>
-import { ref, onMounted, reactive, watch, computed, toRefs, toRaw } from 'vue';
-import pipelineTriggerSettings from './pipelineTriggerSettings.vue';
-import pipelineJobSettings from './pipelineJobSettings.vue';
-import { dayjsTimeToSeconds } from '@/utils/tools.ts';
+import { onMounted, ref, toRaw, toRefs } from 'vue';
+
 import {
   getPipelineDetailAxios,
-  updatePipelineDetailAxios,
   updatePinelineJobTypeAxios,
+  updatePipelineDetailAxios,
 } from '@/api/api';
 import { useAppStore } from '@/stores/app';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { dayjsTimeToSeconds } from '@/utils/tools.ts';
+import { ElMessage } from 'element-plus';
 
-const app = useAppStore();
+import pipelineJobSettings from './pipelineJobSettings.vue';
+import pipelinePrLabel from './pipelinePrLabel.vue';
+import pipelineTriggerSettings from './pipelineTriggerSettings.vue';
 
-const showEditPipelineDialog = defineModel();
 const props = defineProps({
   currentPipelineRunDetail: {
     type: Object,
   },
 });
+
+const app = useAppStore();
+
+const showEditPipelineDialog = defineModel();
 const { currentPipelineRunDetail } = toRefs(props);
 const activeTabName = ref('triggerSettings');
 const triggerSettings = ref(null);
 const jobSettings = ref(null);
+const prLabelSettings = ref(null);
 const pipelineDetailData = ref(null);
 
 const cancelEditPipeline = () => {
@@ -102,7 +66,7 @@ const confirmEditJobSettings = () => {
   });
 };
 const confirmEditTriggerSettings = () => {
-  let scheduleTaskListParams = triggerSettings.value.scheduleTaskList.map(item => {
+  const scheduleTaskListParams = triggerSettings.value.scheduleTaskList.map(item => {
     return {
       type: 'periodic',
       interval_unit: 's',
@@ -117,7 +81,7 @@ const confirmEditTriggerSettings = () => {
     };
   });
 
-  let paramData = { ...pipelineDetailData.value, schedules: scheduleTaskListParams };
+  const paramData = { ...pipelineDetailData.value, schedules: scheduleTaskListParams };
   updatePipelineDetailAxios(
     {
       data: paramData,
@@ -150,6 +114,53 @@ onMounted(() => {
   getPipelineDetail();
 });
 </script>
+
+<template>
+  <div>
+    <el-dialog
+      v-model="showEditPipelineDialog"
+      destroy-on-close
+      align-center
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      :show-close="false"
+      class="m-dialog"
+      width="80%"
+    >
+      <template #header>
+        <span class="title">{{ currentPipelineRunDetail.name }}</span>
+        <div class="header-button">
+          <el-button type="default" @click="cancelEditPipeline">取消</el-button>
+          <el-button type="primary" @click="confirmEditPipeline">保存</el-button>
+        </div>
+      </template>
+      <div class="m-dialog-body">
+        <el-tabs v-model="activeTabName" type="card" class="pipeline-tab">
+          <el-tab-pane name="triggerSettings" label="执行计划" />
+          <el-tab-pane name="jobSettings" label="流水线报告" />
+          <el-tab-pane name="prLabelSettings" label="流水线标签" />
+        </el-tabs>
+        <pipelineTriggerSettings
+          v-if="activeTabName === 'triggerSettings'"
+          ref="triggerSettings"
+          :pipeline-detail-data="pipelineDetailData"
+        />
+        <pipelineJobSettings
+          v-if="activeTabName === 'jobSettings'"
+          ref="jobSettings"
+          :pipeline-detail-data="pipelineDetailData"
+          :current-pipeline-run-detail="currentPipelineRunDetail"
+        />
+        <pipelinePrLabel
+          v-if="activeTabName === 'prLabelSettings'"
+          ref="prLabelSettings"
+          :pipeline-detail-data="pipelineDetailData"
+          :current-pipeline-run-detail="currentPipelineRunDetail"
+        />
+      </div>
+    </el-dialog>
+  </div>
+</template>
 
 <style lang="less" scoped>
 .title {

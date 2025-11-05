@@ -1,71 +1,9 @@
-<template>
-  <div class="trigger-settings-container">
-    <el-card shadow="never">
-      <div class="wrapper">
-        <div class="left-content">
-          <div class="schedule-list-header-wrapper" @click="handleShowScheduleTaskList">
-            <div class="plan-item-title">任务阶段</div>
-            <el-icon class="m-icon-right" :class="{ down: showScheduleTaskList }">
-              <ArrowRight />
-            </el-icon>
-          </div>
-          <div class="schedule-tasks-wrapper" v-show="showScheduleTaskList">
-            <div v-if="jobList.length > 0">
-              <div
-                class="task-wrapper"
-                :class="{ active: activeStage === job.stage.id }"
-                v-for="job in jobList"
-                :key="job.stage.id"
-                @click="handleActiveStage(job)"
-              >
-              <div class="name-isActive-wrapper">
-                  <span class="task-name" :title="job.stage.name">{{ job.stage.name }}</span>
-                </div>
-              </div>
-            </div>
-            <div v-else class="nodata-container">
-              <div><img class="no-data-pic" :src="emptyPic" /></div>
-              <span>暂无流水线阶段</span>
-            </div>
-          </div>
-        </div>
-        <div v-if="activeStage" class="right-content">
-          <el-form :model="jobConfig">
-            <el-form-item v-for="job in selectStageJob" :key="job.id" :label="job.name">
-              <el-select v-model="jobConfig[job.id]" placeholder="" clearable>
-                <el-option
-                  v-for="jobType in jobTypes"
-                  :key="jobType.code"
-                  :label="jobType.nameCn"
-                  :value="jobType.code"
-                />
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </div>
-        <div v-else class="no-task-no-event">
-          <div><img style="width: 300px" :src="emptyPic" /></div>
-          <div>暂无阶段任务</div>
-        </div>
-      </div>
-    </el-card>
-  </div>
-</template>
-
 <script setup>
-import emptyPic from '@/assets/images/common/no-data.png';
+import { onMounted, reactive, ref, toRefs, watch } from 'vue';
+
 import { getPinelineJobTypesAxios } from '@/api/api';
-import {
-  ref,
-  onMounted,
-  onUnmounted,
-  watch,
-  reactive,
-  onDeactivated,
-  onActivated,
-  computed,
-  toRefs,
-} from 'vue';
+import emptyPic from '@/assets/images/common/no-data.png';
+
 const props = defineProps({
   pipelineDetailData: {
     type: Object,
@@ -120,6 +58,60 @@ onMounted(() => {
 });
 defineExpose({ jobConfig });
 </script>
+
+<template>
+  <div class="trigger-settings-container">
+    <el-card shadow="never">
+      <div class="wrapper">
+        <div class="left-content">
+          <div class="schedule-list-header-wrapper" @click="handleShowScheduleTaskList">
+            <div class="plan-item-title">任务阶段</div>
+            <el-icon class="m-icon-right" :class="{ down: showScheduleTaskList }">
+              <ArrowRight />
+            </el-icon>
+          </div>
+          <div class="schedule-tasks-wrapper" v-show="showScheduleTaskList">
+            <div v-if="jobList.length > 0">
+              <div
+                class="task-wrapper"
+                :class="{ active: activeStage === job.stage.id }"
+                v-for="job in jobList"
+                :key="job.stage.id"
+                @click="handleActiveStage(job)"
+              >
+                <div class="name-isActive-wrapper">
+                  <span class="task-name" :title="job.stage.name">{{ job.stage.name }}</span>
+                </div>
+              </div>
+            </div>
+            <div v-else class="nodata-container">
+              <div><img class="no-data-pic" :src="emptyPic" /></div>
+              <span>暂无流水线阶段</span>
+            </div>
+          </div>
+        </div>
+        <div v-if="activeStage" class="right-content">
+          <el-form :model="jobConfig">
+            <el-form-item v-for="job in selectStageJob" :key="job.id" :label="job.name">
+              <el-select v-model="jobConfig[job.id]" placeholder="" clearable>
+                <el-option
+                  v-for="jobType in jobTypes"
+                  :key="jobType.code"
+                  :label="jobType.nameCn"
+                  :value="jobType.code"
+                />
+              </el-select>
+            </el-form-item>
+          </el-form>
+        </div>
+        <div v-else class="no-task-no-event">
+          <div><img style="width: 300px" :src="emptyPic" /></div>
+          <div>暂无阶段任务</div>
+        </div>
+      </div>
+    </el-card>
+  </div>
+</template>
 
 <style lang="less" scoped>
 .trigger-settings-container {
