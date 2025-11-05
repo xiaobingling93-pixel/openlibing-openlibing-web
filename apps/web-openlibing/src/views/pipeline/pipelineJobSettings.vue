@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, reactive, ref, toRefs, watch } from 'vue';
+import { computed, onMounted, reactive, ref, toRefs, watch } from 'vue';
 
 import { getPinelineJobTypesAxios } from '@/api/api';
 import emptyPic from '@/assets/images/common/no-data.png';
@@ -36,10 +36,39 @@ const getPinelineJobTypes = () => {
     }
   });
 };
+const pipelineJobTypes = computed(() => {
+  const arr = Object.entries(jobConfig).map(([key, value]) => ({
+    jobIdentifier: key,
+    jobTypeCode: value,
+  }));
+  return arr;
+});
 watch(
   () => pipelineDetailData.value,
   val => {
-    Object.assign(jobConfig, val.pipelineJobType);
+    const pipelineJobTypes = val?.pipelineJobTypes ?? [];
+    const obj = Object.fromEntries(
+      pipelineJobTypes.map(item => [item.jobIdentifier, item.jobTypeCode]),
+    );
+    // 获取任务全集
+    jobList.value =
+      currentPipelineRunDetail.value.stages?.map(item => ({
+        stage: { id: item.identifier, name: item.name },
+        jobs: item.jobs.map(v => ({ id: v.identifier, name: v.name })),
+      })) ?? [];
+    // 数组转对象
+    const jobMap = jobList.value
+      .flatMap(v => v.jobs)
+      .map(v => v.id)
+      .reduce((acc, cur) => {
+        acc[cur] = '';
+        return acc;
+      }, {});
+    // 初始化表单
+    Object.assign(jobConfig, jobMap, obj);
+    if (jobList.value.length > 0) {
+      handleActiveStage(jobList.value[0]);
+    }
   },
   {
     immediate: true,
@@ -47,16 +76,8 @@ watch(
 );
 onMounted(() => {
   getPinelineJobTypes();
-  jobList.value =
-    currentPipelineRunDetail.value.stages?.map(item => ({
-      stage: { id: item.identifier, name: item.name },
-      jobs: item.jobs.map(v => ({ id: v.identifier, name: v.name })),
-    })) ?? [];
-  if (jobList.value.length > 0) {
-    handleActiveStage(jobList.value[0]);
-  }
 });
-defineExpose({ jobConfig });
+defineExpose({ pipelineJobTypes });
 </script>
 
 <template>
@@ -91,7 +112,12 @@ defineExpose({ jobConfig });
           </div>
         </div>
         <div v-if="activeStage" class="right-content">
-          <el-form :model="jobConfig">
+          <el-form
+            :model="jobConfig"
+            label-width="auto"
+            style="max-width: 600px"
+            label-position="left"
+          >
             <el-form-item v-for="job in selectStageJob" :key="job.id" :label="job.name">
               <el-select v-model="jobConfig[job.id]" placeholder="" clearable>
                 <el-option
@@ -343,55 +369,6 @@ defineExpose({ jobConfig });
         background-color: #adb0b8;
         margin-top: 20px;
       }
-
-      .right-main-content {
-        overflow-x: hidden;
-        overflow-y: scroll;
-        height: calc(100% - 96px);
-        width: 100%;
-
-        .form-wrapper {
-          padding: 20px 0 0 20px;
-
-          .overview-show {
-            width: 95%;
-            background: #f6f6f8;
-            border: 8px;
-            padding: 12px 16px;
-            margin-bottom: 12px;
-            border-radius: 8px;
-
-            .show-title {
-              font-size: 14px;
-              color: #252b3a;
-            }
-
-            .day-list {
-              margin-top: 12px;
-              font-size: 12px;
-              color: #252b3a;
-            }
-
-            .time-list {
-              margin-top: 12px;
-              display: flex;
-              flex-wrap: wrap;
-
-              .time-show {
-                display: inline-block;
-                padding: 2px;
-                width: 50px;
-                text-align: center;
-                margin-bottom: 8px;
-                margin-right: 8px;
-                color: #526ecc;
-                border-radius: 4px;
-                background: #e9edfa;
-              }
-            }
-          }
-        }
-      }
     }
 
     .no-task-no-event {
@@ -401,24 +378,6 @@ defineExpose({ jobConfig });
       justify-content: center;
       align-items: center;
       padding: 30px 0;
-    }
-  }
-}
-
-.custom-dropdown.el-popper {
-  padding: 5px 8px;
-  .el-dropdown-menu__item {
-    border-radius: 6px;
-    padding: 2px 16px;
-    .el-button {
-      color: #333333;
-      padding: 0;
-      &.is-disabled {
-        color: #b9b9b9;
-      }
-      &:hover {
-        background-color: transparent;
-      }
     }
   }
 }

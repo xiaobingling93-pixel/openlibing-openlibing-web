@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref, toRaw, toRefs } from 'vue';
+import { onMounted, ref, toRefs } from 'vue';
 
 import {
   getPipelineDetailAxios,
@@ -35,20 +35,61 @@ const cancelEditPipeline = () => {
 };
 
 const confirmEditPipeline = () => {
-  if (activeTabName.value === 'triggerSettings') {
-    confirmEditTriggerSettings();
-  } else if (activeTabName.value === 'jobSettings') {
-    confirmEditJobSettings();
+  switch (activeTabName.value) {
+    case 'jobSettings': {
+      confirmEditJobSettings();
+
+      break;
+    }
+    case 'prLabelSettings': {
+      confirmEditPrLabelSettings();
+
+      break;
+    }
+    case 'triggerSettings': {
+      confirmEditTriggerSettings();
+
+      break;
+    }
+    // No default
   }
 };
 const confirmEditJobSettings = () => {
-  const jobConfig = toRaw(jobSettings.value.jobConfig);
+  const pipelineJobTypes = jobSettings.value.pipelineJobTypes;
   updatePinelineJobTypeAxios(
     {
       params: {
         pipelineId: currentPipelineRunDetail.value.pipeline_id,
       },
-      data: jobConfig,
+      data: {
+        pipelineJobTypes,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      showEditPipelineDialog.value = false;
+      ElMessage.success(`保存成功`);
+    } else {
+      ElMessage({ message: msg || '异常', type: 'error' });
+    }
+  });
+};
+const confirmEditPrLabelSettings = () => {
+  const prLabels = prLabelSettings.value.prLabels;
+  updatePinelineJobTypeAxios(
+    {
+      params: {
+        pipelineId: currentPipelineRunDetail.value.pipeline_id,
+      },
+      data: {
+        prLabels,
+      },
     },
     {
       restfulParams: {
@@ -155,7 +196,6 @@ onMounted(() => {
           v-if="activeTabName === 'prLabelSettings'"
           ref="prLabelSettings"
           :pipeline-detail-data="pipelineDetailData"
-          :current-pipeline-run-detail="currentPipelineRunDetail"
         />
       </div>
     </el-dialog>
