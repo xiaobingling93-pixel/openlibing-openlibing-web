@@ -1,17 +1,93 @@
+<script setup>
+import { computed, onMounted, reactive, ref, toRefs, watch } from 'vue';
+
+import { getPinelineJobTypesAxios } from '@/api/api';
+import emptyPic from '@/assets/images/common/no-data.png';
+
+const props = defineProps({
+  pipelineDetailData: {
+    type: Object,
+  },
+  currentPipelineRunDetail: {
+    type: Object,
+  },
+});
+const { pipelineDetailData, currentPipelineRunDetail } = toRefs(props);
+const jobList = ref([]);
+const jobConfig = reactive({});
+const activeStage = ref('');
+const selectStageJob = ref([]);
+const handleActiveStage = job => {
+  activeStage.value = job.stage.id;
+  selectStageJob.value = job.jobs;
+};
+const showScheduleTaskList = ref(true);
+const handleShowScheduleTaskList = () => {
+  showScheduleTaskList.value = !showScheduleTaskList.value;
+};
+const jobTypes = ref([]);
+const getPinelineJobTypes = () => {
+  getPinelineJobTypesAxios().then(res => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      jobTypes.value = data || [];
+    } else {
+      ElMessage({ message: msg || '异常', type: 'error' });
+    }
+  });
+};
+const pipelineJobTypes = computed(() => {
+  const arr = Object.entries(jobConfig).map(([key, value]) => ({
+    jobIdentifier: key,
+    jobTypeCode: value,
+  }));
+  return arr;
+});
+watch(
+  () => pipelineDetailData.value,
+  val => {
+    const pipelineJobTypes = val?.pipelineJobTypes ?? [];
+    const obj = Object.fromEntries(
+      pipelineJobTypes.map(item => [item.jobIdentifier, item.jobTypeCode]),
+    );
+    // 获取任务全集
+    jobList.value =
+      currentPipelineRunDetail.value.stages?.map(item => ({
+        stage: { id: item.identifier, name: item.name },
+        jobs: item.jobs.map(v => ({ id: v.identifier, name: v.name })),
+      })) ?? [];
+    // 数组转对象
+    const jobMap = jobList.value
+      .flatMap(v => v.jobs)
+      .map(v => v.id)
+      .reduce((acc, cur) => {
+        acc[cur] = '';
+        return acc;
+      }, {});
+    // 初始化表单
+    Object.assign(jobConfig, jobMap, obj);
+    if (jobList.value.length > 0) {
+      handleActiveStage(jobList.value[0]);
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+onMounted(() => {
+  getPinelineJobTypes();
+});
+defineExpose({ pipelineJobTypes });
+</script>
+
 <template>
   <div class="trigger-settings-container">
     <el-card shadow="never">
       <div class="wrapper">
         <div class="left-content">
-          <div
-            class="schedule-list-header-wrapper"
-            @click="handleShowScheduleTaskList"
-          >
+          <div class="schedule-list-header-wrapper" @click="handleShowScheduleTaskList">
             <div class="plan-item-title">任务阶段</div>
-            <el-icon
-              class="m-icon-right"
-              :class="{ down: showScheduleTaskList }"
-            >
+            <el-icon class="m-icon-right" :class="{ down: showScheduleTaskList }">
               <ArrowRight />
             </el-icon>
           </div>
@@ -25,9 +101,7 @@
                 @click="handleActiveStage(job)"
               >
                 <div class="name-isActive-wrapper">
-                  <span class="task-name" :title="job.stage.name">{{
-                    job.stage.name
-                  }}</span>
+                  <span class="task-name" :title="job.stage.name">{{ job.stage.name }}</span>
                 </div>
               </div>
             </div>
@@ -38,12 +112,13 @@
           </div>
         </div>
         <div v-if="activeStage" class="right-content">
-          <el-form :model="jobConfig">
-            <el-form-item
-              v-for="job in selectStageJob"
-              :key="job.id"
-              :label="job.name"
-            >
+          <el-form
+            :model="jobConfig"
+            label-width="auto"
+            style="max-width: 600px"
+            label-position="left"
+          >
+            <el-form-item v-for="job in selectStageJob" :key="job.id" :label="job.name">
               <el-select v-model="jobConfig[job.id]" placeholder="" clearable>
                 <el-option
                   v-for="jobType in jobTypes"
@@ -63,75 +138,6 @@
     </el-card>
   </div>
 </template>
-
-<script setup>
-import emptyPic from '@/assets/images/common/no-data.png';
-import { getPinelineJobTypesAxios } from '@/api/api';
-import {
-  ref,
-  onMounted,
-  onUnmounted,
-  watch,
-  reactive,
-  onDeactivated,
-  onActivated,
-  computed,
-  toRefs,
-} from 'vue';
-const props = defineProps({
-  pipelineDetailData: {
-    type: Object,
-  },
-  currentPipelineRunDetail: {
-    type: Object,
-  },
-});
-const { pipelineDetailData, currentPipelineRunDetail } = toRefs(props);
-const jobList = ref([]);
-const jobConfig = reactive({});
-const activeStage = ref('');
-const selectStageJob = ref([]);
-const handleActiveStage = (job) => {
-  activeStage.value = job.stage.id;
-  selectStageJob.value = job.jobs;
-};
-const showScheduleTaskList = ref(true);
-const handleShowScheduleTaskList = () => {
-  showScheduleTaskList.value = !showScheduleTaskList.value;
-};
-const jobTypes = ref([]);
-const getPinelineJobTypes = () => {
-  getPinelineJobTypesAxios().then((res) => {
-    const { code, data, msg } = res;
-    if (code === 200) {
-      jobTypes.value = data || [];
-    } else {
-      ElMessage({ message: msg || '异常', type: 'error' });
-    }
-  });
-};
-watch(
-  () => pipelineDetailData.value,
-  (val) => {
-    Object.assign(jobConfig, val.pipelineJobType);
-  },
-  {
-    immediate: true,
-  },
-);
-onMounted(() => {
-  getPinelineJobTypes();
-  jobList.value =
-    currentPipelineRunDetail.value.stages?.map((item) => ({
-      stage: { id: item.identifier, name: item.name },
-      jobs: item.jobs.map((v) => ({ id: v.identifier, name: v.name })),
-    })) ?? [];
-  if (jobList.value.length > 0) {
-    handleActiveStage(jobList.value[0]);
-  }
-});
-defineExpose({ jobConfig });
-</script>
 
 <style lang="less" scoped>
 .trigger-settings-container {
@@ -363,55 +369,6 @@ defineExpose({ jobConfig });
         background-color: #adb0b8;
         margin-top: 20px;
       }
-
-      .right-main-content {
-        overflow-x: hidden;
-        overflow-y: scroll;
-        height: calc(100% - 96px);
-        width: 100%;
-
-        .form-wrapper {
-          padding: 20px 0 0 20px;
-
-          .overview-show {
-            width: 95%;
-            background: #f6f6f8;
-            border: 8px;
-            padding: 12px 16px;
-            margin-bottom: 12px;
-            border-radius: 8px;
-
-            .show-title {
-              font-size: 14px;
-              color: #252b3a;
-            }
-
-            .day-list {
-              margin-top: 12px;
-              font-size: 12px;
-              color: #252b3a;
-            }
-
-            .time-list {
-              margin-top: 12px;
-              display: flex;
-              flex-wrap: wrap;
-
-              .time-show {
-                display: inline-block;
-                padding: 2px;
-                width: 50px;
-                text-align: center;
-                margin-bottom: 8px;
-                margin-right: 8px;
-                color: #526ecc;
-                border-radius: 4px;
-                background: #e9edfa;
-              }
-            }
-          }
-        }
-      }
     }
 
     .no-task-no-event {
@@ -421,24 +378,6 @@ defineExpose({ jobConfig });
       justify-content: center;
       align-items: center;
       padding: 30px 0;
-    }
-  }
-}
-
-.custom-dropdown.el-popper {
-  padding: 5px 8px;
-  .el-dropdown-menu__item {
-    border-radius: 6px;
-    padding: 2px 16px;
-    .el-button {
-      color: #333333;
-      padding: 0;
-      &.is-disabled {
-        color: #b9b9b9;
-      }
-      &:hover {
-        background-color: transparent;
-      }
     }
   }
 }

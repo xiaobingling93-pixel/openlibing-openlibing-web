@@ -31,6 +31,7 @@ const router = useRouter();
 const route = useRoute();
 const queryParam = useRoute().query;
 const currentPipelineRunDetail = ref({});
+const latestPipelineRunDetail = ref({});
 const pipelineHistoryRef = ref();
 const paramData = reactive({
   define: [],
@@ -330,6 +331,8 @@ async function queryDetail() {
         ...res.data?.sources?.[0]?.params,
         ...res.data?.sources?.[0]?.params?.build_params,
       };
+      // 流水线编辑弹窗传入参数
+      latestPipelineRunDetail.value = currentPipelineRunDetail.value;
       whetherShowReviewButton();
     } else {
       ElMessage.error(res.msg || '未知错误');
@@ -651,7 +654,7 @@ async function getCurrentProjectAuth() {
     <pipelineEditDialog
       v-if="showEditPipelineDialog"
       v-model="showEditPipelineDialog"
-      :current-pipeline-run-detail="currentPipelineRunDetail"
+      :current-pipeline-run-detail="latestPipelineRunDetail"
     />
   </div>
 </template>

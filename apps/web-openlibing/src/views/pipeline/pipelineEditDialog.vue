@@ -1,3 +1,161 @@
+<script setup>
+import { onMounted, ref, toRefs } from 'vue';
+
+import {
+  getPipelineDetailAxios,
+  updatePinelineJobTypeAxios,
+  updatePipelineDetailAxios,
+} from '@/api/api';
+import { useAppStore } from '@/stores/app';
+import { dayjsTimeToSeconds } from '@/utils/tools.ts';
+import { ElMessage } from 'element-plus';
+
+import pipelineJobSettings from './pipelineJobSettings.vue';
+import pipelinePrLabel from './pipelinePrLabel.vue';
+import pipelineTriggerSettings from './pipelineTriggerSettings.vue';
+
+const props = defineProps({
+  currentPipelineRunDetail: {
+    type: Object,
+  },
+});
+
+const app = useAppStore();
+
+const showEditPipelineDialog = defineModel();
+const { currentPipelineRunDetail } = toRefs(props);
+const activeTabName = ref('triggerSettings');
+const triggerSettings = ref(null);
+const jobSettings = ref(null);
+const prLabelSettings = ref(null);
+const pipelineDetailData = ref(null);
+
+const cancelEditPipeline = () => {
+  showEditPipelineDialog.value = false;
+};
+
+const confirmEditPipeline = () => {
+  switch (activeTabName.value) {
+    case 'jobSettings': {
+      confirmEditJobSettings();
+
+      break;
+    }
+    case 'prLabelSettings': {
+      confirmEditPrLabelSettings();
+
+      break;
+    }
+    case 'triggerSettings': {
+      confirmEditTriggerSettings();
+
+      break;
+    }
+    // No default
+  }
+};
+const confirmEditJobSettings = () => {
+  const pipelineJobTypes = jobSettings.value.pipelineJobTypes;
+  updatePinelineJobTypeAxios(
+    {
+      params: {
+        pipelineId: currentPipelineRunDetail.value.pipeline_id,
+      },
+      data: {
+        pipelineJobTypes,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      showEditPipelineDialog.value = false;
+      ElMessage.success(`保存成功`);
+    } else {
+      ElMessage({ message: msg || '异常', type: 'error' });
+    }
+  });
+};
+const confirmEditPrLabelSettings = () => {
+  const prLabels = prLabelSettings.value.prLabels;
+  updatePinelineJobTypeAxios(
+    {
+      params: {
+        pipelineId: currentPipelineRunDetail.value.pipeline_id,
+      },
+      data: {
+        prLabels,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then(res => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      showEditPipelineDialog.value = false;
+      ElMessage.success(`保存成功`);
+    } else {
+      ElMessage({ message: msg || '异常', type: 'error' });
+    }
+  });
+};
+const confirmEditTriggerSettings = () => {
+  const scheduleTaskListParams = triggerSettings.value.scheduleTaskList.map(item => {
+    return {
+      type: 'periodic',
+      interval_unit: 's',
+      time_zone: 'China Standard Time',
+      execution_plan_id: null,
+      enable: item.enable,
+      name: item.name,
+      days_of_week: item.days_of_week,
+      interval_time: dayjsTimeToSeconds(item.intervalTime),
+      start_time: item.timeSlot[0],
+      end_time: item.timeSlot[1],
+    };
+  });
+
+  const paramData = { ...pipelineDetailData.value, schedules: scheduleTaskListParams };
+  updatePipelineDetailAxios(
+    {
+      data: paramData,
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+        pipelineId: currentPipelineRunDetail.value.pipeline_id,
+      },
+    },
+  ).then(res => {
+    showEditPipelineDialog.value = false;
+    ElMessage.success(`保存信息成功`);
+  });
+};
+const getPipelineDetail = () => {
+  getPipelineDetailAxios(
+    {},
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+        pipelineId: currentPipelineRunDetail.value.pipeline_id,
+      },
+    },
+  ).then(res => {
+    pipelineDetailData.value = res.data || {};
+  });
+};
+onMounted(() => {
+  getPipelineDetail();
+});
+</script>
+
 <template>
   <div>
     <el-dialog
@@ -14,149 +172,35 @@
         <span class="title">{{ currentPipelineRunDetail.name }}</span>
         <div class="header-button">
           <el-button type="default" @click="cancelEditPipeline">取消</el-button>
-          <el-button type="primary" @click="confirmEditPipeline"
-            >保存</el-button
-          >
+          <el-button type="primary" @click="confirmEditPipeline">保存</el-button>
         </div>
       </template>
       <div class="m-dialog-body">
         <el-tabs v-model="activeTabName" type="card" class="pipeline-tab">
-          <el-tab-pane name="triggerSettings" label="执行计划"> </el-tab-pane>
-          <el-tab-pane name="jobSettings" label="任务配置"> </el-tab-pane>
+          <el-tab-pane name="triggerSettings" label="执行计划" />
+          <el-tab-pane name="jobSettings" label="流水线报告" />
+          <el-tab-pane name="prLabelSettings" label="PR标签" />
         </el-tabs>
         <pipelineTriggerSettings
           v-if="activeTabName === 'triggerSettings'"
           ref="triggerSettings"
-          :pipelineDetailData="pipelineDetailData"
-        ></pipelineTriggerSettings>
+          :pipeline-detail-data="pipelineDetailData"
+        />
         <pipelineJobSettings
           v-if="activeTabName === 'jobSettings'"
           ref="jobSettings"
-          :pipelineDetailData="pipelineDetailData"
-          :currentPipelineRunDetail="currentPipelineRunDetail"
-        >
-        </pipelineJobSettings>
+          :pipeline-detail-data="pipelineDetailData"
+          :current-pipeline-run-detail="currentPipelineRunDetail"
+        />
+        <pipelinePrLabel
+          v-if="activeTabName === 'prLabelSettings'"
+          ref="prLabelSettings"
+          :pipeline-detail-data="pipelineDetailData"
+        />
       </div>
     </el-dialog>
   </div>
 </template>
-
-<script setup>
-import { ref, onMounted, reactive, watch, computed, toRefs, toRaw } from 'vue';
-import pipelineTriggerSettings from './pipelineTriggerSettings.vue';
-import pipelineJobSettings from './pipelineJobSettings.vue';
-import { dayjsTimeToSeconds } from '@/utils/tools.ts';
-import {
-  getPipelineDetailAxios,
-  updatePipelineDetailAxios,
-  updatePinelineJobTypeAxios,
-} from '@/api/api';
-import { useAppStore } from '@/stores/app';
-import { ElMessage, ElMessageBox } from 'element-plus';
-
-const app = useAppStore();
-
-const showEditPipelineDialog = defineModel();
-const props = defineProps({
-  currentPipelineRunDetail: {
-    type: Object,
-  },
-});
-const { currentPipelineRunDetail } = toRefs(props);
-const activeTabName = ref('triggerSettings');
-const triggerSettings = ref(null);
-const jobSettings = ref(null);
-const pipelineDetailData = ref(null);
-
-const cancelEditPipeline = () => {
-  showEditPipelineDialog.value = false;
-};
-
-const confirmEditPipeline = () => {
-  if (activeTabName.value === 'triggerSettings') {
-    confirmEditTriggerSettings();
-  } else if (activeTabName.value === 'jobSettings') {
-    confirmEditJobSettings();
-  }
-};
-const confirmEditJobSettings = () => {
-  const jobConfig = toRaw(jobSettings.value.jobConfig);
-  updatePinelineJobTypeAxios(
-    {
-      params: {
-        pipelineId: currentPipelineRunDetail.value.pipeline_id,
-      },
-      data: jobConfig,
-    },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
-  ).then((res) => {
-    const { code, data, msg } = res;
-    if (code === 200) {
-      showEditPipelineDialog.value = false;
-      ElMessage.success(`保存成功`);
-    } else {
-      ElMessage({ message: msg || '异常', type: 'error' });
-    }
-  });
-};
-const confirmEditTriggerSettings = () => {
-  let scheduleTaskListParams = triggerSettings.value.scheduleTaskList.map(
-    (item) => {
-      return {
-        type: 'periodic',
-        interval_unit: 's',
-        time_zone: 'China Standard Time',
-        execution_plan_id: null,
-        enable: item.enable,
-        name: item.name,
-        days_of_week: item.days_of_week,
-        interval_time: dayjsTimeToSeconds(item.intervalTime),
-        start_time: item.timeSlot[0],
-        end_time: item.timeSlot[1],
-      };
-    },
-  );
-
-  let paramData = {
-    ...pipelineDetailData.value,
-    schedules: scheduleTaskListParams,
-  };
-  updatePipelineDetailAxios(
-    {
-      data: paramData,
-    },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-        pipelineId: currentPipelineRunDetail.value.pipeline_id,
-      },
-    },
-  ).then((res) => {
-    showEditPipelineDialog.value = false;
-    ElMessage.success(`保存信息成功`);
-  });
-};
-const getPipelineDetail = () => {
-  getPipelineDetailAxios(
-    {},
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-        pipelineId: currentPipelineRunDetail.value.pipeline_id,
-      },
-    },
-  ).then((res) => {
-    pipelineDetailData.value = res.data || {};
-  });
-};
-onMounted(() => {
-  getPipelineDetail();
-});
-</script>
 
 <style lang="less" scoped>
 .title {
