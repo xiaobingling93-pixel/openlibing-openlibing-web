@@ -1,3 +1,379 @@
+<script setup>
+import { computed, nextTick, onMounted, onUnmounted, ref, toRefs, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { getPipelineRunDetail } from '@/api/api';
+import useRouterActive from '@/hooks/routerActive.js';
+import { useAppStore } from '@/stores/app';
+import { goToNotice } from '@/utils/until.js';
+import dayjs from 'dayjs';
+import { ElMessage } from 'element-plus';
+
+import jobDrawer from './jobDrawer.vue';
+
+const props = defineProps(['pipelineId', 'pipelineRunId']);
+const app = useAppStore();
+const { pipelineId, pipelineRunId } = toRefs(props);
+const route = useRoute();
+const router = useRouter();
+const active = useRouterActive();
+const pipelineRunIdDetail = ref({});
+const contentLoading = ref(false);
+const hasDrawerOpened = ref(false);
+const openUrlSharedJob = () => {
+  const jobRunId = route.query.jobRunId;
+  if (jobRunId && !hasDrawerOpened.value) {
+    const jobData = findJobById(jobRunId);
+    if (jobData) {
+      handleShowLogDrawer(jobData);
+    } else {
+      ElMessage({ message: '未找到相应任务', type: 'error' });
+    }
+  }
+};
+const getPipelineRunDetailData = () => {
+  getPipelineRunDetail(
+    {
+      params: {
+        pipelineId: pipelineId.value,
+        pipelineRunId: pipelineRunId.value,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      disabledLoading: true,
+      enabledAuth: active.value,
+    },
+  )
+    .then(res => {
+      if (res.code === 200) {
+        pipelineRunIdDetail.value = res.data;
+        nextTick(() => {
+          openUrlSharedJob();
+        });
+      } else {
+        ElMessage.error(res.msg || '未知错误');
+      }
+    })
+    .finally(() => {
+      contentLoading.value = false;
+    });
+};
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      contentLoading.value = true;
+      getPipelineRunDetailData();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+const stageList = computed(() => {
+  pipelineRunIdDetail.value?.stages?.forEach(item => {
+    const stageMap = {};
+    let preIdentifier;
+    if (item.jobs.length === 0) {
+      item.jobs.push({
+        noTask: true,
+        name: '当前阶段无任务',
+        identifier: 'self',
+      });
+    }
+    item.jobs.forEach((item2, index) => {
+      item2.__index = index;
+
+      if (item2?.depends_on?.length) {
+        if (stageMap[item2.depends_on[0]]) {
+          stageMap[item2.depends_on[0]].push(item2);
+        } else {
+          stageMap[preIdentifier].push(item2);
+        }
+      } else {
+        stageMap[item2.identifier] = [item2];
+        preIdentifier = item2.identifier;
+      }
+    });
+
+    const tmp = [];
+
+    Object.keys(stageMap).forEach(key => tmp.push(stageMap[key]));
+    tmp.sort((a, b) => a[0].__index - b[0].__index);
+
+    item.calcJobs = tmp;
+  });
+
+  return pipelineRunIdDetail.value?.stages?.filter(i => i.status !== 'UNSELECTED') || [];
+});
+
+const findJobById = id => {
+  const jobMap = new Map();
+  for (const stage of stageList.value) {
+    for (const job of stage.calcJobs) {
+      for (const j of job) {
+        jobMap.set(j.id, j);
+      }
+    }
+  }
+  const findJob = jobMap.get(id);
+  return findJob;
+};
+let intervalId = null; // 保存轮询的 ID
+
+// 开始轮询
+const startPolling = () => {
+  if (intervalId) return; // 防止重复启动轮询
+  intervalId = setInterval(getPipelineRunDetailData, 5000);
+};
+
+// 停止轮询
+const stopPolling = () => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+};
+
+// 在组件销毁时清理轮询
+onUnmounted(() => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+});
+
+watch(stageList, () => {
+  let flag = false;
+  stageList.value.forEach(item => {
+    if (item.status === 'RUNNING') {
+      flag = true;
+    }
+  });
+
+  flag ? startPolling() : stopPolling();
+});
+
+// 获取仓库名
+const extractRepoName = (url = '') => {
+  const match = url.match(/\/([^/]+)\.git$/);
+  return match ? match[1] : '';
+};
+
+const showCircle = stageItem => {
+  return stageItem?.calcJobs.length > 1 && stageItem.calcJobs[1].length > 0;
+};
+
+const getIconShow = (status, parentStatus) => {
+  let name = '';
+  name = getStatusName(status);
+  if (parentStatus === 'RUNNING' && status === 'QUEUED') {
+    name = 'running';
+  }
+  return name;
+};
+
+const getClassName = (status, parentStatus) => {
+  let name = '';
+  name = getStatusName(status);
+  name = checkParentStatus(status, parentStatus, name);
+  return name;
+};
+
+const getBackground = (list, parentStatus) => {
+  let status = '';
+  for (const item of list) {
+    status = item.status;
+    if (status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING') {
+      break;
+    }
+  }
+  let name = getStatusName(status);
+  name = checkParentStatus(status, parentStatus, name);
+  return name;
+};
+
+const checkParentStatus = (status, parentStatus, name) => {
+  if (parentStatus === 'RUNNING' && (status === 'INIT' || status === 'QUEUED')) {
+    name = 'running';
+  }
+  return name;
+};
+
+const getStatusName = status => {
+  let name = '';
+  switch (status) {
+    case 'CANCELED': {
+      name = 'failed';
+      break;
+    }
+    case 'COMPLETED': {
+      name = 'completed';
+      break;
+    }
+    case 'FAILED': {
+      name = 'failed';
+      break;
+    }
+    case 'INIT': {
+      name = 'init';
+      break;
+    }
+    case 'RUNNING': {
+      name = 'running';
+      break;
+    }
+    default: {
+      name = 'init';
+    }
+  }
+  return name;
+};
+
+const getDetail = status => {
+  let str = '';
+  switch (status) {
+    case 'COMPLETED': {
+      str = '1个任务成功';
+      break;
+    }
+    case 'FAILED': {
+      str = '1个任务失败';
+      break;
+    }
+    case 'RUNNING': {
+      str = '1个任务正在运行';
+      break;
+    }
+    default: {
+      str = '1个任务待运行';
+      break;
+    }
+  }
+  return str;
+};
+
+const convertSecondsToHMS = (start_Time, end_Time) => {
+  const startTime = dayjs(start_Time); // 开始时间
+  const endTime = dayjs(end_Time); // 结束时间
+  const durationInSeconds = endTime.diff(startTime, 'second');
+  // 计算小时、分钟和秒
+  const hours = Math.floor(durationInSeconds / 3600); // 1小时 = 3600秒
+  const minutes = Math.floor((durationInSeconds % 3600) / 60); // 余下秒数计算分钟
+  const seconds = durationInSeconds % 60; // 余下秒数
+
+  if (hours) {
+    return `${hours}h ${minutes}m ${seconds}s`;
+  } else if (minutes) {
+    return `${minutes}m ${seconds}s`;
+  } else if (seconds) {
+    return `${seconds}s`;
+  } else {
+    return '';
+  }
+};
+
+const currentJobData = ref({});
+const jobDrawerRef = ref(null);
+
+const handleShowLogDrawer = data => {
+  if (data.noTask) {
+    return;
+  }
+  currentJobData.value = data;
+  jobDrawerRef.value.showDrawer();
+  router.replace({
+    path: route.path,
+    query: {
+      ...route.query,
+      jobRunId: data.id,
+    },
+  });
+};
+
+const getLineHeight = (column, iIndex) => {
+  let index = iIndex - 1;
+  let length = 0;
+  let height;
+  while (index < iIndex) {
+    length += column.calcJobs[index].length;
+    index++;
+  }
+  height = length * 52;
+  if (iIndex > 1) {
+    height = length * 52 + 44;
+  }
+  return height;
+};
+
+const getSvgHeight = (column, iIndex) => {
+  const height = getLineHeight(column, iIndex);
+  return {
+    height: `${height}px`,
+  };
+};
+
+const getBeforeSygStyle = (column, iIndex) => {
+  const top = getLineHeight(column, iIndex) - 2;
+  return {
+    top: `-${top}px`,
+  };
+};
+
+const getSvgStroke = (list, parentStatus) => {
+  let color;
+  let status = '';
+  if (list?.length > 0) {
+    for (const item of list) {
+      status = item.status;
+      if (status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING') {
+        break;
+      }
+    }
+  }
+  switch (status) {
+    case 'CANCELED': {
+      color = '#f66f6a';
+      break;
+    }
+    case 'COMPLETED': {
+      color = '#50d4ab';
+      break;
+    }
+    case 'FAILED': {
+      color = '#f66f6a';
+      break;
+    }
+    case 'INIT': {
+      color = '#0000001a';
+      break;
+    }
+    case 'RUNNING': {
+      color = '#5e7ce0';
+      break;
+    }
+    default: {
+      color = '#0000001a';
+    }
+  }
+  if (parentStatus === 'RUNNING' && (status === 'INIT' || status === 'QUEUED')) {
+    color = '#5e7ce0';
+  }
+  return color;
+};
+
+onMounted(() => {});
+
+defineExpose({
+  getPipelineRunDetailData,
+});
+</script>
+
 <template>
   <div class="detail-tab-container">
     <div class="flow-sketch-content">
@@ -10,9 +386,7 @@
                 <svg width="0" height="0">
                   <defs>
                     <clipPath id="arrow-head">
-                      <path
-                        d="M5.2,66H0V0H5.2A4,4,0,0,1,9,2.63L20,33,9,63.37A4,4,0,0,1,5.2,66Z"
-                      ></path>
+                      <path d="M5.2,66H0V0H5.2A4,4,0,0,1,9,2.63L20,33,9,63.37A4,4,0,0,1,5.2,66Z" />
                     </clipPath>
                   </defs>
                 </svg>
@@ -29,15 +403,12 @@
         </div>
         <div class="flow-source-content-and-add">
           <div class="flow-source-content">
-            <div
-              v-for="item in pipelineRunIdDetail.sources"
-              class="flow-source-item"
-            >
+            <div v-for="item in pipelineRunIdDetail.sources" class="flow-source-item">
               <div class="next-line"></div>
               <div class="source-content">
                 <div class="source-title">
                   <div class="source-icon">
-                    <div class="icon-codehub-tag60" />
+                    <div class="icon-codehub-tag60"></div>
                   </div>
                   <el-tooltip
                     :content="item.params.git_url"
@@ -45,22 +416,14 @@
                     effect="dark"
                     show-after="500"
                   >
-                    <span
-                      @click="goToNotice(item.params.git_url)"
-                      class="title-name"
-                      >{{ extractRepoName(item.params.git_url) }}</span
-                    >
+                    <span @click="goToNotice(item.params.git_url)" class="title-name">{{
+                      extractRepoName(item.params.git_url)
+                    }}</span>
                   </el-tooltip>
                 </div>
                 <div class="source-branch">
-                  <img
-                    src="@/assets/images/pipeline/Branches.svg"
-                    style="width: 16px"
-                  />
-                  <span
-                    class="branch-name"
-                    @click="goToNotice(item.params.git_url)"
-                  >
+                  <img src="@/assets/images/pipeline/Branches.svg" style="width: 16px" />
+                  <span class="branch-name" @click="goToNotice(item.params.git_url)">
                     {{ item.params.build_params.target_branch }}
                   </span>
                 </div>
@@ -74,17 +437,12 @@
         <div v-for="(stageItem, index) in stageList" class="flow-stage">
           <div class="flow-stage-header">
             <div class="stage-header">
-              <div
-                class="header-background"
-                :class="getClassName(stageItem.status)"
-              >
+              <div class="header-background" :class="getClassName(stageItem.status)">
                 <div class="arrow-tail" :class="getClassName(stageItem.status)">
                   <svg width="0" height="0">
                     <defs>
                       <clipPath id="arrow-tail">
-                        <path
-                          d="M11,66H3a3,3,0,0,1-3-3L10.47,33,0,3A3,3,0,0,1,3,0h8Z"
-                        ></path>
+                        <path d="M11,66H3a3,3,0,0,1-3-3L10.47,33,0,3A3,3,0,0,1,3,0h8Z" />
                       </clipPath>
                     </defs>
                   </svg>
@@ -99,45 +457,27 @@
                       <clipPath id="arrow-head">
                         <path
                           d="M5.2,66H0V0H5.2A4,4,0,0,1,9,2.63L20,33,9,63.37A4,4,0,0,1,5.2,66Z"
-                        ></path>
+                        />
                       </clipPath>
                     </defs>
                   </svg>
                 </div>
-                <div
-                  v-else
-                  class="end-head"
-                  :class="getClassName(stageItem.status)"
-                ></div>
+                <div v-else class="end-head" :class="getClassName(stageItem.status)"></div>
               </div>
               <div class="stage-content">
                 <div class="stage-title">
-                  <div
-                    class="stage-name"
-                    :class="getClassName(stageItem.status)"
-                  >
+                  <div class="stage-name" :class="getClassName(stageItem.status)">
                     {{ stageItem.name }}
                   </div>
                 </div>
-                <div
-                  class="header-detail"
-                  :class="getClassName(stageItem.status)"
-                >
+                <div class="header-detail" :class="getClassName(stageItem.status)">
                   <span class="mr10">{{ getDetail(stageItem.status) }}</span>
                   <span
                     class="mr10"
                     :class="{
-                      'show-time': !!convertSecondsToHMS(
-                        stageItem.start_time,
-                        stageItem.end_time,
-                      ),
+                      'show-time': !!convertSecondsToHMS(stageItem.start_time, stageItem.end_time),
                     }"
-                    >{{
-                      convertSecondsToHMS(
-                        stageItem.start_time,
-                        stageItem.end_time,
-                      )
-                    }}</span
+                    >{{ convertSecondsToHMS(stageItem.start_time, stageItem.end_time) }}</span
                   >
                 </div>
                 <div class="stage-icon" :class="getClassName(stageItem.status)">
@@ -165,17 +505,13 @@
               <div class="flow-stage-driven-wrapper">
                 <div
                   class="detail-driven-content"
-                  :class="
-                    getClassName(stageItem.pre[0].status, stageItem.status)
-                  "
+                  :class="getClassName(stageItem.pre[0].status, stageItem.status)"
                 >
                   <div class="driven-content">
                     <div
-                      :id="'dv-icon__container_' + index"
+                      :id="`dv-icon__container_${index}`"
                       class="dv-icon__container"
-                      :class="
-                        getClassName(stageItem.pre[0].status, stageItem.status)
-                      "
+                      :class="getClassName(stageItem.pre[0].status, stageItem.status)"
                     >
                       <i
                         class="icon icon-access-new"
@@ -192,9 +528,7 @@
                         cy="23"
                         r="20"
                         fill="none"
-                        :stroke="
-                          getSvgStroke(stageItem.calcJobs[1], stageItem.status)
-                        "
+                        :stroke="getSvgStroke(stageItem.calcJobs[1], stageItem.status)"
                         stroke-width="3"
                       />
                     </svg>
@@ -229,9 +563,7 @@
                       <div
                         v-for="(i, iIndex) in stageItem.calcJobs"
                         class="calc-job content-circle"
-                        :style="{
-                          'z-index': stageItem.calcJobs.length - iIndex,
-                        }"
+                        :style="{ 'z-index': stageItem.calcJobs.length - iIndex }"
                         :class="getBackground(i, stageItem.status)"
                         :key="iIndex"
                       >
@@ -260,14 +592,8 @@
                             ></div>
                           </template>
                           <template v-else-if="iIndex !== 0 && jIndex === 0">
-                            <div
-                              class="before-svg"
-                              :style="getBeforeSygStyle(stageItem, iIndex)"
-                            >
-                              <svg
-                                class="svg-line"
-                                :style="getSvgHeight(stageItem, iIndex)"
-                              >
+                            <div class="before-svg" :style="getBeforeSygStyle(stageItem, iIndex)">
+                              <svg class="svg-line" :style="getSvgHeight(stageItem, iIndex)">
                                 <line
                                   x1="0"
                                   y1="0"
@@ -293,26 +619,17 @@
                           </template>
                           <div class="content show-time">
                             <i
-                              v-if="
-                                getIconShow(j.status, stageItem.status) ===
-                                'completed'
-                              "
+                              v-if="getIconShow(j.status, stageItem.status) === 'completed'"
                               class="icon icon-right-o content-icon"
                               :class="getClassName(j.status, stageItem.status)"
                             ></i>
                             <i
-                              v-else-if="
-                                getIconShow(j.status, stageItem.status) ===
-                                'failed'
-                              "
+                              v-else-if="getIconShow(j.status, stageItem.status) === 'failed'"
                               class="icon icon-error-o content-icon"
                               :class="getClassName(j.status, stageItem.status)"
                             ></i>
                             <i
-                              v-else-if="
-                                getIconShow(j.status, stageItem.status) ===
-                                'running'
-                              "
+                              v-else-if="getIconShow(j.status, stageItem.status) === 'running'"
                               class="icon icon-running-o icon-is-loading content-icon"
                               :class="getClassName(j.status, stageItem.status)"
                             ></i>
@@ -325,13 +642,9 @@
                               <span class="content-title">{{ j.name }}</span>
                             </el-tooltip>
                             <span
-                              v-if="
-                                !!convertSecondsToHMS(j.start_time, j.end_time)
-                              "
+                              v-if="!!convertSecondsToHMS(j.start_time, j.end_time)"
                               class="job-time"
-                              >{{
-                                convertSecondsToHMS(j.start_time, j.end_time)
-                              }}</span
+                              >{{ convertSecondsToHMS(j.start_time, j.end_time) }}</span
                             >
                           </div>
                           <template v-if="iIndex === 0 && jIndex === 0">
@@ -341,14 +654,8 @@
                             ></div>
                           </template>
                           <template v-else-if="iIndex !== 0 && jIndex === 0">
-                            <div
-                              class="after-svg"
-                              :style="getBeforeSygStyle(stageItem, iIndex)"
-                            >
-                              <svg
-                                class="svg-line"
-                                :style="getSvgHeight(stageItem, iIndex)"
-                              >
+                            <div class="after-svg" :style="getBeforeSygStyle(stageItem, iIndex)">
+                              <svg class="svg-line" :style="getSvgHeight(stageItem, iIndex)">
                                 <line
                                   x1="0"
                                   y1="0"
@@ -377,9 +684,7 @@
                             :class="getIconShow(j.status, stageItem.status)"
                           ></div>
                         </div>
-                        <div
-                          class="line after-content-line show-background"
-                        ></div>
+                        <div class="line after-content-line show-background"></div>
                       </div>
                     </div>
                   </div>
@@ -413,348 +718,12 @@
       </div>
     </div>
     <jobDrawer
-      :jobData="currentJobData"
-      :pipelineRunIdDetail="pipelineRunIdDetail"
+      :job-data="currentJobData"
+      :pipeline-run-id-detail="pipelineRunIdDetail"
       ref="jobDrawerRef"
-    ></jobDrawer>
+    />
   </div>
 </template>
-
-<script setup>
-import { computed, onMounted, onUnmounted, ref, toRefs, watch } from 'vue';
-import dayjs from 'dayjs';
-import jobDrawer from './jobDrawer.vue';
-import { getPipelineRunDetail } from '@/api/api';
-import { useAppStore } from '@/stores/app';
-import { ElMessage } from 'element-plus';
-import useRouterActive from '@/hooks/routerActive.js';
-import { goToNotice, safeOpen } from '@/utils/until.js';
-
-const app = useAppStore();
-const props = defineProps(['pipelineId', 'pipelineRunId']);
-const { pipelineId, pipelineRunId } = toRefs(props);
-const active = useRouterActive();
-const pipelineRunIdDetail = ref({});
-const contentLoading = ref(false);
-
-const getPipelineRunDetailData = () => {
-  getPipelineRunDetail(
-    {
-      params: {
-        pipelineId: pipelineId.value,
-        pipelineRunId: pipelineRunId.value,
-      },
-    },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-      disabledLoading: true,
-      enabledAuth: active.value,
-    },
-  )
-    .then((res) => {
-      if (res.code === 200) {
-        pipelineRunIdDetail.value = res.data;
-      } else {
-        ElMessage.error(res.msg || '未知错误');
-      }
-    })
-    .finally(() => {
-      contentLoading.value = false;
-    });
-};
-
-watch(
-  () => app.projectInfo,
-  () => {
-    if (app.projectInfo?.projectId) {
-      contentLoading.value = true;
-      getPipelineRunDetailData();
-    }
-  },
-  {
-    immediate: true,
-  },
-);
-
-const stageList = computed(() => {
-  pipelineRunIdDetail.value?.stages?.forEach((item) => {
-    const stageMap = {};
-    let preIdentifier;
-    if (item.jobs.length === 0) {
-      item.jobs.push({
-        noTask: true,
-        name: '当前阶段无任务',
-        identifier: 'self',
-      });
-    }
-    item.jobs.forEach((item2, index) => {
-      item2.__index = index;
-
-      if (item2?.depends_on?.length) {
-        if (!stageMap[item2.depends_on[0]]) {
-          stageMap[preIdentifier].push(item2);
-        } else {
-          stageMap[item2.depends_on[0]].push(item2);
-        }
-      } else {
-        stageMap[item2.identifier] = [item2];
-        preIdentifier = item2.identifier;
-      }
-    });
-
-    const tmp = [];
-
-    Object.keys(stageMap).forEach((key) => tmp.push(stageMap[key]));
-    tmp.sort((a, b) => a[0].__index - b[0].__index);
-
-    item.calcJobs = tmp;
-  });
-
-  return (
-    pipelineRunIdDetail.value?.stages?.filter(
-      (i) => i.status !== 'UNSELECTED',
-    ) || []
-  );
-});
-
-let intervalId = null; // 保存轮询的 ID
-
-// 开始轮询
-const startPolling = () => {
-  if (intervalId) return; // 防止重复启动轮询
-  intervalId = setInterval(getPipelineRunDetailData, 5000);
-};
-
-// 停止轮询
-const stopPolling = () => {
-  if (intervalId) {
-    clearInterval(intervalId); // 清除轮询
-    intervalId = null;
-  }
-};
-
-// 在组件销毁时清理轮询
-onUnmounted(() => {
-  if (intervalId) {
-    clearInterval(intervalId); // 清除轮询
-    intervalId = null;
-  }
-});
-
-watch(stageList, () => {
-  let flag = false;
-  stageList.value.forEach((item) => {
-    if (item.status === 'RUNNING') {
-      flag = true;
-    }
-  });
-
-  flag ? startPolling() : stopPolling();
-});
-
-// 获取仓库名
-const extractRepoName = (url = '') => {
-  const match = url.match(/\/([^/]+)\.git$/);
-  return match ? match[1] : '';
-};
-
-const showCircle = (stageItem) => {
-  return stageItem?.calcJobs.length > 1 && stageItem.calcJobs[1].length > 0;
-};
-
-const getIconShow = (status, parentStatus) => {
-  let name = '';
-  name = getStatusName(status);
-  if (parentStatus === 'RUNNING' && status === 'QUEUED') {
-    name = 'running';
-  }
-  return name;
-};
-
-const getClassName = (status, parentStatus) => {
-  let name = '';
-  name = getStatusName(status);
-  name = checkParentStatus(status, parentStatus, name);
-  return name;
-};
-
-const getBackground = (list, parentStatus) => {
-  let status = '';
-  for (let item of list) {
-    status = item.status;
-    if (status === 'FAILED' || status === 'CANCELED' || status === 'RUNNING') {
-      break;
-    }
-  }
-  let name = getStatusName(status);
-  name = checkParentStatus(status, parentStatus, name);
-  return name;
-};
-
-const checkParentStatus = (status, parentStatus, name) => {
-  if (
-    parentStatus === 'RUNNING' &&
-    (status === 'INIT' || status === 'QUEUED')
-  ) {
-    name = 'running';
-  }
-  return name;
-};
-
-const getStatusName = (status) => {
-  let name = '';
-  switch (status) {
-    case 'FAILED':
-      name = 'failed';
-      break;
-    case 'CANCELED':
-      name = 'failed';
-      break;
-    case 'COMPLETED':
-      name = 'completed';
-      break;
-    case 'RUNNING':
-      name = 'running';
-      break;
-    case 'INIT':
-      name = 'init';
-      break;
-    default:
-      name = 'init';
-  }
-  return name;
-};
-
-const getDetail = (status) => {
-  let str = '';
-  switch (status) {
-    case 'FAILED':
-      str = '1个任务失败';
-      break;
-    case 'COMPLETED':
-      str = '1个任务成功';
-      break;
-    case 'RUNNING':
-      str = '1个任务正在运行';
-      break;
-    default:
-      str = '1个任务待运行';
-      break;
-  }
-  return str;
-};
-
-const convertSecondsToHMS = (start_Time, end_Time) => {
-  const startTime = dayjs(start_Time); // 开始时间
-  const endTime = dayjs(end_Time); // 结束时间
-  const durationInSeconds = endTime.diff(startTime, 'second');
-  // 计算小时、分钟和秒
-  const hours = Math.floor(durationInSeconds / 3600); // 1小时 = 3600秒
-  const minutes = Math.floor((durationInSeconds % 3600) / 60); // 余下秒数计算分钟
-  const seconds = durationInSeconds % 60; // 余下秒数
-
-  if (hours) {
-    return `${hours}h ${minutes}m ${seconds}s`;
-  } else if (minutes) {
-    return `${minutes}m ${seconds}s`;
-  } else if (seconds) {
-    return `${seconds}s`;
-  } else {
-    return '';
-  }
-};
-
-const currentJobData = ref({});
-const jobDrawerRef = ref(null);
-
-const handleShowLogDrawer = (data) => {
-  if (data.noTask) {
-    return;
-  }
-  currentJobData.value = data;
-  jobDrawerRef.value.showDrawer();
-};
-
-const getLineHeight = (column, iIndex) => {
-  let index = iIndex - 1;
-  let length = 0;
-  let height;
-  while (index < iIndex) {
-    length += column.calcJobs[index].length;
-    index++;
-  }
-  height = length * 52;
-  if (iIndex > 1) {
-    height = length * 52 + 44;
-  }
-  return height;
-};
-
-const getSvgHeight = (column, iIndex) => {
-  const height = getLineHeight(column, iIndex);
-  return {
-    height: `${height}px`,
-  };
-};
-
-const getBeforeSygStyle = (column, iIndex) => {
-  let top = getLineHeight(column, iIndex) - 2;
-  return {
-    top: `-${top}px`,
-  };
-};
-
-const getSvgStroke = (list, parentStatus) => {
-  let color;
-  let status = '';
-  if (list?.length > 0) {
-    for (let item of list) {
-      status = item.status;
-      if (
-        status === 'FAILED' ||
-        status === 'CANCELED' ||
-        status === 'RUNNING'
-      ) {
-        break;
-      }
-    }
-  }
-  switch (status) {
-    case 'FAILED':
-      color = '#f66f6a';
-      break;
-    case 'CANCELED':
-      color = '#f66f6a';
-      break;
-    case 'COMPLETED':
-      color = '#50d4ab';
-      break;
-    case 'RUNNING':
-      color = '#5e7ce0';
-      break;
-    case 'INIT':
-      color = '#0000001a';
-      break;
-    default:
-      color = '#0000001a';
-  }
-  if (
-    parentStatus === 'RUNNING' &&
-    (status === 'INIT' || status === 'QUEUED')
-  ) {
-    color = '#5e7ce0';
-  }
-  return color;
-};
-
-onMounted(() => {});
-
-defineExpose({
-  getPipelineRunDetailData,
-});
-</script>
 
 <style lang="less" scoped>
 .detail-tab-container {
