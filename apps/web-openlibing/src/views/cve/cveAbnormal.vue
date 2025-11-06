@@ -8,7 +8,7 @@
             class="formQueryItem"
           >
             <el-date-picker
-              style="width:300px"
+              style="width: 300px"
               v-model="issuePlanClosedTime"
               type="daterange"
               value-format="YYYY-MM-DD"
@@ -25,7 +25,7 @@
             class="formQueryItem"
           >
             <el-date-picker
-              style="width:300px"
+              style="width: 300px"
               v-model="abnormalCreateTime"
               type="daterange"
               value-format="YYYY-MM-DD"
@@ -42,7 +42,11 @@
             class="formQueryItem"
             label-width="90px"
           >
-            <el-input v-model="abnormalReason" @change="search" :placeholder="$t('cve.enterReason')"></el-input>
+            <el-input
+              v-model="abnormalReason"
+              @change="search"
+              :placeholder="$t('cve.enterReason')"
+            ></el-input>
           </el-form-item>
         </el-form>
       </div>
@@ -73,12 +77,22 @@
           <template #content>
             <div>
               <div class="content">
-                {{ $t('CVETable.abnormalTip1') }}：<br />1.{{ $t('CVETable.abnormalTip2') }}<br />2.{{ $t('CVETable.abnormalTip3') }}
+                {{ $t('CVETable.abnormalTip1') }}：<br />1.{{
+                  $t('CVETable.abnormalTip2')
+                }}<br />2.{{ $t('CVETable.abnormalTip3') }}
               </div>
-              <div class="content">{{ $t('CVETable.abnormalTip4') }}：<br />1.{{ $t('CVETable.abnormalTip5') }}</div>
+              <div class="content">
+                {{ $t('CVETable.abnormalTip4') }}：<br />1.{{
+                  $t('CVETable.abnormalTip5')
+                }}
+              </div>
             </div>
           </template>
-          <img src="@/assets/images/release/question.png" alt="" style="margin-left: 15px;">
+          <img
+            src="@/assets/images/release/question.png"
+            alt=""
+            style="margin-left: 15px"
+          />
         </el-tooltip>
       </div>
     </div>
@@ -90,7 +104,7 @@
       :pagination="pagination"
       :options="{
         community: formInline.community,
-        queryType: 'abnormal'
+        queryType: 'abnormal',
       }"
       border
       @sizeChange="handleSizeChange"
@@ -136,34 +150,34 @@
   </div>
 </template>
 <script>
-import myTable from '@/components/myTable.vue'
-import myDialog from '@/components/myDialog.vue'
-import { exportExcelData } from './exportMethods'
+import myTable from '@/components/myTable.vue';
+import myDialog from '@/components/myDialog.vue';
+import { exportExcelData } from './exportMethods';
 import { vulnerabilityView } from './constant.ts';
 import {
   ABNORMAL_COLUMNS,
   formatQueryTime,
   formatSeriesTime,
-  baseCveUrl
-} from './columns'
+  baseCveUrl,
+} from './columns';
 import { apiClientInstant } from '@/api/api.ts';
 
-function paginationSetting () {
+function paginationSetting() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 export default {
   props: ['contentWidth', 'formInline', 'active'],
   components: {
     myTable,
-    myDialog
+    myDialog,
   },
-  data () {
+  data() {
     return {
       pagination: paginationSetting(),
       abnormalList: [],
@@ -183,51 +197,53 @@ export default {
         IssueCustomizeState: [],
         abnormalState: [],
         abnormalOperatorId: [],
-        abnormalOperator: []
+        abnormalOperator: [],
       },
       abnormalCreateTime: [],
       issuePlanClosedTime: [],
       abnormalReason: '',
       abnormalSelection: [],
       revokeInfo: {
-        reason: ''
+        reason: '',
       },
       showDialog: false,
       ruleList: {
-        reason: [{ required: true, message: '必填', trigger: 'blur' }]
+        reason: [{ required: true, message: '必填', trigger: 'blur' }],
       },
-      tableLoading: false
-    }
+      tableLoading: false,
+    };
   },
-  mounted () {},
+  mounted() {},
   methods: {
-    setOptions (data) {
-      this.$refs.table.setOptions(data)
+    setOptions(data) {
+      this.$refs.table.setOptions(data);
     },
-    getOptions (info) {
+    getOptions(info) {
       const data = {
         organization: this.formInline.community,
         queryField: info.queryField,
         pageSize: info.pageSize,
         pageNum: info.pageNum,
-        screeningData: info.searchInfo
-      }
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/get-cve-screeningData`,
-        { data },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res?.code === 200) {
-          res.result.type = info.queryField
-          this.setOptions(res.result)
-        } else {
-          this.$message.error(res.message)
-        }
-      })
+        screeningData: info.searchInfo,
+      };
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/get-cve-screeningData`,
+          { data },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res?.code === 200) {
+            res.result.type = info.queryField;
+            this.setOptions(res.result);
+          } else {
+            this.$message.error(res.message);
+          }
+        });
     },
-    getAbnormalData () {
-      this.tableLoading = true
-      const url = '/cve-repair/query-abnormal-data'
+    getAbnormalData() {
+      this.tableLoading = true;
+      const url = '/cve-repair/query-abnormal-data';
       const data = {
         seriesTime: formatSeriesTime(this.formInline.year),
         pageNum: this.pagination.currentPage,
@@ -240,69 +256,67 @@ export default {
         ...this.queryList,
         abnormalReason: this.abnormalReason ? [this.abnormalReason] : [],
         abnormalCreateTime: formatQueryTime(this.abnormalCreateTime),
-        issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime)
-      }
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        { data },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.abnormalList = res.result.list.map(item => {
-            item.cveNumUrl = `${baseCveUrl}${item.cveNum}`
-            return { ...item }
-          })
-          this.pagination.total = res.result.size
-        } else {
-          this.abnormalList = []
-          this.pagination.total = 0
-          this.$message.error(res.message)
-        }
-        this.tableLoading = false
-      })
-      .catch(() => {
-        this.abnormalList = []
-        this.tableLoading = false
-      })
-    },
-    formatOption (data) {
-      let res = []
-      if (data && data.length) {
-        res = data.map(d => {
-          return { label: d, value: d }
+        issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime),
+      };
+      apiClientInstant
+        .post(`${vulnerabilityView}${url}`, { data }, { disabledLoading: true })
+        .then((res) => {
+          if (res.code === 200) {
+            this.abnormalList = res.result.list.map((item) => {
+              item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              return { ...item };
+            });
+            this.pagination.total = res.result.size;
+          } else {
+            this.abnormalList = [];
+            this.pagination.total = 0;
+            this.$message.error(res.message);
+          }
+          this.tableLoading = false;
         })
+        .catch(() => {
+          this.abnormalList = [];
+          this.tableLoading = false;
+        });
+    },
+    formatOption(data) {
+      let res = [];
+      if (data && data.length) {
+        res = data.map((d) => {
+          return { label: d, value: d };
+        });
       }
-      return res
+      return res;
     },
-    search () {
-      this.pagination.currentPage = 1
-      this.getAbnormalData()
+    search() {
+      this.pagination.currentPage = 1;
+      this.getAbnormalData();
     },
-    handleSizeChange (val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getAbnormalData()
+    handleSizeChange(val) {
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getAbnormalData();
     },
-    handleCurrentChange (val) {
-      this.pagination.currentPage = val
-      this.getAbnormalData()
+    handleCurrentChange(val) {
+      this.pagination.currentPage = val;
+      this.getAbnormalData();
     },
-    abnormalFilter ({ name, data }) {
-      this.queryList[name] = data.map(item => item.value)
-      this.pagination.currentPage = 1
-      this.getAbnormalData()
+    abnormalFilter({ name, data }) {
+      this.queryList[name] = data.map((item) => item.value);
+      this.pagination.currentPage = 1;
+      this.getAbnormalData();
     },
-    initData () {
+    initData() {
       if (!this.formInline.community) {
-        this.abnormalList = []
-        return
+        this.abnormalList = [];
+        return;
       }
-      this.queryList = {}
-      this.search()
-      this.changeScreen = false
+      this.queryList = {};
+      this.search();
+      this.changeScreen = false;
     },
-    downloadExcel () {
-      const header = {}
+    downloadExcel() {
+      const header = {};
       if (this.abnormalList.length) {
         const options = {
           seriesTime: formatSeriesTime(this.formInline.year),
@@ -313,80 +327,86 @@ export default {
           sort: 'abnormalCreateTimeDesc',
           ...this.queryList,
           abnormalCreateTime: formatQueryTime(this.abnormalCreateTime),
-          issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime)
-        }
-        exportExcelData('cveRepair/export-abnormal-data', options, '异常数据报表')
+          issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime),
+        };
+        exportExcelData(
+          'cveRepair/export-abnormal-data',
+          options,
+          '异常数据报表',
+        );
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
     },
-    handleSelectionChange (val) {
-      this.abnormalSelection = val
+    handleSelectionChange(val) {
+      this.abnormalSelection = val;
     },
-    openDialog () {
+    openDialog() {
       if (!this.abnormalSelection || !this.abnormalSelection.length) {
-        this.$message.warning('请选择！')
-        return
+        this.$message.warning('请选择！');
+        return;
       }
       if (this.$refs['abnormalInfoForm']) {
-        this.$refs['abnormalInfoForm'].resetFields()
+        this.$refs['abnormalInfoForm'].resetFields();
       }
-      this.revokeInfo.reason = ''
-      this.showDialog = true
+      this.revokeInfo.reason = '';
+      this.showDialog = true;
     },
-    revokeAbnormal () {
-      this.$refs['abnormalInfoForm'].validate(valid => {
+    revokeAbnormal() {
+      this.$refs['abnormalInfoForm'].validate((valid) => {
         if (valid) {
-          const url = `/cve-repair/undo-abnormal/${this.formInline.community}`
+          const url = `/cve-repair/undo-abnormal/${this.formInline.community}`;
           const data = {
-            cveIds: this.abnormalSelection.map(item => item.id),
-            undoReason: this.revokeInfo.reason
-          }
-          apiClientInstant.post(
-            `${vulnerabilityView}${url}`,
-            { data },
-            { disabledLoading: true }
-          ).then(res => {
-            if (res.code === 200) {
-              this.$message.success('已撤销！')
-              this.search()
-              this.showDialog = false
-              this.$emit('refresh')
-            } else {
-              this.$message.error(res.message)
-            }
-          }).catch(error => {
-            this.$message.error(error.message)
-          })
+            cveIds: this.abnormalSelection.map((item) => item.id),
+            undoReason: this.revokeInfo.reason,
+          };
+          apiClientInstant
+            .post(
+              `${vulnerabilityView}${url}`,
+              { data },
+              { disabledLoading: true },
+            )
+            .then((res) => {
+              if (res.code === 200) {
+                this.$message.success('已撤销！');
+                this.search();
+                this.showDialog = false;
+                this.$emit('refresh');
+              } else {
+                this.$message.error(res.message);
+              }
+            })
+            .catch((error) => {
+              this.$message.error(error.message);
+            });
         }
-      })
-    }
+      });
+    },
   },
-  computed: {
-  },
+  computed: {},
   watch: {
     formInline: {
       deep: true,
       handler: function () {
         if (this.active === 'abnormal') {
-          this.initData()
+          this.initData();
         }
-      }
+      },
     },
     active: function (newVal) {
       // if(newVal === 'abnormal' && this.changeScreen) {
       if (newVal === 'abnormal') {
-        this.initData()
+        this.initData();
       }
     },
     '$i18n.locale': function () {
-      this.initData()
-    }
-  }
-}
+      this.initData();
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .el-icon-question {

@@ -1,4 +1,4 @@
-import {Delete, Edit} from "@element-plus/icons-vue";
+import { Delete, Edit } from '@element-plus/icons-vue';
 
 export const filterNodes = [
   {
@@ -7,7 +7,7 @@ export const filterNodes = [
     id: 'languages',
     showIcon: false,
     isHasInput: false,
-    children: []
+    children: [],
   },
 
   {
@@ -23,7 +23,7 @@ export const filterNodes = [
         label: 'staticCheck.detail.question.terminal',
         value: '0',
         count: 0,
-        disabled: false
+        disabled: false,
       },
       {
         pType: 'severity',
@@ -31,7 +31,7 @@ export const filterNodes = [
         label: 'staticCheck.detail.question.serious',
         value: '1',
         count: 0,
-        disabled: false
+        disabled: false,
       },
       {
         pType: 'severity',
@@ -39,7 +39,7 @@ export const filterNodes = [
         label: 'staticCheck.detail.question.normal',
         value: '2',
         count: 0,
-        disabled: false
+        disabled: false,
       },
       {
         pType: 'severity',
@@ -47,9 +47,9 @@ export const filterNodes = [
         label: 'staticCheck.detail.question.hint',
         value: '3',
         count: 0,
-        disabled: false
-      }
-    ]
+        disabled: false,
+      },
+    ],
   },
   {
     label: 'staticCheck.RuleType',
@@ -63,7 +63,7 @@ export const filterNodes = [
         type: 'compile',
         value: 'compile',
         count: 0,
-        disabled: false
+        disabled: false,
       },
       {
         pType: 'ruleType',
@@ -71,9 +71,9 @@ export const filterNodes = [
         type: 'non_compile',
         value: 'non_compile',
         count: 0,
-        disabled: false
-      }
-    ]
+        disabled: false,
+      },
+    ],
   },
   {
     label: 'ruleConfigure.tag',
@@ -82,9 +82,9 @@ export const filterNodes = [
     showIcon: false,
     isHasInput: true,
     mode: 2,
-    children: []
-  }
-]
+    children: [],
+  },
+];
 
 export const RuleNodes = [
   {
@@ -99,7 +99,7 @@ export const RuleNodes = [
         label: 'staticCheck.detail.question.terminal',
         value: '0',
         count: 0,
-        disabled: false
+        disabled: false,
       },
       {
         pType: 'severity',
@@ -107,7 +107,7 @@ export const RuleNodes = [
         label: 'staticCheck.detail.question.serious',
         value: '1',
         count: 0,
-        disabled: false
+        disabled: false,
       },
       {
         pType: 'severity',
@@ -115,7 +115,7 @@ export const RuleNodes = [
         label: 'staticCheck.detail.question.normal',
         value: '2',
         count: 0,
-        disabled: false
+        disabled: false,
       },
       {
         pType: 'severity',
@@ -123,9 +123,9 @@ export const RuleNodes = [
         label: 'staticCheck.detail.question.hint',
         value: '3',
         count: 0,
-        disabled: false
-      }
-    ]
+        disabled: false,
+      },
+    ],
   },
   {
     label: 'staticCheck.RuleType',
@@ -138,16 +138,16 @@ export const RuleNodes = [
         label: 'staticCheck.detail.question.CompilationClass',
         type: 'compile',
         count: 0,
-        disabled: false
+        disabled: false,
       },
       {
         pType: 'ruleType',
         label: 'staticCheck.detail.question.NonCompiled',
         type: 'non_compile',
         count: 0,
-        disabled: false
-      }
-    ]
+        disabled: false,
+      },
+    ],
   },
   {
     label: 'ruleConfigure.userStatus',
@@ -160,16 +160,16 @@ export const RuleNodes = [
         type: 'enable',
         label: 'ruleConfigure.enable',
         count: 0,
-        disabled: false
+        disabled: false,
       },
       {
         pType: 'disenable',
         type: 'disenable',
         label: 'ruleConfigure.disEnable',
         count: 0,
-        disabled: false
-      }
-    ]
+        disabled: false,
+      },
+    ],
   },
   {
     label: 'ruleConfigure.tag',
@@ -183,11 +183,11 @@ export const RuleNodes = [
         pType: 'tagReport',
         type: 'search',
         label: 'search',
-        mode: 1
-      }
-    ]
-  }
-]
+        mode: 1,
+      },
+    ],
+  },
+];
 
 // codecheck能修改的metrics
 export const thresholdList = [
@@ -197,7 +197,7 @@ export const thresholdList = [
     nameZH: 'ruleConfigure.largeComplexity',
     unit: '',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     codeName: 'huge_method',
@@ -205,7 +205,7 @@ export const thresholdList = [
     nameZH: 'ruleConfigure.largeFunction',
     unit: 'staticCheck.monaco.line',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     codeName: 'huge_depth',
@@ -213,7 +213,7 @@ export const thresholdList = [
     nameZH: 'ruleConfigure.extraDeep',
     unit: 'ruleConfigure.tier',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     codeName: 'huge_folder',
@@ -221,7 +221,7 @@ export const thresholdList = [
     nameZH: 'staticCheck.list.hugeFolder',
     unit: 'cve.num',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     codeName: 'huge_non',
@@ -229,7 +229,7 @@ export const thresholdList = [
     nameZH: 'ruleConfigure.largeSourceFiles',
     unit: 'staticCheck.monaco.line',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     codeName: 'huge_headerfile',
@@ -237,9 +237,9 @@ export const thresholdList = [
     nameZH: 'ruleConfigure.largeFileHeader',
     unit: 'staticCheck.monaco.line',
     optionValue: 0,
-    initOptionValue: 0
-  }
-]
+    initOptionValue: 0,
+  },
+];
 
 // 本地保存的metrics
 export const localThreshold = [
@@ -248,100 +248,100 @@ export const localThreshold = [
     nameZH: 'ruleConfigure.AverageCodeLines',
     unit: 'staticCheck.monaco.line',
     optionValue: 300,
-    initOptionValue: 300
+    initOptionValue: 300,
   },
   {
     nameEn: 'linesPerMethod',
     nameZH: 'staticCheck.list.linesPerMethod',
     unit: 'staticCheck.monaco.line',
     optionValue: 30,
-    initOptionValue: 30
+    initOptionValue: 30,
   },
   {
     nameEn: 'cyclomaticComplexityPerMethod',
     nameZH: 'ruleConfigure.AverageCycleComplexity',
     unit: '',
     optionValue: 5,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'redundantCodeKloc',
     nameZH: 'ruleConfigure.RedundantCodeDensity',
     unit: '',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'unsafeFunctionsKloc',
     nameZH: 'ruleConfigure.UnsafeFunctionDensity',
     unit: '',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'hugeFolderRatio',
     nameZH: 'ruleConfigure.ExtraLargeDirectoryRatio',
     unit: '%',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'hugeNonHeaderFileRatio',
     nameZH: 'ruleConfigure.ExtraLargeSourceFilesRatio',
     unit: '%',
     optionValue: 5,
-    initOptionValue: 5
+    initOptionValue: 5,
   },
   {
     nameEn: 'warningSuppressionKloc',
     nameZH: 'ruleConfigure.SuppressAlarmDensity',
     unit: '%',
     optionValue: 5,
-    initOptionValue: 5
+    initOptionValue: 5,
   },
   {
     nameEn: 'unsafeFunctionsTotal',
     nameZH: 'staticCheck.list.unsafeFunctions',
     unit: 'cve.num',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'redundantCodeTotal',
     nameZH: 'staticCheck.list.redundantCode',
     unit: 'cve.num',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'codeDuplicationTotal',
     nameZH: 'ruleConfigure.DuplicatedCode',
     unit: 'staticCheck.monaco.line',
     optionValue: 10,
-    initOptionValue: 10
+    initOptionValue: 10,
   },
   {
     nameEn: 'warningSuppressionTotal',
     nameZH: 'ruleConfigure.SuppressAlarmsNumber',
     unit: 'cve.num',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'codeDuplicationRatio',
     nameZH: 'ruleConfigure.TotalCodeDuplicationRate',
     unit: '%',
     optionValue: 5,
-    initOptionValue: 5
+    initOptionValue: 5,
   },
   {
     nameEn: 'fileDuplicationRatio',
     nameZH: 'ruleConfigure.TotalFileDuplicationRate',
     unit: '%',
     optionValue: 10,
-    initOptionValue: 10
-  }
-]
+    initOptionValue: 10,
+  },
+];
 
 // 规则集权限集合
 export const ruleSetPermissionColumns = [
@@ -361,7 +361,7 @@ export const ruleSetPermissionColumns = [
         fnName: 'handleUpdate',
         disabled: false,
         icon: Edit,
-        auth: 'person_liable_data:update'
+        auth: 'person_liable_data:update',
       },
       {
         text: 'platformRelease.delete',
@@ -371,11 +371,11 @@ export const ruleSetPermissionColumns = [
         fnName: 'handleDelete',
         disabled: false,
         icon: Delete,
-        auth: 'person_liable_data:delete'
-      }
-    ]
-  }
-]
+        auth: 'person_liable_data:delete',
+      },
+    ],
+  },
+];
 
 // 配置规则集权限弹窗
 export const rulePermissionDialogColumns = [
@@ -383,14 +383,14 @@ export const rulePermissionDialogColumns = [
     label: 'daily.rule',
     prop: 'templateName',
     showToolTip: true,
-    minWidth: '200'
+    minWidth: '200',
   },
   {
     label: 'ruleConfigure.language',
-    prop: 'language'
+    prop: 'language',
   },
   {
     label: 'ruleConfigure.tenant',
-    prop: 'creatorName'
+    prop: 'creatorName',
   },
-]
+];

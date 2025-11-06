@@ -7,7 +7,9 @@ export function useUrlProjectWatcher() {
   const router = useRouter();
   const appStore = useAppStore();
 
-  const storeProjectId = computed(() => `${appStore.projectInfo?.projectId || ''}`);
+  const storeProjectId = computed(
+    () => `${appStore.projectInfo?.projectId || ''}`,
+  );
 
   const ensureProjectId = () => {
     if (!storeProjectId.value) {
@@ -18,41 +20,39 @@ export function useUrlProjectWatcher() {
         query: {
           ...(route.query || {}),
           projectId: storeProjectId.value,
-        }
+        },
       });
     }
   };
 
   onMounted(() => {
-    ensureProjectId()
-  })
+    ensureProjectId();
+  });
 
   watch(
     () => route.query,
     () => {
-      ensureProjectId()
+      ensureProjectId();
     },
-    { immediate: true }
-  )
+    { immediate: true },
+  );
 
-  watch(
-    storeProjectId,
-    () => {
-      if (!storeProjectId.value) {
-        return;
-      }
-      if (!route.query?.projectId) {
-        // 处理页面刚进入时的情况
-        ensureProjectId();
-      } else if (storeProjectId.value !== route.query.projectId) {
-        // 用户手动切换project后要返回列表页面
-        const pagePrefix = route.meta.pathType === 'fulltask' ? 'version' : 'entry';
-        router.replace({ name: `${pagePrefix}CheckNew` })
-      }
+  watch(storeProjectId, () => {
+    if (!storeProjectId.value) {
+      return;
     }
-  )
+    if (!route.query?.projectId) {
+      // 处理页面刚进入时的情况
+      ensureProjectId();
+    } else if (storeProjectId.value !== route.query.projectId) {
+      // 用户手动切换project后要返回列表页面
+      const pagePrefix =
+        route.meta.pathType === 'fulltask' ? 'version' : 'entry';
+      router.replace({ name: `${pagePrefix}CheckNew` });
+    }
+  });
 
   return {
-    storeProjectId
-  }
+    storeProjectId,
+  };
 }

@@ -12,7 +12,7 @@ export const treeConfig = [
         type: 'issueCount',
         count: 0,
         level: 'issueCount',
-        textClassName: ['defectStatus', 'not-solve']
+        textClassName: ['defectStatus', 'not-solve'],
       },
       {
         pType: 'defectStatus',
@@ -22,7 +22,7 @@ export const treeConfig = [
         count: 0,
         // level: 'solveCount'
         level: 'solve_count',
-        textClassName: ['defectStatus', 'audit']
+        textClassName: ['defectStatus', 'audit'],
       },
       {
         pType: 'defectStatus',
@@ -31,9 +31,9 @@ export const treeConfig = [
         type: 'ignoreCount',
         count: 0,
         level: 'ignoreCount',
-        textClassName: ['defectStatus', 'already-solve']
-      }
-    ]
+        textClassName: ['defectStatus', 'already-solve'],
+      },
+    ],
   },
   {
     label: 'staticCheck.rule',
@@ -46,9 +46,9 @@ export const treeConfig = [
         type: 'ruleNameReport',
         mode: 1,
         search: '',
-        className: ['search']
-      }
-    ]
+        className: ['search'],
+      },
+    ],
     // children:[]
   },
   {
@@ -61,10 +61,10 @@ export const treeConfig = [
         type: 'fileNameReport',
         mode: 1,
         search: '',
-        className: ['search']
-      }
-    ]
-  }
+        className: ['search'],
+      },
+    ],
+  },
   // {
   //   label: 'staticCheck.file',
   //   type: 'fileNameReport',
@@ -77,30 +77,30 @@ export const treeConfig = [
   //     }
   //   ]
   // }
-]
+];
 export const typeMap = [
   {
     label: '有风险',
     value: 0,
     dsc: '有抄袭，需要整改',
-    color: '#4971ff'
+    color: '#4971ff',
   },
   {
     label: '无风险',
     value: 1,
     dsc: '虽有相似，但业务评估，没有风险，无需整改',
-    color: '#4971ff'
+    color: '#4971ff',
   },
   {
     label: '未确认',
     value: 2,
     dsc: '',
-    color: '#4971ff'
+    color: '#4971ff',
   },
   {
     label: '误报',
     value: 3,
     dsc: '纯工具的误报',
-    color: '#4971ff'
-  }
-]
+    color: '#4971ff',
+  },
+];

@@ -1,5 +1,5 @@
-import config from "@/sca/src/api/api.config";
-import request from "@/sca/src/utils/request";
+import config from '@/sca/src/api/api.config';
+import request from '@/sca/src/utils/request';
 
 const systemAPI = {
   /** *
@@ -7,8 +7,8 @@ const systemAPI = {
    */
   queryHelpTree: (params) => {
     return request({
-      url: config("analysis") + "open/wiki/tree",
-      method: "get",
+      url: config('analysis') + 'open/wiki/tree',
+      method: 'get',
       params,
     });
   },
@@ -18,15 +18,15 @@ const systemAPI = {
    */
   updateHelpTreeWiki: (params) => {
     return request({
-      url: config("analysis") + "open/wiki/update",
-      method: "post",
+      url: config('analysis') + 'open/wiki/update',
+      method: 'post',
       data: params,
     });
   },
   queryWikiDetailInformation: ({ wikiId }) => {
     return request({
-      url: config("analysis") + "open/wiki/getInfo/",
-      method: "get",
+      url: config('analysis') + 'open/wiki/getInfo/',
+      method: 'get',
       params: {
         wikiId,
       },
@@ -34,8 +34,8 @@ const systemAPI = {
   },
   getCsrfToken: () => {
     return request({
-      url: config("analysis") + "open/scan/setCsrfToken",
-      method: "get",
+      url: config('analysis') + 'open/scan/setCsrfToken',
+      method: 'get',
     });
   },
 
@@ -47,8 +47,8 @@ const systemAPI = {
    */
   queryNotificateInfor: (params) => {
     return request({
-      url: config("dm") + "review/list",
-      method: "post",
+      url: config('dm') + 'review/list',
+      method: 'post',
       data: params,
     });
   },
@@ -59,8 +59,8 @@ const systemAPI = {
    */
   queryNotificateStatics: (params) => {
     return request({
-      url: config("dm") + "review/count",
-      method: "post",
+      url: config('dm') + 'review/count',
+      method: 'post',
       data: params,
     });
   },
@@ -71,8 +71,8 @@ const systemAPI = {
    */
   updateBatchExamine: (params) => {
     return request({
-      url: config("dm") + "review/patch/review",
-      method: "post",
+      url: config('dm') + 'review/patch/review',
+      method: 'post',
       data: params,
     });
   },
@@ -83,8 +83,8 @@ const systemAPI = {
   queryConfirmPathEXaminSts: () => {
     return request({
       url:
-        config("analysis") + "open/scan/find/category?code=confirm_path_flag",
-      method: "get",
+        config('analysis') + 'open/scan/find/category?code=confirm_path_flag',
+      method: 'get',
     });
   },
 
@@ -94,8 +94,8 @@ const systemAPI = {
    */
   cancelExmaineList: (params) => {
     return request({
-      url: config("dm") + "review/patch/revoke",
-      method: "post",
+      url: config('dm') + 'review/patch/revoke',
+      method: 'post',
       data: params,
     });
   },
@@ -103,14 +103,14 @@ const systemAPI = {
   // 登录
   getEulerLoginUrl: () => {
     return request({
-      url: config("analysis") + "open/scan/login/openeuler",
-      method: "get",
+      url: config('analysis') + 'open/scan/login/openeuler',
+      method: 'get',
     });
   },
   getGiteeLoginUrl: () => {
     return request({
-      url: config("analysis") + "open/scan/login/gitee",
-      method: "get",
+      url: config('analysis') + 'open/scan/login/gitee',
+      method: 'get',
     });
   },
 };

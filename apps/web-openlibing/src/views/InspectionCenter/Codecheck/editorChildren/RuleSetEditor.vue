@@ -6,19 +6,29 @@
           <span>已包含语言</span>
         </div>
         <ul>
-          <li v-for="item in languageList" :key="item.template_id" :class="{ 'mg-click': item.hightligt }" @click.stop="handleClick(item)">
+          <li
+            v-for="item in languageList"
+            :key="item.template_id"
+            :class="{ 'mg-click': item.hightligt }"
+            @click.stop="handleClick(item)"
+          >
             <div class="mj-ul-item">
               <span>{{ getLg(item.language) }}</span>
-              <el-switch v-model="item.type" active-value="selected"
-                         inactive-value="optional" active-color="#4971FF"
-                         inactive-color="#BFC4D3" @click.stop @change="handleInvoke($event, item)"/>
+              <el-switch
+                v-model="item.type"
+                active-value="selected"
+                inactive-value="optional"
+                active-color="#4971FF"
+                inactive-color="#BFC4D3"
+                @click.stop
+                @change="handleInvoke($event, item)"
+              />
             </div>
             <div class="mj-rule-name">
               <span>{{ item.template_name }}</span>
             </div>
           </li>
         </ul>
-
       </div>
     </div>
 
@@ -29,7 +39,9 @@
             <span>启用规则集</span>
             <el-tooltip class="item" effect="dark" placement="top-start">
               <template #content>
-                新启用的规则集将在下次检查生效，当前启用规则集：{{ currRuleSetName }}
+                新启用的规则集将在下次检查生效，当前启用规则集：{{
+                  currRuleSetName
+                }}
               </template>
               <el-icon style="margin-left: 10px"><QuestionFilled /></el-icon>
             </el-tooltip>
@@ -37,19 +49,41 @@
         </div>
 
         <ul>
-          <li v-for="item in ruleList" :key="item.templateId"
-              :class="[item.currentUse ? 'higglight' : '',item.isEnabled ? '' : 'disenbled']">
-            <div class="mj-li-top padding-common" :class="[item.isDefaultTemplate === '0' ? 'custom' : '']">
-              <span class="mj-name" :title="item.templateName" @click="goRulePage(item)">
+          <li
+            v-for="item in ruleList"
+            :key="item.templateId"
+            :class="[
+              item.currentUse ? 'higglight' : '',
+              item.isEnabled ? '' : 'disenbled',
+            ]"
+          >
+            <div
+              class="mj-li-top padding-common"
+              :class="[item.isDefaultTemplate === '0' ? 'custom' : '']"
+            >
+              <span
+                class="mj-name"
+                :title="item.templateName"
+                @click="goRulePage(item)"
+              >
                 {{ item.templateName }}
               </span>
-              <div class="mj-out" :class="[item.currentUse ? 'borderSize' : '']" @click="handleChangeRuleSet(item)">
+              <div
+                class="mj-out"
+                :class="[item.currentUse ? 'borderSize' : '']"
+                @click="handleChangeRuleSet(item)"
+              >
                 <div v-if="item.currentUse" class="mj-in" />
               </div>
             </div>
             <div class="mj-li-minddle padding-common">
               <div>
-                <span>{{formatStatus(item.isDefaultTemplate, {'0': '自定义', '1': '系统内置'}) }}</span>
+                <span>{{
+                  formatStatus(item.isDefaultTemplate, {
+                    '0': '自定义',
+                    '1': '系统内置',
+                  })
+                }}</span>
               </div>
             </div>
             <div class="padding-common mj-li-bottom">
@@ -65,218 +99,229 @@
 
 <script setup>
 /* -------------------- imports -------------------- */
-import {ref, reactive, toRefs, onMounted} from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { QuestionFilled } from '@element-plus/icons-vue'
-import { formatLanguage } from '@/majun/src/utils/common'
-import {useAppStore} from "@/stores/app";
-import {queryCodeCheckRuleset, queryTaskRuleset, updateCodeCheckRuleTask} from "@/api/ruleSetAndInspection/api";
+import { ref, reactive, toRefs, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { QuestionFilled } from '@element-plus/icons-vue';
+import { formatLanguage } from '@/majun/src/utils/common';
+import { useAppStore } from '@/stores/app';
+import {
+  queryCodeCheckRuleset,
+  queryTaskRuleset,
+  updateCodeCheckRuleTask,
+} from '@/api/ruleSetAndInspection/api';
 
 /* -------------------- setup -------------------- */
-const router = useRouter()
-const app = useAppStore()
+const router = useRouter();
+const app = useAppStore();
 const props = defineProps({
   detailData: {
     type: Object,
-  }
-})
+  },
+});
 
 /* -------------------- reactive / ref -------------------- */
-const languageList = ref([])
-const ruleList = ref([])
-const currRuleSetName = ref('')
+const languageList = ref([]);
+const ruleList = ref([]);
+const currRuleSetName = ref('');
 
-const ruleSet = reactive(new Map())
-const { detailData } = toRefs(props)
+const ruleSet = reactive(new Map());
+const { detailData } = toRefs(props);
 
 onMounted(() => {
-  getRuleSet()
-})
+  getRuleSet();
+});
 
 /* -------------------- methods -------------------- */
-function formatStatus (val, map) {
-  return map[val] || ''
+function formatStatus(val, map) {
+  return map[val] || '';
 }
 
-function getLg (lg) {
-  return formatLanguage(lg)
+function getLg(lg) {
+  return formatLanguage(lg);
 }
 
-function handleClick (value) {
-  languageList.value.forEach(item => (item.hightligt = false))
-  value.hightligt = true
-  currRuleSetName.value = value.template_name
-  ruleList.value = ruleSet.get(formatLanguage(value.language)) || []
-  handleIsClick()
+function handleClick(value) {
+  languageList.value.forEach((item) => (item.hightligt = false));
+  value.hightligt = true;
+  currRuleSetName.value = value.template_name;
+  ruleList.value = ruleSet.get(formatLanguage(value.language)) || [];
+  handleIsClick();
 }
 
-async function handleIsClick (flag = false) {
+async function handleIsClick(flag = false) {
   try {
-    let list = languageList.value
+    let list = languageList.value;
     if (flag) {
       const res = await queryTaskRuleset({
-        params: { taskId: detailData.value.codecheckTaskId }
-      })
-      list = handleToSort(res.result)
-      languageList.value = list
+        params: { taskId: detailData.value.codecheckTaskId },
+      });
+      list = handleToSort(res.result);
+      languageList.value = list;
     }
-    let changeStatus = null
+    let changeStatus = null;
     if (ruleList.value.length) {
       const result = list.find(
-          item =>
-              formatLanguage(item.language) ===
-              formatLanguage(ruleList.value[0].language)
-      )
-      changeStatus = result?.type === 'selected'
+        (item) =>
+          formatLanguage(item.language) ===
+          formatLanguage(ruleList.value[0].language),
+      );
+      changeStatus = result?.type === 'selected';
     }
-    ruleList.value.forEach(ix => {
-      ix.isEnabled = changeStatus
-    })
+    ruleList.value.forEach((ix) => {
+      ix.isEnabled = changeStatus;
+    });
   } catch (e) {
-    console.error(e)
+    console.error(e);
   }
 }
 
-async function handleInvoke (e, itemValue) {
-  const newRuleSets = languageList.value.map(item => ({
+async function handleInvoke(e, itemValue) {
+  const newRuleSets = languageList.value.map((item) => ({
     ruleSetId: item.template_id,
     language: item.language,
-    ifUse: item.language === itemValue.language ? (e === 'selected' ? '1' : '0') : (item.type === 'optional' ? '0' : '1')
-  }))
+    ifUse:
+      item.language === itemValue.language
+        ? e === 'selected'
+          ? '1'
+          : '0'
+        : item.type === 'optional'
+          ? '0'
+          : '1',
+  }));
 
   if (e === 'selected') {
     try {
       ElMessageBox.confirm(
-          `当前任务是否要开启【${itemValue.language}】语言检查?`,
-          '提示',
-          { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' }
+        `当前任务是否要开启【${itemValue.language}】语言检查?`,
+        '提示',
+        { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' },
       ).then(async () => {
-        await banRuleItem(newRuleSets)
-      })
+        await banRuleItem(newRuleSets);
+      });
     } catch {
-      itemValue.type = 'optional'
+      itemValue.type = 'optional';
     }
   } else {
-    await banRuleItem(newRuleSets)
+    await banRuleItem(newRuleSets);
   }
 }
 
-async function handleChangeRuleSet (itemValue) {
-  const newRuleSets = languageList.value.map(item => ({
+async function handleChangeRuleSet(itemValue) {
+  const newRuleSets = languageList.value.map((item) => ({
     ruleSetId:
-        formatLanguage(item.language) === formatLanguage(itemValue.language)
-            ? itemValue.templateId
-            : item.template_id,
+      formatLanguage(item.language) === formatLanguage(itemValue.language)
+        ? itemValue.templateId
+        : item.template_id,
     language: item.language,
-    ifUse: item.type === 'optional' ? '0' : '1'
-  }))
+    ifUse: item.type === 'optional' ? '0' : '1',
+  }));
 
-  const isConfirm = languageList.value.find(
-      item => formatLanguage(item.language) === formatLanguage(itemValue.language)
-  )?.type === 'selected'
+  const isConfirm =
+    languageList.value.find(
+      (item) =>
+        formatLanguage(item.language) === formatLanguage(itemValue.language),
+    )?.type === 'selected';
 
-  if (!isConfirm) return
+  if (!isConfirm) return;
 
   try {
     ElMessageBox.confirm(
-        `当前任务是否要切换成【${itemValue.templateName}】规则集检查?`,
-        '提示',
-        { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' }
+      `当前任务是否要切换成【${itemValue.templateName}】规则集检查?`,
+      '提示',
+      { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' },
     ).then(async () => {
-      await banRuleItem(newRuleSets)
-      ruleList.value.forEach(item => (item.currentUse = false))
-      itemValue.currentUse = true
-    })
-  } catch(e) {
-    console.error(e)
+      await banRuleItem(newRuleSets);
+      ruleList.value.forEach((item) => (item.currentUse = false));
+      itemValue.currentUse = true;
+    });
+  } catch (e) {
+    console.error(e);
   }
 }
 
-async function banRuleItem (ruleSets) {
-  const { codecheckTaskId, repoName, branchName } = detailData.value
+async function banRuleItem(ruleSets) {
+  const { codecheckTaskId, repoName, branchName } = detailData.value;
   const data = {
     taskId: codecheckTaskId,
     projectId: app.projectInfo.projectId,
     repoName: repoName,
     branchName: branchName,
     ruleSets,
-    status: '1'
-  }
+    status: '1',
+  };
   const res = await updateCodeCheckRuleTask({
-    data: { ...data }
-  })
+    data: { ...data },
+  });
   if (res.code === 200) {
-    ElMessage.success(res.message)
-    await handleIsClick(true)
+    ElMessage.success(res.message);
+    await handleIsClick(true);
   } else {
-    ElMessage.error(res.message)
+    ElMessage.error(res.message);
   }
 }
 
-async function getRuleSet () {
+async function getRuleSet() {
   try {
-    Object.clear ? Object.clear(ruleSet) : ruleSet.clear()
-    const { result } = await queryCodeCheckRuleset(
-        {
-          data: {
-            projectId: app.projectInfo.projectId,
-            projectName: app.projectInfo.projectName,
-          }
-        },
-    )
-    result?.forEach(item => {
-      const lg = formatLanguage(item.language)
-      ruleSet.set(lg, [...(ruleSet.get(lg) || []), item])
-    })
+    Object.clear ? Object.clear(ruleSet) : ruleSet.clear();
+    const { result } = await queryCodeCheckRuleset({
+      data: {
+        projectId: app.projectInfo.projectId,
+        projectName: app.projectInfo.projectName,
+      },
+    });
+    result?.forEach((item) => {
+      const lg = formatLanguage(item.language);
+      ruleSet.set(lg, [...(ruleSet.get(lg) || []), item]);
+    });
 
     const res = await queryTaskRuleset({
-      params: { taskId: detailData.value.codecheckTaskId }
-    })
+      params: { taskId: detailData.value.codecheckTaskId },
+    });
     if (res.result) {
-      res.result.forEach(item => {
-        const lg = formatLanguage(item.language)
-        const list = ruleSet.get(lg) || []
-        list.forEach(ix => {
-          ix.isEnabled = item.type === 'selected'
-          ix.currentUse = ix.templateId === item.template_id
-        })
-        ruleSet.set(lg, list)
+      res.result.forEach((item) => {
+        const lg = formatLanguage(item.language);
+        const list = ruleSet.get(lg) || [];
+        list.forEach((ix) => {
+          ix.isEnabled = item.type === 'selected';
+          ix.currentUse = ix.templateId === item.template_id;
+        });
+        ruleSet.set(lg, list);
 
         if (!ruleList.value.length) {
-          item.hightligt = item.type === 'selected'
-          currRuleSetName.value = item.template_name
-          ruleList.value = item.type === 'selected' ? list : []
+          item.hightligt = item.type === 'selected';
+          currRuleSetName.value = item.template_name;
+          ruleList.value = item.type === 'selected' ? list : [];
         }
-      })
-      languageList.value = handleToSort(res.result)
+      });
+      languageList.value = handleToSort(res.result);
     }
   } catch (e) {
-    console.error(e)
+    console.error(e);
   }
 }
 
-function handleToSort (arr) {
+function handleToSort(arr) {
   try {
     return arr.sort((a, b) => {
-      const A = a.type.toUpperCase()
-      const B = b.type.toUpperCase()
-      return A < B ? 1 : A > B ? -1 : 0
-    })
+      const A = a.type.toUpperCase();
+      const B = b.type.toUpperCase();
+      return A < B ? 1 : A > B ? -1 : 0;
+    });
   } catch {
-    return []
+    return [];
   }
 }
 
-function goRulePage (item) {
+function goRulePage(item) {
   router.push({
     path: '/apps/protectiveNet/ruleset/customConfig/config',
     query: {
       templateId: item.templateId,
       projectName: app.projectInfo.projectName,
-      type: 'inspection'
-    }
-  })
+      type: 'inspection',
+    },
+  });
 }
 </script>
 
@@ -297,7 +342,7 @@ function goRulePage (item) {
     ul {
       padding: 0 10px;
       .mg-click {
-        background-color: #F2F4FC;
+        background-color: #f2f4fc;
       }
       li {
         height: 60px;
@@ -306,10 +351,10 @@ function goRulePage (item) {
         justify-content: space-evenly;
         align-items: center;
         margin-bottom: 10px;
-        padding-left:6px;
-        padding-right:6px;
+        padding-left: 6px;
+        padding-right: 6px;
         &:hover {
-          background-color: #F2F4FC;
+          background-color: #f2f4fc;
         }
         .mj-ul-item {
           width: 100%;
@@ -327,7 +372,7 @@ function goRulePage (item) {
           width: 100%;
           font-size: 14px;
           font-weight: 400;
-          color: #98A0A7;
+          color: #98a0a7;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -347,20 +392,20 @@ function goRulePage (item) {
       flex-wrap: wrap;
       width: 100%;
       li {
-        border: 1px solid #E5E5E5;
+        border: 1px solid #e5e5e5;
         background-color: #ffffff;
         border-radius: 8px;
         width: calc(33% - 20px);
         padding: 20px 15px 20px 30px;
-        margin-top:24px;
+        margin-top: 24px;
         margin-left: 10px;
         margin-right: 10px;
         &.disenbled {
-          background-color: #F9F7F8;
-          .mj-li-top span{
-            color: #B8B8B8;
+          background-color: #f9f7f8;
+          .mj-li-top span {
+            color: #b8b8b8;
           }
-          .mj-out{
+          .mj-out {
             cursor: not-allowed;
           }
         }
@@ -378,9 +423,9 @@ function goRulePage (item) {
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            &:hover{
+            &:hover {
               cursor: pointer;
-              color: #4971FF;
+              color: #4971ff;
             }
           }
           .mj-out {
@@ -388,7 +433,7 @@ function goRulePage (item) {
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            border: 1px solid #D2D2D2;
+            border: 1px solid #d2d2d2;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -401,12 +446,12 @@ function goRulePage (item) {
             }
           }
           .borderSize {
-            background-color: #4971FF;
+            background-color: #4971ff;
           }
         }
         .mj-li-minddle {
           font-size: 14px;
-          color: #B8B8B8;
+          color: #b8b8b8;
           span {
             margin-bottom: 10px;
           }
@@ -423,18 +468,17 @@ function goRulePage (item) {
           }
           .icon-daima {
             font-size: 12px;
-            color: #6D83A1;
+            color: #6d83a1;
           }
         }
         &.higglight {
-          background-color: #F4F7FF;
-          border: 1px solid #4971FF;
-          border-left: 5px solid #4971FF;
-          .mj-li-top span{
+          background-color: #f4f7ff;
+          border: 1px solid #4971ff;
+          border-left: 5px solid #4971ff;
+          .mj-li-top span {
             color: #000;
           }
         }
-
       }
     }
   }
@@ -453,15 +497,15 @@ function goRulePage (item) {
       height: 48px;
       font-weight: bold;
       color: #333333;
-      border-bottom: 1px solid #EEF0F1;
+      border-bottom: 1px solid #eef0f1;
       margin-bottom: 3px;
       padding-right: 10px;
       .icon-xinxi {
         font-size: 14px;
       }
-      .el-button{
+      .el-button {
         padding: 9px 12px;
-        background-color: #4971FF;
+        background-color: #4971ff;
         border-radius: 4px;
         font-size: 14px;
         color: #fff;
@@ -477,7 +521,6 @@ function goRulePage (item) {
         }
       }
     }
-
   }
 }
 </style>

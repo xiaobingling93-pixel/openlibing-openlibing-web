@@ -2,9 +2,12 @@
   <div class="sigTable-container">
     <div class="right-top">
       <div class="btns">
-        <el-button v-if="hasReleaseAuth" type="primary" @click="openDialog('add')">{{
-          $t('platformRelease.add')
-        }}</el-button>
+        <el-button
+          v-if="hasReleaseAuth"
+          type="primary"
+          @click="openDialog('add')"
+          >{{ $t('platformRelease.add') }}</el-button
+        >
         <el-button
           v-if="hasReleaseAuth"
           type="primary"
@@ -23,13 +26,13 @@
         @currentPageChange="currentPageChange"
         @selectionChange="selectionChange"
         @handleEdit="
-          val => {
-            openDialog('update', val)
+          (val) => {
+            openDialog('update', val);
           }
         "
         @handleDelete="
-          val => {
-            openDialog('delete', val)
+          (val) => {
+            openDialog('delete', val);
           }
         "
         multiple
@@ -39,16 +42,17 @@
       v-if="showDialog"
       v-model="showDialog"
       :title="dialogTitle"
-      :width="dialogType === 'delete' || dialogType === 'batchDelete' ? '380px' : '730px'"
+      :width="
+        dialogType === 'delete' || dialogType === 'batchDelete'
+          ? '380px'
+          : '730px'
+      "
       class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
       <template v-if="dialogType === 'delete' || dialogType === 'batchDelete'">
-        <DeleteConfirmBox 
-          @confirm="confirmDelete"
-          @cancel="cancel"
-        />
+        <DeleteConfirmBox @confirm="confirmDelete" @cancel="cancel" />
       </template>
       <template v-else>
         <el-form
@@ -59,13 +63,21 @@
           ref="sigForm"
           class="form-common"
         >
-          <el-form-item :label="$t('common.userGroupManage')" prop="sigMemberRole" class="row">
+          <el-form-item
+            :label="$t('common.userGroupManage')"
+            prop="sigMemberRole"
+            class="row"
+          >
             <el-select v-model="formInfo.sigMemberRole" clearable>
               <el-option label="maintainer" value="maintainer"></el-option>
               <el-option label="committer" value="committer"></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item :label="$t('platformRelease.personnel')" prop="sigMemberId" class="row">
+          <el-form-item
+            :label="$t('platformRelease.personnel')"
+            prop="sigMemberId"
+            class="row"
+          >
             <el-select
               v-model="formInfo.sigMemberId"
               transfer="true"
@@ -83,8 +95,12 @@
           </el-form-item>
         </el-form>
         <div class="dialog-btns">
-          <el-button type="primary" @click="saveInfo">{{ $t('platformRelease.confirm') }}</el-button>
-          <el-button type="" class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
+          <el-button type="primary" @click="saveInfo">{{
+            $t('platformRelease.confirm')
+          }}</el-button>
+          <el-button type="" class="cancel" @click="cancel">{{
+            $t('platformRelease.cancel')
+          }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -109,8 +125,8 @@ function defaultPagination() {
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 export default {
@@ -119,19 +135,19 @@ export default {
     data: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
-  data () {
+  data() {
     return {
       pagination: defaultPagination(),
       sigData: [],
@@ -141,160 +157,165 @@ export default {
       dialogTitle: '',
       formInfo: {},
       sigRules: {
-        sigMemberId: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
-        sigMemberRole: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
+        sigMemberId: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
+        sigMemberRole: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
       },
       dialogTitleList: {
         add: 'platformRelease.addSig',
         update: 'platformRelease.modifySig',
         delete: 'platformRelease.deletePrompt',
-        batchDelete: 'platformRelease.deletePrompt'
+        batchDelete: 'platformRelease.deletePrompt',
       },
       selectedData: [],
       deleteInfo: {},
-      expertList: []
-    }
+      expertList: [],
+    };
   },
   components: {
     PlatformTable,
-    DeleteConfirmBox
+    DeleteConfirmBox,
   },
   mounted() {
-    this.search()
+    this.search();
   },
   watch: {
     data: {
       deep: true,
-      handler: function() {
-        this.search()
-      }
-    }
+      handler: function () {
+        this.search();
+      },
+    },
   },
   computed: {},
   created() {},
   methods: {
     async openDialog(type, info, subType) {
-      this.dialogType = type
-      this.dialogTitle = this.$t(this.dialogTitleList[type])
+      this.dialogType = type;
+      this.dialogTitle = this.$t(this.dialogTitleList[type]);
       if (type === 'delete' || type === 'batchDelete') {
         // 判断批量删除是否勾选数据
         if (subType === 'items' && !info && !this.selectedData.length) {
-          this.$message.warning(this.$t('platformRelease.PleaseSelectData'))
-          return
+          this.$message.warning(this.$t('platformRelease.PleaseSelectData'));
+          return;
         }
-        this.deleteInfo = info ? { ...info.data } : {}
+        this.deleteInfo = info ? { ...info.data } : {};
       } else {
         this.formInfo = info
           ? {
-              ...info.data
+              ...info.data,
             }
-          : {}
-        if(!this.expertList.length) {
-          this.expertList = await getPlatformExpertList(this.projectId)
+          : {};
+        if (!this.expertList.length) {
+          this.expertList = await getPlatformExpertList(this.projectId);
         }
       }
-      this.showDialog = true
+      this.showDialog = true;
     },
     cancel() {
-      this.deleteInfo = {}
-      this.showDialog = false
+      this.deleteInfo = {};
+      this.showDialog = false;
     },
     getSigList() {
-      const { currentPage, pageSize } = this.pagination
+      const { currentPage, pageSize } = this.pagination;
       const param = {
         sigId: this.data.id,
         currentPage,
-        pageSize
-      }
-      getSigMembers(
-        {
-          data: param
-        }
-      )
-        .then(res => {
+        pageSize,
+      };
+      getSigMembers({
+        data: param,
+      })
+        .then((res) => {
           if (res.code === 200) {
-            const { totalNumber, sigMembers } = res.result
-            this.pagination.total = totalNumber
-            this.sigData = sigMembers
+            const { totalNumber, sigMembers } = res.result;
+            this.pagination.total = totalNumber;
+            this.sigData = sigMembers;
           } else {
-            this.sigData = []
+            this.sigData = [];
           }
         })
         .catch(() => {
-          this.sigData = []
-        })
+          this.sigData = [];
+        });
     },
     sizeChange(val) {
-      this.pagination.pageSize = val
-      this.search()
+      this.pagination.pageSize = val;
+      this.search();
     },
     currentPageChange(val) {
-      this.pagination.currentPage = val
-      this.getSigList()
+      this.pagination.currentPage = val;
+      this.getSigList();
     },
     selectionChange(val) {
-      this.selectedData = val
+      this.selectedData = val;
     },
     search() {
-      this.pagination.currentPage = 1
-      this.getSigList()
+      this.pagination.currentPage = 1;
+      this.getSigList();
     },
     saveInfo() {
-      const dialogType = this.dialogType
+      const dialogType = this.dialogType;
       const data = {
         ...this.formInfo,
-        sigId: this.data.id
-      }
-      this.$refs['sigForm'].validate(valid => {
+        sigId: this.data.id,
+      };
+      this.$refs['sigForm'].validate((valid) => {
         if (valid) {
           const funMap = {
             add: addSigMembers,
             update: updateSigMembers,
-          }
-          funMap[dialogType](
-            {
-              data
-            }
-          ).then(res => {
+          };
+          funMap[dialogType]({
+            data,
+          }).then((res) => {
             if (res.code === 200) {
               const msg =
                 dialogType === 'add'
                   ? this.$t('ruleConfigure.AddedSuccessfully')
-                  : this.$t('ruleConfigure.ModifiedSuccessfully')
-              this.$message.success(msg)
-              this.formInfo = {}
-              this.showDialog = false
-              this.search()
+                  : this.$t('ruleConfigure.ModifiedSuccessfully');
+              this.$message.success(msg);
+              this.formInfo = {};
+              this.showDialog = false;
+              this.search();
             }
-          })
+          });
         }
-      })
-      
+      });
     },
     confirmDelete() {
-      let ids = ''
+      let ids = '';
       if (JSON.stringify(this.deleteInfo) !== '{}') {
-        ids = this.deleteInfo.id
+        ids = this.deleteInfo.id;
       } else {
-        ids = this.selectedData.map(item => item.id).join(',')
+        ids = this.selectedData.map((item) => item.id).join(',');
       }
-      deleteSigMembers(
-        {
-          params: {
-            sigMemberId: ids
-          }
+      deleteSigMembers({
+        params: {
+          sigMemberId: ids,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          this.search();
+          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'));
+          this.deleteInfo = {};
+          this.showDialog = false;
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.search()
-          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-          this.deleteInfo = {}
-          this.showDialog = false
-        }
-      })
-    }
-  }
-}
+      });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../../updateComponents/common.less';

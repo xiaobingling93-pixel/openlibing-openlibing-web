@@ -1,8 +1,5 @@
 <template>
-  <div
-    style="width: 100%"
-    class="publish-decision-input"
-  >
+  <div style="width: 100%" class="publish-decision-input">
     <el-input
       type="textarea"
       v-model="dataList.reviewsModel.decisionContent"
@@ -11,17 +8,14 @@
       :disabled="disabled"
       :placeholder="$t('platformRelease.enterComments')"
     ></el-input>
-    <div
-      class="btn-wrap"
-      v-if="hasReleaseAuth"
-    >
+    <div class="btn-wrap" v-if="hasReleaseAuth">
       <el-button
         class="btn-item"
         size="small"
         type="primary"
         :disabled="disabled"
         @click="exeSignAndIssue('通过')"
-        >{{ $t("platformRelease.pass") }}</el-button
+        >{{ $t('platformRelease.pass') }}</el-button
       >
       <el-button
         class="btn-item"
@@ -29,7 +23,7 @@
         type="primary"
         :disabled="disabled"
         @click="exeSignAndIssue('驳回')"
-        >{{ $t("platformRelease.reject") }}</el-button
+        >{{ $t('platformRelease.reject') }}</el-button
       >
     </div>
   </div>
@@ -43,8 +37,8 @@ export default {
     dataList: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     hasReleaseAuth: {
       type: Boolean,
@@ -56,12 +50,11 @@ export default {
     },
     manyFrameworkReviewId: {
       type: String,
-      default: "",
+      default: '',
     },
   },
   data() {
-    return {
-    };
+    return {};
   },
   components: {},
   computed: {},
@@ -69,32 +62,32 @@ export default {
   mounted() {},
   methods: {
     exeSignAndIssue(flag) {
-      const { decisionContent } = this.dataList.reviewsModel
+      const { decisionContent } = this.dataList.reviewsModel;
       if (!decisionContent) {
-        this.$message.error(this.$t("platformRelease.enterComments"));
+        this.$message.error(this.$t('platformRelease.enterComments'));
         return;
       }
-      this.$confirm(`是否确认${flag}？`, "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning",
+      this.$confirm(`是否确认${flag}？`, '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
       })
         .then(() => {
           const data = {
             decisionStatus: flag,
             decisionContent,
-            manyFrameworkReviewId: this.manyFrameworkReviewId
+            manyFrameworkReviewId: this.manyFrameworkReviewId,
           };
-          handlePublishDecision(
-            {
-              data
-            }
-          ).then((res) => {
+          handlePublishDecision({
+            data,
+          }).then((res) => {
             if (res.code === 200) {
-              this.$message.success(this.$t("platformRelease.releasedDecisionSuccessfully"));
-              this.$emit("refresh")
+              this.$message.success(
+                this.$t('platformRelease.releasedDecisionSuccessfully'),
+              );
+              this.$emit('refresh');
             }
-          })
+          });
         })
         .catch(() => {});
     },
@@ -102,12 +95,11 @@ export default {
 };
 </script>
 <style lang="less" scoped>
-@import "../../../common.less";
-.publish-decision-input{
+@import '../../../common.less';
+.publish-decision-input {
   padding: 20px 0 10px 0;
   .btn-wrap {
     margin: 10px 0;
   }
 }
 </style>
-

@@ -1,8 +1,13 @@
-import { $t } from "#/locales";
+import { $t } from '#/locales';
 
-import { getPlatformReleaseReviewExperts } from '@/api/PlatformRelease/api'
+import { getPlatformReleaseReviewExperts } from '@/api/PlatformRelease/api';
 const reviewColumns = [
-  { label: 'platformRelease.ReviewContent', prop: 'content', minWidth: '300', showToolTip: true },
+  {
+    label: 'platformRelease.ReviewContent',
+    prop: 'content',
+    minWidth: '300',
+    showToolTip: true,
+  },
   { label: 'platformRelease.version', prop: 'versionTypeStr' },
   {
     label: 'platformRelease.operation',
@@ -19,10 +24,10 @@ const reviewColumns = [
         type: 'icon',
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
-      }
-    ]
-  }
-]
+      },
+    ],
+  },
+];
 
 const releaseColumns = [
   {
@@ -32,10 +37,15 @@ const releaseColumns = [
     showToolTip: true,
     showImg: true,
     defaultImg: 'file',
-    fnName: 'handlePublish'
+    fnName: 'handlePublish',
   },
   { label: 'platformRelease.version', prop: 'versionType' },
-  { label: 'platformRelease.creatorName', prop: 'creatorName', showImg: true, defaultImg: 'avatar' },
+  {
+    label: 'platformRelease.creatorName',
+    prop: 'creatorName',
+    showImg: true,
+    defaultImg: 'avatar',
+  },
   { label: 'platformRelease.createTime', prop: 'createTime', width: '200' },
   {
     label: 'platformRelease.status',
@@ -49,9 +59,10 @@ const releaseColumns = [
       { label: $t('platformRelease.underReview'), value: '评审中' },
       { label: $t('platformRelease.pass'), value: '通过' },
       { label: $t('platformRelease.complete'), value: '完成' },
-    ]
+    ],
   },
-  { label: 'platformRelease.operation',
+  {
+    label: 'platformRelease.operation',
     prop: 'operation',
     width: '180',
     icons: [
@@ -60,30 +71,31 @@ const releaseColumns = [
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        show: 'canEditAndDelete'
+        show: 'canEditAndDelete',
       },
       {
         label: 'platformRelease.delete',
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-        show: 'canEditAndDelete'
+        show: 'canEditAndDelete',
       },
       {
         label: 'platformRelease.history',
         icon: 'iconfont icon-shijianchuo',
         fnName: 'openHistoryDialog',
-        type: 'icon'
+        type: 'icon',
       },
       {
         label: 'staticCheck.scanning.export',
         icon: 'iconfont icon-download1641806197857',
         fnName: 'downloadFile',
         type: 'icon',
-        show: 'canDownload'
-      }
-    ]}
-]
+        show: 'canDownload',
+      },
+    ],
+  },
+];
 
 const softwarePackageColumns = [
   { label: 'platformRelease.number', type: '', prop: 'index', width: '100' },
@@ -93,15 +105,22 @@ const softwarePackageColumns = [
     minWidth: '300',
     showToolTip: true,
     showImg: true,
-    defaultImg: 'txt'
+    defaultImg: 'txt',
   },
   {
     label: 'platformRelease.operation',
     prop: 'operation',
     width: '200',
-    icons: [{ label: 'platformRelease.delete', icon: '', fnName: 'handleDelete', type: 'txt' }]
-  }
-]
+    icons: [
+      {
+        label: 'platformRelease.delete',
+        icon: '',
+        fnName: 'handleDelete',
+        type: 'txt',
+      },
+    ],
+  },
+];
 
 const toPublishFilesColumns = [
   { label: 'platformRelease.number', prop: 'index', width: '100' },
@@ -111,11 +130,21 @@ const toPublishFilesColumns = [
     minWidth: '200',
     showToolTip: true,
     showImg: true,
-    defaultImg: 'txt'
+    defaultImg: 'txt',
   },
-  { label: 'platformRelease.sourcePath', prop: 'parentDir', showToolTip: true, minWidth: '300' },
-  { label: 'platformRelease.releasePath', prop: 'targetPath', showToolTip: true, minWidth: '300' }
-]
+  {
+    label: 'platformRelease.sourcePath',
+    prop: 'parentDir',
+    showToolTip: true,
+    minWidth: '300',
+  },
+  {
+    label: 'platformRelease.releasePath',
+    prop: 'targetPath',
+    showToolTip: true,
+    minWidth: '300',
+  },
+];
 
 const publishIssuesColumns = [
   { label: 'platformRelease.number', prop: 'index', width: '100' },
@@ -126,13 +155,13 @@ const publishIssuesColumns = [
     showToolTip: true,
     showImg: true,
     defaultImg: 'txt',
-    fnName: 'handleIssueClick'
+    fnName: 'handleIssueClick',
   },
   {
     label: 'platformRelease.name',
     prop: 'title',
     showToolTip: true,
-    minWidth: '300'
+    minWidth: '300',
   },
   {
     label: 'platformRelease.status',
@@ -140,9 +169,9 @@ const publishIssuesColumns = [
     showToolTip: true,
     minWidth: '100',
     type: 'txtColored',
-    className: 'issueStateColor'
-  }
-]
+    className: 'issueStateColor',
+  },
+];
 
 const softwarePackageColumnsDialog = [
   { label: 'platformRelease.number', type: '', prop: 'index', width: '100' },
@@ -152,19 +181,24 @@ const softwarePackageColumnsDialog = [
     minWidth: '400',
     showToolTip: true,
     showImg: true,
-    defaultImg: 'txt'
-  }
-]
+    defaultImg: 'txt',
+  },
+];
 
 const fieldColumns = [
   { label: 'platformRelease.number', prop: 'index', width: '100' },
-  { label: 'platformRelease.reviewItem', prop: 'content' }
-]
+  { label: 'platformRelease.reviewItem', prop: 'content' },
+];
 
 // 发布评审页面
 const fieldColumnsReview = [
   { label: 'platformRelease.number', prop: 'index', width: '100' },
-  { label: 'platformRelease.reviewItem', prop: 'content', showToolTip: true, minWith: '250' },
+  {
+    label: 'platformRelease.reviewItem',
+    prop: 'content',
+    showToolTip: true,
+    minWith: '250',
+  },
   {
     label: 'platformRelease.reviewComments',
     prop: 'comment',
@@ -177,7 +211,7 @@ const fieldColumnsReview = [
         fnName: 'handleEditItem',
         hasPopover: true,
         popoverDisabledProp: 'isDisabled',
-        toggleProp: 'isEdit'
+        toggleProp: 'isEdit',
       },
       {
         label: 'platformRelease.detail',
@@ -185,9 +219,9 @@ const fieldColumnsReview = [
         fnName: 'handleShowDetail',
         hasPopover: true,
         popoverDisabledProp: 'isDisabled',
-        toggleProp: 'isDisabled'
-      }
-    ]
+        toggleProp: 'isDisabled',
+      },
+    ],
   },
   {
     label: 'platformRelease.assessmentResults',
@@ -199,11 +233,15 @@ const fieldColumnsReview = [
       { label: 'platformRelease.underReview', value: '00', color: 'lightBlue' },
       { label: 'platformRelease.pass', value: '01', color: 'lightGreen' },
       { label: 'platformRelease.fail', value: '02', color: 'red' },
-      { label: 'platformRelease.notInvolving', value: '03', color: 'lightGray' },
-      { label: 'platformRelease.mostPassed', value: '04', color: 'darkBlue' }
-    ]
-  }
-]
+      {
+        label: 'platformRelease.notInvolving',
+        value: '03',
+        color: 'lightGray',
+      },
+      { label: 'platformRelease.mostPassed', value: '04', color: 'darkBlue' },
+    ],
+  },
+];
 
 const publishResultColumns = [
   { label: 'platformRelease.number', prop: 'index', width: '100' },
@@ -213,17 +251,27 @@ const publishResultColumns = [
     minWidth: '200',
     showToolTip: true,
     showImg: true,
-    defaultImg: 'txt'
+    defaultImg: 'txt',
   },
-  { label: 'platformRelease.size', prop: 'size', minWidth: '100', showToolTip: true },
-  { label: 'platformRelease.releasePath', prop: 'targetPath', showToolTip: true, minWidth: '300' },
+  {
+    label: 'platformRelease.size',
+    prop: 'size',
+    minWidth: '100',
+    showToolTip: true,
+  },
+  {
+    label: 'platformRelease.releasePath',
+    prop: 'targetPath',
+    showToolTip: true,
+    minWidth: '300',
+  },
   {
     label: 'platformRelease.publishResult',
     prop: 'publishResult',
     minWidth: '100',
     type: 'txtColored',
     showToolTip: true,
-    className: 'publishResultInsideColor'
+    className: 'publishResultInsideColor',
   },
   {
     label: 'platformRelease.verifyResult',
@@ -231,8 +279,8 @@ const publishResultColumns = [
     minWidth: '100',
     type: 'txtColored',
     showToolTip: true,
-    className: 'verifyResultColor'
-  }
+    className: 'verifyResultColor',
+  },
   // {
   //   label: '发布件归档',
   //   prop: 'sbomRef',
@@ -241,7 +289,7 @@ const publishResultColumns = [
   //   showToolTip: true,
   //   fnName: 'handleSbomRefClick'
   // }
-]
+];
 
 const verifySignatureDetailColumns = [
   { label: 'platformRelease.number', prop: 'index', width: '100' },
@@ -251,19 +299,29 @@ const verifySignatureDetailColumns = [
     minWidth: '200',
     showToolTip: true,
     showImg: true,
-    defaultImg: 'txt'
+    defaultImg: 'txt',
   },
-  { label: 'platformRelease.size', prop: 'size', minWidth: '100', showToolTip: true },
-  { label: 'platformRelease.releasePath', prop: 'targetPath', showToolTip: true, minWidth: '300' },
+  {
+    label: 'platformRelease.size',
+    prop: 'size',
+    minWidth: '100',
+    showToolTip: true,
+  },
+  {
+    label: 'platformRelease.releasePath',
+    prop: 'targetPath',
+    showToolTip: true,
+    minWidth: '300',
+  },
   {
     label: 'platformRelease.verifyResult',
     prop: 'verifyResult',
     minWidth: '100',
     type: 'txtColored',
     showToolTip: true,
-    className: 'verifyResultColor'
-  }
-]
+    className: 'verifyResultColor',
+  },
+];
 
 // 发布流程部分-需求基线
 const pubishProcessColumns = [
@@ -273,7 +331,7 @@ const pubishProcessColumns = [
     showToolTip: true,
     minWidth: '150',
     filterAble: true,
-    filters: []
+    filters: [],
   },
   {
     label: 'CVETable.IssueID',
@@ -282,21 +340,21 @@ const pubishProcessColumns = [
     fnName: 'goIssueUrl',
     minWidth: '100',
     filterAble: true,
-    filters: []
+    filters: [],
   },
   {
     label: 'cve.type',
     prop: 'type',
     filterAble: true,
     minWidth: '100',
-    filters: []
+    filters: [],
   },
   {
     label: 'platformRelease.score',
     prop: 'score',
     filterAble: true,
     minWidth: '100',
-    filters: []
+    filters: [],
   },
   {
     label: 'CVETable.softwarePackage',
@@ -304,12 +362,12 @@ const pubishProcessColumns = [
     showToolTip: true,
     filterAble: true,
     minWidth: '100',
-    filters: []
+    filters: [],
   },
   {
     label: 'platformRelease.AbiChange',
     prop: 'abiChange',
-    minWidth: '100'
+    minWidth: '100',
   },
   {
     label: 'platformRelease.source',
@@ -317,7 +375,7 @@ const pubishProcessColumns = [
     minWidth: '120',
     filterAble: true,
     filters: [],
-    showToolTip: true
+    showToolTip: true,
   },
   {
     label: 'platformRelease.errorMessage',
@@ -325,27 +383,28 @@ const pubishProcessColumns = [
     minWidth: '150',
     filterAble: true,
     filters: [],
-    showToolTip: true
+    showToolTip: true,
   },
   {
     label: 'platformRelease.transferTestSourceCode',
     prop: 'sourceCodeTestName',
     minWidth: '150',
     showToolTip: true,
-    filterAble: true
+    filterAble: true,
   },
-  { label: 'platformRelease.status',
+  {
+    label: 'platformRelease.status',
     prop: 'status',
     minWidth: '100',
     type: 'txtColored',
-    className: 'statusColor'
+    className: 'statusColor',
   },
   {
     label: 'platformRelease.versionStatus',
     prop: 'versionStatus',
     minWidth: '100',
     fnName: 'handleVersionStatus',
-    filterAble: true
+    filterAble: true,
   },
   {
     label: 'platformRelease.operation',
@@ -358,8 +417,8 @@ const pubishProcessColumns = [
     filters: [
       { label: $t('platformRelease.Accepted'), value: 'accept' },
       { label: $t('cve.rejected'), value: 'refuse' },
-      { label: $t('feedBack.PendingProcessing'), value: 'unresolved' }
-    ]
+      { label: $t('feedBack.PendingProcessing'), value: 'unresolved' },
+    ],
   },
   {
     label: 'platformRelease.announcementStatus',
@@ -372,24 +431,37 @@ const pubishProcessColumns = [
     filters: [
       { label: $t('platformRelease.published'), value: '已发布' },
       { label: $t('platformRelease.unpublished'), value: '未发布' },
-    ]
-  }
-]
+    ],
+  },
+];
 
 const pubishProcessAtColumns = [
-  { label: 'platformRelease.url', prop: 'testResultUrl', link: true, fnName: 'goPath' }
-]
+  {
+    label: 'platformRelease.url',
+    prop: 'testResultUrl',
+    link: true,
+    fnName: 'goPath',
+  },
+];
 
 const pubishProcessRepoColumns = [
   { label: 'platformRelease.repoType', prop: 'repoType' },
-  { label: 'platformRelease.url', prop: 'repoUrl', link: true, fnName: 'goPath' }
-]
+  {
+    label: 'platformRelease.url',
+    prop: 'repoUrl',
+    link: true,
+    fnName: 'goPath',
+  },
+];
 
 const versionNumManagementColumns = [
   { label: 'platformRelease.number', prop: 'index', width: '250' },
   { label: 'platformRelease.versionNum', prop: 'versionNumber' },
   { label: 'platformRelease.executeTag', prop: 'executeTag' },
-  { label: 'platformRelease.multiArchitectureRelease', prop: 'multiArchitectureRelease' },
+  {
+    label: 'platformRelease.multiArchitectureRelease',
+    prop: 'multiArchitectureRelease',
+  },
   {
     label: 'platformRelease.operation',
     prop: 'operation',
@@ -406,10 +478,10 @@ const versionNumManagementColumns = [
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-      }
-    ]
-  }
-]
+      },
+    ],
+  },
+];
 
 // 软件包名称管理
 const softwareRelationColumns = [
@@ -432,10 +504,10 @@ const softwareRelationColumns = [
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-      }
-    ]
-  }
-]
+      },
+    ],
+  },
+];
 
 // repo源配置
 const repoSourceColumns = [
@@ -459,48 +531,48 @@ const repoSourceColumns = [
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-      }
-    ]
-  }
-]
+      },
+    ],
+  },
+];
 
 // 验签结果
 const verifySignatureCol = [
   {
     label: 'CVETable.total',
     prop: 'total',
-    fnName: 'openResutTableDialog'
+    fnName: 'openResutTableDialog',
   },
   {
     label: 'home.success',
     prop: 'success',
-    fnName: 'openResutTableDialog'
+    fnName: 'openResutTableDialog',
   },
   {
     label: 'home.failed',
     prop: 'fail',
-    fnName: 'openResutTableDialog'
-  }
-]
+    fnName: 'openResutTableDialog',
+  },
+];
 
 // 病毒扫描结果
 const virusScanColumns = [
   {
     label: 'CVETable.total',
     prop: 'total',
-    fnName: 'openResutTableDialog'
+    fnName: 'openResutTableDialog',
   },
   {
     label: 'home.success',
     prop: 'pass',
-    fnName: 'openResutTableDialog'
+    fnName: 'openResutTableDialog',
   },
   {
     label: 'home.failed',
     prop: 'fail',
-    fnName: 'openResutTableDialog'
-  }
-]
+    fnName: 'openResutTableDialog',
+  },
+];
 
 // 病毒扫描结果
 const virusScanDetailColumns = [
@@ -508,44 +580,44 @@ const virusScanDetailColumns = [
     label: 'platformRelease.fileName',
     prop: 'fileName',
     showToolTip: true,
-    minWidth: '150'
+    minWidth: '150',
   },
   {
     label: 'platformRelease.scanResult',
     prop: 'virusScanResult',
     minWidth: '100',
     type: 'txtColored',
-    className: 'virusScanResultColor'
+    className: 'virusScanResultColor',
   },
   {
     label: 'platformRelease.scanDetail',
     prop: 'details',
     showToolTip: true,
-    minWidth: '150'
-  }
-]
+    minWidth: '150',
+  },
+];
 
 // 漏洞二进制扫描结果
 const binaryVulnerabilityScanColumns = [
   {
     label: 'vulnerabilityScanning.fileName',
     prop: 'name',
-    minWidth: '150'
+    minWidth: '150',
   },
   {
     label: 'platformRelease.componentsNumber',
-    prop: 'component'
+    prop: 'component',
   },
   {
     label: 'platformRelease.vulnerabilitiesNumber',
-    prop: 'vuln'
+    prop: 'vuln',
   },
   {
     label: 'platformRelease.operation',
     prop: 'operation',
-    fnName: 'openResutTableDialog'
-  }
-]
+    fnName: 'openResutTableDialog',
+  },
+];
 
 // 发布归档
 const publishAddressColumns = [
@@ -553,7 +625,7 @@ const publishAddressColumns = [
     label: 'platformRelease.publishArchiveAddress',
     prop: 'archiveAddress',
     showToolTip: true,
-    fnName: 'goPath'
+    fnName: 'goPath',
   },
   // {
   //   label: 'platformRelease.publishWarehouseAddress',
@@ -561,49 +633,54 @@ const publishAddressColumns = [
   //   showToolTip: true,
   //   fnName: 'goPath'
   // }
-]
+];
 
 const publishWarehouseAddressColumns = [
   { label: 'platformRelease.repoType', prop: 'repoType' },
-  { label: 'platformRelease.url', prop: 'repoUrl', fnName: 'goPath' }
-]
+  { label: 'platformRelease.url', prop: 'repoUrl', fnName: 'goPath' },
+];
 
 const releaseSafeNoticeResultColumns = [
   { label: 'platformRelease.GenerateAnnouncementsType', prop: 'label' },
-  { label: 'platformRelease.url', prop: 'url', fnName: 'goPath' }
-]
+  { label: 'platformRelease.url', prop: 'url', fnName: 'goPath' },
+];
 
 const fileArchivingResultColumns = [
   { label: 'platformRelease.fileType', prop: 'label' },
-  { label: 'platformRelease.url', prop: 'url', fnName: 'goPath' }
-]
+  { label: 'platformRelease.url', prop: 'url', fnName: 'goPath' },
+];
 
 const executeSbomResultCol = [
   { label: 'platformRelease.name', prop: 'label' },
-  { label: 'platformRelease.url', prop: 'url', fnName: 'openResutTableDialog' }
-]
+  { label: 'platformRelease.url', prop: 'url', fnName: 'openResutTableDialog' },
+];
 
 const reviewMaterialsColumns = [
   { label: 'platformRelease.materialName', prop: 'materialName', width: '200' },
-  { label: 'platformRelease.materialUrl', prop: 'materialUrl', link: true, fnName: 'handleIssueClick' }
-]
+  {
+    label: 'platformRelease.materialUrl',
+    prop: 'materialUrl',
+    link: true,
+    fnName: 'handleIssueClick',
+  },
+];
 
 // tag执行结果
 const tagStatusResultColumns = [
   { label: 'platformRelease.tagType', prop: 'label' },
-  { label: 'platformRelease.tagName', prop: 'url' }
-]
+  { label: 'platformRelease.tagName', prop: 'url' },
+];
 
-function exportFile (file, fileName) {
-  const url = window.URL.createObjectURL(new Blob([file]))
-  const aLink = document.createElement('a')
-  aLink.style.display = 'none'
-  aLink.href = url
-  aLink.setAttribute('download', fileName)
-  document.body.appendChild(aLink)
-  aLink.click()
-  document.body.removeChild(aLink)
-  window.URL.revokeObjectURL(url)
+function exportFile(file, fileName) {
+  const url = window.URL.createObjectURL(new Blob([file]));
+  const aLink = document.createElement('a');
+  aLink.style.display = 'none';
+  aLink.href = url;
+  aLink.setAttribute('download', fileName);
+  document.body.appendChild(aLink);
+  aLink.click();
+  document.body.removeChild(aLink);
+  window.URL.revokeObjectURL(url);
 }
 
 // 状态列表
@@ -612,31 +689,29 @@ const reviewStatusList = {
   '01': 'platformRelease.pass', // 通过
   '02': 'platformRelease.fail', // 不通过
   '03': 'platformRelease.notInvolving', // 不涉及
-  'execute_success': 'home.success', // 执行成功
-  'execute_failed': 'home.failed', // 执行失败
-  'executing': 'home.running' // 执行中
-}
+  execute_success: 'home.success', // 执行成功
+  execute_failed: 'home.failed', // 执行失败
+  executing: 'home.running', // 执行中
+};
 
-const OPERATE_TYPE = 'release-bot'
+const OPERATE_TYPE = 'release-bot';
 
-const CAN_EXECUTE = 'can_execute'
-const EXECUTING = 'executing'
-const EXECUTE_FAILED = 'execute_failed'
-const EXECUTE_SUCCESS = 'execute_success'
+const CAN_EXECUTE = 'can_execute';
+const EXECUTING = 'executing';
+const EXECUTE_FAILED = 'execute_failed';
+const EXECUTE_SUCCESS = 'execute_success';
 
-    // 平台发布--获取专家列表
-export async function getPlatformExpertList (projectId) {
-  const res = await getPlatformReleaseReviewExperts(
-    {
-      params: {
-        projectName: projectId
-      }
-    }
-  )
+// 平台发布--获取专家列表
+export async function getPlatformExpertList(projectId) {
+  const res = await getPlatformReleaseReviewExperts({
+    params: {
+      projectName: projectId,
+    },
+  });
   if (res.code === 200 && res.result.length) {
-    return res.result
+    return res.result;
   } else {
-    return []
+    return [];
   }
 }
 
@@ -675,4 +750,4 @@ export {
   softwareRelationColumns,
   tagStatusResultColumns,
   repoSourceColumns,
-}
+};

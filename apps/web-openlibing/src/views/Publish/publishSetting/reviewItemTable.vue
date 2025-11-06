@@ -42,57 +42,53 @@
         @selectionChange="selectionChange"
       />
     </div>
-  <el-dialog
-    :title="dialogType === 'add' ? '新建评审项' : '修改评审项'"
-    v-model="showDialog"
-    destroy-on-close
-    :append-to-body="false"
-    width="600px"
-    :close-on-click-modal="false"
-    class="dialog-common"
-  >
-    <el-form
-      :model="dialogFormInfor"
-      label-width="auto"
-      :rules="formRules"
-      label-position="top"
-      ref="reviewItemForm"
-      class="form-common"
+    <el-dialog
+      :title="dialogType === 'add' ? '新建评审项' : '修改评审项'"
+      v-model="showDialog"
+      destroy-on-close
+      :append-to-body="false"
+      width="600px"
+      :close-on-click-modal="false"
+      class="dialog-common"
     >
-      <el-form-item
-        label="评审内容"
-        prop="itemContent"
-        class="row"
+      <el-form
+        :model="dialogFormInfor"
+        label-width="auto"
+        :rules="formRules"
+        label-position="top"
+        ref="reviewItemForm"
+        class="form-common"
       >
-        <el-input
-          v-model="dialogFormInfor.itemContent"
-          placeholder="请输入评审内容"
-          type="textarea"
-          :rows="6"
-          maxlength="500"
-          show-word-limit
+        <el-form-item label="评审内容" prop="itemContent" class="row">
+          <el-input
+            v-model="dialogFormInfor.itemContent"
+            placeholder="请输入评审内容"
+            type="textarea"
+            :rows="6"
+            maxlength="500"
+            show-word-limit
+          >
+          </el-input>
+        </el-form-item>
+      </el-form>
+      <div class="dialog-btns">
+        <el-button
+          type="primary"
+          v-uem-record="{ operationModule: '新建/修改评审项' }"
+          @click="saveInfo"
         >
-        </el-input>
-      </el-form-item>
-    </el-form>
-    <div class="dialog-btns">
-      <el-button
-        type="primary"
-        v-uem-record="{ operationModule: '新建/修改评审项' }"
-        @click="saveInfo"
-      >
-        确定
-      </el-button>
-      <el-button
-        type=""
-        class="cancel"
-        v-uem-record="{ operationModule: '取消新建/修改评审项' }"
-        @click="cancel"
-      >
-        取消
-      </el-button>
-    </div>
-  </el-dialog>
+          确定
+        </el-button>
+        <el-button
+          type=""
+          class="cancel"
+          v-uem-record="{ operationModule: '取消新建/修改评审项' }"
+          @click="cancel"
+        >
+          取消
+        </el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -115,7 +111,7 @@ import {
   deletePublishReviewItem,
 } from '@/api/api';
 import useRouterActive from '@/hooks/routerActive.js';
-import { Search } from '@element-plus/icons-vue'
+import { Search } from '@element-plus/icons-vue';
 
 const active = useRouterActive();
 const columns = ref([
@@ -132,32 +128,30 @@ const columns = ref([
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        operationModule: '修改评审项'
+        operationModule: '修改评审项',
       },
       {
         label: '删除',
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-        operationModule: '删除评审项'
-      }
-    ]
-  }
-])
+        operationModule: '删除评审项',
+      },
+    ],
+  },
+]);
 const keyword = ref('');
 const tableData = ref();
 const selectedTableData = ref([]);
 const dialogFormInfor = ref({
   id: '',
-  itemContent: ''
+  itemContent: '',
 });
 const dialogType = ref('');
 const showDialog = ref(false);
 const reviewItemForm = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
-  itemContent: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
+  itemContent: [{ required: true, message: '请输入', trigger: 'blur' }],
 });
 
 const pagination = ref({
@@ -193,26 +187,28 @@ const getTableData = () => {
         pageNum,
         pageSize,
         itemContent: keyword.value,
-        fieldId: currentField.value.id
-      }
+        fieldId: currentField.value.id,
+      },
     },
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
-    const { code, data } = res;
-    if(code === 200) {
-      const { list, total } = data;
-      tableData.value = list || [];
-      pagination.value.total = total || 0;
-    } else {
+  )
+    .then((res) => {
+      const { code, data } = res;
+      if (code === 200) {
+        const { list, total } = data;
+        tableData.value = list || [];
+        pagination.value.total = total || 0;
+      } else {
+        tableData.value = [];
+        pagination.value.total = 0;
+      }
+    })
+    .catch(() => {
       tableData.value = [];
       pagination.value.total = 0;
-    }
-  }).catch(() => {
-    tableData.value = [];
-    pagination.value.total = 0;
-  });
+    });
 };
 
 const selectionChange = (val) => {
@@ -226,47 +222,43 @@ const openDialog = (type, value) => {
 };
 
 const confirmDelete = (data) => {
-  if(!data && !selectedTableData.value.length) {
+  if (!data && !selectedTableData.value.length) {
     ElMessage({
       type: 'warning',
       message: '请选择数据',
     });
     return;
   }
-  ElMessageBox.confirm(
-    '是否确定删除？',
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  )
+  ElMessageBox.confirm('是否确定删除？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
     .then(() => {
-      const ids = data ? [data.id] : selectedTableData.value.map(item => item.id);
-      deletePublishReviewItem(
-        {
-          params: {
-            projectId: app.projectInfo?.projectId,
-          },
-          data: ids
-        }
-      ).then(res => {
-        if(res.code === 200) {
+      const ids = data
+        ? [data.id]
+        : selectedTableData.value.map((item) => item.id);
+      deletePublishReviewItem({
+        params: {
+          projectId: app.projectInfo?.projectId,
+        },
+        data: ids,
+      }).then((res) => {
+        if (res.code === 200) {
           ElMessage({
             type: 'success',
             message: '删除成功',
           });
           search();
         }
-      })
+      });
     })
     .catch(() => {
       ElMessage({
         type: 'info',
         message: '已取消',
-      })
-    })
+      });
+    });
 };
 
 const handleCellClick = (fnName, { prop, data }) => {
@@ -282,9 +274,8 @@ const functionsMap = {
   },
   handleDelete: (prop, data) => {
     confirmDelete(data);
-  }
+  },
 };
-
 
 const saveInfo = () => {
   if (!reviewItemForm.value) {
@@ -292,28 +283,26 @@ const saveInfo = () => {
   }
   reviewItemForm.value.validate((valid) => {
     if (valid) {
-      if(dialogType.value === 'add') {
+      if (dialogType.value === 'add') {
         addField();
       } else {
         updateField();
       }
     }
-  })
+  });
 };
 
 const addField = () => {
-  addPublishReviewItem(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        itemContent: dialogFormInfor.value.itemContent,
-        fieldId: currentField.value.id
-      }
+  addPublishReviewItem({
+    params: {
+      projectId: app.projectInfo?.projectId,
     },
-  ).then(res => {
-    if(res.code === 200) {
+    data: {
+      itemContent: dialogFormInfor.value.itemContent,
+      fieldId: currentField.value.id,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '添加成功',
@@ -321,24 +310,22 @@ const addField = () => {
       showDialog.value = false;
       search();
     }
-  })
+  });
 };
 
 const updateField = () => {
   const { itemContent, id } = dialogFormInfor.value;
-  updatePublishReviewItem(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        id,
-        itemContent,
-        fieldId: currentField.value.id
-      }
+  updatePublishReviewItem({
+    params: {
+      projectId: app.projectInfo?.projectId,
     },
-  ).then(res => {
-    if(res.code === 200) {
+    data: {
+      id,
+      itemContent,
+      fieldId: currentField.value.id,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '修改成功',
@@ -346,14 +333,14 @@ const updateField = () => {
       showDialog.value = false;
       search();
     }
-  })
+  });
 };
 
 const cancel = () => {
   showDialog.value = false;
-  dialogFormInfor.value =  {
+  dialogFormInfor.value = {
     id: '',
-    itemContent: ''
+    itemContent: '',
   };
 };
 
@@ -366,20 +353,19 @@ watch(
   },
   {
     immediate: true,
-    deep: true
+    deep: true,
   },
 );
-
 </script>
 
 <style lang="less" scoped>
-.review-item-container{
-  .query-list{
+.review-item-container {
+  .query-list {
     display: flex;
     justify-content: flex-start;
     align-items: center;
     margin-bottom: 12px;
-    .query-item{
+    .query-item {
       display: flex;
       align-items: center;
       width: 400px;

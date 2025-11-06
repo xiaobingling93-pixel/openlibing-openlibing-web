@@ -1,43 +1,85 @@
 <template>
   <div class="issue">
     <div class="issue-form">
-      <div class="subTitle">
-        审核服务单
-      </div>
+      <div class="subTitle">审核服务单</div>
       <el-form label-width="auto" :model="issueInForm">
         <el-form-item label="服务模块">
-          <el-select placeholder="请选择服务模块" clearable v-model="issueInForm.serviceModule" style="width: 200px"
-            @change="getIssueList">
-            <el-option v-for="item in serviceList" :key="item.value" :label="item.name" :value="item.name">
+          <el-select
+            placeholder="请选择服务模块"
+            clearable
+            v-model="issueInForm.serviceModule"
+            style="width: 200px"
+            @change="getIssueList"
+          >
+            <el-option
+              v-for="item in serviceList"
+              :key="item.value"
+              :label="item.name"
+              :value="item.name"
+            >
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="问题类型">
-          <el-select placeholder="请选择问题类型" clearable v-model="issueInForm.problemType" @change="getIssueList"
-            style="width: 200px">
-            <el-option v-for="item in feedbackTypeList" :key="item.value" :label="item.label" :value="item.name">
+          <el-select
+            placeholder="请选择问题类型"
+            clearable
+            v-model="issueInForm.problemType"
+            @change="getIssueList"
+            style="width: 200px"
+          >
+            <el-option
+              v-for="item in feedbackTypeList"
+              :key="item.value"
+              :label="item.label"
+              :value="item.name"
+            >
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="任务状态">
-          <el-select placeholder="请选择任务状态" clearable v-model="issueInForm.status" @change="getIssueList"
-            style="width: 200px">
-            <el-option v-for="item in level" :key="item.value" :label="item.value" :value="item.num"></el-option>
+          <el-select
+            placeholder="请选择任务状态"
+            clearable
+            v-model="issueInForm.status"
+            @change="getIssueList"
+            style="width: 200px"
+          >
+            <el-option
+              v-for="item in level"
+              :key="item.value"
+              :label="item.value"
+              :value="item.num"
+            ></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="责任人">
-          <el-select placeholder="请选择责任人" clearable v-model="issueInForm.handlerId" @change="getIssueList"
-            style="width: 200px">
-            <el-option v-for="item in supportList" :key="item.userId" :label="item.userName" :value="item.userId">
+          <el-select
+            placeholder="请选择责任人"
+            clearable
+            v-model="issueInForm.handlerId"
+            @change="getIssueList"
+            style="width: 200px"
+          >
+            <el-option
+              v-for="item in supportList"
+              :key="item.userId"
+              :label="item.userName"
+              :value="item.userId"
+            >
             </el-option>
           </el-select>
         </el-form-item>
       </el-form>
     </div>
     <div class="issue-table">
-      <el-table :data="issueList" border style="width: 100%"
+      <el-table
+        :data="issueList"
+        border
+        style="width: 100%"
         :header-cell-style="{ background: '#eff3f8', height: '48px' }"
-        :row-style="{ height: '48px', borderColor: '#DFE1E6' }">
+        :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
+      >
         <template #empty>
           <Empty />
         </template>
@@ -45,10 +87,18 @@
         <el-table-column label="问题类型" min-width="100" prop="problemType" />
         <el-table-column label="提单人" min-width="100" prop="creator" />
         <el-table-column label="评审人" min-width="100" prop="manager" />
-        <el-table-column label="服务模块" min-width="100" prop="serviceModule" />
+        <el-table-column
+          label="服务模块"
+          min-width="100"
+          prop="serviceModule"
+        />
         <el-table-column label="创建时间" min-width="100" prop="createTime" />
         <el-table-column label="期望时间" min-width="100" prop="expectDate" />
-        <el-table-column label="等待验证时间" min-width="100" prop="waitVerifyTime" />
+        <el-table-column
+          label="等待验证时间"
+          min-width="100"
+          prop="waitVerifyTime"
+        />
         <el-table-column label="任务状态" min-width="100">
           <template #default="scope">
             <el-tag :type="statusFormat(scope.row.status).color" size="small">
@@ -64,18 +114,36 @@
         <el-table-column label="责任人" min-width="100" prop="handler" />
         <el-table-column label="是否超时" min-width="100" fixed="right">
           <template #default="scope">
-            <el-tag :type="checkTimeout(scope.row.expectDate) && (scope.row.status === 1) ? 'danger' : 'success'"
-              size="small">
-              {{ checkTimeout(scope.row.expectDate) && (scope.row.status === 1) ?
-                '已超时' : '未超时' }}
+            <el-tag
+              :type="
+                checkTimeout(scope.row.expectDate) && scope.row.status === 1
+                  ? 'danger'
+                  : 'success'
+              "
+              size="small"
+            >
+              {{
+                checkTimeout(scope.row.expectDate) && scope.row.status === 1
+                  ? '已超时'
+                  : '未超时'
+              }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="220" fixed="right">
           <template #default="scope">
-            <el-button @click="handleClick(scope.row.id)" type="text" size="small">查看详情</el-button>
-            <el-button :disabled="!(scope.row.status === 0 || scope.row.status === 2)" @click="openCloseServiceDialog(scope.row)"
-              type="text" size="small">关闭服务单
+            <el-button
+              @click="handleClick(scope.row.id)"
+              type="text"
+              size="small"
+              >查看详情</el-button
+            >
+            <el-button
+              :disabled="!(scope.row.status === 0 || scope.row.status === 2)"
+              @click="openCloseServiceDialog(scope.row)"
+              type="text"
+              size="small"
+              >关闭服务单
             </el-button>
             <!-- <el-button :disabled="scope.row.status !== 0"
                 @click="scope.row.status === 0 && handleDeleted(scope.row.id)" type="text"
@@ -84,19 +152,37 @@
         </el-table-column>
       </el-table>
       <div class="pagination">
-        <el-pagination background @size-change="handleSizeChange" @current-change="handleCurrentChange"
-          :current-page="issueInForm.pageNum" :page-sizes="[10, 20, 50, 100]" :page-size="issueInForm.pageSize"
-          layout="total, sizes, prev, pager, next, jumper" :total="total"></el-pagination>
+        <el-pagination
+          background
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="issueInForm.pageNum"
+          :page-sizes="[10, 20, 50, 100]"
+          :page-size="issueInForm.pageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+        ></el-pagination>
       </div>
     </div>
     <div class="el-drawer-main" v-if="isOpenDrawer">
-      <el-drawer :before-close="handleClose" v-model="isOpenDrawer" :with-header="false" :size="800" direction="rtl"
-        ref="drawer">
+      <el-drawer
+        :before-close="handleClose"
+        v-model="isOpenDrawer"
+        :with-header="false"
+        :size="800"
+        direction="rtl"
+        ref="drawer"
+      >
         <div class="ow-container">
           <div class="title">
             <div class="column">服务单详情</div>
-            <el-button v-if="serviceListDetails.status === 0" type="primary" class="close-btn"
-              @click="openCloseServiceDialog(serviceListDetails)">关闭服务单</el-button>
+            <el-button
+              v-if="serviceListDetails.status === 0"
+              type="primary"
+              class="close-btn"
+              @click="openCloseServiceDialog(serviceListDetails)"
+              >关闭服务单</el-button
+            >
           </div>
           <div class="service-detail">
             <div class="service-tl-cn">
@@ -105,53 +191,67 @@
             <div class="service-des">
               <div class="des-item">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/createrName.png" alt="">
+                  <img src="@/assets/images/feedback/createrName.png" alt="" />
                   <span class="font-color">提单人</span>
                 </div>
-                <div class="service-ds-cn">{{ serviceListDetails.creator || '--' }}</div>
+                <div class="service-ds-cn">
+                  {{ serviceListDetails.creator || '--' }}
+                </div>
               </div>
               <div class="des-item">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/createDate.png" alt="">
+                  <img src="@/assets/images/feedback/createDate.png" alt="" />
                   <span class="font-color">提单时间</span>
                 </div>
-                <div class="service-ds-cn">{{ serviceListDetails.createTime || '--' }}</div>
+                <div class="service-ds-cn">
+                  {{ serviceListDetails.createTime || '--' }}
+                </div>
               </div>
               <div class="des-item">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/contactWay.png" alt="">
+                  <img src="@/assets/images/feedback/contactWay.png" alt="" />
                   <span class="font-color">联系方式</span>
                 </div>
-                <div class="service-ds-cn">{{ serviceListDetails.contact || '--' }}</div>
+                <div class="service-ds-cn">
+                  {{ serviceListDetails.contact || '--' }}
+                </div>
               </div>
               <div class="des-item">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/status.png" alt="">
+                  <img src="@/assets/images/feedback/status.png" alt="" />
                   <span class="font-color">状态</span>
                 </div>
-                <el-tag :type="statusFormat(serviceListDetails.status).color" size="small">
+                <el-tag
+                  :type="statusFormat(serviceListDetails.status).color"
+                  size="small"
+                >
                   {{ statusFormat(serviceListDetails.status).value }}
                 </el-tag>
               </div>
               <div class="des-item">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/header.png" alt="">
+                  <img src="@/assets/images/feedback/header.png" alt="" />
                   <span class="font-color">问题类型</span>
                 </div>
-                <div class="service-ds-cn">{{ serviceListDetails.problemType || '--' }}</div>
+                <div class="service-ds-cn">
+                  {{ serviceListDetails.problemType || '--' }}
+                </div>
               </div>
               <div class="des-item">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/content.png" alt="">
+                  <img src="@/assets/images/feedback/content.png" alt="" />
                   <span class="font-color">描述</span>
                 </div>
                 <div class="service-ds-cn">
-                  <div v-html="handleBillDes(serviceListDetails.content)" class="detail-html"></div>
+                  <div
+                    v-html="handleBillDes(serviceListDetails.content)"
+                    class="detail-html"
+                  ></div>
                 </div>
               </div>
               <div class="des-item">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/result.png" alt="">
+                  <img src="@/assets/images/feedback/result.png" alt="" />
                   <span class="font-color">处理结果</span>
                 </div>
                 <div class="service-ds-cn result">
@@ -174,33 +274,62 @@
           <div class="seivice-duty">
             <div class="des-item" v-if="serviceListDetails.serviceLevel">
               <div class="des-label">
-                <img src="@/assets/images/feedback/header.png" alt="">
+                <img src="@/assets/images/feedback/header.png" alt="" />
                 <span class="font-color">服务评价</span>
               </div>
               <div class="service-ds-cn serviceLevel">
                 <span>{{ $t('feedBack.ServiceEvaluationTip') }}</span>
-                <el-rate v-model="serviceListDetails.serviceLevel" disabled></el-rate>
+                <el-rate
+                  v-model="serviceListDetails.serviceLevel"
+                  disabled
+                ></el-rate>
               </div>
             </div>
-            <template v-if="serviceListDetails.status === 0 || serviceListDetails.status === 1">
+            <template
+              v-if="
+                serviceListDetails.status === 0 ||
+                serviceListDetails.status === 1
+              "
+            >
               <div class="des-item elForm">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/expectDate.png" alt="">
+                  <img src="@/assets/images/feedback/expectDate.png" alt="" />
                   <span class="font-color">服务单分配</span>
                 </div>
-                <el-form label-width="124px" :model="dutyInForm" :rules="dutyInRule">
+                <el-form
+                  label-width="124px"
+                  :model="dutyInForm"
+                  :rules="dutyInRule"
+                >
                   <el-form-item label="开发责任人" prop="handlerId">
-                    <el-select v-model="dutyInForm.handlerId" placeholder="请选择开发责任人" filterable>
-                      <el-option v-for="item in supportList" :key="item.userId" :label="item.userName"
-                        :value="item.userId"></el-option>
+                    <el-select
+                      v-model="dutyInForm.handlerId"
+                      placeholder="请选择开发责任人"
+                      filterable
+                    >
+                      <el-option
+                        v-for="item in supportList"
+                        :key="item.userId"
+                        :label="item.userName"
+                        :value="item.userId"
+                      ></el-option>
                     </el-select>
                   </el-form-item>
                   <el-form-item label="期望结束时间" prop="expectDate">
-                    <el-date-picker type="date" placeholder="请选择期望结束时间" style="width: 100%" value-format="YYYY-MM-DD"
-                      format="YYYY-MM-DD" v-model="dutyInForm.expectDate">
+                    <el-date-picker
+                      type="date"
+                      placeholder="请选择期望结束时间"
+                      style="width: 100%"
+                      value-format="YYYY-MM-DD"
+                      format="YYYY-MM-DD"
+                      v-model="dutyInForm.expectDate"
+                    >
                     </el-date-picker>
                   </el-form-item>
-                  <el-button type="primary" @click="assignResponsibility(serviceListDetails.id)">保存
+                  <el-button
+                    type="primary"
+                    @click="assignResponsibility(serviceListDetails.id)"
+                    >保存
                   </el-button>
                 </el-form>
               </div>
@@ -208,24 +337,30 @@
             <template v-else>
               <div class="des-item">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/header.png" alt="">
+                  <img src="@/assets/images/feedback/header.png" alt="" />
                   <span class="font-color">开发责任人</span>
                 </div>
-                <div class="service-ds-cn">{{ serviceListDetails.handler || '--' }}</div>
+                <div class="service-ds-cn">
+                  {{ serviceListDetails.handler || '--' }}
+                </div>
               </div>
               <div class="des-item">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/expectDate.png" alt="">
+                  <img src="@/assets/images/feedback/expectDate.png" alt="" />
                   <span class="font-color">期望结束时间</span>
                 </div>
-                <div class="service-ds-cn">{{ serviceListDetails.expectDate || '--' }}</div>
+                <div class="service-ds-cn">
+                  {{ serviceListDetails.expectDate || '--' }}
+                </div>
               </div>
               <div class="des-item">
                 <div class="des-label">
-                  <img src="@/assets/images/feedback/expectDate.png" alt="">
+                  <img src="@/assets/images/feedback/expectDate.png" alt="" />
                   <span class="font-color">实际完成时间</span>
                 </div>
-                <div class="service-ds-cn">{{ serviceListDetails.endDate || '--' }}</div>
+                <div class="service-ds-cn">
+                  {{ serviceListDetails.endDate || '--' }}
+                </div>
               </div>
             </template>
           </div>
@@ -266,17 +401,28 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue';
 import Empty from '@/components/Empty.vue';
-import { getFeedBackMaintainer, getFeedBackForManager, getFeedBackById, assignFeedBack, closeFeedBack, getUserRootMenu } from '@/api/api';
-import { handleContent } from '@/utils/until'
-import { ElMessage } from 'element-plus'
+import {
+  getFeedBackMaintainer,
+  getFeedBackForManager,
+  getFeedBackById,
+  assignFeedBack,
+  closeFeedBack,
+  getUserRootMenu,
+} from '@/api/api';
+import { handleContent } from '@/utils/until';
+import { ElMessage } from 'element-plus';
 import { useAppStore } from '@/stores/app';
 import type { FormInstance, FormRules } from 'element-plus';
 const app = useAppStore();
-const supportList = ref([])
-const serviceList = ref([])
-const feedbackTypeList = ref([{ name: "新需求", value: "新需求" }, { name: "问题修复", value: "问题修复" }, { name: "优化建议", value: "优化建议" }])
+const supportList = ref([]);
+const serviceList = ref([]);
+const feedbackTypeList = ref([
+  { name: '新需求', value: '新需求' },
+  { name: '问题修复', value: '问题修复' },
+  { name: '优化建议', value: '优化建议' },
+]);
 const issueInForm = reactive({
   serviceModule: '',
   problemType: '',
@@ -318,31 +464,25 @@ const closeServiceForm = ref({
   id: '',
   cause: '',
   solution: '',
-  resolved: ''
-})
+  resolved: '',
+});
 const closeServiceFormRef = ref<FormInstance>();
 const closeServiceRules = reactive<FormRules<any>>({
-  cause: [
-    { required: true, message: '请输入问题原因', trigger: 'blur' },
-  ],
-  solution: [
-    { required: true, message: '请输入解决方案', trigger: 'blur' },
-  ],
-  resolved: [
-    { required: true, message: '请输入处理结果', trigger: 'blur' },
-  ],
-})
+  cause: [{ required: true, message: '请输入问题原因', trigger: 'blur' }],
+  solution: [{ required: true, message: '请输入解决方案', trigger: 'blur' }],
+  resolved: [{ required: true, message: '请输入处理结果', trigger: 'blur' }],
+});
 
 onMounted(() => {
-  getUserRootMenu().then(res => {
+  getUserRootMenu().then((res) => {
     if (res.code === 200) {
       const menus = res.data;
-      serviceList.value = menus.map(item => ({
-        name: item.menuName
+      serviceList.value = menus.map((item) => ({
+        name: item.menuName,
       }));
     }
   });
-  getFeedBackMaintainer().then(res => {
+  getFeedBackMaintainer().then((res) => {
     if (res.code === 200) {
       supportList.value = res.data;
     }
@@ -397,14 +537,14 @@ const getIssueList = () => {
     problemType: issueInForm.problemType,
     status: issueInForm.status,
     handlerId: issueInForm.handlerId,
-
   };
   getFeedBackForManager({
-    data: postData, params: {
+    data: postData,
+    params: {
       pageNum: issueInForm.pageNum,
       pageSize: issueInForm.pageSize,
     },
-  }).then(res => {
+  }).then((res) => {
     issueList.value = res.data.feedBackData;
     total.value = res.data.count;
   });
@@ -433,12 +573,12 @@ const handleClose = () => {
 
 // 点击查看详情
 const handleClick = (id) => {
-  getFeedBackById({ params: { id: id } }).then(res => {
+  getFeedBackById({ params: { id: id } }).then((res) => {
     if (res.code === 200) {
       serviceListDetails.value = res.data;
       isOpenDrawer.value = true;
-      dutyInForm.handlerId = res.data.handlerId
-      dutyInForm.expectDate = res.data.expectDate
+      dutyInForm.handlerId = res.data.handlerId;
+      dutyInForm.expectDate = res.data.expectDate;
     }
   });
 };
@@ -454,28 +594,33 @@ const closeServiceList = () => {
   }
   closeServiceFormRef.value.validate((valid) => {
     if (valid) {
-      closeFeedBack(
-        {
-          data: {
-            ...closeServiceForm.value
-          }
-        }
-      ).then(res => {
+      closeFeedBack({
+        data: {
+          ...closeServiceForm.value,
+        },
+      }).then((res) => {
         if (res.code === 200) {
           ElMessage.success('关闭成功');
-          isOpenDrawer.value = false
+          isOpenDrawer.value = false;
           // 发起请求关闭服务单
           // 请求成功后重新获取问题列表
           dialogVisible.value = false;
           getIssueList();
         }
       });
-    }})
+    }
+  });
 };
 
 // 分配责任人
 const assignResponsibility = (id) => {
-  assignFeedBack({ data: { id: id, handlerId: dutyInForm.handlerId, expectDate: dutyInForm.expectDate } }).then(() => {
+  assignFeedBack({
+    data: {
+      id: id,
+      handlerId: dutyInForm.handlerId,
+      expectDate: dutyInForm.expectDate,
+    },
+  }).then(() => {
     ElMessage.success('分配成功');
     isOpenDrawer.value = false;
     getIssueList();
@@ -484,14 +629,12 @@ const assignResponsibility = (id) => {
 
 // 格式化任务状态
 const statusFormat = (num) => {
-  let data = level.find(item => item.num === num);
+  let data = level.find((item) => item.num === num);
   return {
     value: data ? data.value : '--',
     color: data ? data.color : 'black',
   };
 };
-
-
 </script>
 <style lang="less" scoped>
 .issue {
@@ -520,7 +663,7 @@ const statusFormat = (num) => {
     .subTitle {
       font-size: 16px;
       font-weight: 700;
-      color: #1A2029;
+      color: #1a2029;
       padding: 20px 0 20px 0;
     }
   }
@@ -537,11 +680,11 @@ const statusFormat = (num) => {
       }
 
       &.unovertime {
-        color: #DFDFE6;
+        color: #dfdfe6;
       }
 
       &.overtime {
-        color: #EF124B;
+        color: #ef124b;
       }
     }
   }
@@ -557,7 +700,7 @@ const statusFormat = (num) => {
 
       .title {
         display: flex;
-        border-bottom: 1px solid #DEDEDF;
+        border-bottom: 1px solid #dededf;
         align-items: center;
         line-height: 60px;
 
@@ -581,8 +724,8 @@ const statusFormat = (num) => {
 
         .service-tl-cn {
           font-size: 22px;
-          background-color: #F2F4FC;
-          border: 1px dashed #4971FF;
+          background-color: #f2f4fc;
+          border: 1px dashed #4971ff;
           line-height: 36px;
           min-height: 68px;
           padding: 10px 20px;
@@ -603,7 +746,7 @@ const statusFormat = (num) => {
 
         .service-des {
           padding-top: 20px;
-          border-bottom: 2px dashed #CFD5E3;
+          border-bottom: 2px dashed #cfd5e3;
         }
       }
 
@@ -646,7 +789,7 @@ const statusFormat = (num) => {
 
           &.result {
             padding: 12px 10px;
-            border: 1px solid #CFD5E3;
+            border: 1px solid #cfd5e3;
             border-radius: 4px;
           }
 

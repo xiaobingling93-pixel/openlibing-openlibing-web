@@ -4,7 +4,6 @@
     <el-select
       v-model="selectedCommunity"
       class="select"
-      
       placeholder="请选择社区"
       @change="changeSelectCommunity"
     >
@@ -19,7 +18,6 @@
     <el-select
       v-model="selectedRepo"
       class="select"
-      
       :clearable="config.repoNotClear ? false : true"
       filterable
       placeholder="请选择代码仓"
@@ -49,10 +47,10 @@
 </template>
 
 <script>
-import { mapGetters } from 'pinia'
-import softWareCompent from '@/sca/src/api/softWareCompent'
-import util from '@/sca/src/utils/UtilCompent'
-import { parseTime } from '@/sca/src/utils/index.js'
+import { mapGetters } from 'pinia';
+import softWareCompent from '@/sca/src/api/softWareCompent';
+import util from '@/sca/src/utils/UtilCompent';
+import { parseTime } from '@/sca/src/utils/index.js';
 
 export default {
   name: 'CommunityRepoSelect',
@@ -70,169 +68,179 @@ export default {
           {
             text: '最近一个月',
             onClick(picker) {
-              const end = new Date()
-              const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
-              picker.$emit('pick', [start, end])
-            }
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+              picker.$emit('pick', [start, end]);
+            },
           },
           {
             text: '最近三个月',
             onClick(picker) {
-              const end = new Date()
-              const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
-              picker.$emit('pick', [start, end])
-            }
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+              picker.$emit('pick', [start, end]);
+            },
           },
           {
             text: '最近六个月',
             onClick(picker) {
-              const end = new Date()
-              const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 180)
-              picker.$emit('pick', [start, end])
-            }
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 180);
+              picker.$emit('pick', [start, end]);
+            },
           },
           {
             text: '最近一年',
             onClick(picker) {
-              const end = new Date()
-              const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 365)
-              picker.$emit('pick', [start, end])
-            }
-          }
-        ]
-      }
-    }
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 365);
+              picker.$emit('pick', [start, end]);
+            },
+          },
+        ],
+      },
+    };
   },
   props: {
     config: {
-      default: {}
-    }
+      default: {},
+    },
   },
   computed: {
-    ...mapGetters(['isThirdPart', 'versionName'])
+    ...mapGetters(['isThirdPart', 'versionName']),
   },
   methods: {
     init() {
       if (this.isThirdPart) {
-        this.queryBranchInfors()
+        this.queryBranchInfors();
       } else {
-        this.getCommunityTreeData()
+        this.getCommunityTreeData();
       }
 
-      let end = new Date()
-      let start = new Date()
+      let end = new Date();
+      let start = new Date();
       this.dateRangeValue = [
-        parseTime(start.setTime(start.getTime() - 3600 * 1000 * 24 * 180), '{y}-{m}-{d}'),
-        parseTime(end, '{y}-{m}-{d}')
-      ]
+        parseTime(
+          start.setTime(start.getTime() - 3600 * 1000 * 24 * 180),
+          '{y}-{m}-{d}',
+        ),
+        parseTime(end, '{y}-{m}-{d}'),
+      ];
     },
     // 获取第三方传入的社区名
     queryBranchInfors() {
-      let community = ''
+      let community = '';
       if (this.versionName) {
-        community = this.versionName
+        community = this.versionName;
       } else {
-        community = this.$route.query.community
-        this.$store.dispatch('user/setversionName', community)
+        community = this.$route.query.community;
+        this.$store.dispatch('user/setversionName', community);
       }
-      this.currentCommunit = community
-      this.getCommunityTreeData()
+      this.currentCommunit = community;
+      this.getCommunityTreeData();
     },
     getCommunityTreeData() {
-      softWareCompent.getCommunityTreeData(this.config.communityParams).then(res => {
-        this.communityOptions = res.data || []
-        this.reslutCommunityConts()
-      })
+      softWareCompent
+        .getCommunityTreeData(this.config.communityParams)
+        .then((res) => {
+          this.communityOptions = res.data || [];
+          this.reslutCommunityConts();
+        });
     },
     // 初始化社区名
     reslutCommunityConts() {
       // 若社区选项为空
       if (util.isEmptyValue(this.communityOptions)) {
-        this.defaultInitChoose()
-        return
+        this.defaultInitChoose();
+        return;
       }
 
       const checked =
-        this.communityOptions.find(item => item.community.toLowerCase() === this.currentCommunit.toLowerCase()) || {}
+        this.communityOptions.find(
+          (item) =>
+            item.community.toLowerCase() === this.currentCommunit.toLowerCase(),
+        ) || {};
 
       // 若第三方未传入社区名或未匹配到社区名
       if (util.isEmptyValue(checked)) {
-        this.defaultInitChoose()
-        return
+        this.defaultInitChoose();
+        return;
       }
 
-      this.selectedCommunity = checked.community
-      this.repoOptions = checked.repositories
-      this.changeSelectCommunity()
+      this.selectedCommunity = checked.community;
+      this.repoOptions = checked.repositories;
+      this.changeSelectCommunity();
     },
     defaultInitChoose() {
-      const chooseName = this.versionName || ''
-      this.selectedCommunity = chooseName
+      const chooseName = this.versionName || '';
+      this.selectedCommunity = chooseName;
       if (!util.isEmptyValue(this.communityOptions)) {
-        this.changeSelectCommunity()
+        this.changeSelectCommunity();
       }
     },
     /**
      * 下拉社区信息的改动触发事件
      */
     changeSelectCommunity() {
-      this.selectedRepo = ''
-      this.chooseGitObject = {}
-      this.communityOptions.forEach(item => {
+      this.selectedRepo = '';
+      this.chooseGitObject = {};
+      this.communityOptions.forEach((item) => {
         if (item.community === this.selectedCommunity) {
-          this.repoOptions = item.repositories
+          this.repoOptions = item.repositories;
           if (this.config.repoNotClear) {
-            this.selectedRepo = this.repoOptions[0].repository
-            this.changeSelectRepo()
+            this.selectedRepo = this.repoOptions[0].repository;
+            this.changeSelectRepo();
           }
         }
-      })
+      });
       this.$emit('updateSelectData', {
         selectedCommunity: this.selectedCommunity,
         selectedRepo: this.selectedRepo,
         chooseGitObject: this.chooseGitObject,
-        dateRangeValue: this.dateRangeValue
-      })
+        dateRangeValue: this.dateRangeValue,
+      });
     },
     /**
      * 选择代码仓
      */
     changeSelectRepo() {
-      this.chooseGitObject = {}
-      this.getChooseRepository()
+      this.chooseGitObject = {};
+      this.getChooseRepository();
     },
     /**
      * 获取对应代码仓的数据
      */
     getChooseRepository() {
-      const checkedUrl = this.repoOptions.find(it => it.repository === this.selectedRepo)
+      const checkedUrl = this.repoOptions.find(
+        (it) => it.repository === this.selectedRepo,
+      );
       if (!util.isEmptyValue(checkedUrl)) {
-        this.chooseGitObject = checkedUrl
+        this.chooseGitObject = checkedUrl;
       }
       this.$emit('updateSelectData', {
         selectedCommunity: this.selectedCommunity,
         selectedRepo: this.selectedRepo,
         chooseGitObject: this.chooseGitObject,
-        dateRangeValue: this.dateRangeValue
-      })
+        dateRangeValue: this.dateRangeValue,
+      });
     },
     handleTimeChange() {
       this.$emit('updateSelectData', {
         selectedCommunity: this.selectedCommunity,
         selectedRepo: this.selectedRepo,
         chooseGitObject: this.chooseGitObject,
-        dateRangeValue: this.dateRangeValue
-      })
-    }
+        dateRangeValue: this.dateRangeValue,
+      });
+    },
   },
   created() {
-    this.init()
-  }
-}
+    this.init();
+  },
+};
 </script>
 
 <style lang="scss" scoped>

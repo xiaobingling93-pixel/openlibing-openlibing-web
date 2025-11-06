@@ -19,7 +19,20 @@ export default {
     versionTip: 'Please select a version',
     dateTip: 'Please select a year',
     vulnerabilities: 'Number of vulnerabilities created',
-    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'],
+    months: [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sept',
+      'Oct',
+      'Nov',
+      'Dec',
+    ],
     awareness: 'Vulnerability awareness',
     repair: 'Vulnerability repair',
     repairDetails: 'Vulnerability repair details',
@@ -46,19 +59,22 @@ export default {
     sloAchievingRateTop20: 'Software',
     sloAchievingRateTop20Fille: 'Software achievement rate',
     sloAchievingRateAll: 'SLO achievement rate statistics (all)',
-    averageVulnerabilityRepairTime9: 'Average repair time of vulnerabilities with 9 points and above',
+    averageVulnerabilityRepairTime9:
+      'Average repair time of vulnerabilities with 9 points and above',
     averageVulnerabilityRepairTime: 'Average vulnerability repair time',
     averageVulnerabilityRepairTimeAll: 'Average vulnerability repair time',
-    averageVulnerabilityRepairTime79: '7-9 points average repair time of vulnerabilities',
-    averageVulnerabilityRepairTime7: 'Average repair time of vulnerabilities with a score of 7 and below',
+    averageVulnerabilityRepairTime79:
+      '7-9 points average repair time of vulnerabilities',
+    averageVulnerabilityRepairTime7:
+      'Average repair time of vulnerabilities with a score of 7 and below',
     cveStatus: 'CVE state diagram',
     dataImport: 'Data import',
-    '已挂起': 'Suspended',
-    '已完成': 'Completed',
-    '已拒绝': 'Rejected',
-    '进行中': 'Progressing',
-    '待办的': 'Agency',
-    '无状态': 'No Status',
+    已挂起: 'Suspended',
+    已完成: 'Completed',
+    已拒绝: 'Rejected',
+    进行中: 'Progressing',
+    待办的: 'Agency',
+    无状态: 'No Status',
     open: 'Open',
     closed: 'Closed',
     rejected: 'Rejected',
@@ -71,19 +87,27 @@ export default {
     agency: 'Agency',
     noStatus: 'No Status',
     dataReportExport: 'Data report export',
-    avgPerceiveTip: 'Total perceived duration of all vulnerabilities in the current month/Total number of vulnerabilities in the current month',
-    CVEProportionTip: 'Number of CVE/Total number of vulnerabilities in the current month',
+    avgPerceiveTip:
+      'Total perceived duration of all vulnerabilities in the current month/Total number of vulnerabilities in the current month',
+    CVEProportionTip:
+      'Number of CVE/Total number of vulnerabilities in the current month',
     perceivedDurationTip1: 'Perception duration calculation:',
-    perceivedDurationTip2: '1. The vulnerability disclosure time is not empty: perception duration = push time - vulnerability disclosure time;',
-    perceivedDurationTip3: '2. The vulnerability disclosure time is empty: perception duration = 0;',
-    perceivedDurationTip4: '3. When adding affected components to the same vulnerability: perception duration = 0;',
+    perceivedDurationTip2:
+      '1. The vulnerability disclosure time is not empty: perception duration = push time - vulnerability disclosure time;',
+    perceivedDurationTip3:
+      '2. The vulnerability disclosure time is empty: perception duration = 0;',
+    perceivedDurationTip4:
+      '3. When adding affected components to the same vulnerability: perception duration = 0;',
     maxTip: 'Maximum vulnerability per day in query time period',
     currentTip: 'Number of vulnerabilities created today',
     totalTip: 'Total number of vulnerabilities in query time period',
-    achieveNumTip: 'Number of repairs completed within the specified days of the corresponding section',
-    achievingRateTip: 'Achieved number/Total number of corresponding software vulnerabilities',
+    achieveNumTip:
+      'Number of repairs completed within the specified days of the corresponding section',
+    achievingRateTip:
+      'Achieved number/Total number of corresponding software vulnerabilities',
     achieveNum9Tip: 'Repair completed within seven days',
-    achievingRateTip9: 'Achieved number/Total number of vulnerabilities in this segment',
+    achievingRateTip9:
+      'Achieved number/Total number of vulnerabilities in this segment',
     achieveNum7Tip: 'Repair completed within 14 days',
     achieveNum0Tip: 'Repair completed within 30 days',
     uploadExcel: 'Upload responsibility tag',
@@ -99,7 +123,8 @@ export default {
     hour: 'Hour',
     acount: 'quantity',
     days: 'Days',
-    thresholdDes: 'The number of vulnerabilities created in a single day exceeds the threshold',
+    thresholdDes:
+      'The number of vulnerabilities created in a single day exceeds the threshold',
     have: 'Have',
     whole: 'Whole',
     monthly: 'Monthly',
@@ -133,8 +158,10 @@ export default {
     Synchronizing: 'Synchronizing',
     SynchronizingTime: 'Expected synchronization for a few minutes',
     SyncCompletedMsg: 'Vulnerability data synchronization completed',
-    SyncStarted: 'The vulnerability data has started synchronization and is expected to complete in a few minutes. Please check or refresh later!',
-    SyncTips: 'The vulnerability data is synchronized with the cloud issue information every 2 hours, and the normal timeliness is within 2 hours. You can click to synchronize the vulnerability in real-time!',
+    SyncStarted:
+      'The vulnerability data has started synchronization and is expected to complete in a few minutes. Please check or refresh later!',
+    SyncTips:
+      'The vulnerability data is synchronized with the cloud issue information every 2 hours, and the normal timeliness is within 2 hours. You can click to synchronize the vulnerability in real-time!',
     SyncCompleted: 'Sync completed',
     info: 'Info',
     majunStatistics: 'MaJun awareness monthly statistics',
@@ -151,7 +178,8 @@ export default {
     friendRepairDays: 'Friend Repair PK Statistics (Days)',
     unrepairedPackageSorting: 'Unrepaired Software Package Sorting',
     branchOverdueStatistics: 'Branch Overdue Statistics',
-    notConnected1: 'The current project is not connected to this feature. Please',
+    notConnected1:
+      'The current project is not connected to this feature. Please',
     notConnected2: ' switch project in the upper left corner',
   },
   CVETable: {
@@ -302,7 +330,8 @@ export default {
     abnormalTip3: 'Vulnerability status is empty',
     abnormalTip4: 'Manual setting exception',
     abnormalTip5: 'Abnormal manual settings',
-    emailTip: 'Configure filtering conditions for sending vulnerability information emails',
+    emailTip:
+      'Configure filtering conditions for sending vulnerability information emails',
     NA: 'NA',
     OETotalNum: 'Total Number of OE Vulnerabilities',
     OEFixedNum: 'OE Fixed Number',
@@ -321,7 +350,8 @@ export default {
     reapirStatus: 'Repair Status',
     number: 'Number',
     blacklistConfiguration: 'Warehouse Blacklist Configuration',
-    blacklistTip: 'Configure repository to no longer synchronize vulnerability issue',
+    blacklistTip:
+      'Configure repository to no longer synchronize vulnerability issue',
     pendingBranchRelease: 'Pending Branch Release',
     overdueTotal: 'Overdue Total',
     deadlineUnrepaired: 'Unrepaired Beyond the Deadline',
@@ -335,6 +365,6 @@ export default {
     overdueCveNumber: 'Number of Overdue CVEs',
     suspendedCveNumber: 'Number of Suspended CVEs',
     points9: '>9 Points',
-    points79: '7-9 Points'
+    points79: '7-9 Points',
   },
 };

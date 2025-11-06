@@ -19,7 +19,7 @@
         height: '40px',
         borderBottom: '1px solid #f0f0f0',
         fontSize: '12px',
-        lineHeight: '20px'
+        lineHeight: '20px',
       }"
       :row-style="{ height: '40px' }"
       max-height="calc(100vh - 320px)"
@@ -123,7 +123,9 @@
       </el-form>
       <div>
         <div>
-          {{ `本项目其他代码仓，可批量${tagDialogType === 'create' ? '创建' : '删除'}Tag` }}
+          {{
+            `本项目其他代码仓，可批量${tagDialogType === 'create' ? '创建' : '删除'}Tag`
+          }}
         </div>
         <el-table
           :data="relatedReposTableData"
@@ -153,7 +155,10 @@
               <div v-if="columnItem.prop === 'baseTypeCol'">
                 <div class="custom-table-header">
                   <span>基于：</span>
-                  <el-radio-group v-model="tagFormModel.baseType" @change="handleBaseTypeChange">
+                  <el-radio-group
+                    v-model="tagFormModel.baseType"
+                    @change="handleBaseTypeChange"
+                  >
                     <el-radio value="branch" size="default">分支</el-radio>
                     <el-radio value="commit" size="default">commit</el-radio>
                   </el-radio-group>
@@ -169,7 +174,7 @@
                   remote
                   placeholder="请选择分支"
                   :disabled="!row.checked"
-                  :remote-method="$event => remoteBranchMethod($event, row)"
+                  :remote-method="($event) => remoteBranchMethod($event, row)"
                 >
                   <el-option
                     v-for="item in row.branchOptions"
@@ -200,7 +205,9 @@
           @click="confirmCreateTag"
           >确定</el-button
         >
-        <el-button v-else type="primary" @click="confirmDeleteTag">确定</el-button>
+        <el-button v-else type="primary" @click="confirmDeleteTag"
+          >确定</el-button
+        >
         <el-button @click="closeTagDialog">取消</el-button>
       </div>
     </el-dialog>
@@ -208,7 +215,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount, computed } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+  computed,
+} from 'vue';
 import Empty from '@/components/Empty.vue';
 import {
   getApplyRepoListAxios,
@@ -260,13 +275,13 @@ const pagination = ref({
   total: 0,
 });
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
   getTableData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getTableData();
 };
@@ -282,7 +297,7 @@ const getTableData = () => {
       branchType: '1', // 0:分支 1:Tag
     },
   })
-    .then(res => {
+    .then((res) => {
       tableData.value = res?.data?.data || [];
       pagination.value.total = res?.data?.total || 0;
     })
@@ -342,7 +357,7 @@ const getRepoBranchReviewer = () => {
     params: {
       repoId: props.repo.repoId,
     },
-  }).then(res => {
+  }).then((res) => {
     branchReviewerList.value = res?.data || [];
   });
 };
@@ -354,9 +369,9 @@ const getBranchRefOptions = (queryString, cb) => {
       repoId: props.repo.repoId,
       branchName: queryString,
     },
-  }).then(res => {
+  }).then((res) => {
     const result =
-      res?.data?.map(item => {
+      res?.data?.map((item) => {
         return {
           value: item,
         };
@@ -371,7 +386,7 @@ const remoteBranchMethod = (queryString, row) => {
       repoId: row.repoId,
       branchName: queryString || '',
     },
-  }).then(res => {
+  }).then((res) => {
     row.branchOptions = res?.data || [];
   });
 };
@@ -387,23 +402,24 @@ const getRelatedReposTableData = () => {
       platform: props.repo.platform,
       repoId: '',
     },
-  }).then(res => {
+  }).then((res) => {
     relatedReposTableData.value =
-      res?.data?.list?.filter(item => item.repoId !== props.repo.repoId) || [];
+      res?.data?.list?.filter((item) => item.repoId !== props.repo.repoId) ||
+      [];
   });
 };
 
-const handleTagDialogType = type => {
+const handleTagDialogType = (type) => {
   tagDialogType.value = type;
   showTagDialog.value = true;
   getRepoBranchReviewer();
   getRelatedReposTableData();
 };
 
-const handleSelectionChange = val => {
-  const selectedRepoIds = val.map(item => item.repoId);
+const handleSelectionChange = (val) => {
+  const selectedRepoIds = val.map((item) => item.repoId);
 
-  relatedReposTableData.value.forEach(row => {
+  relatedReposTableData.value.forEach((row) => {
     const isChecked = selectedRepoIds.includes(row.repoId);
     row.checked = isChecked;
     if (!isChecked) {
@@ -414,16 +430,16 @@ const handleSelectionChange = val => {
   tagFormModel.value.branchNewDTOList = val;
 };
 
-const handleBaseTypeChange = val => {
+const handleBaseTypeChange = (val) => {
   tagFormModel.value.baseType = val;
 
-  relatedReposTableData.value.forEach(row => {
+  relatedReposTableData.value.forEach((row) => {
     row.baseValue = '';
   });
 };
 
 const branchNewDTOList = computed(() => {
-  return tagFormModel.value.branchNewDTOList.map(item => {
+  return tagFormModel.value.branchNewDTOList.map((item) => {
     return {
       repoId: item.repoId,
       branchRef: item?.baseValue || '',
@@ -447,7 +463,7 @@ const confirmCreateTag = () => {
       };
       addRepoNewBranchAxios({
         data: data,
-      }).then(res => {
+      }).then((res) => {
         ElMessage({
           type: 'success',
           message: '申请成功，请等待审核...',

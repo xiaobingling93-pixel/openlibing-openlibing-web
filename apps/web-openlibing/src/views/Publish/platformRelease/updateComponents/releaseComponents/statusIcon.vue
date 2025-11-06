@@ -17,28 +17,29 @@ export default {
   props: {
     status: {
       type: String,
-      default: ''
+      default: '',
     },
     size: {
       type: Number,
-      default: 20
-    }
+      default: 20,
+    },
   },
-  data () {
-    return {}
+  data() {
+    return {};
   },
-  methods: {
-    
-  }
-}
+  methods: {},
+};
 </script>
 <style lang="less" scoped>
-.el-icon.loading{
+.el-icon.loading {
   animation: rotate 3s linear infinite;
 }
-@keyframes rotate{
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
-
 </style>

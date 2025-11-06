@@ -7,10 +7,10 @@
         height: '40px',
         borderBottom: '1px solid #f0f0f0',
         fontSize: '12px',
-        lineHeight: '20px'
+        lineHeight: '20px',
       }"
       :row-style="{
-        height: '40px'
+        height: '40px',
       }"
       class="list"
       style="width: 100%"
@@ -118,7 +118,8 @@ export default {
       border: none;
     }
   }
-  :deep(th), :deep(td) {
+  :deep(th),
+  :deep(td) {
     border-left: none !important;
     border-right: none !important;
   }

@@ -1,12 +1,9 @@
 <template>
-  <div
-    class="publish-table"
-    v-if="tableData && tableData.length"
-  >
+  <div class="publish-table" v-if="tableData && tableData.length">
     <div class="tableTitle">
       <div class="txt">
         <img :src="iconImgSrc" alt="" />
-        <span>{{ $t("platformRelease.TestRepoSource") }}</span>
+        <span>{{ $t('platformRelease.TestRepoSource') }}</span>
       </div>
       <div class="buttons">
         <div class="upDown" @click="toggleTableShow">
@@ -17,10 +14,7 @@
         </div>
       </div>
     </div>
-    <div
-      v-show="!isHiddenPart"
-      class="platformCveTable"
-    >
+    <div v-show="!isHiddenPart" class="platformCveTable">
       <PlatformTable
         :tableData="tableData"
         :columns="columns"
@@ -35,10 +29,7 @@
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
 import { goToNotice } from '@/utils/until.js';
 
-import {
-  exportFile,
-  pubishProcessRepoColumns
-} from '../../../columns.js';
+import { exportFile, pubishProcessRepoColumns } from '../../../columns.js';
 import titleIcon from '@/assets/images/release/titleIcon.png';
 
 export default {
@@ -47,8 +38,8 @@ export default {
     tableData: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     hasReleaseAuth: {
       type: Boolean,
@@ -59,22 +50,22 @@ export default {
     return {
       iconImgSrc: titleIcon,
       isHiddenPart: false,
-      columns: pubishProcessRepoColumns
+      columns: pubishProcessRepoColumns,
     };
   },
   components: {
-    PlatformTable
+    PlatformTable,
   },
   computed: {},
   watch: {},
   mounted() {},
   methods: {
     toggleTableShow() {
-      this.isHiddenPart = !this.isHiddenPart
+      this.isHiddenPart = !this.isHiddenPart;
     },
     goPath({ data }) {
       const { repoUrl } = data;
-      if (repoUrl && repoUrl.trim().startsWith("http")) {
+      if (repoUrl && repoUrl.trim().startsWith('http')) {
         goToNotice(repoUrl);
       }
     },
@@ -82,6 +73,5 @@ export default {
 };
 </script>
 <style lang="less" scoped>
-@import "../../../common.less";
+@import '../../../common.less';
 </style>
-

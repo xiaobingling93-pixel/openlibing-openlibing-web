@@ -719,28 +719,41 @@ function getAccessLabelStatus(row) {
         </div>
         <div class="refresh-btn">
           <el-button
-            type="primary"
+            link
             :icon="Refresh"
             @click="searchPr"
-            circle
             v-uem-record="{ operationModule: 'PR列表' }"
-          />
-          <el-dropdown style="margin-left: 10px" placement="bottom-end" @command="handleCommand">
-            <el-button :icon="More" />
+          >刷新</el-button>
+          <el-dropdown
+            style="margin-left: 10px"
+            placement="bottom-end"
+            trigger="click"
+            @command="handleCommand"
+          >
+            <el-button link :icon="More" class="ml-5"></el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item v-if="platform === 'gitee'" command="multRepo">
-                  <span v-uem-record="{ operationModule: '多仓联调' }">多仓联调</span>
+                <el-dropdown-item
+                  v-if="platform === 'gitee'"
+                  command="multRepo"
+                >
+                  <span v-uem-record="{ operationModule: '多仓联调' }"
+                  >多仓联调</span
+                  >
                 </el-dropdown-item>
                 <el-dropdown-item command="commentInstruction">
-                  <span v-uem-record="{ operationModule: '评论指令管理' }">评论指令管理</span>
+                  <span v-uem-record="{ operationModule: '评论指令管理' }"
+                  >评论指令管理</span
+                  >
                 </el-dropdown-item>
                 <el-dropdown-item
                   v-if="canHandle('pr_access_label')"
                   command="accessLabel"
                   v-uem-record="{ operationModule: '准入标签维护' }"
                 >
-                  <span v-uem-record="{ operationModule: '准入标签维护' }">准入标签维护</span>
+                  <span v-uem-record="{ operationModule: '准入标签维护' }"
+                  >准入标签维护</span
+                  >
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -763,15 +776,15 @@ function getAccessLabelStatus(row) {
           <el-table-column label="标题" prop="title" show-overflow-tooltip>
             <template #default="scope">
               <a @click="toDetail(scope.row)" v-uem-record="{ operationModule: 'PR详情' }">{{
-                scope.row.title
-              }}</a>
+                  scope.row.title
+                }}</a>
             </template>
           </el-table-column>
           <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
             <template #default="scope">
               <a @click="goToNotice(scope.row.html_url)" target="_blank">{{
-                scope.row.html_url
-              }}</a>
+                  scope.row.html_url
+                }}</a>
             </template>
           </el-table-column>
           <el-table-column label="源分支" width="130px" show-overflow-tooltip>
@@ -852,8 +865,8 @@ function getAccessLabelStatus(row) {
                   </el-table>
                 </template>
                 <span class="build-status" :class="getBuildStatus(scope.row).status">{{
-                  getBuildStatus(scope.row).text
-                }}</span>
+                    getBuildStatus(scope.row).text
+                  }}</span>
               </el-tooltip>
             </template>
           </el-table-column>
@@ -912,8 +925,8 @@ function getAccessLabelStatus(row) {
                       <span class="ml-5">进行中</span>
                     </template>
                     <span>{{
-                      `( ${prDetailTableData.get(scope.row.number).assignees.filter(item => item.accept).length} / ${prDetailTableData.get(scope.row.number)?.assignees_number} )`
-                    }}</span>
+                        `( ${prDetailTableData.get(scope.row.number).assignees.filter(item => item.accept).length} / ${prDetailTableData.get(scope.row.number)?.assignees_number} )`
+                      }}</span>
                   </div>
                 </div>
                 <div class="dis-flex" v-else>
@@ -980,8 +993,8 @@ function getAccessLabelStatus(row) {
                       <span class="ml-5">进行中</span>
                     </template>
                     <span>{{
-                      `( ${prDetailTableData.get(scope.row.number).approval_reviewers.filter(item => item.accept).length} / ${approval_reviewers_number} )`
-                    }}</span>
+                        `( ${prDetailTableData.get(scope.row.number).approval_reviewers.filter(item => item.accept).length} / ${approval_reviewers_number} )`
+                      }}</span>
                   </div>
                 </div>
                 <div class="dis-flex" v-else>
@@ -1017,16 +1030,16 @@ function getAccessLabelStatus(row) {
                   </div>
                 </template>
                 <span :style="{ color: getAccessLabelStatus(scope.row).color }">{{
-                  getAccessLabelStatus(scope.row).stateText
-                }}</span>
+                    getAccessLabelStatus(scope.row).stateText
+                  }}</span>
               </el-tooltip>
             </template>
           </el-table-column>
           <el-table-column label="状态" prop="state" width="100px" align="center">
             <template #default="scope">
               <span class="state-text" :class="scope.row.state">{{
-                stateMap[scope.row.state]
-              }}</span>
+                  stateMap[scope.row.state]
+                }}</span>
             </template>
           </el-table-column>
         </el-table>

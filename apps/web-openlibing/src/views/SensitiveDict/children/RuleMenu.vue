@@ -45,18 +45,22 @@
           :class="{
             active: isNodeActive(data),
             isLeaf: node.isLeaf && !data.mode,
-            disabled: node.isLeaf && !data.mode && !data.count
+            disabled: node.isLeaf && !data.mode && !data.count,
           }"
         >
           <template v-if="!node.parent.data.mode">
             <div class="search">
-              <span :title="$t(node.label)" style="color:#000000; font-size:14px">
+              <span
+                :title="$t(node.label)"
+                style="color: #000000; font-size: 14px"
+              >
                 {{ $t(node.label) }}
               </span>
             </div>
             <div v-if="node.level !== 1 && data.mode !== 2">
-              <span style="color: #999999; font-size: 12px;">
-                {{ data.count || 0 }}{{ data.nodeKey === 'type' ? '条已使用' : '条' }}
+              <span style="color: #999999; font-size: 12px">
+                {{ data.count || 0
+                }}{{ data.nodeKey === 'type' ? '条已使用' : '条' }}
               </span>
             </div>
           </template>
@@ -72,9 +76,9 @@
               </el-input>
             </div>
             <div class="search" v-if="!data.mode">
-            <span :title="isI18n(node) ? $t(node.label) : node.label">
-              {{ isI18n(node) ? $t(node.label) : node.label }}
-            </span>
+              <span :title="isI18n(node) ? $t(node.label) : node.label">
+                {{ isI18n(node) ? $t(node.label) : node.label }}
+              </span>
             </div>
           </template>
         </div>
@@ -86,145 +90,146 @@
 <script>
 import { Search } from '@element-plus/icons-vue';
 
-const DEFLAULT_PERCENT_MAX = 18
-const DEFLAULT_PERCENT_MIN = 0
-const THRESHOLD = 8
+const DEFLAULT_PERCENT_MAX = 18;
+const DEFLAULT_PERCENT_MIN = 0;
+const THRESHOLD = 8;
 
 export default {
   setup() {
     return {
-      searchIcon: Search
-    }
+      searchIcon: Search,
+    };
   },
   props: {
     filterNodes: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     showCheckbox: {
       type: Boolean,
-      default: true
+      default: true,
     },
     defaultNodeClass: {
       type: Array,
       default: () => {
-        return []
-      }
-    }
+        return [];
+      },
+    },
   },
-  data () {
+  data() {
     return {
       defaultProps: {
         children: 'children',
-        label: 'label'
+        label: 'label',
       },
       searchRuleName: '',
       searchTagName: '',
       defaultPercent: DEFLAULT_PERCENT_MAX,
       hightlightNodeClass: this.defaultNodeClass,
-      activeIds: []
-    }
+      activeIds: [],
+    };
   },
 
   components: {},
 
   computed: {},
 
-  mounted () {},
+  mounted() {},
 
   methods: {
-    resize (percent) {
-      this.defaultPercent = percent < THRESHOLD ? DEFLAULT_PERCENT_MIN : percent
-      this.shrink = this.defaultPercent < THRESHOLD
+    resize(percent) {
+      this.defaultPercent =
+        percent < THRESHOLD ? DEFLAULT_PERCENT_MIN : percent;
+      this.shrink = this.defaultPercent < THRESHOLD;
     },
-    isNodeActive (data) {
-      const { nodeValue, nodeKey } = data
-      return this.activeIds.includes(`${nodeKey}-${nodeValue}`)
+    isNodeActive(data) {
+      const { nodeValue, nodeKey } = data;
+      return this.activeIds.includes(`${nodeKey}-${nodeValue}`);
     },
-    handleSearch (data) {
-      const { type, search } = data
-      this.setSearchInput(type, search)
+    handleSearch(data) {
+      const { type, search } = data;
+      this.setSearchInput(type, search);
     },
-    computedNodeClass (node, data) {
-      const { parent } = node
-      return `${parent.data.type}-|-${data.type}`
+    computedNodeClass(node, data) {
+      const { parent } = node;
+      return `${parent.data.type}-|-${data.type}`;
     },
-    computedHightNode (nodeKey) {
-      let nodeTypeList = nodeKey.split('-|-')
-      let isLevel = this.hightlightNodeClass.some(item => {
-        return item.split('-|-')[0] === nodeTypeList[0]
-      })
+    computedHightNode(nodeKey) {
+      let nodeTypeList = nodeKey.split('-|-');
+      let isLevel = this.hightlightNodeClass.some((item) => {
+        return item.split('-|-')[0] === nodeTypeList[0];
+      });
       if (isLevel) {
-        this.hightlightNodeClass = this.hightlightNodeClass.filter(item => {
-          return item.split('-|-')[0] !== nodeTypeList[0]
-        })
-        this.hightlightNodeClass.push(nodeKey)
+        this.hightlightNodeClass = this.hightlightNodeClass.filter((item) => {
+          return item.split('-|-')[0] !== nodeTypeList[0];
+        });
+        this.hightlightNodeClass.push(nodeKey);
       } else {
-        this.hightlightNodeClass.push(nodeKey)
+        this.hightlightNodeClass.push(nodeKey);
       }
     },
-    multiSelectNode (nodeKey) {
-      let tempHightClass = null
-      let nodeTypeList = nodeKey.split('-|-')
-      tempHightClass = this.hightlightNodeClass.filter(item => {
-        return !item.includes(nodeTypeList[0])
-      })
-      this.hightlightNodeClass = [...tempHightClass, nodeKey]
+    multiSelectNode(nodeKey) {
+      let tempHightClass = null;
+      let nodeTypeList = nodeKey.split('-|-');
+      tempHightClass = this.hightlightNodeClass.filter((item) => {
+        return !item.includes(nodeTypeList[0]);
+      });
+      this.hightlightNodeClass = [...tempHightClass, nodeKey];
     },
-    isI18n (node) {
+    isI18n(node) {
       if (node.level === 1 || (node.data.pType && node.data.pType !== 1)) {
-        return true
+        return true;
       }
-      return false
+      return false;
     },
-    handleNodeClick (node, data) {
-      const { isLeaf } = node
-      const { nodeKey, nodeValue, disabled } = data
+    handleNodeClick(node, data) {
+      const { isLeaf } = node;
+      const { nodeKey, nodeValue, disabled } = data;
       if (isLeaf && disabled) {
-        return
+        return;
       }
-      const str = `${nodeKey}-${nodeValue}`
+      const str = `${nodeKey}-${nodeValue}`;
       if (isLeaf) {
         if (this.activeIds.includes(str)) {
-          const index = this.activeIds.findIndex(item => item === str)
-          this.activeIds.splice(index, 1)
-          this.$emit('handleSelectNode', nodeKey, '')
+          const index = this.activeIds.findIndex((item) => item === str);
+          this.activeIds.splice(index, 1);
+          this.$emit('handleSelectNode', nodeKey, '');
         } else {
-          const i = this.activeIds.findIndex(item => item.includes(nodeKey))
+          const i = this.activeIds.findIndex((item) => item.includes(nodeKey));
           if (i > -1) {
-            this.activeIds.splice(i, 1)
+            this.activeIds.splice(i, 1);
           }
-          this.activeIds.push(str)
-          this.$emit('handleSelectNode', nodeKey, nodeValue)
+          this.activeIds.push(str);
+          this.$emit('handleSelectNode', nodeKey, nodeValue);
         }
       } else {
-        node.expanded = !node.expanded
+        node.expanded = !node.expanded;
         setTimeout(() => {
           if (this.$refs[data.type] && this.$refs[data.type].$el) {
-            const parent = this.$refs[data.type].$el
-            const inputDOM = parent && parent.children[0]
-            inputDOM && inputDOM.focus()
+            const parent = this.$refs[data.type].$el;
+            const inputDOM = parent && parent.children[0];
+            inputDOM && inputDOM.focus();
           }
-        }, 0)
+        }, 0);
       }
     },
-    handleKey (value, searchType) {
+    handleKey(value, searchType) {
       let searchKey = {
         label: searchType,
-        value
-      }
-      this.$emit('handleSearch', searchKey)
+        value,
+      };
+      this.$emit('handleSearch', searchKey);
     },
     // 重置
-    clear () {
-      this.searchRuleName = ''
-      this.activeIds = []
-      this.$emit('handleClear')
-    }
-  }
-}
+    clear() {
+      this.searchRuleName = '';
+      this.activeIds = [];
+      this.$emit('handleClear');
+    },
+  },
+};
 </script>
 
 <style scoped lang="less">
@@ -242,13 +247,13 @@ export default {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 16px;
-    border-bottom: 1px solid #EEF0F1;
+    border-bottom: 1px solid #eef0f1;
     padding: 0 10px 0 20px;
     .el-icon-warning {
-      color: #B4B4B4;
+      color: #b4b4b4;
     }
     .clear,
-    .title{
+    .title {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -256,10 +261,10 @@ export default {
     .clear {
       display: flex;
       align-items: center;
-      color: #4971FF;
+      color: #4971ff;
       font-size: 14px;
       cursor: pointer;
-      img{
+      img {
         margin-right: 5px;
       }
     }
@@ -273,7 +278,7 @@ export default {
       }
     }
   }
-  .elInput{
+  .elInput {
     padding: 0 10px 0 20px;
   }
   .el-tree {
@@ -325,13 +330,13 @@ export default {
       color: #000;
       margin-left: 15px;
       &.active {
-        background-color: #F2F4FC;
+        background-color: #f2f4fc;
       }
       &:hover:not(.disabled) {
-        background-color: #F2F4FC;
+        background-color: #f2f4fc;
       }
       &.disabled {
-        color: #C5C5C5;
+        color: #c5c5c5;
         cursor: initial !important;
       }
     }

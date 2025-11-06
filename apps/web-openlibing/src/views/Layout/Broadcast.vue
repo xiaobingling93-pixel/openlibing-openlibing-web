@@ -1,9 +1,6 @@
 <template>
   <div ref="broadcastMain">
-    <div
-      v-if="show"
-      class="broadcast-container"
-    >
+    <div v-if="show" class="broadcast-container">
       <el-carousel
         v-if="messages.length"
         ref="carousel"
@@ -17,12 +14,9 @@
         @change="handleChange"
       >
         <div class="broadcast-main">
-          <el-carousel-item
-            v-for="(item, index) in messages"
-            :key="index"
-          >
+          <el-carousel-item v-for="(item, index) in messages" :key="index">
             <div class="item">
-              <img :src="iconConfig[item.icon]" alt="">
+              <img :src="iconConfig[item.icon]" alt="" />
               <span class="txt" v-html="xssFilter(item.information)"></span>
               <el-tooltip
                 v-if="isShowMoreButton(item.information)"
@@ -30,10 +24,10 @@
                 popper-class="broadcastTooltip"
               >
                 <template #content>
-                  <img :src="iconConfig[item.icon]" alt="">
+                  <img :src="iconConfig[item.icon]" alt="" />
                   <span class="txt" v-html="xssFilter(item.information)"></span>
                 </template>
-                  <span class="btn">查看全部</span>
+                <span class="btn">查看全部</span>
               </el-tooltip>
             </div>
           </el-carousel-item>
@@ -90,12 +84,12 @@ const whites = {
 const xssObj = new xss.FilterXSS({
   stripIgnoreTag: true,
   stripIgnoreTagBody: ['script'],
-  whiteList: whites
+  whiteList: whites,
 });
 
 const xssFilter = (htmlStr) => {
   return xssObj.process(htmlStr);
-}
+};
 
 const messages = ref([]);
 const currentIndex = ref(0);
@@ -110,33 +104,35 @@ const iconConfig = ref({
 });
 
 const getMessages = () => {
-  getBulletinBoardInformation().then(res => {
-    if(res.code === 200) {
+  getBulletinBoardInformation().then((res) => {
+    if (res.code === 200) {
       messages.value = res.data.data || [];
-      const str = messages.value.map(item => item.information).join(';');
-      if(res.data.data && res.data.data.length) {
+      const str = messages.value.map((item) => item.information).join(';');
+      if (res.data.data && res.data.data.length) {
         const showBroadcast = sessionStorage.getItem('showBroadcast');
-        const broadcastInformation = sessionStorage.getItem('broadcastInformation');
-        if(!showBroadcast || showBroadcast === 'true' || str !== broadcastInformation) {
+        const broadcastInformation = sessionStorage.getItem(
+          'broadcastInformation',
+        );
+        if (
+          !showBroadcast ||
+          showBroadcast === 'true' ||
+          str !== broadcastInformation
+        ) {
           show.value = true;
           app.setShowBroadcast('true');
-          sessionStorage.setItem(
-            'showBroadcast', 'true',
-          );
+          sessionStorage.setItem('showBroadcast', 'true');
         }
       } else {
         close();
       }
-      sessionStorage.setItem(
-        'broadcastInformation', str,
-      )
+      sessionStorage.setItem('broadcastInformation', str);
     }
-  })
+  });
 };
 
 const nextMessage = () => {
   carousel.value.next();
-}
+};
 
 const handleChange = (index) => {
   currentIndex.value = index;
@@ -145,9 +141,7 @@ const handleChange = (index) => {
 const close = () => {
   show.value = false;
   app.setShowBroadcast('false');
-  sessionStorage.setItem(
-    'showBroadcast', 'false',
-  );
+  sessionStorage.setItem('showBroadcast', 'false');
 };
 
 const maxLength = ref(90);
@@ -163,7 +157,6 @@ onMounted(() => {
   initSpecSkip(broadcastMain.value);
   getMessages();
 });
-
 </script>
 
 <style scoped lang="scss">
@@ -179,22 +172,22 @@ onMounted(() => {
   background-color: #333662;
   padding: 0 20px;
 }
-.broadcast-main{
+.broadcast-main {
   width: calc(100% - 150px);
   height: 34px;
 }
-.item{
+.item {
   width: 100%;
   padding: 7px 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  img{
+  img {
     width: 20px;
     height: auto;
     margin-right: 8px;
   }
-  span.txt{
+  span.txt {
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -202,7 +195,7 @@ onMounted(() => {
     display: inline-block;
     height: 100%;
   }
-  span.btn{
+  span.btn {
     margin-left: 20px;
     cursor: pointer;
   }
@@ -211,14 +204,14 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  span.num{
+  span.num {
     font-size: 12px;
   }
-  .el-icon{
+  .el-icon {
     margin-left: 8px;
     cursor: pointer;
     font-size: 18px;
-    &.close{
+    &.close {
       margin-left: 40px;
     }
   }
@@ -226,33 +219,33 @@ onMounted(() => {
 </style>
 
 <style lang="less">
-.el-carousel.broadcast{
+.el-carousel.broadcast {
   width: 100%;
-  .el-carousel__container{
+  .el-carousel__container {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    .el-carousel__item{
+    .el-carousel__item {
       width: calc(100% - 130px);
-      a{
+      a {
         color: #4971ff;
       }
     }
   }
 }
-.el-popper.broadcastTooltip{
+.el-popper.broadcastTooltip {
   max-width: 500px;
   display: flex;
   align-items: flex-start;
-  img{
+  img {
     width: 28px;
     height: auto;
     margin-right: 8px;
   }
-  span.txt{
+  span.txt {
     font-size: 14px;
     line-height: 26px;
-    a{
+    a {
       color: #5b8ae3;
     }
   }

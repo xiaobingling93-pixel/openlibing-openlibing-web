@@ -4,7 +4,11 @@
       <div class="left">
         <div class="navigation">
           <div class="search">
-            <el-input size="small" placeholder="请输入关键字搜索" v-model="searchText">
+            <el-input
+              size="small"
+              placeholder="请输入关键字搜索"
+              v-model="searchText"
+            >
               <template v-slot:append>
                 <el-button @click="search" :icon="Search"></el-button>
               </template>
@@ -33,7 +37,13 @@
           </div>
         </div>
         <div class="left-tree">
-          <p v-if="canHandle('helpCenter:add')" class="add-button" @click="addTopFile">+添加</p>
+          <p
+            v-if="canHandle('helpCenter:add')"
+            class="add-button"
+            @click="addTopFile"
+          >
+            +添加
+          </p>
           <el-tree
             ref="myFileTree"
             :allow-drop="() => true"
@@ -50,7 +60,11 @@
           >
             <template v-slot="{ data, node }">
               <div
-                :class="['node', isCurrentNode(data), node?.level === 1 ? 'is-Top' : '']"
+                :class="[
+                  'node',
+                  isCurrentNode(data),
+                  node?.level === 1 ? 'is-Top' : '',
+                ]"
                 @click="handleNodeClick(data)"
               >
                 <div :title="data.label" class="node-label">
@@ -58,15 +72,25 @@
                   <i v-else class="iconfont icon-wenjian1"></i>
                   <span v-html="xssFilter(formatText(data.label))"></span>
                 </div>
-                <div v-if="canHandle('helpCenter:addSub')" class="handle" @click.stop>
+                <div
+                  v-if="canHandle('helpCenter:addSub')"
+                  class="handle"
+                  @click.stop
+                >
                   <el-dropdown trigger="click" class="action-more">
                     <el-icon>
-                      <MoreFilled style="line-height: 40px; transform: rotate(90deg)" />
+                      <MoreFilled
+                        style="line-height: 40px; transform: rotate(90deg)"
+                      />
                     </el-icon>
                     <template #dropdown>
                       <el-dropdown-menu>
-                        <el-dropdown-item @click="addTopFile(data)">新增子页面</el-dropdown-item>
-                        <el-dropdown-item @click="deleteCurrentFile(data)">删除</el-dropdown-item>
+                        <el-dropdown-item @click="addTopFile(data)"
+                          >新增子页面</el-dropdown-item
+                        >
+                        <el-dropdown-item @click="deleteCurrentFile(data)"
+                          >删除</el-dropdown-item
+                        >
                       </el-dropdown-menu>
                     </template>
                   </el-dropdown>
@@ -82,7 +106,10 @@
             <el-breadcrumb-item v-for="item in parentNode" :key="item.id">
               <span
                 :title="item.fileName"
-                :class="['breadcrumb-button', item.id === currentReadInfo.id ? 'active' : '']"
+                :class="[
+                  'breadcrumb-button',
+                  item.id === currentReadInfo.id ? 'active' : '',
+                ]"
                 @click="lineClick(item)"
                 >{{ item.fileName }}</span
               >
@@ -90,7 +117,10 @@
           </el-breadcrumb>
           <div class="operation">
             <template v-if="source === 'documentation'">
-              <el-button v-if="canHandle('helpCenter:editor')" type="primary" @click="editFile"
+              <el-button
+                v-if="canHandle('helpCenter:editor')"
+                type="primary"
+                @click="editFile"
                 >编辑</el-button
               >
               <p
@@ -108,7 +138,9 @@
             </template>
             <el-button
               v-if="
-                source === 'recycleBin' && parentNode.length <= 1 && canHandle('helpCenter:recover')
+                source === 'recycleBin' &&
+                parentNode.length <= 1 &&
+                canHandle('helpCenter:recover')
               "
               type="primary"
               @click="multipleRecover"
@@ -117,7 +149,9 @@
             >
             <el-button
               v-if="
-                source === 'recycleBin' && parentNode.length <= 1 && canHandle('helpCenter:delete')
+                source === 'recycleBin' &&
+                parentNode.length <= 1 &&
+                canHandle('helpCenter:delete')
               "
               @click="multipleDelete"
               :disabled="!multipleSelection.length"
@@ -126,13 +160,23 @@
           </div>
         </div>
         <div class="file-content">
-          <div v-if="currentReadInfo.id" class="file-content-left cve-table" @scroll="listenScroll">
-            <template v-if="source === 'documentation' || parentNode.length > 1">
+          <div
+            v-if="currentReadInfo.id"
+            class="file-content-left cve-table"
+            @scroll="listenScroll"
+          >
+            <template
+              v-if="source === 'documentation' || parentNode.length > 1"
+            >
               <div class="file-name">
                 {{ currentReadInfo.fileName }}
               </div>
               <div class="file-info">
-                <p>{{ currentReadInfo.createName }}创建于{{ currentReadInfo.createTime }}</p>
+                <p>
+                  {{ currentReadInfo.createName }}创建于{{
+                    currentReadInfo.createTime
+                  }}
+                </p>
               </div>
               <div class="read-editor">
                 <mavon-editor
@@ -158,14 +202,17 @@
             </template>
             <div
               v-if="
-                (Array.isArray(currentReadInfo.children) && currentReadInfo.children.length) ||
+                (Array.isArray(currentReadInfo.children) &&
+                  currentReadInfo.children.length) ||
                 source !== 'documentation'
               "
               class="child-table"
             >
               <div v-if="source === 'documentation'" class="file-count">
                 <img src="@/assets/images/management/treeFile.png" alt="" />
-                <span>文件下的子文件({{ currentReadInfo.children.length }})</span>
+                <span
+                  >文件下的子文件({{ currentReadInfo.children.length }})</span
+                >
               </div>
               <el-table
                 v-if="parentNode.length === 1 || source === 'documentation'"
@@ -177,7 +224,9 @@
                   <Empty />
                 </template>
                 <el-table-column
-                  v-if="source === 'recycleBin' && canHandle('helpCenter:recover')"
+                  v-if="
+                    source === 'recycleBin' && canHandle('helpCenter:recover')
+                  "
                   type="selection"
                   width="70"
                 ></el-table-column>
@@ -198,9 +247,10 @@
                           alt=""
                           style="width: 22px; height: 25px; margin-right: 10px"
                         />
-                        <span style="overflow: hidden; text-overflow: ellipsis">{{
-                          scope.row.fileName || '--'
-                        }}</span>
+                        <span
+                          style="overflow: hidden; text-overflow: ellipsis"
+                          >{{ scope.row.fileName || '--' }}</span
+                        >
                       </div>
                     </template>
                     <template v-else>
@@ -217,9 +267,10 @@
                           alt=""
                           style="width: 22px; height: 25px; margin-right: 10px"
                         />
-                        <span style="overflow: hidden; text-overflow: ellipsis">{{
-                          scope.row.fileName || '--'
-                        }}</span>
+                        <span
+                          style="overflow: hidden; text-overflow: ellipsis"
+                          >{{ scope.row.fileName || '--' }}</span
+                        >
                       </div>
                     </template>
                   </template>
@@ -236,11 +287,21 @@
                 </el-table-column>
                 <el-table-column v-if="source !== 'documentation'" label="操作">
                   <template v-slot="scope">
-                    <el-button link type="primary" @click="lineClick(scope.row, scope.$index)"
+                    <el-button
+                      link
+                      type="primary"
+                      @click="lineClick(scope.row, scope.$index)"
                       >详情</el-button
                     >
-                    <template v-if="source === 'myCreate' && canHandle('helpCenter:delete')">
-                      <el-button link type="primary" @click="lineRecycle(scope.row)"
+                    <template
+                      v-if="
+                        source === 'myCreate' && canHandle('helpCenter:delete')
+                      "
+                    >
+                      <el-button
+                        link
+                        type="primary"
+                        @click="lineRecycle(scope.row)"
                         >删除</el-button
                       >
                     </template>
@@ -293,9 +354,17 @@
             "
           >
             <div class="file-navigation">
-              <div v-for="toc in tocs" :key="toc.href" :style="computedStyle(toc.pNodeName)">
+              <div
+                v-for="toc in tocs"
+                :key="toc.href"
+                :style="computedStyle(toc.pNodeName)"
+              >
                 <span
-                  :class="{ 'navigation-item': true, elipsis: true, 'current-navigation': false }"
+                  :class="{
+                    'navigation-item': true,
+                    elipsis: true,
+                    'current-navigation': false,
+                  }"
                   @click="scrollToPosition(toc.href)"
                   :title="toc.npme"
                   v-html="xssFilter(toc.name)"
@@ -369,7 +438,14 @@
         title="删除文档提示"
         @close="recycleDialog = false"
       >
-        <div style="display: flex; align-items: center; justify-content: center; height: 80px">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 80px;
+          "
+        >
           <img src="@/assets/images/release/tip.png" alt="" />
           <span class="txt">是否确认删除？</span>
         </div>
@@ -390,7 +466,14 @@
         title="删除文档提示"
         @close="deleteDialog = false"
       >
-        <div style="display: flex; align-items: center; justify-content: center; height: 80px">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 80px;
+          "
+        >
           <img src="@/assets/images/release/tip.png" alt="" />
           <span class="txt">确认永久删除？</span>
         </div>
@@ -420,7 +503,10 @@
             ref="recoverTree"
           >
             <template v-slot="{ data }">
-              <div class="node" :style="{ display: 'flex', alignItems: 'center' }">
+              <div
+                class="node"
+                :style="{ display: 'flex', alignItems: 'center' }"
+              >
                 <img
                   style="height: 18px; margin: 0 6px 2px 0"
                   src="@/assets/images/management/resetFolder.svg"
@@ -443,7 +529,7 @@
       v-if="imgPreview.show"
       :url="imgPreview.imgUrl"
       v-model:show="imgPreview.show"
-      @close="value => (imgPreview.show = value)"
+      @close="(value) => (imgPreview.show = value)"
     ></image-preview>
   </div>
 </template>
@@ -466,7 +552,8 @@ import {
   deleteHelpCenterFile,
   queryHelpCenterFile,
   queryHelpCenterHistory,
-  queryRecycleBinCreated, queryWikiDetail,
+  queryRecycleBinCreated,
+  queryWikiDetail,
   restoreHelpCenterFile,
   sortHelpCenterFile,
   updateHelpCenterFile,
@@ -558,7 +645,7 @@ let recoverDialogInfo = reactive({ fileIds: [], parentId: '' });
 const deleteDialog = ref(false);
 const deleteDialogInfo = ref([]);
 const recoverTree = ref();
-const wikiMain = ref()
+const wikiMain = ref();
 
 onMounted(async () => {
   await getFileTree();
@@ -566,11 +653,11 @@ onMounted(async () => {
   formatNode(treeData.value, Number(id));
   await handleNodeClick(currentReadInfo.value);
   defaultExpanded.value.push(currentReadInfo.value.parentId);
-  treeData.value.forEach(item => {
+  treeData.value.forEach((item) => {
     defaultExpanded.value.push(item.id);
   });
-  initSpecSkip(wikiMain.value)
-  initSpecSkip(md.value)
+  initSpecSkip(wikiMain.value);
+  initSpecSkip(md.value);
 });
 
 // 搜索
@@ -578,7 +665,7 @@ const search = () => {
   myFileTree.value.filter(searchText.value);
   confirmSearchText.value = searchText.value;
 };
-const formatText = text => {
+const formatText = (text) => {
   let str = confirmSearchText.value
     ? text.replace(
         confirmSearchText.value,
@@ -588,17 +675,17 @@ const formatText = text => {
   return `<span>${str}</span>`;
 };
 // 分页
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pageNum.value = 1;
   pageSize.value = val;
   openTag(source.value);
 };
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pageNum.value = val;
   openTag(source.value);
 };
 // 最近浏览或我的创建
-const openTag = async type => {
+const openTag = async (type) => {
   source.value === type || resetPage();
   source.value = type;
   let currData = recentData;
@@ -621,13 +708,13 @@ const resetPage = () => {
   total.value = 0;
 };
 // 面包屑点击
-const lineClick = async row => {
+const lineClick = async (row) => {
   let data;
   if (source.value === 'documentation') {
     data = treeData.value;
     await handleNodeClick(row);
   } else {
-    if (['recent','recycleBin','myCreate'].includes(row?.id)) {
+    if (['recent', 'recycleBin', 'myCreate'].includes(row?.id)) {
       await getSearchList(row.id);
     } else {
       await queryWikiById(row.id, source.value);
@@ -650,16 +737,16 @@ const queryWikiById = async (id, sourceType) => {
   if (code === 200 && data) {
     const result = data ? [data] : [];
     if (sourceType === 'myCreate') {
-      myCreateData[0].children = result
+      myCreateData[0].children = result;
     } else if (sourceType === 'recycleBin') {
-      recycleBinData[0].children = result
+      recycleBinData[0].children = result;
     } else {
-      recentData[0].children = result
+      recentData[0].children = result;
     }
   }
 };
 // 表格操作
-const lineRecycle = async row => {
+const lineRecycle = async (row) => {
   let node = getId(treeData.value, row.id);
   if (!node) {
     ElMessage({ message: '未查询到需要删除的文档', type: 'error' });
@@ -668,27 +755,27 @@ const lineRecycle = async row => {
   currentEditorData.value = node[0];
   recycleDialog.value = true;
 };
-const lineRecover = row => {
+const lineRecover = (row) => {
   recoverDialogInfo.fileIds = [row.id];
   recoverDialog.value = true;
 };
-const lineDelete = row => {
+const lineDelete = (row) => {
   deleteDialogInfo.value = [row];
   deleteDialog.value = true;
 };
 // 批量操作
-const handleSelectionChange = val => {
+const handleSelectionChange = (val) => {
   multipleSelection.value = val;
 };
 const multipleRecover = () => {
-  recoverDialogInfo.fileIds = multipleSelection.value.map(item => item.id);
+  recoverDialogInfo.fileIds = multipleSelection.value.map((item) => item.id);
   recoverDialog.value = true;
 };
 const multipleDelete = () => {
   deleteDialogInfo.value = multipleSelection.value;
   deleteDialog.value = true;
 };
-const getSearchList = async type => {
+const getSearchList = async (type) => {
   const loading = ElLoading.service({
     lock: true,
     text: 'Loading...',
@@ -738,7 +825,7 @@ async function getFileTree() {
 
 function sortTreeData(data) {
   data.sort((a, b) => a.number - b.number);
-  data.forEach(item => item.children && sortTreeData(item.children));
+  data.forEach((item) => item.children && sortTreeData(item.children));
 }
 
 function computedStyle(type) {
@@ -776,7 +863,9 @@ function formatNode(data, id) {
   currentReadInfo.value = parentNode.value.length
     ? JSON.parse(JSON.stringify(parentNode.value[parentNode.value.length - 1]))
     : {};
-  currentReadInfo.value.fileContent = xssFilter(currentReadInfo.value.fileContent)
+  currentReadInfo.value.fileContent = xssFilter(
+    currentReadInfo.value.fileContent,
+  );
 }
 
 function getParentId(list, id) {
@@ -809,11 +898,14 @@ function getId(list, id) {
 
 // 格式化文件树
 function formatTreeData(data) {
-  return data.map(item => {
+  return data.map((item) => {
     return {
       ...item,
       label: item.fileName,
-      children: item?.children && item?.children.length > 0 ? formatTreeData(item.children) : '',
+      children:
+        item?.children && item?.children.length > 0
+          ? formatTreeData(item.children)
+          : '',
     };
   });
 }
@@ -872,8 +964,8 @@ function compareNodes() {
   let selfOldTreeData = readNodes(oldTreeData.value);
   let sortData = [];
   let updateIdData = [];
-  selfOldTreeData.forEach(item => {
-    let sameIdData = selfTreeData.find(element => element.id === item.id);
+  selfOldTreeData.forEach((item) => {
+    let sameIdData = selfTreeData.find((element) => element.id === item.id);
     if (sameIdData && item.number !== sameIdData.number) {
       sortData.push(sameIdData);
     }
@@ -897,7 +989,7 @@ async function setNumber(data) {
   if (data.length < 1) {
     return;
   }
-  let ids = data.map(item => {
+  let ids = data.map((item) => {
     return { id: item.id, number: item.number };
   });
   await sortHelpCenterFile({ data: ids });
@@ -909,7 +1001,7 @@ async function handleNodeClick(data) {
   if (data && data.id) {
     formatNode(treeData.value, data.id);
     // 获取fileContent
-    await getWikiDetail(data)
+    await getWikiDetail(data);
     // 最近访问缓存
     browseHelpCenterHistory(
       {},
@@ -925,19 +1017,18 @@ async function handleNodeClick(data) {
 }
 
 async function getWikiDetail(row) {
-  const res = await queryWikiDetail(
-    { params: { id: row.id } }
-  );
+  const res = await queryWikiDetail({ params: { id: row.id } });
   const { code, data } = res;
   if (code === 200) {
-    currentReadInfo.value.fileContent = xssFilter(data?.fileContent || '')
+    currentReadInfo.value.fileContent = xssFilter(data?.fileContent || '');
   }
 }
 
 // 获取右侧导航
 function getTocs() {
   nextTick(() => {
-    const aArr = markdown.value.$refs?.vShowContent?.querySelectorAll('a') || [];
+    const aArr =
+      markdown.value.$refs?.vShowContent?.querySelectorAll('a') || [];
     const selfTocs = [];
     for (let i = 0; i < aArr.length; i++) {
       if (aArr[i].id) {
@@ -958,13 +1049,13 @@ function getTocs() {
 
 // 图片上传
 async function imgAdd(pos, $file) {
-  const fileSize = $file.size
+  const fileSize = $file.size;
   if (fileSize > 1024 * 1024 * 16) {
-    ElMessage.warning('仅支持上传16M以内的图片')
-    return
+    ElMessage.warning('仅支持上传16M以内的图片');
+    return;
   }
   // 第一步.将图片上传到服务器.
-  imageConversion.compressAccurately($file, 500).then(file => {
+  imageConversion.compressAccurately($file, 500).then((file) => {
     file = new File([file], $file.name, {
       type: file.type,
       lastModified: Date.now(),
@@ -975,7 +1066,7 @@ async function imgAdd(pos, $file) {
     uploadHelpCenterImage({
       data: formdata,
       headers: { 'Content-Type': 'mutipart/form-data' },
-    }).then(res => {
+    }).then((res) => {
       let url = '';
       const { data, msg, code } = res;
       if (code === 200) {
@@ -1004,7 +1095,11 @@ function listenScroll(e) {
   if (tocs.value.length > 0) {
     tocs.value.forEach((item, index, list) => {
       let scrollTop = e.target.scrollTop;
-      if (index === 0 && scrollTop >= item.node.screenY && scrollTop < list[index + 1].scrollTop) {
+      if (
+        index === 0 &&
+        scrollTop >= item.node.screenY &&
+        scrollTop < list[index + 1].scrollTop
+      ) {
         item.isActive = true;
       } else if (
         index > 0 &&
@@ -1013,7 +1108,9 @@ function listenScroll(e) {
         scrollTop < list[index + 1].scrollTop
       ) {
         item.isActive = true;
-      } else item.isActive = index === list.length - 1 && scrollTop >= item.node.offsetTop;
+      } else
+        item.isActive =
+          index === list.length - 1 && scrollTop >= item.node.offsetTop;
     });
   }
 }
@@ -1029,7 +1126,9 @@ function addTopFile(data) {
 function editFile() {
   currentHandle.value = 'updateFile';
   contentDialogInfo.value = JSON.parse(JSON.stringify(currentReadInfo.value));
-  currentReadInfo.value.fileContent = xssFilter(currentReadInfo.value.fileContent)
+  currentReadInfo.value.fileContent = xssFilter(
+    currentReadInfo.value.fileContent,
+  );
   contentDialog.value = true;
 }
 
@@ -1062,7 +1161,9 @@ async function sureSubmit() {
 
 // 新增页面
 async function addFile() {
-  if (deduplication(contentDialogInfo.value.fileName, currentEditorData.value)) {
+  if (
+    deduplication(contentDialogInfo.value.fileName, currentEditorData.value)
+  ) {
     ElMessage({
       message: '文件名已存在，请重新输入',
       type: 'error',
@@ -1106,9 +1207,9 @@ async function addFile() {
 function deduplication(name, currentData) {
   if (currentData.id) {
     let arr = Array.isArray(currentData.children) ? currentData.children : [];
-    return arr.find(item => item.fileName === name);
+    return arr.find((item) => item.fileName === name);
   } else {
-    return treeData.value.find(item => item.fileName === name);
+    return treeData.value.find((item) => item.fileName === name);
   }
 }
 
@@ -1128,7 +1229,9 @@ async function updateFile() {
   };
   try {
     // 提交修改
-    await updateHelpCenterFile({ data: { ...contentDialogInfo.value, ...data } });
+    await updateHelpCenterFile({
+      data: { ...contentDialogInfo.value, ...data },
+    });
     currentReadInfo.value = JSON.parse(JSON.stringify(contentDialogInfo.value));
     closeContentDialog();
     await getFileTree();
@@ -1147,10 +1250,10 @@ function isRepeat(name) {
   let data;
   if (parentNode.value.length > 1) {
     data = parentNode.value[parentNode.value.length - 2].children.find(
-      item => item.fileName === name,
+      (item) => item.fileName === name,
     );
   } else {
-    data = treeData.value.find(item => item.fileName === name);
+    data = treeData.value.find((item) => item.fileName === name);
   }
   return data;
 }
@@ -1194,7 +1297,7 @@ function getChildrenId(data) {
 
 // 彻底删除文件
 const sureDelete = async () => {
-  let ids = deleteDialogInfo.value.map(item => item.id);
+  let ids = deleteDialogInfo.value.map((item) => item.id);
   try {
     await deleteComplete({ data: ids });
     await openTag('recycleBin');
@@ -1227,10 +1330,12 @@ const sureRecover = async () => {
   const node = recoverTree.value.getCurrentNode();
   if (node) {
     try {
-      await restoreHelpCenterFile({ data: { ids: recoverDialogInfo.fileIds, parentId: node.id } });
+      await restoreHelpCenterFile({
+        data: { ids: recoverDialogInfo.fileIds, parentId: node.id },
+      });
       await openTag('recycleBin');
       let index = node.children ? node.children.length : 0;
-      let sortData = recoverDialogInfo.fileIds.map(item => {
+      let sortData = recoverDialogInfo.fileIds.map((item) => {
         return { id: item, number: index++ };
       });
       await setNumber(sortData);
@@ -1255,7 +1360,8 @@ const sureRecover = async () => {
 // 分享
 function share() {
   let domUrl = document.createElement('input');
-  domUrl.value = location.origin + location.pathname + `?id=${currentReadInfo.value.id}`;
+  domUrl.value =
+    location.origin + location.pathname + `?id=${currentReadInfo.value.id}`;
   domUrl.id = 'creatDom';
   document.body.appendChild(domUrl);
   domUrl.select(); // 选择对象

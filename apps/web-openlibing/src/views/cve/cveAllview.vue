@@ -1,9 +1,5 @@
 <template>
-  <el-tabs
-    tab-position="top"
-    type="card"
-    v-model="cveActiveName"
-  >
+  <el-tabs tab-position="top" type="card" v-model="cveActiveName">
     <template v-if="canHandle('cve_data:query')">
       <el-tab-pane label="CVE-DATA" name="cve">
         <cve-data
@@ -15,31 +11,32 @@
       </el-tab-pane>
     </template>
     <template v-if="canHandle('abnormal_data:query')">
-      <el-tab-pane
-        :label="$t('cve.abnormal')"
-        name="abnormal"
-      >
+      <el-tab-pane :label="$t('cve.abnormal')" name="abnormal">
         <cve-abnormal
           :contentWidth="contentWidth"
           :formInline="formInline"
           :active="cveActiveName"
-          @refresh="() => { $emit('refresh') }"
+          @refresh="
+            () => {
+              $emit('refresh');
+            }
+          "
         />
       </el-tab-pane>
     </template>
-<!--    漏洞提单已废弃-->
-<!--    <template v-if="canHandle('submit_issue_bills:query')">-->
-<!--      <el-tab-pane-->
-<!--        :label="$t('cve.submitIssueBills')"-->
-<!--        name="submitIssueBills"-->
-<!--      >-->
-<!--        <cve-submit-issue-bills-->
-<!--          :formInline="formInline"-->
-<!--          :cveActive="cveActiveName"-->
-<!--          :active="active"-->
-<!--        />-->
-<!--      </el-tab-pane>-->
-<!--    </template>-->
+    <!--    漏洞提单已废弃-->
+    <!--    <template v-if="canHandle('submit_issue_bills:query')">-->
+    <!--      <el-tab-pane-->
+    <!--        :label="$t('cve.submitIssueBills')"-->
+    <!--        name="submitIssueBills"-->
+    <!--      >-->
+    <!--        <cve-submit-issue-bills-->
+    <!--          :formInline="formInline"-->
+    <!--          :cveActive="cveActiveName"-->
+    <!--          :active="active"-->
+    <!--        />-->
+    <!--      </el-tab-pane>-->
+    <!--    </template>-->
     <template v-if="canHandle('stock_vulnerability:query')">
       <el-tab-pane
         :label="$t('cve.stockVulnerability')"
@@ -49,54 +46,52 @@
           :formInline="formInline"
           :cveActive="cveActiveName"
           :active="active"
-          @refresh="() => { $emit('refresh') }"
+          @refresh="
+            () => {
+              $emit('refresh');
+            }
+          "
         />
       </el-tab-pane>
     </template>
   </el-tabs>
 </template>
 <script>
-import cveData from './cveData.vue'
-import cveAbnormal from './cveAbnormal.vue'
-import cveStock from './cveStock.vue'
+import cveData from './cveData.vue';
+import cveAbnormal from './cveAbnormal.vue';
+import cveStock from './cveStock.vue';
 
 export default {
   props: {
     formInline: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     active: {
       type: String,
-      default: ''
+      default: '',
     },
     contentWidth: {
       type: Number,
-      default: 0
-    }
+      default: 0,
+    },
   },
   components: {
     cveData,
     cveAbnormal,
-    cveStock
+    cveStock,
   },
-  data () {
+  data() {
     return {
-      cveActiveName: 'cve'
-    }
+      cveActiveName: 'cve',
+    };
   },
-  watch: {
-
-  },
+  watch: {},
   methods: {},
-  computed: {
-  },
-  mounted () {
-  }
-}
+  computed: {},
+  mounted() {},
+};
 </script>
-<style scoped lang="less">
-
-</style>
+<style scoped lang="less"></style>

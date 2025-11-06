@@ -9,7 +9,11 @@
         {{ $t('ruleConfigure.sensitiveDetail') }}
       </div>
       <div class="right">
-        <el-button v-if="canHandle('sensitive_rule_add')" type="primary" @click="openDialog('add')">
+        <el-button
+          v-if="canHandle('sensitive_rule_add')"
+          type="primary"
+          @click="openDialog('add')"
+        >
           <el-icon>
             <Plus />
           </el-icon>
@@ -32,17 +36,29 @@
         </Pane>
         <Pane>
           <el-container>
-            <el-scrollbar style="height: 100%; width: 100%" ref="scrollbar" @scroll="scrollCb">
-              <div class="sensitiveList" v-if="this.sensitiveList && this.sensitiveList.length">
+            <el-scrollbar
+              style="height: 100%; width: 100%"
+              ref="scrollbar"
+              @scroll="scrollCb"
+            >
+              <div
+                class="sensitiveList"
+                v-if="this.sensitiveList && this.sensitiveList.length"
+              >
                 <div class="item" v-for="item in sensitiveList" :key="item.id">
                   <div class="item-title">
-                    {{ $t('ruleConfigure.uniqueIdentification') }}：{{ item.sensitiveId }}
+                    {{ $t('ruleConfigure.uniqueIdentification') }}：{{
+                      item.sensitiveId
+                    }}
                   </div>
                   <div class="item-value" :title="item.sensitiveValue">
                     {{ item.sensitiveValue }}
                   </div>
                   <div class="item-btn">
-                    <div class="status" :class="{ green: item.status && item.status === '1' }">
+                    <div
+                      class="status"
+                      :class="{ green: item.status && item.status === '1' }"
+                    >
                       <i class="dot"></i>
                       {{
                         $t(
@@ -64,7 +80,11 @@
                   </div>
                 </div>
               </div>
-              <div v-else-if="!loading" class="nowrap" style="margin-top: 100px">
+              <div
+                v-else-if="!loading"
+                class="nowrap"
+                style="margin-top: 100px"
+              >
                 <empty></empty>
               </div>
             </el-scrollbar>
@@ -132,7 +152,7 @@ export default {
     Pane,
     Empty,
     AddRule,
-    Plus
+    Plus,
   },
 
   computed: {
@@ -157,7 +177,7 @@ export default {
       const result = await getSensitiveConfigs().catch(() => {});
       const keys = Object.keys(result || {});
       let list = [];
-      keys.map(key => {
+      keys.map((key) => {
         list.push({
           label: this.sensitiveTypes[key],
           count: result[key],
@@ -223,16 +243,15 @@ export default {
         return;
       }
       this.loading = true;
-      let { data: result } = await apiClientInstant.post(
-        SENS_QUERY_RULES,
-        { data: this.formDatas }
-      );
+      let { data: result } = await apiClientInstant.post(SENS_QUERY_RULES, {
+        data: this.formDatas,
+      });
       this.loading = false;
       if (result) {
         const { data, total } = result;
         this.total = total;
         if (data && data.length) {
-          data.forEach(item => {
+          data.forEach((item) => {
             this.sensitiveList.push({
               ...item,
               isSelect: false,
@@ -283,34 +302,34 @@ export default {
     justify-content: space-between;
     align-items: center;
     padding: 0 20px 16px 20px;
-    border-bottom: 1px solid #CFD5E3;
+    border-bottom: 1px solid #cfd5e3;
     .subTitle {
       margin-bottom: 0;
       flex: 1;
     }
-    .right{
+    .right {
       display: flex;
       align-items: center;
-      .el-button{
+      .el-button {
         height: 36px;
         margin-left: 20px;
-        span{
+        span {
           display: flex;
           align-items: center;
-          img{
+          img {
             margin-right: 8px;
           }
-          i{
+          i {
             margin-right: 5px;
           }
         }
       }
     }
-    .el-button{
-      :deep(span){
+    .el-button {
+      :deep(span) {
         display: flex;
         align-items: center;
-        img{
+        img {
           margin-right: 8px;
         }
       }
@@ -326,7 +345,7 @@ export default {
         content: '';
         width: 50%;
         height: 100%;
-        border-right: 1px solid #CFD5E3;
+        border-right: 1px solid #cfd5e3;
       }
     }
     .el-aside {
@@ -341,23 +360,23 @@ export default {
         ul {
           list-style: none;
           li.list-item {
-            background-color: #FFFFFF;
-            border: 1px solid #E3E4E7;
+            background-color: #ffffff;
+            border: 1px solid #e3e4e7;
             border-radius: 8px;
             padding: 20px 16px 0 16px;
             margin-bottom: 13px;
             cursor: pointer;
             &:hover,
-            &.select{
+            &.select {
               // background-color: #F4F7FF;
-              background-color: #F2F4FC;
-              border-color: #3C72F2;
+              background-color: #f2f4fc;
+              border-color: #3c72f2;
             }
-            div{
+            div {
               font-size: 14px;
               color: #333;
               margin-bottom: 20px;
-              span{
+              span {
                 color: #000;
               }
             }
@@ -375,7 +394,7 @@ export default {
         .cl-detail-top {
           box-sizing: border-box;
           // background-color: #F4F7FF;
-          background-color: #F2F4FC;
+          background-color: #f2f4fc;
           border-radius: 8px;
           padding: 12px 20px 16px 20px;
           margin-bottom: 20px;
@@ -387,8 +406,8 @@ export default {
             margin-bottom: 16px;
             font-size: 20px;
             font-weight: 800;
-            color: #4971FF;
-            border-bottom: 2px solid #4971FF;
+            color: #4971ff;
+            border-bottom: 2px solid #4971ff;
             display: inline-block;
           }
           .ci-detail-etime {
@@ -397,13 +416,13 @@ export default {
               justify-content: flex-start;
               align-items: center;
               font-size: 14px;
-              li{
-                background-color: #FFFFFF;
+              li {
+                background-color: #ffffff;
                 border-radius: 4px;
                 padding: 6px 8px;
                 color: #999999;
                 margin-right: 20px;
-                span{
+                span {
                   color: #333;
                 }
               }
@@ -417,7 +436,7 @@ export default {
           }
           .cl-detail-example {
             font-weight: bold;
-            color: #191A35;
+            color: #191a35;
             font-size: 14px;
             position: relative;
             display: flex;
@@ -432,10 +451,10 @@ export default {
             font-size: 14px !important;
           }
           .cl-pdetail-code {
-            margin: 0px  0 20px 0;
+            margin: 0px 0 20px 0;
             padding: 20px;
-            background-color: #F4F4F4;
-            border: 1px solid #E7EAF3;
+            background-color: #f4f4f4;
+            border: 1px solid #e7eaf3;
             border-radius: 8px;
             box-sizing: border-box;
             word-break: break-all;
@@ -443,10 +462,19 @@ export default {
             font-size: 12px;
             line-height: 22px;
             color: #000;
-            font-family: PingFang SC, Helvetica Neue, helvetica, arial, Hiragino Sans GB, Heiti SC, Microsoft YaHei, WenQuanYi Micro Hei, sans-serif;
-            &.update{
-              background-color: #FFFFFF;
-              border: 1px solid #CFD5E3;
+            font-family:
+              PingFang SC,
+              Helvetica Neue,
+              helvetica,
+              arial,
+              Hiragino Sans GB,
+              Heiti SC,
+              Microsoft YaHei,
+              WenQuanYi Micro Hei,
+              sans-serif;
+            &.update {
+              background-color: #ffffff;
+              border: 1px solid #cfd5e3;
             }
           }
         }

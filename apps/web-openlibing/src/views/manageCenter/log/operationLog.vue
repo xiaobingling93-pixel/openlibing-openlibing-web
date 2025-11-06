@@ -5,7 +5,12 @@
     </el-tabs>
     <div class="container-log">
       <div class="header">
-        <el-form class="container-header center" label-width="80px" :model="formInline" inline>
+        <el-form
+          class="container-header center"
+          label-width="80px"
+          :model="formInline"
+          inline
+        >
           <el-form-item label="操作模块">
             <el-select
               size="small"
@@ -16,7 +21,12 @@
               placeholder="请选择操作模块"
               clearable
             >
-              <el-option v-for="item in modleList" :key="item" :label="item" :value="item">
+              <el-option
+                v-for="item in modleList"
+                :key="item"
+                :label="item"
+                :value="item"
+              >
               </el-option>
             </el-select>
           </el-form-item>
@@ -55,7 +65,12 @@
         </el-form>
       </div>
       <div class="cl-table">
-        <el-table :data="logList" border ref="logsRef" max-height="calc(100vh - 350px)">
+        <el-table
+          :data="logList"
+          border
+          ref="logsRef"
+          max-height="calc(100vh - 350px)"
+        >
           <template #empty>
             <Empty />
           </template>
@@ -148,7 +163,12 @@
       </div>
     </div>
   </div>
-  <el-dialog v-model="dialogVisible" title="数据详情对比" width="900" class="my-dialog">
+  <el-dialog
+    v-model="dialogVisible"
+    title="数据详情对比"
+    width="900"
+    class="my-dialog"
+  >
     <div class="top-content">
       <div class="item">
         <div class="item-label">操作模块：</div>
@@ -231,7 +251,10 @@ export default {
     },
     // 获取操作模块
     async getOperationModule() {
-      const { data } = await getOperationModule({}, { restfulParams: { logType: this.flag } });
+      const { data } = await getOperationModule(
+        {},
+        { restfulParams: { logType: this.flag } },
+      );
       this.modleList = data || [];
     },
     // 获取操作类型
@@ -267,7 +290,9 @@ export default {
         operationStartDate = this.timeData.startTime;
         operationEndDate = this.timeData.endTime;
       } else {
-        operationStartDate = this.formInline.time ? this.formInline.time[0] : '';
+        operationStartDate = this.formInline.time
+          ? this.formInline.time[0]
+          : '';
         operationEndDate = this.formInline.time ? this.formInline.time[1] : '';
       }
 
@@ -292,7 +317,7 @@ export default {
             logType: this.flag,
           },
         },
-      ).then(res => {
+      ).then((res) => {
         const { data } = res;
         this.total = data ? data.total : 0;
         this.logList = data ? data.rows : [];
@@ -305,7 +330,9 @@ export default {
         operationStartDate = this.timeData.startTime;
         operationEndDate = this.timeData.endTime;
       } else {
-        operationStartDate = this.formInline.time ? this.formInline.time[0] : '';
+        operationStartDate = this.formInline.time
+          ? this.formInline.time[0]
+          : '';
         operationEndDate = this.formInline.time ? this.formInline.time[1] : '';
       }
 
@@ -329,7 +356,7 @@ export default {
             logType: this.flag,
           },
         },
-      ).then(res => {
+      ).then((res) => {
         const { data } = res;
         this.total = data ? data.total : 0;
         this.logList = data ? data.rows : [];

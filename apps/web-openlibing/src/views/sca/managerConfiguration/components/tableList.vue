@@ -23,17 +23,26 @@
         >
           <template #default="scope">
             <span v-if="column.id === 'operate'" class="link">
-              <span class="linkTxt" @click="handleSelectionChange([scope.row], '1')">
+              <span
+                class="linkTxt"
+                @click="handleSelectionChange([scope.row], '1')"
+              >
                 <el-icon>
                   <Delete />
                 </el-icon>
               </span>
               <span class="linkTxt">
-                <span type="primary" @click="effective(scope.row)">立即生效</span>
+                <span type="primary" @click="effective(scope.row)"
+                  >立即生效</span
+                >
               </span>
             </span>
             <span v-else>
-              {{ scope.row[column.id] || scope.row[column.id] === 0 ? scope.row[column.id] : '--' }}
+              {{
+                scope.row[column.id] || scope.row[column.id] === 0
+                  ? scope.row[column.id]
+                  : '--'
+              }}
             </span>
           </template>
         </el-table-column>
@@ -114,13 +123,13 @@ export default {
       };
       systemConfiguration
         .effective({ data: params })
-        .then(res => {
+        .then((res) => {
           this.$message({
             type: 'success',
             message: res.message || '已生效',
           });
         })
-        .catch(e => {
+        .catch((e) => {
           this.$message({
             type: 'error',
             message: e.message || '未生效',

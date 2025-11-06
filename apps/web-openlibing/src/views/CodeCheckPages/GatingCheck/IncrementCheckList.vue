@@ -33,7 +33,10 @@
               :new-filter-icon="true"
               style="color: #000; cursor: pointer; font-size: 13px"
             />
-            <span v-else :style="{ paddingLeft: item.props === 'mrId' && '18px' }">
+            <span
+              v-else
+              :style="{ paddingLeft: item.props === 'mrId' && '18px' }"
+            >
               {{ $t(item.label) }}</span
             >
           </template>
@@ -53,7 +56,8 @@
                   <span
                     :class="{
                       [child.prop]: true,
-                      'num-prop-link': handleData(rowData.row[child.prop]) !== '--'
+                      'num-prop-link':
+                        handleData(rowData.row[child.prop]) !== '--',
                     }"
                     @click.stop="toStaticSeverity(rowData.row, child.prop)"
                   >
@@ -80,7 +84,11 @@
                 {{ row[item.prop] || '--' }}
               </span>
             </div>
-            <span class="ellipsis link" v-else-if="item.isLink" @click="linkPr(row[item.linkUrl])">
+            <span
+              class="ellipsis link"
+              v-else-if="item.isLink"
+              @click="linkPr(row[item.linkUrl])"
+            >
               {{ row[item.prop] || '--' }}
             </span>
             <span v-else-if="item.prop === 'projectName'">
@@ -99,17 +107,23 @@
                     ? 'pass'
                     : 'interception',
               ]"
-              @click="row.codeCheckStatus === 'Success' && showDetailDialog(row)"
+              @click="
+                row.codeCheckStatus === 'Success' && showDetailDialog(row)
+              "
             >
               <img
                 src="../../../assets/images/staticCheck/pass.png"
                 alt="passed"
-                v-if="row.codeCheckStatus === 'Success' && row.result === 'pass'"
+                v-if="
+                  row.codeCheckStatus === 'Success' && row.result === 'pass'
+                "
               />
               <img
                 src="../../../assets/images/staticCheck/fail.png"
                 alt="not passed"
-                v-if="row.codeCheckStatus === 'Success' && row.result !== 'pass'"
+                v-if="
+                  row.codeCheckStatus === 'Success' && row.result !== 'pass'
+                "
               />
               <span>{{
                 row.codeCheckStatus !== 'Success'
@@ -121,10 +135,13 @@
             </div>
             <span
               v-else-if="item.prop === 'solveCount'"
-              :class="{ [item.prop]: true, 'num-prop-link': handleData(row[item.prop]) !== '--' }"
+              :class="{
+                [item.prop]: true,
+                'num-prop-link': handleData(row[item.prop]) !== '--',
+              }"
               @click.stop="toStaticSeverity(row, item.prop)"
             >
-             {{ handleData(row[item.prop]) }}
+              {{ handleData(row[item.prop]) }}
             </span>
             <span v-else-if="item.isStatus" :class="item.prop">
               {{ changeStatusI18n(row.codeCheckStatus) || '--' }}
@@ -166,14 +183,19 @@ import { downloadLink, goToNotice } from '@/utils/until.js';
 import filterDropdown from '@/components/filterDropdown.vue';
 import MajunTable from '@/components/majun/MajunTable.vue';
 import { useCodecheckStore } from '@/stores/codecheck.ts';
-import { formInlineGating, getIncCheckList, getIncChildCheckList, downloadLog } from '../shared.ts';
+import {
+  formInlineGating,
+  getIncCheckList,
+  getIncChildCheckList,
+  downloadLog,
+} from '../shared.ts';
 
 const NUM_PROPS_QUERY_MAP = new Map([
   ['issueCount', '0'], // 未解决
   ['solveCount', '1'], // 已解决
   ['ignoreCount', '2'], // 已忽略
   ['inReviewCount', '3'], // 审核中
-  ['invalidCount', '4'] // 已失效
+  ['invalidCount', '4'], // 已失效
 ]);
 
 export default {
@@ -221,8 +243,7 @@ export default {
     };
   },
   components: { filterDropdown, MajunTable },
-  computed: {
-  },
+  computed: {},
   methods: {
     getRowKey(row) {
       return row.id;
@@ -235,7 +256,7 @@ export default {
         cyclomaticComplexityPerFile: item['cyclomatic_complexity_per_file'],
         duplicationRatio: item.duplication_ratio,
         codeLine: item.code_line,
-        fileDuplicationRatio: item['file_duplication_ratio']
+        fileDuplicationRatio: item['file_duplication_ratio'],
       };
     },
     async load(tree, treeNode, resolve) {
@@ -248,7 +269,7 @@ export default {
       };
       let { result } = await getIncChildCheckList(data);
       if (Array.isArray(result) && result.length) {
-        result = result.filter(item => item.uuid !== tree.uuid);
+        result = result.filter((item) => item.uuid !== tree.uuid);
         result = result.map((item, index) => {
           return {
             ...item,
@@ -320,7 +341,8 @@ export default {
       // 原仓代码这个函数是个空函数。。。遂先注释了
       // this.addLogGlobal(logInfo)
 
-      this.$router.push({ // StaticDetail.vue
+      this.$router.push({
+        // StaticDetail.vue
         path: `/apps/entryCheckDash/${row.taskId || row.task_id}/${row.uuid}`,
         params: {
           id: row.taskId || row.task_id,
@@ -332,9 +354,9 @@ export default {
       this.$router.push({
         path: `/apps/entryCheckDashCode/${row.taskId || row.task_id}/${row.uuid}`,
         query: {
-          issueStatus: NUM_PROPS_QUERY_MAP.get(propType)
-        }
-      })
+          issueStatus: NUM_PROPS_QUERY_MAP.get(propType),
+        },
+      });
     },
     close() {
       this.visible = false;
@@ -376,14 +398,14 @@ export default {
         mrId: this.formInline.mrId,
         result: this.filterResult,
       })
-        .then(res => {
+        .then((res) => {
           if (res && res.data) {
             const { list, total } = res.data;
-            this.codecheckList = (list || []).map(item => {
+            this.codecheckList = (list || []).map((item) => {
               return {
                 ...item,
                 hasChildren: item.total > 1,
-                ...this.getRenamedProps(item)
+                ...this.getRenamedProps(item),
               };
             });
             this.total = total || 0;
@@ -417,19 +439,21 @@ export default {
       if (row.codeCheckStatus !== 'Failed') {
         return;
       }
-      const { projectId, projectName, gitBranch, repoNameEn, executeTime } = row;
-      const executeTimeFormat = (executeTime && dayjs(executeTime).format('YYYYMMDDHHmmss')) || '';
+      const { projectId, projectName, gitBranch, repoNameEn, executeTime } =
+        row;
+      const executeTimeFormat =
+        (executeTime && dayjs(executeTime).format('YYYYMMDDHHmmss')) || '';
       const tableName = `${projectName}_${repoNameEn || ''}_${gitBranch || ''}${
         executeTimeFormat && '_'
       }${executeTimeFormat}`;
       downloadLog(projectId, row.taskId || row.task_id, tableName)
-        .then(res => {
+        .then((res) => {
           let blob = new Blob([res]);
           let url = URL.createObjectURL(blob);
           url && downloadLink(url, `${tableName}.log`);
           URL.revokeObjectURL(url);
         })
-        .catch(err => {
+        .catch((err) => {
           throw new Error(err.message);
         });
     },

@@ -2,14 +2,19 @@
   <div class="container-build-efficiency">
     <div class="ow-container">
       <div class="header">
-        <el-form v-model="formData" :inline="true" label-width="100px" class="header-form">
+        <el-form
+          v-model="formData"
+          :inline="true"
+          label-width="100px"
+          class="header-form"
+        >
           <el-form-item label="平台" prop="platform">
             <el-select
-                size="small"
-                style="width: 200px"
-                v-model="formData.platform"
-                @change="changePlatform"
-                :disabled="!app.user?.haveUniportal"
+              size="small"
+              style="width: 200px"
+              v-model="formData.platform"
+              @change="changePlatform"
+              :disabled="!app.user?.haveUniportal"
             >
               <el-option value="gitee" label="gitee"></el-option>
               <el-option value="gitcode" label="gitcode"></el-option>
@@ -17,48 +22,48 @@
           </el-form-item>
           <el-form-item label="组织" prop="platformOwner">
             <el-select
-                size="small"
-                style="width: 200px"
-                v-model="formData.platformOwner"
-                @change="changeOwner"
-                :disabled="!app.user?.haveUniportal"
+              size="small"
+              style="width: 200px"
+              v-model="formData.platformOwner"
+              @change="changeOwner"
+              :disabled="!app.user?.haveUniportal"
             >
               <el-option
-                  v-for="item in platformOwnerList"
-                  :key="item"
-                  :value="item.value"
-                  :label="item.label"
+                v-for="item in platformOwnerList"
+                :key="item"
+                :value="item.value"
+                :label="item.label"
               ></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="仓库" prop="repo">
             <el-select
-                size="small"
-                style="width: 200px"
-                v-model="formData.repoId"
-                @change="queryData"
-                :disabled="!app.user?.haveUniportal"
+              size="small"
+              style="width: 200px"
+              v-model="formData.repoId"
+              @change="queryData"
+              :disabled="!app.user?.haveUniportal"
             >
               <el-option
-                  v-for="item in repoList"
-                  :key="item.repoId"
-                  :value="item.repoId"
-                  :label="item.repoName"
+                v-for="item in repoList"
+                :key="item.repoId"
+                :value="item.repoId"
+                :label="item.repoName"
               ></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="选择时间">
             <el-date-picker
-                size="small"
-                v-model="formData.times"
-                type="daterange"
-                range-separator="至"
-                start-placeholder="请选择开始时间"
-                end-placeholder="请选择结束时间"
-                :clearable="false"
-                :shortcuts="shortcuts"
-                @change="queryData"
-                :disabled="!app.user?.haveUniportal"
+              size="small"
+              v-model="formData.times"
+              type="daterange"
+              range-separator="至"
+              start-placeholder="请选择开始时间"
+              end-placeholder="请选择结束时间"
+              :clearable="false"
+              :shortcuts="shortcuts"
+              @change="queryData"
+              :disabled="!app.user?.haveUniportal"
             />
           </el-form-item>
         </el-form>
@@ -76,184 +81,230 @@
           <el-form v-model="tableFormData" :inline="true" label-width="auto">
             <el-form-item label="MR级时长统计" prop="durationIndex">
               <el-select
-                  size="small"
-                  style="width: 200px"
-                  v-model="tableFormData.durationIndex"
-                  clearable
-                  @change="queryTable(true)"
+                size="small"
+                style="width: 200px"
+                v-model="tableFormData.durationIndex"
+                clearable
+                @change="queryTable(true)"
               >
                 <el-option
-                    v-for="(item, key, index) in durationIndexOptions"
-                    :label="key"
-                    :value="key"
-                    :key="index"
+                  v-for="(item, key, index) in durationIndexOptions"
+                  :label="key"
+                  :value="key"
+                  :key="index"
                 ></el-option>
               </el-select>
             </el-form-item>
             <el-form-item label="失败统计" prop="failReason">
               <el-select
-                  size="small"
-                  style="width: 200px"
-                  v-model="tableFormData.failReason"
-                  clearable
-                  @change="queryTable(true)"
+                size="small"
+                style="width: 200px"
+                v-model="tableFormData.failReason"
+                clearable
+                @change="queryTable(true)"
               >
                 <el-option
-                    v-for="(item, index) in failedNameList"
-                    :key="index"
-                    :value="item.name"
-                    :label="item.name"
+                  v-for="(item, index) in failedNameList"
+                  :key="index"
+                  :value="item.name"
+                  :label="item.name"
                 ></el-option>
               </el-select>
             </el-form-item>
           </el-form>
           <el-table
-              class="statistic-table"
-              max-height="400"
-              :data="tableData"
-              header-cell-class-name="center-cell"
-              fit
-              stripe
-              :tooltip-options="{
-            popperClass: 'max-popper',
-            effect: 'light',
-          }"
+            class="statistic-table"
+            max-height="400"
+            :data="tableData"
+            header-cell-class-name="center-cell"
+            fit
+            stripe
+            :tooltip-options="{
+              popperClass: 'max-popper',
+              effect: 'light',
+            }"
           >
             <template #empty>
               <Empty />
             </template>
-            <el-table-column label="组织名称" min-width="140px" show-overflow-tooltip align="center">
+            <el-table-column
+              label="组织名称"
+              min-width="140px"
+              show-overflow-tooltip
+              align="center"
+            >
               <template #default="{ row }">
                 <span>{{ row.pr.orgName }}</span>
               </template>
             </el-table-column>
             <el-table-column
-                label="蓝区链接"
-                min-width="250px"
-                prop="taskUrl"
-                show-overflow-tooltip
-                align="center"
+              label="蓝区链接"
+              min-width="250px"
+              prop="taskUrl"
+              show-overflow-tooltip
+              align="center"
             >
               <template #default="{ row }">
-                <el-link type="primary" @click="goToNotice(row.taskUrl)" target="_blank"
-                >{{ row.pr.orgName }}/{{ row.pr.repoName }}-{{ row.pr.number }}</el-link
+                <el-link
+                  type="primary"
+                  @click="goToNotice(row.taskUrl)"
+                  target="_blank"
+                  >{{ row.pr.orgName }}/{{ row.pr.repoName }}-{{
+                    row.pr.number
+                  }}</el-link
                 >
               </template>
             </el-table-column>
-            <el-table-column label="黄区链接" min-width="250px" show-overflow-tooltip align="center">
+            <el-table-column
+              label="黄区链接"
+              min-width="250px"
+              show-overflow-tooltip
+              align="center"
+            >
               <template #default="{ row }">
-                <el-link type="primary" @click="goToNotice(row.pr.yellowUrl)" target="_blank">
+                <el-link
+                  type="primary"
+                  @click="goToNotice(row.pr.yellowUrl)"
+                  target="_blank"
+                >
                   {{ row.pr.yellowUrl }}
                 </el-link>
               </template>
             </el-table-column>
-            <el-table-column label="源分支" min-width="150px" show-overflow-tooltip align="center">
+            <el-table-column
+              label="源分支"
+              min-width="150px"
+              show-overflow-tooltip
+              align="center"
+            >
               <template #default="{ row }">
                 <span>{{ row.pr.sourceBranch }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="目标分支" min-width="150px" show-overflow-tooltip align="center">
+            <el-table-column
+              label="目标分支"
+              min-width="150px"
+              show-overflow-tooltip
+              align="center"
+            >
               <template #default="{ row }">
                 <span>{{ row.pr.targetBranch }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="构建状态" min-width="80px" show-overflow-tooltip align="center">
+            <el-table-column
+              label="构建状态"
+              min-width="80px"
+              show-overflow-tooltip
+              align="center"
+            >
               <template #default="{ row }">
                 <span :class="row.status">{{ statusMap[row.status] }}</span>
               </template>
             </el-table-column>
             <el-table-column
-                label="失败原因"
-                min-width="200px"
-                prop="failReason"
-                show-overflow-tooltip
-                align="center"
+              label="失败原因"
+              min-width="200px"
+              prop="failReason"
+              show-overflow-tooltip
+              align="center"
             />
             <el-table-column
-                label="构建时长"
-                min-width="100px"
-                prop="duration"
-                show-overflow-tooltip
-                align="center"
+              label="构建时长"
+              min-width="100px"
+              prop="duration"
+              show-overflow-tooltip
+              align="center"
             />
             <el-table-column
-                label="启动时间"
-                min-width="180px"
-                prop="startTime"
-                show-overflow-tooltip
-                align="center"
+              label="启动时间"
+              min-width="180px"
+              prop="startTime"
+              show-overflow-tooltip
+              align="center"
             />
             <el-table-column
-                label="启动人"
-                min-width="150px"
-                prop="execUser"
-                show-overflow-tooltip
-                align="center"
+              label="启动人"
+              min-width="150px"
+              prop="execUser"
+              show-overflow-tooltip
+              align="center"
             />
             <el-table-column
-                label="问题分类"
-                min-width="120px"
-                prop="questionType"
-                show-overflow-tooltip
-                align="center"
+              label="问题分类"
+              min-width="120px"
+              prop="questionType"
+              show-overflow-tooltip
+              align="center"
             />
             <el-table-column
-                label="详细分析"
-                prop="detailAnalyse"
-                show-overflow-tooltip
-                align="center"
-                min-width="200px"
+              label="详细分析"
+              prop="detailAnalyse"
+              show-overflow-tooltip
+              align="center"
+              min-width="200px"
             />
             <el-table-column
-                label="PR 序号"
-                min-width="80px"
-                prop="pr.number"
-                show-overflow-tooltip
-                align="center"
+              label="PR 序号"
+              min-width="80px"
+              prop="pr.number"
+              show-overflow-tooltip
+              align="center"
             />
-            <el-table-column label="操作" fixed="right" align="center" width="80px">
+            <el-table-column
+              label="操作"
+              fixed="right"
+              align="center"
+              width="80px"
+            >
               <template #default="{ row }">
-                <el-button link @click="editPr(row)" type="primary">编辑</el-button>
+                <el-button link @click="editPr(row)" type="primary"
+                  >编辑</el-button
+                >
               </template>
             </el-table-column>
           </el-table>
           <el-pagination
-              background
-              style="margin-top: 20px"
-              :current-page="currentPage"
-              :page-size="pageSize"
-              :page-sizes="[10, 20, 30, 50]"
-              layout="total, sizes, prev, pager, next, jumper"
-              :total="total"
-              @size-change="handleSizeChange"
-              @current-change="handleCurrentChange"
+            background
+            style="margin-top: 20px"
+            :current-page="currentPage"
+            :page-size="pageSize"
+            :page-sizes="[10, 20, 30, 50]"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="total"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
           />
         </div>
       </div>
       <el-drawer
-          v-model="showDrawer"
-          size="800px"
-          destroy-on-close
-          title="编辑"
-          footer-class="text-center"
-          @close="closeDrawer"
+        v-model="showDrawer"
+        size="800px"
+        destroy-on-close
+        title="编辑"
+        footer-class="text-center"
+        @close="closeDrawer"
       >
         <div class="ml-10">
           <div class="detail-info">
             <el-descriptions
-                title="详细信息"
-                column="1"
-                size="large"
-                label-width="120px"
-                :border="true"
+              title="详细信息"
+              column="1"
+              size="large"
+              label-width="120px"
+              :border="true"
             >
               <el-descriptions-item label="蓝区链接">
                 <el-link type="primary" @click="goToNotice(detailData.taskUrl)">
-                  {{ detailData.pr.orgName }}/{{ detailData.pr.repoName }}-{{ detailData.pr.number }}
+                  {{ detailData.pr.orgName }}/{{ detailData.pr.repoName }}-{{
+                    detailData.pr.number
+                  }}
                 </el-link>
               </el-descriptions-item>
               <el-descriptions-item label="黄区链接">
-                <el-link type="primary" @click="goToNotice(detailData.pr.yellowUrl)">
+                <el-link
+                  type="primary"
+                  @click="goToNotice(detailData.pr.yellowUrl)"
+                >
                   {{ detailData.pr.yellowUrl }}
                 </el-link>
               </el-descriptions-item>
@@ -264,7 +315,9 @@
                 {{ detailData.pr.targetBranch }}
               </el-descriptions-item>
               <el-descriptions-item label="构建状态">
-                <span :class="detailData.status">{{ statusMap[detailData.status] }}</span>
+                <span :class="detailData.status">{{
+                  statusMap[detailData.status]
+                }}</span>
               </el-descriptions-item>
               <el-descriptions-item label="构建时长">
                 {{ detailData.duration }}
@@ -279,24 +332,27 @@
           </div>
           <div class="problem-analyze mt-20">
             <el-descriptions
-                title="问题分析"
-                column="1"
-                size="large"
-                label-width="120px"
-                direction="vertical"
+              title="问题分析"
+              column="1"
+              size="large"
+              label-width="120px"
+              direction="vertical"
             >
               <el-descriptions-item label="问题分类">
-                <el-input v-model="detailData.questionType" placeholder="请输入问题分类"></el-input>
+                <el-input
+                  v-model="detailData.questionType"
+                  placeholder="请输入问题分类"
+                ></el-input>
               </el-descriptions-item>
               <el-descriptions-item label="详细分析" rowspan="3">
                 <el-input
-                    v-model="detailData.detailAnalyse"
-                    :rows="3"
-                    maxlength="1000"
-                    type="textarea"
-                    autosize
-                    show-word-limit
-                    placeholder="请输入详细分析"
+                  v-model="detailData.detailAnalyse"
+                  :rows="3"
+                  maxlength="1000"
+                  type="textarea"
+                  autosize
+                  show-word-limit
+                  placeholder="请输入详细分析"
                 ></el-input>
               </el-descriptions-item>
             </el-descriptions>
@@ -331,7 +387,7 @@ import { useRouter } from 'vue-router';
 
 const app = useAppStore();
 const active = useRouterActive();
-const router = useRouter()
+const router = useRouter();
 const projectId = computed(() => {
   return app.projectInfo?.projectId;
 });
@@ -407,7 +463,7 @@ let averageCharts = null;
 
 watch(
   projectId,
-  async value => {
+  async (value) => {
     if (value) {
       tableFormData.value = {
         durationIndex: '',
@@ -420,8 +476,8 @@ watch(
 );
 
 onActivated(() => {
-  checkUniport()
-})
+  checkUniport();
+});
 
 const shortcuts = [
   {
@@ -518,8 +574,8 @@ const initDuration = () => {
       left: 'left',
       top: '30',
       icon: 'circle',
-      formatter: name => {
-        return `${name}  ${data.find(item => item.name === name)?.value || 0}`;
+      formatter: (name) => {
+        return `${name}  ${data.find((item) => item.name === name)?.value || 0}`;
       },
     },
     series: [
@@ -535,7 +591,7 @@ const initDuration = () => {
   };
   durationCharts.setOption(durationOptions);
 
-  durationCharts.on('click', params => {
+  durationCharts.on('click', (params) => {
     tableFormData.value.durationIndex = params.name;
     queryTable(true);
   });
@@ -543,7 +599,7 @@ const initDuration = () => {
 const initFailed = () => {
   failedCharts && failedCharts.dispose();
   failedCharts = echarts.init(document.querySelector('#failed'));
-  const data = chartsData.failCounts?.map(item => {
+  const data = chartsData.failCounts?.map((item) => {
     return {
       ...item,
       value: item.count,
@@ -562,8 +618,8 @@ const initFailed = () => {
       left: 'left',
       top: '30',
       icon: 'circle',
-      formatter: name => {
-        return `${name}  ${data.find(item => item.name === name)?.value || 0}`;
+      formatter: (name) => {
+        return `${name}  ${data.find((item) => item.name === name)?.value || 0}`;
       },
     },
     series: [
@@ -579,7 +635,7 @@ const initFailed = () => {
   };
   failedCharts.setOption(failedOptions);
 
-  failedCharts.on('click', params => {
+  failedCharts.on('click', (params) => {
     tableFormData.value.failReason = params.name;
     queryTable(true);
   });
@@ -661,12 +717,12 @@ const initCharts = () => {
   initFailed();
   initAverage();
 };
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pageSize.value = val;
   currentPage.value = 1;
   queryTable();
 };
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   currentPage.value = val;
   queryTable();
 };
@@ -690,7 +746,7 @@ const queryPrDuration = async () => {
       },
       enabledAuth: active.value,
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       chartsData = { ...data };
@@ -704,7 +760,7 @@ const queryPrDuration = async () => {
   });
 };
 
-const queryTable = reset => {
+const queryTable = (reset) => {
   if (!formData.platformOwner || !formData.repoId) {
     return;
   }
@@ -734,7 +790,7 @@ const queryTable = reset => {
       },
       enabledAuth: active.value,
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       tableData.value = data.list || [];
@@ -769,10 +825,10 @@ async function queryOwners() {
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
-      platformOwnerList.value = data.map(item => {
+      platformOwnerList.value = data.map((item) => {
         return {
           value: item,
           label: item,
@@ -793,7 +849,7 @@ async function queryRepoList() {
       pageSize: 200,
       pageNum: 1,
     },
-  }).then(res => {
+  }).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       repoList.value = data.list;
@@ -804,7 +860,7 @@ async function queryRepoList() {
 
 async function queryAllData() {
   if (!app.user.haveUniportal) {
-    return
+    return;
   }
   await queryOwners();
   await queryPrDuration();
@@ -821,14 +877,18 @@ async function queryAllData() {
 function checkUniport() {
   if (!app.user.haveUniportal) {
     ElMessageBox.close();
-    ElMessageBox.alert('该功能需绑定uniport账号才有权访问，确认是否跳转绑定？', '通知', {
-      confirmButtonText: '确认',
-      callback: action => {
-        if (action === 'confirm') {
-          router.push({ name: 'accountBind' });
-        }
-      }
-    });
+    ElMessageBox.alert(
+      '该功能需绑定uniport账号才有权访问，确认是否跳转绑定？',
+      '通知',
+      {
+        confirmButtonText: '确认',
+        callback: (action) => {
+          if (action === 'confirm') {
+            router.push({ name: 'accountBind' });
+          }
+        },
+      },
+    );
   }
 }
 
@@ -850,7 +910,7 @@ function submitAnalyse() {
   analysePrDetail({
     data: { ...params },
     params: { projectId: app.projectInfo?.projectId },
-  }).then(res => {
+  }).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       ElMessage.success('问题分析提交成功');

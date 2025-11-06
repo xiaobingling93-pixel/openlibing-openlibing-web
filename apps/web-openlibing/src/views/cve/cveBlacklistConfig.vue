@@ -19,7 +19,11 @@
                 {{ $t('CVETable.blacklistTip') }}
               </div>
             </template>
-            <img src="@/assets/images/release/question.png" alt="" style="margin-left: 20px;">
+            <img
+              src="@/assets/images/release/question.png"
+              alt=""
+              style="margin-left: 20px"
+            />
           </el-tooltip>
         </div>
       </div>
@@ -48,30 +52,28 @@
           v-if="!isDisabled && canHandle('repo_black_config:add')"
           class="addIcon"
           @click="handleClick('add')"
-          >
+        >
           +{{ $t('CVETable.add') }}
         </div>
-
       </div>
     </div>
 
     <div class="addBtn" v-if="!isDisabled">
-      <el-button
-        type="primary"
-        @click="saveInfo"
-      >
-        {{ $t("feedBack.submit") }}
+      <el-button type="primary" @click="saveInfo">
+        {{ $t('feedBack.submit') }}
       </el-button>
     </div>
   </div>
 </template>
 <script>
-import { apiClientInstant } from '@/api/api.ts'
-import { vulnerabilityView } from '@/views/cve/constant.ts'
+import { apiClientInstant } from '@/api/api.ts';
+import { vulnerabilityView } from '@/views/cve/constant.ts';
 
-const initValue = [{
-  value: ''
-}]
+const initValue = [
+  {
+    value: '',
+  },
+];
 
 export default {
   name: 'cveBlacklistConfig',
@@ -79,176 +81,179 @@ export default {
     formInline: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     active: {
       type: String,
-      default: ''
+      default: '',
     },
     cveActive: {
       type: String,
-      default: ''
+      default: '',
     },
     contentWidth: {
       type: Number,
-      default: 0
+      default: 0,
     },
     versionList: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     repositories: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     maintenances: {
       type: Array,
       default: () => {
-        return []
-      }
-    }
+        return [];
+      },
+    },
   },
   components: {},
-  data () {
+  data() {
     return {
       changeScreen: true,
       loading: false,
       isDisabled: true,
       blackListData: initValue,
-      originalList: [{
-        value: ''
-      }]
-    }
+      originalList: [
+        {
+          value: '',
+        },
+      ],
+    };
   },
-  mounted () {
-
-  },
-  computed: {
-  },
+  mounted() {},
+  computed: {},
   methods: {
-    getBlacklistData () {
-      this.loading = true
-      const url = `/cve-repair/query/config/repo/block/${this.formInline.community}`
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        {},
-        { disabledLoading: true }
-      ).then(res => {
-        const { code, result } = res
-        if (code === 200) {
-          const tmpResult = result ? result.map(item => {
-            return {
-              value: item
-            }
-          }) : initValue
-          this.blackListData = tmpResult
-          this.originalList = JSON.parse(JSON.stringify(tmpResult))
-        } else {
-          this.blackListData = initValue
-          this.$message.error(res.message)
-        }
-        this.loading = false
-      })
-      .catch(() => {
-        this.loading = false
-        this.blackListData = initValue
-      })
+    getBlacklistData() {
+      this.loading = true;
+      const url = `/cve-repair/query/config/repo/block/${this.formInline.community}`;
+      apiClientInstant
+        .post(`${vulnerabilityView}${url}`, {}, { disabledLoading: true })
+        .then((res) => {
+          const { code, result } = res;
+          if (code === 200) {
+            const tmpResult = result
+              ? result.map((item) => {
+                  return {
+                    value: item,
+                  };
+                })
+              : initValue;
+            this.blackListData = tmpResult;
+            this.originalList = JSON.parse(JSON.stringify(tmpResult));
+          } else {
+            this.blackListData = initValue;
+            this.$message.error(res.message);
+          }
+          this.loading = false;
+        })
+        .catch(() => {
+          this.loading = false;
+          this.blackListData = initValue;
+        });
     },
-    initData () {
+    initData() {
       if (!this.formInline.community) {
-        this.blackListData = initValue
-        return
+        this.blackListData = initValue;
+        return;
       }
-      this.getBlacklistData()
-      this.changeScreen = false
+      this.getBlacklistData();
+      this.changeScreen = false;
     },
-    cancel () {
-      this.blackListData = JSON.parse(JSON.stringify(this.originalList))
-      this.isDisabled = true
+    cancel() {
+      this.blackListData = JSON.parse(JSON.stringify(this.originalList));
+      this.isDisabled = true;
     },
-    handleClick (type, item, index) {
+    handleClick(type, item, index) {
       if (type === 'add') {
         const tmp = {
-          value: ''
-        }
-        this.blackListData.splice(this.blackListData.length, 0, tmp)
+          value: '',
+        };
+        this.blackListData.splice(this.blackListData.length, 0, tmp);
       } else {
-        this.blackListData.splice(index, 1)
+        this.blackListData.splice(index, 1);
       }
     },
-    saveInfo () {
+    saveInfo() {
       if (this.isDisabled) {
-        this.isDisabled = false
-        return
+        this.isDisabled = false;
+        return;
       }
-      const url = `/cve-repair/config/repo/block`
+      const url = `/cve-repair/config/repo/block`;
       const data = {
         organization: this.formInline.community,
-        repoList: this.blackListData.map(item => item.value).filter(item => item != '')
-      }
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        { data },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.$message.success('配置成功！')
-          this.getBlacklistData()
-          this.isDisabled = true
-        } else {
-          this.$message.error(res.message)
-        }
-      }).catch(error => {
-        this.$message.error(error.message)
-      })
-    }
+        repoList: this.blackListData
+          .map((item) => item.value)
+          .filter((item) => item != ''),
+      };
+      apiClientInstant
+        .post(`${vulnerabilityView}${url}`, { data }, { disabledLoading: true })
+        .then((res) => {
+          if (res.code === 200) {
+            this.$message.success('配置成功！');
+            this.getBlacklistData();
+            this.isDisabled = true;
+          } else {
+            this.$message.error(res.message);
+          }
+        })
+        .catch((error) => {
+          this.$message.error(error.message);
+        });
+    },
   },
   watch: {
     formInline: {
       handler: function () {
-        if (this.active === 'configure' && this.cveActive === 'blacklistConfig') {
-          this.initData()
+        if (
+          this.active === 'configure' &&
+          this.cveActive === 'blacklistConfig'
+        ) {
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
     cveActive: function (newVal) {
       if (this.active === 'configure' && newVal === 'blacklistConfig') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     active: function (newVal) {
       if (newVal === 'configure' && this.cveActive === 'blacklistConfig') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     '$i18n.locale': function () {
-      this.initData()
-    }
-  }
-}
+      this.initData();
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
-.tabContent.cve-blacklist-container{
-  .tableTop{
+.tabContent.cve-blacklist-container {
+  .tableTop {
     width: calc(50% + 120px) !important;
   }
-  .addBtn{
+  .addBtn {
     width: 50%;
     text-align: center;
     margin-top: 40px;
-    .el-button{
+    .el-button {
       padding: 10px 12px;
       border-radius: 4px;
       background-color: #4971ff;
@@ -256,25 +261,25 @@ export default {
       font-size: 14px;
     }
   }
-  .content{
+  .content {
     display: flex;
     align-items: baseline;
-    .label{
+    .label {
       color: #666666;
       width: 80px;
       text-align: right;
       padding-right: 15px;
     }
-    .box{
-      width:600px;
-      .addIcon{
-        color:#4971FF;
+    .box {
+      width: 600px;
+      .addIcon {
+        color: #4971ff;
         font-size: 14px;
         cursor: pointer;
         margin-left: 95px;
         margin-top: 15px;
       }
-      .item{
+      .item {
         display: flex;
         height: 36px;
         align-items: center;
@@ -282,30 +287,28 @@ export default {
         padding: 15px 0;
         border-bottom: 1px solid #ededef;
         height: 80px;
-        .el-input{
+        .el-input {
           width: 560px;
           .el-input__inner {
-            background-color: #F5F7FA;
+            background-color: #f5f7fa;
             height: 36px;
             line-height: 36px;
             border-radius: 4px;
-            border: 1px solid #CFD5E3;
+            border: 1px solid #cfd5e3;
             color: #000000;
             &::placeholder {
-              color: #CFD5E3;
+              color: #cfd5e3;
               font-size: 14;
             }
           }
         }
-        .icon{
+        .icon {
           cursor: pointer;
-          color:#adabab;
+          color: #adabab;
           margin-left: 25px;
         }
       }
     }
-
   }
 }
-
 </style>

@@ -19,23 +19,20 @@ export default {
   name: 'transferTestEmailDisclaimersDialog',
   props: {},
   watch: {},
-  data () {
+  data() {
     return {
-      showDisclaimersDialog: false
-    }
+      showDisclaimersDialog: false,
+    };
   },
-  components: {
-  },
+  components: {},
   computed: {},
-  mounted () {
-
-  },
-  methods: {}
-}
+  mounted() {},
+  methods: {},
+};
 </script>
 <style lang="less">
 .dialog-common.transferTestEmail {
-  .DisclaimersContent{
+  .DisclaimersContent {
     padding-bottom: 40px;
     line-height: 30px;
     color: #000000;

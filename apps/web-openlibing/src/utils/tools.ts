@@ -12,7 +12,7 @@ export const parseRestfulUrl = (url: string, restfulParams: any): string => {
   let tmpUrl = url;
 
   Object.keys(restfulParams).forEach(
-    key => (tmpUrl = tmpUrl.replace(`{${key}}`, restfulParams[key])),
+    (key) => (tmpUrl = tmpUrl.replace(`{${key}}`, restfulParams[key])),
   );
 
   return tmpUrl;
@@ -39,7 +39,7 @@ export const convertSecondsToHMS = (start_Time, end_Time) => {
 };
 
 // 时间转秒数
-export const dayjsTimeToSeconds = timeStr => {
+export const dayjsTimeToSeconds = (timeStr) => {
   const time = dayjs(timeStr, 'HH:mm:ss', true); // 第三个参数true表示严格模式校验格式
 
   // 校验时间是否有效
@@ -56,7 +56,7 @@ export const dayjsTimeToSeconds = timeStr => {
 };
 
 // 秒数转时间
-export const secondsToTime = seconds => {
+export const secondsToTime = (seconds) => {
   const numSeconds = Number(seconds);
 
   // 处理无效输入（非数字、负数）
@@ -82,7 +82,7 @@ export const formatUtcDate = (
   return date.format(format);
 };
 
-export const getClassName = status => {
+export const getClassName = (status) => {
   let name = '';
   switch (status) {
     case 'ABORTED': {
@@ -124,7 +124,7 @@ export const getClassName = status => {
   return name;
 };
 
-export const getStatusName = status => {
+export const getStatusName = (status) => {
   let name = '';
   switch (status) {
     case 'ABORTED': {
@@ -162,11 +162,11 @@ export const getStatusName = status => {
   return name;
 };
 
-export const saveMenuLastMemory = tag => {
+export const saveMenuLastMemory = (tag) => {
   localStorage.setItem('openlibing_route_last_name', tag);
 };
 
-export const savePermissionLastMemory = tag => {
+export const savePermissionLastMemory = (tag) => {
   localStorage.setItem('openlibing_permissionRoute_last_name', tag);
 };
 

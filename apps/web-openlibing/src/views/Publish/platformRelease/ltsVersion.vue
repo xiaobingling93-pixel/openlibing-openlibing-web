@@ -29,40 +29,40 @@
 </template>
 
 <script>
-import { mapState } from 'pinia'
-import { useAppStore } from '@/stores/app'
-import { getPlatformReleaseRoleInformation } from '@/api/PlatformRelease/api'
-import ltsRelease from './ltsComponents/ltsRelease.vue'
-import ltsSettings from './ltsComponents/ltsSettings.vue'
+import { mapState } from 'pinia';
+import { useAppStore } from '@/stores/app';
+import { getPlatformReleaseRoleInformation } from '@/api/PlatformRelease/api';
+import ltsRelease from './ltsComponents/ltsRelease.vue';
+import ltsSettings from './ltsComponents/ltsSettings.vue';
 export default {
-  data () {
+  data() {
     return {
       topTabs: [
         {
           label: 'platformRelease.softwarePublishing',
           value: 'software',
-          auth: 'platform_release_lts_review'
+          auth: 'platform_release_lts_review',
         },
         {
           label: 'platformRelease.reviewSetting',
           value: 'review',
-          auth: 'platform_release_lts_config'
-        }
+          auth: 'platform_release_lts_config',
+        },
       ],
       checkedTab: 'software',
       projectId: 'openeuler', // 仅openEuler社区有此模块功能权限
-      hasReleaseAuth: false
-    }
+      hasReleaseAuth: false,
+    };
   },
   components: {
     ltsRelease,
-    ltsSettings
+    ltsSettings,
   },
   computed: {
-    ...mapState(useAppStore, ['projectInfo'])
+    ...mapState(useAppStore, ['projectInfo']),
   },
-  created () {},
-  unmounted () {},
+  created() {},
+  unmounted() {},
   watch: {
     projectInfo: {
       deep: true,
@@ -73,32 +73,30 @@ export default {
         }
         // this.projectId = nv.projectName
         // this.getAuth()
-      }
+      },
     },
   },
   methods: {
-    checkTab (tabName) {
-      this.checkedTab = tabName
+    checkTab(tabName) {
+      this.checkedTab = tabName;
     },
-    getAuth () {
-      getPlatformReleaseRoleInformation(
-        {
-          params: {
-            projectName: this.projectId,
-          }
-        }
-      ).then(res => {
+    getAuth() {
+      getPlatformReleaseRoleInformation({
+        params: {
+          projectName: this.projectId,
+        },
+      }).then((res) => {
         if (res.code === 200 && res.result.length) {
           // 判断当前用户是否有当前社区权限
-          this.hasReleaseAuth = res.result.includes('version_manager')
+          this.hasReleaseAuth = res.result.includes('version_manager');
         }
-      })
-    }
+      });
+    },
   },
   mounted() {
-    this.getAuth()
-  }
-}
+    this.getAuth();
+  },
+};
 </script>
 <style lang="less" scoped>
 .platformRelease-main {

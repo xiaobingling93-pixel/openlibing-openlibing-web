@@ -1,5 +1,4 @@
 module.exports = {
-
   title: 'ultraSCA',
   showSettings: true,
 
@@ -19,5 +18,5 @@ module.exports = {
    * @type {boolean} true | false
    * @description Whether need tagsView
    */
-  tagsView: true
-}
+  tagsView: true,
+};

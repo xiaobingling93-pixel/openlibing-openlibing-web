@@ -28,22 +28,12 @@
           placeholder="请输入IAM用户名"
         ></el-input>
       </el-form-item>
-      <el-form-item
-        v-if="isEdit && !editPassword"
-        label="登陆密码"
-      >
-        <el-button
-          type=""
-          @click="editPassword = true"
-        >
+      <el-form-item v-if="isEdit && !editPassword" label="登陆密码">
+        <el-button type="" @click="editPassword = true">
           修改登陆密码
         </el-button>
       </el-form-item>
-      <el-form-item 
-        v-else
-        label="登陆密码"
-        prop="password"
-      >
+      <el-form-item v-else label="登陆密码" prop="password">
         <el-input
           v-model="formInfo.password"
           show-password
@@ -58,12 +48,16 @@
         ></el-input>
       </el-form-item>
       <el-form-item label="项目区域" prop="endpoint">
-        <el-select v-model="formInfo.endpoint" filterable placeholder="请选择项目区域">
+        <el-select
+          v-model="formInfo.endpoint"
+          filterable
+          placeholder="请选择项目区域"
+        >
           <el-option
             v-for="(item, index) in regionOptions"
             :key="index"
             :label="item.label"
-            :value="item.value" 
+            :value="item.value"
           />
         </el-select>
       </el-form-item>
@@ -98,41 +92,20 @@
 import { ref, watch, reactive, toRefs } from 'vue';
 import { useAppStore } from '@/stores/app';
 const emit = defineEmits(['refresh', 'cancel']);
-const props = defineProps([
-  'accountInfor',
-  'isEdit',
-  'regionOptions'
-]);
-const {
-  accountInfor,
-  isEdit,
-  regionOptions
-} = toRefs(props);
+const props = defineProps(['accountInfor', 'isEdit', 'regionOptions']);
+const { accountInfor, isEdit, regionOptions } = toRefs(props);
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 const app = useAppStore();
-import { 
- addAccountData,
- updateAccountData,
-} from '@/api/api';
+import { addAccountData, updateAccountData } from '@/api/api';
 
 const addAccountFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
-  name: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  domainName: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  userName: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  password: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  endpoint: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
+  name: [{ required: true, message: '请输入', trigger: 'blur' }],
+  domainName: [{ required: true, message: '请输入', trigger: 'blur' }],
+  userName: [{ required: true, message: '请输入', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入', trigger: 'blur' }],
+  endpoint: [{ required: true, message: '请输入', trigger: 'blur' }],
 });
 const formInfo = ref({});
 const editPassword = ref(false);
@@ -143,50 +116,46 @@ const saveInfo = () => {
   }
   addAccountFormRef.value.validate((valid) => {
     if (valid) {
-      if(isEdit.value) {
+      if (isEdit.value) {
         handleUpdate();
       } else {
         handleAdd();
       }
     }
-  })
+  });
 };
 
 const handleAdd = () => {
-  addAccountData(
-    {
-      data: {
-        projectId: app.projectInfo?.projectId,
-        ...formInfo.value
-      }
+  addAccountData({
+    data: {
+      projectId: app.projectInfo?.projectId,
+      ...formInfo.value,
     },
-  ).then(res => {
-    if(res.code === 200) {
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '添加成功',
       });
       emit('refresh');
     }
-  })
+  });
 };
 const handleUpdate = () => {
-  updateAccountData(
-    {
-      data: {
-        projectId: app.projectInfo?.projectId,
-        ...formInfo.value
-      }
+  updateAccountData({
+    data: {
+      projectId: app.projectInfo?.projectId,
+      ...formInfo.value,
     },
-  ).then(res => {
-    if(res.code === 200) {
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '修改成功',
       });
       emit('refresh');
     }
-  })
+  });
 };
 
 const cancel = () => {
@@ -196,14 +165,15 @@ const cancel = () => {
 watch(
   () => accountInfor,
   () => {
-    formInfo.value = isEdit.value ? {
-      ...accountInfor.value
-    } : {}
+    formInfo.value = isEdit.value
+      ? {
+          ...accountInfor.value,
+        }
+      : {};
   },
   {
     immediate: true,
-    deep: true
+    deep: true,
   },
 );
-
 </script>

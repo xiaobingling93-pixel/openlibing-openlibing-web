@@ -1,7 +1,10 @@
 <template>
   <div class="pipeline-container">
     <div class="pipeline-list-wrap">
-      <div class="pipeline-groups-aside" :class="{ 'is-expand': showGroupTree }">
+      <div
+        class="pipeline-groups-aside"
+        :class="{ 'is-expand': showGroupTree }"
+      >
         <div class="pipeline-groups-container">
           <div class="pipeline-groups-header">
             <span class="title">分组</span>
@@ -33,7 +36,10 @@
             <i class="icon-nav-expand"></i>
             <div class="nj-flex-center">
               <i class="icon-file-close"></i>
-              <div class="group-name ellipsis" :title="currentPipelineGroup.name">
+              <div
+                class="group-name ellipsis"
+                :title="currentPipelineGroup.name"
+              >
                 {{ currentPipelineGroup.name }}
               </div>
             </div>
@@ -101,7 +107,11 @@
                   style="color: #5e7ce0"
                   v-else-if="row.latest_run.status === 'RUNNING'"
                 ></i>
-                <i class="icon icon-forbidding-o" style="color: #d7d8da" v-else></i>
+                <i
+                  class="icon icon-forbidding-o"
+                  style="color: #d7d8da"
+                  v-else
+                ></i>
                 <span class="ml-5">
                   <el-link>{{ row.name }}</el-link>
                 </span>
@@ -120,7 +130,10 @@
                         }}
                       </el-link>
                     </div>
-                    <div class="executor" :title="`执行人：${row?.latest_run.executor_name}`">
+                    <div
+                      class="executor"
+                      :title="`执行人：${row?.latest_run.executor_name}`"
+                    >
                       <el-icon class="mr-5"><Pointer /></el-icon>
                       <span>{{ `${row?.latest_run.executor_name}` }}</span>
                     </div>
@@ -136,7 +149,11 @@
                     <el-icon size="14"><Calendar /></el-icon>
                     <span class="ml-5">
                       <div v-if="row.latest_run.start_time">
-                        {{ dayjs(row.latest_run.start_time).format('YYYY-MM-DD HH:mm:ss') }}
+                        {{
+                          dayjs(row.latest_run.start_time).format(
+                            'YYYY-MM-DD HH:mm:ss',
+                          )
+                        }}
                       </div>
                       <div v-else>--</div>
                     </span>
@@ -146,7 +163,10 @@
                     <span class="ml-5">
                       <div v-if="row.latest_run.start_time">
                         {{
-                          convertSecondsToHMS(row.latest_run.start_time, row.latest_run.end_time)
+                          convertSecondsToHMS(
+                            row.latest_run.start_time,
+                            row.latest_run.end_time,
+                          )
                         }}
                       </div>
                       <div v-else>--</div>
@@ -155,7 +175,10 @@
                 </div>
               </div>
               <div v-else-if="columnItem.prop === 'process'">
-                <div v-if="row?.latest_run?.stage_status_list" class="nj-flex-center">
+                <div
+                  v-if="row?.latest_run?.stage_status_list"
+                  class="nj-flex-center"
+                >
                   <div
                     v-for="(item, index) in row.latest_run.stage_status_list"
                     :key="index"
@@ -174,16 +197,24 @@
                     <i
                       class="icon icon-error-o"
                       style="color: #f66f6a"
-                      v-else-if="item.status === 'FAILED' || item.status === 'CANCELED'"
+                      v-else-if="
+                        item.status === 'FAILED' || item.status === 'CANCELED'
+                      "
                     ></i>
                     <i
                       class="icon icon-running-o icon-is-loading"
                       style="color: #5e7ce0"
                       v-else-if="item.status === 'RUNNING'"
                     ></i>
-                    <i class="icon icon-forbidding-o" style="color: #d7d8da" v-else></i>
+                    <i
+                      class="icon icon-forbidding-o"
+                      style="color: #d7d8da"
+                      v-else
+                    ></i>
                     <div
-                      v-if="index !== row.latest_run.stage_status_list.length - 1"
+                      v-if="
+                        index !== row.latest_run.stage_status_list.length - 1
+                      "
                       class="step-line"
                       :style="{ backgroundColor: getColor(item.status) }"
                     ></div>
@@ -200,12 +231,24 @@
                     content="停止"
                     placement="top"
                   >
-                    <el-icon class="operate-icon" size="24" @click="stopPipeline(row)"
+                    <el-icon
+                      class="operate-icon"
+                      size="24"
+                      @click="stopPipeline(row)"
                       ><VideoPause
                     /></el-icon>
                   </el-tooltip>
-                  <el-tooltip v-else class="box-item" effect="dark" content="执行" placement="top">
-                    <el-icon class="operate-icon" size="24" @click="runPipeline(row)"
+                  <el-tooltip
+                    v-else
+                    class="box-item"
+                    effect="dark"
+                    content="执行"
+                    placement="top"
+                  >
+                    <el-icon
+                      class="operate-icon"
+                      size="24"
+                      @click="runPipeline(row)"
                       ><VideoPlay
                     /></el-icon>
                   </el-tooltip>
@@ -253,11 +296,32 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onDeactivated, onActivated } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onDeactivated,
+  onActivated,
+} from 'vue';
 import Empty from '@/components/Empty.vue';
 import pipelineGroupTree from './pipelineGroupTree.vue';
-import { VideoPlay, VideoPause, Calendar, Clock, Pointer, Search, Document } from '@element-plus/icons-vue';
-import { getPipelineList, postPipelineStop, getPipelineGroupTreeAxios, getUserRole } from '@/api/api';
+import {
+  VideoPlay,
+  VideoPause,
+  Calendar,
+  Clock,
+  Pointer,
+  Search,
+  Document,
+} from '@element-plus/icons-vue';
+import {
+  getPipelineList,
+  postPipelineStop,
+  getPipelineGroupTreeAxios,
+  getUserRole,
+} from '@/api/api';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
 import { useAppStore } from '@/stores/app';
@@ -350,12 +414,12 @@ const showDrawer = ref(false);
 const hasAuth = ref(true);
 
 onActivated(() => {
-  checkPolling()
-})
+  checkPolling();
+});
 
 onDeactivated(() => {
-  stopPolling()
-})
+  stopPolling();
+});
 
 function query() {
   pagination.value.pageNum = 1;
@@ -387,7 +451,7 @@ const getPipelineListData = () => {
       enabledAuth: active.value,
     },
   )
-    .then(res => {
+    .then((res) => {
       if (res.code === 200) {
         pipelineTableData.value = res.data.pipelines;
         pagination.value.total = res.data.total;
@@ -408,14 +472,14 @@ const pagination = ref({
   total: 0,
 });
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pipelineTableLoading.value = true;
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
   getPipelineListData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pipelineTableLoading.value = true;
   pagination.value.pageNum = val;
   getPipelineListData();
@@ -435,7 +499,7 @@ const convertSecondsToHMS = (start_Time, end_Time) => {
 };
 
 // 根据状态获取颜色
-const getColor = status => {
+const getColor = (status) => {
   let color = '';
 
   switch (status) {
@@ -458,7 +522,7 @@ const getColor = status => {
 const pipelineRowDetailData = ref({}); // 流水线表格行数据
 
 // 流水线详情
-const showPipelineDetail = row => {
+const showPipelineDetail = (row) => {
   pipelineRowDetailData.value = row;
   router.push({
     name: 'pipelineDetail',
@@ -469,19 +533,19 @@ const showPipelineDetail = row => {
   });
 };
 
-const runPipeline = row => {
+const runPipeline = (row) => {
   currentPipelineId.value = row.pipeline_id;
   showDrawer.value = true;
 };
 
-const closeDrawer = queryList => {
+const closeDrawer = (queryList) => {
   if (queryList) {
     handleSizeChange(10);
   }
   showDrawer.value = false;
 };
 
-const stopPipeline = async row => {
+const stopPipeline = async (row) => {
   await postPipelineStop(
     {
       params: {
@@ -494,7 +558,7 @@ const stopPipeline = async row => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     if (res.code === 200) {
       getPipelineListData();
       ElMessage({
@@ -525,10 +589,10 @@ const stopPolling = () => {
 
 function checkPolling() {
   if (!active.value) {
-    return
+    return;
   }
   let flag = false;
-  pipelineTableData.value.forEach(item => {
+  pipelineTableData.value.forEach((item) => {
     if (item.latest_run?.status === 'RUNNING') {
       flag = true;
     }
@@ -538,7 +602,7 @@ function checkPolling() {
 }
 
 watch(pipelineTableData, () => {
-  checkPolling()
+  checkPolling();
 });
 
 // 在组件销毁时清理轮询
@@ -550,7 +614,7 @@ onUnmounted(() => {
 });
 
 // 执行历史
-const handleShowHistory = data => {
+const handleShowHistory = (data) => {
   showPipelineDetail(data);
 };
 
@@ -572,7 +636,7 @@ const getPipelineGroupTree = () => {
       enabledAuth: active.value,
     },
   )
-    .then(res => {
+    .then((res) => {
       groupTreeData.value[0].children = res.data?.body || [];
     })
     .catch(() => {
@@ -584,7 +648,7 @@ const handleShowGroupTree = () => {
   showGroupTree.value = !showGroupTree.value;
 };
 
-const chosePipelineGroup = data => {
+const chosePipelineGroup = (data) => {
   if (data.name === '全部分组') {
     byGroup.value = false;
   } else {
@@ -602,22 +666,22 @@ const handleShowPipelineManage = () => {
 
 const getCurrentProjectAuth = () => {
   // Turing才做此权限判断，其他项目默认有权限
-  if(app.projectInfo.projectId !== 300033) {
+  if (app.projectInfo.projectId !== 300033) {
     return;
   }
-  getUserRole(
-    {
-      data: {
-        pageNum: 1,
-        pageSize: 100,
-        projectId: app.projectInfo?.projectId,
-      }
-    }
-  ).then(res => {
+  getUserRole({
+    data: {
+      pageNum: 1,
+      pageSize: 100,
+      projectId: app.projectInfo?.projectId,
+    },
+  }).then((res) => {
     const list = res?.data?.list || [];
-    hasAuth.value = list.some(item => item.role === 'project_manager' || item.role === 'project_cie');
-  })
-}
+    hasAuth.value = list.some(
+      (item) => item.role === 'project_manager' || item.role === 'project_cie',
+    );
+  });
+};
 
 watch(
   () => app.projectInfo,
@@ -661,7 +725,7 @@ watch(
     margin: 0 5px;
     cursor: pointer;
   }
-  .disabled-icon{
+  .disabled-icon {
     cursor: not-allowed;
     color: #999;
   }

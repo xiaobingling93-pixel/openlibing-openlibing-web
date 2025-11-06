@@ -50,13 +50,23 @@
         />
       </div>
     </div>
-
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, nextTick, reactive, computed } from 'vue';
-import { getPipelineWhitelistAxios, postPipelineWhitelistStatusAxios } from '@/api/api';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  nextTick,
+  reactive,
+  computed,
+} from 'vue';
+import {
+  getPipelineWhitelistAxios,
+  postPipelineWhitelistStatusAxios,
+} from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Back } from '@element-plus/icons-vue';
@@ -75,7 +85,7 @@ const active = useRouterActive();
 
 onMounted(() => {});
 
-const getPipelineWhiteData = reset => {
+const getPipelineWhiteData = (reset) => {
   if (reset) {
     currentPage.value = 1;
   }
@@ -94,7 +104,7 @@ const getPipelineWhiteData = reset => {
       enabledAuth: active.value,
     },
   )
-    .then(res => {
+    .then((res) => {
       tableData.value = res?.data?.pipelines || [];
       total.value = res?.data?.total || 0;
     })
@@ -118,7 +128,7 @@ const changeStatus = (status, row) => {
       },
     },
   )
-    .then(res => {
+    .then((res) => {
       if (res.code === 200) {
         ElMessage.success('状态更新成功');
       }
@@ -128,13 +138,13 @@ const changeStatus = (status, row) => {
     });
 };
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   currentPage.value = 1;
   pageSize.value = val;
   getPipelineWhiteData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   currentPage.value = val;
   getPipelineWhiteData();
 };
@@ -160,7 +170,7 @@ watch(
 .pipeline-container {
   padding: 20px;
   height: 100%;
-  .pipeline-main{
+  .pipeline-main {
     background-color: #ffffff;
     border-radius: 4px;
     padding: 20px;
@@ -178,7 +188,7 @@ watch(
     font-weight: 700;
     width: 70px;
     cursor: pointer;
-    &:hover{
+    &:hover {
       color: #5e7ce0;
     }
   }

@@ -2,15 +2,17 @@
   <div class="userDashboard-container">
     <div class="userDashboard-header">
       <el-form class="user-form" :inline="true" :model="formInfo">
-        <el-form-item :label="$t('issueTrack.accountType')" style="width: 500px">
-          <ContactInformation :userForm="formInfo" @getFormInfor="getFormInfor" />
+        <el-form-item
+          :label="$t('issueTrack.accountType')"
+          style="width: 500px"
+        >
+          <ContactInformation
+            :userForm="formInfo"
+            @getFormInfor="getFormInfor"
+          />
         </el-form-item>
         <el-form-item label="是否绑定三方账号">
-          <el-select
-            v-model="bindFlag"
-            placeholder="请选择"
-            @change="search"
-          >
+          <el-select v-model="bindFlag" placeholder="请选择" @change="search">
             <el-option
               v-for="item in options"
               :key="item.value"
@@ -21,11 +23,7 @@
         </el-form-item>
       </el-form>
       <div class="btns">
-        <el-button
-          type="primary"
-          :loading="btnLoading"
-          @click="handleDownload"
-        >
+        <el-button type="primary" :loading="btnLoading" @click="handleDownload">
           导出
         </el-button>
       </div>
@@ -71,10 +69,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import Empty from '@/components/Empty.vue';
-import {
-  getUserDashboard,
-  downloadUserDashboard,
-} from '@/api/api';
+import { getUserDashboard, downloadUserDashboard } from '@/api/api';
 import ContactInformation from '@/components/ContactInformation';
 import { exportFile } from '@/utils/until.js';
 import dayjs from 'dayjs';
@@ -97,7 +92,7 @@ const totalNum = ref(0);
 const currentPage = ref(1);
 const pageSize = ref(10);
 const formInfo = ref({
-  accountPlatform: 'email'
+  accountPlatform: 'email',
 });
 const options = ref([
   { label: '全部', value: 0 },
@@ -113,30 +108,30 @@ const search = () => {
 };
 
 const getTableData = () => {
-  getUserDashboard(
-    {
-      data: {
-        pageNum: currentPage.value,
-        pageSize: pageSize.value,
-        ...formInfo.value
-      },
-      params: {
-        bindFlag: bindFlag.value
+  getUserDashboard({
+    data: {
+      pageNum: currentPage.value,
+      pageSize: pageSize.value,
+      ...formInfo.value,
+    },
+    params: {
+      bindFlag: bindFlag.value,
+    },
+  })
+    .then((res) => {
+      if (res.code === 200) {
+        const { data, count } = res.data;
+        tableData.value = data || [];
+        totalNum.value = count || 0;
+      } else {
+        tableData.value = [];
+        totalNum.value = 0;
       }
-    }
-  ).then(res => {
-    if(res.code === 200) {
-      const { data, count } = res.data;
-      tableData.value = data || [];
-      totalNum.value = count || 0;
-    } else {
+    })
+    .catch(() => {
       tableData.value = [];
       totalNum.value = 0;
-    }
-  }).catch(() => {
-    tableData.value = [];
-    totalNum.value = 0;
-  })
+    });
 };
 
 const handleSizeChange = (val) => {
@@ -150,32 +145,29 @@ const handleCurrentChange = (val) => {
 };
 
 const getFormInfor = (value) => {
-    formInfo.value = value;
-    search();
+  formInfo.value = value;
+  search();
 };
 
 const handleDownload = () => {
   btnLoading.value = true;
-  downloadUserDashboard(
-    {
-      data: {
-        ...formInfo.value
-      },
-      params: {
-        bindFlag: bindFlag.value
-      },
-      responseType: 'blob'
-    }
-  ).then(res => {
+  downloadUserDashboard({
+    data: {
+      ...formInfo.value,
+    },
+    params: {
+      bindFlag: bindFlag.value,
+    },
+    responseType: 'blob',
+  }).then((res) => {
     exportFile(res, `用户数据报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`);
     btnLoading.value = false;
-  })
+  });
 };
 
 onMounted(() => {
   search();
 });
-
 </script>
 
 <style lang="less" scoped>
@@ -203,4 +195,3 @@ onMounted(() => {
   }
 }
 </style>
-

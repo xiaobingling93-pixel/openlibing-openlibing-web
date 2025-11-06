@@ -48,7 +48,16 @@ pre,
 code,
 kbd,
 samp {
-  font-family:PingFang SC, Helvetica Neue, helvetica, arial,  Hiragino Sans GB, Heiti SC, Microsoft YaHei, WenQuanYi Micro Hei, sans-serif;
+  font-family:
+    PingFang SC,
+    Helvetica Neue,
+    helvetica,
+    arial,
+    Hiragino Sans GB,
+    Heiti SC,
+    Microsoft YaHei,
+    WenQuanYi Micro Hei,
+    sans-serif;
   font-size: 1em;
 }
 
@@ -96,16 +105,51 @@ button,
 select {
   text-transform: none;
 }
-article, aside, blockquote, body, button, code, 
-dd, details, div, dl, dt, fieldset, figcaption, 
-figure, footer, form, h1, h2, h3, h4, h5, h6, 
-header, hgroup, hr, input, legend, li, menu, 
-nav, ol, p, pre, section, td, textarea, th, ul{
+article,
+aside,
+blockquote,
+body,
+button,
+code,
+dd,
+details,
+div,
+dl,
+dt,
+fieldset,
+figcaption,
+figure,
+footer,
+form,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+header,
+hgroup,
+hr,
+input,
+legend,
+li,
+menu,
+nav,
+ol,
+p,
+pre,
+section,
+td,
+textarea,
+th,
+ul {
   padding: 0;
   margin: 0;
 }
 
-*,:after,:before {
+*,
+:after,
+:before {
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
 }
@@ -224,7 +268,7 @@ li {
   }
 }
 .majun-drawer {
-  .el-drawer__header{
+  .el-drawer__header {
     padding: 16px 16px 0 !important;
     margin: 0;
     font-size: 14px;
@@ -232,75 +276,75 @@ li {
   }
 }
 
-.el-table.table-common{
-  .cell{
+.el-table.table-common {
+  .cell {
     color: #191919;
     display: flex;
     align-items: center;
     min-height: 40px;
     line-height: 28px;
-    .el-link{
+    .el-link {
       color: #191919;
-      &:hover{
+      &:hover {
         color: #5e7ce0 !important;
-        &::after{
+        &::after {
           border-bottom: none;
         }
       }
     }
   }
   .el-table__header thead th {
-    background-color: #F4F6FA !important;
+    background-color: #f4f6fa !important;
     padding: 0;
     border-bottom: 0;
-    .cell{
+    .cell {
       font-weight: bold;
     }
   }
-  .el-table__body{
-    tr td{
+  .el-table__body {
+    tr td {
       padding: 0;
       border-right: 0 !important;
-      border-bottom: 1px solid #DBDBDB;
+      border-bottom: 1px solid #dbdbdb;
     }
   }
   .el-table__body-wrapper {
-    .el-table__empty-text{
+    .el-table__empty-text {
       line-height: normal;
     }
   }
   &.el-table--border::before,
   &.el-table--border::after,
-  .el-table__border-left-patch{
+  .el-table__border-left-patch {
     width: 0px !important;
   }
   .el-table__inner-wrapper::before,
-  &.el-table--border .el-table__inner-wrapper::after{
+  &.el-table--border .el-table__inner-wrapper::after {
     height: 0px !important;
   }
 }
 
 .pagination-common {
   padding-top: 15px;
-  .el-pagination{
-    .el-pager li{
+  .el-pagination {
+    .el-pager li {
       color: #777777;
       height: 28px;
       min-width: 28px;
       margin: 0 5px;
-      &.is-active{
-        background-color: #E6EEFF;
+      &.is-active {
+        background-color: #e6eeff;
         color: #191919;
         font-weight: normal;
       }
     }
-    .el-select{
+    .el-select {
       width: 105px !important;
     }
   }
 }
 
-.el-dialog.dialog-common{
+.el-dialog.dialog-common {
   padding: 20px;
   display: flex;
   display: -ms-flex; /* 兼容IE */
@@ -313,10 +357,10 @@ li {
   transform: translate(-50%, -50%);
   max-height: calc(100% - 30px);
   overflow: auto;
-  .el-dialog__header{
+  .el-dialog__header {
     padding-bottom: 20px;
   }
-  .el-dialog__title{
+  .el-dialog__title {
     color: #191919;
   }
   .dialog-top {
@@ -333,46 +377,46 @@ li {
       align-items: center;
     }
   }
-  .el-dialog__close{
+  .el-dialog__close {
     color: #191919;
   }
-  .el-form.form-common{
+  .el-form.form-common {
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
-    .el-form-item{
+    .el-form-item {
       width: calc(50% - 10px);
       margin-right: 0;
-      .el-form-item__label{
+      .el-form-item__label {
         color: #999999;
       }
-      &.row{
+      &.row {
         width: 100%;
       }
     }
   }
-  .dialog-btns{
+  .dialog-btns {
     text-align: center;
     margin-top: 40px;
-    .el-button{
+    .el-button {
       width: 88px;
       color: #191919;
-      &.el-button--primary{
+      &.el-button--primary {
         color: #ffffff;
       }
     }
   }
 }
-.el-button.is-text.has-icon{
+.el-button.is-text.has-icon {
   color: #191919;
   padding: 0;
   margin-left: 20px;
-  &:hover{
+  &:hover {
     color: #5e7ce0;
     background-color: transparent !important;
   }
   .iconfont,
-  .el-icon{
+  .el-icon {
     margin-right: 5px;
   }
 }

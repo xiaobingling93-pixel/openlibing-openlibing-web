@@ -24,7 +24,7 @@ const formSchema = computed((): VbenFormSchema[] => {
       rules: z
         .string()
         .min(1, { message: $t('authentication.mobileTip') })
-        .refine(v => /^\d{11}$/.test(v), {
+        .refine((v) => /^\d{11}$/.test(v), {
           message: $t('authentication.mobileErrortip'),
         }),
     },
@@ -61,5 +61,9 @@ async function handleLogin(values: Recordable<any>) {
 </script>
 
 <template>
-  <AuthenticationCodeLogin :form-schema="formSchema" :loading="loading" @submit="handleLogin" />
+  <AuthenticationCodeLogin
+    :form-schema="formSchema"
+    :loading="loading"
+    @submit="handleLogin"
+  />
 </template>

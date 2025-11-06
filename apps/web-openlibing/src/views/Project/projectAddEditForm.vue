@@ -15,9 +15,23 @@
           placeholder="请输入项目名称"
         ></el-input>
       </el-form-item>
-      <el-form-item v-if="type === 'create'" label="产业" required prop="productId">
-        <el-select v-model="formData.productId" placeholder="请选择产业" @change="changeProduct">
-          <el-option v-for="item in productOptions" :label="item.label" :value="item.value" :key="item.value" />
+      <el-form-item
+        v-if="type === 'create'"
+        label="产业"
+        required
+        prop="productId"
+      >
+        <el-select
+          v-model="formData.productId"
+          placeholder="请选择产业"
+          @change="changeProduct"
+        >
+          <el-option
+            v-for="item in productOptions"
+            :label="item.label"
+            :value="item.value"
+            :key="item.value"
+          />
         </el-select>
       </el-form-item>
       <el-form-item v-if="type === 'create'" label="项目" prop="projectId">
@@ -63,8 +77,15 @@
         </el-radio-group>
       </el-form-item>
       <div v-if="formData.isHwProject === '1'" style="margin-bottom: 16px">
-        <el-form-item label="项目ID" :required="type === 'create'" prop="hwProjectId">
-          <el-input v-model="formData.hwProjectId" placeholder="请输入华为云项目ID"></el-input>
+        <el-form-item
+          label="项目ID"
+          :required="type === 'create'"
+          prop="hwProjectId"
+        >
+          <el-input
+            v-model="formData.hwProjectId"
+            placeholder="请输入华为云项目ID"
+          ></el-input>
         </el-form-item>
         <el-form-item label="AK" :required="type === 'create'" prop="ak">
           <template v-if="type === 'edit' && !akInput">
@@ -90,15 +111,33 @@
             show-password
           ></el-input>
         </el-form-item>
-        <el-form-item label="租户名称" :required="type === 'create'" prop="accountName">
-          <el-input v-model="formData.accountName" placeholder="请输入华为云租户名称"></el-input>
+        <el-form-item
+          label="租户名称"
+          :required="type === 'create'"
+          prop="accountName"
+        >
+          <el-input
+            v-model="formData.accountName"
+            placeholder="请输入华为云租户名称"
+          ></el-input>
         </el-form-item>
         <el-form-item label="IAM用户名" prop="userName">
-          <el-input v-model="formData.userName" placeholder="请输入华为云IAM用户名"></el-input>
+          <el-input
+            v-model="formData.userName"
+            placeholder="请输入华为云IAM用户名"
+          ></el-input>
         </el-form-item>
-        <el-form-item label="项目区域" :required="type === 'create'" prop="region">
+        <el-form-item
+          label="项目区域"
+          :required="type === 'create'"
+          prop="region"
+        >
           <el-select v-model="formData.region" placeholder="请选择项目区域">
-            <el-option v-for="item in regionOptions" :label="item.label" :value="item.value" />
+            <el-option
+              v-for="item in regionOptions"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
       </div>
@@ -142,14 +181,21 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="对接Gitee" prop="isDockGitee">
-          <el-radio-group v-model="formData.isDockGitee" @change="handleChangeDockGitee">
+          <el-radio-group
+            v-model="formData.isDockGitee"
+            @change="handleChangeDockGitee"
+          >
             <el-radio value="1" size="large">是</el-radio>
             <el-radio value="0" size="large">否</el-radio>
           </el-radio-group>
         </el-form-item>
         <template v-if="formData.isDockGitee === '1'">
           <el-form-item label="Gitee类型" prop="giteeType">
-            <el-select v-model="formData.giteeType" placeholder="请选择Gitee类型" clearable>
+            <el-select
+              v-model="formData.giteeType"
+              placeholder="请选择Gitee类型"
+              clearable
+            >
               <el-option label="组织" value="0" />
               <el-option label="企业" value="1" />
             </el-select>
@@ -184,7 +230,7 @@
             <el-input
               v-model="formData.giteeLogin"
               placeholder="请输入Gitee公共账号用户名"
-              @change="value => clearValidate(value, 'giteeToken')"
+              @change="(value) => clearValidate(value, 'giteeToken')"
             ></el-input>
           </el-form-item>
           <el-form-item
@@ -193,20 +239,25 @@
             :required="!!formData.giteeLogin && type !== 'edit'"
           >
             <template v-if="type === 'edit' && !giteeInput">
-              <el-button @click="giteeInput = true">修改Gitee公共账号令牌</el-button>
+              <el-button @click="giteeInput = true"
+                >修改Gitee公共账号令牌</el-button
+              >
             </template>
             <el-input
               v-else
               v-disable-copy
               v-model="formData.giteeToken"
               placeholder="请输入Gitee公共账号令牌"
-              @change="value => clearValidate(value, 'giteeLogin')"
+              @change="(value) => clearValidate(value, 'giteeLogin')"
               show-password
             ></el-input>
           </el-form-item>
         </template>
         <el-form-item label="对接Gitcode" prop="isDockGitcode">
-          <el-radio-group v-model="formData.isDockGitcode" @change="handleChangeDockGitcode">
+          <el-radio-group
+            v-model="formData.isDockGitcode"
+            @change="handleChangeDockGitcode"
+          >
             <el-radio value="1" size="large">是</el-radio>
             <el-radio value="0" size="large">否</el-radio>
           </el-radio-group>
@@ -226,7 +277,7 @@
             <el-input
               v-model="formData.gitcodeLogin"
               placeholder="请输入Gitcode公共账号用户名"
-              @change="value => clearValidate(value, 'gitcodeToken')"
+              @change="(value) => clearValidate(value, 'gitcodeToken')"
             ></el-input>
           </el-form-item>
           <el-form-item
@@ -235,14 +286,16 @@
             :required="!!formData.gitcodeToken && type !== 'edit'"
           >
             <template v-if="type === 'edit' && !gitCodeInput">
-              <el-button @click="gitCodeInput = true">修改GitCode公共账号令牌</el-button>
+              <el-button @click="gitCodeInput = true"
+                >修改GitCode公共账号令牌</el-button
+              >
             </template>
             <el-input
               v-else
               v-disable-copy
               v-model="formData.gitcodeToken"
               placeholder="请输入Gitcode公共账号令牌"
-              @change="value => clearValidate(value, 'gitcodeLogin')"
+              @change="(value) => clearValidate(value, 'gitcodeLogin')"
               show-password
             ></el-input>
           </el-form-item>
@@ -251,11 +304,11 @@
       <el-form-item>
         <div class="footer-btn">
           <el-button
-              v-uem-record="{ operationModule: '编辑项目' }"
-              type="primary"
-              @click="submit"
-              :loading="submitLoading"
-          >确定</el-button
+            v-uem-record="{ operationModule: '编辑项目' }"
+            type="primary"
+            @click="submit"
+            :loading="submitLoading"
+            >确定</el-button
           >
           <el-button @click="cancle">取消</el-button>
         </div>
@@ -266,7 +319,12 @@
 
 <script setup>
 import { ref, onMounted, computed, toRefs } from 'vue';
-import { getSpaceSelectApi, getRegion, addProject, updateProject } from '@/api/api';
+import {
+  getSpaceSelectApi,
+  getRegion,
+  addProject,
+  updateProject,
+} from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
@@ -310,21 +368,39 @@ const formData = ref({
 const formRules = ref({
   projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
   productId: [{ required: true, message: '请选择产业', trigger: 'change' }],
-  hwProjectId: [{ required: true, message: '请输入华为云项目ID', trigger: 'blur' }],
+  hwProjectId: [
+    { required: true, message: '请输入华为云项目ID', trigger: 'blur' },
+  ],
   ak: [{ required: true, message: '请输入华为云项目AK', trigger: 'blur' }],
   sk: [{ required: true, message: '请输入华为云项目SK', trigger: 'blur' }],
-  accountName: [{ required: true, message: '请输入华为云租户名称', trigger: 'blur' }],
+  accountName: [
+    { required: true, message: '请输入华为云租户名称', trigger: 'blur' },
+  ],
   region: [{ required: true, message: '请选择项目区域', trigger: 'select' }],
-  giteeLogin: [{ required: true, message: '请输入Gitee公共账号Login', trigger: 'blur' }],
-  giteeToken: [{ required: true, message: '请输入Gitee公共账号令牌', trigger: 'blur' }],
-  gitcodeLogin: [{ required: true, message: '请输入GitCode公共账号Login', trigger: 'blur' }],
-  gitcodeToken: [{ required: true, message: '请输入GitCode公共账号令牌', trigger: 'blur' }],
-  giteeEnterpriseName: [{ required: true, message: '请输入Gitee企业名称', trigger: 'blur' }],
-  giteeOrganizationName: [{ required: true, message: '请输入Gitee组织名称', trigger: 'blur' }],
-  gitcodeOrganizationName: [{ required: true, message: '请输入Gitcode组织名称', trigger: 'blur' }],
+  giteeLogin: [
+    { required: true, message: '请输入Gitee公共账号Login', trigger: 'blur' },
+  ],
+  giteeToken: [
+    { required: true, message: '请输入Gitee公共账号令牌', trigger: 'blur' },
+  ],
+  gitcodeLogin: [
+    { required: true, message: '请输入GitCode公共账号Login', trigger: 'blur' },
+  ],
+  gitcodeToken: [
+    { required: true, message: '请输入GitCode公共账号令牌', trigger: 'blur' },
+  ],
+  giteeEnterpriseName: [
+    { required: true, message: '请输入Gitee企业名称', trigger: 'blur' },
+  ],
+  giteeOrganizationName: [
+    { required: true, message: '请输入Gitee组织名称', trigger: 'blur' },
+  ],
+  gitcodeOrganizationName: [
+    { required: true, message: '请输入Gitcode组织名称', trigger: 'blur' },
+  ],
 });
 
-const handleChangeDockGitee = val => {
+const handleChangeDockGitee = (val) => {
   formData.value.giteeType = '';
   formData.value.giteeOrganizationName = '';
   formData.value.giteeEnterpriseName = '';
@@ -332,7 +408,7 @@ const handleChangeDockGitee = val => {
   formData.value.giteeToken = '';
 };
 
-const handleChangeDockGitcode = val => {
+const handleChangeDockGitcode = (val) => {
   formData.value.gitcodeOrganizationName = '';
   formData.value.gitcodeLogin = '';
   formData.value.gitcodeToken = '';
@@ -346,7 +422,7 @@ const gitCodeInput = ref(false);
 const regionOptions = ref([]);
 
 const getRegionData = () => {
-  getRegion().then(res => {
+  getRegion().then((res) => {
     if (res.code === 200) {
       regionOptions.value = res.data;
     }
@@ -363,19 +439,19 @@ const getSpaceSelect = async () => {
 
 const productOptions = computed(() => {
   let tempData = [];
-  spaceSelectData.value.forEach(item => {
+  spaceSelectData.value.forEach((item) => {
     tempData.push({
       label: item.productName,
       value: item.productId,
       ...item,
-    })
+    });
   });
   return tempData;
 });
 
 const projectOptions = computed(() => {
   let tempData = [];
-  spaceSelectData.value.forEach(item => {
+  spaceSelectData.value.forEach((item) => {
     if (item.productId === formData.value.productId) {
       tempData = item.projectInfos;
     }
@@ -422,7 +498,8 @@ const addProjectSubmit = () => {
     gitcodeOrganizationName: formData.value.gitcodeOrganizationName,
   };
   if (formData.value.projectId) {
-    data.parentId = formData.value.projectId[formData.value.projectId.length - 1];
+    data.parentId =
+      formData.value.projectId[formData.value.projectId.length - 1];
   }
 
   if (formData.value.isHwProject === '1') {
@@ -521,7 +598,7 @@ const submit = () => {
   if (!formRef.value) {
     return;
   }
-  formRef.value.validate(valid => {
+  formRef.value.validate((valid) => {
     if (valid) {
       if (type.value === 'create') {
         addProjectSubmit();
@@ -550,7 +627,9 @@ onMounted(() => {
     formData.value.isDockGitee =
       !!formData.value.giteeType || !!formData.value.giteeLogin ? '1' : '0';
     formData.value.isDockGitcode =
-      !!formData.value.gitcodeOrganizationName || !!formData.value.gitcodeLogin ? '1' : '0';
+      !!formData.value.gitcodeOrganizationName || !!formData.value.gitcodeLogin
+        ? '1'
+        : '0';
   }
 });
 </script>

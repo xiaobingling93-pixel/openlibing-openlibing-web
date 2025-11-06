@@ -38,7 +38,10 @@
           <img src="@/assets/images/release/titleIcon.png" alt="" />
           <span>{{ $t('platformRelease.reviewSummary') }}</span>
         </div>
-        <el-form-item :label="$t('platformRelease.decisionMaker')" :required="true">
+        <el-form-item
+          :label="$t('platformRelease.decisionMaker')"
+          :required="true"
+        >
           <el-select
             v-model="formInfor.decisionMakerId"
             style="width: 600px"
@@ -54,10 +57,20 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('platformRelease.richTextEditing')" class="subTitle">
+        <el-form-item
+          :label="$t('platformRelease.richTextEditing')"
+          class="subTitle"
+        >
           <div class="upDown" @click="togglePartShow('richText')">
-            <span>{{ isPartHidden.richText ? $t('platformRelease.expand') : $t('platformRelease.collapse') }}</span>
-            <span class="iconfont icon-zhankai" :class="{ rotate: isPartHidden.richText }"></span>
+            <span>{{
+              isPartHidden.richText
+                ? $t('platformRelease.expand')
+                : $t('platformRelease.collapse')
+            }}</span>
+            <span
+              class="iconfont icon-zhankai"
+              :class="{ rotate: isPartHidden.richText }"
+            ></span>
           </div>
         </el-form-item>
         <div class="tablePart" v-show="!isPartHidden.richText">
@@ -87,7 +100,7 @@ import {
   addLtsReview,
   updateLtsReview,
   getLtsReviewByReviewId,
-  getAllLtsReviewVersions
+  getAllLtsReviewVersions,
 } from '@/api/PlatformRelease/api';
 import WangEditor from '@/components/WangEditor.vue';
 import { getPlatformExpertList } from '../updateComponents/columns.js';
@@ -97,111 +110,114 @@ export default {
   props: {
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     reviewId: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
-  data () {
+  data() {
     return {
       formInfor: {},
       ruleList: {
         reviewName: [
-          { required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' },
-        ]
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
       },
       btnDisabled: false,
       expertList: [],
       isPartHidden: {
-        richText: false // 富文本
+        richText: false, // 富文本
       },
       versions: [],
-      defaultTxt: '版本发布评审'
-    }
+      defaultTxt: '版本发布评审',
+    };
   },
   components: {
-    WangEditor
+    WangEditor,
   },
   computed: {},
   watch: {
     reviewId: function (val) {
-      this.getDetailByReviewId()
-    }
+      this.getDetailByReviewId();
+    },
   },
-  async mounted () {
-    if(this.reviewId) {
-      this.getDetailByReviewId()
+  async mounted() {
+    if (this.reviewId) {
+      this.getDetailByReviewId();
     }
-    this.expertList = await getPlatformExpertList(this.projectId)
-    this.getVersions()
+    this.expertList = await getPlatformExpertList(this.projectId);
+    this.getVersions();
   },
   methods: {
     getDetailByReviewId() {
-      this.formInfor = {}
-      getLtsReviewByReviewId(
-        {
-          params: {
-            reviewId: this.reviewId
-          }
+      this.formInfor = {};
+      getLtsReviewByReviewId({
+        params: {
+          reviewId: this.reviewId,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          this.formInfor = { ...res.result };
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.formInfor = { ...res.result }
-        }
-      })
+      });
     },
     getVersions() {
-      getAllLtsReviewVersions().then(res => {
+      getAllLtsReviewVersions().then((res) => {
         if (res.code === 200) {
-          this.versions = res.result
+          this.versions = res.result;
         } else {
-          this.versions = []
+          this.versions = [];
         }
-      })
+      });
     },
-    saveInfo () {
+    saveInfo() {
       this.$refs['officialReleaseForm'].validate((valid) => {
         if (valid) {
-          let info = { ...this.formInfor }
-          info.releaseDescription = this.$refs['releaseFormEditor'].getEditorHtml()
-          this.btnDisabled = true
-          let flag = ''
-          let msg = ''
+          let info = { ...this.formInfor };
+          info.releaseDescription =
+            this.$refs['releaseFormEditor'].getEditorHtml();
+          this.btnDisabled = true;
+          let flag = '';
+          let msg = '';
           if (this.reviewId) {
-            flag = 'modify'
-            msg = this.$t('ruleConfigure.ModifiedSuccessfully')
+            flag = 'modify';
+            msg = this.$t('ruleConfigure.ModifiedSuccessfully');
           } else {
-            flag = 'add'
-            msg = this.$t('ruleConfigure.AddedSuccessfully')
+            flag = 'add';
+            msg = this.$t('ruleConfigure.AddedSuccessfully');
           }
           const funMap = {
             add: addLtsReview,
             modify: updateLtsReview,
-          }
-          funMap[flag](
-            {
-              data: info
-            }
-          ).then(res => {
-            if(res.code === 200) {
-              this.$message.success(msg)
-              this.$emit('cancel', 'refresh')
-            }
-            this.btnDisabled = false
-          }).catch(() => {
-            this.btnDisabled = false
+          };
+          funMap[flag]({
+            data: info,
           })
+            .then((res) => {
+              if (res.code === 200) {
+                this.$message.success(msg);
+                this.$emit('cancel', 'refresh');
+              }
+              this.btnDisabled = false;
+            })
+            .catch(() => {
+              this.btnDisabled = false;
+            });
         }
-      })
+      });
     },
-    togglePartShow (prop) {
-      this.isPartHidden[prop] = !this.isPartHidden[prop]
-      this.isPartHidden = { ...this.isPartHidden }
+    togglePartShow(prop) {
+      this.isPartHidden[prop] = !this.isPartHidden[prop];
+      this.isPartHidden = { ...this.isPartHidden };
     },
-  }
-}
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../updateComponents/common.less';
@@ -209,7 +225,7 @@ export default {
   background-color: #ffffff;
   .part {
     margin-bottom: 30px;
-    &:last-child{
+    &:last-child {
       margin-bottom: 0;
     }
     .partTitle {
@@ -230,7 +246,7 @@ export default {
         img.rotate {
           transform: rotate(180deg);
         }
-        .iconfont{
+        .iconfont {
           color: #4971ff;
           cursor: pointer;
           display: inline-block;
@@ -249,18 +265,18 @@ export default {
 @import '../updateComponents/common.less';
 .releaseAdd-container {
   .part {
-    .el-form-item{
+    .el-form-item {
       margin-bottom: 10px;
-      &.line-form .el-form-item__content{
+      &.line-form .el-form-item__content {
         display: flex;
         align-items: center;
-        .defaultTxt.el-input{
+        .defaultTxt.el-input {
           width: auto;
           margin-left: 20px;
         }
       }
     }
-    .el-button.is-circle{
+    .el-button.is-circle {
       padding: 0px;
       color: #4971ff;
       margin-left: 10px;

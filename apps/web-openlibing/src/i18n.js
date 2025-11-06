@@ -8,20 +8,20 @@ import platform_zh from './i18n/zh/platform.js';
 
 // 定义翻译内容
 const messages = {
-    en: {
-        greeting: 'Hello!',
-        farewell: 'Goodbye!',
-        ...en,
-        ...cve_en,
-        ...platform_en
-    },
-    zh: {
-        greeting: '你好!',
-        farewell: '再见!',
-        ...zh,
-        ...cve_zh,
-        ...platform_zh
-    }
+  en: {
+    greeting: 'Hello!',
+    farewell: 'Goodbye!',
+    ...en,
+    ...cve_en,
+    ...platform_en,
+  },
+  zh: {
+    greeting: '你好!',
+    farewell: '再见!',
+    ...zh,
+    ...cve_zh,
+    ...platform_zh,
+  },
 };
 
 export default messages;

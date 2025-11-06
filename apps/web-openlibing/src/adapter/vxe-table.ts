@@ -9,7 +9,7 @@ import { ElButton, ElImage } from 'element-plus';
 import { useVbenForm } from './form';
 
 setupVbenVxeTable({
-  configVxeTable: vxeUI => {
+  configVxeTable: (vxeUI) => {
     vxeUI.setConfig({
       grid: {
         align: 'center',
@@ -51,7 +51,11 @@ setupVbenVxeTable({
     vxeUI.renderer.add('CellLink', {
       renderTableDefault(renderOpts) {
         const { props } = renderOpts;
-        return h(ElButton, { size: 'small', link: true }, { default: () => props?.text });
+        return h(
+          ElButton,
+          { size: 'small', link: true },
+          { default: () => props?.text },
+        );
       },
     });
 

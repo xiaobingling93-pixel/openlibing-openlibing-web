@@ -39,45 +39,50 @@
       height="calc(100vh - 445px)"
       :options="{
         community: formInline.community,
-        queryType: 'duplicateCveNum'
+        queryType: 'duplicateCveNum',
       }"
     />
   </div>
 </template>
 <script>
-import myTable from '@/components/myTable.vue'
-import { exportExcelData } from './exportMethods'
-import { ABNORMAL_COLUMNS, formatQueryTime, formatSeriesTime, baseCveUrl } from './columns'
+import myTable from '@/components/myTable.vue';
+import { exportExcelData } from './exportMethods';
+import {
+  ABNORMAL_COLUMNS,
+  formatQueryTime,
+  formatSeriesTime,
+  baseCveUrl,
+} from './columns';
 import { getOptions } from './shared.ts';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
 
-function paginationSetting () {
+function paginationSetting() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 export default {
   setup() {
     return {
-      getOptions
-    }
+      getOptions,
+    };
   },
   props: [
     'contentWidth',
     'formInline',
     'active',
     'subActive',
-    'duplicateReportState'
+    'duplicateReportState',
   ],
   components: {
-    myTable
+    myTable,
   },
-  data () {
+  data() {
     return {
       pagination: paginationSetting(),
       duplicateReportDataList: [],
@@ -97,31 +102,31 @@ export default {
         IssueCustomizeState: [],
         abnormalState: [],
         abnormalOperatorId: [],
-        abnormalOperator: []
+        abnormalOperator: [],
       },
       duplicateReportCreateTime: [],
       issuePlanClosedTime: [],
       duplicateReportReason: '',
       duplicateReportSelection: [],
       abnormalInfo: {
-        reason: ''
+        reason: '',
       },
       showDialog: false,
       ruleList: {
-        reason: [{ required: true, message: '必填', trigger: 'blur' }]
+        reason: [{ required: true, message: '必填', trigger: 'blur' }],
       },
-      tableLoading: false
-    }
+      tableLoading: false,
+    };
   },
-  mounted () {
+  mounted() {
     if (this.subActive === 'duplicateReport' && this.changeScreen) {
-      this.initData()
+      this.initData();
     }
   },
   methods: {
-    getduplicateReportData () {
-      this.tableLoading = true
-      const url = '/cve-repair/get-duplicate-cveNum-details'
+    getduplicateReportData() {
+      this.tableLoading = true;
+      const url = '/cve-repair/get-duplicate-cveNum-details';
       const params = {
         seriesTime: formatSeriesTime(this.formInline.year),
         pageNum: this.pagination.currentPage,
@@ -134,68 +139,70 @@ export default {
         ...this.queryList,
         abnormalReason: this.abnormalReason ? [this.abnormalReason] : [],
         abnormalCreateTime: formatQueryTime(this.abnormalCreateTime),
-        issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime)
-      }
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        { data: params },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.duplicateReportDataList = res.result.data.map(item => {
-            item.cveNumUrl = `${baseCveUrl}${item.cveNum}`
-            return { ...item }
-          })
-          this.pagination.total = res.result.count
-        } else {
-          this.duplicateReportDataList = []
-          this.pagination.total = 0
-          this.$message.error(res.message)
-        }
-        this.tableLoading = false
-      })
-      .catch(() => {
-        this.tableLoading = false
-        this.duplicateReportDataList = []
-      })
-    },
-    formatOption (data) {
-      let res = []
-      if (data && data.length) {
-        res = data.map(d => {
-          return { label: d, value: d }
+        issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime),
+      };
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}${url}`,
+          { data: params },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.duplicateReportDataList = res.result.data.map((item) => {
+              item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              return { ...item };
+            });
+            this.pagination.total = res.result.count;
+          } else {
+            this.duplicateReportDataList = [];
+            this.pagination.total = 0;
+            this.$message.error(res.message);
+          }
+          this.tableLoading = false;
         })
+        .catch(() => {
+          this.tableLoading = false;
+          this.duplicateReportDataList = [];
+        });
+    },
+    formatOption(data) {
+      let res = [];
+      if (data && data.length) {
+        res = data.map((d) => {
+          return { label: d, value: d };
+        });
       }
-      return res
+      return res;
     },
-    search () {
-      this.pagination.currentPage = 1
-      this.getduplicateReportData()
+    search() {
+      this.pagination.currentPage = 1;
+      this.getduplicateReportData();
     },
-    handleSizeChange (val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getduplicateReportData()
+    handleSizeChange(val) {
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getduplicateReportData();
     },
-    handleCurrentChange (val) {
-      this.pagination.currentPage = val
-      this.getduplicateReportData()
+    handleCurrentChange(val) {
+      this.pagination.currentPage = val;
+      this.getduplicateReportData();
     },
-    duplicateReportFilter ({ name, data }) {
-      this.queryList[name] = data.map(item => item.value)
-      this.pagination.currentPage = 1
-      this.getduplicateReportData()
+    duplicateReportFilter({ name, data }) {
+      this.queryList[name] = data.map((item) => item.value);
+      this.pagination.currentPage = 1;
+      this.getduplicateReportData();
     },
-    initData () {
+    initData() {
       if (!this.formInline.community) {
-        this.duplicateReportDataList = []
-        return
+        this.duplicateReportDataList = [];
+        return;
       }
-      this.queryList = {}
-      this.search()
-      this.changeScreen = false
+      this.queryList = {};
+      this.search();
+      this.changeScreen = false;
     },
-    downloadExcel () {
+    downloadExcel() {
       if (this.duplicateReportDataList.length) {
         const options = {
           seriesTime: formatSeriesTime(this.formInline.year),
@@ -206,61 +213,68 @@ export default {
           sort: '',
           ...this.queryList,
           duplicateReportCreateTime: formatQueryTime(
-            this.duplicateReportCreateTime
+            this.duplicateReportCreateTime,
           ),
-          issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime)
-        }
-        exportExcelData('cveRepair/export-duplicate-cveNum-details', options, '重复单报表')
+          issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime),
+        };
+        exportExcelData(
+          'cveRepair/export-duplicate-cveNum-details',
+          options,
+          '重复单报表',
+        );
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
     },
-    handleSelectionChange (val) {
-      this.duplicateReportSelection = val
+    handleSelectionChange(val) {
+      this.duplicateReportSelection = val;
     },
-    openDialog () {
+    openDialog() {
       if (
         !this.duplicateReportSelection ||
         !this.duplicateReportSelection.length
       ) {
-        this.$message.warning('请选择！')
-        return
+        this.$message.warning('请选择！');
+        return;
       }
       this.$emit('setAbnormalReason', {
         data: this.duplicateReportSelection,
-        type: 'duplicateReport'
-      })
-    }
+        type: 'duplicateReport',
+      });
+    },
   },
-  computed: {
-  },
+  computed: {},
   watch: {
     formInline: {
       deep: true,
       handler: function () {
         if (this.active === 'repair' && this.subActive === 'duplicateReport') {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
-      }
+      },
     },
     subActive: function (newVal) {
-      if (this.active === 'repair' && newVal === 'duplicateReport' && this.changeScreen) {
-        this.initData()
+      if (
+        this.active === 'repair' &&
+        newVal === 'duplicateReport' &&
+        this.changeScreen
+      ) {
+        this.initData();
       }
     },
     '$i18n.locale': function () {
-      this.initData()
+      this.initData();
     },
     duplicateReportState: function () {
-      this.search()
-    }
-  }
-}
+      this.search();
+    },
+  },
+};
 </script>
 <style lang="less" scoped></style>
 <style lang="less">

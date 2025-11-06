@@ -7,7 +7,9 @@
           风险数据看板
           <div class="link-text">
             可在帮助中心，查看
-            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp">“风险治理政策”</span>
+            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp"
+              >“风险治理政策”</span
+            >
           </div>
         </div>
         <div class="counts">
@@ -28,7 +30,10 @@
             <span>{{ countData.unrecognizedNum }}</span>
           </div>
           <div v-if="false" class="btns">
-            <el-button type="primary" :loading="exportLoading" @click="exportNoticeExcel"
+            <el-button
+              type="primary"
+              :loading="exportLoading"
+              @click="exportNoticeExcel"
               >导出notice文件</el-button
             >
           </div>
@@ -222,7 +227,7 @@ export default {
 
       softWareCompent
         .getBinaryRepo({ data: params })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
             this.reLoading = false;
             this.table.list = res.data.list || [];
@@ -250,7 +255,7 @@ export default {
             valueLabel: this.chooseVersionValue,
           },
         })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
             this.countData.total = res.data.total;
             this.countData.compatibleNum = res.data.compatibleNum;
@@ -281,7 +286,7 @@ export default {
             version: this.chooseVersionValue,
           },
         })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
             this.exportActiveParams.status = true;
             this.exportLoading = false;
@@ -357,7 +362,7 @@ export default {
       .item-label {
         color: #bbbfc8;
       }
-      &:last-child{
+      &:last-child {
         margin-right: 0;
       }
     }

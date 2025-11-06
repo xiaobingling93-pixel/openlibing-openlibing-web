@@ -1,6 +1,10 @@
 <template>
   <div class="feedback">
-    <div @click="handleClick" class="feedback-feedback" :class="{ active: applyShow }">
+    <div
+      @click="handleClick"
+      class="feedback-feedback"
+      :class="{ active: applyShow }"
+    >
       <img src="@/majun/src/assets/images/menu/反馈图标.png" />
       <p>反馈</p>
     </div>

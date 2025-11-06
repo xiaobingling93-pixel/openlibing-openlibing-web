@@ -60,45 +60,45 @@
       @filter="pendingReportFilter"
       :options="{
         community: formInline.community,
-        queryType: 'toBeReleased'
+        queryType: 'toBeReleased',
       }"
       @getOptions="(info, qType) => getOptions($refs.table, info, qType)"
     />
   </div>
 </template>
 <script>
-import myTable from '@/components/myTable.vue'
-import { exportExcelData } from './exportMethods'
+import myTable from '@/components/myTable.vue';
+import { exportExcelData } from './exportMethods';
 import {
   CVE_PENDING_REPORT_COLUMNS,
   formatQueryTime,
   formatSeriesTime,
-  baseCveUrl
-} from './columns'
-import { getOptions } from './shared.ts'
+  baseCveUrl,
+} from './columns';
+import { getOptions } from './shared.ts';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
 
-function paginationSetting () {
+function paginationSetting() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 export default {
   setup() {
     return {
-      getOptions
-    }
+      getOptions,
+    };
   },
   props: ['contentWidth', 'formInline', 'active', 'subActive'],
   components: {
-    myTable
+    myTable,
   },
-  data () {
+  data() {
     return {
       pagination: paginationSetting(),
       pendingReportDataList: [],
@@ -126,26 +126,26 @@ export default {
       issuePlanClosedTime: [],
       cveMonth: '',
       dateOptions: {
-        disabledDate: now =>
+        disabledDate: (now) =>
           new Date(this.formInline.year[0]) >= new Date(now) ||
-          new Date(now) >= new Date(this.formInline.year[1])
+          new Date(now) >= new Date(this.formInline.year[1]),
       },
-      tableLoading: false
-    }
+      tableLoading: false,
+    };
   },
-  mounted () {
+  mounted() {
     if (
       this.active === 'repair' &&
       this.subActive === 'cvePendingReport' &&
       this.changeScreen
     ) {
-      this.initData()
+      this.initData();
     }
   },
   methods: {
-    getpendingReportData () {
-      this.tableLoading = true
-      const url = '/cve-repair/get-toBeReleased-details'
+    getpendingReportData() {
+      this.tableLoading = true;
+      const url = '/cve-repair/get-toBeReleased-details';
       const params = {
         repositoryType: this.formInline.repository,
         personLabel: this.formInline.maintenance,
@@ -161,66 +161,68 @@ export default {
         level: [],
         isSlo: [],
         ...this.queryList,
-        issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime)
-      }
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        { data: params },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.pendingReportDataList = res.result.list.map(item => {
-            item.cveNumUrl = `${baseCveUrl}${item.cveNum}`
-            return { ...item }
-          })
-          this.pagination.total = res.result.size
-        } else {
-          this.pendingReportDataList = []
-          this.pagination.total = 0
-          this.$message.error(res.message)
-        }
-        this.tableLoading = false
-      })
-      .catch(() => {
-        this.pendingReportDataList = []
-        this.pagination.total = 0
-        this.tableLoading = false
-      })
-    },
-    formatOption (data) {
-      let res = []
-      if (data && data.length) {
-        res = data.map(d => {
-          return { label: d, value: d }
+        issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime),
+      };
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}${url}`,
+          { data: params },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.pendingReportDataList = res.result.list.map((item) => {
+              item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              return { ...item };
+            });
+            this.pagination.total = res.result.size;
+          } else {
+            this.pendingReportDataList = [];
+            this.pagination.total = 0;
+            this.$message.error(res.message);
+          }
+          this.tableLoading = false;
         })
+        .catch(() => {
+          this.pendingReportDataList = [];
+          this.pagination.total = 0;
+          this.tableLoading = false;
+        });
+    },
+    formatOption(data) {
+      let res = [];
+      if (data && data.length) {
+        res = data.map((d) => {
+          return { label: d, value: d };
+        });
       }
-      return res
+      return res;
     },
-    handleSizeChange (val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getpendingReportData()
+    handleSizeChange(val) {
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getpendingReportData();
     },
-    handleCurrentChange (val) {
-      this.pagination.currentPage = val
-      this.getpendingReportData()
+    handleCurrentChange(val) {
+      this.pagination.currentPage = val;
+      this.getpendingReportData();
     },
-    pendingReportFilter ({ name, data }) {
-      this.queryList[name] = data.map(item => item.value)
-      this.pagination.currentPage = 1
-      this.getpendingReportData()
+    pendingReportFilter({ name, data }) {
+      this.queryList[name] = data.map((item) => item.value);
+      this.pagination.currentPage = 1;
+      this.getpendingReportData();
     },
-    initData () {
+    initData() {
       if (!this.formInline.community) {
-        this.pendingReportDataList = []
-        return
+        this.pendingReportDataList = [];
+        return;
       }
-      this.queryList = {}
-      this.getpendingReportData()
-      this.changeScreen = false
+      this.queryList = {};
+      this.getpendingReportData();
+      this.changeScreen = false;
     },
-    downloadExcel () {
-      const header = {}
+    downloadExcel() {
+      const header = {};
       if (this.pendingReportDataList.length) {
         const options = {
           repositoryType: this.formInline.repository,
@@ -235,29 +237,32 @@ export default {
           level: [],
           isSlo: [],
           ...this.queryList,
-          issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime)
-        }
-        exportExcelData('cveRepair/export-toBeReleased-details', options, '待发布CVE报表')
+          issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime),
+        };
+        exportExcelData(
+          'cveRepair/export-toBeReleased-details',
+          options,
+          '待发布CVE报表',
+        );
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
-    }
+    },
   },
-  computed: {
-  },
+  computed: {},
   watch: {
     formInline: {
       deep: true,
       handler: function () {
         if (this.active === 'repair' && this.subActive === 'cvePendingReport') {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
-      }
+      },
     },
     subActive: function (newVal) {
       if (
@@ -265,14 +270,14 @@ export default {
         newVal === 'cvePendingReport' &&
         this.changeScreen
       ) {
-        this.initData()
+        this.initData();
       }
     },
     '$i18n.locale': function () {
-      this.initData()
-    }
-  }
-}
+      this.initData();
+    },
+  },
+};
 </script>
 <style lang="less" scoped></style>
 <style lang="less">

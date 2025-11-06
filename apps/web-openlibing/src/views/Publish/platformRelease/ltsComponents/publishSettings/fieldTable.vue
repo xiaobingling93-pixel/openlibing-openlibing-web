@@ -10,8 +10,8 @@
         @currentPageChange="currentPageChange"
         @selectionChange="selectionChange"
         @handleEdit="
-          val => {
-            openDialog(val)
+          (val) => {
+            openDialog(val);
           }
         "
         multiple
@@ -34,12 +34,26 @@
         class="form-common"
       >
         <el-form-item :label="$t('platformRelease.reviewItem')" prop="itemName">
-          <el-input v-model="formInfo.itemName" :placeholder="$t('feedBack.enter')" disabled></el-input>
+          <el-input
+            v-model="formInfo.itemName"
+            :placeholder="$t('feedBack.enter')"
+            disabled
+          ></el-input>
         </el-form-item>
-        <el-form-item :label="$t('CVETable.responsibleTeam')" prop="responsibleTeam">
-          <el-input v-model="formInfo.responsibleTeam" :placeholder="$t('feedBack.enter')"></el-input>
+        <el-form-item
+          :label="$t('CVETable.responsibleTeam')"
+          prop="responsibleTeam"
+        >
+          <el-input
+            v-model="formInfo.responsibleTeam"
+            :placeholder="$t('feedBack.enter')"
+          ></el-input>
         </el-form-item>
-        <el-form-item :label="$t('platformRelease.reviewSig')" prop="sigIds" class="row">
+        <el-form-item
+          :label="$t('platformRelease.reviewSig')"
+          prop="sigIds"
+          class="row"
+        >
           <el-select
             v-model="formInfo.sigIds"
             transfer="true"
@@ -57,8 +71,12 @@
         </el-form-item>
       </el-form>
       <div class="dialog-btns">
-        <el-button type="primary" @click="saveInfo">{{ $t('platformRelease.confirm') }}</el-button>
-        <el-button type="" class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
+        <el-button type="primary" @click="saveInfo">{{
+          $t('platformRelease.confirm')
+        }}</el-button>
+        <el-button type="" class="cancel" @click="cancel">{{
+          $t('platformRelease.cancel')
+        }}</el-button>
       </div>
     </el-dialog>
   </div>
@@ -69,7 +87,7 @@ import PlatformTable from '@/views/Publish/platformRelease/updateComponents/plat
 import { fieldTableColumns } from '../columns';
 import {
   getReviewFieldItems,
-  updateReviewFieldItem
+  updateReviewFieldItem,
 } from '@/api/PlatformRelease/api';
 
 function defaultPagination() {
@@ -78,8 +96,8 @@ function defaultPagination() {
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 export default {
@@ -88,21 +106,21 @@ export default {
     data: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     sigList: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
-  data () {
+  data() {
     return {
       pagination: defaultPagination(),
       fieldData: [],
@@ -110,113 +128,128 @@ export default {
       showDialog: false,
       formInfo: {},
       fieldRules: {
-        itemName: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
-        responsibleTeam: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
-        sigIds: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
+        itemName: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
+        responsibleTeam: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
+        sigIds: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
       },
-      selectedData: []
-    }
+      selectedData: [],
+    };
   },
   components: {
-    PlatformTable
+    PlatformTable,
   },
   mounted() {
-    this.search()
+    this.search();
   },
   watch: {
     data: {
       deep: true,
-      handler: function() {
-        this.search()
-      }
-    }
+      handler: function () {
+        this.search();
+      },
+    },
   },
   computed: {},
   created() {},
   methods: {
     openDialog(info) {
-      const { data } = info
+      const { data } = info;
       this.formInfo = info
-          ? {
-              ...data,
-              sigIds: data.sigId ? data.sigId.split(',') : [] 
-            }
-          : {}
-      this.showDialog = true
+        ? {
+            ...data,
+            sigIds: data.sigId ? data.sigId.split(',') : [],
+          }
+        : {};
+      this.showDialog = true;
     },
     cancel() {
-      this.formInfo = {}
-      this.showDialog = false
+      this.formInfo = {};
+      this.showDialog = false;
     },
     getFieldList() {
-      const { currentPage, pageSize } = this.pagination
+      const { currentPage, pageSize } = this.pagination;
       const param = {
         currentPage,
         pageSize,
-        fieldId: this.data.id
-      }
-      getReviewFieldItems(
-        {
-          data: param
-        }
-      )
-        .then(res => {
+        fieldId: this.data.id,
+      };
+      getReviewFieldItems({
+        data: param,
+      })
+        .then((res) => {
           if (res.code === 200) {
-            let { totalNumber, items } = res.result
-            this.pagination.total = totalNumber
-            this.fieldData = items
+            let { totalNumber, items } = res.result;
+            this.pagination.total = totalNumber;
+            this.fieldData = items;
           } else {
-            this.fieldData = []
+            this.fieldData = [];
           }
         })
         .catch(() => {
-          this.fieldData = []
-        })
+          this.fieldData = [];
+        });
     },
     sizeChange(val) {
-      this.pagination.pageSize = val
-      this.search()
+      this.pagination.pageSize = val;
+      this.search();
     },
     currentPageChange(val) {
-      this.pagination.currentPage = val
-      this.getFieldList()
+      this.pagination.currentPage = val;
+      this.getFieldList();
     },
     selectionChange(val) {
-      this.selectedData = val
+      this.selectedData = val;
     },
     search() {
-      this.pagination.currentPage = 1
-      this.getFieldList()
+      this.pagination.currentPage = 1;
+      this.getFieldList();
     },
     saveInfo() {
-      this.$refs['fieldForm'].validate(valid => {
+      this.$refs['fieldForm'].validate((valid) => {
         if (valid) {
           const data = {
             ...this.formInfo,
-            sigId: this.formInfo.sigIds.join(',')
-          }
-          delete data.sigIds
-          updateReviewFieldItem(
-            {
-              data
-            }
-          ).then(res => {
+            sigId: this.formInfo.sigIds.join(','),
+          };
+          delete data.sigIds;
+          updateReviewFieldItem({
+            data,
+          }).then((res) => {
             if (res.code === 200) {
-              this.$message.success(this.$t('ruleConfigure.ModifiedSuccessfully'))
-              this.search()
-              this.cancel()
+              this.$message.success(
+                this.$t('ruleConfigure.ModifiedSuccessfully'),
+              );
+              this.search();
+              this.cancel();
             }
-          })
+          });
         }
-      })
-      
-    }
-  }
-}
+      });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../../updateComponents/common.less';
-.fieldTable-container .right-main{
+.fieldTable-container .right-main {
   margin-top: 0 !important;
 }
 </style>

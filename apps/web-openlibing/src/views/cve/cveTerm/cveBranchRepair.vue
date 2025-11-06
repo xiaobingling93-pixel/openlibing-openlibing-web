@@ -42,12 +42,9 @@
 </template>
 <script>
 import { exportExcelData } from '../exportMethods';
-import {
-  BRANCH_REPAIR_RATE_COLUMNS,
-  formatSeriesTime
-} from '../columns';
+import { BRANCH_REPAIR_RATE_COLUMNS, formatSeriesTime } from '../columns';
 import cveBranchOverdueStatistics from './cveBranchOverdueStatistics.vue';
-import myTable from '@/components/myTable.vue'
+import myTable from '@/components/myTable.vue';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
 
@@ -56,164 +53,175 @@ export default {
     formInline: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     active: {
       type: String,
-      default: ''
+      default: '',
     },
     subActive: {
       type: String,
-      default: ''
+      default: '',
     },
     contentWidth: {
       type: Number,
-      default: 0
-    }
+      default: 0,
+    },
   },
   components: {
     cveBranchOverdueStatistics,
-    myTable
+    myTable,
   },
-  data () {
+  data() {
     return {
       repairList: [],
       branchRepairColumns: BRANCH_REPAIR_RATE_COLUMNS,
       changeScreen: true,
       branchLoading: false,
-      btnLoading: false
-    }
+      btnLoading: false,
+    };
   },
   watch: {
     formInline: {
       handler: function () {
         if (this.active === 'term' && this.subActive === 'branchRepair') {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
     subActive: function (newVal) {
       if (this.active === 'term' && newVal === 'branchRepair') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     active: function (newVal) {
       if (newVal === 'term' && this.subActive === 'branchRepair') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
-    }
+    },
   },
   methods: {
-    initData () {
+    initData() {
       if (!this.formInline.community) {
-        this.repairList = []
-        return
+        this.repairList = [];
+        return;
       }
-      this.getBranchRepairData()
-      this.changeScreen = false
+      this.getBranchRepairData();
+      this.changeScreen = false;
     },
-    getBranchRepairData () {
-      this.branchLoading = true
-      const { community, version, repository, maintenance, year } = this.formInline
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/branch/repair/rate`,
-        {
-          data: {
-            organization: community,
-            branchesName: version,
-            repositoryType: repository,
-            personLabel: maintenance,
-            seriesTime: formatSeriesTime(year),
+    getBranchRepairData() {
+      this.branchLoading = true;
+      const { community, version, repository, maintenance, year } =
+        this.formInline;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/branch/repair/rate`,
+          {
+            data: {
+              organization: community,
+              branchesName: version,
+              repositoryType: repository,
+              personLabel: maintenance,
+              seriesTime: formatSeriesTime(year),
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.repairList = res.result;
+          } else {
+            this.repairList = [];
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.repairList = res.result
-        } else {
-          this.repairList = []
-          this.$message.error(res.message)
-        }
-        this.branchLoading = false
-      }).catch(() => {
-        this.branchLoading = false
-        this.repairList = []
-      })
+          this.branchLoading = false;
+        })
+        .catch(() => {
+          this.branchLoading = false;
+          this.repairList = [];
+        });
     },
-    downloadExcel () {
+    downloadExcel() {
       if (this.repairList.length) {
-        this.btnLoading = true
-        const { community, version, repository, maintenance, year } = this.formInline
+        this.btnLoading = true;
+        const { community, version, repository, maintenance, year } =
+          this.formInline;
         const options = {
           organization: community,
           branchesName: version,
           repositoryType: repository,
           personLabel: maintenance,
           seriesTime: formatSeriesTime(year),
-        }
-        exportExcelData('cveRepair/export-branch-repair-rate', options, '分支修复率统计报表')
-        this.btnLoading = false
+        };
+        exportExcelData(
+          'cveRepair/export-branch-repair-rate',
+          options,
+          '分支修复率统计报表',
+        );
+        this.btnLoading = false;
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
     },
     handleDownload({ prop, row }) {
-      const { community, repository, maintenance, year } = this.formInline
-      const { branchName } = row
+      const { community, repository, maintenance, year } = this.formInline;
+      const { branchName } = row;
       const options = {
         organization: community,
         repositoryType: repository,
         personLabel: maintenance,
         seriesTime: formatSeriesTime(year),
         branchName,
-        queryType: prop
-      }
-      exportExcelData('cveRepair/export-branch-repair-rate/details', options, `${branchName}_分支修复率统计报表`)
-    }
+        queryType: prop,
+      };
+      exportExcelData(
+        'cveRepair/export-branch-repair-rate/details',
+        options,
+        `${branchName}_分支修复率统计报表`,
+      );
+    },
   },
   computed: {},
-  mounted () {
-
-  }
-}
+  mounted() {},
+};
 </script>
 <style scoped lang="less">
-.branch-repair{
-  .top-part{
+.branch-repair {
+  .top-part {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 4px;
     height: 32px;
-    .title{
+    .title {
       font-size: 14px;
       font-weight: bold;
       color: #191919;
       flex: none;
-      .icons{
+      .icons {
         display: inline-block;
-        span{
+        span {
           display: inline-block;
           height: 14px;
           width: 14px;
           border-radius: 50%;
-          &.blue{
-            background-color: #AAB8FF;
+          &.blue {
+            background-color: #aab8ff;
             margin-left: -7px;
           }
-          &.black{
-            background-color: #4971FF;
+          &.black {
+            background-color: #4971ff;
           }
         }
       }

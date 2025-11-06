@@ -25,21 +25,12 @@
             />
             <div v-else class="empty-icon"></div>
           </div>
-          <span
-            class="title"
-          >
+          <span class="title">
             <i class="icon-file-close"></i>
             <div class="">
-              <el-input
-                v-if="item.canEdit"
-                v-model="item.tmpGroupName"
-              >
+              <el-input v-if="item.canEdit" v-model="item.tmpGroupName">
               </el-input>
-              <span
-                v-else
-                class="ellipsis title-name"
-                :title="item.groupName"
-              >
+              <span v-else class="ellipsis title-name" :title="item.groupName">
                 {{ item.groupName }}
               </span>
             </div>
@@ -87,7 +78,9 @@
               <el-button
                 text
                 :disabled="hasEditing"
-                v-uem-record="{ operationModule: hasEditing ? '新增发布模板分组' : '' }"
+                v-uem-record="{
+                  operationModule: hasEditing ? '新增发布模板分组' : '',
+                }"
                 @click="addNode(item)"
               >
                 <i class="icon icon-add"></i>
@@ -103,7 +96,9 @@
               <el-button
                 text
                 :disabled="hasEditing"
-                v-uem-record="{ operationModule: hasEditing ? '编辑发布模板分组' : '' }"
+                v-uem-record="{
+                  operationModule: hasEditing ? '编辑发布模板分组' : '',
+                }"
                 @click="editNode(item)"
               >
                 <i class="icon iconfont icon-bianji1-copy"></i>
@@ -190,29 +185,29 @@ const app = useAppStore();
 const props = defineProps({
   treeData: {
     default: () => {
-      return []
-    }
+      return [];
+    },
   },
   currentGroup: {
     default: () => {
-      return {}
-    }
+      return {};
+    },
   },
   manageable: {
-    default: false
+    default: false,
   },
   hasEditing: {
-    default: false
-  }
+    default: false,
+  },
 });
 const { treeData, currentGroup, manageable } = toRefs(props);
 const emit = defineEmits(['handleCheckedGroup', 'treeDataChange', 'refresh']);
 
-const toggleIcon = node => {
+const toggleIcon = (node) => {
   node.expand = !node.expand;
 };
 
-const handleClick = data => {
+const handleClick = (data) => {
   emit('handleCheckedGroup', data);
 };
 
@@ -225,54 +220,58 @@ const addNode = (node) => {
     projectId: app.projectInfo?.projectId,
     id: `tmp_${node.id}`,
     type: 'add',
-    sortOrder: node.child ? (node.child.length + 1) : 1
+    sortOrder: node.child ? node.child.length + 1 : 1,
   };
-  emit('treeDataChange', 'add', node, {
-    expand: true
-  }, tmp);
+  emit(
+    'treeDataChange',
+    'add',
+    node,
+    {
+      expand: true,
+    },
+    tmp,
+  );
 };
 
-const editNode = node => {
+const editNode = (node) => {
   node.type = 'update';
   emit('treeDataChange', 'edit', node, {
     canEdit: true,
     tmpGroupName: node.groupName,
   });
 };
-const deleteNode = node => {
-  deletePublishTreeNode(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-        id: node.id,
-      },
-    }
-  ).then(res => {
-    if(res.code === 200) {
+const deleteNode = (node) => {
+  deletePublishTreeNode({
+    params: {
+      projectId: app.projectInfo?.projectId,
+      id: node.id,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '删除成功',
       });
       refresh('delete');
     }
-  })
+  });
 };
 
 const moveNode = (node, type) => {
   emit('treeDataChange', 'move', node, {
-    moveType: type
+    moveType: type,
   });
 };
 
-const cancelNodeEdit = node => {
+const cancelNodeEdit = (node) => {
   emit('treeDataChange', 'cancel', node, {
     canEdit: false,
     tmpGroupName: node.groupName,
   });
 };
 
-const confirmNode = node => {
-  if(node.type === 'add') {
+const confirmNode = (node) => {
+  if (node.type === 'add') {
     confirmAddNode(node);
   } else {
     confirmUpdateNode(node);
@@ -281,51 +280,47 @@ const confirmNode = node => {
 
 const confirmAddNode = (node) => {
   const { tmpGroupName, parentId, sortOrder } = node;
-  addPublishTreeNode(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        groupName: tmpGroupName,
-        parentId,
-        sortOrder
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
+  addPublishTreeNode({
+    params: {
+      projectId: app.projectInfo?.projectId,
+    },
+    data: {
+      groupName: tmpGroupName,
+      parentId,
+      sortOrder,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '添加成功',
       });
       refresh('add', res.data);
     }
-  })
+  });
 };
 
 const confirmUpdateNode = (node) => {
   const { id, tmpGroupName, parentId, sortOrder } = node;
-  updatePublishTreeNode(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        id,
-        groupName: tmpGroupName,
-        parentId,
-        sortOrder
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
+  updatePublishTreeNode({
+    params: {
+      projectId: app.projectInfo?.projectId,
+    },
+    data: {
+      id,
+      groupName: tmpGroupName,
+      parentId,
+      sortOrder,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '修改成功',
       });
       refresh('update');
     }
-  })
+  });
 };
 
 const handleTreeDataChange = (operation, node, data, addNode) => {
@@ -337,13 +332,12 @@ const refresh = (type, id) => {
 };
 
 const formatBtnDisabeld = (type, index) => {
-  if(type === 'up') {
+  if (type === 'up') {
     return index === 0;
   } else {
     return index === treeData.value.length - 1;
   }
 };
-
 </script>
 
 <style scoped lang="less">
@@ -427,36 +421,36 @@ li {
     &.active,
     &:hover {
       background-color: #e9edfa;
-      .title{
+      .title {
         color: #5e7ce0;
       }
-      .operate-icons{
+      .operate-icons {
         display: flex;
       }
     }
   }
-  .nj-flex-center{
+  .nj-flex-center {
     display: flex;
     align-items: center;
   }
-  .operate-icons{
+  .operate-icons {
     display: none;
     align-items: center;
     justify-content: flex-end;
-    .el-button{
+    .el-button {
       margin: 0;
       padding: 0;
-      &:hover{
+      &:hover {
         background-color: transparent;
       }
     }
-    i.icon{
+    i.icon {
       font-size: 16px;
       display: inline-block;
       width: 40px;
       text-align: center;
       color: #191919;
-      &.icon-right{
+      &.icon-right {
         font-size: 18px;
       }
     }
@@ -471,18 +465,18 @@ li {
 </style>
 
 <style lang="less">
-.publishReviewTreeDropdown.el-popper{
+.publishReviewTreeDropdown.el-popper {
   padding: 5px 8px;
-  .el-dropdown-menu__item{
+  .el-dropdown-menu__item {
     border-radius: 6px;
     padding: 2px 16px;
-    .el-button{
+    .el-button {
       color: #191919;
       padding: 0;
-      &.is-disabled{
+      &.is-disabled {
         color: #b9b9b9;
       }
-      &:hover{
+      &:hover {
         background-color: transparent;
       }
     }

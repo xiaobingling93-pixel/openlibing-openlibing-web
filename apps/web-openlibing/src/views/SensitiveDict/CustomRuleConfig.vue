@@ -3,11 +3,16 @@
     <div class="rule-config-breadcrumb">
       <el-breadcrumb :separator-icon="ArrowRight">
         <el-breadcrumb-item>
-          <span class="crumb-link" @click.stop="$router.push({ name: 'sensitiveDict' })">
+          <span
+            class="crumb-link"
+            @click.stop="$router.push({ name: 'sensitiveDict' })"
+          >
             {{ $t('ruleConfigure.SensitiveWordSet') }}
           </span>
         </el-breadcrumb-item>
-        <el-breadcrumb-item>{{ $t('common.SensitiveConfig') }}</el-breadcrumb-item>
+        <el-breadcrumb-item>{{
+          $t('common.SensitiveConfig')
+        }}</el-breadcrumb-item>
       </el-breadcrumb>
     </div>
     <div class="config-main">
@@ -74,7 +79,7 @@
               v-model="ruleInForm.sensitiveSetName"
               :disabled="isDisabled && option !== 'copy'"
               placeholder="敏感词集名称不可重复"
-              style="width: 240px;"
+              style="width: 240px"
             ></el-input>
           </el-form-item>
           <el-form-item :label="$t('ruleConfigure.base')" prop="defaultSetId">
@@ -154,7 +159,11 @@
                       :label="$t('ruleConfigure.SensitiveDesc')"
                     >
                     </el-table-column>
-                    <el-table-column prop="type" :label="$t('cve.type')" width="180">
+                    <el-table-column
+                      prop="type"
+                      :label="$t('cve.type')"
+                      width="180"
+                    >
                       <template #default="scope">
                         <span>{{ sensitiveTypes[scope.row.type] }}</span>
                       </template>
@@ -167,20 +176,31 @@
                       <template #default="scope">
                         <div
                           class="center"
-                          :class="scope.row.status === '1' ? 'use-bg' : 'not-use-bg'"
+                          :class="
+                            scope.row.status === '1' ? 'use-bg' : 'not-use-bg'
+                          "
                         >
                           <span class="dot"></span>
-                          <span class="txt">{{ formatStatus(scope.row.status) }}</span>
+                          <span class="txt">{{
+                            formatStatus(scope.row.status)
+                          }}</span>
                         </div>
                       </template>
                     </el-table-column>
                   </el-table>
                 </div>
                 <div class="cl-submit">
-                  <el-button type="primary" :disabled="isSave" @click="submitForm">
+                  <el-button
+                    type="primary"
+                    :disabled="isSave"
+                    @click="submitForm"
+                  >
                     {{ $t('ruleConfigure.save') }}
                   </el-button>
-                  <div class="cl-new-num" v-if="newRule.length || oldRule.length">
+                  <div
+                    class="cl-new-num"
+                    v-if="newRule.length || oldRule.length"
+                  >
                     <span v-if="newRule.length">
                       {{ $t('ruleConfigure.newOpen') }} {{ newRule.length }}
                       {{ $t('ruleConfigure.twig') }},
@@ -266,7 +286,11 @@ export default {
             message: this.$t('ruleConfigure.SensitiveCannotEmpty'),
             trigger: 'blur',
           },
-          { min: 3, message: this.$t('ruleConfigure.greaterThan3'), trigger: 'blur' },
+          {
+            min: 3,
+            message: this.$t('ruleConfigure.greaterThan3'),
+            trigger: 'blur',
+          },
         ],
         project: [
           {
@@ -287,7 +311,7 @@ export default {
       enabledSensitiveIds: [],
 
       scrollLoading: false,
-      isForeign: false
+      isForeign: false,
     };
   },
   components: {
@@ -311,20 +335,29 @@ export default {
       return this.$route.params?.option || '';
     },
     ruleSet() {
-      return this.baseList.find(item => item.id === this.ruleInForm.defaultSetId);
+      return this.baseList.find(
+        (item) => item.id === this.ruleInForm.defaultSetId,
+      );
     },
     currentProjectList() {
       if (this.isForeign && this.ruleInForm.project) {
-        return [{
-          projectName: this.ruleInForm.project.projectName,
-          projectId: this.ruleInForm.project.projectId
-        }];
+        return [
+          {
+            projectName: this.ruleInForm.project.projectName,
+            projectId: this.ruleInForm.project.projectId,
+          },
+        ];
       }
       const curProjectInfo = this.appStore.projectInfo;
       if (!curProjectInfo) {
         return [];
       }
-      return [{ projectName: curProjectInfo.projectName, projectId: curProjectInfo.projectId }];
+      return [
+        {
+          projectName: curProjectInfo.projectName,
+          projectId: curProjectInfo.projectId,
+        },
+      ];
     },
   },
   async mounted() {
@@ -355,8 +388,8 @@ export default {
         }
       },
       deep: true,
-      immediate: true
-    }
+      immediate: true,
+    },
   },
   methods: {
     sensTableScroll() {
@@ -370,7 +403,7 @@ export default {
             this.sensitiveSetItem.pageNum++;
             this.handleRuleList();
           }
-        })
+        });
       });
     },
     formatStatus(status) {
@@ -378,18 +411,31 @@ export default {
         0: this.$t('ruleConfigure.disEnable'),
         1: this.$t('ruleConfigure.enable'),
       };
-      return (status || status === 0) && status.toString() ? statusObject[status] : '--';
+      return (status || status === 0) && status.toString()
+        ? statusObject[status]
+        : '--';
     },
     formatQuery() {
       let query = {};
       try {
-        query = JSON.parse(decodeURIComponent(this.$route.query?.query || '{}'));
+        query = JSON.parse(
+          decodeURIComponent(this.$route.query?.query || '{}'),
+        );
       } catch {
         // JSON格式错误=无数据，默认值往下走
       }
-      const { projectId, projectName, sensitiveSetName, ruleSetId, defaultSetId } = query;
-      const isProjectForeign = projectId && projectId !== this.currentProjectList[0]?.projectId;
-      this.ruleInForm.project = isProjectForeign ? { projectId, projectName } : this.currentProjectList[0];
+      const {
+        projectId,
+        projectName,
+        sensitiveSetName,
+        ruleSetId,
+        defaultSetId,
+      } = query;
+      const isProjectForeign =
+        projectId && projectId !== this.currentProjectList[0]?.projectId;
+      this.ruleInForm.project = isProjectForeign
+        ? { projectId, projectName }
+        : this.currentProjectList[0];
       this.isForeign = isProjectForeign;
       this.ruleInForm.sensitiveSetName = sensitiveSetName;
       this.ruleInForm.ruleSetId = ruleSetId;
@@ -416,14 +462,18 @@ export default {
         ruleSetId: ruleSetId || '',
         ...project,
       };
-      const { code, message, data: result } = await getSensitiveConfigById(params);
+      const {
+        code,
+        message,
+        data: result,
+      } = await getSensitiveConfigById(params);
       if (code === 200) {
         const { typeCount } = result;
         const data = JSON.parse(JSON.stringify(RuleConfigNodes));
         const keys = Object.keys(typeCount);
         let typeData = [];
         let statusData = data[1].children;
-        keys.map(key => {
+        keys.map((key) => {
           typeData.push({
             label: this.sensitiveTypes[key],
             count: typeCount[key],
@@ -433,7 +483,7 @@ export default {
           });
         });
         data[0].children = [...typeData];
-        statusData.forEach(item => {
+        statusData.forEach((item) => {
           item.count = result[item.nodeValue];
           item.nodeKey = 'status';
         });
@@ -446,12 +496,14 @@ export default {
     },
 
     getSensitiveBaseSets() {
-      return getSensitiveSetByProjectName(this.ruleInForm.project).then(res => {
-        const { code, data: result } = res;
-        if (code === 200) {
-          this.baseList = result;
-        }
-      });
+      return getSensitiveSetByProjectName(this.ruleInForm.project).then(
+        (res) => {
+          const { code, data: result } = res;
+          if (code === 200) {
+            this.baseList = result;
+          }
+        },
+      );
     },
 
     clearBaseRuleSet() {
@@ -470,14 +522,14 @@ export default {
         pageSize: 100,
       };
       const res = await searchProject({
-        params: {...param},
+        params: { ...param },
       }).catch(() => {
         // 后面的逻辑判空
-      })
-      this.projectList = (res?.data?.list || []).map(v => ({
+      });
+      this.projectList = (res?.data?.list || []).map((v) => ({
         projectId: v.projectId,
-        projectName: v.projectName
-      }))
+        projectName: v.projectName,
+      }));
     },
     // 标签和规则名搜索
     async handleSearch(searchKey) {
@@ -501,10 +553,13 @@ export default {
     },
 
     handleSelectAll(selection) {
-      if (this.enabledSensitiveIds && this.sensitiveSetItem.status !== 'notEnabled') {
-        this.oldRule = this.ruleList.map(item => item.sensitiveId);
+      if (
+        this.enabledSensitiveIds &&
+        this.sensitiveSetItem.status !== 'notEnabled'
+      ) {
+        this.oldRule = this.ruleList.map((item) => item.sensitiveId);
         selection.length && (this.oldRule = []);
-        this.ruleList.forEach(item => {
+        this.ruleList.forEach((item) => {
           if (this.oldRule.length) {
             item.isEnable = false;
           } else {
@@ -512,8 +567,8 @@ export default {
           }
         });
       } else {
-        this.newRule = selection.map(item => item.sensitiveId);
-        this.ruleList.forEach(item => {
+        this.newRule = selection.map((item) => item.sensitiveId);
+        this.ruleList.forEach((item) => {
           if (this.newRule.includes(item.sensitiveId)) {
             item.isEnable = !item.isEnable;
           }
@@ -529,16 +584,16 @@ export default {
         if (row.isEnable) {
           this.oldRule.push(row.sensitiveId);
         } else {
-          this.oldRule = this.oldRule.filter(k => k !== row.sensitiveId);
+          this.oldRule = this.oldRule.filter((k) => k !== row.sensitiveId);
         }
       } else {
         if (!row.isEnable) {
           this.newRule.push(row.sensitiveId);
         } else {
-          this.newRule = this.newRule.filter(k => k !== row.sensitiveId);
+          this.newRule = this.newRule.filter((k) => k !== row.sensitiveId);
         }
       }
-      this.ruleList.forEach(item => {
+      this.ruleList.forEach((item) => {
         if (item.sensitiveId === row.sensitiveId) {
           item.isEnable = !item.isEnable;
         }
@@ -549,7 +604,9 @@ export default {
       if (
         value &&
         value.length &&
-        (this.option === 'add' || this.option === 'copy' || this.option === 'edit')
+        (this.option === 'add' ||
+          this.option === 'copy' ||
+          this.option === 'edit')
       ) {
         this.isSave = false;
       } else {
@@ -563,7 +620,7 @@ export default {
     // 表格默认选中
     handleRowSelection() {
       this.$nextTick(() => {
-        this.ruleList.forEach(item => {
+        this.ruleList.forEach((item) => {
           this.$refs.sensitiveTable.toggleRowSelection(item, false);
           if (item.isEnable) {
             this.$refs.sensitiveTable.toggleRowSelection(item, true);
@@ -585,11 +642,13 @@ export default {
           {
             type: 'warning',
             cancelButtonText: '取消',
-            confirmButtonText: '确认'
-          }
-        ).then(() => true).catch(() => false);
+            confirmButtonText: '确认',
+          },
+        )
+          .then(() => true)
+          .catch(() => false);
       }
-      confirmPromise.then(isNext => {
+      confirmPromise.then((isNext) => {
         if (!isNext) {
           return;
         }
@@ -601,13 +660,15 @@ export default {
 
     // 更改规则标识：true-启用，false:未启用
     async handleRuleList(shouldClearHistory) {
-      const { sensitiveId, type, pageSize, pageNum, status } = this.sensitiveSetItem;
+      const { sensitiveId, type, pageSize, pageNum, status } =
+        this.sensitiveSetItem;
       this.scrollLoading = true;
       const { code, data: result } = await getSensitiveSetsById({
         ruleSetId: this.ruleInForm.ruleSetId,
         sensitiveId,
         type,
-        status: status === 'notEnabled' ? '0' : status === 'enableCount' ? '1' : '',
+        status:
+          status === 'notEnabled' ? '0' : status === 'enableCount' ? '1' : '',
         pageSize,
         pageNum,
       });
@@ -615,7 +676,11 @@ export default {
       if (code === 200) {
         let { data, count, enabledSensitiveIds } = result;
         this.enabledSensitiveIds = enabledSensitiveIds;
-        data = this.getRuleParam(enabledSensitiveIds, data, !!shouldClearHistory);
+        data = this.getRuleParam(
+          enabledSensitiveIds,
+          data,
+          !!shouldClearHistory,
+        );
         this.ruleList = this.ruleList.concat(data);
         this.ruleTotal = count;
         this.handleRowSelection();
@@ -624,7 +689,7 @@ export default {
     getRuleParam(enabledSensitiveIds, list, shouldClearHistory) {
       let data = [...list];
       if (enabledSensitiveIds && enabledSensitiveIds.length) {
-        data.forEach(item => {
+        data.forEach((item) => {
           item.isEnable = !!enabledSensitiveIds.includes(item.sensitiveId);
         });
       }
@@ -634,16 +699,16 @@ export default {
         return data;
       }
       if (this.oldRule.length) {
-        this.oldRule.forEach(k => {
-          let isExit = data.findIndex(item => item.sensitiveId === k);
+        this.oldRule.forEach((k) => {
+          let isExit = data.findIndex((item) => item.sensitiveId === k);
           if (isExit >= 0) {
             data[isExit].isEnable = false;
           }
         });
       }
       if (this.newRule.length) {
-        this.newRule.forEach(k => {
-          let isExit = data.findIndex(item => item.sensitiveId === k);
+        this.newRule.forEach((k) => {
+          let isExit = data.findIndex((item) => item.sensitiveId === k);
           if (isExit >= 0) {
             data[isExit].isEnable = true;
           }
@@ -655,8 +720,8 @@ export default {
     handleSubmitData() {
       let sensitiveIds = this.enabledSensitiveIds;
       if (this.oldRule.length) {
-        this.oldRule.forEach(id => {
-          const index = sensitiveIds.findIndex(item => item === id);
+        this.oldRule.forEach((id) => {
+          const index = sensitiveIds.findIndex((item) => item === id);
           if (index > -1) {
             sensitiveIds.splice(index, 1);
           }
@@ -678,11 +743,11 @@ export default {
         data.projectId = this.ruleInForm.project.projectId;
       }
       data.remark = this.handleOperateLog();
-      this.$refs['ruleForm'].validate(valid => {
+      this.$refs['ruleForm'].validate((valid) => {
         if (valid) {
           data &&
             addOrUpdateSensitiveRuleSet(data, this.option)
-              .then(res => {
+              .then((res) => {
                 if (res.code === 200) {
                   this.$message({
                     type: 'success',
@@ -696,7 +761,7 @@ export default {
                   this.$message.error(res.message);
                 }
               })
-              .catch(err => {
+              .catch((err) => {
                 this.$message({
                   type: 'error',
                   message: err.message + ',请检查规则集名称是否已存在',
@@ -713,11 +778,15 @@ export default {
       const projectName = this.ruleInForm.project.projectName;
       const isCopyTo = this.copyProject?.projectName || projectName;
       if (this.copyProject) {
-        this.$confirm(`确认将规则集复制到${this.copyProject.projectName}社区?`, '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning',
-        }).then(() => {
+        this.$confirm(
+          `确认将规则集复制到${this.copyProject.projectName}社区?`,
+          '提示',
+          {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning',
+          },
+        ).then(() => {
           this.handleSubmit(data, isCopyTo);
         });
       } else {
@@ -743,8 +812,12 @@ export default {
         remark = `修改敏感词集【${this.ruleInForm.sensitiveSetName}】,
         新开启:【${newRuleId}】规则,关闭了:【${closeRuleId}】规则`;
       } else if (this.option === 'copy') {
-        let newRuleId = this.newRule.length && this.newRule.reduce((pre, cur) => pre + ',' + cur);
-        let closeRuleId = this.oldRule.length && this.oldRule.reduce((pre, cur) => pre + ',' + cur);
+        let newRuleId =
+          this.newRule.length &&
+          this.newRule.reduce((pre, cur) => pre + ',' + cur);
+        let closeRuleId =
+          this.oldRule.length &&
+          this.oldRule.reduce((pre, cur) => pre + ',' + cur);
         if (this.copyProject) {
           remark = `社区【${this.copyProject.projectName}】
           复制了社区【${this.ruleInForm.project.projectName}】

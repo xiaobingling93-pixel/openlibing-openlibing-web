@@ -2,9 +2,12 @@
   <div class="issuePerson-container">
     <div class="right-top">
       <div class="btns">
-        <el-button v-if="hasReleaseAuth" type="primary" @click="openDialog('add')">{{
-          $t('platformRelease.add')
-        }}</el-button>
+        <el-button
+          v-if="hasReleaseAuth"
+          type="primary"
+          @click="openDialog('add')"
+          >{{ $t('platformRelease.add') }}</el-button
+        >
         <el-button
           v-if="hasReleaseAuth"
           type="primary"
@@ -35,13 +38,13 @@
         @currentPageChange="currentPageChange"
         @selectionChange="selectionChange"
         @handleEdit="
-          val => {
-            openDialog('update', val)
+          (val) => {
+            openDialog('update', val);
           }
         "
         @handleDelete="
-          val => {
-            openDialog('delete', val)
+          (val) => {
+            openDialog('delete', val);
           }
         "
         multiple
@@ -51,16 +54,17 @@
       v-if="showDialog"
       v-model="showDialog"
       :title="dialogTitle"
-      :width="dialogType === 'delete' || dialogType === 'batchDelete' ? '380px' : '730px'"
+      :width="
+        dialogType === 'delete' || dialogType === 'batchDelete'
+          ? '380px'
+          : '730px'
+      "
       class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
       <template v-if="dialogType === 'delete' || dialogType === 'batchDelete'">
-        <DeleteConfirmBox 
-          @confirm="confirmDelete"
-          @cancel="cancel"
-        />
+        <DeleteConfirmBox @confirm="confirmDelete" @cancel="cancel" />
       </template>
       <template v-else>
         <el-form
@@ -81,19 +85,17 @@
               :disabled="dialogType === 'update'"
             ></el-input>
           </el-form-item>
-          <el-form-item
-            :label="$t('platformRelease.boundary')"
-            prop="domain"
-          >
+          <el-form-item :label="$t('platformRelease.boundary')" prop="domain">
             <el-radio-group v-model="formInfo.domain">
-              <el-radio label="内部">{{ $t('platformRelease.internal') }}</el-radio>
-              <el-radio label="外部">{{ $t('platformRelease.external') }}</el-radio>
+              <el-radio label="内部">{{
+                $t('platformRelease.internal')
+              }}</el-radio>
+              <el-radio label="外部">{{
+                $t('platformRelease.external')
+              }}</el-radio>
             </el-radio-group>
           </el-form-item>
-          <el-form-item
-            :label="$t('platformRelease.field')"
-            prop="department"
-          >
+          <el-form-item :label="$t('platformRelease.field')" prop="department">
             <el-input
               v-model="formInfo.department"
               :placeholder="$t('platformRelease.field')"
@@ -101,8 +103,12 @@
           </el-form-item>
         </el-form>
         <div class="dialog-btns">
-          <el-button type="primary" @click="saveInfo">{{ $t('platformRelease.confirm') }}</el-button>
-          <el-button type="" class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
+          <el-button type="primary" @click="saveInfo">{{
+            $t('platformRelease.confirm')
+          }}</el-button>
+          <el-button type="" class="cancel" @click="cancel">{{
+            $t('platformRelease.cancel')
+          }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -113,7 +119,7 @@
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
 import DeleteConfirmBox from '@/views/Publish/platformRelease/updateComponents/deleteConfirmBox.vue';
 import { issuePersonTableColumns } from '../columns';
-import { Search } from '@element-plus/icons-vue'
+import { Search } from '@element-plus/icons-vue';
 import {
   getIssuePersonList,
   addIssuePerson,
@@ -127,16 +133,16 @@ function defaultPagination() {
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 export default {
   props: {
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
@@ -149,160 +155,175 @@ export default {
       dialogTitle: '',
       formInfo: {},
       rules: {
-        ownerLogin: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' },],
-        domain: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' },],
-        department: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' },]
+        ownerLogin: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
+        domain: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
+        department: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
       },
       dialogTitleList: {
         add: 'platformRelease.addPersonInformation',
         update: 'platformRelease.modifyPersonInformation',
         delete: 'platformRelease.deletePrompt',
-        batchDelete: 'platformRelease.deletePrompt'
+        batchDelete: 'platformRelease.deletePrompt',
       },
       selectedData: [],
-      deleteInfo: {}
-    }
+      deleteInfo: {},
+    };
   },
   components: {
     PlatformTable,
-    DeleteConfirmBox
+    DeleteConfirmBox,
   },
   mounted() {
-    this.getLtsVersionNumList()
+    this.getLtsVersionNumList();
   },
   watch: {},
   computed: {},
   created() {},
   methods: {
     openDialog(type, info, subType) {
-      this.dialogType = type
-      this.dialogTitle = this.$t(this.dialogTitleList[type])
+      this.dialogType = type;
+      this.dialogTitle = this.$t(this.dialogTitleList[type]);
       if (type === 'delete' || type === 'batchDelete') {
         if (subType === 'items' && !info && !this.selectedData.length) {
-          this.$message.warning(this.$t('platformRelease.PleaseSelectData'))
-          return
+          this.$message.warning(this.$t('platformRelease.PleaseSelectData'));
+          return;
         }
-        this.deleteInfo = info ? { ...info.data } : {}
+        this.deleteInfo = info ? { ...info.data } : {};
       } else {
         this.formInfo = info
           ? {
-              ...info.data
+              ...info.data,
             }
-          : {}
+          : {};
       }
-      this.showDialog = true
+      this.showDialog = true;
     },
     cancel() {
-      this.deleteInfo = {}
-      this.showDialog = false
+      this.deleteInfo = {};
+      this.showDialog = false;
     },
     getLtsVersionNumList() {
-      const { currentPage, pageSize } = this.pagination
+      const { currentPage, pageSize } = this.pagination;
       const data = {
         ownerLogin: this.keyword || '',
         currentPage,
-        pageSize
-      }
-      getIssuePersonList(
-        {
-          data
-        }
-      )
-        .then(res => {
+        pageSize,
+      };
+      getIssuePersonList({
+        data,
+      })
+        .then((res) => {
           if (res.code === 200) {
-            let { totalNum, owners } = res.result
+            let { totalNum, owners } = res.result;
             if (owners && owners.length) {
               owners.forEach((item, index) => {
-                item.index = index + 1
-              })
+                item.index = index + 1;
+              });
             }
-            this.pagination.total = totalNum || 0
-            this.issuePersonData = owners
+            this.pagination.total = totalNum || 0;
+            this.issuePersonData = owners;
           } else {
-            this.issuePersonData = []
+            this.issuePersonData = [];
           }
         })
         .catch(() => {
-          this.issuePersonData = []
-        })
+          this.issuePersonData = [];
+        });
     },
     sizeChange(val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getLtsVersionNumList()
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getLtsVersionNumList();
     },
     currentPageChange(val) {
-      this.pagination.currentPage = val
-      this.getLtsVersionNumList()
+      this.pagination.currentPage = val;
+      this.getLtsVersionNumList();
     },
     selectionChange(val) {
-      this.selectedData = val
+      this.selectedData = val;
     },
     search() {
-      this.pagination.currentPage = 1
-      this.getLtsVersionNumList()
+      this.pagination.currentPage = 1;
+      this.getLtsVersionNumList();
     },
     saveInfo() {
-      const dialogType = this.dialogType
-      this.$refs.ltsIssuePersonForm.validate(valid => {
+      const dialogType = this.dialogType;
+      this.$refs.ltsIssuePersonForm.validate((valid) => {
         if (valid) {
-          const { id, ownerLogin, department, domain } = this.formInfo
-          const data = dialogType === 'add' ? {
-            ownerLogin: ownerLogin.trim(),
-            department,
-            domain
-          } : {
-            id,
-            department,
-            domain
-          }
+          const { id, ownerLogin, department, domain } = this.formInfo;
+          const data =
+            dialogType === 'add'
+              ? {
+                  ownerLogin: ownerLogin.trim(),
+                  department,
+                  domain,
+                }
+              : {
+                  id,
+                  department,
+                  domain,
+                };
           const funMap = {
             add: addIssuePerson,
             update: updateIssuePerson,
-          }
-          funMap[dialogType](
-            {
-              data
-            }
-          ).then(res => {
+          };
+          funMap[dialogType]({
+            data,
+          }).then((res) => {
             if (res.code === 200) {
               const msg =
                 dialogType === 'add'
                   ? this.$t('ruleConfigure.AddedSuccessfully')
-                  : this.$t('ruleConfigure.ModifiedSuccessfully')
-              this.$message.success(msg)
-              this.formInfo = {}
-              this.showDialog = false
-              this.search()
+                  : this.$t('ruleConfigure.ModifiedSuccessfully');
+              this.$message.success(msg);
+              this.formInfo = {};
+              this.showDialog = false;
+              this.search();
             }
-          })
+          });
         }
-      })
+      });
     },
     confirmDelete() {
-      let ids = ''
+      let ids = '';
       if (JSON.stringify(this.deleteInfo) !== '{}') {
-        ids = this.deleteInfo.id
+        ids = this.deleteInfo.id;
       } else {
-        ids = this.selectedData.map(item => item.id).join(',')
+        ids = this.selectedData.map((item) => item.id).join(',');
       }
-      deleteIssuePerson(
-        {
-          params: {
-            id: ids
-          }
+      deleteIssuePerson({
+        params: {
+          id: ids,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          this.search();
+          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'));
+          this.deleteInfo = {};
+          this.showDialog = false;
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.search()
-          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-          this.deleteInfo = {}
-          this.showDialog = false
-        }
-      })
-    }
-  }
-}
+      });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../../updateComponents/common.less';

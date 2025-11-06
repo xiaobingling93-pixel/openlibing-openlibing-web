@@ -14,7 +14,11 @@ import { router } from '#/router';
 import { ElMessageBox } from 'element-plus';
 import { defineStore } from 'pinia';
 
-const defaultTag = { name: 'entryCheck', label: '门禁检查', fullPath: '/apps/entryCheck' };
+const defaultTag = {
+  name: 'entryCheck',
+  label: '门禁检查',
+  fullPath: '/apps/entryCheck',
+};
 
 export const useAppStore = defineStore('app', () => {
   const user = ref({});
@@ -67,8 +71,8 @@ export const useAppStore = defineStore('app', () => {
   }
 
   async function replaceMenuTag(menuTags: (typeof defaultTag)[]) {
-    menuTags.forEach(menuTag => {
-      tagList.value.forEach(item => {
+    menuTags.forEach((menuTag) => {
+      tagList.value.forEach((item) => {
         if (item.label === menuTag.label) {
           item.fullPath = menuTag.fullPath;
         }
@@ -98,7 +102,9 @@ export const useAppStore = defineStore('app', () => {
 
     const res = await Promise.all([
       getOpenLibingToken(),
-      getProjectName({ params: { projectName: projectInfo.value.projectName } }),
+      getProjectName({
+        params: { projectName: projectInfo.value.projectName },
+      }),
     ]);
 
     appTokenInfo.value = {
@@ -113,14 +119,18 @@ export const useAppStore = defineStore('app', () => {
       return true;
     }
     ElMessageBox.close();
-    ElMessageBox.alert('该功能需绑定gitee平台账号，确认是否跳转绑定？', '通知', {
-      confirmButtonText: '确认',
-      callback: action => {
-        if (action === 'confirm') {
-          router.push({ name: 'accountBind' });
-        }
+    ElMessageBox.alert(
+      '该功能需绑定gitee平台账号，确认是否跳转绑定？',
+      '通知',
+      {
+        confirmButtonText: '确认',
+        callback: (action) => {
+          if (action === 'confirm') {
+            router.push({ name: 'accountBind' });
+          }
+        },
       },
-    });
+    );
     return false;
   }
 
@@ -133,7 +143,7 @@ export const useAppStore = defineStore('app', () => {
       ElMessageBox.close();
       await ElMessageBox.alert('该功能需要前往gitee授权，是否前往？', '通知', {
         confirmButtonText: '确认',
-        callback: action => {
+        callback: (action) => {
           if (action === 'confirm') {
             const href = window.location.href.replaceAll('&', '-SPLIT-');
             window.location.href = `/gateway/platform/account/bind/gitee?redirect=${href}`;
@@ -150,14 +160,18 @@ export const useAppStore = defineStore('app', () => {
       return true;
     }
     ElMessageBox.close();
-    ElMessageBox.alert('该功能需绑定gitcode平台账号，确认是否跳转绑定？', '通知', {
-      confirmButtonText: '确认',
-      callback: action => {
-        if (action === 'confirm') {
-          router.push({ name: 'accountBind' });
-        }
+    ElMessageBox.alert(
+      '该功能需绑定gitcode平台账号，确认是否跳转绑定？',
+      '通知',
+      {
+        confirmButtonText: '确认',
+        callback: (action) => {
+          if (action === 'confirm') {
+            router.push({ name: 'accountBind' });
+          }
+        },
       },
-    });
+    );
     return false;
   }
 
@@ -168,15 +182,19 @@ export const useAppStore = defineStore('app', () => {
     if (!(await checkGitcodeToken())) {
       // 前后端约定url中&的分隔符替换
       ElMessageBox.close();
-      await ElMessageBox.alert('该功能需要前往gitcode授权，是否前往？', '通知', {
-        confirmButtonText: '确认',
-        callback: action => {
-          if (action === 'confirm') {
-            const href = window.location.href.replaceAll('&', '-SPLIT-');
-            window.location.href = `/gateway/platform/account/bind/gitcode?redirect=${href}`;
-          }
+      await ElMessageBox.alert(
+        '该功能需要前往gitcode授权，是否前往？',
+        '通知',
+        {
+          confirmButtonText: '确认',
+          callback: (action) => {
+            if (action === 'confirm') {
+              const href = window.location.href.replaceAll('&', '-SPLIT-');
+              window.location.href = `/gateway/platform/account/bind/gitcode?redirect=${href}`;
+            }
+          },
         },
-      });
+      );
       return false;
     }
     return true;
@@ -194,7 +212,7 @@ export const useAppStore = defineStore('app', () => {
         '通知',
         {
           confirmButtonText: '确认',
-          callback: action => {
+          callback: (action) => {
             if (action === 'confirm') {
               const href = window.location.href.replaceAll('&', '-SPLIT-');
               window.location.href = `/gateway/platform/account/bind/uniportal?redirect=${href}`;
@@ -217,10 +235,13 @@ export const useAppStore = defineStore('app', () => {
   }
 
   function queryTrustDomains() {
-    getTrustDomains().then(res => {
+    getTrustDomains().then((res) => {
       if (res.code === 200) {
         trustDomains.value = res.data;
-        localStorage.setItem('trustDomains', JSON.stringify(trustDomains.value));
+        localStorage.setItem(
+          'trustDomains',
+          JSON.stringify(trustDomains.value),
+        );
       }
     });
   }
@@ -297,7 +318,7 @@ export const useAppStore = defineStore('app', () => {
 
   watch(
     () => projectInfo,
-    info => {
+    (info) => {
       if (info.value.projectName) initAppToken();
     },
     { deep: true },

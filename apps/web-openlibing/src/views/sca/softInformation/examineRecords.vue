@@ -12,20 +12,30 @@
           <p>{{ activity.applyUserName }} 提交于 {{ activity.applyTime }}</p>
           <h4>文件名： {{ activity.scanFile }}</h4>
           <h4>更新分析结果： {{ activity.clarifyType }}</h4>
-          <h4 v-if="activity.clarifyConfirmType">确认类型： {{ activity.clarifyConfirmType }}</h4>
+          <h4 v-if="activity.clarifyConfirmType">
+            确认类型： {{ activity.clarifyConfirmType }}
+          </h4>
           <template v-if="activity.clarifySoft">
             <h4>开源软件： {{ activity.clarifySoft }}</h4>
             <h4>开源软件版本： {{ activity.clarifyEdition }}</h4>
           </template>
           <h4>审核状态： {{ reviewStatusMap[activity.reviewStatus] }}</h4>
-          <h4 v-show="activity.reviewComments">审核意见： {{ activity.reviewComments }}</h4>
-          <h4 v-show="activity.reviewStatus !== '20'">审核人： {{ activity.oldReviewUserName }}</h4>
+          <h4 v-show="activity.reviewComments">
+            审核意见： {{ activity.reviewComments }}
+          </h4>
+          <h4 v-show="activity.reviewStatus !== '20'">
+            审核人： {{ activity.oldReviewUserName }}
+          </h4>
           <h4 v-show="activity.reviewStatus === '20'">
-            审核人： {{ activity.oldReviewUserName }} <span style="color: '#5170FF'">变更为 </span>
+            审核人： {{ activity.oldReviewUserName }}
+            <span style="color: '#5170FF'">变更为 </span>
             {{ activity.reviewUserName }}
           </h4>
           <h4>更新分析说明：</h4>
-          <div style="word-break: break-all" v-html="xssFilter(activity.clarifyRemark)" />
+          <div
+            style="word-break: break-all"
+            v-html="xssFilter(activity.clarifyRemark)"
+          />
         </el-card>
       </el-timeline-item>
     </el-timeline>
@@ -99,7 +109,9 @@ export default {
       if (util.isEmptyValue(this.parent.chooseGitObject)) {
         repoId = this.parent.chooseScand && this.parent.chooseScand.repoId;
       } else {
-        repoId = (this.parent.chooseGitObject && this.parent.chooseGitObject.repoId) || '';
+        repoId =
+          (this.parent.chooseGitObject && this.parent.chooseGitObject.repoId) ||
+          '';
       }
       const params = {
         pageSize: this.pagesConfig.pageSize,
@@ -108,7 +120,7 @@ export default {
         repoId: repoId,
       };
       this.reloading = true;
-      softWareCompent.checkExamineRecordList({ data: params }).then(res => {
+      softWareCompent.checkExamineRecordList({ data: params }).then((res) => {
         this.activities = (res.data && res.data.list) || [];
         this.reloading = false;
         this.pagesConfig.total = (res.data && res.data.total) || 0;

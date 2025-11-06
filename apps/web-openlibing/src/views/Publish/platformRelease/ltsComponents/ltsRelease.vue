@@ -3,16 +3,12 @@
     <div class="release-main">
       <div class="release-top">
         <div class="search">
-          <el-button
-            type="primary"
-            @click="openDetailDialog('add')"
-            >{{ $t('platformRelease.add') }}</el-button
-          >
-          <el-button
-            type="primary"
-            @click="openDeleteDialog('items')"
-            >{{ $t('platformRelease.deleteItems') }}</el-button
-          >
+          <el-button type="primary" @click="openDetailDialog('add')">{{
+            $t('platformRelease.add')
+          }}</el-button>
+          <el-button type="primary" @click="openDeleteDialog('items')">{{
+            $t('platformRelease.deleteItems')
+          }}</el-button>
           <el-input
             v-model="keyword"
             :placeholder="$t('platformRelease.keyword')"
@@ -48,13 +44,13 @@
           @selectionChange="selectionChange"
           @filter="filter"
           @handleEdit="
-            val => {
-              openDetailDialog('update', val)
+            (val) => {
+              openDetailDialog('update', val);
             }
           "
           @handleDelete="
-            val => {
-              openDeleteDialog('item', val)
+            (val) => {
+              openDeleteDialog('item', val);
             }
           "
           @openReviewDetail="openReviewDetail"
@@ -79,10 +75,7 @@
         />
       </template>
       <template v-if="dialogType === 'delete'">
-        <delete-confirm-box 
-          @confirm="confirmDelete"
-          @cancel="cancel"
-        />
+        <delete-confirm-box @confirm="confirmDelete" @cancel="cancel" />
       </template>
     </el-dialog>
   </div>
@@ -91,44 +84,39 @@
 <script>
 const statusColors = {
   评审中: 'lightBlue',
-  完成: 'lightGreen'
-}
-import {
-  getLtsReviewList,
-  deleteLtsReview
-} from '@/api/PlatformRelease/api';
+  完成: 'lightGreen',
+};
+import { getLtsReviewList, deleteLtsReview } from '@/api/PlatformRelease/api';
 import officialReleaseForm from './releaseForm.vue';
 import platformTable from '../updateComponents/platformTable';
 import deleteConfirmBox from '../updateComponents/deleteConfirmBox';
-import {
-  officialReleaseColumns
-} from './columns.js';
-import { Search } from '@element-plus/icons-vue'
+import { officialReleaseColumns } from './columns.js';
+import { Search } from '@element-plus/icons-vue';
 
 const taskList = [
   { label: 'platformRelease.myReview', value: 'myTask' },
-  { label: 'platformRelease.allReview', value: 'allTask' }
-]
+  { label: 'platformRelease.allReview', value: 'allTask' },
+];
 
 const dialogTitleList = {
   release: {
     add: 'platformRelease.releaseReviewAdd',
-    update: 'platformRelease.releaseReviewUpdate'
+    update: 'platformRelease.releaseReviewUpdate',
   },
   delete: {
     items: 'platformRelease.deletePrompt',
-    item: 'platformRelease.deletePrompt'
-  }
-}
+    item: 'platformRelease.deletePrompt',
+  },
+};
 
-function defaultPagination () {
+function defaultPagination() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 export default {
@@ -136,14 +124,14 @@ export default {
   props: {
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
-  data () {
+  data() {
     return {
       pagination: defaultPagination(),
       keyword: '',
@@ -156,127 +144,130 @@ export default {
       releaseColumns: officialReleaseColumns,
       showDialog: false,
       publishStatus: '',
-      checkedItem: {}
-    }
+      checkedItem: {},
+    };
   },
   components: {
     platformTable,
     officialReleaseForm,
-    deleteConfirmBox
+    deleteConfirmBox,
   },
   computed: {},
-  mounted () {
-    this.getReleaseData()
+  mounted() {
+    this.getReleaseData();
   },
-  created () {},
-  unmounted () {},
+  created() {},
+  unmounted() {},
   watch: {},
   methods: {
     getReleaseData() {
-      const { currentPage, pageSize } = this.pagination
+      const { currentPage, pageSize } = this.pagination;
       const data = {
         reviewName: this.keyword,
         mainReviewer: this.task === 'myTask' ? '我的评审单' : '',
         currentPage,
         pageSize,
-        status: this.publishStatus
-      }
-      getLtsReviewList(
-        {
-          data
-        }
-      ).then(res => {
-        if(res.code === 200) {
-          const { totalNumber, reviews } = res.result
-          this.pagination.total = totalNumber
-          this.releaseData = reviews.map(item => {
-            item.statusColor = statusColors[item.status] || ''
-            return { ...item }
-          })
-        } else {
-          this.releaseData = []
-          this.pagination.total = 0
-        }
-      }).catch(() => {
-        this.releaseData = []
-        this.pagination.total = 0
+        status: this.publishStatus,
+      };
+      getLtsReviewList({
+        data,
       })
+        .then((res) => {
+          if (res.code === 200) {
+            const { totalNumber, reviews } = res.result;
+            this.pagination.total = totalNumber;
+            this.releaseData = reviews.map((item) => {
+              item.statusColor = statusColors[item.status] || '';
+              return { ...item };
+            });
+          } else {
+            this.releaseData = [];
+            this.pagination.total = 0;
+          }
+        })
+        .catch(() => {
+          this.releaseData = [];
+          this.pagination.total = 0;
+        });
     },
     search() {
-      this.pagination.currentPage = 1
-      this.getReleaseData()
+      this.pagination.currentPage = 1;
+      this.getReleaseData();
     },
-    sizeChange (val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getReleaseData()
+    sizeChange(val) {
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getReleaseData();
     },
-    currentPageChange (val) {
-      this.pagination.currentPage = val
-      this.getReleaseData()
+    currentPageChange(val) {
+      this.pagination.currentPage = val;
+      this.getReleaseData();
     },
-    selectionChange (val) {
-      this.selectedData = val
+    selectionChange(val) {
+      this.selectedData = val;
     },
     openDetailDialog(subType, rowInfo) {
-      const type = 'release'
-      this.showDialog = true
-      this.dialogType = 'release'
-      this.dialogTitle = this.$t(this.dialogTitleList[type][subType])
-      this.checkedItem = rowInfo ? { ...rowInfo.data } : {}
+      const type = 'release';
+      this.showDialog = true;
+      this.dialogType = 'release';
+      this.dialogTitle = this.$t(this.dialogTitleList[type][subType]);
+      this.checkedItem = rowInfo ? { ...rowInfo.data } : {};
     },
     openDeleteDialog(type, rowInfo) {
-      if(type === 'items' && !(this.selectedData && this.selectedData.length)) {
-        this.$message.warning(this.$t('platformRelease.PleaseSelectData'))
-        return
+      if (
+        type === 'items' &&
+        !(this.selectedData && this.selectedData.length)
+      ) {
+        this.$message.warning(this.$t('platformRelease.PleaseSelectData'));
+        return;
       }
-      this.showDialog = true
-      this.dialogType = 'delete'
-      this.checkedItem = rowInfo ? { ...rowInfo.data } : {}
+      this.showDialog = true;
+      this.dialogType = 'delete';
+      this.checkedItem = rowInfo ? { ...rowInfo.data } : {};
     },
     cancel(val) {
-      this.showDialog = false
-      this.checkedItem = {}
+      this.showDialog = false;
+      this.checkedItem = {};
       if (val === 'refresh') {
-        this.search()
+        this.search();
       }
     },
-    filter ({ name, data, label }) {
+    filter({ name, data, label }) {
       if (label === 'status') {
-        this.publishStatus = (data && data.length) ? data[0].value : ''
-        this.search()
+        this.publishStatus = data && data.length ? data[0].value : '';
+        this.search();
       }
     },
     confirmDelete() {
-      const ids = this.checkedItem.id ? this.checkedItem.id : this.selectedData.map(item => item.id).join(',')
-      deleteLtsReview(
-        {
-          params: {
-            reviewId: ids
-          }
+      const ids = this.checkedItem.id
+        ? this.checkedItem.id
+        : this.selectedData.map((item) => item.id).join(',');
+      deleteLtsReview({
+        params: {
+          reviewId: ids,
+        },
+      }).then((res) => {
+        if (res.code == 200) {
+          this.search();
+          this.checkedItem = {};
+          this.showDialog = false;
+          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'));
         }
-      ).then(res => {
-        if(res.code == 200) {
-          this.search()
-          this.checkedItem = {}
-          this.showDialog = false
-          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-        }
-      })
+      });
     },
     openReviewDetail(item) {
-      const { id, reviewName } = item.data
-      const query = { 
+      const { id, reviewName } = item.data;
+      const query = {
         reviewId: id,
-        reviewName
-      }
+        reviewName,
+      };
       this.$router.push({
         name: 'openeulerReleaseReviewDetail',
-        query: { query: encodeURIComponent(JSON.stringify(query)) }
-      })
-    }
-  }
-}
+        query: { query: encodeURIComponent(JSON.stringify(query)) },
+      });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../updateComponents/common.less';

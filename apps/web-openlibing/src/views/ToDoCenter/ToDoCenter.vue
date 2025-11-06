@@ -6,9 +6,19 @@
       class="notificationModule"
       @tab-change="handleTabChange"
     >
-      <el-tab-pane v-for="item in tabList" :key="item.props" :label="item.label" :name="item.props">
+      <el-tab-pane
+        v-for="item in tabList"
+        :key="item.props"
+        :label="item.label"
+        :name="item.props"
+      >
         <template v-if="item.props === 'review'" #label>
-          <el-badge :value="app.pendingReviewCount" :show-zero="false" :max="9" :offset="[5, 12]">
+          <el-badge
+            :value="app.pendingReviewCount"
+            :show-zero="false"
+            :max="9"
+            :offset="[5, 12]"
+          >
             <div>{{ item.label }}</div>
           </el-badge>
         </template>
@@ -37,7 +47,11 @@
     <el-collapse
       v-model="secondTabName"
       class="collapse-content"
-      v-if="activeName !== 'approve' && activeName !== 'myorders' && activeName !== 'progress'"
+      v-if="
+        activeName !== 'approve' &&
+        activeName !== 'myorders' &&
+        activeName !== 'progress'
+      "
     >
       <!-- 权限申请 -->
       <el-collapse-item name="permission">
@@ -53,9 +67,15 @@
           </el-badge>
           <div v-else class="collapse-title">权限申请</div>
         </template>
-        <PermissionApplication v-if="activeName === 'apply'"></PermissionApplication>
-        <PermissionReview v-else-if="activeName === 'review'"></PermissionReview>
-        <PermissionReviewHistory v-else-if="activeName === 'history'"></PermissionReviewHistory>
+        <PermissionApplication
+          v-if="activeName === 'apply'"
+        ></PermissionApplication>
+        <PermissionReview
+          v-else-if="activeName === 'review'"
+        ></PermissionReview>
+        <PermissionReviewHistory
+          v-else-if="activeName === 'history'"
+        ></PermissionReviewHistory>
       </el-collapse-item>
       <!-- 分支申请 -->
       <el-collapse-item name="branch">
@@ -73,7 +93,9 @@
         </template>
         <BranchApplication v-if="activeName === 'apply'"></BranchApplication>
         <BranchReview v-else-if="activeName === 'review'"></BranchReview>
-        <BranchReviewHistory v-else-if="activeName === 'history'"></BranchReviewHistory>
+        <BranchReviewHistory
+          v-else-if="activeName === 'history'"
+        ></BranchReviewHistory>
       </el-collapse-item>
       <!-- 仓库申请 -->
       <el-collapse-item name="repo">
@@ -91,7 +113,9 @@
         </template>
         <RepoApplication v-if="activeName === 'apply'"></RepoApplication>
         <RepoReview v-else-if="activeName === 'review'"></RepoReview>
-        <RepoReviewHistory v-else-if="activeName === 'history'"></RepoReviewHistory>
+        <RepoReviewHistory
+          v-else-if="activeName === 'history'"
+        ></RepoReviewHistory>
       </el-collapse-item>
     </el-collapse>
     <Approve v-else-if="activeName === 'approve'"></Approve>
@@ -101,7 +125,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+} from 'vue';
 import PermissionApplication from './PermissionApplication.vue';
 import PermissionReview from './PermissionReview.vue';
 import PermissionReviewHistory from './PermissionReviewHistory.vue';
@@ -131,7 +162,7 @@ const tabList = ref([
 const activeName = ref('apply');
 const secondTabName = ref(['permission']);
 
-const handleTabChange = tabName => {
+const handleTabChange = (tabName) => {
   router.replace({
     query: {
       tab: tabName,
@@ -141,7 +172,7 @@ const handleTabChange = tabName => {
 
 watch(
   () => route.query.tab,
-  val => {
+  (val) => {
     if (val) {
       activeName.value = val;
     }

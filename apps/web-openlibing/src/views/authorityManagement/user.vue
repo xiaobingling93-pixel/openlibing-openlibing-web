@@ -24,7 +24,11 @@
               src="@/majun/src/assets/images/management/treeOrg.png"
               alt=""
             />
-            <img v-else src="@/majun/src/assets/images/management/treeCode.png" alt="" />
+            <img
+              v-else
+              src="@/majun/src/assets/images/management/treeCode.png"
+              alt=""
+            />
             <span>{{ data.label }}</span>
           </div>
         </template>
@@ -49,10 +53,19 @@
     <div class="right-table">
       <div class="header">
         <el-form class="user-form" :inline="true" :model="formInline">
-          <el-form-item :label="$t('issueTrack.accountType')" style="width: 500px">
-            <ContactInformation :userForm="formInline" @getFormInfor="getFormInline" />
+          <el-form-item
+            :label="$t('issueTrack.accountType')"
+            style="width: 500px"
+          >
+            <ContactInformation
+              :userForm="formInline"
+              @getFormInfor="getFormInline"
+            />
           </el-form-item>
-          <el-form-item v-if="currentData.type !== 'black'" :label="$t('common.userGroupManage')">
+          <el-form-item
+            v-if="currentData.type !== 'black'"
+            :label="$t('common.userGroupManage')"
+          >
             <el-select
               v-model="formInline.userRole"
               :placeholder="$t('management.plzSelectRole')"
@@ -78,7 +91,8 @@
             type="primary"
             @click="openDialog('add', null)"
             :disabled="getAddStatus()"
-            ><i class="el-icon-plus"></i> {{ $t('management.AddUser') }}</el-button
+            ><i class="el-icon-plus"></i>
+            {{ $t('management.AddUser') }}</el-button
           >
         </p>
       </div>
@@ -87,12 +101,23 @@
           <template #empty>
             <Empty />
           </template>
-          <el-table-column prop="userName" :label="$t('platformRelease.userName')">
+          <el-table-column
+            prop="userName"
+            :label="$t('platformRelease.userName')"
+          >
           </el-table-column>
-          <el-table-column v-if="currentData.type === 'user'" prop="productName" label="产业">
+          <el-table-column
+            v-if="currentData.type === 'user'"
+            prop="productName"
+            label="产业"
+          >
           </el-table-column>
 
-          <el-table-column prop="userEmail" :label="$t('platformRelease.email')"> </el-table-column>
+          <el-table-column
+            prop="userEmail"
+            :label="$t('platformRelease.email')"
+          >
+          </el-table-column>
           <el-table-column
             v-if="currentData.type !== 'black'"
             :label="$t('common.userGroupManage')"
@@ -101,7 +126,10 @@
               {{ getDsc(scope.row.role) }}
             </template>
           </el-table-column>
-          <el-table-column prop="createTime" :label="$t('platformRelease.createTime')">
+          <el-table-column
+            prop="createTime"
+            :label="$t('platformRelease.createTime')"
+          >
             <template #default="scope">
               {{
                 (scope.row.createTime &&
@@ -123,7 +151,8 @@
                   size="small"
                   class="buttonIcon"
                   :disabled="
-                    !canHandle('user_manage:update') || disabledList.includes(scope.row.role)
+                    !canHandle('user_manage:update') ||
+                    disabledList.includes(scope.row.role)
                   "
                   @click="openDialog('update', scope.row)"
                 >
@@ -134,7 +163,9 @@
                   text
                   class="buttonIcon"
                   @click="deleteUser(scope.row)"
-                  :disabled="getDeleteStatus() || disabledList.includes(scope.row.role)"
+                  :disabled="
+                    getDeleteStatus() || disabledList.includes(scope.row.role)
+                  "
                 >
                   <i class="iconfont icon-shanchu"></i>
                 </el-button>
@@ -160,13 +191,20 @@
       <div class="majun-dialog">
         <el-dialog
           :title="
-            dialogType === 'add' ? $t('management.AddUser') : $t('management.ModifyUserInfor')
+            dialogType === 'add'
+              ? $t('management.AddUser')
+              : $t('management.ModifyUserInfor')
           "
           v-model="showDialog"
           v-if="showDialog"
           width="40%"
         >
-          <el-form :model="userForm" :rules="rules" ref="userElForm" label-width="100px">
+          <el-form
+            :model="userForm"
+            :rules="rules"
+            ref="userElForm"
+            label-width="100px"
+          >
             <el-form-item
               v-if="dialogType === 'add'"
               :label="$t('issueTrack.accountType')"
@@ -175,7 +213,7 @@
               <ContactInformation
                 :userForm="userForm"
                 @getFormInfor="
-                  value => {
+                  (value) => {
                     userForm = value;
                   }
                 "
@@ -186,7 +224,10 @@
               :label="$t('common.userGroupManage')"
               prop="role"
             >
-              <el-select v-model="userForm.role" :placeholder="$t('management.plzSelectRole')">
+              <el-select
+                v-model="userForm.role"
+                :placeholder="$t('management.plzSelectRole')"
+              >
                 <el-option
                   v-for="item in addRoleList"
                   :key="item.id"
@@ -200,7 +241,9 @@
             <el-button type="primary" @click="saveInfo()">{{
               $t('platformRelease.confirm')
             }}</el-button>
-            <el-button plain @click="closeDialog()">{{ $t('feedBack.cancel') }}</el-button>
+            <el-button plain @click="closeDialog()">{{
+              $t('feedBack.cancel')
+            }}</el-button>
           </div>
         </el-dialog>
       </div>
@@ -231,7 +274,12 @@ import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
 import ContactInformation from '@/components/ContactInformation';
 
-const disabledList = ['product_cmc', 'committer_product', 'super_admin', 'visitor'];
+const disabledList = [
+  'product_cmc',
+  'committer_product',
+  'super_admin',
+  'visitor',
+];
 
 export default {
   components: {
@@ -267,9 +315,27 @@ export default {
       usersData: [],
       dialogType: '',
       rules: {
-        userEmail: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
-        accountLogin: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
-        role: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
+        userEmail: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
+        accountLogin: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
+        role: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
       },
       isTree: false,
     };
@@ -282,13 +348,13 @@ export default {
       } else if (this.currentData.type === 'system') {
         filterList = ['super_admin', 'visitor'];
       }
-      return this.roleList.filter(item => !filterList.includes(item.role));
+      return this.roleList.filter((item) => !filterList.includes(item.role));
     },
   },
   methods: {
     getDsc(name) {
       if (name) {
-        const data = this.roleList.find(item => item.role === name);
+        const data = this.roleList.find((item) => item.role === name);
         return data ? data.roleName : name;
       } else {
         return '--';
@@ -363,32 +429,36 @@ export default {
       };
       const delFunc = delMap[this.currentData.type];
 
-      this.$alert(this.$t('ruleConfigure.confirmDelete'), this.$t('ruleConfigure.tipTitle'), {
-        confirmButtonText: this.$t('platformRelease.confirm'),
-        callback: async action => {
-          if (action === 'confirm') {
-            let res = {};
-            this.currentData.type === 'black'
-              ? (res = await deleteBlackUser({
-                  params: {
-                    id: row.id,
-                  },
-                }))
-              : (res = await delFunc({
-                  params: {
-                    id: row.id,
-                  },
-                }));
-            if (res.code === 200) {
-              this.searchUser();
-              this.$message({
-                type: 'success',
-                message: this.$t('ruleConfigure.DeleteSuccessfully'),
-              });
+      this.$alert(
+        this.$t('ruleConfigure.confirmDelete'),
+        this.$t('ruleConfigure.tipTitle'),
+        {
+          confirmButtonText: this.$t('platformRelease.confirm'),
+          callback: async (action) => {
+            if (action === 'confirm') {
+              let res = {};
+              this.currentData.type === 'black'
+                ? (res = await deleteBlackUser({
+                    params: {
+                      id: row.id,
+                    },
+                  }))
+                : (res = await delFunc({
+                    params: {
+                      id: row.id,
+                    },
+                  }));
+              if (res.code === 200) {
+                this.searchUser();
+                this.$message({
+                  type: 'success',
+                  message: this.$t('ruleConfigure.DeleteSuccessfully'),
+                });
+              }
             }
-          }
+          },
         },
-      });
+      );
     },
     getFormInline(value) {
       this.formInline = value;
@@ -407,7 +477,7 @@ export default {
       resMap[this.currentData.type]();
     },
     saveInfo() {
-      this.$refs.userElForm.validate(valid => {
+      this.$refs.userElForm.validate((valid) => {
         if (valid) {
           if (this.currentData.type === 'black') {
             this.saveBlackUserInfo();
@@ -418,7 +488,8 @@ export default {
       });
     },
     async saveUserInfo() {
-      const { userEmail, role, id, accountPlatform, accountLogin } = this.userForm;
+      const { userEmail, role, id, accountPlatform, accountLogin } =
+        this.userForm;
       let res = {};
       let message = '';
 
@@ -465,7 +536,7 @@ export default {
       this.showDialog = false;
     },
     formatTreeData(data) {
-      return data.map(d => {
+      return data.map((d) => {
         return {
           label: d.productName,
           product: d.productName,
@@ -490,7 +561,8 @@ export default {
       resMap[this.currentData.type]();
     },
     async getUsersAll() {
-      const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline;
+      const { userRole, userEmail, accountLogin, accountPlatform } =
+        this.formInline;
       const { code, data } = await getSystemUserAll({
         data: {
           pageSize: this.pageSize,
@@ -509,7 +581,8 @@ export default {
     },
     // 获取平台用户列表
     async getUsers() {
-      const { userRole, userEmail, accountLogin, accountPlatform } = this.formInline;
+      const { userRole, userEmail, accountLogin, accountPlatform } =
+        this.formInline;
       const { code, data } = await getSystemUser({
         data: {
           pageSize: this.pageSize,
@@ -559,7 +632,7 @@ export default {
           accountLogin,
           accountPlatform,
         },
-      }).then(res => {
+      }).then((res) => {
         if (res.code === 200) {
           this.showDialog = false;
           this.$message({

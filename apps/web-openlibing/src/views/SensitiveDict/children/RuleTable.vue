@@ -8,10 +8,10 @@
         height: '40px',
         borderBottom: '1px solid #f0f0f0',
         fontSize: '12px',
-        lineHeight: '20px'
+        lineHeight: '20px',
       }"
       :row-style="{
-        height: '40px'
+        height: '40px',
       }"
       style="width: 100%"
       max-height="calc(100vh - 310px)"
@@ -62,15 +62,20 @@
           <div class="center">
             <span
               class="icon-btn"
-              :class="scope.row.used ? 'use-bg' : 'not-use-bg'">
-              {{scope.row.used ? $t('ruleConfigure.use') : $t('ruleConfigure.free')}}
+              :class="scope.row.used ? 'use-bg' : 'not-use-bg'"
+            >
+              {{
+                scope.row.used
+                  ? $t('ruleConfigure.use')
+                  : $t('ruleConfigure.free')
+              }}
             </span>
           </div>
         </template>
       </el-table-column>
       <el-table-column :label="$t('common.operated')" width="200px">
         <template #default="scope">
-          <div class="center" style="color:#1387FF;cursor: pointer;">
+          <div class="center" style="color: #1387ff; cursor: pointer">
             <el-button
               v-if="canHandle('sensitive_rule_set_update')"
               @click="handleOption('edit', scope.row)"
@@ -127,7 +132,7 @@
         :total="pagination.total"
         background
         layout="total ,sizes, prev, pager, next , jumper"
-        class="pagination "
+        class="pagination"
       >
       </el-pagination>
     </div>
@@ -137,22 +142,25 @@
 <script>
 import dayjs from 'dayjs';
 import { EditPen, Delete, MoreFilled } from '@element-plus/icons-vue';
-import Empty from '@/components/Empty.vue'
+import Empty from '@/components/Empty.vue';
 
 export default {
   components: {
-    Empty, EditPen, Delete, MoreFilled
+    Empty,
+    EditPen,
+    Delete,
+    MoreFilled,
   },
   props: {
     tableData: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     showPagination: {
       type: Boolean,
-      default: false
+      default: false,
     },
     pagination: {
       type: Object,
@@ -160,113 +168,112 @@ export default {
         return {
           pageNum: 1,
           pageSize: 10,
-          total: 0
-        }
-      }
-    }
+          total: 0,
+        };
+      },
+    },
   },
-  data () {
-    return {}
+  data() {
+    return {};
   },
 
   computed: {},
 
-  mounted () {
-  },
+  mounted() {},
 
   methods: {
-    handleStatusIcon (value) {
-      return value === '1' ? 'use-bg' : 'not-use-bg'
+    handleStatusIcon(value) {
+      return value === '1' ? 'use-bg' : 'not-use-bg';
     },
-    handleRowClassName ({ row, rowIndex }) {
+    handleRowClassName({ row, rowIndex }) {
       if (rowIndex % 2 === 1) {
-        return 'table-cell-bg'
+        return 'table-cell-bg';
       }
     },
-    handleOption (option, raw) {
-      let result = this.isSystemOrDefault(raw)
-      let options = { option, raw }
+    handleOption(option, raw) {
+      let result = this.isSystemOrDefault(raw);
+      let options = { option, raw };
       if (option === 'delete') {
         if (raw.isUsed !== '1' || result === '3') {
-          this.$emit('option', options)
+          this.$emit('option', options);
         }
-        return
+        return;
       }
       if (option === 'config') {
         if (result === '1' || result === '3') {
-          this.$emit('option', options)
+          this.$emit('option', options);
         }
-        return
+        return;
       }
-      this.$emit('option', options)
+      this.$emit('option', options);
     },
 
-    isSystemOrDefault (row) {
-      let { defaultTemplate, isDevcloudProjectDefault } = row
+    isSystemOrDefault(row) {
+      let { defaultTemplate, isDevcloudProjectDefault } = row;
       if (defaultTemplate === 0) {
         if (isDevcloudProjectDefault === '1') {
-          return '0'
+          return '0';
         } else {
-          return this.isSystemDefault(row)
+          return this.isSystemDefault(row);
         }
       } else {
         if (isDevcloudProjectDefault === '1') {
-          return '1'
+          return '1';
         } else {
-          return '3'
+          return '3';
         }
       }
     },
     // 查找isDevcloudProjectDefault！=1情况下的默认规则集
-    isSystemDefault (row) {
-      let { isDefault } = row
+    isSystemDefault(row) {
+      let { isDefault } = row;
       try {
-        let tempList = JSON.parse(JSON.stringify(this.tableData))
+        let tempList = JSON.parse(JSON.stringify(this.tableData));
         let isExitDefault = tempList.findIndex(
-          item => item.isDevcloudProjectDefault === '1'
-        )
+          (item) => item.isDevcloudProjectDefault === '1',
+        );
         if (isExitDefault < 0) {
           if (isDefault === '1') {
-            return '0'
+            return '0';
           } else {
-            return '2'
+            return '2';
           }
         } else {
-          return '2'
+          return '2';
         }
       } catch (error) {
-        throw new Error(error.message)
+        throw new Error(error.message);
       }
     },
-    isOption (option, row) {
-      let result = this.isSystemOrDefault(row)
+    isOption(option, row) {
+      let result = this.isSystemOrDefault(row);
       if (option === 'config') {
         if (result === '0' || result === '2') {
-          return 'isdelete'
+          return 'isdelete';
         } else {
-          return ''
+          return '';
         }
       }
       if (option === 'delete') {
         if (result !== '3' || row.isUsed === '1') {
-          return 'isdelete'
+          return 'isdelete';
         } else {
-          return ''
+          return '';
         }
       }
     },
 
-    sizeChange (size) {
-      this.$emit('sizeChange', size)
+    sizeChange(size) {
+      this.$emit('sizeChange', size);
     },
-    currentChange (page) {
-      this.$emit('currentChange', page)
+    currentChange(page) {
+      this.$emit('currentChange', page);
     },
     formatTime(time) {
       return time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '';
-    }
-  }
-}
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .rule-table {
@@ -282,7 +289,7 @@ export default {
   }
   &:not(:last-child) {
     padding-bottom: 28px;
-    border-bottom: 2px dashed #CFD5E3;
+    border-bottom: 2px dashed #cfd5e3;
   }
   .cl-title-link {
     margin-right: 5px;
@@ -322,17 +329,17 @@ export default {
     height: 12px;
     border-radius: 50%;
   }
-  .icon-btn{
+  .icon-btn {
     padding: 2px 7px;
     font-size: 14px;
     line-height: 23px;
     border-radius: 12px;
     color: #fff;
-    &.use-bg{
-      background-color: #6ECC82;
+    &.use-bg {
+      background-color: #6ecc82;
     }
-    &.not-use-bg{
-      background-color: #BFC4D3;
+    &.not-use-bg {
+      background-color: #bfc4d3;
     }
   }
   .use-bg {
@@ -356,7 +363,6 @@ export default {
 </style>
 
 <style lang="less">
-
 .el-popover.rule-popover {
   min-width: 92px;
   padding: 4px;
@@ -375,7 +381,7 @@ export default {
 }
 
 .rule-popover ul li:hover {
-  background-color: rgba(25, 25, 25, .05);
+  background-color: rgba(25, 25, 25, 0.05);
   cursor: pointer;
 }
 
@@ -389,32 +395,32 @@ export default {
 }
 
 .rule-table .el-table .cell {
-  .countBtn{
-    background-color: #D95162;
+  .countBtn {
+    background-color: #d95162;
     border-radius: 8px;
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 12px;
     padding: 1px 8px;
     height: 16px;
     line-height: 16px;
     margin-left: 6px;
   }
-  .sysBtn{
+  .sysBtn {
     height: 20px;
     line-height: 18px;
     border-radius: 2px;
     font-size: 12px;
     padding: 0 4px;
     margin-left: 5px;
-    &.system{
-      background-color: rgba(149,168,255,0.2);
-      border: 1px solid #95A8FF;
-      color: #95A8FF;
+    &.system {
+      background-color: rgba(149, 168, 255, 0.2);
+      border: 1px solid #95a8ff;
+      color: #95a8ff;
     }
-    &.default{
-      background-color: rgba(191,196,211,0.2);
-      border: 1px solid #BFC4D3;
-      color: #BFC4D3;
+    &.default {
+      background-color: rgba(191, 196, 211, 0.2);
+      border: 1px solid #bfc4d3;
+      color: #bfc4d3;
     }
   }
 }

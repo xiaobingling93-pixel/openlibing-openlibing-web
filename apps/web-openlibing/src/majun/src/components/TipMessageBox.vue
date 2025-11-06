@@ -19,61 +19,61 @@
 
 <script>
 const icon = {
-  danger: require('@/majun/src/assets/images/danger.png')
-}
+  danger: require('@/majun/src/assets/images/danger.png'),
+};
 export default {
   name: 'TipMessageBox',
   props: {
     dialogVisible: {
       type: Boolean,
       require: true,
-      default: false
+      default: false,
     },
     titleName: {
       type: String,
-      default: '删除'
+      default: '删除',
     },
     type: {
       type: String,
       require: true,
       validator: function (value) {
         // 这个值必须匹配下列字符串中的一个
-        return ['delete', 'warning', 'danger'].indexOf(value) !== -1
-      }
+        return ['delete', 'warning', 'danger'].indexOf(value) !== -1;
+      },
     },
     text: {
       type: String,
-      default: ''
+      default: '',
     },
     deleteKey: {
       type: String,
-      require: true
-    }
+      require: true,
+    },
   },
-  data () {
-    return {}
+  data() {
+    return {};
   },
 
   components: {},
 
   computed: {
-    imgIcon () {
-      return icon[this.type]
-    }
+    imgIcon() {
+      return icon[this.type];
+    },
   },
 
-  mounted () {},
+  mounted() {},
 
   methods: {
-    handleSubmit () {
-      this.$emit('submit', this.deleteKey)
-      this.close()
+    handleSubmit() {
+      this.$emit('submit', this.deleteKey);
+      this.close();
     },
-    close () {
-      this.$emit('update:dialogVisible', false)
-    }
-  }
-}
+    close() {
+      this.$emit('update:dialogVisible', false);
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 /deep/.el-dialog {

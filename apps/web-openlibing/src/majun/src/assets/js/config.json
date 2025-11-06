@@ -15,6 +15,6 @@
   "GITCODE_BASE_URL": "https://gitcode.com",
   "MATERIAL_URL_EXAMPLE": "https://XXXX",
   "OPENEULER_BASE_URL": "repo.openeuler.org/",
-	"LICENSE_URl":"https://compliance.openeuler.org/",
-	"IFRAME_URL":"https://openguardfuzz.test.osinfra.cn/index?token="
+  "LICENSE_URl": "https://compliance.openeuler.org/",
+  "IFRAME_URL": "https://openguardfuzz.test.osinfra.cn/index?token="
 }

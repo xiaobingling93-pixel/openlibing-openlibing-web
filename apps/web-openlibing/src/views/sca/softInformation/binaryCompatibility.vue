@@ -90,7 +90,11 @@
       @close="closeDrawer"
     >
       <div class="detail-tabs-content binary-compatibility-drawer-table">
-        <div v-if="drawerTableLoading" v-loading="drawerTableLoading" class="loading-content" />
+        <div
+          v-if="drawerTableLoading"
+          v-loading="drawerTableLoading"
+          class="loading-content"
+        />
         <div v-else>
           <el-table
             :data="drawerTablePaginatedData"
@@ -207,7 +211,8 @@ export default {
       return this.tableConfig.list.slice(start, end);
     },
     drawerTablePaginatedData() {
-      const start = (this.drawerPagesConfig.pageNo - 1) * this.drawerPagesConfig.pageSize;
+      const start =
+        (this.drawerPagesConfig.pageNo - 1) * this.drawerPagesConfig.pageSize;
       const end = start + this.drawerPagesConfig.pageSize;
       return this.drawerTableConfig.list.slice(start, end);
     },
@@ -245,7 +250,7 @@ export default {
       };
 
       this.reLoading = true;
-      softWareCompent.getBinaryDeptInfo({ data: params }).then(res => {
+      softWareCompent.getBinaryDeptInfo({ data: params }).then((res) => {
         if (res.code === 200) {
           this.reLoading = false;
           this.tableConfig.list = (res.data && res.data.list) || [];
@@ -265,11 +270,11 @@ export default {
         .getBinaryDeptCount({
           params: {
             // repoId: this.detailData.repoId ,
-            repoId: this.detailData.id ,
+            repoId: this.detailData.id,
             // id: this.detailData.id,
           },
         })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
             this.countData.total = res.data.total;
             this.countData.compatibleNum = res.data.compatibleNum;
@@ -293,9 +298,10 @@ export default {
       };
       this.drawerTableLoading = true;
 
-      softWareCompent.getBinaryDeptLicenseAxios({ params }).then(res => {
+      softWareCompent.getBinaryDeptLicenseAxios({ params }).then((res) => {
         if (res.code === 200) {
-          let detailData = (res.data && res.data.list && res.data.list.details) || [];
+          let detailData =
+            (res.data && res.data.list && res.data.list.details) || [];
           this.drawerTableLoading = false;
           this.drawerTableConfig.list = detailData;
           this.drawerPagesConfig.total = (res.data && res.data.total) || 0;

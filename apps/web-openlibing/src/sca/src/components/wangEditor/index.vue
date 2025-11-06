@@ -5,32 +5,32 @@
 </template>
 
 <script>
-import Cookies from 'js-cookie'
-import WangEditor from 'wangeditor'
+import Cookies from 'js-cookie';
+import WangEditor from 'wangeditor';
 export default {
   name: 'Editor',
   props: {
     type: {
       type: String,
-      default: ''
+      default: '',
     },
     value: {
       type: String,
-      default: ''
+      default: '',
     },
     target: {
       type: Object,
-      default: () => ({})
+      default: () => ({}),
 
       // required: true
     },
     height: {
       type: Number || undefined,
-      default: undefined
+      default: undefined,
     },
     minHeight: {
       type: Number || undefined,
-      default: undefined
+      default: undefined,
     },
     menus: {
       type: Array,
@@ -54,78 +54,79 @@ export default {
         // 'video',  // 插入视频
         'code', // 插入代码
         'undo', // 撤销
-        'redo' // 重复
-      ]
+        'redo', // 重复
+      ],
     },
     fontNames: {
       type: Array,
       default: () => [
-
         // 自定义字体
         '宋体',
         '微软雅黑',
         'Arial',
         'Tahoma',
-        'Verdana'
-      ]
+        'Verdana',
+      ],
     },
     ableEdit: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   watch: {
-    type: function() {
-      this.editor.txt.html(this.xssFilter(this.value))
-    }
+    type: function () {
+      this.editor.txt.html(this.xssFilter(this.value));
+    },
   },
   mounted() {
-    this.creatEditor()
+    this.creatEditor();
   },
   methods: {
-    creatEditor: async function() {
-      const editor = new WangEditor(this.$refs.editor)
+    creatEditor: async function () {
+      const editor = new WangEditor(this.$refs.editor);
 
-      editor.config.menus = this.menus
+      editor.config.menus = this.menus;
 
-      editor.config.zIndex = 20 // 编辑区zIndex
+      editor.config.zIndex = 20; // 编辑区zIndex
 
-      editor.config.pasteFilterStyle = false // 关闭粘贴样式的过滤
+      editor.config.pasteFilterStyle = false; // 关闭粘贴样式的过滤
 
-      editor.config.pasteIgnoreImg = false // 忽略粘贴内容中的图片
+      editor.config.pasteIgnoreImg = false; // 忽略粘贴内容中的图片
 
-      editor.config.fontNames = this.fontNames
+      editor.config.fontNames = this.fontNames;
 
       // 下面两个配置，使用其中一个即可显示“上传图片”的tab。但是两者不要同时使用！！！
-      editor.config.uploadImgShowBase64 = true // 使用 base64 保存图片
+      editor.config.uploadImgShowBase64 = true; // 使用 base64 保存图片
       // editor.config.uploadImgServer = '/upload'  // 上传图片到服务器
 
-      editor.config.showLinkImg = false
+      editor.config.showLinkImg = false;
 
-      this.setEditorlang(editor)
+      this.setEditorlang(editor);
 
-      editor.create()
+      editor.create();
 
-      editor.$textElem.attr('contenteditable', !this.ableEdit) // true 开启编辑功能
+      editor.$textElem.attr('contenteditable', !this.ableEdit); // true 开启编辑功能
 
-      let dom = document.getElementById(editor.textElemId)
+      let dom = document.getElementById(editor.textElemId);
       if (this.height) {
-        dom.parentElement.style.height = this.height + 'px'
+        dom.parentElement.style.height = this.height + 'px';
       } else {
-        dom.parentElement.style.height = 'auto'
+        dom.parentElement.style.height = 'auto';
       }
-      if (this.minHeight) { dom.parentElement.style.minHeight = this.minHeight + 'px' }
+      if (this.minHeight) {
+        dom.parentElement.style.minHeight = this.minHeight + 'px';
+      }
       if (this.value) {
-        editor.txt.html(this.xssFilter(this.value))
+        editor.txt.html(this.xssFilter(this.value));
       }
 
-      this.editor = editor
-      this.$emit('update:target', editor)
+      this.editor = editor;
+      this.$emit('update:target', editor);
     },
 
     // 默认情况下显示中文，当语言不为中文时，对编辑器lang进行配置
     setEditorlang(editor) {
-      const lang = Cookies.get('LiBingLang')
+      const lang = Cookies.get('LiBingLang');
       if (lang !== 'zh') {
         editor.config.lang = {
           设置标题: 'title',
@@ -149,12 +150,12 @@ export default {
           代码: ' code',
           创建: 'init',
           行: 'row',
-          列的: 'column'
-        }
+          列的: 'column',
+        };
       }
-    }
-  }
-}
+    },
+  },
+};
 </script>
 
 <style lang="scss" scoped>

@@ -46,7 +46,8 @@
                 <span
                   :class="{
                     [child.prop]: true,
-                    'num-prop-link': handleData(rowData.row[child.prop]) !== '--'
+                    'num-prop-link':
+                      handleData(rowData.row[child.prop]) !== '--',
                   }"
                   @click.stop="toStaticSeverity(rowData.row, child.prop)"
                 >
@@ -98,10 +99,13 @@
           </div>
           <span
             v-else-if="item.prop === 'solve_count'"
-            :class="{ [item.prop]: true, 'num-prop-link': handleData(row[item.prop]) !== '--' }"
+            :class="{
+              [item.prop]: true,
+              'num-prop-link': handleData(row[item.prop]) !== '--',
+            }"
             @click.stop="toStaticSeverity(row, item.prop)"
           >
-           {{ handleData(row[item.prop]) }}
+            {{ handleData(row[item.prop]) }}
           </span>
           <span v-else-if="item.isStatus">
             {{ changeStatusI18n(row.codeCheckStatus) }}
@@ -138,7 +142,7 @@ const NUM_PROPS_QUERY_MAP = new Map([
   ['solve_count', '1'], // 已解决
   ['ignoreCount', '2'], // 已忽略
   ['inReviewCount', '3'], // 审核中
-  ['invalidCount', '4'] // 已失效
+  ['invalidCount', '4'], // 已失效
 ]);
 
 export default {
@@ -201,7 +205,9 @@ export default {
     },
     handleTime(item, row) {
       if (item.isTime) {
-        return row[item.prop] && row[item.prop].split('.')[0].replace(/[A-Z]/, ' ');
+        return (
+          row[item.prop] && row[item.prop].split('.')[0].replace(/[A-Z]/, ' ')
+        );
       }
       if (item.isTimeStamp) {
         return this.formatsTime(row[item.prop]);
@@ -264,9 +270,9 @@ export default {
       this.$router.push({
         path: `/apps/versionCheckDashCode/${row.id}/${row.task_id}`,
         query: {
-          issueStatus: NUM_PROPS_QUERY_MAP.get(propType)
-        }
-      })
+          issueStatus: NUM_PROPS_QUERY_MAP.get(propType),
+        },
+      });
     },
     close() {
       this.visible = false;
@@ -314,10 +320,10 @@ export default {
             isCompile: this.isCompile,
           },
         })
-        .then(res => {
+        .then((res) => {
           if (res && res.data) {
             const { list, total } = res.data;
-            this.codecheckList = list.map(item => {
+            this.codecheckList = list.map((item) => {
               if (item.task_name === 'masterTask') {
                 item.hasChildren = true;
               }
@@ -351,8 +357,14 @@ export default {
     },
     // 把字符串转换为数字进行比较
     sortNumericField(a, b, field) {
-      const numA = a[field] !== undefined && a[field] !== null ? parseFloat(a[field]) : NaN;
-      const numB = b[field] !== undefined && b[field] !== null ? parseFloat(b[field]) : NaN;
+      const numA =
+        a[field] !== undefined && a[field] !== null
+          ? parseFloat(a[field])
+          : NaN;
+      const numB =
+        b[field] !== undefined && b[field] !== null
+          ? parseFloat(b[field])
+          : NaN;
       if (isNaN(numA)) {
         return 1;
       }

@@ -23,14 +23,22 @@
               :rules="gitcodeRoleRule"
               class="gitcode-role-content-column"
             >
-              <el-input v-model="item.gitcodeRole" clearable placeholder="请输入gitcode角色" />
+              <el-input
+                v-model="item.gitcodeRole"
+                clearable
+                placeholder="请输入gitcode角色"
+              />
             </el-form-item>
             <el-form-item
               :prop="'roleMappingList.' + index + '.openLibingRole'"
               :rules="openLibingRoleRule"
               class="open-libing-role-content-column"
             >
-              <el-select v-model="item.openLibingRole" clearable placeholder="请选择openLiBing角色">
+              <el-select
+                v-model="item.openLibingRole"
+                clearable
+                placeholder="请选择openLiBing角色"
+              >
                 <el-option
                   v-for="roleItem in roleList"
                   :key="roleItem.id"
@@ -40,11 +48,25 @@
               </el-select>
             </el-form-item>
             <div style="width: 44px">
-              <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px 0 0; cursor: pointer"
+              <el-icon
+                style="
+                  color: #409eff;
+                  font-size: 18px;
+                  margin: 0 5px 0 0;
+                  cursor: pointer;
+                "
                 ><CirclePlus @click="addParam(index)"
               /></el-icon>
-              <el-icon style="color: #f78686; font-size: 18px; margin: 0 0 0 0; cursor: pointer"
-                ><Remove @click="subParam(index)" v-if="roleMappingForm.roleMappingList.length > 1"
+              <el-icon
+                style="
+                  color: #f78686;
+                  font-size: 18px;
+                  margin: 0 0 0 0;
+                  cursor: pointer;
+                "
+                ><Remove
+                  @click="subParam(index)"
+                  v-if="roleMappingForm.roleMappingList.length > 1"
               /></el-icon>
             </div>
           </div>
@@ -62,7 +84,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount, computed } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+  computed,
+} from 'vue';
 import {
   getGitcodeRoleMappingAxios,
   updateGitcodeRoleMappingAxios,
@@ -83,7 +113,7 @@ const roleMappingForm = ref({
   ],
 });
 
-const convertRolesToJson = rolesArray => {
+const convertRolesToJson = (rolesArray) => {
   const roleMap = rolesArray.reduce((acc, item) => {
     acc[item.gitcodeRole] = item.openLibingRole;
     return acc;
@@ -92,7 +122,7 @@ const convertRolesToJson = rolesArray => {
   return JSON.stringify(roleMap);
 };
 
-const convertJsonToRoles = roleJson => {
+const convertJsonToRoles = (roleJson) => {
   if (!roleJson) {
     return [
       {
@@ -113,7 +143,7 @@ const getGitcodeRoleMappingData = () => {
     params: {
       projectId: app.projectInfo?.projectId,
     },
-  }).then(res => {
+  }).then((res) => {
     roleMappingForm.value.roleMappingList = convertJsonToRoles(res.data);
   });
 };
@@ -134,7 +164,7 @@ const openLibingRoleRule = [
   },
 ];
 
-const addParam = index => {
+const addParam = (index) => {
   const tmp = {
     gitcodeRole: '',
     openLibingRole: '',
@@ -142,7 +172,7 @@ const addParam = index => {
   roleMappingForm.value.roleMappingList.splice(index + 1, 0, tmp);
 };
 
-const subParam = index => {
+const subParam = (index) => {
   roleMappingForm.value.roleMappingList.splice(index, 1);
 };
 
@@ -165,7 +195,7 @@ const clearMapping = () => {
       projectId: app.projectInfo?.projectId,
       roleMapping: '',
     },
-  }).then(res => {
+  }).then((res) => {
     ElMessage.success('清空映射成功');
     closeDialog();
   });
@@ -178,9 +208,11 @@ const confirmVerify = () => {
       updateGitcodeRoleMappingAxios({
         data: {
           projectId: app.projectInfo?.projectId,
-          roleMapping: convertRolesToJson(roleMappingForm.value.roleMappingList),
+          roleMapping: convertRolesToJson(
+            roleMappingForm.value.roleMappingList,
+          ),
         },
-      }).then(res => {
+      }).then((res) => {
         ElMessage.success('更新映射成功');
         closeDialog();
       });

@@ -16,7 +16,7 @@
             v-for="tab in tabList"
             :key="tab.value"
             class="tab"
-            :class="{active: activeName === tab.value}"
+            :class="{ active: activeName === tab.value }"
             @click="goPage(tab)"
           >
             {{ $t(tab.label) }}
@@ -25,12 +25,8 @@
       </div>
       <div class="main-content">
         <div class="content-box">
-          <reviewOverview
-            v-if="activeName === 'reviewOverview'"
-          />
-          <transferTesting 
-            v-if="activeName === 'transferTesting'"
-          />
+          <reviewOverview v-if="activeName === 'reviewOverview'" />
+          <transferTesting v-if="activeName === 'transferTesting'" />
         </div>
       </div>
     </div>
@@ -38,38 +34,39 @@
 </template>
 
 <script>
-
 const tabList = [
   { label: 'platformRelease.reviewInforOverview', value: 'reviewOverview' },
-  { label: 'platformRelease.transferTestInfor', value: 'transferTesting' }
-]
+  { label: 'platformRelease.transferTestInfor', value: 'transferTesting' },
+];
 
-import { mapState } from 'pinia'
-import { useAppStore } from '@/stores/app'
-import { ArrowLeft } from '@element-plus/icons-vue'
-import reviewOverview from './reviewOverview/index.vue'
-import transferTesting from './transferTesting/index.vue'
+import { mapState } from 'pinia';
+import { useAppStore } from '@/stores/app';
+import { ArrowLeft } from '@element-plus/icons-vue';
+import reviewOverview from './reviewOverview/index.vue';
+import transferTesting from './transferTesting/index.vue';
 
 export default {
   name: 'officialReviewDetail',
-  data () {
+  data() {
     return {
       tabList,
       activeName: 'reviewOverview',
-      query: {}
-    }
+      query: {},
+    };
   },
   components: {
     reviewOverview,
-    transferTesting
+    transferTesting,
   },
   computed: {
-    ...mapState(useAppStore, ['projectInfo'])
+    ...mapState(useAppStore, ['projectInfo']),
   },
-  mounted () {
-    this.query = this.$route.query.query ? JSON.parse(decodeURIComponent(this.$route.query.query)) : {}
+  mounted() {
+    this.query = this.$route.query.query
+      ? JSON.parse(decodeURIComponent(this.$route.query.query))
+      : {};
   },
-  created () {},
+  created() {},
   watch: {
     projectInfo: {
       handler: function (nv, ov) {
@@ -77,28 +74,28 @@ export default {
           return;
         }
         const flag = this.$route.meta.isOpeneulerPublishPlatform;
-        if(nv.projectName !== 'openEuler' && flag) {
-          this.$router.push({ name: 'publishReview' })
+        if (nv.projectName !== 'openEuler' && flag) {
+          this.$router.push({ name: 'publishReview' });
         }
       },
       deep: true,
-      immediate: true
-    }
+      immediate: true,
+    },
   },
   methods: {
     goback() {
       this.$router.push({
         name: 'openeulerPublishReview',
         query: {
-          activeName: 'lts'
-        }
-      })
+          activeName: 'lts',
+        },
+      });
     },
     goPage(tab) {
-      this.activeName = tab.value
-    }
-  }
-}
+      this.activeName = tab.value;
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .publishReviewDetail-container {
@@ -129,12 +126,12 @@ export default {
       }
     }
   }
-  .main.cve-main{
+  .main.cve-main {
     background-color: #ffffff;
     border-radius: 4px;
-    .topPart{
+    .topPart {
       display: block;
-      .detail-title{
+      .detail-title {
         font-weight: bold;
         font-size: 16px;
         color: #333333;
@@ -142,6 +139,5 @@ export default {
       }
     }
   }
-  
 }
 </style>

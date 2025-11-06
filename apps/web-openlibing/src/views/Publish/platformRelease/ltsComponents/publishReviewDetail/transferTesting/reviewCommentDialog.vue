@@ -16,10 +16,7 @@
       :rules="rules"
       class="reviewCommentForm form-common"
     >
-      <el-form-item
-        :label="$t('platformRelease.userName')"
-        class="row"
-      >
+      <el-form-item :label="$t('platformRelease.userName')" class="row">
         <el-input
           :value="fieldDetail.approvalUserName || userName"
           disabled
@@ -66,79 +63,83 @@
 </template>
 
 <script>
-import { mapState } from 'pinia'
-import { useAppStore } from '@/stores/app'
-import {
-  saveFiledReviewComment,
-} from '@/api/PlatformRelease/api';
+import { mapState } from 'pinia';
+import { useAppStore } from '@/stores/app';
+import { saveFiledReviewComment } from '@/api/PlatformRelease/api';
 
 const reviewStatusList = [
   { label: 'platformRelease.pendingApproval', prop: '0' },
   { label: 'platformRelease.pass', prop: '1' },
   { label: 'platformRelease.reject', prop: '2' },
-]
+];
 
 export default {
   name: 'reviewCommentDialog',
   props: {},
-  data () {
+  data() {
     return {
       showDialog: false,
       fieldDetail: {},
       reviewStatusList,
       userName: '',
-      rules:{
-        approvalStatus: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }]
+      rules: {
+        approvalStatus: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
       },
-    }
+    };
   },
   components: {},
   computed: {
     ...mapState(useAppStore, ['user']),
   },
-  mounted () {},
-  created () {},
+  mounted() {},
+  created() {},
   watch: {},
   methods: {
     openDialog(data) {
-      this.fieldDetail = { ...data }
-      this.showDialog = true
-      this.userName = this.user.userName
+      this.fieldDetail = { ...data };
+      this.showDialog = true;
+      this.userName = this.user.userName;
     },
     saveInfo() {
-      this.$refs.reviewCommentForm.validate(valid => {
-        if(valid) {
-          const { id, approvalContent, approvalStatus  } = this.fieldDetail
+      this.$refs.reviewCommentForm.validate((valid) => {
+        if (valid) {
+          const { id, approvalContent, approvalStatus } = this.fieldDetail;
           const data = {
             dataId: id,
             approvalContent,
-            approvalStatus
-          }
-          saveFiledReviewComment(
-            {
-              data
+            approvalStatus,
+          };
+          saveFiledReviewComment({
+            data,
+          }).then((res) => {
+            if (res.code === 200) {
+              this.$message.success(
+                this.$t('platformRelease.SubmittedSuccessfully'),
+              );
+              this.showDialog = false;
+              this.$emit('refresh');
             }
-          ).then(res => {
-            if(res.code === 200) {
-              this.$message.success(this.$t('platformRelease.SubmittedSuccessfully'))
-              this.showDialog = false
-              this.$emit('refresh')
-            }
-          })
+          });
         }
-      })
+      });
     },
     cancel() {
-      this.showDialog = false
-      this.fieldDetail = {}
-    }
-  }
-}
+      this.showDialog = false;
+      this.fieldDetail = {};
+    },
+  },
+};
 </script>
 
 <style lang="less">
 @import '../../../updateComponents/common.less';
-.reviewCommentForm.el-form .el-form-item{
+.reviewCommentForm.el-form .el-form-item {
   margin-right: 0 !important;
 }
 </style>

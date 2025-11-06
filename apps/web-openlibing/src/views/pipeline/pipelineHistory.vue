@@ -58,7 +58,10 @@
           :sortable="columnItem.sortable"
         >
           <template #default="{ row }">
-            <div v-if="columnItem.prop === 'runMessage'" class="executed-content-container">
+            <div
+              v-if="columnItem.prop === 'runMessage'"
+              class="executed-content-container"
+            >
               <div class="executed-content-title">
                 <a
                   @click="showPipelineDetail(row)"
@@ -92,7 +95,10 @@
             </div>
             <div v-else-if="columnItem.prop === 'process'">
               <div v-if="row?.stage_status_list" class="m-flex-center">
-                <div v-for="(item, index) in row.stage_status_list" class="m-flex-center">
+                <div
+                  v-for="(item, index) in row.stage_status_list"
+                  class="m-flex-center"
+                >
                   <div
                     class="step-line"
                     :class="getClassName(item.status)"
@@ -106,14 +112,20 @@
                   <i
                     class="icon icon-error-o"
                     style="color: #f66f6a"
-                    v-else-if="item.status === 'FAILED' || item.status === 'CANCELED'"
+                    v-else-if="
+                      item.status === 'FAILED' || item.status === 'CANCELED'
+                    "
                   ></i>
                   <i
                     class="icon icon-running-o icon-is-loading"
                     style="color: #5e7ce0"
                     v-else-if="item.status === 'RUNNING'"
                   ></i>
-                  <i class="icon icon-forbidding-o" style="color: #d7d8da" v-else></i>
+                  <i
+                    class="icon icon-forbidding-o"
+                    style="color: #d7d8da"
+                    v-else
+                  ></i>
                   <div
                     v-if="index !== row.stage_status_list.length - 1"
                     class="step-line"
@@ -171,7 +183,13 @@
       </div>
     </div>
   </div>
-  <el-dialog title="参数列表" v-model="showDialog" destroy-on-close append-to-body width="1200">
+  <el-dialog
+    title="参数列表"
+    v-model="showDialog"
+    destroy-on-close
+    append-to-body
+    width="1200"
+  >
     <div>
       <el-tabs v-model="activeParamName" type="card" class="pipeline-tab">
         <el-tab-pane name="define" label="自定义参数"> </el-tab-pane>
@@ -191,9 +209,18 @@
         </template>
 
         <el-table-column label="名称" prop="name" show-overflow-tooltip />
-        <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
+        <el-table-column
+          label="类型"
+          prop="type"
+          width="100"
+          show-overflow-tooltip
+        />
         <el-table-column label="值" prop="value" show-overflow-tooltip />
-        <el-table-column label="描述" prop="description" show-overflow-tooltip />
+        <el-table-column
+          label="描述"
+          prop="description"
+          show-overflow-tooltip
+        />
       </el-table>
     </div>
     <template #footer> </template>
@@ -207,7 +234,11 @@ import { Search, Calendar, Clock } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
 import { getPipelineRunListAxios, getPipelineVars } from '@/api/api.ts';
 import { useAppStore } from '@/stores/app';
-import { getClassName, getStatusName, convertSecondsToHMS } from '@/utils/tools';
+import {
+  getClassName,
+  getStatusName,
+  convertSecondsToHMS,
+} from '@/utils/tools';
 import useRouterActive from '@/hooks/routerActive.js';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -339,14 +370,14 @@ const pagination = ref({
   total: 0,
 });
 
-const addDate = date => {
+const addDate = (date) => {
   return dayjs(date).add(1, 'day').format('YYYY-MM-DD');
 };
 
 const sortField = ref('');
 const sortType = ref('DESC');
 
-const sortChange = data => {
+const sortChange = (data) => {
   if (data.order) {
     sortType.value = data.order === 'descending' ? 'DESC' : 'ASC';
     sortField.value = data.prop;
@@ -366,8 +397,12 @@ const getPipelineRunHistory = () => {
         pipelineId: pipelineId.value,
         offset: (pagination.value.pageNum - 1) * pagination.value.pageSize,
         limit: pagination.value.pageSize,
-        startTime: searchDateValue.value ? dayjs(searchDateValue.value[0]).valueOf() : '',
-        endTime: searchDateValue.value ? dayjs(addDate(searchDateValue.value[1])).valueOf() : '',
+        startTime: searchDateValue.value
+          ? dayjs(searchDateValue.value[0]).valueOf()
+          : '',
+        endTime: searchDateValue.value
+          ? dayjs(addDate(searchDateValue.value[1])).valueOf()
+          : '',
         sortKey: sortField.value,
         sortDir: sortType.value,
         status: searchStatusValue.value,
@@ -380,7 +415,7 @@ const getPipelineRunHistory = () => {
       enabledAuth: active.value,
     },
   )
-    .then(res => {
+    .then((res) => {
       if (res.code === 200) {
         tableData.value = res.data.pipeline_runs;
         pagination.value.total = res.data.total;
@@ -391,19 +426,19 @@ const getPipelineRunHistory = () => {
     });
 };
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageSize = val;
   pagination.value.pageNum = 1;
   getPipelineRunHistory();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getPipelineRunHistory();
 };
 
 // 触发来源
-const getEventType = type => {
+const getEventType = (type) => {
   let str = '';
   switch (type) {
     case 'Manual':
@@ -444,7 +479,7 @@ const paramData = reactive({
   common: [],
 });
 
-const showParams = async row => {
+const showParams = async (row) => {
   activeParamName.value = 'define';
   await getPipelineVars(
     {
@@ -458,7 +493,7 @@ const showParams = async row => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       paramData.common = data.common || [];
@@ -471,7 +506,7 @@ const showParams = async row => {
   showDialog.value = true;
 };
 
-const showPipelineDetail = data => {
+const showPipelineDetail = (data) => {
   emit('showPipelineRunDetail', data);
 };
 

@@ -68,8 +68,8 @@ onMounted(() => {
   cursor: pointer;
 }
 
-:deep li{
+:deep li {
   list-style: initial;
-  margin-left:25px
+  margin-left: 25px;
 }
 </style>

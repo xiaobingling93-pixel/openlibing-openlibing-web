@@ -3,7 +3,12 @@
     <div class="interface-header">
       <div class="txt">机机接口管理</div>
       <div class="queryList">
-        <el-form class="container-header center" label-width="auto" :model="queryForm" inline>
+        <el-form
+          class="container-header center"
+          label-width="auto"
+          :model="queryForm"
+          inline
+        >
           <el-form-item label="所属模块">
             <el-input
               v-model="queryForm.module"
@@ -39,15 +44,29 @@
       </div>
     </div>
     <div class="cl-table">
-      <el-table border :data="tableData" @selection-change="selectionChange" style="width: 100%" max-height="calc(100vh - 280px)">
+      <el-table
+        border
+        :data="tableData"
+        @selection-change="selectionChange"
+        style="width: 100%"
+        max-height="calc(100vh - 280px)"
+      >
         <template #empty>
           <Empty />
         </template>
         <el-table-column type="selection"></el-table-column>
         <el-table-column prop="module" label="所属模块"></el-table-column>
         <el-table-column prop="name" label="接口名称"></el-table-column>
-        <el-table-column prop="url" label="接口Url" min-width="200"></el-table-column>
-        <el-table-column prop="whiteIps" label="接口白名单" class-name="urlList">
+        <el-table-column
+          prop="url"
+          label="接口Url"
+          min-width="200"
+        ></el-table-column>
+        <el-table-column
+          prop="whiteIps"
+          label="接口白名单"
+          class-name="urlList"
+        >
           <template #default="{ row }">
             <template v-if="Array.isArray(row.whiteIps) && row.whiteIps.length">
               <p v-for="(item, index) in row.whiteIps" :key="index">
@@ -132,9 +151,21 @@
             </div>
           </el-form-item>
           <el-form-item label="接口白名单">
-            <div v-for="(item, index) in ipList" :key="index" class="con-item" style="width: 100%">
-              <el-input size="small" v-model="item.ip" placeholder="请输入IP"> </el-input>
-              <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
+            <div
+              v-for="(item, index) in ipList"
+              :key="index"
+              class="con-item"
+              style="width: 100%"
+            >
+              <el-input size="small" v-model="item.ip" placeholder="请输入IP">
+              </el-input>
+              <el-icon
+                style="
+                  color: #409eff;
+                  font-size: 18px;
+                  margin: 0 5px;
+                  cursor: pointer;
+                "
                 ><CirclePlus @click="addIp(index)"
               /></el-icon>
               <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
@@ -187,7 +218,9 @@ export default {
       currentPage: 1,
       pageSize: 10,
       formRules: {
-        module: [{ required: true, message: '请输入所属模块', trigger: 'blur' }],
+        module: [
+          { required: true, message: '请输入所属模块', trigger: 'blur' },
+        ],
         name: [{ required: true, message: '请输入接口名称', trigger: 'blur' }],
       },
       ipList: [{ ip: '' }],
@@ -235,12 +268,14 @@ export default {
         cancelButtonText: '取消',
         type: 'warning',
       }).then(() => {
-        const ids = row ? row.id : this.selectedRows.map(item => item.id).join(',');
+        const ids = row
+          ? row.id
+          : this.selectedRows.map((item) => item.id).join(',');
         batchDeleteMachineInterface({
           params: {
             ids,
           },
-        }).then(res => {
+        }).then((res) => {
           if (res.code === 200) {
             this.$message.success('success');
             this.currentPage = 1;
@@ -255,7 +290,7 @@ export default {
       const { whiteIps } = row;
       this.ipList =
         whiteIps && whiteIps.length
-          ? whiteIps.map(ip => {
+          ? whiteIps.map((ip) => {
               return {
                 ip: ip,
               };
@@ -269,7 +304,7 @@ export default {
     addInterface() {
       addMachineInterface({
         data: this.formInfor,
-      }).then(res => {
+      }).then((res) => {
         if (res.code === 200) {
           this.handleCloseDialog();
           this.search();
@@ -281,12 +316,12 @@ export default {
     },
     // 编辑
     updateInterface() {
-      updateMachineInterface({ data: this.formInfor }).then(res => {
+      updateMachineInterface({ data: this.formInfor }).then((res) => {
         if (res.code === 200) {
           this.handleCloseDialog();
           this.search();
           this.$message.success('success');
-        }else{
+        } else {
           this.$message({ type: 'error', message: res.msg });
         }
       });
@@ -302,7 +337,7 @@ export default {
         pageNum: this.currentPage,
         pageSize: this.pageSize,
       };
-      queryMachineInterfaceList({ data, params }).then(res => {
+      queryMachineInterfaceList({ data, params }).then((res) => {
         if (res.code === 200) {
           const { data, total } = res.data;
           this.total = total;
@@ -326,10 +361,10 @@ export default {
     },
     submitForm() {
       const whiteIps = this.ipList.length
-        ? this.ipList.map(item => item.ip).filter(item => item !== '')
+        ? this.ipList.map((item) => item.ip).filter((item) => item !== '')
         : [];
       this.formInfor.whiteIps = whiteIps;
-      this.$refs['formInfor'].validate(valid => {
+      this.$refs['formInfor'].validate((valid) => {
         if (valid) {
           this.isEdit ? this.updateInterface() : this.addInterface();
         } else {

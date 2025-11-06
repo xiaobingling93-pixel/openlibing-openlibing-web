@@ -1,6 +1,10 @@
 import axios from 'axios';
 import Cookies from 'js-cookie';
-import { MAJUN_URL_MYOPEN, MAJUN_URL, SCA_BASE_URL } from '@/assets/js/config.json';
+import {
+  MAJUN_URL_MYOPEN,
+  MAJUN_URL,
+  SCA_BASE_URL,
+} from '@/assets/js/config.json';
 
 const Utils = {
   isEmptyValue: function (value) {
@@ -54,7 +58,19 @@ const Utils = {
       second = '0' + second;
     }
     if (type === 'time') {
-      return year + '-' + month + '-' + date + ' ' + hour + ':' + minute + ':' + second;
+      return (
+        year +
+        '-' +
+        month +
+        '-' +
+        date +
+        ' ' +
+        hour +
+        ':' +
+        minute +
+        ':' +
+        second
+      );
     } else {
       return year + '-' + month + '-' + date;
     }
@@ -69,7 +85,7 @@ const Utils = {
     }
 
     if (obj instanceof Array) {
-      return obj.map(item => Utils.clone(item));
+      return obj.map((item) => Utils.clone(item));
     }
 
     return { ...obj };
@@ -98,7 +114,7 @@ const Utils = {
         break;
     }
     const that = this;
-    axios(options).then(res => {
+    axios(options).then((res) => {
       that.exportResultFun(res, filename, rollback);
     });
   },
@@ -121,7 +137,9 @@ const Utils = {
       } else {
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = filename.includes('.' + suffix) ? filename : filename + '.' + suffix;
+        link.download = filename.includes('.' + suffix)
+          ? filename
+          : filename + '.' + suffix;
         document.body.appendChild(link);
         link.click();
         URL.revokeObjectURL(link.href);
@@ -165,7 +183,7 @@ const Utils = {
       ? window.location.search.substring(1)
       : window.location.hash.split('?')[1] || '';
     const vars = query.split('&');
-    const result = vars.find(item => item.split('=')[0] === field);
+    const result = vars.find((item) => item.split('=')[0] === field);
     if (result) {
       val = result.split('=')[1];
     }

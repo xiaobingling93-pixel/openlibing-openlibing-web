@@ -19,10 +19,7 @@
       </div>
       <div class="query-item">
         <div class="label">仓库:</div>
-        <repoSelect
-          :currentReview="currentReview"
-          @change="getRepoValue"
-        />
+        <repoSelect :currentReview="currentReview" @change="getRepoValue" />
       </div>
     </div>
     <div class="publish-table">
@@ -48,9 +45,7 @@ const app = useAppStore();
 import dayjs from 'dayjs';
 import publishTable from '../components/publishTable.vue';
 import repoSelect from '../components/repoSelect.vue';
-import {
-  getPublishReviewHistoryById,
-} from '@/api/api';
+import { getPublishReviewHistoryById } from '@/api/api';
 import { goToNotice } from '@/utils/until.js';
 import useRouterActive from '@/hooks/routerActive.js';
 
@@ -89,13 +84,28 @@ const dateRange = ref([
   dayjs().format('YYYY-MM-DD'),
 ]);
 const columns = ref([
-  { label: '执行信息', prop: 'executionInfor', fnName: 'goDetail', operationModule: '查看评审详情' },
-  { label: '仓库', prop: 'repoName', fnName: 'goPath', operationModule: '查看远程仓库详情' },
+  {
+    label: '执行信息',
+    prop: 'executionInfor',
+    fnName: 'goDetail',
+    operationModule: '查看评审详情',
+  },
+  {
+    label: '仓库',
+    prop: 'repoName',
+    fnName: 'goPath',
+    operationModule: '查看远程仓库详情',
+  },
   { label: '分支', prop: 'targetBranch' },
   { label: '创建人', prop: 'creatorName' },
   { label: '创建时间', prop: 'createTime', type: 'date' },
-  { label: '状态', prop: 'status', type: 'txtColored', className: 'statusColor' },
-])
+  {
+    label: '状态',
+    prop: 'status',
+    type: 'txtColored',
+    className: 'statusColor',
+  },
+]);
 const statusZh = ref({
   0: '评审中',
   1: '发布中',
@@ -106,7 +116,7 @@ const statusColors = ref({
   评审中: 'lightBlue',
   发布中: 'darkBlue',
   失败: 'red',
-  成功: 'lightGreen'
+  成功: 'lightGreen',
 });
 const repo = ref('');
 const currentReview = ref({
@@ -115,7 +125,7 @@ const currentReview = ref({
   templateName: '',
   repoName: '',
   targetBranch: '',
-  type: ''
+  type: '',
 });
 const tableData = ref([]);
 
@@ -161,31 +171,35 @@ const getTableData = () => {
         createTimeStart,
         createTimeEnd,
         repoId: repo.value,
-        templateId: currentReview.value.templateId
-      }
+        templateId: currentReview.value.templateId,
+      },
     },
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
-    const { code, data } = res;
-    if(code === 200) {
-      const { list, total } = data;
-      list.forEach(item => {
-        item.executionInfor = `# ${item.runNumber}`,
-        item.status = statusZh.value[item.reviewStatus] || item.reviewStatus,
-        item.statusColor = statusColors.value[item.status] || 'lightBlue'
-      });
-      tableData.value = list || [];
-      pagination.value.total = total || 0;
-    } else {
+  )
+    .then((res) => {
+      const { code, data } = res;
+      if (code === 200) {
+        const { list, total } = data;
+        list.forEach((item) => {
+          ((item.executionInfor = `# ${item.runNumber}`),
+            (item.status =
+              statusZh.value[item.reviewStatus] || item.reviewStatus),
+            (item.statusColor =
+              statusColors.value[item.status] || 'lightBlue'));
+        });
+        tableData.value = list || [];
+        pagination.value.total = total || 0;
+      } else {
+        tableData.value = [];
+        pagination.value.total = 0;
+      }
+    })
+    .catch(() => {
       tableData.value = [];
       pagination.value.total = 0;
-    }
-  }).catch(() => {
-    tableData.value = [];
-    pagination.value.total = 0;
-  });
+    });
 };
 
 const getParams = () => {
@@ -193,7 +207,8 @@ const getParams = () => {
   const tmp = Array.isArray(query) ? query[0] : query || '';
   currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
   const { templateId } = currentReview.value;
-  currentReview.value.templateId = (templateId || templateId === 0) ? templateId : ''
+  currentReview.value.templateId =
+    templateId || templateId === 0 ? templateId : '';
 };
 
 const handleCellClick = (fnName, { prop, data }) => {
@@ -210,18 +225,18 @@ const functionsMap = {
       reviewId: data.id,
       runNumber: data.runNumber,
       repoName: data.repoName,
-      targetBranch: data.targetBranch
-    }
+      targetBranch: data.targetBranch,
+    };
     router.push({
       name: 'publishReviewDetail',
-      query: { query: encodeURIComponent(JSON.stringify(tmpQuery)) }
-    })
+      query: { query: encodeURIComponent(JSON.stringify(tmpQuery)) },
+    });
   },
   goPath: (prop, data) => {
-    if(data.repoUrl) {
+    if (data.repoUrl) {
       goToNotice(data.repoUrl);
     }
-  }
+  },
 };
 
 watch(
@@ -236,23 +251,22 @@ watch(
     immediate: true,
   },
 );
-
 </script>
 
 <style lang="less" scoped>
-.execution-history-container{
-  .query-list{
+.execution-history-container {
+  .query-list {
     display: flex;
     justify-content: flex-start;
     align-items: center;
     margin-bottom: 12px;
-    .query-item{
+    .query-item {
       display: flex;
       align-items: center;
       margin-right: 12px;
       width: 400px;
       text-align: right;
-      .label{
+      .label {
         width: 65px;
         margin-right: 12px;
         color: #666666;

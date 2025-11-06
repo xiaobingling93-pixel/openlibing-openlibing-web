@@ -26,7 +26,12 @@
           </el-select>
         </el-form-item>
         <el-form-item label="转审理由" prop="transMsg">
-          <el-input v-model="form.transMsg" type="textarea" maxlength="180" show-word-limit />
+          <el-input
+            v-model="form.transMsg"
+            type="textarea"
+            maxlength="180"
+            show-word-limit
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -59,7 +64,9 @@ export default {
     return {
       dialogVisible: true,
       rules: {
-        transferUserId: [{ required: true, message: '请选择转审人', trigger: 'change' }],
+        transferUserId: [
+          { required: true, message: '请选择转审人', trigger: 'change' },
+        ],
       },
       form: {
         transferUserId: '',
@@ -84,15 +91,17 @@ export default {
           repository: this.chooseObj[0].repository,
           repoId: this.chooseObj[0]?.repoId,
         };
-        softWareCompent.queryCommiterList({ params }).then(res => {
+        softWareCompent.queryCommiterList({ params }).then((res) => {
           const datas = (res && res.data) || [];
-          this.committers = datas.filter(item => item.userId !== this.chooseObj[0].applyUserId);
+          this.committers = datas.filter(
+            (item) => item.userId !== this.chooseObj[0].applyUserId,
+          );
           this.loading = false;
         });
       }
     },
     confirmSubmit() {
-      this.$refs['ruleForm'].validate(valid => {
+      this.$refs['ruleForm'].validate((valid) => {
         if (valid) {
           const ids = [];
           const params = {
@@ -102,17 +111,19 @@ export default {
           if (util.isEmptyValue(this.chooseObj)) {
             return;
           } else {
-            this.chooseObj.forEach(it => {
+            this.chooseObj.forEach((it) => {
               ids.push(it.id);
             });
           }
           params.ids = ids;
           this.loading = true;
-          softWareCompent.confirmReferralOperate({ data: params }).then(res => {
-            this.loading = false;
-            this.handleClose(true);
-            this.getSystemConfigCallBack();
-          });
+          softWareCompent
+            .confirmReferralOperate({ data: params })
+            .then((res) => {
+              this.loading = false;
+              this.handleClose(true);
+              this.getSystemConfigCallBack();
+            });
         } else {
           return false;
         }
@@ -124,9 +135,11 @@ export default {
     },
     // 更新数据统计结果
     getSystemConfigCallBack() {
-      systemConfigAPI.queryNotificateStatics({ data: { type: 'confirm' } }).then(res => {
-        app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
-      });
+      systemConfigAPI
+        .queryNotificateStatics({ data: { type: 'confirm' } })
+        .then((res) => {
+          app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
+        });
     },
   },
 };

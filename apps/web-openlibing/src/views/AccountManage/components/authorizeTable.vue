@@ -19,10 +19,7 @@
       </div>
     </div>
     <div class="cl-table">
-      <el-table
-        :data="tableData"
-        border
-      >
+      <el-table :data="tableData" border>
         <template #empty>
           <Empty />
         </template>
@@ -46,7 +43,7 @@
           </el-table-column>
           <el-table-column label="被授权角色描述">
             <template #default="scope">
-              <span>{{ getRoleDesc(scope.row.role)}}</span>
+              <span>{{ getRoleDesc(scope.row.role) }}</span>
             </template>
           </el-table-column>
         </template>
@@ -97,8 +94,16 @@
     >
       <div class="content-box">
         <div class="content-item">
-          <div class="label">{{ activeTab === 'user' ? '被授权人' : '被授权人角色' }}</div>
-          <div class="value">{{ activeTab === 'user' ? currentAuthorize.userName : currentAuthorize.role }}</div>
+          <div class="label">
+            {{ activeTab === 'user' ? '被授权人' : '被授权人角色' }}
+          </div>
+          <div class="value">
+            {{
+              activeTab === 'user'
+                ? currentAuthorize.userName
+                : currentAuthorize.role
+            }}
+          </div>
         </div>
         <div class="content-item">
           <div class="label">授权时间</div>
@@ -161,19 +166,13 @@ import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
 const app = useAppStore();
 const active = useRouterActive();
-const props = defineProps([
-  'accountInfor',
-  'roleList',
-]);
-const {
-  accountInfor,
-  roleList,
-} = toRefs(props);
+const props = defineProps(['accountInfor', 'roleList']);
+const { accountInfor, roleList } = toRefs(props);
 
-import { 
- getAccountAuthorizeData,
- updateAccountAuthorizeData,
- deleteAccountAuthorizeData
+import {
+  getAccountAuthorizeData,
+  updateAccountAuthorizeData,
+  deleteAccountAuthorizeData,
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { expirationDateList } from '../config.ts';
@@ -181,7 +180,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 
 const allData = ref({
   grantUsers: [],
-  grantRoles: []
+  grantRoles: [],
 });
 const tableData = ref([]);
 const showDialog = ref(false);
@@ -189,14 +188,14 @@ const currentAuthorize = ref({
   expirationDate: '',
   newExpirationDate: '',
   createTime: '',
-  id: null
+  id: null,
 });
 const activeTab = ref('user');
 import dayjs from 'dayjs';
 
 const tabChange = (tab) => {
   activeTab.value = tab;
-  if(tab === 'user') {
+  if (tab === 'user') {
     tableData.value = allData.value.grantUsers;
   } else {
     tableData.value = allData.value.grantRoles;
@@ -213,32 +212,34 @@ const getTableData = () => {
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
-    const { code, data } = res;
-    if(code === 200) {
-      allData.value = data || {};
-      tabChange(activeTab.value);
-    } else {
+  )
+    .then((res) => {
+      const { code, data } = res;
+      if (code === 200) {
+        allData.value = data || {};
+        tabChange(activeTab.value);
+      } else {
+        allData.value = {
+          grantUsers: [],
+          grantRoles: [],
+        };
+        tableData.value = [];
+      }
+    })
+    .catch(() => {
       allData.value = {
         grantUsers: [],
-        grantRoles: []
+        grantRoles: [],
       };
       tableData.value = [];
-    }
-  }).catch(() => {
-    allData.value = {
-      grantUsers: [],
-      grantRoles: []
-    };
-    tableData.value = [];
-  });
+    });
 };
 
 const getRoleDesc = (role) => {
-  if(!role) {
+  if (!role) {
     return '--';
   } else {
-    const tmp = roleList.value.find(item => item.role === role);
+    const tmp = roleList.value.find((item) => item.role === role);
     return tmp ? tmp.roleName : role;
   }
 };
@@ -252,20 +253,20 @@ const getNewExpirationDate = () => {
   const dateFormat = ['year', 'month', 'day', 'hour', 'minute', 'second'];
   const { expirationDate, createTime } = currentAuthorize.value;
   let resDate = '';
-  if(expirationDate && expirationDate !== 'null') {
+  if (expirationDate && expirationDate !== 'null') {
     const index = parseInt(expirationDate.split('-')[0]);
     const type = dateFormat[index];
     const val = parseInt(expirationDate.split('-')[1]);
-    resDate = dayjs(createTime).add(val, type).format('YYYY-MM-DD HH:mm:ss')
+    resDate = dayjs(createTime).add(val, type).format('YYYY-MM-DD HH:mm:ss');
   }
   currentAuthorize.value.newExpirationDate = resDate;
 };
 
 const getExpirationDate = (date) => {
-  if(!date || date === 'null') {
+  if (!date || date === 'null') {
     return null;
   }
-  let expirationDate = [0, 0, 0, 0, 0, 0,];
+  let expirationDate = [0, 0, 0, 0, 0, 0];
   const index = parseInt(date.split('-')[0]);
   const val = parseInt(date.split('-')[1]);
   expirationDate[index] = val;
@@ -273,17 +274,15 @@ const getExpirationDate = (date) => {
 };
 
 const handleUpdate = () => {
-  const { id, expirationDate } = currentAuthorize.value
-  updateAccountAuthorizeData(
-    {
-      data: {
-        id,
-        validityTimePeriod: getExpirationDate(expirationDate),
-        grantType: activeTab.value,
-      }
+  const { id, expirationDate } = currentAuthorize.value;
+  updateAccountAuthorizeData({
+    data: {
+      id,
+      validityTimePeriod: getExpirationDate(expirationDate),
+      grantType: activeTab.value,
     },
-  ).then(res => {
-    if(res.code === 200) {
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '修改成功',
@@ -291,7 +290,7 @@ const handleUpdate = () => {
       showDialog.value = false;
       getTableData();
     }
-  })
+  });
 };
 
 const cancel = () => {
@@ -300,44 +299,38 @@ const cancel = () => {
     expirationDate: '',
     newExpirationDate: '',
     createTime: '',
-    id: null
+    id: null,
   };
 };
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm(
-    '是否确定删除？',
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  )
+  ElMessageBox.confirm('是否确定删除？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
     .then(() => {
-      deleteAccountAuthorizeData(
-        {
-          params: {
-            id: row.id,
-            grantType: activeTab.value,
-          },
-        }
-      ).then(res => {
-        if(res.code === 200) {
+      deleteAccountAuthorizeData({
+        params: {
+          id: row.id,
+          grantType: activeTab.value,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
           ElMessage({
             type: 'success',
             message: '删除成功',
           });
           getTableData();
         }
-      })
+      });
     })
     .catch(() => {
       ElMessage({
         type: 'info',
         message: '已取消',
-      })
-    })
+      });
+    });
 };
 
 onMounted(() => {
@@ -345,30 +338,29 @@ onMounted(() => {
 });
 
 defineExpose({
-  getTableData
+  getTableData,
 });
-
 </script>
 
 <style lang="less" scoped>
-.authorize-table-container{
+.authorize-table-container {
   .header {
     display: flex;
     align-items: center;
     margin-bottom: 14px;
-    .tab{
+    .tab {
       font-size: 14px;
-      color: #191A36;
+      color: #191a36;
       padding: 6px 30px;
       background-color: #e9edfa;
       cursor: pointer;
-      &.active{
+      &.active {
         background-color: #5e7ce0;
         color: #ffffff;
       }
     }
   }
-  .button-text{
+  .button-text {
     cursor: pointer;
     padding: 0;
     color: #5e7ce0;
@@ -377,23 +369,23 @@ defineExpose({
 </style>
 
 <style lang="less">
-.el-dialog.authorizeDialog{
-  .content-box{
-    .content-item{
+.el-dialog.authorizeDialog {
+  .content-box {
+    .content-item {
       height: 32px;
       margin-bottom: 20px;
       display: flex;
       align-items: center;
-      .label{
+      .label {
         color: #606266;
         width: 120px;
       }
-      .value{
-        color: #191A36;
+      .value {
+        color: #191a36;
       }
     }
   }
-  .dialog-btns{
+  .dialog-btns {
     text-align: center;
     margin-top: 30px;
   }

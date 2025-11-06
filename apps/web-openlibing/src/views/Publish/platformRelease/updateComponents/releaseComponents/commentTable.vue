@@ -7,66 +7,63 @@
     popper-class="platformTablePopover"
     trigger="click"
   >
-  <template #default>
-    <div class="platformCommentTable-container">
-      <el-table
-        :data="tableData"
-        border
-        style="width: 100%"
-      >
-        <el-table-column prop="userName" :label="$t('platformRelease.userName')"></el-table-column>
-        <el-table-column prop="userRole" :label="$t('platformRelease.role')" v-if="isMindspore"></el-table-column>
-        <el-table-column
-          prop="comment"
-          :label="$t('platformRelease.reviewComments')"
-          min-width="200"
-        >
-          <template #default="scope">
-            <el-input
-              type="textarea"
-              v-model="scope.row.comment"
-              :disabled="user.userId !== scope.row.userId || disabled"
-            ></el-input>
-          </template>
-        </el-table-column>
-        <el-table-column
-          prop="status"
-          :label="$t('platformRelease.assessmentResults')"
-          min-width="100"
-        >
-          <template #default="scope">
-            <el-select
-              v-model="scope.row.status"
-              :disabled="user.userId !== scope.row.userId || disabled"
-              clearable
-              size="small"
-            >
-              <template v-for="(option, key,index) in reviewStatusList">
-                <el-option
-                  v-if="index < 4"
-                  :key="key"
-                  :label="$t(option)"
-                  :value="key"
-                ></el-option>
+    <template #default>
+      <div class="platformCommentTable-container">
+        <el-table :data="tableData" border style="width: 100%">
+          <el-table-column
+            prop="userName"
+            :label="$t('platformRelease.userName')"
+          ></el-table-column>
+          <el-table-column
+            prop="userRole"
+            :label="$t('platformRelease.role')"
+            v-if="isMindspore"
+          ></el-table-column>
+          <el-table-column
+            prop="comment"
+            :label="$t('platformRelease.reviewComments')"
+            min-width="200"
+          >
+            <template #default="scope">
+              <el-input
+                type="textarea"
+                v-model="scope.row.comment"
+                :disabled="user.userId !== scope.row.userId || disabled"
+              ></el-input>
             </template>
-            </el-select>
-          </template>
-        </el-table-column>
-      </el-table>
-      <div class="btns">
-        <el-button
-          v-if="canSubmit"
-          type="primary"
-          @click="submitComment"
-          >{{ $t('CVETable.save') }}</el-button
-        >
-        <el-button
-          @click="btnClick"
-          >{{ $t('common.cancel') }}</el-button
-        >
+          </el-table-column>
+          <el-table-column
+            prop="status"
+            :label="$t('platformRelease.assessmentResults')"
+            min-width="100"
+          >
+            <template #default="scope">
+              <el-select
+                v-model="scope.row.status"
+                :disabled="user.userId !== scope.row.userId || disabled"
+                clearable
+                size="small"
+              >
+                <template v-for="(option, key, index) in reviewStatusList">
+                  <el-option
+                    v-if="index < 4"
+                    :key="key"
+                    :label="$t(option)"
+                    :value="key"
+                  ></el-option>
+                </template>
+              </el-select>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="btns">
+          <el-button v-if="canSubmit" type="primary" @click="submitComment">{{
+            $t('CVETable.save')
+          }}</el-button>
+          <el-button @click="btnClick">{{ $t('common.cancel') }}</el-button>
+        </div>
       </div>
-    </div>
-  </template>
+    </template>
     <template #reference>
       <span class="txt" @click="btnClick">{{ $t(label) }}</span>
     </template>
@@ -74,105 +71,109 @@
 </template>
 
 <script>
-import { mapState } from 'pinia'
-import { useAppStore } from '@/stores/app'
-import { reviewStatusList } from '../columns.js'
-import { platformReleaseUpdateReviewComment } from '@/api/PlatformRelease/api'
+import { mapState } from 'pinia';
+import { useAppStore } from '@/stores/app';
+import { reviewStatusList } from '../columns.js';
+import { platformReleaseUpdateReviewComment } from '@/api/PlatformRelease/api';
 export default {
   props: {
     data: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     disabled: {
       type: Boolean,
-      default: false
+      default: false,
     },
     isMindspore: Boolean,
     hasReleaseAuth: {
       type: Boolean,
-      default: false
+      default: false,
     },
     reviewFieldInfo: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     reviewItemInfo: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     label: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
   watch: {
-    data () {
-      this.formatData()
-    }
+    data() {
+      this.formatData();
+    },
   },
-  data () {
+  data() {
     return {
       visible: false,
       tableData: [],
-      reviewStatusList
-    }
+      reviewStatusList,
+    };
   },
   components: {},
   computed: {
     ...mapState(useAppStore, ['user']),
-    canSubmit () {
-      const data = this.tableData.find(item => item.userId === this.user.userId)
-      return !!data && !this.disabled
-    }
+    canSubmit() {
+      const data = this.tableData.find(
+        (item) => item.userId === this.user.userId,
+      );
+      return !!data && !this.disabled;
+    },
   },
-  mounted () {
-    this.formatData()
+  mounted() {
+    this.formatData();
   },
   methods: {
-    formatData () {
-      this.tableData = this.data || []
+    formatData() {
+      this.tableData = this.data || [];
     },
-    dataChange (rowInfo) {
-      this.$emit('dataChange', this.tableData)
-      this.$emit('rowInfoChange', rowInfo)
+    dataChange(rowInfo) {
+      this.$emit('dataChange', this.tableData);
+      this.$emit('rowInfoChange', rowInfo);
     },
-    submitComment () {
-      const reviewCommentModel = this.tableData.find(item => item.userId === this.user.userId)
-      const status = reviewStatusList[reviewCommentModel.status] ? this.$t(reviewStatusList[reviewCommentModel.status]) : reviewCommentModel.status
-      const { field } = this.reviewFieldInfo
+    submitComment() {
+      const reviewCommentModel = this.tableData.find(
+        (item) => item.userId === this.user.userId,
+      );
+      const status = reviewStatusList[reviewCommentModel.status]
+        ? this.$t(reviewStatusList[reviewCommentModel.status])
+        : reviewCommentModel.status;
+      const { field } = this.reviewFieldInfo;
       const reviewHistoryModel = {
         reviewId: reviewCommentModel.reviewId,
         operateType: '',
         status: reviewCommentModel.status,
-        content: `${field.fieldName}_${this.reviewItemInfo.content}的评审结果为${status}，评审意见为${reviewCommentModel.comment}`
-      }
+        content: `${field.fieldName}_${this.reviewItemInfo.content}的评审结果为${status}，评审意见为${reviewCommentModel.comment}`,
+      };
       const data = {
         reviewCommentModel,
-        reviewHistoryModel
-      }
-      platformReleaseUpdateReviewComment(
-        {
-          data
-        }
-      ).then(res => {
+        reviewHistoryModel,
+      };
+      platformReleaseUpdateReviewComment({
+        data,
+      }).then((res) => {
         if (res.code === 200 && res.result) {
-          this.$emit('reviewItemChange', res.result)
-          this.visible = false
+          this.$emit('reviewItemChange', res.result);
+          this.visible = false;
         }
-      })
+      });
     },
-    btnClick () {
-      this.visible = !this.visible
+    btnClick() {
+      this.visible = !this.visible;
     },
   },
-}
+};
 </script>
 <style lang="less">
 @import '../common.less';
@@ -180,7 +181,7 @@ export default {
   .el-table {
     max-height: calc(100vh - 325px);
     overflow: auto;
-    th.is-leaf{
+    th.is-leaf {
       border-bottom: none;
     }
     td {
@@ -200,7 +201,7 @@ export default {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .el-textarea{
+      .el-textarea {
         margin-bottom: 0;
       }
     }
@@ -211,19 +212,19 @@ export default {
     &::before {
       height: 0px;
     }
-    .el-table__header-wrapper{
+    .el-table__header-wrapper {
       border: 1px solid #eef0f1;
     }
     .el-table__header {
       .has-gutter {
         tr {
           th {
-            background-color: #F2F5FC;
+            background-color: #f2f5fc;
           }
         }
       }
     }
-    .el-table__body-wrapper{
+    .el-table__body-wrapper {
       border-left: 1px solid #eef0f1;
       border-right: 1px solid #eef0f1;
     }
@@ -289,7 +290,7 @@ export default {
       margin-left: 15px;
     }
   }
-  .btns{
+  .btns {
     text-align: center;
     margin-top: 20px;
     .el-button {

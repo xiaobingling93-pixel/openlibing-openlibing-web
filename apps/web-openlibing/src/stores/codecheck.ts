@@ -11,43 +11,47 @@ function createCodeCheckStore(storeId: string) {
   return defineStore(storeId, {
     state: () => ({
       codeCheckDetail: null,
-      lineParams: null as (LineParams | null),
+      lineParams: null as LineParams | null,
       issueCount: {
         codeNum: 0, // 代码问题
         sensitiveNum: 0, // 敏感词问题
-        fossNum: 0 // 开源扫描
+        fossNum: 0, // 开源扫描
       },
-      tableHeaderList: [] as Array<{ mark: string, data: Array<any> }>
+      tableHeaderList: [] as Array<{ mark: string; data: Array<any> }>,
     }),
 
     actions: {
-      setCodeCheckDetail (payload: any) {
+      setCodeCheckDetail(payload: any) {
         this.codeCheckDetail = payload;
       },
-      setLineParams (data: LineParams): void {
+      setLineParams(data: LineParams): void {
         this.lineParams = data;
       },
-      setIssueCount (payload: any) {
+      setIssueCount(payload: any) {
         this.issueCount = payload;
       },
-      addTableHeaderList (payload: { mark: string, data: Array<any> }) {
-        const idx = this.tableHeaderList.findIndex(item=>item.mark === payload.mark)
+      addTableHeaderList(payload: { mark: string; data: Array<any> }) {
+        const idx = this.tableHeaderList.findIndex(
+          (item) => item.mark === payload.mark,
+        );
         if (idx < 0) {
-          this.tableHeaderList.push(payload)
+          this.tableHeaderList.push(payload);
         } else {
-          this.tableHeaderList.splice(idx, 1, payload)
+          this.tableHeaderList.splice(idx, 1, payload);
         }
-      }
+      },
     },
 
     getters: {
-      getTableHeaderList: state => {
+      getTableHeaderList: (state) => {
         return (mark: string) => {
-          const findResult = state.tableHeaderList.find(item => item.mark === mark)
+          const findResult = state.tableHeaderList.find(
+            (item) => item.mark === mark,
+          );
           return findResult ? findResult.data : [];
-        }
-      }
-    }
+        };
+      },
+    },
   });
 }
 

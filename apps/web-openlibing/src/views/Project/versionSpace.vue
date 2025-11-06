@@ -59,7 +59,10 @@
     append-to-body
     style="width: 600px"
   >
-    <projectAddEditForm type="create" @closeDialog="closeDialog"></projectAddEditForm>
+    <projectAddEditForm
+      type="create"
+      @closeDialog="closeDialog"
+    ></projectAddEditForm>
   </el-dialog>
 </template>
 
@@ -70,7 +73,7 @@ import {
   getProjectSelectMemory,
   addProjectSelectMemory,
   searchProject,
-  getProjectSelectByUser
+  getProjectSelectByUser,
 } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import ProjectTree from './projectTree.vue';
@@ -83,7 +86,7 @@ const emits = defineEmits(['closeVersion']);
 const treeData = ref([]);
 const searchLoading = ref(false);
 
-const searchChange = value => {
+const searchChange = (value) => {
   addProjectSelectMemory(
     {
       data: {
@@ -93,7 +96,9 @@ const searchChange = value => {
     },
     { enabledErrorMsg: false },
   );
-  projectInfo.setProjectInfo(searchList.value.find(i => i.projectId === searchValue.value));
+  projectInfo.setProjectInfo(
+    searchList.value.find((i) => i.projectId === searchValue.value),
+  );
 
   searchValue.value = '';
   searchList.value = [];
@@ -101,7 +106,7 @@ const searchChange = value => {
   emits('closeVersion');
 };
 
-const goSearch = async query => {
+const goSearch = async (query) => {
   if (!query) {
     searchList.value = [];
 
@@ -131,7 +136,7 @@ const goSearch = async query => {
 };
 
 const getTreeData = () => {
-  getProjectSelectByUser().then(res => {
+  getProjectSelectByUser().then((res) => {
     treeData.value = res.data;
   });
 };
@@ -146,12 +151,12 @@ const getLastSelectList = () => {
       },
     },
     { enabledErrorMsg: false },
-  ).then(res => {
+  ).then((res) => {
     lastSelectProject.value = res.data;
   });
 };
 
-const choseProject = project => {
+const choseProject = (project) => {
   addProjectSelectMemory(
     {
       data: {
@@ -171,7 +176,7 @@ const createProject = () => {
   showDialog.value = true;
 };
 
-const closeDialog = flag => {
+const closeDialog = (flag) => {
   showDialog.value = false;
   if (flag) {
     emits('closeVersion');

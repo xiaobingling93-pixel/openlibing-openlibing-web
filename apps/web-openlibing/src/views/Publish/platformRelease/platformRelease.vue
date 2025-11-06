@@ -28,33 +28,36 @@
 </template>
 
 <script>
-import { mapState } from 'pinia'
-import { useAppStore } from '@/stores/app'
-import updateVersion from './updateVersion.vue'
-import ltsVersion from './ltsVersion.vue'
+import { mapState } from 'pinia';
+import { useAppStore } from '@/stores/app';
+import updateVersion from './updateVersion.vue';
+import ltsVersion from './ltsVersion.vue';
 export default {
-  data () {
+  data() {
     return {
-      activeName: ''
-    }
+      activeName: '',
+    };
   },
   components: {
     updateVersion,
-    ltsVersion
+    ltsVersion,
   },
   computed: {
-    ...mapState(useAppStore, ['projectInfo'])
+    ...mapState(useAppStore, ['projectInfo']),
   },
-  mounted () {
-    const path = this.$route.path
-    const query = this.$route.query
-    if(path.includes('openeulerPublishReview/lts') || (query && query.activeName === 'lts')) {
-      this.activeName = 'lts'
+  mounted() {
+    const path = this.$route.path;
+    const query = this.$route.query;
+    if (
+      path.includes('openeulerPublishReview/lts') ||
+      (query && query.activeName === 'lts')
+    ) {
+      this.activeName = 'lts';
     } else {
-      this.activeName = 'update'
+      this.activeName = 'update';
     }
   },
-  created () {},
+  created() {},
   watch: {
     projectInfo: {
       handler: function (nv, ov) {
@@ -62,29 +65,29 @@ export default {
           return;
         }
         const flag = this.$route.meta.isOpeneulerPublishPlatform;
-        if(nv.projectName !== 'openEuler' && flag) {
-          this.$router.push({ name: 'publishReview' })
+        if (nv.projectName !== 'openEuler' && flag) {
+          this.$router.push({ name: 'publishReview' });
         }
       },
       deep: true,
-      immediate: true
-    }
+      immediate: true,
+    },
   },
   methods: {
     tabChange(prop) {
-      if(this.$route.query && this.$route.query.activeName) {
+      if (this.$route.query && this.$route.query.activeName) {
         this.$router.replace({ query: {} });
       }
-      this.activeName = prop
-    }
-  }
-}
+      this.activeName = prop;
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .platformRelease-container {
   height: 100%;
   padding: 20px;
-  .tabs{
+  .tabs {
     height: 60px;
     background-color: #ffffff;
     border-radius: 4px;
@@ -92,7 +95,7 @@ export default {
     align-items: center;
     margin-bottom: 20px;
     padding-left: 20px;
-    .tab{
+    .tab {
       font-size: 16px;
       color: #191a35;
       margin-right: 60px;
@@ -102,7 +105,7 @@ export default {
       cursor: pointer;
       min-width: 55px;
       text-align: center;
-      &.active{
+      &.active {
         font-weight: bold;
         color: #4971ff;
         border-color: #4971ff;

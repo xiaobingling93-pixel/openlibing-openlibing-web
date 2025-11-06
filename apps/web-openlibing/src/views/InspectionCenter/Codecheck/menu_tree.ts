@@ -2,20 +2,20 @@ const menuItem = [
   {
     menu: 'basicInfo',
     name: 'inspection.basiceInfor',
-    component: 'BasicInformation'
+    component: 'BasicInformation',
   },
   {
     menu: 'ruleSet',
     name: 'inspection.ruleSetEditor',
     canHandle: 'codecheckTaskId',
-    component: 'RuleSetEditor'
+    component: 'RuleSetEditor',
   },
   {
     menu: 'ignoreFile',
     name: 'ruleConfigure.IgnoringFiles',
     canHandle: 'codecheckTaskId',
-    component: 'IgnoreFile'
-  }
-]
+    component: 'IgnoreFile',
+  },
+];
 
-export { menuItem }
+export { menuItem };

@@ -9,7 +9,7 @@
       append-to-body
       @close="showDialog = false"
     >
-      <div style="padding-bottom: 25px;">
+      <div style="padding-bottom: 25px">
         <PlatformTable
           :tableData="dataList"
           :columns="virusColumns"
@@ -17,80 +17,77 @@
           :hasReleaseAuth="hasReleaseAuth"
         />
       </div>
-
     </el-dialog>
   </div>
 </template>
 
 <script>
-import PlatformTable from '../platformTable'
-import { virusScanDetailColumns } from '../columns.js'
-import { releaseaJenkinsQueryVirusScanDetails } from '@/api/PlatformRelease/api'
+import PlatformTable from '../platformTable';
+import { virusScanDetailColumns } from '../columns.js';
+import { releaseaJenkinsQueryVirusScanDetails } from '@/api/PlatformRelease/api';
 
 const virusScanResultColor = {
   fail: 'red',
-  success: 'lightGreen'
-}
+  success: 'lightGreen',
+};
 
 export default {
   name: 'virusScanDetail',
   props: {
     reviewId: {
       type: String,
-      default: ''
+      default: '',
     },
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   watch: {},
-  data () {
+  data() {
     return {
       showDialog: false,
       virusColumns: virusScanDetailColumns,
-      dataList: []
-    }
+      dataList: [],
+    };
   },
   components: {
-    PlatformTable
+    PlatformTable,
   },
   computed: {},
-  mounted () {
-
-  },
+  mounted() {},
   methods: {
-    getTableData (prop) {
+    getTableData(prop) {
       const types = {
         total: 'all',
         pass: 'success',
-        fail: 'fail'
-      }
-      releaseaJenkinsQueryVirusScanDetails(
-        {
-          params: {
-            reviewId: this.reviewId,
-            type: types[prop]
-          }
-        }
-      ).then(res => {
-        if (res && res.code === 200) {
-          res.result.forEach(item => {
-            item.virusScanResultColor = virusScanResultColor[item.virusScanResult] || 'white'
-          })
-          this.dataList = res.result
-        } else {
-          this.dataList = []
-        }
-      }).catch(() => {
-        this.dataList = []
+        fail: 'fail',
+      };
+      releaseaJenkinsQueryVirusScanDetails({
+        params: {
+          reviewId: this.reviewId,
+          type: types[prop],
+        },
       })
-    }
-  }
-}
+        .then((res) => {
+          if (res && res.code === 200) {
+            res.result.forEach((item) => {
+              item.virusScanResultColor =
+                virusScanResultColor[item.virusScanResult] || 'white';
+            });
+            this.dataList = res.result;
+          } else {
+            this.dataList = [];
+          }
+        })
+        .catch(() => {
+          this.dataList = [];
+        });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .VirusScanDetail-container {
-
 }
 </style>

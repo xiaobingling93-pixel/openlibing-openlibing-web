@@ -6,7 +6,7 @@
       @click="goBack"
     >
       <el-icon class="back-icon" size="18">
-        <Back /> 
+        <Back />
       </el-icon>
       返回
     </div>
@@ -35,8 +35,10 @@
               <span class="dot"></span>
               <span
                 class="txt"
-                @click="handleCheck(item)" 
-                v-uem-record="{ operationModule: `查看${item.fieldName}评审项` }"
+                @click="handleCheck(item)"
+                v-uem-record="{
+                  operationModule: `查看${item.fieldName}评审项`,
+                }"
               >
                 {{ item.fieldName }}
               </span>
@@ -72,9 +74,7 @@
         </div>
       </div>
       <div class="right-content">
-        <reviewItemTable
-          :currentField="checkedField"
-        />
+        <reviewItemTable :currentField="checkedField" />
       </div>
     </div>
   </div>
@@ -94,11 +94,7 @@
       ref="reviewFieldForm"
       class="form-common"
     >
-      <el-form-item
-        label="评审领域"
-        prop="fieldName"
-        class="row"
-      >
+      <el-form-item label="评审领域" prop="fieldName" class="row">
         <el-input
           v-model="dialogFormInfor.fieldName"
           placeholder="请输入领域名称"
@@ -132,10 +128,7 @@ import { useAppStore } from '@/stores/app';
 import { useRouter, useRoute } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
-import {
-  Plus,
-  Back,
-} from '@element-plus/icons-vue';
+import { Plus, Back } from '@element-plus/icons-vue';
 import {
   getPublishReviewField,
   addPublishReviewField,
@@ -152,15 +145,13 @@ const active = useRouterActive();
 
 const reviewFieldForm = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
-  fieldName: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
+  fieldName: [{ required: true, message: '请输入', trigger: 'blur' }],
 });
 
 const fieldList = ref([]);
 const checkedField = ref({
   id: '',
-  fieldName: ''
+  fieldName: '',
 });
 const dialogFormInfor = ref({});
 const dialogType = ref('');
@@ -168,8 +159,8 @@ const showDialog = ref(false);
 
 const goBack = () => {
   router.push({
-    name: 'publishReview'
-  })
+    name: 'publishReview',
+  });
 };
 
 const openDialog = (type, value) => {
@@ -184,21 +175,23 @@ const getFieldList = () => {
       params: {
         projectId: app.projectInfo?.projectId,
       },
-      data: {}
+      data: {},
     },
     {
       enabledAuth: active.value,
-    }
-  ).then(res => {
-    if(res.code === 200) {
-      fieldList.value = res.data;
-      if(res.data && res.data.length && !checkedField.value.id) {
-        checkedField.value = res.data[0];
+    },
+  )
+    .then((res) => {
+      if (res.code === 200) {
+        fieldList.value = res.data;
+        if (res.data && res.data.length && !checkedField.value.id) {
+          checkedField.value = res.data[0];
+        }
       }
-    }
-  }).catch(() => {
-    fieldList.value = [];
-  })
+    })
+    .catch(() => {
+      fieldList.value = [];
+    });
 };
 
 const handleCheck = (item) => {
@@ -211,25 +204,23 @@ const saveInfo = () => {
   }
   reviewFieldForm.value.validate((valid) => {
     if (valid) {
-      if(dialogType.value === 'add') {
+      if (dialogType.value === 'add') {
         addField();
       } else {
         updateField();
       }
     }
-  })
+  });
 };
 
 const addField = () => {
-  addPublishReviewField(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: dialogFormInfor.value
+  addPublishReviewField({
+    params: {
+      projectId: app.projectInfo?.projectId,
     },
-  ).then(res => {
-    if(res.code === 200) {
+    data: dialogFormInfor.value,
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '添加成功',
@@ -237,19 +228,17 @@ const addField = () => {
       showDialog.value = false;
       getFieldList();
     }
-  })
+  });
 };
 
 const updateField = () => {
-  updatePublishReviewField(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: dialogFormInfor.value
+  updatePublishReviewField({
+    params: {
+      projectId: app.projectInfo?.projectId,
     },
-  ).then(res => {
-    if(res.code === 200) {
+    data: dialogFormInfor.value,
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '修改成功',
@@ -257,52 +246,46 @@ const updateField = () => {
       showDialog.value = false;
       getFieldList();
     }
-  })
+  });
 };
 
 const handleDelete = (item) => {
-  ElMessageBox.confirm(
-    '是否确定删除？',
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  )
+  ElMessageBox.confirm('是否确定删除？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
     .then(() => {
-      deletePublishReviewField(
-        {
-          params: {
-            projectId: app.projectInfo?.projectId,
-            id: item.id
-          },
-        }
-      ).then(res => {
-        if(res.code === 200) {
+      deletePublishReviewField({
+        params: {
+          projectId: app.projectInfo?.projectId,
+          id: item.id,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
           ElMessage({
             type: 'success',
             message: '删除成功',
           });
           checkedField.value = {
             id: '',
-            fieldName: ''
+            fieldName: '',
           };
           getFieldList();
         }
-      })
+      });
     })
     .catch(() => {
       ElMessage({
         type: 'info',
         message: '已取消',
-      })
-    })
+      });
+    });
 };
 
 const cancel = () => {
   showDialog.value = false;
-  dialogFormInfor.value =  {};
+  dialogFormInfor.value = {};
 };
 
 watch(
@@ -310,7 +293,7 @@ watch(
   () => {
     if (app.projectInfo?.projectId) {
       const flag = route.meta.isPublishPlatform;
-      if(app.projectInfo?.projectName === 'openEuler' && flag) {
+      if (app.projectInfo?.projectName === 'openEuler' && flag) {
         // openEuler社区跳转至openEuler社区定制版发布平台
         router.push({ name: 'openeulerPublishReview' });
         return;
@@ -322,28 +305,27 @@ watch(
     immediate: true,
   },
 );
-
 </script>
 
 <style lang="less" scoped>
-.publish-setting-container{
+.publish-setting-container {
   height: 100%;
   width: 100%;
   padding: 20px;
-  .goback{
+  .goback {
     display: flex;
     align-items: center;
     cursor: pointer;
     margin-bottom: 15px;
     width: 70px;
-    .back-icon{
+    .back-icon {
       margin-right: 6px;
     }
-    &:hover{
+    &:hover {
       color: #4971ff;
     }
   }
-  .main{
+  .main {
     height: calc(100% - 30px);
     display: flex;
     justify-content: space-between;
@@ -352,16 +334,16 @@ watch(
     display: flex;
     align-items: center;
   }
-  
+
   .left-part {
     height: 100%;
     width: 260px;
     background-color: #ffffff;
     padding: 15px;
     border-radius: 4px;
-    .listBox{
+    .listBox {
       margin-bottom: 30px;
-      &:last-child{
+      &:last-child {
         margin-bottom: 0;
       }
     }
@@ -421,7 +403,7 @@ watch(
       }
     }
   }
-  .right-content{
+  .right-content {
     height: 100%;
     width: calc(100% - 280px);
     background-color: #ffffff;

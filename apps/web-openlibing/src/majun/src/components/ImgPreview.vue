@@ -9,34 +9,34 @@
 </template>
 
 <script>
-import ElImageViewer from 'element-plus/packages/image/src/image-viewer'
+import ElImageViewer from 'element-plus/packages/image/src/image-viewer';
 export default {
   name: 'ImgPreview',
   props: {
     url: String,
     show: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
-  data () {
-    return {}
+  data() {
+    return {};
   },
 
   components: {
-    ElImageViewer
+    ElImageViewer,
   },
 
   computed: {},
 
-  mounted () {},
+  mounted() {},
 
   methods: {
-    close () {
-      this.$emit('update:show', false)
-    }
-  }
-}
+    close() {
+      this.$emit('update:show', false);
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .img-preview {

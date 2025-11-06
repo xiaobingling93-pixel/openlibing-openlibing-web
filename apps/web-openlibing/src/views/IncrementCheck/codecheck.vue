@@ -2,9 +2,8 @@
 import { ref } from 'vue';
 
 const testData = ref('请求中');
-
 </script>
 
 <template>
-    <div class="home">CodeCheck</div>
+  <div class="home">CodeCheck</div>
 </template>

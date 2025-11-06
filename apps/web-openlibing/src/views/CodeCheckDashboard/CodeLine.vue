@@ -4,28 +4,28 @@
       <el-checkbox
         :disabled="
           (defectStatus === '0' && currentTag === 'examineHistory') ||
-            defectStatus === '4'
+          defectStatus === '4'
         "
         v-if="
           (defectStatus === '0' && currentTag === 'all') ||
-            currentTag === 'myAplication' ||
-            currentTag === 'myExamine' ||
-            currentTag === 'examineHistory'
+          currentTag === 'myAplication' ||
+          currentTag === 'myExamine' ||
+          currentTag === 'examineHistory'
         "
         v-model="isSelect"
         @change="selectChange"
-        style="zoom:125%;"
+        style="zoom: 125%"
       ></el-checkbox>
     </div>
     <div class="code-content">
       <div class="gitUrl">
         <img
           src="@/assets/images/staticCheck/file.png"
-          style="height:18px; vertical-align: top;margin-right:6px"
+          style="height: 18px; vertical-align: top; margin-right: 6px"
         />
         <span>{{ sort }}、</span>
         <span>{{ $t('common.filesPath') }}:</span>
-        <span style="vertical-align: 0px;">{{ gitUrl || '/' }}:</span
+        <span style="vertical-align: 0px">{{ gitUrl || '/' }}:</span
         ><span>{{ lineNumber }}</span>
       </div>
       <div class="code-line-container">
@@ -56,24 +56,32 @@
                   </div>
                   <div v-if="revision.auditDate">
                     <el-divider direction="vertical"></el-divider>
-                    <span class="desc">{{ $t('staticCheck.auditTime') }}：</span>
+                    <span class="desc"
+                      >{{ $t('staticCheck.auditTime') }}：</span
+                    >
                     <span>{{ formatTime(revision.auditDate) }}</span>
                   </div>
                   <div v-if="revision.revokeTime">
                     <el-divider direction="vertical"></el-divider>
-                    <span class="desc">{{ $t('staticCheck.revocationTime') }}：</span>
+                    <span class="desc"
+                      >{{ $t('staticCheck.revocationTime') }}：</span
+                    >
                     <span>{{ formatTime(revision.revokeTime) }}</span>
                   </div>
                 </div>
                 <div class="operate-info">
                   <div v-if="revision.userName">
-                    <span class="desc">{{ $t('staticCheck.shieldingType') }}：</span>
+                    <span class="desc"
+                      >{{ $t('staticCheck.shieldingType') }}：</span
+                    >
                     <span>{{ formatType(revision.shieldType) }}</span>
                   </div>
                 </div>
                 <div class="operate-info line-desc" v-if="revision.reason">
                   <span class="desc"></span>
-                  {{ $t('staticCheck.applicationReason') }}：<span :title="revision.reason">
+                  {{ $t('staticCheck.applicationReason') }}：<span
+                    :title="revision.reason"
+                  >
                     {{ revision.reason }}
                   </span>
                 </div>
@@ -82,21 +90,26 @@
                   v-if="revision.auditOpinion"
                 >
                   <span class="desc"></span>
-                  {{ $t('staticCheck.reviewComments') }}：<span :title="revision.auditOpinion">{{
-                    revision.auditOpinion
-                  }}</span>
+                  {{ $t('staticCheck.reviewComments') }}：<span
+                    :title="revision.auditOpinion"
+                    >{{ revision.auditOpinion }}</span
+                  >
                 </div>
               </template>
             </div>
             <div class="operate">
               <div>
                 <div class="severity">
-                  <span class="info-label">{{ $t('staticCheck.levels') }}：</span>
+                  <span class="info-label"
+                    >{{ $t('staticCheck.levels') }}：</span
+                  >
                   <span :class="[computedDefectSeverity(true), 'icon']"></span>
                   <span>{{ computedDefectSeverity() }}</span>
                 </div>
                 <div class="status">
-                  <span :class="['info-label']"> {{ $t('staticCheck.state') }}：</span>
+                  <span :class="['info-label']">
+                    {{ $t('staticCheck.state') }}：</span
+                  >
                   <span :class="getComputedStyle()">{{
                     computedDefectStatus()
                   }}</span>
@@ -112,7 +125,7 @@
                     disabled: !(
                       detail.codeCheckDetailEvents &&
                       String(detail.codeCheckDetailEvents)
-                    )
+                    ),
                   }"
                   @click="readContext(defectCheckerName)"
                 >
@@ -122,18 +135,18 @@
                   <span>{{ $t('staticCheck.ViewContext') }}</span>
                 </div>
                 <div class="advice" @click="changeAdvice(defectCheckerName)">
-                  <el-icon style="margin-right: 3px; vertical-align: middle;">
+                  <el-icon style="margin-right: 3px; vertical-align: middle">
                     <ChatDotRound />
                   </el-icon>
                   <span>{{ $t('staticCheck.changeAdvice.changeAdvice') }}</span>
                 </div>
-<!--                目前未调试AI建议，暂时关闭入口-->
-<!--                <div class="ai-advice" @click="queryRuleSuggestion()">-->
-<!--                  <el-icon style="margin-right: 3px; vertical-align: middle;">-->
-<!--                    <Ship />-->
-<!--                  </el-icon>-->
-<!--                  <span>{{ $t('staticCheck.aiRepairSuggestions') }}</span>-->
-<!--                </div>-->
+                <!--                目前未调试AI建议，暂时关闭入口-->
+                <!--                <div class="ai-advice" @click="queryRuleSuggestion()">-->
+                <!--                  <el-icon style="margin-right: 3px; vertical-align: middle;">-->
+                <!--                    <Ship />-->
+                <!--                  </el-icon>-->
+                <!--                  <span>{{ $t('staticCheck.aiRepairSuggestions') }}</span>-->
+                <!--                </div>-->
               </div>
               <div class="operation-button">
                 <template v-if="defectStatus !== '1'">
@@ -156,7 +169,9 @@
                     type="primary"
                     @click="operation('转审')"
                     v-if="currentTag === 'myExamine'"
-                    >{{ $t('staticCheck.scanning.TransferForReview') }}</el-button
+                    >{{
+                      $t('staticCheck.scanning.TransferForReview')
+                    }}</el-button
                   >
                   <el-button
                     size="small"
@@ -204,19 +219,22 @@
             </div>
           </template>
         </div>
-       <div v-if="defectStatus === '0' && aiSuggestion">
-        <div class="header">
-          <div class="content">
-            <div class="title" style="font-weight: 600;">
-              {{  $t('staticCheck.aiRepairSuggestions') }}
+        <div v-if="defectStatus === '0' && aiSuggestion">
+          <div class="header">
+            <div class="content">
+              <div class="title" style="font-weight: 600">
+                {{ $t('staticCheck.aiRepairSuggestions') }}
+              </div>
             </div>
           </div>
+          <div class="detail" ref="aiNode">
+            <i @click="copyCode" class="el-icon-document-copy copy-icon"></i>
+            <VueMarkdownIt
+              class="mark-down"
+              :source="aiSuggestion"
+            ></VueMarkdownIt>
+          </div>
         </div>
-        <div class="detail" ref="aiNode">
-          <i  @click="copyCode" class="el-icon-document-copy copy-icon"></i>
-          <VueMarkdownIt class="mark-down" :source="aiSuggestion"></VueMarkdownIt>
-        </div>
-       </div>
       </div>
     </div>
   </div>
@@ -224,25 +242,29 @@
 
 <script>
 import dayjs from 'dayjs';
-import { ChatDotRound, Ship } from '@element-plus/icons-vue'
-import { mapState } from 'pinia'
+import { ChatDotRound, Ship } from '@element-plus/icons-vue';
+import { mapState } from 'pinia';
 import { VueMarkdownIt } from '@f3ve/vue-markdown-it';
-import 'markdown-it-vue/dist/markdown-it-vue.css'
+import 'markdown-it-vue/dist/markdown-it-vue.css';
 
-import { useAppStore } from '@/stores/app.ts'
-import { SEVERITY_MAP, STATUS_MAP } from './staticCheck.js'
-import { filterNodes } from '@/views/CodeCheckDashboard/staticCheck.echarts.config'
+import { useAppStore } from '@/stores/app.ts';
+import { SEVERITY_MAP, STATUS_MAP } from './staticCheck.js';
+import { filterNodes } from '@/views/CodeCheckDashboard/staticCheck.echarts.config';
 import { apiClientInstant } from '@/api/api.ts';
-import { AI_CODEFIX_LIKE, AI_CODEFIX_STREAM, CK_RULE_SUGGESTION } from '@/api/url.ts';
+import {
+  AI_CODEFIX_LIKE,
+  AI_CODEFIX_STREAM,
+  CK_RULE_SUGGESTION,
+} from '@/api/url.ts';
 
 export default {
   name: 'CodeLine',
   components: {
     VueMarkdownIt,
     ChatDotRound,
-    Ship
+    Ship,
   },
-  data () {
+  data() {
     return {
       isSelect: false,
       modifyInfo: {},
@@ -250,136 +272,140 @@ export default {
       modifyLoading: false,
       aiSuggestion: '',
       aiFixReason: '',
-      aiSuggestionFlag: false
-    }
+      aiSuggestionFlag: false,
+    };
   },
   props: {
     typeMap: {
-      type: Array
+      type: Array,
     },
     detail: {
-      type: Object
+      type: Object,
     },
     revision: {
-      type: Object
+      type: Object,
     },
     referrals: {
-      type: Object
+      type: Object,
     },
     reviewerName: {
       type: String,
-      require: true
+      require: true,
     },
     active: {
       type: [String, Boolean],
-      require: true
+      require: true,
     },
     sort: {
       type: Number,
       require: true,
-      default: 1
+      default: 1,
     },
     selsected: {
       type: Boolean,
-      require: true
+      require: true,
     },
     collapsed: {
       type: Boolean,
-      require: true
+      require: true,
     },
     fragment: {
       type: Array,
-      require: true
+      require: true,
     },
     fileName: {
       type: String,
-      require: ''
+      require: '',
     },
     id: {
       type: String,
-      require: true
+      require: true,
     },
     gitUrl: {
       type: String,
-      require: true
+      require: true,
     },
     taskId: {
       type: String,
-      require: true
+      require: true,
     },
     ruleId: {
       type: String,
-      require: true
+      require: true,
     },
     defectContent: {
       type: String,
-      require: true
+      require: true,
     },
     defectCheckerName: {
-      type: String
+      type: String,
     },
     defectLevel: {
       type: String,
       require: true,
-      validator (value) {
-        const levelSets = ['0', '1', '2', '3'] // 致命 严重 一般 提示
-        return levelSets.includes(value)
-      }
+      validator(value) {
+        const levelSets = ['0', '1', '2', '3']; // 致命 严重 一般 提示
+        return levelSets.includes(value);
+      },
     },
     defectStatus: {
       type: String,
       require: true,
-      validator (value) {
-        const statusSets = ['0', '1', '2', '3', '4'] // 未解决 已解决 已忽略 审核中 已失效
-        return statusSets.includes(value)
-      }
+      validator(value) {
+        const statusSets = ['0', '1', '2', '3', '4']; // 未解决 已解决 已忽略 审核中 已失效
+        return statusSets.includes(value);
+      },
     },
     nickName: {
       type: String,
-      require: true
+      require: true,
     },
     createTime: {
       type: [Date, Number, String],
-      require: true
+      require: true,
     },
     lineNumber: {
       type: String,
-      require: true
+      require: true,
     },
     currentTag: {
       type: String,
-      require: true
+      require: true,
     },
     isIncrement: {
-      type: Boolean
+      type: Boolean,
     },
     codeCheckDetail: {
       type: Object,
       default: () => {
-        return {}
-      }
-    }
+        return {};
+      },
+    },
   },
   computed: {
     ...mapState(useAppStore, ['user', 'projectInfo']),
-    border () {
-      return this.fragment && this.fragment.length ? '' : 'heard-border'
+    border() {
+      return this.fragment && this.fragment.length ? '' : 'heard-border';
     },
   },
-  mounted () {
+  mounted() {
     // setTimeout(this.queryRuleSuggestion, 1000);
   },
   methods: {
     formatTime(time) {
-      return time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '--'
+      return time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '--';
     },
-    copyEvent () {
+    copyEvent() {
       let currentNode = window.getSelection().anchorNode;
-      if (currentNode && this.$refs.aiNode && this.$refs.aiNode.contains(currentNode)) {
+      if (
+        currentNode &&
+        this.$refs.aiNode &&
+        this.$refs.aiNode.contains(currentNode)
+      ) {
         this.likeSuggestion();
       }
     },
-    copyCode () {
+    copyCode() {
       const input = document.createElement('textarea');
       const regex = new RegExp('```' + '((.*))' + '```', 's');
       const match = this.aiSuggestion.match(regex);
@@ -401,98 +427,101 @@ export default {
       document.body.removeChild(input);
       this.$message({
         message: '复制成功',
-        type: 'success'
+        type: 'success',
       });
       this.likeSuggestion();
     },
-    likeSuggestion () {
+    likeSuggestion() {
       const data = {
         user_id: this.user?.userId || '',
         task_id: this.taskId || '',
         file_path: this.fileName || '',
         line_number: this.lineNumber || '',
-        defect_content: this.defectContent || ''
+        defect_content: this.defectContent || '',
       };
       // likeAiSuggestion(data).then(res => {
       //   console.log(res); ??????????????????????
       // })
-      apiClientInstant.post(AI_CODEFIX_LIKE, { data }, { disabledLoading: true });
+      apiClientInstant.post(
+        AI_CODEFIX_LIKE,
+        { data },
+        { disabledLoading: true },
+      );
     },
-    formatType (type) {
-      let data = this.typeMap.find(item => ~~item.value === ~~type)
-      return data ? data.label : type
+    formatType(type) {
+      let data = this.typeMap.find((item) => ~~item.value === ~~type);
+      return data ? data.label : type;
     },
-    changeAdvice (ruleName) {
-      const { ruleSystemTags, defectContent } = this.detail
-      const sensitiveId = defectContent ? defectContent.trim().split(' ')[0] : ''
-      this.$emit(
-        'changeAdvice',
-        {
-          ruleName: this.defectCheckerName,
-          ruleTages: ruleSystemTags,
-          sensitiveId: sensitiveId
-        }
-      )
+    changeAdvice(ruleName) {
+      const { ruleSystemTags, defectContent } = this.detail;
+      const sensitiveId = defectContent
+        ? defectContent.trim().split(' ')[0]
+        : '';
+      this.$emit('changeAdvice', {
+        ruleName: this.defectCheckerName,
+        ruleTages: ruleSystemTags,
+        sensitiveId: sensitiveId,
+      });
     },
-    readContext () {
+    readContext() {
       if (
         this.detail.codeCheckDetailEvents &&
         String(this.detail.codeCheckDetailEvents)
       ) {
-        this.$emit('readContext', this.detail)
+        this.$emit('readContext', this.detail);
       }
     },
-    operation (operation) {
-      let { id, gitUrl, lineNumber, revision } = this
-      this.$emit('operation', { operation, id, gitUrl, lineNumber, revision })
+    operation(operation) {
+      let { id, gitUrl, lineNumber, revision } = this;
+      this.$emit('operation', { operation, id, gitUrl, lineNumber, revision });
     },
 
-    selectChange (val) {
+    selectChange(val) {
       this.$emit('selectChange', {
         isSelect: val,
         id: this.id,
         gitUrl: this.gitUrl,
-        lineNumber: this.lineNumber
-      })
+        lineNumber: this.lineNumber,
+      });
     },
-    computedHightlight (code) {
+    computedHightlight(code) {
       if (this.lineNumber) {
-        const defectsCodeLines = this.lineNumber.split(',')
+        const defectsCodeLines = this.lineNumber.split(',');
         if (defectsCodeLines.includes(`${code.line_num}`)) {
-          return this.computedDefectSeverity(true)
+          return this.computedDefectSeverity(true);
         }
       }
-      return false
+      return false;
     },
-    computedIndent (code) {
-      const blanks = code.line_content.match(/^\s+/g)
+    computedIndent(code) {
+      const blanks = code.line_content.match(/^\s+/g);
       if (blanks) {
         return {
-          marginLeft: `${blanks.join(/\s/).length * 5}px`
-        }
+          marginLeft: `${blanks.join(/\s/).length * 5}px`,
+        };
       }
-      return false
+      return false;
     },
-    computedDefectSeverity (isClass = false) {
+    computedDefectSeverity(isClass = false) {
       const { label } = SEVERITY_MAP.find(
-        x => x.level === (this.defectLevel || 0)
-      )
-      return isClass ? label : this.$t(`staticCheck.detail.question.${label}`)
+        (x) => x.level === (this.defectLevel || 0),
+      );
+      return isClass ? label : this.$t(`staticCheck.detail.question.${label}`);
     },
-    computedDefectStatus (isClass = false) {
+    computedDefectStatus(isClass = false) {
       const { label } = STATUS_MAP.find(
-        x => x.level === (this.defectStatus || 0)
-      )
-      return isClass ? label : this.$t(`staticCheck.detail.question.${label}`)
+        (x) => x.level === (this.defectStatus || 0),
+      );
+      return isClass ? label : this.$t(`staticCheck.detail.question.${label}`);
     },
-    getComputedStyle () {
+    getComputedStyle() {
       const filterData = filterNodes[1].children.find(
-        item => item.value === (this.defectStatus || 0)
-      )
-      return filterData ? filterData.textClassName : ''
+        (item) => item.value === (this.defectStatus || 0),
+      );
+      return filterData ? filterData.textClassName : '';
     },
-    queryRuleSuggestion () {
-      if(this.aiSuggestionFlag) return;
+    queryRuleSuggestion() {
+      if (this.aiSuggestionFlag) return;
       this.aiSuggestionFlag = true;
       let fixAuggestion = {};
       const { projectName } = this.codeCheckDetail.reportVo || {};
@@ -505,32 +534,36 @@ export default {
         return;
       }
       // getRuleSuggestion(this.defectCheckerName, projectName, true)
-      apiClientInstant.post(
-        CK_RULE_SUGGESTION,
-        {
-          params: { projectName, projectId },
-          data: { ruleName: this.defectCheckerName },
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          fixAuggestion = { ...res.result };
-        }
-      }).finally(() => {
-        this.getAiSuggestion(fixAuggestion)
-      })
+      apiClientInstant
+        .post(
+          CK_RULE_SUGGESTION,
+          {
+            params: { projectName, projectId },
+            data: { ruleName: this.defectCheckerName },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            fixAuggestion = { ...res.result };
+          }
+        })
+        .finally(() => {
+          this.getAiSuggestion(fixAuggestion);
+        });
     },
-    async getAiSuggestion (fixAuggestion) {
-      const { mrUrl, git_branch, repoNameEn, repoUrl } = this.codeCheckDetail.reportVo || {}
+    async getAiSuggestion(fixAuggestion) {
+      const { mrUrl, git_branch, repoNameEn, repoUrl } =
+        this.codeCheckDetail.reportVo || {};
       let code_content = [];
       let line_content = [];
-      const defectsCodeLines = this.lineNumber.split(',')
-      this.fragment.forEach(ele => {
+      const defectsCodeLines = this.lineNumber.split(',');
+      this.fragment.forEach((ele) => {
         code_content.push(ele.line_content);
         if (defectsCodeLines.includes(ele.line_num)) {
           line_content.push(ele.line_content);
         }
-      })
+      });
       try {
         this.aiSuggestion = '';
         const queryData = {
@@ -549,19 +582,19 @@ export default {
           right_example: fixAuggestion.rightExample || '',
           error_example: fixAuggestion.errorExample || '',
           rule_description: fixAuggestion.ruleDesc || '',
-          revise_opinion: fixAuggestion.reviseOpinion || ''
+          revise_opinion: fixAuggestion.reviseOpinion || '',
         };
         // const response = await queryAiSuggestionStream(queryData);
         const response = await apiClientInstant.post(
           AI_CODEFIX_STREAM,
           { data: queryData },
-          { disabledLoading: true }
-        )
+          { disabledLoading: true },
+        );
         if (!response.ok) {
-          this.aiSuggestion = ''
+          this.aiSuggestion = '';
           this.$message({
             message: '获取AI建议失败',
-            type: 'error'
+            type: 'error',
           });
         }
 
@@ -594,22 +627,22 @@ export default {
         }
       } catch (error) {
         console.error('Error fetching stream:', error);
-        this.aiSuggestion = ''
+        this.aiSuggestion = '';
         this.$message({
           message: '获取AI建议失败',
-          type: 'error'
+          type: 'error',
         });
       } finally {
         this.aiSuggestionFlag = false;
       }
-    }
+    },
   },
   watch: {
-    selsected (val) {
-      this.isSelect = val
-    }
-  }
-}
+    selsected(val) {
+      this.isSelect = val;
+    },
+  },
+};
 </script>
 <style scoped lang="less">
 .code-fragement {
@@ -636,9 +669,9 @@ export default {
     &.collapsed {
       border-bottom: 1px solid transparent;
     }
-    /deep/.el-collapse-item__header{
+    /deep/.el-collapse-item__header {
       color: #4971ff;
-      img{
+      img {
         margin-right: 5px;
       }
     }
@@ -891,7 +924,7 @@ export default {
         }
       }
     }
-    .code-panel2{
+    .code-panel2 {
       line-height: 24px;
       white-space: pre;
       flex: 1;
@@ -909,7 +942,7 @@ export default {
   .cl-error-mark {
     color: #d46c75;
   }
-  .mark-down p{
+  .mark-down p {
     margin-left: 15px;
   }
 }

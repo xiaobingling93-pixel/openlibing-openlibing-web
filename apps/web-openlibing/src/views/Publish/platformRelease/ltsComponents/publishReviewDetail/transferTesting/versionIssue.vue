@@ -5,7 +5,7 @@
         <div
           v-for="tab in tabs"
           :key="tab.prop"
-          :class="{ active: domain ===  tab.prop}"
+          :class="{ active: domain === tab.prop }"
           @click="tabClick(tab)"
           class="tab-item"
         >
@@ -18,7 +18,7 @@
         @click="exportList"
         class="has-icon"
       >
-        <span class="iconfont icon-daochu"></span>  
+        <span class="iconfont icon-daochu"></span>
         {{ $t('platformRelease.exportList') }}
       </el-button>
     </div>
@@ -27,7 +27,7 @@
         v-for="item in config"
         :key="item.prop"
         class="rate-item"
-        :class="{ active: priority ===  item.name}"
+        :class="{ active: priority === item.name }"
         @click="itemClick(item)"
       >
         <div class="rate">
@@ -36,9 +36,13 @@
         </div>
         <div class="progress">
           <el-progress
-            :stroke-width="18" 
+            :stroke-width="18"
             :percentage="getPercentage(rateInfo[item.prop].rate)"
-            :format="(val) => { return `${rateInfo[item.prop].complete}/${rateInfo[item.prop].total}` }"
+            :format="
+              (val) => {
+                return `${rateInfo[item.prop].complete}/${rateInfo[item.prop].total}`;
+              }
+            "
             color="#67c23a"
           >
           </el-progress>
@@ -48,7 +52,9 @@
               <span>{{ rateInfo[item.prop].total }}</span>
             </div>
             <div class="num-item">
-              <span class="txt">{{ $t('staticCheck.detail.question.handled') }}：</span>
+              <span class="txt"
+                >{{ $t('staticCheck.detail.question.handled') }}：</span
+              >
               <span>{{ rateInfo[item.prop].complete }}</span>
             </div>
             <div class="num-item">
@@ -77,7 +83,6 @@
 </template>
 
 <script>
-
 const tabs = [
   { label: 'staticCheck.AllQuestions', prop: '' },
   { label: 'platformRelease.domesticIssues', prop: '内部' },
@@ -91,39 +96,39 @@ const config = [
   { label: 'platformRelease.secondaryRate', prop: 'secondary', name: '次要' },
 ];
 
-function defaultPagination () {
+function defaultPagination() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
-};
+    total: 0,
+  };
+}
 
 const statusColors = {
-  '待办的': 'yellow',
-  '进行中': 'darkBlue',
-  '已完成': 'lightGray',
-  '已拒绝': 'red',
-  '已确认': 'yellow',
-  '设计中': 'darkBlue',
-  '开发中': 'lightBlue',
-  '已验收': 'lightGreen',
-  '修复中': 'darkBlue',
-  '已取消': 'red',
-  '已挂起': 'lightGray',
-  '新建': 'orange',
-  '已接纳': 'lightGreen',
+  待办的: 'yellow',
+  进行中: 'darkBlue',
+  已完成: 'lightGray',
+  已拒绝: 'red',
+  已确认: 'yellow',
+  设计中: 'darkBlue',
+  开发中: 'lightBlue',
+  已验收: 'lightGreen',
+  修复中: 'darkBlue',
+  已取消: 'red',
+  已挂起: 'lightGray',
+  新建: 'orange',
+  已接纳: 'lightGreen',
 };
 
 const priorityColors = {
-  '严重': 'red',
-  '主要': 'yellow',
-  '次要': 'darkBlue',
-  '不重要': 'lightGreen',
-  '无优先级': 'lightGray',
-  '不指定': 'lightGray',
+  严重: 'red',
+  主要: 'yellow',
+  次要: 'darkBlue',
+  不重要: 'lightGreen',
+  无优先级: 'lightGray',
+  不指定: 'lightGray',
 };
 
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
@@ -132,7 +137,7 @@ import {
   getProblemSolveSum,
   getProblemSolveList,
   exportProblemSolveList,
-  getProblemSolveListHeaderOptions
+  getProblemSolveListHeaderOptions,
 } from '@/api/PlatformRelease/api';
 import { goToNotice } from '@/utils/until.js';
 import { exportFile } from '../../../updateComponents/columns.js';
@@ -143,10 +148,10 @@ export default {
   props: {
     roundId: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
-  data () {
+  data() {
     return {
       pagination: defaultPagination(),
       config,
@@ -157,59 +162,59 @@ export default {
         all: {},
         severity: {},
         main: {},
-        secondary: {}
+        secondary: {},
       },
       priority: '',
       domain: '',
       exportLoading: false,
-      tableFilters: {}
-    }
+      tableFilters: {},
+    };
   },
   components: {
-    PlatformTable
+    PlatformTable,
   },
   computed: {},
-  mounted () {
+  mounted() {
     this.getProblemSolveRate();
     this.searchTableData();
   },
-  created () {},
+  created() {},
   watch: {},
   methods: {
     getPercentage(percent) {
       return percent ? parseFloat(percent.replace('%', '')) : 0;
     },
     getProblemSolveRate() {
-      getProblemSolveSum(
-        {
-          params: {
-            roundId: this.roundId,
-            domain: this.domain
+      getProblemSolveSum({
+        params: {
+          roundId: this.roundId,
+          domain: this.domain,
+        },
+      })
+        .then((res) => {
+          const { code, result } = res;
+          if (code === 200) {
+            this.rateInfo = {
+              ...this.rateInfo,
+              ...result,
+            };
+          } else {
+            this.rateInfo = {
+              all: {},
+              severity: {},
+              main: {},
+              secondary: {},
+            };
           }
-        }
-      ).then(res => {
-        const { code, result } = res;
-        if(code === 200) {
-          this.rateInfo = {
-            ...this.rateInfo,
-            ...result
-          };
-        } else {
+        })
+        .catch(() => {
           this.rateInfo = {
             all: {},
             severity: {},
             main: {},
-            secondary: {}
+            secondary: {},
           };
-        }
-      }).catch(() => {
-        this.rateInfo = {
-          all: {},
-          severity: {},
-          main: {},
-          secondary: {}
-        };
-      })
+        });
     },
     searchTableData() {
       this.pagination.currentPage = 1;
@@ -223,24 +228,22 @@ export default {
         domain: this.domain,
         priority: this.priority,
         filterModel: {
-          ...this.tableFilters
-        }
+          ...this.tableFilters,
+        },
       };
-      getProblemSolveList(
-        {
-          data
-        }
-      ).then(res => {
-        if(res.code === 200) {
+      getProblemSolveList({
+        data,
+      }).then((res) => {
+        if (res.code === 200) {
           const { totalNumber, list } = res.result;
-          list.forEach(item => {
-            item.statusColor = statusColors[item.issue_state]
-            item.priorityColor = priorityColors[item.priority]
+          list.forEach((item) => {
+            item.statusColor = statusColors[item.issue_state];
+            item.priorityColor = priorityColors[item.priority];
           });
           this.pagination.total = totalNumber;
           this.tableData = list;
         }
-      })
+      });
     },
     sizeChange(val) {
       this.pagination.pageSize = val;
@@ -272,8 +275,8 @@ export default {
         domain: this.domain,
         priority: this.priority,
         filterModel: {
-          ...this.tableFilters
-        }
+          ...this.tableFilters,
+        },
       };
       exportProblemSolveList(
         {
@@ -281,21 +284,23 @@ export default {
           responseType: 'blob',
         },
         {
-          disabledLoading: true
-        }
-      ).then(res => {
-        if (res) {
-          exportFile(res, "转测信息_版本问题解决率报表.xlsx");
-        }
-        this.exportLoading = false;
-      }).catch(() => {
+          disabledLoading: true,
+        },
+      )
+        .then((res) => {
+          if (res) {
+            exportFile(res, '转测信息_版本问题解决率报表.xlsx');
+          }
           this.exportLoading = false;
-      })
+        })
+        .catch(() => {
+          this.exportLoading = false;
+        });
     },
     getFilterOptions(info) {
-      const currentTimestap = Date.now()
-      timestap = currentTimestap
-      const { pageNum, pageSize, queryField, searchInfo } = info
+      const currentTimestap = Date.now();
+      timestap = currentTimestap;
+      const { pageNum, pageSize, queryField, searchInfo } = info;
       const data = {
         currentPage: pageNum,
         pageSize,
@@ -304,25 +309,25 @@ export default {
         priority: this.priority,
         headerType: queryField,
         headerName: searchInfo,
-      }
+      };
       getProblemSolveListHeaderOptions(
         {
-          data
+          data,
         },
         {
-          disabledLoading: true
-        }
+          disabledLoading: true,
+        },
       ).then((res) => {
-        const { code, result } = res
+        const { code, result } = res;
         if (code === 200) {
           const data = {
             type: queryField,
             count: result.totalNumber || 0,
-            data: result.list || []
+            data: result.list || [],
           };
           // 判断是否最新请求
           if (timestap === currentTimestap) {
-            this.$refs["problemSolveTable"].setOptions(data);
+            this.$refs['problemSolveTable'].setOptions(data);
           }
         }
       });
@@ -331,90 +336,90 @@ export default {
       const Arr = data.map((item) => item.value);
       this.tableFilters[name] = Arr.join(',');
       this.searchTableData();
-    }
-  }
-}
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
-.version-issue-container{
-  .version-top{
+.version-issue-container {
+  .version-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 16px;
-    .tabs{
+    .tabs {
       display: flex;
       align-items: center;
-      .tab-item{
+      .tab-item {
         padding: 10px 20px;
-        background-color: #F8F8F8;
+        background-color: #f8f8f8;
         border-radius: 4px;
         font-weight: bold;
         font-size: 14px;
         color: #333333;
         margin-right: 12px;
         cursor: pointer;
-        &.active{
-          background-color: #F2F4FC;
-          color: #4971FF;
+        &.active {
+          background-color: #f2f4fc;
+          color: #4971ff;
         }
       }
     }
   }
-  .version-items{
+  .version-items {
     display: flex;
     justify-content: space-between;
-    .rate-item{
+    .rate-item {
       width: calc(25% - 10px);
-      box-shadow: 0px 3px 8px 0px rgba(140,140,140,0.2);
+      box-shadow: 0px 3px 8px 0px rgba(140, 140, 140, 0.2);
       border-radius: 8px;
       padding: 15px;
       cursor: pointer;
-      .rate{
+      .rate {
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-bottom: 15px;
-        .num{
+        .num {
           font-weight: 800;
           font-size: 28px;
           color: #333663;
         }
-        .label{
+        .label {
           margin-top: 6px;
           font-size: 14px;
           color: #666666;
         }
       }
-      .progress{
+      .progress {
         width: 100%;
-        .el-progress{
+        .el-progress {
           display: flex;
           align-items: center;
-          /deep/.el-progress__text{
+          /deep/.el-progress__text {
             font-size: 14px !important;
             margin-left: 15px;
           }
         }
-        .num-list{
+        .num-list {
           margin-top: 10px;
           display: flex;
           align-items: center;
-          .num-item{
+          .num-item {
             margin-right: 15px;
             color: #333663;
-            .txt{
+            .txt {
               color: #666666;
             }
           }
         }
       }
-      &.active{
-        background: linear-gradient(-270deg, #EDFCFF 0%, #D6F5FF 99%);
+      &.active {
+        background: linear-gradient(-270deg, #edfcff 0%, #d6f5ff 99%);
       }
     }
   }
-  .version-table{
+  .version-table {
     margin-top: 20px;
   }
 }

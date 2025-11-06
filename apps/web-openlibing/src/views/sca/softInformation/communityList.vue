@@ -7,7 +7,9 @@
           风险数据看板
           <div class="link-text">
             可在帮助中心，查看
-            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp">“风险治理政策”</span>
+            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp"
+              >“风险治理政策”</span
+            >
           </div>
         </div>
         <!-- 开源片段引用合规 -->
@@ -109,7 +111,11 @@
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="待处理告警数" prop="unConfirmedFileNum" header-align="center">
+          <el-table-column
+            label="待处理告警数"
+            prop="unConfirmedFileNum"
+            header-align="center"
+          >
             <el-table-column
               label="总数"
               sortable="custom"
@@ -117,9 +123,11 @@
               min-width="100px"
             >
               <template #default="scope">
-                <span class="isClick" @click="checkClick('unConfirmedFileNum', scope.row)">{{
-                  scope.row['unConfirmedFileNum']
-                }}</span>
+                <span
+                  class="isClick"
+                  @click="checkClick('unConfirmedFileNum', scope.row)"
+                  >{{ scope.row['unConfirmedFileNum'] }}</span
+                >
               </template>
             </el-table-column>
             <el-table-column
@@ -129,9 +137,11 @@
               min-width="180px"
             >
               <template #default="scope">
-                <span class="isClick" @click="checkClick('licenseunConfirmedFileNum', scope.row)">{{
-                  scope.row['licenseunConfirmedFileNum']
-                }}</span>
+                <span
+                  class="isClick"
+                  @click="checkClick('licenseunConfirmedFileNum', scope.row)"
+                  >{{ scope.row['licenseunConfirmedFileNum'] }}</span
+                >
               </template>
             </el-table-column>
             <el-table-column
@@ -157,14 +167,23 @@
               <template #default="scope">
                 <span
                   class="isClick"
-                  @click="checkClick('copyrightAndLicenseunConfirmedFileNum', scope.row)"
+                  @click="
+                    checkClick(
+                      'copyrightAndLicenseunConfirmedFileNum',
+                      scope.row,
+                    )
+                  "
                 >
                   {{ scope.row['copyrightAndLicenseunConfirmedFileNum'] }}
                 </span>
               </template>
             </el-table-column>
           </el-table-column>
-          <el-table-column label="已处理告警数" prop="confirmedFileNum" header-align="center">
+          <el-table-column
+            label="已处理告警数"
+            prop="confirmedFileNum"
+            header-align="center"
+          >
             <el-table-column
               label="总数"
               sortable="custom"
@@ -172,9 +191,11 @@
               min-width="80px"
             >
               <template #default="scope">
-                <span class="isClick" @click="checkClick('confirmedFileNum', scope.row)">{{
-                  scope.row['confirmedFileNum']
-                }}</span>
+                <span
+                  class="isClick"
+                  @click="checkClick('confirmedFileNum', scope.row)"
+                  >{{ scope.row['confirmedFileNum'] }}</span
+                >
               </template>
             </el-table-column>
             <el-table-column
@@ -184,9 +205,11 @@
               min-width="140px"
             >
               <template #default="scope">
-                <span class="isClick" @click="checkClick('confirmedByManual', scope.row)">{{
-                  scope.row['confirmedByManual']
-                }}</span>
+                <span
+                  class="isClick"
+                  @click="checkClick('confirmedByManual', scope.row)"
+                  >{{ scope.row['confirmedByManual'] }}</span
+                >
               </template>
             </el-table-column>
             <el-table-column
@@ -196,9 +219,11 @@
               min-width="140px"
             >
               <template #default="scope">
-                <span class="isClick" @click="checkClick('confirmedByRobotNum', scope.row)">{{
-                  scope.row['confirmedByRobotNum']
-                }}</span>
+                <span
+                  class="isClick"
+                  @click="checkClick('confirmedByRobotNum', scope.row)"
+                  >{{ scope.row['confirmedByRobotNum'] }}</span
+                >
               </template>
             </el-table-column>
           </el-table-column>
@@ -227,7 +252,9 @@
               <span
                 v-if="['repository'].includes(column.id)"
                 class="isClick"
-                :style="scope.row.repoHasLicense === 'No' ? { color: 'orange' } : {}"
+                :style="
+                  scope.row.repoHasLicense === 'No' ? { color: 'orange' } : {}
+                "
                 @click="checkClick(column.id, scope.row)"
                 >{{ scope.row[column.id] }}</span
               >
@@ -265,26 +292,51 @@
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="license兼容合规数" prop="undefinedKey" header-align="center">
-            <el-table-column label="合规数" sortable prop="compatibilityNumber" min-width="100px">
+          <el-table-column
+            label="license兼容合规数"
+            prop="undefinedKey"
+            header-align="center"
+          >
+            <el-table-column
+              label="合规数"
+              sortable
+              prop="compatibilityNumber"
+              min-width="100px"
+            >
               <template #default="scope">
-                <span @click="getDetail(scope.row, 'License兼容合规数')" class="isClick">{{
-                  scope.row['compatibilityNumber'] || '0'
-                }}</span>
+                <span
+                  @click="getDetail(scope.row, 'License兼容合规数')"
+                  class="isClick"
+                  >{{ scope.row['compatibilityNumber'] || '0' }}</span
+                >
               </template>
             </el-table-column>
-            <el-table-column label="未确认数" sortable prop="incompatibleNumber" min-width="100px">
+            <el-table-column
+              label="未确认数"
+              sortable
+              prop="incompatibleNumber"
+              min-width="100px"
+            >
               <template #default="scope">
-                <span @click="getDetail(scope.row, 'License兼容未确认数')" class="isClick">{{
-                  scope.row['incompatibleNumber'] || '0'
-                }}</span>
+                <span
+                  @click="getDetail(scope.row, 'License兼容未确认数')"
+                  class="isClick"
+                  >{{ scope.row['incompatibleNumber'] || '0' }}</span
+                >
               </template>
             </el-table-column>
-            <el-table-column label="未识别数" sortable prop="unrecognizedNumber" min-width="100px">
+            <el-table-column
+              label="未识别数"
+              sortable
+              prop="unrecognizedNumber"
+              min-width="100px"
+            >
               <template #default="scope">
-                <span @click="getDetail(scope.row, 'License兼容未识别数')" class="isClick">{{
-                  scope.row['unrecognizedNumber'] || '0'
-                }}</span>
+                <span
+                  @click="getDetail(scope.row, 'License兼容未识别数')"
+                  class="isClick"
+                  >{{ scope.row['unrecognizedNumber'] || '0' }}</span
+                >
               </template>
             </el-table-column>
           </el-table-column>
@@ -457,9 +509,11 @@ export default {
         return;
       }
       this.dialogVisible = true;
-      softWareCompent.getScanErrorLog({ params: { scanId: scope.id } }).then(res => {
-        this.failCause = res.data?.failCause || '--';
-      });
+      softWareCompent
+        .getScanErrorLog({ params: { scanId: scope.id } })
+        .then((res) => {
+          this.failCause = res.data?.failCause || '--';
+        });
     },
     checkClick(type, scope) {
       const that = this;
@@ -543,7 +597,7 @@ export default {
       if (this.activeName === 'openSourceCompliance') {
         params.sortColumn = this.sortParams.sortColumn;
         params.sortOrder = this.sortParams.sortOrder;
-        softWareCompent.getRepos({ params }).then(res => {
+        softWareCompent.getRepos({ params }).then((res) => {
           if (res.code === 200) {
             this.reLoading = false;
             this.table.list = res.data.list;
@@ -560,11 +614,11 @@ export default {
           }
         });
       } else if (this.activeName === 'projectCompliance') {
-        softWareCompent.getProjectRepos({ params }).then(res => {
+        softWareCompent.getProjectRepos({ params }).then((res) => {
           if (res.code === 200) {
             this.reLoading = false;
             if (res.data && res.data.list) {
-              res.data.list = res.data.list.map(i => {
+              res.data.list = res.data.list.map((i) => {
                 return {
                   ...i,
                   scanTime: i.licenseCreateTime,
@@ -600,7 +654,7 @@ export default {
             projectId: app.projectInfo?.projectId,
           },
         })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
             this.exportActiveParams.status = true;
             this.exportLoading = false;
@@ -622,7 +676,7 @@ export default {
             platform: this.choosePlatformValue,
           },
         })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
             this.exportActiveParams.status = true;
             this.exportLoading = false;

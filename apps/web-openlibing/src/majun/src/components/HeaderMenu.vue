@@ -7,56 +7,56 @@
     router
   >
     <template v-for="item in menus">
-     <template v-if="!item.hide">
-      <el-submenu v-if="item.children" :key="item.label" :index="item.index">
-        <template slot="title">{{item.label}}</template>
-        <template v-for="route in item.children">
-          <el-menu-item  :key="route.label" :index="route.index">{{
-        route.label
-      }}</el-menu-item>
-        </template>
-      </el-submenu>
-      <el-menu-item v-else :key="item.label" :index="item.index">{{
-        item.label
-      }}</el-menu-item>
+      <template v-if="!item.hide">
+        <el-submenu v-if="item.children" :key="item.label" :index="item.index">
+          <template slot="title">{{ item.label }}</template>
+          <template v-for="route in item.children">
+            <el-menu-item :key="route.label" :index="route.index">{{
+              route.label
+            }}</el-menu-item>
+          </template>
+        </el-submenu>
+        <el-menu-item v-else :key="item.label" :index="item.index">{{
+          item.label
+        }}</el-menu-item>
       </template>
     </template>
   </el-menu>
 </template>
 
 <script>
-import { Fragment } from 'vue-fragment'
+import { Fragment } from 'vue-fragment';
 export default {
   name: 'HeaderMenu',
   components: { Fragment },
   props: {
     defaultActive: {
-      type: String
+      type: String,
     },
     router: {
       type: Boolean,
-      default: true
+      default: true,
     },
     menus: {
-      type: Array
-    }
+      type: Array,
+    },
   },
   methods: {
-    handleSelect () {
-      this.$emit('handleSelect')
-    }
-  }
-}
+    handleSelect() {
+      this.$emit('handleSelect');
+    },
+  },
+};
 </script>
 
 <style lang="less">
-.el-menu--horizontal{
+.el-menu--horizontal {
   .el-menu--popup {
     min-width: 160px !important;
-}
-  .el-menu-item{
+  }
+  .el-menu-item {
     text-align: center;
-    &.is-active{
+    &.is-active {
       color: #4971ff !important;
     }
   }

@@ -41,7 +41,11 @@
             :value="item.value"
             size="large"
           >
-            <img :class="['icon', `bgIcon_${item.value}`]" :src="item.icon" alt="">
+            <img
+              :class="['icon', `bgIcon_${item.value}`]"
+              :src="item.icon"
+              alt=""
+            />
           </el-radio>
         </el-radio-group>
       </el-form-item>
@@ -99,19 +103,10 @@
 <script setup lang="ts">
 import { ref, toRefs, reactive, watch } from 'vue';
 import { useAppStore } from '@/stores/app';
-const props = defineProps([
-  'currentBulletin',
-  'isEdit'
-]);
-const {
-  currentBulletin,
-  isEdit
-} = toRefs(props);
+const props = defineProps(['currentBulletin', 'isEdit']);
+const { currentBulletin, isEdit } = toRefs(props);
 const emit = defineEmits(['refresh', 'cancel']);
-import {
-  addBulletinBoard,
-  updateBulletinBoard
-} from '@/api/api';
+import { addBulletinBoard, updateBulletinBoard } from '@/api/api';
 const app = useAppStore();
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
@@ -148,31 +143,17 @@ const formInfo = ref({
   startTime: '',
   expirationTime: '',
   color: '0',
-  icon: '0'
+  icon: '0',
 });
 const bulletinDetailFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
-  title: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  isEnabled: [
-    { required: true, message: '请选择', trigger: 'change' }
-  ],
-  color: [
-    { required: true, message: '请选择', trigger: 'change' }
-  ],
-  icon: [
-    { required: true, message: '请选择', trigger: 'change' }
-  ],
-  expirationTime: [
-    { required: true, message: '请选择', trigger: 'change' }
-  ],
-  startTime: [
-    { required: true, message: '请选择', trigger: 'change' }
-  ],
-  information: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
+  title: [{ required: true, message: '请输入', trigger: 'blur' }],
+  isEnabled: [{ required: true, message: '请选择', trigger: 'change' }],
+  color: [{ required: true, message: '请选择', trigger: 'change' }],
+  icon: [{ required: true, message: '请选择', trigger: 'change' }],
+  expirationTime: [{ required: true, message: '请选择', trigger: 'change' }],
+  startTime: [{ required: true, message: '请选择', trigger: 'change' }],
+  information: [{ required: true, message: '请输入', trigger: 'blur' }],
 });
 
 const cancel = () => {
@@ -185,7 +166,15 @@ const saveInfo = () => {
   }
   bulletinDetailFormRef.value.validate((valid) => {
     if (valid) {
-      const { title, information, isEnabled, color, icon, startTime, expirationTime } = formInfo.value;
+      const {
+        title,
+        information,
+        isEnabled,
+        color,
+        icon,
+        startTime,
+        expirationTime,
+      } = formInfo.value;
       const params = {
         title,
         information,
@@ -193,144 +182,141 @@ const saveInfo = () => {
         color,
         icon,
         startTime,
-        expirationTime
+        expirationTime,
       };
-      if(isEdit.value) {
+      if (isEdit.value) {
         handleUpdate(params);
       } else {
         handleAdd(params);
       }
     }
-  })
+  });
 };
 
 const handleAdd = (data) => {
-  addBulletinBoard(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data
+  addBulletinBoard({
+    params: {
+      projectId: app.projectInfo?.projectId,
     },
-  ).then(res => {
-    if(res.code === 200) {
+    data,
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '添加成功',
       });
       emit('refresh');
     }
-  })
+  });
 };
 
 const handleUpdate = (data) => {
-  updateBulletinBoard(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        ...data,
-        id: currentBulletin.value.id,
-      }
+  updateBulletinBoard({
+    params: {
+      projectId: app.projectInfo?.projectId,
     },
-  ).then(res => {
-    if(res.code === 200) {
+    data: {
+      ...data,
+      id: currentBulletin.value.id,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '修改成功',
       });
       emit('refresh');
     }
-  })
+  });
 };
 
 watch(
   () => currentBulletin,
   () => {
-    formInfo.value = isEdit.value ? {
-      ...currentBulletin.value
-    } : {
-      title: '',
-      isEnabled: '',
-      information: '',
-      startTime: '',
-      expirationTime: '',
-      color: '0',
-      icon: '0'
-    }
+    formInfo.value = isEdit.value
+      ? {
+          ...currentBulletin.value,
+        }
+      : {
+          title: '',
+          isEnabled: '',
+          information: '',
+          startTime: '',
+          expirationTime: '',
+          color: '0',
+          icon: '0',
+        };
   },
   {
     immediate: true,
-    deep: true
+    deep: true,
   },
 );
-
 </script>
 
 <style lang="less" scoped>
-.bulletin-detail-container{
-  .buttons{
+.bulletin-detail-container {
+  .buttons {
     width: 100%;
     text-align: center;
     margin-top: 20px;
   }
-  /deep/.el-input__inner{
+  /deep/.el-input__inner {
     background-color: transparent !important;
   }
 }
 </style>
 
 <style lang="less">
-.bulletin-detail-container{
-  .el-radio{
+.bulletin-detail-container {
+  .el-radio {
     width: 80px;
-    .el-radio__label{
+    .el-radio__label {
       display: flex;
       align-items: center;
     }
-    .el-radio__inner{
+    .el-radio__inner {
       width: 18px;
       height: 18px;
-      &::after{
+      &::after {
         width: 8px;
         height: 8px;
       }
     }
-    .block{
+    .block {
       display: flex;
       align-items: center;
-      div{
+      div {
         width: 18px;
         height: 18px;
         border-radius: 2px;
         margin-right: 5px;
-        &.bgColor_0{
+        &.bgColor_0 {
           background-color: #333662;
         }
-        &.bgColor_1{
-          background-color: #BFC0CE;
+        &.bgColor_1 {
+          background-color: #bfc0ce;
         }
-        &.bgColor_2{
-          background-color: #FCD232;
+        &.bgColor_2 {
+          background-color: #fcd232;
         }
-        &.bgColor_3{
-          background-color: #F06077;
+        &.bgColor_3 {
+          background-color: #f06077;
         }
-        &.bgColor_4{
-          background-color: #41CF79;
+        &.bgColor_4 {
+          background-color: #41cf79;
         }
-        &.bgColor_5{
-          background-color: #7660E9;
+        &.bgColor_5 {
+          background-color: #7660e9;
         }
       }
     }
-    .icon{
+    .icon {
       width: 22px;
       height: auto;
       margin-left: 2px;
       &.bgIcon_0,
-      &.bgIcon_1{
+      &.bgIcon_1 {
         width: 28px;
       }
     }

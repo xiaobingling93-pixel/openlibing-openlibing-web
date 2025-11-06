@@ -84,8 +84,10 @@ export default {
       if (this.value) {
         this.editor.txt.html(this.xssFilter(this.value));
       } else {
-        const placeholderElement = this.$refs.editor.querySelector('.placeholder');
-        placeholderElement.innerText = this.xssFilter(this.placeholder) || '请输入正文';
+        const placeholderElement =
+          this.$refs.editor.querySelector('.placeholder');
+        placeholderElement.innerText =
+          this.xssFilter(this.placeholder) || '请输入正文';
       }
     },
   },

@@ -2,9 +2,12 @@
   <div class="repoSource-container">
     <div class="right-top">
       <div class="btns">
-        <el-button v-if="hasReleaseAuth" type="primary" @click="openDialog('add')">{{
-          $t('platformRelease.add')
-        }}</el-button>
+        <el-button
+          v-if="hasReleaseAuth"
+          type="primary"
+          @click="openDialog('add')"
+          >{{ $t('platformRelease.add') }}</el-button
+        >
         <el-button
           v-if="hasReleaseAuth"
           type="primary"
@@ -54,13 +57,13 @@
         @currentPageChange="currentPageChange"
         @selectionChange="selectionChange"
         @handleEdit="
-          val => {
-            openDialog('update', val)
+          (val) => {
+            openDialog('update', val);
           }
         "
         @handleDelete="
-          val => {
-            openDialog('delete', val)
+          (val) => {
+            openDialog('delete', val);
           }
         "
         multiple
@@ -70,16 +73,17 @@
       v-if="showDialog"
       v-model="showDialog"
       :title="dialogTitle"
-      :width="dialogType === 'delete' || dialogType === 'batchDelete' ? '380px' : '730px'"
+      :width="
+        dialogType === 'delete' || dialogType === 'batchDelete'
+          ? '380px'
+          : '730px'
+      "
       class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
       <template v-if="dialogType === 'delete' || dialogType === 'batchDelete'">
-        <DeleteConfirmBox 
-          @confirm="confirmDelete"
-          @cancel="cancel"
-        />
+        <DeleteConfirmBox @confirm="confirmDelete" @cancel="cancel" />
       </template>
       <template v-else>
         <el-form
@@ -127,8 +131,12 @@
           </el-form-item>
         </el-form>
         <div class="dialog-btns">
-          <el-button type="primary" @click="saveInfo">{{ $t('platformRelease.confirm') }}</el-button>
-          <el-button type="" class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
+          <el-button type="primary" @click="saveInfo">{{
+            $t('platformRelease.confirm')
+          }}</el-button>
+          <el-button type="" class="cancel" @click="cancel">{{
+            $t('platformRelease.cancel')
+          }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -155,16 +163,16 @@ function defaultPagination() {
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 export default {
   props: {
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
@@ -178,28 +186,46 @@ export default {
       dialogTitle: '',
       formInfo: {},
       rules: {
-        software: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' },],
-        repoType: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' },],
-        versionNumSub: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' },]
+        software: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
+        repoType: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
+        versionNumSub: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
       },
       dialogTitleList: {
         add: 'platformRelease.addRepoSourceConfig',
         update: 'platformRelease.updateRepoSourceConfig',
         delete: 'platformRelease.deletePrompt',
-        batchDelete: 'platformRelease.deletePrompt'
+        batchDelete: 'platformRelease.deletePrompt',
       },
       selectedData: [],
       deleteInfo: {},
-      versions: []
-    }
+      versions: [],
+    };
   },
   components: {
     PlatformTable,
-    DeleteConfirmBox
+    DeleteConfirmBox,
   },
   mounted() {
-    this.getVersionData()
-    this.getTableData()
+    this.getVersionData();
+    this.getTableData();
   },
   watch: {},
   created() {},
@@ -209,154 +235,151 @@ export default {
         name: '',
         size: '',
         date: '',
-        parentDir: OPENEULER_BASE_URL
-      }
-      getVersionList(
-        {
-          data
+        parentDir: OPENEULER_BASE_URL,
+      };
+      getVersionList({
+        data,
+      }).then((res) => {
+        if (res.code === 200) {
+          this.versions = res.result;
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.versions = res.result
-        }
-      })
+      });
     },
     openDialog(type, info, subType) {
-      this.dialogType = type
-      this.dialogTitle = this.$t(this.dialogTitleList[type])
+      this.dialogType = type;
+      this.dialogTitle = this.$t(this.dialogTitleList[type]);
       if (type === 'delete' || type === 'batchDelete') {
         if (subType === 'items' && !info && !this.selectedData.length) {
-          this.$message.warning(this.$t('platformRelease.PleaseSelectData'))
-          return
+          this.$message.warning(this.$t('platformRelease.PleaseSelectData'));
+          return;
         }
-        this.deleteInfo = info ? { ...info.data } : {}
+        this.deleteInfo = info ? { ...info.data } : {};
       } else {
         this.formInfo = info
           ? {
-              ...info.data
+              ...info.data,
             }
-          : {}
+          : {};
       }
-      this.showDialog = true
+      this.showDialog = true;
     },
     cancel() {
-      this.deleteInfo = {}
-      this.showDialog = false
+      this.deleteInfo = {};
+      this.showDialog = false;
     },
     getTableData() {
-      const { currentPage, pageSize } = this.pagination
+      const { currentPage, pageSize } = this.pagination;
       const data = {
         software: this.software || '',
         versionNumSub: this.versionNumSub || '',
         currentPage,
         pageSize,
-      }
+      };
       getRepoSourceList({
-        data
+        data,
       })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
-            let { totalNumber, list } = res.result
+            let { totalNumber, list } = res.result;
             if (list && list.length) {
               list.forEach((item, index) => {
-                item.index = index + 1
-              })
+                item.index = index + 1;
+              });
             }
-            this.pagination.total = totalNumber || 0
-            this.repoSourceData = list
+            this.pagination.total = totalNumber || 0;
+            this.repoSourceData = list;
           } else {
-            this.repoSourceData = []
+            this.repoSourceData = [];
           }
         })
         .catch(() => {
-          this.repoSourceData = []
-        })
+          this.repoSourceData = [];
+        });
     },
     sizeChange(val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getTableData()
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getTableData();
     },
     currentPageChange(val) {
-      this.pagination.currentPage = val
-      this.getTableData()
+      this.pagination.currentPage = val;
+      this.getTableData();
     },
     selectionChange(val) {
-      this.selectedData = val
+      this.selectedData = val;
     },
     search() {
-      this.pagination.currentPage = 1
-      this.getTableData()
+      this.pagination.currentPage = 1;
+      this.getTableData();
     },
     saveInfo() {
-      const dialogType = this.dialogType
-      this.$refs.ltsIssuePersonForm.validate(valid => {
+      const dialogType = this.dialogType;
+      this.$refs.ltsIssuePersonForm.validate((valid) => {
         if (valid) {
           const funMap = {
             add: addRepoSource,
-            update: updateRepoSource
-          }
-          const { id, software, versionNumSub, repoType } = this.formInfo
-          const data = dialogType === 'add' ? {
-            software: software.trim(),
-            versionNumSub,
-            repoType
-          } : {
-            id,
-            software,
-            versionNumSub,
-            repoType
-          }
-          funMap[dialogType](
-            {
-              data
-            }
-          ).then(res => {
+            update: updateRepoSource,
+          };
+          const { id, software, versionNumSub, repoType } = this.formInfo;
+          const data =
+            dialogType === 'add'
+              ? {
+                  software: software.trim(),
+                  versionNumSub,
+                  repoType,
+                }
+              : {
+                  id,
+                  software,
+                  versionNumSub,
+                  repoType,
+                };
+          funMap[dialogType]({
+            data,
+          }).then((res) => {
             if (res.code === 200) {
               const msg =
                 dialogType === 'add'
                   ? this.$t('ruleConfigure.AddedSuccessfully')
-                  : this.$t('ruleConfigure.ModifiedSuccessfully')
-              this.$message.success(msg)
-              this.formInfo = {}
-              this.showDialog = false
-              this.search()
+                  : this.$t('ruleConfigure.ModifiedSuccessfully');
+              this.$message.success(msg);
+              this.formInfo = {};
+              this.showDialog = false;
+              this.search();
             }
-          })
+          });
         }
-      })
+      });
     },
     confirmDelete() {
-      let ids = ''
+      let ids = '';
       if (JSON.stringify(this.deleteInfo) !== '{}') {
-        ids = this.deleteInfo.id
+        ids = this.deleteInfo.id;
       } else {
-        ids = this.selectedData.map(item => item.id).join(',')
+        ids = this.selectedData.map((item) => item.id).join(',');
       }
-      deleteRepoSource(
-        {
-          params: {
-            ids
-          }
+      deleteRepoSource({
+        params: {
+          ids,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          this.search();
+          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'));
+          this.deleteInfo = {};
+          this.showDialog = false;
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.search()
-          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-          this.deleteInfo = {}
-          this.showDialog = false
-        }
-      })
-    }
-  }
-}
+      });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../common.less';
-.search-list{
+.search-list {
   display: flex;
   align-items: center;
-  .search{
+  .search {
     margin-right: 20px;
   }
 }

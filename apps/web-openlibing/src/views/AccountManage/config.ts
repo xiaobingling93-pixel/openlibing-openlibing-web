@@ -23,7 +23,4 @@ const acountDetailConfigList = ref([
   { label: '创建时间', prop: 'createTime' },
 ]);
 
-export {
-  expirationDateList,
-  acountDetailConfigList,
-};
+export { expirationDateList, acountDetailConfigList };

@@ -1,6 +1,5 @@
 <template>
-    <div class="loading-c" v-if="app.loading">
-    </div>
+  <div class="loading-c" v-if="app.loading"></div>
 </template>
 
 <script lang="ts" setup>
@@ -11,9 +10,9 @@ const app = useAppStore();
 
 <style scoped lang="scss">
 .loading-c {
-    position: fixed;
-    width: 100%;
-    height: 100%;
-    z-index: 9000;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  z-index: 9000;
 }
 </style>

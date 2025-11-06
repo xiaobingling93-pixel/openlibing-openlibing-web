@@ -7,7 +7,11 @@
       :content="content"
       placement="top"
     >
-      <div class="over-flow" :style="{ width: computeWidth }" @mouseover="onMouseOver(refName)">
+      <div
+        class="over-flow"
+        :style="{ width: computeWidth }"
+        @mouseover="onMouseOver(refName)"
+      >
         <span :ref="refName">{{ content || '--' }}</span>
       </div>
     </el-tooltip>

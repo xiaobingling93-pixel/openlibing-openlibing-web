@@ -23,11 +23,7 @@
     </div>
     <div class="overdue-table">
       <div class="head">
-        <div
-          v-for="col in columns"
-          :key="col.prop"
-          class="head-th"
-        >
+        <div v-for="col in columns" :key="col.prop" class="head-th">
           {{ $t(col.label) }}
         </div>
       </div>
@@ -80,18 +76,18 @@ import {
   UNREPAIRED_PACKAGE_SORTING_COLUMNS,
   formatSeriesTime,
 } from '../columns';
-import Empty from '@/components/Empty.vue'
+import Empty from '@/components/Empty.vue';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
 
-function paginationSetting () {
+function paginationSetting() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 export default {
@@ -99,26 +95,26 @@ export default {
     formInline: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     active: {
       type: String,
-      default: ''
+      default: '',
     },
     subActive: {
       type: String,
-      default: ''
+      default: '',
     },
     contentWidth: {
       type: Number,
-      default: 0
-    }
+      default: 0,
+    },
   },
   components: {
-    Empty
+    Empty,
   },
-  data () {
+  data() {
     return {
       tableData: [],
       columns: UNREPAIRED_PACKAGE_SORTING_COLUMNS,
@@ -126,201 +122,208 @@ export default {
       tableLoading: false,
       btnLoading: false,
       pagination: paginationSetting(),
-    }
+    };
   },
   watch: {
     formInline: {
       handler: function () {
         if (this.active === 'repair' && this.subActive === 'softwareRepair') {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
     subActive: function (newVal) {
       if (this.active === 'repair' && newVal === 'softwareRepair') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     active: function (newVal) {
       if (newVal === 'repair' && this.subActive === 'softwareRepair') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
-    }
+    },
   },
   methods: {
-    initData () {
+    initData() {
       if (!this.formInline.community) {
-        this.tableData = []
-        return
+        this.tableData = [];
+        return;
       }
-      this.getTableData()
-      this.changeScreen = false
+      this.getTableData();
+      this.changeScreen = false;
     },
     search() {
-      this.pagination.currentPage = 1
-      this.getTableData()
+      this.pagination.currentPage = 1;
+      this.getTableData();
     },
     sizeChange(val) {
-      this.pagination.pageSize = val
-      this.search()
+      this.pagination.pageSize = val;
+      this.search();
     },
     currentChange(val) {
-      this.pagination.currentPage = val
-      this.getTableData()
+      this.pagination.currentPage = val;
+      this.getTableData();
     },
-    getTableData () {
-      this.tableLoading = true
-      const { community, version, repository, maintenance, year } = this.formInline
-      const { pageSize, currentPage } = this.pagination
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/get-software-charts/${community}`,
-        {
-          data: {
-            branchesName: version,
-            repositoryType: repository,
-            personLabel: maintenance,
-            seriesTime: formatSeriesTime(year),
-            pageNum: currentPage,
-            pageSize,
+    getTableData() {
+      this.tableLoading = true;
+      const { community, version, repository, maintenance, year } =
+        this.formInline;
+      const { pageSize, currentPage } = this.pagination;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/get-software-charts/${community}`,
+          {
+            data: {
+              branchesName: version,
+              repositoryType: repository,
+              personLabel: maintenance,
+              seriesTime: formatSeriesTime(year),
+              pageNum: currentPage,
+              pageSize,
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            let arr = [];
+            const { size, list } = res.result;
+            this.tableData = list;
+            this.pagination.total = size;
+          } else {
+            this.tableData = [];
+            this.pagination.total = 0;
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          let arr = []
-          const { size, list } = res.result
-          this.tableData = list
-          this.pagination.total = size
-        } else {
-          this.tableData = []
-          this.pagination.total = 0
-          this.$message.error(res.message)
-        }
-        this.tableLoading = false
-      }).catch(() => {
-        this.tableLoading = false
-        this.tableData = []
-        this.pagination.total = 0
-      })
+          this.tableLoading = false;
+        })
+        .catch(() => {
+          this.tableLoading = false;
+          this.tableData = [];
+          this.pagination.total = 0;
+        });
     },
-    downloadExcel () {
+    downloadExcel() {
       if (this.tableData.length) {
-        this.btnLoading = true
-        const { community, version, repository, maintenance, year } = this.formInline
+        this.btnLoading = true;
+        const { community, version, repository, maintenance, year } =
+          this.formInline;
         const options = {
           organization: community,
           branchesName: version,
           repositoryType: repository,
           personLabel: maintenance,
           seriesTime: formatSeriesTime(year),
-        }
-        exportExcelData('cveRepair/export-software-charts/details', options, '未修复软件包排行报表')
-        this.btnLoading = false
+        };
+        exportExcelData(
+          'cveRepair/export-software-charts/details',
+          options,
+          '未修复软件包排行报表',
+        );
+        this.btnLoading = false;
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
     },
   },
   computed: {},
-  mounted () {
-
-  }
-}
+  mounted() {},
+};
 </script>
 <style scoped lang="less">
-  .unrepaired-package-sorting{
-    .top-part{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      height: 36px;
-      .title{
-        font-size: 15px;
-        font-weight: bold;
-        color: #191A35;
-        flex: none;
-        .icons{
+.unrepaired-package-sorting {
+  .top-part {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    height: 36px;
+    .title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #191a35;
+      flex: none;
+      .icons {
+        display: inline-block;
+        span {
           display: inline-block;
-          span{
-            display: inline-block;
-            height: 14px;
-            width: 14px;
-            border-radius: 50%;
-            &.blue{
-              background-color: #AAB8FF;
-              margin-left: -7px;
-            }
-            &.black{
-              background-color: #4971FF;
-            }
+          height: 14px;
+          width: 14px;
+          border-radius: 50%;
+          &.blue {
+            background-color: #aab8ff;
+            margin-left: -7px;
           }
-        }
-      }
-      .top-btns{
-        display: flex;
-        align-items: center;
-        .el-button{
-          padding: 10px 14px;
-          border-radius: 4px
+          &.black {
+            background-color: #4971ff;
+          }
         }
       }
     }
-    .overdue-table{
-      .head{
-        display: flex;
-        background-color: #F4F6FA;
-        .head-th{
-          font-weight: bold;
-          color: #191919;
-          border-right: 1px solid #EEF0F1;
-        }
-      }
-      .content{
-        max-height: calc(100vh - 472px);
-        overflow: auto;
-      }
-      .content-row{
-        display: flex;
-        align-items: center;
-        border-bottom: 1px solid #DBDBDB;
-        .row-list{
-          width: 83.3%;
-          .row-item{
-            display: flex;
-            border-bottom: 1px solid #EEF0F1;
-            .content-td{
-              width: 20%;
-            }
-            &:last-child{
-              border-bottom: none;
-            }
-          }
-        }
-        &:hover{
-          background-color: #f5f7fa;
-        }
-      }
-      .head-th,
-      .content-td{
-        width: 16.6%;
-        min-height: 40px;
-        padding: 4px 20px;
-        font-size: 14px;
-        display: flex;
-        align-items: center;
-        color: #191919;
+    .top-btns {
+      display: flex;
+      align-items: center;
+      .el-button {
+        padding: 10px 14px;
+        border-radius: 4px;
       }
     }
   }
+  .overdue-table {
+    .head {
+      display: flex;
+      background-color: #f4f6fa;
+      .head-th {
+        font-weight: bold;
+        color: #191919;
+        border-right: 1px solid #eef0f1;
+      }
+    }
+    .content {
+      max-height: calc(100vh - 472px);
+      overflow: auto;
+    }
+    .content-row {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #dbdbdb;
+      .row-list {
+        width: 83.3%;
+        .row-item {
+          display: flex;
+          border-bottom: 1px solid #eef0f1;
+          .content-td {
+            width: 20%;
+          }
+          &:last-child {
+            border-bottom: none;
+          }
+        }
+      }
+      &:hover {
+        background-color: #f5f7fa;
+      }
+    }
+    .head-th,
+    .content-td {
+      width: 16.6%;
+      min-height: 40px;
+      padding: 4px 20px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      color: #191919;
+    }
+  }
+}
 </style>

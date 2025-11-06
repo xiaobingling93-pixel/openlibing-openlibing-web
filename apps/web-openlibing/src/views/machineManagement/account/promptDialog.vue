@@ -13,7 +13,12 @@
         <i class="iconfont icon-chenggong"></i>
         <div class="txt">机机账号密钥已生成</div>
       </div>
-      <el-form :model="formInfor" ref="promptFormInfor" label-width="auto" label-position="left">
+      <el-form
+        :model="formInfor"
+        ref="promptFormInfor"
+        label-width="auto"
+        label-position="left"
+      >
         <el-form-item label="机机账号密钥" prop="secretKey">
           <el-input v-model="formInfor.secretKey" disabled></el-input>
         </el-form-item>
@@ -21,12 +26,17 @@
           <el-input v-model="formInfor.accountId" disabled></el-input>
         </el-form-item>
       </el-form>
-      <div class="tipTxt">本页面关闭后，平台将不再显示机机账号密钥，请妥善保存。</div>
+      <div class="tipTxt">
+        本页面关闭后，平台将不再显示机机账号密钥，请妥善保存。
+      </div>
       <el-checkbox v-model="checked">
         我已经了解机机账号密钥不再明文显示在平台上，并且已经复制保存好该密钥。
       </el-checkbox>
       <div class="dialogBtns">
-        <el-button type="primary" @click="handleCloseDialog" :disabled="!checked"
+        <el-button
+          type="primary"
+          @click="handleCloseDialog"
+          :disabled="!checked"
           >确认并关闭</el-button
         >
       </div>

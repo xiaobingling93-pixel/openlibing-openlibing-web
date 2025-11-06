@@ -6,7 +6,12 @@
         :key="step.publishStatusProp"
         :class="[
           'stepItem',
-          { notStarted: formatStatus(step.relatedNodeProp, step.publishStatusProp) },
+          {
+            notStarted: formatStatus(
+              step.relatedNodeProp,
+              step.publishStatusProp,
+            ),
+          },
         ]"
       >
         <template v-if="getStatus(step.publishStatusProp)">
@@ -18,7 +23,9 @@
         <div class="name">{{ $t(step.name) }}：</div>
         <el-button
           v-if="hasAuth()"
-          :disabled="formatDisabled(step.relatedNodeProp, step.publishStatusProp)"
+          :disabled="
+            formatDisabled(step.relatedNodeProp, step.publishStatusProp)
+          "
           @click="startTask(step.fnName)"
         >
           <el-icon v-if="getStatus(step.publishStatusProp) === executing">
@@ -27,36 +34,48 @@
           <el-icon v-else>
             <VideoPlay />
           </el-icon>
-          {{ $t("platformRelease.execute") }}
+          {{ $t('platformRelease.execute') }}
         </el-button>
         <div
           :class="[
             'horizontal-line',
             { solid: getBorderStyle(step.publishStatusProp) },
           ]"
-          v-if="index < (horizontalTaskSteps.length - 1)"
+          v-if="index < horizontalTaskSteps.length - 1"
         ></div>
       </div>
     </div>
     <div :class="['step-table', { solid: getBorderStyle(START_MODULE) }]">
-      <cveAndBugfixTable 
+      <cveAndBugfixTable
         ref="cveAndBugfixTable"
         :tableData="cveAndBugfixData"
         :manyFrameworkReviewId="manyFrameworkReviewId"
         :hasReleaseAuth="hasReleaseAuth"
-        :reviewName="dataList && dataList.reviewsModel ? dataList.reviewsModel.reviewName : ''"
+        :reviewName="
+          dataList && dataList.reviewsModel
+            ? dataList.reviewsModel.reviewName
+            : ''
+        "
         @getTestingRepoResult="getTestingRepoResult"
       />
-      <testingRepoTable 
+      <testingRepoTable
         :tableData="testingRepTableData"
         :hasReleaseAuth="hasReleaseAuth"
       />
     </div>
-    
+
     <div class="step-vertical">
       <div v-for="(step, index) in verticalTaskSteps" :key="index">
         <div
-          :class="['stepItem', { notStarted: formatStatus(step.relatedNodeProp, step.publishStatusProp)}]"
+          :class="[
+            'stepItem',
+            {
+              notStarted: formatStatus(
+                step.relatedNodeProp,
+                step.publishStatusProp,
+              ),
+            },
+          ]"
         >
           <div class="itemContent">
             <template v-if="getStatus(step.publishStatusProp)">
@@ -72,9 +91,7 @@
                 :disabled="
                   formatDisabled(step.relatedNodeProp, step.publishStatusProp)
                 "
-                @click="
-                  startTask(step.fnName)
-                "
+                @click="startTask(step.fnName)"
               >
                 <el-icon v-if="getStatus(step.publishStatusProp) === executing">
                   <VideoPause />
@@ -82,7 +99,7 @@
                 <el-icon v-else>
                   <VideoPlay />
                 </el-icon>
-                {{ $t("platformRelease.execute") }}
+                {{ $t('platformRelease.execute') }}
               </el-button>
               <div v-if="step.hasLoginName" class="username">
                 {{ getZhName(dataList.reviewsModel.decisionMakerId) }}
@@ -91,11 +108,14 @@
           </div>
           <div class="itemTable">
             <div
-              v-if="index < (verticalTaskSteps.length - 1)"
-              :class="['vertical-line', { solid: getBorderStyle(step.publishStatusProp) }]"
+              v-if="index < verticalTaskSteps.length - 1"
+              :class="[
+                'vertical-line',
+                { solid: getBorderStyle(step.publishStatusProp) },
+              ]"
             ></div>
             <template v-if="step.taskResultTableConfig">
-              <taskResultTable 
+              <taskResultTable
                 :tableConfig="step.taskResultTableConfig"
                 :dataList="dataList"
                 :hasReleaseAuth="hasReleaseAuth"
@@ -110,12 +130,11 @@
                 @refresh="refresh"
               />
             </template>
-            
           </div>
         </div>
       </div>
     </div>
-    <cveAndBugfixDialog 
+    <cveAndBugfixDialog
       ref="multiArchPublishcveBugfix"
       :hasReleaseAuth="hasReleaseAuth"
       :manyFrameworkReviewId="manyFrameworkReviewId"
@@ -134,14 +153,14 @@ import publishDecisionInput from './publishDecisionInput.vue';
 import statusIcon from '../../../releaseComponents/statusIcon.vue';
 import { VideoPlay, VideoPause } from '@element-plus/icons-vue';
 
-import { 
+import {
   horizontalTaskSteps,
   verticalTaskSteps,
   CAN_EXECUTE,
   EXECUTE_FAILED,
   EXECUTING,
   EXECUTE_SUCCESS,
-  publishStatusProp
+  publishStatusProp,
 } from './config.js';
 
 import {
@@ -154,7 +173,7 @@ export default {
   props: {
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     dataList: {
       type: Object,
@@ -164,7 +183,7 @@ export default {
     },
     manyFrameworkReviewId: {
       type: String,
-      default: "",
+      default: '',
     },
     hasReleaseAuth: {
       type: Boolean,
@@ -173,7 +192,7 @@ export default {
     expertList: {
       type: Array,
       default: () => {
-        return []
+        return [];
       },
     },
   },
@@ -188,7 +207,7 @@ export default {
       execute_success: EXECUTE_SUCCESS,
       disabled: false,
       cveAndBugfixData: [],
-      testingRepTableData: []
+      testingRepTableData: [],
     };
   },
   components: {
@@ -197,29 +216,32 @@ export default {
     testingRepoTable,
     taskResultTable,
     publishDecisionInput,
-    statusIcon
+    statusIcon,
   },
   computed: {},
   watch: {
     dataList: {
       deep: true,
-      handler: function(newVal) {
-        const { cveAndBugfixModelList, reviewsModel, reviewsStatusModel } = newVal
-        this.getCveAndBugfixData(cveAndBugfixModelList)
-        this.getTestingRepTableData(newVal)
-      }
-    }
+      handler: function (newVal) {
+        const { cveAndBugfixModelList, reviewsModel, reviewsStatusModel } =
+          newVal;
+        this.getCveAndBugfixData(cveAndBugfixModelList);
+        this.getTestingRepTableData(newVal);
+      },
+    },
   },
   mounted() {},
   methods: {
     refresh() {
-      this.$emit('refresh')
+      this.$emit('refresh');
     },
     hasAuth() {
       return this.hasReleaseAuth;
     },
     formatDisabled(relatedNodeProp, publishStatusProp) {
-      return this.formatStatus(relatedNodeProp, publishStatusProp) || this.disabled;
+      return (
+        this.formatStatus(relatedNodeProp, publishStatusProp) || this.disabled
+      );
     },
     getStatus(publishStatusProp) {
       const dataList = this.dataList;
@@ -230,7 +252,7 @@ export default {
       ) {
         return dataList.reviewsStatusModel[publishStatusProp];
       } else {
-        return "";
+        return '';
       }
     },
     setStatus(prop, value) {
@@ -251,15 +273,15 @@ export default {
     },
     getIconClass(publishStatusProp) {
       const status = this.getStatus(publishStatusProp);
-      let iconClass = "";
+      let iconClass = '';
       if (status === EXECUTE_SUCCESS) {
-        iconClass = "check";
+        iconClass = 'check';
       } else if (status === EXECUTING) {
-        iconClass = "loading";
+        iconClass = 'loading';
       } else if (status === EXECUTE_FAILED) {
-        iconClass = "close";
+        iconClass = 'close';
       } else {
-        iconClass = "icon notStarted";
+        iconClass = 'icon notStarted';
       }
       return iconClass;
     },
@@ -272,24 +294,29 @@ export default {
       }
     },
     getZhName(id) {
-      const user = this.expertList.find(exp => exp.userId === id)
-      return user ? user.userName : ''
+      const user = this.expertList.find((exp) => exp.userId === id);
+      return user ? user.userName : '';
     },
     startTask(fnName) {
       this[fnName]();
     },
     openCVETaskDialog() {
-      const reviewName = this.dataList.reviewsModel ? this.dataList.reviewsModel.reviewName : ''
+      const reviewName = this.dataList.reviewsModel
+        ? this.dataList.reviewsModel.reviewName
+        : '';
       this.$refs.multiArchPublishcveBugfix.openDialog(
         this.cveAndBugfixData,
-        reviewName
-      )
+        reviewName,
+      );
     },
     getCveAndBugfixData(data) {
-      this.cveAndBugfixData = data
+      this.cveAndBugfixData = data;
     },
     startRepoTask() {
-      this.$refs.cveAndBugfixTable.operateRepoTask("create_or_update", "repoSource")
+      this.$refs.cveAndBugfixTable.operateRepoTask(
+        'create_or_update',
+        'repoSource',
+      );
     },
     getTestingRepoResult(result) {
       this.setStatus(this.CREATE_OR_UPDATE_REPO, result);
@@ -300,62 +327,62 @@ export default {
       }
     },
     getTestingRepTableData(data) {
-      this.testingRepTableData = data.testingRepos || []
+      this.testingRepTableData = data.testingRepos || [];
     },
     formatPublishDecisionDisabled(step) {
-      const { publishStatusProp, relatedNodeProp } = step
-      const status = this.getStatus(publishStatusProp)
-      const relatedStatus = this.getStatus(relatedNodeProp)
-      if(relatedStatus === EXECUTE_SUCCESS && status !== EXECUTE_SUCCESS) {
-        return false
+      const { publishStatusProp, relatedNodeProp } = step;
+      const status = this.getStatus(publishStatusProp);
+      const relatedStatus = this.getStatus(relatedNodeProp);
+      if (relatedStatus === EXECUTE_SUCCESS && status !== EXECUTE_SUCCESS) {
+        return false;
       } else {
-        return true
+        return true;
       }
     },
     // 发布软件包
     handleReleaseToolsSoftware() {
-      handlePublishSoftwarePackage(
-        {
-          params: {
-            manyFrameworkReviewId: this.manyFrameworkReviewId
-          }
-        }
-      ).then((res) => {
+      handlePublishSoftwarePackage({
+        params: {
+          manyFrameworkReviewId: this.manyFrameworkReviewId,
+        },
+      }).then((res) => {
         if (res.code === 200) {
-          this.setStatus(this.RELEASE_TOOLS_SOFTWARE_RESULT, res.result)
-          this.$message.success(this.$t("platformRelease.publishedSuccessfully"));
+          this.setStatus(this.RELEASE_TOOLS_SOFTWARE_RESULT, res.result);
+          this.$message.success(
+            this.$t('platformRelease.publishedSuccessfully'),
+          );
         }
-      })
+      });
     },
     // 发布公告
     handlePublishAnnouncement() {
-      handlePublishSafeNotice(
-        {
-          params: {
-            manyFrameworkReviewId: this.manyFrameworkReviewId
-          }
-        }
-      ).then((res) => {
+      handlePublishSafeNotice({
+        params: {
+          manyFrameworkReviewId: this.manyFrameworkReviewId,
+        },
+      }).then((res) => {
         if (res.code === 200) {
-          this.refresh()
-          this.$message.success(this.$t("platformRelease.publishedSuccessfully"));
+          this.refresh();
+          this.$message.success(
+            this.$t('platformRelease.publishedSuccessfully'),
+          );
         }
-      })
+      });
     },
   },
 };
 </script>
 <style lang="less" scoped>
-@import "../../../common.less";
+@import '../../../common.less';
 .PublishingProcessComponent.multiArch-process-container {
   .step-horizontal .stepItem {
     width: 25%;
-    .name{
+    .name {
       max-width: none;
       width: auto;
     }
   }
-  .username{
+  .username {
     display: inline-block;
     color: #000000;
     background-color: #f2f4fc;
@@ -364,11 +391,10 @@ export default {
     margin-left: 15px;
     line-height: 40px;
     font-weight: normal;
-  } 
-  .el-icon{
+  }
+  .el-icon {
     margin-right: 4px;
     font-size: 16px;
   }
 }
 </style>
-

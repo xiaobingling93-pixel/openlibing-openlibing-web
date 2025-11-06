@@ -1,7 +1,7 @@
 <template>
   <div class="no-data-wrap">
     <div class="no-data">
-      <p><img :src="picture"></p>
+      <p><img :src="picture" /></p>
       <!-- <p v-html="descriptContent"></p> -->
       <p>暂无相关内容！</p>
     </div>
@@ -9,7 +9,7 @@
 </template>
 
 <script>
-import emptyPic from '../assets/no-data.png'
+import emptyPic from '../assets/no-data.png';
 export default {
   name: 'Empty',
 
@@ -17,23 +17,23 @@ export default {
   props: {
     picture: {
       type: String,
-      default: emptyPic
+      default: emptyPic,
     },
     descriptContent: {
       type: String,
-      default: '暂无数据'
-    }
+      default: '暂无数据',
+    },
   },
   data() {
-    return {}
+    return {};
   },
 
   computed: {},
 
   mounted() {},
 
-  methods: {}
-}
+  methods: {},
+};
 </script>
 <style lang="scss" scoped>
 .no-data-wrap {

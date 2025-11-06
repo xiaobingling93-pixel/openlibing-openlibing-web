@@ -98,13 +98,13 @@ export default {
     handleRepoChanged() {
       this.branchOptions = [];
       this.formInline.branch = '';
-      this.branchOptions = [...(this.targetDomain[this.formInline.repoName] || [])].sort(
-        (v1, v2) => {
-          const keyA = v1.toUpperCase();
-          const keyB = v2.toUpperCase();
-          return keyA > keyB ? 1 : -1;
-        },
-      );
+      this.branchOptions = [
+        ...(this.targetDomain[this.formInline.repoName] || []),
+      ].sort((v1, v2) => {
+        const keyA = v1.toUpperCase();
+        const keyB = v2.toUpperCase();
+        return keyA > keyB ? 1 : -1;
+      });
       this.$refs.incrementCheckList?.triggerFormInlineChange();
     },
 
@@ -115,7 +115,7 @@ export default {
         // ID为主要查询条件
         projectName,
         projectId,
-      }).then(res => {
+      }).then((res) => {
         this.targetDomain = res?.data || {};
         try {
           this.repoList = [];
@@ -173,7 +173,12 @@ export default {
               style="width: 100%"
             >
               <template v-for="(item, index) in branchOptions">
-                <el-option v-if="item" :key="`${item}/${index}`" :label="item" :value="item" />
+                <el-option
+                  v-if="item"
+                  :key="`${item}/${index}`"
+                  :label="item"
+                  :value="item"
+                />
               </template>
             </el-select>
           </el-form-item>
@@ -210,7 +215,11 @@ export default {
             </el-icon>
             {{ $t('staticCheck.reviewInfor') }}
           </div>
-          <TableSetting :columns="columns" @change-column="changeColumn" mark="inc" />
+          <TableSetting
+            :columns="columns"
+            @change-column="changeColumn"
+            mark="inc"
+          />
         </el-col>
       </el-row>
       <!-- 仓库 -->

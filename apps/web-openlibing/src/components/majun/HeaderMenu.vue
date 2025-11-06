@@ -7,14 +7,14 @@
     router
   >
     <template v-for="item in menus" :key="item.label">
-     <template v-if="!item.hide">
-      <el-sub-menu v-if="item.children" :index="item.index">
-        <template #title>{{item.label}}</template>
-        <template v-for="route in item.children" :key="route.label">
-          <el-menu-item :index="route.index">{{ route.label }}</el-menu-item>
-        </template>
-      </el-sub-menu>
-      <el-menu-item v-else :index="item.index">{{ item.label }}</el-menu-item>
+      <template v-if="!item.hide">
+        <el-sub-menu v-if="item.children" :index="item.index">
+          <template #title>{{ item.label }}</template>
+          <template v-for="route in item.children" :key="route.label">
+            <el-menu-item :index="route.index">{{ route.label }}</el-menu-item>
+          </template>
+        </el-sub-menu>
+        <el-menu-item v-else :index="item.index">{{ item.label }}</el-menu-item>
       </template>
     </template>
   </el-menu>
@@ -26,32 +26,32 @@ export default {
   components: {},
   props: {
     defaultActive: {
-      type: String
+      type: String,
     },
     router: {
       type: Boolean,
-      default: true
+      default: true,
     },
     menus: {
-      type: Array
-    }
+      type: Array,
+    },
   },
   methods: {
-    handleSelect () {
-      this.$emit('handleSelect')
-    }
-  }
-}
+    handleSelect() {
+      this.$emit('handleSelect');
+    },
+  },
+};
 </script>
 
 <style lang="less">
-.el-menu--horizontal{
+.el-menu--horizontal {
   .el-menu--popup {
     min-width: 160px !important;
-}
-  .el-menu-item{
+  }
+  .el-menu-item {
     text-align: center;
-    &.is-active{
+    &.is-active {
       color: #4971ff !important;
     }
   }

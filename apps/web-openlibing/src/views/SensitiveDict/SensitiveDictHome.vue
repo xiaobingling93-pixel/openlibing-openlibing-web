@@ -1,8 +1,18 @@
 <template>
   <div class="box-card">
-    <el-tabs class="box-card-tabs" v-model="activeName" @tab-click="handleClick">
-      <el-tab-pane :label="$t('ruleConfigure.SensitiveWordSet')" name="sensitiveDict"></el-tab-pane>
-      <el-tab-pane :label="$t('ruleConfigure.Sensitive')" name="sensitiveWord"></el-tab-pane>
+    <el-tabs
+      class="box-card-tabs"
+      v-model="activeName"
+      @tab-click="handleClick"
+    >
+      <el-tab-pane
+        :label="$t('ruleConfigure.SensitiveWordSet')"
+        name="sensitiveDict"
+      ></el-tab-pane>
+      <el-tab-pane
+        :label="$t('ruleConfigure.Sensitive')"
+        name="sensitiveWord"
+      ></el-tab-pane>
     </el-tabs>
     <component v-if="currentCom" :is="currentCom"></component>
   </div>
@@ -14,14 +24,14 @@ import Rules from './children/Rules.vue';
 const ROUTE_COMP_MAP = new Map([
   ['sensitiveDict', 'RulesList'],
   ['sensitiveWord', 'Rules'],
-])
+]);
 
 export default {
   name: 'SensitiveDictHome',
 
   data() {
     return {
-      activeName: 'sensitiveDict'
+      activeName: 'sensitiveDict',
     };
   },
   components: {
@@ -31,17 +41,17 @@ export default {
   computed: {
     currentCom() {
       return ROUTE_COMP_MAP.get(this.activeName) || '';
-    }
+    },
   },
   methods: {
     handleClick(tab) {
       let name = tab?.props?.name;
       this.$router.replace({ name });
-    }
+    },
   },
   created() {
     this.activeName = this.$route.name || 'sensitiveDict';
-  }
+  },
 };
 </script>
 <style lang="less" scoped>

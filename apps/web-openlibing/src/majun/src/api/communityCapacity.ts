@@ -1,12 +1,12 @@
-import request from './interceptor'
-import { board} from './apiConfig'
+import request from './interceptor';
+import { board } from './apiConfig';
 export default {
-  getTableList (data: any) {
+  getTableList(data: any) {
     return request({
       url: `${board}/v1/change/board`,
       method: 'post',
-      data
-    })
+      data,
+    });
   },
   /**
      *
@@ -18,12 +18,12 @@ export default {
         "boardType":""------------------表格属性
      * }
      */
-  confirmData (params: any) {
+  confirmData(params: any) {
     return request({
       url: `${board}/v1/change/modify`,
       method: 'post',
-      data: params
-    })
+      data: params,
+    });
   },
   // getInstructionsInfor (boardType: string, projectName: string) {
   //   return request({
@@ -35,18 +35,18 @@ export default {
   //     }
   //   })
   // },
-  getCodeCheckDetail (data: any) {
+  getCodeCheckDetail(data: any) {
     return request({
       url: `${board}/v1/change/inc/board/query`,
       method: 'post',
-      data
-    })
+      data,
+    });
   },
-  getPoisonDetail (data: any) {
+  getPoisonDetail(data: any) {
     return request({
       url: `${board}/v1/change/board/poisonPrquery`,
       method: 'post',
-      data
-    })
-  }
-}
+      data,
+    });
+  },
+};

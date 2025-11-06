@@ -31,52 +31,52 @@ export default {
   props: {
     showDialog: {
       type: Boolean,
-      required: true
+      required: true,
     },
     closeOnClickModal: {
       type: Boolean,
-      default: true
+      default: true,
     },
     showConfirm: {
       type: Boolean,
-      default: true
+      default: true,
     },
     title: {
       type: String,
-      default: '无标题'
+      default: '无标题',
     },
     confirmText: {
       type: String,
-      default: '确定'
+      default: '确定',
     },
     cancelText: {
       type: String,
-      default: '关闭'
+      default: '关闭',
     },
     showCancel: {
       type: Boolean,
-      default: true
+      default: true,
     },
     width: {
       type: String,
-      default: '50%'
-    }
+      default: '50%',
+    },
   },
   methods: {
-    handleCancel () {
-      this.$emit('cancelClick')
+    handleCancel() {
+      this.$emit('cancelClick');
     },
-    handleCloseDialog () {
-      this.$emit('close')
+    handleCloseDialog() {
+      this.$emit('close');
     },
-    submitForm () {
-      this.$emit('confirmClick')
-    }
-  }
-}
+    submitForm() {
+      this.$emit('confirmClick');
+    },
+  },
+};
 </script>
 <style lang="less">
-.my-dialog .el-dialog{
+.my-dialog .el-dialog {
   // height: 100%;
   display: flex;
   display: -ms-flex; /* 兼容IE */
@@ -92,13 +92,13 @@ export default {
   border-radius: 15px;
   .el-dialog__header {
     padding: 20px;
-    border-bottom: 1px solid #DEDEDF;
+    border-bottom: 1px solid #dededf;
     .el-dialog__title {
       font-size: 16px;
       font-weight: bold;
       color: #191a36;
     }
-    .el-dialog__headerbtn .el-dialog__close{
+    .el-dialog__headerbtn .el-dialog__close {
       font-size: 16px;
       font-weight: bold;
       color: #333333;
@@ -112,7 +112,7 @@ export default {
   }
 
   .el-dialog__wrapper {
-    background-color: rgba(51, 71, 98, 0.5);;
+    background-color: rgba(51, 71, 98, 0.5);
   }
 }
 </style>

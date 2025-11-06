@@ -75,7 +75,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount, computed } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+  computed,
+} from 'vue';
 import Empty from '@/components/Empty.vue';
 import { obsInfoQueryBucketAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
@@ -131,13 +139,13 @@ const pagination = ref({
   total: 0,
 });
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
   getBucketTableData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getBucketTableData();
 };
@@ -162,10 +170,10 @@ const getBucketTableData = () => {
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
+  ).then((res) => {
     if (res.code === 200) {
       pagination.value.total = res.data?.count || 0;
-      bucketTableData.value = res.data?.data.map(item => {
+      bucketTableData.value = res.data?.data.map((item) => {
         return {
           ...item,
           storageClass: storageClassEnum[item.storageClass] || '-',
@@ -187,7 +195,7 @@ const returnBucketList = () => {
   getBucketTableData();
 };
 
-const showDetail = rowData => {
+const showDetail = (rowData) => {
   router.push({
     name: 'obsDetails',
     query: {
@@ -213,13 +221,13 @@ watch(
 .obs-container {
   padding: 20px;
   height: 100%;
-  .obs-main{
+  .obs-main {
     background-color: #ffffff;
     padding: 20px;
     height: 100%;
     border-radius: 4px;
   }
-  .el-form-item{
+  .el-form-item {
     margin-bottom: 12px;
   }
 

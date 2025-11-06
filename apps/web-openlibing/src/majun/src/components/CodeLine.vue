@@ -4,28 +4,28 @@
       <el-checkbox
         :disabled="
           (defectStatus === '0' && currentTag === 'examineHistory') ||
-            defectStatus === '4'
+          defectStatus === '4'
         "
         v-if="
           (defectStatus === '0' && currentTag === 'all') ||
-            currentTag === 'myAplication' ||
-            currentTag === 'myExamine' ||
-            currentTag === 'examineHistory'
+          currentTag === 'myAplication' ||
+          currentTag === 'myExamine' ||
+          currentTag === 'examineHistory'
         "
         v-model="isSelect"
         @change="selectChange"
-        style="zoom:125%;"
+        style="zoom: 125%"
       ></el-checkbox>
     </div>
     <div class="code-content">
       <div class="gitUrl">
         <img
           src="@/majun/src/assets/images/staticCheck/文件图标.png"
-          style="height:18px; vertical-align: top;margin-right:6px"
+          style="height: 18px; vertical-align: top; margin-right: 6px"
         />
         <span>{{ sort }}、</span>
         <span>{{ $t('common.filesPath') }}:</span>
-        <span style="vertical-align: 0px;">{{ gitUrl || '/' }}: </span
+        <span style="vertical-align: 0px">{{ gitUrl || '/' }}: </span
         ><span>{{ lineNumber }}</span>
       </div>
       <div class="code-line-container">
@@ -56,24 +56,32 @@
                   </div>
                   <div v-if="revision.auditDate">
                     <el-divider direction="vertical"></el-divider>
-                    <span class="desc">{{ $t('staticCheck.auditTime') }}：</span>
+                    <span class="desc"
+                      >{{ $t('staticCheck.auditTime') }}：</span
+                    >
                     <span>{{ revision.auditDate | formatTime }}</span>
                   </div>
                   <div v-if="revision.revokeTime">
                     <el-divider direction="vertical"></el-divider>
-                    <span class="desc">{{ $t('staticCheck.revocationTime') }}：</span>
+                    <span class="desc"
+                      >{{ $t('staticCheck.revocationTime') }}：</span
+                    >
                     <span>{{ revision.revokeTime | formatTime }}</span>
                   </div>
                 </div>
                 <div class="operate-info">
                   <div v-if="revision.userName">
-                    <span class="desc">{{ $t('staticCheck.shieldingType') }}：</span>
+                    <span class="desc"
+                      >{{ $t('staticCheck.shieldingType') }}：</span
+                    >
                     <span>{{ formatType(revision.shieldType) }}</span>
                   </div>
                 </div>
                 <div class="operate-info line-desc" v-if="revision.reason">
                   <span class="desc"></span>
-                  {{ $t('staticCheck.applicationReason') }}：<span :title="revision.reason">
+                  {{ $t('staticCheck.applicationReason') }}：<span
+                    :title="revision.reason"
+                  >
                     {{ revision.reason }}
                   </span>
                 </div>
@@ -82,21 +90,26 @@
                   v-if="revision.auditOpinion"
                 >
                   <span class="desc"></span>
-                  {{ $t('staticCheck.reviewComments') }}：<span :title="revision.auditOpinion">{{
-                    revision.auditOpinion
-                  }}</span>
+                  {{ $t('staticCheck.reviewComments') }}：<span
+                    :title="revision.auditOpinion"
+                    >{{ revision.auditOpinion }}</span
+                  >
                 </div>
               </template>
             </div>
             <div class="operate">
               <div>
                 <div class="severity">
-                  <span class="info-label">{{ $t('staticCheck.levels') }}：</span>
+                  <span class="info-label"
+                    >{{ $t('staticCheck.levels') }}：</span
+                  >
                   <span :class="[computedDefectSeverity(true), 'icon']"></span>
                   <span>{{ computedDefectSeverity() }}</span>
                 </div>
                 <div class="status">
-                  <span :class="['info-label']"> {{ $t('staticCheck.state') }}：</span>
+                  <span :class="['info-label']">
+                    {{ $t('staticCheck.state') }}：</span
+                  >
                   <span :class="getComputedStyle()">{{
                     computedDefectStatus()
                   }}</span>
@@ -112,7 +125,7 @@
                     disabled: !(
                       detail.codeCheckDetailEvents &&
                       String(detail.codeCheckDetailEvents)
-                    )
+                    ),
                   }"
                   @click="readContext(defectCheckerName)"
                 >
@@ -124,7 +137,7 @@
                 <div class="advice" @click="changeAdvice(defectCheckerName)">
                   <i
                     class="icon el-icon-chat-dot-round"
-                    style="font-size:14px;margin-right:3px"
+                    style="font-size: 14px; margin-right: 3px"
                   ></i>
                   <span>{{ $t('staticCheck.changeAdvice.changeAdvice') }}</span>
                 </div>
@@ -150,7 +163,9 @@
                     type="primary"
                     @click="operation('转审')"
                     v-if="currentTag === 'myExamine'"
-                    >{{ $t('staticCheck.scanning.TransferForReview') }}</el-button
+                    >{{
+                      $t('staticCheck.scanning.TransferForReview')
+                    }}</el-button
                   >
                   <el-button
                     size="small"
@@ -204,218 +219,217 @@
 </template>
 
 <script>
-import { SEVERITY_MAP, STATUS_MAP } from '../utils/common'
-import { filterNodes } from '@/majun/src/views/staticCheck/staticCheck.echarts.config'
-import axios from 'axios'
-import { mapGetters, mapState } from 'pinia'
-import MarkDownItVue from 'markdown-it-vue'
-import 'markdown-it-vue/dist/markdown-it-vue.css'
-import { getFileCode } from '@/majun/src/api/home'
+import { SEVERITY_MAP, STATUS_MAP } from '../utils/common';
+import { filterNodes } from '@/majun/src/views/staticCheck/staticCheck.echarts.config';
+import axios from 'axios';
+import { mapGetters, mapState } from 'pinia';
+import MarkDownItVue from 'markdown-it-vue';
+import 'markdown-it-vue/dist/markdown-it-vue.css';
+import { getFileCode } from '@/majun/src/api/home';
 
 export default {
   name: 'CodeLine',
   components: {
-    MarkDownItVue
+    MarkDownItVue,
   },
-  data () {
+  data() {
     return {
       isSelect: false,
       modifyInfo: {},
       activeNames: [],
-      modifyLoading: false
-    }
+      modifyLoading: false,
+    };
   },
   props: {
     typeMap: {
-      type: Array
+      type: Array,
     },
     detail: {
-      type: Object
+      type: Object,
     },
     revision: {
-      type: Object
+      type: Object,
     },
     referrals: {
-      type: Object
+      type: Object,
     },
     reviewerName: {
       type: String,
-      require: true
+      require: true,
     },
     active: {
       type: String | Boolean,
-      require: true
+      require: true,
     },
     sort: {
       type: Number,
       require: true,
-      default: 1
+      default: 1,
     },
     selsected: {
       type: Boolean,
-      require: true
+      require: true,
     },
     collapsed: {
       type: Boolean,
-      require: true
+      require: true,
     },
     fragment: {
       type: Array,
-      require: true
+      require: true,
     },
     id: {
       type: String,
-      require: true
+      require: true,
     },
     gitUrl: {
       type: String,
-      require: true
+      require: true,
     },
     taskId: {
       type: String,
-      require: true
+      require: true,
     },
     ruleId: {
       type: String,
-      require: true
+      require: true,
     },
     defectContent: {
       type: String,
-      require: true
+      require: true,
     },
     defectCheckerName: {
-      type: String
+      type: String,
     },
     defectLevel: {
       type: String,
       require: true,
-      validator (value) {
-        const levelSets = ['0', '1', '2', '3'] // 致命 严重 一般 提示
-        return levelSets.includes(value)
-      }
+      validator(value) {
+        const levelSets = ['0', '1', '2', '3']; // 致命 严重 一般 提示
+        return levelSets.includes(value);
+      },
     },
     defectStatus: {
       type: String,
       require: true,
-      validator (value) {
-        const statusSets = ['0', '1', '2', '3', '4'] // 未解决 已解决 已忽略 审核中 已失效
-        return statusSets.includes(value)
-      }
+      validator(value) {
+        const statusSets = ['0', '1', '2', '3', '4']; // 未解决 已解决 已忽略 审核中 已失效
+        return statusSets.includes(value);
+      },
     },
     nickName: {
       type: String,
-      require: true
+      require: true,
     },
     createTime: {
       type: Date | Number | String,
-      require: true
+      require: true,
     },
     lineNumber: {
       type: String,
-      require: true
+      require: true,
     },
     currentTag: {
       type: String,
-      require: true
+      require: true,
     },
     isIncrement: {
-      type: Boolean
+      type: Boolean,
     },
     codeCheckDetail: {
       type: Object,
       default: () => {
-        return {}
-      }
-    }
+        return {};
+      },
+    },
   },
   computed: {
     ...mapState(['app']),
     ...mapGetters(['getUser']),
-    border () {
-      return this.fragment && this.fragment.length ? '' : 'heard-border'
+    border() {
+      return this.fragment && this.fragment.length ? '' : 'heard-border';
     },
   },
   methods: {
-    formatType (type) {
-      let data = this.typeMap.find(item => ~~item.value === ~~type)
-      return data ? data.label : type
+    formatType(type) {
+      let data = this.typeMap.find((item) => ~~item.value === ~~type);
+      return data ? data.label : type;
     },
-    changeAdvice (ruleName) {
-      const { ruleSystemTags, defectContent } = this.detail
-      const sensitiveId = defectContent ? defectContent.trim().split(' ')[0] : ''
-      this.$emit(
-        'changeAdvice',
-        {
-          ruleName: this.defectCheckerName,
-          ruleTages: ruleSystemTags,
-          sensitiveId: sensitiveId
-        }
-      )
+    changeAdvice(ruleName) {
+      const { ruleSystemTags, defectContent } = this.detail;
+      const sensitiveId = defectContent
+        ? defectContent.trim().split(' ')[0]
+        : '';
+      this.$emit('changeAdvice', {
+        ruleName: this.defectCheckerName,
+        ruleTages: ruleSystemTags,
+        sensitiveId: sensitiveId,
+      });
     },
-    readContext () {
+    readContext() {
       if (
         this.detail.codeCheckDetailEvents &&
         String(this.detail.codeCheckDetailEvents)
       ) {
-        this.$emit('readContext', this.detail)
+        this.$emit('readContext', this.detail);
       }
     },
-    operation (operation) {
-      let { id, gitUrl, lineNumber, revision } = this
-      this.$emit('operation', { operation, id, gitUrl, lineNumber, revision })
+    operation(operation) {
+      let { id, gitUrl, lineNumber, revision } = this;
+      this.$emit('operation', { operation, id, gitUrl, lineNumber, revision });
     },
 
-    selectChange (val) {
+    selectChange(val) {
       this.$emit('selectChange', {
         isSelect: val,
         id: this.id,
         gitUrl: this.gitUrl,
-        lineNumber: this.lineNumber
-      })
+        lineNumber: this.lineNumber,
+      });
     },
-    computedHightlight (code) {
+    computedHightlight(code) {
       if (this.lineNumber) {
-        const defectsCodeLines = this.lineNumber.split(',')
+        const defectsCodeLines = this.lineNumber.split(',');
         if (defectsCodeLines.includes(`${code.line_num}`)) {
-          return this.computedDefectSeverity(true)
+          return this.computedDefectSeverity(true);
         }
       }
-      return false
+      return false;
     },
-    computedIndent (code) {
-      const blanks = code.line_content.match(/^\s+/g)
+    computedIndent(code) {
+      const blanks = code.line_content.match(/^\s+/g);
       if (blanks) {
         return {
-          marginLeft: `${blanks.join(/\s/).length * 5}px`
-        }
+          marginLeft: `${blanks.join(/\s/).length * 5}px`,
+        };
       }
-      return false
+      return false;
     },
-    computedDefectSeverity (isClass = false) {
+    computedDefectSeverity(isClass = false) {
       const { label } = SEVERITY_MAP.find(
-        x => x.level === (this.defectLevel || 0)
-      )
-      return isClass ? label : this.$t(`staticCheck.detail.question.${label}`)
+        (x) => x.level === (this.defectLevel || 0),
+      );
+      return isClass ? label : this.$t(`staticCheck.detail.question.${label}`);
     },
-    computedDefectStatus (isClass = false) {
+    computedDefectStatus(isClass = false) {
       const { label } = STATUS_MAP.find(
-        x => x.level === (this.defectStatus || 0)
-      )
-      return isClass ? label : this.$t(`staticCheck.detail.question.${label}`)
+        (x) => x.level === (this.defectStatus || 0),
+      );
+      return isClass ? label : this.$t(`staticCheck.detail.question.${label}`);
     },
-    getComputedStyle () {
+    getComputedStyle() {
       const filterData = filterNodes[1].children.find(
-        item => item.value === (this.defectStatus || 0)
-      )
-      return filterData ? filterData.textClassName : ''
-    }
+        (item) => item.value === (this.defectStatus || 0),
+      );
+      return filterData ? filterData.textClassName : '';
+    },
   },
   watch: {
-    selsected (val) {
-      this.isSelect = val
-    }
-  }
-}
+    selsected(val) {
+      this.isSelect = val;
+    },
+  },
+};
 </script>
 <style scoped lang="less">
 .code-fragement {
@@ -442,9 +456,9 @@ export default {
     &.collapsed {
       border-bottom: 1px solid transparent;
     }
-    /deep/.el-collapse-item__header{
+    /deep/.el-collapse-item__header {
       color: #4971ff;
-      img{
+      img {
         margin-right: 5px;
       }
     }
