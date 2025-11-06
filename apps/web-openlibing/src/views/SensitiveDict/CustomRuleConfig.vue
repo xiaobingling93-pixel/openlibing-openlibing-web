@@ -1,6 +1,6 @@
 <template>
-  <div class="rule-config-container">
-    <div class="rule-config-breadcrumb">
+  <div class="sens-rule-config-container">
+    <div class="sens-rule-config-breadcrumb">
       <el-breadcrumb :separator-icon="ArrowRight">
         <el-breadcrumb-item>
           <span
@@ -16,7 +16,7 @@
       </el-breadcrumb>
     </div>
     <div class="config-main">
-      <div class="rule-config-head">
+      <div class="sens-rule-config-head">
         <div class="subTitle">
           <div class="icons">
             <span class="blue"></span>
@@ -100,7 +100,7 @@
           </el-form-item>
         </el-form>
       </div>
-      <div class="rule-config-main">
+      <div class="sens-rule-config-main">
         <div class="subTitle">
           <div class="icons">
             <span class="blue"></span>
@@ -132,6 +132,7 @@
                     tooltip-effect="dark"
                     style="width: 100%"
                     height="100%"
+                    max-height="calc(100vh - 300px)"
                     border
                     @select="handleSelectionChange"
                     @select-all="handleSelectAll"
@@ -850,7 +851,7 @@ export default {
 }
 
 //规则集配置页面
-.rule-config-container {
+.sens-rule-config-container {
   height: 100%;
   width: 100%;
   padding: 20px;
@@ -862,8 +863,7 @@ export default {
     padding: 20px 20px 0 20px;
     margin-top: 10px;
   }
-  .rule-config-breadcrumb {
-    // border-bottom: 1px solid #999;
+  .sens-rule-config-breadcrumb {
     padding-bottom: 10px;
   }
   .crumb-link {
@@ -874,7 +874,7 @@ export default {
     }
   }
 
-  .rule-config-head {
+  .sens-rule-config-head {
     .el-form {
       display: flex;
       justify-content: flex-start;
@@ -887,7 +887,7 @@ export default {
     }
   }
 
-  .rule-config-main {
+  .sens-rule-config-main {
     box-sizing: border-box;
     height: calc(100% - 90px);
     border-top: 2px dashed #cfd5e3;
@@ -998,215 +998,11 @@ export default {
     color: #4971ff;
     cursor: pointer;
   }
-  .el-drawer__body {
-    padding: 20px;
-    .header {
-      box-sizing: border-box;
-      // background-color: #F4F7FF;
-      background-color: #f2f4fc;
-      border-radius: 8px;
-      padding: 12px 20px 16px 20px;
-      .rule-title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        margin-bottom: 16px;
-        font-size: 20px;
-        font-weight: 700;
-        // color: #4971FF;
-        color: #000;
-        // border-bottom: 2px solid #4971FF;
-        display: inline-block;
-        width: 100%;
-      }
-      .rule-desc {
-        ul {
-          display: flex;
-          justify-content: flex-start;
-          align-items: center;
-          font-size: 14px;
-          li {
-            background-color: #ffffff;
-            border-radius: 4px;
-            padding: 6px 8px;
-            color: #999999;
-            margin-right: 20px;
-            i {
-              display: inline-block;
-              width: 8px;
-              height: 8px;
-              border-radius: 50%;
-              margin-right: 3px;
-            }
-            span {
-              color: #333;
-            }
-          }
-        }
-      }
-    }
-    .scroll-wrap {
-      // height: 900px;
-      .drawer-mian {
-        padding: 20px 0 20px 0;
-        .cl-detail-example {
-          font-weight: bold;
-          color: #191a35;
-          font-size: 14px;
-          position: relative;
-          display: flex;
-          align-items: center;
-          span {
-            margin-left: 10px;
-          }
-        }
-        .cl-pdetail-code {
-          margin: 12px 0 20px 0;
-          padding: 20px;
-          background-color: #f4f4f4;
-          border: 1px solid #e7eaf3;
-          border-radius: 8px;
-          box-sizing: border-box;
-          word-break: break-all;
-          white-space: pre-line;
-          font-size: 12px;
-          line-height: 22px;
-          color: #000;
-          font-family:
-            PingFang SC,
-            Helvetica Neue,
-            helvetica,
-            arial,
-            Hiragino Sans GB,
-            Heiti SC,
-            Microsoft YaHei,
-            WenQuanYi Micro Hei,
-            sans-serif;
-          &.update {
-            background-color: #ffffff;
-            border: 1px solid #cfd5e3;
-          }
-        }
-        :deep(h2) {
-          margin: 20px 0 10px 0;
-          font-size: 14px !important;
-        }
-      }
-    }
-  }
   .my-dialog {
     :deep(.el-dialog__body) {
       > div {
         width: 100% !important;
       }
-    }
-  }
-  .e-row {
-    width: 100%;
-    height: 320px;
-    position: relative;
-    .el-col-1 {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      > div {
-        width: 50%;
-      }
-      .el-tip {
-        display: flex;
-        align-items: center;
-        > div {
-          display: flex;
-          align-items: center;
-        }
-        &:first-child {
-          span {
-            margin-right: 60px;
-            margin-left: 6px;
-            font-weight: 500;
-            color: #666666;
-            line-height: 24px;
-          }
-        }
-        .tip-text {
-          color: #f97c39;
-          font-size: 16px;
-          span {
-            margin-left: 6px;
-            font-weight: 500;
-            line-height: 24px;
-            font-size: 12px;
-            color: #f97c39;
-          }
-        }
-      }
-      .el-search {
-        text-align: right;
-        .el-input {
-          width: 60%;
-        }
-      }
-    }
-    .el-col-2 {
-      position: relative;
-      width: 100%;
-      margin: 12px 0 5px 0;
-      height: 256px;
-      background: #f7f8fc;
-      border: 1px solid #e5e5e5;
-      border-radius: 8px;
-      padding: 8px;
-      box-sizing: border-box;
-      overflow: auto;
-      outline: none;
-
-      :deep(.light) {
-        color: #2878ff;
-      }
-      :deep(.error-key) {
-        color: #f06077;
-      }
-    }
-    .add-word {
-      position: absolute;
-      top: 62%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 125px;
-      height: 47px;
-      background: #ffffff;
-      border: 2px solid #e5e5e5;
-      border-radius: 8px;
-      text-align: center;
-      line-height: 47px;
-      color: #409eff;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .limit {
-      position: absolute;
-      right: 10px;
-      bottom: 15px;
-      z-index: 99;
-
-      font-size: 12px;
-      color: #999999;
-    }
-    .error {
-      display: flex;
-      height: 20px;
-      width: 100%;
-      align-items: center;
-      color: #f06077;
-      font-size: 14px;
-      span {
-        margin-left: 8px;
-      }
-    }
-
-    .error-border {
-      border: 1px solid #f06077;
     }
   }
   .el-scrollbar .el-scrollbar__wrap {
