@@ -42,14 +42,14 @@
       <el-button type="primary" class="txt-btn" @click="saveInfo">{{
         $t('CVETable.save')
       }}</el-button>
-        <el-button type="" class="txt-btn" @click="cancle">{{
-          $t('platformRelease.cancel')
-        }}</el-button>
+      <el-button type="" class="txt-btn" @click="cancle">{{
+        $t('platformRelease.cancel')
+      }}</el-button>
     </div>
   </div>
 </template>
 <script>
-import { CSV_RULE } from '@/utils/until.js'
+import { CSV_RULE } from '@/utils/until.js';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
 
@@ -58,94 +58,93 @@ export default {
     dataList: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     type: {
       type: String,
-      default: ''
+      default: '',
     },
     community: {
       type: String,
-      default: ''
+      default: '',
     },
     urls: {
       type: Object,
       default: () => {
         return {
           startTime: '/cve-repair/maintenance-cve-repair-start-time',
-          remark: '/cve-repair/maintenance-overdue-remark'
-        }
-      }
-    }
+          remark: '/cve-repair/maintenance-overdue-remark',
+        };
+      },
+    },
   },
   components: {},
-  data () {
+  data() {
     return {
       formInfo: {},
       ruleList: {
         time: [{ required: true, message: '必填', trigger: 'change' }],
         reason: [
           { required: true, message: '必填', trigger: 'blur' },
-          CSV_RULE
+          CSV_RULE,
         ],
         overdueRemark: [
           { required: true, message: '必填', trigger: 'blur' },
-          CSV_RULE
-        ]
-      }
-    }
+          CSV_RULE,
+        ],
+      },
+    };
   },
-  mounted () {
-
-  },
+  mounted() {},
   methods: {
-    saveInfo () {
-      this.$refs['repairStartTimeForm'].validate(valid => {
+    saveInfo() {
+      this.$refs['repairStartTimeForm'].validate((valid) => {
         if (valid) {
-          const type = this.type
-          const cveIds = this.dataList.map(item => item.id)
+          const type = this.type;
+          const cveIds = this.dataList.map((item) => item.id);
           // const operation = type === 'startTime' ? OPERATION_TYPE.repairStartTime : OPERATION_TYPE.overdueRemark
-          const url = this.urls[type]
-          const data = type === 'startTime' ? {
-            cveIds,
-            cveRepairStartTime: this.formInfo.time,
-            organization: this.community,
-            remark: this.formInfo.reason
-          } : {
-            cveIds,
-            organization: this.community,
-            remark: this.formInfo.overdueRemark
-          }
-          apiClientInstant.post(
-            `${vulnerabilityView}${url}`,
-            { data },
-            { disabledLoading: true }
-          ).then(res => {
-            if (res.code === 200) {
-              this.$message.success('已修改！')
-              this.$emit('submitSuccess', { type })
-            } else {
-              this.$message.error(res.message)
-            }
-          })
+          const url = this.urls[type];
+          const data =
+            type === 'startTime'
+              ? {
+                  cveIds,
+                  cveRepairStartTime: this.formInfo.time,
+                  organization: this.community,
+                  remark: this.formInfo.reason,
+                }
+              : {
+                  cveIds,
+                  organization: this.community,
+                  remark: this.formInfo.overdueRemark,
+                };
+          apiClientInstant
+            .post(
+              `${vulnerabilityView}${url}`,
+              { data },
+              { disabledLoading: true },
+            )
+            .then((res) => {
+              if (res.code === 200) {
+                this.$message.success('已修改！');
+                this.$emit('submitSuccess', { type });
+              } else {
+                this.$message.error(res.message);
+              }
+            });
         }
-      })
+      });
     },
-    cancle () {
-      this.$refs['repairStartTimeForm'].resetFields()
-      this.$emit('cancle')
-    }
+    cancle() {
+      this.$refs['repairStartTimeForm'].resetFields();
+      this.$emit('cancle');
+    },
   },
-  computed: {
-  },
-  watch: {
-
-  }
-}
+  computed: {},
+  watch: {},
+};
 </script>
 <style lang="less" scoped>
 .startTimeAndRemark-container {
-
 }
 </style>

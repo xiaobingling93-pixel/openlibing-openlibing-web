@@ -4,27 +4,27 @@
       class="checkbox"
       v-if="
         (data.status === '0' && currentTag === 'all') ||
-          currentTag === 'myAplication' ||
-          currentTag === 'myExamine' ||
-          currentTag === 'examineHistory'
+        currentTag === 'myAplication' ||
+        currentTag === 'myExamine' ||
+        currentTag === 'examineHistory'
       "
     >
       <el-checkbox
         class="checkbox"
         :disabled="
           (data.status === '0' && currentTag === 'examineHistory') ||
-            data.status === '4'
+          data.status === '4'
         "
         v-model="checked"
         @change="selectChange"
-        style="zoom:125%;"
+        style="zoom: 125%"
       ></el-checkbox>
     </div>
     <div class="content">
-      <p class="file-name " @click="linkFile()">
+      <p class="file-name" @click="linkFile()">
         <img
           src="@/assets/images/staticCheck/file.png"
-          style="height:18px; vertical-align: top;margin-right:6px"
+          style="height: 18px; vertical-align: top; margin-right: 6px"
         />
         <span>{{ index }}、{{ $t('common.filesPath') }}：</span>
         <span class="ellipsis file-url" :title="data.fileUrl">{{
@@ -42,34 +42,49 @@
         <template v-if="currentTag !== 'all'">
           <div class="operate">
             <div class="time" v-if="data.revision.userName">
-              {{ $t('staticCheck.applicant') }}：<span>{{ data.revision.userName }}</span>
+              {{ $t('staticCheck.applicant') }}：<span>{{
+                data.revision.userName
+              }}</span>
             </div>
             <div class="time" v-if="data.revision.applyDate">
-              {{ $t('staticCheck.time') }}：<span>{{ formatTime(data.revision.applyDate) }}</span>
+              {{ $t('staticCheck.time') }}：<span>{{
+                formatTime(data.revision.applyDate)
+              }}</span>
             </div>
             <div class="time" v-if="data.revision.reviewerName">
-              {{ $t('staticCheck.reviewer') }}：<span>{{ data.revision.reviewerName }}</span>
+              {{ $t('staticCheck.reviewer') }}：<span>{{
+                data.revision.reviewerName
+              }}</span>
             </div>
             <div class="time" v-if="data.revision.auditDate">
-              {{ $t('staticCheck.auditTime') }}：<span>{{ formatTime(data.revision.auditDate) }}</span>
+              {{ $t('staticCheck.auditTime') }}：<span>{{
+                formatTime(data.revision.auditDate)
+              }}</span>
             </div>
             <div class="time" v-if="data.revision.revokeTime">
-              {{ $t('staticCheck.revocationTime') }}：<span>{{ formatTime(data.revision.revokeTime) }}</span>
+              {{ $t('staticCheck.revocationTime') }}：<span>{{
+                formatTime(data.revision.revokeTime)
+              }}</span>
             </div>
           </div>
           <div class="operate">
             <div class="time" v-if="data.revision.userName">
-              {{ $t('staticCheck.shieldingType') }}：<span>{{ formatType(data.revision.shieldType) }}</span>
+              {{ $t('staticCheck.shieldingType') }}：<span>{{
+                formatType(data.revision.shieldType)
+              }}</span>
             </div>
-            <div class=" line-desc" v-if="data.revision.reason">
-              {{ $t('staticCheck.applicationReason') }}：<span :title="data.revision.reason">
+            <div class="line-desc" v-if="data.revision.reason">
+              {{ $t('staticCheck.applicationReason') }}：<span
+                :title="data.revision.reason"
+              >
                 {{ data.revision.reason }}
               </span>
             </div>
           </div>
 
           <div class="operate line-desc" v-if="data.revision.auditOpinion">
-            {{ $t('staticCheck.reviewComments：') }}<span :title="data.revision.auditOpinion">{{
+            {{ $t('staticCheck.reviewComments：')
+            }}<span :title="data.revision.auditOpinion">{{
               data.revision.auditOpinion
             }}</span>
           </div>
@@ -78,16 +93,18 @@
         <div class="detail">
           <div class="status">
             <p>
-              <span style="color:#666666">{{ $t('staticCheck.state') }}：</span>
+              <span style="color: #666666"
+                >{{ $t('staticCheck.state') }}：</span
+              >
               <span :class="getComputedStyle()">{{ getComputedState() }}</span>
             </p>
           </div>
           <div class="advice" @click="changeAdvice()">
             <i
               class="icon el-icon-chat-dot-round"
-              style="font-size:14px;margin-right:3px"
+              style="font-size: 14px; margin-right: 3px"
             ></i>
-            <span>{{ $t("staticCheck.changeAdvice.changeAdvice") }}</span>
+            <span>{{ $t('staticCheck.changeAdvice.changeAdvice') }}</span>
           </div>
           <div class="operation-button">
             <template>
@@ -159,94 +176,94 @@
 </template>
 
 <script>
-import { treeConfig, typeMap } from '../tree-config'
+import { treeConfig, typeMap } from '../tree-config';
 import { formatTime, goToNotice } from '@/utils/until.js';
 export default {
   props: {
     index: {
-      type: Number
+      type: Number,
     },
     data: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     isSelect: {
-      type: Boolean
+      type: Boolean,
     },
     currentTag: {
       type: String,
-      default: 'all'
+      default: 'all',
     },
     status: {
       type: String,
-      default: '0'
-    }
+      default: '0',
+    },
   },
-  data () {
+  data() {
     return {
       codeList: [],
-      checked: false
-    }
+      checked: false,
+    };
   },
   watch: {
     isSelect() {
-      this.checked = this.isSelect
+      this.checked = this.isSelect;
     },
   },
   methods: {
-    linkFile () {
-      goToNotice(this.data.fileUrl)
+    linkFile() {
+      goToNotice(this.data.fileUrl);
     },
-    computedIndent (code) {
-      const blanks = code.content.match(/^\s+/g)
+    computedIndent(code) {
+      const blanks = code.content.match(/^\s+/g);
       if (blanks) {
         return {
-          marginLeft: `${blanks.join(/\s/).length * 10 + 10}px`
-        }
+          marginLeft: `${blanks.join(/\s/).length * 10 + 10}px`,
+        };
       } else {
         return {
-          marginLeft: '10px'
-        }
+          marginLeft: '10px',
+        };
       }
     },
-    formatType (type) {
-      let data = typeMap.find(item => ~~item.value === ~~type)
-      return data ? data.label : type
+    formatType(type) {
+      let data = typeMap.find((item) => ~~item.value === ~~type);
+      return data ? data.label : type;
     },
-    changeAdvice () {
-      this.$emit('changeAdvice', this.data)
+    changeAdvice() {
+      this.$emit('changeAdvice', this.data);
     },
-    operation (operation) {
-      this.$emit('operation', { operation, data: this.data })
+    operation(operation) {
+      this.$emit('operation', { operation, data: this.data });
     },
-    selectChange (val) {
-      this.$emit('selectChange', { isSelect: this.isSelect, data: this.data })
+    selectChange(val) {
+      this.$emit('selectChange', { isSelect: this.isSelect, data: this.data });
     },
-    getComputedState () {
+    getComputedState() {
       const filterData = treeConfig[0].children.find(
-        item => item.value === this.data.status
-      )
-      return filterData ? this.$t(filterData.label) : '未知'
+        (item) => item.value === this.data.status,
+      );
+      return filterData ? this.$t(filterData.label) : '未知';
     },
-    getComputedStyle () {
+    getComputedStyle() {
       const filterData = treeConfig[0].children.find(
-        item => item.value === this.data.status
-      )
-      return filterData ? filterData.textClassName : ''
+        (item) => item.value === this.data.status,
+      );
+      return filterData ? filterData.textClassName : '';
     },
-    goToHelpCenter (data) {
+    goToHelpCenter(data) {
       if (data.link && data.link.link_name) {
         // this.goToHelpCenterPoisoning({ linkName: data.link.link_name })
       }
-    }
+    },
   },
-  mounted () {
-    this.checked = this.isSelect
+  mounted() {
+    this.checked = this.isSelect;
   },
-  created () {
-    this.codeList = JSON.parse(this.data.checkResultV2)
-  }
-}
+  created() {
+    this.codeList = JSON.parse(this.data.checkResultV2);
+  },
+};
 </script>
 
 <style scoped lang="less">
@@ -283,23 +300,22 @@ export default {
     .file-url {
       cursor: pointer;
 
-          color: #4971ff;
-
-      }
+      color: #4971ff;
+    }
     .poisoninng-info {
       border: 1px solid #dcdfe6;
       border-radius: 8px;
       background: #f5f5f5;
       &:hover {
-        border: 1px dashed #7361E1;
+        border: 1px dashed #7361e1;
       }
       padding: 15px 20px;
       .rule {
         // font-weight: bold;
         color: #000;
-        &.active{
+        &.active {
           cursor: pointer;
-          &:hover{
+          &:hover {
             color: #4971ff;
           }
         }
@@ -347,10 +363,17 @@ export default {
       .code-panel {
         pre {
           font-size: 12px;
-          font-family: PingFang SC, Helvetica Neue, helvetica, arial,
-            Hiragino Sans GB, Heiti SC, Microsoft YaHei, WenQuanYi Micro Hei,
+          font-family:
+            PingFang SC,
+            Helvetica Neue,
+            helvetica,
+            arial,
+            Hiragino Sans GB,
+            Heiti SC,
+            Microsoft YaHei,
+            WenQuanYi Micro Hei,
             sans-serif !important;
-            color: #333333;
+          color: #333333;
         }
       }
       .line {

@@ -54,7 +54,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, nextTick, reactive, computed } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  nextTick,
+  reactive,
+  computed,
+} from 'vue';
 import { obsInfoQueryBucketAxios, obsInfoEditAxios } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import Empty from '@/majun/src/components/Empty.vue';
@@ -108,7 +116,7 @@ const getBucketWhiteData = () => {
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
+  ).then((res) => {
     if (res.code === 200) {
       pagination.value.total = res.data?.count || 0;
       tableData.value = res.data?.data || [];
@@ -129,13 +137,13 @@ const changeStatus = (status, row) => {
   });
 };
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
   getBucketWhiteData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getBucketWhiteData();
 };
@@ -169,7 +177,7 @@ watch(
     align-items: center;
     margin-bottom: 12px;
   }
-  .bucket-whitelist-main{
+  .bucket-whitelist-main {
     padding: 20px;
     background-color: #ffffff;
     border-radius: 4px;
@@ -180,7 +188,7 @@ watch(
     font-size: 16px;
     font-weight: 700;
     width: 70px;
-    &:hover{
+    &:hover {
       color: #5e7ce0;
     }
   }

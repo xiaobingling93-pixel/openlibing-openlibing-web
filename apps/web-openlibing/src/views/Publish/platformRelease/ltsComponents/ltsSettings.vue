@@ -18,7 +18,10 @@
               </el-icon>
             </el-button>
           </div>
-          <div class="left-list" v-if="sigList && sigList.length && isShowPart.sig">
+          <div
+            class="left-list"
+            v-if="sigList && sigList.length && isShowPart.sig"
+          >
             <div
               class="left-item"
               v-for="item in sigList"
@@ -26,9 +29,7 @@
               :class="{ active: checkedItem.id === item.id }"
             >
               <span class="dot"></span>
-              <span class="txt"
-                @click="handleCheck(item, 'sig')"
-              >
+              <span class="txt" @click="handleCheck(item, 'sig')">
                 {{ item.sigName }}
               </span>
               <div class="icons" v-if="checkedItem.id === item.id">
@@ -44,7 +45,7 @@
                           :disabled="item.usedFlag && item.usedFlag === '1'"
                           @click="openDialog('update', item)"
                         >
-                          {{ $t('platformRelease.modify')}}
+                          {{ $t('platformRelease.modify') }}
                         </el-button>
                       </el-dropdown-item>
                       <el-dropdown-item v-if="hasReleaseAuth">
@@ -70,7 +71,10 @@
               <span>{{ $t('platformRelease.reviewField') }}</span>
             </div>
           </div>
-          <div class="left-list" v-if="fieldList && fieldList.length && isShowPart.field">
+          <div
+            class="left-list"
+            v-if="fieldList && fieldList.length && isShowPart.field"
+          >
             <div
               class="left-item"
               v-for="item in fieldList"
@@ -78,7 +82,9 @@
               :class="{ active: checkedItem.id === item.id }"
             >
               <span class="dot"></span>
-              <span class="txt" @click="handleCheck(item, 'reviewField')">{{ item.fieldName }}</span>
+              <span class="txt" @click="handleCheck(item, 'reviewField')">{{
+                item.fieldName
+              }}</span>
             </div>
           </div>
         </div>
@@ -97,7 +103,9 @@
               :class="{ active: checkedItem.id === item.id }"
             >
               <span class="dot"></span>
-              <span class="txt" @click="handleCheck(item, item.id)">{{ $t('platformRelease.' + item.label ) }}</span>
+              <span class="txt" @click="handleCheck(item, item.id)">{{
+                $t('platformRelease.' + item.label)
+              }}</span>
             </div>
           </div>
         </div>
@@ -145,7 +153,11 @@
           ref="reviewField"
           class="form-common"
         >
-          <el-form-item :label="$t('platformRelease.name')" prop="fieldName" class="row">
+          <el-form-item
+            :label="$t('platformRelease.name')"
+            prop="fieldName"
+            class="row"
+          >
             <el-input
               v-model="formInfo.sigName"
               :placeholder="$t('platformRelease.name')"
@@ -172,20 +184,20 @@ import sigTable from './publishSettings/sigTable.vue';
 import fieldTable from './publishSettings/fieldTable.vue';
 import versionNumTable from './publishSettings/versionNumTable.vue';
 import issuePersonTable from './publishSettings/issuePersonTable.vue';
-import { Plus, } from '@element-plus/icons-vue';
+import { Plus } from '@element-plus/icons-vue';
 import {
   getReviewSigs,
   getReviewFileds,
   addReviewSigs,
   updateReviewSigs,
-  deleteSig
+  deleteSig,
 } from '@/api/PlatformRelease/api';
 
 const reviewFieldRuleList = {
   sigName: [
     { required: true, message: '必填', trigger: 'blur' },
-    { max: 50, message: '长度不超过50', trigger: 'blur' }
-  ]
+    { max: 50, message: '长度不超过50', trigger: 'blur' },
+  ],
 };
 
 export default {
@@ -193,12 +205,12 @@ export default {
   props: {
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
@@ -214,110 +226,112 @@ export default {
       isShowPart: {
         sig: true,
         field: true,
-        setting: true
+        setting: true,
       },
       baseSettingList: [
         { id: 'versionNum', label: 'versionNumManagement', prop: 'versionNum' },
-        { id: 'issuePerson', label: 'issuePersonManagement', prop: 'issuePerson' },
+        {
+          id: 'issuePerson',
+          label: 'issuePersonManagement',
+          prop: 'issuePerson',
+        },
       ],
-    }
+    };
   },
   components: {
     DeleteConfirmBox,
     sigTable,
     fieldTable,
     versionNumTable,
-    issuePersonTable
+    issuePersonTable,
   },
   mounted() {
-    this.getFieldList()
-    this.getSigList()
+    this.getFieldList();
+    this.getSigList();
   },
   computed: {},
   created() {},
   methods: {
-    togglePartShow (prop) {
-      this.isShowPart[prop] = !this.isShowPart[prop]
-      this.isShowPart = { ...this.isShowPart }
+    togglePartShow(prop) {
+      this.isShowPart[prop] = !this.isShowPart[prop];
+      this.isShowPart = { ...this.isShowPart };
     },
     handleCheck(item, prop) {
-      this.checkedItem = { ...item, prop }
+      this.checkedItem = { ...item, prop };
     },
     openDialog(type, info, title) {
       const titles = {
         add: 'platformRelease.addSigGroup',
         update: 'platformRelease.modifySigGroup',
-        delete: 'platformRelease.deletePrompt'
-      }
-      this.dialogType = type
-      this.formInfo = { ...info }
-      this.dialogTitle = this.$t(titles[type])
-      this.showDialog = true
+        delete: 'platformRelease.deletePrompt',
+      };
+      this.dialogType = type;
+      this.formInfo = { ...info };
+      this.dialogTitle = this.$t(titles[type]);
+      this.showDialog = true;
     },
     cancel() {
-      this.showDialog = false
-      this.formInfo = {}
+      this.showDialog = false;
+      this.formInfo = {};
     },
     getSigList() {
-      getReviewSigs().then(res => {
-        const { code, result } = res
-        if(code === 200) {
-          this.sigList = result
-          if(JSON.stringify(this.checkedItem) === '{}') {
-            this.checkedItem = result && result.length 
-              ? { ...result[0], prop: 'sig' } 
-              : {}
+      getReviewSigs().then((res) => {
+        const { code, result } = res;
+        if (code === 200) {
+          this.sigList = result;
+          if (JSON.stringify(this.checkedItem) === '{}') {
+            this.checkedItem =
+              result && result.length ? { ...result[0], prop: 'sig' } : {};
           }
         }
-      })
+      });
     },
     getFieldList() {
-      getReviewFileds().then(res => {
-        if(res.code === 200) {
-          this.fieldList = res.result
+      getReviewFileds().then((res) => {
+        if (res.code === 200) {
+          this.fieldList = res.result;
         }
-      })
+      });
     },
     saveInfo() {
       const funMap = {
         add: addReviewSigs,
-        update: updateReviewSigs
-      }
-      funMap[this.dialogType](
-        {
-          data: this.formInfo
+        update: updateReviewSigs,
+      };
+      funMap[this.dialogType]({
+        data: this.formInfo,
+      }).then((res) => {
+        if (res.code === 200) {
+          const msg =
+            this.dialogType === 'add'
+              ? 'ruleConfigure.AddedSuccessfully'
+              : 'ruleConfigure.ModifiedSuccessfully';
+          this.$message.success(this.$t(msg));
+          this.getSigList();
+          this.cancel();
         }
-      ).then(res => {
-        if(res.code === 200) {
-          const msg = this.dialogType === 'add' ? 'ruleConfigure.AddedSuccessfully' : 'ruleConfigure.ModifiedSuccessfully'
-          this.$message.success(this.$t(msg))
-          this.getSigList()
-          this.cancel()
-        }
-      })
+      });
     },
     confirmDelete() {
-      deleteSig(
-        {
-          params: {
-            sigId: this.formInfo.id
-          }
+      deleteSig({
+        params: {
+          sigId: this.formInfo.id,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'));
+          this.getSigList();
+          this.cancel();
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-          this.getSigList()
-          this.cancel()
-        }
-      })
+      });
     },
-  }
-}
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../updateComponents/common.less';
-.review-container{
-  .left-top .txt{
+.review-container {
+  .left-top .txt {
     cursor: pointer;
   }
 }

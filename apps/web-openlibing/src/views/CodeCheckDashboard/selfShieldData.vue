@@ -7,16 +7,28 @@
         </el-icon>
       </div>
       <div style="font-size: 16px">
-        {{ isIncrement ? $t('controlCenter.Incrementcheck') : $t('controlCenter.Dailycheck') }}
+        {{
+          isIncrement
+            ? $t('controlCenter.Incrementcheck')
+            : $t('controlCenter.Dailycheck')
+        }}
       </div>
     </div>
     <div class="selfShieldData-main">
       <div class="header-title">
         <div class="tabs">
-          <div class="item" :class="{ active: flag === '1' }" @click="switchTab('1')">
+          <div
+            class="item"
+            :class="{ active: flag === '1' }"
+            @click="switchTab('1')"
+          >
             {{ $t('common.codeIssues') }}
           </div>
-          <div class="item" :class="{ active: flag === '2' }" @click="switchTab('2')">
+          <div
+            class="item"
+            :class="{ active: flag === '2' }"
+            @click="switchTab('2')"
+          >
             {{ $t('common.sensitiveIssues') }}
           </div>
         </div>
@@ -30,7 +42,12 @@
                 v-model="queryForm.projectName"
                 :placeholder="$t('home.hint.plzSelectPro')"
               >
-                <el-option v-for="(item, key) in projectList" :key="key" :label="key" :value="key">
+                <el-option
+                  v-for="(item, key) in projectList"
+                  :key="key"
+                  :label="key"
+                  :value="key"
+                >
                 </el-option>
               </el-select>
             </el-form-item>
@@ -64,11 +81,16 @@
               @click="switchTag(item)"
             >
               {{ $t(item.label) }}
-              <span v-if="item.count" :key="index" class="tag-count">{{ item.count }}</span>
+              <span v-if="item.count" :key="index" class="tag-count">{{
+                item.count
+              }}</span>
             </p>
           </div>
           <el-form :model="formInfo" label-width="auto" class="selfForm">
-            <el-form-item :label="$t('staticCheck.scanning.fileName')" class="formQueryItem">
+            <el-form-item
+              :label="$t('staticCheck.scanning.fileName')"
+              class="formQueryItem"
+            >
               <el-input
                 v-model="formInfo.fileName"
                 @change="search"
@@ -191,18 +213,20 @@ export default {
       const data = {
         type: this.isIncrement ? 'inc' : 'full',
       };
-      apiClientInstant.post(CK_SELF_SHIELD_PROJECTS, { data }, {}).then(res => {
-        if (res.code === 200) {
-          this.projectList = res.result;
-          const keys = Object.keys(res.result);
-          if (keys && keys.length) {
-            this.queryForm.projectName = keys[0];
-            this.handleProChanged(keys[0]);
-            this.queryForm.repoNameEn = this.repoList[0];
-            this.search();
+      apiClientInstant
+        .post(CK_SELF_SHIELD_PROJECTS, { data }, {})
+        .then((res) => {
+          if (res.code === 200) {
+            this.projectList = res.result;
+            const keys = Object.keys(res.result);
+            if (keys && keys.length) {
+              this.queryForm.projectName = keys[0];
+              this.handleProChanged(keys[0]);
+              this.queryForm.repoNameEn = this.repoList[0];
+              this.search();
+            }
           }
-        }
-      });
+        });
     },
     handleProChanged(val) {
       this.repoList = this.projectList[val];
@@ -221,8 +245,10 @@ export default {
     },
     getSelfData() {
       const { projectName, repoNameEn } = this.queryForm;
-      const startTime = this.dateRange && this.dateRange[0] ? this.dateRange[0] : '';
-      const endTime = this.dateRange && this.dateRange[1] ? this.dateRange[1] : '';
+      const startTime =
+        this.dateRange && this.dateRange[0] ? this.dateRange[0] : '';
+      const endTime =
+        this.dateRange && this.dateRange[1] ? this.dateRange[1] : '';
       const data = {
         pageNum: this.pageNum,
         pageSize: this.pageSize,
@@ -234,12 +260,12 @@ export default {
         repoName: repoNameEn,
         ...this.formInfo,
       };
-      apiClientInstant.post(CK_SELF_SHIELD_DATA, { data }, {}).then(res => {
+      apiClientInstant.post(CK_SELF_SHIELD_DATA, { data }, {}).then((res) => {
         if (res.code === 200) {
           const { count, defects } = res.result;
           this.formInline.codeList =
             defects && defects.length
-              ? defects.map(item => {
+              ? defects.map((item) => {
                   item.gitUrl = item.fileName;
                   return { ...item };
                 })
@@ -262,7 +288,9 @@ export default {
       this.getSelfData();
     },
     goBack() {
-      const path = this.isIncrement ? '/apps/entryCheckNew' : '/apps/versionCheckNew';
+      const path = this.isIncrement
+        ? '/apps/entryCheckNew'
+        : '/apps/versionCheckNew';
       this.$router.push(path);
     },
   },

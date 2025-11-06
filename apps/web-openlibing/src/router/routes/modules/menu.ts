@@ -27,9 +27,12 @@ const AccountManage = () => import('@/views/AccountManage/index.vue');
 const EntryCheck = () => import('@/views/EntryCheck/EntryCheck.vue');
 const VersionCheck = () => import('@/views/VersionCheck/VersionCheck.vue');
 const CommunityList = () => import('@/views/CommunityList/CommunityList.vue');
-const codeCheckRule = () => import('@/views/RuleSetDirectory/CodeCheckRule/RulesHome.vue');
-const PoisoningRule = () => import('@/views/RuleSetDirectory/PoisoningRule/RulesHome.vue');
-const SensitiveDictHome = () => import('@/views/SensitiveDict/SensitiveDictHome.vue');
+const codeCheckRule = () =>
+  import('@/views/RuleSetDirectory/CodeCheckRule/RulesHome.vue');
+const PoisoningRule = () =>
+  import('@/views/RuleSetDirectory/PoisoningRule/RulesHome.vue');
+const SensitiveDictHome = () =>
+  import('@/views/SensitiveDict/SensitiveDictHome.vue');
 const Inspection = () => import('@/views/InspectionCenter/index.vue');
 const Repos = () => import('@/views/Repos/index.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
@@ -37,13 +40,17 @@ const PRManage = () => import('@/views/PRManage/list.vue');
 const Pipeline = () => import('#/views/pipeline/pipeline.vue');
 const TestManagement = () => import('@/views/TestManagement/index.vue');
 const PublishReview = () => import('@/views/Publish/publishReview/index.vue');
-const ObsArtifactRepository = () => import('@/views/Publish/obs/obsArtifactRepository.vue');
+const ObsArtifactRepository = () =>
+  import('@/views/Publish/obs/obsArtifactRepository.vue');
 const Cve = () => import('#/views/cve/cveManager.vue');
 const IntegrationEfficiency = () =>
-  import('@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue');
+  import(
+    '@/views/digitalOperation/integrationEfficiency/integrationEfficiency.vue'
+  );
 const BuildEfficiency = () =>
   import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue');
-const PrAccessDashboard = () => import('@/views/digitalOperation/prAccess/prAccess.vue');
+const PrAccessDashboard = () =>
+  import('@/views/digitalOperation/prAccess/prAccess.vue');
 const AiTools = () => import('@/views/AiTools/AiTools.vue');
 
 const getIcon = (imgSrc: string) => {

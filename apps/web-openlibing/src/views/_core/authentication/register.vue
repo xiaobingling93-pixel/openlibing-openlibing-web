@@ -48,7 +48,7 @@ const formSchema = computed((): VbenFormSchema[] => {
           return z
             .string({ required_error: $t('authentication.passwordTip') })
             .min(1, { message: $t('authentication.passwordTip') })
-            .refine(value => value === password, {
+            .refine((value) => value === password, {
               message: $t('authentication.confirmPasswordTip'),
             });
         },
@@ -74,7 +74,7 @@ const formSchema = computed((): VbenFormSchema[] => {
             ),
           ]),
       }),
-      rules: z.boolean().refine(value => !!value, {
+      rules: z.boolean().refine((value) => !!value, {
         message: $t('authentication.agreeTip'),
       }),
     },
@@ -88,5 +88,9 @@ function handleSubmit(value: Recordable<any>) {
 </script>
 
 <template>
-  <AuthenticationRegister :form-schema="formSchema" :loading="loading" @submit="handleSubmit" />
+  <AuthenticationRegister
+    :form-schema="formSchema"
+    :loading="loading"
+    @submit="handleSubmit"
+  />
 </template>

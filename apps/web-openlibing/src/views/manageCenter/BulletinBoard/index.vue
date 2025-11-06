@@ -10,7 +10,13 @@
       </div>
     </div>
     <div class="cl-table">
-      <el-table border :data="tableData" @selection-change="selectionChange" style="width: 100%" max-height="calc(100vh - 280px)">
+      <el-table
+        border
+        :data="tableData"
+        @selection-change="selectionChange"
+        style="width: 100%"
+        max-height="calc(100vh - 280px)"
+      >
         <template #empty>
           <Empty />
         </template>
@@ -22,7 +28,10 @@
           </template>
         </el-table-column>
         <el-table-column prop="startTime" label="生效时间"></el-table-column>
-        <el-table-column prop="expirationTime" label="失效时间"></el-table-column>
+        <el-table-column
+          prop="expirationTime"
+          label="失效时间"
+        ></el-table-column>
         <el-table-column prop="operated" label="操作" width="200">
           <template #default="{ row }">
             <el-tooltip content="编辑">
@@ -77,7 +86,7 @@ import detailForm from './detailForm.vue';
 import {
   getBulletinBoard,
   deleteBulletinBoard,
-  deleteBulletinBoards
+  deleteBulletinBoards,
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
@@ -96,15 +105,13 @@ const search = () => {
 };
 
 const getTableData = () => {
-  getBulletinBoard(
-    {
-      data: {
-        pageNum: currentPage.value,
-        pageSize: pageSize.value
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
+  getBulletinBoard({
+    data: {
+      pageNum: currentPage.value,
+      pageSize: pageSize.value,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       const { data, total } = res.data;
       tableData.value = data || [];
       totalNum.value = total || 0;
@@ -112,7 +119,7 @@ const getTableData = () => {
       tableData.value = [];
       totalNum.value = 0;
     }
-  })
+  });
 };
 
 const handleSizeChange = (val) => {
@@ -135,58 +142,43 @@ const handleEdit = (val) => {
 };
 
 const handleBatchDelete = () => {
-  if(!selectedRows.value.length) {
+  if (!selectedRows.value.length) {
     ElMessage.warning('请选择数据');
     return;
   }
-  ElMessageBox.confirm(
-    '是否确定删除？',
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  )
-    .then(() => {
-      deleteBulletinBoards(
-        {
-          data: selectedRows.value.map(item => item.id)
-        }
-      ).then(res => {
-        if(res.code === 200) {
-          ElMessage.success('已删除！');
-          search();
-        }
-      })
-    })
-
-}
+  ElMessageBox.confirm('是否确定删除？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(() => {
+    deleteBulletinBoards({
+      data: selectedRows.value.map((item) => item.id),
+    }).then((res) => {
+      if (res.code === 200) {
+        ElMessage.success('已删除！');
+        search();
+      }
+    });
+  });
+};
 
 const handleDelete = (val) => {
-  ElMessageBox.confirm(
-    '是否确定删除？',
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  )
-    .then(() => {
-      deleteBulletinBoard(
-        {
-          params: {
-            id: val.id
-          }
-        }
-      ).then(res => {
-        if(res.code === 200) {
-          ElMessage.success('已删除！');
-          search();
-        }
-      })
-    })
+  ElMessageBox.confirm('是否确定删除？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(() => {
+    deleteBulletinBoard({
+      params: {
+        id: val.id,
+      },
+    }).then((res) => {
+      if (res.code === 200) {
+        ElMessage.success('已删除！');
+        search();
+      }
+    });
+  });
 };
 
 const openDialog = (val) => {
@@ -202,7 +194,6 @@ const refresh = () => {
 onMounted(() => {
   search();
 });
-
 </script>
 
 <style lang="less" scoped>
@@ -240,4 +231,3 @@ onMounted(() => {
   }
 }
 </style>
-

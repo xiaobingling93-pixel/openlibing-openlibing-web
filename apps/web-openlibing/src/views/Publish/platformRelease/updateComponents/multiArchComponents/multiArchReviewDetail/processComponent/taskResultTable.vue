@@ -1,19 +1,11 @@
 <template>
-  <div
-    class="publish-table"
-    v-if="tableData && tableData.length"
-  >
+  <div class="publish-table" v-if="tableData && tableData.length">
     <div class="tableTitle">
       <div class="txt">
         <img :src="iconImgSrc" alt="" />
-        <span>{{
-          $t(tableConfig.title)
-        }}</span>
+        <span>{{ $t(tableConfig.title) }}</span>
       </div>
-      <div
-        class="upDown"
-        @click="toggleTableShow"
-      >
+      <div class="upDown" @click="toggleTableShow">
         <span
           class="iconfont icon-zhankai"
           :class="{ rotate: isHiddenPart }"
@@ -26,7 +18,11 @@
       :columns="getTableColumns(tableConfig.columnsProp)"
       :showPagination="false"
       :hasReleaseAuth="hasReleaseAuth"
-      @handleTaskResultTableFn="(val) => { handleTableFn(tableConfig.handleTableFnName, val) }"
+      @handleTaskResultTableFn="
+        (val) => {
+          handleTableFn(tableConfig.handleTableFnName, val);
+        }
+      "
     />
   </div>
 </template>
@@ -37,7 +33,7 @@ import { goToNotice } from '@/utils/until.js';
 
 import {
   publishWarehouseAddressColumns,
-  publishAnnouncementColumns
+  publishAnnouncementColumns,
 } from '../../columns.js';
 import titleIcon from '@/assets/images/release/titleIcon.png';
 
@@ -47,14 +43,14 @@ export default {
     dataList: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     tableConfig: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     hasReleaseAuth: {
       type: Boolean,
@@ -67,29 +63,27 @@ export default {
       isHiddenPart: false,
       publishWarehouseAddressColumns,
       publishAnnouncementColumns,
-      tableData: []
+      tableData: [],
     };
   },
   components: {
-    PlatformTable
+    PlatformTable,
   },
   computed: {},
   watch: {
     dataList: {
       deep: true,
-      handler: function() {
-        this.getTableData()
-      }
-    }
+      handler: function () {
+        this.getTableData();
+      },
+    },
   },
   mounted() {},
   methods: {
     getTableData() {
-      const { reviewsModel } = this.dataList
-      const data = reviewsModel ? reviewsModel[this.tableConfig.dataProp] : ''
-      this.tableData = data ? this.formatResult(
-        JSON.parse(data)
-      ) : [];
+      const { reviewsModel } = this.dataList;
+      const data = reviewsModel ? reviewsModel[this.tableConfig.dataProp] : '';
+      this.tableData = data ? this.formatResult(JSON.parse(data)) : [];
     },
     formatResult(data) {
       let result = [];
@@ -99,13 +93,13 @@ export default {
       return result;
     },
     toggleTableShow() {
-      this.isHiddenPart = !this.isHiddenPart
+      this.isHiddenPart = !this.isHiddenPart;
     },
     getTableColumns(prop) {
-      return this[prop]
+      return this[prop];
     },
     handleTableFn(prop, val) {
-      this[prop](val)
+      this[prop](val);
     },
     goPath({ data }) {
       const { url } = data;
@@ -117,6 +111,5 @@ export default {
 };
 </script>
 <style lang="less" scoped>
-@import "../../../common.less";
+@import '../../../common.less';
 </style>
-

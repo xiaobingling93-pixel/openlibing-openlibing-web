@@ -30,7 +30,11 @@ const TAB_ROUTE_MAP_VER = new Map([
 const tabList = [
   { label: 'common.codeIssues', name: 'detail', countProp: 'codeNum' },
   // 上面下面都是跳StaticSeverity.vue
-  { label: 'common.sensitiveIssues', name: 'sensitive', countProp: 'sensitiveNum' },
+  {
+    label: 'common.sensitiveIssues',
+    name: 'sensitive',
+    countProp: 'sensitiveNum',
+  },
 ];
 export default {
   components: {
@@ -99,7 +103,9 @@ export default {
     },
     // 返回
     goback() {
-      const path = this.isIncrement ? '/apps/entryCheckNew' : '/apps/versionCheckNew';
+      const path = this.isIncrement
+        ? '/apps/entryCheckNew'
+        : '/apps/versionCheckNew';
       this.$router.replace(path);
     },
     // 切换页面
@@ -137,23 +143,32 @@ export default {
         </el-icon>
       </div>
       <div class="title" style="font-size: 16px; line-height: 18px">
-        <span>{{ $t('common.repo') }}：</span>{{ getCodeCheckDetail.repoNameEn }}
+        <span>{{ $t('common.repo') }}：</span
+        >{{ getCodeCheckDetail.repoNameEn }}
         <el-divider direction="vertical" />
         <span>目标分支：</span>{{ getCodeCheckDetail.targetBranch }}
         <template v-if="isIncrement">
           <el-divider direction="vertical" />
           <span>{{ $t('detail.request') }}:</span>
-          <span @click="linkPr" class="jump">{{ codeCheckTaskIncVo.prId }}</span>
+          <span @click="linkPr" class="jump">{{
+            codeCheckTaskIncVo.prId
+          }}</span>
         </template>
         <el-divider direction="vertical" />
         <span>{{ $t('statistic.tool') }}：</span>{{ getTool }}
       </div>
       <div class="date">
-        {{ $t('staticCheck.list.executeTime') }}：{{ getCodeCheckDetail.executeDate }}
+        {{ $t('staticCheck.list.executeTime') }}：{{
+          getCodeCheckDetail.executeDate
+        }}
       </div>
     </el-header>
     <section class="tabs">
-      <el-tabs :model-value="routeToTabName" @tab-click="handleClick" class="tab-panel">
+      <el-tabs
+        :model-value="routeToTabName"
+        @tab-click="handleClick"
+        class="tab-panel"
+      >
         <el-tab-pane name="summary" :label="$t('common.overview')" />
         <el-tab-pane v-for="tab in tabList" :key="tab.name" :name="tab.name">
           <template #label>

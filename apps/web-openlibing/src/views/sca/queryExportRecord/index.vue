@@ -3,11 +3,7 @@
     <div class="moudle-content">
       <div class="query-export-title">
         <div class="title-text">系统只保留2周内的导出记录</div>
-        <el-button
-          text
-          class="has-icon"
-          @click="refreshList"
-        >
+        <el-button text class="has-icon" @click="refreshList">
           <el-icon>
             <RefreshLeft />
           </el-icon>
@@ -34,7 +30,10 @@
               show-overflow-tooltip
             >
               <template #default="scope">
-                <span v-if="item.prop === 'fileName'" class="file-name-table-header">
+                <span
+                  v-if="item.prop === 'fileName'"
+                  class="file-name-table-header"
+                >
                   <img src="@/assets/scan/file.png" alt="" />
                   <span class="ellipsis">{{ scope.row[item.prop] }}</span>
                 </span>
@@ -65,7 +64,8 @@
               <template #default="scope">
                 <span
                   :class="{
-                    linkBlue: scope.row.status && [1, 2].includes(scope.row.status),
+                    linkBlue:
+                      scope.row.status && [1, 2].includes(scope.row.status),
                   }"
                   @click="exportFile(scope.row)"
                   >下载文件</span
@@ -156,7 +156,7 @@ export default {
         pageSize: this.pagesConfig.pageSize,
       };
       this.reloading = false;
-      softWareCompent.queryExportList({params}).then(res => {
+      softWareCompent.queryExportList({ params }).then((res) => {
         this.reloading = false;
         this.tableData = (res.data && res.data.list) || [];
         this.pagesConfig.total = (res && res.data && res.data.total) || 0;

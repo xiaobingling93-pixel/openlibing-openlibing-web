@@ -3,11 +3,18 @@
     <div class="scand-detail-des">
       <div class="scand-detail-title">
         <span v-show="onlyDetail" class="base-infor">
-          <span style="padding-right: 10px">社区：{{ chooseScand.community }}</span>
-          <span style="padding-right: 10px">代码仓：{{ chooseScand.repository }}</span>
+          <span style="padding-right: 10px"
+            >社区：{{ chooseScand.community }}</span
+          >
+          <span style="padding-right: 10px"
+            >代码仓：{{ chooseScand.repository }}</span
+          >
           <span v-show="type === 'person'">PR扫描名称：</span>
         </span>
-        <span v-show="type === 'person'" @click="jumpToSourceUrl(chooseScand.mergeUrl)">
+        <span
+          v-show="type === 'person'"
+          @click="jumpToSourceUrl(chooseScand.mergeUrl)"
+        >
           <span :class="['txt-btn', PRCountFile.combinedFlag]">
             {{ PRCountFile.combinedFlag === 'combined' ? '已合入' : '未合入' }}
           </span>
@@ -46,7 +53,9 @@
         数据列表
         <span class="link-text">
           可在帮助中心，查看
-          <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp">“风险治理政策”</span>
+          <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp"
+            >“风险治理政策”</span
+          >
         </span>
       </div>
       <div class="file-infors">
@@ -69,7 +78,9 @@
           <span class="item-label">已处理风险数:</span>
           <span class="isClick" @click="queryConditionList('riskHandle')">
             {{
-              PRCountFile.riskFileNum ? PRCountFile.riskFileNum - PRCountFile.unConfirmedFileNum : 0
+              PRCountFile.riskFileNum
+                ? PRCountFile.riskFileNum - PRCountFile.unConfirmedFileNum
+                : 0
             }}
           </span>
         </span>
@@ -118,7 +129,10 @@
               <span>请选择表格标题内容</span>
               <el-icon @click="cancelUpdateTabelHeader"><Close /></el-icon>
             </div>
-            <el-checkbox-group v-model="checkedList" @change="handleCheckedTabelChange">
+            <el-checkbox-group
+              v-model="checkedList"
+              @change="handleCheckedTabelChange"
+            >
               <el-row>
                 <el-col v-for="_list in selectList" :key="_list.id" :span="8">
                   <el-checkbox
@@ -143,15 +157,14 @@
                 >
               </div>
               <div>
-                <el-button type="primary" @click="updateShowCulomList">确认</el-button>
+                <el-button type="primary" @click="updateShowCulomList"
+                  >确认</el-button
+                >
                 <el-button @click="cancelUpdateTabelHeader">取消</el-button>
               </div>
             </div>
             <template #reference>
-              <el-button
-                text
-                class="has-icon"
-              >
+              <el-button text class="has-icon">
                 <el-icon :size="16"><Tools /></el-icon>
                 列配置
               </el-button>
@@ -174,7 +187,7 @@
         </template>
         <el-table-column type="selection" width="55" />
         <el-table-column
-          v-for="column in table.column.filter(it => it.show)"
+          v-for="column in table.column.filter((it) => it.show)"
           :key="column.id"
           :label="column.label"
           :min-width="column.width"
@@ -227,14 +240,18 @@
             <span v-else-if="column.id === 'licenses'">
               {{
                 scope.row[column.id].length
-                  ? scope.row[column.id].map(item => item.name).join(',')
+                  ? scope.row[column.id].map((item) => item.name).join(',')
                   : '--'
               }}
             </span>
             <!--漏洞-->
             <span v-else-if="column.id === 'vulnerLeveList'">
               <!--漏洞单独处理显示-->
-              <span v-if="scope.row.vulnerLeveList && scope.row.vulnerLeveList !== '-'">
+              <span
+                v-if="
+                  scope.row.vulnerLeveList && scope.row.vulnerLeveList !== '-'
+                "
+              >
                 <span
                   v-for="(it, index) in (scope.row.vulnerLeveList &&
                     scope.row.vulnerLeveList.split(',')) ||
@@ -244,7 +261,8 @@
                   :class="{
                     'vulner-CRITICAL': it.includes('CRITICAL'),
                     'vulner-HIGH': it.includes('HIGH'),
-                    'vulner-MEDIUM': it.includes('MEDIUM') || it.includes('MODERATE'),
+                    'vulner-MEDIUM':
+                      it.includes('MEDIUM') || it.includes('MODERATE'),
                     'vulner-LOW': it.includes('LOW'),
                     'vulner-UNKNOWN': it.includes('UNKNOWN'),
                   }"
@@ -255,14 +273,22 @@
             </span>
             <!--组件名称-->
             <template v-else-if="column.id === 'component'">
-              <span v-if="scope.row.url" class="link" @click="goUrl(scope.row.url)">
+              <span
+                v-if="scope.row.url"
+                class="link"
+                @click="goUrl(scope.row.url)"
+              >
                 {{ scope.row[column.id] || '--' }}
               </span>
               <span v-else>{{ scope.row[column.id] || '--' }}</span>
             </template>
             <!--支持单个编辑更新字段 分析结果/分析说明/分析人-->
             <span
-              v-else-if="['clarifyType', 'clarifyRemark', 'clarifyAuthor'].includes(column.id)"
+              v-else-if="
+                ['clarifyType', 'clarifyRemark', 'clarifyAuthor'].includes(
+                  column.id,
+                )
+              "
               class="db-click-span"
               @dblclick="updateListfiled(scope.row)"
             >
@@ -276,7 +302,11 @@
             </span>
             <!-- 分析状态 -->
             <span v-else-if="column.id === 'reviewStatus'">
-              {{ (scope.row[column.id] && reviewStatusMap[scope.row[column.id]]) || '未分析' }}
+              {{
+                (scope.row[column.id] &&
+                  reviewStatusMap[scope.row[column.id]]) ||
+                '未分析'
+              }}
             </span>
             <!-- 风险等级 -->
             <span v-else-if="column.id === 'riskLevel'">{{
@@ -321,7 +351,11 @@
       size="80%"
     >
       <div class="detail-tabs-content">
-        <el-tabs v-model="activeDetailName" class="PRAnalysisDetail" @tab-click="handleClick">
+        <el-tabs
+          v-model="activeDetailName"
+          class="PRAnalysisDetail"
+          @tab-click="handleClick"
+        >
           <el-tab-pane label="疑似开源代码片段" name="comparison">
             <div class="comparison-content">
               <monacoComponent
@@ -339,7 +373,10 @@
               <div>
                 <i
                   v-if="checkShowObjInfor.licenseStatus"
-                  :class="['dot', { green: checkShowObjInfor.licenseStatus === '1' }]"
+                  :class="[
+                    'dot',
+                    { green: checkShowObjInfor.licenseStatus === '1' },
+                  ]"
                 />
                 License
               </div>
@@ -347,13 +384,19 @@
             <div class="records-content">
               <div v-if="checkShowObjInfor.licenseStatus" class="records-part">
                 <div class="title">
-                  <div class="icons"><span class="black" /><span class="blue" /></div>
+                  <div class="icons">
+                    <span class="black" /><span class="blue" />
+                  </div>
                   License分析结果：
                 </div>
                 <div class="subTitle">
                   本地与开源License是否匹配：
                   <img
-                    :src="checkShowObjInfor.licenseStatus === '1' ? passImg : failedImg"
+                    :src="
+                      checkShowObjInfor.licenseStatus === '1'
+                        ? passImg
+                        : failedImg
+                    "
                     class="icon-img"
                   />
                 </div>
@@ -384,21 +427,33 @@
               <div>
                 <i
                   v-if="checkShowObjInfor.copyrightStatus"
-                  :class="['dot', { green: checkShowObjInfor.copyrightStatus === '1' }]"
+                  :class="[
+                    'dot',
+                    { green: checkShowObjInfor.copyrightStatus === '1' },
+                  ]"
                 />
                 Copyright
               </div>
             </template>
             <div class="records-content">
-              <div v-if="checkShowObjInfor.copyrightStatus" class="records-part">
+              <div
+                v-if="checkShowObjInfor.copyrightStatus"
+                class="records-part"
+              >
                 <div class="title">
-                  <div class="icons"><span class="black" /><span class="blue" /></div>
+                  <div class="icons">
+                    <span class="black" /><span class="blue" />
+                  </div>
                   Copyright分析结果：
                 </div>
                 <div class="subTitle">
                   本地与开源Copyright是否相同：
                   <img
-                    :src="checkShowObjInfor.copyrightStatus === '1' ? passImg : failedImg"
+                    :src="
+                      checkShowObjInfor.copyrightStatus === '1'
+                        ? passImg
+                        : failedImg
+                    "
                     class="icon-img"
                   />
                 </div>
@@ -414,7 +469,10 @@
                   label="开源软件的Copyright"
                 />
               </div>
-              <div v-if="checkShowObjInfor.copyrightStatus" class="records-part">
+              <div
+                v-if="checkShowObjInfor.copyrightStatus"
+                class="records-part"
+              >
                 <vulnerList
                   :vulner-lists="localCopyrights"
                   :columns="drawerTableColumns.copyrights"
@@ -511,7 +569,7 @@ const data = {
     combinedFlag: '',
   },
   isBatchStatus: true, // 默认支持批量更改确认
-  reviewStatus: []
+  reviewStatus: [],
 };
 
 export default {
@@ -562,7 +620,7 @@ export default {
     // 总表头
     selectList() {
       const _newListArray = [];
-      this.table.column.forEach(col => {
+      this.table.column.forEach((col) => {
         _newListArray.push(col);
       });
       return _newListArray;
@@ -587,14 +645,17 @@ export default {
     handleCheckedTabelChange(val) {
       const checkedCount = val.length;
       this.checkAll = checkedCount === this.selectList.length;
-      this.isIndeterminate = checkedCount > 0 && checkedCount < this.selectList.length;
+      this.isIndeterminate =
+        checkedCount > 0 && checkedCount < this.selectList.length;
     },
     // 表头全选按钮
     handleCheckAllChange(val) {
       this.checkAll = val;
       this.checkedList = val
-        ? this.selectList.map(item => item.id)
-        : this.selectList.filter(item => item.disabled).map(item => item.id);
+        ? this.selectList.map((item) => item.id)
+        : this.selectList
+            .filter((item) => item.disabled)
+            .map((item) => item.id);
       this.isIndeterminate = !val;
     },
     updateSelectList() {
@@ -605,14 +666,14 @@ export default {
         (sessionStorage.getItem('PRclunmLists') &&
           sessionStorage.getItem('PRclunmLists').split(',')) ||
         [];
-      this.table.column.forEach(_list => {
+      this.table.column.forEach((_list) => {
         if (util.isEmptyValue(lts)) {
           if (_list.show) {
             this.checkedList.push(_list.id);
           }
         } else {
           _list.show = false;
-          const checked = lts.find(it => {
+          const checked = lts.find((it) => {
             return it === _list.id;
           });
           if (!util.isEmptyValue(checked)) {
@@ -624,8 +685,8 @@ export default {
     },
     updateShowCulomList() {
       const columnList = [];
-      this.table.column.forEach(item => {
-        const checkItem = this.checkedList.find(_val => {
+      this.table.column.forEach((item) => {
+        const checkItem = this.checkedList.find((_val) => {
           return _val === item.id;
         });
         if (!util.isEmptyValue(checkItem)) {
@@ -659,8 +720,9 @@ export default {
       // 查询版本的代码仓信息
       softWareCompent
         .queryVersionBranch({ params: { scanId: this.chooseScand.id || '' } })
-        .then(res => {
-          this.PRCountFile.unConfirmedFileNum = res.data.unConfirmedFileNum || 0;
+        .then((res) => {
+          this.PRCountFile.unConfirmedFileNum =
+            res.data.unConfirmedFileNum || 0;
           this.PRCountFile.riskFileNum = res.data.fileNum || 0;
         });
     },
@@ -670,7 +732,7 @@ export default {
       const params = {
         scanId: this.chooseScand.id || '',
       };
-      softWareCompent.queryPersonFileCount({ params }).then(res => {
+      softWareCompent.queryPersonFileCount({ params }).then((res) => {
         this.PRCountFile.unConfirmedFileNum = res.data.unConfirmedFileNum || 0;
         this.PRCountFile.riskFileNum = res.data.riskFileNum || 0;
         this.PRCountFile.combinedFlag = res.data.combinedFlag || 'uncombined';
@@ -684,16 +746,17 @@ export default {
         scanId: this.chooseScand.id || '',
         pageNo: this.pagesConfig.pageNo,
         pageSize: this.pagesConfig.pageSize,
-        reviewStatus: this.reviewStatus
+        reviewStatus: this.reviewStatus,
       };
 
       this.reLoading = true;
-      softWareCompent.getScanIssue({ data: params }).then(res => {
+      softWareCompent.getScanIssue({ data: params }).then((res) => {
         if (res.code === 200) {
           this.table.list = (res && res.data && res.data.list) || [];
           this.pagesConfig.total = (res && res.data && res.data.total) || 0;
           this.showTips =
-            this.table.list.length && this.table.list.some(i => i.copyrightStatus === '0');
+            this.table.list.length &&
+            this.table.list.some((i) => i.copyrightStatus === '0');
           this.formatTableData();
         } else {
           res.message && this.$message.error(res.message);
@@ -702,7 +765,7 @@ export default {
       });
     },
     formatTableData() {
-      this.table.list.forEach(item => {
+      this.table.list.forEach((item) => {
         const arr = [];
         if (item.licenseStatus && item.licenseStatus === '2') {
           arr.push('license');
@@ -745,10 +808,10 @@ export default {
       // 需要刷新一下页面的统计信息
       softWareCompent
         .refreshConfirmNum({ params })
-        .then(res => {
+        .then((res) => {
           this.completaUpdateInit(type);
         })
-        .catch(e => {
+        .catch((e) => {
           this.completaUpdateInit(type);
         });
     },
@@ -792,12 +855,12 @@ export default {
       const paramConfig = {
         All: [],
         riskHandle: ['40'], // 审核通过
-        riskBeHandle: ['-10', '00', '10', '30'] //未分析, 未分析, 待审核, 审核拒绝
-      }
-      this.reviewStatus = paramConfig[value]
-      this.pagesConfig.pageNo = 1
-      this.queryRiskData(true)
-      this.queryPersonFileCount()
+        riskBeHandle: ['-10', '00', '10', '30'], //未分析, 未分析, 待审核, 审核拒绝
+      };
+      this.reviewStatus = paramConfig[value];
+      this.pagesConfig.pageNo = 1;
+      this.queryRiskData(true);
+      this.queryPersonFileCount();
     },
     /**
      * 支持双击编辑单条信息
@@ -828,14 +891,14 @@ export default {
       this.showContent(row);
       this.vulnerLists = row.vulnerabilities || [];
       const newArr = [];
-      row.copyrights.forEach(item => {
+      row.copyrights.forEach((item) => {
         newArr.push(JSON.parse(item));
       });
       this.copyrights = newArr;
       this.licenses = row.licenses || [];
       this.localCopyrights = row.localCopyrights || [];
       this.localLicenses =
-        row.localLicenses.map(item => {
+        row.localLicenses.map((item) => {
           return {
             ...item,
             approveStatus: item.approveStatus
@@ -863,13 +926,13 @@ export default {
       // 开源软件的代码片段获取
       softWareCompent
         .showFileHash({ params })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
             this.diffValueObj.value = (res && res.data) || '';
             this.getLoaclCode(row);
           }
         })
-        .catch(e => {
+        .catch((e) => {
           this.drawerLoading = false;
         });
     },
@@ -880,7 +943,7 @@ export default {
         file: row.fileName,
         ref: this.chooseScand.sourceBranch,
       };
-      softWareCompent.queryReposContent({ params }).then(_res => {
+      softWareCompent.queryReposContent({ params }).then((_res) => {
         this.diffValueObj.oldValue = (_res && _res.data) || '';
         this.drawerLoading = false;
       });
@@ -1111,12 +1174,12 @@ export default {
     font-size: 16px;
     font-weight: bold;
   }
-  .table-top{
+  .table-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 12px;
-    .top-left{
+    .top-left {
       display: flex;
       align-items: center;
     }

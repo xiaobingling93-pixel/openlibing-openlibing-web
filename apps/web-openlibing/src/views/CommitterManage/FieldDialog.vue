@@ -9,13 +9,28 @@
   >
     <el-form ref="form" :model="formData" label-width="120px" :rules="rules">
       <el-form-item label="sig组名称" prop="fieldName">
-        <el-input v-model="formData.fieldName" placeholder="请输入sig组名称"></el-input>
+        <el-input
+          v-model="formData.fieldName"
+          placeholder="请输入sig组名称"
+        ></el-input>
       </el-form-item>
-      <el-form-item v-if="departmentData.platform === 'gitcode'" label="sig组链接" prop="sigUrl">
-        <el-input v-model="formData.sigUrl" :disabled="!!fieldRowData?.fieldId"></el-input>
+      <el-form-item
+        v-if="departmentData.platform === 'gitcode'"
+        label="sig组链接"
+        prop="sigUrl"
+      >
+        <el-input
+          v-model="formData.sigUrl"
+          :disabled="!!fieldRowData?.fieldId"
+        ></el-input>
       </el-form-item>
       <el-form-item label="代码库类型" prop="platform">
-        <el-select size="default" v-model="formData.platform" disabled @change="queryRepoList('')">
+        <el-select
+          size="default"
+          v-model="formData.platform"
+          disabled
+          @change="queryRepoList('')"
+        >
           <el-option value="gitcode" label="gitcode"></el-option>
           <el-option value="gitee" label="gitee"></el-option>
         </el-select>
@@ -73,11 +88,25 @@
               />
             </el-select>
           </el-form-item>
-          <el-icon style="color: #409eff; font-size: 18px; margin: 0 5px 5px 0; cursor: pointer"
+          <el-icon
+            style="
+              color: #409eff;
+              font-size: 18px;
+              margin: 0 5px 5px 0;
+              cursor: pointer;
+            "
             ><CirclePlus @click="addParam(index)"
           /></el-icon>
-          <el-icon style="color: #f78686; font-size: 18px; margin: 0 0 5px 0; cursor: pointer"
-            ><Remove @click="subParam(index)" v-if="formData.repoBranchList.length > 1"
+          <el-icon
+            style="
+              color: #f78686;
+              font-size: 18px;
+              margin: 0 0 5px 0;
+              cursor: pointer;
+            "
+            ><Remove
+              @click="subParam(index)"
+              v-if="formData.repoBranchList.length > 1"
           /></el-icon>
         </div>
       </el-form-item>
@@ -94,7 +123,9 @@
           content="保存数据变动并同步至代码仓"
           trigger="hover"
         >
-          <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
+          <el-button type="primary" @click="saveAndIssued"
+            >保存并下发</el-button
+          >
         </el-tooltip>
         <el-button @click="closeDialog(false)">关闭</el-button>
       </div>
@@ -103,7 +134,12 @@
 </template>
 <script setup>
 import { computed, onMounted, ref, toRefs } from 'vue';
-import { addField, queryCmcAllRepo, updateField, queryRepoBranchListAxios } from '@/api/api';
+import {
+  addField,
+  queryCmcAllRepo,
+  updateField,
+  queryRepoBranchListAxios,
+} from '@/api/api';
 import { ElMessage } from 'element-plus';
 
 const emits = defineEmits(['close', 'issued']);
@@ -137,8 +173,16 @@ const formData = ref({
 
 const rules = ref({
   fieldName: [{ required: true, message: '请输入sig组名称', trigger: 'blur' }],
-  platform: [{ required: true, message: '请选择sig组代码库类型', trigger: 'blur' }],
-  sigUrl: [{ required: true, message: '请输入sig组对应的sig文件地址', trigger: 'blur' }],
+  platform: [
+    { required: true, message: '请选择sig组代码库类型', trigger: 'blur' },
+  ],
+  sigUrl: [
+    {
+      required: true,
+      message: '请输入sig组对应的sig文件地址',
+      trigger: 'blur',
+    },
+  ],
 });
 
 const dialogTitle = computed(() => {
@@ -161,7 +205,7 @@ function queryRepoList(value) {
   };
   queryCmcAllRepo({
     params: { ...param },
-  }).then(res => {
+  }).then((res) => {
     if (res.code === 200) {
       repoList.value = res?.data?.list || [];
     }
@@ -174,7 +218,9 @@ async function confirm() {
   if (!result) {
     return;
   }
-  const message = fieldRowData?.value?.fieldId ? '更新sig组信息成功' : '新增sig组成功';
+  const message = fieldRowData?.value?.fieldId
+    ? '更新sig组信息成功'
+    : '新增sig组成功';
   ElMessage.success(message);
   closeDialog(true);
 }
@@ -238,7 +284,7 @@ function changeRepo(item) {
       repoId: item.repoId,
       branchName: '',
     },
-  }).then(res => {
+  }).then((res) => {
     item.branchList = res?.data || [];
   });
 }
@@ -253,7 +299,7 @@ async function getBranchList(repoId) {
   return res?.data || [];
 }
 
-const addParam = index => {
+const addParam = (index) => {
   const tmp = {
     repoId: '',
     branchName: [],
@@ -262,7 +308,7 @@ const addParam = index => {
   formData.value.repoBranchList.splice(index + 1, 0, tmp);
 };
 
-const subParam = index => {
+const subParam = (index) => {
   formData.value.repoBranchList.splice(index, 1);
 };
 
@@ -274,7 +320,7 @@ onMounted(async () => {
   if (fieldRowData?.value?.fieldId) {
     if (fieldRowData.value?.repos?.length > 0) {
       formData.value.repoBranchList = await Promise.all(
-        fieldRowData.value.repos.map(async item => ({
+        fieldRowData.value.repos.map(async (item) => ({
           repoId: item.repoId,
           branchName: item.branchName,
           branchList: await getBranchList(item.repoId),

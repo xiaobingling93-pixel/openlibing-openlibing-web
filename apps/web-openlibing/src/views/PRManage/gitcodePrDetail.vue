@@ -1,7 +1,10 @@
 <template>
   <div class="pr-detail-container">
     <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ name: 'prManage', query: { platform: 'gitcode' } }">Pull Requests</el-breadcrumb-item>
+      <el-breadcrumb-item
+        :to="{ name: 'prManage', query: { platform: 'gitcode' } }"
+        >Pull Requests</el-breadcrumb-item
+      >
       <el-breadcrumb-item @click="getDetail">详情</el-breadcrumb-item>
     </el-breadcrumb>
     <div class="content-layout" v-if="detail?.number">
@@ -9,35 +12,75 @@
         <div class="title">
           <span class="id">{{ detail.number }}</span>
           <strong>{{ detail.title }}</strong>
-          <el-tooltip content="刷新PR信息" effect="light" trigger="hover" placement="top" :show-after="200">
-            <el-button type="primary" :icon="Refresh" class="ml-10" @click="queryAllData" circle></el-button>
+          <el-tooltip
+            content="刷新PR信息"
+            effect="light"
+            trigger="hover"
+            placement="top"
+            :show-after="200"
+          >
+            <el-button
+              type="primary"
+              :icon="Refresh"
+              class="ml-10"
+              @click="queryAllData"
+              circle
+            ></el-button>
           </el-tooltip>
         </div>
         <div class="dis-flex mt-10">
           <div class="state-icon" :class="detail.state">
-            <img :src="pullRequest" alt=""/>
+            <img :src="pullRequest" alt="" />
             <span>{{ stateMap[detail.state] }}</span>
           </div>
-          <el-alert v-if="!detail.mergeable" effect="dark" type="error" class="blank-alert ml-10" title="存在冲突" :closable="false"/>
+          <el-alert
+            v-if="!detail.mergeable"
+            effect="dark"
+            type="error"
+            class="blank-alert ml-10"
+            title="存在冲突"
+            :closable="false"
+          />
           <div class="branch dis-flex">
             <el-tag type="info" :closable="false">
               <div class="dis-flex">
-                <span>{{ `${detail.head.user.name}:${detail.head.label}` }}</span>
-                <el-icon class="branch-icon" @click.stop="copyBranch(detail.head.label)"><copy-document /></el-icon>
+                <span>{{
+                  `${detail.head.user.name}:${detail.head.label}`
+                }}</span>
+                <el-icon
+                  class="branch-icon"
+                  @click.stop="copyBranch(detail.head.label)"
+                  ><copy-document
+                /></el-icon>
               </div>
             </el-tag>
             <el-icon class="caret-right"><caret-right /></el-icon>
             <el-tag type="info" :closable="false">
               <div class="dis-flex">
                 <span>{{ detail.base.label }}</span>
-                <el-icon class="branch-icon" @click.stop="copyBranch(detail.base.label)"><copy-document /></el-icon>
+                <el-icon
+                  class="branch-icon"
+                  @click.stop="copyBranch(detail.base.label)"
+                  ><copy-document
+                /></el-icon>
               </div>
             </el-tag>
           </div>
-          <el-button class="ml-10 to-gitee" type="primary" @click="goToNotice(detail.html_url)">前往GitCode</el-button>
+          <el-button
+            class="to-gitee ml-10"
+            type="primary"
+            @click="goToNotice(detail.html_url)"
+            >前往GitCode</el-button
+          >
         </div>
         <div class="dis-flex mt-10">
-          <el-alert :type="getMergeStatus().status" show-icon class="blank-alert" effect="dark" :closable="false">
+          <el-alert
+            :type="getMergeStatus().status"
+            show-icon
+            class="blank-alert"
+            effect="dark"
+            :closable="false"
+          >
             <template #title>
               <div class="blank-text">
                 {{ getMergeStatus().text }}
@@ -45,11 +88,16 @@
             </template>
           </el-alert>
           <div v-if="getMergeStatus().failedReason" class="ml-10">
-            不满足原因：<span class="error-text"> {{ getMergeStatus().failedReason }}</span>
+            不满足原因：<span class="error-text">
+              {{ getMergeStatus().failedReason }}</span
+            >
           </div>
         </div>
         <div class="creator dis-flex">
-          <div class="tag" :style="{'background-color': getRandomColor(detail?.user?.name)}">
+          <div
+            class="tag"
+            :style="{ 'background-color': getRandomColor(detail?.user?.name) }"
+          >
             {{ getNameTag(detail?.user?.name) }}
           </div>
           <span class="ml-10">{{ detail.user.name }}</span>
@@ -57,33 +105,86 @@
           <span class="ml-10">{{ detail.created_at }}</span>
         </div>
         <div class="pr-editor">
-          <mavon-editor ref="markdown" v-model="detail.body" language="zh" style="max-height:350px;width: 100%;" :subfield="editMd"
-                        defaultOpen="preview" :toolbarsFlag="editMd" :editable="editMd" :scrollStyle="false"
-                        :navigation="false" :boxShadow="false" :ishljs="true" :imageClick="imgClick" @imgAdd="addImg" :xssOptions="{
-                    whiteList: whiteListObj,
-                    stripIgnoreTag: true,
-                    stripIgnoreTagBody: ['script']
-                  }"></mavon-editor>
+          <mavon-editor
+            ref="markdown"
+            v-model="detail.body"
+            language="zh"
+            style="max-height: 350px; width: 100%"
+            :subfield="editMd"
+            defaultOpen="preview"
+            :toolbarsFlag="editMd"
+            :editable="editMd"
+            :scrollStyle="false"
+            :navigation="false"
+            :boxShadow="false"
+            :ishljs="true"
+            :imageClick="imgClick"
+            @imgAdd="addImg"
+            :xssOptions="{
+              whiteList: whiteListObj,
+              stripIgnoreTag: true,
+              stripIgnoreTagBody: ['script'],
+            }"
+          ></mavon-editor>
         </div>
         <div class="operate-button">
           <template v-if="detail.state === 'open'">
             <div class="mr-auto">
-              <el-button v-if="getEditBody" :type="editMd ? 'warning' : 'primary'" @click="editBody">{{ editMd ? '保存' : '编辑' }}</el-button>
-              <el-button v-if="getEditBody && editMd" class="mr-auto" @click="cancelEditBody">取消编辑</el-button>
+              <el-button
+                v-if="getEditBody"
+                :type="editMd ? 'warning' : 'primary'"
+                @click="editBody"
+                >{{ editMd ? '保存' : '编辑' }}</el-button
+              >
+              <el-button
+                v-if="getEditBody && editMd"
+                class="mr-auto"
+                @click="cancelEditBody"
+                >取消编辑</el-button
+              >
             </div>
-            <el-button v-if="detail?.base?.basePermission !== 'read' && getMergeStatus().status === 'success' && getMergeSelf"
-                       type="success" class="ml-10" @click="merge">合并代码</el-button>
-            <el-button type="info" class="ml-10" @click="updatePrState('closed')">关闭</el-button>
+            <el-button
+              v-if="
+                detail?.base?.basePermission !== 'read' &&
+                getMergeStatus().status === 'success' &&
+                getMergeSelf
+              "
+              type="success"
+              class="ml-10"
+              @click="merge"
+              >合并代码</el-button
+            >
+            <el-button
+              type="info"
+              class="ml-10"
+              @click="updatePrState('closed')"
+              >关闭</el-button
+            >
           </template>
-          <template v-else-if="detail.state === 'closed' && detail?.user?.name === gitcodeLogin">
-            <el-button type="primary" class="ml-10" @click="updatePrState('open')">开启</el-button>
+          <template
+            v-else-if="
+              detail.state === 'closed' && detail?.user?.name === gitcodeLogin
+            "
+          >
+            <el-button
+              type="primary"
+              class="ml-10"
+              @click="updatePrState('open')"
+              >开启</el-button
+            >
           </template>
         </div>
         <div class="audit-access">
           <detail-table>
             <template #header>
               <span class="ml-10">此 Pull Request 需要通过一些审核项</span>
-              <el-alert :type="getAuditStatus().status" show-icon class="blank-alert ml-10" effect="dark" :closable="false">
+              <el-alert
+                :type="getAuditStatus().status"
+                show-icon
+                class="blank-alert ml-10"
+                effect="dark"
+                :closable="false"
+              >
                 <template #title>
                   <div class="blank-text">
                     {{ getAuditStatus().msg }}
@@ -92,15 +193,34 @@
               </el-alert>
             </template>
             <template #main>
-              <el-table :data="auditData" header-cell-class-name="center-cell" fit stripe>
-                <el-table-column label="类型" prop="type" align="center" width="150px" />
+              <el-table
+                :data="auditData"
+                header-cell-class-name="center-cell"
+                fit
+                stripe
+              >
+                <el-table-column
+                  label="类型"
+                  prop="type"
+                  align="center"
+                  width="150px"
+                />
                 <el-table-column label="仓库成员" align="center">
                   <template #default="scope">
                     <div class="committer-tag">
                       <div v-for="item in scope.row.members" :key="item.name">
-                        <el-tooltip :content="item.name" placement="top" effect="light">
-                          <div class="tag" :class="{'success': item.accept}"
-                               :style="{'background-color': getRandomColor(item.name)}">
+                        <el-tooltip
+                          :content="item.name"
+                          placement="top"
+                          effect="light"
+                        >
+                          <div
+                            class="tag"
+                            :class="{ success: item.accept }"
+                            :style="{
+                              'background-color': getRandomColor(item.name),
+                            }"
+                          >
                             {{ getNameTag(item.name) }}
                           </div>
                         </el-tooltip>
@@ -112,10 +232,20 @@
                   <template #default="scope">
                     <template v-if="detail.state === 'open'">
                       <template v-if="scope.row.name === 'approval_reviewers'">
-                        <el-button v-if="getBtnStatus(scope.row).status" type="primary" @click="goToNotice(detail.html_url)">去审查</el-button>
+                        <el-button
+                          v-if="getBtnStatus(scope.row).status"
+                          type="primary"
+                          @click="goToNotice(detail.html_url)"
+                          >去审查</el-button
+                        >
                       </template>
                       <template v-else>
-                        <el-button v-if="getBtnStatus(scope.row).status" type="primary" @click="goToNotice(detail.html_url)">去捡视</el-button>
+                        <el-button
+                          v-if="getBtnStatus(scope.row).status"
+                          type="primary"
+                          @click="goToNotice(detail.html_url)"
+                          >去捡视</el-button
+                        >
                       </template>
                     </template>
                   </template>
@@ -131,7 +261,9 @@
                         <el-icon class="progress-icon"><pie-chart /></el-icon>
                         <span class="ml-10">进行中</span>
                       </template>
-                      <span>{{ `( ${scope.row.members.filter(item => item.accept).length} / ${scope.row.numbers} )` }}</span>
+                      <span>{{
+                        `( ${scope.row.members.filter((item) => item.accept).length} / ${scope.row.numbers} )`
+                      }}</span>
                     </div>
                   </template>
                 </el-table-column>
@@ -141,7 +273,13 @@
           <detail-table class="mt-10">
             <template #header>
               <span class="ml-10">流水线门禁信息</span>
-              <el-alert :type="getBuildState().status" show-icon class="blank-alert ml-10" effect="dark" :closable="false">
+              <el-alert
+                :type="getBuildState().status"
+                show-icon
+                class="blank-alert ml-10"
+                effect="dark"
+                :closable="false"
+              >
                 <template #title>
                   <div class="blank-text">
                     {{ getBuildState().text }}
@@ -150,23 +288,47 @@
               </el-alert>
             </template>
             <template #main>
-              <el-table :data="detail.buildChecks || []" header-cell-class-name="center-cell" fit stripe>
-                <el-table-column label="流水线" prop="title" align="center"/>
+              <el-table
+                :data="detail.buildChecks || []"
+                header-cell-class-name="center-cell"
+                fit
+                stripe
+              >
+                <el-table-column label="流水线" prop="title" align="center" />
                 <el-table-column label="任务状态" align="center">
                   <template #default="scope">
-                    <span>{{ scope.row.taskStatus === 'success' ? '成功' : '失败' }}</span>
+                    <span>{{
+                      scope.row.taskStatus === 'success' ? '成功' : '失败'
+                    }}</span>
                   </template>
                 </el-table-column>
                 <el-table-column label="检查结果" align="center">
                   <template #default="scope">
-                    <div class="dis-flex" style="justify-content: center;cursor: pointer" @click="goToNotice(scope.row.url)">
+                    <div
+                      class="dis-flex"
+                      style="justify-content: center; cursor: pointer"
+                      @click="goToNotice(scope.row.url)"
+                    >
                       <el-icon>
-                        <circle-check-filled v-if="scope.row.state === 'success'" class="success-icon" />
-                        <warning-filled v-else-if="scope.row.state === 'warn'" class="warning-icon" />
-                        <loading v-else-if="scope.row.state === 'processing'" class="progress-icon" />
+                        <circle-check-filled
+                          v-if="scope.row.state === 'success'"
+                          class="success-icon"
+                        />
+                        <warning-filled
+                          v-else-if="scope.row.state === 'warn'"
+                          class="warning-icon"
+                        />
+                        <loading
+                          v-else-if="scope.row.state === 'processing'"
+                          class="progress-icon"
+                        />
                         <circle-close-filled v-else class="failed-icon" />
                       </el-icon>
-                      <span class="build-status ml-10" :class="scope.row.state">{{ buildCheckState[scope.row.state] }}</span>
+                      <span
+                        class="build-status ml-10"
+                        :class="scope.row.state"
+                        >{{ buildCheckState[scope.row.state] }}</span
+                      >
                     </div>
                   </template>
                 </el-table-column>
@@ -178,13 +340,32 @@
               <span class="ml-10">黄蓝协同</span>
             </template>
             <template #main>
-              <el-table :data="collaborationData" header-cell-class-name="center-cell" fit stripe>
-                <el-table-column label="操作" prop="type" align="center" width="200px">
+              <el-table
+                :data="collaborationData"
+                header-cell-class-name="center-cell"
+                fit
+                stripe
+              >
+                <el-table-column
+                  label="操作"
+                  prop="type"
+                  align="center"
+                  width="200px"
+                >
                   <template #default="scope">
-                    <el-button type="primary" @click="updateCrossRegionInfo(scope.row.type)">{{ scope.row.btnName }}</el-button>
+                    <el-button
+                      type="primary"
+                      @click="updateCrossRegionInfo(scope.row.type)"
+                      >{{ scope.row.btnName }}</el-button
+                    >
                   </template>
                 </el-table-column>
-                <el-table-column label="当前状态" prop="message" align="center" show-overflow-tooltip>
+                <el-table-column
+                  label="当前状态"
+                  prop="message"
+                  align="center"
+                  show-overflow-tooltip
+                >
                   <template #default="scope">
                     <div v-if="scope.row.status === 'start'">
                       <span>消息已同步发送黄区，任务待创建</span>
@@ -193,23 +374,40 @@
                       <span>任务创建成功</span>
                     </div>
                     <div v-if="scope.row.status === 'failure'">
-                      <span>{{ `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}` }}</span>
+                      <span>{{
+                        `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}`
+                      }}</span>
                     </div>
                     <div v-if="scope.row.status === 'running'">
                       <span>任务创建中</span>
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="黄区链接" align="center" show-overflow-tooltip>
+                <el-table-column
+                  label="黄区链接"
+                  align="center"
+                  show-overflow-tooltip
+                >
                   <template #default="scope">
-                    <el-button v-if="scope.row?.pr?.yellowUrl" type="primary" link
-                               @click="goToNotice(scope.row?.pr?.yellowUrl)">{{ scope.row.pr.yellowUrl }}</el-button>
+                    <el-button
+                      v-if="scope.row?.pr?.yellowUrl"
+                      type="primary"
+                      link
+                      @click="goToNotice(scope.row?.pr?.yellowUrl)"
+                      >{{ scope.row.pr.yellowUrl }}</el-button
+                    >
                   </template>
                 </el-table-column>
-                <el-table-column label="最近一次同步时间" align="center" prop="startTime"></el-table-column>
+                <el-table-column
+                  label="最近一次同步时间"
+                  align="center"
+                  prop="startTime"
+                ></el-table-column>
                 <el-table-column label="结果" align="center" width="200px">
                   <template #default="scope">
-                    <span class="cross-state" :class="scope.row.status">{{ collaborationStatus[scope.row.status] }}</span>
+                    <span class="cross-state" :class="scope.row.status">{{
+                      collaborationStatus[scope.row.status]
+                    }}</span>
                   </template>
                 </el-table-column>
               </el-table>
@@ -217,19 +415,46 @@
           </detail-table>
           <detail-table class="mt-10">
             <template #header>
-              <el-check-tag class="ml-10" :checked="tabContent === 'comment'" @click.stop="changeTabContent('comment')">评论列表</el-check-tag>
-              <el-check-tag class="ml-10" :checked="tabContent === 'commit'" @click.stop="changeTabContent('commit')">提交记录</el-check-tag>
+              <el-check-tag
+                class="ml-10"
+                :checked="tabContent === 'comment'"
+                @click.stop="changeTabContent('comment')"
+                >评论列表</el-check-tag
+              >
+              <el-check-tag
+                class="ml-10"
+                :checked="tabContent === 'commit'"
+                @click.stop="changeTabContent('commit')"
+                >提交记录</el-check-tag
+              >
               <span class="back-to-comment" @click.stop="goTop">回到顶部</span>
             </template>
             <template #main>
-              <div v-if="tabContent === 'comment'" id="commentsList" class="pr-comment">
-                <pr-comment-editor key="addComment" class="add-comment-md" :comment-data="addComment" type="add"
-                                   @add-comment="addCommentCallBack" :repo-name="repoInfo.repo"></pr-comment-editor>
+              <div
+                v-if="tabContent === 'comment'"
+                id="commentsList"
+                class="pr-comment"
+              >
+                <pr-comment-editor
+                  key="addComment"
+                  class="add-comment-md"
+                  :comment-data="addComment"
+                  type="add"
+                  @add-comment="addCommentCallBack"
+                  :repo-name="repoInfo.repo"
+                ></pr-comment-editor>
                 <el-timeline>
-                  <el-timeline-item v-for="(item, index) in totalCommentList" :key="item.userName + index">
+                  <el-timeline-item
+                    v-for="(item, index) in totalCommentList"
+                    :key="item.userName + index"
+                  >
                     <template #dot>
-                      <div class="tag"
-                           :style="{'background-color': getRandomColor(item.userName)}">
+                      <div
+                        class="tag"
+                        :style="{
+                          'background-color': getRandomColor(item.userName),
+                        }"
+                      >
                         {{ getNameTag(item.userName) }}
                       </div>
                     </template>
@@ -238,47 +463,96 @@
                         <div class="userInfo dis-flex">
                           {{ item.userName }}
                           <span class="ml-10">{{ item.createdAt }}</span>
-                          <div v-if="item.commentType === 'diff_comment'" class="ml-10">
-                            对<span class="comment-file">{{ item.path }}</span>文件进行了评论
+                          <div
+                            v-if="item.commentType === 'diff_comment'"
+                            class="ml-10"
+                          >
+                            对<span class="comment-file">{{ item.path }}</span
+                            >文件进行了评论
                           </div>
-                          <el-tooltip effect="light" trigger="click" placement="bottom" :disabled="item.userName !== gitcodeLogin">
+                          <el-tooltip
+                            effect="light"
+                            trigger="click"
+                            placement="bottom"
+                            :disabled="item.userName !== gitcodeLogin"
+                          >
                             <template #content>
                               <div>
-                                <el-button link @click="editComment(item, true)">编辑</el-button>
+                                <el-button link @click="editComment(item, true)"
+                                  >编辑</el-button
+                                >
                               </div>
-                              <el-button link class="mt-10" @click="deleteComment(item)">删除</el-button>
+                              <el-button
+                                link
+                                class="mt-10"
+                                @click="deleteComment(item)"
+                                >删除</el-button
+                              >
                             </template>
-                            <el-icon style="margin-left: auto;"><More /></el-icon>
+                            <el-icon style="margin-left: auto"
+                              ><More
+                            /></el-icon>
                           </el-tooltip>
                         </div>
-                        <pr-comment-editor :key="item.id + index" :comment-data="item"
-                                           @cancelEdit="editComment(item, false)"
-                                           @edit-comment="updateComment(item)"></pr-comment-editor>
+                        <pr-comment-editor
+                          :key="item.id + index"
+                          :comment-data="item"
+                          @cancelEdit="editComment(item, false)"
+                          @edit-comment="updateComment(item)"
+                        ></pr-comment-editor>
                       </div>
                     </template>
                   </el-timeline-item>
                 </el-timeline>
-                <div v-if="commentList.length === commentPage.pageSize" class="show-more" @click="getMoreComments">加载更多</div>
+                <div
+                  v-if="commentList.length === commentPage.pageSize"
+                  class="show-more"
+                  @click="getMoreComments"
+                >
+                  加载更多
+                </div>
               </div>
               <div v-else class="commit-list" id="commitListRef">
                 <el-timeline>
-                  <el-timeline-item v-for="(item, index) in commitList" placement="top"
-                                    :key="item.date + index" :timestamp="`提交于 ${item.date} (${item.count})`">
-                    <div v-for="(commit, subIndex) in item.commits" class="commit-detail" :key="commit.sha + subIndex">
+                  <el-timeline-item
+                    v-for="(item, index) in commitList"
+                    placement="top"
+                    :key="item.date + index"
+                    :timestamp="`提交于 ${item.date} (${item.count})`"
+                  >
+                    <div
+                      v-for="(commit, subIndex) in item.commits"
+                      class="commit-detail"
+                      :key="commit.sha + subIndex"
+                    >
                       <div class="commit-message">
                         <div class="commit-url">
-                          <a @click="goToNotice(commit.html_url)">{{ commit?.commit?.message }}</a>
+                          <a @click="goToNotice(commit.html_url)">{{
+                            commit?.commit?.message
+                          }}</a>
                         </div>
                         <div>
-                          <el-input v-model="commit.sha" style="width: 100px;" readonly size="small">
+                          <el-input
+                            v-model="commit.sha"
+                            style="width: 100px"
+                            readonly
+                            size="small"
+                          >
                             <template #append>
-                              <el-icon style="cursor: pointer" @click.stop="copyBranch(commit.sha)"><CopyDocument/></el-icon>
+                              <el-icon
+                                style="cursor: pointer"
+                                @click.stop="copyBranch(commit.sha)"
+                                ><CopyDocument
+                              /></el-icon>
                             </template>
                           </el-input>
                         </div>
                       </div>
                       <div class="mt-10">
-                        <span>{{ commit?.commit?.author?.name || '' }} {{ getCommitTimeMonth(commit?.commit?.author) }}</span>
+                        <span
+                          >{{ commit?.commit?.author?.name || '' }}
+                          {{ getCommitTimeMonth(commit?.commit?.author) }}</span
+                        >
                       </div>
                     </div>
                   </el-timeline-item>
@@ -291,34 +565,63 @@
       <div class="right-content">
         <el-descriptions class="description" direction="vertical" :column="1">
           <template #title>
-            <el-tooltip content="可用于标识当前 Pull Request 包含的内容或状态"
-                        effect="light" trigger="hover" placement="right">
+            <el-tooltip
+              content="可用于标识当前 Pull Request 包含的内容或状态"
+              effect="light"
+              trigger="hover"
+              placement="right"
+            >
               <span>标签</span>
             </el-tooltip>
           </template>
           <template #extra>
-            <el-popover placement="bottom-end" width="300" trigger="click" >
+            <el-popover placement="bottom-end" width="300" trigger="click">
               <template #reference>
-                <el-button style="padding: 2px" v-uem-record="{ operationModule: 'PR详情修改标签' }"
-                           :icon="Edit" link/>
+                <el-button
+                  style="padding: 2px"
+                  v-uem-record="{ operationModule: 'PR详情修改标签' }"
+                  :icon="Edit"
+                  link
+                />
               </template>
-              <el-input v-model="filterTagKey" placeholder="搜索标签"
-                        :suffix-icon="Search" clearable></el-input>
-              <el-checkbox-group v-model="checkedTags" @change="updateLabels" class="labels-check-group">
-                <el-checkbox v-for="item in filterTagList" :key="item.id"
-                             :value="item.id" :style="{color: item.color}">
+              <el-input
+                v-model="filterTagKey"
+                placeholder="搜索标签"
+                :suffix-icon="Search"
+                clearable
+              ></el-input>
+              <el-checkbox-group
+                v-model="checkedTags"
+                @change="updateLabels"
+                class="labels-check-group"
+              >
+                <el-checkbox
+                  v-for="item in filterTagList"
+                  :key="item.id"
+                  :value="item.id"
+                  :style="{ color: item.color }"
+                >
                   <div class="dis-flex">
-                    <el-icon :style="{ transform: 'rotate(-45deg)' }"><PriceTag /></el-icon>
-                    <span class="ml-10 label-check-title">{{ item.name }}</span>
+                    <el-icon :style="{ transform: 'rotate(-45deg)' }"
+                      ><PriceTag
+                    /></el-icon>
+                    <span class="label-check-title ml-10">{{ item.name }}</span>
                   </div>
                 </el-checkbox>
               </el-checkbox-group>
             </el-popover>
           </template>
           <el-descriptions-item v-for="item in checkedTags" :key="item">
-            <div :style="{ color: getCheckedLabel(item)?.color }" class="dis-flex">
-              <el-icon :style="{ transform: 'rotate(-45deg)' }"><PriceTag /></el-icon>
-              <span class="ml-10 label-title">{{ getCheckedLabel(item)?.name }}</span>
+            <div
+              :style="{ color: getCheckedLabel(item)?.color }"
+              class="dis-flex"
+            >
+              <el-icon :style="{ transform: 'rotate(-45deg)' }"
+                ><PriceTag
+              /></el-icon>
+              <span class="label-title ml-10">{{
+                getCheckedLabel(item)?.name
+              }}</span>
             </div>
           </el-descriptions-item>
         </el-descriptions>
@@ -327,20 +630,39 @@
             <span>关联Issue</span>
           </template>
           <template #extra>
-            <el-popover placement="bottom-end" width="300" trigger="click" >
+            <el-popover placement="bottom-end" width="300" trigger="click">
               <template #reference>
-                <el-button style="padding: 2px" v-uem-record="{ operationModule: 'PR关联Issue' }"
-                           :icon="Edit" link/>
+                <el-button
+                  style="padding: 2px"
+                  v-uem-record="{ operationModule: 'PR关联Issue' }"
+                  :icon="Edit"
+                  link
+                />
               </template>
-              <el-input v-model="filterIssueKey" placeholder="搜索Issue"
-                        :suffix-icon="Search" clearable></el-input>
-              <el-checkbox-group v-model="prIssueIds" class="labels-check-group">
-                <el-checkbox v-for="item in filterIssueList" :key="item.number"
-                             :value="item.number" @change="(value) => changeIssueCheck(item, value)">
+              <el-input
+                v-model="filterIssueKey"
+                placeholder="搜索Issue"
+                :suffix-icon="Search"
+                clearable
+              ></el-input>
+              <el-checkbox-group
+                v-model="prIssueIds"
+                class="labels-check-group"
+              >
+                <el-checkbox
+                  v-for="item in filterIssueList"
+                  :key="item.number"
+                  :value="item.number"
+                  @change="(value) => changeIssueCheck(item, value)"
+                >
                   <div class="dis-flex">
-                    <img class="issue-state" :src="item.state === 'open' ? issueOpen : issueClose" alt="">
+                    <img
+                      class="issue-state"
+                      :src="item.state === 'open' ? issueOpen : issueClose"
+                      alt=""
+                    />
                     <span class="ml-5">#{{ item.number }}</span>
-                    <span class="ml-5 label-check-title">{{ item.title }}</span>
+                    <span class="label-check-title ml-5">{{ item.title }}</span>
                   </div>
                 </el-checkbox>
               </el-checkbox-group>
@@ -348,17 +670,25 @@
           </template>
           <el-descriptions-item v-for="item in detail.issues" :key="item">
             <a @click="goToNotice(item.html_url)">
-              <div class="dis-flex issue-title" >
-                <img class="issue-state" :src="item.state === 'open' ? issueOpen : issueClose" alt="">
-                <span class="ml-5 label-title">{{ item.title }}</span>
+              <div class="dis-flex issue-title">
+                <img
+                  class="issue-state"
+                  :src="item.state === 'open' ? issueOpen : issueClose"
+                  alt=""
+                />
+                <span class="label-title ml-5">{{ item.title }}</span>
               </div>
             </a>
           </el-descriptions-item>
         </el-descriptions>
       </div>
     </div>
-    <image-preview v-if="imgPreview.show" :url="imgPreview.imgUrl" v-model:show="imgPreview.show"
-                   @close="(value) => imgPreview.show = value"></image-preview>
+    <image-preview
+      v-if="imgPreview.show"
+      :url="imgPreview.imgUrl"
+      v-model:show="imgPreview.show"
+      @close="(value) => (imgPreview.show = value)"
+    ></image-preview>
   </div>
 </template>
 
@@ -375,17 +705,26 @@ import {
   PieChart,
   CircleCheckFilled,
   CircleCloseFilled,
-  More, Edit, Search,
-  PriceTag, WarningFilled,
+  More,
+  Edit,
+  Search,
+  PriceTag,
+  WarningFilled,
   Loading,
 } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import {
-  addGitCodePullComment, associateGitcodePrIssues, deleteGitcodePrIssues,
+  addGitCodePullComment,
+  associateGitcodePrIssues,
+  deleteGitcodePrIssues,
   deleteGitCodePullComment,
-  editGitCodePullComment, getGitCodePrBuildCheck, getGitcodePrCommit, getGitcodePrIssues,
+  editGitCodePullComment,
+  getGitCodePrBuildCheck,
+  getGitcodePrCommit,
+  getGitcodePrIssues,
   getGitCodePullComments,
-  getGitCodeRepoAllLabel, getGitcodeRepoIssues,
+  getGitCodeRepoAllLabel,
+  getGitcodeRepoIssues,
   mergeGitCodePr,
   queryCrossInfo,
   queryGitCodePrDetail,
@@ -394,66 +733,62 @@ import {
   updateGitCodePrLabel,
   uploadCommentImage,
 } from '@/api/api';
-import {goToNotice, imgAdd, whiteListObj, xssFilter} from '@/utils/until.js';
-import pullRequest from '@/assets/images/home/mr.png'
-import issueOpen from '@/assets/images/management/issueOpen.svg'
-import issueClose from '@/assets/images/management/issueClose.svg'
+import { goToNotice, imgAdd, whiteListObj, xssFilter } from '@/utils/until.js';
+import pullRequest from '@/assets/images/home/mr.png';
+import issueOpen from '@/assets/images/management/issueOpen.svg';
+import issueClose from '@/assets/images/management/issueClose.svg';
 import ImagePreview from '@/components/ImagePreview.vue';
 import DetailTable from '@/views/PRManage/detailTable.vue';
 import { ElMessage } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
 import useRouterActive from '@/hooks/routerActive.js';
-import {calculateTimeDifference} from "@/utils/tools";
+import { calculateTimeDifference } from '@/utils/tools';
 
 const active = useRouterActive();
 const stateMap = {
-  'open': '开启的',
-  'merged': '已合并',
-  'closed': '已关闭',
-}
+  open: '开启的',
+  merged: '已合并',
+  closed: '已关闭',
+};
 
 const collaborationStatus = {
-  'start': '待创建',
-  'running': '进行中',
-  'success': '成功',
-  'failure': '失败'
-}
+  start: '待创建',
+  running: '进行中',
+  success: '成功',
+  failure: '失败',
+};
 
 const buildCheckState = {
-  'warn': '告警',
-  'success': '通过',
-  'failed': '不通过',
-  'processing': '处理中',
-}
+  warn: '告警',
+  success: '通过',
+  failed: '不通过',
+  processing: '处理中',
+};
 
-const app = useAppStore()
-const route = useRoute()
-const router = useRouter()
-const detail = ref()
-const editOldBody = ref()
-const markdown = ref()
-const imgPreview = ref({ imgUrl: '', show: false })
-const approval_reviewers_number = ref(0)
+const app = useAppStore();
+const route = useRoute();
+const router = useRouter();
+const detail = ref();
+const editOldBody = ref();
+const markdown = ref();
+const imgPreview = ref({ imgUrl: '', show: false });
+const approval_reviewers_number = ref(0);
 const auditData = computed(() => {
-  const result = []
-  result.push(
-    {
-      type: '评审门禁',
-      name: 'assignees',
-      numbers: detail.value.assignees_number,
-      members: detail.value.assignees
-    }
-  )
-  result.push(
-    {
-      type: '审查门禁',
-      name: 'approval_reviewers',
-      numbers: approval_reviewers_number.value,
-      members: detail.value.approval_reviewers
-    }
-  )
-  return result
-})
+  const result = [];
+  result.push({
+    type: '评审门禁',
+    name: 'assignees',
+    numbers: detail.value.assignees_number,
+    members: detail.value.assignees,
+  });
+  result.push({
+    type: '审查门禁',
+    name: 'approval_reviewers',
+    numbers: approval_reviewers_number.value,
+    members: detail.value.approval_reviewers,
+  });
+  return result;
+});
 const collaborationData = ref([
   {
     type: 'compile',
@@ -461,65 +796,76 @@ const collaborationData = ref([
     taskUrl: '',
     status: '',
     failReason: '',
-    startTime: ''
-  }
-])
-const totalCommentList = ref([])
-const commentList = ref([])
-const addComment = computed( () => {
+    startTime: '',
+  },
+]);
+const totalCommentList = ref([]);
+const commentList = ref([]);
+const addComment = computed(() => {
   return {
     owner: repoInfo.value.owner,
     repo: repoInfo.value.repo,
     number: detail.value.number,
-    body: ''
-  }
-})
+    body: '',
+  };
+});
 const commentPage = reactive({
   pageNum: 1,
-  pageSize: 20
-})
-const filterTagKey = ref('')
-const checkedTags = ref([])
-const prTagList = ref([])
-const filterIssueKey = ref([])
-const repoIssues = ref([])
-const prIssueIds = ref([])
-const editMd = ref(false)
+  pageSize: 20,
+});
+const filterTagKey = ref('');
+const checkedTags = ref([]);
+const prTagList = ref([]);
+const filterIssueKey = ref([]);
+const repoIssues = ref([]);
+const prIssueIds = ref([]);
+const editMd = ref(false);
 
-const commitList = ref([])
+const commitList = ref([]);
 
 const filterTagList = computed(() => {
-  return prTagList.value.filter(item => item.name.includes(filterTagKey.value))
-})
+  return prTagList.value.filter((item) =>
+    item.name.includes(filterTagKey.value),
+  );
+});
 
 const filterIssueList = computed(() => {
-  return repoIssues.value.filter(item => item.title.includes(filterIssueKey.value))
-})
+  return repoIssues.value.filter((item) =>
+    item.title.includes(filterIssueKey.value),
+  );
+});
 
 const gitcodeLogin = computed(() => {
-  return app.user?.gitcodeName?.[0]
-})
+  return app.user?.gitcodeName?.[0];
+});
 
 const projectId = computed(() => {
-  return app.projectInfo?.projectId || ''
-})
+  return app.projectInfo?.projectId || '';
+});
 const getEditBody = computed(() => {
-  return detail.value?.user?.name === gitcodeLogin.value || detail.value?.base?.basePermission === 'admin'
-})
+  return (
+    detail.value?.user?.name === gitcodeLogin.value ||
+    detail.value?.base?.basePermission === 'admin'
+  );
+});
 
 const getMergeSelf = computed(() => {
-  return detail.value.disallowSelfMerge === 1 ? detail.value?.user?.name !== gitcodeLogin.value : true
-})
+  return detail.value.disallowSelfMerge === 1
+    ? detail.value?.user?.name !== gitcodeLogin.value
+    : true;
+});
 
-const repoInfo = ref({})
-const tabContent = ref('comment')
+const repoInfo = ref({});
+const tabContent = ref('comment');
 
-watch(projectId, (value, oldValue) => {
+watch(
+  projectId,
+  (value, oldValue) => {
     if (value) {
       if (oldValue) {
-        changeProject()
+        changeProject();
       } else {
-        queryAllData()
+        queryAllData();
       }
     }
   },
@@ -530,146 +876,164 @@ watch(projectId, (value, oldValue) => {
 
 onActivated(() => {
   if (JSON.stringify(route.query) !== JSON.stringify(repoInfo.value)) {
-    repoInfo.value = route.query
-    queryAllData()
+    repoInfo.value = route.query;
+    queryAllData();
   }
-})
+});
 
 async function changeProject() {
-  const index = app.tagList.findIndex(item => item.name === 'gitcodePrDetail');
-  await app.deleteMenuTag(index)
+  const index = app.tagList.findIndex(
+    (item) => item.name === 'gitcodePrDetail',
+  );
+  await app.deleteMenuTag(index);
   if (active.value) {
-    router.push({ name: 'prManage', query: { platform: 'gitcode' } })
+    router.push({ name: 'prManage', query: { platform: 'gitcode' } });
   }
 }
 
 async function queryAllData() {
-  if (!repoInfo.value?.owner || !repoInfo.value?.repo || !repoInfo.value?.number  || !projectId.value) {
-    return
+  if (
+    !repoInfo.value?.owner ||
+    !repoInfo.value?.repo ||
+    !repoInfo.value?.number ||
+    !projectId.value
+  ) {
+    return;
   }
-  const gitcodeResult = await app.checkGitcodeLogin()
-  if(!gitcodeResult) {
-    return
+  const gitcodeResult = await app.checkGitcodeLogin();
+  if (!gitcodeResult) {
+    return;
   }
 
-  await getDetail()
+  await getDetail();
   if (!detail.value.number) {
-    return
+    return;
   }
-  getBuildCheck()
-  getPrAssIssues()
-  getLabels()
-  getRepoIssues()
+  getBuildCheck();
+  getPrAssIssues();
+  getLabels();
+  getRepoIssues();
   queryCrossRegionInfo();
-  queryAllComments('refresh')
-  queryAllCommits()
+  queryAllComments('refresh');
+  queryAllCommits();
 }
 
 function addImg(pos, $file) {
-  imgAdd(pos, $file, uploadCommentImage, markdown)
+  imgAdd(pos, $file, uploadCommentImage, markdown);
 }
 
 function imgClick(img) {
-  imgPreview.value.imgUrl = img.src
-  imgPreview.value.show = true
+  imgPreview.value.imgUrl = img.src;
+  imgPreview.value.show = true;
 }
 
 async function copyBranch(branchName) {
-  let domUrl = document.createElement('input')
-  domUrl.value = branchName
-  domUrl.id = 'creatDom'
-  document.body.appendChild(domUrl)
-  domUrl.select() // 选择对象
-  document.execCommand('Copy') // 执行浏览器复制命令
-  let creatDom = document.getElementById('creatDom')
-  creatDom?.parentNode?.removeChild(creatDom)
-  ElMessage.success('复制成功')
+  let domUrl = document.createElement('input');
+  domUrl.value = branchName;
+  domUrl.id = 'creatDom';
+  document.body.appendChild(domUrl);
+  domUrl.select(); // 选择对象
+  document.execCommand('Copy'); // 执行浏览器复制命令
+  let creatDom = document.getElementById('creatDom');
+  creatDom?.parentNode?.removeChild(creatDom);
+  ElMessage.success('复制成功');
 }
 
 function getNameTag(name) {
-  return name.charAt(0).toUpperCase()
+  return name.charAt(0).toUpperCase();
 }
 
 function getRandomColor(item) {
   const first = getNameTag(item).charCodeAt();
-  const colors = ['#7693F5','#FFD138','#FF8B87']
-  const index = first % 3
+  const colors = ['#7693F5', '#FFD138', '#FF8B87'];
+  const index = first % 3;
   return colors[index];
 }
 
 function getAcceptStatus(row) {
-  const { members, numbers } = row
-  const acceptList = members.filter(item => item.accept)
-  return acceptList.length >= numbers
+  const { members, numbers } = row;
+  const acceptList = members.filter((item) => item.accept);
+  return acceptList.length >= numbers;
 }
 
 function getAuditStatus() {
-  const { assignees, approval_reviewers, assignees_number } = {...detail.value}
-  const assigneesStatus = assignees.filter(item => item.accept).length >= assignees_number
-  const approveStatus = approval_reviewers.filter(item => item.accept).length >= approval_reviewers_number.value
-  const status = assigneesStatus & approveStatus
+  const { assignees, approval_reviewers, assignees_number } = {
+    ...detail.value,
+  };
+  const assigneesStatus =
+    assignees.filter((item) => item.accept).length >= assignees_number;
+  const approveStatus =
+    approval_reviewers.filter((item) => item.accept).length >=
+    approval_reviewers_number.value;
+  const status = assigneesStatus & approveStatus;
   return {
     status: status ? 'success' : 'error',
-    msg: status ? '评审已完成' : '评审未完成'
-  }
+    msg: status ? '评审已完成' : '评审未完成',
+  };
 }
 
 function getBuildState() {
   const result = {
     status: detail.value?.base?.baseProtected ? 'error' : 'warning',
     text: '无流水线门禁信息',
-    failedReason: detail.value?.base?.baseProtected ? '流水线门禁未通过' : 'warning',
+    failedReason: detail.value?.base?.baseProtected
+      ? '流水线门禁未通过'
+      : 'warning',
+  };
+  if (!detail.value?.buildChecks || detail.value?.buildChecks.length === 0) {
+    return result;
   }
-  if(!detail.value?.buildChecks || detail.value?.buildChecks.length === 0) {
-    return result
-  }
-  let hasFailed = detail.value.buildChecks.find(item => item.state === 'failed' || item.state === 'processing')
-  if(!hasFailed){
-    result.status = 'success'
-    result.text = '流水线门禁已通过'
+  let hasFailed = detail.value.buildChecks.find(
+    (item) => item.state === 'failed' || item.state === 'processing',
+  );
+  if (!hasFailed) {
+    result.status = 'success';
+    result.text = '流水线门禁已通过';
   } else {
-    result.status = 'error'
-    result.text = '流水线门禁未通过'
-    result.failedReason = `${hasFailed.title}检验未通过`
+    result.status = 'error';
+    result.text = '流水线门禁未通过';
+    result.failedReason = `${hasFailed.title}检验未通过`;
   }
-  return result
+  return result;
 }
 
 function getMergeStatus() {
-  const auditResult = getAuditStatus()
-  const buildResult = getBuildState()
+  const auditResult = getAuditStatus();
+  const buildResult = getBuildState();
   const result = {
     status: 'success',
     text: 'PR状态满足合入要求',
-    failedReason: ''
+    failedReason: '',
+  };
+  if (auditResult.status === 'error' || buildResult.status === 'error') {
+    result.status = 'error';
+    result.text = 'PR状态不满足合入要求';
+    result.failedReason +=
+      auditResult.status === 'error' ? auditResult.msg : '';
+    result.failedReason +=
+      buildResult.status === 'error' ? buildResult.failedReason : '';
   }
-  if(auditResult.status === 'error' || buildResult.status === 'error'){
-    result.status = 'error'
-    result.text = 'PR状态不满足合入要求'
-    result.failedReason += auditResult.status === 'error' ? auditResult.msg : ''
-    result.failedReason += buildResult.status === 'error' ? buildResult.failedReason : ''
+  if (!detail.value.mergeable) {
+    result.status = 'error';
+    result.text = 'PR状态不满足合入要求';
+    result.failedReason += (result.failedReason ? '，' : '') + '代码存在冲突。';
   }
-  if(!detail.value.mergeable) {
-    result.status = 'error'
-    result.text = 'PR状态不满足合入要求'
-    result.failedReason += (result.failedReason ? '，' : '') + '代码存在冲突。'
-  }
-  return result
+  return result;
 }
 
 function getBtnStatus(row) {
-  const { members } = row
+  const { members } = row;
   const result = {
     status: false,
+  };
+  const acceptStatus = getAcceptStatus(row);
+  const personAccept = members.find((item) => item.name === gitcodeLogin.value);
+  if (!personAccept) {
+    return result;
+  } else {
+    result.status = !acceptStatus && !personAccept.accept;
   }
-  const acceptStatus = getAcceptStatus(row)
-  const personAccept = members.find(item => item.name === gitcodeLogin.value)
-  if(!personAccept) {
-    return result
-  }else {
-    result.status = !acceptStatus && !personAccept.accept
-  }
-  return result
+  return result;
 }
 
 async function updatePrState(state) {
@@ -679,44 +1043,44 @@ async function updatePrState(state) {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
         brName: detail.value.base.ref,
-        state: state
-      }
+        state: state,
+      },
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
-        number: detail.value.number
+        number: detail.value.number,
       },
-    }
-  )
-  await queryAllData()
+    },
+  );
+  await queryAllData();
 }
 
 async function editBody() {
-  editMd.value = !editMd.value
-  editOldBody.value = detail.value.body
+  editMd.value = !editMd.value;
+  editOldBody.value = detail.value.body;
   if (!editMd.value) {
     await updateGitCodePr(
-        {
-          data: {
-            owner: repoInfo.value.owner,
-            repo: repoInfo.value.repo,
-            body: detail.value.body,
-          }
+      {
+        data: {
+          owner: repoInfo.value.owner,
+          repo: repoInfo.value.repo,
+          body: detail.value.body,
         },
-        {
-          restfulParams: {
-            projectId: app.projectInfo?.projectId,
-            number: detail.value.number
-          },
-        }
-    )
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+          number: detail.value.number,
+        },
+      },
+    );
   }
 }
 
 function cancelEditBody() {
-  editMd.value = false
-  detail.value.body = editOldBody.value
+  editMd.value = false;
+  detail.value.body = editOldBody.value;
 }
 
 async function merge() {
@@ -727,92 +1091,94 @@ async function merge() {
         repo: repoInfo.value.repo,
         brName: detail.value.base.ref,
         title: detail.value.title,
-        merge_method: 'merge'
-      }
+        merge_method: 'merge',
+      },
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
-        number: detail.value.number
+        number: detail.value.number,
       },
-    }
-  ).then(res => {
-    if(res.code === 200){
+    },
+  ).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         message: '合并成功',
-        type: 'success'
-      })
+        type: 'success',
+      });
     }
-  })
-  await queryAllData()
+  });
+  await queryAllData();
 }
 
 async function getDetail() {
-  detail.value = ''
+  detail.value = '';
   await queryGitCodePrDetail(
     {
       data: {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
-      }
+      },
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
-        number: repoInfo.value.number
+        number: repoInfo.value.number,
       },
       enabledAuth: active.value,
       canCancel: true,
+    },
+  ).then((res) => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      detail.value = data;
+      detail.value.body = xssFilter(data?.body || '暂无描述');
+      checkedTags.value = data?.labels?.map((item) => item.id) || [];
     }
-  ).then(res => {
-    const { code, data, msg } = res
-    if(code === 200) {
-      detail.value = data
-      detail.value.body = xssFilter(data?.body || '暂无描述')
-      checkedTags.value = data?.labels?.map(item => item.id) || []
-    }
-  })
+  });
 }
 
 function getBuildCheck() {
-  if (!checkBuildLabel) {
-    return
+  if (!checkBuildLabel()) {
+    return;
   }
   getGitCodePrBuildCheck(
-      {
-        params: {
-          owner: repoInfo.value.owner,
-          repo: repoInfo.value.repo,
-          number: repoInfo.value.number,
-        }
+    {
+      params: {
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
+        number: repoInfo.value.number,
       },
-      {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-        },
-        enabledAuth: active.value,
-        disabledLoading: true,
-      }
-  ).then(res => {
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      enabledAuth: active.value,
+      disabledLoading: true,
+    },
+  ).then((res) => {
     if (res.code === 200) {
-      detail.value.buildChecks = res?.data || []
+      detail.value.buildChecks = res?.data || [];
     }
-  })
+  });
 }
 
 function checkBuildLabel() {
-  const buildCheckLabels = ['ci-pipeline-passed', 'ci-pipeline-failed']
-  return detail.value.labels.some(label => buildCheckLabels.includes(label.name.toLowerCase()))
+  const buildCheckLabels = ['ci-pipeline-passed', 'ci-pipeline-failed'];
+  return detail.value.labels.some((label) =>
+    buildCheckLabels.includes(label.name.toLowerCase()),
+  );
 }
 
 async function queryCrossRegionInfo() {
-  const uniportalResult = await app.checkUniportal()
-  if(!uniportalResult) {
-    return
+  const uniportalResult = await app.checkUniportal();
+  if (!uniportalResult) {
+    return;
   }
 
   if (!app?.user?.haveUniportal) {
-    return
+    return;
   }
   queryCrossInfo(
     {
@@ -820,8 +1186,8 @@ async function queryCrossRegionInfo() {
         org_name: repoInfo.value.owner,
         repo_name: repoInfo.value.repo,
         pr_id: detail.value.number,
-        platform: 'gitcode'
-      }
+        platform: 'gitcode',
+      },
     },
     {
       restfulParams: {
@@ -829,18 +1195,18 @@ async function queryCrossRegionInfo() {
       },
       enabledAuth: active.value,
       canCancel: true,
-      disabledLoading: true
-    }
-  ).then(res => {
-    const { code, data, msg } = res
-    if(code === 200) {
+      disabledLoading: true,
+    },
+  ).then((res) => {
+    const { code, data, msg } = res;
+    if (code === 200) {
       collaborationData.value[0] = {
         type: 'compile',
         btnName: '同步黄区MR',
-        ...data
-      }
+        ...data,
+      };
     }
-  })
+  });
 }
 
 async function updateCrossRegionInfo(type) {
@@ -853,33 +1219,33 @@ async function updateCrossRegionInfo(type) {
         br_name: detail.value.base.ref,
         req_type: type,
         title: detail.value.title,
-        description: detail.value.body
+        description: detail.value.body,
       },
       params: {
-        platform: 'gitcode'
-      }
+        platform: 'gitcode',
+      },
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
-    }
-  )
-  ElMessage.success('同步黄区MR任务触发成功')
+    },
+  );
+  ElMessage.success('同步黄区MR任务触发成功');
   setTimeout(() => {
-    queryCrossRegionInfo()
-  }, 2000)
+    queryCrossRegionInfo();
+  }, 2000);
 }
 
 function getMoreComments() {
-  commentPage.pageNum += 1
-  queryAllComments('add')
+  commentPage.pageNum += 1;
+  queryAllComments('add');
 }
 
 function queryAllComments(queryType) {
   if (queryType === 'refresh') {
-    commentPage.pageNum = 1
-    commentPage.pageSize = 20
+    commentPage.pageNum = 1;
+    commentPage.pageSize = 20;
   }
   getGitCodePullComments(
     {
@@ -888,81 +1254,83 @@ function queryAllComments(queryType) {
         repo: repoInfo.value.repo,
         number: detail.value.number,
         pageNumber: commentPage.pageNum,
-        pageSize: commentPage.pageSize
+        pageSize: commentPage.pageSize,
       },
     },
     {
       restfulParams: {
-        projectId: app.projectInfo?.projectId
+        projectId: app.projectInfo?.projectId,
       },
       disabledLoading: true,
       enabledAuth: active.value,
-    }
-  ).then(res => {
-    const { code, data, msg } = res
-    if(code === 200) {
-      data.forEach(item => {
-        item.body = xssFilter(replaceHtml(item.body))
-      })
-      commentList.value = data
-      if(queryType === 'refresh') {
-        totalCommentList.value = commentList.value
-      }else {
-        totalCommentList.value = totalCommentList.value.concat(commentList.value || [])
+    },
+  ).then((res) => {
+    const { code, data, msg } = res;
+    if (code === 200) {
+      data.forEach((item) => {
+        item.body = xssFilter(replaceHtml(item.body));
+      });
+      commentList.value = data;
+      if (queryType === 'refresh') {
+        totalCommentList.value = commentList.value;
+      } else {
+        totalCommentList.value = totalCommentList.value.concat(
+          commentList.value || [],
+        );
       }
     }
-  })
+  });
 }
 
 function replaceHtml(htmlString) {
-  return htmlString.replaceAll('>链接</a>', '></a>')
+  return htmlString.replaceAll('>链接</a>', '></a>');
 }
 
 function queryAllCommits() {
   getGitcodePrCommit(
-      {
-        params: {
-          owner: repoInfo.value.owner,
-          repo: repoInfo.value.repo,
-        }
+    {
+      params: {
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
       },
-      {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-          number: repoInfo.value.number
-        }
-      }
-  ).then(res => {
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+        number: repoInfo.value.number,
+      },
+    },
+  ).then((res) => {
     if (res.code === 200) {
-      commitList.value = res?.data || []
+      commitList.value = res?.data || [];
     }
-  })
+  });
 }
 
 function getCommitTimeMonth(commitAuthor) {
   if (!commitAuthor) {
-    return '--'
+    return '--';
   }
-  return `提交于 ${calculateTimeDifference(commitAuthor.date)} 前`
+  return `提交于 ${calculateTimeDifference(commitAuthor.date)} 前`;
 }
 
 function changeTabContent(tab) {
-  tabContent.value = tab
+  tabContent.value = tab;
 }
 
 function goTop() {
   if (tabContent.value === 'comment') {
-    document.getElementById('commentsList').scrollTo(0,0);
+    document.getElementById('commentsList').scrollTo(0, 0);
   } else if (tabContent.value === 'commit') {
-    document.getElementById('commitListRef').scrollTo(0,0);
+    document.getElementById('commitListRef').scrollTo(0, 0);
   }
 }
 
 function editComment(item, editable) {
-  commentList.value.forEach(comment => {
-    comment.edit = false
-  })
-  item.edit = editable
+  commentList.value.forEach((comment) => {
+    comment.edit = false;
+  });
+  item.edit = editable;
 }
 
 async function addCommentCallBack(comment) {
@@ -975,16 +1343,16 @@ async function addCommentCallBack(comment) {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
         number: repoInfo.value.number,
-      }
+      },
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
-    }
-  )
-  ElMessage.success('新增评论成功')
-  queryAllComments('refresh')
+    },
+  );
+  ElMessage.success('新增评论成功');
+  queryAllComments('refresh');
 }
 
 async function updateComment(item) {
@@ -997,16 +1365,16 @@ async function updateComment(item) {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
         commentId: item.id,
-      }
+      },
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
-    }
-  )
-  ElMessage.success('修改评论成功')
-  editComment(item, false)
+    },
+  );
+  ElMessage.success('修改评论成功');
+  editComment(item, false);
 }
 
 async function deleteComment(item) {
@@ -1016,16 +1384,16 @@ async function deleteComment(item) {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
         commentId: item.id,
-      }
+      },
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
-    }
+    },
   );
-  ElMessage.success('删除评论成功')
-  queryAllComments('refresh')
+  ElMessage.success('删除评论成功');
+  queryAllComments('refresh');
 }
 
 async function getLabels() {
@@ -1034,7 +1402,7 @@ async function getLabels() {
       params: {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
-      }
+      },
     },
     {
       restfulParams: {
@@ -1042,41 +1410,43 @@ async function getLabels() {
       },
       enabledAuth: active.value,
       canCancel: true,
-      disabledLoading: true
-    }
-  ).then(res => {
+      disabledLoading: true,
+    },
+  ).then((res) => {
     if (res.code === 200) {
-      prTagList.value = res?.data || []
+      prTagList.value = res?.data || [];
     }
-  })
+  });
 }
 
 async function getPrAssIssues() {
   await getGitcodePrIssues(
-      {
-        params: {
-          owner: repoInfo.value.owner,
-          repo: repoInfo.value.repo,
-          number: repoInfo.value.number
-        }
+    {
+      params: {
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
+        number: repoInfo.value.number,
       },
-      {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-        },
-        enabledAuth: active.value,
-        canCancel: true,
-        disabledLoading: true
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      enabledAuth: active.value,
+      canCancel: true,
+      disabledLoading: true,
+    },
+  )
+    .then((res) => {
+      if (res.code === 200) {
+        detail.value.issues = res?.data?.issues || [];
+        prIssueIds.value = res?.data?.issues?.map((item) => item.number);
       }
-  ).then(res => {
-    if (res.code === 200) {
-      detail.value.issues = res?.data?.issues || []
-      prIssueIds.value = res?.data?.issues?.map(item => item.number)
-    }
-  }).catch(err => {
-    detail.value.issues = []
-    prIssueIds.value = []
-  });
+    })
+    .catch((err) => {
+      detail.value.issues = [];
+      prIssueIds.value = [];
+    });
 }
 
 async function getRepoIssues() {
@@ -1085,7 +1455,7 @@ async function getRepoIssues() {
       params: {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
-      }
+      },
     },
     {
       restfulParams: {
@@ -1093,63 +1463,68 @@ async function getRepoIssues() {
       },
       enabledAuth: active.value,
       canCancel: true,
-      disabledLoading: true
-    }
-  ).then(res => {
+      disabledLoading: true,
+    },
+  ).then((res) => {
     if (res.code === 200) {
-      repoIssues.value = res?.data?.issues || []
+      repoIssues.value = res?.data?.issues || [];
     }
-  })
+  });
 }
 
 function changeIssueCheck(item, checked) {
-  const api = checked ? associateGitcodePrIssues : deleteGitcodePrIssues
+  const api = checked ? associateGitcodePrIssues : deleteGitcodePrIssues;
   api(
-      {
-        params: {
-          owner: repoInfo.value.owner,
-          repo: repoInfo.value.repo,
-          number: repoInfo.value.number
-        },
-        data: [item.number]
+    {
+      params: {
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
+        number: repoInfo.value.number,
       },
-      {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-        },
-        enabledAuth: active.value,
-        canCancel: true,
-        disabledLoading: true
-      }
-  ).then(res => {
+      data: [item.number],
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      enabledAuth: active.value,
+      canCancel: true,
+      disabledLoading: true,
+    },
+  ).then((res) => {
     if (res.code === 200) {
-      getPrAssIssues()
+      getPrAssIssues();
     }
-  })
+  });
 }
 
 function getCheckedLabel(item) {
-  return prTagList.value.find(label => label.id === item) ||  detail.value.labels.find(label => label.id === item)
+  return (
+    prTagList.value.find((label) => label.id === item) ||
+    detail.value.labels.find((label) => label.id === item)
+  );
 }
 
 function updateLabels() {
-  const checkedTagsList = prTagList.value.filter(label => checkedTags.value.includes(label.id))
-  const checkedTagsName = checkedTagsList.map(tag => tag.name)
+  const checkedTagsList = prTagList.value.filter((label) =>
+    checkedTags.value.includes(label.id),
+  );
+  const checkedTagsName = checkedTagsList.map((tag) => tag.name);
   updateGitCodePrLabel(
     {
       data: {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
-        labels: checkedTagsName.join(',')
-      }
+        labels: checkedTagsName.join(','),
+      },
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
-        number: repoInfo.value.number
+        number: repoInfo.value.number,
       },
-    }
-  )
+    },
+  );
 }
 </script>
 
@@ -1313,9 +1688,9 @@ function updateLabels() {
       }
       .success {
         &:after {
-          content: "\e60f";
+          content: '\e60f';
           color: #43d03c;
-          font-family: "iconfont",serif;
+          font-family: 'iconfont', serif;
           position: absolute;
           font-size: 14px;
           margin-top: 20px;

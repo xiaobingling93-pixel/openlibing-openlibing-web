@@ -29,144 +29,146 @@
   </div>
 </template>
 <script>
-import AnchorLink from './AnchorLink.vue'
+import AnchorLink from './AnchorLink.vue';
 export default {
   name: 'Anchor',
   props: {
     float: Boolean,
     placement: {
       type: String,
-      default: 'leftTop'
+      default: 'leftTop',
     },
     itemHeight: {
       type: Number,
-      default: 30
+      default: 30,
     },
     data: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     height: {
       type: String,
-      default: '600px'
-    }
+      default: '600px',
+    },
   },
   components: {
-    AnchorLink
+    AnchorLink,
   },
   computed: {
     // 获取所有锚点组合的锚点高度
-    getAnchorLinkHeight () {
-      let childrenHeight = 0
-      this.data.forEach(ele => {
+    getAnchorLinkHeight() {
+      let childrenHeight = 0;
+      this.data.forEach((ele) => {
         if (ele.children && ele.children.length > 0) {
-          childrenHeight += ele.children.length * 30
+          childrenHeight += ele.children.length * 30;
         }
-      })
-      return childrenHeight + 30 * this.data.length - 20 + 'px'
+      });
+      return childrenHeight + 30 * this.data.length - 20 + 'px';
     },
-    direction () {
-      return this.placement.indexOf('right') === -1 ? 'body-left' : 'body-right'
+    direction() {
+      return this.placement.indexOf('right') === -1
+        ? 'body-left'
+        : 'body-right';
     },
     // 获取所有锚点组合的位置
-    getHeaderPosition () {
+    getHeaderPosition() {
       switch (this.placement) {
         case 'leftTop':
-          return 'placement-left-top'
+          return 'placement-left-top';
         case 'leftCenter':
-          return 'placement-left-center'
+          return 'placement-left-center';
         case 'leftBottom':
-          return 'placement-left-bottom'
+          return 'placement-left-bottom';
         case 'rightTop':
-          return 'placement-right-top'
+          return 'placement-right-top';
         case 'rightCenter':
-          return 'placement-right-center'
+          return 'placement-right-center';
         case 'rightBottom':
-          return 'placement-right-bottom'
+          return 'placement-right-bottom';
         default:
-          return ''
+          return '';
       }
-    }
+    },
   },
   watch: {
     data: {
-      handler (val) {
+      handler(val) {
         if (val && val.length > 0) {
-          this.allAnchor = this.getAllAnchor(val)
+          this.allAnchor = this.getAllAnchor(val);
           // 偏差
           this.$nextTick(() => {
-            const anchor = document.querySelector(val[0].tar)
-            this.offset = anchor.offsetTop
-          })
+            const anchor = document.querySelector(val[0].tar);
+            this.offset = anchor.offsetTop;
+          });
         }
       },
       deep: true,
-      immediate: true
-    }
+      immediate: true,
+    },
   },
-  data () {
+  data() {
     return {
       currentAnchor: '',
       oldHeight: 0,
       scorllTimer: null,
       allAnchor: [],
       offset: 0,
-      anchorLinkWidth: 0
-    }
+      anchorLinkWidth: 0,
+    };
   },
-  mounted () {
-    this.scrollEvent()
-    this.getAnchorLinkWidth()
+  mounted() {
+    this.scrollEvent();
+    this.getAnchorLinkWidth();
   },
   methods: {
-    getAnchorLinkWidth () {
-      this.anchorLinkWidth = this.$refs.anchorLinkItem.clientWidth - 5
+    getAnchorLinkWidth() {
+      this.anchorLinkWidth = this.$refs.anchorLinkItem.clientWidth - 5;
     },
     // 递归获取所有锚点的值
-    getAllAnchor (anchor) {
-      const anchorTree = []
-      anchor.forEach(ele => {
-        anchorTree.push({ tar: ele.tar, title: ele.title })
+    getAllAnchor(anchor) {
+      const anchorTree = [];
+      anchor.forEach((ele) => {
+        anchorTree.push({ tar: ele.tar, title: ele.title });
         if (ele.children && ele.children.length > 0) {
-          anchorTree.push(...this.getAllAnchor(ele.children))
+          anchorTree.push(...this.getAllAnchor(ele.children));
         }
-      })
-      return anchorTree
+      });
+      return anchorTree;
     },
-    goAnchor (selector) {
-      this.scorllClick = true
-      this.currentAnchor = selector
-      const anchor = document.querySelector(selector)
-      this.$refs['anchor-body'].scrollTop = anchor.offsetTop
+    goAnchor(selector) {
+      this.scorllClick = true;
+      this.currentAnchor = selector;
+      const anchor = document.querySelector(selector);
+      this.$refs['anchor-body'].scrollTop = anchor.offsetTop;
       this.allAnchor.forEach((ele, i) => {
         if (ele.tar === selector) {
-          this.$refs['anchor-icon'].style.display = 'block'
-          this.$refs['anchor-icon'].style.top = i * 30 + 2 + 'px'
+          this.$refs['anchor-icon'].style.display = 'block';
+          this.$refs['anchor-icon'].style.top = i * 30 + 2 + 'px';
         }
-      })
-      this.scorllClick = false
+      });
+      this.scorllClick = false;
     },
-    scrollEvent () {
+    scrollEvent() {
       if (this.scorllClick) {
-        return
+        return;
       }
-      const scrollTop = this.$refs['anchor-body'].scrollTop
+      const scrollTop = this.$refs['anchor-body'].scrollTop;
       this.allAnchor.forEach((ele, i) => {
-        const dom = document.querySelector(ele.tar)
+        const dom = document.querySelector(ele.tar);
         if (dom) {
           if (
             scrollTop > dom.offsetTop - 50 &&
             scrollTop <= dom.offsetTop + dom.offsetHeight / 3
           ) {
-            this.currentAnchor = ele.tar
-            this.$refs['anchor-icon'].style.display = 'block'
-            this.$refs['anchor-icon'].style.top = i * 30 + 2 + 'px'
+            this.currentAnchor = ele.tar;
+            this.$refs['anchor-icon'].style.display = 'block';
+            this.$refs['anchor-icon'].style.top = i * 30 + 2 + 'px';
           }
         }
-      })
-    }
-  }
-}
+      });
+    },
+  },
+};
 </script>
 <style lang="less">
 .cec-anchor {

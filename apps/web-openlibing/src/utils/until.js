@@ -3,19 +3,13 @@ import { router } from '#/router/index';
 import { ElMessage } from 'element-plus';
 import dayjs from 'dayjs';
 import defaultImgMd from '@/assets/images/common/defaultImgMd.png';
-import {
-  GITEE_BASE_URL,
-  GITCODE_BASE_URL,
-} from '@/assets/js/config.json';
+import { GITEE_BASE_URL, GITCODE_BASE_URL } from '@/assets/js/config.json';
 import * as imageConversion from 'image-conversion';
-import { useAppStore } from "@/stores/app";
+import { useAppStore } from '@/stores/app';
 
-const app = useAppStore()
+const app = useAppStore();
 
-const whiteLinks = [
-  GITEE_BASE_URL,
-  GITCODE_BASE_URL,
-];
+const whiteLinks = [GITEE_BASE_URL, GITCODE_BASE_URL];
 
 function sortDataHelper(data, current, length, property, value) {
   for (let j = current + 1; j < length; j++) {
@@ -55,7 +49,7 @@ export function mergeTableRowMethod(data, property) {
   }
   data = sorts(data, property[0]);
 
-  property.forEach(p => {
+  property.forEach((p) => {
     let temp = {};
     data = data.map((k, index) => {
       const propertyName = k[p];
@@ -84,7 +78,7 @@ export function mergeTableRowMethod(data, property) {
   return data;
 }
 
-export const offsetDomTop = element => {
+export const offsetDomTop = (element) => {
   const offest = {
     top: 0,
   };
@@ -114,9 +108,12 @@ export const offsetDomTop = element => {
   getOffset(element, true);
   return offest;
 };
-export const scrolltoToc = position => {
+export const scrolltoToc = (position) => {
   // scrollTop:设置或获取位于对象最顶端和窗口中可见内容的最顶端之间的距离
-  let currTop = document.documentElement.scrollTop || window.pageYOffset || document.body.scrollTop;
+  let currTop =
+    document.documentElement.scrollTop ||
+    window.pageYOffset ||
+    document.body.scrollTop;
   currTop += 50;
   let timeId = setInterval(() => {
     currTop += 10;
@@ -157,7 +154,7 @@ export function goToNotice(url, jumpForDownload = false) {
 export function isTrustDomain(href) {
   const trustDomains = JSON.parse(localStorage.getItem('trustDomains')) || [];
   const absoluteUrl = new URL(href);
-  return trustDomains.includes(absoluteUrl.origin)
+  return trustDomains.includes(absoluteUrl.origin);
 }
 
 export function isExternalLink(href) {
@@ -184,7 +181,7 @@ export function validateSafeUrl(url) {
     validate: true,
     message: '',
   };
-  const flag = whiteLinks.some(link => url.trim().startsWith(link));
+  const flag = whiteLinks.some((link) => url.trim().startsWith(link));
   if (url.includes('@')) {
     result.message = '无效链接：链接中不能包含 @ 符号！';
     result.validate = false;
@@ -232,7 +229,9 @@ export const whiteList = {
 delete whiteList.a;
 delete whiteList.video;
 
-Object.keys(whiteList).forEach(key => (whiteList[key] = whiteList[key].filter(i => i !== 'style')));
+Object.keys(whiteList).forEach(
+  (key) => (whiteList[key] = whiteList[key].filter((i) => i !== 'style')),
+);
 
 export const whiteListObj = whiteList;
 
@@ -245,7 +244,8 @@ const xssObj = new xss.FilterXSS({
 
     if (tag === 'img' && name === 'src') {
       const canPass =
-        value.startsWith('data:image/') || value.startsWith(window.location.origin + '/');
+        value.startsWith('data:image/') ||
+        value.startsWith(window.location.origin + '/');
 
       return canPass ? `${name}="${value}"` : '';
     }
@@ -271,7 +271,10 @@ const xssObj = new xss.FilterXSS({
       });
       if (
         src.startsWith('https://') &&
-        !(src.startsWith('https://openlibing') || src.startsWith(window.location.origin + '/'))
+        !(
+          src.startsWith('https://openlibing') ||
+          src.startsWith(window.location.origin + '/')
+        )
       ) {
         src = defaultImgMd;
       }
@@ -299,7 +302,11 @@ export { CSV_RULE };
 
 export function getSecurityRandom() {
   const crypto =
-    window.crypto || window.webkitCrypto || window.mozCrypto || window.oCrypto || window.msCrypto;
+    window.crypto ||
+    window.webkitCrypto ||
+    window.mozCrypto ||
+    window.oCrypto ||
+    window.msCrypto;
   return crypto.getRandomValues(new Uint32Array(1))[0] / (0xffffffff + 1);
 }
 
@@ -325,7 +332,7 @@ export function initSpecSkip(container) {
   if (!container) {
     return;
   }
-  const goLink = event => {
+  const goLink = (event) => {
     const link = event.target.closest('a');
     if (link && container.contains(link)) {
       event.preventDefault();
@@ -346,7 +353,7 @@ export async function imgAdd(pos, $file, api, container) {
     return;
   }
   // 第一步.将图片上传到服务器.
-  imageConversion.compressAccurately($file, 500).then(file => {
+  imageConversion.compressAccurately($file, 500).then((file) => {
     file = new File([file], $file.name, {
       type: file.type,
       lastModified: Date.now(),
@@ -354,7 +361,10 @@ export async function imgAdd(pos, $file, api, container) {
     let formats = new FormData();
     formats.append('imageFile', file);
     // 上传图片
-    api({ data: formats, headers: { 'Content-Type': 'mutipart/form-data' } }).then(res => {
+    api({
+      data: formats,
+      headers: { 'Content-Type': 'mutipart/form-data' },
+    }).then((res) => {
       let url = '';
       const { data, msg, code } = res;
       if (code === 200) {
@@ -386,24 +396,24 @@ export function compareArrays(arr1, arr2) {
   return true;
 }
 
-export function formatStatus (val, map) {
-  return map[val] || '--'
+export function formatStatus(val, map) {
+  return map[val] || '--';
 }
 
-export function formatTime (time, type = 'YYYY-MM-DD HH:mm:ss') {
-  return time ? dayjs(time).format(type) : '--'
+export function formatTime(time, type = 'YYYY-MM-DD HH:mm:ss') {
+  return time ? dayjs(time).format(type) : '--';
 }
 
-export function downloadLink(url, filename){
-  if (!(url.includes('blob:'))) {
+export function downloadLink(url, filename) {
+  if (!url.includes('blob:')) {
     goToNotice(url, true);
     return;
   }
   const alink = document.createElement('a');
-  alink.style.display = 'none'
-  alink.download = filename
+  alink.style.display = 'none';
+  alink.download = filename;
   alink.href = url;
-  document.body.appendChild(alink)
+  document.body.appendChild(alink);
   alink.click();
-  document.body.removeChild(alink)
+  document.body.removeChild(alink);
 }

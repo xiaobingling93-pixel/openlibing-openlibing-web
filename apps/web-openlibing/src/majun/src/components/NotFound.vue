@@ -8,24 +8,24 @@
 <script>
 export default {
   name: 'NotFound',
-  data () {
+  data() {
     return {
-      notFoundIcon: require('@/majun/src/assets/images/home/404.png')
-    }
+      notFoundIcon: require('@/majun/src/assets/images/home/404.png'),
+    };
   },
 
   components: {},
 
   computed: {},
 
-  mounted () {
+  mounted() {
     if (this.$route.query.path) {
-      this.$router.replace(this.$route.query.path)
+      this.$router.replace(this.$route.query.path);
     }
   },
 
-  methods: {}
-}
+  methods: {},
+};
 </script>
 <style lang="less" scoped>
 .not-found {

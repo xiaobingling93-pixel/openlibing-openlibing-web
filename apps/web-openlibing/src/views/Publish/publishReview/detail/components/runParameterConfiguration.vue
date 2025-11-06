@@ -1,11 +1,7 @@
 <template>
   <div class="run-parameter-configuration">
     <div class="title">发布流水线运行参数配置</div>
-    <el-table
-      :data="tableData"
-      fit
-      class="table-common"
-    >
+    <el-table :data="tableData" fit class="table-common">
       <el-table-column label="名称">
         <template #default="{ row }">
           <el-input v-model="row.paramName" @change="handleChange"></el-input>
@@ -31,11 +27,18 @@
       <el-table-column label="操作" width="150">
         <template #default="scope">
           <el-icon
-            style="color: #409eff; font-size: 18px; margin: 0 5px; cursor: pointer"
-          ><CirclePlus @click="addParameter(scope.$index)"
+            style="
+              color: #409eff;
+              font-size: 18px;
+              margin: 0 5px;
+              cursor: pointer;
+            "
+            ><CirclePlus @click="addParameter(scope.$index)"
           /></el-icon>
           <el-icon style="color: #f78686; font-size: 18px; cursor: pointer"
-          ><Remove @click="subParameter(scope.$index)" v-if="tableData.length > 1"
+            ><Remove
+              @click="subParameter(scope.$index)"
+              v-if="tableData.length > 1"
           /></el-icon>
         </template>
       </el-table-column>
@@ -78,27 +81,29 @@ watch(
   () => data,
   () => {
     const { releasePipelineParams } = data.value;
-    tableData.value = releasePipelineParams && releasePipelineParams.length
-      ? releasePipelineParams
-        : [{
-          paramName: '',
-          paramValue: '',
-        }];
+    tableData.value =
+      releasePipelineParams && releasePipelineParams.length
+        ? releasePipelineParams
+        : [
+            {
+              paramName: '',
+              paramValue: '',
+            },
+          ];
   },
   {
     immediate: true,
-    deep: true
+    deep: true,
   },
 );
-
 </script>
 
 <style lang="less" scoped>
-.run-parameter-configuration{
-  .title{
+.run-parameter-configuration {
+  .title {
     margin-bottom: 12px;
   }
-  .el-table{
+  .el-table {
     margin-bottom: 18px;
   }
 }

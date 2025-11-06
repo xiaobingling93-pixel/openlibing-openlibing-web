@@ -53,7 +53,10 @@ const unconsciousLogin = () => {
   const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
   if (entryCache) {
-    let codeHostingPlatformFlag = getRouteParamValue(entryCache, 'codeHostingPlatformFlag');
+    let codeHostingPlatformFlag = getRouteParamValue(
+      entryCache,
+      'codeHostingPlatformFlag',
+    );
 
     if (codeHostingPlatformFlag) {
       if (codeHostingPlatformFlag === 'gitee') {
@@ -61,7 +64,10 @@ const unconsciousLogin = () => {
       } else if (codeHostingPlatformFlag === 'gitcode') {
         currentLogType.value = 'gitlib';
       }
-      const updatedEntryCache = removeRouteParam(entryCache, 'codeHostingPlatformFlag');
+      const updatedEntryCache = removeRouteParam(
+        entryCache,
+        'codeHostingPlatformFlag',
+      );
       localStorage.setItem('openlibing_route_entry_cache', updatedEntryCache);
       goLogin();
     }
@@ -166,9 +172,9 @@ if (element) {
 
 <template>
   <div class="login-container">
-<!--    <div class="projectName">-->
-<!--      <img style="width: 130px; height: auto" src="@/assets/img/login/logo.png" alt="logo" />-->
-<!--    </div>-->
+    <!--    <div class="projectName">-->
+    <!--      <img style="width: 130px; height: auto" src="@/assets/img/login/logo.png" alt="logo" />-->
+    <!--    </div>-->
     <div class="login-main">
       <div class="img"></div>
       <div class="loginCenter">
@@ -220,13 +226,21 @@ if (element) {
         </div>
         <div v-else>
           <div class="image">
-            <img v-show="currentLogType === 'gitee'" src="@/assets/img/login/gitee-l.png" alt="" />
+            <img
+              v-show="currentLogType === 'gitee'"
+              src="@/assets/img/login/gitee-l.png"
+              alt=""
+            />
             <img
               v-show="currentLogType === 'gitlib'"
               src="@/assets/img/login/gitlib-l.png"
               alt=""
             />
-            <img v-show="currentLogType === 'u'" src="@/assets/img/login/u_l.png" alt="" />
+            <img
+              v-show="currentLogType === 'u'"
+              src="@/assets/img/login/u_l.png"
+              alt=""
+            />
             <img
               v-show="currentLogType === 'uniport'"
               src="@/assets/img/login/uniport_l.png"
@@ -246,8 +260,16 @@ if (element) {
             <p></p>
           </div>
           <div class="third-party">
-            <el-tooltip :hide-after="0" content="gitee" effect="dark" placement="top">
-              <div :class="{ border: currentLogType === 'gitee' }" @click="changeLogType('gitee')">
+            <el-tooltip
+              :hide-after="0"
+              content="gitee"
+              effect="dark"
+              placement="top"
+            >
+              <div
+                :class="{ border: currentLogType === 'gitee' }"
+                @click="changeLogType('gitee')"
+              >
                 <img
                   v-if="currentLogType === 'gitee'"
                   src="@/assets/img/login/gitee-active.png"
@@ -256,7 +278,12 @@ if (element) {
                 <img v-else src="@/assets/img/login/gitee.png" alt="" />
               </div>
             </el-tooltip>
-            <el-tooltip :hide-after="0" content="gitcode" effect="dark" placement="top">
+            <el-tooltip
+              :hide-after="0"
+              content="gitcode"
+              effect="dark"
+              placement="top"
+            >
               <div
                 :class="{ border: currentLogType === 'gitlib' }"
                 @click="changeLogType('gitlib')"
@@ -269,7 +296,12 @@ if (element) {
                 <img v-else src="@/assets/img/login/gitlib.png" alt="" />
               </div>
             </el-tooltip>
-            <el-tooltip :hide-after="0" content="uniportal" effect="dark" placement="top">
+            <el-tooltip
+              :hide-after="0"
+              content="uniportal"
+              effect="dark"
+              placement="top"
+            >
               <div
                 :class="{ border: currentLogType === 'uniport' }"
                 @click="changeLogType('uniport')"
@@ -282,16 +314,32 @@ if (element) {
                 <img v-else src="@/assets/img/login/uniport.png" alt="" />
               </div>
             </el-tooltip>
-            <el-tooltip :hide-after="0" content="openubmc" effect="dark" placement="top">
-              <div :class="{ border: currentLogType === 'u' }" @click="changeLogType('u')">
-                <img v-if="currentLogType === 'u'" src="@/assets/img/login/u_active.png" alt="" />
+            <el-tooltip
+              :hide-after="0"
+              content="openubmc"
+              effect="dark"
+              placement="top"
+            >
+              <div
+                :class="{ border: currentLogType === 'u' }"
+                @click="changeLogType('u')"
+              >
+                <img
+                  v-if="currentLogType === 'u'"
+                  src="@/assets/img/login/u_active.png"
+                  alt=""
+                />
                 <img v-else src="@/assets/img/login/u.png" alt="" />
               </div>
             </el-tooltip>
           </div>
           <div class="checkbox">
-            <el-link :underline="false" @click="jump($event, 'policyStatement')">隐私声明</el-link>
-            <el-link :underline="false" @click="jump($event, 'cookieProtocol')">Cookie政策</el-link>
+            <el-link :underline="false" @click="jump($event, 'policyStatement')"
+              >隐私声明</el-link
+            >
+            <el-link :underline="false" @click="jump($event, 'cookieProtocol')"
+              >Cookie政策</el-link
+            >
             <span class="setting" @click="cookieSetting">Cookie设置</span>
           </div>
         </div>
@@ -300,7 +348,12 @@ if (element) {
     <div class="bgIcon2"></div>
     <div class="login-icp">
       版权所有 &copy; 2025 openLiBing 保留一切权利&emsp;
-      <el-link class="login-icp-link" href="https://beian.miit.gov.cn" target="_blank" :underline="false">
+      <el-link
+        class="login-icp-link"
+        href="https://beian.miit.gov.cn"
+        target="_blank"
+        :underline="false"
+      >
         粤A2-20044005号-294
       </el-link>
     </div>

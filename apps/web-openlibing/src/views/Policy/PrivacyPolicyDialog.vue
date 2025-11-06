@@ -1,7 +1,15 @@
 <template>
   <div class="privacyPolicyDialog-container">
-    <el-dialog v-if="showDialog" v-model="showDialog" title="隐私声明" width="900px"
-      class="privacyPolicyDialog" append-to-body :closeOnClickModal="false" @close="showDialog = false">
+    <el-dialog
+      v-if="showDialog"
+      v-model="showDialog"
+      title="隐私声明"
+      width="900px"
+      class="privacyPolicyDialog"
+      append-to-body
+      :closeOnClickModal="false"
+      @close="showDialog = false"
+    >
       <div class="policyContent">
         <privacy-policy />
       </div>
@@ -21,34 +29,32 @@
   </div>
 </template>
 <script setup>
-import { ref, defineModel } from 'vue'
+import { ref, defineModel } from 'vue';
 import { useRouter } from 'vue-router';
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus';
 import PrivacyPolicy from './PrivacyPolicy.vue';
 import { checkPrivacyPolicy } from '@/api/api.ts';
-const checked = ref(false)
-const showDialog = defineModel()
+const checked = ref(false);
+const showDialog = defineModel();
 const router = useRouter();
-
 
 function confirm() {
   if (!checked.value) {
-    ElMessage.error('请阅读并同意openLiBing《隐私政策》')
+    ElMessage.error('请阅读并同意openLiBing《隐私政策》');
     return;
   }
-  checkPrivacyPolicy({params:{status:true}}).then(res => {
+  checkPrivacyPolicy({ params: { status: true } }).then((res) => {
     if (res.code === 200) {
-      location.replace('/?loginFlag=true')
+      location.replace('/?loginFlag=true');
     } else {
-      ElMessage.error(res.message)
+      ElMessage.error(res.message);
     }
-  })
+  });
 }
 function cancel() {
-  showDialog.value = false
-  checked.value = false
+  showDialog.value = false;
+  checked.value = false;
 }
-
 </script>
 <style lang="less">
 .el-dialog.privacyPolicyDialog {
@@ -66,8 +72,8 @@ function cancel() {
   .el-dialog__header {
     font-weight: bold;
     font-size: 16px;
-    color: #191A36;
-    border-bottom: 1px solid #DEDEDF;
+    color: #191a36;
+    border-bottom: 1px solid #dededf;
   }
 
   .el-dialog__body {
@@ -76,7 +82,7 @@ function cancel() {
     .policyContent {
       max-height: calc(100vh - 400px);
       overflow: auto;
-      background-color: #EFEFEF;
+      background-color: #efefef;
       padding: 20px 20px 0 20px;
     }
 
@@ -99,7 +105,7 @@ function cancel() {
           &.cancel {
             margin-left: 12px;
             color: #000000;
-            border-color: #CFD5E3;
+            border-color: #cfd5e3;
             background-color: #ffffff;
           }
         }

@@ -1,8 +1,14 @@
 <template>
-  <el-dialog v-model="showDialog" title="规则集权限配置"
-             width="70%" custom-class="dialog-common ruleDialog"
-             :close-on-click-modal="false" append-to-body
-             @close="showDialog = false" center>
+  <el-dialog
+    v-model="showDialog"
+    title="规则集权限配置"
+    width="70%"
+    custom-class="dialog-common ruleDialog"
+    :close-on-click-modal="false"
+    append-to-body
+    @close="showDialog = false"
+    center
+  >
     <div class="ruleSet-permission">
       <div class="part">
         <div class="title">
@@ -15,24 +21,49 @@
 
         <el-form label-width="auto" :model="queryList">
           <el-form-item label="项目">
-            <el-input v-model="app.projectInfo.projectName" :disabled="true" style="width: 300px"/>
+            <el-input
+              v-model="app.projectInfo.projectName"
+              :disabled="true"
+              style="width: 300px"
+            />
           </el-form-item>
           <el-form-item :label="$t('ruleConfigure.language')">
-            <el-select v-model="queryList.language" clearable @change="getAllRules" style="width: 200px">
-              <el-option v-for="item in languageList" :key="item.value" :label="item.lg" :value="item.value"/>
+            <el-select
+              v-model="queryList.language"
+              clearable
+              @change="getAllRules"
+              style="width: 200px"
+            >
+              <el-option
+                v-for="item in languageList"
+                :key="item.value"
+                :label="item.lg"
+                :value="item.value"
+              />
             </el-select>
           </el-form-item>
 
           <el-form-item :label="$t('daily.rule')">
-            <el-input v-model="queryList.ruleName" placeholder="enter键回车检索"
-                      @keyup.enter="handleSearchRule" style="width: 200px"/>
+            <el-input
+              v-model="queryList.ruleName"
+              placeholder="enter键回车检索"
+              @keyup.enter="handleSearchRule"
+              style="width: 200px"
+            />
           </el-form-item>
         </el-form>
 
-        <PlatformTable ref="ruleSetTableAllData" multiple has-border
-                       :table-data="ruleList" :columns="rulePermissionDialogColumns"
-                       :show-pagination="false" row-key="templateId"
-                       @select="selectionChange" @select-all="selectAll"/>
+        <PlatformTable
+          ref="ruleSetTableAllData"
+          multiple
+          has-border
+          :table-data="ruleList"
+          :columns="rulePermissionDialogColumns"
+          :show-pagination="false"
+          row-key="templateId"
+          @select="selectionChange"
+          @select-all="selectAll"
+        />
       </div>
 
       <div class="part">
@@ -44,91 +75,123 @@
           {{ $t('platformRelease.selectedList') }}
         </div>
 
-        <PlatformTable ref="ruleSetTableCheckedData" has-border
-                       :table-data="checkedRules" :columns="rulesCheckedColumns"
-                       :show-pagination="false" :has-release-auth="true"
-                       @delete-all="deleteAllCheckedRules" @handle-delete-checked-data="handleDeleteCheckedData"/>
+        <PlatformTable
+          ref="ruleSetTableCheckedData"
+          has-border
+          :table-data="checkedRules"
+          :columns="rulesCheckedColumns"
+          :show-pagination="false"
+          :has-release-auth="true"
+          @delete-all="deleteAllCheckedRules"
+          @handle-delete-checked-data="handleDeleteCheckedData"
+        />
       </div>
     </div>
 
-    <el-form ref="ruleSetPermissionForm" label-width="130px"
-             :model="formInfo" :rules="formRuleList" class="ruleSet-form">
+    <el-form
+      ref="ruleSetPermissionForm"
+      label-width="130px"
+      :model="formInfo"
+      :rules="formRuleList"
+      class="ruleSet-form"
+    >
       <el-form-item label="可删除规则集人员">
         <el-select v-model="formInfo.deleteRuleSetPerson" multiple>
-          <el-option v-for="(user, index) in communityUsers" :key="index" :label="user.userName" :value="user.userId"/>
+          <el-option
+            v-for="(user, index) in communityUsers"
+            :key="index"
+            :label="user.userName"
+            :value="user.userId"
+          />
         </el-select>
       </el-form-item>
 
       <el-form-item label="可编辑规则集人员">
         <el-select v-model="formInfo.editRuleSetPerson" multiple filterable>
-          <el-option v-for="(user, index) in communityUsers" :key="index"
-                     :label="user.userName" :value="user.userId"/>
+          <el-option
+            v-for="(user, index) in communityUsers"
+            :key="index"
+            :label="user.userName"
+            :value="user.userId"
+          />
         </el-select>
       </el-form-item>
 
       <el-form-item label="规则集集合名称" prop="ruleSetListName">
-        <el-input v-model="formInfo.ruleSetListName" :placeholder="$t('feedBack.enter')" filterable/>
+        <el-input
+          v-model="formInfo.ruleSetListName"
+          :placeholder="$t('feedBack.enter')"
+          filterable
+        />
       </el-form-item>
     </el-form>
 
     <div class="dialogBtns">
-      <el-button type="primary" @click="confirm">{{ $t('platformRelease.confirm') }}</el-button>
-      <el-button class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
+      <el-button type="primary" @click="confirm">{{
+        $t('platformRelease.confirm')
+      }}</el-button>
+      <el-button class="cancel" @click="cancel">{{
+        $t('platformRelease.cancel')
+      }}</el-button>
     </div>
   </el-dialog>
 </template>
 
 <script setup>
 /* ------------------------ 依赖 ------------------------ */
-import { ref, reactive, computed, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, reactive, computed, nextTick } from 'vue';
+import { ElMessage } from 'element-plus';
 
-import PlatformTable from '../../TransTableComponents/PlatformTable.vue'
-import { rulePermissionDialogColumns } from './ruleConfig.ts'
-import { languageList } from '@/majun/src/utils/common'
-import { useAppStore } from "@/stores/app";
-import { getCodeCheckRuleSetList, getCommunityManager, setOperateRulesetList} from "@/api/ruleSetAndInspection/api";
+import PlatformTable from '../../TransTableComponents/PlatformTable.vue';
+import { rulePermissionDialogColumns } from './ruleConfig.ts';
+import { languageList } from '@/majun/src/utils/common';
+import { useAppStore } from '@/stores/app';
+import {
+  getCodeCheckRuleSetList,
+  getCommunityManager,
+  setOperateRulesetList,
+} from '@/api/ruleSetAndInspection/api';
 
 /* ------------------------ Emit / Props ------------------------ */
-const emit = defineEmits(['refresh'])
+const emit = defineEmits(['refresh']);
 const props = defineProps({
-  projectList: { type: Array, default: () => [] }
-})
-const app = useAppStore()
+  projectList: { type: Array, default: () => [] },
+});
+const app = useAppStore();
 
 /* ------------------------ 响应式数据 ------------------------ */
-const showDialog = ref(false)
-const ruleList = ref([])
-const allRuleList = ref([])
-const checkedRules = ref([])
+const showDialog = ref(false);
+const ruleList = ref([]);
+const allRuleList = ref([]);
+const checkedRules = ref([]);
 
 const queryList = reactive({
   projectName: '',
   language: '',
-  ruleName: ''
-})
+  ruleName: '',
+});
 
-const communityUsers = ref([])
+const communityUsers = ref([]);
 const formInfo = reactive({
   deleteRuleSetPerson: [],
   editRuleSetPerson: [],
-  ruleSetListName: ''
-})
+  ruleSetListName: '',
+});
 
 const formRuleList = reactive({
   ruleSetListName: [
-    { required: true, message: '请输入规则集名称', trigger: 'blur' }
-  ]
-})
+    { required: true, message: '请输入规则集名称', trigger: 'blur' },
+  ],
+});
 
-const dialogType = ref('') // add | update
+const dialogType = ref(''); // add | update
 
-const ruleSetPermissionForm = ref() // el-form ref
+const ruleSetPermissionForm = ref(); // el-form ref
 
 /* ------------------------ 计算属性 ------------------------ */
 
 const rulesCheckedColumns = computed(() => {
-  const base = JSON.parse(JSON.stringify(rulePermissionDialogColumns))
+  const base = JSON.parse(JSON.stringify(rulePermissionDialogColumns));
   base.unshift({
     label: '',
     prop: 'operation',
@@ -139,157 +202,166 @@ const rulesCheckedColumns = computed(() => {
         label: 'platformRelease.delete',
         icon: 'Delete',
         fnName: 'handleDeleteCheckedData',
-        type: 'icon'
-      }
-    ]
-  })
-  return base
-})
+        type: 'icon',
+      },
+    ],
+  });
+  return base;
+});
 
 /* ------------------------ function 风格方法 ------------------------ */
 function deleteAllCheckedRules() {
-  checkedRules.value = []
-  ruleSetTableAllData.value?.handleClearSelection()
+  checkedRules.value = [];
+  ruleSetTableAllData.value?.handleClearSelection();
 }
 
 function handleDeleteCheckedData({ data }) {
-  const idx = checkedRules.value.findIndex(d => d.templateId === data.templateId)
+  const idx = checkedRules.value.findIndex(
+    (d) => d.templateId === data.templateId,
+  );
   if (idx > -1) {
-    checkedRules.value.splice(idx, 1)
-    ruleSetTableAllData.value?.handleToggleRowSelection(data, false)
+    checkedRules.value.splice(idx, 1);
+    ruleSetTableAllData.value?.handleToggleRowSelection(data, false);
   }
 }
 
 function selectionChange(selection, row) {
-  const idx = checkedRules.value.findIndex(d => d.templateId === row.templateId)
+  const idx = checkedRules.value.findIndex(
+    (d) => d.templateId === row.templateId,
+  );
   if (idx > -1) {
-    checkedRules.value.splice(idx, 1)
+    checkedRules.value.splice(idx, 1);
   } else if (selection?.length) {
-    checkedRules.value.push(row)
+    checkedRules.value.push(row);
   }
 }
 
 function selectAll(rows) {
   if (!rows || !rows.length) {
     checkedRules.value = checkedRules.value.filter(
-        checked => !ruleList.value.some(d => d.templateId === checked.templateId)
-    )
+      (checked) =>
+        !ruleList.value.some((d) => d.templateId === checked.templateId),
+    );
   } else {
     const arr = [...checkedRules.value, ...rows].filter(
-        (item, index, self) => item && self.indexOf(item) === index
-    )
-    checkedRules.value = arr
+      (item, index, self) => item && self.indexOf(item) === index,
+    );
+    checkedRules.value = arr;
   }
 }
 
 function handleSearchRule() {
-  const key = queryList.ruleName.trim()
-  ruleList.value = allRuleList.value.filter(item =>
-      item.templateName.toLowerCase().includes(key.toLowerCase())
-  )
+  const key = queryList.ruleName.trim();
+  ruleList.value = allRuleList.value.filter((item) =>
+    item.templateName.toLowerCase().includes(key.toLowerCase()),
+  );
   nextTick(() => {
-    checkedRules.value.forEach(d =>
-        ruleSetTableAllData.value?.handleToggleRowSelection(d, true)
-    )
-  })
+    checkedRules.value.forEach((d) =>
+      ruleSetTableAllData.value?.handleToggleRowSelection(d, true),
+    );
+  });
 }
 
 async function getAllRules() {
-  const { language } = queryList
+  const { language } = queryList;
   const res = await getCodeCheckRuleSetList({
-    data:{
+    data: {
       projectId: app.projectInfo.projectId,
-      language
-    }
-  })
+      language,
+    },
+  });
   if (res.code === 200) {
-    const data = (res.result || []).filter(item => item.isDefaultTemplate !== '1')
-    ruleList.value = data
-    allRuleList.value = data
+    const data = (res.result || []).filter(
+      (item) => item.isDefaultTemplate !== '1',
+    );
+    ruleList.value = data;
+    allRuleList.value = data;
     nextTick(() => {
-      checkedRules.value.forEach(d => ruleSetTableAllData.value?.handleToggleRowSelection(d, true))
-    })
+      checkedRules.value.forEach((d) =>
+        ruleSetTableAllData.value?.handleToggleRowSelection(d, true),
+      );
+    });
   } else {
-    ruleList.value = []
-    allRuleList.value = []
-    ElMessage.error(res.message)
+    ruleList.value = [];
+    allRuleList.value = [];
+    ElMessage.error(res.message);
   }
 }
 
 async function getCommunityUserFunc() {
   const res = await getCommunityManager({
     params: {
-      projectId: app.projectInfo.projectId
-    }
-  })
+      projectId: app.projectInfo.projectId,
+    },
+  });
   if (res.code === 200) {
-    communityUsers.value = res.result || []
+    communityUsers.value = res.result || [];
   } else {
-    communityUsers.value = []
-    ElMessage.error(res.message)
+    communityUsers.value = [];
+    ElMessage.error(res.message);
   }
 }
 
 async function openDialog(data) {
   if (data) {
-    Object.assign(formInfo, data)
-    checkedRules.value = data.ruleSetList || []
-    queryList.projectName = app.projectInfo.projectName
-    queryList.language = ''
-    queryList.ruleName = ''
-    dialogType.value = 'update'
+    Object.assign(formInfo, data);
+    checkedRules.value = data.ruleSetList || [];
+    queryList.projectName = app.projectInfo.projectName;
+    queryList.language = '';
+    queryList.ruleName = '';
+    dialogType.value = 'update';
   } else {
-    checkedRules.value = []
+    checkedRules.value = [];
     Object.assign(formInfo, {
       deleteRuleSetPerson: [],
       editRuleSetPerson: [],
-      ruleSetListName: ''
-    })
-    queryList.projectName = app.projectInfo.projectName
-    queryList.language = ''
-    queryList.ruleName = ''
-    dialogType.value = 'add'
+      ruleSetListName: '',
+    });
+    queryList.projectName = app.projectInfo.projectName;
+    queryList.language = '';
+    queryList.ruleName = '';
+    dialogType.value = 'add';
   }
-  showDialog.value = true
-  getAllRules()
-  getCommunityUserFunc()
+  showDialog.value = true;
+  getAllRules();
+  getCommunityUserFunc();
 }
 
 function confirm() {
-  ruleSetPermissionForm.value.validate(async valid => {
-    if (!valid) return
+  ruleSetPermissionForm.value.validate(async (valid) => {
+    if (!valid) return;
     const data = {
       ...formInfo,
       projectName: queryList.projectName,
       projectId: app.projectInfo.projectId,
-      ruleSetList: checkedRules.value
-    }
-    const type = dialogType.value === 'update' ? 'update' : 'save'
+      ruleSetList: checkedRules.value,
+    };
+    const type = dialogType.value === 'update' ? 'update' : 'save';
     const res = await setOperateRulesetList({
       data: { ...data },
-      params: { optionType: type}
-    })
+      params: { optionType: type },
+    });
     if (res.code === 200) {
-      ElMessage.success(res.message)
-      emit('refresh')
-      showDialog.value = false
+      ElMessage.success(res.message);
+      emit('refresh');
+      showDialog.value = false;
     } else {
-      ElMessage.error(res.message)
+      ElMessage.error(res.message);
     }
-  })
+  });
 }
 
 function cancel() {
-  showDialog.value = false
+  showDialog.value = false;
 }
 
 defineExpose({
   openDialog,
-})
+});
 
 /* ------------------------ 模板 Ref ------------------------ */
-const ruleSetTableAllData = ref()
-const ruleSetTableCheckedData = ref()
+const ruleSetTableAllData = ref();
+const ruleSetTableCheckedData = ref();
 </script>
 
 <style lang="less" scoped>

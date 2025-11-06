@@ -3,9 +3,15 @@
     <el-card shadow="never">
       <div class="wrapper">
         <div class="left-content">
-          <div class="schedule-list-header-wrapper" @click="handleShowScheduleTaskList">
+          <div
+            class="schedule-list-header-wrapper"
+            @click="handleShowScheduleTaskList"
+          >
             <div class="plan-item-title">任务阶段</div>
-            <el-icon class="m-icon-right" :class="{ down: showScheduleTaskList }">
+            <el-icon
+              class="m-icon-right"
+              :class="{ down: showScheduleTaskList }"
+            >
               <ArrowRight />
             </el-icon>
           </div>
@@ -18,8 +24,10 @@
                 :key="job.stage.id"
                 @click="handleActiveStage(job)"
               >
-              <div class="name-isActive-wrapper">
-                  <span class="task-name" :title="job.stage.name">{{ job.stage.name }}</span>
+                <div class="name-isActive-wrapper">
+                  <span class="task-name" :title="job.stage.name">{{
+                    job.stage.name
+                  }}</span>
                 </div>
               </div>
             </div>
@@ -31,7 +39,11 @@
         </div>
         <div v-if="activeStage" class="right-content">
           <el-form :model="jobConfig">
-            <el-form-item v-for="job in selectStageJob" :key="job.id" :label="job.name">
+            <el-form-item
+              v-for="job in selectStageJob"
+              :key="job.id"
+              :label="job.name"
+            >
               <el-select v-model="jobConfig[job.id]" placeholder="" clearable>
                 <el-option
                   v-for="jobType in jobTypes"
@@ -79,7 +91,7 @@ const jobList = ref([]);
 const jobConfig = reactive({});
 const activeStage = ref('');
 const selectStageJob = ref([]);
-const handleActiveStage = job => {
+const handleActiveStage = (job) => {
   activeStage.value = job.stage.id;
   selectStageJob.value = job.jobs;
 };
@@ -89,7 +101,7 @@ const handleShowScheduleTaskList = () => {
 };
 const jobTypes = ref([]);
 const getPinelineJobTypes = () => {
-  getPinelineJobTypesAxios().then(res => {
+  getPinelineJobTypesAxios().then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       jobTypes.value = data || [];
@@ -100,7 +112,7 @@ const getPinelineJobTypes = () => {
 };
 watch(
   () => pipelineDetailData.value,
-  val => {
+  (val) => {
     Object.assign(jobConfig, val.pipelineJobType);
   },
   {
@@ -110,9 +122,9 @@ watch(
 onMounted(() => {
   getPinelineJobTypes();
   jobList.value =
-    currentPipelineRunDetail.value.stages?.map(item => ({
+    currentPipelineRunDetail.value.stages?.map((item) => ({
       stage: { id: item.identifier, name: item.name },
-      jobs: item.jobs.map(v => ({ id: v.identifier, name: v.name })),
+      jobs: item.jobs.map((v) => ({ id: v.identifier, name: v.name })),
     })) ?? [];
   if (jobList.value.length > 0) {
     handleActiveStage(jobList.value[0]);

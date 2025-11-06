@@ -6,25 +6,37 @@
         编辑
       </div>
       <div class="editor-info">
-        <div>任务名称：<span>{{ detailData.taskName }}</span></div>
+        <div>
+          任务名称：<span>{{ detailData.taskName }}</span>
+        </div>
         <el-divider direction="vertical" />
-        <div>分支：<span>{{ detailData.branch }}</span></div>
+        <div>
+          分支：<span>{{ detailData.branch }}</span>
+        </div>
       </div>
     </div>
 
     <div class="editor-main">
       <div class="editor-menu">
         <div v-for="(item, index) in menuItem" :key="index" class="menu-item">
-          <div @click="changeActive(item)"
-               :class="[ 'menu-link',{ 'is-active': item.menu === activeMenu }]">
+          <div
+            @click="changeActive(item)"
+            :class="['menu-link', { 'is-active': item.menu === activeMenu }]"
+          >
             <span>{{ $t(item.name) }}</span>
           </div>
         </div>
       </div>
 
       <div class="editor-content">
-        <BasicInformation v-if="activeMenu === 'basicInfo'" :detail-data="detailData"/>
-        <RuleSetEditor v-if="activeMenu === 'ruleSet'" :detail-data="detailData"/>
+        <BasicInformation
+          v-if="activeMenu === 'basicInfo'"
+          :detail-data="detailData"
+        />
+        <RuleSetEditor
+          v-if="activeMenu === 'ruleSet'"
+          :detail-data="detailData"
+        />
       </div>
     </div>
   </div>
@@ -32,60 +44,60 @@
 
 <script setup>
 /* -------------------- imports -------------------- */
-import { ref, watch} from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft } from '@element-plus/icons-vue'
-import { menuItem } from './menu_tree'
-import RuleSetEditor from "@/views/InspectionCenter/Antipoison/editorChildren/RuleSetEditor.vue";
-import BasicInformation from "@/views/InspectionCenter/Antipoison/editorChildren/BasicInformation.vue";
-import {useAppStore} from "@/stores/app";
-import { queryAntiTask} from "@/api/ruleSetAndInspection/api";
+import { ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { ArrowLeft } from '@element-plus/icons-vue';
+import { menuItem } from './menu_tree';
+import RuleSetEditor from '@/views/InspectionCenter/Antipoison/editorChildren/RuleSetEditor.vue';
+import BasicInformation from '@/views/InspectionCenter/Antipoison/editorChildren/BasicInformation.vue';
+import { useAppStore } from '@/stores/app';
+import { queryAntiTask } from '@/api/ruleSetAndInspection/api';
 /* -------------------- setup -------------------- */
-const route = useRoute()
-const router = useRouter()
-const app = useAppStore()
-const projectId = ref()
+const route = useRoute();
+const router = useRouter();
+const app = useAppStore();
+const projectId = ref();
 
-const activeMenu = ref()
-const taskInformation = ref()
-const detailData = ref()
+const activeMenu = ref();
+const taskInformation = ref();
+const detailData = ref();
 
 watch(
-    () => app.projectInfo,
-    async () => {
-      if (app.projectInfo?.projectId) {
-        if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
-          goBack()
-        }
-        projectId.value = app.projectInfo?.projectId
-        await initParam()
-        await getDetail()
+  () => app.projectInfo,
+  async () => {
+    if (app.projectInfo?.projectId) {
+      if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
+        goBack();
       }
-    },
-    {
-      immediate: true, deep: true
-    },
+      projectId.value = app.projectInfo?.projectId;
+      await initParam();
+      await getDetail();
+    }
+  },
+  {
+    immediate: true,
+    deep: true,
+  },
 );
 
 /* -------------------- methods -------------------- */
 function changeActive(menu) {
-  activeMenu.value = menu.menu
+  activeMenu.value = menu.menu;
   router.replace({
-    query: { ...route.query, activeMenu: activeMenu.value }
-  })
+    query: { ...route.query, activeMenu: activeMenu.value },
+  });
 }
-
 
 async function initParam() {
   taskInformation.value = {
     ...route.params,
-    ...route.query
-  }
+    ...route.query,
+  };
 }
 
 async function getDetail() {
-  if (!taskInformation.value.branchId || !taskInformation.value.repoId){
-    return
+  if (!taskInformation.value.branchId || !taskInformation.value.repoId) {
+    return;
   }
   const res = await queryAntiTask({
     data: {
@@ -95,16 +107,16 @@ async function getDetail() {
       projectName: app.projectInfo.projectName,
       pageNum: 1,
       pageSize: 10,
-    }
-  })
+    },
+  });
   if (res.code === 200) {
-    changeActive({menu: taskInformation.value.activeMenu || 'basicInfo'})
-    detailData.value = res?.result?.list?.[0]
+    changeActive({ menu: taskInformation.value.activeMenu || 'basicInfo' });
+    detailData.value = res?.result?.list?.[0];
   }
 }
 
-function goBack () {
-  router.push({name: 'inspection', query:{ activeMenu: 'antiPoisoning' }})
+function goBack() {
+  router.push({ name: 'inspection', query: { activeMenu: 'antiPoisoning' } });
 }
 </script>
 
@@ -150,16 +162,16 @@ function goBack () {
   .editor-main {
     height: calc(100% - 70px);
     display: flex;
-    .editor-menu{
-      background: #FFFFFF;
+    .editor-menu {
+      background: #ffffff;
       border-radius: 12px;
       margin: 0 20px;
     }
-    .editor-content{
+    .editor-content {
       flex: 1;
       border-radius: 12px;
       height: 100%;
-      background: #FFFFFF;
+      background: #ffffff;
       overflow-y: auto;
     }
   }
@@ -168,7 +180,7 @@ function goBack () {
     cursor: pointer;
     pointer-events: none;
   }
-  .is-active{
+  .is-active {
     color: #4971ff;
     background: #f2f4fc;
   }

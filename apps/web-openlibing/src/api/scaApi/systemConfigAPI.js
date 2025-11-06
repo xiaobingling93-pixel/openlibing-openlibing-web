@@ -14,11 +14,19 @@ const systemAPI = {
    * @description 创建或者更新wiki
    */
   updateHelpTreeWiki: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'open/wiki/update', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'open/wiki/update',
+      a,
+      s,
+    );
   },
 
   getCsrfToken: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/setCsrfToken', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/setCsrfToken',
+      a,
+      s,
+    );
   },
 
   /**
@@ -44,7 +52,11 @@ const systemAPI = {
    * @param ids[];reviewType:String '通过pass拒绝refuse';reviewComments:String '审核意见'
    */
   updateBatchExamine: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'review/patch/review', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'review/patch/review',
+      a,
+      s,
+    );
   },
 
   /**
@@ -52,7 +64,8 @@ const systemAPI = {
    */
   queryConfirmPathEXaminSts: (a, s) => {
     return apiClient.get(
-      '/gateway/openlibing-sca/' + 'open/scan/find/category?code=confirm_path_flag',
+      '/gateway/openlibing-sca/' +
+        'open/scan/find/category?code=confirm_path_flag',
       a,
       s,
     );
@@ -63,16 +76,28 @@ const systemAPI = {
    * @params ids[]
    */
   cancelExmaineList: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'review/patch/revoke', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'review/patch/revoke',
+      a,
+      s,
+    );
   },
 
   // 登录
   getEulerLoginUrl: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/login/openeuler', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/login/openeuler',
+      a,
+      s,
+    );
   },
 
   getGiteeLoginUrl: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/login/gitee', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/login/gitee',
+      a,
+      s,
+    );
   },
 };
 

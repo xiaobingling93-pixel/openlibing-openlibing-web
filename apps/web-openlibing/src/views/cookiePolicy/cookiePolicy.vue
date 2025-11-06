@@ -1,5 +1,5 @@
 <template>
-  <div style="position: relative; width: 100%;">
+  <div style="position: relative; width: 100%">
     <div v-if="app.showCookiePolicyDrawer" class="cookie-notice">
       <div class="cookie-notice-content">
         <div class="cookie-notice-wrap">
@@ -16,13 +16,13 @@
             </p>
           </div>
           <div class="cookie-notice-right">
-            <el-button class="cookie-btn"  plain @click="setAllCookie(true)"
+            <el-button class="cookie-btn" plain @click="setAllCookie(true)"
               >全部接受</el-button
             >
-            <el-button class="cookie-btn"  plain @click="setAllCookie(false)"
+            <el-button class="cookie-btn" plain @click="setAllCookie(false)"
               >全部拒绝</el-button
             >
-            <el-button class="cookie-btn"  plain @click="manageCookies"
+            <el-button class="cookie-btn" plain @click="manageCookies"
               >管理Cookie</el-button
             >
           </div>
@@ -67,10 +67,10 @@
         </div>
       </div>
       <template #footer>
-        <el-button class="cookie-btn"  plain @click="setCustomCookie()"
+        <el-button class="cookie-btn" plain @click="setCustomCookie()"
           >保存并接受</el-button
         >
-        <el-button class="cookie-btn"  plain @click="setAllCookie(true)"
+        <el-button class="cookie-btn" plain @click="setAllCookie(true)"
           >全部接受</el-button
         >
       </template>
@@ -103,12 +103,12 @@ export default {
   },
   computed: {
     consentsApproved() {
-      return Object.keys(this.cookiePolicy.cookiesType).filter(item => {
+      return Object.keys(this.cookiePolicy.cookiesType).filter((item) => {
         return this.cookiePolicy.cookiesType[item] === true;
       });
     },
     consentsDenied() {
-      return Object.keys(this.cookiePolicy.cookiesType).filter(item => {
+      return Object.keys(this.cookiePolicy.cookiesType).filter((item) => {
         return this.cookiePolicy.cookiesType[item] === false;
       });
     },
@@ -133,7 +133,7 @@ export default {
     },
     // 全部接受、全部拒绝
     setAllCookie(flag) {
-      Object.keys(this.cookiePolicy.cookiesType).forEach(key => {
+      Object.keys(this.cookiePolicy.cookiesType).forEach((key) => {
         this.cookiePolicy.cookiesType[key] = flag;
       });
       this.setUserUid();
@@ -147,7 +147,9 @@ export default {
           websiteUuid: this.cookiePolicy.websiteUuid,
         },
       }).then(() => {
-        Cookies.set('agreed-cookiepolicy', JSON.stringify(this.cookiePolicy), { expires: 365 });
+        Cookies.set('agreed-cookiepolicy', JSON.stringify(this.cookiePolicy), {
+          expires: 365,
+        });
         this.app.setShowCookiePolicy(false);
         if (this.showCookiePolicyDialog) {
           this.showCookiePolicyDialog = false;
@@ -167,7 +169,9 @@ export default {
           websiteUuid: this.cookiePolicy.websiteUuid,
         },
       }).then(() => {
-        Cookies.set('agreed-cookiepolicy', JSON.stringify(this.cookiePolicy), { expires: 365 });
+        Cookies.set('agreed-cookiepolicy', JSON.stringify(this.cookiePolicy), {
+          expires: 365,
+        });
         this.showCookiePolicyDialog = false;
         this.app.setShowCookiePolicy(false);
         location.reload();

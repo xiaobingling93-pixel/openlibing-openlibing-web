@@ -35,10 +35,7 @@
 <script>
 import myTable from '@/components/myTable.vue';
 import { exportExcelData } from '../exportMethods';
-import {
-  BRANCH_OVERDUE_COLUMNS,
-  formatSeriesTime
-} from '../columns';
+import { BRANCH_OVERDUE_COLUMNS, formatSeriesTime } from '../columns';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
 
@@ -47,167 +44,178 @@ export default {
     formInline: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     active: {
       type: String,
-      default: ''
+      default: '',
     },
     subActive: {
       type: String,
-      default: ''
+      default: '',
     },
     contentWidth: {
       type: Number,
-      default: 0
-    }
+      default: 0,
+    },
   },
   components: {
-    myTable
+    myTable,
   },
-  data () {
+  data() {
     return {
       tableData: [],
       columns: BRANCH_OVERDUE_COLUMNS,
       changeScreen: true,
       tableLoading: false,
-      btnLoading: false
-    }
+      btnLoading: false,
+    };
   },
   watch: {
     formInline: {
       handler: function () {
         if (this.active === 'term' && this.subActive === 'branchRepair') {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
     subActive: function (newVal) {
       if (this.active === 'term' && newVal === 'branchRepair') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
     active: function (newVal) {
       if (newVal === 'term' && this.subActive === 'branchRepair') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
-    }
+    },
   },
   methods: {
-    initData () {
+    initData() {
       if (!this.formInline.community) {
-        this.tableData = []
-        return
+        this.tableData = [];
+        return;
       }
-      this.getTableData()
-      this.changeScreen = false
+      this.getTableData();
+      this.changeScreen = false;
     },
-    getTableData () {
-      this.tableLoading = true
-      const { community, version, repository, maintenance, year } = this.formInline
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/branch-not-overdue-info`,
-        {
-          data: {
-            organization: community,
-            branchesName: version,
-            repositoryType: repository,
-            personLabel: maintenance,
-            seriesTime: formatSeriesTime(year),
+    getTableData() {
+      this.tableLoading = true;
+      const { community, version, repository, maintenance, year } =
+        this.formInline;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/branch-not-overdue-info`,
+          {
+            data: {
+              organization: community,
+              branchesName: version,
+              repositoryType: repository,
+              personLabel: maintenance,
+              seriesTime: formatSeriesTime(year),
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.tableData = res.result;
+          } else {
+            this.tableData = [];
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.tableData = res.result
-        } else {
-          this.tableData = []
-          this.$message.error(res.message)
-        }
-        this.tableLoading = false
-      }).catch(() => {
-        this.tableLoading = false
-        this.tableData = []
-      })
+          this.tableLoading = false;
+        })
+        .catch(() => {
+          this.tableLoading = false;
+          this.tableData = [];
+        });
     },
-    downloadExcel () {
+    downloadExcel() {
       if (this.tableData.length) {
-        this.btnLoading = true
-        const { community, version, repository, maintenance, year } = this.formInline
+        this.btnLoading = true;
+        const { community, version, repository, maintenance, year } =
+          this.formInline;
         const options = {
           organization: community,
           branchesName: version,
           repositoryType: repository,
           personLabel: maintenance,
           seriesTime: formatSeriesTime(year),
-        }
-        exportExcelData('cveRepair/export-overdue-branch/count', options, '分支超期统计报表')
-        this.btnLoading = false
+        };
+        exportExcelData(
+          'cveRepair/export-overdue-branch/count',
+          options,
+          '分支超期统计报表',
+        );
+        this.btnLoading = false;
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
     },
     handleDownload({ prop, row }) {
-      const { community, repository, maintenance, year } = this.formInline
-      const { branch } = row
+      const { community, repository, maintenance, year } = this.formInline;
+      const { branch } = row;
       const options = {
         organization: community,
         repositoryType: repository,
         personLabel: maintenance,
         seriesTime: formatSeriesTime(year),
         branchesName: [branch],
-      }
-      exportExcelData('cveRepair/export-overdue-branch/details', options, `${branch}_分支超期统计报表`)
-    }
+      };
+      exportExcelData(
+        'cveRepair/export-overdue-branch/details',
+        options,
+        `${branch}_分支超期统计报表`,
+      );
+    },
   },
   computed: {},
-  mounted () {
-
-  }
-}
+  mounted() {},
+};
 </script>
 <style scoped lang="less">
-  .branch-overdue{
-    margin-top: 30px;
-    .top-part{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-      height: 32px;
-      .title{
-        font-size: 14px;
-        font-weight: bold;
-        color: #191919;
-        flex: none;
-        .icons{
+.branch-overdue {
+  margin-top: 30px;
+  .top-part {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    height: 32px;
+    .title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #191919;
+      flex: none;
+      .icons {
+        display: inline-block;
+        span {
           display: inline-block;
-          span{
-            display: inline-block;
-            height: 14px;
-            width: 14px;
-            border-radius: 50%;
-            &.blue{
-              background-color: #AAB8FF;
-              margin-left: -7px;
-            }
-            &.black{
-              background-color: #4971FF;
-            }
+          height: 14px;
+          width: 14px;
+          border-radius: 50%;
+          &.blue {
+            background-color: #aab8ff;
+            margin-left: -7px;
+          }
+          &.black {
+            background-color: #4971ff;
           }
         }
       }
     }
   }
+}
 </style>

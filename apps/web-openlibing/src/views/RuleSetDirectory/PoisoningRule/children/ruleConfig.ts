@@ -5,9 +5,9 @@ export const filterNodes = [
     id: 'languages',
     showIcon: false,
     isHasInput: false,
-    children: []
-  }
-]
+    children: [],
+  },
+];
 
 export const RuleNodes = [
   {
@@ -21,18 +21,18 @@ export const RuleNodes = [
         type: 'enable',
         label: 'ruleConfigure.enable',
         count: 0,
-        disabled: false
+        disabled: false,
       },
       {
         pType: 'disenable',
         type: 'disenable',
         label: 'ruleConfigure.disEnable',
         count: 0,
-        disabled: false
-      }
-    ]
-  }
-]
+        disabled: false,
+      },
+    ],
+  },
+];
 
 // codecheck能修改的metrics
 export const thresholdList = [
@@ -42,7 +42,7 @@ export const thresholdList = [
     nameZH: 'ruleConfigure.largeComplexity',
     unit: '',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     codeName: 'huge_method',
@@ -50,7 +50,7 @@ export const thresholdList = [
     nameZH: 'ruleConfigure.largeFunction',
     unit: 'staticCheck.monaco.line',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     codeName: 'huge_depth',
@@ -58,7 +58,7 @@ export const thresholdList = [
     nameZH: 'ruleConfigure.extraDeep',
     unit: 'ruleConfigure.tier',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     codeName: 'huge_folder',
@@ -66,7 +66,7 @@ export const thresholdList = [
     nameZH: 'staticCheck.list.hugeFolder',
     unit: 'cve.num',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     codeName: 'huge_non',
@@ -74,7 +74,7 @@ export const thresholdList = [
     nameZH: 'ruleConfigure.largeSourceFiles',
     unit: 'staticCheck.monaco.line',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     codeName: 'huge_headerfile',
@@ -82,9 +82,9 @@ export const thresholdList = [
     nameZH: 'ruleConfigure.largeFileHeader',
     unit: 'staticCheck.monaco.line',
     optionValue: 0,
-    initOptionValue: 0
-  }
-]
+    initOptionValue: 0,
+  },
+];
 
 // 本地保存的metrics
 export const localThreshold = [
@@ -93,97 +93,97 @@ export const localThreshold = [
     nameZH: 'ruleConfigure.AverageCodeLines',
     unit: 'staticCheck.monaco.line',
     optionValue: 300,
-    initOptionValue: 300
+    initOptionValue: 300,
   },
   {
     nameEn: 'linesPerMethod',
     nameZH: 'staticCheck.list.linesPerMethod',
     unit: 'staticCheck.monaco.line',
     optionValue: 30,
-    initOptionValue: 30
+    initOptionValue: 30,
   },
   {
     nameEn: 'cyclomaticComplexityPerMethod',
     nameZH: 'ruleConfigure.AverageCycleComplexity',
     unit: '',
     optionValue: 5,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'redundantCodeKloc',
     nameZH: 'ruleConfigure.RedundantCodeDensity',
     unit: '',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'unsafeFunctionsKloc',
     nameZH: 'ruleConfigure.UnsafeFunctionDensity',
     unit: '',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'hugeFolderRatio',
     nameZH: 'ruleConfigure.ExtraLargeDirectoryRatio',
     unit: '%',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'hugeNonHeaderFileRatio',
     nameZH: 'ruleConfigure.ExtraLargeSourceFilesRatio',
     unit: '%',
     optionValue: 5,
-    initOptionValue: 5
+    initOptionValue: 5,
   },
   {
     nameEn: 'warningSuppressionKloc',
     nameZH: 'ruleConfigure.SuppressAlarmDensity',
     unit: '%',
     optionValue: 5,
-    initOptionValue: 5
+    initOptionValue: 5,
   },
   {
     nameEn: 'unsafeFunctionsTotal',
     nameZH: 'staticCheck.list.unsafeFunctions',
     unit: 'cve.num',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'redundantCodeTotal',
     nameZH: 'staticCheck.list.redundantCode',
     unit: 'cve.num',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'codeDuplicationTotal',
     nameZH: 'ruleConfigure.DuplicatedCode',
     unit: 'staticCheck.monaco.line',
     optionValue: 10,
-    initOptionValue: 10
+    initOptionValue: 10,
   },
   {
     nameEn: 'warningSuppressionTotal',
     nameZH: 'ruleConfigure.SuppressAlarmsNumber',
     unit: 'cve.num',
     optionValue: 0,
-    initOptionValue: 0
+    initOptionValue: 0,
   },
   {
     nameEn: 'codeDuplicationRatio',
     nameZH: 'ruleConfigure.TotalCodeDuplicationRate',
     unit: '%',
     optionValue: 5,
-    initOptionValue: 5
+    initOptionValue: 5,
   },
   {
     nameEn: 'fileDuplicationRatio',
     nameZH: 'ruleConfigure.TotalFileDuplicationRate',
     unit: '%',
     optionValue: 10,
-    initOptionValue: 10
-  }
-]
+    initOptionValue: 10,
+  },
+];

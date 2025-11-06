@@ -1,14 +1,22 @@
 <template>
   <div
     class="code-line code-line-wrapper"
-    :style="{ display: !formInline.codeList.length && !contentLoading ? 'flex' : 'block'}"
+    :style="{
+      display:
+        !formInline.codeList.length && !contentLoading ? 'flex' : 'block',
+    }"
   >
     <div class="batch-operation">
-      <div v-if="currentTag !== 'all' || defectStatus === '0'" class="check-all">
+      <div
+        v-if="currentTag !== 'all' || defectStatus === '0'"
+        class="check-all"
+      >
         <el-checkbox
           v-if="currentTag !== 'delay'"
           v-model="isSelectAll"
-          :indeterminate="selects.length && formInline.codeList.length !== selects.length"
+          :indeterminate="
+            selects.length && formInline.codeList.length !== selects.length
+          "
           style="zoom: 120%"
           @change="handleChangeSelect"
         />
@@ -52,8 +60,13 @@
           >{{ $t('staticCheck.BatchRevocation') }}</el-button
         >
         <el-button
-          v-if="!isIncrement && formInline.codeList.length && !isReview && !exportStatus"
-          :class="[isloading ? 'not-batch-label' : ' export-data']"
+          v-if="
+            !isIncrement &&
+            formInline.codeList.length &&
+            !isReview &&
+            !exportStatus
+          "
+          :class="[isloading ? 'not-batch-label' : 'export-data']"
           :disabled="isloading"
           @click="requestDownload"
         >
@@ -61,8 +74,13 @@
           <i v-if="isloading" class="el-icon-loading" />
         </el-button>
         <el-button
-          v-if="!isIncrement && formInline.codeList.length && !isReview && exportStatus"
-          :class="[isloading ? 'not-batch-label' : ' export-data']"
+          v-if="
+            !isIncrement &&
+            formInline.codeList.length &&
+            !isReview &&
+            exportStatus
+          "
+          :class="[isloading ? 'not-batch-label' : 'export-data']"
           :disabled="isloading"
           @click="downloadFile"
         >
@@ -159,7 +177,9 @@
               <span class="file-name-content"
                 >{{ index }}:{{ showCodePath(item.path) }}:{{ item.line }}</span
               >
-              <span v-if="~~contextDialog.data.lineNumber === ~~item.line" class="file-problem"
+              <span
+                v-if="~~contextDialog.data.lineNumber === ~~item.line"
+                class="file-problem"
                 >问题点</span
               >
             </div>
@@ -175,7 +195,10 @@
               <div class="border" />
               <div class="code-line">
                 <p class="index">
-                  <i class="el-icon-arrow-up button" @click="getOtherCode('previous')" />
+                  <i
+                    class="el-icon-arrow-up button"
+                    @click="getOtherCode('previous')"
+                  />
                 </p>
               </div>
               <div
@@ -189,11 +212,17 @@
                 <p class="index">{{ item.num }}</p>
                 <div class="code-line-content">
                   <div style="margin-left: 20px; min-width: max-content">
-                    <span :class="computedDefectSeverity()" :style="computedIndent(item)">{{
-                      item.content
-                    }}</span>
+                    <span
+                      :class="computedDefectSeverity()"
+                      :style="computedIndent(item)"
+                      >{{ item.content }}</span
+                    >
                   </div>
-                  <p v-for="file in item.dsc" :key="file.id" style="color: #f66f6a">
+                  <p
+                    v-for="file in item.dsc"
+                    :key="file.id"
+                    style="color: #f66f6a"
+                  >
                     <span class="file-id">{{ file.fileId }}</span>
                     Line{{ item.num }}.{{ file.dsc }}
                   </p>
@@ -201,7 +230,10 @@
               </div>
               <div class="code-line">
                 <p class="index">
-                  <i class="el-icon-arrow-down button" @click="getOtherCode('next')" />
+                  <i
+                    class="el-icon-arrow-down button"
+                    @click="getOtherCode('next')"
+                  />
                 </p>
               </div>
             </div>
@@ -211,16 +243,30 @@
     </el-dialog>
   </div>
   <div class="majun-drawer">
-    <el-drawer v-model="drawer" :destroy-on-close="true" direction="rtl" size="600px">
+    <el-drawer
+      v-model="drawer"
+      :destroy-on-close="true"
+      direction="rtl"
+      size="600px"
+    >
       <div class="drawer">
         <div class="title">{{ $t('staticCheck.ApprovalProcess') }}</div>
         <div>
           <el-timeline>
-            <el-timeline-item :timestamp="formatTime(drawerData.applyDate)" placement="top">
+            <el-timeline-item
+              :timestamp="formatTime(drawerData.applyDate)"
+              placement="top"
+            >
               <el-card>
                 <h4>{{ $t('staticCheck.ApplyForBlocking') }}</h4>
-                <p>{{ $t('staticCheck.applicationReason') }}：{{ drawerData.reason }}</p>
-                <p>{{ $t('staticCheck.applicant') }}：{{ drawerData.userName }}</p>
+                <p>
+                  {{ $t('staticCheck.applicationReason') }}：{{
+                    drawerData.reason
+                  }}
+                </p>
+                <p>
+                  {{ $t('staticCheck.applicant') }}：{{ drawerData.userName }}
+                </p>
               </el-card>
             </el-timeline-item>
             <el-timeline-item
@@ -235,7 +281,10 @@
               </el-card>
             </el-timeline-item>
 
-            <el-timeline-item :timestamp="formatTime(drawerData.auditDate)" placement="top">
+            <el-timeline-item
+              :timestamp="formatTime(drawerData.auditDate)"
+              placement="top"
+            >
               <el-card>
                 <h4>
                   {{
@@ -245,8 +294,16 @@
                   }}
                 </h4>
                 <!-- <h4>{{drawerData['auditResult']|formatStatus({pass: '审核通过',fail: '审核不通过'})}}</h4> -->
-                <p>{{ $t('staticCheck.reviewComments') }}：{{ drawerData.auditOpinion }}</p>
-                <p>{{ $t('staticCheck.reviewer') }}：{{ drawerData.reviewerName }}</p>
+                <p>
+                  {{ $t('staticCheck.reviewComments') }}：{{
+                    drawerData.auditOpinion
+                  }}
+                </p>
+                <p>
+                  {{ $t('staticCheck.reviewer') }}：{{
+                    drawerData.reviewerName
+                  }}
+                </p>
               </el-card>
             </el-timeline-item>
           </el-timeline>
@@ -276,9 +333,13 @@
           <template v-for="(item, index) in dialogForm.data" :key="index">
             <div>
               {{ index + 1 }}、
-              <span v-if="item.gitUrl">{{ $t('staticCheck.file') }}:{{ item.gitUrl }}</span>
+              <span v-if="item.gitUrl"
+                >{{ $t('staticCheck.file') }}:{{ item.gitUrl }}</span
+              >
               <span v-if="item.defectCheckerName"
-                >{{ $t('staticCheck.ViolationRegulations') }}:{{ item.defectCheckerName }}</span
+                >{{ $t('staticCheck.ViolationRegulations') }}:{{
+                  item.defectCheckerName
+                }}</span
               >
               <!-- <span v-if="item.filepath">文件:{{ item.filepath }}</span> -->
               <span v-if="item.methodName"
@@ -292,7 +353,10 @@
         </div>
       </el-form-item>
       <template v-if="operation === '批量审核' || operation === '审核'">
-        <el-form-item :label="$t('staticCheck.reviewComments')" prop="suggestion">
+        <el-form-item
+          :label="$t('staticCheck.reviewComments')"
+          prop="suggestion"
+        >
           <el-input
             v-model="dialogForm.suggestion"
             :autosize="{ minRows: 2 }"
@@ -301,21 +365,28 @@
           />
         </el-form-item>
         <el-form-item :label="$t('common.isPass')" prop="isPath">
-          <el-radio v-model="dialogForm.isPath" :label="true">{{ $t('CVETable.yes') }}</el-radio>
-          <el-radio v-model="dialogForm.isPath" :label="false">{{ $t('CVETable.no') }}</el-radio>
+          <el-radio v-model="dialogForm.isPath" :label="true">{{
+            $t('CVETable.yes')
+          }}</el-radio>
+          <el-radio v-model="dialogForm.isPath" :label="false">{{
+            $t('CVETable.no')
+          }}</el-radio>
         </el-form-item>
       </template>
       <template v-else-if="operation === '批量转审' || operation === '转审'">
         <el-form-item :label="$t('staticCheck.reviewer')" prop="committer">
           <el-select v-model="dialogForm.committer" size="large" filterable>
             <template :key="item" v-for="item in dialogForm.committerList">
-              <el-tooltip content="非openlibing注册用户无法选择"
-                          placement="top" :disabled="item.userId">
+              <el-tooltip
+                content="非openlibing注册用户无法选择"
+                placement="top"
+                :disabled="item.userId"
+              >
                 <el-option
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                    :disabled="!item.userId"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                  :disabled="!item.userId"
                 />
               </el-tooltip>
             </template>
@@ -331,13 +402,16 @@
             :placeholder="$t('common.pleaseSlect')"
           >
             <template :key="item" v-for="item in dialogForm.committerList">
-              <el-tooltip content="非openlibing注册用户无法选择"
-                          placement="top" :disabled="item.userId">
+              <el-tooltip
+                content="非openlibing注册用户无法选择"
+                placement="top"
+                :disabled="item.userId"
+              >
                 <el-option
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                    :disabled="!item.userId"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                  :disabled="!item.userId"
                 />
               </el-tooltip>
             </template>
@@ -358,7 +432,10 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('staticCheck.applicationReason')" prop="reason">
+        <el-form-item
+          :label="$t('staticCheck.applicationReason')"
+          prop="reason"
+        >
           <el-input
             :autosize="{ minRows: 2 }"
             v-model="dialogForm.reason"
@@ -374,7 +451,9 @@
       <el-button type="primary" @click="sureSubmit()">{{
         $t('platformRelease.confirm')
       }}</el-button>
-      <el-button plain @click="cancelSubmit()">{{ $t('platformRelease.cancel') }}</el-button>
+      <el-button plain @click="cancelSubmit()">{{
+        $t('platformRelease.cancel')
+      }}</el-button>
     </div>
   </majun-dialog>
 </template>
@@ -386,7 +465,7 @@ import { downloadLink } from '@/utils/until.js';
 import { typeMap, operationList } from './staticCheck.echarts.config';
 import ChangeAdvice from './ChangeAdvice.vue';
 import CodeLine from './CodeLine.vue';
-import {apiClientInstant, selectGetCommitter} from '@/api/api.ts';
+import { apiClientInstant, selectGetCommitter } from '@/api/api.ts';
 import {
   CK_EXCEL_DETAIL,
   CK_EXCEL_PROCESS,
@@ -517,14 +596,48 @@ export default {
       dialogForm,
       operationList,
       rules: {
-        type: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
-        committer: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
-        isPath: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
-        reason: [{ required: true, message: this.$t('feedBack.enter'), trigger: 'blur' }],
-        suggestion: [
-          { required: true, message: this.$t('staticCheck.plzEnterComments'), trigger: 'blur' },
+        type: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
         ],
-        time: [{ required: true, message: this.$t('common.pleaseSlect'), trigger: 'change' }],
+        committer: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
+        isPath: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
+        reason: [
+          {
+            required: true,
+            message: this.$t('feedBack.enter'),
+            trigger: 'blur',
+          },
+        ],
+        suggestion: [
+          {
+            required: true,
+            message: this.$t('staticCheck.plzEnterComments'),
+            trigger: 'blur',
+          },
+        ],
+        time: [
+          {
+            required: true,
+            message: this.$t('common.pleaseSlect'),
+            trigger: 'change',
+          },
+        ],
       },
       operation: '', // 当前操作类型
     };
@@ -532,9 +645,9 @@ export default {
   computed: {
     // 上下文显示内容格式化
     currentCode() {
-      return this.contextDialog.currentCode.map(item => {
+      return this.contextDialog.currentCode.map((item) => {
         const dsc = [];
-        this.contextDialog.fileList.forEach(file => {
+        this.contextDialog.fileList.forEach((file) => {
           if (
             file.path === this.contextDialog.currentFile.path &&
             file.line === this.contextDialog.currentFile.line &&
@@ -555,20 +668,21 @@ export default {
       return time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '--';
     },
     selectChange(res) {
-      this.formInline.codeList.forEach(item => {
+      this.formInline.codeList.forEach((item) => {
         if (item.id === res.id) {
           item.isSelect = res.isSelect;
           res.isSelect
             ? this.selects.push(res)
             : this.selects.splice(
-                this.selects.findIndex(x => {
+                this.selects.findIndex((x) => {
                   return x.id === res.id;
                 }),
                 1,
               );
         }
       });
-      this.isSelectAll = this.formInline.codeList.length === this.selects.length;
+      this.isSelectAll =
+        this.formInline.codeList.length === this.selects.length;
     },
     clearSelect() {
       this.selects = [];
@@ -584,18 +698,19 @@ export default {
     handleChangeSelect(val) {
       if (val) {
         this.selects = [...this.formInline.codeList].filter(
-          item =>
-            (item.defectStatus !== '0' || this.currentTag !== 'examineHistory') &&
+          (item) =>
+            (item.defectStatus !== '0' ||
+              this.currentTag !== 'examineHistory') &&
             item.defectStatus !== '4',
         );
-        this.formInline.codeList.forEach(k => {
+        this.formInline.codeList.forEach((k) => {
           (k.defectStatus === '0' && this.currentTag === 'examineHistory') ||
             k.defectStatus === '4' ||
             (k.isSelect = true);
         });
       } else {
         this.selects = [];
-        this.formInline.codeList.forEach(k => {
+        this.formInline.codeList.forEach((k) => {
           k.isSelect = false;
         });
       }
@@ -682,9 +797,11 @@ export default {
       )
         .then(async () => {
           const type = this.isIncrement ? 'inc' : 'full';
-          const detailsId = id ? [id] : this.selects.map(item => item.id);
+          const detailsId = id ? [id] : this.selects.map((item) => item.id);
           // await cancelShield({ type, detailsId });
-          await apiClientInstant.post(CK_SHIELD_REVOKE, { data: { type, detailsId } });
+          await apiClientInstant.post(CK_SHIELD_REVOKE, {
+            data: { type, detailsId },
+          });
           this.refresh();
           this.$message({
             type: 'success',
@@ -711,7 +828,7 @@ export default {
       )
         .then(async () => {
           const type = this.isIncrement ? 'inc' : 'full';
-          const detailsId = id ? [id] : this.selects.map(item => item.id);
+          const detailsId = id ? [id] : this.selects.map((item) => item.id);
           const { projectName } = reportVo;
           const projectId = this.appStore.projectInfo?.projectId;
           if (!projectId) {
@@ -722,8 +839,10 @@ export default {
             return;
           }
           apiClientInstant
-            .post(CK_SHIELD_AUDIT_REVOKE, { data: { type, detailsId, projectName, projectId } })
-            .then(res => {
+            .post(CK_SHIELD_AUDIT_REVOKE, {
+              data: { type, detailsId, projectName, projectId },
+            })
+            .then((res) => {
               if (res.code === 200) {
                 this.refresh();
                 this.$message({
@@ -753,23 +872,21 @@ export default {
       if (!projectId) {
         return;
       }
-      const { data } = await selectGetCommitter(
-          {
-            params: {
-              projectId,
-              repoId,
-              productId: this.appStore.projectInfo.productId,
-            }
-          }
-      )
-      this.dialogForm.committerList = (data || []).map(v => {
-        let label = v.userName ? v.userName : v.giteeName
-        label = label ? label : v.gitcodeName
+      const { data } = await selectGetCommitter({
+        params: {
+          projectId,
+          repoId,
+          productId: this.appStore.projectInfo.productId,
+        },
+      });
+      this.dialogForm.committerList = (data || []).map((v) => {
+        let label = v.userName ? v.userName : v.giteeName;
+        label = label ? label : v.gitcodeName;
         return {
           label: label,
           value: v.userId,
-          ...v
-        }
+          ...v,
+        };
       });
     },
     async getReferralReviewer() {
@@ -784,21 +901,21 @@ export default {
           projectId,
           repoUrl,
           type: this.isIncrement ? 'inc' : 'full',
-          detailsId: this.dialogForm.data.map(item => item.id),
+          detailsId: this.dialogForm.data.map((item) => item.id),
         },
         params: {
           repoId,
           productId: this.appStore.projectInfo.productId,
-        }
+        },
       });
-      this.dialogForm.committerList = (result || []).map(v => {
-        let label = v.userName ? v.userName : v.giteeName
-        label = label ? label : v.gitcodeName
+      this.dialogForm.committerList = (result || []).map((v) => {
+        let label = v.userName ? v.userName : v.giteeName;
+        label = label ? label : v.gitcodeName;
         return {
           label: label,
           value: v.userId,
-          ...v
-        }
+          ...v,
+        };
       });
     },
     // 查询导出状态
@@ -808,13 +925,15 @@ export default {
       }
       try {
         if (this.defectStatus && this.flag) {
-          const result = await apiClientInstant.get(
-            `${CK_EXCEL_STATUS(this.$route.params.id)}?defectStatus=${this.defectStatus}&flag=${this.flag}`,
-            {},
-            { disabledLoading: true, enabledErrorMsg: false },
-          ).catch(() => {
-            // 目前不显示错误
-          });
+          const result = await apiClientInstant
+            .get(
+              `${CK_EXCEL_STATUS(this.$route.params.id)}?defectStatus=${this.defectStatus}&flag=${this.flag}`,
+              {},
+              { disabledLoading: true, enabledErrorMsg: false },
+            )
+            .catch(() => {
+              // 目前不显示错误
+            });
           if (result?.code === 200) {
             this.exportStatus = true;
             this.isloading = false;
@@ -901,14 +1020,11 @@ export default {
         return;
       }
       apiClientInstant
-        .post(
-          CK_RULE_SUGGESTION,
-          {
-            params: { projectName, projectId },
-            data: { ruleName },
-          }
-        )
-        .then(res => {
+        .post(CK_RULE_SUGGESTION, {
+          params: { projectName, projectId },
+          data: { ruleName },
+        })
+        .then((res) => {
           if (res.code === 200) {
             this.isChangeAdvice = true;
             this.changeAdvice = { ...res.result };
@@ -927,21 +1043,24 @@ export default {
     // 打开上下文
     async readContext(data) {
       this.contextDialog.data = data;
-      this.contextDialog.fileList = data.codeCheckDetailEvents.map((item, index) => {
-        return {
-          ...item,
-          id: index,
-        };
-      });
+      this.contextDialog.fileList = data.codeCheckDetailEvents.map(
+        (item, index) => {
+          return {
+            ...item,
+            id: index,
+          };
+        },
+      );
 
       const currentFile =
-        this.contextDialog.fileList.find(item => ~~item.line === ~~data.lineNumber) ||
-        this.contextDialog.fileList[0];
+        this.contextDialog.fileList.find(
+          (item) => ~~item.line === ~~data.lineNumber,
+        ) || this.contextDialog.fileList[0];
       currentFile && (await this.switchFile(currentFile, data));
     },
 
     handleFileSelect() {
-      const currentFile = this.contextDialog.fileList.find(item => {
+      const currentFile = this.contextDialog.fileList.find((item) => {
         return item.id === this.contextDialog.currentFileSelected;
       });
       this.switchFile(currentFile);
@@ -949,26 +1068,27 @@ export default {
 
     async switchFile(file, data) {
       this.contextDialog.currentFile = file;
-      this.contextDialog.currentFileSelected = this.setCurrentFileSelected(file);
+      this.contextDialog.currentFileSelected =
+        this.setCurrentFileSelected(file);
       this.contextDialog.midLine = file.line;
       const reportVo = this.getReportVo(data);
       const { repoUrl, git_branch, gitBranch } = reportVo;
       const projectId = this.appStore.projectInfo?.projectId || '';
-      const {
-        result,
-        code,
-        message,
-      } = await apiClientInstant.post(CK_FILE_CONTENTS, {
-        data: {
-          projectName: repoUrl && repoUrl.split('/').reverse()[1],
-          projectId: projectId,
-          repoUrl: reportVo.repoUrl,
-          repoName: repoUrl && repoUrl.split('/').reverse()[0].replace('.git', ''),
-          manifestBranch: git_branch || gitBranch,
-          path: file.path,
-          summaryId: data.summaryId,
+      const { result, code, message } = await apiClientInstant.post(
+        CK_FILE_CONTENTS,
+        {
+          data: {
+            projectName: repoUrl && repoUrl.split('/').reverse()[1],
+            projectId: projectId,
+            repoUrl: reportVo.repoUrl,
+            repoName:
+              repoUrl && repoUrl.split('/').reverse()[0].replace('.git', ''),
+            manifestBranch: git_branch || gitBranch,
+            path: file.path,
+            summaryId: data.summaryId,
+          },
         },
-      });
+      );
       if (code === 200) {
         this.contextDialog.allCode = Array.isArray(result)
           ? result.map((item, index) => {
@@ -1003,10 +1123,18 @@ export default {
         this.contextDialog.midLine = midLine + 20;
       }
 
-      const start = this.contextDialog.midLine - 10 > 0 ? this.contextDialog.midLine - 10 : 1;
+      const start =
+        this.contextDialog.midLine - 10 > 0
+          ? this.contextDialog.midLine - 10
+          : 1;
       const end =
-        this.contextDialog.midLine + 11 < lineCount ? this.contextDialog.midLine + 11 : lineCount;
-      this.contextDialog.currentCode = this.contextDialog.allCode.slice(start - 1, end);
+        this.contextDialog.midLine + 11 < lineCount
+          ? this.contextDialog.midLine + 11
+          : lineCount;
+      this.contextDialog.currentCode = this.contextDialog.allCode.slice(
+        start - 1,
+        end,
+      );
     },
 
     // 是否当前选中文件
@@ -1030,7 +1158,7 @@ export default {
     },
     computedDefectSeverity() {
       const { label } = SEVERITY_MAP.find(
-        x => x.level === (this.contextDialog.data.defectLevel || 0),
+        (x) => x.level === (this.contextDialog.data.defectLevel || 0),
       );
       return label;
     },
@@ -1041,7 +1169,7 @@ export default {
     },
     // 点击确认，批量推送
     async sureSubmit() {
-      this.$refs['el-form'].validate(async valid => {
+      this.$refs['el-form'].validate(async (valid) => {
         if (valid) {
           switch (this.operation) {
             case '批量屏蔽':
@@ -1070,7 +1198,9 @@ export default {
             }
             case '延期': {
               const data = this.getSubmitParam('update');
-              await apiClientInstant.post(CK_SHIELD_UPDATE_SOLUTION_TIME, { data });
+              await apiClientInstant.post(CK_SHIELD_UPDATE_SOLUTION_TIME, {
+                data,
+              });
               break;
             }
             case '申请屏蔽': {
@@ -1092,13 +1222,16 @@ export default {
         const reportVo = this.getReportVo(this.reportVo);
         return {
           userId: this.dialogForm.committer,
-          user: ((this.dialogForm.committerList || []).find(
-            v => v.userId === this.dialogForm.committer
-          ) || {}).label || '',
+          user:
+            (
+              (this.dialogForm.committerList || []).find(
+                (v) => v.userId === this.dialogForm.committer,
+              ) || {}
+            ).label || '',
           shieldType: this.dialogForm.type,
           reason: this.dialogForm.reason,
           type: this.isIncrement ? 'inc' : 'full',
-          detailsId: this.dialogForm.data.map(item => item.id),
+          detailsId: this.dialogForm.data.map((item) => item.id),
           solutionTime: this.dialogForm.time,
           repoUrl: reportVo.repoUrl,
         };
@@ -1108,7 +1241,7 @@ export default {
         return {
           auditResult: this.dialogForm.isPath ? 'pass' : 'fail',
           type: this.isIncrement ? 'inc' : 'full',
-          detailsId: this.dialogForm.data.map(item => item.id),
+          detailsId: this.dialogForm.data.map((item) => item.id),
           projectName: reportVo.projectName,
           projectId: projectId,
           auditOpinion: this.dialogForm.suggestion,
@@ -1117,24 +1250,30 @@ export default {
       } else if (type === 'switch') {
         return {
           userId: this.dialogForm.committer,
-          user: ((this.dialogForm.committerList || []).find(
-            v => v.userId === this.dialogForm.committer
-          ) || {}).label || '',
+          user:
+            (
+              (this.dialogForm.committerList || []).find(
+                (v) => v.userId === this.dialogForm.committer,
+              ) || {}
+            ).label || '',
           type: this.isIncrement ? 'inc' : 'full',
-          detailsId: this.dialogForm.data.map(item => item.id),
+          detailsId: this.dialogForm.data.map((item) => item.id),
         };
       } else if (type === 'update') {
         return {
           solutionTime: this.dialogForm.time,
           type: this.isIncrement ? 'inc' : 'full',
-          detailsId: this.dialogForm.data.map(item => item.id),
+          detailsId: this.dialogForm.data.map((item) => item.id),
         };
       } else {
         const data = {
           userId: this.dialogForm.committer,
-          user: ((this.dialogForm.committerList || []).find(
-            v => v.userId === this.dialogForm.committer
-          ) || {}).label || '',
+          user:
+            (
+              (this.dialogForm.committerList || []).find(
+                (v) => v.userId === this.dialogForm.committer,
+              ) || {}
+            ).label || '',
           type: this.isIncrement ? 'inc' : 'full',
           uuid: this.$route.params.uuid,
           summaryId: this.$route.params.id,
@@ -1142,10 +1281,13 @@ export default {
           shieldType: this.dialogForm.type,
           reason: this.dialogForm.reason,
         };
-        if (this.radio === 'redundant_code' || this.radio === 'warning_suppression') {
-          data.filepath = this.dialogForm.data.map(item => item.filepath);
+        if (
+          this.radio === 'redundant_code' ||
+          this.radio === 'warning_suppression'
+        ) {
+          data.filepath = this.dialogForm.data.map((item) => item.filepath);
         } else {
-          data.defectIds = this.dialogForm.data.map(item => item.defectId);
+          data.defectIds = this.dialogForm.data.map((item) => item.defectId);
         }
         return data;
       }

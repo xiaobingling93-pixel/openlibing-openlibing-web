@@ -12,7 +12,10 @@
           <p>{{ activity.userName }} 提交于 {{ activity.modified }}</p>
           <h4>更新分析结果： {{ activity.clarifyType }}</h4>
           <h4>更新分析说明：</h4>
-          <div style="word-break: break-all" v-html="xssFilter(activity.clarifyRemark)" />
+          <div
+            style="word-break: break-all"
+            v-html="xssFilter(activity.clarifyRemark)"
+          />
         </el-card>
       </el-timeline-item>
     </el-timeline>
@@ -72,7 +75,7 @@ export default {
       params.pageNo = this.pagesConfig.pageNo;
       this.activities = [];
       this.reloading = true;
-      softWareCompent.queryOperateRecords({ params }).then(res => {
+      softWareCompent.queryOperateRecords({ params }).then((res) => {
         this.activities = (res.data && res.data.list) || [];
         this.reloading = false;
         this.pagesConfig.total = (res.data && res.data.total) || 0;

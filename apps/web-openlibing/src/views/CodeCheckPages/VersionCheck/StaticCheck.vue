@@ -1,7 +1,7 @@
 <template>
   <div class="container-static-check">
     <el-form label-width="auto" :model="formInline" class="el-form">
-      <el-row :gutter="20" style="margin-right: 0; width: 100%;">
+      <el-row :gutter="20" style="margin-right: 0; width: 100%">
         <el-col :span="4">
           <el-form-item :label="$t('common.repo')">
             <el-select
@@ -81,45 +81,49 @@
 </template>
 
 <script>
-import { mapState } from 'pinia'
+import { mapState } from 'pinia';
 import { Stamp } from '@element-plus/icons-vue';
-import TableSetting from '../TableSetting.vue'
-import StaticCheckList from './StaticCheckList.vue'
-import { useAppStore } from '@/stores/app.ts'
-import { fullColumns } from '@/views/CodeCheckPages/tableConfig.ts'
-import { formInlineVersion, resetFormInline, getSelect } from '@/views/CodeCheckPages/shared.ts'
+import TableSetting from '../TableSetting.vue';
+import StaticCheckList from './StaticCheckList.vue';
+import { useAppStore } from '@/stores/app.ts';
+import { fullColumns } from '@/views/CodeCheckPages/tableConfig.ts';
+import {
+  formInlineVersion,
+  resetFormInline,
+  getSelect,
+} from '@/views/CodeCheckPages/shared.ts';
 
 const pickerOptions = {
   shortcuts: [
     {
       text: '最近一个月',
-      onClick (picker) {
-        const end = new Date()
-        const start = new Date()
-        start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
-        picker.$emit('pick', [start, end])
-      }
+      onClick(picker) {
+        const end = new Date();
+        const start = new Date();
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+        picker.$emit('pick', [start, end]);
+      },
     },
     {
       text: '最近三个月',
-      onClick (picker) {
-        const end = new Date()
-        const start = new Date()
-        start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
-        picker.$emit('pick', [start, end])
-      }
+      onClick(picker) {
+        const end = new Date();
+        const start = new Date();
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+        picker.$emit('pick', [start, end]);
+      },
     },
     {
       text: '最近一年',
-      onClick (picker) {
-        const end = new Date()
-        const start = new Date()
-        start.setTime(start.getTime() - 3600 * 1000 * 24 * 365)
-        picker.$emit('pick', [start, end])
-      }
-    }
-  ]
-}
+      onClick(picker) {
+        const end = new Date();
+        const start = new Date();
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * 365);
+        picker.$emit('pick', [start, end]);
+      },
+    },
+  ],
+};
 
 export default {
   name: 'incrementCheck-Home',
@@ -127,114 +131,116 @@ export default {
     return {
       fullColumns,
       formInline: formInlineVersion,
-      pickerOptions
-    }
+      pickerOptions,
+    };
   },
-  data () {
+  data() {
     return {
       tableCol: [],
       lock: false,
       authOptions: [
         {
           label: 'Login',
-          value: ''
-        }
+          value: '',
+        },
       ],
       formLabelAlign: {
         name: '',
         region: '',
-        type: ''
+        type: '',
       },
       branchOptions: [],
       sigList: [],
       repoList: [],
       isDisabled: false,
       selectAllList: [],
-      targetDomain: {}
-    }
+      targetDomain: {},
+    };
   },
   components: {
     StaticCheckList,
     TableSetting,
-    Stamp
+    Stamp,
   },
   computed: {
     ...mapState(useAppStore, ['projectInfo']),
-    isCompile () {
-      return this.$route.path === '/compile/compileresult'
-    }
+    isCompile() {
+      return this.$route.path === '/compile/compileresult';
+    },
   },
   methods: {
-    changeColumn (col) {
-      this.tableCol = col
+    changeColumn(col) {
+      this.tableCol = col;
     },
-    handleTimeChange () {
-      this.$refs['staticCheckListRef']?.triggerFormInlineChange()
+    handleTimeChange() {
+      this.$refs['staticCheckListRef']?.triggerFormInlineChange();
     },
     goPath() {
-      this.$router.push({ name: 'versionCheckReview' }) // selfShieldData.vue
+      this.$router.push({ name: 'versionCheckReview' }); // selfShieldData.vue
     },
-    handleBranchChanged () {
-      this.$refs['staticCheckListRef']?.triggerFormInlineChange()
+    handleBranchChanged() {
+      this.$refs['staticCheckListRef']?.triggerFormInlineChange();
     },
-    handleRepoChanged () {
-      this.branchOptions = []
-      this.formInline.branch = ''
-      this.branchOptions = [...(this.targetDomain[this.formInline.repoName] || [])].sort((v1, v2) => {
-        let keyA = v1.toUpperCase()
-        let keyB = v2.toUpperCase()
-        return keyA > keyB ? 1 : -1
-      })
-      this.$refs['staticCheckListRef']?.triggerFormInlineChange()
+    handleRepoChanged() {
+      this.branchOptions = [];
+      this.formInline.branch = '';
+      this.branchOptions = [
+        ...(this.targetDomain[this.formInline.repoName] || []),
+      ].sort((v1, v2) => {
+        let keyA = v1.toUpperCase();
+        let keyB = v2.toUpperCase();
+        return keyA > keyB ? 1 : -1;
+      });
+      this.$refs['staticCheckListRef']?.triggerFormInlineChange();
     },
 
-    async handleSelectPro (projectId, projectName) {
+    async handleSelectPro(projectId, projectName) {
       const resp = await getSelect({
         type: 'code_detail',
         isTrue: true, // ??????
         // 已经改用ID查询，name应该不用了
         projectName,
-        projectId
-      })
-      this.targetDomain = resp?.data || []
+        projectId,
+      });
+      this.targetDomain = resp?.data || [];
       try {
-        this.repoList = []
+        this.repoList = [];
         this.repoList = Object.keys(this.targetDomain).sort((v1, v2) => {
-          let keyA = v1.toUpperCase()
-          let keyB = v2.toUpperCase()
-          return keyA > keyB ? 1 : -1
-        })
-        this.branchOptions = []
-        this.formInline.branch = ''
-        this.formInline.repoName = ''
-        this.$refs['staticCheckListRef']?.triggerFormInlineChange()
+          let keyA = v1.toUpperCase();
+          let keyB = v2.toUpperCase();
+          return keyA > keyB ? 1 : -1;
+        });
+        this.branchOptions = [];
+        this.formInline.branch = '';
+        this.formInline.repoName = '';
+        this.$refs['staticCheckListRef']?.triggerFormInlineChange();
       } catch (error) {
-        this.$refs['staticCheckListRef']?.triggerFormInlineChange()
+        this.$refs['staticCheckListRef']?.triggerFormInlineChange();
       }
-    }
+    },
   },
-  created () {
-    this.checkType = this.isCompile ? '编译型检查' : '普通检查'
+  created() {
+    this.checkType = this.isCompile ? '编译型检查' : '普通检查';
   },
   watch: {
     projectInfo: {
       handler: function (nv, ov) {
         if (!nv?.projectId || ov?.projectId === nv.projectId) {
-          return
+          return;
         }
-        resetFormInline(this.formInline)
-        this.repoList = []
-        this.branchOptions = []
+        resetFormInline(this.formInline);
+        this.repoList = [];
+        this.branchOptions = [];
         // init
-        this.formInline.projectName = nv.projectName
-        this.formInline.projectId = `${nv.projectId}`
-        this.handleSelectPro(nv.projectId, nv.projectName)
+        this.formInline.projectName = nv.projectName;
+        this.formInline.projectId = `${nv.projectId}`;
+        this.handleSelectPro(nv.projectId, nv.projectName);
       },
       deep: true,
-      immediate: true
-    }
-  }
-}
+      immediate: true,
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '@/assets/css/shared/majun/code_check_header.less';
@@ -245,9 +251,9 @@ export default {
   width: 100%;
   background-color: #fff;
   padding: 20px 20px 15px;
-  .el-form{
+  .el-form {
     display: flex;
-    .el-form-type{
+    .el-form-type {
       flex-shrink: 0;
       margin-right: 20px;
     }

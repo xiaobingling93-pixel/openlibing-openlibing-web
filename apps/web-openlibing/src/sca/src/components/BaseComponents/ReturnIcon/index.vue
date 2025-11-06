@@ -6,16 +6,16 @@
 
 <script>
 export default {
-  name: 'ReturnIcon'
-}
+  name: 'ReturnIcon',
+};
 </script>
 
 <style lang="scss" scoped>
-.return-icon{
+.return-icon {
   width: 24px;
   line-height: 23px;
-  background: #FFFFFF;
-  border: 1px solid #CFD5E3;
+  background: #ffffff;
+  border: 1px solid #cfd5e3;
   border-radius: 50%;
   text-align: center;
   cursor: pointer;

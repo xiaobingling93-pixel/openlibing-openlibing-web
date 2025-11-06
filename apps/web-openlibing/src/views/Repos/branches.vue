@@ -1,14 +1,17 @@
 <template>
   <div>
     <el-tabs v-model="activeName" type="card" class="notificationModule">
-      <el-tab-pane v-for="item in tabList" :key="item.props" :label="item.label" :name="item.props">
+      <el-tab-pane
+        v-for="item in tabList"
+        :key="item.props"
+        :label="item.label"
+        :name="item.props"
+      >
       </el-tab-pane>
     </el-tabs>
     <div v-if="activeName === 'branch'">
       <div class="branch-header">
-        <el-button
-            @click="showRepoRuleset"
-            type="primary">
+        <el-button @click="showRepoRuleset" type="primary">
           查看仓库规则集
         </el-button>
         <el-button
@@ -36,7 +39,7 @@
           height: '40px',
           borderBottom: '1px solid #f0f0f0',
           fontSize: '12px',
-          lineHeight: '20px'
+          lineHeight: '20px',
         }"
         :row-style="{ height: '40px' }"
       >
@@ -47,7 +50,9 @@
           <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
         </el-table-column>
         <el-table-column label="更新时间" prop="modifyTime">
-          <template #default="scope">{{ scope.row.modifyTime || '--' }}</template>
+          <template #default="scope">{{
+            scope.row.modifyTime || '--'
+          }}</template>
         </el-table-column>
         <el-table-column label="操作">
           <template #default="scope">
@@ -81,10 +86,23 @@
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
       />
-      <el-dialog :title="title" v-model="showDialog" :append-to-body="true" width="500px">
+      <el-dialog
+        :title="title"
+        v-model="showDialog"
+        :append-to-body="true"
+        width="500px"
+      >
         <el-form :model="form" label-width="120px" label-position="left">
-          <el-form-item label="分支名" required props="name" v-if="operateType === 'edit'">
-            <el-input :disabled="operateType === 'edit'" v-model="form.branchName" />
+          <el-form-item
+            label="分支名"
+            required
+            props="name"
+            v-if="operateType === 'edit'"
+          >
+            <el-input
+              :disabled="operateType === 'edit'"
+              v-model="form.branchName"
+            />
           </el-form-item>
           <el-form-item label="分支名" required props="name" v-else>
             <el-autocomplete
@@ -114,7 +132,9 @@
               @click="addBranch"
               >确定</el-button
             >
-            <el-button v-else type="primary" @click="editBranch">确定</el-button>
+            <el-button v-else type="primary" @click="editBranch"
+              >确定</el-button
+            >
             <el-button @click="cancle">取消</el-button>
           </div>
         </el-form>
@@ -137,7 +157,11 @@
           <el-row>
             <el-col :span="12">
               <el-form-item label="代码仓" prop="repoName">
-                <el-input v-model="repo.repoName" disabled style="width: 240px" />
+                <el-input
+                  v-model="repo.repoName"
+                  disabled
+                  style="width: 240px"
+                />
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -192,9 +216,15 @@
                 </el-radio-group>
               </el-form-item>
             </el-col>
-            <el-col :span="12" v-if="isCreateType || createBranchForm.isPlatformDelete === '1'">
+            <el-col
+              :span="12"
+              v-if="isCreateType || createBranchForm.isPlatformDelete === '1'"
+            >
               <el-form-item label="审核人" prop="branchReviewer">
-                <el-select v-model="createBranchForm.branchReviewer" style="width: 240px">
+                <el-select
+                  v-model="createBranchForm.branchReviewer"
+                  style="width: 240px"
+                >
                   <el-option
                     v-for="item in branchReviewerList"
                     :key="item.userId"
@@ -269,7 +299,7 @@
                     remote
                     placeholder="请选择分支"
                     :disabled="!row.checked"
-                    :remote-method="$event => remoteBranchMethod($event, row)"
+                    :remote-method="($event) => remoteBranchMethod($event, row)"
                   >
                     <el-option
                       v-for="item in row.branchOptions"
@@ -300,22 +330,45 @@
             @click="confirmCreateBranch"
             >确定</el-button
           >
-          <el-button v-else type="primary" @click="confirmDeleteBranch">确定</el-button>
+          <el-button v-else type="primary" @click="confirmDeleteBranch"
+            >确定</el-button
+          >
           <el-button @click="closeBranchOperateDialog">取消</el-button>
         </div>
       </el-dialog>
     </div>
-    <div v-else-if="activeName === 'tag'"><tagManagement :repo="repo"></tagManagement></div>
-    <el-dialog v-model="showRepoRule" title="仓库规则集配置" width="600px" @close="showRepoRule = false">
+    <div v-else-if="activeName === 'tag'">
+      <tagManagement :repo="repo"></tagManagement>
+    </div>
+    <el-dialog
+      v-model="showRepoRule"
+      title="仓库规则集配置"
+      width="600px"
+      @close="showRepoRule = false"
+    >
       <div v-if="canHandle('repo_manage:update')">
-        前往<a @click="goToUpdate" class="to-update">代码仓管理</a>维护仓库配置规则集
+        前往<a @click="goToUpdate" class="to-update">代码仓管理</a
+        >维护仓库配置规则集
       </div>
-      <el-table max-height="400px" border :data="repoRuleset" style="margin-top: 10px">
-        <el-table-column label="语言" prop="language"/>
-        <el-table-column label="codeCheck规则集" prop="codeCheckRulesetName" show-overflow-tooltip />
-        <el-table-column label="防投毒规则集" prop="antiRulesetName" show-overflow-tooltip />
+      <el-table
+        max-height="400px"
+        border
+        :data="repoRuleset"
+        style="margin-top: 10px"
+      >
+        <el-table-column label="语言" prop="language" />
+        <el-table-column
+          label="codeCheck规则集"
+          prop="codeCheckRulesetName"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="防投毒规则集"
+          prop="antiRulesetName"
+          show-overflow-tooltip
+        />
       </el-table>
-      <div style="text-align: center;margin-top: 15px">
+      <div style="text-align: center; margin-top: 15px">
         <el-button type="primary" @click="showRepoRule = false">确定</el-button>
       </div>
     </el-dialog>
@@ -335,14 +388,15 @@ import {
   addRepoNewBranchAxios,
   queryRepoBranchListAxios,
   queryRepo,
-  deletePlatfromRepoBranchAxios, getRepoRulesetAxios,
+  deletePlatfromRepoBranchAxios,
+  getRepoRulesetAxios,
 } from '@/api/api';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import Empty from '@/components/Empty.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 import tagManagement from './tagManagement.vue';
-import {formatLanguage} from "@/majun/src/utils/common";
+import { formatLanguage } from '@/majun/src/utils/common';
 
 const props = defineProps(['repo']);
 const emits = defineEmits(['freshData', 'toUpdate']);
@@ -367,57 +421,62 @@ const getBranchedData = () => {
       repoId: props.repo.repoId,
       branchType: '0', // 0:分支 1:Tag
     },
-  }).then(res => {
+  }).then((res) => {
     tableData.value = res.data.data;
     total.value = res.data.total;
   });
 };
 
-const repoRuleset = ref([])
-const showRepoRule = ref(false)
+const repoRuleset = ref([]);
+const showRepoRule = ref(false);
 
 function showRepoRuleset() {
   getRepoRulesetAxios({
     params: {
-      repoId: props.repo.repoId
-    }
-  }).then(res => {
-    if (res.code === 200) {
-      res?.data?.codecheck?.forEach(item => {
-        repoRuleset.value.push({
-          language: formatLanguage(item.language),
-          codeCheckRulesetId: item.ruleSetId,
-          codeCheckRulesetName: item.templateName,
-          antiRulesetId: '',
-          antiRulesetName: '',
-        })
-      })
-      res?.data?.anti?.forEach(item => {
-        const antiRuleset = repoRuleset.value.find(rule => formatLanguage(rule.language) === formatLanguage(item.language))
-        if (antiRuleset) {
-          antiRuleset.antiRulesetId = item.ruleSetId
-          antiRuleset.antiRulesetName = item.templateName
-        } else {
+      repoId: props.repo.repoId,
+    },
+  })
+    .then((res) => {
+      if (res.code === 200) {
+        res?.data?.codecheck?.forEach((item) => {
           repoRuleset.value.push({
             language: formatLanguage(item.language),
-            codeCheckRulesetId: '',
-            codeCheckRulesetName: '',
-            antiRulesetId: item.ruleSetId,
-            antiRulesetName: item.templateName,
-          })
-        }
-      })
-      showRepoRule.value = true
-    } else {
-      showRepoRule.value = false
-    }
-  }).catch(() => {
-    showRepoRule.value = true
-  })
+            codeCheckRulesetId: item.ruleSetId,
+            codeCheckRulesetName: item.templateName,
+            antiRulesetId: '',
+            antiRulesetName: '',
+          });
+        });
+        res?.data?.anti?.forEach((item) => {
+          const antiRuleset = repoRuleset.value.find(
+            (rule) =>
+              formatLanguage(rule.language) === formatLanguage(item.language),
+          );
+          if (antiRuleset) {
+            antiRuleset.antiRulesetId = item.ruleSetId;
+            antiRuleset.antiRulesetName = item.templateName;
+          } else {
+            repoRuleset.value.push({
+              language: formatLanguage(item.language),
+              codeCheckRulesetId: '',
+              codeCheckRulesetName: '',
+              antiRulesetId: item.ruleSetId,
+              antiRulesetName: item.templateName,
+            });
+          }
+        });
+        showRepoRule.value = true;
+      } else {
+        showRepoRule.value = false;
+      }
+    })
+    .catch(() => {
+      showRepoRule.value = true;
+    });
 }
 
 function goToUpdate() {
-  emits('toUpdate', props.repo)
+  emits('toUpdate', props.repo);
 }
 
 let title = ref('录入分支');
@@ -445,13 +504,13 @@ const pageSize = ref(10);
 const size = ref(1);
 const total = ref(0);
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   currentPage.value = 1;
   pageSize.value = val;
   getBranchedData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   currentPage.value = val;
   getBranchedData();
 };
@@ -464,7 +523,7 @@ const editBranch = () => {
       aniPoisoningCheck: form.aniPoisoningCheck,
     },
   })
-    .then(res => {
+    .then((res) => {
       if (res.code === 200) {
         ElMessage({
           type: 'success',
@@ -475,7 +534,7 @@ const editBranch = () => {
         emits('freshData');
       }
     })
-    .catch(err => {
+    .catch((err) => {
       // 跳转到项目管理绑定华为云项目
       if (err === 'hw project is null') {
         app.setUpdateProjectStatus(true);
@@ -486,7 +545,7 @@ const editBranch = () => {
     });
 };
 
-const deleteRow = row => {
+const deleteRow = (row) => {
   if (props.repo.platform === 'gitcode') {
     Object.assign(createBranchForm.value, row);
     handleOperateBranch('delete');
@@ -522,7 +581,7 @@ const addBranch = () => {
       repoId: props.repo.repoId,
     },
   })
-    .then(res => {
+    .then((res) => {
       if (res.code === 200) {
         ElMessage({
           type: 'success',
@@ -533,7 +592,7 @@ const addBranch = () => {
         emits('freshData');
       }
     })
-    .catch(err => {
+    .catch((err) => {
       // 跳转到项目管理绑定华为云项目
       if (err === 'hw project is null') {
         app.setUpdateProjectStatus(true);
@@ -560,8 +619,12 @@ const createBranchForm = ref({
 });
 const createBranchFormRules = ref({
   branchName: [{ required: true, message: '请输入分支名', trigger: 'change' }],
-  branchReviewer: [{ required: true, message: '请选择审核人', trigger: 'change' }],
-  branchPoint: [{ required: true, message: '请选择分支起点', trigger: 'change' }],
+  branchReviewer: [
+    { required: true, message: '请选择审核人', trigger: 'change' },
+  ],
+  branchPoint: [
+    { required: true, message: '请选择分支起点', trigger: 'change' },
+  ],
 });
 const branchReviewerList = ref([]);
 const relatedReposTableData = ref([]);
@@ -599,7 +662,7 @@ const getRepoBranchReviewer = () => {
     params: {
       repoId: props.repo.repoId,
     },
-  }).then(res => {
+  }).then((res) => {
     branchReviewerList.value = res?.data || [];
   });
 };
@@ -611,9 +674,9 @@ const getRepoBranchPoint = (queryString, cb) => {
       repoId: props.repo.repoId,
       branchName: queryString,
     },
-  }).then(res => {
+  }).then((res) => {
     const result =
-      res?.data?.map(item => {
+      res?.data?.map((item) => {
         return {
           value: item,
         };
@@ -628,7 +691,7 @@ const remoteBranchMethod = (queryString, row) => {
       repoId: row.repoId,
       branchName: queryString || '',
     },
-  }).then(res => {
+  }).then((res) => {
     row.branchOptions = res.data || [];
   });
 };
@@ -649,25 +712,27 @@ const getRelatedReposTableData = () => {
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
+  ).then((res) => {
     relatedReposTableData.value =
       res?.data?.list?.filter(
-        item => item.repoId !== props.repo.repoId && item.platform === props.repo.platform,
+        (item) =>
+          item.repoId !== props.repo.repoId &&
+          item.platform === props.repo.platform,
       ) || [];
   });
 };
 
-const handleOperateBranch = type => {
+const handleOperateBranch = (type) => {
   branchOperateType.value = type;
   showCreateBranchDialog.value = true;
   getRepoBranchReviewer();
   getRelatedReposTableData();
 };
 
-const handleSelectionChange = val => {
-  const selectedRepoIds = val.map(item => item.repoId);
+const handleSelectionChange = (val) => {
+  const selectedRepoIds = val.map((item) => item.repoId);
 
-  relatedReposTableData.value.forEach(row => {
+  relatedReposTableData.value.forEach((row) => {
     const isChecked = selectedRepoIds.includes(row.repoId);
     row.checked = isChecked;
     if (!isChecked) {
@@ -678,16 +743,16 @@ const handleSelectionChange = val => {
   createBranchForm.value.branchNewDTOList = val;
 };
 
-const handleBaseTypeChange = val => {
+const handleBaseTypeChange = (val) => {
   createBranchForm.value.baseType = val;
 
-  relatedReposTableData.value.forEach(row => {
+  relatedReposTableData.value.forEach((row) => {
     row.baseValue = '';
   });
 };
 
 const branchNewDTOList = computed(() => {
-  return createBranchForm.value.branchNewDTOList.map(item => {
+  return createBranchForm.value.branchNewDTOList.map((item) => {
     return {
       repoId: item.repoId,
       branchRef: item.baseValue,
@@ -712,7 +777,7 @@ const confirmCreateBranch = () => {
       };
       addRepoNewBranchAxios({
         data: data,
-      }).then(res => {
+      }).then((res) => {
         ElMessage({
           type: 'success',
           message: '申请成功，请等待审核...',
@@ -739,7 +804,7 @@ const confirmDeleteBranch = () => {
             branchNewDTOList: branchNewDTOList.value,
             operationType: '1', // 删除分支
           },
-        }).then(res => {
+        }).then((res) => {
           ElMessage({
             type: 'success',
             message: '申请成功，请等待审核...',

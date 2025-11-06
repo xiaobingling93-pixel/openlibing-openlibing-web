@@ -23,16 +23,16 @@
 <script>
 export default {
   name: 'deleteConfirmBox',
-  data () {
-    return {}
+  data() {
+    return {};
   },
   components: {},
   computed: {},
-  mounted () {},
-  created () {},
+  mounted() {},
+  created() {},
   watch: {},
-  methods: {}
-}
+  methods: {},
+};
 </script>
 <style lang="less" scoped>
 .deleteConfirm-container {

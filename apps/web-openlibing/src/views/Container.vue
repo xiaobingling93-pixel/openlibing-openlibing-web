@@ -14,7 +14,7 @@ const env = import.meta.env.MODE;
 // 接入UEM
 function judgeUem() {
   getUserInfoAxios()
-    .then(res => {
+    .then((res) => {
       window.hwa('setEnable', true);
       window.hwa(
         'setUserId',

@@ -5,7 +5,10 @@
       :key="index"
       :style="item.name !== '全部分组' ? 'margin-left: 18px' : ''"
     >
-      <div class="parent-node" :class="{ active: item.name === currentPipelineGroup.name }">
+      <div
+        class="parent-node"
+        :class="{ active: item.name === currentPipelineGroup.name }"
+      >
         <div class="icon">
           <img
             v-if="item.children && !item.expand"
@@ -19,9 +22,15 @@
           />
           <div v-else class="empty-icon"></div>
         </div>
-        <span class="title" v-uem-record="{ operationModule: item.name }" @click="toggle(item)">
+        <span
+          class="title"
+          v-uem-record="{ operationModule: item.name }"
+          @click="toggle(item)"
+        >
           <i class="icon-file-close"></i>
-          <span class="ellipsis title-name" :title="item.name">{{ item.name }}</span>
+          <span class="ellipsis title-name" :title="item.name">{{
+            item.name
+          }}</span>
         </span>
       </div>
       <pipelineGroupTree
@@ -42,15 +51,15 @@ const props = defineProps(['treeData', 'currentPipelineGroup']);
 const { treeData, currentPipelineGroup } = toRefs(props);
 const emit = defineEmits(['chosePipelineGroup']);
 
-const toggleIcon = node => {
+const toggleIcon = (node) => {
   node.expand = !node.expand;
 };
 
-const chosePipelineGroup = data => {
+const chosePipelineGroup = (data) => {
   emit('chosePipelineGroup', data);
 };
 
-const toggle = data => {
+const toggle = (data) => {
   emit('chosePipelineGroup', data);
 };
 </script>

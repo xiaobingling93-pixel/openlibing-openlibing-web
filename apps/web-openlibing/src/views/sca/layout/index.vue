@@ -22,7 +22,10 @@
             :class="{ active: activeIndex === btn.value }"
             @click="expandCommand(btn.value)"
           >
-            <img :src="activeIndex === btn.value ? btn.checkedSrc : btn.src" class="icon-img" />
+            <img
+              :src="activeIndex === btn.value ? btn.checkedSrc : btn.src"
+              class="icon-img"
+            />
             {{ btn.label }}
           </el-button>
         </template>
@@ -162,18 +165,22 @@ export default {
     },
     // 更新数据统计结果
     getSystemConfigCallBack() {
-      systemConfigAPI.queryNotificateStatics({ data: { type: 'confirm' } }).then(res => {
-        app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
-      });
+      systemConfigAPI
+        .queryNotificateStatics({ data: { type: 'confirm' } })
+        .then((res) => {
+          app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
+        });
     },
   },
   beforeCreate() {
     // 只在生产环境引入  注册漏洞视图UEM
     const env = import.meta.env.MODE;
     if (env === 'production') {
-      window.hwa('trackPageView', 'P22029B36A75AD7', { appId: 'efd1d519912b4f16334e1d5f2b792884' });
+      window.hwa('trackPageView', 'P22029B36A75AD7', {
+        appId: 'efd1d519912b4f16334e1d5f2b792884',
+      });
     }
-  }
+  },
 };
 </script>
 

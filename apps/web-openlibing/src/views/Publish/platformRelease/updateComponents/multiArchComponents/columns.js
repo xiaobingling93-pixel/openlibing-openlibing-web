@@ -1,4 +1,4 @@
-import { $t } from "#/locales";
+import { $t } from '#/locales';
 
 const multiArchColumns = [
   {
@@ -8,9 +8,14 @@ const multiArchColumns = [
     showToolTip: true,
     showImg: true,
     defaultImg: 'file',
-    fnName: 'openMultiArchDetail'
+    fnName: 'openMultiArchDetail',
   },
-  { label: 'platformRelease.creatorName', prop: 'creatorName', showImg: true, defaultImg: 'avatar' },
+  {
+    label: 'platformRelease.creatorName',
+    prop: 'creatorName',
+    showImg: true,
+    defaultImg: 'avatar',
+  },
   { label: 'platformRelease.createTime', prop: 'createTime' },
   {
     label: 'platformRelease.status',
@@ -22,9 +27,10 @@ const multiArchColumns = [
     filters: [
       { label: $t('platformRelease.underReview'), value: '评审中' },
       { label: $t('platformRelease.complete'), value: '完成' },
-    ]
+    ],
   },
-  { label: 'platformRelease.operation',
+  {
+    label: 'platformRelease.operation',
     prop: 'operation',
     width: '200',
     icons: [
@@ -39,10 +45,10 @@ const multiArchColumns = [
         icon: 'iconfont icon-shanchu',
         fnName: 'handleDelete',
         type: 'icon',
-      }
-    ]
-  }
-]
+      },
+    ],
+  },
+];
 
 // CVE&Bugfix
 const cveAndBugfixColumns = [
@@ -51,7 +57,7 @@ const cveAndBugfixColumns = [
     prop: 'issueTitle',
     showToolTip: true,
     minWidth: '150',
-    filterAble: true
+    filterAble: true,
   },
   {
     label: 'CVETable.IssueID',
@@ -59,54 +65,63 @@ const cveAndBugfixColumns = [
     minWidth: '100',
     link: true,
     fnName: 'goIssueUrl',
-    filterAble: true
+    filterAble: true,
   },
   {
     label: 'cve.type',
     prop: 'type',
-    filterAble: true
+    filterAble: true,
   },
   {
     label: 'platformRelease.score',
     prop: 'score',
-    filterAble: true
+    filterAble: true,
   },
   {
     label: 'CVETable.softwarePackage',
     prop: 'software',
     showToolTip: true,
-    filterAble: true
+    filterAble: true,
   },
   {
     label: 'platformRelease.transferTestSourceCode',
     prop: 'sourceCodeTestName',
     minWidth: '120',
     showToolTip: true,
-    filterAble: true
+    filterAble: true,
   },
-  { label: 'platformRelease.status',
+  {
+    label: 'platformRelease.status',
     prop: 'status',
     type: 'txtColored',
     minWidth: '120',
-    className: 'statusColor'
+    className: 'statusColor',
   },
-]
+];
 
 //发布软件包
 const publishWarehouseAddressColumns = [
   { label: 'platformRelease.repoType', prop: 'label' },
-  { label: 'platformRelease.url', prop: 'url', fnName: 'handleTaskResultTableFn' }
-]
+  {
+    label: 'platformRelease.url',
+    prop: 'url',
+    fnName: 'handleTaskResultTableFn',
+  },
+];
 
 // 发布公告
 const publishAnnouncementColumns = [
   { label: 'platformRelease.GenerateAnnouncementsType', prop: 'label' },
-  { label: 'platformRelease.url', prop: 'url', fnName: 'handleTaskResultTableFn' }
-]
+  {
+    label: 'platformRelease.url',
+    prop: 'url',
+    fnName: 'handleTaskResultTableFn',
+  },
+];
 
 export {
   multiArchColumns,
   cveAndBugfixColumns,
   publishWarehouseAddressColumns,
   publishAnnouncementColumns,
-}
+};

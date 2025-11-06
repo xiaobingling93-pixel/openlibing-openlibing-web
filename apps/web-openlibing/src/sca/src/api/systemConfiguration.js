@@ -1,79 +1,78 @@
-import config from '@/sca/src/api/api.config'
-import request from '@/sca/src/utils/request'
+import config from '@/sca/src/api/api.config';
+import request from '@/sca/src/utils/request';
 const systemConfiguration = {
-
   /**
-     * 搜索代码仓
-     * @params { community repository }
-     */
+   * 搜索代码仓
+   * @params { community repository }
+   */
   searchCommunity: (params) => {
     return request({
       url: config('analysis') + 'open/scan/find/sys/community',
       method: 'get',
-      params
-    })
+      params,
+    });
   },
 
   /**
-     * 删除废弃代码仓
-     * @params { community repository }
-     */
+   * 删除废弃代码仓
+   * @params { community repository }
+   */
   handleCommunity: (params) => {
     return request({
       url: config('dm') + 'scan/delete',
       method: 'post',
-      data: params
-    })
+      data: params,
+    });
   },
 
   /**
-     * 配置社区管理员
-     * @params { community repository identifier userName email type}
-     * identifier  社区管理员 CommunityManager  代码仓管理员 RepositoryManager  代码仓开发者 RepositoryDeveloper
-     * type  add delete
-     */
+   * 配置社区管理员
+   * @params { community repository identifier userName email type}
+   * identifier  社区管理员 CommunityManager  代码仓管理员 RepositoryManager  代码仓开发者 RepositoryDeveloper
+   * type  add delete
+   */
   handleAdmin: (params) => {
     return request({
       url: config('dm') + 'user/config/community/admin',
       method: 'post',
-      data: params
-    })
+      data: params,
+    });
   },
 
   /**
-     * 查询用户信息和模糊查询
-     * @params { community repository userName}
-     */
+   * 查询用户信息和模糊查询
+   * @params { community repository userName}
+   */
   findAdmin: (params) => {
     return request({
       url: config('analysis') + 'open/scan/find/admin',
       method: 'get',
-      params
-    })
+      params,
+    });
   },
 
   /**
-     * 同步码云代码仓用户
-     * @params { community repository }
-     */
+   * 同步码云代码仓用户
+   * @params { community repository }
+   */
   setContributors: (params) => {
     return request({
       url: config('dm') + 'user/simultaneous/users',
       method: 'get',
-      params
-    })
+      params,
+    });
   },
 
   /**
-     * 添加屏蔽规则
-     * @params { communityName repository vendor shieldRole}
-     */
+   * 添加屏蔽规则
+   * @params { communityName repository vendor shieldRole}
+   */
   shieldAdd: (params) => {
     return request({
       url: config('analysis') + 'shield/role/add',
       method: 'post',
-      data: params
-    })
+      data: params,
+    });
   },
 
   /** *
@@ -83,68 +82,68 @@ const systemConfiguration = {
     return request({
       url: config('analysis') + 'snippets/update',
       method: 'post',
-      data: params
-    })
+      data: params,
+    });
   },
 
   /**
-     * 删除屏蔽规则
-     * @params { ids }
-     */
+   * 删除屏蔽规则
+   * @params { ids }
+   */
   shieldDelete: (params) => {
     return request({
       url: config('analysis') + 'shield/role/delete',
       method: 'post',
-      data: params
-    })
+      data: params,
+    });
   },
 
   /**
-     * 屏蔽规则列表
-     * @params { communityName repository pageNo pageSize}
-     */
+   * 屏蔽规则列表
+   * @params { communityName repository pageNo pageSize}
+   */
   shieldList: (params) => {
     return request({
       url: config('analysis') + 'shield/role/list',
       method: 'get',
-      params
-    })
+      params,
+    });
   },
 
   /**
-     * 日志记录
-     * @params { pageNo pageSize}
-     */
+   * 日志记录
+   * @params { pageNo pageSize}
+   */
   getLogList: (params) => {
     return request({
       url: config('analysis') + 'open/scan/logging/list',
       method: 'get',
-      params
-    })
+      params,
+    });
   },
 
   /**
-     * 大仓查询
-     * @params { pageNo pageSize}
-     */
+   * 大仓查询
+   * @params { pageNo pageSize}
+   */
   getlargeRepoList: (params) => {
     return request({
       url: config('dm') + 'super/repository/list',
       method: 'get',
-      params
-    })
+      params,
+    });
   },
 
   /**
-     * 立即生效
-     * @params { communityName repository vendor shieldRole}
-     */
+   * 立即生效
+   * @params { communityName repository vendor shieldRole}
+   */
   effective: (params) => {
     return request({
       url: config('dm') + 'scan/person/shield/role/effective',
       method: 'post',
-      data: params
-    })
+      data: params,
+    });
   },
 
   /**
@@ -154,8 +153,8 @@ const systemConfiguration = {
     return request({
       url: config('analysis') + 'snippets/list',
       method: 'get',
-      params
-    })
+      params,
+    });
   },
 
   /**
@@ -165,8 +164,8 @@ const systemConfiguration = {
     return request({
       url: config('dm') + 'sbom/shield/list',
       method: 'get',
-      params
-    })
+      params,
+    });
   },
 
   /**
@@ -178,8 +177,8 @@ const systemConfiguration = {
     return request({
       url: config('dm') + 'sbom/shield/add',
       method: 'post',
-      data: params
-    })
+      data: params,
+    });
   },
 
   /**
@@ -191,8 +190,8 @@ const systemConfiguration = {
     return request({
       url: config('dm') + 'sbom/shield/delete',
       method: 'post',
-      data: params
-    })
+      data: params,
+    });
   },
 
   /**
@@ -204,8 +203,8 @@ const systemConfiguration = {
     return request({
       url: config('analysis') + 'shield/role/find/version',
       method: 'get',
-      params: params
-    })
+      params: params,
+    });
   },
 
   /**
@@ -217,22 +216,22 @@ const systemConfiguration = {
     return request({
       url: config('analysis') + 'shield/role/get/shield/hit/number',
       method: 'get',
-      params: params
-    })
+      params: params,
+    });
   },
   getCycleList: (params) => {
     return request({
       url: config('analysis') + 'cycle/list',
       method: 'get',
-      params
-    })
+      params,
+    });
   },
   updateCycle: (data) => {
     return request({
       url: config('analysis') + 'cycle/update',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
 
   // 自动分析
@@ -240,8 +239,8 @@ const systemConfiguration = {
     return request({
       url: config('dm') + 'super/repository/autoSubmitReview',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
 
   // 大仓操作
@@ -249,8 +248,8 @@ const systemConfiguration = {
     return request({
       url: config('dm') + 'super/repository/save',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
 
   // 权限管理
@@ -258,101 +257,101 @@ const systemConfiguration = {
     return request({
       url: config('analysis') + 'RBAC/queryUser',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
   deleteUser(data) {
     return request({
       url: config('analysis') + 'RBAC/deleteUser',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
   addUser(data) {
     return request({
       url: config('analysis') + 'RBAC/addUser',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
   updateUser(data) {
     return request({
       url: config('analysis') + 'RBAC/updateUser',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
 
   getRole(params) {
     return request({
       url: config('analysis') + 'RBAC/queryRoles',
       method: 'get',
-      params
-    })
+      params,
+    });
   },
   exportUsers(data) {
     return request({
       url: config('analysis') + '/excel/repo/download',
       method: 'post',
       responseType: 'blob',
-      data
-    })
+      data,
+    });
   },
 
   addRole(data) {
     return request({
       url: config('analysis') + 'RBAC/addRole',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
 
   updateRole(data) {
     return request({
       url: config('analysis') + 'RBAC/updateRole',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
 
   deleteRole(data) {
     return request({
       url: config('analysis') + 'RBAC/deleteRole',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
 
   // 菜单权限
   getMenu() {
     return request({
       url: config('analysis') + 'RBAC/queryMenuWithTree',
-      method: 'post'
-    })
+      method: 'post',
+    });
   },
 
   addMenu(data) {
     return request({
       url: config('analysis') + 'RBAC/addMenu',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
 
   updateMenu(data) {
     return request({
       url: config('analysis') + 'RBAC/updateMenu',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
 
   deleteMenu(data) {
     return request({
       url: config('analysis') + 'RBAC/deleteMenu',
       method: 'post',
-      data
-    })
+      data,
+    });
   },
 
   // 获取用户权限
@@ -360,8 +359,8 @@ const systemConfiguration = {
     return request({
       url: config('analysis') + 'RBAC/userPermission',
       method: 'post',
-      data
-    })
-  }
-}
-export default systemConfiguration
+      data,
+    });
+  },
+};
+export default systemConfiguration;

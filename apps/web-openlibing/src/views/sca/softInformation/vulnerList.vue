@@ -29,25 +29,40 @@
             <el-tooltip v-if="item.tip" effect="light" placement="bottom">
               <template #content>
                 <div style="line-height: 20px">
-                  <div v-for="(tip, index) in item.tip" :key="index">{{ tip }}</div>
+                  <div v-for="(tip, index) in item.tip" :key="index">
+                    {{ tip }}
+                  </div>
                   <div v-if="item.prop === 'approveStatus'">
                     当前准入规则为openEuler社区许可证表清单，具体清单请
-                    <span style="color: #5e7ce0; cursor: pointer" @click="jumpToUrl">点击</span>
+                    <span
+                      style="color: #5e7ce0; cursor: pointer"
+                      @click="jumpToUrl"
+                      >点击</span
+                    >
                   </div>
                 </div>
               </template>
-              <el-icon class="el-icon-question" style="color: #9199ab; margin-left: 5px">
+              <el-icon
+                class="el-icon-question"
+                style="color: #9199ab; margin-left: 5px"
+              >
                 <question-filled />
               </el-icon>
             </el-tooltip>
           </div>
         </template>
         <template #default="scope">
-          <span v-if="item.prop === 'severity'">{{ switchVulner(scope.row[item.prop]) }}</span>
-          <span v-else-if="item.prop === 'reported'">{{ switchTime(scope.row[item.prop]) }}</span>
-          <span v-else :class="{ red: item.hasColor && scope.row[item.prop] === 'yes' }">{{
-            scope.row[item.prop] || '--'
+          <span v-if="item.prop === 'severity'">{{
+            switchVulner(scope.row[item.prop])
           }}</span>
+          <span v-else-if="item.prop === 'reported'">{{
+            switchTime(scope.row[item.prop])
+          }}</span>
+          <span
+            v-else
+            :class="{ red: item.hasColor && scope.row[item.prop] === 'yes' }"
+            >{{ scope.row[item.prop] || '--' }}</span
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -134,7 +149,10 @@ export default {
     fetchData(pages) {
       const pageNo = (pages && pages.page) || 1;
       const pageSize = (pages && pages.limit) || this.maxSize;
-      this.tableData = this.vulnerLists.slice((pageNo - 1) * pageSize, pageNo * pageSize);
+      this.tableData = this.vulnerLists.slice(
+        (pageNo - 1) * pageSize,
+        pageNo * pageSize,
+      );
     },
     jumpToUrl() {
       goToNotice(COMPLIANCE_URL);

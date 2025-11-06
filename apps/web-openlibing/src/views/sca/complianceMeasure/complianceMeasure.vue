@@ -1,6 +1,8 @@
 <template>
   <div class="app-wrapper">
-    <scaCommunityRepoSelect @updateSelectData="updateSelectData"></scaCommunityRepoSelect>
+    <scaCommunityRepoSelect
+      @updateSelectData="updateSelectData"
+    ></scaCommunityRepoSelect>
     <el-row>
       <el-col :span="24">
         <div class="m-content">
@@ -32,7 +34,9 @@
         <el-col :span="12">
           <div class="m-content">
             <h3 class="title">Repo License非OSI/FSF认证</h3>
-            <div class="subTitle">Repo（项目/文件）是否含有非OSI/FSF认证的License</div>
+            <div class="subTitle">
+              Repo（项目/文件）是否含有非OSI/FSF认证的License
+            </div>
             <div id="repoApproveScore" class="echarts-box"></div>
           </div>
         </el-col>
@@ -138,7 +142,7 @@ export default {
     },
     eChartAdaptive() {
       const keys = Object.keys(this.chartEntity);
-      keys.forEach(item => {
+      keys.forEach((item) => {
         this.chartEntity[item] && this.chartEntity[item].resize();
       });
     },
@@ -166,11 +170,11 @@ export default {
               platform: val.platform,
             },
           })
-          .then(res => {
+          .then((res) => {
             let xData = [];
             let yData = [];
             if (res.code === 200) {
-              res.data.list.forEach(item => {
+              res.data.list.forEach((item) => {
                 xData.push(item.data);
                 yData.push(item.commScore);
               });
@@ -192,7 +196,7 @@ export default {
               platform: val.platform,
             },
           })
-          .then(res => {
+          .then((res) => {
             let xData = [];
             let yData = {
               repoScore: [],
@@ -205,20 +209,24 @@ export default {
             };
 
             if (res.code === 200) {
-              res.data.list.forEach(item => {
+              res.data.list.forEach((item) => {
                 xData.push(item.mouthYear);
                 yData.repoScore.push(item.repoScore);
                 yData.repoLicenseScore.push(item.repoLicenseScore);
                 yData.repoApproveScore.push(item.repoApproveScore);
                 yData.repoSenceLicenseScore.push(item.repoSenceLicenseScore);
                 yData.repoCopyrightScore.push(item.repoCopyrightScore);
-                yData.repoSenceCopyrightScore.push(item.repoSenceCopyrightScore);
-                yData.repoCompatibleLicenseScore.push(item.repoCompatibleLicenseScore);
+                yData.repoSenceCopyrightScore.push(
+                  item.repoSenceCopyrightScore,
+                );
+                yData.repoCompatibleLicenseScore.push(
+                  item.repoCompatibleLicenseScore,
+                );
               });
             }
 
             this.$nextTick(() => {
-              this.repoEchartsList.forEach(item => {
+              this.repoEchartsList.forEach((item) => {
                 this.initEchart({
                   id: item,
                   xData,

@@ -1,17 +1,16 @@
-
 export const RuleNodes = [
   {
     label: 'cve.type',
     showIcon: true,
-    children: []
-  }
-]
+    children: [],
+  },
+];
 
 export const RuleConfigNodes = [
   {
     label: 'cve.type',
     showIcon: true,
-    children: []
+    children: [],
   },
   {
     label: 'cve.status',
@@ -21,15 +20,14 @@ export const RuleConfigNodes = [
         label: 'ruleConfigure.Used',
         count: 0,
         nodeValue: 'enableCount',
-        disabled: false
+        disabled: false,
       },
       {
         label: 'ruleConfigure.noUsed',
         count: 0,
         nodeValue: 'notEnabled',
-        disabled: false
-      }
-    ]
-  }
-
-]
+        disabled: false,
+      },
+    ],
+  },
+];

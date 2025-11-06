@@ -16,11 +16,10 @@
 </template>
 
 <script setup>
-
 import { ref } from 'vue';
 import { CaretBottom, CaretRight } from '@element-plus/icons-vue';
 
-const showMain = ref(true)
+const showMain = ref(true);
 </script>
 
 <style scoped lang="less">

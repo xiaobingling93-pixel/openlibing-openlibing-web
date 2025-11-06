@@ -28,7 +28,9 @@
             组件名称
             <el-tooltip placement="top">
               <template #content>
-                <div>模糊匹配，*全部屏蔽，例如open，匹配规则可设置为o*、*p*、*n</div>
+                <div>
+                  模糊匹配，*全部屏蔽，例如open，匹配规则可设置为o*、*p*、*n
+                </div>
               </template>
               <el-icon class="el-icon-question"><question-filled /></el-icon>
             </el-tooltip>
@@ -89,7 +91,7 @@ export default {
   created() {},
   methods: {
     submitForm(formName) {
-      this.$refs[formName].validate(valid => {
+      this.$refs[formName].validate((valid) => {
         if (valid) {
           this.confirmAddShield();
         } else {
@@ -111,7 +113,7 @@ export default {
       };
       systemConfiguration
         .shieldAdd({ data: params })
-        .then(res => {
+        .then((res) => {
           this.$message({
             type: 'success',
             message: res && res.message,
@@ -119,7 +121,7 @@ export default {
           this.resetForm('ruleForm');
           this.$emit('submitForm');
         })
-        .catch(e => {
+        .catch((e) => {
           this.$message({
             type: 'error',
             message: e?.message || '添加失败',
@@ -138,14 +140,14 @@ export default {
       };
       systemConfiguration
         .getHitNumber({ params })
-        .then(res => {
+        .then((res) => {
           if (res && res.code === 200) {
             this.hitNumber = res.data;
           } else {
             this.hitNumber = null;
           }
         })
-        .catch(e => {
+        .catch((e) => {
           this.hitNumber = null;
           this.$message({
             type: 'error',
@@ -163,8 +165,8 @@ export default {
 }
 </style>
 <style lang="less">
-.rule-form.el-form{
-  .el-form-item__label{
+.rule-form.el-form {
+  .el-form-item__label {
     display: flex;
     align-items: center;
     justify-content: flex-start;

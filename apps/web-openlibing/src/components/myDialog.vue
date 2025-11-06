@@ -15,7 +15,9 @@
         <el-button type="primary" @click="submitForm" v-if="showConfirm">{{
           confirmText
         }}</el-button>
-        <el-button @click="handleCancel" v-if="showCancel">{{ cancelText }}</el-button>
+        <el-button @click="handleCancel" v-if="showCancel">{{
+          cancelText
+        }}</el-button>
       </div>
     </template>
   </el-dialog>

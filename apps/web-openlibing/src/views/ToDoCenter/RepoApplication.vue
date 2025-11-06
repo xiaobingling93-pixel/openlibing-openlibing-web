@@ -90,7 +90,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+} from 'vue';
 import Empty from '@/components/Empty.vue';
 import { getApplyRepoListAxios } from '@/api/api';
 import { ElMessage } from 'element-plus';
@@ -188,13 +195,13 @@ const pagination = ref({
   total: 0,
 });
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
   getApplyTableData();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getApplyTableData();
 };
@@ -215,7 +222,7 @@ const getApplyTableData = () => {
       repoName: formInline.value.repoName,
     },
   })
-    .then(res => {
+    .then((res) => {
       applyTableData.value = res?.data?.data || [];
       pagination.value.total = res?.data?.total || 0;
     })

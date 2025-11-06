@@ -51,11 +51,11 @@
               :min-width="i.minWidth"
             >
               <template slot="header">
-                <span v-if="i.tip" style="line-height:16px">
+                <span v-if="i.tip" style="line-height: 16px">
                   {{ $t(i.label) }}
                   <el-tooltip placement="top">
                     <div slot="content">{{ $t(i.tip) }}</div>
-                    <i class="el-icon-question" style="font-size:16px"></i>
+                    <i class="el-icon-question" style="font-size: 16px"></i>
                   </el-tooltip>
                 </span>
                 <span v-else>{{ $t(i.label) }}</span>
@@ -67,7 +67,8 @@
                 <a
                   v-else-if="i.link"
                   :href="scope.row[i.prop]"
-                  target="_blank" rel="noopener noreferrer"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   >{{ scope.row[i.prop] }}</a
                 >
                 <span v-else>
@@ -85,14 +86,14 @@
               {{ $t(item.label) }}
               <el-tooltip placement="top">
                 <div slot="content">
-                  <div v-if="Array.isArray(item.tip)" style="line-height: 24px;">
+                  <div v-if="Array.isArray(item.tip)" style="line-height: 24px">
                     <div v-for="(tip, tipIndex) in item.tip" :key="tipIndex">
                       {{ $t(tip) }}
                     </div>
                   </div>
                   <span v-else>{{ $t(item.tip) }}</span>
                 </div>
-                <i class="el-icon-question" style="font-size:16px"></i>
+                <i class="el-icon-question" style="font-size: 16px"></i>
               </el-tooltip>
             </span>
             <span v-else>
@@ -105,8 +106,12 @@
                 :label="$t(item.label)"
                 :options="item.filters"
                 :refresh="item.refresh"
-                style="color:#000;cursor:pointer"
-                @getOptions="(info) => { handleGetOptions(info, item.prop) }"
+                style="color: #000; cursor: pointer"
+                @getOptions="
+                  (info) => {
+                    handleGetOptions(info, item.prop);
+                  }
+                "
                 :ref="'dropdown' + item.prop"
               />
               <span v-else>{{ $t(item.label) }}</span>
@@ -123,14 +128,15 @@
             <a
               v-else-if="item.link"
               :href="scope.row[item.url || item.prop]"
-              target="_blank" rel="noopener noreferrer"
+              target="_blank"
+              rel="noopener noreferrer"
               >{{ scope.row[item.prop] }}</a
             >
             <template v-else-if="item.icon">
               <i
                 :class="[
                   item.icon.prefix.name,
-                  { activeIcon: item.icon.fnName }
+                  { activeIcon: item.icon.fnName },
                 ]"
                 @click="handle(item.prop, scope.row, item.icon.fnName)"
                 v-if="item.icon.prefix"
@@ -139,7 +145,7 @@
               <i
                 :class="[
                   item.icon.suffix.name,
-                  { activeIcon: item.icon.fnName }
+                  { activeIcon: item.icon.fnName },
                 ]"
                 @click="handle(item.prop, scope.row, item.icon.fnName)"
                 v-if="item.icon.suffix"
@@ -189,7 +195,7 @@
               v-else
               :class="[
                 scope.row.colorClass,
-                { colorModule: scope.row.colorClass && item.hasBgColor }
+                { colorModule: scope.row.colorClass && item.hasBgColor },
               ]"
             >
               {{
@@ -214,7 +220,7 @@
           v-if="showDownload"
           type="primary"
           @click="handleDownload"
-          style="margin-right:auto;"
+          style="margin-right: auto"
           size="small"
         >
           {{ $t('cve.exportData') }}
@@ -236,25 +242,25 @@
   </div>
 </template>
 <script>
-import dayjs from 'dayjs'
-import filterDropdown from './filterDropdown.vue'
-import { getCveOptions } from '@/majun/src/api/home.ts'
-import Empty from '@/majun/src/components/Empty.vue'
+import dayjs from 'dayjs';
+import filterDropdown from './filterDropdown.vue';
+import { getCveOptions } from '@/majun/src/api/home.ts';
+import Empty from '@/majun/src/components/Empty.vue';
 export default {
   name: 'MyTable',
   components: {
     filterDropdown,
-    Empty
+    Empty,
   },
-  data () {
+  data() {
     return {
-      community: ''
-    }
+      community: '',
+    };
   },
   props: {
     height: {
       type: Number | String,
-      default: 'auto'
+      default: 'auto',
     },
     pagination: {
       type: Object,
@@ -265,132 +271,132 @@ export default {
           pageSize: 10,
           layout: 'total, sizes, prev, pager, next, jumper',
           total: 1,
-          selection: []
-        }
-      }
+          selection: [],
+        };
+      },
     },
     columns: Array,
     dataList: Array,
     showPagination: {
       type: Boolean,
-      default: true
+      default: true,
     },
     maxHeight: {
       type: Number | String,
-      default: '550px'
+      default: '550px',
     },
     showDownload: {
       type: Boolean,
-      default: false
+      default: false,
     },
     rowKey: {
       type: String,
-      default: 'id'
+      default: 'id',
     },
     loadSpan: Function,
     spanMethod: Function,
     border: {
       type: Boolean,
-      default: false
+      default: false,
     },
     options: {
       type: Object,
       default: () => {
         return {
           community: '',
-          queryType: ''
-        }
-      }
-    }
+          queryType: '',
+        };
+      },
+    },
   },
   watch: {
     options: {
       deep: true,
       handler: function (newVal) {
         if (this.community !== newVal.community) {
-          this.initOptions()
-          this.community = newVal.community
+          this.initOptions();
+          this.community = newVal.community;
         }
-      }
-    }
+      },
+    },
   },
   methods: {
-    initOptions () {
-      const keys = Object.keys(this.$refs)
+    initOptions() {
+      const keys = Object.keys(this.$refs);
       if (keys && keys.length) {
-        keys.forEach(key => {
+        keys.forEach((key) => {
           if (key.indexOf('dropdown' > -1)) {
-            this.$refs[key].forEach(item => {
-              item.setEmpty()
-            })
+            this.$refs[key].forEach((item) => {
+              item.setEmpty();
+            });
           }
-        })
+        });
       }
     },
-    setOptions (data) {
-      this.$refs[`dropdown${data.type}`].forEach(item => {
-        item.setOptions(data)
-      })
+    setOptions(data) {
+      this.$refs[`dropdown${data.type}`].forEach((item) => {
+        item.setOptions(data);
+      });
     },
-    indexMethod (index) {
+    indexMethod(index) {
       return (
         this.pagination.pageSize * (this.pagination.currentPage - 1) + 1 + index
-      )
+      );
     },
-    handle (prop, row, fnName) {
+    handle(prop, row, fnName) {
       if (!fnName) {
-        return
+        return;
       }
-      this.$emit(fnName, { prop, row })
+      this.$emit(fnName, { prop, row });
     },
-    filter (filters) {
-      this.$emit('filter', filters)
+    filter(filters) {
+      this.$emit('filter', filters);
     },
-    handleGetOptions (info, prop) {
-      info.prop = prop
-      this.$emit('getOptions', info, this.options.queryType)
+    handleGetOptions(info, prop) {
+      info.prop = prop;
+      this.$emit('getOptions', info, this.options.queryType);
     },
-    sort (event) {
-      this.$emit('sort', event)
+    sort(event) {
+      this.$emit('sort', event);
     },
-    sizeChange (size) {
-      this.$emit('sizeChange', size)
+    sizeChange(size) {
+      this.$emit('sizeChange', size);
     },
-    pageChange (page) {
-      this.$emit('pageChange', page)
+    pageChange(page) {
+      this.$emit('pageChange', page);
     },
-    handleDownload () {
-      this.$emit('exportData')
+    handleDownload() {
+      this.$emit('exportData');
     },
-    multipleSelection (val) {
-      this.selection = val
-      this.$emit('selectionChange', val)
+    multipleSelection(val) {
+      this.selection = val;
+      this.$emit('selectionChange', val);
     },
-    checkSelectable (row) {
-      return !row.unChecked
+    checkSelectable(row) {
+      return !row.unChecked;
     },
-    formatTime (time, formatString) {
+    formatTime(time, formatString) {
       if (time) {
-        return dayjs(time).format(formatString)
+        return dayjs(time).format(formatString);
       }
-      return ''
+      return '';
     },
-    formatAuth (auth) {
-      let flag = false
+    formatAuth(auth) {
+      let flag = false;
       if (auth) {
-        const auths = auth.split(';')
-        auths.forEach(a => {
+        const auths = auth.split(';');
+        auths.forEach((a) => {
           if (a) {
-            flag = flag || !this.canHandle(a)
+            flag = flag || !this.canHandle(a);
           }
-        })
+        });
       } else {
-        flag = true
+        flag = true;
       }
-      return flag
-    }
-  }
-}
+      return flag;
+    },
+  },
+};
 </script>
 <style scoped lang="less">
 .cve-table {
@@ -424,7 +430,7 @@ export default {
     width: auto !important;
   }
 }
-.el-tooltip__popper.is-dark{
+.el-tooltip__popper.is-dark {
   border-radius: 6px;
   padding: 10px 10px;
   max-width: 400px;

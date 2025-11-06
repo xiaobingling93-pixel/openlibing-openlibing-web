@@ -61,7 +61,7 @@ export const combinationCondition = [
     label: '分析结果',
     key: 'clarifyType',
     type: 'checkbox', // 多选条件
-    valueList: ['有风险', '无风险', '未确认', '非片段引用'].map(item => {
+    valueList: ['有风险', '无风险', '未确认', '非片段引用'].map((item) => {
       return { label: item, value: item };
     }),
   },

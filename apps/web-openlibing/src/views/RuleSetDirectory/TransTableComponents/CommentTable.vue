@@ -1,53 +1,53 @@
 <template>
   <el-popover
-      v-model:visible="visible"
-      placement="bottom-end"
-      :title="reviewItemInfo.content"
-      width="800"
-      popper-class="platformTablePopover"
+    v-model:visible="visible"
+    placement="bottom-end"
+    :title="reviewItemInfo.content"
+    width="800"
+    popper-class="platformTablePopover"
   >
     <div class="platformCommentTable-container">
       <el-table :data="tableData" border style="width: 100%">
         <el-table-column
-            prop="userName"
-            :label="$t('platformRelease.userName')"
+          prop="userName"
+          :label="$t('platformRelease.userName')"
         />
         <el-table-column
-            v-if="isMindspore"
-            prop="userRole"
-            :label="$t('platformRelease.role')"
+          v-if="isMindspore"
+          prop="userRole"
+          :label="$t('platformRelease.role')"
         />
         <el-table-column
-            prop="comment"
-            :label="$t('platformRelease.reviewComments')"
-            min-width="200"
+          prop="comment"
+          :label="$t('platformRelease.reviewComments')"
+          min-width="200"
         >
           <template #default="scope">
             <el-input
-                type="textarea"
-                v-model="scope.row.comment"
-                :disabled="app.user.userId !== scope.row.userId || disabled"
+              type="textarea"
+              v-model="scope.row.comment"
+              :disabled="app.user.userId !== scope.row.userId || disabled"
             />
           </template>
         </el-table-column>
         <el-table-column
-            prop="status"
-            :label="$t('platformRelease.assessmentResults')"
-            min-width="100"
+          prop="status"
+          :label="$t('platformRelease.assessmentResults')"
+          min-width="100"
         >
           <template #default="scope">
             <el-select
-                v-model="scope.row.status"
-                :disabled="app.user.userId !== scope.row.userId || disabled"
-                clearable
-                size="mini"
+              v-model="scope.row.status"
+              :disabled="app.user.userId !== scope.row.userId || disabled"
+              clearable
+              size="mini"
             >
               <el-option
-                  v-for="(option, key, index) in reviewStatusList"
-                  :key="key"
-                  :label="$t(option)"
-                  :value="key"
-                  v-if="index < 4"
+                v-for="(option, key, index) in reviewStatusList"
+                :key="key"
+                :label="$t(option)"
+                :value="key"
+                v-if="index < 4"
               />
             </el-select>
           </template>
@@ -68,83 +68,83 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
-import {useAppStore} from "@/stores/app";
+import { ref, computed, watch } from 'vue';
+import { useAppStore } from '@/stores/app';
 
 const props = defineProps({
   data: {
     type: Array,
-    default: () => []
+    default: () => [],
   },
   disabled: {
     type: Boolean,
-    default: false
+    default: false,
   },
   isMindspore: Boolean,
   hasReleaseAuth: {
     type: Boolean,
-    default: false
+    default: false,
   },
   reviewFieldInfo: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   reviewItemInfo: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   label: {
     type: String,
-    default: ''
-  }
-})
+    default: '',
+  },
+});
 
-const emit = defineEmits(['dataChange', 'rowInfoChange', 'reviewItemChange'])
+const emit = defineEmits(['dataChange', 'rowInfoChange', 'reviewItemChange']);
 
-const app = useAppStore()
+const app = useAppStore();
 
-const visible = ref(false)
-const tableData = ref([])
+const visible = ref(false);
+const tableData = ref([]);
 
 function formatData() {
-  tableData.value = props.data || []
+  tableData.value = props.data || [];
 }
 
-watch(() => props.data, formatData, { immediate: true })
+watch(() => props.data, formatData, { immediate: true });
 
 const canSubmit = computed(() => {
-  const data = tableData.value.find(item => item.userId === app.user.userId)
-  return !!data && !props.disabled
-})
+  const data = tableData.value.find((item) => item.userId === app.user.userId);
+  return !!data && !props.disabled;
+});
 
 function submitComment() {
-  const url = '/publish/platformRelease/updateReviewComment'
+  const url = '/publish/platformRelease/updateReviewComment';
   const reviewCommentModel = tableData.value.find(
-      item => item.userId === app.user.userId
-  )
+    (item) => item.userId === app.user.userId,
+  );
   const statusText = reviewStatusList[reviewCommentModel.status]
-      ? reviewStatusList[reviewCommentModel.status]
-      : reviewCommentModel.status
+    ? reviewStatusList[reviewCommentModel.status]
+    : reviewCommentModel.status;
 
-  const { field } = props.reviewFieldInfo
+  const { field } = props.reviewFieldInfo;
   const reviewHistoryModel = {
     reviewId: reviewCommentModel.reviewId,
     operateType: '',
     status: reviewCommentModel.status,
-    content: `${field.fieldName}_${props.reviewItemInfo.content}的评审结果为${statusText}，评审意见为${reviewCommentModel.comment}`
-  }
+    content: `${field.fieldName}_${props.reviewItemInfo.content}的评审结果为${statusText}，评审意见为${reviewCommentModel.comment}`,
+  };
 
   const data = {
     reviewCommentModel,
-    reviewHistoryModel
-  }
+    reviewHistoryModel,
+  };
 
-  getPlatformReleaseInfo(url, 'post', data).then(res => {
+  getPlatformReleaseInfo(url, 'post', data).then((res) => {
     if (res.code === 200 && res.result) {
-      emit('reviewItemChange', res.result)
-      visible.value = false
+      emit('reviewItemChange', res.result);
+      visible.value = false;
     }
-  })
+  });
 }
 </script>
 
@@ -153,8 +153,12 @@ function submitComment() {
   :deep(.el-table) {
     max-height: calc(100vh - 325px);
     overflow: auto;
-    th.is-leaf { border-bottom: none; }
-    td { border-bottom: 1px solid #eef0f1; }
+    th.is-leaf {
+      border-bottom: none;
+    }
+    td {
+      border-bottom: 1px solid #eef0f1;
+    }
     th > .cell,
     td > .cell {
       min-height: 48px;
@@ -177,10 +181,14 @@ function submitComment() {
       font-weight: bold;
       color: #191a36;
     }
-    &::before { height: 0; }
-    .el-table__header-wrapper { border: 1px solid #eef0f1; }
+    &::before {
+      height: 0;
+    }
+    .el-table__header-wrapper {
+      border: 1px solid #eef0f1;
+    }
     .el-table__header .has-gutter tr th {
-      background-color: #F2F5FC;
+      background-color: #f2f5fc;
     }
     .el-table__body-wrapper {
       border-left: 1px solid #eef0f1;

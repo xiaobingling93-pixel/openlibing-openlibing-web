@@ -7,12 +7,20 @@
           风险数据看板
           <div class="link-text">
             可在帮助中心，查看
-            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp">“风险治理政策”</span>
+            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp"
+              >“风险治理政策”</span
+            >
           </div>
         </div>
         <div class="counts">
           <div class="btns">
-            <el-button v-if="false" type="primary" :loading="exportLoading" @click="exportData">导出</el-button>
+            <el-button
+              v-if="false"
+              type="primary"
+              :loading="exportLoading"
+              @click="exportData"
+              >导出</el-button
+            >
           </div>
         </div>
       </div>
@@ -162,7 +170,7 @@ export default {
 
       softWareCompent
         .getBinaryLicenseComplianceInfoAxios({ data: params })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
             this.reLoading = false;
             this.table.list = res?.data?.list || [];
@@ -191,7 +199,7 @@ export default {
             valueLabel: this.chooseVersionValue,
           },
         })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
             this.exportActiveParams.status = true;
             this.exportLoading = false;
@@ -267,7 +275,7 @@ export default {
       .item-label {
         color: #bbbfc8;
       }
-      &:last-child{
+      &:last-child {
         margin-right: 0;
       }
     }

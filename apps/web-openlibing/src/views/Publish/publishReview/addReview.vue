@@ -69,19 +69,13 @@ const formInfo = ref({
   targetBranch: '',
   repoId: '',
   cicdPipelineId: '',
-  cicdPipelineRunId: ''
+  cicdPipelineRunId: '',
 });
 const addReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
-  runNumber: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  repoId: [
-    { required: true, message: '请选择', trigger: 'change' }
-  ],
-  targetBranch: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
+  runNumber: [{ required: true, message: '请输入', trigger: 'blur' }],
+  repoId: [{ required: true, message: '请选择', trigger: 'change' }],
+  targetBranch: [{ required: true, message: '请输入', trigger: 'blur' }],
 });
 
 const cancel = () => {
@@ -100,40 +94,44 @@ const saveInfo = () => {
   addReviewFormRef.value.validate((valid) => {
     if (valid) {
       const { id } = currentReview.value;
-      const { runNumber, targetBranch, repoId, repoName, cicdPipelineId, cicdPipelineRunId } = formInfo.value;
-      addPublishReview(
-        {
-          params: {
-            projectId: app.projectInfo?.projectId,
-          },
-          data: {
-            templateId: id,
-            runNumber,
-            targetBranch,
-            repoId,
-            repoName,
-            cicdPipelineId,
-            cicdPipelineRunId
-          }
+      const {
+        runNumber,
+        targetBranch,
+        repoId,
+        repoName,
+        cicdPipelineId,
+        cicdPipelineRunId,
+      } = formInfo.value;
+      addPublishReview({
+        params: {
+          projectId: app.projectInfo?.projectId,
         },
-      ).then(res => {
-        if(res.code === 200) {
+        data: {
+          templateId: id,
+          runNumber,
+          targetBranch,
+          repoId,
+          repoName,
+          cicdPipelineId,
+          cicdPipelineRunId,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
           ElMessage({
             type: 'success',
             message: '添加成功',
           });
           emit('refresh');
         }
-      })
+      });
     }
-  })
+  });
 };
-
 </script>
 
 <style lang="less" scoped>
-.add-review-container{
-  .buttons{
+.add-review-container {
+  .buttons {
     width: 100%;
     text-align: center;
     margin-top: 20px;

@@ -10,9 +10,7 @@
           {{ $t('platformRelease.sigOverview') }}
         </div>
         <el-form :inline="true" :model="queryList">
-          <el-form-item
-            :label="$t('platformRelease.createTime')"
-          >
+          <el-form-item :label="$t('platformRelease.createTime')">
             <el-date-picker
               v-model="dateRange"
               type="daterange"
@@ -36,7 +34,7 @@
           class="has-icon"
           @click="downloadExcel"
         >
-          <span class="iconfont icon-daochu"></span>  
+          <span class="iconfont icon-daochu"></span>
           {{ $t('common.exportRuleSet') }}
         </el-button>
       </div>
@@ -52,25 +50,24 @@
 <script>
 import PlatformTable from '../platformTable';
 import { exportFile } from '../columns.js';
-import {
-  getSigOverview,
-  exportSigOverview
-} from '@/api/PlatformRelease/api';
+import { getSigOverview, exportSigOverview } from '@/api/PlatformRelease/api';
 import { defaultDateRange, diffInMonths } from './columns.js';
 import dayjs from 'dayjs';
 
-const commonCol = [{
-  label: 'platformRelease.sig',
-  prop: 'updateDateName'
-}];
+const commonCol = [
+  {
+    label: 'platformRelease.sig',
+    prop: 'updateDateName',
+  },
+];
 
 export default {
   name: 'sigProportion',
   props: {},
   components: {
-    PlatformTable
+    PlatformTable,
   },
-  data () {
+  data() {
     return {
       columns: commonCol,
       dataList: [],
@@ -80,49 +77,48 @@ export default {
       pickerOptions: {
         disabledDate(time) {
           return time.getTime() > Date.now();
-        }
-      }
-    }
+        },
+      },
+    };
   },
   watch: {},
   methods: {
     getDataList() {
-      if(!diffInMonths(this.dateRange)) {
+      if (!diffInMonths(this.dateRange)) {
         this.$message.warning('查询时间范围不能超过两个月！');
         return;
       }
       const data = {
         createTimeStart: this.dateRange[0],
-        createTimeEnd: this.dateRange[1]
+        createTimeEnd: this.dateRange[1],
       };
-      getSigOverview(
-        {
-          data
-        }
-      ).then(res => {
+      getSigOverview({
+        data,
+      }).then((res) => {
         const { code, result, message } = res;
-        if(code == 200) {
+        if (code == 200) {
           const { header, rows } = result;
-          const columns = header && header.length 
-            ? header.map((h, index) => {
-                return {
-                  prop: `prop_${index}`,
-                  label: h
-                }
-              })
-                : [];
+          const columns =
+            header && header.length
+              ? header.map((h, index) => {
+                  return {
+                    prop: `prop_${index}`,
+                    label: h,
+                  };
+                })
+              : [];
           let tableData = [];
-          if(rows && rows.length) {
-            rows.forEach(item => {
+          if (rows && rows.length) {
+            rows.forEach((item) => {
               let tmpRow = {};
               item.values.map((r, index) => {
-                tmpRow[`prop_${index}`] = r
+                tmpRow[`prop_${index}`] = r;
               });
               tableData.push({
                 ...tmpRow,
-                updateDateName: item.updateDateName
+                updateDateName: item.updateDateName,
               });
-            })
+            });
           }
           this.columns = commonCol.concat(columns);
           this.dataList = tableData;
@@ -130,17 +126,17 @@ export default {
           this.columns = commonCol;
           this.dataList = [];
         }
-      })
+      });
     },
     downloadExcel() {
-      if(!diffInMonths(this.dateRange)) {
+      if (!diffInMonths(this.dateRange)) {
         this.$message.warning('查询时间范围不能超过两个月！');
         return;
       }
       this.exportLoading = true;
       const data = {
         createTimeStart: this.dateRange[0],
-        createTimeEnd: this.dateRange[1]
+        createTimeEnd: this.dateRange[1],
       };
       exportSigOverview(
         {
@@ -148,22 +144,27 @@ export default {
           responseType: 'blob',
         },
         {
-          disabledLoading: true
-        }
-      ).then(res => {
-        if (res) {
-          exportFile(res, `缺陷修复各SIG占比概览报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`);
-        }
-        this.exportLoading = false;
-      }).catch(() => {
+          disabledLoading: true,
+        },
+      )
+        .then((res) => {
+          if (res) {
+            exportFile(
+              res,
+              `缺陷修复各SIG占比概览报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`,
+            );
+          }
           this.exportLoading = false;
-      })
+        })
+        .catch(() => {
+          this.exportLoading = false;
+        });
     },
   },
   computed: {},
-  mounted () {
-    this.getDataList()
-  }
-}
+  mounted() {
+    this.getDataList();
+  },
+};
 </script>
 <style scoped lang="less"></style>

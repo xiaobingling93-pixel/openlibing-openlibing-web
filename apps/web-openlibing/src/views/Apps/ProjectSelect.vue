@@ -31,7 +31,7 @@ const getDefaultProject = () => {
       },
     },
     { enabledErrorMsg: false },
-  ).then(res => {
+  ).then((res) => {
     const haveProject = !!res?.data?.[0];
 
     if (haveProject) {
@@ -59,13 +59,19 @@ const closeDialog = () => {
         <span>
           {{ project.projectName || project.productName || '请选择项目' }}
         </span>
-        <i style="font-size: 18px; padding-left: 4px; color: #999"
-           class="icon icon-select-arrow"
+        <i
+          style="font-size: 18px; padding-left: 4px; color: #999"
+          class="icon icon-select-arrow"
         ></i>
       </template>
     </div>
 
-    <el-dialog v-model="showProject" destroy-on-close title="项目" width="800px">
+    <el-dialog
+      v-model="showProject"
+      destroy-on-close
+      title="项目"
+      width="800px"
+    >
       <Project @close-version="closeDialog" />
     </el-dialog>
   </div>

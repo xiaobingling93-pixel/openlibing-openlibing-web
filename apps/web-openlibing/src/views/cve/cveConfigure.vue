@@ -1,9 +1,5 @@
 <template>
-  <el-tabs
-    tab-position="top"
-    type="card"
-    v-model="cveActiveName"
-  >
+  <el-tabs tab-position="top" type="card" v-model="cveActiveName">
     <el-tab-pane
       :label="$t('CVETable.repository')"
       name="repository"
@@ -58,7 +54,10 @@
     <el-tab-pane
       :label="$t('CVETable.blacklistConfiguration')"
       name="blacklistConfig"
-      v-if="formInline?.community?.toLowerCase() === 'openeuler' && canHandle('repo_black_config:query')"
+      v-if="
+        formInline?.community?.toLowerCase() === 'openeuler' &&
+        canHandle('repo_black_config:query')
+      "
     >
       <cve-blacklist-config
         :contentWidth="contentWidth"
@@ -73,69 +72,63 @@
   </el-tabs>
 </template>
 <script>
-import cveRepository from './cveRepository.vue'
-import cvePerson from './cvePerson.vue'
-import cveAdaptation from './cveAdaptation.vue'
-import cveEmailConfig from './cveEmailConfig.vue'
-import cveBlacklistConfig from './cveBlacklistConfig.vue'
+import cveRepository from './cveRepository.vue';
+import cvePerson from './cvePerson.vue';
+import cveAdaptation from './cveAdaptation.vue';
+import cveEmailConfig from './cveEmailConfig.vue';
+import cveBlacklistConfig from './cveBlacklistConfig.vue';
 
 export default {
   props: {
     formInline: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     active: {
       type: String,
-      default: ''
+      default: '',
     },
     contentWidth: {
       type: Number,
-      default: 0
+      default: 0,
     },
     versionList: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     repositories: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     maintenances: {
       type: Array,
       default: () => {
-        return []
-      }
-    }
+        return [];
+      },
+    },
   },
   components: {
     cveRepository,
     cvePerson,
     cveAdaptation,
     cveEmailConfig,
-    cveBlacklistConfig
+    cveBlacklistConfig,
   },
-  data () {
+  data() {
     return {
-      cveActiveName: 'repository'
-    }
+      cveActiveName: 'repository',
+    };
   },
-  watch: {
-
-  },
+  watch: {},
   methods: {},
-  computed: {
-  },
-  mounted () {
-  }
-}
+  computed: {},
+  mounted() {},
+};
 </script>
-<style scoped lang="less">
-
-</style>
+<style scoped lang="less"></style>

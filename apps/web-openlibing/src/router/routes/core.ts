@@ -3,7 +3,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { preferences } from '@vben/preferences';
 
 import { $t } from '#/locales';
-import { LOGIN_PATH } from "@vben/constants";
+import { LOGIN_PATH } from '@vben/constants';
 
 /** 无权限路由 policy login */
 // TODO

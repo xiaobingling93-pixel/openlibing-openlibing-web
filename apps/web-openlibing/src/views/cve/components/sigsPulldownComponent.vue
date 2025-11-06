@@ -34,93 +34,98 @@ import { apiClientInstant } from '@/api/api.ts';
 
 export default {
   name: 'cveSigsPulldownComponent',
-  data () {
+  data() {
     return {
       value: [],
       sigOptions: [],
       sigPagination: {
         currentPage: 1,
         pageSize: 20,
-        total: 0
+        total: 0,
       },
       sigSelectLoading: false,
       community: '',
-      filterTxt: ''
-    }
+      filterTxt: '',
+    };
   },
   directives: {
     'el-select-loadmore': {
       bind(el, binding) {
-        const SELECTWRAP_DOM = el.querySelector('.el-select-dropdown .el-select-dropdown__wrap');
+        const SELECTWRAP_DOM = el.querySelector(
+          '.el-select-dropdown .el-select-dropdown__wrap',
+        );
         SELECTWRAP_DOM.addEventListener('scroll', function () {
-          const condition = this.scrollHeight - this.scrollTop <= this.clientHeight;
+          const condition =
+            this.scrollHeight - this.scrollTop <= this.clientHeight;
           if (condition) {
             binding.value();
           }
         });
-      }
-    }
+      },
+    },
   },
   methods: {
     init(value) {
-      this.community = value
-      this.searchSigOptions('')
+      this.community = value;
+      this.searchSigOptions('');
     },
     visibleChange(flag) {
-      if(flag && this.filterTxt !== '') {
-        this.searchSigOptions('')
+      if (flag && this.filterTxt !== '') {
+        this.searchSigOptions('');
       }
     },
     searchSigOptions(val) {
-      this.sigOptions = []
-      this.filterTxt = val
-      this.sigPagination.total = 0
-      this.sigPagination.currentPage = 1
-      this.getSigOptions()
+      this.sigOptions = [];
+      this.filterTxt = val;
+      this.sigPagination.total = 0;
+      this.sigPagination.currentPage = 1;
+      this.getSigOptions();
     },
 
     sigOptionLoadMore() {
-      const { currentPage, pageSize } = this.sigPagination
-      if(currentPage * pageSize < this.sigPagination.total) {
-        this.sigPagination.currentPage++
-        this.getSigOptions('')
+      const { currentPage, pageSize } = this.sigPagination;
+      if (currentPage * pageSize < this.sigPagination.total) {
+        this.sigPagination.currentPage++;
+        this.getSigOptions('');
       }
     },
     getSigOptions() {
-      this.sigSelectLoading = true
-      const { currentPage, pageSize } = this.sigPagination
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/sig/repair/pulldown`,
-        {
-          data: {
-            organization: this.community,
-            screeningData: this.filterTxt,
-            pageNum: currentPage,
-            pageSize
-          }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-          const { code, result, message } = res
+      this.sigSelectLoading = true;
+      const { currentPage, pageSize } = this.sigPagination;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/sig/repair/pulldown`,
+          {
+            data: {
+              organization: this.community,
+              screeningData: this.filterTxt,
+              pageNum: currentPage,
+              pageSize,
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          const { code, result, message } = res;
           if (code === 200) {
-            this.sigOptions = this.sigOptions.concat(result.data)
-            this.sigPagination.total = result.count
+            this.sigOptions = this.sigOptions.concat(result.data);
+            this.sigPagination.total = result.count;
           } else {
-            this.sigOptions = []
-            this.sigPagination.total = 0
-            this.$message.error(message)
+            this.sigOptions = [];
+            this.sigPagination.total = 0;
+            this.$message.error(message);
           }
-          this.sigSelectLoading = false
+          this.sigSelectLoading = false;
         })
         .catch(() => {
-          this.repairRateTableData = []
-          this.sigPagination.total = 0
-          this.sigSelectLoading = false
-        })
+          this.repairRateTableData = [];
+          this.sigPagination.total = 0;
+          this.sigSelectLoading = false;
+        });
     },
     handleChange() {
-      this.$emit('change', this.value)
-    }
+      this.$emit('change', this.value);
+    },
   },
-}
+};
 </script>

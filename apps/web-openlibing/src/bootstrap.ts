@@ -25,7 +25,7 @@ import { router } from './router';
 import ElementPlus from 'element-plus';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import obI18n from '@/i18n.js';
-import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 
 import '@/utils/jqueryMiddle';
 import '@/utils/uem.js';
@@ -79,7 +79,7 @@ async function bootstrap(namespace: string) {
     return user.permissions && user.permissions.includes(auth);
   };
 
-  app.use(ElementPlus, { locale: zhCn, });
+  app.use(ElementPlus, { locale: zhCn });
 
   // 注册Element Plus提供的v-loading指令
   app.directive('loading', ElLoading.directive);
@@ -114,7 +114,8 @@ async function bootstrap(namespace: string) {
   watchEffect(() => {
     if (preferences.app.dynamicTitle) {
       const routeTitle = router.currentRoute.value.meta?.title;
-      const pageTitle = (routeTitle ? `${$t(routeTitle)} - ` : '') + preferences.app.name;
+      const pageTitle =
+        (routeTitle ? `${$t(routeTitle)} - ` : '') + preferences.app.name;
       useTitle(pageTitle);
     }
   });

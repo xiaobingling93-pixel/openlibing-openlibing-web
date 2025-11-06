@@ -12,7 +12,10 @@
         </el-icon>
         <div class="header-c">
           <div class="nj-flex-center">
-            <i class="icon icon-right-o header-status-icon" style="color: #50d4ab"></i>
+            <i
+              class="icon icon-right-o header-status-icon"
+              style="color: #50d4ab"
+            ></i>
             <span class="title">
               #{{ currentReview.runNumber }}
               {{ currentReview.templateName }}
@@ -21,7 +24,11 @@
           <div class="nj-flex-center" style="margin-top: 12px">
             <span class="txt1">仓库和分支：</span>
             <span class="txt2">{{ currentReview.repoName }}</span>
-            <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
+            <img
+              src="@/assets/images/pipeline/Branches.svg"
+              class="subtitle-item-icon"
+              alt=""
+            />
             <span class="txt2">{{ currentReview.targetBranch }}</span>
             <span
               v-if="activeName === 'publishReviewDetail'"
@@ -73,17 +80,17 @@ const currentReview = ref({
 
 const goBack = () => {
   router.push({
-    name: 'publishReview'
-  })
+    name: 'publishReview',
+  });
 };
 
 const goPath = () => {
   router.push({
     name: activeName.value,
     query: {
-      query: encodeURIComponent(JSON.stringify(currentReview.value))
-    }
-  })
+      query: encodeURIComponent(JSON.stringify(currentReview.value)),
+    },
+  });
 };
 
 const goPipelinePage = () => {
@@ -91,26 +98,28 @@ const goPipelinePage = () => {
     name: 'pipelineDetail',
     query: {
       pipelineId: currentReview.value.pipelineId,
-      pipelineRunId: currentReview.value.pipelineRunId
-    }
-  })
+      pipelineRunId: currentReview.value.pipelineRunId,
+    },
+  });
 };
 
 watch(
-  () => route, () => {
+  () => route,
+  () => {
     const { query } = route.query;
     const tmp = Array.isArray(query) ? query[0] : query || '';
     currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
     activeName.value = route.name || 'publishReviewDetail';
-  }, { immediate: true, deep: true }
-)
+  },
+  { immediate: true, deep: true },
+);
 
 watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
       const flag = route.meta.isPublishPlatform;
-      if(app.projectInfo?.projectName === 'openEuler' && flag) {
+      if (app.projectInfo?.projectName === 'openEuler' && flag) {
         // openEuler社区跳转至openEuler社区定制版发布平台
         router.push({ name: 'openeulerPublishReview' });
       }
@@ -120,49 +129,48 @@ watch(
     immediate: true,
   },
 );
-
 </script>
 
 <style lang="less" scoped>
-.publish-review-detail-container{
+.publish-review-detail-container {
   height: 100%;
   padding: 20px;
-  .nj-flex-center{
+  .nj-flex-center {
     display: flex;
     align-items: center;
   }
-  .detail-header{
+  .detail-header {
     justify-content: space-between;
     margin-bottom: 20px;
-    .header-left{
+    .header-left {
       display: flex;
       align-items: baseline;
-      .back-icon{
+      .back-icon {
         cursor: pointer;
         margin-right: 6px;
-        &:hover{
+        &:hover {
           color: #5e7ce0;
         }
       }
-      .icon{
+      .icon {
         margin-right: 6px;
       }
-      .title{
+      .title {
         font-size: 16px;
         color: #000;
       }
-      .txt1{
+      .txt1 {
         color: #666;
       }
-      .txt2{
+      .txt2 {
         color: #333;
       }
-      .txt3{
+      .txt3 {
         cursor: pointer;
         margin-left: 15px;
         color: #5e7ce0;
       }
-      img{
+      img {
         height: 16px;
         width: auto;
         margin-left: 5px;
@@ -170,7 +178,7 @@ watch(
       }
     }
   }
-  .detail-content{
+  .detail-content {
     padding: 20px;
     background-color: #ffffff;
     border-radius: 4px;
@@ -178,9 +186,9 @@ watch(
 }
 </style>
 <style lang="less">
-.publish-review-detail-container{
-  .review-detail-tab{
-    .el-tabs__header{
+.publish-review-detail-container {
+  .review-detail-tab {
+    .el-tabs__header {
       width: 100%;
       height: 60px;
       background-color: #ffffff;

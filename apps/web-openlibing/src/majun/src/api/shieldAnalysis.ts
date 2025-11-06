@@ -1,66 +1,66 @@
-import request from './interceptor'
-import {board} from './apiConfig'
+import request from './interceptor';
+import { board } from './apiConfig';
 // 组织、仓库、分支 获取接口
-export function getSelect (data: any) {
+export function getSelect(data: any) {
   return request({
     url: `${board}/select/summary/project/repo`,
     method: 'post',
-    data: data
-  })
+    data: data,
+  });
 }
 // 屏蔽统计
-export function getRuleCount (data: any) {
+export function getRuleCount(data: any) {
   return request({
     url: `${board}/shield/getTopFifteen`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getShieldTypeCount (data: any) {
+export function getShieldTypeCount(data: any) {
   return request({
     url: `${board}/shield/shieldTypeMap`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getShieldDetail (data: any) {
+export function getShieldDetail(data: any) {
   return request({
     url: `${board}/shield/shieldDetail`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getPoisonSelect (data: any) {
+export function getPoisonSelect(data: any) {
   return request({
     url: `${board}/select/poison/project/repo`,
     method: 'post',
-    data: data
-  })
+    data: data,
+  });
 }
 // 屏蔽统计
-export function getPoisonRuleCount (data: any) {
+export function getPoisonRuleCount(data: any) {
   return request({
     url: `${board}/shield/getPoisonTopFifteen`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getPoisonShieldTypeCount (data: any) {
+export function getPoisonShieldTypeCount(data: any) {
   return request({
     url: `${board}/shield/poisonShieldTypeMap`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getPoisonShieldDetail (data: any) {
+export function getPoisonShieldDetail(data: any) {
   return request({
     url: `${board}/shield/poisonShieldDetail`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }

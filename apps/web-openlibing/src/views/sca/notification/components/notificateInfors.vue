@@ -9,7 +9,11 @@
         >全选</el-checkbox
       >
       <div class="btns">
-        <el-popconfirm title="确认要执行此操作？" placement="left" @confirm="cancelExmaine(true)">
+        <el-popconfirm
+          title="确认要执行此操作？"
+          placement="left"
+          @confirm="cancelExmaine(true)"
+        >
           <template #reference>
             <el-button
               v-show="activeType === 'confirm'"
@@ -29,8 +33,14 @@
       </div>
     </div>
     <Empty v-show="notificateLists.length === 0" />
-    <div class="infor-content" :class="{ 'history-list': activeType === 'history' }">
-      <el-checkbox-group v-model="checkedNotificates" @change="handleCheckedNotificatesChange">
+    <div
+      class="infor-content"
+      :class="{ 'history-list': activeType === 'history' }"
+    >
+      <el-checkbox-group
+        v-model="checkedNotificates"
+        @change="handleCheckedNotificatesChange"
+      >
         <el-checkbox
           v-for="item in notificateLists"
           :key="item.id"
@@ -71,11 +81,15 @@
                 </div>
                 <div class="item">
                   <span class="label">分析说明</span>
-                  <span class="value"><span @click="viewClarifyRemark(item)">查看</span></span>
+                  <span class="value"
+                    ><span @click="viewClarifyRemark(item)">查看</span></span
+                  >
                 </div>
                 <div class="item">
                   <span class="label">代码片段</span>
-                  <span class="value"><span @click="queryMonacInfor(item)">查看</span></span>
+                  <span class="value"
+                    ><span @click="queryMonacInfor(item)">查看</span></span
+                  >
                 </div>
               </div>
               <div class="right">
@@ -130,7 +144,9 @@
                   @confirm="cancelExmaine(false, item)"
                 >
                   <template #reference>
-                    <el-button v-show="activeType === 'confirm'" type="primary">撤销</el-button>
+                    <el-button v-show="activeType === 'confirm'" type="primary"
+                      >撤销</el-button
+                    >
                   </template>
                 </el-popconfirm>
               </div>
@@ -158,7 +174,11 @@
       @closeSubmit="closeSubmit"
     />
     <!-- 转审 -->
-    <referralCom v-if="showReferralView" :choose-obj="selectRowData" @closeSubmit="closeSubmit" />
+    <referralCom
+      v-if="showReferralView"
+      :choose-obj="selectRowData"
+      @closeSubmit="closeSubmit"
+    />
     <!-- 代码片段 -->
     <el-drawer
       v-if="openCheckDetail"
@@ -282,7 +302,7 @@ export default {
       }
       this.notificateLists = [];
       this.loadingData = true;
-      systemConfigAPI.queryNotificateInfor({ data: params }).then(res => {
+      systemConfigAPI.queryNotificateInfor({ data: params }).then((res) => {
         this.loadingData = false;
         const data = (res && res.data) || {};
         this.notificateLists = data.list || [];
@@ -310,7 +330,8 @@ export default {
     handleCheckedNotificatesChange(value) {
       const checkedCount = value.length;
       this.checkAll = checkedCount === this.notificateLists.length;
-      this.isIndeterminate = checkedCount > 0 && checkedCount < this.notificateLists.length;
+      this.isIndeterminate =
+        checkedCount > 0 && checkedCount < this.notificateLists.length;
     },
     // 审核|转审
     submitInfor(key, row) {
@@ -343,13 +364,13 @@ export default {
       };
       if (isBatchSts) {
         // 批量处理撤销操作
-        this.checkedNotificates.forEach(it => {
+        this.checkedNotificates.forEach((it) => {
           params.ids.push(it.id);
         });
       } else {
         params.ids = [row.id];
       }
-      systemConfigAPI.cancelExmaineList({ data: params }).then(res => {
+      systemConfigAPI.cancelExmaineList({ data: params }).then((res) => {
         this.$message({
           message: '撤销成功',
           type: 'success',
@@ -382,13 +403,13 @@ export default {
       // 开源软件的代码片段获取
       softWareCompent
         .showFileHash({ params })
-        .then(res => {
+        .then((res) => {
           if (res.code === 200) {
             this.diffValueObj.value = (res && res.data) || '';
             this.getLoaclCode(row);
           }
         })
-        .catch(e => {
+        .catch((e) => {
           this.serachLoading = false;
         });
     },
@@ -398,16 +419,18 @@ export default {
         scanId: row?.scanIssue?.scanId,
         file: row?.scanFile,
       };
-      softWareCompent.queryReposContent({ params }).then(_res => {
+      softWareCompent.queryReposContent({ params }).then((_res) => {
         this.diffValueObj.oldValue = (_res && _res.data) || '';
         this.serachLoading = false;
       });
     },
     // 更新数据统计结果
     getSystemConfigCallBack() {
-      systemConfigAPI.queryNotificateStatics({ data: { type: 'confirm' } }).then(res => {
-        app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
-      });
+      systemConfigAPI
+        .queryNotificateStatics({ data: { type: 'confirm' } })
+        .then((res) => {
+          app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
+        });
     },
     getImg(status, activeType) {
       if (!status) {

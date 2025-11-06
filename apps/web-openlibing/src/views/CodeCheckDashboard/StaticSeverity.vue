@@ -1,6 +1,10 @@
 <template>
   <div style="height: 100%">
-    <div v-if="permission" ref="mainContent" class="severity-container template">
+    <div
+      v-if="permission"
+      ref="mainContent"
+      class="severity-container template"
+    >
       <DetailHeader
         :is-increment="isIncrement"
         :get-code-check-detail="getCodeCheckDetail.reportVo || {}"
@@ -43,14 +47,14 @@
                 <template #default="{ node, data }">
                   <div
                     :class="[
-                    'tree-line',
-                    {
-                      active: isNodeActive(node, data),
-                      isLeaf: node.isLeaf && !data.mode,
-                      disabled: node.isLeaf && !data.mode && !data.count,
-                    },
-                    ...(data.lineClassName || []),
-                  ]"
+                      'tree-line',
+                      {
+                        active: isNodeActive(node, data),
+                        isLeaf: node.isLeaf && !data.mode,
+                        disabled: node.isLeaf && !data.mode && !data.count,
+                      },
+                      ...(data.lineClassName || []),
+                    ]"
                     @click.stop="handleNodeClick(node, data, $event)"
                   >
                     <template v-if="data.mode === 1">
@@ -77,7 +81,10 @@
                       </p>
                     </template>
                     <template v-if="!data.mode">
-                      <div v-if="data.iconClassName" :class="['icon', ...data.iconClassName]" />
+                      <div
+                        v-if="data.iconClassName"
+                        :class="['icon', ...data.iconClassName]"
+                      />
                       <div
                         :class="[...data.textClassName]"
                         :title="isI18n(node) ? $t(node.label) : node.label"
@@ -85,9 +92,11 @@
                         {{ isI18n(node) ? $t(node.label) : node.label }}
                       </div>
                       <div v-if="node.level !== 1" class="count">
-                      <span style="display: inline-block; padding: 0 10px 0 2px">
-                        {{ data.count || 0 }}
-                      </span>
+                        <span
+                          style="display: inline-block; padding: 0 10px 0 2px"
+                        >
+                          {{ data.count || 0 }}
+                        </span>
                       </div>
                     </template>
                   </div>
@@ -102,11 +111,16 @@
                 <p
                   v-for="item in tags"
                   :key="item.value"
-                  :class="{ tag: true, 'current-tag': currentTag === item.value }"
+                  :class="{
+                    tag: true,
+                    'current-tag': currentTag === item.value,
+                  }"
                   @click="switchTab(item.value)"
                 >
                   {{ $t(item.label) }}
-                  <span v-if="item.count" class="tag-count">{{ item.count }}</span>
+                  <span v-if="item.count" class="tag-count">{{
+                    item.count
+                  }}</span>
                 </p>
               </div>
               <div class="tags-line" />
@@ -173,7 +187,7 @@ const childTags = [
 ];
 
 const pickerOptions = {
-  disabledDate: time => {
+  disabledDate: (time) => {
     return time.getTime() < Date.now();
   },
 };
@@ -270,7 +284,12 @@ export default {
       isChooseClick: true,
       hightlightNodeClass: ['statusReport-|-0'],
       ruleList: [],
-      defaultExpandKeys: ['statusReport', 'levelReport', 'ruleTypeReport', 'shieldType'],
+      defaultExpandKeys: [
+        'statusReport',
+        'levelReport',
+        'ruleTypeReport',
+        'shieldType',
+      ],
       shrink: false,
       collapsed: true,
       filterNodes: JSON.parse(JSON.stringify(filterNodes)),
@@ -296,7 +315,7 @@ export default {
       if (this.currentTag === 'all') {
         if (this.currentChildTag === 'CodeMetrics') {
           data = this.filterNodes.filter(
-            item =>
+            (item) =>
               item.type === 'statusReport' ||
               item.type === 'fileNameReport' ||
               item.type === 'filePathReport',
@@ -304,10 +323,13 @@ export default {
         } else {
           if (this.isIncrement) {
             data = this.filterNodes.filter(
-              item => item.type !== 'shieldType' && item.type !== 'ruleTypeReport',
+              (item) =>
+                item.type !== 'shieldType' && item.type !== 'ruleTypeReport',
             );
           } else {
-            data = this.filterNodes.filter(item => item.type !== 'shieldType');
+            data = this.filterNodes.filter(
+              (item) => item.type !== 'shieldType',
+            );
           }
         }
       } else if (
@@ -316,10 +338,10 @@ export default {
         this.currentTag === 'examineHistory' ||
         this.currentTag === 'revokeHistory'
       ) {
-        data = this.filterNodes.filter(item => item.type !== 'statusReport');
+        data = this.filterNodes.filter((item) => item.type !== 'statusReport');
       } else if (this.currentTag === 'delay') {
         data = this.filterNodes.filter(
-          item => item.type !== 'statusReport' && item.type !== 'shieldType',
+          (item) => item.type !== 'statusReport' && item.type !== 'shieldType',
         );
       } else {
         data = this.filterNodes;
@@ -340,7 +362,7 @@ export default {
     },
     async switchTab(type, id, isInit) {
       const types = ['defectNameReport', 'filePathReport', 'fileNameReport'];
-      this.filterNodes.forEach(node => {
+      this.filterNodes.forEach((node) => {
         if (types.includes(node.type)) {
           node.children[0].search = '';
         }
@@ -417,20 +439,34 @@ export default {
     },
     showMoreHandle(node) {
       this.$set(this.showMore, node.label, false);
-      const index = this.filterNodes.findIndex(item => item.type === node.label);
+      const index = this.filterNodes.findIndex(
+        (item) => item.type === node.label,
+      );
       if (node.label === 'defectNameReport') {
-        this.filterNodes[index].children.pop(this.filterNodes[index].length - 1);
-        this.filterNodes[index].children.push(...this.filterRuleChildren.slice(11));
+        this.filterNodes[index].children.pop(
+          this.filterNodes[index].length - 1,
+        );
+        this.filterNodes[index].children.push(
+          ...this.filterRuleChildren.slice(11),
+        );
         this.lock = true;
       }
       if (node.label === 'filePathReport') {
-        this.filterNodes[index].children.pop(this.filterNodes[index].length - 1);
-        this.filterNodes[index].children.push(...this.filterFilePathChildren.slice(11));
+        this.filterNodes[index].children.pop(
+          this.filterNodes[index].length - 1,
+        );
+        this.filterNodes[index].children.push(
+          ...this.filterFilePathChildren.slice(11),
+        );
         this.lock = true;
       }
       if (node.label === 'fileNameReport') {
-        this.filterNodes[index].children.pop(this.filterNodes[index].length - 1);
-        this.filterNodes[index].children.push(...this.filterFileNameChildren.slice(11));
+        this.filterNodes[index].children.pop(
+          this.filterNodes[index].length - 1,
+        );
+        this.filterNodes[index].children.push(
+          ...this.filterFileNameChildren.slice(11),
+        );
         this.lock = true;
       }
     },
@@ -507,11 +543,18 @@ export default {
         result = {
           ...mixData[1].result,
           [requestMap[this.currentClickType] || this.currentClickType]:
-            mixData[0].result[requestMap[this.currentClickType] || [this.currentClickType]],
+            mixData[0].result[
+              requestMap[this.currentClickType] || [this.currentClickType]
+            ],
         };
       } else {
         const res = this.isIncrement
-          ? await getINCReport(this.$route.params.uuid, this.$route.params.taskid, datas, true)
+          ? await getINCReport(
+              this.$route.params.uuid,
+              this.$route.params.taskid,
+              datas,
+              true,
+            )
           : await getReport(this.$route.params.id, datas, true);
         result = res.result;
         code = res.code;
@@ -553,7 +596,12 @@ export default {
               true,
             ),
         this.isIncrement
-          ? await getINCReport(this.$route.params.uuid, this.$route.params.taskid, datas, true)
+          ? await getINCReport(
+              this.$route.params.uuid,
+              this.$route.params.taskid,
+              datas,
+              true,
+            )
           : await getReport(this.$route.params.id, datas, true),
       ]);
 
@@ -610,7 +658,10 @@ export default {
           ruleType: '',
           defectCheckerName: '', // 规则
         });
-        if (this.hightlightNodeClass.length && this.hightlightNodeClass.length !== 1) {
+        if (
+          this.hightlightNodeClass.length &&
+          this.hightlightNodeClass.length !== 1
+        ) {
           this.formatHightlightNodes();
         } else if (this.hightlightNodeClass.length === 1) {
           this.formatHightlightNode();
@@ -631,7 +682,9 @@ export default {
     formatNode(node, data) {
       if (node.isLeaf) {
         const nodeClass = this.computedNodeClass(node, data);
-        const index = this.hightlightNodeClass.findIndex(x => x === nodeClass);
+        const index = this.hightlightNodeClass.findIndex(
+          (x) => x === nodeClass,
+        );
         if (index === -1) {
           this.multiSelectNode(nodeClass);
           this.isChooseClick = true;
@@ -650,7 +703,7 @@ export default {
       }
     },
     formatHightlightNodes() {
-      this.hightlightNodeClass.forEach(k => {
+      this.hightlightNodeClass.forEach((k) => {
         if (k.split('-|-')[0] === 'levelReport') {
           this.filterLine.defectLevel = k.split('-|-')[1];
         }
@@ -715,13 +768,13 @@ export default {
     computedHightNode(nodeType) {
       const nodeTypeList = nodeType.split('-|-');
 
-      const isLevel = this.hightlightNodeClass.some(item => {
+      const isLevel = this.hightlightNodeClass.some((item) => {
         return item.split('-|-')[0] === nodeTypeList[0];
       });
       if (isLevel && nodeTypeList[0] === 'statusReport') {
         this.hightlightNodeClass = [nodeType];
       } else {
-        const statusNodeClass = this.hightlightNodeClass.filter(item => {
+        const statusNodeClass = this.hightlightNodeClass.filter((item) => {
           return item.includes('statusReport');
         });
         this.hightlightNodeClass = [...statusNodeClass, nodeType];
@@ -730,7 +783,7 @@ export default {
     multiSelectNode(nodeType) {
       let tempHightClass = null;
       const nodeTypeList = nodeType.split('-|-');
-      tempHightClass = this.hightlightNodeClass.filter(item => {
+      tempHightClass = this.hightlightNodeClass.filter((item) => {
         return !item.includes(nodeTypeList[0]);
       });
       this.hightlightNodeClass = [...tempHightClass, nodeType];
@@ -744,7 +797,7 @@ export default {
       return this.hightlightNodeClass.includes(nodeClass);
     },
     setFilterNodesCount(data) {
-      data.forEach(item => {
+      data.forEach((item) => {
         if (item.count) item.count = 0;
         if (item.children) {
           this.setFilterNodesCount(item.children);
@@ -774,13 +827,13 @@ export default {
       };
       this.formInline.codeList = [];
       getCodeDetails(this.$route.params.id, data)
-        .then(res => {
+        .then((res) => {
           this.contentLoading = false;
           this.$nextTick(() => {
             this.formInline.total = res.result.count;
             res &&
               res.result &&
-              res.result.defects.forEach(item => {
+              res.result.defects.forEach((item) => {
                 let active = '';
                 if (item.defectStatus === '0') {
                   active = false;
@@ -827,14 +880,14 @@ export default {
         repoName: repoNameEn,
         branchName: git_branch,
       })
-        .then(res => {
+        .then((res) => {
           this.contentLoading = false;
           this.$nextTick(() => {
             this.formInline.codeList = [];
             this.formInline.total = res.result.count;
             res &&
               res.result &&
-              res.result.defects.forEach(item => {
+              res.result.defects.forEach((item) => {
                 let active = '';
                 if (item.defectStatus === '0') {
                   active = false;
@@ -870,7 +923,9 @@ export default {
         pageNum: 1,
         pageSize: 20,
         date: this.$route.params.date ? this.$route.params.date : '',
-        defectLevel: this.$route.params.defectLevel ? this.$route.params.defectLevel : '',
+        defectLevel: this.$route.params.defectLevel
+          ? this.$route.params.defectLevel
+          : '',
         filePath: '',
         fileName: '',
         defectStatus: defectStatusQuery || '0',
@@ -880,13 +935,17 @@ export default {
         defectCheckerName: '', // 规则
       });
       if (this.ckStore.lineParams?.ruleName) {
-        this.hightlightNodeClass.push('defectNameReport-|-' + this.ckStore.lineParams.ruleName);
+        this.hightlightNodeClass.push(
+          'defectNameReport-|-' + this.ckStore.lineParams.ruleName,
+        );
         this.defaultExpandKeys.push('defectNameReport');
         this.filterLine.defectCheckerName = this.ckStore.lineParams.ruleName;
       }
       if (this.$route.query.serverity) {
         this.filterLine.defectLevel = this.$route.query.serverity;
-        this.hightlightNodeClass.push('levelReport-|-' + this.$route.query.serverity);
+        this.hightlightNodeClass.push(
+          'levelReport-|-' + this.$route.query.serverity,
+        );
       }
       this.formInline.codeList = [];
       this.setFilterNodesCount(this.filterNodes);
@@ -918,22 +977,33 @@ export default {
       const finalResult = { ...defaultResult, ...result };
 
       this.$nextTick(() => {
-        this.filterNodes.forEach(item => {
+        this.filterNodes.forEach((item) => {
           if (!finalResult[item.type]) return;
 
-          item.children.forEach(element => {
-            const value = item.type === 'ruleTypeReport' ? element.value : Number(element.value);
+          item.children.forEach((element) => {
+            const value =
+              item.type === 'ruleTypeReport'
+                ? element.value
+                : Number(element.value);
             const count = finalResult[item.type][value] || 0;
             Object.assign(element, { count });
           });
 
           const { type } = item;
-          if (['fileNameReport', 'filePathReport', 'defectNameReport'].includes(type)) {
+          if (
+            ['fileNameReport', 'filePathReport', 'defectNameReport'].includes(
+              type,
+            )
+          ) {
             item = this.formatReport(finalResult, item, type);
           }
         });
 
-        const searchFields = ['defectNameReport', 'filePathReport', 'fileNameReport'];
+        const searchFields = [
+          'defectNameReport',
+          'filePathReport',
+          'fileNameReport',
+        ];
         searchFields.forEach((type, index) => {
           const searchInput = this.filterNodes[index + 3].children[0].search
             ? this.filterNodes[index + 3].children[0].search.trim()
@@ -945,7 +1015,7 @@ export default {
     formatReport(result, item, i) {
       item.children = [item.children[0]];
       const subKeys = Object.keys(result[i]);
-      subKeys.forEach(j => {
+      subKeys.forEach((j) => {
         item.children.push({
           label: j,
           count: result[i][j],
@@ -974,9 +1044,13 @@ export default {
     getDefectNameReport(item) {
       this.ruleChildren = JSON.parse(JSON.stringify(item));
       if (
-        !this.ruleChildren.children.some(item => item.label === this.filterLine.defectCheckerName)
+        !this.ruleChildren.children.some(
+          (item) => item.label === this.filterLine.defectCheckerName,
+        )
       ) {
-        const index = this.hightlightNodeClass.findIndex(x => x.includes('defectNameReport'));
+        const index = this.hightlightNodeClass.findIndex((x) =>
+          x.includes('defectNameReport'),
+        );
         if (index !== -1) {
           this.filterLine.defectCheckerName = '';
           this.hightlightNodeClass.splice(index, 1);
@@ -986,8 +1060,14 @@ export default {
     },
     getFileNameReport(item) {
       this.fileNameChildren = JSON.parse(JSON.stringify(item));
-      if (!this.fileNameChildren.children.some(item => item.label === this.filterLine.fileName)) {
-        const index = this.hightlightNodeClass.findIndex(x => x.includes('fileNameReport'));
+      if (
+        !this.fileNameChildren.children.some(
+          (item) => item.label === this.filterLine.fileName,
+        )
+      ) {
+        const index = this.hightlightNodeClass.findIndex((x) =>
+          x.includes('fileNameReport'),
+        );
         if (index !== -1) {
           this.filterLine.fileName = '';
           this.hightlightNodeClass.splice(index, 1);
@@ -997,8 +1077,14 @@ export default {
     },
     getFilePathReport(item) {
       this.filePathChildren = JSON.parse(JSON.stringify(item));
-      if (!this.filePathChildren.children.some(item => item.label === this.filterLine.filePath)) {
-        const index = this.hightlightNodeClass.findIndex(x => x.includes('filePathReport'));
+      if (
+        !this.filePathChildren.children.some(
+          (item) => item.label === this.filterLine.filePath,
+        )
+      ) {
+        const index = this.hightlightNodeClass.findIndex((x) =>
+          x.includes('filePathReport'),
+        );
         if (index !== -1) {
           this.filterLine.filePath = '';
           this.hightlightNodeClass.splice(index, 1);
@@ -1010,11 +1096,13 @@ export default {
     // 重置输入框搜索数据
     setSearchInput(type, search) {
       search = search.trim();
-      const index = this.filterNodes.findIndex(node => node.type === type);
+      const index = this.filterNodes.findIndex((node) => node.type === type);
       if (type === 'defectNameReport') {
-        this.filterNodes[index].children = this.filterNodes[index].children.splice(0, 1);
+        this.filterNodes[index].children = this.filterNodes[
+          index
+        ].children.splice(0, 1);
         const ruleLists = this.ruleChildren.children.slice(1);
-        this.filterRuleChildren = ruleLists.filter(k => {
+        this.filterRuleChildren = ruleLists.filter((k) => {
           return k.label.indexOf(search) !== -1;
         });
         this.filterNodes[index].children.push(...this.filterRuleChildren);
@@ -1025,9 +1113,11 @@ export default {
       }
 
       if (type === 'filePathReport') {
-        this.filterNodes[index].children = this.filterNodes[index].children.splice(0, 1);
+        this.filterNodes[index].children = this.filterNodes[
+          index
+        ].children.splice(0, 1);
         const filterFilePath = this.filePathChildren.children.slice(1);
-        this.filterFilePathChildren = filterFilePath.filter(k => {
+        this.filterFilePathChildren = filterFilePath.filter((k) => {
           return k.label.indexOf(search) !== -1;
         });
         this.filterNodes[index].children.push(...this.filterFilePathChildren);
@@ -1037,9 +1127,11 @@ export default {
         }
       }
       if (type === 'fileNameReport') {
-        this.filterNodes[index].children = this.filterNodes[index].children.splice(0, 1);
+        this.filterNodes[index].children = this.filterNodes[
+          index
+        ].children.splice(0, 1);
         const filterFileName = this.fileNameChildren.children.slice(1);
-        this.filterFileNameChildren = filterFileName.filter(k => {
+        this.filterFileNameChildren = filterFileName.filter((k) => {
           return k.label.indexOf(search) !== -1;
         });
         this.filterNodes[index].children.push(...this.filterFileNameChildren);

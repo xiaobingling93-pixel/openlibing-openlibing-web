@@ -10,8 +10,11 @@
           授权至个人
         </div>
         <el-form class="user-form" :inline="true" :model="authorizeInfo">
-          <el-form-item label="个人" style="width: 500px;">
-            <ContactInformation :userForm="authorizeInfo" @getFormInfor="getAuthorizeInfo" />
+          <el-form-item label="个人" style="width: 500px">
+            <ContactInformation
+              :userForm="authorizeInfo"
+              @getFormInfor="getAuthorizeInfo"
+            />
           </el-form-item>
           <el-form-item label="有效期">
             <el-select
@@ -49,7 +52,7 @@
           授权至角色
         </div>
         <el-form class="user-form" :inline="true" :model="authorizeInfo">
-          <el-form-item label="角色" style="margin-right: 64px;">
+          <el-form-item label="角色" style="margin-right: 64px">
             <el-select
               style="width: 430px"
               v-model="authorizeInfo.userRole"
@@ -128,18 +131,11 @@
 import { ref, watch, toRefs, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
 const emit = defineEmits(['refresh', 'cancel']);
-const props = defineProps([
-  'accountInfor',
-]);
-const {
-  accountInfor,
-} = toRefs(props);
+const props = defineProps(['accountInfor']);
+const { accountInfor } = toRefs(props);
 import { ElMessage } from 'element-plus';
 const app = useAppStore();
-import { 
-  getCommunityRoleListAll,
-  addAccountAuthorizeData
-} from '@/api/api';
+import { getCommunityRoleListAll, addAccountAuthorizeData } from '@/api/api';
 import ContactInformation from '@/components/ContactInformation';
 import authorizeTable from './components/authorizeTable';
 import { expirationDateList } from './config.ts';
@@ -150,7 +146,7 @@ const authorizeInfo = ref({
   userEmail: '',
   userRole: '',
   personalExpirationDate: '',
-  roleExpirationDate: ''
+  roleExpirationDate: '',
 });
 
 const roleList = ref([]);
@@ -163,27 +159,28 @@ const getRoleList = async () => {
   }
 };
 
-const getAuthorizeInfo = value => {
+const getAuthorizeInfo = (value) => {
   authorizeInfo.value = value;
 };
 
 const handlePersonalAuthorize = (type) => {
-  const { accountPlatform, accountLogin, userEmail, personalExpirationDate } = authorizeInfo.value;
+  const { accountPlatform, accountLogin, userEmail, personalExpirationDate } =
+    authorizeInfo.value;
   const params = {
     accountPlatform,
     accountLogin,
     userEmail,
     validityTimePeriod: getExpirationDate(personalExpirationDate),
-    grantType: type
+    grantType: type,
   };
   handleAuthorize(params);
 };
 
 const getExpirationDate = (date) => {
-  if(!date || date === 'null') {
+  if (!date || date === 'null') {
     return null;
   }
-  let expirationDate = [0, 0, 0, 0, 0, 0,];
+  let expirationDate = [0, 0, 0, 0, 0, 0];
   const index = parseInt(date.split('-')[0]);
   const val = parseInt(date.split('-')[1]);
   expirationDate[index] = val;
@@ -195,28 +192,26 @@ const handleRoleAuthorize = (type) => {
   const params = {
     userRole,
     validityTimePeriod: getExpirationDate(roleExpirationDate),
-    grantType: type
+    grantType: type,
   };
   handleAuthorize(params);
 };
 
 const handleAuthorize = (data) => {
-  addAccountAuthorizeData(
-    {
-      data: {
-        resourceId: accountInfor.value.resourceId,
-        ...data
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
+  addAccountAuthorizeData({
+    data: {
+      resourceId: accountInfor.value.resourceId,
+      ...data,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '已授权',
       });
       authorizeTableRef.value.getTableData();
     }
-  })
+  });
 };
 
 const saveInfo = () => {
@@ -230,59 +225,57 @@ const cancel = () => {
 onMounted(() => {
   getRoleList();
 });
-
 </script>
 
 <style lang="less" scoped>
-.account-authorize-container{
-  .authorize-content{
-    .part{
+.account-authorize-container {
+  .authorize-content {
+    .part {
       margin-bottom: 30px;
-      .title{
+      .title {
         font-size: 14px;
         font-weight: 700;
         color: #191a35;
         display: flex;
         align-items: center;
         margin-bottom: 16px;
-        .icons{
+        .icons {
           display: flex;
           margin-right: 8px;
-          span{
+          span {
             display: inline-block;
             height: 14px;
             width: 14px;
             border-radius: 50%;
-            &.blue{
-              background-color: #4971FF;
+            &.blue {
+              background-color: #4971ff;
             }
-            &.black{
-              background-color: #AAB8FF;
+            &.black {
+              background-color: #aab8ff;
               margin-left: -7px;
             }
           }
         }
-        &.line{
-          border-top: 2px dashed #CFD5E3;
+        &.line {
+          border-top: 2px dashed #cfd5e3;
           margin-top: 20px;
           padding-top: 18px;
         }
       }
     }
   }
-  .dialog-btns{
+  .dialog-btns {
     text-align: center;
     margin-top: 30px;
   }
 }
 </style>
 <style lang="less">
-.account-authorize-container{
-  .authorize-content{
-    .el-form--inline .el-form-item{
+.account-authorize-container {
+  .authorize-content {
+    .el-form--inline .el-form-item {
       margin-bottom: 0;
     }
   }
 }
-
 </style>

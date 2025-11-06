@@ -1,31 +1,55 @@
 <template>
   <div v-if="!app.user.haveUniportal">
     <div class="feedback" v-drag>
-      <div @click="openFeedBack" class="feedback-feedback" :class="{ active: applyShow }">
+      <div
+        @click="openFeedBack"
+        class="feedback-feedback"
+        :class="{ active: applyShow }"
+      >
         <img v-undrag src="@/majun/src/assets/images/menu/反馈图标.png" />
         <p>反馈</p>
       </div>
       <template v-if="extend">
-        <div v-if="isManager" @click="go('approve')" class="feedback-progress" :class="{ active: active === 'approve' }">
+        <div
+          v-if="isManager"
+          @click="go('approve')"
+          class="feedback-progress"
+          :class="{ active: active === 'approve' }"
+        >
           <el-icon :size="25">
             <Stamp />
           </el-icon>
           <p v-if="alarmManager > 0" class="alarm">{{ alarmManager }}</p>
           <p>审核</p>
         </div>
-        <div v-if="isMaintainer" @click="go('myorders')" class="feedback-progress" :class="{ active: active === 'myorders' }">
+        <div
+          v-if="isMaintainer"
+          @click="go('myorders')"
+          class="feedback-progress"
+          :class="{ active: active === 'myorders' }"
+        >
           <el-icon :size="25">
             <Dish />
           </el-icon>
           <p v-if="alarmMaintainer > 0" class="alarm">{{ alarmMaintainer }}</p>
           <p>处理</p>
         </div>
-        <div @click="go('progress')" class="feedback-progress" :class="{ active: active === 'progress' }">
+        <div
+          @click="go('progress')"
+          class="feedback-progress"
+          :class="{ active: active === 'progress' }"
+        >
           <img src="@/majun/src/assets/images/menu/进度.png" />
           <p>进展</p>
         </div>
-        <el-popover placement="left" title="" trigger="manual" :visible="visible" :width="560"
-                    ref="elPopver">
+        <el-popover
+          placement="left"
+          title=""
+          trigger="manual"
+          :visible="visible"
+          :width="560"
+          ref="elPopver"
+        >
           <div class="commentMain">
             <div class="title">{{ $t('feedBack.OnlineEvaluation') }}</div>
             <div class="tips">
@@ -36,36 +60,62 @@
               <div class="star-content">
                 <div class="line">
                   <div class="labelTxt input">{{ $t('feedBack.module') }}</div>
-                  <el-select v-model="evaluateForm.serviceModule"
-                             :placeholder="$t('common.pleaseSlect')" clearable>
-                    <el-option v-for="(item, index) in serviceList" :key="index" :label="item.name"
-                               :value="item.name">
+                  <el-select
+                    v-model="evaluateForm.serviceModule"
+                    :placeholder="$t('common.pleaseSlect')"
+                    clearable
+                  >
+                    <el-option
+                      v-for="(item, index) in serviceList"
+                      :key="index"
+                      :label="item.name"
+                      :value="item.name"
+                    >
                     </el-option>
                   </el-select>
                 </div>
                 <div class="line">
                   <div class="labelTxt">{{ $t('feedBack.satisfaction') }}</div>
-                  <el-rate class="star" v-model="evaluateForm.serviceLevel" show-text
-                           void-icon-class="el-icon-star-on" void-color="#E4E4E4">
+                  <el-rate
+                    class="star"
+                    v-model="evaluateForm.serviceLevel"
+                    show-text
+                    void-icon-class="el-icon-star-on"
+                    void-color="#E4E4E4"
+                  >
                   </el-rate>
                 </div>
                 <div class="line">
                   <div class="labelTxt">{{ $t('feedBack.fluency') }}</div>
-                  <el-rate class="star" v-model="evaluateForm.useFluency" show-text
-                           void-icon-class="el-icon-star-on" void-color="#E4E4E4">
+                  <el-rate
+                    class="star"
+                    v-model="evaluateForm.useFluency"
+                    show-text
+                    void-icon-class="el-icon-star-on"
+                    void-color="#E4E4E4"
+                  >
                   </el-rate>
                 </div>
               </div>
               <div class="line">
                 <div class="labelTxt">{{ $t('feedBack.yourOpinion') }}</div>
-                <el-input type="textarea" v-model="evaluateForm.content"
-                          :placeholder="$t('feedBack.feedbackPh')" :autosize="{ minRows: 6 }" maxlength="200"
-                          show-word-limit>
+                <el-input
+                  type="textarea"
+                  v-model="evaluateForm.content"
+                  :placeholder="$t('feedBack.feedbackPh')"
+                  :autosize="{ minRows: 6 }"
+                  maxlength="200"
+                  show-word-limit
+                >
                 </el-input>
               </div>
               <div class="anonymous">
-                <el-checkbox v-model="evaluateForm.anonymous" :true-value="1" :false-value="0">{{
-                    $t('feedBack.anonymous') }}</el-checkbox>
+                <el-checkbox
+                  v-model="evaluateForm.anonymous"
+                  :true-value="1"
+                  :false-value="0"
+                  >{{ $t('feedBack.anonymous') }}</el-checkbox
+                >
                 <p class="txt">
                   <i class="el-icon-warning-outline"></i>
                   {{ $t('feedBack.anonymousPh') }}
@@ -73,16 +123,27 @@
               </div>
               <div class="foot">
                 <div class="btns">
-                  <el-button class="submit" type="primary" @click="submit" :disabled="canSubmit">{{
-                      $t('feedBack.submit') }}</el-button>
-                  <el-button class="cancel" @click="cancel">{{ $t('feedBack.cancel') }}</el-button>
+                  <el-button
+                    class="submit"
+                    type="primary"
+                    @click="submit"
+                    :disabled="canSubmit"
+                    >{{ $t('feedBack.submit') }}</el-button
+                  >
+                  <el-button class="cancel" @click="cancel">{{
+                    $t('feedBack.cancel')
+                  }}</el-button>
                 </div>
                 <!-- <p class="txt" @click="linkEvaluation">{{ $t('feedBack.allComments') }}</p> -->
               </div>
             </div>
           </div>
           <template #reference>
-            <div @click="linkConmment" class="feedback-progress" :class="{ active: visible }">
+            <div
+              @click="linkConmment"
+              class="feedback-progress"
+              :class="{ active: visible }"
+            >
               <img v-undrag src="@/majun/src/assets/images/menu/评价图标.png" />
               <p style="color: #fff">评价</p>
             </div>
@@ -100,7 +161,11 @@
         </el-icon>
       </div>
     </div>
-    <feedback-content v-if="applyShow" @close="applyShow = false" v-model="applyShow" />
+    <feedback-content
+      v-if="applyShow"
+      @close="applyShow = false"
+      v-model="applyShow"
+    />
   </div>
 </template>
 
@@ -110,31 +175,38 @@ import { ArrowDownBold, ArrowUpBold } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app.ts';
 import { useRouter } from 'vue-router';
 import FeedbackContent from './FeedbackContent.vue';
-import { addEvaluation, getFeedBackCountForManager, getFeedBackCountForHandler, checkManager, checkMaintainer, getUserRootMenu } from '@/api/api';
-import { ElMessage } from 'element-plus'
+import {
+  addEvaluation,
+  getFeedBackCountForManager,
+  getFeedBackCountForHandler,
+  checkManager,
+  checkMaintainer,
+  getUserRootMenu,
+} from '@/api/api';
+import { ElMessage } from 'element-plus';
 
 const app = useAppStore();
 const router = useRouter();
 const extend = ref(false);
 const visible = ref(false);
 const applyShow = ref(false);
-const serviceList = ref([])
+const serviceList = ref([]);
 const evaluateForm = ref({
   serviceModule: '',
   content: '',
   serviceLevel: 0,
   useFluency: 0,
-  anonymous: 0
+  anonymous: 0,
 });
 const routerMap = {
-  'approve': '审核服务单',
-  'progress': '服务单进展',
-  'myorders': '我的服务单'
-}
+  approve: '审核服务单',
+  progress: '服务单进展',
+  myorders: '我的服务单',
+};
 
 const tagsList = computed(() => {
-  return app.tagList
-})
+  return app.tagList;
+});
 const active = ref('');
 
 const isManager = ref(false);
@@ -144,8 +216,10 @@ const alarmManager = ref(0);
 const alarmMaintainer = ref(0);
 
 const canSubmit = computed(() => {
-  return evaluateForm.value.serviceModule === '' ||
+  return (
+    evaluateForm.value.serviceModule === '' ||
     evaluateForm.value.serviceLevel === 0
+  );
 });
 
 const openFeedBack = () => {
@@ -157,8 +231,8 @@ const go = (name) => {
     router.push({
       name: 'toDoCenter',
       query: {
-        tab: name
-      }
+        tab: name,
+      },
     });
   }
 };
@@ -184,13 +258,13 @@ const submit = () => {
     serviceLevel: evaluateForm.value.serviceLevel,
     content: evaluateForm.value.content,
     useFluency: evaluateForm.value.useFluency,
-    anonymous: evaluateForm.value.anonymous
+    anonymous: evaluateForm.value.anonymous,
   };
-  addEvaluation({ data }).then(res => {
+  addEvaluation({ data }).then((res) => {
     if (res.code === 200) {
       ElMessage({
         message: '评论成功',
-        type: 'success'
+        type: 'success',
       });
     }
     cancel();
@@ -211,7 +285,7 @@ const clearForm = () => {
 };
 
 const linkEvaluation = () => {
-  router.push({name: 'allEvaluation'});
+  router.push({ name: 'allEvaluation' });
   visible.value = false;
   applyShow.value = false;
 };
@@ -277,25 +351,28 @@ const vDrag = (el) => {
     hasMoved = false;
 
     const initLeft = dragBox.offsetLeft;
-    const initTop  = dragBox.offsetTop;
+    const initTop = dragBox.offsetTop;
     let disX = e.clientX - initLeft;
     let disY = e.clientY - initTop;
 
     const onMouseMove = (e) => {
       let left = e.clientX - disX;
-      let top  = e.clientY - disY;
+      let top = e.clientY - disY;
 
       // 边界限制
       const maxLeft = document.body.clientWidth - dragBox.clientWidth;
-      const maxTop  = document.body.clientHeight - dragBox.clientHeight;
+      const maxTop = document.body.clientHeight - dragBox.clientHeight;
       left = Math.max(0, Math.min(left, maxLeft));
-      top  = Math.max(0, Math.min(top,  maxTop));
+      top = Math.max(0, Math.min(top, maxTop));
 
       dragBox.style.left = left + 'px';
-      dragBox.style.top  = top  + 'px';
+      dragBox.style.top = top + 'px';
 
       // 移动距离超过 3px 就认为是拖动
-      if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+      if (
+        Math.abs(e.clientX - startX) > 3 ||
+        Math.abs(e.clientY - startY) > 3
+      ) {
         hasMoved = true;
       }
     };
@@ -322,7 +399,7 @@ const vDrag = (el) => {
   // 窗口大小变化时自动贴边
   window.addEventListener('resize', () => {
     dragBox.style.left = document.body.clientWidth - 66 + 'px';
-    dragBox.style.top  = (document.body.clientHeight - 300) / 2 + 'px';
+    dragBox.style.top = (document.body.clientHeight - 300) / 2 + 'px';
   });
 };
 
@@ -333,50 +410,50 @@ const vUndrag = (el) => {
 };
 
 onMounted(async () => {
-  getUserRootMenu().then(res => {
+  getUserRootMenu().then((res) => {
     if (res.code === 200) {
       const menus = res.data;
-      serviceList.value = menus.map(item => ({
-        name: item.menuName
+      serviceList.value = menus.map((item) => ({
+        name: item.menuName,
       }));
     }
   });
 });
 
 const checkUser = async () => {
-  await checkManager().then(res => {
+  await checkManager().then((res) => {
     if (res.code == 200) {
       isManager.value = res.data;
     }
-  })
-  await checkMaintainer().then(res => {
+  });
+  await checkMaintainer().then((res) => {
     if (res.code == 200) {
       isMaintainer.value = res.data;
     }
-  })
-}
+  });
+};
 const getCount = () => {
   if (isManager.value) {
-    getFeedBackCountForManager().then(res => {
+    getFeedBackCountForManager().then((res) => {
       if (res.code == 200) {
         alarmManager.value = res.data;
       }
-    })
+    });
   }
   if (isMaintainer.value) {
-    getFeedBackCountForHandler().then(res => {
+    getFeedBackCountForHandler().then((res) => {
       if (res.code == 200) {
         alarmMaintainer.value = res.data;
       }
-    })
+    });
   }
-}
+};
 const startTimer = () => {
   timer.value = setInterval(async () => {
     await checkUser();
     getCount();
-  }, 60000)
-}
+  }, 60000);
+};
 </script>
 <style lang="less" scoped>
 .feedback {

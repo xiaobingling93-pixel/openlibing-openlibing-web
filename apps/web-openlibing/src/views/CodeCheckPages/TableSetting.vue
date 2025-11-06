@@ -35,10 +35,12 @@
             >{{ $t('cve.selectAll') }}</el-checkbox
           >
           <div>
-            <el-button type="primary" size="small" @click="handleConfirm"
-              >{{ $t('platformRelease.confirm') }}</el-button
-            >
-            <el-button @click="reset" size="small">{{ $t('title.default') }}</el-button>
+            <el-button type="primary" size="small" @click="handleConfirm">{{
+              $t('platformRelease.confirm')
+            }}</el-button>
+            <el-button @click="reset" size="small">{{
+              $t('title.default')
+            }}</el-button>
           </div>
         </div>
       </div>
@@ -81,7 +83,7 @@
 
 <script>
 import { Setting } from '@element-plus/icons-vue';
-import { useCodecheckStore } from '@/stores/codecheck.ts'
+import { useCodecheckStore } from '@/stores/codecheck.ts';
 
 export default {
   props: {
@@ -89,149 +91,151 @@ export default {
     isVertical: {
       // 是否垂直显示
       type: Boolean,
-      default: false
+      default: false,
     },
     mark: {
       // 模块标识符
       type: String,
       require: true,
-      default: ''
-    }
+      default: '',
+    },
   },
-  setup () {
+  setup() {
     return {
-      ckStore: useCodecheckStore()
-    }
+      ckStore: useCodecheckStore(),
+    };
   },
-  data () {
+  data() {
     return {
       isIndeterminate: true,
       checkAll: false,
       defaultProps: {
         children: 'children',
-        label: 'label'
+        label: 'label',
       },
-      visited: false
-    }
+      visited: false,
+    };
   },
 
   components: { Setting },
   watch: {
     visited: {
       deep: true,
-      handler (value) {
-        value && this.initTable()
-      }
-    }
+      handler(value) {
+        value && this.initTable();
+      },
+    },
   },
   computed: {
-    columnKey () {
-      let defaultKey = []
-      let allKey = []
-      let disabledKey = []
-      let node = [...this.columns]
+    columnKey() {
+      let defaultKey = [];
+      let allKey = [];
+      let disabledKey = [];
+      let node = [...this.columns];
       while (node.length) {
-        let itemNode = node.pop()
+        let itemNode = node.pop();
         if (itemNode.isDefault) {
-          defaultKey.push(itemNode.id)
+          defaultKey.push(itemNode.id);
         }
         if (itemNode.disabled) {
-          disabledKey.push(itemNode.id)
+          disabledKey.push(itemNode.id);
         }
         if (itemNode.children && itemNode.children.length) {
-          node.push(...itemNode.children)
+          node.push(...itemNode.children);
         }
-        allKey.push(itemNode.id)
+        allKey.push(itemNode.id);
       }
-      return { defaultKey, allKey, disabledKey }
+      return { defaultKey, allKey, disabledKey };
     },
-    updatedList () {
-      return this.ckStore.getTableHeaderList(this.mark)
-    }
+    updatedList() {
+      return this.ckStore.getTableHeaderList(this.mark);
+    },
   },
-  mounted () {
+  mounted() {
     this.$nextTick(() => {
-      this.initTable()
-    })
+      this.initTable();
+    });
   },
   methods: {
-    initTable () {
-      let keyList = this.columnKey.defaultKey
-      const disabledKey = this.columnKey.disabledKey
+    initTable() {
+      let keyList = this.columnKey.defaultKey;
+      const disabledKey = this.columnKey.disabledKey;
       if (this.updatedList.length) {
-        keyList = this.updatedList.concat(disabledKey)
-        keyList = keyList.filter((value, index, self) => self.indexOf(value) === index)
+        keyList = this.updatedList.concat(disabledKey);
+        keyList = keyList.filter(
+          (value, index, self) => self.indexOf(value) === index,
+        );
       }
-      this.$refs.tree.setCheckedKeys(keyList)
-      this.getCheckedNode()
+      this.$refs.tree.setCheckedKeys(keyList);
+      this.getCheckedNode();
     },
-    getCheckedNode () {
-      let nodeList = this.$refs.tree.getCheckedNodes(false, true)
-      let nodekeyList = this.$refs.tree.getCheckedKeys()
-      this.ckStore.addTableHeaderList({ mark: this.mark, data: nodekeyList })
-      let result = this.handleTreeNode(nodeList)
-      this.$emit('changeColumn', result)
+    getCheckedNode() {
+      let nodeList = this.$refs.tree.getCheckedNodes(false, true);
+      let nodekeyList = this.$refs.tree.getCheckedKeys();
+      this.ckStore.addTableHeaderList({ mark: this.mark, data: nodekeyList });
+      let result = this.handleTreeNode(nodeList);
+      this.$emit('changeColumn', result);
     },
-    handleCheckedAll (val) {
-      let chechedKey = val ? this.columnKey.allKey : this.columnKey.disabledKey
-      this.$refs.tree.setCheckedKeys(chechedKey)
+    handleCheckedAll(val) {
+      let chechedKey = val ? this.columnKey.allKey : this.columnKey.disabledKey;
+      this.$refs.tree.setCheckedKeys(chechedKey);
       this.isIndeterminate =
         chechedKey.length > 0 &&
-        chechedKey.length < this.columnKey.allKey.length
+        chechedKey.length < this.columnKey.allKey.length;
       if (this.isVertical) {
-        this.getCheckedNode()
+        this.getCheckedNode();
       }
     },
-    handleCheck (cru, statusNode) {
-      let { checkedKeys } = statusNode
-      this.checkAll = checkedKeys.length === this.columnKey.allKey.length
+    handleCheck(cru, statusNode) {
+      let { checkedKeys } = statusNode;
+      this.checkAll = checkedKeys.length === this.columnKey.allKey.length;
       this.isIndeterminate =
         checkedKeys.length > 0 &&
-        checkedKeys.length < this.columnKey.allKey.length
+        checkedKeys.length < this.columnKey.allKey.length;
     },
-    handleConfirm () {
-      this.visited = false
-      this.getCheckedNode()
+    handleConfirm() {
+      this.visited = false;
+      this.getCheckedNode();
     },
-    reset () {
-      this.$refs.tree.setCheckedKeys(this.columnKey.defaultKey)
-      this.visited = false
-      this.getCheckedNode()
+    reset() {
+      this.$refs.tree.setCheckedKeys(this.columnKey.defaultKey);
+      this.visited = false;
+      this.getCheckedNode();
     },
-    handlClose () {
-      this.visited = false
+    handlClose() {
+      this.visited = false;
     },
-    handleTreeNode (nodeList) {
-      let result = []
-      let mapKey = {}
-      nodeList.forEach(item => {
-        let id = item.id
-        let pid = item.pid
+    handleTreeNode(nodeList) {
+      let result = [];
+      let mapKey = {};
+      nodeList.forEach((item) => {
+        let id = item.id;
+        let pid = item.pid;
         if (!mapKey[id]) {
           mapKey[id] = {
-            children: []
-          }
+            children: [],
+          };
         }
         mapKey[id] = {
           ...item,
-          children: mapKey[id].children
-        }
-        const treeItem = mapKey[id]
+          children: mapKey[id].children,
+        };
+        const treeItem = mapKey[id];
         if (pid === 0) {
-          result.push(treeItem)
+          result.push(treeItem);
         } else {
           if (!mapKey[pid]) {
             mapKey[pid] = {
-              children: []
-            }
+              children: [],
+            };
           }
-          mapKey[pid].children.push(treeItem)
+          mapKey[pid].children.push(treeItem);
         }
-      })
-      return result
-    }
-  }
-}
+      });
+      return result;
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 .setting {

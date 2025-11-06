@@ -28,7 +28,10 @@
 
     // reset element-ui css
     .horizontal-collapse-transition {
-      transition: 0s width ease-in-out, 0s padding-left ease-in-out, 0s padding-right ease-in-out;
+      transition:
+        0s width ease-in-out,
+        0s padding-left ease-in-out,
+        0s padding-right ease-in-out;
     }
 
     .scrollbar-wrapper {
@@ -69,11 +72,11 @@
       width: 100% !important;
     }
 
-    .is-active>.el-submenu__title {
+    .is-active > .el-submenu__title {
       color: $subMenuActiveText !important;
     }
 
-    & .nest-menu .el-submenu>.el-submenu__title,
+    & .nest-menu .el-submenu > .el-submenu__title,
     & .el-submenu .el-menu-item {
       min-width: $sideBarWidth !important;
       background-color: $subMenuBg !important;
@@ -81,8 +84,6 @@
         background-color: $subMenuHover !important;
       }
     }
-    
-
   }
   .withoutAnimation {
     .main-container,
@@ -115,7 +116,7 @@
     .el-submenu {
       overflow: hidden;
 
-      &>.el-submenu__title {
+      & > .el-submenu__title {
         padding: 0 !important;
 
         .svg-icon {
@@ -130,8 +131,8 @@
 
     .el-menu--collapse {
       .el-submenu {
-        &>.el-submenu__title {
-          &>span {
+        & > .el-submenu__title {
+          & > span {
             height: 0;
             width: 0;
             overflow: hidden;
@@ -143,42 +144,39 @@
     }
   }
   .el-menu--vertical {
-    &>.el-menu {
+    & > .el-menu {
       .svg-icon {
         margin-right: 16px;
       }
     }
-  
-    .nest-menu .el-submenu>.el-submenu__title,
+
+    .nest-menu .el-submenu > .el-submenu__title,
     .el-menu-item {
       &:hover {
         // you can use $subMenuHover
         background-color: $menuHover !important;
       }
     }
-  
+
     // the scroll bar appears when the subMenu is too long
-    >.el-menu--popup {
+    > .el-menu--popup {
       max-height: 100vh;
       overflow-y: auto;
-  
+
       &::-webkit-scrollbar-track-piece {
         background: #d3dce6;
       }
-  
+
       &::-webkit-scrollbar {
         width: 6px;
       }
-  
+
       &::-webkit-scrollbar-thumb {
         background: #99a9bf;
         border-radius: 20px;
       }
     }
   }
-  
-
-  
 
   .el-menu--collapse .el-menu .el-submenu {
     min-width: $sideBarWidth !important;
@@ -191,7 +189,7 @@
     }
 
     .sidebar-container {
-      transition: transform .28s;
+      transition: transform 0.28s;
       width: $sideBarWidth !important;
     }
 
@@ -206,4 +204,3 @@
 }
 
 // when menu collapsed
-

@@ -1,272 +1,272 @@
-import request from './interceptor'
-import {board} from './apiConfig'
-export function getMrIncTime (data: any) {
+import request from './interceptor';
+import { board } from './apiConfig';
+export function getMrIncTime(data: any) {
   return request({
     url: `${board}/inspection/efficiency/countCodeCheckTime`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
-export function getMrCount (data: any) {
+export function getMrCount(data: any) {
   return request({
     url: `${board}/inspection/efficiency/countCodeLine`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
-export function getMrCommitterCount (data: any) {
+export function getMrCommitterCount(data: any) {
   return request({
     url: `${board}/inspection/efficiency/countComment`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
-export function getMrTime (data: any) {
+export function getMrTime(data: any) {
   return request({
     url: `${board}/inspection/efficiency/countPrTime`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
-export function getMrIssueCount (data: any) {
+export function getMrIssueCount(data: any) {
   return request({
     url: `${board}/inspection/efficiency/countPrIssue`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
-export function getReviewerFirstTime (data: any) {
+export function getReviewerFirstTime(data: any) {
   return request({
     url: `${board}/inspection/efficiency/countReviewerTime`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
-export function getIssueFirstTime (data: any) {
+export function getIssueFirstTime(data: any) {
   return request({
     url: `${board}/inspection/efficiency/issue/review/time`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getNotClosedTime (data: any) {
+export function getNotClosedTime(data: any) {
   return request({
     url: `${board}/inspection/efficiency/countIssueTime`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getDetail (data: any) {
+export function getDetail(data: any) {
   return request({
     url: `${board}/inspection/efficiency/findDetail`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
-export function getNotClosedDetail (data: any) {
+export function getNotClosedDetail(data: any) {
   return request({
     url: `${board}/inspection/efficiency/getIssueTime`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
 // 导出
-export function exportMrIncTime (data: any, params: any) {
+export function exportMrIncTime(data: any, params: any) {
   return request({
     url: `${board}/code/exportCodeCheckTimeDetail`,
     method: 'post',
     responseType: 'blob',
     headers: {
-      hide: true
+      hide: true,
     },
     params,
-    data
-  })
+    data,
+  });
 }
-export function exportMrCount (data: any, params: any) {
+export function exportMrCount(data: any, params: any) {
   return request({
     url: `${board}/code/exportCodeLineDetail`,
     method: 'post',
     responseType: 'blob',
     headers: {
-      hide: true
+      hide: true,
     },
     params,
-    data
-  })
+    data,
+  });
 }
-export function exportMrCommitterCount (data: any, params: any) {
+export function exportMrCommitterCount(data: any, params: any) {
   return request({
     url: `${board}/code/exportCommentCountDetail`,
     method: 'post',
     responseType: 'blob',
     headers: {
-      hide: true
+      hide: true,
     },
     params,
-    data
-  })
+    data,
+  });
 }
-export function exportMrTime (data: any, params: any) {
+export function exportMrTime(data: any, params: any) {
   return request({
     url: `${board}/code/exportPrTimeDetail`,
     method: 'post',
     responseType: 'blob',
     headers: {
-      hide: true
+      hide: true,
     },
     params,
-    data
-  })
+    data,
+  });
 }
-export function exportMrIssueCount (data: any, params: any) {
+export function exportMrIssueCount(data: any, params: any) {
   return request({
     url: `${board}/code/exportIssueCountDetail`,
     method: 'post',
     responseType: 'blob',
     headers: {
-      hide: true
+      hide: true,
     },
     params,
-    data
-  })
+    data,
+  });
 }
-export function exportReviewerFirstTime (data: any, params: any) {
+export function exportReviewerFirstTime(data: any, params: any) {
   return request({
     url: `${board}/code/exportReviewerTimeDetail`,
     method: 'post',
     responseType: 'blob',
     headers: {
-      hide: true
+      hide: true,
     },
     params,
-    data
-  })
+    data,
+  });
 }
-export function exportNotClosedTime (data: any, params: any) {
+export function exportNotClosedTime(data: any, params: any) {
   return request({
     url: `${board}/code/exportIssueTimeDetail`,
     method: 'post',
     responseType: 'blob',
     headers: {
-      hide: true
+      hide: true,
     },
     params,
-    data
-  })
+    data,
+  });
 }
 
-export function getCommitterBoard (data: any) {
+export function getCommitterBoard(data: any) {
   return request({
     url: `${board}/inspection/efficiency/queryTopBoard`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getComiitterTableData (data: any) {
+export function getComiitterTableData(data: any) {
   return request({
     url: `${board}/inspection/efficiency/queryCommitterTable`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
-export function getComiitterTableDetailData (data: any) {
+export function getComiitterTableDetailData(data: any) {
   return request({
     url: `${board}/inspection/efficiency/queryCommittersDetail`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getDeveloperTableData (data: any) {
+export function getDeveloperTableData(data: any) {
   return request({
     url: `${board}/inspection/efficiency/queryDeveloperTable`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getPrTableData (data: any) {
+export function getPrTableData(data: any) {
   return request({
     url: `${board}/inspection/efficiency/queryPrBoard`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getCommitterCount (data: any) {
+export function getCommitterCount(data: any) {
   return request({
     url: `${board}/inspection/efficiency/queryCommitterDistribution`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getIssueCount (data: any) {
+export function getIssueCount(data: any) {
   return request({
     url: `${board}/inspection/efficiency/queryCommitterNotesCount`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getPrFrequency (data: any) {
+export function getPrFrequency(data: any) {
   return request({
     url: `${board}/inspection/efficiency/queryCommitterPassedPrCount`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
-export function getActivity (data: any) {
+export function getActivity(data: any) {
   return request({
     url: `${board}/inspection/efficiency/queryActiveDegree`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
-export function getPrDuration (data: any) {
+export function getPrDuration(data: any) {
   return request({
     url: `${board}/inspection/efficiency/queryAvgPassedPrTime`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getPrCountDetail (data: any) {
+export function getPrCountDetail(data: any) {
   return request({
     url: `${board}/inspection/efficiency/querySelectedPrs`,
     method: 'post',
-    data
-  })
+    data,
+  });
 }
 
-export function getSelect (params: any) {
+export function getSelect(params: any) {
   return request({
     url: `${board}/project/domain/community`,
     method: 'get',
-    params
-  })
+    params,
+  });
 }
 
 export function getRepoBranch(params: any) {
   return request({
     url: `${board}/project/getAllBranch`,
     method: 'get',
-    params
-  })
+    params,
+  });
 }
 
-export function getcodeCheckTime (data: any) {
+export function getcodeCheckTime(data: any) {
   return request({
     url: `${board}/run-status/countCodeCheckTime`,
     method: 'post',
     data,
     headers: {
-      hide: true
-    }
-  })
+      hide: true,
+    },
+  });
 }

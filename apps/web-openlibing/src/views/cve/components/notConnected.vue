@@ -1,9 +1,10 @@
 <template>
   <div class="notConnected-container">
     <div class="notConnected-main">
-      <img src="@/assets/images/notConnected.jpg" alt="">
+      <img src="@/assets/images/notConnected.jpg" alt="" />
       <div class="notConnected-txt">
-        {{ $t('cve.notConnected1') }}<span class="color">{{ $t('cve.notConnected2') }}</span>
+        {{ $t('cve.notConnected1')
+        }}<span class="color">{{ $t('cve.notConnected2') }}</span>
       </div>
     </div>
   </div>
@@ -33,17 +34,17 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  .notConnected-main{
+  .notConnected-main {
     text-align: center;
-    img{
+    img {
       width: 477px;
     }
-    .notConnected-txt{
+    .notConnected-txt {
       margin-top: 18px;
       font-size: 16px;
       color: #020202;
-      .color{
-        color: #4971FF;
+      .color {
+        color: #4971ff;
       }
     }
   }

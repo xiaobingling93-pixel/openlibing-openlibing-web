@@ -1,11 +1,5 @@
 <template>
-  <div
-    v-if="status"
-    :class="[
-      'status-icon',
-      status
-    ]"
-  >
+  <div v-if="status" :class="['status-icon', status]">
     <el-icon v-if="status === 'execute_success'" :size="16">
       <Select />
     </el-icon>
@@ -23,16 +17,15 @@ import { ref, toRefs } from 'vue';
 import { Select, Close, Loading } from '@element-plus/icons-vue';
 const props = defineProps(['status']);
 const { status } = toRefs(props);
-
 </script>
 
 <style lang="less" scoped>
-.status-icon{
+.status-icon {
   width: 23px;
   height: 23px;
   border: 1px solid #fff;
-  -webkit-box-shadow: 0 1px 3px 0 hsla(0, 0%, 54.9%, .32);
-  box-shadow: 0 1px 3px 0 hsla(0, 0%, 54.9%, .32);
+  -webkit-box-shadow: 0 1px 3px 0 hsla(0, 0%, 54.9%, 0.32);
+  box-shadow: 0 1px 3px 0 hsla(0, 0%, 54.9%, 0.32);
   border-radius: 50%;
   color: #fff;
   font-size: 20px;
@@ -56,8 +49,12 @@ const { status } = toRefs(props);
   }
 }
 
-@keyframes rotate{
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>

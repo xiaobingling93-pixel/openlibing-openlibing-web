@@ -1,7 +1,7 @@
 <template>
-    <div class="app-content">
-        <slot></slot>
-    </div>
+  <div class="app-content">
+    <slot></slot>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -14,7 +14,7 @@ const paddingTop = ref('74px');
 watch(
   () => app.showBroadcast,
   (newVal) => {
-    paddingTop.value = (newVal === 'true' || !newVal) ? '74px' : '40px';
+    paddingTop.value = newVal === 'true' || !newVal ? '74px' : '40px';
   },
   {
     immediate: true,
@@ -24,6 +24,6 @@ watch(
 
 <style scoped lang="scss">
 .app-content {
-    height: 100%;
+  height: 100%;
 }
 </style>

@@ -17,11 +17,11 @@
 export default {
   name: 'NoPermission',
   methods: {
-    linkHome () {
-      this.$router.push('/')
-    }
-  }
-}
+    linkHome() {
+      this.$router.push('/');
+    },
+  },
+};
 </script>
 
 <style lang="less" scoped>

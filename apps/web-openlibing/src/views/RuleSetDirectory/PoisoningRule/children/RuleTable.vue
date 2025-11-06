@@ -1,14 +1,27 @@
 <template>
   <div class="rule-table">
-    <el-table :row-class-name="handleRowClassName" :data="tableData.tableDatas"
-              border style="width: 100%">
+    <el-table
+      :row-class-name="handleRowClassName"
+      :data="tableData.tableDatas"
+      border
+      style="width: 100%"
+    >
       <template #empty>
         <Empty />
       </template>
       <el-table-column>
         <template #header>
-          {{tableData.language === 'cpp' ? 'C/C++' : tableData.language === 'csharp' ? 'C#' : tableData.language }}
-          <span v-if="tableData.count || tableData.count === 0" class="countBtn">
+          {{
+            tableData.language === 'cpp'
+              ? 'C/C++'
+              : tableData.language === 'csharp'
+                ? 'C#'
+                : tableData.language
+          }}
+          <span
+            v-if="tableData.count || tableData.count === 0"
+            class="countBtn"
+          >
             {{ tableData.count }}
           </span>
         </template>
@@ -22,24 +35,40 @@
         </template>
       </el-table-column>
 
-      <el-table-column v-for="(item, index) in staticHeader" :key="index"
-                       :label="$t(item.label)"
-                       :prop="item.property">
+      <el-table-column
+        v-for="(item, index) in staticHeader"
+        :key="index"
+        :label="$t(item.label)"
+        :prop="item.property"
+      >
         <template #default="{ row }">
           <span>{{ row[item.property] }}</span>
         </template>
       </el-table-column>
-      <el-table-column :label="$t('ruleConfigure.createTime')" prop="templateCreateTime">
+      <el-table-column
+        :label="$t('ruleConfigure.createTime')"
+        prop="templateCreateTime"
+      >
         <template #default="{ row }">
           {{ dayjs(row.templateCreateTime).format('YYYY-MM-DD HH:mm:ss') }}
         </template>
       </el-table-column>
 
-      <el-table-column :label="$t('ruleConfigure.useStatus')" prop="isUsed" width="180px">
+      <el-table-column
+        :label="$t('ruleConfigure.useStatus')"
+        prop="isUsed"
+        width="180px"
+      >
         <template #default="{ row }">
           <div class="center">
             <span class="icon-btn" :class="handleStatusIcon(row.isUsed)">
-              {{ $t(row.isUsed === '1' ? 'ruleConfigure.use' : 'ruleConfigure.free') }}
+              {{
+                $t(
+                  row.isUsed === '1'
+                    ? 'ruleConfigure.use'
+                    : 'ruleConfigure.free',
+                )
+              }}
             </span>
           </div>
         </template>
@@ -48,26 +77,47 @@
       <el-table-column :label="$t('common.operated')" width="170">
         <template #default="{ row }">
           <div class="operation-btns">
-            <el-button @click="handleOption('config', row)"
-                       :disabled="!canHandle('anti-poison-ruleset:config') || isOption('config', row)"
-                       :icon="Setting" link>{{ $t('common.configuration') }}</el-button>
-            <el-button :disabled="!canHandle('anti-poison-ruleset:add')"
-                       @click="handleOption('copy', row)" class="ml-5"
-                       :icon="CopyDocument" link>{{ $t('ruleConfigure.copy') }}</el-button>
-            <el-popover :ref="row.templateId" popper-class="rule-popover"
-                        placement="bottom-end" trigger="click">
+            <el-button
+              @click="handleOption('config', row)"
+              :disabled="
+                !canHandle('anti-poison-ruleset:config') ||
+                isOption('config', row)
+              "
+              :icon="Setting"
+              link
+              >{{ $t('common.configuration') }}</el-button
+            >
+            <el-button
+              :disabled="!canHandle('anti-poison-ruleset:add')"
+              @click="handleOption('copy', row)"
+              class="ml-5"
+              :icon="CopyDocument"
+              link
+              >{{ $t('ruleConfigure.copy') }}</el-button
+            >
+            <el-popover
+              :ref="row.templateId"
+              popper-class="rule-popover"
+              placement="bottom-end"
+              trigger="click"
+            >
               <div style="margin: 0">
-                <el-button @click="handleOption('delete', row)"
-                           :disabled="!canHandle('anti-poison-ruleset:delete') || isOption('delete', row)"
-                           :icon="Delete" link>{{ $t('common.deleted') }}</el-button>
+                <el-button
+                  @click="handleOption('delete', row)"
+                  :disabled="
+                    !canHandle('anti-poison-ruleset:delete') ||
+                    isOption('delete', row)
+                  "
+                  :icon="Delete"
+                  link
+                  >{{ $t('common.deleted') }}</el-button
+                >
               </div>
               <template #reference>
                 <i class="iconfont icon-gengduo-shuxiang ml-5"></i>
               </template>
             </el-popover>
           </div>
-
-
         </template>
       </el-table-column>
     </el-table>
@@ -75,41 +125,39 @@
 </template>
 
 <script setup>
-import Empty from '@/components/Empty.vue'
-import dayjs from "dayjs";
-import {CopyDocument, Delete, Setting} from "@element-plus/icons-vue";
+import Empty from '@/components/Empty.vue';
+import dayjs from 'dayjs';
+import { CopyDocument, Delete, Setting } from '@element-plus/icons-vue';
 
 const props = defineProps({
-  tableData: { type: Object, default: () => ({}) }
-})
+  tableData: { type: Object, default: () => ({}) },
+});
 
-const emit = defineEmits([
-  'option'
-])
+const emit = defineEmits(['option']);
 
 const staticHeader = [
   { label: 'ruleConfigure.ruleCount', property: 'ruleCount', width: '100px' },
-  { label: 'ruleConfigure.createUser', property: 'userLogin', width: '100px' }
-]
+  { label: 'ruleConfigure.createUser', property: 'userLogin', width: '100px' },
+];
 
-function handleStatusIcon (value) {
-  return value === '1' ? 'use-bg' : 'not-use-bg'
+function handleStatusIcon(value) {
+  return value === '1' ? 'use-bg' : 'not-use-bg';
 }
 
-function handleRowClassName ({ rowIndex }) {
-  return rowIndex % 2 === 1 ? 'table-cell-bg' : ''
+function handleRowClassName({ rowIndex }) {
+  return rowIndex % 2 === 1 ? 'table-cell-bg' : '';
 }
 
-function handleOption (option, raw) {
-  const options = { option, raw }
-  emit('option', options)
+function handleOption(option, raw) {
+  const options = { option, raw };
+  emit('option', options);
 }
 
-
-function isOption (option, row) {
-  if (option === 'config') return row.defaultTemplate === 0
-  if (option === 'delete') return row.defaultTemplate === 0 || row.isUsed === '1'
-  return false
+function isOption(option, row) {
+  if (option === 'config') return row.defaultTemplate === 0;
+  if (option === 'delete')
+    return row.defaultTemplate === 0 || row.isUsed === '1';
+  return false;
 }
 </script>
 
@@ -124,7 +172,7 @@ function isOption (option, row) {
   }
   &:not(:last-child) {
     padding-bottom: 28px;
-    border-bottom: 2px dashed #CFD5E3;
+    border-bottom: 2px dashed #cfd5e3;
   }
   .cl-title-link {
     margin-right: 5px;
@@ -164,16 +212,16 @@ function isOption (option, row) {
     height: 12px;
     border-radius: 50%;
   }
-  .icon-btn{
+  .icon-btn {
     padding: 2px 7px 5px 7px;
     font-size: 14px;
     border-radius: 12px;
     color: #fff;
-    &.use-bg{
-      background-color: #6ECC82;
+    &.use-bg {
+      background-color: #6ecc82;
     }
-    &.not-use-bg{
-      background-color: #BFC4D3;
+    &.not-use-bg {
+      background-color: #bfc4d3;
     }
   }
   .use-bg {
@@ -187,7 +235,6 @@ function isOption (option, row) {
 </style>
 
 <style lang="less">
-
 .rule-popover {
   min-width: 100px !important;
   padding: 0;
@@ -220,32 +267,32 @@ function isOption (option, row) {
 .rule-table .el-table .cell {
   display: flex;
   align-items: center;
-  .countBtn{
-    background-color: #D95162;
+  .countBtn {
+    background-color: #d95162;
     border-radius: 8px;
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 12px;
     padding: 0 8px;
     height: 16px;
     line-height: 16px;
     margin-left: 6px;
   }
-  .sysBtn{
+  .sysBtn {
     height: 20px;
     line-height: 18px;
     border-radius: 2px;
     font-size: 12px;
     padding: 0 4px;
     margin-left: 5px;
-    &.system{
-      background-color: rgba(149,168,255,0.2);
-      border: 1px solid #95A8FF;
-      color: #95A8FF;
+    &.system {
+      background-color: rgba(149, 168, 255, 0.2);
+      border: 1px solid #95a8ff;
+      color: #95a8ff;
     }
-    &.default{
-      background-color: rgba(191,196,211,0.2);
-      border: 1px solid #BFC4D3;
-      color: #BFC4D3;
+    &.default {
+      background-color: rgba(191, 196, 211, 0.2);
+      border: 1px solid #bfc4d3;
+      color: #bfc4d3;
     }
   }
   .operation-btns {

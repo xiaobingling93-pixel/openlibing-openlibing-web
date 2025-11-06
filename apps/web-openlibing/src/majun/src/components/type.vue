@@ -37,8 +37,8 @@
 
 <script>
 export default {
-  name: 'statictype'
-}
+  name: 'statictype',
+};
 </script>
 
 <style scoped>

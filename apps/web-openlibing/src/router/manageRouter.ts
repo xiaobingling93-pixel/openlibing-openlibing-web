@@ -4,17 +4,21 @@ const Product = () => import('@/views/Product/index.vue');
 const UserManagement = () => import('@/views/authorityManagement/user.vue');
 const RoleManagement = () => import('@/views/authorityManagement/role.vue');
 const MenuManagement = () => import('@/views/authorityManagement/menu.vue');
-const MachineInterface = () => import('@/views/machineManagement/machineInterface.vue')
-const MachineAccount = () => import('@/views/machineManagement/account/machineAccount.vue')
-const MachineLog = () => import('@/views/machineManagement/machineLog.vue')
-const BusinessLog = () => import('@/views/manageCenter/log/operationLog.vue')
-const SecurityLog = () => import('@/views/manageCenter/log/operationLog.vue')
+const MachineInterface = () =>
+  import('@/views/machineManagement/machineInterface.vue');
+const MachineAccount = () =>
+  import('@/views/machineManagement/account/machineAccount.vue');
+const MachineLog = () => import('@/views/machineManagement/machineLog.vue');
+const BusinessLog = () => import('@/views/manageCenter/log/operationLog.vue');
+const SecurityLog = () => import('@/views/manageCenter/log/operationLog.vue');
 const Pv = () => import('@/views/manageCenter/Pv/Pv.vue');
 const AllEvaluation = () => import('@/views/Feedback/AllEvaluation.vue');
 const AllFeedback = () => import('@/views/Feedback/AllFeedback.vue');
-const BulletinBoard = () => import('@/views/manageCenter/BulletinBoard/index.vue');
+const BulletinBoard = () =>
+  import('@/views/manageCenter/BulletinBoard/index.vue');
 const ManageCenter = () => import('#/views/manageCenter/index.vue');
-const UserDashboard = () => import('#/views/manageCenter/UserDashboard/index.vue');
+const UserDashboard = () =>
+  import('#/views/manageCenter/UserDashboard/index.vue');
 
 const routes: RouteRecordRaw[] = [
   {

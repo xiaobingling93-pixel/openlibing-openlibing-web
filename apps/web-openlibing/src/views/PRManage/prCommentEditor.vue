@@ -1,47 +1,80 @@
 <template>
   <div class="comment-body" ref="commentBody">
-    <mavon-editor ref="commentMd" language="zh" style="width: 100%;" :toolbarsFlag="editable"
-                  v-model="commentData.body" :editable="editable" :defaultOpen="editable ? 'edit': 'preview'"
-                  :subfield="false" :boxShadow="false" toolbarsBackground="#fbfbfb"
-                  :toolbars="toolbars" font-size="16px" @imgAdd="addImg" :ishljs="true" :html="true"
-                  :imageClick="imgClick"
-                  :xssOptions="{
-                    whiteList: whiteListObj,
-                    stripIgnoreTag: true,
-                    stripIgnoreTagBody: ['script']
-                  }" />
+    <mavon-editor
+      ref="commentMd"
+      language="zh"
+      style="width: 100%"
+      :toolbarsFlag="editable"
+      v-model="commentData.body"
+      :editable="editable"
+      :defaultOpen="editable ? 'edit' : 'preview'"
+      :subfield="false"
+      :boxShadow="false"
+      toolbarsBackground="#fbfbfb"
+      :toolbars="toolbars"
+      font-size="16px"
+      @imgAdd="addImg"
+      :ishljs="true"
+      :html="true"
+      :imageClick="imgClick"
+      :xssOptions="{
+        whiteList: whiteListObj,
+        stripIgnoreTag: true,
+        stripIgnoreTagBody: ['script'],
+      }"
+    />
     <div v-if="commentData.edit" class="operate-btn">
       <el-button type="primary" @click="saveComment">保存</el-button>
       <el-button @click="cancelEdit">取消</el-button>
     </div>
     <div v-else-if="type === 'add'" class="operate-btn">
       <el-button type="primary" @click="addComment">评论</el-button>
-      <el-popover ref="instructionPopover" effect="light" width="250"
-                  trigger="hover" :show-after="200" @show="queryInstruction">
+      <el-popover
+        ref="instructionPopover"
+        effect="light"
+        width="250"
+        trigger="hover"
+        :show-after="200"
+        @show="queryInstruction"
+      >
         <template #default>
           <div v-if="instructionList.length > 0">
-            <el-input v-model="instructionName" placeholder="请输入指令名称或代码"
-                      @input="queryInstruction" clearable/>
+            <el-input
+              v-model="instructionName"
+              placeholder="请输入指令名称或代码"
+              @input="queryInstruction"
+              clearable
+            />
             <ul class="instruction-list">
-              <li v-for="item in instructionList" class="instruction-li" :key="item.id"
-                  @click="expressInstruction(item)">{{ item.code + `(${item.name})` }}</li>
+              <li
+                v-for="item in instructionList"
+                class="instruction-li"
+                :key="item.id"
+                @click="expressInstruction(item)"
+              >
+                {{ item.code + `(${item.name})` }}
+              </li>
             </ul>
           </div>
           <div v-else>
             当前无自定义快捷指令，可前往pr管理-
-            <a @click="toInstruction" style="cursor: pointer;color: #4971ff">评论指令管理</a>维护
+            <a @click="toInstruction" style="cursor: pointer; color: #4971ff"
+              >评论指令管理</a
+            >维护
           </div>
         </template>
         <template #reference>
           <el-button type="primary">快捷评论</el-button>
         </template>
       </el-popover>
-
     </div>
-    <image-preview v-if="imgPreview.show" :url="imgPreview.imgUrl" v-model:show="imgPreview.show"
-                   @close="(value) => imgPreview.show = value"></image-preview>
+    <image-preview
+      v-if="imgPreview.show"
+      :url="imgPreview.imgUrl"
+      v-model:show="imgPreview.show"
+      @close="(value) => (imgPreview.show = value)"
+    ></image-preview>
   </div>
-
 </template>
 
 <script setup>
@@ -49,7 +82,7 @@ import { computed, onMounted, ref, toRefs } from 'vue';
 import { useRouter } from 'vue-router';
 import { mavonEditor } from 'mavon-editor';
 import 'mavon-editor/dist/css/index.css';
-import {imgAdd, initSpecSkip, whiteListObj} from '@/utils/until.js';
+import { imgAdd, initSpecSkip, whiteListObj } from '@/utils/until.js';
 import ImagePreview from '@/components/ImagePreview.vue';
 import * as imageConversion from 'image-conversion';
 import { ElMessage } from 'element-plus';
@@ -59,29 +92,29 @@ import { useAppStore } from '@/stores/app';
 const emits = defineEmits(['cancelEdit', 'editComment', 'addComment']);
 const props = defineProps({
   commentData: {
-    type: Object
+    type: Object,
   },
   type: {
     type: String,
-    default: 'edit'
+    default: 'edit',
   },
   repoName: {
-    type: String
-  }
-})
-const { commentData, type, repoName } = toRefs(props)
-const router = useRouter()
-const instructionList = ref([])
-const instructionName = ref('')
+    type: String,
+  },
+});
+const { commentData, type, repoName } = toRefs(props);
+const router = useRouter();
+const instructionList = ref([]);
+const instructionName = ref('');
 const app = useAppStore();
 const projectId = computed(() => {
   return app.projectInfo?.projectId;
 });
-const instructionPopover = ref()
+const instructionPopover = ref();
 
 const editable = computed(() => {
-  return !!commentData.value.edit || type.value === 'add'
-})
+  return !!commentData.value.edit || type.value === 'add';
+});
 
 const toolbars = {
   bold: true, // 粗体
@@ -102,45 +135,45 @@ const toolbars = {
   navigation: true, // 导航目录
 };
 
-const commentMd = ref()
-const imgPreview = ref({ imgUrl: '', show: false })
-const commentBody = ref()
+const commentMd = ref();
+const imgPreview = ref({ imgUrl: '', show: false });
+const commentBody = ref();
 
 // 图片上传
 function addImg(pos, $file) {
-  imgAdd(pos, $file, uploadCommentImage, commentMd)
+  imgAdd(pos, $file, uploadCommentImage, commentMd);
 }
 
 function imgClick(img) {
-  imgPreview.value.imgUrl = img.src
-  imgPreview.value.show = true
+  imgPreview.value.imgUrl = img.src;
+  imgPreview.value.show = true;
 }
 
 function saveComment() {
-  if(!commentData.value.body) {
-    ElMessage.warning('评论内容不可为空')
+  if (!commentData.value.body) {
+    ElMessage.warning('评论内容不可为空');
   }
-  emits('editComment', commentData.value)
+  emits('editComment', commentData.value);
 }
 
 function addComment() {
-  if(!commentData.value.body) {
-    ElMessage.warning('评论内容不可为空')
-    return
+  if (!commentData.value.body) {
+    ElMessage.warning('评论内容不可为空');
+    return;
   }
-  const emitData = { ...commentData.value }
-  emits('addComment', emitData)
-  commentMd.value.d_value = ''
+  const emitData = { ...commentData.value };
+  emits('addComment', emitData);
+  commentMd.value.d_value = '';
 }
 
 function cancelEdit() {
-  emits('cancelEdit')
+  emits('cancelEdit');
 }
 
 function toInstruction() {
   router.push({
-    name: 'commentInstruction'
-  })
+    name: 'commentInstruction',
+  });
 }
 
 function queryInstruction() {
@@ -152,31 +185,30 @@ function queryInstruction() {
         name: instructionName.value,
         repoName: repoName.value,
         projectId: projectId.value,
-      }
+      },
     },
-      {
-        disabledLoading: true
-      }
-  ).then(res => {
+    {
+      disabledLoading: true,
+    },
+  ).then((res) => {
     if (res.code === 200) {
-      instructionList.value = res?.data?.list || []
+      instructionList.value = res?.data?.list || [];
     } else {
-      instructionList.value = []
+      instructionList.value = [];
     }
-  })
+  });
 }
 
 function expressInstruction(item) {
-  commentData.value.body = item.code
-  addComment()
-  instructionPopover?.value?.hide()
+  commentData.value.body = item.code;
+  addComment();
+  instructionPopover?.value?.hide();
 }
 
 onMounted(() => {
-  initSpecSkip(commentBody.value)
-})
+  initSpecSkip(commentBody.value);
+});
 </script>
-
 
 <style scoped lang="less">
 .comment-body {

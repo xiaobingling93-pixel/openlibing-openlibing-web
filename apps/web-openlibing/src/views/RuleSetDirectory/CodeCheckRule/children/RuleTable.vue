@@ -1,7 +1,11 @@
 <template>
   <div class="rule-table">
-    <el-table :row-class-name="handleRowClassName" :data="tableData.tableDatas"
-              border style="width: 100%">
+    <el-table
+      :row-class-name="handleRowClassName"
+      :data="tableData.tableDatas"
+      border
+      style="width: 100%"
+    >
       <template #empty>
         <Empty />
       </template>
@@ -9,48 +13,100 @@
         <template #header>
           <div class="center">
             {{ formatLg(tableData.language) }}
-            <span v-if="tableData.count || tableData.count === 0" class="countBtn">
+            <span
+              v-if="tableData.count || tableData.count === 0"
+              class="countBtn"
+            >
               {{ tableData.count }}
             </span>
           </div>
         </template>
         <template #default="{ row }">
           <el-tooltip effect="dark" :content="row.templateName" placement="top">
-            <span :class="{ 'cl-title-link': row.hasEditAuth }" @click="handleOption('query', row)">
+            <span
+              :class="{ 'cl-title-link': row.hasEditAuth }"
+              @click="handleOption('query', row)"
+            >
               {{ row.templateName }}
             </span>
           </el-tooltip>
-          <span v-if="isSystemOrDefault(row) === '0' || isSystemOrDefault(row) === '2'" class="sysBtn system">
-            {{ formatStatusMap(isSystemOrDefault(row), {'0': $t('ruleConfigure.system'), '2': $t('ruleConfigure.system')}) }}
+          <span
+            v-if="
+              isSystemOrDefault(row) === '0' || isSystemOrDefault(row) === '2'
+            "
+            class="sysBtn system"
+          >
+            {{
+              formatStatusMap(isSystemOrDefault(row), {
+                '0': $t('ruleConfigure.system'),
+                '2': $t('ruleConfigure.system'),
+              })
+            }}
           </span>
-          <span v-if="isSystemOrDefault(row) === '0' || isSystemOrDefault(row) === '1'" class="sysBtn default">
-            {{ formatStatusMap(isSystemOrDefault(row), {'0': $t('ruleConfigure.default'), '1': $t('ruleConfigure.default')}) }}
+          <span
+            v-if="
+              isSystemOrDefault(row) === '0' || isSystemOrDefault(row) === '1'
+            "
+            class="sysBtn default"
+          >
+            {{
+              formatStatusMap(isSystemOrDefault(row), {
+                '0': $t('ruleConfigure.default'),
+                '1': $t('ruleConfigure.default'),
+              })
+            }}
           </span>
         </template>
       </el-table-column>
-      <el-table-column :label="$t('ruleConfigure.source')" prop="sourceType" width="100">
+      <el-table-column
+        :label="$t('ruleConfigure.source')"
+        prop="sourceType"
+        width="100"
+      >
         <template #default="{ row }">
-          {{ formatStatusMap(row.sourceType, {'1': '计算产品线最小集', '2': '公司最小集'}) }}
+          {{
+            formatStatusMap(row.sourceType, {
+              '1': '计算产品线最小集',
+              '2': '公司最小集',
+            })
+          }}
         </template>
       </el-table-column>
-      <el-table-column v-for="(item, index) in staticHeader" :key="index"
-                       :label="$t(item.label)" :prop="item.property" :min-width="item.width">
+      <el-table-column
+        v-for="(item, index) in staticHeader"
+        :key="index"
+        :label="$t(item.label)"
+        :prop="item.property"
+        :min-width="item.width"
+      >
         <template #default="{ row }">
           <span>{{ row[item.property] }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column :label="$t('ruleConfigure.createTime')" prop="templateCreateTime">
+      <el-table-column
+        :label="$t('ruleConfigure.createTime')"
+        prop="templateCreateTime"
+      >
         <template #default="{ row }">
-          {{ dayjs(row.templateCreateTime).format("YYYY-MM-DD HH:mm:ss") }}
+          {{ dayjs(row.templateCreateTime).format('YYYY-MM-DD HH:mm:ss') }}
         </template>
       </el-table-column>
 
-      <el-table-column :label="$t('ruleConfigure.useStatus')" prop="isUsed" width="180">
+      <el-table-column
+        :label="$t('ruleConfigure.useStatus')"
+        prop="isUsed"
+        width="180"
+      >
         <template #default="{ row }">
           <div v-if="row.isUsed || row.isUsed === 0" class="center">
             <span class="icon-btn" :class="handleStatusIcon(row.isUsed)">
-              {{ formatStatusMap(row.isUsed, {'0': $t('ruleConfigure.free'), '1': $t('ruleConfigure.use')}) }}
+              {{
+                formatStatusMap(row.isUsed, {
+                  '0': $t('ruleConfigure.free'),
+                  '1': $t('ruleConfigure.use'),
+                })
+              }}
             </span>
           </div>
         </template>
@@ -60,9 +116,18 @@
         <template #default="{ row }">
           <div class="operation-btn">
             <!-- 配置 -->
-            <el-tooltip :disabled="!row.hasEditAuth" effect="dark"
-                        content="白名单管控" placement="top" :persistent="false">
-              <div :class="!row.hasEditAuth ? 'isdelete' : isOption('config', row)" class="btn" @click="handleOption('config', row)">
+            <el-tooltip
+              :disabled="!row.hasEditAuth"
+              effect="dark"
+              content="白名单管控"
+              placement="top"
+              :persistent="false"
+            >
+              <div
+                :class="!row.hasEditAuth ? 'isdelete' : isOption('config', row)"
+                class="btn"
+                @click="handleOption('config', row)"
+              >
                 <el-icon><Setting /></el-icon>
                 <span>{{ $t('common.configuration') }}</span>
               </div>
@@ -72,17 +137,31 @@
               <el-icon><CopyDocument /></el-icon>
               <span>{{ $t('ruleConfigure.copy') }}</span>
             </div>
-            <el-popover popper-class="rule-popover" placement="bottom-end"
-                        trigger="click" :width="160" :persistent="false">
+            <el-popover
+              popper-class="rule-popover"
+              placement="bottom-end"
+              trigger="click"
+              :width="160"
+              :persistent="false"
+            >
               <template #reference>
                 <i class="iconfont icon-gengduo-shuxiang"></i>
               </template>
               <ul>
-
                 <!-- 删除 -->
-                <el-tooltip :disabled="!row.hasDeleteAuth" effect="dark"
-                            content="白名单管控" placement="top" :persistent="false">
-                  <li :class="!row.hasDeleteAuth ? 'isdelete' : isOption('delete', row)" @click="handleOption('delete', row)">
+                <el-tooltip
+                  :disabled="!row.hasDeleteAuth"
+                  effect="dark"
+                  content="白名单管控"
+                  placement="top"
+                  :persistent="false"
+                >
+                  <li
+                    :class="
+                      !row.hasDeleteAuth ? 'isdelete' : isOption('delete', row)
+                    "
+                    @click="handleOption('delete', row)"
+                  >
                     <el-icon><Delete /></el-icon>
                     <span>{{ $t('common.deleted') }}</span>
                   </li>
@@ -101,18 +180,26 @@
                 </li>
 
                 <!-- 修改创建者 -->
-                <el-tooltip v-if="!row.hasEditAuth" content="白名单管控"
-                            effect="dark" placement="top" :persistent="false">
-                  <li class="isdelete" >
+                <el-tooltip
+                  v-if="!row.hasEditAuth"
+                  content="白名单管控"
+                  effect="dark"
+                  placement="top"
+                  :persistent="false"
+                >
+                  <li class="isdelete">
                     <el-icon><Edit /></el-icon>
                     <span>修改创建者</span>
                   </li>
                 </el-tooltip>
-                <li v-else @click="changeCreator(row)" :class="[row.userLogin === 'System' ? 'isdelete' : '']">
+                <li
+                  v-else
+                  @click="changeCreator(row)"
+                  :class="[row.userLogin === 'System' ? 'isdelete' : '']"
+                >
                   <el-icon><Edit /></el-icon>
                   <span>修改创建者</span>
                 </li>
-
               </ul>
             </el-popover>
           </div>
@@ -123,58 +210,68 @@
 </template>
 
 <script setup>
-import { defineEmits, defineProps } from 'vue'
-import { formatLanguage } from '@/majun/src/utils/common'
-import Empty from '@/components/Empty.vue'
-import {Setting, CopyDocument, Delete, DocumentChecked, Download, Edit} from '@element-plus/icons-vue'
-import dayjs from "dayjs";
+import { defineEmits, defineProps } from 'vue';
+import { formatLanguage } from '@/majun/src/utils/common';
+import Empty from '@/components/Empty.vue';
+import {
+  Setting,
+  CopyDocument,
+  Delete,
+  DocumentChecked,
+  Download,
+  Edit,
+} from '@element-plus/icons-vue';
+import dayjs from 'dayjs';
 
 const props = defineProps({
-  tableData: { type: Object, default: () => ({}) }
-})
+  tableData: { type: Object, default: () => ({}) },
+});
 const emit = defineEmits([
-  'option', 'changeCreator', 'exportRuleSets', 'defaultRuleSet'
-])
+  'option',
+  'changeCreator',
+  'exportRuleSets',
+  'defaultRuleSet',
+]);
 
 /* ---------- function 风格 ---------- */
 function formatStatusMap(val, map) {
-  return map[val] || ''
+  return map[val] || '';
 }
 function formatLg(lg) {
-  return formatLanguage(lg)
+  return formatLanguage(lg);
 }
 function handleStatusIcon(val) {
-  return val === '1' ? 'use-bg' : 'not-use-bg'
+  return val === '1' ? 'use-bg' : 'not-use-bg';
 }
 function handleRowClassName({ rowIndex }) {
-  return rowIndex % 2 === 1 ? 'table-cell-bg' : ''
+  return rowIndex % 2 === 1 ? 'table-cell-bg' : '';
 }
 function handleOption(option, raw) {
-  if (option === 'query' && !raw.hasEditAuth) return
-  const res = isSystemOrDefault(raw)
-  const type = isOption(option, raw)
-  const opts = { option, raw, isDisabled: type === 'isdelete' }
+  if (option === 'query' && !raw.hasEditAuth) return;
+  const res = isSystemOrDefault(raw);
+  const type = isOption(option, raw);
+  const opts = { option, raw, isDisabled: type === 'isdelete' };
   if (option === 'delete') {
-    if (raw.isUsed !== '1' && res === '3') emit('option', opts)
-    return
+    if (raw.isUsed !== '1' && res === '3') emit('option', opts);
+    return;
   }
   if (option === 'config') {
-    if (res === '1' || res === '3') emit('option', opts)
-    return
+    if (res === '1' || res === '3') emit('option', opts);
+    return;
   }
-  emit('option', opts)
+  emit('option', opts);
 }
 function changeCreator(raw) {
-  if (raw.userLogin === 'System') return
-  emit('changeCreator', raw)
+  if (raw.userLogin === 'System') return;
+  emit('changeCreator', raw);
 }
 function setDefaultRuleSet(raw) {
-  const { templateId, language, account: projectName, templateName } = raw
-  emit('defaultRuleSet', { templateId, language, projectName, templateName })
+  const { templateId, language, account: projectName, templateName } = raw;
+  emit('defaultRuleSet', { templateId, language, projectName, templateName });
 }
 function exportRuleSet(data) {
-  const { templateId, templateName, account: projectName, language } = data
-  emit('exportRuleSets', { templateId, templateName, projectName, language })
+  const { templateId, templateName, account: projectName, language } = data;
+  emit('exportRuleSets', { templateId, templateName, projectName, language });
 }
 
 /**
@@ -184,43 +281,51 @@ function exportRuleSet(data) {
  * 3:非系统非默认  能删能改
  */
 function isSystemOrDefault(row) {
-  const { isDefault, isDefaultTemplate, isDevcloudProjectDefault } = row
+  const { isDefault, isDefaultTemplate, isDevcloudProjectDefault } = row;
   if (isDefaultTemplate === '1') {
-    return isDevcloudProjectDefault === '1' ? '0' : isSystemDefault(row)
+    return isDevcloudProjectDefault === '1' ? '0' : isSystemDefault(row);
   } else {
-    return isDevcloudProjectDefault === '1' ? '1' : '3'
+    return isDevcloudProjectDefault === '1' ? '1' : '3';
   }
 }
 function isSystemDefault(row) {
-  const { isDefault } = row
-  const list = JSON.parse(JSON.stringify(props.tableData.tableDatas))
-  const hasDefault = list.some(item => item.isDevcloudProjectDefault === '1')
-  return hasDefault ? '2' : isDefault === '1' ? '0' : '2'
+  const { isDefault } = row;
+  const list = JSON.parse(JSON.stringify(props.tableData.tableDatas));
+  const hasDefault = list.some((item) => item.isDevcloudProjectDefault === '1');
+  return hasDefault ? '2' : isDefault === '1' ? '0' : '2';
 }
 function isOption(option, row) {
-  const res = isSystemOrDefault(row)
-  if (option === 'config') return (res === '0' || res === '2') ? 'isdelete' : ''
-  if (option === 'delete') return (res !== '3' || row.isUsed === '1') ? 'isdelete' : ''
-  return ''
+  const res = isSystemOrDefault(row);
+  if (option === 'config') return res === '0' || res === '2' ? 'isdelete' : '';
+  if (option === 'delete')
+    return res !== '3' || row.isUsed === '1' ? 'isdelete' : '';
+  return '';
 }
 
 /* 表头静态配置 */
 const staticHeader = [
   { label: 'ruleConfigure.ruleCount', property: 'ruleCount', width: '100' },
   { label: 'ruleConfigure.tenant', property: 'creatorName', width: '100' },
-  { label: 'ruleConfigure.createUser', property: 'userLogin', width: '100' }
-]
+  { label: 'ruleConfigure.createUser', property: 'userLogin', width: '100' },
+];
 </script>
 
 <style lang="less" scoped>
 .rule-table {
   box-sizing: border-box;
-  &:not(:first-child) { margin-top: 28px; }
-  &:not(:last-child) { padding-bottom: 28px; border-bottom: 2px dashed #cfd5e3; }
+  &:not(:first-child) {
+    margin-top: 28px;
+  }
+  &:not(:last-child) {
+    padding-bottom: 28px;
+    border-bottom: 2px dashed #cfd5e3;
+  }
   .cl-title-link {
     margin-right: 5px;
     cursor: pointer;
-    &:hover { color: #5e7ce0; }
+    &:hover {
+      color: #5e7ce0;
+    }
   }
   .center {
     display: flex;
@@ -232,13 +337,19 @@ const staticHeader = [
     font-size: 14px;
     border-radius: 12px;
     color: #fff;
-    &.use-bg { background-color: #6ecc82; }
-    &.not-use-bg { background-color: #bfc4d3; }
+    &.use-bg {
+      background-color: #6ecc82;
+    }
+    &.not-use-bg {
+      background-color: #bfc4d3;
+    }
   }
   .icon-more {
     cursor: pointer;
     font-size: 16px;
-    &:hover { color: #5e7ce0; }
+    &:hover {
+      color: #5e7ce0;
+    }
   }
 }
 </style>
@@ -274,7 +385,10 @@ const staticHeader = [
     &.isdelete {
       cursor: not-allowed;
       color: #ccc;
-      &:hover { background: #fff; color: #ccc; }
+      &:hover {
+        background: #fff;
+        color: #ccc;
+      }
     }
   }
 }

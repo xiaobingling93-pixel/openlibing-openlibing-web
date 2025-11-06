@@ -1,171 +1,194 @@
 <template>
-    <ul id="plugin-tree">
-        <li v-for="item in treeList" :key="item" :style="!item.productName ? 'margin-left: 18px' : ''">
-            <div class="parent-node">
-                <div class="icon">
-                    <img v-if="item.children && !item.expand" src="@/assets/images/management/treeUp.png" alt=""
-                        @click="toggleIcon(item)" />
-                    <img v-else-if="item.children && item.expand" src="@/assets/images/management/treeDown.png" alt=""
-                        @click="toggleIcon(item)" />
-                    <i v-else></i>
-                </div>
-                <span class="title-type">
-                    {{ getTitleType() }}
-                </span>
-                <span class="title" @click="toggle(item)">
-                    <span>{{ item.label }}</span>
-                </span>
-            </div>
-            <ProjectTree :tree-data="item.children" :tree-depth="treeDepth + 1" v-if="item.expand"></ProjectTree>
-        </li>
-    </ul>
+  <ul id="plugin-tree">
+    <li
+      v-for="item in treeList"
+      :key="item"
+      :style="!item.productName ? 'margin-left: 18px' : ''"
+    >
+      <div class="parent-node">
+        <div class="icon">
+          <img
+            v-if="item.children && !item.expand"
+            src="@/assets/images/management/treeUp.png"
+            alt=""
+            @click="toggleIcon(item)"
+          />
+          <img
+            v-else-if="item.children && item.expand"
+            src="@/assets/images/management/treeDown.png"
+            alt=""
+            @click="toggleIcon(item)"
+          />
+          <i v-else></i>
+        </div>
+        <span class="title-type">
+          {{ getTitleType() }}
+        </span>
+        <span class="title" @click="toggle(item)">
+          <span>{{ item.label }}</span>
+        </span>
+      </div>
+      <ProjectTree
+        :tree-data="item.children"
+        :tree-depth="treeDepth + 1"
+        v-if="item.expand"
+      ></ProjectTree>
+    </li>
+  </ul>
 </template>
 <script lang="ts">
 export default {
-    name: "ProjectTree"
-}
+  name: 'ProjectTree',
+};
 </script>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 import { addProjectSelectMemory } from '@/api/api';
-import { useAppStore } from "@/stores/app";
+import { useAppStore } from '@/stores/app';
 const projectInfo = useAppStore();
 
 const props = defineProps(['treeData', 'treeDepth']);
 
 const treeList = ref([]);
-const formatList = ((value) => {
-    let tempData = [];
-    value.forEach(item => {
-        const {
-            productlineName,
-            productName,
-            projectName,
-            productId,
-            projectId,
-            childExist,
-            projectInfos,
-            children
-        } = item
-        let list = [];
-        if(projectInfos && projectInfos.length) {
-          list = projectInfos;
-        } else if(childExist === '1' && children && children.length) {
-          list = children;
-        }
-        tempData.push({
-            ...item,
-            label: productlineName || productName || projectName,
-            id: productId || projectId,
-            children: list.length ? list : undefined,
-            expand: false
-        })
-    })
-    return tempData;
-})
-
-const toggleIcon = (node => {
-    node.expand = !node.expand;
-})
-const toggle = (node => {
-    if (node.projectName) {
-        addProjectSelectMemory({
-            data: {
-                scene: 'project',
-                projectId: node.projectId
-            }
-        }, { enabledErrorMsg: false })
-        projectInfo.setProjectInfo(node);
+const formatList = (value) => {
+  let tempData = [];
+  value.forEach((item) => {
+    const {
+      productlineName,
+      productName,
+      projectName,
+      productId,
+      projectId,
+      childExist,
+      projectInfos,
+      children,
+    } = item;
+    let list = [];
+    if (projectInfos && projectInfos.length) {
+      list = projectInfos;
+    } else if (childExist === '1' && children && children.length) {
+      list = children;
     }
-})
-
-const getTitleType = () => {
-    if (props.treeDepth === 0) {
-        return '产业';
-    }
-    return '项目'
+    tempData.push({
+      ...item,
+      label: productlineName || productName || projectName,
+      id: productId || projectId,
+      children: list.length ? list : undefined,
+      expand: false,
+    });
+  });
+  return tempData;
 };
 
-watch(() => props.treeData, (newValue) => {
+const toggleIcon = (node) => {
+  node.expand = !node.expand;
+};
+const toggle = (node) => {
+  if (node.projectName) {
+    addProjectSelectMemory(
+      {
+        data: {
+          scene: 'project',
+          projectId: node.projectId,
+        },
+      },
+      { enabledErrorMsg: false },
+    );
+    projectInfo.setProjectInfo(node);
+  }
+};
+
+const getTitleType = () => {
+  if (props.treeDepth === 0) {
+    return '产业';
+  }
+  return '项目';
+};
+
+watch(
+  () => props.treeData,
+  (newValue) => {
     treeList.value = formatList(newValue);
-    if(props.treeDepth === 0){
-        if(treeList.value && treeList.value.length) {
-          toggleIcon(treeList.value[0]);
-        }
+    if (props.treeDepth === 0) {
+      if (treeList.value && treeList.value.length) {
+        toggleIcon(treeList.value[0]);
+      }
     }
-}, { immediate: true });
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped lang="less">
 ul,
 li {
-    list-style: none;
+  list-style: none;
 }
 
 #plugin-tree {
-    padding: 0;
+  padding: 0;
 
-    li {
-        position: relative;
+  li {
+    position: relative;
 
-        &::before {
-            content: '';
-            position: absolute;
-            display: inline-block;
-            left: 6px;
-            top: 11px;
-            width: 1px;
-            height: calc(100% - 32px);
-            z-index: 1;
-            border-left: 1px dotted #e4e4e4;
-        }
+    &::before {
+      content: '';
+      position: absolute;
+      display: inline-block;
+      left: 6px;
+      top: 11px;
+      width: 1px;
+      height: calc(100% - 32px);
+      z-index: 1;
+      border-left: 1px dotted #e4e4e4;
+    }
+  }
+
+  .parent-node {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      display: inline-block;
+      width: 14px;
+      height: 1px;
+      left: -12px;
+      top: 9px;
+      border-bottom: 1px dotted #e4e4e4;
     }
 
-    .parent-node {
-        display: flex;
-        align-items: center;
-        margin-bottom: 15px;
-
-        &::before {
-            content: '';
-            position: absolute;
-            display: inline-block;
-            width: 14px;
-            height: 1px;
-            left: -12px;
-            top: 9px;
-            border-bottom: 1px dotted #e4e4e4;
-        }
-
-        .title-type {
-            color: #999;
-            padding: 2px 5px;
-            cursor: pointer;
-            margin-left: 8px;
-            border: 1px solid #999;
-        }
-
-        .title {
-            margin-left: 8px;
-            color: #333333;
-            cursor: pointer;
-            font-size: 14px;
-
-            &:hover {
-                color: #4971ff;
-            }
-        }
-
-        .icon {
-            z-index: 99;
-
-            img {
-                width: 20px;
-                height: 20px;
-                cursor: pointer;
-            }
-        }
+    .title-type {
+      color: #999;
+      padding: 2px 5px;
+      cursor: pointer;
+      margin-left: 8px;
+      border: 1px solid #999;
     }
+
+    .title {
+      margin-left: 8px;
+      color: #333333;
+      cursor: pointer;
+      font-size: 14px;
+
+      &:hover {
+        color: #4971ff;
+      }
+    }
+
+    .icon {
+      z-index: 99;
+
+      img {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+      }
+    }
+  }
 }
 </style>

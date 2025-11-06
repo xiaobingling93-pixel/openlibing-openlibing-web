@@ -1,5 +1,10 @@
 <template>
-  <el-drawer v-model="showMultRepoDrawer" size="800px" destroy-on-close @close="closeDrawer">
+  <el-drawer
+    v-model="showMultRepoDrawer"
+    size="800px"
+    destroy-on-close
+    @close="closeDrawer"
+  >
     <template #header>
       <div class="execute-config-title">多仓联调</div>
     </template>
@@ -29,7 +34,10 @@
                         :rules="itemRules"
                         class="owner-content-column"
                       >
-                        <el-select v-model="item.owner" @change="changeOwner(item)">
+                        <el-select
+                          v-model="item.owner"
+                          @change="changeOwner(item)"
+                        >
                           <el-option
                             v-for="ownerItem in ownerList"
                             :key="ownerItem.value"
@@ -47,7 +55,8 @@
                           v-model="item.repo"
                           placeholder="请选择仓库"
                           :fetch-suggestions="
-                            (queryString, cb) => queryRepoList(queryString, cb, item)
+                            (queryString, cb) =>
+                              queryRepoList(queryString, cb, item)
                           "
                         />
                       </el-form-item>
@@ -68,8 +77,15 @@
                         ><CirclePlus @click="addIp(index)"
                       /></el-icon>
                       <el-icon
-                        style="color: #f78686; font-size: 18px; margin: 0 0 5px 0; cursor: pointer"
-                        ><Remove @click="subIp(index)" v-if="executionParams.length > 1"
+                        style="
+                          color: #f78686;
+                          font-size: 18px;
+                          margin: 0 0 5px 0;
+                          cursor: pointer;
+                        "
+                        ><Remove
+                          @click="subIp(index)"
+                          v-if="executionParams.length > 1"
                       /></el-icon>
                     </div>
                   </el-form>
@@ -147,7 +163,7 @@ async function queryRepoList(queryString, cb, item) {
   });
   if (res.code === 200) {
     const result =
-      res?.data?.list?.map(item => {
+      res?.data?.list?.map((item) => {
         return {
           value: item.repoName,
           ...item,
@@ -164,7 +180,7 @@ function changeOwner(item) {
   item.prId = '';
 }
 
-const addIp = index => {
+const addIp = (index) => {
   const tmp = {
     owner: '',
     repo: '',
@@ -174,7 +190,7 @@ const addIp = index => {
   executionParams.value.splice(index + 1, 0, tmp);
 };
 
-const subIp = index => {
+const subIp = (index) => {
   executionParams.value.splice(index, 1);
 };
 
@@ -182,7 +198,7 @@ const subIp = index => {
 const confirmClick = async () => {
   await ruleFormRef.value.validate((valid, fields) => {
     if (valid) {
-      let variables = executionParams.value.map(item => {
+      let variables = executionParams.value.map((item) => {
         return {
           org_name: item.owner,
           repo_name: item.repo,
@@ -198,7 +214,7 @@ const confirmClick = async () => {
             projectId: app.projectInfo?.projectId,
           },
         },
-      ).then(res => {
+      ).then((res) => {
         const { code, data, msg } = res;
         if (code === 200) {
           ElMessage.success('执行成功');
@@ -213,7 +229,7 @@ const cancelClick = () => {
   closeDrawer();
 };
 
-const closeDrawer = status => {
+const closeDrawer = (status) => {
   emits('close', status);
 };
 

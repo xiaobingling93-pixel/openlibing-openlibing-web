@@ -1,7 +1,7 @@
 <template>
   <div class="poisoning-detail">
     <el-form label-width="auto" :model="formInline">
-      <el-row :gutter="20" style="width:100%">
+      <el-row :gutter="20" style="width: 100%">
         <el-col :span="4">
           <el-form-item :label="$t('common.repo')">
             <el-select
@@ -61,34 +61,34 @@
         <el-col :span="6"></el-col>
       </el-row>
     </el-form>
-      <majun-table
-        table-max-height="calc(100vh - 340px)"
-        :tableData="tableDetal"
-        @sortChange="sortChange"
-        :rowKey="getRowKey"
-        :lazy="true"
-        :load="load"
-        ref="table"
+    <majun-table
+      table-max-height="calc(100vh - 340px)"
+      :tableData="tableDetal"
+      @sortChange="sortChange"
+      :rowKey="getRowKey"
+      :lazy="true"
+      :load="load"
+      ref="table"
+    >
+      <el-table-column
+        v-for="item in tableHeader"
+        :label="$t(item.label)"
+        :key="item.value"
+        :width="item.width"
+        :sortable="item.sortable"
+        :prop="item.value"
+        :show-overflow-tooltip="true"
+        :class-name="item.tdClass || ''"
       >
-        <el-table-column
-          v-for="item in tableHeader"
-          :label="$t(item.label)"
-          :key="item.value"
-          :width="item.width"
-          :sortable="item.sortable"
-          :prop="item.value"
-          :show-overflow-tooltip="true"
-          :class-name="item.tdClass || ''"
-        >
-          <template #default="{ row, treeNode }">
-            <div
-              v-if="item.value === 'prNumber'"
-              class="pr-line ellipsis"
-              :style="{
-                color: '#1387ff',
-                cursor: 'pointer',
-                paddingLeft: !treeNode && item.value === 'mrId' && '18px'
-              }"
+        <template #default="{ row, treeNode }">
+          <div
+            v-if="item.value === 'prNumber'"
+            class="pr-line ellipsis"
+            :style="{
+              color: '#1387ff',
+              cursor: 'pointer',
+              paddingLeft: !treeNode && item.value === 'mrId' && '18px',
+            }"
           >
             <template v-if="treeNode && treeNode.level > 0">
               <div class="last-col-line" v-if="row.isLast"></div>
@@ -100,73 +100,71 @@
                 :style="{
                   color: '#1387ff',
                   cursor: 'pointer',
-                  paddingLeft: !treeNode && '22px'
+                  paddingLeft: !treeNode && '22px',
                 }"
-                target="_blank" rel="noopener noreferrer"
+                target="_blank"
+                rel="noopener noreferrer"
                 :href="row['prUrl']"
-                >{{ row[item.value] || "--" }}</a
+                >{{ row[item.value] || '--' }}</a
               >
             </span>
           </div>
-            <template v-else-if="item.value === 'createTime'">
-              {{ formatTimeStr(row.createTime) }}
-            </template>
-            <template v-else-if="item.value === 'projectName'">
-              {{ row.projectName || '--' }}
-            </template>
-            <template v-else-if="item.value === 'isSuccess'">
-              {{ row.isSuccess ? '成功' : '失败' }}
-            </template>
-            <template v-else-if="item.value === 'repoName'">
-              <a class="ellipsis" :href="row.repoUrl" style="color:#4971ff" target="_blank" rel="noopener noreferrer">{{
-                row.repoName
-              }}</a>
-            </template>
-            <template v-else-if="item.type === 'number'">
-              {{ row[item.value]||0 }}
-            </template>
-            <template v-else-if="item.value === 'isPass'">
-              <div
-                :class="[
-                  'result',row.isPass
-                    ? 'pass'
-                    : 'interception'
-                ]"
-                @click="checkDetail(row)"
-              >
-            <img
-              src="@/assets/images/staticCheck/pass.png"
-              v-if="row.isPass"
-            />
-            <img
-              src="@/assets/images/staticCheck/fail.png"
-              v-else
-            />
-            <span>{{
-              row.isPass
-                ? $t('staticCheck.list.pass')
-                : $t('staticCheck.list.failed')
-            }}</span>
-          </div>
-            </template>
-            <template v-else>
-              {{ row[item.value] || '--' }}
-            </template>
+          <template v-else-if="item.value === 'createTime'">
+            {{ formatTimeStr(row.createTime) }}
           </template>
-
-        </el-table-column>
-      </majun-table>
-      <el-pagination
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        :current-page="pageNum"
-        :page-sizes="[10, 20, 50, 100]"
-        :page-size="pageSize"
-        :total="total"
-        background
-        layout="sizes,total,prev,pager,next"
-        class="pagination"
-      ></el-pagination>
+          <template v-else-if="item.value === 'projectName'">
+            {{ row.projectName || '--' }}
+          </template>
+          <template v-else-if="item.value === 'isSuccess'">
+            {{ row.isSuccess ? '成功' : '失败' }}
+          </template>
+          <template v-else-if="item.value === 'repoName'">
+            <a
+              class="ellipsis"
+              :href="row.repoUrl"
+              style="color: #4971ff"
+              target="_blank"
+              rel="noopener noreferrer"
+              >{{ row.repoName }}</a
+            >
+          </template>
+          <template v-else-if="item.type === 'number'">
+            {{ row[item.value] || 0 }}
+          </template>
+          <template v-else-if="item.value === 'isPass'">
+            <div
+              :class="['result', row.isPass ? 'pass' : 'interception']"
+              @click="checkDetail(row)"
+            >
+              <img
+                src="@/assets/images/staticCheck/pass.png"
+                v-if="row.isPass"
+              />
+              <img src="@/assets/images/staticCheck/fail.png" v-else />
+              <span>{{
+                row.isPass
+                  ? $t('staticCheck.list.pass')
+                  : $t('staticCheck.list.failed')
+              }}</span>
+            </div>
+          </template>
+          <template v-else>
+            {{ row[item.value] || '--' }}
+          </template>
+        </template>
+      </el-table-column>
+    </majun-table>
+    <el-pagination
+      @size-change="handleSizeChange"
+      @current-change="handleCurrentChange"
+      :current-page="pageNum"
+      :page-sizes="[10, 20, 50, 100]"
+      :page-size="pageSize"
+      :total="total"
+      background
+      layout="sizes,total,prev,pager,next"
+      class="pagination"
+    ></el-pagination>
   </div>
 </template>
 
@@ -175,7 +173,7 @@ import {
   getPoisonSelect,
   getPoisoning,
   getIncPoisoning,
-  getIncPrPoisoning
+  getIncPrPoisoning,
 } from '@/api/Poisoning/api';
 import { formatTime } from '@/utils/until.js';
 import { mapState } from 'pinia';
@@ -186,33 +184,33 @@ const pickerOptions = {
   shortcuts: [
     {
       text: '最近一个月',
-      onClick (picker) {
-        const end = new Date()
-        const start = new Date()
-        start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
-        picker.$emit('pick', [start, end])
-      }
+      onClick(picker) {
+        const end = new Date();
+        const start = new Date();
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+        picker.$emit('pick', [start, end]);
+      },
     },
     {
       text: '最近三个月',
-      onClick (picker) {
-        const end = new Date()
-        const start = new Date()
-        start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
-        picker.$emit('pick', [start, end])
-      }
+      onClick(picker) {
+        const end = new Date();
+        const start = new Date();
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+        picker.$emit('pick', [start, end]);
+      },
     },
     {
       text: '最近一年',
-      onClick (picker) {
-        const end = new Date()
-        const start = new Date()
-        start.setTime(start.getTime() - 3600 * 1000 * 24 * 365)
-        picker.$emit('pick', [start, end])
-      }
-    }
-  ]
-}
+      onClick(picker) {
+        const end = new Date();
+        const start = new Date();
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * 365);
+        picker.$emit('pick', [start, end]);
+      },
+    },
+  ],
+};
 
 const fulltableHeader = [
   { label: 'common.repo', value: 'repoName' },
@@ -222,17 +220,22 @@ const fulltableHeader = [
   { label: 'common.dataTime', value: 'timeConsuming' },
   { label: 'staticCheck.list.taskStatus', value: 'isSuccess' },
   { label: 'ruleConfigure.language', value: 'language' },
-  { label: 'common.totalIssues',
-    value: 'resultCount',
-    type: 'number'},
-  { label: 'staticCheck.list.unresolvedCount',
+  { label: 'common.totalIssues', value: 'resultCount', type: 'number' },
+  {
+    label: 'staticCheck.list.unresolvedCount',
     value: 'issueCount',
     sortable: true,
-    type: 'number'},
-  { label: 'common.isPass', value: 'isPass' }
-]
+    type: 'number',
+  },
+  { label: 'common.isPass', value: 'isPass' },
+];
 const incTableHeader = [
-  { label: 'incrementView.pr', value: 'prNumber', width: 100, tdClass: 'td-pr-line' },
+  {
+    label: 'incrementView.pr',
+    value: 'prNumber',
+    width: 100,
+    tdClass: 'td-pr-line',
+  },
   { label: 'common.repo', value: 'repoName' },
   { label: 'common.branch', value: 'branch' },
   { label: 'common.project', value: 'projectName' },
@@ -241,21 +244,23 @@ const incTableHeader = [
   { label: 'common.owner', value: 'executorName' },
   { label: 'staticCheck.list.taskStatus', value: 'isSuccess' },
   { label: 'common.totalIssues', value: 'resultCount', type: 'number' },
-  { label: 'staticCheck.list.unresolvedCount',
+  {
+    label: 'staticCheck.list.unresolvedCount',
     value: 'issueCount',
     sortable: true,
-    type: 'number' },
-  { label: 'common.isPass', value: 'isPass' }
-]
+    type: 'number',
+  },
+  { label: 'common.isPass', value: 'isPass' },
+];
 export default {
-  data () {
+  data() {
     return {
       formInline: {
         projectName: '',
         repoName: '',
         branch: '',
         time: '',
-        sortType: ''
+        sortType: '',
       },
       repoList: {},
       branchList: [],
@@ -265,78 +270,78 @@ export default {
       pageNum: 1,
       total: 0,
       fulltableHeader: fulltableHeader,
-      incTableHeader: incTableHeader
-    }
+      incTableHeader: incTableHeader,
+    };
   },
   components: {
     MajunTable,
   },
   computed: {
     ...mapState(useAppStore, ['projectInfo']),
-    isInc () {
-      return this.$route.path.includes('entryCheckNew')
+    isInc() {
+      return this.$route.path.includes('entryCheckNew');
     },
-    tableHeader () {
+    tableHeader() {
       if (this.isInc) {
-        return this.incTableHeader
+        return this.incTableHeader;
       } else {
-        return this.fulltableHeader
+        return this.fulltableHeader;
       }
-    }
+    },
   },
   methods: {
     formatTimeStr(time) {
-      return formatTime(time)
+      return formatTime(time);
     },
-    getRowKey (row) {
-      return row.scanId
+    getRowKey(row) {
+      return row.scanId;
     },
-    sortChange (val) {
+    sortChange(val) {
       if (val.order) {
-        this.formInline.sortType = 'ASC'
+        this.formInline.sortType = 'ASC';
       } else if (val.order === 'descending') {
-        this.MrFormInline.sortType = 'DESC'
+        this.MrFormInline.sortType = 'DESC';
       } else {
-        this.formInline.sortType = ''
+        this.formInline.sortType = '';
       }
     },
-    checkDetail (row) {
+    checkDetail(row) {
       if (this.isInc) {
         this.$router.push(
-          `/apps/entryCheckNew/poisoningresult/${row.scanId}/${row.projectName}/${row.repoName}`
-        )
+          `/apps/entryCheckNew/poisoningresult/${row.scanId}/${row.projectName}/${row.repoName}`,
+        );
       } else {
         this.$router.push(
-          `/apps/versionCheckNew/poisoningresult/${row.scanId}/${row.projectName}/${row.repoName}`
-        )
+          `/apps/versionCheckNew/poisoningresult/${row.scanId}/${row.projectName}/${row.repoName}`,
+        );
       }
     },
-    handleTimeChange () {
-      this.pageNum = 1
-      this.getPoisoning()
+    handleTimeChange() {
+      this.pageNum = 1;
+      this.getPoisoning();
     },
-    handleRepoChanged () {
-      const { repoName } = this.formInline
-      this.branchList = repoName ? this.repoList[repoName] : []
-      this.formInline.branch = ''
-      this.pageNum = 1
-      this.getPoisoning()
+    handleRepoChanged() {
+      const { repoName } = this.formInline;
+      this.branchList = repoName ? this.repoList[repoName] : [];
+      this.formInline.branch = '';
+      this.pageNum = 1;
+      this.getPoisoning();
     },
 
-    handleBranchChanged () {
-      this.pageNum = 1
-      this.getPoisoning()
+    handleBranchChanged() {
+      this.pageNum = 1;
+      this.getPoisoning();
     },
-    handleSizeChange (size) {
-      this.pageSize = size
-      this.pageNum = 1
-      this.getPoisoning()
+    handleSizeChange(size) {
+      this.pageSize = size;
+      this.pageNum = 1;
+      this.getPoisoning();
     },
-    handleCurrentChange (curNumber) {
-      this.pageNum = curNumber
-      this.getPoisoning()
+    handleCurrentChange(curNumber) {
+      this.pageNum = curNumber;
+      this.getPoisoning();
     },
-    async getPoisoning () {
+    async getPoisoning() {
       const data = {
         pageSize: this.pageSize,
         pageNum: this.pageNum,
@@ -345,79 +350,73 @@ export default {
         repoName: this.formInline.repoName,
         branch: this.formInline.branch,
         startTime: this.formInline.time ? this.formInline.time[0] : '',
-        endTime: this.formInline.time ? this.formInline.time[1] : ''
-      }
+        endTime: this.formInline.time ? this.formInline.time[1] : '',
+      };
       if (this.isInc) {
-        const { result } = await getIncPoisoning(
-          {
-            data
-          }
-        )
-        this.total = result.count
-        this.tableDetal = result.data.map(item => {
+        const { result } = await getIncPoisoning({
+          data,
+        });
+        this.total = result.count;
+        this.tableDetal = result.data.map((item) => {
           return {
             ...item,
-            hasChildren: item.total > 1
-          }
-        })
+            hasChildren: item.total > 1,
+          };
+        });
       } else {
-        const { result } = await getPoisoning(
-          {
-            data
-          }
-        )
-        this.total = result.count
-        this.tableDetal = result.data.map(item => {
+        const { result } = await getPoisoning({
+          data,
+        });
+        this.total = result.count;
+        this.tableDetal = result.data.map((item) => {
           return {
             ...item,
-            hasChildren: item.total > 1
-          }
-        })
+            hasChildren: item.total > 1,
+          };
+        });
       }
     },
-    async load (tree, treeNode, resolve) {
+    async load(tree, treeNode, resolve) {
       let {
-        result: { data }
+        result: { data },
       } = await getIncPrPoisoning(
         {
           data: {
             branch: tree.branch,
             projectName: tree.projectName,
             repoName: tree.repoName,
-            prNumber: tree.prNumber
-          }
+            prNumber: tree.prNumber,
+          },
         },
         {
-          disabledLoading: true
-        }
-      )
-      data = data.filter(item => item.scanId !== tree.scanId)
+          disabledLoading: true,
+        },
+      );
+      data = data.filter((item) => item.scanId !== tree.scanId);
       data = data.map((item, index) => {
         return {
           ...item,
-          isLast: index === data.length - 1
-        }
-      })
-      resolve(data)
+          isLast: index === data.length - 1,
+        };
+      });
+      resolve(data);
     },
-    async getSelect () {
-      const { data } = await getPoisonSelect(
-        {
-          data: {
-            type: this.isInc ? 'poisoning-pr' : 'poisoning',
-            projectName: this.projectInfo.projectName,
-            projectId: this.projectInfo.projectId
-          }
-        }
-      )
-      if(data) {
-        this.repoList = { ...data }
-        this.branchList = []
-        this.formInline.branch = ''
-        this.formInline.repoName = ''
-        this.getPoisoning()
+    async getSelect() {
+      const { data } = await getPoisonSelect({
+        data: {
+          type: this.isInc ? 'poisoning-pr' : 'poisoning',
+          projectName: this.projectInfo.projectName,
+          projectId: this.projectInfo.projectId,
+        },
+      });
+      if (data) {
+        this.repoList = { ...data };
+        this.branchList = [];
+        this.formInline.branch = '';
+        this.formInline.repoName = '';
+        this.getPoisoning();
       }
-    }
+    },
   },
   watch: {
     projectInfo: {
@@ -425,17 +424,17 @@ export default {
         if (!nv?.projectName || ov?.projectName === nv.projectName) {
           return;
         }
-        this.getSelect()
+        this.getSelect();
       },
       deep: true,
-      immediate: true
-    }
+      immediate: true,
+    },
   },
-  created () {
-    this.pickerOptions = pickerOptions
+  created() {
+    this.pickerOptions = pickerOptions;
   },
-  mounted () {},
-}
+  mounted() {},
+};
 </script>
 
 <style lang="less" scoped>

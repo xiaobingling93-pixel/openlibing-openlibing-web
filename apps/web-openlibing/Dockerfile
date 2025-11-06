@@ -7,7 +7,7 @@ FROM openeuler/openeuler:22.03-lts-sp3
 RUN sed -i 's/^metalink/#metalink/' /etc/yum.repos.d/openEuler.repo && \
     sed -i 's/^#baseurl/baseurl/' /etc/yum.repos.d/openEuler.repo && \
     sed -i 's#repo.openeuler.org#repo.huaweicloud.com/openeuler#' /etc/yum.repos.d/openEuler.repo
-   
+
 ENV NGINX_CONFIG_PATH /etc/nginx/
 ENV NGINX_PID /var/run/nginx.pid
 ENV NGINX_USER nginx
@@ -147,9 +147,6 @@ RUN touch /var/run/nginx.pid \
     && usermod -s /sbin/nologin $NGINX_USER \
     && echo "export TMOUT=1800 readonly TMOUT" >> /etc/profile \
     && rm -rf $NGINX_HOME/html
-
-# 删除容器镜像自带的JDK
-RUN find / -path /sys -prune -o \( -iname "*jdk*" -o -iname "*JDK*" \) -exec rm -rf {} +
 
 #删除非必要的安装包
 RUN rm -rf /usr/bin/gdb* \

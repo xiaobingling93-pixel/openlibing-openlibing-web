@@ -12,7 +12,13 @@
         :user-form="userForm"
         @getFormInfor="getFormInline"
       />
-      <el-form ref="form" :model="formData" class="mt-10" label-width="140" :rules="rules">
+      <el-form
+        ref="form"
+        :model="formData"
+        class="mt-10"
+        label-width="140"
+        :rules="rules"
+      >
         <el-form-item label="账号名" prop="userName">
           <el-input v-model="formData.userName" disabled></el-input>
         </el-form-item>
@@ -23,12 +29,22 @@
           <el-input v-model="formData.userPlatform" disabled></el-input>
         </el-form-item>
         <el-form-item label="真实姓名" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入真实姓名"></el-input>
+          <el-input
+            v-model="formData.name"
+            placeholder="请输入真实姓名"
+          ></el-input>
         </el-form-item>
         <el-form-item label="工作语言" prop="language">
-          <el-input v-model="formData.language" placeholder="请输入工作语言"></el-input>
+          <el-input
+            v-model="formData.language"
+            placeholder="请输入工作语言"
+          ></el-input>
         </el-form-item>
-        <el-form-item v-if="departmentData.platform === 'gitee'" label="sig组" prop="fieldIdList">
+        <el-form-item
+          v-if="departmentData.platform === 'gitee'"
+          label="sig组"
+          prop="fieldIdList"
+        >
           <el-select
             size="default"
             v-model="formData.fieldIdList"
@@ -49,7 +65,10 @@
           </el-select>
         </el-form-item>
         <el-form-item label="描述" prop="remark">
-          <el-input v-model="formData.description" placeholder="请输入描述内容"></el-input>
+          <el-input
+            v-model="formData.description"
+            placeholder="请输入描述内容"
+          ></el-input>
         </el-form-item>
         <el-form-item v-if="departmentData.platform === 'gitcode'" label="提示">
           <span>若需维护成员sig组信息，请前往sig管理维护</span>
@@ -59,8 +78,16 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="confirm">保存</el-button>
-        <el-tooltip v-if="departmentData.platform === 'gitee'" :show-after="300" :content="getIssueStatus().message" trigger="hover">
-          <el-button :disabled="!getIssueStatus().status" type="primary" @click="saveAndIssued"
+        <el-tooltip
+          v-if="departmentData.platform === 'gitee'"
+          :show-after="300"
+          :content="getIssueStatus().message"
+          trigger="hover"
+        >
+          <el-button
+            :disabled="!getIssueStatus().status"
+            type="primary"
+            @click="saveAndIssued"
             >保存并下发</el-button
           >
         </el-tooltip>
@@ -99,7 +126,9 @@ const props = defineProps({
 const { visible, branchKeeperData } = toRefs(props);
 
 const dialogTitle = computed(() => {
-  return branchKeeperData.value?.branchKeeperId ? `修改branchKeeper` : `新增branchKeeper`;
+  return branchKeeperData.value?.branchKeeperId
+    ? `修改branchKeeper`
+    : `新增branchKeeper`;
 });
 const formData = ref({
   userName: '',
@@ -118,7 +147,9 @@ const rules = ref({
   userName: [{ required: true, message: '请输入用户账号名', trigger: 'blur' }],
   userEmail: [{ required: true, message: '请输入用户标识', trigger: 'blur' }],
   name: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
-  userPlatform: [{ required: true, message: '需绑定三方平台才可新增', trigger: 'blur' }],
+  userPlatform: [
+    { required: true, message: '需绑定三方平台才可新增', trigger: 'blur' },
+  ],
   language: [{ required: true, message: '请输入工作语言', trigger: 'change' }],
   role: [{ required: true, message: '请选择角色', trigger: 'change' }],
 });
@@ -130,7 +161,9 @@ const userForm = ref({
 });
 const form = ref();
 const selectField = computed(() => {
-  return fieldList.value?.filter(item => formData.value?.fieldIdList?.includes(item.fieldId));
+  return fieldList.value?.filter((item) =>
+    formData.value?.fieldIdList?.includes(item.fieldId),
+  );
 });
 const userPlatform = ref([]);
 const selfAccount = ref(false);
@@ -177,10 +210,12 @@ async function savaChange() {
   if (noPlatformField?.length > 0) {
     const platForm = noPlatformField[0].platform;
     const fieldNames = noPlatformField
-      .map(item => item.fieldName)
+      .map((item) => item.fieldName)
       .slice(0, 3)
       .join(',');
-    ElMessage.warning(`branchKeeper无${platForm}平台账号，无法分配${fieldNames}等sig组`);
+    ElMessage.warning(
+      `branchKeeper无${platForm}平台账号，无法分配${fieldNames}等sig组`,
+    );
     return false;
   }
   const param = {
@@ -213,7 +248,7 @@ function queryFieldList(value) {
   };
   queryFieldCommitter({
     params: { ...param },
-  }).then(res => {
+  }).then((res) => {
     if (res.code === 200) {
       fieldList.value = res?.data?.list || [];
     }
@@ -221,7 +256,9 @@ function queryFieldList(value) {
 }
 
 function validateFieldPlatForm() {
-  return selectField.value?.filter(field => !userPlatform.value.includes(field.platform));
+  return selectField.value?.filter(
+    (field) => !userPlatform.value.includes(field.platform),
+  );
 }
 
 function getIssueStatus() {
@@ -251,16 +288,18 @@ function getIssueStatus() {
   // 获取gitee sig组
   const oldFieldList =
     branchKeeperData.value?.fieldInfoList
-      ?.filter(item => item.platform === 'gitee')
-      ?.map(item => item.fieldId) || [];
+      ?.filter((item) => item.platform === 'gitee')
+      ?.map((item) => item.fieldId) || [];
   const selectGiteeFieldList =
-    selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.fieldId) || [];
+    selectField.value
+      ?.filter((item) => item.platform === 'gitee')
+      ?.map((item) => item.fieldId) || [];
   if (oldFieldList.length !== selectGiteeFieldList.length) {
     return result;
   }
   return {
-    status: !oldFieldList.every(item => selectGiteeFieldList.includes(item)),
-    message: oldFieldList.every(item => selectGiteeFieldList.includes(item))
+    status: !oldFieldList.every((item) => selectGiteeFieldList.includes(item)),
+    message: oldFieldList.every((item) => selectGiteeFieldList.includes(item))
       ? `branchKeeper关联的gitee sig组无变动`
       : '保存数据变动并同步至代码仓',
   };
@@ -274,10 +313,12 @@ async function saveAndIssued() {
   }
   const oldFieldList =
     branchKeeperData.value?.fieldInfoList
-      ?.filter(item => item.platform === 'gitee')
-      ?.map(item => item.fieldId) || [];
+      ?.filter((item) => item.platform === 'gitee')
+      ?.map((item) => item.fieldId) || [];
   const selectGiteeFieldList =
-    selectField.value?.filter(item => item.platform === 'gitee')?.map(item => item.fieldId) || [];
+    selectField.value
+      ?.filter((item) => item.platform === 'gitee')
+      ?.map((item) => item.fieldId) || [];
   const lastList = [...new Set([...oldFieldList, ...selectGiteeFieldList])];
   scheduleGiteeFiled({
     data: {
@@ -295,7 +336,9 @@ onMounted(async () => {
     formData.value = {
       ...formData.value,
       ...branchKeeperData.value,
-      fieldIdList: branchKeeperData.value?.fieldInfoList?.map(item => item.fieldId),
+      fieldIdList: branchKeeperData.value?.fieldInfoList?.map(
+        (item) => item.fieldId,
+      ),
       userPlatform: (branchKeeperData.value?.userPlatform || []).join(','),
     };
     userPlatform.value = branchKeeperData.value?.userPlatform || [];

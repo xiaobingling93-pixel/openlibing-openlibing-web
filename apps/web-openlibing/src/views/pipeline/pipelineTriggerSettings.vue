@@ -3,9 +3,15 @@
     <el-card shadow="never">
       <div class="wrapper">
         <div class="left-content">
-          <div class="schedule-list-header-wrapper" @click="handleShowScheduleTaskList">
+          <div
+            class="schedule-list-header-wrapper"
+            @click="handleShowScheduleTaskList"
+          >
             <div class="plan-item-title">定时任务</div>
-            <el-icon class="m-icon-right" :class="{ down: showScheduleTaskList }">
+            <el-icon
+              class="m-icon-right"
+              :class="{ down: showScheduleTaskList }"
+            >
               <ArrowRight />
             </el-icon>
           </div>
@@ -13,7 +19,9 @@
             <div v-if="!scheduleTaskList.length" class="nodata-container">
               <div><img class="no-data-pic" :src="emptyPic" /></div>
               <span>暂无任务</span>
-              <span class="no-task-tip-create" @click="createScheduleTask">创建定时任务</span>
+              <span class="no-task-tip-create" @click="createScheduleTask"
+                >创建定时任务</span
+              >
             </div>
             <template v-else>
               <div
@@ -23,15 +31,24 @@
                 @click="handleActiveTask(scheduleItem)"
               >
                 <div class="name-isActive-wrapper">
-                  <span class="task-name" :title="scheduleItem.name">{{ scheduleItem.name }}</span>
+                  <span class="task-name" :title="scheduleItem.name">{{
+                    scheduleItem.name
+                  }}</span>
                 </div>
                 <div class="right-icon-area">
                   <div class="status-tag">
-                    <el-tag v-if="scheduleItem.enable" type="success">已开启</el-tag>
+                    <el-tag v-if="scheduleItem.enable" type="success"
+                      >已开启</el-tag
+                    >
                     <el-tag v-else type="info">未开启</el-tag>
                   </div>
                   <span class="operate-container">
-                    <el-tooltip :show-after="500" effect="dark" content="更多操作" placement="top">
+                    <el-tooltip
+                      :show-after="500"
+                      effect="dark"
+                      content="更多操作"
+                      placement="top"
+                    >
                       <el-dropdown
                         placement="bottom"
                         trigger="click"
@@ -43,7 +60,9 @@
                             <el-dropdown-item>
                               <el-button
                                 text
-                                v-uem-record="{ operationModule: '复制定时任务' }"
+                                v-uem-record="{
+                                  operationModule: '复制定时任务',
+                                }"
                                 @click="copyScheduleTask(scheduleItem)"
                               >
                                 复制
@@ -52,7 +71,9 @@
                             <el-dropdown-item>
                               <el-button
                                 text
-                                v-uem-record="{ operationModule: '删除定时任务' }"
+                                v-uem-record="{
+                                  operationModule: '删除定时任务',
+                                }"
                                 @click="deleteScheduleTask(scheduleItem)"
                               >
                                 删除
@@ -79,11 +100,19 @@
             <div class="task-info-content-right">
               <div class="task-info-name-wrapper">
                 <div class="task-info-name">
-                  <div v-if="!editFlag" class="task-name" :title="taskForm.name">
+                  <div
+                    v-if="!editFlag"
+                    class="task-name"
+                    :title="taskForm.name"
+                  >
                     {{ taskForm.name }}
                   </div>
                   <div v-else>
-                    <el-form :model="taskForm" @submit.prevent ref="taskNameForm">
+                    <el-form
+                      :model="taskForm"
+                      @submit.prevent
+                      ref="taskNameForm"
+                    >
                       <el-form-item required prop="name" :rules="nameRule">
                         <el-input
                           v-focus
@@ -95,8 +124,17 @@
                   </div>
                 </div>
                 <div class="task-info-name-edit">
-                  <el-tooltip :show-after="500" effect="dark" content="编辑" placement="top">
-                    <el-button text :icon="EditPen" @click="handleEditTaskName"></el-button>
+                  <el-tooltip
+                    :show-after="500"
+                    effect="dark"
+                    content="编辑"
+                    placement="top"
+                  >
+                    <el-button
+                      text
+                      :icon="EditPen"
+                      @click="handleEditTaskName"
+                    ></el-button>
                   </el-tooltip>
                 </div>
               </div>
@@ -104,12 +142,26 @@
             </div>
             <div class="content-icon">
               <span>
-                <el-tooltip :show-after="500" effect="dark" content="删除" placement="top">
-                  <el-button text :icon="Delete" @click="deleteScheduleTask(taskForm)"></el-button>
+                <el-tooltip
+                  :show-after="500"
+                  effect="dark"
+                  content="删除"
+                  placement="top"
+                >
+                  <el-button
+                    text
+                    :icon="Delete"
+                    @click="deleteScheduleTask(taskForm)"
+                  ></el-button>
                 </el-tooltip>
               </span>
               <span>
-                <el-tooltip :show-after="500" effect="dark" content="复制" placement="top">
+                <el-tooltip
+                  :show-after="500"
+                  effect="dark"
+                  content="复制"
+                  placement="top"
+                >
                   <el-button
                     text
                     :icon="CopyDocument"
@@ -122,19 +174,38 @@
           <div class="line"></div>
           <div class="right-main-content">
             <div class="form-wrapper">
-              <el-form :model="taskForm" label-width="auto" label-position="top" :rules="rules">
+              <el-form
+                :model="taskForm"
+                label-width="auto"
+                label-position="top"
+                :rules="rules"
+              >
                 <el-form-item label="启用定时执行" required>
                   <el-switch v-model="taskForm.enable" />
                 </el-form-item>
                 <el-form-item label="执行日" required prop="days_of_week">
                   <el-checkbox-group v-model="taskForm.days_of_week">
-                    <el-checkbox :value="1" name="days_of_week">周日</el-checkbox>
-                    <el-checkbox :value="2" name="days_of_week">周一</el-checkbox>
-                    <el-checkbox :value="3" name="days_of_week">周二</el-checkbox>
-                    <el-checkbox :value="4" name="days_of_week">周三</el-checkbox>
-                    <el-checkbox :value="5" name="days_of_week">周四</el-checkbox>
-                    <el-checkbox :value="6" name="days_of_week">周五</el-checkbox>
-                    <el-checkbox :value="7" name="days_of_week">周六</el-checkbox>
+                    <el-checkbox :value="1" name="days_of_week"
+                      >周日</el-checkbox
+                    >
+                    <el-checkbox :value="2" name="days_of_week"
+                      >周一</el-checkbox
+                    >
+                    <el-checkbox :value="3" name="days_of_week"
+                      >周二</el-checkbox
+                    >
+                    <el-checkbox :value="4" name="days_of_week"
+                      >周三</el-checkbox
+                    >
+                    <el-checkbox :value="5" name="days_of_week"
+                      >周四</el-checkbox
+                    >
+                    <el-checkbox :value="6" name="days_of_week"
+                      >周五</el-checkbox
+                    >
+                    <el-checkbox :value="7" name="days_of_week"
+                      >周六</el-checkbox
+                    >
                   </el-checkbox-group>
                 </el-form-item>
                 <el-form-item label="时间段" required style="width: 300px">
@@ -156,11 +227,18 @@
                     :disabled-minutes="disabledMinutes"
                   />
                 </el-form-item>
-                <div v-if="taskForm.days_of_week.length > 0" class="overview-show">
+                <div
+                  v-if="taskForm.days_of_week.length > 0"
+                  class="overview-show"
+                >
                   <div class="show-title">流水线触发时间总览</div>
-                  <div class="day-list">{{ numberToWeekday(taskForm.days_of_week) }}</div>
+                  <div class="day-list">
+                    {{ numberToWeekday(taskForm.days_of_week) }}
+                  </div>
                   <div class="time-list">
-                    <span class="time-show" v-for="time in timeList">{{ time }}</span>
+                    <span class="time-show" v-for="time in timeList">{{
+                      time
+                    }}</span>
                   </div>
                 </div>
               </el-form>
@@ -202,7 +280,7 @@ const activeName = ref('');
 const showScheduleTaskList = ref(true);
 const scheduleTaskList = ref([]);
 
-const numberToWeekday = numbers => {
+const numberToWeekday = (numbers) => {
   const weekdayMap = {
     1: '周日',
     2: '周一',
@@ -214,10 +292,10 @@ const numberToWeekday = numbers => {
   };
 
   const validNumbers = numbers
-    .filter(num => num >= 1 && num <= 7 && Number.isInteger(num))
+    .filter((num) => num >= 1 && num <= 7 && Number.isInteger(num))
     .sort((a, b) => a - b); // 从小到大排序
 
-  const weekdays = validNumbers.map(num => weekdayMap[num]);
+  const weekdays = validNumbers.map((num) => weekdayMap[num]);
 
   return weekdays.length > 0 ? `每${weekdays.join('、')}` : '';
 };
@@ -228,7 +306,7 @@ const handleShowScheduleTaskList = () => {
 
 const editFlag = ref(false);
 
-const handleActiveTask = item => {
+const handleActiveTask = (item) => {
   activeName.value = item.id;
   taskForm.value = item;
 };
@@ -240,7 +318,7 @@ const handleEditTaskName = () => {
     editFlag.value = true;
   } else {
     if (!taskNameForm.value) return;
-    taskNameForm.value.validate(valid => {
+    taskNameForm.value.validate((valid) => {
       if (valid) {
         editFlag.value = !editFlag.value;
       }
@@ -257,15 +335,17 @@ const taskForm = ref({
 });
 
 const rules = {
-  days_of_week: [{ required: true, message: '请选择执行日', trigger: 'change' }],
+  days_of_week: [
+    { required: true, message: '请选择执行日', trigger: 'change' },
+  ],
 };
 
 const nameRule = [
   {
     validator: (rule, value, callback) => {
       const otherNames = scheduleTaskList.value
-        .filter(task => task.id !== taskForm.value.id)
-        .map(task => task.name);
+        .filter((task) => task.id !== taskForm.value.id)
+        .map((task) => task.name);
 
       if (otherNames.includes(value)) {
         callback(new Error('任务名重复'));
@@ -285,14 +365,17 @@ const makeRange = (start, end) => {
   return result;
 };
 
-const disabledMinutes = hour => {
+const disabledMinutes = (hour) => {
   if (hour === 0) {
     return makeRange(0, 14);
   }
 };
 
 const timeList = computed(() => {
-  return getTimeListWithDayjs(taskForm.value.timeSlot, taskForm.value.intervalTime);
+  return getTimeListWithDayjs(
+    taskForm.value.timeSlot,
+    taskForm.value.intervalTime,
+  );
 });
 
 const createScheduleTask = () => {
@@ -309,7 +392,7 @@ const createScheduleTask = () => {
     intervalTime: '00:15:00',
   };
   let maxNumber = 0;
-  scheduleTaskList.value.forEach(task => {
+  scheduleTaskList.value.forEach((task) => {
     // 匹配"定时任务_x"格式的名称
     const match = task.name?.match(/^定时任务_(\d+)$/);
     if (match) {
@@ -333,11 +416,11 @@ const createScheduleTask = () => {
   }
 };
 
-const copyScheduleTask = item => {
+const copyScheduleTask = (item) => {
   const { uuid, id, ...itemWithoutId } = item;
   const deepCopiedItem = JSON.parse(JSON.stringify(itemWithoutId));
   let maxNumber = 0;
-  scheduleTaskList.value.forEach(task => {
+  scheduleTaskList.value.forEach((task) => {
     // 匹配"定时任务_x"格式的名称
     const match = task.name?.match(/^定时任务_(\d+)$/);
     if (match) {
@@ -355,12 +438,14 @@ const copyScheduleTask = item => {
   scheduleTaskList.value.push(deepCopiedItem);
 };
 
-const deleteScheduleTask = item => {
+const deleteScheduleTask = (item) => {
   if (!item || !item.id) {
     return;
   }
 
-  scheduleTaskList.value = scheduleTaskList.value.filter(task => task.id !== item.id);
+  scheduleTaskList.value = scheduleTaskList.value.filter(
+    (task) => task.id !== item.id,
+  );
   taskForm.value = scheduleTaskList.value[0] || {};
   activeName.value = scheduleTaskList.value[0]?.id || '';
 };
@@ -369,14 +454,16 @@ watch(
   pipelineDetailData,
   () => {
     if (pipelineDetailData.value?.schedules?.length) {
-      scheduleTaskList.value = pipelineDetailData.value?.schedules.map(item => {
-        return {
-          id: item.id || item.uuid,
-          timeSlot: [item.start_time, item.end_time],
-          intervalTime: secondsToTime(item.interval_time),
-          ...item,
-        };
-      });
+      scheduleTaskList.value = pipelineDetailData.value?.schedules.map(
+        (item) => {
+          return {
+            id: item.id || item.uuid,
+            timeSlot: [item.start_time, item.end_time],
+            intervalTime: secondsToTime(item.interval_time),
+            ...item,
+          };
+        },
+      );
       activeName.value = scheduleTaskList.value[0].id || '';
       taskForm.value = scheduleTaskList.value[0] || {};
     }

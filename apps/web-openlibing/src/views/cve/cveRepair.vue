@@ -1,6 +1,11 @@
 <template>
   <div>
-    <el-tabs tab-position="top" type="card" v-model="activeTabName" @tab-change="tabChange">
+    <el-tabs
+      tab-position="top"
+      type="card"
+      v-model="activeTabName"
+      @tab-change="tabChange"
+    >
       <el-tab-pane
         v-if="canHandle('loophole_repair_detail:query')"
         :label="$t('cve.repairDetails')"
@@ -33,7 +38,10 @@
                 </el-button>
               </div>
               <el-form label-width="auto" inline>
-                <el-form-item :label="$t('CVETable.rpmPublicTime')" class="formQueryItem">
+                <el-form-item
+                  :label="$t('CVETable.rpmPublicTime')"
+                  class="formQueryItem"
+                >
                   <el-date-picker
                     v-model="rpmPublicTimeScope"
                     type="daterange"
@@ -46,7 +54,10 @@
                   >
                   </el-date-picker>
                 </el-form-item>
-                <el-form-item :label="$t('cve.issueCreateMonth')" class="formQueryItem">
+                <el-form-item
+                  :label="$t('cve.issueCreateMonth')"
+                  class="formQueryItem"
+                >
                   <el-date-picker
                     v-model="cveMonth"
                     @change="getCVEData()"
@@ -57,7 +68,10 @@
                   >
                   </el-date-picker>
                 </el-form-item>
-                <el-form-item :label="$t('CVETable.planClosedTime')" class="formQueryItem">
+                <el-form-item
+                  :label="$t('CVETable.planClosedTime')"
+                  class="formQueryItem"
+                >
                   <el-date-picker
                     v-model="issuePlanClosedTime"
                     type="daterange"
@@ -96,10 +110,12 @@
             :pagination="repairDetailPagination"
             @selectionChange="repairDetailSelectionChange"
             @sort="repairSort"
-            @getOptions="(info, qType) => getTableOptions($refs.table, info, qType)"
+            @getOptions="
+              (info, qType) => getTableOptions($refs.table, info, qType)
+            "
             :options="{
               community: formInline.community,
-              queryType: 'repair'
+              queryType: 'repair',
             }"
             ref="table"
             class="repair-table"
@@ -147,7 +163,7 @@
                       filterable
                       @change="
                         () => {
-                          getSLOData()
+                          getSLOData();
                         }
                       "
                       v-model="repairForm.type"
@@ -167,8 +183,10 @@
                 <div class="topBtns">
                   <el-button
                     v-if="
-                      (activeName === 'slo' && canHandle('software_achievement_rate:download')) ||
-                        (activeName === 'sig' && canHandle('sig_achievement_rate:download'))
+                      (activeName === 'slo' &&
+                        canHandle('software_achievement_rate:download')) ||
+                      (activeName === 'sig' &&
+                        canHandle('sig_achievement_rate:download'))
                     "
                     type="primary"
                     @click="downloadTop20"
@@ -201,7 +219,10 @@
               height="calc(100vh - 445px)"
             />
           </div>
-          <div class="tabCenterPart" v-if="canHandle('slo_achievement_rate:query')">
+          <div
+            class="tabCenterPart"
+            v-if="canHandle('slo_achievement_rate:query')"
+          >
             <div class="tableTop">
               <div class="title">
                 <div class="icons">
@@ -399,7 +420,10 @@
         <cve-term :formInline="formInline" :active="activeTabName" />
       </el-tab-pane>
       <el-tab-pane
-        v-if="canHandle('software_repair_list:query') && formInline?.community?.toLowerCase() === 'openeuler'"
+        v-if="
+          canHandle('software_repair_list:query') &&
+          formInline?.community?.toLowerCase() === 'openeuler'
+        "
         :label="$t('cve.softwareRepair')"
         name="softwareRepair"
       >
@@ -426,8 +450,16 @@
         label-position="top"
         class="form-common"
       >
-        <el-form-item :label="$t('cve.abnormalReason')" prop="reason" class="row">
-          <el-input v-model="abnormalInfo.reason" placeholder="" type="textarea"></el-input>
+        <el-form-item
+          :label="$t('cve.abnormalReason')"
+          prop="reason"
+          class="row"
+        >
+          <el-input
+            v-model="abnormalInfo.reason"
+            placeholder=""
+            type="textarea"
+          ></el-input>
         </el-form-item>
       </el-form>
       <div class="dialog-btns">
@@ -460,7 +492,7 @@
         :community="formInline.community"
         :urls="{
           startTime: '/cve-repair/maintenance-cve-repair-start-time',
-          remark: '/cve-repair/maintenance-overdue-remark'
+          remark: '/cve-repair/maintenance-overdue-remark',
         }"
         @submitSuccess="submitSuccess"
         @cancle="showRemarkDialog = false"
@@ -470,9 +502,9 @@
   </div>
 </template>
 <script>
-import myTable from '@/components/myTable.vue'
-import myDialog from '@/components/myDialog.vue'
-import myChart from '@/components/myEchart.vue'
+import myTable from '@/components/myTable.vue';
+import myDialog from '@/components/myDialog.vue';
+import myChart from '@/components/myEchart.vue';
 import {
   CVE_REPAIR_DETAIL_COLUMNS,
   SLO_RATE_COLUMNS,
@@ -481,16 +513,16 @@ import {
   formatQueryTime,
   formatSeriesTime,
   CVE_LEVEL_COLORS,
-  baseCveUrl
-} from './columns.js'
-import { generateOption, generatePieOption } from './echartOption.ts'
-import cvePendingReport from './cvePendingReport.vue'
-import cveDuplicateReport from './cveDuplicateReport.vue'
-import cveTerm from './cveTerm.vue'
-import cveSoftwareRepair from './cveSoftwareRepair.vue'
-import { downloadFile, exportExcelData } from './exportMethods'
-import startTimeAndRemark from './components/startTimeAndRemark.vue'
-import { CSV_RULE } from '@/utils/until.js'
+  baseCveUrl,
+} from './columns.js';
+import { generateOption, generatePieOption } from './echartOption.ts';
+import cvePendingReport from './cvePendingReport.vue';
+import cveDuplicateReport from './cveDuplicateReport.vue';
+import cveTerm from './cveTerm.vue';
+import cveSoftwareRepair from './cveSoftwareRepair.vue';
+import { downloadFile, exportExcelData } from './exportMethods';
+import startTimeAndRemark from './components/startTimeAndRemark.vue';
+import { CSV_RULE } from '@/utils/until.js';
 import { getOptions } from './shared.ts';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
@@ -501,25 +533,25 @@ function paginationSetting() {
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 const repairForm = {
   type: '',
   timeRange: '',
-  ignoreTime: []
-}
+  ignoreTime: [],
+};
 
 const changeSubScreen = {
   repairDetails: true,
   sloAchievingRate: true,
-  monthlyVulnerabilityStatus: true
-}
+  monthlyVulnerabilityStatus: true,
+};
 
 const rules = {
-  reason: [{ required: true, message: '必填', trigger: 'blur' }, CSV_RULE]
-}
+  reason: [{ required: true, message: '必填', trigger: 'blur' }, CSV_RULE],
+};
 
 const baseConfig = {
   typeList: [],
@@ -529,14 +561,14 @@ const baseConfig = {
   cveLevels: [],
   cveDataFilters: {},
   cveStatusData: [],
-  activeTabName: 'repairDetails'
-}
+  activeTabName: 'repairDetails',
+};
 
 export default {
   setup() {
     return {
-      getOptions
-    }
+      getOptions,
+    };
   },
   // 为了提升效率，当active='repair'时才去发请求获取数据(发请求前判断repair是否等于repair)
   props: ['formInline', 'active', 'contentWidth'],
@@ -548,7 +580,7 @@ export default {
     cveDuplicateReport,
     startTimeAndRemark,
     cveTerm,
-    cveSoftwareRepair
+    cveSoftwareRepair,
   },
   data() {
     return {
@@ -591,114 +623,115 @@ export default {
       SIGLoading: false,
       sloLoading: false,
       cveStateLoading: false,
-      statusCurrentDate: ''
-    }
+      statusCurrentDate: '',
+    };
   },
   mounted() {
     this.dateOptions = {
-      disabledDate: now =>
+      disabledDate: (now) =>
         new Date(this.formInline.year[0]) >= new Date(now) ||
-        new Date(now) >= new Date(this.formInline.year[1])
-    }
+        new Date(now) >= new Date(this.formInline.year[1]),
+    };
   },
   watch: {
     formInline: {
-      handler: function() {
+      handler: function () {
         if (this.active === 'repair') {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
-    active: function(newVal) {
+    active: function (newVal) {
       if (newVal === 'repair') {
         if (this.changeScreen) {
-          this.initData()
+          this.initData();
         }
       }
     },
-    '$i18n.locale': function() {
-      this.initData()
-    }
+    '$i18n.locale': function () {
+      this.initData();
+    },
   },
-  computed: {
-  },
+  computed: {},
   methods: {
     TopCurrentChange(page) {
-      this.TopSLOPagination.currentPage = page
-      this.getTop20()
+      this.TopSLOPagination.currentPage = page;
+      this.getTop20();
     },
     TopSizeChange(size) {
-      this.TopSLOPagination.pageSize = size
-      this.TopSLOPagination.currentPage = 1
-      this.getTop20()
+      this.TopSLOPagination.pageSize = size;
+      this.TopSLOPagination.currentPage = 1;
+      this.getTop20();
     },
     SIGSizeChange(size) {
-      this.SIGPagination.pageSize = size
-      this.SIGPagination.currentPage = 1
-      this.getSIGGroup()
+      this.SIGPagination.pageSize = size;
+      this.SIGPagination.currentPage = 1;
+      this.getSIGGroup();
     },
     SIGCurrentChange(page) {
-      this.SIGPagination.currentPage = page
-      this.getSIGGroup()
+      this.SIGPagination.currentPage = page;
+      this.getSIGGroup();
     },
     sortSIG({ order }) {
-      this.getSIGGroup(order === 'ascending' ? 'sig' : '')
+      this.getSIGGroup(order === 'ascending' ? 'sig' : '');
     },
     sortSLO({ order }) {
-      this.getTop20(order === 'ascending' ? 'slo' : '')
+      this.getTop20(order === 'ascending' ? 'slo' : '');
     },
     getSIGGroup(sort) {
-      this.SIGLoading = true
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/slo-info/sig`,
-        {
-          data: {
-            organization: this.formInline.community,
-            branchesName: this.formInline.version,
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            sort,
-            state: this.repairForm.type,
-            pageNum: this.SIGPagination.currentPage,
-            pageSize: this.SIGPagination.pageSize
+      this.SIGLoading = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/slo-info/sig`,
+          {
+            data: {
+              organization: this.formInline.community,
+              branchesName: this.formInline.version,
+              seriesTime: formatSeriesTime(this.formInline.year),
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              sort,
+              state: this.repairForm.type,
+              pageNum: this.SIGPagination.currentPage,
+              pageSize: this.SIGPagination.pageSize,
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.SIGDataList = res.result.list;
+            this.SIGPagination.total = res.result.size;
+          } else {
+            this.SIGDataList = [];
+            this.SIGPagination.total = 0;
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.SIGDataList = res.result.list
-          this.SIGPagination.total = res.result.size
-        } else {
-          this.SIGDataList = []
-          this.SIGPagination.total = 0
-          this.$message.error(res.message)
-        }
-        this.SIGLoading = false
-      })
-      .catch(() => {
-        this.SIGLoading = false
-        this.SIGDataList = []
-        this.SIGPagination.total = 0
-      })
+          this.SIGLoading = false;
+        })
+        .catch(() => {
+          this.SIGLoading = false;
+          this.SIGDataList = [];
+          this.SIGPagination.total = 0;
+        });
     },
     arrayRemoveItem(array, item) {
       array.splice(
-        array.findIndex(i => i === item),
-        1
-      )
+        array.findIndex((i) => i === item),
+        1,
+      );
     },
     softwareFilter({ name, data }) {
-      this.cveDataFilters[name] = data.map(item => item.value)
-      this.repairDetailPagination.currentPage = 1
-      this.getCVEData()
+      this.cveDataFilters[name] = data.map((item) => item.value);
+      this.repairDetailPagination.currentPage = 1;
+      this.getCVEData();
     },
     downloadTop20() {
-      let url
-      let fileName
+      let url;
+      let fileName;
       const options = {
         seriesTime: formatSeriesTime(this.formInline.year),
         repositoryType: this.formInline.repository,
@@ -706,64 +739,74 @@ export default {
         branchesName: this.formInline.version,
         ignoreTime: this.repairForm.ignoreTime,
         organization: this.formInline.community,
-        state: this.repairForm.type
-      }
-      if (this.activeName === 'slo' && this.sloTableData && this.sloTableData.length) {
-        url = 'cveRepair/export-slo-info-top'
-        fileName = this.$t('cve.sloAchievingRateTop20Fille')
-      } else if (this.activeName === 'sig' && this.SIGDataList && this.SIGDataList.length) {
-        url = 'cveRepair/export-slo-info-sig'
-        fileName = this.$t('cve.statisticsSIG')
+        state: this.repairForm.type,
+      };
+      if (
+        this.activeName === 'slo' &&
+        this.sloTableData &&
+        this.sloTableData.length
+      ) {
+        url = 'cveRepair/export-slo-info-top';
+        fileName = this.$t('cve.sloAchievingRateTop20Fille');
+      } else if (
+        this.activeName === 'sig' &&
+        this.SIGDataList &&
+        this.SIGDataList.length
+      ) {
+        url = 'cveRepair/export-slo-info-sig';
+        fileName = this.$t('cve.statisticsSIG');
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
-        return false
+          message: this.$t('common.empty'),
+        });
+        return false;
       }
-      exportExcelData(url, options, fileName)
-      return true
+      exportExcelData(url, options, fileName);
+      return true;
     },
     getTop20(sort) {
-      this.top20Loading = true
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/slo-info/top`,
-        {
-          data: {
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            ignoreTime: this.repairForm.ignoreTime,
-            organization: this.formInline.community,
-            state: this.repairForm.type,
-            pageNum: this.TopSLOPagination.currentPage,
-            pageSize: this.TopSLOPagination.pageSize,
-            sort
+      this.top20Loading = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/slo-info/top`,
+          {
+            data: {
+              seriesTime: formatSeriesTime(this.formInline.year),
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              branchesName: this.formInline.version,
+              ignoreTime: this.repairForm.ignoreTime,
+              organization: this.formInline.community,
+              state: this.repairForm.type,
+              pageNum: this.TopSLOPagination.currentPage,
+              pageSize: this.TopSLOPagination.pageSize,
+              sort,
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.top20DataList = res.result.list;
+            this.TopSLOPagination.total = res.result.size;
+          } else {
+            this.top20DataList = [];
+            this.TopSLOPagination.total = 0;
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.top20DataList = res.result.list
-          this.TopSLOPagination.total = res.result.size
-        } else {
-          this.top20DataList = []
-          this.TopSLOPagination.total = 0
-          this.$message.error(res.message)
-        }
-        this.top20Loading = false
-      })
-      .catch(() => {
-        this.top20Loading = false
-        this.top20DataList = []
-        this.TopSLOPagination.total = 0
-      })
+          this.top20Loading = false;
+        })
+        .catch(() => {
+          this.top20Loading = false;
+          this.top20DataList = [];
+          this.TopSLOPagination.total = 0;
+        });
     },
     downloadCVE() {
-      const header = {}
+      const header = {};
       if (this.cveRepairDetailData.length) {
-        this.downLoading = true
+        this.downLoading = true;
         const options = {
           repositoryType: this.formInline.repository,
           personLabel: this.formInline.maintenance,
@@ -778,150 +821,173 @@ export default {
           level: this.cveLevels,
           isSlo: [],
           ...this.cveDataFilters,
-          issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime)
-        }
-        exportExcelData('cveRepair/export-cve-repair-data', options, '漏洞修复详情报表').then(
-          res => {
-            if (res) {
-              this.downLoading = false
-            } else {
-              this.$message.error(res.message)
-            }
+          issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime),
+        };
+        exportExcelData(
+          'cveRepair/export-cve-repair-data',
+          options,
+          '漏洞修复详情报表',
+        ).then((res) => {
+          if (res) {
+            this.downLoading = false;
+          } else {
+            this.$message.error(res.message);
           }
-        )
+        });
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
     },
     downloadSLO() {
-      apiClientInstant.post(
-        `${vulnerabilityView}/excel/v1/cveRepair/exportSlo`,
-        {
-          data: {
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            organization: this.formInline.community
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/excel/v1/cveRepair/exportSlo`,
+          {
+            data: {
+              seriesTime: formatSeriesTime(this.formInline.year),
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              branchesName: this.formInline.version,
+              organization: this.formInline.community,
+            },
+            responseType: 'blob',
           },
-          responseType: 'blob'
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res) {
-          downloadFile(res, `SLO-${this.formInline.year[0]}_${this.formInline.year[1]}`)
-        } else {
-          this.$message.error(res.message)
-        }
-      })
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res) {
+            downloadFile(
+              res,
+              `SLO-${this.formInline.year[0]}_${this.formInline.year[1]}`,
+            );
+          } else {
+            this.$message.error(res.message);
+          }
+        });
     },
     initData() {
-      const keys = Object.keys(this.changeSubScreen)
-      keys.forEach(key => {
-        this.changeSubScreen[key] = true
-      })
-      this.repairForm.type = ''
-      this.tabChange()
-      this.changeScreen = false
+      const keys = Object.keys(this.changeSubScreen);
+      keys.forEach((key) => {
+        this.changeSubScreen[key] = true;
+      });
+      this.repairForm.type = '';
+      this.tabChange();
+      this.changeScreen = false;
     },
     resetData() {
-      this.cveRepairDetailData = []
-      this.sloTableData = []
-      this.top20DataList = []
-      this.SIGDataList = []
-      this.cveStatusData = []
+      this.cveRepairDetailData = [];
+      this.sloTableData = [];
+      this.top20DataList = [];
+      this.SIGDataList = [];
+      this.cveStatusData = [];
     },
     tabChange() {
       if (!this.formInline.community) {
-        this.resetData()
-        return
+        this.resetData();
+        return;
       }
       if (!this.changeSubScreen[this.activeTabName]) {
-        return
+        return;
       }
       if (this.activeTabName === 'repairDetails') {
-        this.repairDetailPagination.currentPage = 1
-        this.cveDataFilters = {}
-        this.getCVEData()
+        this.repairDetailPagination.currentPage = 1;
+        this.cveDataFilters = {};
+        this.getCVEData();
       } else if (this.activeTabName === 'sloAchievingRate') {
-        this.getSLOData()
+        this.getSLOData();
       } else if (this.activeTabName === 'monthlyVulnerabilityStatus') {
-        this.getCVEStatus()
+        this.getCVEStatus();
       }
-      this.changeSubScreen[this.activeTabName] = false
+      this.changeSubScreen[this.activeTabName] = false;
     },
     subTabChange(type) {
       if (type === 'sig') {
-        this.getSIGGroup()
+        this.getSIGGroup();
       } else {
-        this.getTop20()
+        this.getTop20();
       }
-      this.activeName = type || 'slo'
+      this.activeName = type || 'slo';
     },
     repairSort({ order }) {
-      this.getCVEData(order === 'ascending' ? 'createdTime' : '')
+      this.getCVEData(order === 'ascending' ? 'createdTime' : '');
     },
     getCVEData(sort) {
-      this.cveRepairDetailLoading = true
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/details`,
-        {
-          data: {
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            seriesTime: formatSeriesTime(this.formInline.year),
-            pageNum: this.repairDetailPagination.currentPage,
-            pageSize: this.repairDetailPagination.pageSize,
-            queryType: 'repair',
-            organization: this.formInline.community,
-            yearMonth: this.cveMonth,
-            rpmPublicTimeScope: formatQueryTime(this.rpmPublicTimeScope),
-            sort: sort && sort.split('-').length ? sort : '',
-            affectedSoftware: this.filterWares,
-            level: this.cveLevels,
-            isSlo: [],
-            ...this.cveDataFilters,
-            issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime)
+      this.cveRepairDetailLoading = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/details`,
+          {
+            data: {
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              branchesName: this.formInline.version,
+              seriesTime: formatSeriesTime(this.formInline.year),
+              pageNum: this.repairDetailPagination.currentPage,
+              pageSize: this.repairDetailPagination.pageSize,
+              queryType: 'repair',
+              organization: this.formInline.community,
+              yearMonth: this.cveMonth,
+              rpmPublicTimeScope: formatQueryTime(this.rpmPublicTimeScope),
+              sort: sort && sort.split('-').length ? sort : '',
+              affectedSoftware: this.filterWares,
+              level: this.cveLevels,
+              isSlo: [],
+              ...this.cveDataFilters,
+              issuePlanClosedTime: formatQueryTime(this.issuePlanClosedTime),
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.cveRepairDetailData = res.result.list;
+            this.repairDetailPagination.total = res.result.size;
+            this.cveRepairDetailData.forEach((item) => {
+              item.colorClass = item.cveLevel
+                ? CVE_LEVEL_COLORS[item.cveLevel]
+                : '';
+              item.timeOutFlag = item.timeOutFlag
+                ? this.$t('CVETable.yes')
+                : this.$t('CVETable.no');
+              item.isSlo = item.isSlo
+                ? this.$t('CVETable.yes')
+                : this.$t('CVETable.no');
+              item.cveLevel = item.cveLevel
+                ? this.$t(`CVETable.${item.cveLevel}`)
+                : '';
+              item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              item.affectedBranchesRepairs = this.arrayToString(
+                item.affectedBranchesRepair,
+              );
+              item.affectedBranchesOpens = this.arrayToString(
+                item.affectedBranchesOpen,
+              );
+              item.affectedBranchesUnRepairs = this.arrayToString(
+                item.affectedBranchesUnRepair,
+              );
+            });
+          } else {
+            this.cveRepairDetailData = [];
+            this.repairDetailPagination.total = 0;
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.cveRepairDetailData = res.result.list
-          this.repairDetailPagination.total = res.result.size
-          this.cveRepairDetailData.forEach(item => {
-            item.colorClass = item.cveLevel ? CVE_LEVEL_COLORS[item.cveLevel] : ''
-            item.timeOutFlag = item.timeOutFlag ? this.$t('CVETable.yes') : this.$t('CVETable.no')
-            item.isSlo = item.isSlo ? this.$t('CVETable.yes') : this.$t('CVETable.no')
-            item.cveLevel = item.cveLevel ? this.$t(`CVETable.${item.cveLevel}`) : ''
-            item.cveNumUrl = `${baseCveUrl}${item.cveNum}`
-            item.affectedBranchesRepairs = this.arrayToString(item.affectedBranchesRepair)
-            item.affectedBranchesOpens = this.arrayToString(item.affectedBranchesOpen)
-            item.affectedBranchesUnRepairs = this.arrayToString(item.affectedBranchesUnRepair)
-          })
-        } else {
-          this.cveRepairDetailData = []
-          this.repairDetailPagination.total = 0
-          this.$message.error(res.message)
-        }
-        this.cveRepairDetailLoading = false
-      })
-      .catch(() => {
-        this.cveRepairDetailData = []
-        this.cveRepairDetailLoading = false
-        this.repairDetailPagination.total = 0
-      })
+          this.cveRepairDetailLoading = false;
+        })
+        .catch(() => {
+          this.cveRepairDetailData = [];
+          this.cveRepairDetailLoading = false;
+          this.repairDetailPagination.total = 0;
+        });
     },
     arrayToString(arr) {
-      let str = ''
+      let str = '';
       if (arr && arr.length) {
-        str = arr.join(',')
+        str = arr.join(',');
       }
-      return str
+      return str;
     },
     handleSLOData(data) {
       const [xAxis, series] = [
@@ -930,159 +996,168 @@ export default {
           {
             name: this.$t('cve.averageVulnerabilityRepairTime9'),
             type: 'bar',
-            data: []
+            data: [],
           },
           {
             name: this.$t('cve.averageVulnerabilityRepairTime79'),
             type: 'bar',
-            data: []
+            data: [],
           },
           {
             name: this.$t('cve.averageVulnerabilityRepairTime7'),
             type: 'bar',
-            data: []
+            data: [],
           },
           {
             name: this.$t('cve.averageVulnerabilityRepairTimeAll'),
             type: 'bar',
-            data: []
-          }
-        ]
-      ]
+            data: [],
+          },
+        ],
+      ];
       const seriesDict = {
         gteNineAvgRepairTime: 0,
         gteSevenAvgRepairTime: 1,
         ltSevenAvgRepairTime: 2,
-        avgRepairTime: 3
-      }
-      const keys = Object.keys(seriesDict)
+        avgRepairTime: 3,
+      };
+      const keys = Object.keys(seriesDict);
       for (const item of data) {
-        xAxis.push(item.year_month)
-        keys.forEach(i => {
+        xAxis.push(item.year_month);
+        keys.forEach((i) => {
           if (item[i]) {
-            series[seriesDict[i]].data.push(item[i])
+            series[seriesDict[i]].data.push(item[i]);
           } else {
-            series[seriesDict[i]].data.push(0)
+            series[seriesDict[i]].data.push(0);
           }
-        })
+        });
       }
-      return { xAxis, series }
+      return { xAxis, series };
     },
     getSLOALL(appoint) {
-      this.sloLoading = true
-      this.appoint = appoint || 'monthly'
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/slo-info`,
-        {
-          data: {
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            ignoreTime: this.repairForm.ignoreTime,
-            state: this.repairForm.type,
-            organization: this.formInline.community,
-            appointFlag: appoint === 'whole' ? '1' : '0'
+      this.sloLoading = true;
+      this.appoint = appoint || 'monthly';
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/slo-info`,
+          {
+            data: {
+              seriesTime: formatSeriesTime(this.formInline.year),
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              branchesName: this.formInline.version,
+              ignoreTime: this.repairForm.ignoreTime,
+              state: this.repairForm.type,
+              organization: this.formInline.community,
+              appointFlag: appoint === 'whole' ? '1' : '0',
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.sloTableData = res.result.list;
+            this.typeList =
+              res.result.allstate && res.result.allstate.length
+                ? res.result.allstate.map((item) => {
+                    return {
+                      value: item,
+                      label:
+                        this.$t('cve.' + item) === 'cve.' + item
+                          ? item
+                          : this.$t('cve.' + item),
+                    };
+                  })
+                : [];
+            const { xAxis, series } = this.handleSLOData(res.result.list);
+            this.SLOOption = generateOption(
+              this.$t('cve.averageVulnerabilityRepairTime'),
+              xAxis,
+              series,
+              true,
+              false,
+              ['#DF6979', '#F5D355', '#6CD7D8', '#6DCB80'],
+              this.$t('cve.day'),
+            );
+          } else {
+            this.sloTableData = [];
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.sloTableData = res.result.list
-          this.typeList =
-            res.result.allstate && res.result.allstate.length
-              ? res.result.allstate.map(item => {
-                  return {
-                    value: item,
-                    label:
-                      this.$t('cve.' + item) === 'cve.' + item ? item : this.$t('cve.' + item)
-                  }
-                })
-              : []
-          const { xAxis, series } = this.handleSLOData(res.result.list)
-          this.SLOOption = generateOption(
-            this.$t('cve.averageVulnerabilityRepairTime'),
-            xAxis,
-            series,
-            true,
-            false,
-            ['#DF6979', '#F5D355', '#6CD7D8', '#6DCB80'],
-            this.$t('cve.day')
-          )
-        } else {
-          this.sloTableData = []
-          this.$message.error(res.message)
-        }
-        this.sloLoading = false
-      })
-      .catch(() => {
-        this.sloTableData = []
-        this.sloLoading = false
-      })
+          this.sloLoading = false;
+        })
+        .catch(() => {
+          this.sloTableData = [];
+          this.sloLoading = false;
+        });
     },
     getSLOData() {
-      this.getSLOALL()
-      this.subTabChange()
+      this.getSLOALL();
+      this.subTabChange();
     },
     getCVEStatus() {
-      this.cveStateLoading = true
+      this.cveStateLoading = true;
       const data = {
         seriesTime: formatSeriesTime(this.formInline.year),
         repositoryType: this.formInline.repository,
         personLabel: this.formInline.maintenance,
         state: this.repairForm.type,
         organization: this.formInline.community,
-        branchesName: this.formInline.version
-      }
+        branchesName: this.formInline.version,
+      };
       if (this.statusMonth) {
-        data.yearMonth = this.statusMonth
+        data.yearMonth = this.statusMonth;
       }
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/cve-state`,
-        { data },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.cveStatusData = res.result.list
-          this.statusDict = res.result.allstate
-          this.getCveStatusEchart(res.result.list)
-        } else {
-          this.cveStatusData = []
-          this.$message.error(res.message)
-        }
-        this.cveStateLoading = false
-      })
-      .catch(() => {
-        this.cveStatusData = []
-        this.cveStateLoading = false
-      })
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/cve-state`,
+          { data },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            this.cveStatusData = res.result.list;
+            this.statusDict = res.result.allstate;
+            this.getCveStatusEchart(res.result.list);
+          } else {
+            this.cveStatusData = [];
+            this.$message.error(res.message);
+          }
+          this.cveStateLoading = false;
+        })
+        .catch(() => {
+          this.cveStatusData = [];
+          this.cveStateLoading = false;
+        });
     },
     getCveStatusEchart(list) {
-      let series = []
-      this.statusDict.forEach(item => {
+      let series = [];
+      this.statusDict.forEach((item) => {
         series.push({
-          name: this.$t('cve.' + item) === 'cve.' + item ? item : this.$t('cve.' + item),
+          name:
+            this.$t('cve.' + item) === 'cve.' + item
+              ? item
+              : this.$t('cve.' + item),
           data: [],
-          type: 'line'
-        })
-      })
-      const xAxis = list.map(item => item.day)
+          type: 'line',
+        });
+      });
+      const xAxis = list.map((item) => item.day);
       for (let i = 0; i < xAxis.length; i++) {
-        const dayInfo = list.find(item => {
-          return item.day === xAxis[i]
-        })
+        const dayInfo = list.find((item) => {
+          return item.day === xAxis[i];
+        });
         if (dayInfo) {
           this.statusDict.forEach((item, index) => {
             if (dayInfo[item]) {
-              series[index].data[i] = dayInfo[item]
+              series[index].data[i] = dayInfo[item];
             } else {
-              series[index].data[i] = 0
+              series[index].data[i] = 0;
             }
-          })
+          });
         } else {
-          series.forEach(item => {
-            item.data[i] = 0
-          })
+          series.forEach((item) => {
+            item.data[i] = 0;
+          });
         }
       }
       this.cveStatusOption = generateOption(
@@ -1092,21 +1167,24 @@ export default {
         true,
         false,
         ['#41CF79', '#6CD7D8', '#3AA1FF', '#FCD132', '#DF6A7A'],
-        this.$t('cve.acount')
-      )
-      this.cveStatusEchartsClick(xAxis[xAxis.length - 1])
+        this.$t('cve.acount'),
+      );
+      this.cveStatusEchartsClick(xAxis[xAxis.length - 1]);
     },
     cveStatusEchartsClick(params) {
-      const data = this.cveStatusData.find(item => item.day === params)
-      const statusDict = this.statusDict
-      this.statusCurrentDate = data.day
-      let res = []
-      statusDict.forEach(key => {
+      const data = this.cveStatusData.find((item) => item.day === params);
+      const statusDict = this.statusDict;
+      this.statusCurrentDate = data.day;
+      let res = [];
+      statusDict.forEach((key) => {
         res.push({
-          name: this.$t('cve.' + key) === 'cve.' + key ? key : this.$t('cve.' + key),
-          value: data[key] || 0
-        })
-      })
+          name:
+            this.$t('cve.' + key) === 'cve.' + key
+              ? key
+              : this.$t('cve.' + key),
+          value: data[key] || 0,
+        });
+      });
       this.cveStatusPieOption = generatePieOption(
         null,
         res,
@@ -1116,114 +1194,116 @@ export default {
         null,
         {
           bottom: 0,
-          left: 'center'
-        }
-      )
+          left: 'center',
+        },
+      );
     },
     searchRepairDetail() {
-      this.repairDetailPagination.currentPage = 1
-      this.getCVEData()
+      this.repairDetailPagination.currentPage = 1;
+      this.getCVEData();
     },
     repairDetailSizeChange(size) {
-      this.repairDetailPagination.pageSize = size
-      this.repairDetailPagination.currentPage = 1
-      this.getCVEData()
+      this.repairDetailPagination.pageSize = size;
+      this.repairDetailPagination.currentPage = 1;
+      this.getCVEData();
     },
     repairDetailCurrentChange(page) {
-      this.repairDetailPagination.currentPage = page
-      this.getCVEData()
+      this.repairDetailPagination.currentPage = page;
+      this.getCVEData();
     },
     repairDetailSelectionChange(val) {
-      this.repairDetailSelection = val
+      this.repairDetailSelection = val;
     },
     openDialog(val) {
       if (val) {
-        this.duplicateAbnormal = val
+        this.duplicateAbnormal = val;
       } else {
         if (!this.repairDetailSelection.length) {
-          this.$message.warning('请选择至少一条数据！')
-          return
+          this.$message.warning('请选择至少一条数据！');
+          return;
         }
       }
       if (this.$refs['abnormalInfoForm']) {
-        this.$refs['abnormalInfoForm'].resetFields()
+        this.$refs['abnormalInfoForm'].resetFields();
       }
-      this.abnormalInfo.reason = ''
-      this.showDialog = true
+      this.abnormalInfo.reason = '';
+      this.showDialog = true;
     },
     saveInfo() {
-      this.$refs['abnormalInfoForm'].validate(valid => {
+      this.$refs['abnormalInfoForm'].validate((valid) => {
         if (valid) {
           const type =
             this.duplicateAbnormal.data && this.duplicateAbnormal.data.length
               ? this.duplicateAbnormal.type
-              : 'repair'
+              : 'repair';
           const cveIds =
             type === 'repair'
-              ? this.repairDetailSelection.map(item => item.id)
-              : this.duplicateAbnormal.data.map(item => item.id)
+              ? this.repairDetailSelection.map((item) => item.id)
+              : this.duplicateAbnormal.data.map((item) => item.id);
           const abnormalState = {
             duplicateReport: '重复单异常',
-            repair: '修复异常'
-          }
-          apiClientInstant.post(
-            `${vulnerabilityView}/cve-repair/add-abnormal-state/${this.formInline.community}`,
-            {
-              data: {
-                cveIds,
-                abnormalState: abnormalState[type],
-                abnormalReason: this.abnormalInfo.reason
-              }
-            },
-            { disabledLoading: true }
-          ).then(res => {
-            if (res.code && res.code === 200) {
-              if (type === 'repair') {
-                this.repairDetailSelection = []
-                this.repairDetailPagination.currentPage = 1
-                this.getCVEData()
-                this.$emit('refresh')
+            repair: '修复异常',
+          };
+          apiClientInstant
+            .post(
+              `${vulnerabilityView}/cve-repair/add-abnormal-state/${this.formInline.community}`,
+              {
+                data: {
+                  cveIds,
+                  abnormalState: abnormalState[type],
+                  abnormalReason: this.abnormalInfo.reason,
+                },
+              },
+              { disabledLoading: true },
+            )
+            .then((res) => {
+              if (res.code && res.code === 200) {
+                if (type === 'repair') {
+                  this.repairDetailSelection = [];
+                  this.repairDetailPagination.currentPage = 1;
+                  this.getCVEData();
+                  this.$emit('refresh');
+                } else {
+                  this.duplicateReportState = !this.duplicateReportState;
+                  this.duplicateAbnormal = {};
+                }
+                this.$message.success('已设置');
+                this.showDialog = false;
               } else {
-                this.duplicateReportState = !this.duplicateReportState
-                this.duplicateAbnormal = {}
+                this.$message.error(res.message);
               }
-              this.$message.success('已设置')
-              this.showDialog = false
-            } else {
-              this.$message.error(res.message)
-            }
-          })
-          .catch(error => {
-            this.$message.error(error.message)
-          })
+            })
+            .catch((error) => {
+              this.$message.error(error.message);
+            });
         }
-      })
+      });
     },
     openRemarkDialog(type) {
       if (!this.repairDetailSelection.length) {
-        this.$message.warning('请选择至少一条数据！')
-        return
+        this.$message.warning('请选择至少一条数据！');
+        return;
       }
-      this.showRemarkDialog = true
-      this.repairStartTimeType = type
+      this.showRemarkDialog = true;
+      this.repairStartTimeType = type;
     },
     submitSuccess(params) {
-      this.repairDetailSelection = []
-      this.repairDetailPagination.currentPage = 1
-      this.getCVEData()
-      this.showRemarkDialog = false
+      this.repairDetailSelection = [];
+      this.repairDetailPagination.currentPage = 1;
+      this.getCVEData();
+      this.showRemarkDialog = false;
     },
     getTableOptions(tableComp, info, queryType) {
       if (info.prop === 'rpmPublicTime') {
         this.getOptions(tableComp, info, queryType, {
-          rpmPublicTimeScope: formatQueryTime(this.rpmPublicTimeScope)
-        })
+          rpmPublicTimeScope: formatQueryTime(this.rpmPublicTimeScope),
+        });
       } else {
-        this.getOptions(tableComp, info, queryType)
+        this.getOptions(tableComp, info, queryType);
       }
-    }
-  }
-}
+    },
+  },
+};
 </script>
 
 <style lang="less" scoped>

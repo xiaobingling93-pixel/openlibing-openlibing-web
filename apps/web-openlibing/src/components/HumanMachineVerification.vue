@@ -11,7 +11,13 @@
       <div class="verify-img">
         <img :src="verifyImageData?.image" />
       </div>
-      <el-form ref="formRef" :model="ruleForm" :rules="rules" label-width="auto" @submit.prevent>
+      <el-form
+        ref="formRef"
+        :model="ruleForm"
+        :rules="rules"
+        label-width="auto"
+        @submit.prevent
+      >
         <el-form-item label="验证字符" prop="code">
           <el-input v-model="ruleForm.code" class="code-input" />
           <el-button text @click="getImageData">换一个</el-button>
@@ -28,7 +34,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, reactive, onBeforeMount, computed } from 'vue';
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  reactive,
+  onBeforeMount,
+  computed,
+} from 'vue';
 import { getHumanMachineImageAxios, verifyHumanMachineAxios } from '@/api/api';
 
 const emits = defineEmits(['verifySuccess']);
@@ -56,7 +70,7 @@ const confirmVerify = () => {
           captchaId: verifyImageData.value?.captchaId,
           userInput: ruleForm.value.code,
         },
-      }).then(res => {
+      }).then((res) => {
         if (res.code === 200) {
           emits('verifySuccess', res?.data);
           closeDialog();
@@ -67,7 +81,7 @@ const confirmVerify = () => {
 };
 
 const getImageData = () => {
-  getHumanMachineImageAxios().then(res => {
+  getHumanMachineImageAxios().then((res) => {
     if (res.code === 200) {
       verifyImageData.value = res?.data || {};
     }

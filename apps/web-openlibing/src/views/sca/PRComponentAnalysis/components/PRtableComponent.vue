@@ -26,7 +26,9 @@
                 @click="handleCellClick(column, scope.row)"
                 >{{ scope.row[column.prop] || 0 }}</span
               >
-              <span v-else-if="column.notNumber">{{ scope.row[column.prop] || '--' }}</span>
+              <span v-else-if="column.notNumber">{{
+                scope.row[column.prop] || '--'
+              }}</span>
               <span v-else>{{ scope.row[column.prop] || 0 }}</span>
             </template>
           </el-table-column>
@@ -85,7 +87,11 @@ export default {
   created() {},
   methods: {
     handleCellClick(column, rowInfo) {
-      this.$emit(column.fnName, { prop: column.prop, data: rowInfo, param: column.param });
+      this.$emit(column.fnName, {
+        prop: column.prop,
+        data: rowInfo,
+        param: column.param,
+      });
     },
     handlePageChange({ page, limit }) {
       this.$emit('pageChange', { page, limit });

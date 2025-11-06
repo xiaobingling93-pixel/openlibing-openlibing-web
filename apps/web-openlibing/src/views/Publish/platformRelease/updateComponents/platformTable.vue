@@ -49,17 +49,17 @@
                     :name="i.name || i.prop"
                     :label="$t(i.label)"
                     :options="i.filters"
-                    style="color:#191919;cursor:pointer"
+                    style="color: #191919; cursor: pointer"
                     @getOptions="getFilterOptions"
                     :ref="'dropdown' + i.prop"
                   />
                 </template>
-                <span v-else-if="i.tip" style="line-height:16px">
+                <span v-else-if="i.tip" style="line-height: 16px">
                   {{ $t(i.label) }}
                   <el-tooltip placement="top">
-                  <template #content>
-                    <div>{{ $t(i.tip) }}</div>
-                  </template>
+                    <template #content>
+                      <div>{{ $t(i.tip) }}</div>
+                    </template>
                     <el-icon :size="16"><QuestionFilled /></el-icon>
                   </el-tooltip>
                 </span>
@@ -69,22 +69,28 @@
                 <template v-if="i.icons && i.icons.length">
                   <template v-for="(icon, iconIndex) in i.icons">
                     <span
-                      v-if="(!icon.auth || canHandle(icon.auth)) && hasReleaseAuth"
+                      v-if="
+                        (!icon.auth || canHandle(icon.auth)) && hasReleaseAuth
+                      "
                       :key="iconIndex"
                     >
                       <el-tooltip
-                        v-if="icon.type==='icon'"
+                        v-if="icon.type === 'icon'"
                         effect="dark"
                         :content="$t(icon.label)"
                         placement="top"
                       >
-                        <i :class="icon.icon" class="icon" @click="handleIconClck(icon, i, scope.row)"></i>
+                        <i
+                          :class="icon.icon"
+                          class="icon"
+                          @click="handleIconClck(icon, i, scope.row)"
+                        ></i>
                       </el-tooltip>
                       <span
                         v-else
                         class="txtIcon"
                         @click="handleIconClck(icon, i, scope.row)"
-                        >
+                      >
                         {{ $t(icon.label) }}
                       </span>
                     </span>
@@ -93,7 +99,12 @@
                 <span
                   v-else
                   @click="handleCellClick(i, scope.row)"
-                  :class="{ link: i.fnName && (scope.row[i.prop] || scope.row[i.prop] === 0) && hasClickAuth(i) }"
+                  :class="{
+                    link:
+                      i.fnName &&
+                      (scope.row[i.prop] || scope.row[i.prop] === 0) &&
+                      hasClickAuth(i),
+                  }"
                 >
                   {{
                     scope.row[i.prop] || scope.row[i.prop] === 0
@@ -113,7 +124,7 @@
                 :name="item.name || item.prop"
                 :label="$t(item.label)"
                 :options="item.filters"
-                style="color:#000;cursor:pointer"
+                style="color: #000; cursor: pointer"
                 @getOptions="getFilterOptions"
                 :ref="'dropdown' + item.prop"
               />
@@ -130,7 +141,10 @@
             </el-tooltip>
             <span v-else>{{ $t(item.label) }}</span>
           </template>
-          <template #default="scope" v-if="!item.children || !item.children.length">
+          <template
+            #default="scope"
+            v-if="!item.children || !item.children.length"
+          >
             <template v-if="item.type">
               <span
                 v-if="item.type === 'txtColored' && scope.row[item.prop]"
@@ -138,8 +152,8 @@
                 :class="[
                   scope.row[item.className],
                   {
-                    canClick: item.fnName
-                  }
+                    canClick: item.fnName,
+                  },
                 ]"
                 @click="handleCellClick(item, scope.row)"
               >
@@ -147,9 +161,16 @@
               </span>
               <span
                 v-if="item.type === 'matchValue'"
-                :class="['txtColor', matchValue(scope.row[item.prop], item.options).color]"
+                :class="[
+                  'txtColor',
+                  matchValue(scope.row[item.prop], item.options).color,
+                ]"
               >
-                {{ scope.row[item.prop] ? matchValue(scope.row[item.prop], item.options).value : '--' }}
+                {{
+                  scope.row[item.prop]
+                    ? matchValue(scope.row[item.prop], item.options).value
+                    : '--'
+                }}
               </span>
             </template>
             <template v-else-if="item.showImg">
@@ -163,7 +184,7 @@
                   alt=""
                   :class="{
                     avatar: item.defaultImg === 'avatar',
-                    txt: item.defaultImg === 'txt'
+                    txt: item.defaultImg === 'txt',
                   }"
                 />
                 <span>{{ scope.row[item.prop] }}</span>
@@ -174,49 +195,66 @@
                 <template
                   v-if="
                     (!icon.toggleProp || scope.row[icon.toggleProp]) &&
-                      (!icon.auth || canHandle(icon.auth)) && hasReleaseAuth
+                    (!icon.auth || canHandle(icon.auth)) &&
+                    hasReleaseAuth
                   "
                 >
                   <template v-if="icon.hasPopover">
-                      <CommentTable
-                        :key="iconIndex"
-                        :data="scope.row[item.prop]"
-                        :reviewFieldInfo="reviewFieldInfo"
-                        :reviewItemInfo="scope.row"
-                        :label="icon.label"
-                        :disabled="disabled"
-                        :isMindspore="isMindspore"
-                        :hasReleaseAuth="hasReleaseAuth"
-                        @reviewItemChange="() => { $emit('refresh') }"
-                        @rowInfoChange="(changValue) => { rowInfoChange(item, scope.row, changValue) }"
-                      />
+                    <CommentTable
+                      :key="iconIndex"
+                      :data="scope.row[item.prop]"
+                      :reviewFieldInfo="reviewFieldInfo"
+                      :reviewItemInfo="scope.row"
+                      :label="icon.label"
+                      :disabled="disabled"
+                      :isMindspore="isMindspore"
+                      :hasReleaseAuth="hasReleaseAuth"
+                      @reviewItemChange="
+                        () => {
+                          $emit('refresh');
+                        }
+                      "
+                      @rowInfoChange="
+                        (changValue) => {
+                          rowInfoChange(item, scope.row, changValue);
+                        }
+                      "
+                    />
                   </template>
                   <template v-else>
                     <span
-                      v-if="item.prop!=='operation' || (item.prop === 'operation' && (!icon.show || scope.row[icon.show]))"
+                      v-if="
+                        item.prop !== 'operation' ||
+                        (item.prop === 'operation' &&
+                          (!icon.show || scope.row[icon.show]))
+                      "
                       :key="iconIndex"
                     >
                       <span
-                        v-if="icon.type==='txt'"
-                        @click="handleIconClck(icon,item,scope.row)"
+                        v-if="icon.type === 'txt'"
+                        @click="handleIconClck(icon, item, scope.row)"
                         class="txt"
                         :class="icon.icon"
                       >
                         {{ $t(icon.label) }}
                       </span>
                       <el-tooltip
-                        v-else-if="icon.type==='icon'"
+                        v-else-if="icon.type === 'icon'"
                         effect="dark"
                         :content="$t(icon.label)"
                         placement="top"
                       >
-                        <i :class="icon.icon" class="icon" @click="handleIconClck(icon,item,scope.row)"></i>
+                        <i
+                          :class="icon.icon"
+                          class="icon"
+                          @click="handleIconClck(icon, item, scope.row)"
+                        ></i>
                       </el-tooltip>
                       <span
                         v-else
                         class="txtIcon"
                         @click="handleIconClck(icon, item, scope.row)"
-                        >
+                      >
                         {{ $t(icon.label) }}
                       </span>
                     </span>
@@ -227,8 +265,17 @@
             <span
               v-else
               @click="handleCellClick(item, scope.row)"
-              :class="{ link: item.fnName && (scope.row[item.prop] || scope.row[item.prop] === 0) && hasClickAuth(item) }"
-              >{{ (scope.row[item.prop] || scope.row[item.prop] === 0) ? scope.row[item.prop] : '--' }}</span
+              :class="{
+                link:
+                  item.fnName &&
+                  (scope.row[item.prop] || scope.row[item.prop] === 0) &&
+                  hasClickAuth(item),
+              }"
+              >{{
+                scope.row[item.prop] || scope.row[item.prop] === 0
+                  ? scope.row[item.prop]
+                  : '--'
+              }}</span
             >
           </template>
         </el-table-column>
@@ -253,9 +300,9 @@
 </template>
 
 <script>
-import filterDropdown from '@/components/filterDropdown.vue'
-import CommentTable from './releaseComponents/commentTable.vue'
-import Empty from '@/components/Empty.vue'
+import filterDropdown from '@/components/filterDropdown.vue';
+import CommentTable from './releaseComponents/commentTable.vue';
+import Empty from '@/components/Empty.vue';
 import defaultImg from '@/assets/images/release/defaultImg.png';
 import filePlain from '@/assets/images/release/filePlain.png';
 import file from '@/assets/images/release/file.png';
@@ -266,22 +313,22 @@ export default {
     tableData: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     columns: {
       type: Array,
       default: () => {
-        return []
-      }
+        return [];
+      },
     },
     multiple: {
       type: Boolean,
-      default: false
+      default: false,
     },
     lazy: {
       type: Boolean,
-      default: false
+      default: false,
     },
     pagination: {
       type: Object,
@@ -291,184 +338,186 @@ export default {
           pageSizes: [10, 20, 50, 100],
           pageSize: 10,
           layout: 'sizes, total, prev, pager, next',
-          total: 0
-        }
-      }
+          total: 0,
+        };
+      },
     },
     showPagination: {
       type: Boolean,
-      default: true
+      default: true,
     },
     addRow: {
       type: Boolean,
-      default: false
+      default: false,
     },
     disabled: {
       type: Boolean,
-      default: false
+      default: false,
     },
     rowKey: {
       type: String,
-      default: 'id'
+      default: 'id',
     },
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     isOpeneuler: {
       type: Boolean,
-      default: false
+      default: false,
     },
     isMindspore: {
       type: Boolean,
-      default: false
+      default: false,
     },
     hasReleaseAuth: {
       type: Boolean,
-      default: false
+      default: false,
     },
     hasBorder: {
       type: Boolean,
-      default: false
+      default: false,
     },
     reviewFieldInfo: {
       type: Object,
       default: () => {
-        return {}
-      }
+        return {};
+      },
     },
     refName: {
       type: String,
-      default: 'platformTable'
-    }
+      default: 'platformTable',
+    },
   },
-  data () {
+  data() {
     return {
       defaultImgUrl: {
         avatar: defaultImg,
         txt: filePlain,
-        file: file
-      }
-    }
+        file: file,
+      },
+    };
   },
   components: { filterDropdown, CommentTable, Empty },
   computed: {},
-  mounted () {},
+  mounted() {},
   methods: {
-    handleSelectionChange (val) {
-      this.$emit('selectionChange', val)
+    handleSelectionChange(val) {
+      this.$emit('selectionChange', val);
     },
-    handleSelectSingle (selection, row) {
-      this.$emit('select', selection, row)
+    handleSelectSingle(selection, row) {
+      this.$emit('select', selection, row);
     },
-    handleSelectAll (val) {
-      this.$emit('selectAll', val)
+    handleSelectAll(val) {
+      this.$emit('selectAll', val);
     },
-    handleIconClck (icon, item, rowInfo) {
-      const res = {
-        prop: item.prop,
-        data: rowInfo
-      }
-      this.$emit(icon.fnName, res)
-    },
-    rowInfoChange (item, rowInfo, value) {
+    handleIconClck(icon, item, rowInfo) {
       const res = {
         prop: item.prop,
         data: rowInfo,
-        changeData: value
-      }
-      this.$emit('rowInfoChange', res)
+      };
+      this.$emit(icon.fnName, res);
     },
-    sizeChange (val) {
-      this.$emit('sizeChange', val)
+    rowInfoChange(item, rowInfo, value) {
+      const res = {
+        prop: item.prop,
+        data: rowInfo,
+        changeData: value,
+      };
+      this.$emit('rowInfoChange', res);
     },
-    pageChange (val) {
-      this.$emit('currentPageChange', val)
+    sizeChange(val) {
+      this.$emit('sizeChange', val);
     },
-    load (row, treeNode, resolve) {
-      this.$emit('load', row, treeNode, resolve)
+    pageChange(val) {
+      this.$emit('currentPageChange', val);
     },
-    formatAuth (auth) {
-      let flag = false
+    load(row, treeNode, resolve) {
+      this.$emit('load', row, treeNode, resolve);
+    },
+    formatAuth(auth) {
+      let flag = false;
       if (auth) {
-        const auths = auth.split(';')
-        auths.forEach(a => {
-          flag = flag || ((this.canHandle(a)) && this.hasReleaseAuth)
-        })
+        const auths = auth.split(';');
+        auths.forEach((a) => {
+          flag = flag || (this.canHandle(a) && this.hasReleaseAuth);
+        });
       } else {
-        flag = true
+        flag = true;
       }
-      return flag
+      return flag;
     },
     hasClickAuth(item) {
-      const { clickAuth } = item
-      if(clickAuth && !this.canHandle(clickAuth)) {
-        return false
+      const { clickAuth } = item;
+      if (clickAuth && !this.canHandle(clickAuth)) {
+        return false;
       } else {
-        return true
+        return true;
       }
     },
-    handleCellClick (item, rowInfo) {
-      const { clickAuth } = item
-      if(!this.hasClickAuth(item)) {
-        return
+    handleCellClick(item, rowInfo) {
+      const { clickAuth } = item;
+      if (!this.hasClickAuth(item)) {
+        return;
       }
       if (item.fnName && (rowInfo[item.prop] || rowInfo[item.prop] === 0)) {
         const res = {
           prop: item.prop,
-          data: rowInfo
-        }
-        this.$emit(item.fnName, res)
+          data: rowInfo,
+        };
+        this.$emit(item.fnName, res);
       }
     },
-    handleAddRow () {
-      this.$emit('handleAddRow')
+    handleAddRow() {
+      this.$emit('handleAddRow');
     },
-    setOptions (data) {
-      this.$refs[`dropdown${data.type}`].forEach(item => {
-        item.setOptions(data)
-      })
+    setOptions(data) {
+      this.$refs[`dropdown${data.type}`].forEach((item) => {
+        item.setOptions(data);
+      });
     },
-    getFilterOptions (info) {
-      this.$emit('getFilterOptions', info)
+    getFilterOptions(info) {
+      this.$emit('getFilterOptions', info);
     },
-    filter (filters) {
-      this.$emit('filter', filters)
+    filter(filters) {
+      this.$emit('filter', filters);
     },
-    matchValue (value, options) {
-      const tmp = options.find(opt => opt.value === value)
+    matchValue(value, options) {
+      const tmp = options.find((opt) => opt.value === value);
       return tmp
         ? {
-          value: this.$t(tmp.label),
-          color: tmp.color
-        }
+            value: this.$t(tmp.label),
+            color: tmp.color,
+          }
         : {
-          value,
-          color: ''
-        }
+            value,
+            color: '',
+          };
     },
     handleToggleRowSelection(data, status) {
-      const tmp = this.tableData.find(d => d[this.rowKey] === data[this.rowKey])
-      if(tmp) {
-        this.$refs[this.refName].toggleRowSelection(tmp, status)
+      const tmp = this.tableData.find(
+        (d) => d[this.rowKey] === data[this.rowKey],
+      );
+      if (tmp) {
+        this.$refs[this.refName].toggleRowSelection(tmp, status);
       }
     },
     handleClearSelection() {
-      this.$refs[this.refName].clearSelection()
+      this.$refs[this.refName].clearSelection();
     },
     handleDeleteAll() {
-      if(!this.tableData || !this.tableData.length) return
-      this.$emit('deleteAll')
+      if (!this.tableData || !this.tableData.length) return;
+      this.$emit('deleteAll');
     },
-  }
-}
+  },
+};
 </script>
 
 <style lang="less">
 @import './common.less';
 .platformReleaseTable-container {
   .el-table {
-    th.is-leaf{
+    th.is-leaf {
       border-bottom: none !important;
     }
     th.el-table__cell > .cell,
@@ -482,7 +531,7 @@ export default {
         cursor: pointer;
         margin-right: 25px;
         color: @elTableColor-icon;
-        &:hover{
+        &:hover {
           color: #5e7ce0;
         }
       }
@@ -494,16 +543,16 @@ export default {
           color: #000000;
           margin-right: 5px;
         }
-        &:last-child{
-          color: #FF1414;
+        &:last-child {
+          color: #ff1414;
           margin-right: 0px;
         }
       }
       .img {
         display: flex;
         align-items: center;
-        img{
-          margin:auto 10px auto 0;
+        img {
+          margin: auto 10px auto 0;
           height: 14px;
           &.avatar {
             height: 26px;
@@ -541,10 +590,10 @@ export default {
       }
     }
     th.el-table__cell > .cell {
-      .deleteAll{
+      .deleteAll {
         font-weight: normal;
         cursor: pointer;
-        i:hover{
+        i:hover {
           color: #5e7ce0;
         }
       }
@@ -552,7 +601,7 @@ export default {
     &::before {
       height: 0px;
     }
-    .el-table__header-wrapper{
+    .el-table__header-wrapper {
       border: 1px solid #eef0f1;
     }
     .link {
@@ -571,7 +620,7 @@ export default {
         background-color: rgba(73, 113, 255, 0.1);
       }
       &.red {
-        color: #F06077;
+        color: #f06077;
         background-color: rgba(240, 96, 119, 0.1);
       }
       &.lightGreen {
@@ -587,18 +636,18 @@ export default {
         background-color: rgba(250, 111, 35, 0.1);
       }
       &.lightGray {
-        color: #8594A8;
-        background-color: rgba(133, 148, 168, 0.2)
+        color: #8594a8;
+        background-color: rgba(133, 148, 168, 0.2);
       }
       &.canClick {
         cursor: pointer;
       }
     }
   }
-  .el-table--border .el-table__cell:first-child .cell{
+  .el-table--border .el-table__cell:first-child .cell {
     padding-left: 20px;
   }
-  .addRow{
+  .addRow {
     height: 40px;
     background-color: rgba(73, 113, 255, 0.1);
     border: 1px solid #eef0f1;
@@ -610,7 +659,7 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
-    .el-icon{
+    .el-icon {
       margin-right: 6px;
     }
   }

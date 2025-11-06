@@ -23,15 +23,29 @@ const drawerTableColumns = {
   // 开源软件的License
   opensourceLicenses: [
     { label: 'name', prop: 'name', minWidth: '200' },
-    { label: 'copyleft', prop: 'copyleft', tip: ['开源传染性'], hasColor: true },
-    { label: 'patentHints', prop: 'patentHints', tip: ['是否需要专利授权'], hasColor: true },
+    {
+      label: 'copyleft',
+      prop: 'copyleft',
+      tip: ['开源传染性'],
+      hasColor: true,
+    },
+    {
+      label: 'patentHints',
+      prop: 'patentHints',
+      tip: ['是否需要专利授权'],
+      hasColor: true,
+    },
     { label: 'source', prop: 'source', tip: sourceTip },
   ],
   // 本地文件的License（版本扫描）
   localLicenses: [
     { label: 'name', prop: 'name', minWidth: '200' },
     { label: 'source', prop: 'source', tip: sourceTip },
-    { label: 'approve_status', prop: 'approveStatus', tip: ['License是否在许可证表中'] },
+    {
+      label: 'approve_status',
+      prop: 'approveStatus',
+      tip: ['License是否在许可证表中'],
+    },
   ],
   // 本地文件的License（PR扫描）
   localLicensesPro: [

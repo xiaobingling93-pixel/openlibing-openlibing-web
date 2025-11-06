@@ -13,7 +13,11 @@
         </div>
       </div>
       <div class="left-menu">
-        <div v-for="(menu, index) in permissionMenuList" :key="index" class="menu-part">
+        <div
+          v-for="(menu, index) in permissionMenuList"
+          :key="index"
+          class="menu-part"
+        >
           <div
             v-if="!menu.children || !menu.children.length"
             class="menu-item"
@@ -91,7 +95,11 @@
           v-for="tag in tagsList"
           class="tag"
           :key="tag.fullPath"
-          :class="{ active: tag.fullPath === activeMenu.fullPath || tag.name === activeMenu.name }"
+          :class="{
+            active:
+              tag.fullPath === activeMenu.fullPath ||
+              tag.name === activeMenu.name,
+          }"
           v-uem-record="{ operationModule: tag.label }"
           @click="handleMenuClick(tag)"
         >
@@ -109,8 +117,12 @@
           </div>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="deleteAll">关闭所有页签</el-dropdown-item>
-              <el-dropdown-item command="deleteOther">关闭其他页签</el-dropdown-item>
+              <el-dropdown-item command="deleteAll"
+                >关闭所有页签</el-dropdown-item
+              >
+              <el-dropdown-item command="deleteOther"
+                >关闭其他页签</el-dropdown-item
+              >
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -118,9 +130,17 @@
       <div class="right-content" v-if="projectId">
         <RouterView v-slot="{ Component }">
           <keep-alive :max="10">
-            <component v-if="!route?.meta?.noKeepAlive" :key="route.name" :is="Component" />
+            <component
+              v-if="!route?.meta?.noKeepAlive"
+              :key="route.name"
+              :is="Component"
+            />
           </keep-alive>
-          <component v-if="route.meta.noKeepAlive" :key="route.name" :is="Component" />
+          <component
+            v-if="route.meta.noKeepAlive"
+            :key="route.name"
+            :is="Component"
+          />
         </RouterView>
       </div>
     </div>
@@ -180,7 +200,10 @@ function filterMenuByPermissions(menuItems, permissions) {
 
     // 递归处理子项
     if (Array.isArray(item.children) && item.children.length > 0) {
-      const filteredChildren = filterMenuByPermissions(item.children, permissions);
+      const filteredChildren = filterMenuByPermissions(
+        item.children,
+        permissions,
+      );
 
       if (filteredChildren.length > 0) {
         // 子项有权限项，保留当前项并更新子项
@@ -221,13 +244,17 @@ const activeMenu = computed(() => {
     name: route.name,
   };
 });
-const defaultTag = { name: 'entryCheck', label: '门禁检查', fullPath: '/apps/entryCheck' };
+const defaultTag = {
+  name: 'entryCheck',
+  label: '门禁检查',
+  fullPath: '/apps/entryCheck',
+};
 const noMenuTags = ['noAppsPermission', 'transitionPrDetail'];
 
 const currentMenuList = computed(() => {
-  if (route.matched.find(i => i.name === 'apps')) {
+  if (route.matched.find((i) => i.name === 'apps')) {
     return menuList;
-  } else if (route.matched.find(i => i.name === 'digitalOperation')) {
+  } else if (route.matched.find((i) => i.name === 'digitalOperation')) {
     return digitalOperationMenuList;
   } else {
     return [];
@@ -264,7 +291,7 @@ watch(
       return;
     }
     const replaceTags = [] as (typeof defaultTag)[];
-    tagsList.value.forEach(item => {
+    tagsList.value.forEach((item) => {
       const oldMenuPath = THREE_GATING_NAME_PATH_MAP_OLD.get(item.label);
       if (!oldMenuPath) {
         return;
@@ -280,14 +307,20 @@ watch(
       ) {
         const newPath = THREE_GATING_NAME_PATH_MAP_NEW.get(item.label)!;
         replaceTags.push({ ...item, fullPath: newPath });
-        if (item.fullPath === activeMenu.value.fullPath || item.name === activeMenu.value.name) {
+        if (
+          item.fullPath === activeMenu.value.fullPath ||
+          item.name === activeMenu.value.name
+        ) {
           router.replace(newPath);
         }
       }
       // 要切到旧页面 -> 若当前是新的页面要切回旧的
       if (!nvNewMenu && tagPrefix !== oldMenuPath) {
         replaceTags.push({ ...item, fullPath: oldMenuPath });
-        if (item.fullPath === activeMenu.value.fullPath || item.name === activeMenu.value.name) {
+        if (
+          item.fullPath === activeMenu.value.fullPath ||
+          item.name === activeMenu.value.name
+        ) {
           router.replace(oldMenuPath);
         }
       }
@@ -319,9 +352,13 @@ async function doRouteChange(tag) {
     tag.fullPath = router.resolve({ name: tag.name }).fullPath;
   }
   const storageTag = tagsList.value.find(
-    item => item.fullPath === tag.fullPath || item.label === tag.label,
+    (item) => item.fullPath === tag.fullPath || item.label === tag.label,
   );
-  const currentTag = { name: tag.name, label: tag.label, fullPath: tag.fullPath };
+  const currentTag = {
+    name: tag.name,
+    label: tag.label,
+    fullPath: tag.fullPath,
+  };
   if (!storageTag && !noMenuTags.includes(tag.name)) {
     await projectInfo.addMenuTag(currentTag);
   }
@@ -344,7 +381,9 @@ function handleMenuClick(tag) {
 async function deleteTag(tag) {
   if (tagsList.value?.length <= 1) return;
   const { fullPath, name } = activeMenu.value;
-  const index = tagsList.value.findIndex(item => item.fullPath === tag.fullPath);
+  const index = tagsList.value.findIndex(
+    (item) => item.fullPath === tag.fullPath,
+  );
   await projectInfo.deleteMenuTag(index);
   if (tag.fullPath === fullPath || tag.name === name) {
     const nextTag = tagsList.value[index] ? tagsList.value[index] : '';
@@ -381,20 +420,25 @@ async function deleteOtherTags() {
 
 function getMenuStatus(menu) {
   const { fullPath, name } = activeMenu.value;
-  if ((menu.fullPath && menu.fullPath === fullPath) || (menu.name && menu.name === name)) {
+  if (
+    (menu.fullPath && menu.fullPath === fullPath) ||
+    (menu.name && menu.name === name)
+  ) {
     return true;
   }
   const subMenu = menu.children
-    ? menu.children.find(item => item.fullPath === fullPath || item.name === name)
+    ? menu.children.find(
+        (item) => item.fullPath === fullPath || item.name === name,
+      )
     : null;
   if (subMenu) {
     return true;
   }
   let flag = false;
   menu.children &&
-    menu.children.forEach(item => {
+    menu.children.forEach((item) => {
       item.children &&
-        item.children.forEach(subItem => {
+        item.children.forEach((subItem) => {
           if (subItem.fullPath === fullPath || subItem.name === name) {
             flag = true;
           }
@@ -411,7 +455,7 @@ const getDefaultProject = () => {
       },
     },
     { enabledErrorMsg: false },
-  ).then(res => {
+  ).then((res) => {
     const haveProject = !!res?.data?.[0];
 
     if (haveProject) {

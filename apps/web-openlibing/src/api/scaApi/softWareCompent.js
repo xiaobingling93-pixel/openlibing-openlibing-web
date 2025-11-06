@@ -7,7 +7,11 @@ const softWareCompent = {
    * 获取社区代码仓
    */
   getCommunityTreeData: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/community', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/community',
+      a,
+      s,
+    );
   },
 
   // 社区
@@ -16,7 +20,11 @@ const softWareCompent = {
   },
 
   getCommunityRepoBranch: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/community/branch', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/community/branch',
+      a,
+      s,
+    );
   },
 
   // 项目合规
@@ -26,13 +34,25 @@ const softWareCompent = {
 
   // 问题
   getScanIssue: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'open/scan/scanIssue/query', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'open/scan/scanIssue/query',
+      a,
+      s,
+    );
   },
   getScanProjectIssue: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'license/licenseIssue/query', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'license/licenseIssue/query',
+      a,
+      s,
+    );
   },
   getScanInfo: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/find/id', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/find/id',
+      a,
+      s,
+    );
   },
 
   // 批量确认
@@ -44,7 +64,11 @@ const softWareCompent = {
    * @descrpition 根据路径批量更新
    */
   batchUpdateResultByPath: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'scan/confirm/path/V2', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'scan/confirm/path/V2',
+      a,
+      s,
+    );
   },
 
   /**
@@ -53,7 +77,11 @@ const softWareCompent = {
    * @returns
    */
   refreshConfirmNum: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'scan/refresh/confirmNum', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'scan/refresh/confirmNum',
+      a,
+      s,
+    );
   },
 
   /**
@@ -78,14 +106,22 @@ const softWareCompent = {
 
   // 开源文件在线查看
   showFileHash: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/showFileHash', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/showFileHash',
+      a,
+      s,
+    );
   },
 
   /** *
    * 获取单点登录的用户信息
    */
   queryCurrentUser: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/getUser', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/getUser',
+      a,
+      s,
+    );
   },
 
   /**
@@ -94,7 +130,11 @@ const softWareCompent = {
    * @returns
    */
   userAuthority: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'scan/find/category', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'scan/find/category',
+      a,
+      s,
+    );
   },
 
   /**
@@ -103,7 +143,11 @@ const softWareCompent = {
    * @returns
    */
   queryExportList: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/queryByExport', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/queryByExport',
+      a,
+      s,
+    );
   },
 
   /**
@@ -112,7 +156,11 @@ const softWareCompent = {
    * @returns
    */
   exportDataStatus: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/putExportXLS', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/putExportXLS',
+      a,
+      s,
+    );
   },
 
   /**
@@ -120,7 +168,11 @@ const softWareCompent = {
    * @param {id}
    */
   exportFileList: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/getExportXLS', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/getExportXLS',
+      a,
+      s,
+    );
   },
 
   /** *
@@ -128,7 +180,11 @@ const softWareCompent = {
    * @params {scanId:'',file:''}
    */
   queryReposContent: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/getReposContents', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/getReposContents',
+      a,
+      s,
+    );
   },
 
   /** *
@@ -154,7 +210,11 @@ const softWareCompent = {
    * private Date endTime;
    */
   queryScandInforList: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'open/person/scan/query', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'open/person/scan/query',
+      a,
+      s,
+    );
   },
 
   /**
@@ -162,21 +222,33 @@ const softWareCompent = {
    * scanId
    */
   queryPersonalScandInfor: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/person/scan/id', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/person/scan/id',
+      a,
+      s,
+    );
   },
 
   /** *
    * @description 查询PR问题确认个数
    */
   queryPersonFileCount: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/scanIssue/countPR', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/scanIssue/countPR',
+      a,
+      s,
+    );
   },
 
   /** *
    * @description 查询版本级问题确认个数 scanId
    */
   countVersion: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/scanIssue/countVersion', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/scanIssue/countVersion',
+      a,
+      s,
+    );
   },
 
   /**
@@ -192,7 +264,11 @@ const softWareCompent = {
    * @params community,type : person 个人 ；version : 版本
    */
   queryBranchInforByCommity: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/find/community', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/find/community',
+      a,
+      s,
+    );
   },
 
   /**
@@ -200,7 +276,11 @@ const softWareCompent = {
    * @params fileName
    */
   downloadFile: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/download/file', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/download/file',
+      a,
+      s,
+    );
   },
 
   /**
@@ -208,7 +288,11 @@ const softWareCompent = {
    * @params { community;repository}
    */
   queryCommiterList: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/find/repoCommitter', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/find/repoCommitter',
+      a,
+      s,
+    );
   },
 
   /**
@@ -216,7 +300,11 @@ const softWareCompent = {
    * @params {reposId,scanFile,pageNo,pageSize }
    */
   checkExamineRecordList: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'review/file/review/history', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'review/file/review/history',
+      a,
+      s,
+    );
   },
 
   /**
@@ -224,7 +312,11 @@ const softWareCompent = {
    * @params { ids，transferUserId，transMsg }
    */
   confirmReferralOperate: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'review/review/referral', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'review/review/referral',
+      a,
+      s,
+    );
   },
 
   /**
@@ -232,7 +324,11 @@ const softWareCompent = {
    * @params
    */
   synchronExaminStatus: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'scan/refresh/confirmNum/V2', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'scan/refresh/confirmNum/V2',
+      a,
+      s,
+    );
   },
 
   /**
@@ -240,7 +336,11 @@ const softWareCompent = {
    * @params
    */
   exportCommunityData: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/export/community/count', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/export/community/count',
+      a,
+      s,
+    );
   },
 
   /**
@@ -248,21 +348,37 @@ const softWareCompent = {
    * @params
    */
   exportLicenseData: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'license/export/community', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'license/export/community',
+      a,
+      s,
+    );
   },
 
   querySearch: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'review/data/soft_name', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'review/data/soft_name',
+      a,
+      s,
+    );
   },
 
   // 获取所有权限
   getAllPermission: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/scan/getPermission', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/scan/getPermission',
+      a,
+      s,
+    );
   },
 
   // 获取开源片段引用合规列表数据
   getOpenSourceComplianceData: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'open/person/repos', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'open/person/repos',
+      a,
+      s,
+    );
   },
 
   // 获取项目合规列表数据
@@ -276,17 +392,29 @@ const softWareCompent = {
 
   // 获取项目合规详情数据
   getProjectComplianceDetailData: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'tblScancodeInfo/getScanCodeRepoInfo', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'tblScancodeInfo/getScanCodeRepoInfo',
+      a,
+      s,
+    );
   },
 
   // 获取合规度量社区数据
   getMeasureCommunity: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'measure/community/query', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'measure/community/query',
+      a,
+      s,
+    );
   },
 
   // 获取合规度量代码仓数据
   getMeasureRepo: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'measure/repo/query', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'measure/repo/query',
+      a,
+      s,
+    );
   },
 
   // 获取二进制包级兼容性
@@ -301,7 +429,11 @@ const softWareCompent = {
 
   // 获取二进制包级兼容性详情
   getBinaryDeptInfo: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'binary/dept/info', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'binary/dept/info',
+      a,
+      s,
+    );
   },
 
   getBinaryCount: (a, s) => {
@@ -309,19 +441,35 @@ const softWareCompent = {
   },
 
   getBinaryDeptCount: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'binary/dept/count', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'binary/dept/count',
+      a,
+      s,
+    );
   },
 
   getBinaryDeptLicenseAxios: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'binary/dept/license', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'binary/dept/license',
+      a,
+      s,
+    );
   },
 
   getBinaryLicenseComplianceInfoAxios: (a, s) => {
-    return apiClient.post('/gateway/openlibing-sca/' + 'binary/license/info', a, s);
+    return apiClient.post(
+      '/gateway/openlibing-sca/' + 'binary/license/info',
+      a,
+      s,
+    );
   },
 
   exportBinaryLicenseComplianceData: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'binary/export/license/check', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'binary/export/license/check',
+      a,
+      s,
+    );
   },
 
   /**
@@ -329,12 +477,20 @@ const softWareCompent = {
    * @params
    */
   exportBinaryNoticeData: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/' + 'binary/export/notice', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/' + 'binary/export/notice',
+      a,
+      s,
+    );
   },
 
   // 查看错误日志
   getScanErrorLog: (a, s) => {
-    return apiClient.get('/gateway/openlibing-sca/open/scan/scanErrorLog', a, s);
+    return apiClient.get(
+      '/gateway/openlibing-sca/open/scan/scanErrorLog',
+      a,
+      s,
+    );
   },
 
   // 下载原始报告

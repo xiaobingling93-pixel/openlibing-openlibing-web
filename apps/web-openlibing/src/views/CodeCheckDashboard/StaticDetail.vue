@@ -8,11 +8,19 @@
       />
       <div class="main">
         <section class="metrics">
-          <div class="metrics-item" v-for="item in defectSet.metrics" :key="item.key">
+          <div
+            class="metrics-item"
+            v-for="item in defectSet.metrics"
+            :key="item.key"
+          >
             <div>
               <div class="metrics-title">
                 <p>{{ $t(item.title) }}</p>
-                <el-tooltip v-if="item.desc" effect="dark" placement="bottom-start">
+                <el-tooltip
+                  v-if="item.desc"
+                  effect="dark"
+                  placement="bottom-start"
+                >
                   <template #content>
                     <div
                       class="tip-content"
@@ -22,7 +30,11 @@
                   </template>
                   <template #default>
                     <img
-                      style="height: 18px; margin-left: 5px; vertical-align: top"
+                      style="
+                        height: 18px;
+                        margin-left: 5px;
+                        vertical-align: top;
+                      "
                       src="@/assets/images/release/question.png"
                     />
                   </template>
@@ -59,7 +71,9 @@
             <div v-if="getBefore"></div>
             <div v-if="echartsShow" class="question-pin-echart"></div>
             <div v-else class="no-data txt">
-              <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
+              <div>
+                <img src="@/assets/images/common/no-data.png" alt="no data" />
+              </div>
               <p>{{ $t('common.empty') }}</p>
             </div>
           </div>
@@ -88,7 +102,9 @@
             <div v-if="getBefore"></div>
             <div v-if="sensitiveEchartsShow" class="sensitive-pin-echart"></div>
             <div v-else class="no-data txt">
-              <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
+              <div>
+                <img src="@/assets/images/common/no-data.png" alt="no data" />
+              </div>
               <p>{{ $t('common.empty') }}</p>
             </div>
           </div>
@@ -100,17 +116,29 @@
         <section class="rule-set">
           <div class="rule-set-title">代码检查规则集</div>
           <div v-if="ruleSetInfo.length > 0" class="rule-set-table">
-            <el-table :data="ruleSetInfo" max-height="400px" fit size="small" style="width: 100%">
+            <el-table
+              :data="ruleSetInfo"
+              max-height="400px"
+              fit
+              size="small"
+              style="width: 100%"
+            >
               <el-table-column prop="language" label="语言" />
               <el-table-column prop="template_name" label="规则集名称">
                 <template #default="{ row }">
-                  <span @click="goRulePage(row.template_id)" class="rule-set-column">{{ row.template_name }}</span>
+                  <span
+                    @click="goRulePage(row.template_id)"
+                    class="rule-set-column"
+                    >{{ row.template_name }}</span
+                  >
                 </template>
               </el-table-column>
             </el-table>
           </div>
           <div v-else class="no-data txt">
-            <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
+            <div>
+              <img src="@/assets/images/common/no-data.png" alt="no data" />
+            </div>
             <p>{{ $t('common.empty') }}</p>
           </div>
         </section>
@@ -121,7 +149,9 @@
           <div v-if="getBefore"></div>
           <div v-else-if="lineShow" class="rule-distribution-echart"></div>
           <div v-else class="no-data txt">
-            <div><img src="@/assets/images/common/no-data.png" alt="no data" /></div>
+            <div>
+              <img src="@/assets/images/common/no-data.png" alt="no data" />
+            </div>
             <p>{{ $t('common.empty') }}</p>
           </div>
         </section>
@@ -132,36 +162,36 @@
 </template>
 
 <script>
-import { useCodecheckStore, useVersionCheckStore } from '@/stores/codecheck.ts'
-import { useAppStore } from "@/stores/app";
-import { init } from 'echarts'
-import DetailHeader from './DetailHeader'
-import NoPermission from '@/views/Apps/NoPermission.vue'
-import { getReport, getTrend, getINCReport } from './staticCheck.js'
+import { useCodecheckStore, useVersionCheckStore } from '@/stores/codecheck.ts';
+import { useAppStore } from '@/stores/app';
+import { init } from 'echarts';
+import DetailHeader from './DetailHeader';
+import NoPermission from '@/views/Apps/NoPermission.vue';
+import { getReport, getTrend, getINCReport } from './staticCheck.js';
 import {
   severityOptConstructor,
   TrendOptions,
   StatisticItems,
-  getDays
-} from './staticCheck.echarts.config'
-import complexityImg from '@/assets/images/staticCheck/bars_blue.png'
-import duplicationRatioImg from '@/assets/images/staticCheck/bars_red.png'
-import codeLineImg from '@/assets/images/staticCheck/bars_orange.png'
-import codeLineTotalImg from '@/assets/images/staticCheck/bars_grey.png'
-import { xssFilter } from '@/utils/until.js'
-import { useUrlProjectWatcher } from './useUrlProjectWatcher.ts'
+  getDays,
+} from './staticCheck.echarts.config';
+import complexityImg from '@/assets/images/staticCheck/bars_blue.png';
+import duplicationRatioImg from '@/assets/images/staticCheck/bars_red.png';
+import codeLineImg from '@/assets/images/staticCheck/bars_orange.png';
+import codeLineTotalImg from '@/assets/images/staticCheck/bars_grey.png';
+import { xssFilter } from '@/utils/until.js';
+import { useUrlProjectWatcher } from './useUrlProjectWatcher.ts';
 
-const SUMMARY_ROUTE_NAMES = ['entryCheckDash', 'versionCheckDash']
+const SUMMARY_ROUTE_NAMES = ['entryCheckDash', 'versionCheckDash'];
 
 const lineOptions = {
   tooltip: {
-    type: 'axis'
+    type: 'axis',
   },
   grid: {
     left: '50',
     right: '50',
     top: 50,
-    bottom: 80
+    bottom: 80,
   },
   yAxis: {
     type: 'value',
@@ -170,9 +200,9 @@ const lineOptions = {
     splitLine: {
       show: true,
       lineStyle: {
-        type: 'dashed'
-      }
-    }
+        type: 'dashed',
+      },
+    },
   },
   color: ['#0065ff'],
   xAxis: {
@@ -181,26 +211,26 @@ const lineOptions = {
     axisLabel: {
       rotate: 20,
       width: 100,
-      overflow: 'truncate'
+      overflow: 'truncate',
       //   formatter: value => {
       //     if (value.length > 10) {
       //       return `${value.slice(0, 10)}...`
       //     }
       //     return value
       //   }
-    }
+    },
   },
   series: [
     {
       label: {
         show: true,
-        position: 'top'
+        position: 'top',
       },
       type: 'bar',
       barMinWidth: 20,
       barMaxWidth: 30,
-      data: []
-    }
+      data: [],
+    },
   ],
   dataZoom: [
     {
@@ -219,34 +249,35 @@ const lineOptions = {
       backgroundColor: '#e7e7e7',
       borderColor: 'white',
       showDetail: false,
-      handleIcon: 'path://M30.9,53.2C16.8,53.2,5.3,41.7,5.3,27.6S16.8,2,30.9,2C45,2,56.4,13.5,56.4,27.6S45,53.2,30.9,53.2z M30.9,3.5M36.9,35.8h-1.3z M27.8,35.8 h-1.3H27L27.8,35.8L27.8,35.8z' // 画一个圆形
+      handleIcon:
+        'path://M30.9,53.2C16.8,53.2,5.3,41.7,5.3,27.6S16.8,2,30.9,2C45,2,56.4,13.5,56.4,27.6S45,53.2,30.9,53.2z M30.9,3.5M36.9,35.8h-1.3z M27.8,35.8 h-1.3H27L27.8,35.8L27.8,35.8z', // 画一个圆形
     },
     {
       type: 'inside',
       yAxisIndex: 0,
       zoomOnMouseWheel: false, // 滚轮是否触发缩放
       moveOnMouseMove: true, // 鼠标滚轮触发滚动
-      moveOnMouseWheel: true
-    }
-  ]
-}
+      moveOnMouseWheel: true,
+    },
+  ],
+};
 
 export default {
   name: 'StaticDetail',
   components: {
     DetailHeader,
-    NoPermission
+    NoPermission,
   },
   setup() {
-    useUrlProjectWatcher()
+    useUrlProjectWatcher();
     return {
       codeCheckStore: useCodecheckStore(),
       versionStore: useVersionCheckStore(),
       appStore: useAppStore(),
-      xssFilter
-    }
+      xssFilter,
+    };
   },
-  data () {
+  data() {
     return {
       permission: true,
       getBefore: false,
@@ -278,11 +309,11 @@ export default {
         defectStatus: '',
         checkType: '',
         rule: '',
-        trigger: ''
+        trigger: '',
       },
       defectNameReport: [],
-      isTemlateMode: true
-    }
+      isTemlateMode: true,
+    };
   },
   props: {
     // 不知道为啥这个是prop，查看原仓库代码里这个组件只作为了路由页面，放data去了
@@ -292,234 +323,246 @@ export default {
     // }
   },
   computed: {
-    isIncrement () {
-      return this.$route.meta?.pathType === 'increment'
+    isIncrement() {
+      return this.$route.meta?.pathType === 'increment';
     },
     ckStore() {
-      return this.isIncrement ? this.codeCheckStore : this.versionStore
+      return this.isIncrement ? this.codeCheckStore : this.versionStore;
     },
-    defectSet () {
-      let paramsReport = {}
-      Object.keys(this.statisticItems).forEach(key => {
-        this.statisticItems[key].forEach(element => {
-          let prop = ''
+    defectSet() {
+      let paramsReport = {};
+      Object.keys(this.statisticItems).forEach((key) => {
+        this.statisticItems[key].forEach((element) => {
+          let prop = '';
           if (key === 'letfCenter' || key === 'rightCenter') {
-            prop = 'key'
-            paramsReport = this.getCodeCheckDetail['reportVo'].metricInfo || {}
+            prop = 'key';
+            paramsReport = this.getCodeCheckDetail['reportVo'].metricInfo || {};
           } else if (key === 'metrics') {
-            prop = 'key'
-            paramsReport = this.getCodeCheckDetail['reportVo']
+            prop = 'key';
+            paramsReport = this.getCodeCheckDetail['reportVo'];
           } else {
-            prop = 'prop'
-            paramsReport = this.getCodeCheckDetail[key]
+            prop = 'prop';
+            paramsReport = this.getCodeCheckDetail[key];
           }
-          element.count = 0
-          paramsReport && Object.keys(paramsReport).forEach(i => {
-            if (element[prop] === i) {
-              element.count = paramsReport[i] || 0
-            }
-            if (element.sub) {
-              element.sub.value = paramsReport['codeLineTotal'] || 0
-            }
-          })
-        })
-      })
+          element.count = 0;
+          paramsReport &&
+            Object.keys(paramsReport).forEach((i) => {
+              if (element[prop] === i) {
+                element.count = paramsReport[i] || 0;
+              }
+              if (element.sub) {
+                element.sub.value = paramsReport['codeLineTotal'] || 0;
+              }
+            });
+        });
+      });
       return {
-        ...this.statisticItems
-      }
-    }
+        ...this.statisticItems,
+      };
+    },
   },
   watch: {
     '$i18n.locale': {
-      handler () {
+      handler() {
         this.$nextTick(async () => {
-          this.severityOptions = severityOptConstructor(true)
-          this.sensitiveOptions = severityOptConstructor(true)
-          this.trendOptions = JSON.parse(JSON.stringify(TrendOptions))
-          this.setEchartsName()
+          this.severityOptions = severityOptConstructor(true);
+          this.sensitiveOptions = severityOptConstructor(true);
+          this.trendOptions = JSON.parse(JSON.stringify(TrendOptions));
+          this.setEchartsName();
           let {
-            meta: { pathType }
-          } = this.$route
+            meta: { pathType },
+          } = this.$route;
           if (pathType === 'fulltask') {
-            this.isTemlateMode = true
+            this.isTemlateMode = true;
             // 1--代码问题，2--敏感词问题
-            await this.getTrendRes('1')
-            await this.getTrendRes('2')
+            await this.getTrendRes('1');
+            await this.getTrendRes('2');
           } else {
-            this.isTemlateMode = false
-            await this.getINCReport(this.data, '1')
-            await this.getINCReport(this.data, '2')
+            this.isTemlateMode = false;
+            await this.getINCReport(this.data, '1');
+            await this.getINCReport(this.data, '2');
           }
-        })
+        });
       },
       immediate: true,
-      deep: true
-    }
+      deep: true,
+    },
   },
   methods: {
-    getMetricsImg (key) {
+    getMetricsImg(key) {
       const imgs = {
-        'cyclomatic_complexity_per_file': complexityImg,
-        'duplication_ratio': duplicationRatioImg,
-        'code_line': codeLineImg,
-        'code_line_total': codeLineTotalImg
-      }
-      return imgs[key]
+        cyclomatic_complexity_per_file: complexityImg,
+        duplication_ratio: duplicationRatioImg,
+        code_line: codeLineImg,
+        code_line_total: codeLineTotalImg,
+      };
+      return imgs[key];
     },
-    goRulePage (templateId) {
+    goRulePage(templateId) {
       this.$router.push({
         path: '/apps/protectiveNet/ruleset/customConfig/config',
         query: {
           templateId,
           projectName: this.appStore.projectInfo.projectName,
-          type: 'inspection'
-        }
-      })
+          type: 'inspection',
+        },
+      });
     },
-    formatChartLegend (legendData) {
-      Object.keys(legendData).forEach(i => {
-        legendData[i] = this.$t(legendData[i])
-      })
-      return legendData
+    formatChartLegend(legendData) {
+      Object.keys(legendData).forEach((i) => {
+        legendData[i] = this.$t(legendData[i]);
+      });
+      return legendData;
     },
-    setEchartsName (flag) {
-      this.severityOptions.legend.data = this.formatChartLegend(this.severityOptions.legend.data)
-      this.sensitiveOptions.legend.data = this.formatChartLegend(this.sensitiveOptions.legend.data)
+    setEchartsName(flag) {
+      this.severityOptions.legend.data = this.formatChartLegend(
+        this.severityOptions.legend.data,
+      );
+      this.sensitiveOptions.legend.data = this.formatChartLegend(
+        this.sensitiveOptions.legend.data,
+      );
       const pieData = [
         {
           value: 0,
           name: this.$t('staticCheck.detail.question.terminal'),
           type: 0,
-          level: 'criticalCount'
+          level: 'criticalCount',
         },
         {
           value: 0,
           name: this.$t('staticCheck.detail.question.serious'),
           type: 1,
-          level: 'majorCount'
+          level: 'majorCount',
         },
         {
           value: 0,
           name: this.$t('staticCheck.detail.question.normal'),
           type: 2,
-          level: 'minorCount'
+          level: 'minorCount',
         },
         {
           value: 0,
           name: this.$t('staticCheck.detail.question.hint'),
           type: 3,
-          level: 'suggestionCount'
-        }
-      ]
+          level: 'suggestionCount',
+        },
+      ];
       if (flag === '1') {
-        this.severityOptions.series[0].data = JSON.parse(JSON.stringify(pieData))
+        this.severityOptions.series[0].data = JSON.parse(
+          JSON.stringify(pieData),
+        );
       } else if (flag === '2') {
-        this.sensitiveOptions.series[0].data = JSON.parse(JSON.stringify(pieData))
+        this.sensitiveOptions.series[0].data = JSON.parse(
+          JSON.stringify(pieData),
+        );
       }
-      this.trendOptions.legend.data = this.trendOptions.legend.data.map(i => {
-        return this.$t(i)
-      })
-      this.trendOptions.series.forEach(k => {
-        k.name = this.$t(k.name)
-      })
-      this.trendOptions.yAxis.name = this.$t(this.trendOptions.yAxis.name)
+      this.trendOptions.legend.data = this.trendOptions.legend.data.map((i) => {
+        return this.$t(i);
+      });
+      this.trendOptions.series.forEach((k) => {
+        k.name = this.$t(k.name);
+      });
+      this.trendOptions.yAxis.name = this.$t(this.trendOptions.yAxis.name);
     },
-    async getReport (data, flag) {
-      this.showData = this.$t('common.loading')
-      this.setEchartsName(flag)
-      const { result, code } = await getReport(
-        this.$route.params.id,
-        {
-          ...data,
-          flag
-        }
-      )
+    async getReport(data, flag) {
+      this.showData = this.$t('common.loading');
+      this.setEchartsName(flag);
+      const { result, code } = await getReport(this.$route.params.id, {
+        ...data,
+        flag,
+      });
       // if (code === 403) {
       //   this.permission = false
       //   return true
       // }
-      await this.handleMarge(result, flag)
+      await this.handleMarge(result, flag);
     },
-    async getINCReport (data, flag) {
-      this.setEchartsName(flag)
+    async getINCReport(data, flag) {
+      this.setEchartsName(flag);
       const { result, code } = await getINCReport(
         this.$route.params.uuid,
         this.$route.params.taskid,
         {
           ...data,
-          flag
-        }
-      )
+          flag,
+        },
+      );
       // if (code === 403) {
       //   this.permission = false
       //   return true
       // }
-      this.prId = result?.reportVo && result.reportVo.prId
-      this.prUrl = result?.reportVo && result.reportVo.mrUrl
-      await this.handleMarge(result || {}, flag)
+      this.prId = result?.reportVo && result.reportVo.prId;
+      this.prUrl = result?.reportVo && result.reportVo.mrUrl;
+      await this.handleMarge(result || {}, flag);
     },
-    handleMarge (result, flag) {
+    handleMarge(result, flag) {
       this.getCodeCheckDetail = {
         ...this.getCodeCheckDetail,
-        ...result
-      }
-      const { statusReport, levelReport, defectNameReport, reportVo } = result
-      this.ruleSetInfo =JSON.parse(reportVo?.task_rule_info??'[]')
-      const levelKeys = levelReport ? Object.keys(levelReport) : []
+        ...result,
+      };
+      const { statusReport, levelReport, defectNameReport, reportVo } = result;
+      this.ruleSetInfo = JSON.parse(reportVo?.task_rule_info ?? '[]');
+      const levelKeys = levelReport ? Object.keys(levelReport) : [];
       if (flag === '1') {
-        levelKeys.forEach(i => {
-          this.severityOptions.series[0].data.forEach(k => {
+        levelKeys.forEach((i) => {
+          this.severityOptions.series[0].data.forEach((k) => {
             if (k.type === +i) {
-              k.value = levelReport[i]
+              k.value = levelReport[i];
             }
-          })
-        })
-        this.getCodeCheckDetail.questions = { ...statusReport }
+          });
+        });
+        this.getCodeCheckDetail.questions = { ...statusReport };
       } else if (flag === '2') {
-        levelKeys.forEach(i => {
-          this.sensitiveOptions.series[0].data.forEach(k => {
+        levelKeys.forEach((i) => {
+          this.sensitiveOptions.series[0].data.forEach((k) => {
             if (k.type === +i) {
-              k.value = levelReport[i]
+              k.value = levelReport[i];
             }
-          })
-        })
-        this.getCodeCheckDetail.sensitives = statusReport ? { ...statusReport } : {}
+          });
+        });
+        this.getCodeCheckDetail.sensitives = statusReport
+          ? { ...statusReport }
+          : {};
       }
-      const keys = defectNameReport ? Object.keys(defectNameReport) : []
+      const keys = defectNameReport ? Object.keys(defectNameReport) : [];
       if (!keys.length) {
         if (flag === '1') {
-          this.echartsShow = false
+          this.echartsShow = false;
         } else if (flag === '2') {
-          this.sensitiveEchartsShow = false
+          this.sensitiveEchartsShow = false;
         }
         this.$nextTick(() => {
-          this.initEcharts()
-          this.drawEcharts()
-        })
-        return
+          this.initEcharts();
+          this.drawEcharts();
+        });
+        return;
       }
-      this.getBefore = false
+      this.getBefore = false;
       if (flag === '1') {
-        this.echartsShow = true
+        this.echartsShow = true;
       } else if (flag === '2') {
-        this.sensitiveEchartsShow = true
+        this.sensitiveEchartsShow = true;
       }
-      const typeFlagSuffix = flag === '2' ? 'Sens' : 'Code'
+      const typeFlagSuffix = flag === '2' ? 'Sens' : 'Code';
       this.defectNameReport = [
         ...this.defectNameReport,
-        ...(keys.map(k => ({ key: k, value: defectNameReport[k], typeFlagSuffix })))
-      ]
-      this.lineData = []
+        ...keys.map((k) => ({
+          key: k,
+          value: defectNameReport[k],
+          typeFlagSuffix,
+        })),
+      ];
+      this.lineData = [];
       if (this.defectNameReport.length) {
-        this.lineShow = true
-        this.setLineChart()
+        this.lineShow = true;
+        this.setLineChart();
       } else {
-        this.showData = this.$t('common.empty')
+        this.showData = this.$t('common.empty');
       }
       this.$nextTick(() => {
-        this.initEcharts()
-        this.drawEcharts()
-      })
+        this.initEcharts();
+        this.drawEcharts();
+      });
     },
     setLineChart() {
       this.defectNameReport.forEach((item, index) => {
@@ -529,195 +572,214 @@ export default {
           ruleName: item.key,
           total: item.value,
           typeFlagSuffix: item.typeFlagSuffix,
-        })
-      })
+        });
+      });
       this.lineData.sort((a, b) => {
-        return b.total - a.total
-      })
-      this.lineOptions.series[0].data = []
-      this.lineOptions.xAxis.data = []
-      this.lineData.forEach(item => {
+        return b.total - a.total;
+      });
+      this.lineOptions.series[0].data = [];
+      this.lineOptions.xAxis.data = [];
+      this.lineData.forEach((item) => {
         this.lineOptions.series[0].data.push({
           value: item.total,
           typeFlagSuffix: item.typeFlagSuffix,
-        })
-        this.lineOptions.xAxis.data.push(item.ruleName)
-      })
+        });
+        this.lineOptions.xAxis.data.push(item.ruleName);
+      });
       if (this.lineData.length <= 15) {
-        this.lineOptions.dataZoom[0].end = 100
-        this.lineOptions.dataZoom[0].show = false
+        this.lineOptions.dataZoom[0].end = 100;
+        this.lineOptions.dataZoom[0].show = false;
       } else {
-        this.lineOptions.dataZoom[0].end = 1500 / this.lineData.length
+        this.lineOptions.dataZoom[0].end = 1500 / this.lineData.length;
       }
     },
     // 获取近7天数据
-    async getTrendRes (flag) {
-      const criticalArr = [0, 0, 0, 0, 0, 0, 0]
-      const majorArr = [0, 0, 0, 0, 0, 0, 0]
-      const minorArr = [0, 0, 0, 0, 0, 0, 0]
-      const suggestionArr = [0, 0, 0, 0, 0, 0, 0]
+    async getTrendRes(flag) {
+      const criticalArr = [0, 0, 0, 0, 0, 0, 0];
+      const majorArr = [0, 0, 0, 0, 0, 0, 0];
+      const minorArr = [0, 0, 0, 0, 0, 0, 0];
+      const suggestionArr = [0, 0, 0, 0, 0, 0, 0];
 
-      this.trendOptions.xAxis.data = [...getDays()]
+      this.trendOptions.xAxis.data = [...getDays()];
 
       getTrend(this.$route.params.taskid)
-        .then(res => {
-          let valueData = [criticalArr, majorArr, minorArr, suggestionArr]
+        .then((res) => {
+          let valueData = [criticalArr, majorArr, minorArr, suggestionArr];
           if (res && res.result && Object.keys(res.result).length > 0) {
-            const xData = Object.keys(res.result)
+            const xData = Object.keys(res.result);
             for (let i = 0; i < xData.length; i++) {
               // 兼容旧数据
               if (res.result[xData[i]] instanceof Array) {
-                valueData = this.formatValueData(res, xData, i, valueData)
+                valueData = this.formatValueData(res, xData, i, valueData);
               } else {
-                const { critical_count, criticalCount, major_count, majorCount, minor_count, minorCount, suggestion_count, suggestionCount } = res.result[xData[i]]
-                criticalArr[i] = critical_count || criticalCount || 0
-                majorArr[i] = major_count || majorCount || 0
-                minorArr[i] = minor_count || minorCount || 0
-                suggestionArr[i] = suggestion_count || suggestionCount || 0
+                const {
+                  critical_count,
+                  criticalCount,
+                  major_count,
+                  majorCount,
+                  minor_count,
+                  minorCount,
+                  suggestion_count,
+                  suggestionCount,
+                } = res.result[xData[i]];
+                criticalArr[i] = critical_count || criticalCount || 0;
+                majorArr[i] = major_count || majorCount || 0;
+                minorArr[i] = minor_count || minorCount || 0;
+                suggestionArr[i] = suggestion_count || suggestionCount || 0;
               }
             }
-            this.trendOptions.series.forEach(i => {
+            this.trendOptions.series.forEach((i) => {
               valueData.forEach((k, index) => {
                 if (i.value === index) {
-                  i.data = [...valueData[index]]
+                  i.data = [...valueData[index]];
                 }
-              })
-            })
+              });
+            });
           }
-          this.getReport(this.data, flag)
+          this.getReport(this.data, flag);
         })
         .catch(() => {
-          this.getReport(this.data, flag)
-        })
+          this.getReport(this.data, flag);
+        });
     },
-    formatValueData (res, xData, i, valueData) {
+    formatValueData(res, xData, i, valueData) {
       for (let j = 0; j < res.result[xData[i]].length; j++) {
         for (let k = 0; k < valueData.length; k++) {
           if (res.result[xData[i]][j].level === k) {
-            valueData[k][i] = res.result[xData[i]][j].count
+            valueData[k][i] = res.result[xData[i]][j].count;
           }
         }
       }
-      return valueData
+      return valueData;
     },
-    initPieEcharts (className, prop, isCodeOrSens) {
+    initPieEcharts(className, prop, isCodeOrSens) {
       if (this[prop]) {
-        this[prop].dispose() // 释放图表实例
-        this[prop] = null
+        this[prop].dispose(); // 释放图表实例
+        this[prop] = null;
       }
-      const severityDom = document.querySelector(className)
-      this[prop] = init(severityDom)
-      this[prop].on('click', params => {
-        this.ckStore.setLineParams({})
-        const dashSuffix = isCodeOrSens ? 'Code' : 'Sens'
+      const severityDom = document.querySelector(className);
+      this[prop] = init(severityDom);
+      this[prop].on('click', (params) => {
+        this.ckStore.setLineParams({});
+        const dashSuffix = isCodeOrSens ? 'Code' : 'Sens';
         if (this.isIncrement) {
-          this.$router.push({ // StaticSeverity.vue
+          this.$router.push({
+            // StaticSeverity.vue
             path: `/apps/entryCheckDash${dashSuffix}/${this.$route.params.taskid}/${this.$route.params.uuid}`,
             query: {
-              serverity: params.dataIndex
-            }
-          })
+              serverity: params.dataIndex,
+            },
+          });
         } else {
-          this.$router.push({ // StaticSeverity.vue
+          this.$router.push({
+            // StaticSeverity.vue
             path: `/apps/versionCheckDash${dashSuffix}/${this.$route.params.id}/${this.$route.params.taskid}`,
             query: {
-              serverity: params.dataIndex
-            }
-          })
+              serverity: params.dataIndex,
+            },
+          });
         }
-      })
+      });
     },
-    initTrendEcharts () {
+    initTrendEcharts() {
       if (this.trendInstance) {
-        this.trendInstance.dispose()
-        this.trendInstance = null
+        this.trendInstance.dispose();
+        this.trendInstance = null;
       }
-      const trendDom = document.querySelector('.code-trend-echart')
-      this.trendInstance = init(trendDom)
+      const trendDom = document.querySelector('.code-trend-echart');
+      this.trendInstance = init(trendDom);
     },
-    initLine () {
+    initLine() {
       if (!this.lineShow) {
-        return false
+        return false;
       }
       if (this.lineInstance) {
-        this.lineInstance.dispose()
-        this.lineInstance = null
+        this.lineInstance.dispose();
+        this.lineInstance = null;
       }
       this.lineInstance = init(
-        document.querySelector('.rule-distribution-echart')
-      )
-      return true
+        document.querySelector('.rule-distribution-echart'),
+      );
+      return true;
     },
-    renderLineEcharts () {
+    renderLineEcharts() {
       if (!this.lineShow) {
-        return false
+        return false;
       }
-      this.lineInstance.setOption(this.lineOptions)
-      this.lineInstance.on('click', params => {
+      this.lineInstance.setOption(this.lineOptions);
+      this.lineInstance.on('click', (params) => {
         this.ckStore.setLineParams(
           Object.assign(this.lineData[params.dataIndex], {
-            type: this.isIncrement ? 'inc' : 'dailycheck'
-          })
-        )
-        const dashSuffix = params.data?.typeFlagSuffix || 'Code'
+            type: this.isIncrement ? 'inc' : 'dailycheck',
+          }),
+        );
+        const dashSuffix = params.data?.typeFlagSuffix || 'Code';
         if (this.isIncrement) {
-          this.$router.push({ // StaticSeverity.vue
+          this.$router.push({
+            // StaticSeverity.vue
             path: `/apps/entryCheckDash${dashSuffix}/${this.$route.params.taskid}/${this.$route.params.uuid}`,
             query: {
-              ruleName: params.name
-            }
-          })
+              ruleName: params.name,
+            },
+          });
         } else {
-          this.$router.push({ // StaticSeverity.vue
+          this.$router.push({
+            // StaticSeverity.vue
             path: `/apps/versionCheckDash${dashSuffix}/${this.$route.params.id}/${this.$route.params.taskid}`,
             query: {
-              ruleName: params.name
-            }
-          })
+              ruleName: params.name,
+            },
+          });
         }
-      })
-      return true
+      });
+      return true;
     },
-    renderSeverityEcharts () {
-      this.severityInstance.setOption(this.severityOptions)
+    renderSeverityEcharts() {
+      this.severityInstance.setOption(this.severityOptions);
     },
-    renderSensitiveEcharts () {
-      this.sensitiveInstance.setOption(this.sensitiveOptions)
+    renderSensitiveEcharts() {
+      this.sensitiveInstance.setOption(this.sensitiveOptions);
     },
-    renderTrendEcharts () {
-      this.trendInstance.setOption(this.trendOptions)
+    renderTrendEcharts() {
+      this.trendInstance.setOption(this.trendOptions);
     },
-    initEcharts () {
-      this.initLine()
-      this.echartsShow && this.initPieEcharts('.question-pin-echart', 'severityInstance', true)
-      this.sensitiveEchartsShow && this.initPieEcharts('.sensitive-pin-echart', 'sensitiveInstance', false)
-      this.isTemlateMode && this.initTrendEcharts()
+    initEcharts() {
+      this.initLine();
+      this.echartsShow &&
+        this.initPieEcharts('.question-pin-echart', 'severityInstance', true);
+      this.sensitiveEchartsShow &&
+        this.initPieEcharts(
+          '.sensitive-pin-echart',
+          'sensitiveInstance',
+          false,
+        );
+      this.isTemlateMode && this.initTrendEcharts();
     },
-    drawEcharts () {
+    drawEcharts() {
       this.$nextTick(() => {
-        this.echartsShow && this.renderSeverityEcharts()
-        this.sensitiveEchartsShow && this.renderSensitiveEcharts()
-        this.isTemlateMode && this.renderTrendEcharts()
-        this.renderLineEcharts()
-      })
+        this.echartsShow && this.renderSeverityEcharts();
+        this.sensitiveEchartsShow && this.renderSensitiveEcharts();
+        this.isTemlateMode && this.renderTrendEcharts();
+        this.renderLineEcharts();
+      });
     },
-    resizeEcharts () {
+    resizeEcharts() {
       if (SUMMARY_ROUTE_NAMES.includes(this.$route.name)) {
-        this.initEcharts()
-        this.drawEcharts()
+        this.initEcharts();
+        this.drawEcharts();
       }
-    }
+    },
   },
-  mounted () {
-    window.addEventListener('resize', this.resizeEcharts)
+  mounted() {
+    window.addEventListener('resize', this.resizeEcharts);
   },
-  beforeUnmount () {
-    this.severityInstance && this.severityInstance.dispose()
-    this.sensitiveInstance && this.sensitiveInstance.dispose()
-    this.trendInstance && this.trendInstance.dispose()
-    window.removeEventListener('resize', this.resizeEcharts)
-  }
-}
+  beforeUnmount() {
+    this.severityInstance && this.severityInstance.dispose();
+    this.sensitiveInstance && this.sensitiveInstance.dispose();
+    this.trendInstance && this.trendInstance.dispose();
+    window.removeEventListener('resize', this.resizeEcharts);
+  },
+};
 </script>
 <style scoped lang="less">
 .static-detail-container {

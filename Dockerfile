@@ -148,9 +148,6 @@ RUN touch /var/run/nginx.pid \
     && echo "export TMOUT=1800 readonly TMOUT" >> /etc/profile \
     && rm -rf $NGINX_HOME/html
 
-# 删除容器镜像自带的JDK
-RUN find / -path /sys -prune -o \( -iname "*jdk*" -o -iname "*JDK*" \) -exec rm -rf {} +
-
 #删除非必要的安装包
 RUN rm -rf /usr/bin/gdb* \
     && rm -rf /usr/share/gdb \

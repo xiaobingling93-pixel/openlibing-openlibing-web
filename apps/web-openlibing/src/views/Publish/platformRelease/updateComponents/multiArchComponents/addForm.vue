@@ -12,7 +12,10 @@
           <img src="@/assets/images/release/titleIcon.png" alt="" />
           <span>{{ $t('platformRelease.basicInfo') }}</span>
         </div>
-        <el-form-item :label="$t('platformRelease.communityName')" :required="true">
+        <el-form-item
+          :label="$t('platformRelease.communityName')"
+          :required="true"
+        >
           <div class="project-value">{{ projectId }}</div>
         </el-form-item>
         <el-form-item
@@ -53,10 +56,20 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('platformRelease.richTextEditing')" class="subTitle">
+        <el-form-item
+          :label="$t('platformRelease.richTextEditing')"
+          class="subTitle"
+        >
           <div class="upDown" @click="togglePartShow('richText')">
-            <span>{{ isPartHidden.richText ? $t('platformRelease.expand') : $t('platformRelease.collapse') }}</span>
-            <span class="iconfont icon-zhankai" :class="{ rotate: isPartHidden.richText }"></span>
+            <span>{{
+              isPartHidden.richText
+                ? $t('platformRelease.expand')
+                : $t('platformRelease.collapse')
+            }}</span>
+            <span
+              class="iconfont icon-zhankai"
+              :class="{ rotate: isPartHidden.richText }"
+            ></span>
           </div>
         </el-form-item>
         <div class="tablePart" v-show="!isPartHidden.richText">
@@ -85,9 +98,9 @@
 import {
   addMultiArchReview,
   updateMultiArchReview,
-  getMultiArchReviewByReviewId
+  getMultiArchReviewByReviewId,
 } from '@/api/PlatformRelease/api';
-import OpeneulerVersion from '../releaseComponents/openeulerVersion.vue'
+import OpeneulerVersion from '../releaseComponents/openeulerVersion.vue';
 import WangEditor from '@/components/WangEditor.vue';
 import { getPlatformExpertList } from '../columns.js';
 
@@ -96,110 +109,113 @@ export default {
   props: {
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     manyFrameworkReviewId: {
       type: String,
-      default: ''
+      default: '',
     },
-    isUpdate: { 
+    isUpdate: {
       type: Boolean,
-      default: false
+      default: false,
     },
   },
-  data () {
+  data() {
     return {
       formInfor: {},
       ruleList: {
         decisionMakerId: [
-          { required: true, message: this.$t('platformRelease.required'), trigger: 'change' }
-        ]
+          {
+            required: true,
+            message: this.$t('platformRelease.required'),
+            trigger: 'change',
+          },
+        ],
       },
       btnDisabled: false,
       expertList: [],
       isPartHidden: {
-        richText: false // 富文本
+        richText: false, // 富文本
       },
-    }
+    };
   },
   components: {
     OpeneulerVersion,
-    WangEditor
+    WangEditor,
   },
   computed: {},
   watch: {
     manyFrameworkReviewId: function (val) {
-      this.getDetailByReviewId()
-    }
+      this.getDetailByReviewId();
+    },
   },
-  async mounted () {
-    if(this.manyFrameworkReviewId) {
-      this.getDetailByReviewId()
+  async mounted() {
+    if (this.manyFrameworkReviewId) {
+      this.getDetailByReviewId();
     }
-    this.expertList = await getPlatformExpertList(this.projectId)
+    this.expertList = await getPlatformExpertList(this.projectId);
   },
   methods: {
     getDetailByReviewId() {
-      this.formInfor = {}
-      getMultiArchReviewByReviewId(
-        {
-          params: {
-            id: this.manyFrameworkReviewId
-          }
+      this.formInfor = {};
+      getMultiArchReviewByReviewId({
+        params: {
+          id: this.manyFrameworkReviewId,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          const { reviewsModel } = res.result;
+          this.formInfor = { ...reviewsModel };
         }
-      ).then(res => {
-        if(res.code === 200) {
-          const { reviewsModel } = res.result
-          this.formInfor = { ...reviewsModel }
-        }
-      })
+      });
     },
-    saveInfo () {
+    saveInfo() {
       this.$refs['multiArchAddForm'].validate((valid) => {
         if (valid) {
-          let info = { ...this.formInfor }
-          info.projectId = this.projectId
-          info.releaseDescription = this.$refs['releaseFormEditor'].getEditorHtml()
-          this.btnDisabled = true
-          let flag = ''
-          let msg = ''
+          let info = { ...this.formInfor };
+          info.projectId = this.projectId;
+          info.releaseDescription =
+            this.$refs['releaseFormEditor'].getEditorHtml();
+          this.btnDisabled = true;
+          let flag = '';
+          let msg = '';
           if (this.manyFrameworkReviewId) {
-            flag = 'modify'
-            msg = this.$t('ruleConfigure.ModifiedSuccessfully')
+            flag = 'modify';
+            msg = this.$t('ruleConfigure.ModifiedSuccessfully');
           } else {
-            flag = 'add'
-            msg = this.$t('ruleConfigure.AddedSuccessfully')
+            flag = 'add';
+            msg = this.$t('ruleConfigure.AddedSuccessfully');
           }
           const funMap = {
             add: addMultiArchReview,
-            modify: updateMultiArchReview
-          }
-          funMap[flag](
-            {
-              data: info
-            }
-          ).then(res => {
-            if(res.code === 200) {
-              this.$message.success(msg)
-              this.$emit('cancel', 'refresh')
-            }
-            this.btnDisabled = false
-          }).catch(() => {
-            this.btnDisabled = false
+            modify: updateMultiArchReview,
+          };
+          funMap[flag]({
+            data: info,
           })
+            .then((res) => {
+              if (res.code === 200) {
+                this.$message.success(msg);
+                this.$emit('cancel', 'refresh');
+              }
+              this.btnDisabled = false;
+            })
+            .catch(() => {
+              this.btnDisabled = false;
+            });
         }
-      })
+      });
     },
-    togglePartShow (prop) {
-      this.isPartHidden[prop] = !this.isPartHidden[prop]
-      this.isPartHidden = { ...this.isPartHidden }
+    togglePartShow(prop) {
+      this.isPartHidden[prop] = !this.isPartHidden[prop];
+      this.isPartHidden = { ...this.isPartHidden };
     },
-    getOpeneulerVersion (val) {
-      this.formInfor.reviewName = val
-      this.formInfor = { ...this.formInfor }
+    getOpeneulerVersion(val) {
+      this.formInfor.reviewName = val;
+      this.formInfor = { ...this.formInfor };
     },
-  }
-}
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../common.less';
@@ -207,7 +223,7 @@ export default {
   background-color: #ffffff;
   .part {
     margin-bottom: 30px;
-    &:last-child{
+    &:last-child {
       margin-bottom: 0;
     }
     .partTitle {
@@ -218,7 +234,7 @@ export default {
         margin-left: 8px;
       }
     }
-    .project-value{
+    .project-value {
       height: 32px;
       width: 100%;
       background-color: #f7f8fc;
@@ -238,7 +254,7 @@ export default {
         img.rotate {
           transform: rotate(180deg);
         }
-        .iconfont{
+        .iconfont {
           color: #4971ff;
           cursor: pointer;
           display: inline-block;
@@ -257,10 +273,10 @@ export default {
 @import '../common.less';
 .multiArchReleaseAdd-container {
   .part {
-    .el-form-item{
+    .el-form-item {
       margin-bottom: 10px;
     }
-    .el-button.is-circle{
+    .el-button.is-circle {
       padding: 0px;
       color: #4971ff;
       margin-left: 10px;

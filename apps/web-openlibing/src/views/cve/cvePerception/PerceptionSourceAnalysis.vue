@@ -1,6 +1,9 @@
 <template>
   <div class="tabContent">
-    <div class="tabTopPart" v-if="canHandle('loophole_perception_month_trend:query')">
+    <div
+      class="tabTopPart"
+      v-if="canHandle('loophole_perception_month_trend:query')"
+    >
       <div class="tableTop">
         <div class="title">
           <div class="icons">
@@ -40,22 +43,28 @@
         </div>
       </div>
       <div class="tab-pane-root">
-        <div class="tab-pane-ch" :style="{
-          visibility: activeTab === 'chart' ? 'visible' : 'hidden',
-          marginLeft: activeTab === 'chart' ? '0' : '100%'
-        }">
+        <div
+          class="tab-pane-ch"
+          :style="{
+            visibility: activeTab === 'chart' ? 'visible' : 'hidden',
+            marginLeft: activeTab === 'chart' ? '0' : '100%',
+          }"
+        >
           <my-chart
             v-loading="vtopiaStatisticsLoading"
-            style="height:480px"
+            style="height: 480px"
             height="480px"
-            :chartId="'vtopiaStatisticsBar_'+componentType"
+            :chartId="'vtopiaStatisticsBar_' + componentType"
             :option="vtopiaStatisticsBarOption"
           />
         </div>
-        <div class="tab-pane-ch" :style="{
-          visibility: activeTab === 'table' ? 'visible' : 'hidden',
-          marginLeft: activeTab === 'table' ? '-200%' : '0'
-        }">
+        <div
+          class="tab-pane-ch"
+          :style="{
+            visibility: activeTab === 'table' ? 'visible' : 'hidden',
+            marginLeft: activeTab === 'table' ? '-200%' : '0',
+          }"
+        >
           <my-table
             v-loading="vtopiaStatisticsLoading"
             :dataList="vtopiaStatisticsList"
@@ -68,16 +77,16 @@
         </div>
       </div>
     </div>
-    <div class="tabBottomPart" style="display:flex">
+    <div class="tabBottomPart" style="display: flex">
       <my-chart
         v-loading="vtopiaStatisticsLoading"
-        :chartId="'vtopiaStatisticsPie'+componentType"
+        :chartId="'vtopiaStatisticsPie' + componentType"
         :option="vtopiaStatisticsPieOption"
         class="myChart"
       />
       <my-chart
         v-loading="vtopiaStatisticsLoading"
-        :chartId="'vtopiaStatisticsPie1'+componentType"
+        :chartId="'vtopiaStatisticsPie1' + componentType"
         :option="vtopiaFlawStatisticsPieOption"
         class="myChart"
       />
@@ -88,12 +97,12 @@
 import {
   VTOPIA_STATISTICS_COLUMNS,
   MAJUN_STATISTICS_COLUMNS,
-  formatSeriesTime
-} from '../columns.js'
-import { generateOption, generatePieOption } from '../echartOption.ts'
-import myChart from '@/components/myEchart.vue'
-import myTable from '@/components/myTable.vue'
-import { exportExcelData } from '../exportMethods'
+  formatSeriesTime,
+} from '../columns.js';
+import { generateOption, generatePieOption } from '../echartOption.ts';
+import myChart from '@/components/myEchart.vue';
+import myTable from '@/components/myTable.vue';
+import { exportExcelData } from '../exportMethods';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
 
@@ -102,17 +111,18 @@ export default {
   props: {
     formInline: {
       type: Object,
-      required: true
+      required: true,
     },
     active: String,
     contentWidth: Number,
     cveActive: String,
-    componentType: String
+    componentType: String,
   },
   components: {
-    myChart, myTable
+    myChart,
+    myTable,
   },
-  data () {
+  data() {
     return {
       activeTab: 'chart',
       vtopiaStatisticsList: [],
@@ -121,144 +131,161 @@ export default {
       vtopiaFlawStatisticsPieOption: null,
       vtopiaStatisticsColumns: [],
       vtopiaStatisticsLoading: false,
-      changeScreen: true
-
-    }
+      changeScreen: true,
+    };
   },
   watch: {
     formInline: {
       handler: function () {
         if (this.canRefresh()) {
-          this.initData()
+          this.initData();
         } else {
-          this.changeScreen = true
+          this.changeScreen = true;
         }
       },
-      deep: true
+      deep: true,
     },
     cveActive: function (newVal) {
       if (this.changeScreen && this.canRefresh()) {
-        this.initData()
+        this.initData();
       }
     },
     active: function () {
       if (this.changeScreen && this.canRefresh()) {
-        this.initData()
+        this.initData();
       }
-    }
+    },
   },
   methods: {
-    canRefresh () {
-      const flag = (this.cveActive === 'vtopiaStatistics' && this.componentType === 'Vtopia') ||
-            (this.cveActive === 'majunSourceStatistics' && this.componentType === 'Majun')
-      return (this.active === 'awareness' && flag)
+    canRefresh() {
+      const flag =
+        (this.cveActive === 'vtopiaStatistics' &&
+          this.componentType === 'Vtopia') ||
+        (this.cveActive === 'majunSourceStatistics' &&
+          this.componentType === 'Majun');
+      return this.active === 'awareness' && flag;
     },
-    initData () {
-      this.getVtopiaStatistics()
-      this.changeScreen = false
+    initData() {
+      this.getVtopiaStatistics();
+      this.changeScreen = false;
     },
-    getVtopiaStatistics () {
-      this.vtopiaStatisticsLoading = true
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-recognize/details`,
-        {
-          data: {
-            seriesTime: formatSeriesTime(this.formInline.year),
-            repositoryType: this.formInline.repository,
-            personLabel: this.formInline.maintenance,
-            branchesName: this.formInline.version,
-            organization: this.formInline.community,
-            userLogin: this.componentType === 'Majun' ? 'majun-bot' : 'ci-bot'
-          }
-        },
-        { disabledLoading: true }
-      ).then(res => {
+    getVtopiaStatistics() {
+      this.vtopiaStatisticsLoading = true;
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-recognize/details`,
+          {
+            data: {
+              seriesTime: formatSeriesTime(this.formInline.year),
+              repositoryType: this.formInline.repository,
+              personLabel: this.formInline.maintenance,
+              branchesName: this.formInline.version,
+              organization: this.formInline.community,
+              userLogin:
+                this.componentType === 'Majun' ? 'majun-bot' : 'ci-bot',
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
           if (res.code === 200) {
-            this.vtopiaStatisticsList = res.result.data
-            const pieData = []
+            this.vtopiaStatisticsList = res.result.data;
+            const pieData = [];
             if (this.componentType === 'Majun' && res.result.ratio.otherCount) {
-              pieData.push({ name: 'Majun', value: res.result.ratio.majunCount })
+              pieData.push({
+                name: 'Majun',
+                value: res.result.ratio.majunCount,
+              });
             }
             if (res.result.ratio.vtopiaCount) {
               pieData.push({
                 name: 'Vtopia',
-                value: res.result.ratio.vtopiaCount
-              })
+                value: res.result.ratio.vtopiaCount,
+              });
             }
             if (res.result.ratio.otherCount) {
-              pieData.push({ name: 'Other', value: res.result.ratio.otherCount })
+              pieData.push({
+                name: 'Other',
+                value: res.result.ratio.otherCount,
+              });
             }
             this.vtopiaStatisticsPieOption = generatePieOption(
               this.$t('cve.proportionPerceptual'),
               pieData,
               true,
               true,
-              this.componentType === 'Majun' ? ['#4971FF', '#41CF79', '#FCD132'] : null
-            )
-            this.getFlawPieData(res.result.stateRatio)
-            this.getVtopiaStatisticsBarOption(res.result.data)
+              this.componentType === 'Majun'
+                ? ['#4971FF', '#41CF79', '#FCD132']
+                : null,
+            );
+            this.getFlawPieData(res.result.stateRatio);
+            this.getVtopiaStatisticsBarOption(res.result.data);
           } else {
-            this.vtopiaStatisticsList = []
-            this.vtopiaStatisticsPieOption = null
-            this.$message.error(res.message)
+            this.vtopiaStatisticsList = [];
+            this.vtopiaStatisticsPieOption = null;
+            this.$message.error(res.message);
           }
-          this.vtopiaStatisticsLoading = false
+          this.vtopiaStatisticsLoading = false;
         })
         .catch(() => {
-          this.vtopiaStatisticsLoading = false
-        })
+          this.vtopiaStatisticsLoading = false;
+        });
     },
-    getFlawPieData (stateRatio) {
-      const flawPieData = []
+    getFlawPieData(stateRatio) {
+      const flawPieData = [];
       if (stateRatio) {
-        const keys = Object.keys(stateRatio)
+        const keys = Object.keys(stateRatio);
         if (keys && keys.length) {
-          keys.forEach(key => {
+          keys.forEach((key) => {
             if (key !== 'total') {
               flawPieData.push({
                 name:
                   this.$t('cve.' + key) === 'cve.' + key
                     ? key
                     : this.$t('cve.' + key),
-                value: stateRatio[key]
-              })
+                value: stateRatio[key],
+              });
             }
-          })
+          });
         }
       }
       this.vtopiaFlawStatisticsPieOption = generatePieOption(
-        this.componentType === 'Majun' ? this.$t('cve.majunAnalysis') : this.$t('cve.vtopiaAnalysis'),
+        this.componentType === 'Majun'
+          ? this.$t('cve.majunAnalysis')
+          : this.$t('cve.vtopiaAnalysis'),
         flawPieData,
         true,
-        true
-      )
+        true,
+      );
     },
-    getVtopiaStatisticsBarOption (dataList) {
-      const [vtopiaData, otherData, majunData, xAxis] = [[], [], [], []]
+    getVtopiaStatisticsBarOption(dataList) {
+      const [vtopiaData, otherData, majunData, xAxis] = [[], [], [], []];
       for (const item of dataList) {
-        vtopiaData.push(item.vtopia)
-        majunData.push(item.majun)
-        otherData.push(item.others)
-        xAxis.push(item.year_month)
+        vtopiaData.push(item.vtopia);
+        majunData.push(item.majun);
+        otherData.push(item.others);
+        xAxis.push(item.year_month);
       }
       this.vtopiaStatisticsBarOption = generateOption(
         this.$t('cve.perceptualStatistics'),
         xAxis,
-        this.componentType === 'Majun' ? [
-          { name: 'openLiBing', data: majunData, type: 'bar' },
-          { name: 'Vtopia', data: vtopiaData, type: 'bar' },
-          { name: 'Other', data: otherData, type: 'bar' }
-        ] : [
-          { name: 'Vtopia', data: vtopiaData, type: 'bar' },
-          { name: 'Other', data: otherData, type: 'bar' }
-        ],
+        this.componentType === 'Majun'
+          ? [
+              { name: 'openLiBing', data: majunData, type: 'bar' },
+              { name: 'Vtopia', data: vtopiaData, type: 'bar' },
+              { name: 'Other', data: otherData, type: 'bar' },
+            ]
+          : [
+              { name: 'Vtopia', data: vtopiaData, type: 'bar' },
+              { name: 'Other', data: otherData, type: 'bar' },
+            ],
         true,
         false,
         ['#4971FF', '#6DCC81', '#FCD132'],
-        this.$t('cve.acount')
-      )
+        this.$t('cve.acount'),
+      );
     },
-    downloadStatistics () {
+    downloadStatistics() {
       if (this.vtopiaStatisticsList.length) {
         const options = {
           seriesTime: formatSeriesTime(this.formInline.year),
@@ -266,27 +293,29 @@ export default {
           personLabel: this.formInline.maintenance,
           branchesName: this.formInline.version,
           organization: this.formInline.community,
-          userLogin: this.componentType === 'Majun' ? 'majun-bot' : 'ci-bot'
-        }
+          userLogin: this.componentType === 'Majun' ? 'majun-bot' : 'ci-bot',
+        };
         exportExcelData(
           'cveRecognize/exportCveSource',
           options,
-          `${this.componentType}月度趋势分析报表`
-        )
+          `${this.componentType}月度趋势分析报表`,
+        );
       } else {
         this.$message({
           type: 'warning',
-          message: this.$t('common.empty')
-        })
+          message: this.$t('common.empty'),
+        });
       }
-    }
+    },
   },
-  computed: {
+  computed: {},
+  mounted() {
+    this.vtopiaStatisticsColumns =
+      this.componentType === 'Majun'
+        ? MAJUN_STATISTICS_COLUMNS
+        : VTOPIA_STATISTICS_COLUMNS;
   },
-  mounted () {
-    this.vtopiaStatisticsColumns = this.componentType === 'Majun' ? MAJUN_STATISTICS_COLUMNS : VTOPIA_STATISTICS_COLUMNS
-  }
-}
+};
 </script>
 <style scoped lang="less">
 .tabContent {

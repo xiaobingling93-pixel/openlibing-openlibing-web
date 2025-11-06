@@ -1,5 +1,5 @@
 <template>
-  <div style="height: 100%;">
+  <div style="height: 100%">
     <not-connected v-show="communityConnectedState === 0" />
     <div class="cve-container" v-show="communityConnectedState !== 0">
       <el-form
@@ -114,7 +114,10 @@
               {{ $t('common.configuration') }}
             </div>
             <template v-if="canHandle('vulnerability_sync:button')">
-              <el-tooltip placement="top" popper-class="syncVulnerabilityTooltip">
+              <el-tooltip
+                placement="top"
+                popper-class="syncVulnerabilityTooltip"
+              >
                 <template #content>
                   <div>
                     <div class="content">
@@ -131,13 +134,18 @@
                   <i
                     class="iconfont icon-shijiantongbu"
                     style="display: inline-block"
-                    :class="{ 'infinite-rotation-right': syncVulnerabilityLoading }"
+                    :class="{
+                      'infinite-rotation-right': syncVulnerabilityLoading,
+                    }"
                   >
                   </i>
                   {{ $t('cve.syncVulnerability') }}
                 </div>
               </el-tooltip>
-              <el-tooltip placement="top" popper-class="syncVulnerabilityTooltip">
+              <el-tooltip
+                placement="top"
+                popper-class="syncVulnerabilityTooltip"
+              >
                 <template #content>
                   <div v-if="syncVulnerabilityLoading">
                     <div class="content">{{ $t('cve.SynchronizingTime') }}</div>
@@ -149,13 +157,19 @@
                     </div>
                   </div>
                 </template>
-                <span class="tipTxt active" v-if="syncVulnerabilityLoading">{{ $t('cve.Synchronizing') }}</span>
+                <span class="tipTxt active" v-if="syncVulnerabilityLoading">{{
+                  $t('cve.Synchronizing')
+                }}</span>
                 <span class="tipTxt" v-else>{{ $t('cve.SyncCompleted') }}</span>
               </el-tooltip>
             </template>
           </div>
         </div>
-        <div class="main-content" v-if="cveFormInline.community" :key="projectKey">
+        <div
+          class="main-content"
+          v-if="cveFormInline.community"
+          :key="projectKey"
+        >
           <div class="content-box" v-show="activeName === 'allView'">
             <cve-allview
               :contentWidth="contentWidth"
@@ -222,15 +236,15 @@ function paginationSetting() {
 export default {
   setup() {
     return {
-      cveFormInline
-    }
+      cveFormInline,
+    };
   },
   components: {
     cveRepair,
     cvePerception,
     cveAllview,
     cveConfigure,
-    notConnected
+    notConnected,
   },
   data() {
     return {
@@ -253,7 +267,7 @@ export default {
       repositoryPagination: paginationSetting(),
       maintenances: [],
       dateOptions: {
-        disabledDate: now => now > Date.now(),
+        disabledDate: (now) => now > Date.now(),
       },
       filterWares: [],
       contentWidth: 0,
@@ -288,23 +302,21 @@ export default {
         this.checkCommunity(nv.projectName);
       },
       deep: true,
-      immediate: true
-    }
+      immediate: true,
+    },
   },
   methods: {
     getSynchronizeTime() {
       const url = `/cve-repair/get-synchronize-time/${cveFormInline.value.community}`;
-      apiClientInstant.post(
-        `${vulnerabilityView}${url}`,
-        {},
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          this.synchronizeTime = res.result;
-        } else {
-          this.synchronizeTime = '';
-        }
-      });
+      apiClientInstant
+        .post(`${vulnerabilityView}${url}`, {}, { disabledLoading: true })
+        .then((res) => {
+          if (res.code === 200) {
+            this.synchronizeTime = res.result;
+          } else {
+            this.synchronizeTime = '';
+          }
+        });
     },
     syncVulnerabilityRefresh() {
       if (!cveFormInline.value.community) {
@@ -319,10 +331,11 @@ export default {
         position: 'top-right',
         type: 'info',
       });
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/save-cve-details/${cveFormInline.value.community}`,
-      )
-        .then(res => {
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/save-cve-details/${cveFormInline.value.community}`,
+        )
+        .then((res) => {
           if (res.code === 200) {
             setTimeout(
               () => {
@@ -342,20 +355,21 @@ export default {
             this.$message.error(res.message);
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.syncVulnerabilityLoading = false;
           this.$message.error(error.message);
         });
     },
     getRepositoryLabel() {
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/query-repository-type/${cveFormInline.value.community}`,
-        {},
-        { disabledLoading: true }
-      )
-        .then(res => {
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/query-repository-type/${cveFormInline.value.community}`,
+          {},
+          { disabledLoading: true },
+        )
+        .then((res) => {
           if (res.code === 200) {
-            this.repositories = res.result.repositoryType.map(item => ({
+            this.repositories = res.result.repositoryType.map((item) => ({
               label: item || '无标签',
               value: item,
             }));
@@ -368,18 +382,19 @@ export default {
         });
     },
     getMaintenanceLabels() {
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/get-person-label`,
-        {
-          data: {
-            organization: cveFormInline.value.community,
-          }
-        },
-        { disabledLoading: true }
-      )
-        .then(res => {
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/get-person-label`,
+          {
+            data: {
+              organization: cveFormInline.value.community,
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
           if (res.code === 200) {
-            this.maintenances = res.result.data.map(item => ({
+            this.maintenances = res.result.data.map((item) => ({
               label: item,
               value: item,
             }));
@@ -395,36 +410,36 @@ export default {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('organization', cveFormInline.value.community);
-      apiClientInstant.post(
-        `${vulnerabilityView}/excel/v1/cveRepair/upload`,
-        {
-          data: formData
-        }
-      ).then(res => {
-        if (res.code === 200) {
-          this.$message.success({ message: res.message });
-          this.getMaintenanceLabels();
-        } else {
-          this.$message.error(res.message);
-        }
-      });
+      apiClientInstant
+        .post(`${vulnerabilityView}/excel/v1/cveRepair/upload`, {
+          data: formData,
+        })
+        .then((res) => {
+          if (res.code === 200) {
+            this.$message.success({ message: res.message });
+            this.getMaintenanceLabels();
+          } else {
+            this.$message.error(res.message);
+          }
+        });
     },
     getRepository() {
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-recognize/getRepositoryType`,
-        {
-          data: {
-            organization: cveFormInline.value.community,
-            name: this.filterWares,
-            pageNum: this.repositoryPagination.currentPage,
-            pageSize: this.repositoryPagination.pageSize,
-            branchTo: this.filterbranchTos,
-            branchFrom: this.filterbranchFroms,
-          }
-        },
-        { disabledLoading: true }
-      )
-        .then(res => {
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-recognize/getRepositoryType`,
+          {
+            data: {
+              organization: cveFormInline.value.community,
+              name: this.filterWares,
+              pageNum: this.repositoryPagination.currentPage,
+              pageSize: this.repositoryPagination.pageSize,
+              branchTo: this.filterbranchTos,
+              branchFrom: this.filterbranchFroms,
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
           if (res.code === 200) {
             this.repositoryList = res.result.data;
             this.repositoryPagination.total = res.result.size;
@@ -445,7 +460,7 @@ export default {
       const labels = JSON.parse(JSON.stringify(item.repositoryLabels));
       labels.includes(value)
         ? labels.splice(
-            labels.findIndex(i => i === value),
+            labels.findIndex((i) => i === value),
             1,
           )
         : labels.push(value);
@@ -455,27 +470,29 @@ export default {
       this.repoTypeChange(type, row);
     },
     changeType(item, labels) {
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/set-repository-type`,
-        {
-          data: {
-            repositoryInfo: [{ repositoryName: item.repositoryName, labels }],
-            organization: cveFormInline.value.community,
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/set-repository-type`,
+          {
+            data: {
+              repositoryInfo: [{ repositoryName: item.repositoryName, labels }],
+              organization: cveFormInline.value.community,
+            },
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res.code === 200) {
+            item.repositoryLabels = labels;
+            this.isSelectAll();
+          } else {
+            this.$message.error(res.message);
           }
-        },
-        { disabledLoading: true }
-      ).then(res => {
-        if (res.code === 200) {
-          item.repositoryLabels = labels;
-          this.isSelectAll();
-        } else {
-          this.$message.error(res.message);
-        }
-      });
+        });
     },
     isSelectAll() {
       let [everyCount, epolCount, opepkgCount] = [0, 0, 0];
-      this.warehouseList.forEach(item => {
+      this.warehouseList.forEach((item) => {
         item.repositoryLabels.includes('Everything') && everyCount++;
         item.repositoryLabels.includes('EPOL') && epolCount++;
         item.repositoryLabels.includes('OPEPKG') && opepkgCount++;
@@ -483,25 +500,33 @@ export default {
       this.everyAll = everyCount === this.warehouseList.length;
       this.opepkgAll = opepkgCount === this.warehouseList.length;
       this.epolAll = epolCount === this.warehouseList.length;
-      this.everyIsIndeterminate = everyCount > 0 && everyCount < this.warehouseList.length;
-      this.opepkgIsIndeterminate = opepkgCount > 0 && opepkgCount < this.warehouseList.length;
-      this.epolIsIndeterminate = epolCount > 0 && epolCount < this.warehouseList.length;
+      this.everyIsIndeterminate =
+        everyCount > 0 && everyCount < this.warehouseList.length;
+      this.opepkgIsIndeterminate =
+        opepkgCount > 0 && opepkgCount < this.warehouseList.length;
+      this.epolIsIndeterminate =
+        epolCount > 0 && epolCount < this.warehouseList.length;
     },
     getTabPlaneHeight() {
       this.height =
-        document.querySelector('.cve-container').clientHeight - this.$refs.form.$el.clientHeight;
+        document.querySelector('.cve-container').clientHeight -
+        this.$refs.form.$el.clientHeight;
     },
     getVersion() {
       this.versionList = [];
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/get-branches/${cveFormInline.value.community}`,
-        {},
-        { disabledLoading: true }
-      )
-        .then(res => {
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/get-branches/${cveFormInline.value.community}`,
+          {},
+          { disabledLoading: true },
+        )
+        .then((res) => {
           if (res.code === 200) {
-            if (Array.isArray(res.result.branchSet) && res.result.branchSet.length) {
-              this.versionList = res.result.branchSet.map(item => ({
+            if (
+              Array.isArray(res.result.branchSet) &&
+              res.result.branchSet.length
+            ) {
+              this.versionList = res.result.branchSet.map((item) => ({
                 label: item,
                 value: item,
               }));
@@ -532,25 +557,28 @@ export default {
         return;
       }
       this.communityConnectedState = 2;
-      apiClientInstant.post(
-        `${vulnerabilityView}/cve-repair/check-is-cve/${value}`,
-        {},
-        { canCancel: true }
-      ).then(res => {
-        if (res.code === 200 && res.result) {
-          this.activeName = 'allView';
-          this.communityConnectedState = 1;
-          this.setCommunity(value);
-        } else {
-          this.communityConnectedState = 0;
-          if (this.$route?.name === 'cve') {
-            this.$message.warning('此社区未接入漏洞看板！');
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/cve-repair/check-is-cve/${value}`,
+          {},
+          { canCancel: true },
+        )
+        .then((res) => {
+          if (res.code === 200 && res.result) {
+            this.activeName = 'allView';
+            this.communityConnectedState = 1;
+            this.setCommunity(value);
+          } else {
+            this.communityConnectedState = 0;
+            if (this.$route?.name === 'cve') {
+              this.$message.warning('此社区未接入漏洞看板！');
+            }
+            cveFormInline.value.community = '';
           }
-          cveFormInline.value.community = '';
-        }
-      }).catch(() => {
-        this.communityConnectedState = 0;
-      });
+        })
+        .catch(() => {
+          this.communityConnectedState = 0;
+        });
     },
     refresh() {
       cveFormInline.value.refresh = !cveFormInline.value.refresh;
@@ -560,21 +588,25 @@ export default {
     ...mapState(useAppStore, ['user', 'projectInfo']),
     projectKey() {
       return `${this.projectInfo?.projectName || ''}_${Date.now()}`;
-    }
+    },
   },
   mounted() {
-    this.contentWidth = document.querySelector('.cve-container').clientWidth - 40;
+    this.contentWidth =
+      document.querySelector('.cve-container').clientWidth - 40;
     this.getTabPlaneHeight();
   },
   created() {
     cveFormInline.value.community = '';
   },
-  beforeCreate() {// 只在生产环境引入
+  beforeCreate() {
+    // 只在生产环境引入
     const env = import.meta.env.MODE;
     if (env === 'production') {
-      window.hwa('trackPageView', 'P22029B36A75AD7', { appId: 'efd1d519912b4f16334e1d5f2b792884' });
+      window.hwa('trackPageView', 'P22029B36A75AD7', {
+        appId: 'efd1d519912b4f16334e1d5f2b792884',
+      });
     }
-  }
+  },
 };
 </script>
 <style scoped lang="less">

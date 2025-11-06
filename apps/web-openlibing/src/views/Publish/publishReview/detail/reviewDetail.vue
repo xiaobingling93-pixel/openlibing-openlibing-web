@@ -1,7 +1,7 @@
 <template>
   <div class="review-detail-container">
     <div class="detail-part">
-      <reviewPartHeader 
+      <reviewPartHeader
         label="基本信息"
         prop="baseInfo"
         :isHide="isPartHide.baseInfo"
@@ -43,7 +43,7 @@
       </div>
     </div>
     <div class="detail-part">
-      <reviewPartHeader 
+      <reviewPartHeader
         label="质量信息"
         prop="quality"
         :isHide="isPartHide.quality"
@@ -56,16 +56,20 @@
               <statusIcon :status="getStatus('virusScanStatus')" />
               病毒扫描
             </div>
-            <div v-if="canHandle('platform_release_safeScan')" class="legend-value">
+            <div
+              v-if="canHandle('platform_release_safeScan')"
+              class="legend-value"
+            >
               <el-button
                 type="primary"
                 v-uem-record="{ operationModule: '执行病毒扫描' }"
                 @click="handleVirusScanning"
-              >执行</el-button>
+                >执行</el-button
+              >
             </div>
           </legend>
           <div class="fieldset-content">
-            <publishTable 
+            <publishTable
               :data-list="dataList.virusScanTableData"
               :columns="virusScanColumns"
               :hidePagination="true"
@@ -76,7 +80,7 @@
       </div>
     </div>
     <div v-if="dataList.haveReview === 1" class="detail-part">
-      <reviewPartHeader 
+      <reviewPartHeader
         label="评审信息"
         prop="field"
         :isHide="isPartHide.field"
@@ -100,7 +104,7 @@
       </div>
     </div>
     <div class="detail-part">
-      <reviewPartHeader 
+      <reviewPartHeader
         label="发布信息"
         prop="publishInfo"
         :isHide="isPartHide.publishInfo"
@@ -161,11 +165,12 @@
               />
             </el-form>
             <el-button
-              v-if="getStatus('reviewStatus') !== 'execute_success'" 
+              v-if="getStatus('reviewStatus') !== 'execute_success'"
               type="primary"
               v-uem-record="{ operationModule: '发布决策内容' }"
               @click="handlePublishDecision"
-            >同意发布</el-button>
+              >同意发布</el-button
+            >
           </div>
         </fieldset>
         <fieldset class="fieldset">
@@ -176,7 +181,7 @@
             </div>
           </legend>
           <div class="fieldset-content">
-            <publishTable 
+            <publishTable
               :data-list="dataList.publishWarehouseTableData"
               :columns="publishWarehouseColumns"
               :hidePagination="true"
@@ -227,14 +232,14 @@ import {
   reviewStatusConfig,
   releaseReviewStatusConfig,
 } from './config.ts';
-import { 
+import {
   getPublishReviewDetailById,
   triggerPublishVirusScan,
   triggerReleaseDecision,
   savePublishReviewDetailTag,
 } from '@/api/api';
 const isPartHide = ref({
-  baseInfo: false
+  baseInfo: false,
 });
 import useRouterActive from '@/hooks/routerActive.js';
 
@@ -258,28 +263,24 @@ const dataList = ref({
   releaseName: '',
   releaseDescription: '',
   reviewTag: '',
-  releaseMethod: null
+  releaseMethod: null,
 });
 const showVirusScanDialog = ref(false);
 const releaseTimer = ref(null);
 const runParameterList = ref([]);
 const reviewTag = ref('');
 const btnDisabled = computed(() => {
-  return (reviewTag.value === dataList.value.reviewTag)
-    || (!reviewTag.value && !dataList.value.reviewTag);
+  return (
+    reviewTag.value === dataList.value.reviewTag ||
+    (!reviewTag.value && !dataList.value.reviewTag)
+  );
 });
 
 const publishDecisionFormRef = ref<FormInstance>();
 const publishDecisionRules = reactive<FormRules<any>>({
-  tagName: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  releaseName: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
-  releaseDescription: [
-    { required: true, message: '请输入', trigger: 'blur' }
-  ],
+  tagName: [{ required: true, message: '请输入', trigger: 'blur' }],
+  releaseName: [{ required: true, message: '请输入', trigger: 'blur' }],
+  releaseDescription: [{ required: true, message: '请输入', trigger: 'blur' }],
 });
 
 const togglePartShow = (prop) => {
@@ -294,44 +295,59 @@ const getDetailData = () => {
         reviewId: reviewId,
         cicdPipelineId: pipelineId || '',
         cicdPipelineRunId: pipelineRunId || '',
-      }
+      },
     },
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
-    const { code, data } = res;
-    if(code === 200) {
-      const { id, templateId, scanVirusScanVoSum, releaseUrl, cicdPipelineId, cicdPipelineRunId } = data;
-      data.virusScanTableData = scanVirusScanVoSum ? [scanVirusScanVoSum] : [];
-      data.publishWarehouseTableData = releaseUrl ? formatReleaseUrl(releaseUrl) : [];
-      dataList.value = data || {};
-      reviewTag.value = data.reviewTag || '';
-      currentReview.value = {
-        ...currentReview.value,
-        reviewId: id,
-        templateId,
-        pipelineId: cicdPipelineId,
-        pipelineRunId: cicdPipelineRunId
+  )
+    .then((res) => {
+      const { code, data } = res;
+      if (code === 200) {
+        const {
+          id,
+          templateId,
+          scanVirusScanVoSum,
+          releaseUrl,
+          cicdPipelineId,
+          cicdPipelineRunId,
+        } = data;
+        data.virusScanTableData = scanVirusScanVoSum
+          ? [scanVirusScanVoSum]
+          : [];
+        data.publishWarehouseTableData = releaseUrl
+          ? formatReleaseUrl(releaseUrl)
+          : [];
+        dataList.value = data || {};
+        reviewTag.value = data.reviewTag || '';
+        currentReview.value = {
+          ...currentReview.value,
+          reviewId: id,
+          templateId,
+          pipelineId: cicdPipelineId,
+          pipelineRunId: cicdPipelineRunId,
+        };
+        formatTimer();
+        router.push({
+          path: route.path,
+          query: {
+            query: encodeURIComponent(JSON.stringify(currentReview.value)),
+          },
+        });
       }
-      formatTimer();
-      router.push({
-        path: route.path,
-        query: { query: encodeURIComponent(JSON.stringify(currentReview.value)) }
-      })
-    }
-  }).catch(err => {
-    dataList.value = {
-      decisionContent: '',
-      scanVirusScanVoList: [],
-      statusList: {},
-      tagName: '',
-      releaseName: '',
-      releaseDescription: '',
-      reviewTag: '',
-      releaseMethod: null
-    };
-  });
+    })
+    .catch((err) => {
+      dataList.value = {
+        decisionContent: '',
+        scanVirusScanVoList: [],
+        statusList: {},
+        tagName: '',
+        releaseName: '',
+        releaseDescription: '',
+        reviewTag: '',
+        releaseMethod: null,
+      };
+    });
 };
 
 const getStatus = (prop) => {
@@ -342,14 +358,16 @@ const getStatus = (prop) => {
 const formatTimer = () => {
   let statusList = {};
   const showStatusArray = [
-    'virusScanStatus', 'reviewStatus', 'releaseReviewStatus'
+    'virusScanStatus',
+    'reviewStatus',
+    'releaseReviewStatus',
   ];
-  showStatusArray.forEach(arr => {
+  showStatusArray.forEach((arr) => {
     const val = dataList.value?.[arr];
     statusList[arr] = getStatusValue(arr, val) || 'can_execute';
   });
   dataList.value.statusList = statusList;
-  if(Object.values(statusList).includes('executing')) {
+  if (Object.values(statusList).includes('executing')) {
     startReleaseInterval();
   } else {
     clearReleaseInterval();
@@ -357,11 +375,11 @@ const formatTimer = () => {
 };
 
 const getStatusValue = (prop, val) => {
-  if(prop === 'virusScanStatus') {
+  if (prop === 'virusScanStatus') {
     return virusScanStatusConfig.value[val];
-  } else if(prop === 'reviewStatus') {
+  } else if (prop === 'reviewStatus') {
     return reviewStatusConfig.value[val];
-  } else if(prop === 'releaseReviewStatus') {
+  } else if (prop === 'releaseReviewStatus') {
     return releaseReviewStatusConfig.value[val];
   } else {
     return '';
@@ -387,32 +405,30 @@ const clearReleaseInterval = () => {
 const formatReleaseUrl = (data) => {
   let res = [];
   const arr = data.split(',');
-  arr.forEach(item => {
+  arr.forEach((item) => {
     res.push({
-      url: item
-    })
-  })
+      url: item,
+    });
+  });
   return res;
 };
 
 // 病毒扫描
 const handleVirusScanning = () => {
-  triggerPublishVirusScan(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-        reviewId: currentReview.value.reviewId,
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
+  triggerPublishVirusScan({
+    params: {
+      projectId: app.projectInfo?.projectId,
+      reviewId: currentReview.value.reviewId,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '执行成功',
       });
       getDetailData();
     }
-  })
+  });
 };
 
 const getRunParameter = (value) => {
@@ -421,7 +437,7 @@ const getRunParameter = (value) => {
 
 // 发布决策
 const handlePublishDecision = () => {
-  if(dataList.value.releaseMethod === 1) {
+  if (dataList.value.releaseMethod === 1) {
     handlePublishPipelineDecision();
   } else {
     handlePublishReleaseDecision();
@@ -430,26 +446,24 @@ const handlePublishDecision = () => {
 
 const handlePublishPipelineDecision = () => {
   const { decisionContent } = dataList.value;
-  triggerReleaseDecision(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        decisionContent: decisionContent || '',
-        reviewId: currentReview.value.reviewId,
-        releasePipelineParams: runParameterList.value
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
+  triggerReleaseDecision({
+    params: {
+      projectId: app.projectInfo?.projectId,
+    },
+    data: {
+      decisionContent: decisionContent || '',
+      reviewId: currentReview.value.reviewId,
+      releasePipelineParams: runParameterList.value,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '发布成功',
       });
       getDetailData();
     }
-  })
+  });
 };
 
 const handlePublishReleaseDecision = () => {
@@ -458,45 +472,45 @@ const handlePublishReleaseDecision = () => {
   }
   publishDecisionFormRef.value.validate((valid) => {
     if (valid) {
-      const { decisionContent, tagName, releaseName, releaseDescription } = dataList.value;
-      triggerReleaseDecision(
-        {
-          params: {
-            projectId: app.projectInfo?.projectId,
-          },
-          data: {
-            decisionContent: decisionContent || '',
-            tagName,
-            releaseName,
-            releaseDescription,
-            reviewId: currentReview.value.reviewId,
-          }
-        }
-      ).then(res => {
-        if(res.code === 200) {
+      const { decisionContent, tagName, releaseName, releaseDescription } =
+        dataList.value;
+      triggerReleaseDecision({
+        params: {
+          projectId: app.projectInfo?.projectId,
+        },
+        data: {
+          decisionContent: decisionContent || '',
+          tagName,
+          releaseName,
+          releaseDescription,
+          reviewId: currentReview.value.reviewId,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
           ElMessage({
             type: 'success',
             message: '发布成功',
           });
           getDetailData();
         }
-      })
+      });
     }
-  })
+  });
 };
 
 const functionsMap = {
   openVirusScanDialog: (prop, data) => {
     showVirusScanDialog.value = true;
-    dataList.value.scanVirusScanVoList.forEach(item => {
-      item.virusScanResultColor = virusScanResultColors.value[item.scanResult] || 'white';
+    dataList.value.scanVirusScanVoList.forEach((item) => {
+      item.virusScanResultColor =
+        virusScanResultColors.value[item.scanResult] || 'white';
     });
   },
   goPath: (prop, data) => {
-    if(data.url) {
+    if (data.url) {
       goToNotice(data.url);
-    };
-  }
+    }
+  },
 };
 
 const handleCellClick = (fnName, { prop, data }) => {
@@ -511,24 +525,22 @@ const getParams = () => {
   const tmp = Array.isArray(query) ? query[0] : query || '';
   currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
   const { reviewId } = currentReview.value;
-  currentReview.value.reviewId = (reviewId || reviewId === 0) ? reviewId : ''
+  currentReview.value.reviewId = reviewId || reviewId === 0 ? reviewId : '';
 };
 
 const saveTag = () => {
-  savePublishReviewDetailTag(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-        reviewId: currentReview.value.reviewId,
-        reviewTag: reviewTag.value
-      }
-    }
-  ).then(res => {
-    if(res.code === 200) {
+  savePublishReviewDetailTag({
+    params: {
+      projectId: app.projectInfo?.projectId,
+      reviewId: currentReview.value.reviewId,
+      reviewTag: reviewTag.value,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
       getDetailData();
       ElMessage.success('已保存！');
     }
-  })
+  });
 };
 
 const cancelReviewTag = () => {
@@ -551,82 +563,81 @@ watch(
 onBeforeUnmount(() => {
   clearReleaseInterval();
 });
-
 </script>
 
 <style lang="less" scoped>
-.review-detail-container{
-  .detail-part{
+.review-detail-container {
+  .detail-part {
     margin-bottom: 20px;
-    &:last-child{
+    &:last-child {
       margin-bottom: 0;
     }
-    .part{
+    .part {
       padding-left: 28px;
     }
-    .fieldset{
+    .fieldset {
       width: 100%;
       padding: 15px 20px;
       border: 1px solid #d9d9d9;
       border-radius: 4px;
       margin-bottom: 25px;
-      .legend{
+      .legend {
         display: flex;
         align-items: center;
         padding: 0 15px;
-        .legend-label{
+        .legend-label {
           color: #333333;
           font-weight: 700;
           display: flex;
           align-items: center;
         }
-        .legend-value{
+        .legend-value {
           margin-left: 12px;
-          .decision-user{
+          .decision-user {
             color: #666666;
             background-color: #f2f4fc;
             border-radius: 4px;
             padding: 8px 13px;
-            span{
+            span {
               color: #333333;
             }
           }
         }
       }
-      .fieldset-content{
-        .el-textarea{
+      .fieldset-content {
+        .el-textarea {
           margin-bottom: 12px;
         }
       }
     }
   }
-  .baseinfo-content{
+  .baseinfo-content {
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
-    .baseinfo-item{
+    .baseinfo-item {
       height: 40px;
       width: calc(50% - 10px);
       display: flex;
       align-items: center;
-      .item-label{
+      .item-label {
         color: #666666;
         width: 70px;
         text-align: right;
       }
-      .item-value{
+      .item-value {
         color: #333333;
-        &.link{
+        &.link {
           cursor: pointer;
           color: #4971ff;
         }
       }
     }
-    .buttons{
+    .buttons {
       width: 100%;
       margin-top: 12px;
       margin-left: 60px;
-      .el-button{
+      .el-button {
         width: 88px;
       }
     }

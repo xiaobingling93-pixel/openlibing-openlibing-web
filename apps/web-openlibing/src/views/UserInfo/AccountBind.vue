@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { getAccountBindList, unbindAccountPlatform, setCheckPlatform } from '@/api/api';
+import {
+  getAccountBindList,
+  unbindAccountPlatform,
+  setCheckPlatform,
+} from '@/api/api';
 import { ElMessage } from 'element-plus';
 import { useRouter, useRoute } from 'vue-router';
 
@@ -15,9 +19,11 @@ const loginUrl = ref({
 });
 
 function goLogin(key) {
-  const hasBind = tableData.value.some(item => item.accountPlatform === key);
+  const hasBind = tableData.value.some((item) => item.accountPlatform === key);
   if (hasBind) {
-    ElMessage.warning(`当前账户已绑定${key}平台账户，若需切换绑定，请先解绑再绑定`);
+    ElMessage.warning(
+      `当前账户已绑定${key}平台账户，若需切换绑定，请先解绑再绑定`,
+    );
     return;
   }
   window.location.href = loginUrl.value[key];
@@ -92,20 +98,23 @@ onMounted(() => {
                 type="warning"
                 size="small"
                 @click="unbindAccount(scope)"
-              >解除绑定</el-button
+                >解除绑定</el-button
               >
             </el-tooltip>
             <el-button
               v-if="
-              (scope.row.accountPlatform === 'gitee' || scope.row.accountPlatform === 'gitcode') &&
-              currentUserInfo?.accountPlatform !== 'gitee' &&
-              currentUserInfo?.accountPlatform !== 'gitcode'
-            "
+                (scope.row.accountPlatform === 'gitee' ||
+                  scope.row.accountPlatform === 'gitcode') &&
+                currentUserInfo?.accountPlatform !== 'gitee' &&
+                currentUserInfo?.accountPlatform !== 'gitcode'
+              "
               :disabled="!!scope.row.checkPlatformFlag"
               :type="scope.row.checkPlatformFlag ? 'success' : 'warning'"
               size="small"
               @click="changeCheckPlatform(scope.row)"
-            >{{ scope.row.checkPlatformFlag ? '当前门禁账户' : '设为门禁账户' }}</el-button
+              >{{
+                scope.row.checkPlatformFlag ? '当前门禁账户' : '设为门禁账户'
+              }}</el-button
             >
           </template>
         </el-table-column>
@@ -136,7 +145,6 @@ onMounted(() => {
         </div>
       </div>
     </div>
-
   </div>
 </template>
 

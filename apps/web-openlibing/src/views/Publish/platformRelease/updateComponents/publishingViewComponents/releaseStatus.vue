@@ -11,9 +11,7 @@
             {{ $t('platformRelease.cveReleasesStatistics') }}
           </div>
           <el-form :inline="true" :model="queryList">
-            <el-form-item
-              :label="$t('platformRelease.createTime')"
-            >
+            <el-form-item :label="$t('platformRelease.createTime')">
               <el-date-picker
                 v-model="dateRange"
                 type="daterange"
@@ -37,7 +35,7 @@
             class="has-icon"
             @click="downloadExcel"
           >
-            <span class="iconfont icon-daochu"></span>  
+            <span class="iconfont icon-daochu"></span>
             {{ $t('common.exportRuleSet') }}
           </el-button>
         </div>
@@ -77,30 +75,32 @@ import { defaultDateRange, diffInMonths } from './columns.js';
 
 import {
   getCveAndBugfixReleasesStatistics,
-  exportCveAndBugfixReleasesStatistics
+  exportCveAndBugfixReleasesStatistics,
 } from '@/api/PlatformRelease/api';
-function paginationSetting () {
+function paginationSetting() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
-const commonCol = [{
-  label: 'platformRelease.updateVersion',
-  prop: 'updateDateName'
-}];
+const commonCol = [
+  {
+    label: 'platformRelease.updateVersion',
+    prop: 'updateDateName',
+  },
+];
 
 export default {
   name: 'releaseStatus',
   props: {},
   components: {
-    PlatformTable
+    PlatformTable,
   },
-  data () {
+  data() {
     return {
       pagination: paginationSetting(),
       cveColumns: commonCol,
@@ -109,7 +109,7 @@ export default {
       bugfixDataList: [],
       loading: {
         cve: false,
-        bugfix: false
+        bugfix: false,
       },
       exportLoading: false,
       queryList: {},
@@ -117,19 +117,19 @@ export default {
       pickerOptions: {
         disabledDate(time) {
           return time.getTime() > Date.now();
-        }
-      }
-    }
+        },
+      },
+    };
   },
   watch: {},
   methods: {
     getDataList(queryType) {
-      if(!diffInMonths(this.dateRange)) {
+      if (!diffInMonths(this.dateRange)) {
         this.$message.warning('查询时间范围不能超过两个月！');
         return;
       }
       this.loading[queryType] = true;
-      if(queryType === 'cve') {
+      if (queryType === 'cve') {
         this.cveColumns = commonCol;
         this.cveDataList = [];
       } else {
@@ -139,66 +139,69 @@ export default {
       const data = {
         queryType,
         createTimeStart: this.dateRange[0],
-        createTimeEnd: this.dateRange[1]
+        createTimeEnd: this.dateRange[1],
       };
       getCveAndBugfixReleasesStatistics(
         {
-          data
+          data,
         },
         {
-          disabledLoading: true
-        }
-      ).then(res => {
-        const { code, result, message } = res;
-        if(code == 200) {
-          const { header, rows } = result;
-          const columns = header && header.length 
-            ? header.map((h, index) => {
-                return {
-                  prop: `prop_${index}`,
-                  label: h
-                }
-              })
+          disabledLoading: true,
+        },
+      )
+        .then((res) => {
+          const { code, result, message } = res;
+          if (code == 200) {
+            const { header, rows } = result;
+            const columns =
+              header && header.length
+                ? header.map((h, index) => {
+                    return {
+                      prop: `prop_${index}`,
+                      label: h,
+                    };
+                  })
                 : [];
-          let tableData = [];
-          if(rows && rows.length) {
-            rows.forEach(item => {
-              let tmpRow = {};
-              item.values.map((r, index) => {
-                tmpRow[`prop_${index}`] = r
+            let tableData = [];
+            if (rows && rows.length) {
+              rows.forEach((item) => {
+                let tmpRow = {};
+                item.values.map((r, index) => {
+                  tmpRow[`prop_${index}`] = r;
+                });
+                tableData.push({
+                  ...tmpRow,
+                  updateDateName: item.updateDateName,
+                });
               });
-              tableData.push({
-                ...tmpRow,
-                updateDateName: item.updateDateName
-              });
-            })
+            }
+            if (queryType === 'cve') {
+              this.cveColumns = commonCol.concat(columns);
+              this.cveDataList = tableData;
+            } else {
+              this.bugfixColumns = commonCol.concat(columns);
+              this.bugfixDataList = tableData;
+            }
           }
-          if(queryType === 'cve') {
-            this.cveColumns = commonCol.concat(columns);
-            this.cveDataList = tableData;
-          } else {
-            this.bugfixColumns = commonCol.concat(columns);
-            this.bugfixDataList = tableData;
-          }
-        }
-        this.loading[queryType] = false;
-      }).catch(() => {
-        this.loading[queryType] = false;
-      })
+          this.loading[queryType] = false;
+        })
+        .catch(() => {
+          this.loading[queryType] = false;
+        });
     },
     search() {
       this.getDataList('cve');
       this.getDataList('bugfix');
     },
     downloadExcel() {
-      if(!diffInMonths(this.dateRange)) {
+      if (!diffInMonths(this.dateRange)) {
         this.$message.warning('查询时间范围不能超过两个月！');
         return;
       }
       this.exportLoading = true;
       const data = {
         createTimeStart: this.dateRange[0],
-        createTimeEnd: this.dateRange[1]
+        createTimeEnd: this.dateRange[1],
       };
       exportCveAndBugfixReleasesStatistics(
         {
@@ -206,26 +209,31 @@ export default {
           responseType: 'blob',
         },
         {
-          disabledLoading: true
-        }
-      ).then(res => {
-        if (res) {
-          exportFile(res, `发布情况概览报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`);
-        }
-        this.exportLoading = false;
-      }).catch(() => {
+          disabledLoading: true,
+        },
+      )
+        .then((res) => {
+          if (res) {
+            exportFile(
+              res,
+              `发布情况概览报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`,
+            );
+          }
           this.exportLoading = false;
-      })
+        })
+        .catch(() => {
+          this.exportLoading = false;
+        });
     },
   },
   computed: {},
-  mounted () {
-    this.search()
-  }
-}
+  mounted() {
+    this.search();
+  },
+};
 </script>
 <style scoped lang="less">
-.part{
+.part {
   margin-bottom: 30px;
 }
 </style>

@@ -5,34 +5,36 @@
   >
     <div class="subTitle spe">
       <div class="left">
-        <span class="txt1">{{ $t("platformRelease.communityName") }}</span>
+        <span class="txt1">{{ $t('platformRelease.communityName') }}</span>
         <span class="txt2">{{ formInfo.reviewInfo.projectId }}</span>
       </div>
     </div>
     <div class="subTitle spe">
       <div class="left">
-        <span class="txt1">{{ $t("platformRelease.versionNum") }}</span>
+        <span class="txt1">{{ $t('platformRelease.versionNum') }}</span>
         <span class="txt2">{{ formInfo.reviewInfo.versionNum }}</span>
       </div>
     </div>
     <div class="subTitle spe">
       <div class="left">
-        <span class="txt1">{{ $t("platformRelease.version") }}</span>
+        <span class="txt1">{{ $t('platformRelease.version') }}</span>
         <span class="txt2">
           {{
             formInfo.reviewInfo.versionType
-              ? $t("platformRelease." + formInfo.reviewInfo.versionType)
-              : ""
+              ? $t('platformRelease.' + formInfo.reviewInfo.versionType)
+              : ''
           }}
         </span>
       </div>
     </div>
     <div class="subTitle spe">
       <div class="left">
-        <span class="txt1">{{ $t("platformRelease.VersionPublicityLink") }}</span>
-        <span 
-          v-if="formInfo.reviewInfo.publicityIssueAddress" 
-          class="txt2 link" 
+        <span class="txt1">{{
+          $t('platformRelease.VersionPublicityLink')
+        }}</span>
+        <span
+          v-if="formInfo.reviewInfo.publicityIssueAddress"
+          class="txt2 link"
           @click="goToPath(formInfo.reviewInfo.publicityIssueAddress)"
         >
           {{ formInfo.reviewInfo.publicityIssueAddress }}
@@ -42,13 +44,13 @@
     <div class="part">
       <div class="subTitle">
         <div class="left">
-          <span class="txt1">{{ $t("platformRelease.richTextEditing") }}</span>
+          <span class="txt1">{{ $t('platformRelease.richTextEditing') }}</span>
         </div>
         <div class="upDown" @click="togglePartShow('richText')">
           <span>{{
             isPartHidden.richText
-              ? $t("platformRelease.expand")
-              : $t("platformRelease.collapse")
+              ? $t('platformRelease.expand')
+              : $t('platformRelease.collapse')
           }}</span>
           <span
             class="iconfont icon-zhankai"
@@ -84,7 +86,7 @@
       </div> -->
       <div class="subTitle spe">
         <div class="left">
-          <span class="txt1">{{ $t("platformRelease.VersionPlan") }}</span>
+          <span class="txt1">{{ $t('platformRelease.VersionPlan') }}</span>
           <a
             target="_blank"
             rel="noopener noreferrer"
@@ -100,7 +102,7 @@
     <div class="part" v-if="isMindspore">
       <div class="subTitle spe">
         <div class="left">
-          <span class="txt1">{{ $t("platformRelease.reviewList") }}</span>
+          <span class="txt1">{{ $t('platformRelease.reviewList') }}</span>
         </div>
       </div>
       <div
@@ -135,7 +137,7 @@
     </div>
     <div class="subTitle spe" v-if="!isOpeneuler">
       <div class="left">
-        <span class="txt1">{{ $t("platformRelease.releasePath") }}</span>
+        <span class="txt1">{{ $t('platformRelease.releasePath') }}</span>
         <a target="_blank" rel="noopener noreferrer" class="txt2">{{
           formInfo.reviewInfo.publishPath
         }}</a>
@@ -144,13 +146,13 @@
     <div class="part" v-if="!isOpeneuler">
       <div class="subTitle spe">
         <div class="left">
-          <span class="txt1">{{ $t("CVETable.softwarePackage") }}</span>
+          <span class="txt1">{{ $t('CVETable.softwarePackage') }}</span>
         </div>
         <div class="upDown" @click="togglePartShow('software')">
           <span>{{
             isPartHidden.software
-              ? $t("platformRelease.expand")
-              : $t("platformRelease.collapse")
+              ? $t('platformRelease.expand')
+              : $t('platformRelease.collapse')
           }}</span>
           <span
             class="iconfont icon-zhankai"
@@ -189,7 +191,7 @@
     >
       <div class="subTitle">
         <div class="left">
-          <span class="txt1">{{ $t("platformRelease.evaluationMethod") }}</span>
+          <span class="txt1">{{ $t('platformRelease.evaluationMethod') }}</span>
           <el-button
             class="btn"
             :disabled="
@@ -199,8 +201,8 @@
           >
             {{
               formInfo.reviewInfo.reviewType
-                ? $t("platformRelease." + formInfo.reviewInfo.reviewType)
-                : ""
+                ? $t('platformRelease.' + formInfo.reviewInfo.reviewType)
+                : ''
             }}
           </el-button>
         </div>
@@ -220,7 +222,7 @@
               ></span>
             </div>
             <div class="btns">
-              <span class="txt">{{ $t("platformRelease.reviewExperts") }}</span>
+              <span class="txt">{{ $t('platformRelease.reviewExperts') }}</span>
               <div
                 class="btn"
                 v-for="(expert, expertIndex) in field.field.reviewers"
@@ -267,90 +269,85 @@
             },
           ]"
         >
-        <div class="publishPart">
-          <template v-if="getReviewStatus(item.publishStatusProp)">
-            <div :class="['icon', getReviewStatus(item.publishStatusProp)]">
-              <statusIcon :status="getIconClass(item.publishStatusProp)" />
-            </div>
-          </template>
-          <div v-else class="icon notStarted"></div>
-          <div class="name">
-            {{ $t(item.name) }}
-            <!-- 发布决策 -->
-            <div
-              class="item-detail-wrap"
-              v-if="item.publishStatusProp === signAndIssueResult"
-            >
-              <div class="m-username">
-                {{ filterExport(formInfo.reviewInfo.decisionMaker) }}
+          <div class="publishPart">
+            <template v-if="getReviewStatus(item.publishStatusProp)">
+              <div :class="['icon', getReviewStatus(item.publishStatusProp)]">
+                <statusIcon :status="getIconClass(item.publishStatusProp)" />
               </div>
-            </div>
-            <!-- 发布软件包 -->
-            <div
-              class="item-detail-wrap"
-              v-if="
-                item.publishStatusProp === releaseToolsSoftwareResult &&
-                getReviewStatus(signAndIssueResult) === execute_success
-              "
-            >
+            </template>
+            <div v-else class="icon notStarted"></div>
+            <div class="name">
+              {{ $t(item.name) }}
+              <!-- 发布决策 -->
               <div
-                class="item-btn-wrap"
-                v-if="hasReleaseAuth"
+                class="item-detail-wrap"
+                v-if="item.publishStatusProp === signAndIssueResult"
               >
-                <el-button
-                  class="btn-item"
-                  type="primary"
-                  @click="releaseToolsSoftware"
-                >
-                  <el-icon>
-                    <VideoPlay />
-                  </el-icon>
-                  {{ $t("platformRelease.execute") }}
-                </el-button>
+                <div class="m-username">
+                  {{ filterExport(formInfo.reviewInfo.decisionMaker) }}
+                </div>
               </div>
-            </div>
-            <!-- 执行Tag -->
-            <div
-              class="item-detail-wrap"
-              v-if="
-                item.publishStatusProp === executeTag
-              "
-            >
+              <!-- 发布软件包 -->
               <div
-                class="item-btn-wrap"
-                v-if="hasReleaseAuth &&
-                getReviewStatus(releaseToolsSoftwareResult) === execute_success"
+                class="item-detail-wrap"
+                v-if="
+                  item.publishStatusProp === releaseToolsSoftwareResult &&
+                  getReviewStatus(signAndIssueResult) === execute_success
+                "
               >
-                <el-button
-                  class="btn-item"
-                  type="primary"
-                  @click="releaseTagEverything"
-                >
-                  {{ $t("platformRelease.addEverything") }}
-                </el-button>
+                <div class="item-btn-wrap" v-if="hasReleaseAuth">
+                  <el-button
+                    class="btn-item"
+                    type="primary"
+                    @click="releaseToolsSoftware"
+                  >
+                    <el-icon>
+                      <VideoPlay />
+                    </el-icon>
+                    {{ $t('platformRelease.execute') }}
+                  </el-button>
+                </div>
               </div>
-            </div>
-            <el-tooltip
-              v-if="
-                getReviewStatus(item.publishStatusProp) === execute_failed &&
-                !item.notHasRestart
-              "
-              effect="dark"
-              :content="$t('platformRelease.ReExecute')"
-              placement="top"
-            >
-              <el-button
-                type="primary"
-                @click="reStartTask(item.fnName)"
+              <!-- 执行Tag -->
+              <div
+                class="item-detail-wrap"
+                v-if="item.publishStatusProp === executeTag"
               >
-                <el-icon><RefreshRight /></el-icon>
-              </el-button>
-            </el-tooltip>
+                <div
+                  class="item-btn-wrap"
+                  v-if="
+                    hasReleaseAuth &&
+                    getReviewStatus(releaseToolsSoftwareResult) ===
+                      execute_success
+                  "
+                >
+                  <el-button
+                    class="btn-item"
+                    type="primary"
+                    @click="releaseTagEverything"
+                  >
+                    {{ $t('platformRelease.addEverything') }}
+                  </el-button>
+                </div>
+              </div>
+              <el-tooltip
+                v-if="
+                  getReviewStatus(item.publishStatusProp) === execute_failed &&
+                  !item.notHasRestart
+                "
+                effect="dark"
+                :content="$t('platformRelease.ReExecute')"
+                placement="top"
+              >
+                <el-button type="primary" @click="reStartTask(item.fnName)">
+                  <el-icon><RefreshRight /></el-icon>
+                </el-button>
+              </el-tooltip>
+            </div>
           </div>
-        </div>
           <div class="publishTable">
             <div class="vertical-line" v-if="item.hasLine"></div>
-            <div style="width: calc(100% - 26px);">
+            <div style="width: calc(100% - 26px)">
               <!-- 发布归档 -->
               <div
                 style="width: 100%"
@@ -387,11 +384,9 @@
               <div
                 style="width: 100%"
                 v-if="
-                  item.publishStatusProp === executeTag &&
-                  executeTagData.length
+                  item.publishStatusProp === executeTag && executeTagData.length
                 "
               >
-
                 <PlatformTable
                   :tableData="executeTagData"
                   :columns="executeTagTableColumns"
@@ -477,13 +472,13 @@
                     class="btn-item"
                     type="primary"
                     @click="exeSignAndIssue(true)"
-                    >{{ $t("platformRelease.pass") }}</el-button
+                    >{{ $t('platformRelease.pass') }}</el-button
                   >
                   <el-button
                     class="btn-item"
                     type="primary"
                     @click="exeSignAndIssue(false)"
-                    >{{ $t("platformRelease.reject") }}</el-button
+                    >{{ $t('platformRelease.reject') }}</el-button
                   >
                 </div>
               </div>
@@ -496,7 +491,7 @@
 </template>
 
 <script>
-import PlatformTable from "../platformTable";
+import PlatformTable from '../platformTable';
 import {
   softwarePackageColumns,
   toPublishFilesColumns,
@@ -515,11 +510,11 @@ import {
   releaseSafeNoticeResultColumns,
   fileArchivingResultColumns,
   tagStatusResultColumns,
-} from "../columns";
-import WangEditor from "@/components/WangEditor.vue";
-import { mapState } from 'pinia'
-import { useAppStore } from '@/stores/app'
-import PublishingProcessComponent from "./PublishingProcessComponent.vue";
+} from '../columns';
+import WangEditor from '@/components/WangEditor.vue';
+import { mapState } from 'pinia';
+import { useAppStore } from '@/stores/app';
+import PublishingProcessComponent from './PublishingProcessComponent.vue';
 import statusIcon from './statusIcon.vue';
 import { goToNotice } from '@/utils/until.js';
 import { VideoPlay, RefreshRight } from '@element-plus/icons-vue';
@@ -534,7 +529,7 @@ import {
   getReleasePublishArchive,
   getReleaseGenerateSecurityAnnouncement,
   getPublishIssues,
-} from '@/api/PlatformRelease/api'
+} from '@/api/PlatformRelease/api';
 
 let that;
 
@@ -551,18 +546,18 @@ import {
   RELEASE_SAFE_NOTICE_RESULT,
   GENERATE_SAFE_NOTICE_RESULT,
   FILE_ARCHIVING,
-  taskStepsVertival
-} from './taskConfig.js'
+  taskStepsVertival,
+} from './taskConfig.js';
 
 export default {
   props: {
     projectId: {
       type: String,
-      default: "",
+      default: '',
     },
     reviewId: {
       type: String,
-      default: "",
+      default: '',
     },
     expertList: {
       type: Array,
@@ -592,7 +587,7 @@ export default {
       fieldColumnsReview,
       reviewMaterialsColumns,
       issueStateColor: {
-        closed: "lightGreen",
+        closed: 'lightGreen',
       },
       publishIssues: [],
       isPartHidden: {
@@ -601,8 +596,8 @@ export default {
       },
       formInfo: {
         reviewInfo: {
-          richText: "",
-          reviewerContent: "111",
+          richText: '',
+          reviewerContent: '111',
         },
         reviewFields: [],
         histories: [],
@@ -610,11 +605,11 @@ export default {
         cveAndBugfixes: [{}],
       },
       ruleList: {
-        "reviewInfo.reviewerContent": [
+        'reviewInfo.reviewerContent': [
           {
             max: 200,
-            message: this.$t("platformRelease.maxLength200"),
-            trigger: "blur",
+            message: this.$t('platformRelease.maxLength200'),
+            trigger: 'blur',
           },
         ],
       },
@@ -646,24 +641,24 @@ export default {
       reviewCommentResult: REVIEW_COMMENT_RESULT,
       generateSafeNoticeResult: GENERATE_SAFE_NOTICE_RESULT,
       releaseSafeNoticeResult: RELEASE_SAFE_NOTICE_RESULT,
-      fileArchiving: FILE_ARCHIVING
+      fileArchiving: FILE_ARCHIVING,
     };
   },
   components: {
     PlatformTable,
     WangEditor,
     PublishingProcessComponent,
-    statusIcon
+    statusIcon,
   },
   computed: {
     ...mapState(useAppStore, ['user']),
     processList() {
-      let list = [ ...taskStepsVertival ];
+      let list = [...taskStepsVertival];
       if (this.isDecisionMaker) {
         list.unshift({
-          name: "platformRelease.decisionMake",
+          name: 'platformRelease.decisionMake',
           publishStatusProp: SIGN_AND_ISSUE_RESULT,
-          fnName: "exeSignAndIssue",
+          fnName: 'exeSignAndIssue',
           hasLine: true,
           notHasRestart: true,
         });
@@ -711,12 +706,16 @@ export default {
       return result;
     },
     getReviewCommentStatus(jenkinsJobExecStatusInfo) {
-      const { createOrUpdateRepo, reviewCommentResult } = jenkinsJobExecStatusInfo
-        if (createOrUpdateRepo === EXECUTE_SUCCESS && reviewCommentResult === CAN_EXECUTE) {
-          return EXECUTING;
-        } else {
-          return reviewCommentResult;
-        }
+      const { createOrUpdateRepo, reviewCommentResult } =
+        jenkinsJobExecStatusInfo;
+      if (
+        createOrUpdateRepo === EXECUTE_SUCCESS &&
+        reviewCommentResult === CAN_EXECUTE
+      ) {
+        return EXECUTING;
+      } else {
+        return reviewCommentResult;
+      }
     },
     getReviewByReviewId() {
       const params = {
@@ -728,11 +727,9 @@ export default {
       this.generateSafeNoticeResultData = [];
       this.releaseSafeNoticeResultData = [];
       this.fileArchivingResultData = [];
-      getReviewDetailByReviewId(
-        {
-          params
-        }
-      ).then((res) => {
+      getReviewDetailByReviewId({
+        params,
+      }).then((res) => {
         if (res.code === 200) {
           let { result } = res;
           if (result.reviewFields && result.reviewFields.length) {
@@ -740,7 +737,11 @@ export default {
               const reviewers = field.field.reviewers;
               let flag = false;
               if (reviewers && reviewers.length) {
-                flag = reviewers.includes(this.user.userId) && this.getReviewCommentStatus(result.jenkinsJobExecStatusInfo) === EXECUTING;
+                flag =
+                  reviewers.includes(this.user.userId) &&
+                  this.getReviewCommentStatus(
+                    result.jenkinsJobExecStatusInfo,
+                  ) === EXECUTING;
               }
               this.isExpertor = this.isExpertor || flag;
               if (field.items && field.items.length) {
@@ -761,7 +762,7 @@ export default {
                 : item.fileName;
             });
           }
-          this.isDecisionMaker = this.matchRole(result, "decisionMaker");
+          this.isDecisionMaker = this.matchRole(result, 'decisionMaker');
 
           this.commentHistory = {
             reviewerContent: result.reviewInfo.reviewerContent,
@@ -780,13 +781,17 @@ export default {
           const verifySignatureRes = verifySignatureResult
             ? JSON.parse(verifySignatureResult)
             : null;
-          result.verifySignatureResultData = verifySignatureRes ? [verifySignatureRes] : [];
-          result.binaryVulnerabilityScanResult = this.getBinaryVulnScanResult(binaryVulnerabilityScanDetails)
+          result.verifySignatureResultData = verifySignatureRes
+            ? [verifySignatureRes]
+            : [];
+          result.binaryVulnerabilityScanResult = this.getBinaryVulnScanResult(
+            binaryVulnerabilityScanDetails,
+          );
           // sbom扫描
-          result.executeSbomResultData = sbomReleaseDetails ? this.formatReleaseSafeNoticeResult(
-            JSON.parse(sbomReleaseDetails)
-          ) : [];
-          this.getTaskTableData(result.reviewInfo)
+          result.executeSbomResultData = sbomReleaseDetails
+            ? this.formatReleaseSafeNoticeResult(JSON.parse(sbomReleaseDetails))
+            : [];
+          this.getTaskTableData(result.reviewInfo);
 
           this.formInfo = { ...result };
           if (!this.isOpeneuler) {
@@ -794,7 +799,7 @@ export default {
           }
           this.reviewItemAllCommented();
           if (this.$route.query && this.$route.query.reviewId) {
-            this.$emit("getProjectId", result.reviewInfo.projectId);
+            this.$emit('getProjectId', result.reviewInfo.projectId);
           }
         }
         this.getRuleList();
@@ -806,7 +811,7 @@ export default {
         warehouseAddress,
         releaseSafeNoticeResultDetails,
         tagDetails,
-        fileArchiveDetails
+        fileArchiveDetails,
       } = result;
       if (archiveAddress || warehouseAddress) {
         // 发布归档地址
@@ -814,30 +819,25 @@ export default {
           archiveAddress,
         });
         this.publishWarehouseAddressData =
-          this.formatPublishWarehouseAddressData(
-            JSON.parse(warehouseAddress)
-          );
+          this.formatPublishWarehouseAddressData(JSON.parse(warehouseAddress));
       }
       if (releaseSafeNoticeResultDetails) {
         // 发布公告
-        this.releaseSafeNoticeResultData =
-          this.formatReleaseSafeNoticeResult(
-            JSON.parse(releaseSafeNoticeResultDetails)
-          );
+        this.releaseSafeNoticeResultData = this.formatReleaseSafeNoticeResult(
+          JSON.parse(releaseSafeNoticeResultDetails),
+        );
       }
       if (tagDetails) {
         // 执行Tag
-        this.executeTagData =
-          this.formatReleaseSafeNoticeResult(
-            JSON.parse(tagDetails)
-          );
+        this.executeTagData = this.formatReleaseSafeNoticeResult(
+          JSON.parse(tagDetails),
+        );
       }
       if (fileArchiveDetails) {
         // 文件归档
-        this.fileArchivingResultData =
-          this.formatReleaseSafeNoticeResult(
-            JSON.parse(fileArchiveDetails)
-          );
+        this.fileArchivingResultData = this.formatReleaseSafeNoticeResult(
+          JSON.parse(fileArchiveDetails),
+        );
       }
     },
     formatJenkinsStatus(result) {
@@ -864,36 +864,38 @@ export default {
         this.getCveManager(OPERATE_TYPE);
       }
     },
-    getBinaryVulnScanResult (data) {
-      const res = data ? JSON.parse(data) : []
-      res.forEach(item => {
+    getBinaryVulnScanResult(data) {
+      const res = data ? JSON.parse(data) : [];
+      res.forEach((item) => {
         if (item.scanStatus && item.scanStatus === 'R') {
-          item.operation = this.$t('platformRelease.viewReport')
+          item.operation = this.$t('platformRelease.viewReport');
         }
-      })
-      return res
+      });
+      return res;
     },
-    matchRole (data, role) {
-      return data && data.reviewInfo[role] &&
-            data.reviewInfo[role] === this.user.userId
+    matchRole(data, role) {
+      return (
+        data &&
+        data.reviewInfo[role] &&
+        data.reviewInfo[role] === this.user.userId
+      );
     },
     getPublishIssuesList() {
       this.tableLoading = true;
-      getPublishIssues(
-        {
-          params: {
-            projectName: this.projectId,
-            issueUrl: this.formInfo.reviewInfo.planIssue || "",
-          },
-        }
-      ).then((res) => {
+      getPublishIssues({
+        params: {
+          projectName: this.projectId,
+          issueUrl: this.formInfo.reviewInfo.planIssue || '',
+        },
+      })
+        .then((res) => {
           if (res.status === 200) {
             const { result } = res.data;
             if (result && result.length) {
               result.forEach((item, index) => {
                 item.index = index + 1;
                 item.issueStateColor =
-                  this.issueStateColor[item.state] || "red";
+                  this.issueStateColor[item.state] || 'red';
               });
             }
             this.publishIssues = result;
@@ -921,7 +923,7 @@ export default {
         reviewId: this.reviewId,
         fieldId,
         reviewItemId,
-        operateType: "",
+        operateType: '',
         status: changeData.status,
         content: `${reviewFieldName}_${
           data.content
@@ -931,7 +933,7 @@ export default {
       };
       const index = this.historyReviewItemList.findIndex(
         (history) =>
-          history.fieldId === fieldId && history.reviewItemId === reviewItemId
+          history.fieldId === fieldId && history.reviewItemId === reviewItemId,
       );
       if (index > -1) {
         this.historyReviewItemList.splice(index, 1, reviewItem);
@@ -939,7 +941,7 @@ export default {
         this.historyReviewItemList.splice(
           this.historyReviewItemList.length,
           0,
-          reviewItem
+          reviewItem,
         );
       }
     },
@@ -952,7 +954,7 @@ export default {
           if (field.items && field.items.length) {
             field.items.forEach((item) => {
               if (
-                !(item.status && (item.status === "01" || item.status === "03"))
+                !(item.status && (item.status === '01' || item.status === '03'))
               ) {
                 canPass = canPass && false;
               }
@@ -965,25 +967,25 @@ export default {
     getCommentHistory() {
       let list = [];
       const { reviewerContent, status } = this.formInfo.reviewInfo;
-      const oldContent = this.commentHistory["reviewerContent"];
-      const oldStatus = this.commentHistory["status"];
+      const oldContent = this.commentHistory['reviewerContent'];
+      const oldStatus = this.commentHistory['status'];
       if (reviewerContent !== oldContent) {
         const msg = `评审单发布：仲裁人意见${
-          oldContent ? "由" + oldContent : ""
-        }变更为${reviewerContent || "空"}`;
+          oldContent ? '由' + oldContent : ''
+        }变更为${reviewerContent || '空'}`;
         list.push({
           reviewId: this.reviewId,
-          operateType: "",
+          operateType: '',
           content: msg,
         });
       }
       if (status !== oldStatus) {
         const msg = `评审单发布：签发人意见${
-          oldStatus ? "由" + oldStatus : ""
-        }变更为${status || "空"}`;
+          oldStatus ? '由' + oldStatus : ''
+        }变更为${status || '空'}`;
         list.push({
           reviewId: this.reviewId,
-          operateType: "",
+          operateType: '',
           content: msg,
         });
       }
@@ -992,30 +994,30 @@ export default {
     getRuleList(value) {
       if (
         this.formInfo.reviewInfo.status &&
-        this.formInfo.reviewInfo.status !== "通过" &&
-        this.formInfo.reviewInfo.status !== "驳回"
+        this.formInfo.reviewInfo.status !== '通过' &&
+        this.formInfo.reviewInfo.status !== '驳回'
       ) {
         this.ruleList = {
-          "reviewInfo.reviewerContent": [
+          'reviewInfo.reviewerContent': [
             {
               max: 200,
-              message: this.$t("platformRelease.maxLength200"),
-              trigger: "blur",
+              message: this.$t('platformRelease.maxLength200'),
+              trigger: 'blur',
             },
           ],
         };
       } else {
         this.ruleList = {
-          "reviewInfo.reviewerContent": [
+          'reviewInfo.reviewerContent': [
             {
               required: true,
-              message: this.$t("platformRelease.required"),
-              trigger: "blur",
+              message: this.$t('platformRelease.required'),
+              trigger: 'blur',
             },
             {
               max: 200,
-              message: this.$t("platformRelease.maxLength200"),
-              trigger: "blur",
+              message: this.$t('platformRelease.maxLength200'),
+              trigger: 'blur',
             },
           ],
         };
@@ -1028,13 +1030,13 @@ export default {
       }
     },
     getReviewStatus(prop) {
-      if (this.$refs["publishingProcess"]) {
-        return this.$refs["publishingProcess"].getStatus(prop);
+      if (this.$refs['publishingProcess']) {
+        return this.$refs['publishingProcess'].getStatus(prop);
       }
     },
     getIconClass(prop) {
-      if (this.$refs["publishingProcess"]) {
-        return this.$refs["publishingProcess"].getIconClass(prop);
+      if (this.$refs['publishingProcess']) {
+        return this.$refs['publishingProcess'].getIconClass(prop);
       }
     },
     reStartTask(fnName) {
@@ -1042,21 +1044,19 @@ export default {
     },
     getCvrfAndUpdateInfo(flag) {
       const data = {
-        jobName: "cvrf-updateinfo",
+        jobName: 'cvrf-updateinfo',
         versionNum: this.formInfo.reviewInfo.versionNum,
         reviewId: this.reviewId,
-        choice: "all",
+        choice: 'all',
       };
-      getJenkinsSynchronizeInfo(
-       {
+      getJenkinsSynchronizeInfo({
         data,
-        params: { operateType: flag || "" }
-       }
-      ).then((res) => {
+        params: { operateType: flag || '' },
+      }).then((res) => {
         if (res.code === 200) {
-          this.$refs["publishingProcess"].setStatus(
+          this.$refs['publishingProcess'].setStatus(
             CVRF_AND_UPDATE_INFO,
-            res.result
+            res.result,
           );
         }
       });
@@ -1065,17 +1065,15 @@ export default {
       const data = {
         projectId: this.projectId,
         reviewId: this.reviewId,
-        operateType: "",
+        operateType: '',
       };
-      getJenkinspublishCvrfData(
-        {
-          params: data
-        }
-      ).then((res) => {
+      getJenkinspublishCvrfData({
+        params: data,
+      }).then((res) => {
         if (res.code === 200) {
-          this.$refs["publishingProcess"].setStatus(
+          this.$refs['publishingProcess'].setStatus(
             PUBLISH_CVRF_DATA,
-            res.result
+            res.result,
           );
         }
       });
@@ -1083,24 +1081,22 @@ export default {
     exeSignAndIssue(flag) {
       let info = this.formInfo;
       if (!info.reviewInfo.reviewerContent) {
-        this.$message.error(this.$t("platformRelease.enterComments"));
+        this.$message.error(this.$t('platformRelease.enterComments'));
         return;
       }
 
-      this.$confirm(flag ? "是否确认通过？" : "是否确认驳回？", "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning",
+      this.$confirm(flag ? '是否确认通过？' : '是否确认驳回？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
       })
         .then(async () => {
-          getArbitrateReview(
-            {
-              params: {
-                reviewId: info.reviewInfo.id,
-                arbitrationOpinion: info.reviewInfo.reviewerContent,
-              }
-            }
-          )
+          getArbitrateReview({
+            params: {
+              reviewId: info.reviewInfo.id,
+              arbitrationOpinion: info.reviewInfo.reviewerContent,
+            },
+          })
             .then((res) => {
               if (res.code !== 200) {
                 this.$message.error(res.message);
@@ -1110,70 +1106,65 @@ export default {
               this.$message.error(error.message);
             });
 
-          getIssuanceReview(
-           {
+          getIssuanceReview({
             params: {
               reviewId: info.reviewInfo.id,
-              status: flag ? "通过" : "驳回",
+              status: flag ? '通过' : '驳回',
+            },
+          }).then((res) => {
+            if (res.code === 200) {
+              this.$message.success(
+                this.$t('platformRelease.releasedDecisionSuccessfully'),
+              );
+              this.getReviewByReviewId();
             }
-           }
-          )
-            .then((res) => {
-              if (res.code === 200) {
-                this.$message.success(this.$t("platformRelease.releasedDecisionSuccessfully"));
-                this.getReviewByReviewId();
-              }
-            })
+          });
         })
         .catch(() => {});
     },
-    releaseToolsSoftware () {
-      let info = this.formInfo
-      getReleaseToolsSoftware(
-        {
-          data: {
-            versionNum: info.reviewInfo.versionNum,
-            reviewId: info.reviewInfo.id,
-          }
+    releaseToolsSoftware() {
+      let info = this.formInfo;
+      getReleaseToolsSoftware({
+        data: {
+          versionNum: info.reviewInfo.versionNum,
+          reviewId: info.reviewInfo.id,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          this.$message.success(
+            this.$t('platformRelease.publishedSuccessfully'),
+          );
+          this.getReviewByReviewId();
         }
-      )
-        .then((res) => {
-          if (res.code === 200) {
-            this.$message.success(this.$t("platformRelease.publishedSuccessfully"));
-            this.getReviewByReviewId();
-          }
-        })
+      });
     },
     releaseTagEverything() {
-      getReleaseExecuteTag(
-        {
-          data: {
-            reviewId: this.reviewId,
-            tagType: 'add-everything'
-          }
+      getReleaseExecuteTag({
+        data: {
+          reviewId: this.reviewId,
+          tagType: 'add-everything',
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          this.$message.success(
+            this.$t('platformRelease.publishedSuccessfully'),
+          );
+          this.getReviewByReviewId();
         }
-      )
-        .then((res) => {
-          if (res.code === 200) {
-            this.$message.success(this.$t("platformRelease.publishedSuccessfully"));
-            this.getReviewByReviewId();
-          }
-        })
+      });
     },
     getPushPublishBulletinInfo(flag) {
       const params = {
         reviewId: this.reviewId,
-        operateType: flag || "",
+        operateType: flag || '',
       };
-      getReleasePublishArchive(
-        {
-          params
-        }
-      ).then((res) => {
+      getReleasePublishArchive({
+        params,
+      }).then((res) => {
         if (res.code === 200) {
-          this.$refs["publishingProcess"].setStatus(
+          this.$refs['publishingProcess'].setStatus(
             PUSH_PUBLISH_BULLETIN,
-            EXECUTING
+            EXECUTING,
           );
         }
       });
@@ -1182,15 +1173,13 @@ export default {
       const params = {
         reviewId: this.reviewId,
         projectId: this.projectId,
-        operateType: flag || "",
+        operateType: flag || '',
       };
-      getReleaseGenerateSecurityAnnouncement(
-        {
-          params
-        }
-      ).then((res) => {
+      getReleaseGenerateSecurityAnnouncement({
+        params,
+      }).then((res) => {
         if (res.code === 200) {
-          this.$refs["publishingProcess"].formatJenkinsStatus(res.result);
+          this.$refs['publishingProcess'].formatJenkinsStatus(res.result);
         }
       });
     },
@@ -1201,7 +1190,7 @@ export default {
         archiveAddress,
       });
       this.publishWarehouseAddressData = this.formatPublishWarehouseAddressData(
-        JSON.parse(warehouseAddress)
+        JSON.parse(warehouseAddress),
       );
     },
     goPath(row) {
@@ -1216,18 +1205,18 @@ export default {
       }
     },
     showTask(task) {
-      if(task.publishStatusProp === this.executeTag) {
-        const { reviewInfo } = this.formInfo
-        return reviewInfo && reviewInfo.hasTag && reviewInfo.hasTag === '1'
+      if (task.publishStatusProp === this.executeTag) {
+        const { reviewInfo } = this.formInfo;
+        return reviewInfo && reviewInfo.hasTag && reviewInfo.hasTag === '1';
       } else {
-        return true
+        return true;
       }
-    }
+    },
   },
 };
 </script>
 <style lang="less" scoped>
-@import "../common.less";
+@import '../common.less';
 .releaseDetail-container {
   background-color: #ffffff;
   .subTitle {
@@ -1259,7 +1248,7 @@ export default {
       .txt2 {
         font-size: @elDrawerFontSize-txt;
         color: @elDrawerColor-mainTxt;
-        &.link{
+        &.link {
           cursor: pointer;
           color: #5e7ce0;
         }
@@ -1325,7 +1314,7 @@ export default {
       border-left: 2px dotted #cfd5e3;
       filter: opacity(0.6);
     }
-    .el-icon{
+    .el-icon {
       margin-right: 4px;
       font-size: 16px;
     }
@@ -1385,12 +1374,12 @@ export default {
           font-weight: normal;
         }
 
-        .item-btn-wrap{
-          .btn-item{
+        .item-btn-wrap {
+          .btn-item {
             padding: 6px 8px;
             background-color: #5e7ce0;
             border: 1px solid #5e7ce0;
-            .el-icon{
+            .el-icon {
               margin-right: 4px;
             }
           }
@@ -1404,7 +1393,7 @@ export default {
       }
     }
   }
-  .publishTable{
+  .publishTable {
     display: flex;
     justify-content: space-between;
     margin-top: 10px;
@@ -1431,7 +1420,7 @@ export default {
       }
     }
   }
-  
+
   .notStarted {
     .name {
       color: #c4cbdd;
@@ -1458,7 +1447,7 @@ export default {
 </style>
 
 <style lang="less">
-@import "../common.less";
+@import '../common.less';
 .releaseDetail-container {
   .formItem {
     .el-form-item__label {

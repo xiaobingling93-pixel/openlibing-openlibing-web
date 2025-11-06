@@ -9,31 +9,31 @@
 </template>
 
 <script>
-import emptyPic from '../assets/images/no-data.png'
+import emptyPic from '../assets/images/no-data.png';
 export default {
   name: 'Empty',
   props: {
     picture: {
       type: String,
-      default: emptyPic
+      default: emptyPic,
     },
     descriptContent: {
       type: String,
-      default: '暂无数据'
-    }
+      default: '暂无数据',
+    },
   },
-  data () {
-    return {}
+  data() {
+    return {};
   },
 
   components: {},
 
   computed: {},
 
-  mounted () {},
+  mounted() {},
 
-  methods: {}
-}
+  methods: {},
+};
 </script>
 <style lang="less" scoped>
 .no-data-wrap {

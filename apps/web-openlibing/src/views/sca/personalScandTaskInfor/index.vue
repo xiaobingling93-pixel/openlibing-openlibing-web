@@ -49,17 +49,21 @@ export default {
       }
       this.getInforLoading = true;
       if (this.type === 'person') {
-        softWareCompent.queryPersonalScandInfor({ params: { scanId: scanId } }).then(res => {
-          this.getInforLoading = false;
-          this.chooseScand = (res && res.data) || {};
-        });
+        softWareCompent
+          .queryPersonalScandInfor({ params: { scanId: scanId } })
+          .then((res) => {
+            this.getInforLoading = false;
+            this.chooseScand = (res && res.data) || {};
+          });
       } else {
         // 查询版本的代码仓信息
-        softWareCompent.queryVersionBranch({ params: { scanId: scanId } }).then(res => {
-          this.getInforLoading = false;
-          this.chooseScand = (res && res.data) || {};
-          this.chooseScand.id = scanId;
-        });
+        softWareCompent
+          .queryVersionBranch({ params: { scanId: scanId } })
+          .then((res) => {
+            this.getInforLoading = false;
+            this.chooseScand = (res && res.data) || {};
+            this.chooseScand.id = scanId;
+          });
       }
     },
     beforeDestroy() {},
@@ -68,9 +72,11 @@ export default {
     // 只在生产环境引入  注册漏洞视图UEM
     const env = import.meta.env.MODE;
     if (env === 'production') {
-      window.hwa('trackPageView', 'P22029B36A75AD7', { appId: 'efd1d519912b4f16334e1d5f2b792884' });
+      window.hwa('trackPageView', 'P22029B36A75AD7', {
+        appId: 'efd1d519912b4f16334e1d5f2b792884',
+      });
     }
-  }
+  },
 };
 </script>
 

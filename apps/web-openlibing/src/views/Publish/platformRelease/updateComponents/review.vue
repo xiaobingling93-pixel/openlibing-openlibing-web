@@ -30,21 +30,23 @@
                 item.fieldName
               }}</span>
               <div class="icons" v-if="checkedItem.id === item.id">
-                <el-dropdown
-                  v-if="hasReleaseAuth"
-                >
+                <el-dropdown v-if="hasReleaseAuth">
                   <span class="el-dropdown-link">
                     <i class="iconfont icon-disanfangjicheng"></i>
                   </span>
                   <template #dropdown>
                     <el-dropdown-menu>
                       <el-dropdown-item v-if="hasReleaseAuth">
-                        <span @click="openDialog('reviewField', 'update', item)"
+                        <span
+                          @click="openDialog('reviewField', 'update', item)"
                           >{{ $t('platformRelease.modify') }}</span
                         >
                       </el-dropdown-item>
                       <el-dropdown-item v-if="hasReleaseAuth">
-                        <span @click="openDialog('deleteItems', 'reviewField', item)"
+                        <span
+                          @click="
+                            openDialog('deleteItems', 'reviewField', item)
+                          "
                           >{{ $t('platformRelease.delete') }}</span
                         >
                       </el-dropdown-item>
@@ -71,7 +73,9 @@
                 v-if="projectId === item.projectId"
               >
                 <span class="dot"></span>
-                <span class="txt" @click="handleCheck(item)">{{ $t('platformRelease.' + item.label ) }}</span>
+                <span class="txt" @click="handleCheck(item)">{{
+                  $t('platformRelease.' + item.label)
+                }}</span>
               </div>
             </template>
           </div>
@@ -85,14 +89,10 @@
           />
         </template>
         <template v-else-if="checkedItem.id === 'softwareRelation'">
-          <softwareRelationComponent
-            :hasReleaseAuth="hasReleaseAuth"
-          />
+          <softwareRelationComponent :hasReleaseAuth="hasReleaseAuth" />
         </template>
         <template v-else-if="checkedItem.id === 'repoSourceConfig'">
-          <repoSourceConfigComponent
-            :hasReleaseAuth="hasReleaseAuth"
-          />
+          <repoSourceConfigComponent :hasReleaseAuth="hasReleaseAuth" />
         </template>
         <template v-else>
           <div class="right-top">
@@ -133,13 +133,13 @@
               @currentPageChange="currentPageChange"
               @selectionChange="selectionChange"
               @handleEdit="
-                val => {
-                  openDialog('reviewItem', 'update', val)
+                (val) => {
+                  openDialog('reviewItem', 'update', val);
                 }
               "
               @handleDelete="
-                val => {
-                  openDialog('deleteItems', 'reviewItem', val)
+                (val) => {
+                  openDialog('deleteItems', 'reviewItem', val);
                 }
               "
               multiple
@@ -245,117 +245,113 @@
 </template>
 
 <script>
-import PlatformTable from './platformTable'
-import versionNumComponent from './releaseComponents/versionNumComponent'
-import softwareRelationComponent from './releaseComponents/softwareRelationComponent'
-import repoSourceConfigComponent from './releaseComponents/repoSourceConfigComponent'
-import { reviewColumns } from './columns'
-import {
-  apiClientInstant,
-} from '@/api/api.ts'
+import PlatformTable from './platformTable';
+import versionNumComponent from './releaseComponents/versionNumComponent';
+import softwareRelationComponent from './releaseComponents/softwareRelationComponent';
+import repoSourceConfigComponent from './releaseComponents/repoSourceConfigComponent';
+import { reviewColumns } from './columns';
+import { apiClientInstant } from '@/api/api.ts';
 import {
   getReviewSettingField,
   getReviewSettingFieldItems,
-} from '@/api/PlatformRelease/api'
+} from '@/api/PlatformRelease/api';
 import { PLATFORM_RELEASE } from '@/api/PlatformRelease/url';
-import { Plus, Search, } from '@element-plus/icons-vue';
+import { Plus, Search } from '@element-plus/icons-vue';
 
-function defaultPagination () {
+function defaultPagination() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 const reviewFieldRuleList = {
   fieldName: [
     { required: true, message: '必填', trigger: 'blur' },
-    { max: 50, message: '长度不超过50', trigger: 'blur' }
-  ]
-}
+    { max: 50, message: '长度不超过50', trigger: 'blur' },
+  ],
+};
 
 const reviewItemRuleList = {
   content: [
     { required: true, message: '必填', trigger: 'blur' },
-    { max: 500, message: '长度不超过500', trigger: 'blur' }
+    { max: 500, message: '长度不超过500', trigger: 'blur' },
   ],
   field: [{ required: true, message: '必填', trigger: 'change' }],
-  versionType: [
-    { required: true, message: '必选', trigger: 'change,blur' }
-  ]
-}
+  versionType: [{ required: true, message: '必选', trigger: 'change,blur' }],
+};
 
 const dialogTitleList = {
   reviewField: {
     add: 'platformRelease.reviewFieldAdd',
-    update: 'platformRelease.reviewFieldUpdate'
+    update: 'platformRelease.reviewFieldUpdate',
   },
   reviewItem: {
     add: 'platformRelease.reviewItemAdd',
-    update: 'platformRelease.reviewItemUpdate'
+    update: 'platformRelease.reviewItemUpdate',
   },
   deleteItems: {
     reviewField: 'platformRelease.deletePrompt',
-    reviewItem: 'platformRelease.deletePrompt'
-  }
-}
+    reviewItem: 'platformRelease.deletePrompt',
+  },
+};
 
 const urls = {
   // 根据弹出框类型及包含功能组合
   reviewField: {
     add: '/publish/review/addPublishReviewField',
-    update: '/publish/review/modifyPublishReviewField'
+    update: '/publish/review/modifyPublishReviewField',
   },
   reviewItem: {
     add: '/publish/review/addPublishReviewFieldItem',
-    update: '/publish/review/modifyPublishReviewFieldItem'
+    update: '/publish/review/modifyPublishReviewFieldItem',
   },
   deleteItems: {
     reviewField: '/publish/review/deletePublishReviewField',
-    reviewItem: '/publish/review/deleteFieldItem'
-  }
-}
+    reviewItem: '/publish/review/deleteFieldItem',
+  },
+};
 
 const methods = {
   // 根据弹出框类型及包含功能组合
   reviewField: {
     add: 'post',
-    update: 'post'
+    update: 'post',
   },
   reviewItem: {
     add: 'post',
-    update: 'post'
+    update: 'post',
   },
   deleteItems: {
     reviewField: 'get',
-    reviewItem: 'post'
-  }
-}
+    reviewItem: 'post',
+  },
+};
 
 export default {
   props: {
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
-  data () {
+  data() {
     return {
       pagination: defaultPagination(),
       fieldList: [],
       versionList: [
         { label: 'platformRelease.补丁', value: '补丁' },
-        { label: 'platformRelease.完整', value: '完整' }
+        { label: 'platformRelease.完整', value: '完整' },
       ],
       checkedItem: {
-        field: {}
+        field: {},
       },
       keyword: '',
       reviewData: [],
@@ -365,7 +361,7 @@ export default {
       dialogSubType: '',
       dialogTitle: '',
       reviewItemInfo: {
-        versionType: []
+        versionType: [],
       },
       reviewFieldInfo: {},
       reviewItemRuleList,
@@ -376,12 +372,27 @@ export default {
       selectedData: [],
       deleteInfo: {},
       baseList: [
-        { id: 'versionNum', label: 'versionNumManagement', prop: 'versionNum', projectId: 'openeuler' },
-        { id: 'softwareRelation', label: 'softwareRelationManagement', prop: 'softwareRelation', projectId: 'openeuler' },
-        { id: 'repoSourceConfig', label: 'repoSourceConfig', prop: 'repoSourceConfig', projectId: 'openeuler' },
+        {
+          id: 'versionNum',
+          label: 'versionNumManagement',
+          prop: 'versionNum',
+          projectId: 'openeuler',
+        },
+        {
+          id: 'softwareRelation',
+          label: 'softwareRelationManagement',
+          prop: 'softwareRelation',
+          projectId: 'openeuler',
+        },
+        {
+          id: 'repoSourceConfig',
+          label: 'repoSourceConfig',
+          prop: 'repoSourceConfig',
+          projectId: 'openeuler',
+        },
       ],
-      tipContent: ''
-    }
+      tipContent: '',
+    };
   },
   components: {
     PlatformTable,
@@ -389,166 +400,173 @@ export default {
     softwareRelationComponent,
     repoSourceConfigComponent,
   },
-  mounted () {
-    this.getFieldList()
+  mounted() {
+    this.getFieldList();
   },
   watch: {
     projectId: function (val) {
-      this.getFieldList()
-    }
+      this.getFieldList();
+    },
   },
   computed: {},
-  created () {},
+  created() {},
   methods: {
-    handleCheck (item) {
-      this.checkedItem = { ...item }
-      if (item.id === 'versionNum' || item.id === 'softwareRelation' || item.id === 'repoSourceConfig') return
-      this.search()
+    handleCheck(item) {
+      this.checkedItem = { ...item };
+      if (
+        item.id === 'versionNum' ||
+        item.id === 'softwareRelation' ||
+        item.id === 'repoSourceConfig'
+      )
+        return;
+      this.search();
     },
-    openDialog (type, subType, info) {
-      this.dialogType = type
-      this.dialogSubType = subType
-      this.tipContent = ''
+    openDialog(type, subType, info) {
+      this.dialogType = type;
+      this.dialogSubType = subType;
+      this.tipContent = '';
       if (type === 'deleteItems') {
         // 删除弹出框，判断批量删除是否勾选数据
         if (subType === 'reviewItem' && !info && !this.selectedData.length) {
-          this.$message.warning('请选择需删除的数据！')
-          return
+          this.$message.warning('请选择需删除的数据！');
+          return;
         }
         if (subType === 'reviewField') {
           if (this.reviewData.length) {
-            this.tipContent = '对应的评审项也将删除，'
+            this.tipContent = '对应的评审项也将删除，';
           }
         }
-        this.deleteInfo = info ? { ...info.data } : {}
+        this.deleteInfo = info ? { ...info.data } : {};
       } else {
         // 评审领域弹出框  评审项弹出框
         if (this.$refs[type]) {
-          this.$refs[type].resetFields()
+          this.$refs[type].resetFields();
         }
         // 修改赋值 新增清空值
         if (subType === 'update' && info) {
           if (type === 'reviewItem') {
-            this.reviewItemInfo = { ...info.data }
+            this.reviewItemInfo = { ...info.data };
           } else if (type === 'reviewField') {
-            this.reviewFieldInfo = { ...info }
+            this.reviewFieldInfo = { ...info };
           }
         } else {
           if (type === 'reviewItem' && !this.checkedItem.id) {
-            this.$message.warning('请选择评审领域！')
-            return
+            this.$message.warning('请选择评审领域！');
+            return;
           }
-          this.reviewItemInfo = {}
-          this.reviewFieldInfo = {}
+          this.reviewItemInfo = {};
+          this.reviewFieldInfo = {};
         }
       }
-      this.showDialog = true
-      this.dialogTitle = this.$t(this.dialogTitleList[type][subType])
+      this.showDialog = true;
+      this.dialogTitle = this.$t(this.dialogTitleList[type][subType]);
     },
-    cancel () {
-      this.deleteInfo = {}
-      this.showDialog = false
+    cancel() {
+      this.deleteInfo = {};
+      this.showDialog = false;
     },
-    getFieldList () {
+    getFieldList() {
       getReviewSettingField(
         {},
         {
-          restfulParams: { projectId: this.projectId }
-        }
-      ).then(res => {
-        if (res.code === 200) {
-          this.fieldList = res.result
-          this.checkedItem = { ...res.result[0] }
-          this.search()
-        }
-      }).catch(() => {
-        this.fieldList = []
-      })
+          restfulParams: { projectId: this.projectId },
+        },
+      )
+        .then((res) => {
+          if (res.code === 200) {
+            this.fieldList = res.result;
+            this.checkedItem = { ...res.result[0] };
+            this.search();
+          }
+        })
+        .catch(() => {
+          this.fieldList = [];
+        });
     },
-    getReviewList () {
-      const { currentPage, pageSize } = this.pagination
+    getReviewList() {
+      const { currentPage, pageSize } = this.pagination;
       const data = {
         content: this.keyword,
         fieldId: this.checkedItem.id,
         currentPage,
-        pageSize
-      }
-      getReviewSettingFieldItems(
-        {
-          data
-        }
-      ).then(res => {
-        if (res.code === 200) {
-          let { totalNumber, reviewFieldItems } = res.result
-          this.pagination.total = totalNumber
-          if (reviewFieldItems.length) {
-            reviewFieldItems.forEach(item => {
-              item.versionTypeStr = item.versionType
-                ? item.versionType.join('，')
-                : ''
-            })
-            this.reviewData = reviewFieldItems
-          } else {
-            this.reviewData = []
-          }
-        } else {
-          this.reviewData = []
-        }
-      }).catch(() => {
-        this.reviewData = []
+        pageSize,
+      };
+      getReviewSettingFieldItems({
+        data,
       })
+        .then((res) => {
+          if (res.code === 200) {
+            let { totalNumber, reviewFieldItems } = res.result;
+            this.pagination.total = totalNumber;
+            if (reviewFieldItems.length) {
+              reviewFieldItems.forEach((item) => {
+                item.versionTypeStr = item.versionType
+                  ? item.versionType.join('，')
+                  : '';
+              });
+              this.reviewData = reviewFieldItems;
+            } else {
+              this.reviewData = [];
+            }
+          } else {
+            this.reviewData = [];
+          }
+        })
+        .catch(() => {
+          this.reviewData = [];
+        });
     },
-    sizeChange (val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getReviewList()
+    sizeChange(val) {
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getReviewList();
     },
-    currentPageChange (val) {
-      this.pagination.currentPage = val
-      this.getReviewList()
+    currentPageChange(val) {
+      this.pagination.currentPage = val;
+      this.getReviewList();
     },
-    selectionChange (val) {
-      this.selectedData = val
+    selectionChange(val) {
+      this.selectedData = val;
     },
-    search () {
-      this.pagination.currentPage = 1
-      this.getReviewList()
+    search() {
+      this.pagination.currentPage = 1;
+      this.getReviewList();
     },
-    async saveInfo () {
-      const dialogType = this.dialogType
-      const dialogSubType = this.dialogSubType
-      let method = this.methods[dialogType][dialogSubType]
-      const { param, data, url, flag } = await this.getSaveParam(dialogType, dialogSubType)
-      if (!flag) return
-      apiClientInstant[method](
-        `${PLATFORM_RELEASE}${url}`,
-        {
-          data,
-          params: param
-        }
-      ).then(res => {
+    async saveInfo() {
+      const dialogType = this.dialogType;
+      const dialogSubType = this.dialogSubType;
+      let method = this.methods[dialogType][dialogSubType];
+      const { param, data, url, flag } = await this.getSaveParam(
+        dialogType,
+        dialogSubType,
+      );
+      if (!flag) return;
+      apiClientInstant[method](`${PLATFORM_RELEASE}${url}`, {
+        data,
+        params: param,
+      }).then((res) => {
         if (res.code === 201 || res.code === 200) {
           const msg =
             dialogSubType === 'add'
               ? this.$t('ruleConfigure.AddedSuccessfully')
               : dialogSubType === 'update'
                 ? this.$t('ruleConfigure.ModifiedSuccessfully')
-                : this.$t('ruleConfigure.DeleteSuccessfully')
-          this.$message.success(msg)
-          this.deleteInfo = {}
-          this.reviewFieldInfo = {}
-          this.reviewItemInfo = {}
+                : this.$t('ruleConfigure.DeleteSuccessfully');
+          this.$message.success(msg);
+          this.deleteInfo = {};
+          this.reviewFieldInfo = {};
+          this.reviewItemInfo = {};
           if (dialogType === 'reviewField' || dialogSubType === 'reviewField') {
-            this.getFieldList()
+            this.getFieldList();
           } else if (
             dialogType === 'reviewItem' ||
             dialogSubType === 'reviewItem'
           ) {
-            this.getReviewList()
+            this.getReviewList();
           }
         }
-        this.showDialog = false
-      })
+        this.showDialog = false;
+      });
     },
     async getSaveParam(dialogType, dialogSubType) {
       let url = this.urls[dialogType][dialogSubType];
@@ -556,8 +574,8 @@ export default {
       let data = {};
       let flag = true;
       const validateDialog = () => {
-        return new Promise(resolve => {
-          this.$refs[dialogType].validate(valid => {
+        return new Promise((resolve) => {
+          this.$refs[dialogType].validate((valid) => {
             resolve(valid);
           });
         });
@@ -570,7 +588,7 @@ export default {
             data = {
               fieldName: this.reviewFieldInfo.fieldName,
               projectId: this.projectId,
-              ...this.reviewFieldInfo
+              ...this.reviewFieldInfo,
             };
           } else {
             data = { ...this.reviewFieldInfo };
@@ -579,7 +597,7 @@ export default {
           if (subType === 'add') {
             data = {
               fieldId: this.checkedItem.id,
-              ...this.reviewItemInfo
+              ...this.reviewItemInfo,
             };
           } else {
             data = { ...this.reviewItemInfo };
@@ -600,22 +618,25 @@ export default {
         if (dialogSubType === 'reviewField') {
           url = `${url}/${this.checkedItem.id}`;
         } else {
-          param = this.deleteInfo && Object.keys(this.deleteInfo).length > 0
-            ? {
-                fieldItemId: this.deleteInfo.id,
-                projectId: this.projectId
-              }
-            : {
-                fieldItemId: this.selectedData.map(item => item.id).join(','),
-                projectId: this.projectId
-              };
+          param =
+            this.deleteInfo && Object.keys(this.deleteInfo).length > 0
+              ? {
+                  fieldItemId: this.deleteInfo.id,
+                  projectId: this.projectId,
+                }
+              : {
+                  fieldItemId: this.selectedData
+                    .map((item) => item.id)
+                    .join(','),
+                  projectId: this.projectId,
+                };
         }
       }
 
       return { param, data, url, flag };
     },
-  }
-}
+  },
+};
 </script>
 <style lang="less" scoped>
 @import './common.less';

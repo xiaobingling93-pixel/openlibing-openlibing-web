@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { getUserEmail, getEmailCode, updateEmail, unbindEmail, getUserInfoAxios } from '@/api/api';
+import {
+  getUserEmail,
+  getEmailCode,
+  updateEmail,
+  unbindEmail,
+  getUserInfoAxios,
+} from '@/api/api';
 import { Edit, CloseBold, Message, Paperclip } from '@element-plus/icons-vue';
 
 const codeText = ref('发送验证码');
@@ -88,9 +94,12 @@ const userFormItems = ref([
 ]);
 
 function getUserInfo() {
-  getUserInfoAxios().then(res => {
+  getUserInfoAxios().then((res) => {
     if (res.data) {
-      userInfo.value = { ...res.data?.currentUserInfo, ...res.data?.openLiBingUserInfo };
+      userInfo.value = {
+        ...res.data?.currentUserInfo,
+        ...res.data?.openLiBingUserInfo,
+      };
     } else {
       userInfo.value = {};
     }
@@ -121,7 +130,10 @@ function handleDialogCancel() {
       <div class="content">
         <el-descriptions column="1" :border="true">
           <template v-for="(item, itemIndex) in userFormItems" :key="itemIndex">
-            <el-descriptions-item :label="item.label" v-if="item.prop === 'bindEmail'">
+            <el-descriptions-item
+              :label="item.label"
+              v-if="item.prop === 'bindEmail'"
+            >
               <div class="email-c">
                 <div class="e-t">{{ email || '--' }}</div>
                 <div class="e-c">
@@ -134,7 +146,11 @@ function handleDialogCancel() {
                     <el-icon style="margin-right: 3px"><Edit /></el-icon>
                     修改
                   </el-link>
-                  <el-link :underline="false" type="danger" @click="handleShowUnbindEmailDialog">
+                  <el-link
+                    :underline="false"
+                    type="danger"
+                    @click="handleShowUnbindEmailDialog"
+                  >
                     <el-icon style="margin-right: 3px"><CloseBold /></el-icon>
                     解除绑定
                   </el-link>
@@ -142,8 +158,8 @@ function handleDialogCancel() {
               </div>
             </el-descriptions-item>
             <el-descriptions-item :label="item.label" v-else>{{
-                userInfo[item.prop]
-              }}</el-descriptions-item>
+              userInfo[item.prop]
+            }}</el-descriptions-item>
           </template>
         </el-descriptions>
       </div>
@@ -183,7 +199,7 @@ function handleDialogCancel() {
                 style="width: 110px"
                 @click="beginTimer"
                 size="large"
-              >{{ codeText }}</el-button
+                >{{ codeText }}</el-button
               >
             </el-form-item>
           </div>
@@ -213,7 +229,9 @@ function handleDialogCancel() {
         </div>
         <div class="dialogBtns">
           <el-button type="primary" @click="confirmUnbind">确定</el-button>
-          <el-button type="" class="cancel" @click="handleDialogCancel">取消</el-button>
+          <el-button type="" class="cancel" @click="handleDialogCancel"
+            >取消</el-button
+          >
         </div>
       </el-dialog>
     </div>

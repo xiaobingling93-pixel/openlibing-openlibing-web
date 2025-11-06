@@ -1,29 +1,65 @@
 <template>
-  <el-drawer v-model="showAccessLabel" size="800px" destroy-on-close
-             @close="closeDrawer" :close-on-click-modal="false" :close-on-press-escape="false">
+  <el-drawer
+    v-model="showAccessLabel"
+    size="800px"
+    destroy-on-close
+    @close="closeDrawer"
+    :close-on-click-modal="false"
+    :close-on-press-escape="false"
+  >
     <template #header>
       <div class="execute-config-title">准入标签维护</div>
     </template>
     <template #default>
       <el-form ref="formRef" :model="repoInfo" inline>
         <el-form-item label="仓库所属空间" prop="owner">
-          <el-select size="default" style="width: 200px" v-model="repoInfo.owner" @change="changeOwner">
-            <el-option v-for="item in ownerList" :key="item" :value="item.value" :label="item.label"></el-option>
+          <el-select
+            size="default"
+            style="width: 200px"
+            v-model="repoInfo.owner"
+            @change="changeOwner"
+          >
+            <el-option
+              v-for="item in ownerList"
+              :key="item"
+              :value="item.value"
+              :label="item.label"
+            ></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="代码仓" prop="repo">
-          <el-select size="default" style="width: 200px" v-model="repoInfo.repo" @change="queryRepoLabels">
-            <el-option v-for="item in repoList" :key="item.repoId" :value="item.repoName"
-                       :label="item.repoName"></el-option>
+          <el-select
+            size="default"
+            style="width: 200px"
+            v-model="repoInfo.repo"
+            @change="queryRepoLabels"
+          >
+            <el-option
+              v-for="item in repoList"
+              :key="item.repoId"
+              :value="item.repoName"
+              :label="item.repoName"
+            ></el-option>
           </el-select>
         </el-form-item>
       </el-form>
       <div class="grid-transfer">
-        <el-transfer v-model="accessLabel" :data="labelList" :filter-method="filterLabel"
-                     filterable filter-placeholder="请输入标签名" :titles="['仓库标签','准入标签']">
+        <el-transfer
+          v-model="accessLabel"
+          :data="labelList"
+          :filter-method="filterLabel"
+          filterable
+          filter-placeholder="请输入标签名"
+          :titles="['仓库标签', '准入标签']"
+        >
           <template #default="{ option }">
-            <el-tooltip :content="option.name" trigger="hover" effect="light"
-                        :show-after="500" placement="top">
+            <el-tooltip
+              :content="option.name"
+              trigger="hover"
+              effect="light"
+              :show-after="500"
+              placement="top"
+            >
               <span>{{ option.name }}</span>
             </el-tooltip>
           </template>
@@ -40,163 +76,164 @@
 </template>
 
 <script setup>
-
-import {computed, onMounted, ref, toRefs} from "vue";
+import { computed, onMounted, ref, toRefs } from 'vue';
 import {
   getGitCodeRepoAllLabel,
   getRepoAllLabel,
   queryAccessLabels,
   queryPlatformOwner,
   queryRepo,
-  updateAccessLabels
-} from "@/api/api";
-import {useAppStore} from "@/stores/app";
-import {ElMessage} from "element-plus";
+  updateAccessLabels,
+} from '@/api/api';
+import { useAppStore } from '@/stores/app';
+import { ElMessage } from 'element-plus';
 
 const props = defineProps({
   showAccessLabel: {
     type: Boolean,
-    default: false
+    default: false,
   },
   repoInfo: {
-    type: Object
-  }
-})
+    type: Object,
+  },
+});
 
-const {showAccessLabel, repoInfo} = toRefs(props)
-const ownerList = ref([])
-const repoList = ref([])
-const app = useAppStore()
-const labelList = ref([])
-const accessLabel = ref([])
-const hasUpdate = ref(false)
+const { showAccessLabel, repoInfo } = toRefs(props);
+const ownerList = ref([]);
+const repoList = ref([]);
+const app = useAppStore();
+const labelList = ref([]);
+const accessLabel = ref([]);
+const hasUpdate = ref(false);
 
 const checkLabels = computed(() => {
-  return labelList.value.filter(label => accessLabel.value.includes(label.id) )
-})
+  return labelList.value.filter((label) =>
+    accessLabel.value.includes(label.id),
+  );
+});
 
 const emits = defineEmits(['close']);
 
 function closeDrawer() {
-  emits('close', hasUpdate.value)
+  emits('close', hasUpdate.value);
 }
 
 async function queryOwners() {
-  await queryPlatformOwner(
-      {
-        params: {
-          projectId: app.projectInfo?.projectId,
-          platform: repoInfo.value.platform,
-          assumePr: '1',
-        },
-      },
-  ).then(res => {
-    const {code, data, msg} = res
+  await queryPlatformOwner({
+    params: {
+      projectId: app.projectInfo?.projectId,
+      platform: repoInfo.value.platform,
+      assumePr: '1',
+    },
+  }).then((res) => {
+    const { code, data, msg } = res;
     if (code === 200) {
-      ownerList.value = data.map(item => {
+      ownerList.value = data.map((item) => {
         return {
           value: item,
-          label: item
-        }
-      })
+          label: item,
+        };
+      });
     }
   });
 }
 
 function changeOwner() {
-  repoInfo.value.repo = ''
-  labelList.value = []
-  queryRepoList()
+  repoInfo.value.repo = '';
+  labelList.value = [];
+  queryRepoList();
 }
 
 async function queryRepoList() {
   if (!repoInfo.value.owner) {
-    repoInfo.value.repo = ''
-    return
+    repoInfo.value.repo = '';
+    return;
   }
-  await queryRepo(
-      {
-        data: {
-          projectId: app.projectInfo?.projectId,
-          platformOwner: repoInfo.value.owner,
-          pageSize: 100,
-          pageNum: 1,
-          assumePr: '1',
-          platform: repoInfo.value.value,
-        }
-      },
-  ).then(res => {
-    const {code, data, msg} = res
+  await queryRepo({
+    data: {
+      projectId: app.projectInfo?.projectId,
+      platformOwner: repoInfo.value.owner,
+      pageSize: 100,
+      pageNum: 1,
+      assumePr: '1',
+      platform: repoInfo.value.value,
+    },
+  }).then((res) => {
+    const { code, data, msg } = res;
     if (code === 200) {
-      repoList.value = data.list
+      repoList.value = data.list;
     }
-  })
+  });
 }
 
 function queryRepoLabels() {
   if (!repoInfo.value?.owner || !repoInfo.value?.repo) {
-    return
+    return;
   }
-  const api = repoInfo.value.platform === 'gitee' ? getRepoAllLabel : getGitCodeRepoAllLabel
+  const api =
+    repoInfo.value.platform === 'gitee'
+      ? getRepoAllLabel
+      : getGitCodeRepoAllLabel;
   api(
-      {
-        params: {
-          owner: repoInfo.value.owner,
-          repo: repoInfo.value.repo,
-        }
+    {
+      params: {
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
       },
-      {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-        },
-        disabledLoading: true
-      }
-  ).then(res => {
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      disabledLoading: true,
+    },
+  ).then((res) => {
     if (res.code === 200) {
-      labelList.value = res?.data?.map(item => {
-        return {
-          ...item,
-          key: item.id,
-        }
-      }) || []
+      labelList.value =
+        res?.data?.map((item) => {
+          return {
+            ...item,
+            key: item.id,
+          };
+        }) || [];
       if (!res?.data) {
-        ElMessage.warning('当前仓库无标签或该账号无权限获取该仓库标签')
+        ElMessage.warning('当前仓库无标签或该账号无权限获取该仓库标签');
       }
     }
-  })
+  });
 }
 
 function filterLabel(query, item) {
-  return item.name.toLowerCase().includes(query.toLowerCase())
+  return item.name.toLowerCase().includes(query.toLowerCase());
 }
 
 function queryAccessLabelList() {
   queryAccessLabels(
-      {
-        params: {
-          owner: repoInfo.value.owner,
-          repo: repoInfo.value.repo,
-          platform: repoInfo.value.platform
-        }
+    {
+      params: {
+        owner: repoInfo.value.owner,
+        repo: repoInfo.value.repo,
+        platform: repoInfo.value.platform,
       },
-      {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-        }
-      }
-  ).then(res => {
-    const { code, data, msg } = res
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then((res) => {
+    const { code, data, msg } = res;
     if (code === 200) {
-      accessLabel.value = data?.map(item => item.id)
+      accessLabel.value = data?.map((item) => item.id);
     }
-  })
+  });
 }
 
 async function queryAllData() {
-  await queryOwners()
-  await queryRepoList()
-  queryRepoLabels()
-  queryAccessLabelList()
+  await queryOwners();
+  await queryRepoList();
+  queryRepoLabels();
+  queryAccessLabelList();
 }
 
 function submit() {
@@ -204,32 +241,31 @@ function submit() {
     owner: repoInfo.value.owner,
     repo: repoInfo.value.repo,
     labels: checkLabels.value,
-    platform: repoInfo.value.platform
-  }
+    platform: repoInfo.value.platform,
+  };
   updateAccessLabels(
-      {
-        data: { ...param }
+    {
+      data: { ...param },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
       },
-      {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-        }
-      }
-  ).then(res => {
+    },
+  ).then((res) => {
     if (res.code === 200) {
-      ElMessage.success('更新准入标签成功')
-      hasUpdate.value = true
+      ElMessage.success('更新准入标签成功');
+      hasUpdate.value = true;
     }
-  })
+  });
 }
 
 onMounted(() => {
   if (!repoInfo.value?.owner || !repoInfo.value?.repo) {
-    return
+    return;
   }
-  queryAllData()
-})
-
+  queryAllData();
+});
 </script>
 
 <style scoped lang="less">

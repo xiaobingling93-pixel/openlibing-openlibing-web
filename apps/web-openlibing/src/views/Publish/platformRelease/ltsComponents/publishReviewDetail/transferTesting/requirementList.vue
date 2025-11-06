@@ -13,22 +13,19 @@
 </template>
 
 <script>
-
-function defaultPagination () {
+function defaultPagination() {
   return {
     currentPage: 1,
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
 import { requirementListColumn } from '@/views/Publish/platformRelease/ltsComponents/columns.js';
-import {
-  getRequirementList
-} from '@/api/PlatformRelease/api';
+import { getRequirementList } from '@/api/PlatformRelease/api';
 import { goToNotice } from '@/utils/until.js';
 
 export default {
@@ -36,43 +33,41 @@ export default {
   props: {
     reviewId: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
-  data () {
+  data() {
     return {
       pagination: defaultPagination(),
       tableData: [],
       columns: requirementListColumn,
-    }
+    };
   },
   components: {
-    PlatformTable
+    PlatformTable,
   },
   computed: {},
-  mounted () {
+  mounted() {
     this.getTableData();
   },
-  created () {},
+  created() {},
   watch: {},
   methods: {
     getTableData() {
       const data = {
         currentPage: this.pagination.currentPage,
         pageSize: this.pagination.pageSize,
-        reviewId: this.reviewId
+        reviewId: this.reviewId,
       };
-      getRequirementList(
-        {
-          data
-        }
-      ).then(res => {
-        if(res.code === 200) {
+      getRequirementList({
+        data,
+      }).then((res) => {
+        if (res.code === 200) {
           const { totalNumber, featureList } = res.result;
           this.pagination.total = totalNumber;
           this.tableData = featureList;
         }
-      })
+      });
     },
     sizeChange(val) {
       this.pagination.pageSize = val;
@@ -86,17 +81,16 @@ export default {
     goPath({ prop, data }) {
       const { issueLink, ownerLink } = data;
       let url = '';
-      if(prop === 'issue') {
+      if (prop === 'issue') {
         url = issueLink;
-      } else if(prop === 'owner') {
+      } else if (prop === 'owner') {
         url = ownerLink;
       }
       if (url) {
         goToNotice(url);
       }
-    }
-  }
-}
+    },
+  },
+};
 </script>
-<style lang="less" scoped>
-</style>
+<style lang="less" scoped></style>

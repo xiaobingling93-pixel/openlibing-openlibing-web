@@ -30,7 +30,7 @@
             class="link"
             v-uem-record="{
               operationModule: column.operationModule || '',
-              operationUrl: route.path
+              operationUrl: route.path,
             }"
             @click="handleCellClick(column, row)"
           >
@@ -51,21 +51,20 @@
               <span class="inline-txt">{{ row[column.prop] }}</span>
             </el-tooltip>
           </div>
-          <div v-else-if="column.type && (row[column.prop] || row[column.prop] === 0)">
+          <div
+            v-else-if="
+              column.type && (row[column.prop] || row[column.prop] === 0)
+            "
+          >
             <span
               v-if="column.type === 'txtColored'"
               class="txtColor"
-              :class="[
-                row[column.className]
-              ]"
+              :class="[row[column.className]]"
             >
               {{ row[column.prop] }}
             </span>
             <template v-else-if="column.type === 'date'">
-              <el-icon
-                size="14"
-                style="margin-right: 5px;"
-              >
+              <el-icon size="14" style="margin-right: 5px">
                 <Calendar />
               </el-icon>
               <span>{{ row[column.prop] }}</span>
@@ -74,7 +73,9 @@
           <div v-else-if="column.icons && column.icons.length">
             <template v-for="(icon, iconIndex) in column.icons">
               <el-tooltip
-                v-if="icon.type==='icon' && (!icon.auth || canHandle(icon.auth))"
+                v-if="
+                  icon.type === 'icon' && (!icon.auth || canHandle(icon.auth))
+                "
                 :key="iconIndex"
                 effect="dark"
                 :content="icon.label"
@@ -85,7 +86,7 @@
                   class="icon"
                   v-uem-record="{
                     operationModule: icon.operationModule || '',
-                    operationUrl: route.path
+                    operationUrl: route.path,
                   }"
                   @click="handleIconClck(icon, column, row)"
                 ></i>
@@ -93,7 +94,11 @@
             </template>
           </div>
           <div v-else>
-            <span>{{ row[column.prop] || row[column.prop] === 0 ? row[column.prop] : '--' }}</span>
+            <span>{{
+              row[column.prop] || row[column.prop] === 0
+                ? row[column.prop]
+                : '--'
+            }}</span>
           </div>
         </template>
       </el-table-column>
@@ -103,7 +108,7 @@
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
         :current-page="pagination ? pagination.pageNum : 0"
-        :page-sizes="pagination ? pagination.pageSizes: [10, 20, 50, 100]"
+        :page-sizes="pagination ? pagination.pageSizes : [10, 20, 50, 100]"
         :page-size="pagination ? pagination.pageSize : 10"
         :total="pagination ? pagination.total : 0"
         layout="sizes, total, prev, pager, next"
@@ -119,11 +124,8 @@ import { useRoute } from 'vue-router';
 const route = useRoute();
 import Empty from '@/components/Empty.vue';
 import { xssFilter } from '@/utils/until.js';
-import {
-  Pointer,
-  Calendar,
-} from '@element-plus/icons-vue';
-import type { TableInstance } from 'element-plus'
+import { Pointer, Calendar } from '@element-plus/icons-vue';
+import type { TableInstance } from 'element-plus';
 
 const props = defineProps([
   'dataList',
@@ -131,49 +133,43 @@ const props = defineProps([
   'pagination',
   'hidePagination',
   'multiple',
-  'rowKey'
+  'rowKey',
 ]);
 
-const {
-  dataList,
-  columns,
-  pagination,
-  hidePagination,
-  multiple,
-  rowKey
-} = toRefs(props);
+const { dataList, columns, pagination, hidePagination, multiple, rowKey } =
+  toRefs(props);
 
 const emit = defineEmits([
   'selectionChange',
   'filterChange',
   'handleCellClick',
   'currentPageChange',
-  'sizeChange'
+  'sizeChange',
 ]);
 const publishTableRef = ref<TableInstance>();
 
 const handleSelectionChange = (data) => {
-  emit('selectionChange', data)
+  emit('selectionChange', data);
 };
 
 const filterChange = (filters) => {
-  emit('filterChange', filters)
+  emit('filterChange', filters);
 };
 
 const handleCellClick = (column, rowInfo) => {
-  emit('handleCellClick', column.fnName, { prop: column.prop, data: rowInfo })
+  emit('handleCellClick', column.fnName, { prop: column.prop, data: rowInfo });
 };
 
 const handleIconClck = (icon, column, rowInfo) => {
-  emit('handleCellClick', icon.fnName, { prop: column.prop, data: rowInfo })
+  emit('handleCellClick', icon.fnName, { prop: column.prop, data: rowInfo });
 };
 
 const handleCurrentChange = (val) => {
-  emit('currentPageChange', val)
+  emit('currentPageChange', val);
 };
 
 const handleSizeChange = (val) => {
-  emit('sizeChange', val)
+  emit('sizeChange', val);
 };
 
 const formatContent = (label) => {
@@ -186,22 +182,22 @@ const toggleSelection = (rows, ignoreSelectable) => {
       publishTableRef.value!.toggleRowSelection(
         row,
         undefined,
-        ignoreSelectable
-      )
-    })
+        ignoreSelectable,
+      );
+    });
   } else {
-    publishTableRef.value!.clearSelection()
+    publishTableRef.value!.clearSelection();
   }
 };
 
 defineExpose({
-  toggleSelection
+  toggleSelection,
 });
 </script>
 
 <style lang="less" scoped>
-.publish-table-container{
-  .link{
+.publish-table-container {
+  .link {
     cursor: pointer;
     color: #5e7ce0;
   }
@@ -218,7 +214,7 @@ defineExpose({
       background-color: rgba(73, 113, 255, 0.1);
     }
     &.red {
-      color: #F06077;
+      color: #f06077;
       background-color: rgba(240, 96, 119, 0.1);
     }
     &.lightGreen {
@@ -234,8 +230,8 @@ defineExpose({
       background-color: rgba(250, 111, 35, 0.1);
     }
     &.lightGray {
-      color: #8594A8;
-      background-color: rgba(133, 148, 168, 0.2)
+      color: #8594a8;
+      background-color: rgba(133, 148, 168, 0.2);
     }
     &.canClick {
       cursor: pointer;
@@ -245,11 +241,11 @@ defineExpose({
     cursor: pointer;
     margin-right: 25px;
     color: #333662;
-    &:hover{
+    &:hover {
       color: #5e7ce0;
     }
   }
-  .inline-txt{
+  .inline-txt {
     display: inline-block;
     overflow: hidden;
     white-space: nowrap;
@@ -259,7 +255,7 @@ defineExpose({
 </style>
 
 <style lang="less">
-.el-popper.is-dark{
+.el-popper.is-dark {
   max-width: 700px;
   line-height: 24px;
 }

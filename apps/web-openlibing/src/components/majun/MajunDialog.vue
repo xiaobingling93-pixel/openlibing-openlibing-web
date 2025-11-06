@@ -1,11 +1,11 @@
 <template>
-  <div >
+  <div>
     <el-dialog
       :title="title"
       @close="close"
       :width="width"
       v-model="visibleComputed"
-      :append-to-body ="appendToBody"
+      :append-to-body="appendToBody"
       class="majun-dialog-component-unscoped"
     >
       <slot></slot>
@@ -18,19 +18,19 @@ export default {
   name: 'MajunDialog',
   props: {
     title: {
-      type: String
+      type: String,
     },
     visible: {
       type: Boolean,
-      default: false
+      default: false,
     },
     width: {
-      type: String
+      type: String,
     },
     appendToBody: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   computed: {
     visibleComputed: {
@@ -43,11 +43,11 @@ export default {
     },
   },
   methods: {
-    close () {
-      this.$emit('close')
-    }
-  }
-}
+    close() {
+      this.$emit('close');
+    },
+  },
+};
 </script>
 
 <style lang="less">

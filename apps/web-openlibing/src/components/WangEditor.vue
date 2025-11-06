@@ -5,37 +5,45 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch, defineProps, defineModel, defineExpose } from 'vue'
-import WangEditor from 'wangeditor'
+import {
+  ref,
+  onMounted,
+  onBeforeUnmount,
+  watch,
+  defineProps,
+  defineModel,
+  defineExpose,
+} from 'vue';
+import WangEditor from 'wangeditor';
 import { handleContent, initSpecSkip } from '@/utils/until.js';
-const content = defineModel()
+const content = defineModel();
 const props = defineProps({
   // content: {
   //   type: String,
   // },
   height: {
     type: Number,
-    default: 300
+    default: 300,
   },
   id: {
     type: String,
-    default: 'wang-editor'
+    default: 'wang-editor',
   },
   disabled: {
     type: Boolean,
-    default: false
+    default: false,
   },
   maxLength: {
-    type: Number
-  }
-})
+    type: Number,
+  },
+});
 
-const editor = ref(null)
+const editor = ref(null);
 
 const wangEditorInit = () => {
-  const editorInstance = new WangEditor(`#${props.id}`)
-  editorInstance.config.uploadImgShowBase64 = true
-  editorInstance.config.uploadImgMaxSize = 1024 * 1024 * 16
+  const editorInstance = new WangEditor(`#${props.id}`);
+  editorInstance.config.uploadImgShowBase64 = true;
+  editorInstance.config.uploadImgMaxSize = 1024 * 1024 * 16;
   editorInstance.config.menus = [
     'head', // 标题
     'bold', // 粗体
@@ -53,43 +61,43 @@ const wangEditorInit = () => {
     'table', // 表格
     'code', // 插入代码
     'undo', // 撤销
-    'redo' // 重复
-  ]
-  editorInstance.config.height = props.height
-  editorInstance.config.showLinkImg = false
-  editorInstance.config.zIndex = 500
-  editorInstance.config.placeholder = ""
-  editorInstance.create()
-  editorInstance.txt.html(handleContent(content.value))
-  editor.value = editorInstance
-}
+    'redo', // 重复
+  ];
+  editorInstance.config.height = props.height;
+  editorInstance.config.showLinkImg = false;
+  editorInstance.config.zIndex = 500;
+  editorInstance.config.placeholder = '';
+  editorInstance.create();
+  editorInstance.txt.html(handleContent(content.value));
+  editor.value = editorInstance;
+};
 
 const clear = () => {
-  editor.value.txt.clear()
-}
+  editor.value.txt.clear();
+};
 
 const getEditorHtml = () => {
-  return handleContent(editor.value.txt.html())
-}
+  return handleContent(editor.value.txt.html());
+};
 
 onMounted(async () => {
-  await wangEditorInit()
+  await wangEditorInit();
   if (props.disabled) {
-    editor.value.disable()
+    editor.value.disable();
   }
-  initSpecSkip(editor.value)
-})
+  initSpecSkip(editor.value);
+});
 
 watch(content, (newValue, oldValue) => {
-  editor.value.txt.html(handleContent(newValue))
-})
+  editor.value.txt.html(handleContent(newValue));
+});
 
 onBeforeUnmount(() => {
-  editor.value && editor.value.destroy()
-  editor.value = null
-})
+  editor.value && editor.value.destroy();
+  editor.value = null;
+});
 defineExpose({
-  getEditorHtml
+  getEditorHtml,
 });
 </script>
 

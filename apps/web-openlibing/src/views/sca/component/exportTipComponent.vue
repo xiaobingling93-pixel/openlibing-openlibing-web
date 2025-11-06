@@ -1,11 +1,21 @@
 <template>
   <div class="label-text-content">
-    <el-dialog title="提示" v-model="dialogVisible" width="376px" :before-close="handleClose">
-      <div v-show="activeParams.type === 'queryExportRecord'" class="dialog-main">
+    <el-dialog
+      title="提示"
+      v-model="dialogVisible"
+      width="376px"
+      :before-close="handleClose"
+    >
+      <div
+        v-show="activeParams.type === 'queryExportRecord'"
+        class="dialog-main"
+      >
         <div class="warn-title">Excel导出提交成功</div>
         <div>系统正在处理，请耐心等待</div>
         <div>
-          稍后可到“<span class="label-link" @click="jumpToQueryRec">导出查询</span>“查看导出结果。
+          稍后可到“<span class="label-link" @click="jumpToQueryRec"
+            >导出查询</span
+          >“查看导出结果。
         </div>
       </div>
       <div class="dialog-footer">

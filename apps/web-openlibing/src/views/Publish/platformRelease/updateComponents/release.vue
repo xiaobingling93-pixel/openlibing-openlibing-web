@@ -63,7 +63,10 @@
                   v-for="(button, index) in dropdownButtons"
                   :key="index"
                 >
-                  <div v-if="button.type === 'email'" @click="openTransferTestEmailDialog(button.prop)">
+                  <div
+                    v-if="button.type === 'email'"
+                    @click="openTransferTestEmailDialog(button.prop)"
+                  >
                     {{ $t(button.label) }}
                   </div>
                   <div v-else @click="handleBatchOperation(button.prop)">
@@ -86,13 +89,13 @@
           @selectionChange="selectionChange"
           @filter="filter"
           @handleEdit="
-            val => {
-              openDialog('release', 'update', val)
+            (val) => {
+              openDialog('release', 'update', val);
             }
           "
           @handleDelete="
-            val => {
-              openDialog('delete', 'item', val)
+            (val) => {
+              openDialog('delete', 'item', val);
             }
           "
           @handlePublish="openDrawer"
@@ -123,10 +126,7 @@
         />
       </template>
       <template v-if="dialogType === 'delete'">
-        <DeleteConfirmBox 
-          @confirm="saveInfo"
-          @cancel="cancel"
-        />
+        <DeleteConfirmBox @confirm="saveInfo" @cancel="cancel" />
       </template>
     </el-dialog>
     <el-drawer
@@ -137,7 +137,7 @@
       :close-on-click-modal="false"
       class="releaseDrawer"
       @close="detailCancel"
-     >
+    >
       <ReleaseDetail
         @cancel="detailCancel"
         :projectId="projectId"
@@ -146,7 +146,11 @@
         :isOpeneuler="isOpeneuler"
         :isMindspore="isMindspore"
         :hasReleaseAuth="hasReleaseAuth"
-        @getProjectId="(val) => { $emit('getProjectId', val) }"
+        @getProjectId="
+          (val) => {
+            $emit('getProjectId', val);
+          }
+        "
       />
     </el-drawer>
     <el-dialog
@@ -160,19 +164,52 @@
     >
       <div class="publishResultPart">
         <div class="topTip">
-          <div class="part" v-for="(value, key) in publishResultCounts" :key="key">
-            <div class="item" v-for="(subValue, subKey, index) in value" :key="index">
-              <div class="count" :class="{zero: publishResultCounts[key][subKey]===0}">
+          <div
+            class="part"
+            v-for="(value, key) in publishResultCounts"
+            :key="key"
+          >
+            <div
+              class="item"
+              v-for="(subValue, subKey, index) in value"
+              :key="index"
+            >
+              <div
+                class="count"
+                :class="{ zero: publishResultCounts[key][subKey] === 0 }"
+              >
                 <div class="num">{{ publishResultCounts[key][subKey] }}</div>
                 <div class="txt">
-                  {{ key === 'publish' ? $t('platformRelease.publishResult') : $t('platformRelease.verifyResult') }}
-                  <span :class="{success: subKey==='success',failed:subKey==='failed'}">
-                    {{'(' + (subKey==='success'? $t('home.success') : $t('home.failed')) + ')'}}
+                  {{
+                    key === 'publish'
+                      ? $t('platformRelease.publishResult')
+                      : $t('platformRelease.verifyResult')
+                  }}
+                  <span
+                    :class="{
+                      success: subKey === 'success',
+                      failed: subKey === 'failed',
+                    }"
+                  >
+                    {{
+                      '(' +
+                      (subKey === 'success'
+                        ? $t('home.success')
+                        : $t('home.failed')) +
+                      ')'
+                    }}
                   </span>
-                 </div>
+                </div>
               </div>
               <div class="icon">
-                <img :src="publishResultCounts[key][subKey] === 0 ? publishResultZeroImgs[subKey] : publishResultImgs[subKey]" alt="">
+                <img
+                  :src="
+                    publishResultCounts[key][subKey] === 0
+                      ? publishResultZeroImgs[subKey]
+                      : publishResultImgs[subKey]
+                  "
+                  alt=""
+                />
               </div>
             </div>
           </div>
@@ -189,40 +226,54 @@
       </div>
     </el-dialog>
     <el-dialog
-      v-model='showHistoryDialog'
+      v-model="showHistoryDialog"
       v-if="showHistoryDialog"
       :title="$t('platformRelease.OperationDetails')"
       width="63%"
       class="dialog-common"
       :close-on-click-modal="false"
-      @close="showHistoryDialog=false"
+      @close="showHistoryDialog = false"
     >
       <div class="historyListPart" v-if="historyList && historyList.length">
-        <div class="historyItem" v-for="(item,itemIndex) in historyList" :key="itemIndex">
+        <div
+          class="historyItem"
+          v-for="(item, itemIndex) in historyList"
+          :key="itemIndex"
+        >
           <div class="part1">
             <div class="list">
               <div class="item">
-                <div class="itemLeft">{{ $t('platformRelease.operationRecords') }}</div>
+                <div class="itemLeft">
+                  {{ $t('platformRelease.operationRecords') }}
+                </div>
                 <div class="itemRight">
-                  <div> {{ item.content }} </div>
+                  <div>{{ item.content }}</div>
                 </div>
               </div>
               <div class="item">
-                <div class="itemLeft">{{ $t('platformRelease.operationResult') }}</div>
+                <div class="itemLeft">
+                  {{ $t('platformRelease.operationResult') }}
+                </div>
                 <div :class="['txt2', item.statusColor]">
-                  {{ formatStatus( item.status) }}
+                  {{ formatStatus(item.status) }}
                 </div>
               </div>
             </div>
           </div>
           <div class="part2">
             <div class="item">
-              <div class="img"><img src="@/assets/images/release/applicationTime.png" alt=""></div>
-              <div class="txt1">{{ $t('platformRelease.OperationTime') }}：</div>
+              <div class="img">
+                <img src="@/assets/images/release/applicationTime.png" alt="" />
+              </div>
+              <div class="txt1">
+                {{ $t('platformRelease.OperationTime') }}：
+              </div>
               <div class="txt2">{{ item.operateTime }}</div>
             </div>
             <div class="item">
-              <div class="img"><img src="@/assets/images/release/applicant.png" alt=""></div>
+              <div class="img">
+                <img src="@/assets/images/release/applicant.png" alt="" />
+              </div>
               <div class="txt1">{{ $t('platformRelease.operator') }}：</div>
               <div class="txt2">{{ filterExport(item.operateId) }}</div>
             </div>
@@ -239,14 +290,14 @@
 </template>
 
 <script>
-import PlatformTable from './platformTable'
-import DeleteConfirmBox from './deleteConfirmBox'
+import PlatformTable from './platformTable';
+import DeleteConfirmBox from './deleteConfirmBox';
 import {
   releaseColumns,
   publishResultColumns,
   exportFile,
-  reviewStatusList
-} from './columns'
+  reviewStatusList,
+} from './columns';
 import {
   getPlatformReleaseReviewExperts,
   getPlatformReleaseReviews,
@@ -259,10 +310,10 @@ import {
   getPlatformReleaseFileArchive,
   getPlatformReleaseExecuteFileArchive,
   getPlatformReleaseDetailDownload,
-} from '@/api/PlatformRelease/api'
-import ReleaseAdd from './releaseComponents/add.vue'
-import ReleaseDetail from './releaseComponents/detail.vue'
-import Empty from '@/components/Empty.vue'
+} from '@/api/PlatformRelease/api';
+import ReleaseAdd from './releaseComponents/add.vue';
+import ReleaseDetail from './releaseComponents/detail.vue';
+import Empty from '@/components/Empty.vue';
 import { goToNotice } from '@/utils/until.js';
 import transferTestEmail from './releaseComponents/transferTestEmail.vue';
 import success from '@/assets/images/release/success.png';
@@ -274,31 +325,31 @@ import failStatus from '@/assets/images/release/failStatus.png';
 import notInvolving from '@/assets/images/release/notInvolving.png';
 import { Search, MoreFilled, Promotion } from '@element-plus/icons-vue';
 
-function defaultPagination () {
+function defaultPagination() {
   return {
     currentPage: 1,
     pageSizes: [5, 10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 const taskList = [
   { label: 'platformRelease.myReview', value: 'myTask' },
-  { label: 'platformRelease.allReview', value: 'allTask' }
-]
+  { label: 'platformRelease.allReview', value: 'allTask' },
+];
 
 const dialogTitleList = {
   release: {
     add: 'platformRelease.releaseReviewAdd',
-    update: 'platformRelease.releaseReviewUpdate'
+    update: 'platformRelease.releaseReviewUpdate',
   },
   delete: {
     items: 'platformRelease.deletePrompt',
-    item: 'platformRelease.deletePrompt'
-  }
-}
+    item: 'platformRelease.deletePrompt',
+  },
+};
 
 const statusColor = {
   评审中: 'lightBlue',
@@ -307,20 +358,20 @@ const statusColor = {
   通过: 'darkBlue',
   发布中: 'yellow',
   已发布: 'orange',
-  完成: 'lightGreen'
-}
+  完成: 'lightGreen',
+};
 
 const publishResultColor = {
   失败: 'red',
   成功: 'lightGreen',
-  发布中: 'lightBlue'
-}
+  发布中: 'lightBlue',
+};
 
 const publishResultInsideColor = {
   normal: 'lightGreen',
   skip: 'lightGreen',
-  cover: 'lightGreen'
-}
+  cover: 'lightGreen',
+};
 
 const statusColors = {
   '00': 'orange',
@@ -328,69 +379,73 @@ const statusColors = {
   '02': 'red',
   '03': 'lightGray',
   '04': 'darkBlue',
-  'execute_success': 'lightGreen',
-  'execute_failed': 'red',
-  'executing': 'orange'
-}
+  execute_success: 'lightGreen',
+  execute_failed: 'red',
+  executing: 'orange',
+};
 
 const publishResultCounts = {
   publish: {
     success: 0,
-    failed: 0
+    failed: 0,
   },
   verify: {
     success: 0,
-    failed: 0
-  }
-}
+    failed: 0,
+  },
+};
 
 const publishResultImgs = {
   success: success,
-  failed: failed
-}
+  failed: failed,
+};
 
 const publishResultZeroImgs = {
   success: successGray,
-  failed: failedGray
-}
+  failed: failedGray,
+};
 
 const historyStatusImgs = {
   '01': pass,
   '02': failStatus,
-  '03': notInvolving
-}
+  '03': notInvolving,
+};
 
 const dropdownButtons = [
   // { label: 'platformRelease.SendTransferTestEmail', prop: 'transferTest', type: 'email' },
-  { label: 'platformRelease.SendPublishingEmail', prop: 'release', type: 'email' },
+  {
+    label: 'platformRelease.SendPublishingEmail',
+    prop: 'release',
+    type: 'email',
+  },
   { label: 'platformRelease.GenerateAnnouncements', prop: 'generate' },
   { label: 'platformRelease.GenerateDefectAnnouncements', prop: 'defect' },
   { label: 'platformRelease.confirmCVEAnnouncement', prop: 'confirm' },
   { label: 'platformRelease.Announcement', prop: 'release' },
   { label: 'platformRelease.cvrfToCsaf', prop: 'cvrfToCsaf' },
   { label: 'platformRelease.fileArchiving', prop: 'archive' },
-]
+];
 
 export default {
   props: {
     projectId: {
       type: String,
-      default: ''
+      default: '',
     },
     isOpeneuler: {
       type: Boolean,
-      default: false
+      default: false,
     },
     isMindspore: {
       type: Boolean,
-      default: false
+      default: false,
     },
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
-  data () {
+  data() {
     return {
       pagination: defaultPagination(),
       keyword: '',
@@ -411,12 +466,12 @@ export default {
       statusColor,
       publishResultColor,
       issueStateColor: {
-        'closed': 'lightGreen'
+        closed: 'lightGreen',
       },
       publishResultInsideColor,
       verifyResultColor: {
         success: 'lightGreen',
-        null: 'white'
+        null: 'white',
       },
       showPublishResultDialog: false,
       publishResultColumns,
@@ -432,8 +487,8 @@ export default {
       statusColors,
       expertList: [],
       publishStatus: '',
-      dropdownButtons
-    }
+      dropdownButtons,
+    };
   },
   components: {
     PlatformTable,
@@ -441,283 +496,290 @@ export default {
     ReleaseDetail,
     Empty,
     transferTestEmail,
-    DeleteConfirmBox
+    DeleteConfirmBox,
   },
-  computed: {
-  },
-  mounted () {
-    this.getReleaseData()
+  computed: {},
+  mounted() {
+    this.getReleaseData();
     if (this.$route.query.reviewId) {
-      this.reviewId = this.$route.query.reviewId
-      this.showDrawer = true
-      this.getExpertList()
+      this.reviewId = this.$route.query.reviewId;
+      this.showDrawer = true;
+      this.getExpertList();
     } else {
-      this.showDrawer = false
+      this.showDrawer = false;
     }
   },
   watch: {
     projectId: function (val) {
-      this.getReleaseData()
-      this.expertList = []
-    }
+      this.getReleaseData();
+      this.expertList = [];
+    },
   },
   methods: {
-    formatStatus (val) {
-      if (!val) return '---'
-      return reviewStatusList[val] ? this.$t(reviewStatusList[val]) : val
+    formatStatus(val) {
+      if (!val) return '---';
+      return reviewStatusList[val] ? this.$t(reviewStatusList[val]) : val;
     },
-    filterExport (val) {
-      let res = val
+    filterExport(val) {
+      let res = val;
       if (this.expertList.length) {
-        const tmp = this.expertList.find(ex => ex.userId === val)
+        const tmp = this.expertList.find((ex) => ex.userId === val);
         if (tmp) {
-          res = tmp.userName
+          res = tmp.userName;
         }
       }
-      return res
+      return res;
     },
 
     // 获取专家列表
-    getExpertList () {
+    getExpertList() {
       if (!this.hasReleaseAuth) {
-        return
+        return;
       }
       if (this.expertList.length) {
-        return
+        return;
       }
-      getPlatformReleaseReviewExperts(
-        {
-          params: {
-            projectName: this.projectId
-          }
-        }
-      ).then(res => {
-        if (res.code === 200 && res.result.length) {
-          this.expertList = res.result
-        } else {
-          this.expertList = []
-        }
-      }).catch(() => {
-        this.expertList = []
+      getPlatformReleaseReviewExperts({
+        params: {
+          projectName: this.projectId,
+        },
       })
+        .then((res) => {
+          if (res.code === 200 && res.result.length) {
+            this.expertList = res.result;
+          } else {
+            this.expertList = [];
+          }
+        })
+        .catch(() => {
+          this.expertList = [];
+        });
     },
-    openDialog (type, subType, info) {
+    openDialog(type, subType, info) {
       // 打开删除弹出框
       if (type === 'delete') {
         if (subType === 'items') {
           if (!this.selectedData || !this.selectedData.length) {
-            this.$message.warning('请选择需删除的数据！')
-            return
+            this.$message.warning('请选择需删除的数据！');
+            return;
           }
         } else if (subType === 'item') {
-          this.checkedData = { ...info }
-          this.reviewId = info.data.id
+          this.checkedData = { ...info };
+          this.reviewId = info.data.id;
         }
         // 打开新增/修改弹出框
       } else if (type === 'release') {
-        this.getExpertList()
+        this.getExpertList();
         if (subType === 'add') {
-          this.reviewId = ''
-          this.isDisabled = false
+          this.reviewId = '';
+          this.isDisabled = false;
         } else if (subType === 'update') {
-          this.reviewId = info.data.id
-          this.isDisabled = true
+          this.reviewId = info.data.id;
+          this.isDisabled = true;
         }
       }
-      this.dialogType = type
-      this.dialogSubType = subType
-      this.showDialog = true
-      this.dialogTitle = this.$t(this.dialogTitleList[type][subType])
+      this.dialogType = type;
+      this.dialogSubType = subType;
+      this.showDialog = true;
+      this.dialogTitle = this.$t(this.dialogTitleList[type][subType]);
     },
-    cancel () {
-      this.deleteInfo = {}
-      this.showDialog = false
+    cancel() {
+      this.deleteInfo = {};
+      this.showDialog = false;
     },
-    getReleaseData () {
+    getReleaseData() {
       if (!this.projectId) {
-        return
+        return;
       }
-      const { currentPage, pageSize } = this.pagination
+      const { currentPage, pageSize } = this.pagination;
       const data = {
         versionNum: this.keyword,
         mainReviewer: this.task === 'myTask' ? '我的评审单' : '',
         currentPage,
         projectId: this.projectId,
         pageSize,
-        status: this.publishStatus
-      }
-      getPlatformReleaseReviews(
-        {
-          data
-        }
-      ).then(res => {
-        if (res.code === 200) {
-          this.pagination.total = res.result.totalNumber
-          this.releaseData = res.result.reviews.length
-            ? res.result.reviews.map(item => {
-              item.canEditAndDelete = !(item.status && (item.status === '通过' || item.status === '完成'))
-              item.canDownload = item.publishResult && item.publishResult === '成功'
-              item.statusColor = this.statusColor[item.status] || ''
-              item.publishResultColor =
-                  this.publishResultColor[item.publishResult] || 'red'
-              return { ...item }
-            })
-            : []
-        } else {
-          this.releaseData = []
-        }
-      }).catch(() => {
-        this.releaseData = []
-        this.pagination.total = 0
+        status: this.publishStatus,
+      };
+      getPlatformReleaseReviews({
+        data,
       })
+        .then((res) => {
+          if (res.code === 200) {
+            this.pagination.total = res.result.totalNumber;
+            this.releaseData = res.result.reviews.length
+              ? res.result.reviews.map((item) => {
+                  item.canEditAndDelete = !(
+                    item.status &&
+                    (item.status === '通过' || item.status === '完成')
+                  );
+                  item.canDownload =
+                    item.publishResult && item.publishResult === '成功';
+                  item.statusColor = this.statusColor[item.status] || '';
+                  item.publishResultColor =
+                    this.publishResultColor[item.publishResult] || 'red';
+                  return { ...item };
+                })
+              : [];
+          } else {
+            this.releaseData = [];
+          }
+        })
+        .catch(() => {
+          this.releaseData = [];
+          this.pagination.total = 0;
+        });
     },
-    sizeChange (val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getReleaseData()
+    sizeChange(val) {
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getReleaseData();
     },
-    currentPageChange (val) {
-      this.pagination.currentPage = val
-      this.getReleaseData()
+    currentPageChange(val) {
+      this.pagination.currentPage = val;
+      this.getReleaseData();
     },
-    selectionChange (val) {
-      this.selectedData = val
+    selectionChange(val) {
+      this.selectedData = val;
     },
-    search () {
-      this.pagination.currentPage = 1
-      this.getReleaseData()
+    search() {
+      this.pagination.currentPage = 1;
+      this.getReleaseData();
     },
-    saveInfo () {
-      let reviewId = ''
+    saveInfo() {
+      let reviewId = '';
       if (
         this.dialogSubType === 'item' &&
         JSON.stringify(this.checkedData) !== {}
       ) {
-        reviewId = this.reviewId
+        reviewId = this.reviewId;
       } else if (this.dialogSubType === 'items') {
-        reviewId = this.selectedData.map(item => item.id).join(',')
+        reviewId = this.selectedData.map((item) => item.id).join(',');
       }
-      deleteReviewByReviewId(
-        {
-          params: {
-            reviewId,
-            projectId: this.projectId
-          }
-        }
-      ).then(res => {
+      deleteReviewByReviewId({
+        params: {
+          reviewId,
+          projectId: this.projectId,
+        },
+      }).then((res) => {
         if (res.code === 200) {
-          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-          this.getReleaseData()
-          this.showDialog = false
-          this.deleteInfo = {}
-          this.reviewId = ''
+          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'));
+          this.getReleaseData();
+          this.showDialog = false;
+          this.deleteInfo = {};
+          this.reviewId = '';
         }
-      })
+      });
     },
-    openDrawer (item) {
-      this.showDrawer = true
-      this.getExpertList()
-      this.reviewId = item.data.id
+    openDrawer(item) {
+      this.showDrawer = true;
+      this.getExpertList();
+      this.reviewId = item.data.id;
     },
-    detailCancel (val) {
-      this.showDrawer = false
+    detailCancel(val) {
+      this.showDrawer = false;
       if (val && val === 'update') {
-        this.getReleaseData()
+        this.getReleaseData();
       }
       if (this.$route.query.reviewId) {
-        this.$router.push({ query: {} })
+        this.$router.push({ query: {} });
       }
     },
-    addCancel (val) {
-      this.showDialog = false
+    addCancel(val) {
+      this.showDialog = false;
       if (val === 'update') {
-        this.getReleaseData()
+        this.getReleaseData();
       }
     },
     // 获取发布详情表格数据
-    getPublishResultData () {
-      const { currentPage, pageSize } = this.publishResultPagination
+    getPublishResultData() {
+      const { currentPage, pageSize } = this.publishResultPagination;
       this.publishResultData = this.publishResultAllData.slice(
         (currentPage - 1) * pageSize,
-        currentPage * pageSize
-      )
+        currentPage * pageSize,
+      );
     },
-    publishResultSizeChange (val) {
-      this.publishResultPagination.pageSize = val
-      this.publishResultPagination.currentPage = 1
-      this.getPublishResultData()
+    publishResultSizeChange(val) {
+      this.publishResultPagination.pageSize = val;
+      this.publishResultPagination.currentPage = 1;
+      this.getPublishResultData();
     },
-    publishResultCurrentPageChange (val) {
-      this.publishResultPagination.currentPage = val
-      this.getPublishResultData()
+    publishResultCurrentPageChange(val) {
+      this.publishResultPagination.currentPage = val;
+      this.getPublishResultData();
     },
-    openHistoryDialog (rowInfo) {
-      this.showHistoryDialog = true
-      this.getExpertList()
-      this.historyList = []
-      getPlatformReleaseReviewHistory(
-        {
-          params: {
-            reviewId: rowInfo.data.id
-          }
-        }
-      ).then(res => {
-        if (res.code === 200 && res.result && res.result.length) {
-          res.result.forEach(item => {
-            const comments = item.reviewComment ? JSON.parse(item.reviewComment) : []
-            const tmpItem = comments.length && comments.find(com => com.userId === item.operatorId)
-            item.comment = tmpItem ? tmpItem.comment : ''
-            item.statusColor = item.status ? this.statusColors[item.status] : ''
-          })
-          this.historyList = res.result
-        }
-      })
-    },
-    handleSbomRefClick (value) {
-      const url = value.data.sbomRef
-      if (url) {
-        goToNotice(url)
-      }
-    },
-    downloadReleaseFile (rowInfo) {
-      getPlatformReleaseDetailDownload(
-        {
-          params: {
-            reviewId: rowInfo.data.id
-          },
-          responseType: 'blob',
+    openHistoryDialog(rowInfo) {
+      this.showHistoryDialog = true;
+      this.getExpertList();
+      this.historyList = [];
+      getPlatformReleaseReviewHistory({
+        params: {
+          reviewId: rowInfo.data.id,
         },
-      ).then(res => {
-        if (res) {
-          exportFile(res, `${rowInfo.data.versionNum}发布详情.md`)
+      }).then((res) => {
+        if (res.code === 200 && res.result && res.result.length) {
+          res.result.forEach((item) => {
+            const comments = item.reviewComment
+              ? JSON.parse(item.reviewComment)
+              : [];
+            const tmpItem =
+              comments.length &&
+              comments.find((com) => com.userId === item.operatorId);
+            item.comment = tmpItem ? tmpItem.comment : '';
+            item.statusColor = item.status
+              ? this.statusColors[item.status]
+              : '';
+          });
+          this.historyList = res.result;
         }
-      })
+      });
     },
-    filter ({ name, data, label }) {
+    handleSbomRefClick(value) {
+      const url = value.data.sbomRef;
+      if (url) {
+        goToNotice(url);
+      }
+    },
+    downloadReleaseFile(rowInfo) {
+      getPlatformReleaseDetailDownload({
+        params: {
+          reviewId: rowInfo.data.id,
+        },
+        responseType: 'blob',
+      }).then((res) => {
+        if (res) {
+          exportFile(res, `${rowInfo.data.versionNum}发布详情.md`);
+        }
+      });
+    },
+    filter({ name, data, label }) {
       if (label === 'status') {
-        this.publishStatus = (data && data.length) ? data[0].value : ''
-        this.search()
+        this.publishStatus = data && data.length ? data[0].value : '';
+        this.search();
       }
     },
-    openTransferTestEmailDialog (type) {
+    openTransferTestEmailDialog(type) {
       if (!this.selectedData || !this.selectedData.length) {
-        this.$message.warning(this.$t('platformRelease.PleaseSelectData'))
-        return
+        this.$message.warning(this.$t('platformRelease.PleaseSelectData'));
+        return;
       }
-      let reviewIds = []
-      let versions = []
-      this.selectedData.forEach(item => {
-        reviewIds.push(item.id)
-        versions.push(item.versionNum)
-      })
-      this.$refs.transferTestEmail.showDialog = true
-      this.$refs.transferTestEmail.getEmailInfo(type, reviewIds.join(','), versions)
+      let reviewIds = [];
+      let versions = [];
+      this.selectedData.forEach((item) => {
+        reviewIds.push(item.id);
+        versions.push(item.versionNum);
+      });
+      this.$refs.transferTestEmail.showDialog = true;
+      this.$refs.transferTestEmail.getEmailInfo(
+        type,
+        reviewIds.join(','),
+        versions,
+      );
     },
     // 生成CVE公告 生成缺陷公告 发布公告  文件归档
     handleBatchOperation(type) {
       if (!this.selectedData || !this.selectedData.length) {
-        this.$message.warning(this.$t('platformRelease.PleaseSelectData'))
-        return
+        this.$message.warning(this.$t('platformRelease.PleaseSelectData'));
+        return;
       }
       const funMap = {
         generate: getPlatformReleaseGenerateNotice,
@@ -726,46 +788,50 @@ export default {
         release: getPlatformReleaseReleaseNotice,
         cvrfToCsaf: getPlatformReleaseFileArchive,
         archive: getPlatformReleaseExecuteFileArchive,
-      }
+      };
       const tips = {
         generate: this.$t('platformRelease.GenerateAnnouncements'),
         defect: this.$t('platformRelease.GenerateDefectAnnouncements'),
         confirm: this.$t('platformRelease.confirmCVEAnnouncement'),
         release: this.$t('platformRelease.Announcement'),
         cvrfToCsaf: this.$t('platformRelease.cvrfToCsaf'),
-        archive: this.$t('platformRelease.fileArchiving')
-      }
-      this.$confirm(`${this.$t('platformRelease.announcementConfirm')} ${tips[type]} ？`, this.$t('staticCheck.detail.question.hint'), {
-        confirmButtonText: this.$t('platformRelease.confirm'),
-        cancelButtonText: this.$t('platformRelease.cancel'),
-        type: "warning",
-      }).then(() => {
-        funMap[type](
-          {
+        archive: this.$t('platformRelease.fileArchiving'),
+      };
+      this.$confirm(
+        `${this.$t('platformRelease.announcementConfirm')} ${tips[type]} ？`,
+        this.$t('staticCheck.detail.question.hint'),
+        {
+          confirmButtonText: this.$t('platformRelease.confirm'),
+          cancelButtonText: this.$t('platformRelease.cancel'),
+          type: 'warning',
+        },
+      )
+        .then(() => {
+          funMap[type]({
             params: {
-              reviewId: this.selectedData.map(item => item.id).join(',')
+              reviewId: this.selectedData.map((item) => item.id).join(','),
+            },
+          }).then((res) => {
+            if (res.code === 200) {
+              const msg = {
+                generate: this.$t('platformRelease.generated'),
+                defect: this.$t('platformRelease.generated'),
+                confirm: this.$t('platformRelease.confirmed'),
+                release: this.$t('platformRelease.announced'),
+                cvrfToCsaf: this.$t('platformRelease.converted'),
+                archive: this.$t('platformRelease.archived'),
+              };
+              this.$message.success(msg[type]);
+              this.getReleaseData();
+            } else {
+              this.$message.error(res.message);
             }
-          }
-        ).then((res) => {
-          if (res.code === 200) {
-            const msg = {
-              generate: this.$t('platformRelease.generated'),
-              defect: this.$t('platformRelease.generated'),
-              confirm: this.$t('platformRelease.confirmed'),
-              release: this.$t('platformRelease.announced'),
-              cvrfToCsaf:  this.$t('platformRelease.converted'),
-              archive:  this.$t('platformRelease.archived')
-            }
-            this.$message.success(msg[type])
-            this.getReleaseData()
-          } else {
-            this.$message.error(res.message);
-          }
-        });
-      }).catch(() => {});
+          });
+        })
+        .catch(() => {});
     },
-  }
-}
+  },
+};
 </script>
 <style lang="less" scoped>
 @import './common.less';
@@ -777,8 +843,8 @@ export default {
 <style lang="less">
 @import './common.less';
 .release-container {
-  .el-input{
-    .el-input__wrapper{
+  .el-input {
+    .el-input__wrapper {
       height: 32px;
     }
     .el-input__inner {
@@ -787,8 +853,8 @@ export default {
       border-radius: @elFormItemBorderRadius;
       color: @elFormColor;
     }
-    .el-input__prefix{
-      color:#191a35;
+    .el-input__prefix {
+      color: #191a35;
     }
     .el-input__icon {
       height: @elFormItemHeight;
@@ -801,8 +867,8 @@ export default {
     background-color: @maskBgColor;
   }
 }
-  
-.el-tooltip__popper.reviewComment{
+
+.el-tooltip__popper.reviewComment {
   max-width: 50%;
   line-height: 24px;
 }

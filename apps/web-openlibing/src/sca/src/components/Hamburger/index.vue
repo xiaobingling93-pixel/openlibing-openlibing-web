@@ -25,20 +25,20 @@ export default {
   props: {
     isActive: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
-      HAMBURGER_XMLNS: ''
-    }
+      HAMBURGER_XMLNS: '',
+    };
   },
   methods: {
     toggleClick() {
-      this.$emit('toggleClick')
-    }
-  }
-}
+      this.$emit('toggleClick');
+    },
+  },
+};
 </script>
 
 <style scoped>

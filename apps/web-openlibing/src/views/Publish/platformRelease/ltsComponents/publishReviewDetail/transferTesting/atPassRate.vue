@@ -1,11 +1,6 @@
 <template>
   <div class="atPassRate-container">
-    <el-table
-      border
-      :data="tableData"
-      style="width: 100%"
-      class="table-common"
-    >
+    <el-table border :data="tableData" style="width: 100%" class="table-common">
       <template #empty>
         <Empty />
       </template>
@@ -18,16 +13,13 @@
           <span v-if="item.prop === 'testSuiteName'">{{ item.label }}</span>
           <div class="header-dropdown" v-else>
             {{ item.label }}
-            <el-dropdown
-              trigger="click"
-              placement="bottom"
-            >
+            <el-dropdown trigger="click" placement="bottom">
               <span style="cursor: pointer">
                 <el-tooltip placement="top">
                   <template #content>
                     <div>{{ $t('cve.selectAll') }}</div>
                   </template>
-                  <i class="iconfont icon-quanxuan" style="font-size:16px"></i>
+                  <i class="iconfont icon-quanxuan" style="font-size: 16px"></i>
                 </el-tooltip>
               </span>
               <template #dropdown>
@@ -36,7 +28,9 @@
                     v-for="(dropdown, key) in dropdownOption"
                     :key="key"
                   >
-                    <div @click="handleChangeAll(key, item.prop, item.flagProp)">
+                    <div
+                      @click="handleChangeAll(key, item.prop, item.flagProp)"
+                    >
                       {{ $t(dropdown) }}
                     </div>
                   </el-dropdown-item>
@@ -46,17 +40,13 @@
           </div>
         </template>
         <template #default="{ row }">
-          <span v-if="item.prop === 'testSuiteName'">{{ row.testSuiteName }}</span>
+          <span v-if="item.prop === 'testSuiteName'">{{
+            row.testSuiteName
+          }}</span>
           <template v-if="row[item.flagProp] === '1'">
-            <el-dropdown
-              trigger="click"
-              placement="bottom"
-            >
+            <el-dropdown trigger="click" placement="bottom">
               <span>
-                <span
-                  v-if="row[item.prop] === 'fail'"
-                  class="txtColor red"
-                >
+                <span v-if="row[item.prop] === 'fail'" class="txtColor red">
                   {{ $t(dropdownOption[row[item.prop]]) }}
                 </span>
                 <span
@@ -73,7 +63,13 @@
                     v-for="(dropdown, key) in dropdownOption"
                     :key="key"
                   >
-                    <div @click="() => { row[item.prop] = key }">
+                    <div
+                      @click="
+                        () => {
+                          row[item.prop] = key;
+                        }
+                      "
+                    >
                       {{ $t(dropdown) }}
                     </div>
                   </el-dropdown-item>
@@ -85,11 +81,7 @@
       </el-table-column>
     </el-table>
     <div class="btns" v-if="tableData && tableData.length">
-      <el-button
-        type="primary"
-        :disabled="btnDisabled"
-        @click="saveTableData"
-      >
+      <el-button type="primary" :disabled="btnDisabled" @click="saveTableData">
         {{ $t('CVETable.save') }}
       </el-button>
     </div>
@@ -97,107 +89,100 @@
 </template>
 
 <script>
-import { atPassRateColumn } from '@/views/Publish/platformRelease/ltsComponents/columns.js'
-import Empty from '@/components/Empty.vue'
-import {
-  getAtPassRate,
-  saveAtPassRate
-} from '@/api/PlatformRelease/api'
+import { atPassRateColumn } from '@/views/Publish/platformRelease/ltsComponents/columns.js';
+import Empty from '@/components/Empty.vue';
+import { getAtPassRate, saveAtPassRate } from '@/api/PlatformRelease/api';
 
 const dropdownOption = {
-  'pass': 'home.pass',
-  'fail': 'platformRelease.fail',
-}
+  pass: 'home.pass',
+  fail: 'platformRelease.fail',
+};
 
 export default {
   name: 'atPassRate',
   props: {
     roundId: {
       type: String,
-      default: ''
-    }
+      default: '',
+    },
   },
-  data () {
+  data() {
     return {
       tableData: [],
       columns: atPassRateColumn,
       dropdownOption,
-      tableOldData: []
-    }
+      tableOldData: [],
+    };
   },
   components: {
-    Empty
+    Empty,
   },
   computed: {
     btnDisabled() {
       if (this.tableData.length !== this.tableOldData.length) {
         return false;
       }
-      const array1 = this.tableData.map(obj => JSON.stringify(obj)).sort();
-      const array2 = this.tableOldData.map(obj => JSON.stringify(obj)).sort();
+      const array1 = this.tableData.map((obj) => JSON.stringify(obj)).sort();
+      const array2 = this.tableOldData.map((obj) => JSON.stringify(obj)).sort();
       return JSON.stringify(array1) === JSON.stringify(array2);
     },
   },
-  mounted () {
-    this.getTableData()
+  mounted() {
+    this.getTableData();
   },
-  created () {},
+  created() {},
   watch: {
     '$i18n.locale': function () {
-      window.location.reload()
-    }
+      window.location.reload();
+    },
   },
   methods: {
     handleChangeAll(value, prop, flagProp) {
-      this.tableData.forEach(item => {
-        if(item[flagProp] === '1') {
-          item[prop] = value
+      this.tableData.forEach((item) => {
+        if (item[flagProp] === '1') {
+          item[prop] = value;
         }
-      })
+      });
     },
     getTableData() {
-      getAtPassRate(
-        {
-          params: {
-            roundId: this.roundId
-          }
+      getAtPassRate({
+        params: {
+          roundId: this.roundId,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          const { result } = res;
+          this.tableData = result || [];
+          this.tableOldData = result ? JSON.parse(JSON.stringify(result)) : [];
         }
-      ).then(res => {
-        if(res.code === 200) {
-          const { result } = res
-          this.tableData = result || []
-          this.tableOldData = result ? JSON.parse(JSON.stringify(result)) : []
-        }
-      })
+      });
     },
     saveTableData() {
       const data = {
         roundId: this.roundId,
-        atTestResultModels: this.tableData.map(item => {
+        atTestResultModels: this.tableData.map((item) => {
           return {
             testSuiteId: item.id,
             arrch64Status: item.arrch64Status,
-            x8664Status: item.x8664Status
-          }
-        })
-      }
-      saveAtPassRate(
-        {
-          data
+            x8664Status: item.x8664Status,
+          };
+        }),
+      };
+      saveAtPassRate({
+        data,
+      }).then((res) => {
+        if (res.code === 200) {
+          this.$message.success(res.message);
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.$message.success(res.message)
-        }
-      })
-    }
-  }
-}
+      });
+    },
+  },
+};
 </script>
 <style lang="less">
 @import '../../../updateComponents/common.less';
-.atPassRate-container{
-  .el-table{
+.atPassRate-container {
+  .el-table {
     th.el-table__cell > .cell,
     td > .cell {
       span {
@@ -205,7 +190,7 @@ export default {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      
+
       .txtColor {
         padding: 5px 9px;
         border-radius: 25px;
@@ -216,20 +201,20 @@ export default {
           background-color: rgba(65, 207, 120, 0.1);
         }
         &.red {
-          color: #F06077;
+          color: #f06077;
           background-color: rgba(240, 96, 119, 0.1);
         }
       }
     }
     th.el-table__cell > .cell {
-      .el-tooltip{
+      .el-tooltip {
         margin-left: 5px;
         cursor: pointer;
       }
-      .header-dropdown{
+      .header-dropdown {
         display: flex;
         align-items: center;
-        .el-dropdown{
+        .el-dropdown {
           margin-left: 6px;
         }
       }
@@ -237,15 +222,15 @@ export default {
     &::before {
       height: 0px;
     }
-    .el-table__body-wrapper{
+    .el-table__body-wrapper {
       max-height: calc(100vh - 450px);
       overflow: auto;
     }
   }
-  .btns{
+  .btns {
     margin-top: 30px;
     text-align: center;
-    .el-button{
+    .el-button {
       width: 88px;
     }
   }

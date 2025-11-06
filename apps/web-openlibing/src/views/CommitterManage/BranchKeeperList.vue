@@ -2,7 +2,11 @@
   <div class="branchKeeper-list">
     <div class="tabs-button">
       <el-button
-        v-if="canHandle('branchKeeper:edit') && departmentData?.cmcId && editPermission"
+        v-if="
+          canHandle('branchKeeper:edit') &&
+          departmentData?.cmcId &&
+          editPermission
+        "
         v-uem-record="{ operationModule: `新增branchKeeper` }"
         type="primary"
         @click="addBranchKeeper"
@@ -22,7 +26,11 @@
         <Empty />
       </template>
       <el-table-column label="账号名" prop="userName" show-overflow-tooltip />
-      <el-table-column label="唯一标识" prop="userEmail" show-overflow-tooltip />
+      <el-table-column
+        label="唯一标识"
+        prop="userEmail"
+        show-overflow-tooltip
+      />
       <el-table-column label="已绑定三方平台" show-overflow-tooltip>
         <template #default="scope">
           {{ (scope.row?.userPlatform || []).join(',') }}
@@ -30,11 +38,21 @@
       </el-table-column>
       <el-table-column label="真实姓名" prop="name" show-overflow-tooltip />
       <el-table-column label="任命人" prop="operator" show-overflow-tooltip />
-      <el-table-column label="任命时间" prop="operation_time" show-overflow-tooltip />
+      <el-table-column
+        label="任命时间"
+        prop="operation_time"
+        show-overflow-tooltip
+      />
       <el-table-column label="工作语言" prop="language" show-overflow-tooltip />
-      <el-table-column v-if="departmentData?.platform === 'gitee'" label="sig组" show-overflow-tooltip>
+      <el-table-column
+        v-if="departmentData?.platform === 'gitee'"
+        label="sig组"
+        show-overflow-tooltip
+      >
         <template #default="scope">
-          {{ scope.row?.fieldInfoList?.map(field => field.fieldName).join('，') }}
+          {{
+            scope.row?.fieldInfoList?.map((field) => field.fieldName).join('，')
+          }}
         </template>
       </el-table-column>
       <el-table-column v-else label="归属sig组" show-overflow-tooltip>
@@ -43,10 +61,19 @@
         </template>
       </el-table-column>
       <el-table-column label="描述" prop="description" show-overflow-tooltip />
-      <el-table-column v-if="canHandle('branchKeeper:edit')" label="操作" width="100">
+      <el-table-column
+        v-if="canHandle('branchKeeper:edit')"
+        label="操作"
+        width="100"
+      >
         <template v-if="editPermission" #default="scope">
           <template v-if="scope.row.branchKeeperId">
-            <el-tooltip :hide-after="0" effect="dark" :content="`编辑branchKeeper`" placement="top">
+            <el-tooltip
+              :hide-after="0"
+              effect="dark"
+              :content="`编辑branchKeeper`"
+              placement="top"
+            >
               <el-button
                 style="padding: 2px"
                 v-uem-record="{ operationModule: `编辑branchKeeper` }"
@@ -55,7 +82,12 @@
                 link
               />
             </el-tooltip>
-            <el-tooltip :hide-after="0" effect="dark" :content="`删除branchKeeper`" placement="top">
+            <el-tooltip
+              :hide-after="0"
+              effect="dark"
+              :content="`删除branchKeeper`"
+              placement="top"
+            >
               <el-button
                 v-uem-record="{ operationModule: `删除branchKeeper` }"
                 style="padding: 2px; margin-left: 10px"
@@ -96,7 +128,12 @@ import Empty from '@/components/Empty.vue';
 import { Delete, Edit } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import BranchKeeperDialog from '@/views/CommitterManage/BranchKeeperDialog.vue';
-import {deleteBranchKeeperAxios, queryBranchKeeperAxios, queryCmcRoleList, queryReviewerAxios} from '@/api/api';
+import {
+  deleteBranchKeeperAxios,
+  queryBranchKeeperAxios,
+  queryCmcRoleList,
+  queryReviewerAxios,
+} from '@/api/api';
 
 const props = defineProps({
   departmentData: {
@@ -119,7 +156,7 @@ const pageInfo = reactive({
 
 watch(
   departmentData,
-  newValue => {
+  (newValue) => {
     if (newValue?.cmcId) {
       queryBranchKeeperList();
     } else {
@@ -148,14 +185,14 @@ function queryBranchKeeperList() {
     pageSize: pageInfo.pageSize,
     platform: departmentData.value.platform,
   };
-  let api = queryBranchKeeperAxios
+  let api = queryBranchKeeperAxios;
   if (departmentData.value.platform === 'gitcode') {
-    param.role = 'branch_keeper'
-    api = queryCmcRoleList
+    param.role = 'branch_keeper';
+    api = queryCmcRoleList;
   }
   api({
     params: { ...param },
-  }).then(res => {
+  }).then((res) => {
     const { code, data, msg } = res;
     branchKeepersList.value = code === 200 ? data.list : [];
     pageInfo.total = data?.total || 0;
@@ -176,7 +213,7 @@ function deleteBranchKeeperNotice(branchKeeper) {
   ElMessageBox.alert(`确定删除branchKeeper:${branchKeeper.userName}`, '通知', {
     cancelButtonText: '取消',
     confirmButtonText: '确认',
-    callback: action => {
+    callback: (action) => {
       if (action === 'confirm') {
         doDelete(branchKeeper);
       }
@@ -189,7 +226,7 @@ function doDelete(branchKeeper) {
     params: {
       branchKeeperId: branchKeeper.branchKeeperId,
     },
-  }).then(res => {
+  }).then((res) => {
     if (res.code === 200) {
       ElMessage.success(`删除branchKeeper成功`);
       queryBranchKeeperList();

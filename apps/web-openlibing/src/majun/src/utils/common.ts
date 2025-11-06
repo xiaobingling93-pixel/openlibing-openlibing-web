@@ -13,19 +13,19 @@ export interface FileItem {
 }
 
 //社区领域
-interface DomainAndCmt{
-   domain:string,
-   projectList:string[]
+interface DomainAndCmt {
+  domain: string;
+  projectList: string[];
 }
 //备用头像
-interface Avatar{
-  name:string,
-  bgColor:{background:string}
+interface Avatar {
+  name: string;
+  bgColor: { background: string };
 }
 //合并单元格
 export function formatRowspanAndColspan(
   tableData: Array<TableRow>,
-  tableKey: keyof TableRow = 'id'
+  tableKey: keyof TableRow = 'id',
 ): Array<TableRow> {
   for (let i = 0; i < tableData.length; i++) {
     tableData[i].rowspan = 1;
@@ -43,27 +43,27 @@ export function formatRowspanAndColspan(
 }
 
 export function download(url: string, filename: string): void {
-  if (!(url.includes('blob:'))) {
+  if (!url.includes('blob:')) {
     windowOpenNewTab(url);
     return;
   }
   const alink = document.createElement('a');
-	alink.style.display = 'none'
-  alink.download = filename
+  alink.style.display = 'none';
+  alink.download = filename;
   alink.href = url;
-	document.body.appendChild(alink)
+  document.body.appendChild(alink);
   alink.click();
-	document.body.removeChild(alink)
+  document.body.removeChild(alink);
 }
 //导出方法
-export function exportData(fileStream:any,filename:string){
+export function exportData(fileStream: any, filename: string) {
   try {
-    let blob=new Blob([fileStream])
-    let url:string=URL.createObjectURL(blob);
-    url&&download(url,filename)
-    URL.revokeObjectURL(url)
-  } catch (error:any) {
-    throw new Error(error.message)
+    let blob = new Blob([fileStream]);
+    let url: string = URL.createObjectURL(blob);
+    url && download(url, filename);
+    URL.revokeObjectURL(url);
+  } catch (error: any) {
+    throw new Error(error.message);
   }
 }
 
@@ -102,7 +102,7 @@ export function formatFiles(files: any, prefix: string): any {
     if (files.url) {
       return files;
     } else {
-      return Object.entries(files).forEach(file => {
+      return Object.entries(files).forEach((file) => {
         if (file) {
           if (!fileReg.test(file[0]) && toRaw(file[1]) === 'object') {
             let $file = formatFiles(file[1], prefix);
@@ -112,7 +112,7 @@ export function formatFiles(files: any, prefix: string): any {
               return {
                 label: file[0],
                 name: file[0],
-                children: [...$file]
+                children: [...$file],
               };
             }
           } else {
@@ -142,17 +142,19 @@ export function getFiles(fileNode: any, targetFiles: FileItem[]): FileItem[] {
 }
 
 export function firstUpperCase(str: string): string {
-  return str.replace(/\b(\w)(\w*)/g, ($0, $1, $2) => $1.toUpperCase() + $2.toLowerCase());
+  return str.replace(
+    /\b(\w)(\w*)/g,
+    ($0, $1, $2) => $1.toUpperCase() + $2.toLowerCase(),
+  );
 }
 
 export function toRaw(target: any): string {
-  return Object.prototype.toString
-    .call(target)
-    .toLowerCase()
-    .slice(8, -1);
+  return Object.prototype.toString.call(target).toLowerCase().slice(8, -1);
 }
 export function getHost(target: string): string {
-  let urlReg = new RegExp(/[http|https:][a-zA-Z0-9][-a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+\.?/g);
+  let urlReg = new RegExp(
+    /[http|https:][a-zA-Z0-9][-a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+\.?/g,
+  );
   let url = target.match(urlReg);
   return url ? url[0] : '';
 }
@@ -164,48 +166,48 @@ export function getUrlPrefix(href: string) {
 export const SEVERITY_MAP = [
   {
     level: '0',
-    label: 'terminal'
+    label: 'terminal',
   },
   {
     level: '1',
-    label: 'serious'
+    label: 'serious',
   },
   {
     level: '2',
-    label: 'normal'
+    label: 'normal',
   },
   {
     level: '3',
-    label: 'hint'
-  }
+    label: 'hint',
+  },
 ];
 export const STATUS_MAP = [
   {
     level: '0',
-    label: 'unhandled'
+    label: 'unhandled',
   },
   {
     level: '1',
-    label: 'handled'
+    label: 'handled',
   },
   {
     level: '2',
-    label: 'ignored'
+    label: 'ignored',
   },
   {
     level: '3',
-    label: 'examine'
+    label: 'examine',
   },
   {
     level: '4',
-    label: 'invalid'
-  }
+    label: 'invalid',
+  },
 ];
 export const FAIL_REASONS = [
   { label: 'common.failReasons.npm', value: 'npm' },
   {
     label: 'common.failReasons.downloadCatch',
-    value: 'download code failed:catch exception'
+    value: 'download code failed:catch exception',
   },
   { label: 'common.failReasons.compileFailed', value: 'compile failed' },
   { label: 'common.failReasons.download', value: 'download code failed' },
@@ -213,10 +215,10 @@ export const FAIL_REASONS = [
   { label: 'common.failReasons.testFailed', value: 'test failed' },
   {
     label: 'common.failReasons.triggerPipelineTimeout',
-    value: 'trigger pipeline timeout'
+    value: 'trigger pipeline timeout',
   },
   // { label: 'common.failReasons.prebuilts', value: 'prebuilts_download' },
-  { label: 'common.failReasons.others', value: 'others' }
+  { label: 'common.failReasons.others', value: 'others' },
 ];
 export const SUCCESS = 'success'; //成功
 export const PASS = 'pass'; //成功
@@ -227,23 +229,23 @@ export const WAITING = 'wait'; //等待执行
 export const WARNING = 'warning'; //警告
 export const REJECT = 'reject'; //无需执行
 
-export const lgComparisontable={
-  'js': 'JavaScript',
-  'javascript': 'JavaScript',
-  'go':'Go',
-  'cpp': 'cpp',
-  'css':'CSS',
-  'php':'PHP',
-  'html':'HTML',
-  'java':'Java',
-  'csharp':'csharp',
-  'python':'Python',
-  'typescript': 'TypeScript',
+export const lgComparisontable = {
+  js: 'JavaScript',
+  javascript: 'JavaScript',
+  go: 'Go',
+  cpp: 'cpp',
+  css: 'CSS',
+  php: 'PHP',
+  html: 'HTML',
+  java: 'Java',
+  csharp: 'csharp',
+  python: 'Python',
+  typescript: 'TypeScript',
   'C++': 'cpp',
-  'JAVA':'Java',
-  'Ruby': 'RUBY',
-  'RUBY': 'RUBY'
-}
+  JAVA: 'Java',
+  Ruby: 'RUBY',
+  RUBY: 'RUBY',
+};
 
 export const languageList = [
   { lg: 'C/C++', value: 'cpp', selected: false },
@@ -258,40 +260,52 @@ export const languageList = [
   { lg: 'C#', value: 'csharp', selected: false },
   { lg: 'RUBY', value: 'RUBY', selected: false },
   { lg: 'Rust', value: 'Rust', selected: false },
-]
+];
 
-export function formatLanguage (language: string) {
-  const lowerLanguage = language.toLowerCase()
-  let val = ''
+export function formatLanguage(language: string) {
+  const lowerLanguage = language.toLowerCase();
+  let val = '';
   if (lowerLanguage === 'c#' || lowerLanguage === 'csharp') {
-    val = 'C#'
+    val = 'C#';
   } else if (lowerLanguage === 'c++' || lowerLanguage === 'cpp') {
-    val = 'C/C++'
+    val = 'C/C++';
   } else if (lowerLanguage === 'js') {
-    val = 'JavaScript'
+    val = 'JavaScript';
   } else {
-    const tmp = languageList.find(item => item.value.toLowerCase() === lowerLanguage)
+    const tmp = languageList.find(
+      (item) => item.value.toLowerCase() === lowerLanguage,
+    );
     if (tmp) {
-      val = tmp.lg
+      val = tmp.lg;
     } else {
-      val = language
+      val = language;
     }
   }
-  return val
+  return val;
 }
 
-export function generatedAvatar(text:string):Avatar{
-  const colorArray=['#297478','#88bf87','#f5ba10',
- '#f58417','#27615f','#6abed6','#9cc5bb','#193059','#5d2538','#454d26']
-  let imageName=text?text[0]:''
-  const reg=/[a-zA-Z]/g;
-  if(reg.test(imageName)){
-    imageName=imageName.toUpperCase()
+export function generatedAvatar(text: string): Avatar {
+  const colorArray = [
+    '#297478',
+    '#88bf87',
+    '#f5ba10',
+    '#f58417',
+    '#27615f',
+    '#6abed6',
+    '#9cc5bb',
+    '#193059',
+    '#5d2538',
+    '#454d26',
+  ];
+  let imageName = text ? text[0] : '';
+  const reg = /[a-zA-Z]/g;
+  if (reg.test(imageName)) {
+    imageName = imageName.toUpperCase();
   }
-  let len:any= imageName.charCodeAt(0).toString()
-  const bgColor={background:colorArray[len[len.length-1]]}
+  let len: any = imageName.charCodeAt(0).toString();
+  const bgColor = { background: colorArray[len[len.length - 1]] };
   return {
-    name:imageName,
-    bgColor
-  }
+    name: imageName,
+    bgColor,
+  };
 }

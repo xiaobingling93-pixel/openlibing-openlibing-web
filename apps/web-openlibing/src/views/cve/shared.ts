@@ -26,11 +26,11 @@ export function resetCveFormInline() {
   cveFormInline.value.repository = [];
 }
 
-export function getOptions (
+export function getOptions(
   tableComp: unknown,
   info: Record<string, unknown>,
   queryType: unknown,
-  customOption: Record<string, unknown>
+  customOption: Record<string, unknown>,
 ) {
   const data = {
     organization: cveFormInline.value.community,
@@ -39,18 +39,19 @@ export function getOptions (
     pageNum: info.pageNum,
     screeningData: info.searchInfo,
     queryType,
-    ...customOption
-  }
-  apiClientInstant.post(
-    `${vulnerabilityView}/cve-repair/get-cve-screeningData`,
-    { data },
-    { canCancel: true, disabledLoading: true },
-  )
-  .then(({ result }) => {
-    result.type = info.prop;
-    tableComp?.setOptions(result);
-  })
-  .catch(() => {
-    // 暂且静默失败
-  });
+    ...customOption,
+  };
+  apiClientInstant
+    .post(
+      `${vulnerabilityView}/cve-repair/get-cve-screeningData`,
+      { data },
+      { canCancel: true, disabledLoading: true },
+    )
+    .then(({ result }) => {
+      result.type = info.prop;
+      tableComp?.setOptions(result);
+    })
+    .catch(() => {
+      // 暂且静默失败
+    });
 }

@@ -26,8 +26,8 @@ const cveDataHeader = {
   cveVtopiaRecTime: 'CVETable.CVEVtopicRecTime',
   repositoryType: 'CVETable.repository',
   personLabel: 'cve.maintenance',
-  person: 'CVETable.person'
-}
+  person: 'CVETable.person',
+};
 const sloDataHeader = {
   avgRepairTime: 'cve.averageVulnerabilityRepairTimeAll',
   gteNineAvgRepairTime: 'cve.averageVulnerabilityRepairTime9',
@@ -49,13 +49,13 @@ const sloDataHeader = {
   sloNum: 'CVETable.achieveNum',
   sloRate: 'CVETable.achievingRate',
   total: 'CVETable.total',
-  yearMonth: 'CVETable.month'
-}
+  yearMonth: 'CVETable.month',
+};
 const personDataHeader = {
   software: 'CVETable.softwarePackage',
   sig: 'CVETable.responsibleSIG',
   personLabel: 'CVETable.responsibleTeam',
   person: 'CVETable.person',
-  personNotices: 'CVETable.personNotices'
-}
-export { cveDataHeader, sloDataHeader, personDataHeader }
+  personNotices: 'CVETable.personNotices',
+};
+export { cveDataHeader, sloDataHeader, personDataHeader };

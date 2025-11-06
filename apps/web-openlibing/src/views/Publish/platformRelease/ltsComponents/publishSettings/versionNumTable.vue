@@ -2,9 +2,12 @@
   <div class="versionNum-container">
     <div class="right-top">
       <div class="btns">
-        <el-button v-if="hasReleaseAuth" type="primary" @click="openDialog('add')">{{
-          $t('platformRelease.add')
-        }}</el-button>
+        <el-button
+          v-if="hasReleaseAuth"
+          type="primary"
+          @click="openDialog('add')"
+          >{{ $t('platformRelease.add') }}</el-button
+        >
         <el-button
           v-if="hasReleaseAuth"
           type="primary"
@@ -35,13 +38,13 @@
         @currentPageChange="currentPageChange"
         @selectionChange="selectionChange"
         @handleEdit="
-          val => {
-            openDialog('update', val)
+          (val) => {
+            openDialog('update', val);
           }
         "
         @handleDelete="
-          val => {
-            openDialog('delete', val)
+          (val) => {
+            openDialog('delete', val);
           }
         "
         multiple
@@ -51,16 +54,17 @@
       v-if="showDialog"
       v-model="showDialog"
       :title="dialogTitle"
-      :width="dialogType === 'delete' || dialogType === 'batchDelete' ? '380px' : '730px'"
+      :width="
+        dialogType === 'delete' || dialogType === 'batchDelete'
+          ? '380px'
+          : '730px'
+      "
       class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
     >
       <template v-if="dialogType === 'delete' || dialogType === 'batchDelete'">
-        <DeleteConfirmBox 
-          @confirm="confirmDelete"
-          @cancel="cancel"
-        />
+        <DeleteConfirmBox @confirm="confirmDelete" @cancel="cancel" />
       </template>
       <template v-else>
         <el-form
@@ -71,13 +75,24 @@
           ref="ltsVersionNumForm"
           class="form-common"
         >
-          <el-form-item :label="$t('platformRelease.versionNum')" prop="versionName" class="row">
-            <el-input v-model="formInfo.versionName" :placeholder="$t('platformRelease.versionNum')"></el-input>
+          <el-form-item
+            :label="$t('platformRelease.versionNum')"
+            prop="versionName"
+            class="row"
+          >
+            <el-input
+              v-model="formInfo.versionName"
+              :placeholder="$t('platformRelease.versionNum')"
+            ></el-input>
           </el-form-item>
         </el-form>
         <div class="dialog-btns">
-          <el-button type="primary" @click="saveInfo">{{ $t('platformRelease.confirm') }}</el-button>
-          <el-button type="" class="cancel" @click="cancel">{{ $t('platformRelease.cancel') }}</el-button>
+          <el-button type="primary" @click="saveInfo">{{
+            $t('platformRelease.confirm')
+          }}</el-button>
+          <el-button type="" class="cancel" @click="cancel">{{
+            $t('platformRelease.cancel')
+          }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -94,7 +109,7 @@ import {
   updateLtsVersion,
   deleteLtsVersion,
 } from '@/api/PlatformRelease/api';
-import { Search } from '@element-plus/icons-vue'
+import { Search } from '@element-plus/icons-vue';
 
 function defaultPagination() {
   return {
@@ -102,16 +117,16 @@ function defaultPagination() {
     pageSizes: [10, 20, 50, 100],
     pageSize: 10,
     layout: 'sizes, total, prev, pager, next',
-    total: 0
-  }
+    total: 0,
+  };
 }
 
 export default {
   props: {
     hasReleaseAuth: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
@@ -127,25 +142,25 @@ export default {
         versionName: [
           { required: true, message: '请输入版本号', trigger: 'blur' },
           { max: 50, message: '长度不超过50', trigger: 'blur' },
-          { validator: this.validatePass, trigger: 'blur' }
-        ]
+          { validator: this.validatePass, trigger: 'blur' },
+        ],
       },
       dialogTitleList: {
         add: 'platformRelease.addVersionNum',
         update: 'platformRelease.updateVersionNum',
         delete: 'platformRelease.deletePrompt',
-        batchDelete: 'platformRelease.deletePrompt'
+        batchDelete: 'platformRelease.deletePrompt',
       },
       selectedData: [],
-      deleteInfo: {}
-    }
+      deleteInfo: {},
+    };
   },
   components: {
     PlatformTable,
-    DeleteConfirmBox
+    DeleteConfirmBox,
   },
   mounted() {
-    this.getLtsVersionNumList()
+    this.getLtsVersionNumList();
   },
   watch: {},
   computed: {},
@@ -153,131 +168,125 @@ export default {
   methods: {
     validatePass(rule, value, callback) {
       if (value.trim() === '') {
-        callback(new Error('版本号不能为空格'))
+        callback(new Error('版本号不能为空格'));
       } else {
-        callback()
+        callback();
       }
     },
     openDialog(type, info, subType) {
-      this.dialogType = type
-      this.dialogTitle = this.$t(this.dialogTitleList[type])
+      this.dialogType = type;
+      this.dialogTitle = this.$t(this.dialogTitleList[type]);
       if (type === 'delete' || type === 'batchDelete') {
         if (subType === 'items' && !info && !this.selectedData.length) {
-          this.$message.warning(this.$t('platformRelease.PleaseSelectData'))
-          return
+          this.$message.warning(this.$t('platformRelease.PleaseSelectData'));
+          return;
         }
-        this.deleteInfo = info ? { ...info.data } : {}
+        this.deleteInfo = info ? { ...info.data } : {};
       } else {
         this.formInfo = info
           ? {
-              ...info.data
+              ...info.data,
             }
-          : {}
+          : {};
       }
-      this.showDialog = true
+      this.showDialog = true;
     },
     cancel() {
-      this.deleteInfo = {}
-      this.showDialog = false
+      this.deleteInfo = {};
+      this.showDialog = false;
     },
     getLtsVersionNumList() {
-      const { currentPage, pageSize } = this.pagination
+      const { currentPage, pageSize } = this.pagination;
       const data = {
         versionName: this.keyword || '',
         currentPage,
-        pageSize
-      }
-      getLtsVersionList(
-        {
-          data
-        }
-      )
-        .then(res => {
+        pageSize,
+      };
+      getLtsVersionList({
+        data,
+      })
+        .then((res) => {
           if (res.code === 200) {
-            let { totalNum, versions } = res.result
+            let { totalNum, versions } = res.result;
             if (versions && versions.length) {
               versions.forEach((item, index) => {
-                item.index = index + 1
-                item.canDelete = item.usedFlag === '0'
-              })
+                item.index = index + 1;
+                item.canDelete = item.usedFlag === '0';
+              });
             }
-            this.pagination.total = totalNum || 0
-            this.versionNumData = versions
+            this.pagination.total = totalNum || 0;
+            this.versionNumData = versions;
           } else {
-            this.versionNumData = []
+            this.versionNumData = [];
           }
         })
         .catch(() => {
-          this.versionNumData = []
-        })
+          this.versionNumData = [];
+        });
     },
     sizeChange(val) {
-      this.pagination.currentPage = 1
-      this.pagination.pageSize = val
-      this.getLtsVersionNumList()
+      this.pagination.currentPage = 1;
+      this.pagination.pageSize = val;
+      this.getLtsVersionNumList();
     },
     currentPageChange(val) {
-      this.pagination.currentPage = val
-      this.getLtsVersionNumList()
+      this.pagination.currentPage = val;
+      this.getLtsVersionNumList();
     },
     selectionChange(val) {
-      this.selectedData = val
+      this.selectedData = val;
     },
     search() {
-      this.pagination.currentPage = 1
-      this.getLtsVersionNumList()
+      this.pagination.currentPage = 1;
+      this.getLtsVersionNumList();
     },
     saveInfo() {
-      const dialogType = this.dialogType
-      this.$refs.ltsVersionNumForm.validate(valid => {
+      const dialogType = this.dialogType;
+      this.$refs.ltsVersionNumForm.validate((valid) => {
         if (valid) {
           const funMap = {
             add: addLtsVersion,
             update: updateLtsVersion,
-          }
-          funMap[dialogType](
-            {
-              data: this.formInfo
-            }
-          ).then(res => {
+          };
+          funMap[dialogType]({
+            data: this.formInfo,
+          }).then((res) => {
             if (res.code === 200) {
               const msg =
                 dialogType === 'add'
                   ? this.$t('ruleConfigure.AddedSuccessfully')
-                  : this.$t('ruleConfigure.ModifiedSuccessfully')
-              this.$message.success(msg)
-              this.formInfo = {}
-              this.showDialog = false
-              this.search()
+                  : this.$t('ruleConfigure.ModifiedSuccessfully');
+              this.$message.success(msg);
+              this.formInfo = {};
+              this.showDialog = false;
+              this.search();
             }
-          })
+          });
         }
-      })
+      });
     },
     confirmDelete() {
-      let ids = ''
+      let ids = '';
       if (JSON.stringify(this.deleteInfo) !== '{}') {
-        ids = this.deleteInfo.id
+        ids = this.deleteInfo.id;
       } else {
-        ids = this.selectedData.map(item => item.id).join(',')
+        ids = this.selectedData.map((item) => item.id).join(',');
       }
-      deleteLtsVersion(
-        {
-          params: {
-            versionId: ids
-          }
+      deleteLtsVersion({
+        params: {
+          versionId: ids,
+        },
+      }).then((res) => {
+        if (res.code === 200) {
+          this.search();
+          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'));
+          this.deleteInfo = {};
+          this.showDialog = false;
         }
-      ).then(res => {
-        if(res.code === 200) {
-          this.search()
-          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'))
-          this.deleteInfo = {}
-          this.showDialog = false
-        }
-      })
-    }
-  }
-}
+      });
+    },
+  },
+};
 </script>
 <style lang="less" scoped>
 @import '../../updateComponents/common.less';

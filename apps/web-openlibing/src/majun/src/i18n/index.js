@@ -1,3 +1,3 @@
 export default {
-    t: e => e,
+  t: (e) => e,
 };

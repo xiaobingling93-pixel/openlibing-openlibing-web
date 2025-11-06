@@ -4,73 +4,77 @@
       <div class="search-wrap">
         <div class="m-date-picker">
           <el-date-picker
-              v-model="searchDateValue"
-              type="daterange"
-              unlink-panels
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              :shortcuts="shortcuts"
-              size="default"
-              :clearable="false"
-              value-format="YYYY-MM-DD"
-              @change="searchTable"
+            v-model="searchDateValue"
+            type="daterange"
+            unlink-panels
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            :shortcuts="shortcuts"
+            size="default"
+            :clearable="false"
+            value-format="YYYY-MM-DD"
+            @change="searchTable"
           />
         </div>
       </div>
       <div class="m-table">
         <el-table
-            :data="tableData"
-            ref="tableRef"
-            stripe
-            @sort-change="sortChange"
-            :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }"
-            :row-style="{
-          height: '48px',
-          borderColor: '#DFE1E6',
-        }"
-            max-height="calc(100vh - 220px)"
+          :data="tableData"
+          ref="tableRef"
+          stripe
+          @sort-change="sortChange"
+          :header-cell-style="{
+            background: '#eff3f8',
+            height: '48px',
+          }"
+          :row-style="{
+            height: '48px',
+            borderColor: '#DFE1E6',
+          }"
+          max-height="calc(100vh - 220px)"
         >
           <template #empty>
             <Empty />
           </template>
           <el-table-column
-              v-for="columnItem in tableColumns"
-              :label="columnItem.label"
-              :prop="columnItem.prop"
-              :min-width="columnItem.width"
-              :sortable="columnItem.sortable"
-              show-overflow-tooltip
+            v-for="columnItem in tableColumns"
+            :label="columnItem.label"
+            :prop="columnItem.prop"
+            :min-width="columnItem.width"
+            :sortable="columnItem.sortable"
+            show-overflow-tooltip
           >
             <template #default="{ row }">
               <div
-                  v-if="
-                columnItem.prop === 'successRate' ||
-                columnItem.prop === 'buildSuccessRate' ||
-                columnItem.prop === 'deploySuccessRate' ||
-                columnItem.prop === 'testSuccessRate'
-              "
-                  class="m-flex-center"
+                v-if="
+                  columnItem.prop === 'successRate' ||
+                  columnItem.prop === 'buildSuccessRate' ||
+                  columnItem.prop === 'deploySuccessRate' ||
+                  columnItem.prop === 'testSuccessRate'
+                "
+                class="m-flex-center"
               >
-                {{ row[columnItem.prop] ? `${(row[columnItem.prop] * 100).toFixed(2)}%` : '-' }}
+                {{
+                  row[columnItem.prop]
+                    ? `${(row[columnItem.prop] * 100).toFixed(2)}%`
+                    : '-'
+                }}
               </div>
               <div v-else-if="columnItem.prop === 'pipelineName'">
                 <el-button
-                    type="text"
-                    @click="jumpToPipeline(row)"
-                    v-uem-record="{ operationModule: '跳转流水线详情' }"
-                >{{ row.pipelineName }}</el-button
+                  type="text"
+                  @click="jumpToPipeline(row)"
+                  v-uem-record="{ operationModule: '跳转流水线详情' }"
+                  >{{ row.pipelineName }}</el-button
                 >
               </div>
               <div v-else-if="columnItem.prop === 'failedCount'">
                 <el-button
-                    type="text"
-                    @click="jumpToPipeline(row, 'failedCount')"
-                    v-uem-record="{ operationModule: '跳转流水线详情' }"
-                >{{ row.failedCount }}</el-button
+                  type="text"
+                  @click="jumpToPipeline(row, 'failedCount')"
+                  v-uem-record="{ operationModule: '跳转流水线详情' }"
+                  >{{ row.failedCount }}</el-button
                 >
               </div>
             </template>
@@ -78,14 +82,14 @@
         </el-table>
         <div class="cl-pagination" v-if="pagination.total > 0">
           <el-pagination
-              @size-change="handleSizeChange"
-              @current-change="handleCurrentChange"
-              :current-page="pagination.pageNum"
-              :page-sizes="pagination.pageSizes"
-              :page-size="pagination.pageSize"
-              :total="pagination.total"
-              background
-              layout="total , sizes, prev, pager, next , jumper"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="pagination.pageNum"
+            :page-sizes="pagination.pageSizes"
+            :page-size="pagination.pageSize"
+            :total="pagination.total"
+            background
+            layout="total , sizes, prev, pager, next , jumper"
           >
           </el-pagination>
         </div>
@@ -107,7 +111,10 @@ import { useRouter } from 'vue-router';
 const router = useRouter();
 const active = useRouterActive();
 const app = useAppStore();
-const searchDateValue = ref([dayjs().format('YYYY-MM-DD'), dayjs().format('YYYY-MM-DD')]);
+const searchDateValue = ref([
+  dayjs().format('YYYY-MM-DD'),
+  dayjs().format('YYYY-MM-DD'),
+]);
 const shortcuts = [
   {
     text: '前一周',
@@ -208,7 +215,7 @@ const pagination = ref({
   total: 0,
 });
 
-const addDate = date => {
+const addDate = (date) => {
   return dayjs(date).add(1, 'day').format('YYYY-MM-DD');
 };
 
@@ -232,13 +239,13 @@ const getPipelineRunSummary = () => {
       enabledAuth: active.value,
     },
   )
-    .then(res => {
+    .then((res) => {
       if (res.code === 200) {
         tableData.value = res.data.data;
         pagination.value.total = res.data.total;
       }
     })
-    .catch(err => {
+    .catch((err) => {
       tableData.value = [];
       pagination.value.total = 0;
     })
@@ -247,13 +254,13 @@ const getPipelineRunSummary = () => {
     });
 };
 
-const handleSizeChange = val => {
+const handleSizeChange = (val) => {
   pagination.value.pageSize = val;
   pagination.value.pageNum = 1;
   getPipelineRunSummary();
 };
 
-const handleCurrentChange = val => {
+const handleCurrentChange = (val) => {
   pagination.value.pageNum = val;
   getPipelineRunSummary();
 };
@@ -261,7 +268,7 @@ const handleCurrentChange = val => {
 const sortField = ref('');
 const sortType = ref('DESC');
 
-const sortChange = data => {
+const sortChange = (data) => {
   if (data.order) {
     sortType.value = data.order === 'descending' ? 'DESC' : 'ASC';
     sortField.value = data.prop;
@@ -279,7 +286,9 @@ const jumpToPipeline = (row, propName) => {
   };
   if (propName === 'failedCount') {
     queryParam.status = 'FAILED';
-    queryParam.startDate = searchDateValue.value ? searchDateValue.value[0] : '';
+    queryParam.startDate = searchDateValue.value
+      ? searchDateValue.value[0]
+      : '';
     queryParam.endDate = searchDateValue.value ? searchDateValue.value[1] : '';
   }
   router.push({
