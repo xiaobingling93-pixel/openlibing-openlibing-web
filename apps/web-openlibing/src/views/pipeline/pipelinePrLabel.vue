@@ -49,7 +49,13 @@ defineExpose({ prLabels });
   <div class="settings-container">
     <el-card shadow="never">
       <div class="wrapper">
-        <div class="title-wrapper"><div class="title">状态标签</div></div>
+        <div class="title-wrapper">
+          <div class="title">状态标签</div>
+          <div class="desc">
+            <span>根据流水线运行状态设置PR标签，多个标签请使用英文逗号隔开；</span>
+            <span>标签配置未生效时，请检查是否已在代码仓创建相应标签</span>
+          </div>
+        </div>
         <div class="label">
           <el-input
             v-for="input in labelInputs"
@@ -86,16 +92,23 @@ defineExpose({ prLabels });
       padding: 12px 8px;
       .title {
         height: 22px;
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 700;
         color: #252b3a;
         line-height: 22px;
+      }
+      .desc {
+        margin-top: 4px;
+        span {
+          font-size: 14px;
+          line-height: 20px;
+          color: #71757f;
+        }
       }
     }
     .label {
       display: flex;
       flex-direction: column;
-      // align-items: center;
       padding: 4px;
       gap: 12px;
       :deep .el-input-group__append,

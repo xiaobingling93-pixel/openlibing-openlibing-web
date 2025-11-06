@@ -179,7 +179,7 @@ onMounted(() => {
         <el-tabs v-model="activeTabName" type="card" class="pipeline-tab">
           <el-tab-pane name="triggerSettings" label="执行计划" />
           <el-tab-pane name="jobSettings" label="流水线报告" />
-          <el-tab-pane name="prLabelSettings" label="流水线标签" />
+          <el-tab-pane name="prLabelSettings" label="PR标签" />
         </el-tabs>
         <pipelineTriggerSettings
           v-if="activeTabName === 'triggerSettings'"
