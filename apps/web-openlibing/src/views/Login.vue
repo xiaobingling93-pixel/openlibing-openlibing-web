@@ -40,6 +40,7 @@ const showErrorTip = ref(false);
 const showDialog = ref(false);
 const clientType = ref('');
 const stateId = ref('');
+const pluginId = ref('');
 
 onBeforeMount(() => {
   unconsciousLogin();
@@ -85,7 +86,7 @@ function cookieSetting() {
 }
 
 async function init() {
-  const { sign, update, client, state } = route.query;
+  const { sign, update, client, state, plugin_id } = route.query;
   if ((sign && sign === 'false') || (update && update === 'false')) {
     // sign为false 表示未签署隐私协议
     // update为false 表示版本号已更改需要重新签署隐私协议
@@ -94,6 +95,7 @@ async function init() {
   if (client && client === 'vscode' && state && typeof state === 'string') {
     clientType.value = client;
     stateId.value = state;
+    pluginId.value = plugin_id || '';
   }
 }
 
@@ -141,9 +143,10 @@ function beginTimer(emitData) {
 
 function goLogin() {
   if (clientType.value) {
-    window.location.href =
-      pluginLoginUrl.value[currentLogType.value] +
-      `?client=${clientType.value}&state=${stateId.value}`;
+    const hrefPrefix = pluginLoginUrl.value[currentLogType.value];
+    const targetHref = `${hrefPrefix}?client=${clientType.value}&state=${stateId.value}`;
+    const pluginIdQuery = pluginId.value ? `&pluginId=${pluginId.value}` : '';
+    window.location.href = `${targetHref}${pluginIdQuery}`;
   } else {
     window.location.href = loginUrl.value[currentLogType.value];
   }

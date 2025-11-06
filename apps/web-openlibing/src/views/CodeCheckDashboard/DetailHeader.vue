@@ -149,7 +149,7 @@ export default {
         <span>目标分支：</span>{{ getCodeCheckDetail.targetBranch }}
         <template v-if="isIncrement">
           <el-divider direction="vertical" />
-          <span>{{ $t('detail.request') }}:</span>
+          <span>{{ $t('detail.request') }}：</span>
           <span @click="linkPr" class="jump">{{
             codeCheckTaskIncVo.prId
           }}</span>
