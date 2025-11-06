@@ -17,10 +17,14 @@ import { useAppStore } from '@/stores/app';
 import { ElNotification, ElButton } from 'element-plus';
 import Cookies from 'js-cookie';
 
+const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
+
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-const { sign, update, client, code, state, loginFlag } = route.query;
+const { sign, update, client, code, state, loginFlag, pluginId } = route.query;
+const targetPluginId =
+  !pluginId || pluginId === 'null' ? DEFAULT_VSC_PLUGIN_ID : pluginId;
 
 async function init() {
   try {
@@ -30,7 +34,7 @@ async function init() {
 
     if (client && client === 'vscode' && state) {
       if (code) {
-        window.location.href = `vscode://Openlibing.continue-openlibing?code=${code}&state=${state}`;
+        window.location.href = `vscode://${targetPluginId}?code=${code}&state=${state}`;
       } else {
         return;
       }
