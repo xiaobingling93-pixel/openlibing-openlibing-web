@@ -109,7 +109,7 @@ export default {
     return {
       typeOtions: [
         { value: 'majun-bot', label: 'openLiBing', type: 'Majun' },
-        { value: 'ci-bot', label: 'Vtopia' },
+        { value: 'ci-bot', label: '棱镜七彩' },
         { value: 'other', label: 'other' },
       ],
       type: '',

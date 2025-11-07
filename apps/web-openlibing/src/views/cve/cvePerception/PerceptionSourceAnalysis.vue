@@ -193,13 +193,13 @@ export default {
             const pieData = [];
             if (this.componentType === 'Majun' && res.result.ratio.otherCount) {
               pieData.push({
-                name: 'Majun',
+                name: 'openLiBing',
                 value: res.result.ratio.majunCount,
               });
             }
             if (res.result.ratio.vtopiaCount) {
               pieData.push({
-                name: 'Vtopia',
+                name: '棱镜七彩',
                 value: res.result.ratio.vtopiaCount,
               });
             }
@@ -272,11 +272,11 @@ export default {
         this.componentType === 'Majun'
           ? [
               { name: 'openLiBing', data: majunData, type: 'bar' },
-              { name: 'Vtopia', data: vtopiaData, type: 'bar' },
+              { name: '棱镜七彩', data: vtopiaData, type: 'bar' },
               { name: 'Other', data: otherData, type: 'bar' },
             ]
           : [
-              { name: 'Vtopia', data: vtopiaData, type: 'bar' },
+              { name: '棱镜七彩', data: vtopiaData, type: 'bar' },
               { name: 'Other', data: otherData, type: 'bar' },
             ],
         true,
@@ -298,7 +298,7 @@ export default {
         exportExcelData(
           'cveRecognize/exportCveSource',
           options,
-          `${this.componentType}月度趋势分析报表`,
+          `${this.componentType === 'Majun' ? 'openLiBing' : '棱镜七彩'}月度趋势分析报表`,
         );
       } else {
         this.$message({

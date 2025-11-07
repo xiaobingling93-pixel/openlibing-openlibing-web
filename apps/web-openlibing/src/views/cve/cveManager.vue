@@ -8,23 +8,6 @@
         class="container-header center topForm"
         label-width="auto"
       >
-        <el-form-item :label="$t('home.project')" label-width="auto">
-          <el-select
-            filterable
-            v-model="cveFormInline.community"
-            disabled
-            clearable
-            :placeholder="$t('home.hint.plzSelectPro')"
-          >
-            <el-option
-              v-for="(item, index) in communityList"
-              :key="index"
-              :label="item.label"
-              :value="item.value"
-            >
-            </el-option>
-          </el-select>
-        </el-form-item>
         <el-form-item :label="$t('CVETable.date')">
           <el-date-picker
             v-model="cveFormInline.year"

@@ -49,7 +49,7 @@
       @filter="cveFilter"
       @getOptions="(info, qType) => getOptions($refs.table, info, qType)"
       ref="table"
-      height="calc(100vh - 445px)"
+      height="calc(100vh - 440px)"
     />
   </div>
 </template>
