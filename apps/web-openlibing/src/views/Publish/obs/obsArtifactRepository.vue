@@ -1,77 +1,79 @@
 <template>
-  <div v-if="!showBucketManage" class="obs-container">
-    <div class="obs-main">
-      <div class="top-content">
-        <el-form :inline="true" :model="formInline" @submit.prevent>
-          <el-form-item label="">
-            <el-input
-              v-model="formInline.bucketName"
-              placeholder="请输入桶名称"
-              clearable
-              @change="handleSearch"
-              style="width: 300px"
-            ></el-input>
-          </el-form-item>
-        </el-form>
-        <el-button
-          v-if="canHandle('bucket_white')"
-          text
-          class="has-icon"
-          @click="handleShowBucketManage"
-          v-uem-record="{ operationModule: 'OBS桶白名单管理' }"
+  <div style="height: 100%">
+    <div v-if="!showBucketManage" class="obs-container">
+      <div class="obs-main">
+        <div class="top-content">
+          <el-form :inline="true" :model="formInline" @submit.prevent>
+            <el-form-item label="">
+              <el-input
+                v-model="formInline.bucketName"
+                placeholder="请输入桶名称"
+                clearable
+                @change="handleSearch"
+                style="width: 300px"
+              ></el-input>
+            </el-form-item>
+          </el-form>
+          <el-button
+            v-if="canHandle('bucket_white')"
+            text
+            class="has-icon"
+            @click="handleShowBucketManage"
+            v-uem-record="{ operationModule: 'OBS桶白名单管理' }"
+          >
+            <el-icon><Document /></el-icon>
+            白名单管理
+          </el-button>
+        </div>
+        <el-table
+          :data="bucketTableData"
+          max-height="calc(100vh - 230px)"
+          show-overflow-tooltip
+          class="table-common"
         >
-          <el-icon><Document /></el-icon>
-          白名单管理
-        </el-button>
-      </div>
-      <el-table
-        :data="bucketTableData"
-        max-height="calc(100vh - 230px)"
-        show-overflow-tooltip
-        class="table-common"
-      >
-        <template #empty>
-          <Empty />
-        </template>
-
-        <el-table-column
-          v-for="columnItem in bucketTableColumn"
-          :key="columnItem.prop"
-          :column-key="columnItem.prop"
-          :label="columnItem.label"
-          :prop="columnItem.prop"
-          :min-width="columnItem.width"
-        >
-          <template #default="{ row }">
-            <div v-if="columnItem.prop === 'bucketName'">
-              <el-button
-                type="text"
-                @click="showDetail(row)"
-                v-uem-record="{ operationModule: '查询桶对象' }"
-                >{{ row.bucketName }}</el-button
-              >
-            </div>
-            <div v-if="columnItem.prop === 'objectNum'">
-              {{ row.objectNum || '-' }}
-            </div>
+          <template #empty>
+            <Empty />
           </template>
-        </el-table-column>
-      </el-table>
-      <div class="pagination-common">
-        <el-pagination
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          :current-page="pagination.pageNum"
-          :page-sizes="pagination.pageSizes"
-          :page-size="pagination.pageSize"
-          :total="pagination.total"
-          layout="sizes, total, prev, pager, next"
-        >
-        </el-pagination>
+
+          <el-table-column
+            v-for="columnItem in bucketTableColumn"
+            :key="columnItem.prop"
+            :column-key="columnItem.prop"
+            :label="columnItem.label"
+            :prop="columnItem.prop"
+            :min-width="columnItem.width"
+          >
+            <template #default="{ row }">
+              <div v-if="columnItem.prop === 'bucketName'">
+                <el-button
+                  type="text"
+                  @click="showDetail(row)"
+                  v-uem-record="{ operationModule: '查询桶对象' }"
+                >{{ row.bucketName }}</el-button
+                >
+              </div>
+              <div v-if="columnItem.prop === 'objectNum'">
+                {{ row.objectNum || '-' }}
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="pagination-common">
+          <el-pagination
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="pagination.pageNum"
+            :page-sizes="pagination.pageSizes"
+            :page-size="pagination.pageSize"
+            :total="pagination.total"
+            layout="sizes, total, prev, pager, next"
+          >
+          </el-pagination>
+        </div>
       </div>
     </div>
+    <obsManagement v-else @returnBucketList="returnBucketList"></obsManagement>
   </div>
-  <obsManagement v-else @returnBucketList="returnBucketList"></obsManagement>
 </template>
 
 <script setup>
