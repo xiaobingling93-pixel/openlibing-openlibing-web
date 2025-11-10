@@ -362,7 +362,7 @@
             <my-chart
               v-loading="cveStateLoading"
               chartId="cve-status"
-              height="400px"
+              height="calc(100vh - 400px)"
               width="100%"
               :option="cveStatusOption"
               @echartsClick="cveStatusEchartsClick"
@@ -383,7 +383,7 @@
             </div>
             <my-chart
               chartId="cve-status-pie"
-              height="400px"
+              height="calc(100vh - 400px)"
               width="100%"
               :option="cveStatusPieOption"
             />

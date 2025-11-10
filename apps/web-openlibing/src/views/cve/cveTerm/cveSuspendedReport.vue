@@ -28,7 +28,7 @@
         community: formInline.community,
         queryType: 'overdueWarning',
       }"
-      height="calc(100vh - 490px)"
+      height="calc(100vh - 470px)"
     />
   </div>
 </template>

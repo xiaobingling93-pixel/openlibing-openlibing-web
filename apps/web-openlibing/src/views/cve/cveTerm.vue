@@ -282,7 +282,7 @@
         :showPagination="false"
         @downloadMonthExcel="downloadMonthExcel"
         class="overdue-table"
-        height="calc(100vh - 445px)"
+        height="calc(100vh - 435px)"
       />
     </div>
     <div
@@ -317,7 +317,7 @@
         }"
         ref="table"
         class="alert-table"
-        height="calc(100vh - 490px)"
+        height="calc(100vh - 480px)"
       />
     </div>
     <div
@@ -352,7 +352,7 @@
         }"
         ref="table"
         class="alert-table"
-        height="calc(100vh - 490px)"
+        height="calc(100vh - 480px)"
       />
     </div>
     <div

@@ -594,7 +594,7 @@ async function getCurrentProjectAuth() {
           stripe
           style="width: 100%"
           class="table-common"
-          height="450px"
+          max-height="450px"
         >
           <template #empty>
             <Empty />
@@ -624,15 +624,8 @@ async function getCurrentProjectAuth() {
         :data="productData.obs_products"
         stripe
         style="width: 100%; margin-top: 12px"
-        :header-cell-style="{
-          background: '#eff3f8',
-          height: '48px',
-        }"
-        :row-style="{
-          height: '48px',
-          borderColor: '#DFE1E6',
-        }"
-        height="450px"
+        class="table-common"
+        max-height="450px"
       >
         <template #empty>
           <Empty />

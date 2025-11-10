@@ -269,7 +269,7 @@ export default {
       }
     }
     .content {
-      max-height: calc(100vh - 533px);
+      max-height: calc(100vh - 523px);
       overflow: auto;
     }
     .content-row {
