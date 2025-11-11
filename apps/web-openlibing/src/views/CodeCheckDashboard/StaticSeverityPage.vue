@@ -438,7 +438,7 @@ export default {
       this.isShowMetrics = !this.isShowMetrics;
     },
     showMoreHandle(node) {
-      this.$set(this.showMore, node.label, false);
+      this.showMore[node.label] = false;
       const index = this.filterNodes.findIndex(
         (item) => item.type === node.label,
       );
