@@ -329,6 +329,7 @@ watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
+      reset()
       queryConfig()
     }
   },
