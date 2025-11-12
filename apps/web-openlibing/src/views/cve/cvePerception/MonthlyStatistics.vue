@@ -37,7 +37,7 @@
       v-loading="vulnerabilitiesStatisticsLoading"
       style="flex: 7"
       height="450px"
-      :width="contentWidth + 'px'"
+      width="100%"
       :chartId="'vulnerabilitiesStatistics_' + componentType"
       :option="vulnerabilitiesStatisticsOption"
     />
@@ -97,7 +97,6 @@ export default {
       required: true,
     },
     active: String,
-    contentWidth: Number,
     cveActive: String,
     componentType: String,
   },

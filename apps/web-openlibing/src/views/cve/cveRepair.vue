@@ -396,7 +396,6 @@
         name="cvePendingReport"
       >
         <cve-pending-report
-          :contentWidth="contentWidth"
           :formInline="formInline"
           :active="active"
           :sub-active="activeTabName"
@@ -408,7 +407,6 @@
         name="duplicateReport"
       >
         <cve-duplicate-report
-          :contentWidth="contentWidth"
           :formInline="formInline"
           :active="active"
           :sub-active="activeTabName"
@@ -571,7 +569,7 @@ export default {
     };
   },
   // 为了提升效率，当active='repair'时才去发请求获取数据(发请求前判断repair是否等于repair)
-  props: ['formInline', 'active', 'contentWidth'],
+  props: ['formInline', 'active'],
   components: {
     myTable,
     myChart,

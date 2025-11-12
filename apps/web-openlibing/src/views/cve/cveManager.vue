@@ -155,7 +155,6 @@
         >
           <div class="content-box" v-show="activeName === 'allView'">
             <cve-allview
-              :contentWidth="contentWidth"
               :formInline="cveFormInline"
               :active="activeName"
               @refresh="refresh"
@@ -163,7 +162,6 @@
           </div>
           <div class="content-box" v-show="activeName === 'awareness'">
             <cve-perception
-              :contentWidth="contentWidth"
               :formInline="cveFormInline"
               :active="activeName"
               @refresh="refresh"
@@ -171,7 +169,6 @@
           </div>
           <div class="content-box" v-show="activeName === 'repair'">
             <cve-repair
-              :contentWidth="contentWidth"
               :formInline="cveFormInline"
               :active="activeName"
               :repositories="repositories"
@@ -180,7 +177,6 @@
           </div>
           <div class="content-box" v-show="activeName === 'configure'">
             <cve-configure
-              :contentWidth="contentWidth"
               :formInline="cveFormInline"
               :active="activeName"
               :versionList="versionList"
@@ -253,7 +249,6 @@ export default {
         disabledDate: (now) => now > Date.now(),
       },
       filterWares: [],
-      contentWidth: 0,
       softwares: [],
       issueStatus: [],
       levels: [],
@@ -574,8 +569,6 @@ export default {
     },
   },
   mounted() {
-    this.contentWidth =
-      document.querySelector('.cve-container').clientWidth - 40;
     this.getTabPlaneHeight();
   },
   created() {

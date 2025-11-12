@@ -114,7 +114,6 @@ export default {
       required: true,
     },
     active: String,
-    contentWidth: Number,
     cveActive: String,
     componentType: String,
   },

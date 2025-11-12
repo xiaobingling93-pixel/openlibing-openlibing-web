@@ -7,7 +7,6 @@
         name="dailyTrends"
       >
         <VulnerabilityTrends
-          :contentWidth="contentWidth"
           :formInline="formInline"
           :active="active"
           :cveActive="activeName"
@@ -19,7 +18,6 @@
         name="vulnerabilityStatistics"
       >
         <MonthlyStatistics
-          :contentWidth="contentWidth"
           :formInline="formInline"
           :active="active"
           :cveActive="activeName"
@@ -32,7 +30,6 @@
         name="vtopiaStatistics"
       >
         <PerceptionSourceAnalysis
-          :contentWidth="contentWidth"
           :formInline="formInline"
           :active="active"
           :cveActive="activeName"
@@ -45,7 +42,6 @@
         name="awarenessDetail"
       >
         <PerceptionDetails
-          :contentWidth="contentWidth"
           :formInline="formInline"
           :active="active"
           :cveActive="activeName"
@@ -62,7 +58,6 @@
         name="majunStatistics"
       >
         <MonthlyStatistics
-          :contentWidth="contentWidth"
           :formInline="formInline"
           :active="active"
           :cveActive="activeName"
@@ -75,7 +70,6 @@
         name="majunSourceStatistics"
       >
         <PerceptionSourceAnalysis
-          :contentWidth="contentWidth"
           :formInline="formInline"
           :active="active"
           :cveActive="activeName"
@@ -98,7 +92,6 @@ export default {
       required: true,
     },
     active: String,
-    contentWidth: Number,
   },
   components: {
     VulnerabilityTrends,
