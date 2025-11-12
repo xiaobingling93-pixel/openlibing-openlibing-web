@@ -484,6 +484,7 @@ async function queryConfig() {
     if (res.code === 200) {
       productConfigList.value = res?.data?.name ? [res?.data] : [];
       formatFormData(res?.data, 0);
+      showQuery.value = true
     } else {
       productConfigList.value = [];
     }
@@ -502,6 +503,7 @@ function reset() {
   productName.value = ''
   resetProductForm();
   tableData.value = []
+  showQuery.value = true
 }
 
 function resetProductForm() {
