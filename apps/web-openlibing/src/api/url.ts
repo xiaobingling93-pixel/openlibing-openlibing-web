@@ -59,6 +59,7 @@ export const QUERY_REPO = FRAME_WORK + '/project-repo/query-repo';
 export const GET_REPO_LANGUAGE_SELECT = FRAME_WORK + '/project-repo/get-repo-language-select';
 export const ADD_REPO = FRAME_WORK + '/project-repo/add-repo';
 export const UPDATE_REPO = FRAME_WORK + '/project-repo/update-repo';
+export const BATCH_UPDATE_REPO = FRAME_WORK + '/project-repo/batch-update-repo';
 export const UPDATE_REPO_BRANCH = FRAME_WORK + '/project-repo/update-repo-branch';
 export const PROJECT_REPO_DELETE_REPO = FRAME_WORK + '/project-repo/delete-repo';
 export const QUERY_REPO_REVIEWER = FRAME_WORK + '/project-repo/query-repo-reviewer';

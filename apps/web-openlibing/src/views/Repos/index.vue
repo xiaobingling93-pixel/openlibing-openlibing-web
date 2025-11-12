@@ -19,6 +19,7 @@ import {
   setRepoWebhook,
   updateRepo,
 } from '@/api/api';
+import batchOperation from '@/components/BatchOperation.vue';
 import Empty from '@/components/Empty.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 import { formatLanguage } from '@/majun/src/utils/common';
@@ -35,11 +36,13 @@ import {
   Edit,
   Plus,
   QuestionFilled,
+  RefreshLeft,
   Share,
 } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 
 import branches from './branches.vue';
+import batchEditDialog from './dialog/batchEditDialog.vue';
 import repoUserManage from './repoUserManage';
 import roleMappingDialog from './roleMappingDialog.vue';
 
@@ -81,8 +84,6 @@ const showBranch = ref(false);
 const branchData = ref({});
 const currentPage = ref(1);
 const pageSize = ref(10);
-const size = ref(1);
-
 const topFormRef = ref(null);
 const topFormData = ref({
   platform: '',
@@ -199,9 +200,14 @@ const formData = reactive({
   disallowSelfMerge: 1,
   disallowUnresolvedDiscussionsMerge: 0,
   autoTrigger: '0',
+  accessToken: '',
+  isSetAccessToken: false,
 });
+const repoManageTable = ref(null);
 const tableData = ref([]);
 const showDialog = ref(false);
+const showBatchEditDialog = ref(false);
+const isEditAccessToken = ref(false);
 const operateType = ref('add');
 const operateTypeRow = ref({});
 const isUBMC = ref(false);
@@ -233,6 +239,7 @@ const openDialog = (type: string, row: any) => {
 
   if (type == 'edit') {
     title.value = '编辑代码仓';
+    isEditAccessToken.value = !row.isSetAccessToken;
     Object.assign(formData, row);
     formData.repoLanguage = formData.repoLanguage.split(',');
     formData.disallowSelfMerge = formData?.disallowSelfMerge
@@ -263,7 +270,10 @@ const openDialog = (type: string, row: any) => {
       disallowUnresolvedDiscussionsMerge: 0,
       autoTrigger: '0',
       languageTableData: [],
+      accessToken: '',
+      isSetAccessToken: false,
     });
+    isEditAccessToken.value = true;
   }
   if (type == 'edit') {
     getRepoRuleset(row);
@@ -294,11 +304,13 @@ const submit = () => {
           data: {
             ...formData,
             ...repoLanguageRuleset,
+            isEditAccessToken: isEditAccessToken.value,
             repoLanguage: formData.repoLanguage?.join(','),
             projectId: project.value?.projectId,
           },
         }).then((res) => {
           showDialog.value = false;
+          resetFormData();
           getRepos();
         });
       } else if (operateType.value == 'add') {
@@ -306,6 +318,7 @@ const submit = () => {
           data: {
             ...formData,
             ...repoLanguageRuleset,
+            isEditAccessToken: isEditAccessToken.value,
             repoLanguage: formData.repoLanguage?.join(','),
             projectId: project.value?.projectId,
           },
@@ -318,6 +331,7 @@ const submit = () => {
         createNewRepoAxios({
           data: {
             ...formData,
+            isEditAccessToken: isEditAccessToken.value,
             repoLanguage: formData.repoLanguage?.join(','),
             projectId: project.value?.projectId,
           },
@@ -336,6 +350,7 @@ const resetFormData = () => {
   if (formRef.value) {
     formRef.value.resetFields();
   }
+  isEditAccessToken.value = false;
   showDialog.value = false;
 };
 const cancle = () => {
@@ -354,6 +369,36 @@ const handleCurrentChange = (val: number) => {
   getRepos();
 };
 
+const multipleSelection = ref([]);
+const handleSelectionChange = (val) => {
+  multipleSelection.value = val;
+};
+const operationItems = ref([
+  {
+    type: 'batchEdit',
+    iconName: 'Edit',
+    name: '批量编辑属性',
+  },
+]);
+const handleBatchOperate = (val) => {
+  const { type } = val;
+  if (type === 'batchEdit') {
+    showBatchEditDialog.value = true;
+  }
+};
+const toggleSelection = (rows, ignoreSelectable) => {
+  if (rows) {
+    rows.forEach((row) => {
+      repoManageTable.value?.toggleRowSelection(
+        row,
+        undefined,
+        ignoreSelectable,
+      );
+    });
+  } else {
+    repoManageTable.value?.clearSelection();
+  }
+};
 const showDeleteRepoDialog = ref(false);
 const deleteRepoFormRef = ref(null);
 const deleteRepoFormData = ref({
@@ -765,6 +810,7 @@ function goInspection() {
           </el-form>
         </div>
         <el-table
+          ref="repoManageTable"
           class="repo-manage-table"
           :data="tableData"
           :header-cell-style="{
@@ -777,18 +823,19 @@ function goInspection() {
           :row-style="{ height: '40px' }"
           max-height="calc(100vh - 280px)"
           :show-overflow-tooltip="true"
+          @selection-change="handleSelectionChange"
         >
           <template #empty>
             <Empty />
           </template>
+          <el-table-column type="selection" width="55" />
           <el-table-column label="仓库名称" min-width="180px" fixed="left">
             <template #default="props">
               <a
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a
-              >
+                >{{ props.row.repoName }}</a>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
@@ -985,11 +1032,24 @@ function goInspection() {
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
           :page-sizes="[10, 20, 40, 50]"
-          :size="size"
           layout="sizes,total,prev,pager,next"
           :total="total"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
+        />
+        <batch-operation
+          :target-ref="repoManageTable"
+          :visible="multipleSelection.length > 0"
+          :selected-count="multipleSelection.length"
+          :operation-items="operationItems"
+          @close="toggleSelection()"
+          @operate="handleBatchOperate"
+        />
+        <batch-edit-dialog
+          v-if="showBatchEditDialog"
+          v-model="showBatchEditDialog"
+          :selected-list="multipleSelection"
+          @success="getRepos"
         />
         <!-- 新增、录入、编辑仓库 -->
         <el-dialog
@@ -999,6 +1059,7 @@ function goInspection() {
           destroy-on-close
           :before-close="resetFormData"
           width="50%"
+          class="dialog-common"
         >
           <el-form
             :model="formData"
@@ -1007,6 +1068,7 @@ function goInspection() {
             :rules="rules"
             class="repo-dialog"
             label-position="left"
+            autocomplete="off"
           >
             <div class="repo-dialog-left">
               <el-form-item label="仓库名称" prop="repoName">
@@ -1063,6 +1125,50 @@ function goInspection() {
                     :value="item.userId"
                   />
                 </el-select>
+              </el-form-item>
+              <el-form-item label="公共账号令牌" prop="accessToken">
+                <div
+                  v-if="
+                    formData.isSetAccessToken && isEditAccessToken === false
+                  "
+                  class="input-with-icon"
+                >
+                  <el-input
+                    :value="`******** (${formData.publicName || '未查询到公共账号名'})`"
+                    disabled
+                    class="flex-input"
+                  />
+                  <el-button
+                    :icon="Edit"
+                    type="primary"
+                    link
+                    size="small"
+                    @click="isEditAccessToken = true"
+                  >
+                    修改令牌
+                  </el-button>
+                </div>
+                <div v-else class="input-with-icon">
+                  <el-input
+                    v-model="formData.accessToken"
+                    type="password"
+                    class="flex-input"
+                    show-password
+                    :placeholder="`请输入令牌${formData.isSetAccessToken ? '，输入为空将清除令牌' : ''}`"
+                  />
+                  <el-button
+                    v-if="formData.isSetAccessToken"
+                    :icon="RefreshLeft"
+                    link
+                    size="small"
+                    @click="
+                      isEditAccessToken = false;
+                      formData.accessToken = '';
+                    "
+                  >
+                    取消修改
+                  </el-button>
+                </div>
               </el-form-item>
               <el-form-item label="接管PR管理" prop="assumePr">
                 <el-radio-group v-model="formData.assumePr">
@@ -1473,5 +1579,15 @@ function goInspection() {
   width: 14px;
   height: 14px;
   filter: brightness(0);
+}
+.input-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+
+  .flex-input {
+    flex: 1;
+  }
 }
 </style>
