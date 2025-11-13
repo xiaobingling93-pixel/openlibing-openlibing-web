@@ -321,6 +321,16 @@ const isOpenEuler = computed(() => {
   return app.prejectInfo?.productName.includes('openEuler')
 })
 
+const projectId = ref('')
+
+onActivated(() => {
+  if (projectId.value !== app.projectInfo?.projectId) {
+    projectId.value = app.projectInfo?.projectId
+    reset()
+    queryConfig()
+  }
+})
+
 watch(
   () => app.projectInfo,
   () => {
@@ -328,6 +338,7 @@ watch(
       if (!active.value) {
         return
       }
+      projectId.value = app.projectInfo?.projectId
       reset()
       queryConfig()
     }
