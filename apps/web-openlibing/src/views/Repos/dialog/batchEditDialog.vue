@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 import { batchUpdateRepo } from '@/api/api';
-import { Delete } from '@element-plus/icons-vue';
+import { Delete, QuestionFilled } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 
 const props = defineProps({
@@ -32,6 +32,7 @@ const schema = ref([
     key: 'accessToken',
     label: '公共账号令牌',
     type: 'input',
+    desc: '该令牌为代码仓机器人账号，用来打印评论、标签等信息，未配置时自动使用项目配置的公共账号',
     isEditKey: 'isEditAccessToken',
     componentProps: {
       type: 'password',
@@ -224,6 +225,22 @@ async function confirm() {
                 class="form-item-wrap"
               >
                 <el-form-item :label="schemaMap[key].label">
+                  <template #label v-if="schemaMap[key].desc">
+                    <div>
+                      <span>{{ schemaMap[key].label }}</span>
+                      <el-tooltip trigger="hover" placement="right">
+                        <template #content>
+                          {{ schemaMap[key].desc }}
+                        </template>
+                        <el-icon
+                          style="position: relative; top: 2px; left: 5px"
+                          color="#73767a"
+                        >
+                          <QuestionFilled />
+                        </el-icon>
+                      </el-tooltip>
+                    </div>
+                  </template>
                   <div class="input-with-icon">
                     <component
                       :is="getComponent(schemaMap[key])"

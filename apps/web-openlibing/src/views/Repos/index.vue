@@ -835,7 +835,8 @@ function goInspection() {
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a>
+                >{{ props.row.repoName }}</a
+              >
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
@@ -1127,6 +1128,22 @@ function goInspection() {
                 </el-select>
               </el-form-item>
               <el-form-item label="公共账号令牌" prop="accessToken">
+                <template #label>
+                  <div>
+                    <span>公共账号令牌</span>
+                    <el-tooltip trigger="hover" placement="right">
+                      <template #content>
+                        该令牌为代码仓机器人账号，用来打印评论、标签等信息，未配置时自动使用项目配置的公共账号
+                      </template>
+                      <el-icon
+                        style="position: relative; top: 2px; left: 5px"
+                        color="#73767a"
+                      >
+                        <QuestionFilled />
+                      </el-icon>
+                    </el-tooltip>
+                  </div>
+                </template>
                 <div
                   v-if="
                     formData.isSetAccessToken && isEditAccessToken === false
@@ -1134,7 +1151,7 @@ function goInspection() {
                   class="input-with-icon"
                 >
                   <el-input
-                    :value="`******** (${formData.publicName || '未查询到公共账号名'})`"
+                    :value="`******** (${formData.publicName || '无效令牌'})`"
                     disabled
                     class="flex-input"
                   />
@@ -1281,8 +1298,7 @@ function goInspection() {
                   >
                     当前仓库codeCheck存在使用中的规则集，请前往<a
                       @click="goInspection"
-                      >检测中心</a
-                    >进行规则集变更
+                      >检测中心</a>进行规则集变更
                   </span>
                 </div>
                 <el-table
