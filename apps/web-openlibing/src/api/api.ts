@@ -103,6 +103,8 @@ export const addRepo: RequestFunc = (a, s) =>
   apiClient.post(urls.ADD_REPO, a, s);
 export const updateRepo: RequestFunc = (a, s) =>
   apiClient.post(urls.UPDATE_REPO, a, s);
+export const batchUpdateRepo: RequestFunc = (a, s) =>
+  apiClient.post(urls.BATCH_UPDATE_REPO, a, s);
 export const invalidRepo: RequestFunc = (a, s) =>
   apiClient.post(urls.INVALID_REPO, a, s);
 export const queryRepoBranch: RequestFunc = (a, s) =>
