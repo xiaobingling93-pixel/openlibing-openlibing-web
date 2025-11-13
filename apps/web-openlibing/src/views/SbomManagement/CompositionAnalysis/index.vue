@@ -7,7 +7,13 @@
           <span class="black"></span>
         </div>
         <span class="title" :class="{ 'border-right': !!productName }">制品信息</span>
-        <span v-if="!!productName && productConfigList?.length > 0" class="product-name" @click="showQuery = !showQuery">{{ productName }}</span>
+        <el-button link v-if="!!productName && productConfigList?.length > 0" class="product-name" @click="showQuery = !showQuery">
+          {{ productName }}
+          <el-icon style="margin-left: 5px">
+            <ArrowDown v-if="!showQuery" />
+            <ArrowUp v-else />
+          </el-icon>
+        </el-button>
         <span v-if="productConfigList?.length === 0" class="product-name" style="color: #f92d26">不存在制品SBOM信息</span>
       </div>
       <div v-if="showQuery && productConfigList?.length > 0" class="header-form">
@@ -99,109 +105,97 @@
         </div>
       </div>
       <div class="content-table">
-        <div>
-          <el-table
-            ref="singleTableRef"
-            :data="tableData"
-            border
-            highlight-current-row
-            :max-height="maxTable"
+        <el-table
+          ref="singleTableRef"
+          :data="tableData"
+          border
+          highlight-current-row
+        >
+          <template #empty>
+            <Empty />
+          </template>
+
+          <el-table-column
+            fixed
+            type="index"
+            label="编号"
+            width="70"
+            :index="indexCounter"
+          />
+
+          <el-table-column
+            fixed
+            prop="name"
+            label="软件包名称"
+            width="250"
+            show-overflow-tooltip
           >
-            <template #empty>
-             <Empty />
+            <template #default="scope">
+              <img src="@/assets/images/sbom/package.png" alt="" />
+              <span class="ml-5">{{ scope.row.name }}</span>
             </template>
+          </el-table-column>
 
-            <el-table-column
-              fixed
-              type="index"
-              label="编号"
-              width="70"
-              :index="indexCounter"
-            />
+          <el-table-column
+            prop="version"
+            label="版本(epoch:version-release)"
+            width="250"
+            show-overflow-tooltip
+            v-if="isOpenEuler"
+          />
+          <el-table-column
+            prop="version"
+            label="版本"
+            width="250"
+            show-overflow-tooltip
+            v-else
+          >
+            <template #default="scope">
+              <img src="@/assets/images/sbom/package.png" alt="" />
+              <span class="ml-5">{{ scope.row.version }}</span>
+            </template>
+          </el-table-column>
 
-            <el-table-column
-              fixed
-              prop="name"
-              label="软件包名称"
-              width="250"
-              show-overflow-tooltip
-            >
-              <template #default="scope">
-                <img src="@/assets/images/sbom/package.png" alt="" />
-                <span class="ml-5">{{ scope.row.name }}</span>
-              </template>
-            </el-table-column>
+          <el-table-column
+            prop="licenseConcluded"
+            label="漏洞风险数值"
+            width="550"
+          >
+            <template #default="scope">
+              <div class="vul-btnList">
+                <template v-for="(vul, idx) in vluProps" :key="idx">
+                  <div
+                    v-if="scope.row.statistics && (scope.row.statistics[vul.prop] || scope.row.statistics[vul.prop] === 0)"
+                    :class="['vulBtns', 'vul' + idx, { vulZero: scope.row.statistics[vul.prop] === 0 }]"
+                    @click="openVulnDialog(scope.row, vul, scope.row.statistics[vul.prop])">
+                    <span class="txt">{{ vul.label }}</span>
+                    <span class="num">{{ scope.row.statistics[vul.prop] }}</span>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </el-table-column>
 
-            <el-table-column
-              prop="version"
-              label="版本(epoch:version-release)"
-              width="250"
-              show-overflow-tooltip
-              v-if="isOpenEuler"
-            />
-            <el-table-column
-              prop="version"
-              label="版本"
-              width="250"
-              show-overflow-tooltip
-              v-else
-            >
-              <template #default="scope">
-                <img src="@/assets/images/sbom/package.png" alt="" />
-                <span class="ml-5">{{ scope.row.version }}</span>
-              </template>
-            </el-table-column>
-
-            <el-table-column
-              prop="licenseConcluded"
-              label="漏洞风险数值"
-              width="550"
-            >
-              <template #default="scope">
-                <div class="vul-btnList">
-                  <template v-for="(vul, idx) in vluProps" :key="idx">
-                    <div
-                      v-if="scope.row.statistics && (scope.row.statistics[vul.prop] || scope.row.statistics[vul.prop] === 0)"
-                      :class="['vulBtns', 'vul' + idx, { vulZero: scope.row.statistics[vul.prop] === 0 }]"
-                      @click="openVulnDialog(scope.row, vul, scope.row.statistics[vul.prop])">
-                      <span class="txt">{{ vul.label }}</span>
-                      <span class="num">{{ scope.row.statistics[vul.prop] }}</span>
-                    </div>
-                  </template>
-                </div>
-              </template>
-            </el-table-column>
-
-            <el-table-column
-              prop="licenseConcluded"
-              label="License"
-              min-width="200"
-              :formatter="NoAssertionFormat"
-            >
-              <template #default="scope">
-                <template v-if="scope.row.licenses && scope.row.licenses.length">
-                  <div class="cellBox">
-                    <template
-                      v-for="(license, idx) in scope.row.licenses"
-                      :key="idx"
+          <el-table-column
+            prop="licenseConcluded"
+            label="License"
+            min-width="200"
+            :formatter="NoAssertionFormat"
+          >
+            <template #default="scope">
+              <template v-if="scope.row.licenses && scope.row.licenses.length">
+                <div class="cellBox">
+                  <template
+                    v-for="(license, idx) in scope.row.licenses"
+                    :key="idx"
+                  >
+                    <el-tooltip
+                      v-if="license.licenseName"
+                      effect="dark"
+                      :content="license.licenseName"
+                      placement="top"
                     >
-                      <el-tooltip
-                        v-if="license.licenseName"
-                        effect="dark"
-                        :content="license.licenseName"
-                        placement="top"
-                      >
-                        <div
-                          class="licenseItem"
-                          :class="{ canClick: license.licenseUrl }"
-                          @click="goPath(license)"
-                        >
-                          <span :class="['dot', license.legal ? 'green' : 'red']" />
-                          <span class="txt">{{ license.licenseId }}</span>
-                        </div>
-                      </el-tooltip>
                       <div
-                        v-else
                         class="licenseItem"
                         :class="{ canClick: license.licenseUrl }"
                         @click="goPath(license)"
@@ -209,37 +203,46 @@
                         <span :class="['dot', license.legal ? 'green' : 'red']" />
                         <span class="txt">{{ license.licenseId }}</span>
                       </div>
-                    </template>
-                  </div>
-                </template>
-                <span v-else>--</span>
+                    </el-tooltip>
+                    <div
+                      v-else
+                      class="licenseItem"
+                      :class="{ canClick: license.licenseUrl }"
+                      @click="goPath(license)"
+                    >
+                      <span :class="['dot', license.legal ? 'green' : 'red']" />
+                      <span class="txt">{{ license.licenseId }}</span>
+                    </div>
+                  </template>
+                </div>
               </template>
-            </el-table-column>
+              <span v-else>--</span>
+            </template>
+          </el-table-column>
 
-            <el-table-column
-              prop="supplier"
-              label="Supplier"
-              min-width="200"
-              show-overflow-tooltip
-              :formatter="NoAssertionFormat"
-            />
+          <el-table-column
+            prop="supplier"
+            label="Supplier"
+            min-width="200"
+            show-overflow-tooltip
+            :formatter="NoAssertionFormat"
+          />
 
-            <el-table-column fixed="right" width="100" label="更多">
-              <template #default="scope">
-                <el-button link type="primary" @click="goDetail(scope.row)">详情</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-          <el-pagination
-            class="mt-10"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            :page-size="pageInfo.pageSize"
-            :page-sizes="[10, 20, 30]"
-            layout="total, sizes, prev, pager, next, jumper"
-            :total="pageInfo.total"
-          ></el-pagination>
-        </div>
+          <el-table-column fixed="right" width="100" label="更多">
+            <template #default="scope">
+              <el-button link type="primary" @click="goDetail(scope.row)">详情</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <el-pagination
+          class="mt-10"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :page-size="pageInfo.pageSize"
+          :page-sizes="[10, 20, 30]"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="pageInfo.total"
+        ></el-pagination>
       </div>
     </div>
     <el-dialog
@@ -249,12 +252,14 @@
       :close-on-click-modal="false"
       width="80%"
     >
-      <SbomVulnerabilityTable
-        :productName="productName"
-        :severity="vulnSeverity"
-        :packageId="packageId"
-        isByProductName
-      />
+      <div style="height: 627px">
+        <SbomVulnerabilityTable
+          :productName="productName"
+          :severity="vulnSeverity"
+          :packageId="packageId"
+          isByProductName
+        />
+      </div>
     </el-dialog>
   </div>
 </template>
@@ -264,7 +269,7 @@
 import { computed, nextTick, reactive, ref, watch } from "vue";
 import Empty from "@/sca/src/components/Empty.vue";
 import FormItem from "../components/ProductFormItem";
-import { Search } from "@element-plus/icons-vue";
+import {ArrowDown, ArrowUp, Search} from "@element-plus/icons-vue";
 import {
   NoAssertionFormat,
   vulSeverityList,
@@ -305,7 +310,6 @@ const pageInfo = reactive({
   total: 0
 })
 const contentTable = ref()
-const maxTable = ref(400)
 const productConfigList = ref()
 const productName = ref()
 
@@ -314,16 +318,6 @@ const projectName = computed(() => app.projectInfo.projectName)
 const isOpenEuler = computed(() => {
   return app.prejectInfo?.productName.includes('openEuler')
 })
-
-watch(
-  () => contentTable?.value?.clientHeight,
-  (val) => {
-    if (val) {
-      maxTable.value = Math.floor(contentTable.value.clientHeight - 150)
-    }
-  },
-  { deep: true, immediate: true }
-)
 
 watch(
   () => app.projectInfo,
@@ -621,12 +615,14 @@ function goDetail(row) {
   }
 
   .sbom-config-content {
+    display: flex;
+    flex-direction: column;
     background-color: #fff;
     margin-bottom: 10px;
     padding: 20px;
     border-radius: 6px;
     flex: 1;
-    height: 100%;
+    min-height: 0;
 
     .list-header {
       display: flex;
@@ -644,10 +640,20 @@ function goDetail(row) {
     }
 
     .content-table {
+      flex: 1;
+      overflow: hidden;
       margin-top: 10px;
 
       :deep(.cell) {
         white-space: nowrap;
+      }
+
+      .el-table {
+        height: calc(100% - 50px);
+        &__body-wrapper {
+          flex: 1;
+          overflow-y: auto;
+        }
       }
 
       .vul-btnList {
@@ -688,16 +694,6 @@ function goDetail(row) {
               border-color: #FF0000;
             }
           }
-          // &.vul1{
-          //   .txt{
-          //     background-color: #D54656;
-          //     border-color: #D54656;
-          //   }
-          //   .num{
-          //     color: #D54656;
-          //     border-color: #D54656;
-          //   }
-          // }
           &.vul1{
             .txt{
               background-color: #FF9126;
@@ -799,6 +795,4 @@ function goDetail(row) {
     }
   }
 }
-
-
 </style>
