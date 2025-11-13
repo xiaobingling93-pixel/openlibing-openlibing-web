@@ -9,9 +9,9 @@
                 <div class="menu-img">
                   <img :src="projectManagement" />
                 </div>
-                <span>产业管理</span>
+                <span>组织管理</span>
               </template>
-              <el-menu-item index="product">产业管理</el-menu-item>
+              <el-menu-item index="product">组织管理</el-menu-item>
             </el-sub-menu>
             <el-sub-menu index="2">
               <template #title>

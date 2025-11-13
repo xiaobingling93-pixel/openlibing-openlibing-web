@@ -17,13 +17,13 @@
       </el-form-item>
       <el-form-item
         v-if="type === 'create'"
-        label="产业"
+        label="组织"
         required
         prop="productId"
       >
         <el-select
           v-model="formData.productId"
-          placeholder="请选择产业"
+          placeholder="请选择组织"
           @change="changeProduct"
         >
           <el-option
@@ -367,7 +367,7 @@ const formData = ref({
 
 const formRules = ref({
   projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
-  productId: [{ required: true, message: '请选择产业', trigger: 'change' }],
+  productId: [{ required: true, message: '请选择组织', trigger: 'change' }],
   hwProjectId: [
     { required: true, message: '请输入华为云项目ID', trigger: 'blur' },
   ],
