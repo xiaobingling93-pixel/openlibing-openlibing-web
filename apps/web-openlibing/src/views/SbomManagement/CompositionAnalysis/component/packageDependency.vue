@@ -17,7 +17,9 @@
               placeholder="请输入 namespace 或 name，按 enter 键搜索"
               style="width: 350px"
               :suffix-icon="Search"
+              clearable
               @blur="getData"
+              @clear="getData"
               @keyup.enter="getData"
             />
           </div>

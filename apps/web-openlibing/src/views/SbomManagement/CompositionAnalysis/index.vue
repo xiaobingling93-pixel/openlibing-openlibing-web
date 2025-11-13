@@ -97,6 +97,7 @@
               v-model="queryInfo.packageName"
               placeholder="输入package名称，按enter键搜索"
               :prefix-icon="Search"
+              clearable
               @clear="handleCurrentChange(1)"
               @keyup.enter="handleCurrentChange(1)"
             />

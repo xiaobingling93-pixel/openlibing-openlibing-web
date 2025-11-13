@@ -15,7 +15,9 @@
             v-model="search[part.prop]"
             placeholder="请输入关键字，按enter键搜索"
             :suffix-icon="Search"
+            clearable
             @blur="getData"
+            @clear="getData"
             @keyup.enter="getData"
             style="width: 300px;"
           />
