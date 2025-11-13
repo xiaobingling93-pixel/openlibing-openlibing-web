@@ -324,7 +324,7 @@ const isOpenEuler = computed(() => {
 const projectId = ref('')
 
 onActivated(() => {
-  if (projectId.value !== app.projectInfo?.projectId) {
+  if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
     projectId.value = app.projectInfo?.projectId
     reset()
     queryConfig()
@@ -485,6 +485,9 @@ function formatFormData(data, index) {
 }
 
 async function queryConfig() {
+  if (!projectName.value) {
+    return
+  }
   try {
     const res = await queryProductConfig({
       params: {
