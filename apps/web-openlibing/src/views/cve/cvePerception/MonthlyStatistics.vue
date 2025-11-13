@@ -37,7 +37,7 @@
       v-loading="vulnerabilitiesStatisticsLoading"
       style="flex: 7"
       height="450px"
-      :width="contentWidth + 'px'"
+      width="100%"
       :chartId="'vulnerabilitiesStatistics_' + componentType"
       :option="vulnerabilitiesStatisticsOption"
     />
@@ -97,7 +97,6 @@ export default {
       required: true,
     },
     active: String,
-    contentWidth: Number,
     cveActive: String,
     componentType: String,
   },
@@ -109,7 +108,7 @@ export default {
     return {
       typeOtions: [
         { value: 'majun-bot', label: 'openLiBing', type: 'Majun' },
-        { value: 'ci-bot', label: 'Vtopia' },
+        { value: 'ci-bot', label: '棱镜七彩' },
         { value: 'other', label: 'other' },
       ],
       type: '',

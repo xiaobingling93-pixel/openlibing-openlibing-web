@@ -180,7 +180,7 @@ onBeforeMount(() => {
       >
         <el-table-column type="index" label="序号" width="80" />
         <el-table-column prop="roleName" label="角色" />
-        <el-table-column prop="productName" label="产业" />
+        <el-table-column prop="productName" label="组织" />
         <el-table-column prop="projectName" label="项目" />
         <el-table-column prop="repoName" label="仓库" />
         <el-table-column prop="createTime" label="创建时间" />

@@ -29,8 +29,9 @@ const { status } = toRefs(props);
   border-radius: 50%;
   color: #fff;
   font-size: 20px;
-  text-align: center;
-  line-height: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-right: 6px;
   &.can_execute {
     background-color: #c4cbdd;

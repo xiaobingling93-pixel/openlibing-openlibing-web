@@ -129,7 +129,7 @@ function paginationSetting() {
   };
 }
 export default {
-  props: ['contentWidth', 'formInline', 'active', 'cveActive'],
+  props: ['formInline', 'active', 'cveActive'],
   components: {
     myTable,
     myDialog,

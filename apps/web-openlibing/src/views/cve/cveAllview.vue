@@ -3,7 +3,6 @@
     <template v-if="canHandle('cve_data:query')">
       <el-tab-pane label="CVE-DATA" name="cve">
         <cve-data
-          :contentWidth="contentWidth"
           :formInline="formInline"
           :cveActive="cveActiveName"
           :active="active"
@@ -13,7 +12,6 @@
     <template v-if="canHandle('abnormal_data:query')">
       <el-tab-pane :label="$t('cve.abnormal')" name="abnormal">
         <cve-abnormal
-          :contentWidth="contentWidth"
           :formInline="formInline"
           :active="cveActiveName"
           @refresh="
@@ -72,10 +70,6 @@ export default {
     active: {
       type: String,
       default: '',
-    },
-    contentWidth: {
-      type: Number,
-      default: 0,
     },
   },
   components: {

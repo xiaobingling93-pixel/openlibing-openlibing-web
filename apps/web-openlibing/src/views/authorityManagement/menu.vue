@@ -249,7 +249,7 @@
           <el-form-item label="功能级别" prop="menuLevel">
             <el-radio-group v-model="dialogInfo.menuLevel">
               <el-radio value="menu_system" label="平台" />
-              <el-radio value="menu_product" label="产业" />
+              <el-radio value="menu_product" label="组织" />
               <el-radio value="menu_project" label="项目" />
               <el-radio value="menu_repo" label="仓库" />
               <el-radio value="menu_general" label="通用" />
