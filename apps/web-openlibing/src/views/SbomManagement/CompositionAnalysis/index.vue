@@ -266,7 +266,7 @@
 
 <script setup>
 
-import { computed, nextTick, reactive, ref, watch } from "vue";
+import {computed, nextTick, onActivated, reactive, ref, watch} from "vue";
 import Empty from "@/sca/src/components/Empty.vue";
 import FormItem from "../components/ProductFormItem";
 import {ArrowDown, ArrowUp, Search} from "@element-plus/icons-vue";
@@ -287,9 +287,11 @@ import {
   queryProductStatisticsAxios, querySbomPackages
 } from "@/api/sbom/api.js";
 import {ElMessage} from "element-plus";
+import useRouterActive from '@/hooks/routerActive.js';
 
 const app = useAppStore()
 const router = useRouter()
+const active = useRouterActive();
 
 const productFormRef = ref()
 const formData = ref({})
@@ -323,6 +325,9 @@ watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
+      if (!active.value) {
+        return
+      }
       reset()
       queryConfig()
     }
