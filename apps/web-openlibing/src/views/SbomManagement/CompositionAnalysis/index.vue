@@ -14,7 +14,6 @@
             <ArrowUp v-else />
           </el-icon>
         </el-button>
-        <span v-if="productConfigList?.length === 0" class="product-name" style="color: #f92d26">不存在制品SBOM信息</span>
       </div>
       <div v-if="showQuery && productConfigList?.length > 0" class="header-form">
         <div>
@@ -479,6 +478,9 @@ async function queryConfig() {
       productConfigList.value = res?.data?.name ? [res?.data] : [];
       formatFormData(res?.data, 0);
       showQuery.value = true
+      if (productConfigList.value?.length === 0) {
+        ElMessage.error('不存在制品SBOM信息')
+      }
     } else {
       productConfigList.value = [];
     }
