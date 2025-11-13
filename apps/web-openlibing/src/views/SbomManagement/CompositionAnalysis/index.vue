@@ -496,6 +496,9 @@ async function queryConfig() {
 
 function reset() {
   formData.value = {};
+  pageInfo.pageSize = 10
+  pageInfo.pageNum = 1
+  pageInfo.total = 0
   productName.value = ''
   resetProductForm();
   tableData.value = []
