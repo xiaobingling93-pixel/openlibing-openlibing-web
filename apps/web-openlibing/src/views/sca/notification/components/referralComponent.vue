@@ -17,12 +17,19 @@
       >
         <el-form-item label="转审人" prop="transferUserId">
           <el-select v-model="form.transferUserId" filterable size="default">
-            <el-option
-              v-for="it1 in committers"
-              :key="it1.login"
-              :label="it1.userName"
-              :value="it1.userId"
-            />
+            <template :key="item.key" v-for="item in committers">
+              <el-tooltip
+                :content="item.disableTooltip"
+                placement="top"
+                :disabled="!item.disableTooltip"
+              >
+                <el-option
+                  :label="item.displayName"
+                  :value="item.userId || item.key"
+                  :disabled="!!item.disableTooltip"
+                />
+              </el-tooltip>
+            </template>
           </el-select>
         </el-form-item>
         <el-form-item label="转审理由" prop="transMsg">
@@ -48,9 +55,9 @@
 import util from '@/utils/UtilCompent';
 import softWareCompent from '@/api/scaApi/softWareCompent';
 import systemConfigAPI from '@/api/scaApi/systemConfigAPI';
-import { useAppStore } from '@/stores/app';
-
-const app = useAppStore();
+import { selectGetCommitter } from '#/api/api';
+import { mapCommitterList } from '#/utils/common.js';
+import { useAppStore } from '#/stores/app';
 
 export default {
   name: 'Referralcomponent',
@@ -59,6 +66,11 @@ export default {
       type: Array,
       required: true,
     },
+  },
+  setup() {
+    return {
+      app: useAppStore(),
+    }
   },
   data() {
     return {
@@ -87,15 +99,13 @@ export default {
       this.loading = true;
       if (!util.isEmptyValue(this.chooseObj)) {
         const params = {
-          community: this.chooseObj[0].community,
-          repository: this.chooseObj[0].repository,
           repoId: this.chooseObj[0]?.repoId,
+          projectId: this.app.projectInfo.projectId,
+          productId: this.app.projectInfo.productId,
         };
-        softWareCompent.queryCommiterList({ params }).then((res) => {
-          const datas = (res && res.data) || [];
-          this.committers = datas.filter(
-            (item) => item.userId !== this.chooseObj[0].applyUserId,
-          );
+        selectGetCommitter({ params }).then((res) => {
+          this.committers = mapCommitterList(res?.data || []);
+        }).finally(() => {
           this.loading = false;
         });
       }
@@ -138,7 +148,7 @@ export default {
       systemConfigAPI
         .queryNotificateStatics({ data: { type: 'confirm' } })
         .then((res) => {
-          app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
+          this.app.setScaNoticeData(res.data || { applyNum: 0, reviewNum: 0 });
         });
     },
   },
