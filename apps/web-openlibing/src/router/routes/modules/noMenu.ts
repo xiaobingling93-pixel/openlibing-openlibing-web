@@ -27,7 +27,6 @@ const codeCheckRuleConfig = () =>
   import(
     '@/views/RuleSetDirectory/CodeCheckRule/children/CustomRuleConfig.vue'
   );
-const JumpIntermediate = () => import('@/views/noticeBlank/index.vue');
 const SensitiveDictHome = () =>
   import('@/views/SensitiveDict/SensitiveDictHome.vue');
 const Header = () => import('@/views/AntiPoisoning/Header.vue');
@@ -76,6 +75,10 @@ const VulnerabilityScanningReport = () =>
   import(
     '@/views/Publish/platformRelease/vulnerabilityScanningReport/index.vue'
   );
+const SbomManageDetail = () =>
+  import('@/views/SbomManagement/CompositionAnalysis/detail.vue');
+const SbomVulImpactChart = () =>
+  import('@/views/SbomManagement/components/SbomVulImpactChart.vue');
 
 const routes: RouteRecordRaw[] = [
   {
@@ -161,15 +164,6 @@ const routes: RouteRecordRaw[] = [
         component: NoPermissionApply,
         meta: {
           title: '权限申请',
-          noKeepAlive: true,
-        },
-      },
-      {
-        path: '/jumpIntermediate',
-        name: 'jumpIntermediate',
-        component: JumpIntermediate,
-        meta: {
-          title: '风险提示',
           noKeepAlive: true,
         },
       },
@@ -603,6 +597,26 @@ const routes: RouteRecordRaw[] = [
             },
           },
         ],
+      },
+      {
+        path: '/apps/sbomManageDetail',
+        name: 'sbomManageDetail',
+        component: SbomManageDetail,
+        meta: {
+          noKeepAlive: true,
+          title: '软件包详情',
+          // auth: 'sbom_manage',
+        },
+      },
+      {
+        path: '/apps/sbomVulImpactChart',
+        name: 'sbomVulImpactChart',
+        component: SbomVulImpactChart,
+        meta: {
+          noKeepAlive: true,
+          title: '漏洞影响范围',
+          // auth: 'sbom_manage',
+        },
       },
     ],
   },
