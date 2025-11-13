@@ -70,7 +70,7 @@
           class="pipelineTable table-common"
           :data="pipelineTableData"
           style="width: 100%"
-          height="calc(100vh - 280px)"
+          max-height="calc(100vh - 280px)"
           @filter-change="filterChange"
         >
           <template #empty>

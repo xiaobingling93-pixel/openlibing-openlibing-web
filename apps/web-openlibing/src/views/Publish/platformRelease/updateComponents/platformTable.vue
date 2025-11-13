@@ -14,7 +14,7 @@
       @select="handleSelectSingle"
       @select-all="handleSelectAll"
       class="table-common"
-      max-height="calc(100vh - 430px)"
+      max-height="calc(100vh - 415px)"
     >
       <template #empty>
         <Empty />

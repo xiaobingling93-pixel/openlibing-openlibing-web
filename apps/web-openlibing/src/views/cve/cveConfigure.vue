@@ -6,7 +6,6 @@
       v-if="canHandle('reposity-type:query')"
     >
       <cve-repository
-        :contentWidth="contentWidth"
         :formInline="formInline"
         :cveActive="cveActiveName"
         :active="active"
@@ -18,7 +17,6 @@
       v-if="canHandle('person_liable:query')"
     >
       <cve-person
-        :contentWidth="contentWidth"
         :formInline="formInline"
         :cveActive="cveActiveName"
         :active="active"
@@ -42,7 +40,6 @@
       v-if="canHandle('overdue_mail:query')"
     >
       <cve-email-config
-        :contentWidth="contentWidth"
         :formInline="formInline"
         :cveActive="cveActiveName"
         :active="active"
@@ -60,7 +57,6 @@
       "
     >
       <cve-blacklist-config
-        :contentWidth="contentWidth"
         :formInline="formInline"
         :cveActive="cveActiveName"
         :active="active"
@@ -89,10 +85,6 @@ export default {
     active: {
       type: String,
       default: '',
-    },
-    contentWidth: {
-      type: Number,
-      default: 0,
     },
     versionList: {
       type: Array,

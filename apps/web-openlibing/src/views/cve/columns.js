@@ -122,12 +122,6 @@ const CVE_COLUMNS = [
     formatString: 'YYYY-MM-DD HH:mm:ss',
   },
   {
-    label: 'CVETable.CVEVtopicPublicTime',
-    prop: 'cveVtopiaPublicTime',
-    time: true,
-    formatString: 'YYYY-MM-DD HH:mm:ss',
-  },
-  {
     label: 'CVETable.SAPublicTime',
     prop: 'saPublicTime',
     time: true,
@@ -168,12 +162,6 @@ const CVE_COLUMNS = [
   { label: 'CVETable.milestone', prop: 'milestone', minWidth: '350' },
   { label: 'CVETable.IssueURL', prop: 'issueUrl', minWidth: '350', link: true },
   { label: 'CVETable.issueLabels', prop: 'issueLabels', minWidth: '250' },
-  {
-    label: 'CVETable.CVEVtopicRecTime',
-    prop: 'cveVtopiaRecTime',
-    time: true,
-    formatString: 'YYYY-MM-DD HH:mm:ss',
-  },
   { label: 'CVETable.SIG', prop: 'sig' },
   { label: 'cve.maintenance', prop: 'personLabel' },
   { label: 'CVETable.person', prop: 'person' },

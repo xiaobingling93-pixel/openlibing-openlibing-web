@@ -144,7 +144,7 @@ const applyTableData = ref([]);
 const tableLoading = ref(false);
 const applyTableColumn = ref([
   {
-    label: '产业',
+    label: '组织',
     prop: 'productName',
     width: '50px',
   },

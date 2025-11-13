@@ -246,7 +246,7 @@ watch(
       <el-table
         ref="pipelineTable"
         :data="tableData"
-        max-height="calc(100vh - 260px)"
+        max-height="calc(100vh - 240px)"
         style="width: 100%"
         class="table-common"
         @selection-change="handleSelectionChange"

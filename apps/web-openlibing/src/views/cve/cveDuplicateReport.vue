@@ -73,7 +73,6 @@ export default {
     };
   },
   props: [
-    'contentWidth',
     'formInline',
     'active',
     'subActive',

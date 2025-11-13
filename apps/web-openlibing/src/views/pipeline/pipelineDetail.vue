@@ -594,7 +594,7 @@ async function getCurrentProjectAuth() {
           stripe
           style="width: 100%"
           class="table-common"
-          height="450px"
+          max-height="450px"
         >
           <template #empty>
             <Empty />
@@ -626,18 +626,8 @@ async function getCurrentProjectAuth() {
       <el-table
         :data="productData.obs_products"
         style="width: 100%; margin-top: 12px"
-        border
-        :header-cell-style="{
-          height: '18px',
-          borderLeftColor: 'transparent',
-          borderRightColor: 'transparent',
-        }"
-        :cell-style="{
-          height: '18px',
-          borderLeftColor: 'transparent',
-          borderRightColor: 'transparent',
-        }"
-        height="450px"
+        class="table-common"
+        max-height="450px"
       >
         <template #empty>
           <Empty />

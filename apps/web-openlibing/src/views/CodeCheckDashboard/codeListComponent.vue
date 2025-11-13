@@ -376,17 +376,16 @@
       <template v-else-if="operation === '批量转审' || operation === '转审'">
         <el-form-item :label="$t('staticCheck.reviewer')" prop="committer">
           <el-select v-model="dialogForm.committer" size="large" filterable>
-            <template :key="item" v-for="item in dialogForm.committerList">
+            <template :key="item.key" v-for="item in dialogForm.committerList">
               <el-tooltip
-                content="非openlibing注册用户无法选择"
+                :content="item.disableTooltip"
                 placement="top"
-                :disabled="item.userId"
+                :disabled="!item.disableTooltip"
               >
                 <el-option
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                  :disabled="!item.userId"
+                  :label="item.displayName"
+                  :value="item.userId || item.key"
+                  :disabled="!!item.disableTooltip"
                 />
               </el-tooltip>
             </template>
@@ -401,17 +400,16 @@
             filterable
             :placeholder="$t('common.pleaseSlect')"
           >
-            <template :key="item" v-for="item in dialogForm.committerList">
+            <template :key="item.key" v-for="item in dialogForm.committerList">
               <el-tooltip
-                content="非openlibing注册用户无法选择"
+                :content="item.disableTooltip"
                 placement="top"
-                :disabled="item.userId"
+                :disabled="!item.disableTooltip"
               >
                 <el-option
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                  :disabled="!item.userId"
+                  :label="item.displayName"
+                  :value="item.userId || item.key"
+                  :disabled="!!item.disableTooltip"
                 />
               </el-tooltip>
             </template>
@@ -482,6 +480,7 @@ import {
 } from '@/api/url.ts';
 import { applyShield } from './staticCheck.js';
 import { useAppStore } from '@/stores/app.ts';
+import { mapCommitterList } from '#/utils/common.js';
 
 const SEVERITY_MAP = [
   {
@@ -879,15 +878,7 @@ export default {
           productId: this.appStore.projectInfo.productId,
         },
       });
-      this.dialogForm.committerList = (data || []).map((v) => {
-        let label = v.userName ? v.userName : v.giteeName;
-        label = label ? label : v.gitcodeName;
-        return {
-          label: label,
-          value: v.userId,
-          ...v,
-        };
-      });
+      this.dialogForm.committerList = mapCommitterList(data || []);
     },
     async getReferralReviewer() {
       const reportVo = this.getReportVo(this.reportVo);
@@ -908,15 +899,7 @@ export default {
           productId: this.appStore.projectInfo.productId,
         },
       });
-      this.dialogForm.committerList = (result || []).map((v) => {
-        let label = v.userName ? v.userName : v.giteeName;
-        label = label ? label : v.gitcodeName;
-        return {
-          label: label,
-          value: v.userId,
-          ...v,
-        };
-      });
+      this.dialogForm.committerList = mapCommitterList(result || []);
     },
     // 查询导出状态
     async getDownloadStatus() {

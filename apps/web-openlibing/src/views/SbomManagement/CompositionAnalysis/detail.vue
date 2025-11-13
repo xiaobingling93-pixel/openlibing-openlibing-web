@@ -1,0 +1,179 @@
+<template>
+  <div class="sbomPackageDetail-container">
+    <div class="sbomPackageDetail-main">
+      <el-tabs v-model="activeName" @tab-click="handleClick">
+        <el-tab-pane label="SBOM 元数据" name="sbomData">
+          <sbom-data v-if="activeName === 'sbomData'" class="content"
+                     :sbomData="packageDetails" :vulnerabilityData="vulnerabilityData" />
+        </el-tab-pane>
+        <el-tab-pane label="CVE" name="cve">
+          <sbom-vulnerability-table
+            v-if="activeName === 'cve'"
+            class="content"
+            :packageId="routeQuery.packageId"
+            :productName="routeQuery.productName"
+          />
+        </el-tab-pane>
+        <el-tab-pane label="软件包依赖" name="package">
+          <package-dependency v-if="activeName === 'package'" class="content" />
+        </el-tab-pane>
+        <el-tab-pane label="上游社区&Patch" name="upstreamAndPatch">
+          <upstream-and-patch-info v-if="activeName === 'upstreamAndPatch'" class="content" />
+        </el-tab-pane>
+      </el-tabs>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import {ref, watch} from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import sbomData from './component/sbomData.vue'
+import SbomVulnerabilityTable from '../components/SbomVulnerabilityTable.vue'
+import packageDependency from './component/packageDependency.vue'
+import upstreamAndPatchInfo from './component/upstreamAndPatchInfo.vue'
+import {queryPackageStatistics, querySbomPackageByPackage} from "@/api/sbom/api";
+import { useAppStore } from "@/stores/app.js";
+
+const route = useRoute()
+const router = useRouter()
+const app = useAppStore()
+
+const activeName = ref('sbomData')
+const routeQuery = ref({
+  packageId: '',
+  productName: ''
+})
+const packageDetails = ref({})
+const vulnerabilityData = ref({})
+
+function getQueryActive() {
+  routeQuery.value = { ...route.query }
+  const queryActiveName = route.query.activeName;
+  activeName.value = queryActiveName || 'sbomData';
+  if (activeName.value === 'sbomData') {
+    queryPackageDetails()
+    queryPackageVuls()
+  }
+}
+
+function handleClick(tab) {
+  const name = tab.paneName;
+  router.replace({
+    query: { ...route.query, activeName: name },
+  });
+}
+
+async function queryPackageDetails() {
+  if (!routeQuery.value.packageId) {
+    return
+  }
+  await querySbomPackageByPackage({
+    params: {
+      packageId: routeQuery.value.packageId
+    }
+  }).then(res => {
+    if (res.code === 200) {
+      packageDetails.value = res?.data || {}
+    } else {
+      packageDetails.value = {}
+    }
+  })
+
+}
+
+async function queryPackageVuls() {
+  if (!routeQuery.value.packageId) {
+    return
+  }
+  await queryPackageStatistics({
+    params: {
+      packageId: routeQuery.value.packageId
+    }
+  }).then(res => {
+    if (res.code === 200) {
+      vulnerabilityData.value = res?.data || {}
+    } else {
+      vulnerabilityData.value = {}
+    }
+  })
+}
+
+watch(
+  () => app.projectInfo,
+  async () => {
+    if (app.projectInfo?.projectId) {
+      await getQueryActive()
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+</script>
+
+<style lang="less" scoped>
+.sbomPackageDetail-container {
+  height: 100%;
+  overflow: auto;
+
+  .sbomPackageDetail-main {
+    height: 100%;
+    padding: 20px;
+
+    :deep(.el-tabs) {
+      height: 100%;
+
+      .el-tabs__header {
+        background-color: #ffffff;
+        border-radius: 4px;
+        padding: 0 20px;
+        margin-bottom: 20px;
+      }
+
+      .el-tabs__nav-wrap {
+        .el-tabs__active-bar {
+          margin-bottom: 1px;
+        }
+
+        .el-tabs__item {
+          height: 60px;
+          line-height: 60px;
+          font-size: 16px;
+          font-family:
+            PingFang SC,
+            Helvetica Neue,
+            helvetica,
+            arial,
+            Hiragino Sans GB,
+            Heiti SC,
+            Microsoft YaHei,
+            WenQuanYi Micro Hei,
+            sans-serif;
+          color: #191a35;
+
+          &.is-active {
+            color: #4971ff;
+            font-weight: bold;
+          }
+        }
+
+        &::after {
+          height: 0;
+        }
+      }
+
+      .el-tab-pane {
+        height: 100%;
+      }
+
+      .content {
+        background-color: #fff;
+        border-radius: 6px;
+        height: 100%;
+      }
+    }
+  }
+
+}
+</style>

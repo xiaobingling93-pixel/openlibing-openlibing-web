@@ -158,7 +158,7 @@
             >
           </el-radio-group>
           <el-tooltip
-            content="本项目以及本产业通过左上角项目空间切换"
+            content="本项目以及本组织通过左上角项目空间切换"
             effect="light"
             trigger="hover"
             placement="top"
@@ -221,7 +221,7 @@ const regionActionTypes = [
   {
     value: 0,
     scopeType: 0,
-    label: '本产业',
+    label: '本组织',
   },
 ];
 const filterRoleList = [
