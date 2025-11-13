@@ -295,25 +295,25 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
-  // {
-  //   path: 'aiManagement',
-  //   name: 'aiManagement',
-  //   meta: {
-  //     title: 'AI工具管理',
-  //     icon: getIcon(aiManagement),
-  //   },
-  //   children: [
-  //     {
-  //       path: '/apps/ai',
-  //       name: 'aiTools',
-  //       component: AiTools,
-  //       meta: {
-  //         title: 'AI开发工具',
-  //         icon: getIcon(aiManagement),
-  //       },
-  //     },
-  //   ],
-  // },
+  {
+    path: 'aiManagement',
+    name: 'aiManagement',
+    meta: {
+      title: 'AI工具管理',
+      icon: getIcon(aiManagement),
+    },
+    children: [
+      {
+        path: '/apps/ai',
+        name: 'aiTools',
+        component: AiTools,
+        meta: {
+          title: 'AI开发工具',
+          icon: getIcon(aiManagement),
+        },
+      },
+    ],
+  },
   {
     meta: {
       icon: getIcon(vulnerability),
