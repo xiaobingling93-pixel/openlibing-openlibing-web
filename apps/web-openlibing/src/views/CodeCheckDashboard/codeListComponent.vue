@@ -381,6 +381,8 @@
                 :content="item.disableTooltip"
                 placement="top"
                 :disabled="!item.disableTooltip"
+                :hide-after="0"
+                transition="none"
               >
                 <el-option
                   :label="item.displayName"
@@ -405,6 +407,8 @@
                 :content="item.disableTooltip"
                 placement="top"
                 :disabled="!item.disableTooltip"
+                :hide-after="0"
+                transition="none"
               >
                 <el-option
                   :label="item.displayName"
