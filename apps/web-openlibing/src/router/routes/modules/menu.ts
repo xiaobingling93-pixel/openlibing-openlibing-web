@@ -20,6 +20,7 @@ import testing from '@/assets/images/home/testing.png';
 import versionLevel from '@/assets/images/home/versionLevel.png';
 import vulnerability from '@/assets/images/home/vulnerability.png';
 import vulnerabilityManagement from '@/assets/images/home/vulnerabilityManagement.png';
+import operate from '@/assets/images/home/operate.png';
 import obsCloud from '@/assets/obs/img_cloud.svg';
 
 const Project = () => import('@/views/Project/index.vue');
@@ -52,6 +53,7 @@ const BuildEfficiency = () =>
 const PrAccessDashboard = () =>
   import('@/views/digitalOperation/prAccess/prAccess.vue');
 const AiTools = () => import('@/views/AiTools/AiTools.vue');
+const Vulnerability0Day = () => import('#/views/Vulnerability0Day/vulnerabilityView/index.vue');
 
 const getIcon = (imgSrc: string) => {
   return h('img', { src: imgSrc });
@@ -318,6 +320,16 @@ const routes: RouteRecordRaw[] = [
           icon: getIcon(vulnerabilityManagement),
           title: '漏洞视图',
           auth: 'loophole_view:query',
+        },
+      },
+      {
+        path: '/apps/vulnerability0Day',
+        name: 'vulnerability0Day',
+        component: Vulnerability0Day,
+        meta: {
+          icon: getIcon(operate),
+          title: '0Day漏洞',
+          auth: '',
         },
       },
     ],
