@@ -10,7 +10,7 @@
     <div class="content-main">
       <div>抱歉，您暂无权限访问，可通过以下方式进行权限申请：</div>
       <div>
-        1.请根据您所属的产业，申请加入下面对应空间，加入成功后，即可获得对应空间权限。因权限发生变化，系统会自动登出，请重新登录即可（首选）
+        1.请根据您所属的组织，申请加入下面对应空间，加入成功后，即可获得对应空间权限。因权限发生变化，系统会自动登出，请重新登录即可（首选）
       </div>
       <div>
         <el-table
@@ -82,7 +82,7 @@
         :rules="rules"
         style="max-width: 600px"
       >
-        <el-form-item label="产业" prop="productName">
+        <el-form-item label="组织" prop="productName">
           <el-input disabled v-model="applyForm.productName" />
         </el-form-item>
         <el-form-item label="项目" prop="projectName">
@@ -177,7 +177,7 @@ const applyTableRef = ref(null);
 const applyTableData = ref([]);
 const applyTableColumn = ref([
   {
-    label: '产业',
+    label: '组织',
     prop: 'productName',
     width: '350px',
   },

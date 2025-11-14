@@ -1,0 +1,320 @@
+<template>
+  <div class="sbomData-container">
+    <div class="sbomData-part">
+      <div class="part-title">
+        <img src="@/assets/images/sbom/titleIcon2.png" alt="">
+        General
+      </div>
+      <div class="content-box">
+        <div class="content">
+          <div class="label">软件包名称：</div>
+          <div class="name">{{ sbomData.name }}</div>
+        </div>
+        <div class="content">
+          <div class="label">{{ flag ? '版本(epoch:version-release)：' : '版本：' }}</div>
+          <div class="name">{{ sbomData.version }}</div>
+        </div>
+        <div class="content">
+          <div class="label">来源信息：</div>
+          <div class="name">{{ sbomData.sourceInfo }}</div>
+        </div>
+        <div class="content">
+          <div class="label">漏洞：</div>
+          <template v-for="(v, i) in vluProps" :key="i">
+            <div
+              v-if="vulnerabilityData[v.prop] != null"
+              class="vulBtns"
+              :class="'vul' + i"
+              style="cursor: default"
+            >
+              <span class="txt">{{ v.label }}</span>
+              <span class="num">{{ vulnerabilityData[v.prop] }}</span>
+            </div>
+          </template>
+        </div>
+        <div class="content">
+          <div class="label">License：</div>
+          <licenseTmp :license="sbomData" />
+        </div>
+      </div>
+    </div>
+
+    <div class="sbomData-part">
+      <div class="part-title">
+        <img src="@/assets/images/sbom/titleIcon2.png" alt="">
+        Source Control
+      </div>
+      <div class="content-box">
+        <div class="content">
+          <div class="label">Home Page:</div>
+          <div
+            :class="['name', { link: formatPointer(sbomData.homepage) }]"
+            @click="goPath(sbomData.homepage)"
+          >
+            {{ sbomData.homepage }}
+          </div>
+        </div>
+        <div class="content">
+          <div class="label">Download Location:</div>
+          <div
+            :class="['name', { link: formatPointer(sbomData.downloadLocation) }]"
+            @click="goPath(sbomData.downloadLocation)"
+          >
+            {{ sbomData.downloadLocation }}
+          </div>
+        </div>
+        <div class="content">
+          <div class="label">Supplier:</div>
+          <div
+            :class="['name', { link: formatPointer(sbomData.supplier) }]"
+            @click="goPath(sbomData.supplier)"
+          >
+            {{ sbomData.supplier }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sbomData-part">
+      <div class="part-title">
+        <img src="@/assets/images/sbom/titleIcon2.png" alt="">
+        Description
+      </div>
+      <div class="content-box">{{ sbomData.description }}</div>
+    </div>
+
+    <div class="sbomData-part">
+      <div class="part-title">
+        <img src="@/assets/images/sbom/titleIcon2.png" alt="">
+        Summary
+      </div>
+      <div class="content-box">{{ sbomData.summary }}</div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import licenseTmp from './licenseTmp.vue'
+import {goToNotice} from "@/utils/until.js";
+
+defineProps({
+  sbomData: { type: Object, default: () => ({}) },
+  vulnerabilityData: { type: Object, default: () => ({}) }
+})
+
+const route = useRoute()
+const flag = ref(false)
+
+const vluProps = [
+  { label: '致命', prop: 'criticalVulCount' },
+  { label: '高', prop: 'highVulCount' },
+  { label: '中', prop: 'mediumVulCount' },
+  { label: '低', prop: 'lowVulCount' },
+  { label: '无风险', prop: 'noneVulCount' },
+  { label: '未知', prop: 'unknownVulCount' }
+]
+
+const goPath = (url) => {
+  if (!url) return
+  const res = /(http|ftp|https):\/\/([\w_-]+(?:(?:\.[\w_-]+)+))([\w.,@?^=%&:/~+#-]*[\w@?^=%&/~+#-])/g.exec(url)
+  if (res?.[0]) {
+    goToNotice(res[0])
+  }
+}
+
+const formatPointer = (text) => text && (text.includes('https://') || text.includes('http://'))
+
+onMounted(() => {
+  flag.value = route.params.flag === 'true'
+})
+</script>
+
+<style lang="less" scoped>
+.sbomData-container {
+  padding: 0 20px;
+  .sbomData-part {
+    padding: 20px 0;
+    border-bottom: 2px dashed #d9e0ed;
+    &:last-child {
+      border-bottom: none;
+    }
+    .part-title {
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: bold;
+      color: #000000;
+      margin-bottom: 10px;
+      img {
+        margin-right: 10px;
+      }
+    }
+    .content-box {
+      font-size: 14px;
+      color: #000000;
+      .content {
+        display: flex;
+        margin-top: 10px;
+        align-items: center;
+        &.licenses {
+          align-items: baseline;
+          margin-top: 0;
+        }
+        .license-box {
+          display: flex;
+          justify-content: flex-start;
+          flex-wrap: wrap;
+          align-items: center;
+          .license {
+            height: 32px;
+            line-height: 30px;
+            padding: 0 10px;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #000000;
+            margin-right: 10px;
+            margin-top: 10px;
+            .dot {
+              display: inline-block;
+              width: 8px;
+              height: 8px;
+              background-color: #626cd9;
+              border-radius: 50%;
+              margin-right: 5px;
+            }
+          }
+        }
+        .label {
+          color: #666666;
+          margin-right: 10px;
+          min-width: 75px;
+        }
+        .name {
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          &.link {
+            cursor: pointer;
+            &:hover {
+              color: #4971ff;
+            }
+          }
+        }
+        .vulBtns {
+          font-size: 14px;
+          margin-right: 10px;
+          height: 24px;
+          line-height: 24px;
+          cursor: pointer;
+          .txt{
+            color: #fff;
+            display: inline-block;
+            padding: 0 5px 0 10px;
+            border-radius: 11px 0 0 11px;
+            border: 1px solid #BDBFD1;
+            background-color: #BDBFD1;
+          }
+          .num{
+            display: inline-block;
+            padding: 0 10px 0 7px;
+            border-radius: 0px 11px 11px 0px;
+            border: 1px solid #BDBFD1;
+            color: #BDBFD1;
+            min-width: 34px;
+            text-align: center;
+          }
+          &.vul0{
+            .txt{
+              background-color: #FF0000;
+              border-color: #FF0000;
+            }
+            .num{
+              color: #FF0000;
+              border-color: #FF0000;
+            }
+          }
+          // &.vul1{
+          //   .txt{
+          //     background-color: #D54656;
+          //     border-color: #D54656;
+          //   }
+          //   .num{
+          //     color: #D54656;
+          //     border-color: #D54656;
+          //   }
+          // }
+          &.vul1{
+            .txt{
+              background-color: #FF9126;
+              border-color: #FF9126;
+            }
+            .num{
+              color: #FF9126;
+              border-color: #FF9126;
+            }
+          }
+          &.vul2{
+            .txt{
+              background-color: #EFCE18;
+              border-color: #EFCE18;
+            }
+            .num{
+              color: #EFCE18;
+              border-color: #EFCE18;
+            }
+          }
+          &.vul3{
+            .txt{
+              background-color: #67D68C;
+              border-color: #67D68C;
+            }
+            .num{
+              color: #67D68C;
+              border-color: #67D68C;
+            }
+          }
+          &.vul4{
+            .txt{
+              background-color: #B5E1FF;
+              border-color: #B5E1FF;
+            }
+            .num{
+              color: #B5E1FF;
+              border-color: #B5E1FF;
+            }
+          }
+          &.vul5{
+            .txt{
+              background-color: #9402ff;
+              border-color: #9402ff;
+            }
+            .num{
+              color: #9402ff;
+              border-color: #9402ff;
+            }
+          }
+          &.vulZero{
+            cursor: default;
+            .txt{
+              background-color: #BDBFD1;
+              border-color: #BDBFD1;
+            }
+            .num{
+              color: #BDBFD1;
+              border-color: #BDBFD1;
+            }
+          }
+        }
+      }
+      &.inline {
+        display: flex;
+        justify-content: space-between;
+      }
+    }
+  }
+}
+</style>

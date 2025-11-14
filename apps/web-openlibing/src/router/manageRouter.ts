@@ -36,7 +36,7 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         meta: {
-          title: '产业管理',
+          title: '组织管理',
         },
         name: 'productManager',
         path: '/productManager',
@@ -46,7 +46,7 @@ const routes: RouteRecordRaw[] = [
             path: '/manageCenter/product',
             component: Product,
             meta: {
-              title: '产业管理',
+              title: '组织管理',
               auth: 'product_manage',
             },
           },

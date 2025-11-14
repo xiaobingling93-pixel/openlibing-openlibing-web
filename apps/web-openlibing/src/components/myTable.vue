@@ -8,7 +8,7 @@
       @filter-change="filter"
       @selection-change="multipleSelection"
       :span-method="spanMethod"
-      :height="height"
+      :max-height="height"
       :data="dataList"
       :load="loadSpan"
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"

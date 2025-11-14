@@ -254,7 +254,7 @@ export default {
       dialogType: '',
       typeList: [
         { label: '平台', value: 'system' },
-        { label: '产业', value: 'product' },
+        { label: '组织', value: 'product' },
         { label: '项目', value: 'project' },
         { label: '仓库', value: 'repo' },
         { label: '通用', value: 'general', isDisabled: true },

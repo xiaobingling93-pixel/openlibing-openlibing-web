@@ -21,6 +21,7 @@ import versionLevel from '@/assets/images/home/versionLevel.png';
 import vulnerability from '@/assets/images/home/vulnerability.png';
 import vulnerabilityManagement from '@/assets/images/home/vulnerabilityManagement.png';
 import obsCloud from '@/assets/obs/img_cloud.svg';
+import sbom from '@/assets/images/sbom/sbom.png';
 
 const Project = () => import('@/views/Project/index.vue');
 const AccountManage = () => import('@/views/AccountManage/index.vue');
@@ -52,6 +53,8 @@ const BuildEfficiency = () =>
 const PrAccessDashboard = () =>
   import('@/views/digitalOperation/prAccess/prAccess.vue');
 const AiTools = () => import('@/views/AiTools/AiTools.vue');
+const SbomManage = () =>
+  import('@/views/SbomManagement/sbomHome.vue');
 
 const getIcon = (imgSrc: string) => {
   return h('img', { src: imgSrc });
@@ -227,6 +230,16 @@ const routes: RouteRecordRaw[] = [
           auth: 'pipeline',
         },
       },
+      {
+        path: '/apps/sbomManage',
+        name: 'sbomManage',
+        component: SbomManage,
+        meta: {
+          icon: getIcon(sbom),
+          title: 'SBOM',
+          // auth: 'sbom_manage',
+        },
+      },
     ],
   },
   {
@@ -282,25 +295,25 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
-  // {
-  //   path: 'aiManagement',
-  //   name: 'aiManagement',
-  //   meta: {
-  //     title: 'AI工具管理',
-  //     icon: getIcon(aiManagement),
-  //   },
-  //   children: [
-  //     {
-  //       path: '/apps/ai',
-  //       name: 'aiTools',
-  //       component: AiTools,
-  //       meta: {
-  //         title: 'AI开发工具',
-  //         icon: getIcon(aiManagement),
-  //       },
-  //     },
-  //   ],
-  // },
+  {
+    path: 'aiManagement',
+    name: 'aiManagement',
+    meta: {
+      title: 'AI工具管理',
+      icon: getIcon(aiManagement),
+    },
+    children: [
+      {
+        path: '/apps/ai',
+        name: 'aiTools',
+        component: AiTools,
+        meta: {
+          title: 'AI开发工具',
+          icon: getIcon(aiManagement),
+        },
+      },
+    ],
+  },
   {
     meta: {
       icon: getIcon(vulnerability),

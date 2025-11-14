@@ -94,7 +94,7 @@ export default {
       getOptions,
     };
   },
-  props: ['contentWidth', 'formInline', 'active', 'subActive'],
+  props: ['formInline', 'active', 'subActive'],
   components: {
     myTable,
   },

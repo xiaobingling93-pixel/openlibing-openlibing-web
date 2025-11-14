@@ -167,7 +167,7 @@ const getPinelineObsProduct = () => {
       productData.message =
         productData.total === 0
           ? msg
-          : `分析任务总数${productData.total}，执行中${productData.total - productData.success - productData.failure}，成功${productData.success}，失败${productData.failure}`;
+          : `构建任务数${productData.total}，分析中${productData.total - productData.success - productData.failure}，已分析${productData.success}，失败${productData.failure}（产物链接根据关键字Upload successfully和obs://抓取，替换为可点击下载的http协议）`;
     } else {
       ElMessage({ message: msg || '获取流水线构建产物信息失败', type: 'error' });
     }
@@ -447,34 +447,36 @@ defineExpose({
               </div>
             </div>
           </el-tab-pane>
-          <el-tab-pane label="OBS产物" name="product">
+          <el-tab-pane label="构建产物" name="product">
             <el-alert
               v-if="productData.message && productData.message !== 'success'"
-              type="info"
+              type="primary"
+              :closable="false"
+              style="background: #e8eeff;"
               :title="productData.message"
             />
             <el-table
               :data="productData.obs_products"
-              stripe
               style="width: 100%; margin-top: 12px"
               :header-cell-style="{
-                background: '#eff3f8',
-                height: '48px',
+                height: '18px',
+                borderLeftColor: 'transparent',
+                borderRightColor: 'transparent',
               }"
               :row-style="{
-                height: '48px',
-                borderColor: '#DFE1E6',
+                height: '18px',
+                borderLeftColor: 'transparent',
+                borderRightColor: 'transparent',
               }"
             >
               <template #empty>
                 <Empty />
               </template>
-              <el-table-column label="任务" prop="taskName" show-overflow-tooltip />
-              <el-table-column label="产物" prop="productName" show-overflow-tooltip>
+              <el-table-column label="任务" prop="taskName" min-width="300" show-overflow-tooltip />
+              <el-table-column label="产物" prop="productName" min-width="600" show-overflow-tooltip />
+              <el-table-column label="" prop="download" width="100" align="center" show-overflow-tooltip>
                 <template #default="scope">
-                  <a :href="scope.row.url" download class="product-link">{{
-                    scope.row.productName
-                  }}</a>
+                  <a :href="scope.row.url" download class="product-link">下载</a>
                 </template>
               </el-table-column>
             </el-table>
@@ -497,15 +499,10 @@ defineExpose({
     line-height: 28px;
   }
 
-  .product-item {
-    margin-bottom: 12px;
-    a {
+  .product-link {
+    color: #526ecc;
+    &:hover {
       text-decoration: underline;
-      color: #73727a;
-      font-weight: 600;
-      &:hover {
-        color: black;
-      }
     }
   }
 

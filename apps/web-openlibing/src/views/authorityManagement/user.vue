@@ -109,7 +109,7 @@
           <el-table-column
             v-if="currentData.type === 'user'"
             prop="productName"
-            label="产业"
+            label="组织"
           >
           </el-table-column>
 

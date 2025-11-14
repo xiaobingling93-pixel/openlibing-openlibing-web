@@ -21,15 +21,17 @@
       :title="currentFieldItem.itemContent"
       :close-on-click-modal="false"
       width="600px"
+      class="dialog-common"
     >
       <el-form
         :model="currentFieldItem"
         :rules="formRules"
         label-width="auto"
-        label-position="left"
+        label-position="top"
+        class="form-common"
         ref="reviewFieldItemCommnetForm"
       >
-        <el-form-item label="评审意见" prop="itemComment">
+        <el-form-item label="评审意见" prop="itemComment" class="row">
           <el-input
             v-model="currentFieldItem.itemComment"
             type="textarea"
@@ -37,7 +39,7 @@
             :row="4"
           ></el-input>
         </el-form-item>
-        <el-form-item label="评审结果" prop="itemStatus">
+        <el-form-item label="评审结果" prop="itemStatus" class="row">
           <el-select
             v-model="currentFieldItem.itemStatus"
             clearable
