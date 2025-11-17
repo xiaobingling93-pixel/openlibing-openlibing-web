@@ -190,6 +190,8 @@ const routes: RouteRecordRaw[] = [
         name: 'transitionPrDetail',
         component: TransitionPrDetail,
         meta: {
+          hideInTab: true,
+          noKeepAlive: true,
           title: 'PR详情-过渡',
           hideInMenu: true,
         },

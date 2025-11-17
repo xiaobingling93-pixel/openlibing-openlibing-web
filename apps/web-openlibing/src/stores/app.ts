@@ -30,6 +30,7 @@ export const useAppStore = defineStore('app', () => {
     },
     projectName: '',
   });
+  const loginInfo = ref({})
   const loading = ref(0);
   const needEmail = ref(false);
   const initApp = ref(false);
@@ -40,7 +41,10 @@ export const useAppStore = defineStore('app', () => {
   const preRoute = ref({});
   const trustDomains = ref([]);
 
-  async function initTagList() {
+  const initProjectInfo = ref(false)
+
+
+    async function initTagList() {
     const res = await getUserMenuTags();
     let appTags = [];
     if (res.code === 200) {
@@ -330,6 +334,8 @@ export const useAppStore = defineStore('app', () => {
     openLibingCsrfToken,
     setOpenLibingCsrfToken,
     user,
+    loginInfo,
+    initProjectInfo,
     needEmail,
     initApp,
     projectInfo,
