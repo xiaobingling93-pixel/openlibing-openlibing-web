@@ -186,6 +186,9 @@ watch(
 onMounted(() => {
   if (project.value.productId || project.value.projectId) {
     getProjectData();
+    if (route.query?.showCurrent === 'true') {
+      handleShowUserManage(project.value)
+    }
   }
 });
 
