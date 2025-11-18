@@ -200,6 +200,7 @@ async function checkVersion() {
         ]),
         type: 'warning',
         duration: 0,
+        customClass: 'version-notification',
       });
     }
   } else {
