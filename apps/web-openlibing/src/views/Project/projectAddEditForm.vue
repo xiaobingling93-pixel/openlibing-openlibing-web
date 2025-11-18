@@ -272,7 +272,7 @@
           <el-form-item
             label="Gitcode公共账号用户名"
             prop="gitcodeLogin"
-            :required="!!formData.gitcodeLogin && type !== 'edit'"
+            :required="!!formData.gitcodeToken && type !== 'edit'"
           >
             <el-input
               v-model="formData.gitcodeLogin"
@@ -283,7 +283,7 @@
           <el-form-item
             label="Gitcode公共账号令牌"
             prop="gitcodeToken"
-            :required="!!formData.gitcodeToken && type !== 'edit'"
+            :required="!!formData.gitcodeLogin && type !== 'edit'"
           >
             <template v-if="type === 'edit' && !gitCodeInput">
               <el-button @click="gitCodeInput = true"
@@ -296,6 +296,57 @@
               v-model="formData.gitcodeToken"
               placeholder="请输入Gitcode公共账号令牌"
               @change="(value) => clearValidate(value, 'gitcodeLogin')"
+              show-password
+            ></el-input>
+          </el-form-item>
+        </template>
+        <el-form-item label="对接GitHub" prop="isDockGithub">
+          <el-radio-group
+            v-model="formData.isDockGithub"
+            @change="() => {
+              formData.githubOrganizationName = '';
+              formData.githubLogin = '';
+              formData.githubToken = '';
+            }"
+          >
+            <el-radio value="1" size="large">是</el-radio>
+            <el-radio value="0" size="large">否</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <template v-if="formData.isDockGithub === '1'">
+          <el-form-item label="GitHub组织名称" prop="githubOrganizationName">
+            <el-input
+              v-model="formData.githubOrganizationName"
+              placeholder="请输入GitHub组织名称"
+            ></el-input>
+          </el-form-item>
+          <el-form-item
+            label="GitHub公共账号用户名"
+            prop="githubLogin"
+            :required="!!formData.githubToken && type !== 'edit'"
+          >
+            <el-input
+              v-model="formData.githubLogin"
+              placeholder="请输入GitHub公共账号用户名"
+              @change="(value) => clearValidate(value, 'githubToken')"
+            ></el-input>
+          </el-form-item>
+          <el-form-item
+            label="GitHub公共账号令牌"
+            prop="githubToken"
+            :required="!!formData.githubLogin && type !== 'edit'"
+          >
+            <template v-if="type === 'edit' && !githubInput">
+              <el-button @click="githubInput = true">
+                修改GitHub公共账号令牌
+              </el-button>
+            </template>
+            <el-input
+              v-else
+              v-disable-copy
+              v-model="formData.githubToken"
+              placeholder="请输入GitHub公共账号令牌"
+              @change="(value) => clearValidate(value, 'githubLogin')"
               show-password
             ></el-input>
           </el-form-item>
@@ -363,6 +414,10 @@ const formData = ref({
   gitcodeOrganizationName: '', // Gitcode组织名称
   gitcodeLogin: '',
   gitcodeToken: '',
+  isDockGithub: '0',
+  githubOrganizationName: '',
+  githubLogin: '',
+  githubToken: '',
 });
 
 const formRules = ref({
@@ -398,6 +453,15 @@ const formRules = ref({
   gitcodeOrganizationName: [
     { required: true, message: '请输入Gitcode组织名称', trigger: 'blur' },
   ],
+  githubOrganizationName: [
+    { required: true, message: '请输入GitHub组织名称', trigger: 'blur' },
+  ],
+  githubLogin: [
+    { required: true, message: '请输入GitHub公共账号Login', trigger: 'blur' },
+  ],
+  githubToken: [
+    { required: true, message: '请输入GitHub公共账号令牌', trigger: 'blur' },
+  ],
 });
 
 const handleChangeDockGitee = (val) => {
@@ -418,6 +482,7 @@ const akInput = ref(false);
 const skInput = ref(false);
 const giteeInput = ref(false);
 const gitCodeInput = ref(false);
+const githubInput = ref(false);
 
 const regionOptions = ref([]);
 
@@ -496,6 +561,7 @@ const addProjectSubmit = () => {
     giteeOrganizationName: formData.value.giteeOrganizationName,
     giteeEnterpriseName: formData.value.giteeEnterpriseName,
     gitcodeOrganizationName: formData.value.gitcodeOrganizationName,
+    githubOrganizationName: formData.value.githubOrganizationName,
   };
   if (formData.value.projectId) {
     data.parentId =
@@ -519,6 +585,8 @@ const addProjectSubmit = () => {
       giteeToken: formData.value.giteeToken,
       gitcodeLogin: formData.value.gitcodeLogin,
       gitcodeToken: formData.value.gitcodeToken,
+      githubLogin: formData.value.githubLogin,
+      githubToken: formData.value.githubToken,
     };
   }
 
@@ -555,6 +623,7 @@ const updateProjectSubmit = () => {
     giteeOrganizationName: formData.value.giteeOrganizationName,
     giteeEnterpriseName: formData.value.giteeEnterpriseName,
     gitcodeOrganizationName: formData.value.gitcodeOrganizationName,
+    githubOrganizationName: formData.value.githubOrganizationName,
   };
 
   if (formData.value.isHwProject === '1') {
@@ -573,6 +642,8 @@ const updateProjectSubmit = () => {
       giteeToken: formData.value.giteeToken,
       gitcodeLogin: formData.value.gitcodeLogin,
       gitcodeToken: formData.value.gitcodeToken,
+      githubLogin: formData.value.githubLogin,
+      githubToken: formData.value.githubToken,
     };
   }
   updateProject({
@@ -628,6 +699,10 @@ onMounted(() => {
       !!formData.value.giteeType || !!formData.value.giteeLogin ? '1' : '0';
     formData.value.isDockGitcode =
       !!formData.value.gitcodeOrganizationName || !!formData.value.gitcodeLogin
+        ? '1'
+        : '0';
+    formData.value.isDockGithub =
+      !!formData.value.githubOrganizationName || !!formData.value.githubLogin
         ? '1'
         : '0';
   }
