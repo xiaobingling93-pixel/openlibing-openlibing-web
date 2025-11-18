@@ -1,3 +1,216 @@
+<script setup>
+import { computed, onMounted, ref, toRefs, watch } from 'vue';
+
+import emptyPic from '@/assets/images/common/no-data.png';
+import { getTimeListWithDayjs, secondsToTime } from '@/utils/tools.ts';
+import { CopyDocument, Delete, EditPen } from '@element-plus/icons-vue';
+
+const props = defineProps({
+  pipelineDetailData: {
+    type: Object,
+  },
+});
+const { pipelineDetailData } = toRefs(props);
+const activeName = ref('');
+const showScheduleTaskList = ref(true);
+const scheduleTaskList = ref([]);
+
+const numberToWeekday = (numbers) => {
+  const weekdayMap = {
+    1: '周日',
+    2: '周一',
+    3: '周二',
+    4: '周三',
+    5: '周四',
+    6: '周五',
+    7: '周六',
+  };
+
+  const validNumbers = numbers
+    .filter((num) => num >= 1 && num <= 7 && Number.isInteger(num))
+    .sort((a, b) => a - b); // 从小到大排序
+
+  const weekdays = validNumbers.map((num) => weekdayMap[num]);
+
+  return weekdays.length > 0 ? `每${weekdays.join('、')}` : '';
+};
+
+const handleShowScheduleTaskList = () => {
+  showScheduleTaskList.value = !showScheduleTaskList.value;
+};
+
+const editFlag = ref(false);
+
+const handleActiveTask = (item) => {
+  activeName.value = item.id;
+  taskForm.value = item;
+};
+
+const taskNameForm = ref(null);
+
+const handleEditTaskName = () => {
+  if (editFlag.value) {
+    if (!taskNameForm.value) return;
+    taskNameForm.value.validate((valid) => {
+      if (valid) {
+        editFlag.value = !editFlag.value;
+      }
+    });
+  } else {
+    editFlag.value = true;
+  }
+};
+
+const taskForm = ref({
+  name: '',
+  enable: true,
+  days_of_week: [2, 3, 4, 5, 6],
+  timeSlot: ['00:00', '00:00'],
+  intervalTime: '00:15:00',
+});
+
+const rules = {
+  days_of_week: [
+    { required: true, message: '请选择执行日', trigger: 'change' },
+  ],
+};
+
+const nameRule = [
+  {
+    validator: (rule, value, callback) => {
+      const otherNames = scheduleTaskList.value
+        .filter((task) => task.id !== taskForm.value.id)
+        .map((task) => task.name);
+
+      if (otherNames.includes(value)) {
+        callback(new Error('任务名重复'));
+      } else {
+        callback();
+      }
+    },
+    trigger: ['change', 'blur'],
+  },
+];
+
+const makeRange = (start, end) => {
+  const result = [];
+  for (let i = start; i <= end; i++) {
+    result.push(i);
+  }
+  return result;
+};
+
+const disabledMinutes = (hour) => {
+  if (hour === 0) {
+    return makeRange(0, 14);
+  }
+};
+
+const timeList = computed(() => {
+  return getTimeListWithDayjs(
+    taskForm.value.timeSlot,
+    taskForm.value.intervalTime,
+  );
+});
+
+const createScheduleTask = () => {
+  const newTask = {
+    type: 'periodic',
+    enable: true,
+    days_of_week: [2, 3, 4, 5, 6],
+    interval_time: '900',
+    interval_unit: 's',
+    start_time: '00:00',
+    end_time: '00:00',
+    execution_plan_id: null,
+    timeSlot: ['00:00', '00:00'],
+    intervalTime: '00:15:00',
+  };
+  let maxNumber = 0;
+  scheduleTaskList.value.forEach((task) => {
+    // 匹配"定时任务_x"格式的名称
+    const match = task.name?.match(/^定时任务_(\d+)$/);
+    if (match) {
+      const number = Number.parseInt(match[1], 10);
+      // 更新最大序号
+      if (number > maxNumber) {
+        maxNumber = number;
+      }
+    }
+  });
+
+  const newNumber = maxNumber + 1;
+  newTask.name = `定时任务_${newNumber}`;
+  newTask.id = Date.now().toString();
+  scheduleTaskList.value.push(newTask);
+
+  // 只有一个定时任务时，默认选中第一个
+  if (scheduleTaskList.value.length === 1) {
+    activeName.value = newTask.id;
+    taskForm.value = newTask;
+  }
+};
+
+const copyScheduleTask = (item) => {
+  const { uuid, id, ...itemWithoutId } = item;
+  const deepCopiedItem = JSON.parse(JSON.stringify(itemWithoutId));
+  let maxNumber = 0;
+  scheduleTaskList.value.forEach((task) => {
+    // 匹配"定时任务_x"格式的名称
+    const match = task.name?.match(/^定时任务_(\d+)$/);
+    if (match) {
+      const number = Number.parseInt(match[1], 10);
+      // 更新最大序号
+      if (number > maxNumber) {
+        maxNumber = number;
+      }
+    }
+  });
+
+  const newNumber = maxNumber + 1;
+  deepCopiedItem.name = `定时任务_${newNumber}`;
+  deepCopiedItem.id = Date.now().toString();
+  scheduleTaskList.value.push(deepCopiedItem);
+};
+
+const deleteScheduleTask = (item) => {
+  if (!item || !item.id) {
+    return;
+  }
+
+  scheduleTaskList.value = scheduleTaskList.value.filter(
+    (task) => task.id !== item.id,
+  );
+  taskForm.value = scheduleTaskList.value[0] || {};
+  activeName.value = scheduleTaskList.value[0]?.id || '';
+};
+
+watch(
+  pipelineDetailData,
+  () => {
+    if (pipelineDetailData.value?.schedules?.length) {
+      scheduleTaskList.value = pipelineDetailData.value?.schedules.map(
+        (item) => {
+          return {
+            id: item.id || item.uuid,
+            timeSlot: [item.start_time, item.end_time],
+            intervalTime: secondsToTime(item.interval_time),
+            ...item,
+          };
+        },
+      );
+      activeName.value = scheduleTaskList.value[0].id || '';
+      taskForm.value = scheduleTaskList.value[0] || {};
+    }
+  },
+  { immediate: true },
+);
+
+onMounted(() => {});
+
+defineExpose({ scheduleTaskList });
+</script>
+
 <template>
   <div class="trigger-settings-container">
     <el-card shadow="never">
@@ -16,12 +229,10 @@
             </el-icon>
           </div>
           <div class="schedule-tasks-wrapper" v-show="showScheduleTaskList">
-            <div v-if="!scheduleTaskList.length" class="nodata-container">
+            <div v-if="scheduleTaskList.length === 0" class="nodata-container">
               <div><img class="no-data-pic" :src="emptyPic" /></div>
               <span>暂无任务</span>
-              <span class="no-task-tip-create" @click="createScheduleTask"
-                >创建定时任务</span
-              >
+              <span class="no-task-tip-create" @click="createScheduleTask">创建定时任务</span>
             </div>
             <template v-else>
               <div
@@ -37,9 +248,9 @@
                 </div>
                 <div class="right-icon-area">
                   <div class="status-tag">
-                    <el-tag v-if="scheduleItem.enable" type="success"
-                      >已开启</el-tag
-                    >
+                    <el-tag v-if="scheduleItem.enable" type="success">
+                      已开启
+                    </el-tag>
                     <el-tag v-else type="info">未开启</el-tag>
                   </div>
                   <span class="operate-container">
@@ -118,7 +329,7 @@
                           v-focus
                           v-model="taskForm.name"
                           @blur="handleEditTaskName"
-                        ></el-input>
+                        />
                       </el-form-item>
                     </el-form>
                   </div>
@@ -134,7 +345,7 @@
                       text
                       :icon="EditPen"
                       @click="handleEditTaskName"
-                    ></el-button>
+                    />
                   </el-tooltip>
                 </div>
               </div>
@@ -152,7 +363,7 @@
                     text
                     :icon="Delete"
                     @click="deleteScheduleTask(taskForm)"
-                  ></el-button>
+                  />
                 </el-tooltip>
               </span>
               <span>
@@ -166,7 +377,7 @@
                     text
                     :icon="CopyDocument"
                     @click="copyScheduleTask(taskForm)"
-                  ></el-button>
+                  />
                 </el-tooltip>
               </span>
             </div>
@@ -185,27 +396,27 @@
                 </el-form-item>
                 <el-form-item label="执行日" required prop="days_of_week">
                   <el-checkbox-group v-model="taskForm.days_of_week">
-                    <el-checkbox :value="1" name="days_of_week"
-                      >周日</el-checkbox
-                    >
-                    <el-checkbox :value="2" name="days_of_week"
-                      >周一</el-checkbox
-                    >
-                    <el-checkbox :value="3" name="days_of_week"
-                      >周二</el-checkbox
-                    >
-                    <el-checkbox :value="4" name="days_of_week"
-                      >周三</el-checkbox
-                    >
-                    <el-checkbox :value="5" name="days_of_week"
-                      >周四</el-checkbox
-                    >
-                    <el-checkbox :value="6" name="days_of_week"
-                      >周五</el-checkbox
-                    >
-                    <el-checkbox :value="7" name="days_of_week"
-                      >周六</el-checkbox
-                    >
+                    <el-checkbox :value="1" name="days_of_week">
+                      周日
+                    </el-checkbox>
+                    <el-checkbox :value="2" name="days_of_week">
+                      周一
+                    </el-checkbox>
+                    <el-checkbox :value="3" name="days_of_week">
+                      周二
+                    </el-checkbox>
+                    <el-checkbox :value="4" name="days_of_week">
+                      周三
+                    </el-checkbox>
+                    <el-checkbox :value="5" name="days_of_week">
+                      周四
+                    </el-checkbox>
+                    <el-checkbox :value="6" name="days_of_week">
+                      周五
+                    </el-checkbox>
+                    <el-checkbox :value="7" name="days_of_week">
+                      周六
+                    </el-checkbox>
                   </el-checkbox-group>
                 </el-form-item>
                 <el-form-item label="时间段" required style="width: 300px">
@@ -253,228 +464,6 @@
     </el-card>
   </div>
 </template>
-
-<script setup>
-import emptyPic from '@/assets/images/common/no-data.png';
-import {
-  ref,
-  onMounted,
-  onUnmounted,
-  watch,
-  reactive,
-  onDeactivated,
-  onActivated,
-  computed,
-  toRefs,
-} from 'vue';
-import { Delete, CopyDocument, EditPen } from '@element-plus/icons-vue';
-import { getTimeListWithDayjs, secondsToTime } from '@/utils/tools.ts';
-
-const props = defineProps({
-  pipelineDetailData: {
-    type: Object,
-  },
-});
-const { pipelineDetailData } = toRefs(props);
-const activeName = ref('');
-const showScheduleTaskList = ref(true);
-const scheduleTaskList = ref([]);
-
-const numberToWeekday = (numbers) => {
-  const weekdayMap = {
-    1: '周日',
-    2: '周一',
-    3: '周二',
-    4: '周三',
-    5: '周四',
-    6: '周五',
-    7: '周六',
-  };
-
-  const validNumbers = numbers
-    .filter((num) => num >= 1 && num <= 7 && Number.isInteger(num))
-    .sort((a, b) => a - b); // 从小到大排序
-
-  const weekdays = validNumbers.map((num) => weekdayMap[num]);
-
-  return weekdays.length > 0 ? `每${weekdays.join('、')}` : '';
-};
-
-const handleShowScheduleTaskList = () => {
-  showScheduleTaskList.value = !showScheduleTaskList.value;
-};
-
-const editFlag = ref(false);
-
-const handleActiveTask = (item) => {
-  activeName.value = item.id;
-  taskForm.value = item;
-};
-
-const taskNameForm = ref(null);
-
-const handleEditTaskName = () => {
-  if (!editFlag.value) {
-    editFlag.value = true;
-  } else {
-    if (!taskNameForm.value) return;
-    taskNameForm.value.validate((valid) => {
-      if (valid) {
-        editFlag.value = !editFlag.value;
-      }
-    });
-  }
-};
-
-const taskForm = ref({
-  name: '',
-  enable: true,
-  days_of_week: [2, 3, 4, 5, 6],
-  timeSlot: ['00:00', '00:00'],
-  intervalTime: '00:15:00',
-});
-
-const rules = {
-  days_of_week: [
-    { required: true, message: '请选择执行日', trigger: 'change' },
-  ],
-};
-
-const nameRule = [
-  {
-    validator: (rule, value, callback) => {
-      const otherNames = scheduleTaskList.value
-        .filter((task) => task.id !== taskForm.value.id)
-        .map((task) => task.name);
-
-      if (otherNames.includes(value)) {
-        callback(new Error('任务名重复'));
-      } else {
-        callback();
-      }
-    },
-    trigger: ['change', 'blur'],
-  },
-];
-
-const makeRange = (start, end) => {
-  const result = [];
-  for (let i = start; i <= end; i++) {
-    result.push(i);
-  }
-  return result;
-};
-
-const disabledMinutes = (hour) => {
-  if (hour === 0) {
-    return makeRange(0, 14);
-  }
-};
-
-const timeList = computed(() => {
-  return getTimeListWithDayjs(
-    taskForm.value.timeSlot,
-    taskForm.value.intervalTime,
-  );
-});
-
-const createScheduleTask = () => {
-  let newTask = {
-    type: 'periodic',
-    enable: true,
-    days_of_week: [2, 3, 4, 5, 6],
-    interval_time: '900',
-    interval_unit: 's',
-    start_time: '00:00',
-    end_time: '00:00',
-    execution_plan_id: null,
-    timeSlot: ['00:00', '00:00'],
-    intervalTime: '00:15:00',
-  };
-  let maxNumber = 0;
-  scheduleTaskList.value.forEach((task) => {
-    // 匹配"定时任务_x"格式的名称
-    const match = task.name?.match(/^定时任务_(\d+)$/);
-    if (match) {
-      const number = parseInt(match[1], 10);
-      // 更新最大序号
-      if (number > maxNumber) {
-        maxNumber = number;
-      }
-    }
-  });
-
-  const newNumber = maxNumber + 1;
-  newTask.name = `定时任务_${newNumber}`;
-  newTask.id = Date.now().toString();
-  scheduleTaskList.value.push(newTask);
-
-  // 只有一个定时任务时，默认选中第一个
-  if (scheduleTaskList.value.length === 1) {
-    activeName.value = newTask.id;
-    taskForm.value = newTask;
-  }
-};
-
-const copyScheduleTask = (item) => {
-  const { uuid, id, ...itemWithoutId } = item;
-  const deepCopiedItem = JSON.parse(JSON.stringify(itemWithoutId));
-  let maxNumber = 0;
-  scheduleTaskList.value.forEach((task) => {
-    // 匹配"定时任务_x"格式的名称
-    const match = task.name?.match(/^定时任务_(\d+)$/);
-    if (match) {
-      const number = parseInt(match[1], 10);
-      // 更新最大序号
-      if (number > maxNumber) {
-        maxNumber = number;
-      }
-    }
-  });
-
-  const newNumber = maxNumber + 1;
-  deepCopiedItem.name = `定时任务_${newNumber}`;
-  deepCopiedItem.id = Date.now().toString();
-  scheduleTaskList.value.push(deepCopiedItem);
-};
-
-const deleteScheduleTask = (item) => {
-  if (!item || !item.id) {
-    return;
-  }
-
-  scheduleTaskList.value = scheduleTaskList.value.filter(
-    (task) => task.id !== item.id,
-  );
-  taskForm.value = scheduleTaskList.value[0] || {};
-  activeName.value = scheduleTaskList.value[0]?.id || '';
-};
-
-watch(
-  pipelineDetailData,
-  () => {
-    if (pipelineDetailData.value?.schedules?.length) {
-      scheduleTaskList.value = pipelineDetailData.value?.schedules.map(
-        (item) => {
-          return {
-            id: item.id || item.uuid,
-            timeSlot: [item.start_time, item.end_time],
-            intervalTime: secondsToTime(item.interval_time),
-            ...item,
-          };
-        },
-      );
-      activeName.value = scheduleTaskList.value[0].id || '';
-      taskForm.value = scheduleTaskList.value[0] || {};
-    }
-  },
-  { immediate: true },
-);
-
-onMounted(() => {});
-
-defineExpose({ scheduleTaskList });
-</script>
 
 <style lang="less" scoped>
 .trigger-settings-container {
