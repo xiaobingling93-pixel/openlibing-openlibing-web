@@ -939,7 +939,7 @@ export default {
           width: 100%;
           position: relative;
           bottom: 0px;
-          z-index: 999;
+          z-index: 1;
           box-sizing: border-box;
           .cl-new-num {
             padding: 0 15px;

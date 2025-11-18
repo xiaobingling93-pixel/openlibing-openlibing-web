@@ -241,6 +241,7 @@ const routes: RouteRecordRaw[] = [
         component: Header,
         name: 'entryCheckNew',
         meta: {
+          noKeepAlive: true,
           title: '门禁检查',
           newProjectUrl: true,
         },
@@ -304,6 +305,7 @@ const routes: RouteRecordRaw[] = [
         name: 'versionCheckNew',
         component: Header,
         meta: {
+          noKeepAlive: true,
           title: '版本级检查',
           newProjectUrl: true,
         },

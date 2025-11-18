@@ -436,6 +436,7 @@ import {
   thresholdConfig,
 } from '@/api/ruleSetAndInspection/api';
 import { languageList } from '@/majun/src/utils/common';
+import { useTabbarStore } from "@vben/stores";
 
 /* --------------------------------- 常量 --------------------------------- */
 const ruleSetItemTpl = {
@@ -466,6 +467,7 @@ const route = useRoute();
 const router = useRouter();
 const app = useAppStore();
 const projectId = ref();
+const tabbarStore = useTabbarStore();
 
 /* --------------------------------- 响应式数据 --------------------------------- */
 const baseList = ref([]);
@@ -610,10 +612,12 @@ function isSelection() {
 }
 
 async function goBackList() {
-  const index = app.tagList.findIndex(
-    (item) => item.name === 'ruleConfig_protectiveNet',
-  );
-  await app.deleteMenuTag(index);
+  const currentRoute = router.currentRoute.value
+  const tab = tabbarStore.getTabByKey(currentRoute.meta?.title ||
+    currentRoute?.name || currentRoute?.path || currentRoute?.fullPath)
+  if (tab) {
+    await tabbarStore.closeTab(tab, router)
+  }
   if (route.query.type === 'inspection') {
     gobackInspection();
   } else {

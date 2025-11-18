@@ -10,9 +10,10 @@ import {
   saveTrustDomains,
   updateUserMenuTags,
 } from '@/api/api';
-import { router } from '#/router';
 import { ElMessageBox } from 'element-plus';
 import { defineStore } from 'pinia';
+
+import { router } from '#/router';
 
 const defaultTag = {
   name: 'entryCheck',
@@ -30,7 +31,7 @@ export const useAppStore = defineStore('app', () => {
     },
     projectName: '',
   });
-  const loginInfo = ref({})
+  const loginInfo = ref({});
   const loading = ref(0);
   const needEmail = ref(false);
   const initApp = ref(false);
@@ -41,10 +42,9 @@ export const useAppStore = defineStore('app', () => {
   const preRoute = ref({});
   const trustDomains = ref([]);
 
-  const initProjectInfo = ref(false)
+  const initProjectInfo = ref(false);
 
-
-    async function initTagList() {
+  async function initTagList() {
     const res = await getUserMenuTags();
     let appTags = [];
     if (res.code === 200) {
