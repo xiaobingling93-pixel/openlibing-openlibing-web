@@ -89,8 +89,8 @@ async function init() {
       }
     }
 
-    await getProjectInfo();
-    await reqNewMenuProjectIdList();
+    getProjectInfo();
+    reqNewMenuProjectIdList();
 
     app.queryTrustDomains();
 
