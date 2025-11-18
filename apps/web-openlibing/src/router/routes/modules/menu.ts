@@ -53,7 +53,7 @@ const BuildEfficiency = () =>
 const PrAccessDashboard = () =>
   import('@/views/digitalOperation/prAccess/prAccess.vue');
 const AiTools = () => import('@/views/AiTools/AiTools.vue');
-const Vulnerability0Day = () => import('#/views/Vulnerability0Day/vulnerabilityView/index.vue');
+const Vulnerability0Day = () => import('@/views/Vulnerability0Day/vulnerabilityView/index.vue');
 
 const getIcon = (imgSrc: string) => {
   return h('img', { src: imgSrc });
@@ -329,7 +329,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: getIcon(operate),
           title: '0Day漏洞',
-          auth: '',
+          auth: 'cve:zero_manager',
         },
       },
     ],

@@ -76,6 +76,10 @@ const VulnerabilityScanningReport = () =>
   import(
     '@/views/Publish/platformRelease/vulnerabilityScanningReport/index.vue'
   );
+const Vulnerability0DayViewDetail = () =>
+  import(
+    '@/views/Vulnerability0Day/vulnerabilityView/vulnDetail/index.vue'
+  );
 
 const routes: RouteRecordRaw[] = [
   {
@@ -603,6 +607,15 @@ const routes: RouteRecordRaw[] = [
             },
           },
         ],
+      },
+      {
+        path: '/apps/vulnerability0DayViewDetail',
+        name: 'vulnerability0DayViewDetail',
+        component: Vulnerability0DayViewDetail,
+        meta: {
+          title: '0day漏洞分析详情',
+          hideInMenu: true,
+        },
       },
     ],
   },

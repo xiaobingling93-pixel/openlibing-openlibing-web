@@ -62,7 +62,6 @@
             >
               <el-checkbox
                 class="infinite-list-item"
-                style="display: block"
                 v-for="option in showOptions"
                 :label="option.value"
                 :key="option.value"
@@ -320,6 +319,8 @@ export default {
   .el-checkbox,
   .el-radio {
     line-height: 36px;
+    display: flex;
+    align-items: center;
     .el-checkbox__input {
       .el-checkbox__inner {
         width: 20px;
