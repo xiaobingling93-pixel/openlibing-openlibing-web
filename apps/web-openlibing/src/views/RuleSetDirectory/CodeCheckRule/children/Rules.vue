@@ -289,7 +289,6 @@ function clearSelect() {
     ruleSeverity: '',
     ruleTag: '',
     ruleType: '',
-    ruleName: '',
     pageNum: 1,
   });
   Object.assign(groupForm, {
@@ -297,7 +296,6 @@ function clearSelect() {
     ruleSeverity: '',
     ruleTag: '',
     ruleType: '',
-    ruleName: '',
   });
 }
 async function handleSelectNode(node) {
