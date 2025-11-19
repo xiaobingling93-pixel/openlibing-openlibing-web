@@ -3,23 +3,6 @@
     <div v-for="(field, index) in dataList" :key="index" class="field">
       <div class="field-top nj-flex-center">
         <div class="top-title">{{ field.fieldName }}</div>
-        <div class="top-expert nj-flex-center">
-          <div class="label">评审专家</div>
-          <el-select
-            v-model="field.reviewerIdList"
-            filterable
-            :multiple="true"
-            placeholder="请选择"
-            @change="expertChange"
-          >
-            <el-option
-              v-for="item in expertList"
-              :key="item.userId"
-              :label="item.userName"
-              :value="item.userId"
-            />
-          </el-select>
-        </div>
         <div class="up-down" @click="togglePartShow(field.id)">
           <span>{{ isPartHidden[field.id] ? '展开' : '收起' }}</span>
           <span
@@ -45,17 +28,18 @@
               selectionChange(data, field);
             }
           "
+          @selectChange="expertChange"
         />
       </div>
     </div>
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, ref, toRefs, nextTick } from 'vue';
+import { onMounted, ref, toRefs, nextTick, watch } from 'vue';
 import { useAppStore } from '@/stores/app';
 import publishTable from '../components/publishTable.vue';
 const app = useAppStore();
-const emit = defineEmits(['seleceChange']);
+const emit = defineEmits(['selectChange']);
 const props = defineProps({
   currentReview: {
     default: {
@@ -71,7 +55,7 @@ const { currentReview, expertList } = toRefs(props);
 
 import { getPublishReviewFieldList } from '@/api/api';
 
-const fieldColumns = ref([{ label: '评审项', prop: 'itemContent' }]);
+const fieldColumns = ref([]);
 const dataList = ref([]);
 const isPartHidden = ref({});
 const fieldTableRef = ref({});
@@ -87,11 +71,6 @@ const getDataList = () => {
     const { code, data } = res;
     if (code === 200) {
       dataList.value = data;
-      data.forEach((item) => {
-        item.reviewerIdList = item.reviewerIds
-          ? item.reviewerIds.split(',')
-          : [];
-      });
       nextTick(() => {
         formatReviewTableSelection(data);
       });
@@ -112,11 +91,11 @@ const selectionChange = (data, field) => {
       });
     }
   });
-  emit('seleceChange', dataList.value);
+  emit('selectChange', dataList.value);
 };
 
 const expertChange = () => {
-  emit('seleceChange', dataList.value);
+  emit('selectChange', dataList.value);
 };
 
 const setTableRef = (el, id) => {
@@ -137,6 +116,23 @@ const formatReviewTableSelection = (field) => {
 onMounted(() => {
   getDataList();
 });
+
+watch(
+  () => expertList.value,
+  () => {
+    fieldColumns.value = [
+      { label: '评审项', prop: 'itemContent' },
+      {
+        label: '评审专家',
+        prop: 'reviewerIds',
+        selectOptions: expertList.value
+      },
+    ]
+  },
+  {
+    immediate: true,
+  },
+);
 </script>
 
 <style lang="less" scoped>

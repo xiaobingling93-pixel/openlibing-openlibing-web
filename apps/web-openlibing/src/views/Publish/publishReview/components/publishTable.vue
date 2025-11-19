@@ -93,6 +93,22 @@
               </el-tooltip>
             </template>
           </div>
+          <div v-else-if="column.selectOptions" style="width: 100%;">
+            <el-select
+              v-model="row[column.prop]"
+              filterable
+              placeholder="请选择"
+              clearable
+              @change="handleSelectChange"
+            >
+              <el-option
+                v-for="item in column.selectOptions"
+                :key="item.userId"
+                :label="item.userName"
+                :value="item.userId"
+              />
+            </el-select>
+          </div>
           <div v-else>
             <span>{{
               row[column.prop] || row[column.prop] === 0
@@ -145,6 +161,7 @@ const emit = defineEmits([
   'handleCellClick',
   'currentPageChange',
   'sizeChange',
+  'selectChange',
 ]);
 const publishTableRef = ref<TableInstance>();
 
@@ -170,6 +187,10 @@ const handleCurrentChange = (val) => {
 
 const handleSizeChange = (val) => {
   emit('sizeChange', val);
+};
+
+const handleSelectChange = () => {
+  emit('selectChange', dataList.value);
 };
 
 const formatContent = (label) => {

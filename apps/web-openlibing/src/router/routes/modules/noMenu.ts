@@ -52,6 +52,7 @@ const PublishReviewDetailLayout = () =>
 const PublishReviewDetail = () =>
   import('@/views/Publish/publishReview/detail/reviewDetail.vue');
 const PublishSetting = () => import('@/views/Publish/publishSetting/index.vue');
+const PublishTemplate = () => import('@/views/Publish/publishReview/configReview/index.vue');
 const PublishReviewHistory = () =>
   import('@/views/Publish/publishReview/detail/executionHistory.vue');
 const Sca = () => import('@/views/sca/layout/index.vue');
@@ -436,6 +437,17 @@ const routes: RouteRecordRaw[] = [
         meta: {
           hideInMenu: true,
           title: '评审设置',
+          auth: 'platform_release_config',
+          isPublishPlatform: true,
+        },
+      },
+      {
+        path: '/apps/publishTemplate',
+        name: 'publishTemplate',
+        component: PublishTemplate,
+        meta: {
+          hideInMenu: true,
+          title: '发布模板',
           auth: 'platform_release_config',
           isPublishPlatform: true,
         },
