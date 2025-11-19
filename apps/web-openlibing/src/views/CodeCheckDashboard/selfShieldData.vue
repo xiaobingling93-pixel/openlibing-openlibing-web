@@ -1,5 +1,5 @@
 <template>
-  <div class="selfShieldData-container openlibing">
+  <div class="selfShieldData-container">
     <div class="goback">
       <div class="goback-button" @click="goBack">
         <el-icon>
@@ -34,36 +34,19 @@
         </div>
         <div class="selects">
           <el-form :model="queryForm" label-width="auto" class="selfForm">
-            <el-form-item :label="$t('home.project')">
-              <el-select
-                filterable
-                @change="handleProChanged"
-                style="width: 100%"
-                v-model="queryForm.projectName"
-                :placeholder="$t('home.hint.plzSelectPro')"
-              >
-                <el-option
-                  v-for="(item, key) in projectList"
-                  :key="key"
-                  :label="key"
-                  :value="key"
-                >
-                </el-option>
-              </el-select>
-            </el-form-item>
             <el-form-item :label="$t('common.repo')">
               <el-select
                 style="width: 100%"
                 filterable
                 @change="search"
-                v-model="queryForm.repoNameEn"
+                v-model="queryForm.repoId"
                 :placeholder="$t('home.hint.plzSelectRepo')"
               >
                 <el-option
-                  v-for="(item, index) of repoList"
-                  :key="`${item}/${index}`"
-                  :label="item"
-                  :value="item"
+                  v-for="item of repoList"
+                  :key="item.repoId"
+                  :label="item.repoName"
+                  :value="item.repoId"
                 >
                 </el-option>
               </el-select>
@@ -86,21 +69,40 @@
               }}</span>
             </p>
           </div>
-          <el-form :model="formInfo" label-width="auto" class="selfForm">
+          <el-form
+            :model="formInfo"
+            label-width="88px"
+            class="selfForm"
+          >
             <el-form-item
-              :label="$t('staticCheck.scanning.fileName')"
+              v-if="currentTag === 'examineHistory' || currentTag === 'undoHistory'"
+              class="formQueryItem"
+              label="本账号角色"
+            >
+              <el-select
+                style="width: 120px;"
+                v-model="formInfo.applicant"
+                @change="search"
+              >
+                <el-option label="审核人" :value="false" />
+                <el-option label="申请人" :value="true" />
+              </el-select>
+            </el-form-item>
+            <el-form-item
+              label="文件路径"
               class="formQueryItem"
             >
               <el-input
+                style="width: 300px;"
                 v-model="formInfo.fileName"
                 @change="search"
-                :placeholder="$t('feedBack.enter')"
+                placeholder="完整路径如: xx/src/main/java/com/xx/a.java"
               >
               </el-input>
             </el-form-item>
             <el-form-item :label="$t('staticCheck.time')" class="formQueryItem">
               <el-date-picker
-                style="width: 100%"
+                style="width: 240px"
                 v-model="dateRange"
                 type="daterange"
                 :range-separator="$t('daily.to')"
@@ -114,20 +116,22 @@
           </el-form>
         </div>
 
-        <code-list-component
-          ref="codeListComponentSelf"
-          :formInline="formInline"
-          :currentTag="currentTag"
-          :defectStatus="defectStatus"
-          :isIncrement="isIncrement"
-          :isReview="true"
-          :reportVo="queryForm"
-          :flag="flag"
-          @refresh="search"
-        />
+        <div class="selfShieldData-code-list" v-show="!listLoading">
+          <code-list-component
+            ref="codeListComponentSelf"
+            :formInline="formInline"
+            :currentTag="currentTag"
+            :defectStatus="defectStatus"
+            :isIncrement="isIncrement"
+            :isReview="true"
+            :reportVo="reportVoComputed"
+            :flag="flag"
+            @refresh="search"
+          />
+        </div>
         <el-pagination
           :current-page="pageNum"
-          :page-sizes="[20, 50, 100]"
+          :page-sizes="[10, 20, 50, 100]"
           :page-size="pageSize"
           :total="formInline.total"
           class="pagination"
@@ -142,9 +146,12 @@
 
 <script>
 import { ArrowLeft } from '@element-plus/icons-vue';
+import { mapState } from 'pinia';
+
 import codeListComponent from './codeListComponent.vue';
 import { apiClientInstant } from '@/api/api.ts';
 import { CK_SELF_SHIELD_DATA, CK_SELF_SHIELD_PROJECTS } from '@/api/url.ts';
+import { useAppStore } from '#/stores/app.ts';
 
 const tags = [
   {
@@ -167,6 +174,13 @@ const tags = [
     count: 0,
     applicant: null,
     reviewerStatus: 2,
+  },
+  {
+    label: 'staticCheck.undoHistory',
+    value: 'undoHistory',
+    count: 0,
+    applicant: null,
+    reviewerStatus: 4,
   },
 ];
 
@@ -196,41 +210,66 @@ export default {
       currentTag: 'myAplication',
       dateRange: [],
       queryForm: {
-        projectName: '',
-        repoNameEn: '',
+        repoId: '',
       },
       repoList: [],
-      projectList: {},
+      listLoading: false,
     };
   },
   computed: {
+    ...mapState(useAppStore, ['projectInfo']),
     isIncrement() {
       return this.$route.meta?.pathType === 'increment';
     },
+    currRepo() {
+      if (!this.queryForm.repoId) {
+        return null;
+      }
+      return this.repoList.find(item => item.repoId === this.queryForm.repoId);
+    },
+    reportVoComputed() {
+      return {
+        // 参照codeListComponent中的reportVo的实际使用情况手动拼数据
+        projectName: this.projectInfo?.projectName || '',
+        projectId: this.projectInfo?.projectId || '',
+        repoId: this.currRepo?.repoId,
+        repoUrl: this.currRepo?.repoUrl,
+        repoNameEn: this.currRepo?.repoName,
+      }
+    }
+  },
+  watch: {
+    projectInfo: {
+      handler(nv, ov) {
+        if (!nv?.projectId || ov?.projectId === nv.projectId) {
+          return;
+        }
+        this.getRepos(nv);
+      },
+      deep: true,
+      immediate: true,
+    },
   },
   methods: {
-    getProjects() {
+    getRepos(val) {
+      this.queryForm.projectName = val.projectName;
       const data = {
         type: this.isIncrement ? 'inc' : 'full',
+        projectName: val.projectName,
+        projectId: val.projectId,
       };
+      this.listLoading = true;
       apiClientInstant
         .post(CK_SELF_SHIELD_PROJECTS, { data }, {})
         .then((res) => {
-          if (res.code === 200) {
-            this.projectList = res.result;
-            const keys = Object.keys(res.result);
-            if (keys && keys.length) {
-              this.queryForm.projectName = keys[0];
-              this.handleProChanged(keys[0]);
-              this.queryForm.repoNameEn = this.repoList[0];
-              this.search();
-            }
+          if (Array.isArray(res?.result)) {
+            this.repoList = res.result;
+            this.queryForm.repoId = res.result[0]?.repoId || '';
+            this.search();
           }
+        }).finally(() => {
+          this.listLoading = false;
         });
-    },
-    handleProChanged(val) {
-      this.repoList = this.projectList[val];
-      this.queryForm.repoNameEn = this.repoList[0];
     },
     switchTab(flag) {
       this.flag = flag;
@@ -239,12 +278,11 @@ export default {
     switchTag(item) {
       const { value, applicant, reviewerStatus } = item;
       this.currentTag = value;
-      this.formInfo.applicant = applicant;
+      this.formInfo.applicant = !!applicant;
       this.formInfo.reviewerStatus = reviewerStatus;
       this.search();
     },
     getSelfData() {
-      const { projectName, repoNameEn } = this.queryForm;
       const startTime =
         this.dateRange && this.dateRange[0] ? this.dateRange[0] : '';
       const endTime =
@@ -256,10 +294,15 @@ export default {
         type: this.isIncrement ? 'inc' : 'full',
         startTime,
         endTime,
-        projectName,
-        repoName: repoNameEn,
+        projectName: this.projectInfo?.projectName || '',
+        projectId: this.projectInfo?.projectId || '',
+        repoName: this.currRepo?.repoName || '',
+        repoId: this.currRepo?.repoId || '',
         ...this.formInfo,
+        applicant: this.formInfo.applicant === true ? true : null,
       };
+      this.formInline.codeList = [];
+      this.listLoading = true;
       apiClientInstant.post(CK_SELF_SHIELD_DATA, { data }, {}).then((res) => {
         if (res.code === 200) {
           const { count, defects } = res.result;
@@ -272,6 +315,8 @@ export default {
               : [];
           this.formInline.total = count;
         }
+      }).finally(() => {
+        this.listLoading = false;
       });
     },
     search() {
@@ -294,17 +339,14 @@ export default {
       this.$router.push(path);
     },
   },
-  mounted() {
-    this.getProjects();
-  },
 };
 </script>
 
 <style lang="less" scoped>
 .selfShieldData-container {
-  &.openlibing {
-    padding: 12px;
-  }
+  padding: 20px;
+  height: calc(100vh - 90px);
+  min-width: 1640px;
 
   .goback {
     display: flex;
@@ -330,13 +372,14 @@ export default {
     }
   }
   .selfShieldData-main {
+    height: calc(100% - 41px);
     .header-title {
       background-color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 20px;
-      border-radius: 4px;
+      border-radius: 6px;
       .tabs {
         display: flex;
         align-items: center;
@@ -361,16 +404,25 @@ export default {
       }
     }
     .content-box {
+      height: calc(100% - 72px);
       background-color: #ffffff;
-      margin-top: 20px;
-      border-radius: 4px;
-      padding: 20px;
+      margin-top: 14px;
+      border-radius: 6px;
+      padding: 20px 20px 4px;
+      position: relative;
+
       .box-top {
+        height: 56px;
+        width: calc(100% - 40px);
         display: flex;
         justify-content: space-between;
         align-items: center;
         border-bottom: 1px solid #eef0f1;
         padding-bottom: 16px;
+        position: absolute;
+        top: 20px;
+        left: 20px;
+
         .tags {
           display: flex;
           align-items: center;
@@ -403,16 +455,31 @@ export default {
         }
       }
 
+      .selfShieldData-code-list {
+        height: 100%;
+
+        &:before {
+          content: '';
+          height: 56px;
+          width: 100%;
+          display: block;
+        }
+      }
+
       .el-pagination {
-        margin-top: 12px;
-        justify-content: flex-end;
+        width: 100%;
+        height: 32px;
+        margin-top: 8px;
+        justify-content: center;
+        position: absolute;
+        bottom: 8px;
+        left: 0;
       }
     }
     .el-form.selfForm {
       display: flex;
       .el-form-item {
         margin-bottom: 0;
-        margin-left: 20px;
         .el-select {
           min-width: 200px;
         }

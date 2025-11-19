@@ -1050,7 +1050,7 @@ export default {
       const currentFile = this.contextDialog.fileList.find((item) => {
         return item.id === this.contextDialog.currentFileSelected;
       });
-      this.switchFile(currentFile);
+      this.switchFile(currentFile, this.contextDialog.data);
     },
 
     async switchFile(file, data) {
@@ -1058,8 +1058,8 @@ export default {
       this.contextDialog.currentFileSelected =
         this.setCurrentFileSelected(file);
       this.contextDialog.midLine = file.line;
-      const reportVo = this.getReportVo(data);
-      const { repoUrl, git_branch, gitBranch } = reportVo;
+      const ctxData = data || this.contextDialog.data || this.getReportVo();
+      const { repoUrl, git_branch, gitBranch } = ctxData;
       const projectId = this.appStore.projectInfo?.projectId || '';
       const { result, code, message } = await apiClientInstant.post(
         CK_FILE_CONTENTS,
@@ -1067,7 +1067,7 @@ export default {
           data: {
             projectName: repoUrl && repoUrl.split('/').reverse()[1],
             projectId: projectId,
-            repoUrl: reportVo.repoUrl,
+            repoUrl: ctxData.repoUrl,
             repoName:
               repoUrl && repoUrl.split('/').reverse()[0].replace('.git', ''),
             manifestBranch: git_branch || gitBranch,
