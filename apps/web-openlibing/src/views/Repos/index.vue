@@ -421,6 +421,7 @@ const deleteRepoFormData = ref({
   repoName: '',
   isPlatformDelete: 0,
   reviewerId: '',
+  platform: '',
 });
 const deleteRepoFormRules = ref({
   reviewerId: [{ required: true, message: '请选择审核人', trigger: 'change' }],
@@ -446,6 +447,7 @@ const getReviewer = (platform) => {
 const handleDeleteRepo = (rowData) => {
   selectedRepoData.value = rowData;
   deleteRepoFormData.value.repoName = rowData.repoName;
+  deleteRepoFormData.value.platform = rowData.platform;
   showDeleteRepoDialog.value = true;
   getReviewer(rowData.platform);
 };
@@ -805,6 +807,7 @@ function goInspection() {
               >
                 <el-option value="gitee" label="gitee" />
                 <el-option value="gitcode" label="gitcode" />
+                <el-option value="github" label="github" />
               </el-select>
             </el-form-item>
             <el-form-item label="仓库名称" prop="repoId">
@@ -854,18 +857,12 @@ function goInspection() {
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a
-              >
+                >{{ props.row.repoName }}</a>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
           <el-table-column label="分支数量" prop="branchCount" width="80px" />
           <el-table-column label="代码托管平台" prop="platform" width="100px" />
-          <el-table-column label="参与开源类型" prop="openSource" width="100px">
-            <template #default="scope">
-              {{ openSourceMap[scope.row.openSource] }}
-            </template>
-          </el-table-column>
           <el-table-column
             label="公共账号令牌"
             prop="publicAccount"
@@ -978,6 +975,11 @@ function goInspection() {
           <el-table-column label="可见性" prop="visibility" width="100px">
             <template #default="scope">
               {{ visibilityMap[scope.row.visibility] }}
+            </template>
+          </el-table-column>
+          <el-table-column label="参与开源类型" prop="openSource" width="100px">
+            <template #default="scope">
+              {{ openSourceMap[scope.row.openSource] }}
             </template>
           </el-table-column>
           <el-table-column label="语言" prop="repoLanguage" min-width="120px" />
@@ -1168,16 +1170,6 @@ function goInspection() {
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item label="参与开源类型" prop="openSource">
-                <el-select v-model="formData.openSource">
-                  <el-option
-                    v-for="item in openSourceList"
-                    :key="item.value"
-                    :label="item.name"
-                    :value="item.value"
-                  />
-                </el-select>
-              </el-form-item>
               <el-form-item label="公共账号令牌" prop="accessToken">
                 <template #label>
                   <div>
@@ -1332,6 +1324,16 @@ function goInspection() {
                   <el-option label="外部开源" value="public" />
                 </el-select>
               </el-form-item>
+              <el-form-item label="参与开源类型" prop="openSource">
+                <el-select v-model="formData.openSource">
+                  <el-option
+                    v-for="item in openSourceList"
+                    :key="item.value"
+                    :label="item.name"
+                    :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
             </div>
             <div class="repo-dialog-right">
               <el-form-item label="语言" prop="repoLanguage">
@@ -1349,7 +1351,7 @@ function goInspection() {
                   />
                 </el-select>
               </el-form-item>
-              <div>
+              <div v-if="formData.platform !== 'github'">
                 <div>
                   <span>仓库规则集配置</span>
                   <span
@@ -1443,7 +1445,10 @@ function goInspection() {
               />
             </el-form-item>
             <el-form-item label="删除代码平台仓库" prop="isPlatformDelete">
-              <el-radio-group v-model="deleteRepoFormData.isPlatformDelete">
+              <el-radio-group
+                v-model="deleteRepoFormData.isPlatformDelete"
+                :disabled="deleteRepoFormData.platform === 'github'"
+              >
                 <el-radio :value="1" size="large">是</el-radio>
                 <el-radio :value="0" size="large">否</el-radio>
               </el-radio-group>
