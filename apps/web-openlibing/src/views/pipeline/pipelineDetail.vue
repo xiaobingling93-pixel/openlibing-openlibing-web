@@ -88,7 +88,7 @@ const refresh = async () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     if (res?.data?.pipeline_runs.length > 0) {
       showPipelineRunDetail(res.data.pipeline_runs[0]);
     }
@@ -111,7 +111,7 @@ const stopPipeline = async () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     if (res.code === 200) {
       refresh();
       ElMessage({
@@ -128,7 +128,7 @@ const runPipeline = () => {
   showDrawer.value = true;
 };
 
-const closeDrawer = querrList => {
+const closeDrawer = (querrList) => {
   if (querrList) {
     refresh();
   }
@@ -172,7 +172,7 @@ const convertSecondsToHMS = (start_Time, end_Time) => {
 };
 
 // 触发来源
-const getEventType = type => {
+const getEventType = (type) => {
   let str = '';
   switch (type) {
     case 'CreateTag': {
@@ -214,7 +214,7 @@ const getEventType = type => {
   return str;
 };
 
-const showPipelineRunDetail = data => {
+const showPipelineRunDetail = (data) => {
   currentPipelineRunDetail.value = {
     ...data,
     id: data.pipeline_run_id,
@@ -242,7 +242,7 @@ const showParams = async () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       paramData.common = data.common || [];
@@ -275,7 +275,7 @@ const showObsProduct = async () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       if (data === null) {
@@ -284,11 +284,11 @@ const showObsProduct = async () => {
         return;
       }
       const productList = data.obs_products
-        .map(item => {
+        .map((item) => {
           const taskName = item.task_name;
           return item.products
-            .map(v => ({ taskName, productName: v.product_name, url: v.url }))
-            .filter(v => Boolean(v.productName));
+            .map((v) => ({ taskName, productName: v.product_name, url: v.url }))
+            .filter((v) => Boolean(v.productName));
         })
         .flat(2);
       productData.obs_products = productList;
@@ -300,7 +300,10 @@ const showObsProduct = async () => {
           ? msg
           : `构建任务数 ${productData.total}，分析中 ${productData.total - productData.success - productData.failure}，已分析 ${productData.success}，失败 ${productData.failure} （产物链接根据关键字Upload successfully和obs://抓取，替换为可点击下载的http协议）`;
     } else {
-      ElMessage({ message: msg || '获取流水线构建产物信息失败', type: 'error' });
+      ElMessage({
+        message: msg || '获取流水线构建产物信息失败',
+        type: 'error',
+      });
     }
   });
   showObsProductDialog.value = true;
@@ -308,7 +311,10 @@ const showObsProduct = async () => {
 // 获取流水线详情
 async function queryDetail() {
   if (!queryParam.pipelineId) {
-    ElMessage({ message: '流水线ID不存在，请输入正确的流水线ID', type: 'error' });
+    ElMessage({
+      message: '流水线ID不存在，请输入正确的流水线ID',
+      type: 'error',
+    });
     return;
   }
   await getPipelineRunDetail(
@@ -324,7 +330,7 @@ async function queryDetail() {
       },
       enabledAuth: active.value,
     },
-  ).then(res => {
+  ).then((res) => {
     if (res.code === 200) {
       currentPipelineRunDetail.value = res.data;
       currentPipelineRunDetail.value.build_params = {
@@ -358,7 +364,7 @@ const whetherShowReviewButton = () => {
       enabledErrorMsg: false,
     },
   )
-    .then(res => {
+    .then((res) => {
       if (res.code === 200) {
         showReviewButton.value = true;
       }
@@ -405,10 +411,10 @@ async function getCurrentProjectAuth() {
       pageSize: 100,
       projectId: app.projectInfo?.projectId,
     },
-  }).then(res => {
+  }).then((res) => {
     const list = res?.data?.list || [];
     hasAuth.value = list.some(
-      item => item.role === 'project_manager' || item.role === 'project_cie',
+      (item) => item.role === 'project_manager' || item.role === 'project_cie',
     );
   });
 }
@@ -441,8 +447,12 @@ async function getCurrentProjectAuth() {
               style="color: #5e7ce0"
               v-else-if="currentPipelineRunDetail?.status === 'RUNNING'"
             ></i>
-            <i class="icon icon-forbidding-o header-status-icon" style="color: #d7d8da" v-else></i>
-            <span class="ml-5 header-title-txt">{{
+            <i
+              class="icon icon-forbidding-o header-status-icon"
+              style="color: #d7d8da"
+              v-else
+            ></i>
+            <span class="header-title-txt ml-5">{{
               `#${currentPipelineRunDetail?.run_number} ${currentPipelineRunDetail?.name}`
             }}</span>
           </div>
@@ -455,26 +465,46 @@ async function getCurrentProjectAuth() {
                 effect="dark"
                 show-after="500"
               >
-                <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
-                  {{ extractRepoName(currentPipelineRunDetail?.build_params?.git_url) }}
+                <span
+                  class="subtitle-link"
+                  @click="goToNotice(currentPipelineGitUrl)"
+                >
+                  {{
+                    extractRepoName(
+                      currentPipelineRunDetail?.build_params?.git_url,
+                    )
+                  }}
                 </span>
               </el-tooltip>
-              <img src="@/assets/images/pipeline/Branches.svg" class="subtitle-item-icon" alt="" />
-              <span class="subtitle-link" @click="goToNotice(currentPipelineGitUrl)">
+              <img
+                src="@/assets/images/pipeline/Branches.svg"
+                class="subtitle-item-icon"
+                alt=""
+              />
+              <span
+                class="subtitle-link"
+                @click="goToNotice(currentPipelineGitUrl)"
+              >
                 {{ currentPipelineRunDetail?.build_params?.target_branch }}
               </span>
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
               <span>触发来源：</span>
-              <span>{{ getEventType(currentPipelineRunDetail?.build_params?.event_type) }}</span>
-              <span class="ml-5">{{ currentPipelineRunDetail?.executor_name }}</span>
+              <span>{{
+                getEventType(currentPipelineRunDetail?.build_params?.event_type)
+              }}</span>
+              <span class="ml-5">{{
+                currentPipelineRunDetail?.executor_name
+              }}</span>
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
               <span>开始时间：</span>
               <span>{{
-                dayjs(currentPipelineRunDetail?.start_time).format('YYYY-MM-DD HH:mm:ss')
+                dayjs(currentPipelineRunDetail?.start_time).format(
+                  'YYYY-MM-DD HH:mm:ss',
+                )
               }}</span>
               <el-divider direction="vertical" />
             </div>
@@ -525,13 +555,18 @@ async function getCurrentProjectAuth() {
             重试
           </el-button>
           <el-button
-            v-if="activeName === 'detail' && currentPipelineRunDetail?.status === 'RUNNING'"
+            v-if="
+              activeName === 'detail' &&
+              currentPipelineRunDetail?.status === 'RUNNING'
+            "
             @click="stopPipeline"
           >
             停止
           </el-button>
           <template v-if="hasAuth">
-            <el-button type="default" text bg @click="editPipeline">编辑</el-button>
+            <el-button type="default" text bg @click="editPipeline">
+              编辑
+            </el-button>
             <el-button type="primary" @click="runPipeline">执行</el-button>
           </template>
           <template v-else>
@@ -601,9 +636,18 @@ async function getCurrentProjectAuth() {
           </template>
 
           <el-table-column label="名称" prop="name" show-overflow-tooltip />
-          <el-table-column label="类型" prop="type" width="100" show-overflow-tooltip />
+          <el-table-column
+            label="类型"
+            prop="type"
+            width="100"
+            show-overflow-tooltip
+          />
           <el-table-column label="值" prop="value" show-overflow-tooltip />
-          <el-table-column label="描述" prop="description" show-overflow-tooltip />
+          <el-table-column
+            label="描述"
+            prop="description"
+            show-overflow-tooltip
+          />
         </el-table>
       </div>
       <template #footer> </template>
@@ -620,7 +664,7 @@ async function getCurrentProjectAuth() {
         v-if="productData.message && productData.message !== 'success'"
         type="primary"
         :closable="false"
-        style="background: #e8eeff;"
+        style="background: #e8eeff"
         :title="productData.message"
       />
       <el-table
@@ -632,9 +676,25 @@ async function getCurrentProjectAuth() {
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="任务" prop="taskName" min-width="300" show-overflow-tooltip />
-        <el-table-column label="产物" prop="productName" min-width="600" show-overflow-tooltip />
-        <el-table-column label="" prop="download" width="100" align="center" show-overflow-tooltip>
+        <el-table-column
+          label="任务"
+          prop="taskName"
+          min-width="300"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="产物"
+          prop="productName"
+          min-width="600"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label=""
+          prop="download"
+          width="100"
+          align="center"
+          show-overflow-tooltip
+        >
           <template #default="scope">
             <a :href="scope.row.url" download class="product-link">下载</a>
           </template>
@@ -670,7 +730,6 @@ async function getCurrentProjectAuth() {
     transform: rotate(360deg);
   }
 }
-
 
 .product-link {
   color: #526ecc;
