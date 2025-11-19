@@ -282,6 +282,7 @@ const openDialog = (type: string, row: any) => {
       languageTableData: [],
       accessToken: '',
       isSetAccessToken: false,
+      openSource: '',
     });
     isEditAccessToken.value = true;
   }
@@ -292,14 +293,15 @@ const openDialog = (type: string, row: any) => {
 };
 
 const changePlatform = (val) => {
+  formData.reviewerId = '';
+  formData.disallowUnresolvedDiscussionsMerge = 0;
   if (val === 'github') {
     formData.assumePr = '0';
     formData.autoTrigger = '0';
     formData.syncRepoUser = '0';
+  } else {
+    getReviewer(formData.platform);
   }
-  formData.disallowUnresolvedDiscussionsMerge = 0;
-  formData.reviewerId = '';
-  getReviewer(formData.platform);
 };
 
 const submit = () => {
@@ -852,7 +854,8 @@ function goInspection() {
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a>
+                >{{ props.row.repoName }}</a
+              >
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
