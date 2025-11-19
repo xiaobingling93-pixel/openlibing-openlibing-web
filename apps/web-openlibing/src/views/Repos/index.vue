@@ -73,6 +73,12 @@ const visibilityMap = {
   internal_source: '内部开源',
   public: '外部开源',
 };
+
+const openSourceMap = {
+  lead: '主导开源',
+  participate: '参与开源',
+};
+
 const languageList = ref([]);
 
 const router = useRouter();
@@ -130,6 +136,9 @@ const rules = reactive({
   ],
   repoOwner: [
     { required: true, message: '仓库责任人不可为空', trigger: 'blur' },
+  ],
+  openSource: [
+    { required: true, message: '参与开源类型不可为空', trigger: 'blur' },
   ],
   platform: [
     { required: true, message: '代码托管平台不可为空', trigger: 'change' },
@@ -202,6 +211,7 @@ const formData = reactive({
   autoTrigger: '0',
   accessToken: '',
   isSetAccessToken: false,
+  openSource: '',
 });
 const repoManageTable = ref(null);
 const tableData = ref([]);
@@ -281,7 +291,12 @@ const openDialog = (type: string, row: any) => {
   showDialog.value = true;
 };
 
-const changePlatform = () => {
+const changePlatform = (val) => {
+  if (val === 'github') {
+    formData.assumePr = '0';
+    formData.autoTrigger = '0';
+    formData.syncRepoUser = '0';
+  }
   formData.disallowUnresolvedDiscussionsMerge = 0;
   formData.reviewerId = '';
   getReviewer(formData.platform);
@@ -291,10 +306,9 @@ const submit = () => {
   if (!formRef.value) {
     return;
   }
-
-  const checkRepoRule = checkRepoRuleset();
   formRef.value.validate((valid: boolean) => {
     if (valid) {
+      const checkRepoRule = checkRepoRuleset();
       if (!checkRepoRule) {
         return;
       }
@@ -411,7 +425,10 @@ const deleteRepoFormRules = ref({
 });
 const reviewerList = ref([]);
 const selectedRepoData = ref({});
-
+const openSourceList = ref([
+  { value: 'lead', name: '主导开源' },
+  { value: 'participate', name: '参与开源' },
+]);
 // 获取仓库审核人
 const getReviewer = (platform) => {
   queryRepoReviewerAxios({
@@ -684,17 +701,17 @@ function selectRule(row, val, type) {
 
 function checkRepoRuleset() {
   const allCodeCheckSelect =
-    operateTypeRow.value.languageTableData.every(
+    operateTypeRow.value.languageTableData?.every(
       (row) => row.selectedCodeCheckRulesetId,
     ) ||
-    operateTypeRow.value.languageTableData.every(
+    operateTypeRow.value.languageTableData?.every(
       (row) => !row.selectedCodeCheckRulesetId,
     );
   const allAntiSelect =
-    operateTypeRow.value.languageTableData.every(
+    operateTypeRow.value.languageTableData?.every(
       (row) => row.selectedAntiRulesetId,
     ) ||
-    operateTypeRow.value.languageTableData.every(
+    operateTypeRow.value.languageTableData?.every(
       (row) => !row.selectedAntiRulesetId,
     );
   if (!allCodeCheckSelect || !allAntiSelect) {
@@ -835,13 +852,29 @@ function goInspection() {
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a
-              >
+                >{{ props.row.repoName }}</a>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
           <el-table-column label="分支数量" prop="branchCount" width="80px" />
           <el-table-column label="代码托管平台" prop="platform" width="100px" />
+          <el-table-column label="参与开源类型" prop="openSource" width="100px">
+            <template #default="scope">
+              {{ openSourceMap[scope.row.openSource] }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="公共账号令牌"
+            prop="publicAccount"
+            width="140px"
+          >
+            <template #default="scope">
+              <span v-if="scope.row.isSetAccessToken">{{
+                `******** (${scope.row.publicName ? scope.row.publicName : '无效令牌'})`
+              }}</span>
+              <span v-else>--</span>
+            </template>
+          </el-table-column>
           <el-table-column label="接管PR管理" prop="assumePr" width="100px">
             <template #default="scope">
               <span>{{ scope.row.assumePr === '1' ? '是' : '否' }}</span>
@@ -1111,6 +1144,11 @@ function goInspection() {
                 >
                   <el-option label="gitcode" value="gitcode" />
                   <el-option label="gitee" value="gitee" />
+                  <el-option
+                    v-if="operateType === 'add'"
+                    label="github"
+                    value="github"
+                  />
                 </el-select>
               </el-form-item>
               <el-form-item
@@ -1124,6 +1162,16 @@ function goInspection() {
                     :key="item.userId"
                     :label="item.accountName || item.userName"
                     :value="item.userId"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="参与开源类型" prop="openSource">
+                <el-select v-model="formData.openSource">
+                  <el-option
+                    v-for="item in openSourceList"
+                    :key="item.value"
+                    :label="item.name"
+                    :value="item.value"
                   />
                 </el-select>
               </el-form-item>
@@ -1188,7 +1236,10 @@ function goInspection() {
                 </div>
               </el-form-item>
               <el-form-item label="接管PR管理" prop="assumePr">
-                <el-radio-group v-model="formData.assumePr">
+                <el-radio-group
+                  v-model="formData.assumePr"
+                  :disabled="formData.platform === 'github'"
+                >
                   <el-radio value="1">是</el-radio>
                   <el-radio value="0">否</el-radio>
                 </el-radio-group>
@@ -1231,7 +1282,10 @@ function goInspection() {
                 </el-radio-group>
               </el-form-item>
               <el-form-item label="自动触发门禁流水线" prop="autoTrigger">
-                <el-radio-group v-model="formData.autoTrigger">
+                <el-radio-group
+                  v-model="formData.autoTrigger"
+                  :disabled="formData.platform === 'github'"
+                >
                   <el-radio value="1">是</el-radio>
                   <el-radio value="0">否</el-radio>
                 </el-radio-group>
@@ -1250,7 +1304,10 @@ function goInspection() {
                 </el-tooltip>
               </el-form-item>
               <el-form-item label="是否同步仓库成员" prop="syncRepoUser">
-                <el-radio-group v-model="formData.syncRepoUser">
+                <el-radio-group
+                  v-model="formData.syncRepoUser"
+                  :disabled="formData.platform === 'github'"
+                >
                   <el-radio value="1">是</el-radio>
                   <el-radio value="0">否</el-radio>
                 </el-radio-group>
@@ -1296,9 +1353,9 @@ function goInspection() {
                     v-if="operateTypeRow.codecheckParentTaskId"
                     class="dis-rule"
                   >
-                    当前仓库codeCheck存在使用中的规则集，请前往<a
-                      @click="goInspection"
-                      >检测中心</a>进行规则集变更
+                    当前仓库codeCheck存在使用中的规则集，请前往
+                    <a @click="goInspection">检测中心</a>
+                    进行规则集变更
                   </span>
                 </div>
                 <el-table
