@@ -32,7 +32,7 @@
             height: '48px',
             borderColor: '#DFE1E6',
           }"
-          max-height="calc(100vh - 220px)"
+          max-height="calc(100vh - 250px)"
         >
           <template #empty>
             <Empty />
@@ -175,33 +175,6 @@ const tableColumns = ref([
   {
     label: '流水线成功率',
     prop: 'successRate',
-  },
-  {
-    label: '构建次数',
-    prop: 'buildCount',
-    sortable: 'custom',
-  },
-  {
-    label: '构建成功率',
-    prop: 'buildSuccessRate',
-  },
-  {
-    label: '部署次数',
-    prop: 'deployCount',
-    sortable: 'custom',
-  },
-  {
-    label: '部署成功率',
-    prop: 'deploySuccessRate',
-  },
-  {
-    label: '测试次数',
-    prop: 'testCount',
-    sortable: 'custom',
-  },
-  {
-    label: '测试成功率',
-    prop: 'testSuccessRate',
   },
   {
     label: '平均耗时',
