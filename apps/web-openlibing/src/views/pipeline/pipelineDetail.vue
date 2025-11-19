@@ -24,6 +24,7 @@ import { ElMessage } from 'element-plus';
 import detailTab from './detailTab.vue';
 import pipelineEditDialog from './pipelineEditDialog.vue';
 import pipelineHistory from './pipelineHistory.vue';
+import pipelineQueue from './pipelineQueue.vue';
 
 const app = useAppStore();
 const active = useRouterActive();
@@ -593,7 +594,7 @@ async function getCurrentProjectAuth() {
         <el-tabs v-model="activeName" type="card" class="pipeline-tab">
           <el-tab-pane name="detail" label="流水线详情" />
           <el-tab-pane name="history" label="执行历史" />
-          <!-- <el-tab-pane name="queue" label="排队列表">排队列表</el-tab-pane> -->
+          <el-tab-pane name="queue" label="排队列表" />
         </el-tabs>
         <detailTab
           v-if="activeName === 'detail'"
@@ -606,6 +607,10 @@ async function getCurrentProjectAuth() {
           ref="pipelineHistoryRef"
           :pipeline-id="currentPipelineId"
           @show-pipeline-run-detail="showPipelineRunDetail"
+        />
+        <pipelineQueue
+          v-else-if="activeName === 'queue'"
+          :pipeline-id="currentPipelineId"
         />
       </div>
     </div>

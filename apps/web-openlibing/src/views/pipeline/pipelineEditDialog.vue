@@ -123,10 +123,15 @@ const confirmEditTriggerSettings = () => {
       };
     },
   );
-
+  const concurrencyControlParams = {
+    ...triggerSettings.value.concurrencyControl,
+    pipeline_id: currentPipelineRunDetail.value.pipeline_id,
+    enable: true,
+  };
   const paramData = {
     ...pipelineDetailData.value,
     schedules: scheduleTaskListParams,
+    concurrency_control: concurrencyControlParams,
   };
   updatePipelineDetailAxios(
     {

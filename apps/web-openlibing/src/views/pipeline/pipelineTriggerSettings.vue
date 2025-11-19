@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, toRefs, watch } from 'vue';
+import { computed, onMounted, reactive, ref, toRefs, watch } from 'vue';
 
 import emptyPic from '@/assets/images/common/no-data.png';
 import { getTimeListWithDayjs, secondsToTime } from '@/utils/tools.ts';
@@ -14,7 +14,11 @@ const { pipelineDetailData } = toRefs(props);
 const activeName = ref('');
 const showScheduleTaskList = ref(true);
 const scheduleTaskList = ref([]);
-
+const showConcurrencyControl = ref(false);
+const concurrencyControl = reactive({
+  concurrency_number: '',
+  exceed_action: '',
+});
 const numberToWeekday = (numbers) => {
   const weekdayMap = {
     1: '周日',
@@ -38,11 +42,16 @@ const numberToWeekday = (numbers) => {
 const handleShowScheduleTaskList = () => {
   showScheduleTaskList.value = !showScheduleTaskList.value;
 };
+const handleShowConcurrencyControl = () => {
+  showConcurrencyControl.value = true;
+  activeName.value = '';
+};
 
 const editFlag = ref(false);
 
 const handleActiveTask = (item) => {
   activeName.value = item.id;
+  showConcurrencyControl.value = false;
   taskForm.value = item;
 };
 
@@ -146,8 +155,7 @@ const createScheduleTask = () => {
 
   // 只有一个定时任务时，默认选中第一个
   if (scheduleTaskList.value.length === 1) {
-    activeName.value = newTask.id;
-    taskForm.value = newTask;
+    handleActiveTask(newTask);
   }
 };
 
@@ -202,13 +210,20 @@ watch(
       activeName.value = scheduleTaskList.value[0].id || '';
       taskForm.value = scheduleTaskList.value[0] || {};
     }
+    if (pipelineDetailData.value?.concurrency_control) {
+      const filtered = Object.fromEntries(
+        Object.entries(pipelineDetailData.value?.concurrency_control).filter(
+          ([key]) => key in concurrencyControl,
+        ),
+      );
+      Object.assign(concurrencyControl, filtered);
+    }
   },
   { immediate: true },
 );
 
 onMounted(() => {});
-
-defineExpose({ scheduleTaskList });
+defineExpose({ scheduleTaskList, concurrencyControl });
 </script>
 
 <template>
@@ -229,7 +244,10 @@ defineExpose({ scheduleTaskList });
             </el-icon>
           </div>
           <div class="schedule-tasks-wrapper" v-show="showScheduleTaskList">
-            <div v-if="scheduleTaskList.length === 0" class="nodata-container">
+            <div
+              v-if="scheduleTaskList.length === 0"
+              class="nodata-container mb-10"
+            >
               <div><img class="no-data-pic" :src="emptyPic" /></div>
               <span>暂无任务</span>
               <span class="no-task-tip-create" @click="createScheduleTask">创建定时任务</span>
@@ -304,6 +322,13 @@ defineExpose({ scheduleTaskList });
                 </span>
               </div>
             </template>
+          </div>
+          <div
+            class="schedule-list-header-wrapper"
+            :class="{ active: showConcurrencyControl }"
+            @click="handleShowConcurrencyControl"
+          >
+            <div class="plan-item-title">并发策略</div>
           </div>
         </div>
         <div v-if="activeName" class="right-content">
@@ -456,6 +481,47 @@ defineExpose({ scheduleTaskList });
             </div>
           </div>
         </div>
+        <div v-else-if="showConcurrencyControl" class="right-content">
+          <div class="right-top-content">
+            <div class="task-info-content-right">
+              <div class="task-info-name-wrapper">
+                <div class="task-info-name">
+                  <div class="task-name">并发策略</div>
+                </div>
+              </div>
+              <div class="content-tip">
+                本条流水线允许同时处于运行中和暂停时的流水线最大实例个数
+              </div>
+            </div>
+          </div>
+          <div class="line"></div>
+          <div class="right-main-content">
+            <div class="form-wrapper">
+              <el-form
+                @submit.prevent
+                :model="concurrencyControl"
+                label-width="auto"
+                label-position="top"
+              >
+                <el-form-item label="并发个数" required>
+                  <el-input-number
+                    v-model="concurrencyControl.concurrency_number"
+                    :min="0"
+                    :max="100"
+                    controls-position="right"
+                    style="width: 120px"
+                  />
+                </el-form-item>
+                <el-form-item label="超过并发后执行策略" required>
+                  <el-radio-group v-model="concurrencyControl.exceed_action">
+                    <el-radio value="QUEUE" size="large">排队等待</el-radio>
+                    <el-radio value="ABORT" size="large">忽略不执行</el-radio>
+                  </el-radio-group>
+                </el-form-item>
+              </el-form>
+            </div>
+          </div>
+        </div>
         <div v-else class="no-task-no-event">
           <div><img style="width: 300px" :src="emptyPic" /></div>
           <div>暂无数据</div>
@@ -502,6 +568,10 @@ defineExpose({ scheduleTaskList });
         &:hover {
           cursor: pointer;
           background: #f2f5fc;
+        }
+
+        &.active {
+          background-color: #e9edfa;
         }
 
         .plan-item-title {
