@@ -663,6 +663,7 @@ const handleShowPipelineManage = () => {
 const getCurrentProjectAuth = () => {
   // Turing才做此权限判断，其他项目默认有权限
   if (app.projectInfo.projectId !== 300033) {
+    hasAuth.value = true;
     return;
   }
   getUserRole({
