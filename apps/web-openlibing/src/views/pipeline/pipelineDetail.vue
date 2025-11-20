@@ -25,6 +25,7 @@ import detailTab from './detailTab.vue';
 import pipelineEditDialog from './pipelineEditDialog.vue';
 import pipelineHistory from './pipelineHistory.vue';
 import pipelineQueue from './pipelineQueue.vue';
+import TipMemberListComp from './TipMemberListComp.vue';
 
 const app = useAppStore();
 const active = useRouterActive();
@@ -582,22 +583,12 @@ async function getCurrentProjectAuth() {
             <el-button type="primary" @click="runPipeline">执行</el-button>
           </template>
           <template v-else>
-            <el-tooltip
-              class="box-item"
-              effect="dark"
-              content="无操作权限，请联系CIE（流水线工程师）或项目管理员"
-              placement="top"
-            >
-              <el-button type="default" text bg disabled>编辑</el-button>
-            </el-tooltip>
-            <el-tooltip
-              class="box-item"
-              effect="dark"
-              content="无操作权限，请联系CIE（流水线工程师）或项目管理员"
-              placement="top"
-            >
+            <TipMemberListComp>
+              <el-button text bg disabled>编辑</el-button>
+            </TipMemberListComp>
+            <TipMemberListComp>
               <el-button type="primary" disabled>执行</el-button>
-            </el-tooltip>
+            </TipMemberListComp>
           </template>
         </div>
       </div>

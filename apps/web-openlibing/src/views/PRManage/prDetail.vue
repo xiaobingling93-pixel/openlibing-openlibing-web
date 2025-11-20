@@ -715,7 +715,9 @@ import { ElMessage } from 'element-plus';
 import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 import { calculateTimeDifference } from '@/utils/tools';
+import { useTabbarStore } from "@vben/stores";
 
+const tabbarStore = useTabbarStore();
 const active = useRouterActive();
 const stateMap = {
   open: '开启的',
@@ -847,8 +849,10 @@ onActivated(() => {
 });
 
 async function changeProject() {
-  const index = app.tagList.findIndex((item) => item.name === 'prDetail');
-  await app.deleteMenuTag(index);
+  const tab = tabbarStore.tabs.find(tab => tab.name === 'prDetail')
+  if (tab) {
+    await tabbarStore.closeTab(tab, router)
+  }
   if (active.value) {
     router.push({ name: 'prManage', query: { platform: 'gitee' } });
   }
@@ -1278,7 +1282,7 @@ function queryAllComments(queryType) {
       const { code, data, msg } = res;
       if (code === 200) {
         data.forEach((item) => {
-          item.body = xssFilter(replaceHtml(item.body));
+          item.body = xssFilter(item.body);
         });
         commentList.value = data;
         if (queryType === 'refresh') {
@@ -1294,10 +1298,6 @@ function queryAllComments(queryType) {
       commentList.value = [];
       totalCommentList.value = [];
     });
-}
-
-function replaceHtml(htmlString) {
-  return htmlString.replaceAll('>链接</a>', '></a>');
 }
 
 function queryAllCommits() {

@@ -235,7 +235,7 @@ import {
   addRepoNewBranchAxios,
   queryRepoBranchListAxios,
   queryRepo,
-  deletePlatfromRepoBranchAxios,
+  deletePlatfromRepoBranchAxios, addRepoNewTag,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import { useAppStore } from '@/stores/app';
@@ -457,11 +457,8 @@ const confirmCreateTag = () => {
         branchRef: tagFormModel.value.branchRef,
         reviewerId: tagFormModel.value.reviewerId,
         branchNewDTOList: branchNewDTOList.value,
-        operationType: '2', // 新建Tag
-        isCodecheck: '0',
-        aniPoisoningCheck: '0',
       };
-      addRepoNewBranchAxios({
+      addRepoNewTag({
         data: data,
       }).then((res) => {
         ElMessage({

@@ -160,7 +160,7 @@ const handleDownload = () => {
     },
     responseType: 'blob',
   }).then((res) => {
-    exportFile(res, `用户数据报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`);
+    exportFile(res, `用户数据报表${dayjs().format('YYYYMMDDHHmmss')}.xls`);
     btnLoading.value = false;
   });
 };
