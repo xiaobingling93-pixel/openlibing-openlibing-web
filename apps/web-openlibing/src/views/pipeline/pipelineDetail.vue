@@ -136,8 +136,8 @@ const closeDrawer = (querrList) => {
   showDrawer.value = false;
 };
 
-const reExecute = async () => {
-  await pipelineRetry(
+const reExecute = () => {
+  pipelineRetry(
     {
       params: {
         pipelineId: currentPipelineId.value,
@@ -149,8 +149,19 @@ const reExecute = async () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  );
-  await refresh();
+  ).then((res) => {
+    if (res.code === 200) {
+      if (res.data === 'QUEUE') {
+        ElMessage.error(res.msg || '当前执行任务较多，进入排队序列');
+      } else if (res.data === 'ABORT') {
+        ElMessage.error(res.msg || '当前执行任务较多');
+      } else {
+        refresh();
+      }
+    } else {
+      ElMessage.error(res.msg || '未知错误');
+    }
+  });
 };
 
 // 获取仓库名
