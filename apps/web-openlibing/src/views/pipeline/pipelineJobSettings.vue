@@ -96,6 +96,10 @@ defineExpose({ pipelineJobTypes });
 
 <template>
   <div class="trigger-settings-container">
+    <el-alert :closable="false" style="height: 30px;">
+      <span>根据流水线各任务阶段配置的报告类别在PR评论区打印流水线报告，</span>
+      <a href="/helpCenter?id=64" target="_blank" class="link-text">帮助文档</a>
+    </el-alert>
     <el-card shadow="never">
       <div class="wrapper">
         <div class="left-content">
@@ -173,6 +177,13 @@ defineExpose({ pipelineJobTypes });
 </template>
 
 <style lang="less" scoped>
+.link-text {
+  color: var(--el-color-primary);
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .trigger-settings-container {
   padding: 15px;
   background-color: #f6f6f8;
@@ -184,7 +195,7 @@ defineExpose({ pipelineJobTypes });
   .wrapper {
     height: 100%;
     display: flex;
-    min-height: 650px;
+    min-height: 620px;
 
     .left-content {
       max-height: 100%;
