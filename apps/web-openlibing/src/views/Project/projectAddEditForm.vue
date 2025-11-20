@@ -300,7 +300,20 @@
             ></el-input>
           </el-form-item>
         </template>
-        <el-form-item label="对接GitHub" prop="isDockGithub">
+        <el-form-item prop="isDockGithub">
+          <template #label>
+            <div class="m-flex-center">
+              对接GitHub
+              <el-tooltip
+                class="box-item"
+                effect="dark"
+                content="用于运营数据（仓库信息、分支、Issue、PR等内容）的获取"
+                placement="top"
+              >
+                <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
+              </el-tooltip>
+            </div>
+          </template>
           <el-radio-group
             v-model="formData.isDockGithub"
             @change="() => {

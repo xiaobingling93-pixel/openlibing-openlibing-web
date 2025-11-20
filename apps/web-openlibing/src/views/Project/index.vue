@@ -186,7 +186,8 @@ watch(
 onMounted(() => {
   if (project.value.productId || project.value.projectId) {
     getProjectData();
-    if (route.query?.showCurrent === 'true') {
+    if (route.query?.showCurrentProjectManagers === 'true') {
+      // 有需求要从某些位置跳转过来后直接显示当前project的仓库人员列表并筛选管理员
       handleShowUserManage(project.value)
     }
   }

@@ -1,14 +1,17 @@
 <script setup lang="ts">
 const props = defineProps({
-  tooltipDisabled: [Boolean, undefined],
-})
+  tooltipDisabled: {
+    type: Boolean,
+    required: false,
+  },
+});
 </script>
 
 <template>
   <el-tooltip
     effect="dark"
     placement="top"
-    :disabled="!!props.tooltipDisabled"
+    :disabled="props.tooltipDisabled"
   >
     <template #default>
       <slot name="default" />
@@ -21,7 +24,7 @@ const props = defineProps({
         @click="$router.push({
           path: '/apps/project',
           query: {
-            showCurrent: 'true',
+            showCurrentProjectManagers: 'true',
           },
         })"
       >
