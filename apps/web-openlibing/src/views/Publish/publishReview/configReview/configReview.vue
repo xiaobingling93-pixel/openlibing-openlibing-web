@@ -25,36 +25,6 @@
       >
         <el-input v-model="formInfo.pipelineId" placeholder="请输入" />
       </el-form-item>
-      <el-form-item
-        label="发布评审单创建方式"
-        prop="releaseReviewCreateMethod"
-        class="row"
-      >
-        <el-radio-group v-model="formInfo.releaseReviewCreateMethod">
-          <el-radio :value="1">人工创建</el-radio>
-          <el-radio :value="2">自动创建</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
-        v-if="formInfo.releaseReviewCreateMethod === 2"
-        label="仓库"
-        prop="repoIdSet"
-        class="row"
-      >
-        <el-select
-          v-model="formInfo.repoIdSet"
-          multiple
-          filterable
-          placeholder="请选择"
-        >
-          <el-option
-            v-for="(item, index) in repoList"
-            :key="index"
-            :label="item.repoUrl"
-            :value="item.repoId"
-          />
-        </el-select>
-      </el-form-item>
       <el-form-item label="质量信息" class="row">
         <el-checkbox-group v-model="formInfo.qualityInfo">
           <el-checkbox value="virusScan" name="virusScan">病毒扫描（开源引擎）</el-checkbox>
@@ -82,16 +52,16 @@
           <el-input v-model="formInfo.obsBucketName" placeholder="请输入" />
         </el-form-item>
       </template>
-      <el-form-item label="评审方式" prop="releaseReviewMethod">
+      <el-form-item label="评审方式" prop="haveReview">
         <el-radio-group
-          v-model="formInfo.releaseReviewMethod"
+          v-model="formInfo.haveReview"
         >
           <el-radio :value="1">线上评审</el-radio>
           <el-radio :value="2">线下评审</el-radio>
         </el-radio-group>
       </el-form-item>
       <reviewField
-        v-if="formInfo.releaseReviewMethod === 1"
+        v-if="formInfo.haveReview === 1"
         :expertList="userList"
         :currentReview="currentReview"
         @selectChange="fieldSeleceChange"
@@ -153,21 +123,18 @@ const app = useAppStore();
 const formInfo = ref({
   id: '',
   decisionUserIdList: [],
-  repoIdSet: [],
   qualityInfo: ['virusScan'],
   softwareDownloadType: 1,
   obsEndpoint: '',
   obsBucketName: '',
   pipelineId: '',
   templateName: '',
-  releaseReviewMethod: 1,
-  releaseReviewCreateMethod: 1,
+  haveReview: 1,
   releaseMethod: 1,
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
   templateName: [{ required: true, message: '请输入', trigger: 'blur' }],
-  repoIdSet: [{ required: true, message: '请选择', trigger: 'change' }],
   softwareDownloadType: [
     { required: true, message: '请选择', trigger: 'change' },
   ],
@@ -177,8 +144,7 @@ const formRules = reactive<FormRules<any>>({
     { required: true, message: '请选择', trigger: 'change' },
   ],
   pipelineId: [{ required: true, message: '请输入', trigger: 'blur' }],
-  releaseReviewMethod: [{ required: true, message: '请选择', trigger: 'change' }],
-  releaseReviewCreateMethod: [{ required: true, message: '请选择', trigger: 'change' }],
+  haveReview: [{ required: true, message: '请选择', trigger: 'change' }],
   releaseMethod: [{ required: true, message: '请选择', trigger: 'change' }],
 });
 const repoList = ref([]);
@@ -346,14 +312,12 @@ const getParams = () => {
   let data = {};
   const {
     templateName,
-    repoIdSet,
     qualityInfo,
     softwareDownloadType,
     obsEndpoint,
     obsBucketName,
-    releaseReviewMethod,
+    haveReview,
     pipelineId,
-    releaseReviewCreateMethod,
     releaseMethod,
   } = formInfo.value;
   if (
@@ -382,10 +346,8 @@ const getParams = () => {
   return {
     templateName,
     roleInfoEntities,
-    repoIdSet,
-    releaseReviewMethod,
+    haveReview,
     pipelineId: releaseMethod === 2 ? '' : pipelineId,
-    releaseReviewCreateMethod,
     releaseMethod,
     fieldVoList: fieldList,
     ...data,
@@ -426,15 +388,14 @@ const fieldSeleceChange = (data) => {
 onMounted(() => {
   getUserOptions();
   getRoleOptions();
-  getRepoOptions();
-  const { haveVirusScan, repoIdList, decisionUserId } = currentReview.value;
+  // getRepoOptions();
+  const { haveVirusScan, decisionUserId } = currentReview.value;
   if (haveVirusScan && haveVirusScan === 1) {
     formInfo.value.qualityInfo.push('virusScan');
   }
   formInfo.value = {
     ...formInfo.value,
     ...currentReview.value,
-    repoIdSet: repoIdList,
     decisionUserIdList: decisionUserId ? decisionUserId.split(',') : [],
   };
 });

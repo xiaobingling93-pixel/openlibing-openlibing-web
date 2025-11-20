@@ -78,7 +78,7 @@ import configReview from './configReview.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Search, Back } from '@element-plus/icons-vue';
 import {
-  getPublishReviewTableData,
+  getPublishReviewTemplateData,
   deleteConfigTemplate,
 } from '@/api/api';
 import useRouterActive from '@/hooks/routerActive.js';
@@ -167,7 +167,7 @@ const selectionChange = (val) => {
 
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
-  getPublishReviewTableData(
+  getPublishReviewTemplateData(
     {
       params: {
         projectId: app.projectInfo?.projectId,

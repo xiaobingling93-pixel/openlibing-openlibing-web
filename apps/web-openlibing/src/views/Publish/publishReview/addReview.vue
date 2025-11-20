@@ -2,7 +2,6 @@
   <div class="add-review-container">
     <el-form
       ref="addReviewFormRef"
-      style="max-width: 600px"
       :model="formInfo"
       :rules="formRules"
       label-width="auto"
@@ -10,81 +9,99 @@
       label-position="top"
       class="form-common"
     >
-      <el-form-item label="流水线编号" prop="runNumber">
-        <el-input v-model="formInfo.runNumber" placeholder="请输入" />
+      <el-form-item label="产品名称" prop="productName">
+        <el-input v-model="formInfo.productName" placeholder="请输入" />
       </el-form-item>
-      <el-form-item label="仓库" prop="repoId">
-        <repoSelect
-          className="repo-lazy-select"
-          :currentReview="currentReview"
-          :needLabel="true"
-          @change="getRepoValue"
-        />
+      <el-form-item label="版本号" prop="version">
+        <el-input v-model="formInfo.version" placeholder="请输入" />
       </el-form-item>
-      <el-form-item label="分支" prop="targetBranch">
-        <el-input v-model="formInfo.targetBranch" placeholder="请输入" />
-      </el-form-item>
-      <el-form-item label="构建流水线编号" prop="cicdPipelineId">
-        <el-input v-model="formInfo.cicdPipelineId" placeholder="请输入" />
-      </el-form-item>
-      <el-form-item label="构建流水线运行编号" prop="cicdPipelineRunId">
-        <el-input v-model="formInfo.cicdPipelineRunId" placeholder="请输入" />
-      </el-form-item>
-      <el-form-item>
-        <div class="buttons">
-          <el-button
-            type="primary"
-            v-uem-record="{ operationModule: '添加发布评审单' }"
-            @click="saveInfo"
-          >
-            确定
-          </el-button>
-          <el-button
-            v-uem-record="{ operationModule: '取消添加/修改发布评审单' }"
-            @click="cancel"
-          >
-            取消
-          </el-button>
-        </div>
+      <el-form-item label="发布模板" prop="templateId" class="row">
+        <el-select
+          v-model="formInfo.templateId"
+          filterable
+          placeholder="请选择"
+        >
+          <el-option
+            v-for="item in templateList"
+            :key="item.id"
+            :label="item.templateName"
+            :value="item.id"
+          />
+        </el-select>
       </el-form-item>
     </el-form>
+    
+    <div class="dialog-btns">
+      <el-button
+        type="primary"
+        v-uem-record="{ operationModule: '添加发布评审' }"
+        @click="saveInfo"
+      >
+        确定
+      </el-button>
+      <el-button
+        v-uem-record="{ operationModule: '取消添加/修改发布评审' }"
+        @click="cancel"
+      >
+        取消
+      </el-button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, toRefs, reactive } from 'vue';
+import { ref, toRefs, reactive, watch, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
-const props = defineProps(['currentReview']);
-const { currentReview } = toRefs(props);
+const props = defineProps(['currentReview', 'dialogType']);
+const { currentReview, dialogType } = toRefs(props);
 const emit = defineEmits(['refresh', 'cancel']);
-import { addPublishReview } from '@/api/api';
+import {
+  addPublishReview,
+  updatePublishReview,
+  getPublishReviewTemplateData,
+} from '@/api/api';
 const app = useAppStore();
-import repoSelect from './components/repoSelect.vue';
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 
 const formInfo = ref({
-  runNumber: '',
-  repoName: '',
-  targetBranch: '',
-  repoId: '',
-  cicdPipelineId: '',
-  cicdPipelineRunId: '',
+  id: null,
+  productName: '',
+  version: '',
+  templateId: '',
 });
 const addReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
-  runNumber: [{ required: true, message: '请输入', trigger: 'blur' }],
-  repoId: [{ required: true, message: '请选择', trigger: 'change' }],
-  targetBranch: [{ required: true, message: '请输入', trigger: 'blur' }],
+  productName: [{ required: true, message: '请输入', trigger: 'blur' }],
+  version: [{ required: true, message: '请输入', trigger: 'blur' }],
 });
+const templateList = ref([]);
 
 const cancel = () => {
   emit('cancel');
 };
 
-const getRepoValue = (value, label) => {
-  formInfo.value.repoId = value;
-  formInfo.value.repoName = label;
+const getTemplateData = () => {
+  getPublishReviewTemplateData(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        pageNum: 1,
+        pageSize: 100,
+        groupId: '',
+        templateName: '',
+      },
+    },
+  )
+    .then((res) => {
+      const { code, data } = res;
+      if (code === 200) {
+        const { list, total } = data;
+        templateList.value = list;
+      }
+    })
 };
 
 const saveInfo = () => {
@@ -93,48 +110,82 @@ const saveInfo = () => {
   }
   addReviewFormRef.value.validate((valid) => {
     if (valid) {
-      const { id } = currentReview.value;
-      const {
-        runNumber,
-        targetBranch,
-        repoId,
-        repoName,
-        cicdPipelineId,
-        cicdPipelineRunId,
-      } = formInfo.value;
-      addPublishReview({
-        params: {
-          projectId: app.projectInfo?.projectId,
-        },
-        data: {
-          templateId: id,
-          runNumber,
-          targetBranch,
-          repoId,
-          repoName,
-          cicdPipelineId,
-          cicdPipelineRunId,
-        },
-      }).then((res) => {
-        if (res.code === 200) {
-          ElMessage({
-            type: 'success',
-            message: '添加成功',
-          });
-          emit('refresh');
-        }
-      });
+      if(dialogType.value === 'reviewAdd') {
+        handleAdd();
+      } else {
+        handleUpdate();
+      }
     }
   });
 };
+
+const handleAdd = () => {
+  const {
+    productName,
+    version,
+    templateId,
+  } = formInfo.value;
+  addPublishReview({
+    params: {
+      projectId: app.projectInfo?.projectId,
+    },
+    data: {
+      productName,
+      version,
+      templateId,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '添加成功',
+      });
+      emit('refresh', res.result);
+    }
+  });
+};
+
+const handleUpdate = () => {
+  const {
+    productName,
+    version,
+    templateId,
+    id,
+  } = formInfo.value;
+  updatePublishReview({
+    params: {
+      projectId: app.projectInfo?.projectId,
+    },
+    data: {
+      id,
+      productName,
+      version,
+      templateId,
+    },
+  }).then((res) => {
+    if (res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '添加成功',
+      });
+      emit('refresh', res.result);
+    }
+  });
+};
+
+watch(
+  () => currentReview.value,
+  () => {
+    formInfo.value = {
+      ...currentReview.value
+    };
+  },
+  {
+    immediate: true,
+  },
+);
+onMounted(() => {
+  getTemplateData();
+})
 </script>
 
-<style lang="less" scoped>
-.add-review-container {
-  .buttons {
-    width: 100%;
-    text-align: center;
-    margin-top: 20px;
-  }
-}
-</style>

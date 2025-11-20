@@ -528,16 +528,22 @@ export const multiRepoParamAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.MULTI_REPO_PARAM, a, s);
 export const getPublishReviewTreeData: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_PUBLISH_REVIEW_TREE_DATA, a, s);
-export const getPublishReviewTableData: RequestFunc = (a, s) =>
-  apiClient.post(urls.GET_PUBLISH_REVIEW_TABLE_DATA, a, s);
+export const getPublishReviewTemplateData: RequestFunc = (a, s) =>
+  apiClient.post(urls.GET_PUBLISH_REVIEW_TEMPLATE_DATA, a, s);
 export const getPublishReviewHistoryById: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_PUBLISH_REVIEW_HISTORY_BY_ID, a, s);
 export const getPublishReviewDetailById: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_PUBLISH_REVIEW_DETAIL_BY_ID, a, s);
 export const getPublishReviewRepoList: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_PUBLISH_REVIEW_REPO_LIST, a, s);
+export const getPublishReview: RequestFunc = (a, s) =>
+  apiClient.post(urls.GET_PUBLISH_REVIEW, a, s);
 export const addPublishReview: RequestFunc = (a, s) =>
   apiClient.post(urls.ADD_PUBLISH_REVIEW, a, s);
+export const updatePublishReview: RequestFunc = (a, s) =>
+  apiClient.post(urls.UPDATE_PUBLISH_REVIEW, a, s);
+export const deletePublishReview: RequestFunc = (a, s) =>
+  apiClient.get(urls.DELETE_PUBLISH_REVIEW, a, s);
 export const updateConfigTemplate: RequestFunc = (a, s) =>
   apiClient.post(urls.UPDATE_CONFIG_TEMPLATE, a, s);
 export const addConfigTemplate: RequestFunc = (a, s) =>
@@ -554,8 +560,6 @@ export const triggerPublishVirusScan: RequestFunc = (a, s) =>
   apiClient.post(urls.TRIGGER_PUBLISH_VIRUS_SCAN, a, s);
 export const triggerReleaseDecision: RequestFunc = (a, s) =>
   apiClient.post(urls.TRIGGER_RELEASE_DECISION, a, s);
-export const savePublishReviewDetailTag: RequestFunc = (a, s) =>
-  apiClient.post(urls.SAVE_PUBLISH_REVIEW_DETAIL_TAG, a, s);
 export const addPublishTreeNode: RequestFunc = (a, s) =>
   apiClient.post(urls.ADD_PUBLISH_TREE_NODE, a, s);
 export const updatePublishTreeNode: RequestFunc = (a, s) =>
