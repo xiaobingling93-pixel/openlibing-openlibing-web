@@ -1,5 +1,6 @@
 import { v4 } from 'uuid';
 import type { RouteLocationNormalized } from 'vue-router';
+import {h} from "vue";
 
 // 非ubmc的role列表过滤掉“项目审批人员”
 export function getRoleListApproverRemoved(
@@ -54,4 +55,8 @@ export function mapCommitterList(committerList: Record<string, unknown>[]) {
   });
   resList.sort((a, b) => !b.unboundPlatform ? 1 : -1);
   return resList;
+}
+
+export function getIcon(imgSrc: string){
+  return h('img', { src: imgSrc });
 }

@@ -16,6 +16,7 @@ import {
 import { preferences } from '@vben/preferences';
 import { useAccessStore, useTabbarStore, useUserStore } from '@vben/stores';
 import { openWindow } from '@vben/utils';
+import { getIcon } from "@/utils/common";
 
 import { goLogout } from '@/api/api';
 import { useAppStore } from '@/stores/app';
@@ -27,6 +28,10 @@ import { useAuthStore } from '#/store';
 import LoginForm from '#/views/_core/authentication/login.vue';
 import ProjectSelect from '#/views/Apps/ProjectSelect.vue';
 import Container from '#/views/Container.vue';
+import accountBind from "@/assets/images/management/accountBind.png";
+import accountSecurity from "@/assets/images/management/accountSecurity.png";
+import roleManagement from "@/assets/images/management/roleManagement.png";
+import userInfo from "@/assets/images/management/userInfo.png";
 
 const notifications = ref<NotificationItem[]>([
   {
@@ -61,10 +66,31 @@ const menus = computed(() => {
     },
     {
       handler: () => {
-        router.push({ name: 'userInfo' });
+        router.push({ name: 'accountBind' });
       },
-      icon: UserRoundPen,
-      text: '个人中心',
+      icon: getIcon(accountBind),
+      text: '账号绑定',
+    },
+    {
+      handler: () => {
+        router.push({ name: 'accountSecurity' });
+      },
+      icon: getIcon(accountSecurity),
+      text: '账号安全',
+    },
+    {
+      handler: () => {
+        router.push({ name: 'personalInfo' });
+      },
+      icon: getIcon(roleManagement),
+      text: '账号角色',
+    },
+    {
+      handler: () => {
+        router.push({ name: 'email' });
+      },
+      icon: getIcon(userInfo),
+      text: '账号信息',
     },
   ];
 
@@ -186,8 +212,8 @@ const noticeVisible = computed(() => {
             :avatar
             :menus
             :text="app?.user?.userName"
-            :description="`ID: ${app?.user?.userId}`"
-            tag-text="V2"
+            :description="app?.loginInfo?.openLiBingUserInfo?.userEmail"
+            :tag-text="app?.loginInfo?.openLiBingUserInfo?.currentLoginPlatform"
             @logout="handleLogout"
           />
         </template>

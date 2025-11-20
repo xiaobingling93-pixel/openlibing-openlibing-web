@@ -22,6 +22,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       icon: getIcon(userManagement),
       title: '个人中心',
+      hideInMenu: true,
     },
     name: 'userInfo',
     path: '/userInfo',
