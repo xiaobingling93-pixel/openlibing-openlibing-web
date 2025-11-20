@@ -225,7 +225,15 @@ import { useAppStore } from '@/stores/app';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getRoleListApproverRemoved } from '@/utils/common.ts';
 
+const PROJECT_MANAGER_ROLE_KEY = 'project_manager';
+const DEFAULT_ROLES = [{
+  id: 0,
+  role: PROJECT_MANAGER_ROLE_KEY,
+  roleName: '项目管理者',
+  type: 'project',
+}];
 const committerList = ['project_cmc', 'committer_project'];
+
 export default {
   components: {
     Empty,
@@ -261,7 +269,7 @@ export default {
       pageSize: 10,
       total: 0,
       showDialog: false,
-      roleList: [],
+      roleList: DEFAULT_ROLES,
       checkType: 'project',
       userForm: {
         userEmail: '',
@@ -443,6 +451,10 @@ export default {
     },
   },
   mounted() {
+    if (this.$route.query?.showCurrentProjectManagers === 'true') {
+      // 有需求要从某些位置跳转过来后直接显示当前project的仓库人员列表并筛选管理员
+      this.formInline.userRole = PROJECT_MANAGER_ROLE_KEY;
+    }
     this.getRoleList();
     this.searchUser();
   },
