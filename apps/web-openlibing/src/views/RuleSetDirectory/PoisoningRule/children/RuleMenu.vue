@@ -39,8 +39,7 @@
               disabled: node.isLeaf && !data.mode && !data.count,
             },
           ]"
-          @click.stop="handleNodeClick(node, data)"
-        >
+          @click.stop="handleNodeClick(node, data)">
           <template v-if="!node.parent.data.mode">
             <div class="search">
               <span :title="isI18n(node) ? $t(node.label) : node.label">

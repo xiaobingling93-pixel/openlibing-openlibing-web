@@ -181,6 +181,7 @@ export const SET_REPO_WEBHOOK = FRAME_WORK + '/project-repo/auto-set-webhook';
 export const QUERY_REPO_BRANCHLIST = FRAME_WORK + '/project-repo/query-repo-branchList';
 export const QUERY_REPO_BRANCH_REVIEWER = FRAME_WORK + '/project-repo/query-repo-branch-reviewer';
 export const ADD_REPO_NEWBRANCH = FRAME_WORK + '/project-repo/add-repo-newBranch';
+export const ADD_REPO_NEW_TAG = FRAME_WORK + '/project-repo/add-repo-newTag';
 export const GET_APPLY_BRANCH_LIST = FRAME_WORK + '/apply-repoBranch/get/apply-list';
 export const GET_REVIEW_BRANCH_LIST = FRAME_WORK + '/apply-repoBranch/get/review-list';
 export const REPO_BRANCH_REVIEW = FRAME_WORK + '/apply-repoBranch/review-branch';

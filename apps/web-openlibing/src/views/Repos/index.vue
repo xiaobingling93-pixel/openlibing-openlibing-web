@@ -574,8 +574,8 @@ async function getRuleSetList() {
     projectId: useApp.projectInfo.projectId,
   };
   const res = await Promise.all([
-    getProjectCodeCheckRuleset({ params: { ...param } }),
-    getProjectAntiRuleset({ params: { ...param } }),
+    getProjectCodeCheckRuleset({ params: { ...param } }, {enabledAuth: active.value,}),
+    getProjectAntiRuleset({ params: { ...param } }, {enabledAuth: active.value,}),
   ]);
   codeCheckRulesetList.value = res[0]?.data || [];
   antiRulesetList.value = res[1]?.data || [];

@@ -145,6 +145,8 @@ export const queryRepoBranchReviewerAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.QUERY_REPO_BRANCH_REVIEWER, a, s);
 export const addRepoNewBranchAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.ADD_REPO_NEWBRANCH, a, s);
+export const addRepoNewTag: RequestFunc = (a, s) =>
+  apiClient.post(urls.ADD_REPO_NEW_TAG, a, s);
 export const getApplyBranchListAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_APPLY_BRANCH_LIST, a, s);
 export const getReviewBranchListAxios: RequestFunc = (a, s) =>
