@@ -1,7 +1,9 @@
-import ApiClient from '@/api/ApiClient';
-import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
+
+import ApiClient from '@/api/ApiClient';
+
+import * as urls from './url';
 
 export type RequestFunc = (
   a?: AxiosRequestConfig,
@@ -357,6 +359,10 @@ export const exportPinelineBuildLogAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_BUILD_LOG_DOWNLOAD, a, s);
 export const getPinelineObsProductAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_OBS_PRODUCT, a, s);
+export const getPipelineQueueAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.PIPELINE_QUEUE, a, s);
+export const cancelPipelineQueueAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.CANCEL_PIPELINE_QUEUE, a, s);
 export const getPipelineRunListAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
 export const getPipelineLogsAxios: RequestFunc = (a, s) =>

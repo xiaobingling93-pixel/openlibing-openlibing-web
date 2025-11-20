@@ -285,7 +285,13 @@ const confirmClick = async () => {
     },
   ).then((res) => {
     if (res.code === 200) {
-      closeDrawer(true);
+      if (res.data === 'QUEUE') {
+        ElMessage.error(res.msg || '当前执行任务较多，进入排队序列');
+      } else if (res.data === 'ABORT') {
+        ElMessage.error(res.msg || '当前执行任务较多');
+      } else {
+        closeDrawer(true);
+      }
     } else {
       ElMessage.error(res.msg || '未知错误');
     }
