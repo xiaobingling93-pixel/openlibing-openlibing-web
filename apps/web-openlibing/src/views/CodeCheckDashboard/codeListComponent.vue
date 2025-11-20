@@ -20,7 +20,15 @@
           style="zoom: 120%"
           @change="handleChangeSelect"
         />
-        <span>{{ $t('cve.selectAll') }}</span>
+        <span>全选本页&nbsp;</span>
+        <el-tooltip effect="light" trigger="hover" placement="top">
+          <template #content>
+            单次提交限制最多100条数据
+          </template>
+          <el-icon size="18" color="grey">
+            <QuestionFilled />
+          </el-icon>
+        </el-tooltip>
       </div>
       <i v-else />
       <div class="operation-buttons">
@@ -461,7 +469,9 @@
 </template>
 
 <script>
+import { QuestionFilled } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
+
 import MajunDialog from '@/components/majun/MajunDialog.vue';
 import { downloadLink } from '@/utils/until.js';
 import { typeMap, operationList } from './staticCheck.echarts.config';
@@ -531,6 +541,7 @@ const dialogForm = {
 export default {
   name: 'codeListComponent',
   components: {
+    QuestionFilled,
     ChangeAdvice,
     MajunDialog,
     CodeLine,

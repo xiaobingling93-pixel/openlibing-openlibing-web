@@ -97,6 +97,7 @@
                 v-model="formInfo.fileName"
                 @change="search"
                 placeholder="完整路径如: xx/src/main/java/com/xx/a.java"
+                clearable
               >
               </el-input>
             </el-form-item>
