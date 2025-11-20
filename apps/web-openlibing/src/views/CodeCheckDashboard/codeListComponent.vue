@@ -321,6 +321,7 @@
   </div>
 
   <majun-dialog
+    class="code-list-operation-dialog"
     :title="$t('staticCheck.' + operationList[operation])"
     :visible="dialogStatusVisible"
     width="600px"
@@ -1526,8 +1527,18 @@ export default {
       font-weight: 600;
       padding-bottom: 20px;
     }
-    .content {
-    }
+  }
+}
+
+.code-list-operation-dialog {
+  :deep(.form-item-border) {
+    min-height: 100px;
+    max-height: 200px;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    overflow: auto;
+    padding: 5px 15px;
+    line-height: 20px;
   }
 }
 </style>
