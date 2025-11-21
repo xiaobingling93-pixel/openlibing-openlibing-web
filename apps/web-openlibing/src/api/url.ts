@@ -360,6 +360,7 @@ export const GET_PUBLISH_REVIEW = PLATFORM_RELEASE + '/base/xxx';
 export const ADD_PUBLISH_REVIEW = PLATFORM_RELEASE + '/base/createReleaseReview';
 export const UPDATE_PUBLISH_REVIEW = PLATFORM_RELEASE + '/base/updateReleaseReview';
 export const DELETE_PUBLISH_REVIEW = PLATFORM_RELEASE + '/base/deleteReleaseReview';
+export const SUBMIT_PUBLISH_REVIEW = PLATFORM_RELEASE + '/base/XXXX';
 export const UPDATE_CONFIG_TEMPLATE = PLATFORM_RELEASE + '/config/configTemplate';
 export const ADD_CONFIG_TEMPLATE = PLATFORM_RELEASE + '/config/addTemplate';
 export const DELETE_CONFIG_TEMPLATE = PLATFORM_RELEASE + '/config/batchDeleteTemplate';

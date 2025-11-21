@@ -544,6 +544,8 @@ export const updatePublishReview: RequestFunc = (a, s) =>
   apiClient.post(urls.UPDATE_PUBLISH_REVIEW, a, s);
 export const deletePublishReview: RequestFunc = (a, s) =>
   apiClient.get(urls.DELETE_PUBLISH_REVIEW, a, s);
+export const submitPublishReview: RequestFunc = (a, s) =>
+  apiClient.post(urls.SUBMIT_PUBLISH_REVIEW, a, s);
 export const updateConfigTemplate: RequestFunc = (a, s) =>
   apiClient.post(urls.UPDATE_CONFIG_TEMPLATE, a, s);
 export const addConfigTemplate: RequestFunc = (a, s) =>

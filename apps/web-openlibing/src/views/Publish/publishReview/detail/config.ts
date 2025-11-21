@@ -10,26 +10,14 @@ const baseInfoConfig = ref([
 
 //病毒扫描表格
 const virusScanColumns = ref([
-  {
-    label: '总数',
-    prop: 'total',
-    fnName: 'openVirusScanDialog',
-    operationModule: '查看病毒扫描详情',
-  },
-  { label: '成功', prop: 'success' },
-  { label: '失败', prop: 'fail' },
-]);
-
-//病毒扫描结果弹窗表格
-const virusScanDialogColumns = ref([
-  { label: '文件名称', prop: 'fileName', showToolTip: true },
+  { label: '序号', prop: 'number' },
+  { label: '软件包', prop: 'software' },
   {
     label: '扫描结果',
     prop: 'scanResult',
     type: 'txtColored',
     className: 'virusScanResultColor',
   },
-  { label: '扫描详情', prop: 'scanDetails' },
 ]);
 
 //病毒扫描结果颜色配置
@@ -75,7 +63,6 @@ const releaseReviewStatusConfig = ref({
 export {
   baseInfoConfig,
   virusScanColumns,
-  virusScanDialogColumns,
   publishWarehouseColumns,
   virusScanResultColors,
   virusScanStatusConfig,

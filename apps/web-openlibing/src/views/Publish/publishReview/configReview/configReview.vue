@@ -63,7 +63,7 @@
       <reviewField
         v-if="formInfo.haveReview === 1"
         :expertList="userList"
-        :currentReview="currentReview"
+        :currentReviewTemplateId="currentReview.id"
         @selectChange="fieldSeleceChange"
       />
       <el-form-item label="发布决策角色" prop="decisionUserIdList" class="row">

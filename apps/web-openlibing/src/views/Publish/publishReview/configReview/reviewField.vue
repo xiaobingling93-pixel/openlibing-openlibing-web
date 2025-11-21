@@ -41,17 +41,15 @@ import publishTable from '../components/publishTable.vue';
 const app = useAppStore();
 const emit = defineEmits(['selectChange']);
 const props = defineProps({
-  currentReview: {
-    default: {
-      id: null,
-    },
+  currentReviewTemplateId: {
+    default: null,
   },
   expertList: {
     default: [],
   },
 });
 
-const { currentReview, expertList } = toRefs(props);
+const { currentReviewTemplateId, expertList } = toRefs(props);
 
 import { getPublishReviewFieldList } from '@/api/api';
 
@@ -64,7 +62,7 @@ const getDataList = () => {
   getPublishReviewFieldList({
     params: {
       projectId: app.projectInfo?.projectId,
-      templateId: currentReview.value.id || '',
+      templateId: currentReviewTemplateId.value || '',
     },
     data: {},
   }).then((res) => {
@@ -113,10 +111,6 @@ const formatReviewTableSelection = (field) => {
   }
 };
 
-onMounted(() => {
-  getDataList();
-});
-
 watch(
   () => expertList.value,
   () => {
@@ -133,6 +127,16 @@ watch(
     immediate: true,
   },
 );
+watch(
+  () => currentReviewTemplateId.value,
+  () => {
+    getDataList();
+  },
+  {
+    immediate: true,
+  },
+);
+
 </script>
 
 <style lang="less" scoped>
