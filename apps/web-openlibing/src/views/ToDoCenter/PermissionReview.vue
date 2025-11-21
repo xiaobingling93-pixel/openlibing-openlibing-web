@@ -156,11 +156,6 @@ const reviewTableColumn = ref([
     width: '80px',
   },
   {
-    label: '仓库',
-    prop: 'repoName',
-    width: '120px',
-  },
-  {
     label: '角色',
     prop: 'roleName',
     width: '80px',

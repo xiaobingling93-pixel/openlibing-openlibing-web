@@ -96,18 +96,6 @@
             @clear="handleProjectClear"
           />
         </el-form-item>
-        <el-form-item label="仓库" prop="repoName">
-          <el-autocomplete
-            v-model="applyForm.repoName"
-            placeholder="请选择仓库"
-            :fetch-suggestions="getRepoOptions"
-            value-key="repoName"
-            clearable
-            @select="handleRepoChange"
-            @clear="handleRepoClear"
-            :disabled="!applyForm.projectName"
-          />
-        </el-form-item>
         <el-form-item label="角色" prop="role">
           <el-select
             v-model="applyForm.role"
@@ -288,35 +276,6 @@ const handleProjectClear = () => {
   applyForm.value.reviewer = '';
 };
 
-const getRepoOptions = (queryString, cb) => {
-  getRepoSelectAxios(
-    {
-      data: {
-        projectId: selectProjectItem.value.projectId,
-        repoName: queryString,
-        pageSize: 100,
-        pageNum: 1,
-      },
-    },
-    {
-      enabledErrorMsg: false,
-    },
-  ).then((res) => {
-    if (res.code === 200) {
-      const result =
-        res?.data?.data?.map((item) => {
-          return {
-            value: item.repoId,
-            ...item,
-          };
-        }) || [];
-      cb(result);
-    } else {
-      cb([]);
-    }
-  });
-};
-
 const handleRepoChange = (data) => {
   selectRepoItem.value = data;
   applyForm.value.reviewer = '';
@@ -335,6 +294,7 @@ const roleOptions = ref({}); // 全量角色
 
 // 当前可选角色：只与是否是项目还是仓库有关，与具体值无关
 const currentRoleOptions = computed(() => {
+  // 2025-11：去除了代码仓权限申请，repoName为空，但保留了逻辑供参考
   const list = applyForm.value?.repoName
     ? roleOptions.value.repoRole
     : roleOptions.value.projectRole;
@@ -367,6 +327,7 @@ const currentReviewerOptions = computed(() => {
 const getReviewerOptions = () => {
   let params = {};
   if (applyForm.value.repoName) {
+    // 2025-11：去除了代码仓权限申请，repoName为空，但保留了逻辑供参考
     params.repoId = selectRepoItem.value.repoId;
   } else if (applyForm.value.projectName) {
     params.projectId = selectProjectItem.value.projectId;
@@ -407,6 +368,7 @@ const confirmApply = () => {
     if (valid) {
       let params = {};
       if (applyForm.value.repoName) {
+        // 2025-11：去除了代码仓权限申请，repoName为空，但保留了逻辑供参考
         params = {
           repoId: selectRepoItem.value.repoId,
           role: applyForm.value.role,

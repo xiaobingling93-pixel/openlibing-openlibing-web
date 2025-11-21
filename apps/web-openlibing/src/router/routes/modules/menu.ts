@@ -1,6 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router';
-
-import { h } from 'vue';
+import { getIcon } from "@/utils/common";
 
 import accessInspection from '@/assets/images/home/accessInspection.png';
 import aiManagement from '@/assets/images/home/aislogo.png';
@@ -55,10 +54,6 @@ const PrAccessDashboard = () =>
 const AiTools = () => import('@/views/AiTools/AiTools.vue');
 const SbomManage = () =>
   import('@/views/SbomManagement/sbomHome.vue');
-
-const getIcon = (imgSrc: string) => {
-  return h('img', { src: imgSrc });
-};
 
 const routes: RouteRecordRaw[] = [
   {

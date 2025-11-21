@@ -4,6 +4,7 @@
   "ISSUE_URL_EXAMPLE": "https://gitee.com/src-openeuler/dpdk/pulls/278",
   "GITEE_BASE_URL": "https://gitee.com/",
   "GITCODE_BASE_URL": "https://gitcode.com/",
+  "GITHUB_BASE_URL": "https://github.com/",
   "GITLAB_BASE_URL": "https://source.openeuler.sh",
   "OPENEULER_BASE_URL": "repo.openeuler.org/",
   "FURION_URL": "https://res.hc-cdn.com/FurionSdkStatic/3.6.10/furion-cdn.min.js",

@@ -62,9 +62,7 @@ const stateList = [
   },
 ];
 
-const projectId = computed(() => {
-  return app.projectInfo?.projectId;
-});
+const projectId = ref('');
 
 const formData = reactive({
   owner: '',
@@ -86,28 +84,38 @@ const repoList = ref([]);
 const baseList = ref([]);
 const authorList = ref([]);
 const prId = ref();
-const platform = ref('gitee');
+const platform = ref(
+  app?.loginInfo?.openLiBingUserInfo?.currentLoginPlatform === 'gitcode'
+    ? 'gitcode'
+    : 'gitee',
+);
 const approval_reviewers_number = ref(0);
-let timer = null;
 
 onActivated(() => {
-  platform.value = route?.query?.platform || platform.value;
+  if (route?.query?.platform && platform.value !== route?.query?.platform) {
+    platform.value = route?.query?.platform;
+  }
+  if (projectId.value !== app.projectInfo?.projectId) {
+    projectId.value = app.projectInfo?.projectId;
+    queryAllData();
+  }
 });
 
 watch(
-  [platform, projectId],
-  ([platformValue, projectValue], [oldPlatForm, oldProject]) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (platformValue && platformValue !== oldPlatForm && projectId.value) {
-        platform.value = platformValue;
-        changePlatform(platformValue);
-      } else if (projectValue && projectValue !== oldProject) {
-        queryAllData();
-      }
-    }, 150);
+  [platform, () => app.projectInfo?.projectId],
+  ([platformValue, projectValue], [, oldProject]) => {
+    if (!active.value) {
+      return;
+    }
+    if (platformValue && app.projectInfo?.projectId) {
+      projectId.value = app.projectInfo?.projectId;
+      changePlatform(platformValue);
+    } else if (projectValue && oldProject) {
+      projectId.value = app.projectInfo?.projectId;
+      queryAllData();
+    }
   },
-  { immediate: true },
+  { immediate: true, deep: true },
 );
 
 async function searchById() {
@@ -131,7 +139,7 @@ async function searchById() {
       },
     },
   )
-    .then(res => {
+    .then((res) => {
       const { code, data, msg } = res;
       if (code === 200) {
         tableData.value = data ? [{ ...data, loadingCheck: true }] : [];
@@ -166,11 +174,11 @@ function searchPr() {
       enabledAuth: active.value,
     },
   )
-    .then(res => {
+    .then((res) => {
       const { code, data, msg } = res;
       if (code === 200) {
         tableData.value =
-          data?.list?.map(item => {
+          data?.list?.map((item) => {
             getDetail(item);
             item.loadingCheck = true;
             return item;
@@ -205,10 +213,12 @@ function getDetail(row) {
       enabledErrorMsg: false,
     },
   )
-    .then(res => {
+    .then((res) => {
       const { code, data, msg } = res;
       if (code === 200) {
-        const detailData = data ? { ...data, loadingPrDetail: false } : { loadingPrDetail: false };
+        const detailData = data
+          ? { ...data, loadingPrDetail: false }
+          : { loadingPrDetail: false };
         prDetailTableData.value.set(row.number, detailData);
       } else {
         const detailData = { loadingPrDetail: false };
@@ -222,7 +232,8 @@ function getDetail(row) {
 }
 
 function getAllPrBuildCheck() {
-  const api = platform.value === 'gitee' ? getPrBuildCheck : getGitCodePrBuildCheck;
+  const api =
+    platform.value === 'gitee' ? getPrBuildCheck : getGitCodePrBuildCheck;
   for (const item of tableData.value) {
     if (!checkBuildLabel(item)) {
       item.loadingCheck = false;
@@ -244,7 +255,7 @@ function getAllPrBuildCheck() {
         disabledLoading: true,
         enabledErrorMsg: false,
       },
-    ).then(res => {
+    ).then((res) => {
       if (res.code === 200) {
         item.loadingCheck = false;
         item.buildChecks = res?.data || [];
@@ -254,8 +265,13 @@ function getAllPrBuildCheck() {
 }
 
 function checkBuildLabel(item) {
-  const buildCheckLabels = new Set(['ci-pipeline-failed', 'ci-pipeline-passed']);
-  return item.labels.some(label => buildCheckLabels.has(label.name.toLowerCase()));
+  const buildCheckLabels = new Set([
+    'ci-pipeline-failed',
+    'ci-pipeline-passed',
+  ]);
+  return item.labels.some((label) =>
+    buildCheckLabels.has(label.name.toLowerCase()),
+  );
 }
 
 function handleSizeChange(val) {
@@ -281,7 +297,7 @@ function getRandomColor(item) {
 }
 
 function getAcceptStatus(row, key) {
-  const acceptList = row[key].filter(item => item.accept);
+  const acceptList = row[key].filter((item) => item.accept);
   return key === 'approval_reviewers'
     ? acceptList.length >= approval_reviewers_number.value
     : acceptList.length >= row[`${key}_number`];
@@ -296,7 +312,7 @@ function getBuildStatus(row) {
     return result;
   }
   const hasFailed = row.buildChecks.find(
-    item => item.state === 'failed' || item.state === 'processing',
+    (item) => item.state === 'failed' || item.state === 'processing',
   );
   if (hasFailed) {
     result.status = 'failed';
@@ -323,7 +339,7 @@ function changeBase() {
 
 watch(
   () => formData.repo,
-  val => {
+  (val) => {
     if (val && active) {
       formData.base = '';
       formData.author = '';
@@ -355,10 +371,10 @@ async function queryOwners() {
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
-      ownerList.value = data.map(item => {
+      ownerList.value = data.map((item) => {
         return {
           value: item,
           label: item,
@@ -388,7 +404,7 @@ async function queryRepoList() {
     {
       enabledAuth: active.value,
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       repoList.value = data.list;
@@ -402,7 +418,8 @@ async function queryBaseList() {
     formData.base = '';
     return;
   }
-  const api = platform.value === 'gitee' ? getGiteeBranchAxios : getGitCodeBranchAxios;
+  const api =
+    platform.value === 'gitee' ? getGiteeBranchAxios : getGitCodeBranchAxios;
 
   api(
     {
@@ -418,7 +435,7 @@ async function queryBaseList() {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       baseList.value = data || [];
@@ -431,7 +448,8 @@ async function queryAuthorList() {
     formData.author = '';
     return;
   }
-  const api = platform.value === 'gitee' ? getPrRepoMembers : getGitcodeRepoMembers;
+  const api =
+    platform.value === 'gitee' ? getPrRepoMembers : getGitcodeRepoMembers;
   api(
     {
       params: {
@@ -446,7 +464,7 @@ async function queryAuthorList() {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       authorList.value = data?.collaborators || [];
@@ -471,11 +489,9 @@ function changePlatform(val) {
 }
 
 async function queryAllData() {
-  if (!active.value) {
-    return;
-  }
   resetFromData();
-  const api = platform.value === 'gitee' ? app.checkGiteeLogin : app.checkGitcodeLogin;
+  const api =
+    platform.value === 'gitee' ? app.checkGiteeLogin : app.checkGitcodeLogin;
   const checkPlatFormResult = await api();
   if (!checkPlatFormResult) {
     return;
@@ -487,7 +503,7 @@ async function queryAllData() {
 }
 
 function resetFromData() {
-  Object.keys(formData).forEach(key => {
+  Object.keys(formData).forEach((key) => {
     formData[key] = key === 'state' ? 'open' : '';
   });
   tableData.value = [];
@@ -543,7 +559,7 @@ function queryAccessLabelList() {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       accessLabels.value = data || [];
@@ -565,8 +581,8 @@ function getAccessLabelStatus(row) {
     stateText: '满足',
     color: '#43d03c',
   };
-  const pullLabels = new Set(row.labels.map(item => item.id));
-  accessLabels.value.forEach(label => {
+  const pullLabels = new Set(row.labels.map((item) => item.id));
+  accessLabels.value.forEach((label) => {
     if (pullLabels.has(label.id)) {
       result.hasLabels.push(label.name);
     } else {
@@ -592,7 +608,11 @@ function getAccessLabelStatus(row) {
         <div class="select-filter">
           <el-form ref="formRef" :model="formData" inline>
             <el-form-item label="所属平台" prop="platform">
-              <el-select size="default" style="width: 140px" v-model="platform">
+              <el-select
+                size="default"
+                style="width: 140px"
+                v-model="platform"
+              >
                 <el-option value="gitee" label="gitee" />
                 <el-option value="gitcode" label="gitcode" />
               </el-select>
@@ -723,14 +743,16 @@ function getAccessLabelStatus(row) {
             :icon="Refresh"
             @click="searchPr"
             v-uem-record="{ operationModule: 'PR列表' }"
-          >刷新</el-button>
+          >
+            刷新
+          </el-button>
           <el-dropdown
             style="margin-left: 10px"
             placement="bottom-end"
             trigger="click"
             @command="handleCommand"
           >
-            <el-button link :icon="More" class="ml-5"></el-button>
+            <el-button link :icon="More" class="ml-5" />
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item
@@ -738,12 +760,12 @@ function getAccessLabelStatus(row) {
                   command="multRepo"
                 >
                   <span v-uem-record="{ operationModule: '多仓联调' }"
-                  >多仓联调</span
+                    >多仓联调</span
                   >
                 </el-dropdown-item>
                 <el-dropdown-item command="commentInstruction">
                   <span v-uem-record="{ operationModule: '评论指令管理' }"
-                  >评论指令管理</span
+                    >评论指令管理</span
                   >
                 </el-dropdown-item>
                 <el-dropdown-item
@@ -752,7 +774,7 @@ function getAccessLabelStatus(row) {
                   v-uem-record="{ operationModule: '准入标签维护' }"
                 >
                   <span v-uem-record="{ operationModule: '准入标签维护' }"
-                  >准入标签维护</span
+                    >准入标签维护</span
                   >
                 </el-dropdown-item>
               </el-dropdown-menu>
@@ -772,19 +794,25 @@ function getAccessLabelStatus(row) {
           <template #empty>
             <Empty />
           </template>
-          <el-table-column label="pr序号" prop="number" show-overflow-tooltip width="100" />
+          <el-table-column
+            label="pr序号"
+            prop="number"
+            show-overflow-tooltip
+            width="100"
+          />
           <el-table-column label="标题" prop="title" show-overflow-tooltip>
             <template #default="scope">
-              <a @click="toDetail(scope.row)" v-uem-record="{ operationModule: 'PR详情' }">{{
-                  scope.row.title
-                }}</a>
+              <a
+                @click="toDetail(scope.row)"
+                v-uem-record="{ operationModule: 'PR详情' }"
+                >{{ scope.row.title }}</a>
             </template>
           </el-table-column>
           <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
             <template #default="scope">
               <a @click="goToNotice(scope.row.html_url)" target="_blank">{{
-                  scope.row.html_url
-                }}</a>
+                scope.row.html_url
+              }}</a>
             </template>
           </el-table-column>
           <el-table-column label="源分支" width="130px" show-overflow-tooltip>
@@ -864,9 +892,10 @@ function getAccessLabelStatus(row) {
                     </el-table-column>
                   </el-table>
                 </template>
-                <span class="build-status" :class="getBuildStatus(scope.row).status">{{
-                    getBuildStatus(scope.row).text
-                  }}</span>
+                <span
+                  class="build-status"
+                  :class="getBuildStatus(scope.row).status"
+                  >{{ getBuildStatus(scope.row).text }}</span>
               </el-tooltip>
             </template>
           </el-table-column>
@@ -884,7 +913,8 @@ function getAccessLabelStatus(row) {
                     <template #content>
                       <div style="max-height: 100px; overflow: auto">
                         <div
-                          v-for="item in prDetailTableData.get(scope.row.number).assignees"
+                          v-for="item in prDetailTableData.get(scope.row.number)
+                            .assignees"
                           :key="item.name"
                         >
                           {{ item.name }}
@@ -892,17 +922,23 @@ function getAccessLabelStatus(row) {
                       </div>
                     </template>
                     <div
-                      v-if="prDetailTableData.get(scope.row.number)?.assignees?.length > 0"
+                      v-if="
+                        prDetailTableData.get(scope.row.number)?.assignees
+                          ?.length > 0
+                      "
                       class="committer-tag"
                     >
                       <div
-                        v-for="item in prDetailTableData.get(scope.row.number).assignees"
+                        v-for="item in prDetailTableData.get(scope.row.number)
+                          .assignees"
                         :key="item.name"
                       >
                         <div
                           class="tag"
                           :class="{ success: item.accept }"
-                          :style="{ 'background-color': getRandomColor(item.name) }"
+                          :style="{
+                            'background-color': getRandomColor(item.name),
+                          }"
                         >
                           {{ getNameTag(item.name) }}
                         </div>
@@ -911,7 +947,12 @@ function getAccessLabelStatus(row) {
                   </el-tooltip>
                   <div>
                     <template
-                      v-if="getAcceptStatus(prDetailTableData.get(scope.row.number), 'assignees')"
+                      v-if="
+                        getAcceptStatus(
+                          prDetailTableData.get(scope.row.number),
+                          'assignees',
+                        )
+                      "
                     >
                       <el-icon class="success-icon">
                         <CircleCheck />
@@ -925,8 +966,8 @@ function getAccessLabelStatus(row) {
                       <span class="ml-5">进行中</span>
                     </template>
                     <span>{{
-                        `( ${prDetailTableData.get(scope.row.number).assignees.filter(item => item.accept).length} / ${prDetailTableData.get(scope.row.number)?.assignees_number} )`
-                      }}</span>
+                      `( ${prDetailTableData.get(scope.row.number).assignees.filter((item) => item.accept).length} / ${prDetailTableData.get(scope.row.number)?.assignees_number} )`
+                    }}</span>
                   </div>
                 </div>
                 <div class="dis-flex" v-else>
@@ -947,7 +988,8 @@ function getAccessLabelStatus(row) {
                     <template #content>
                       <div style="max-height: 100px; overflow: auto">
                         <div
-                          v-for="item in prDetailTableData.get(scope.row.number).approval_reviewers"
+                          v-for="item in prDetailTableData.get(scope.row.number)
+                            .approval_reviewers"
                           :key="item.name"
                         >
                           {{ item.name }}
@@ -955,17 +997,23 @@ function getAccessLabelStatus(row) {
                       </div>
                     </template>
                     <div
-                      v-if="prDetailTableData.get(scope.row.number)?.approval_reviewers?.length > 0"
+                      v-if="
+                        prDetailTableData.get(scope.row.number)
+                          ?.approval_reviewers?.length > 0
+                      "
                       class="committer-tag"
                     >
                       <div
-                        v-for="item in prDetailTableData.get(scope.row.number).approval_reviewers"
+                        v-for="item in prDetailTableData.get(scope.row.number)
+                          .approval_reviewers"
                         :key="item.name"
                       >
                         <div
                           class="tag"
                           :class="{ success: item.accept }"
-                          :style="{ 'background-color': getRandomColor(item.name) }"
+                          :style="{
+                            'background-color': getRandomColor(item.name),
+                          }"
                         >
                           {{ getNameTag(item.name) }}
                         </div>
@@ -993,8 +1041,8 @@ function getAccessLabelStatus(row) {
                       <span class="ml-5">进行中</span>
                     </template>
                     <span>{{
-                        `( ${prDetailTableData.get(scope.row.number).approval_reviewers.filter(item => item.accept).length} / ${approval_reviewers_number} )`
-                      }}</span>
+                      `( ${prDetailTableData.get(scope.row.number).approval_reviewers.filter((item) => item.accept).length} / ${approval_reviewers_number} )`
+                    }}</span>
                   </div>
                 </div>
                 <div class="dis-flex" v-else>
@@ -1003,43 +1051,61 @@ function getAccessLabelStatus(row) {
               </template>
             </el-table-column>
           </el-table-column>
-          <el-table-column label="准入标签" prop="state" width="150px" align="center">
+          <el-table-column
+            label="准入标签"
+            prop="state"
+            width="150px"
+            align="center"
+          >
             <template #default="scope">
               <el-tooltip
                 placement="left"
                 effect="light"
                 trigger="hover"
                 :show-after="200"
-                :disabled="getAccessLabelStatus(scope.row).stateText === '未维护准入标签'"
+                :disabled="
+                  getAccessLabelStatus(scope.row).stateText === '未维护准入标签'
+                "
               >
                 <template #content>
                   <div style="max-width: 300px">
                     <div
-                      v-if="getAccessLabelStatus(scope.row).hasLabels.length > 0"
+                      v-if="
+                        getAccessLabelStatus(scope.row).hasLabels.length > 0
+                      "
                       style="color: #43d03c"
                     >
-                      已有标签：{{ getAccessLabelStatus(scope.row).hasLabels.join('，') }}
+                      已有标签：{{
+                        getAccessLabelStatus(scope.row).hasLabels.join('，')
+                      }}
                     </div>
                     <div
                       v-if="getAccessLabelStatus(scope.row).noLabels.length > 0"
                       style="color: #f14333"
                       class="mt-20"
                     >
-                      未具备标签：{{ getAccessLabelStatus(scope.row).noLabels.join('，') }}
+                      未具备标签：{{
+                        getAccessLabelStatus(scope.row).noLabels.join('，')
+                      }}
                     </div>
                   </div>
                 </template>
-                <span :style="{ color: getAccessLabelStatus(scope.row).color }">{{
-                    getAccessLabelStatus(scope.row).stateText
-                  }}</span>
+                <span
+                  :style="{ color: getAccessLabelStatus(scope.row).color }"
+                  >{{ getAccessLabelStatus(scope.row).stateText }}</span>
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column label="状态" prop="state" width="100px" align="center">
+          <el-table-column
+            label="状态"
+            prop="state"
+            width="100px"
+            align="center"
+          >
             <template #default="scope">
               <span class="state-text" :class="scope.row.state">{{
-                  stateMap[scope.row.state]
-                }}</span>
+                stateMap[scope.row.state]
+              }}</span>
             </template>
           </el-table-column>
         </el-table>
@@ -1107,6 +1173,7 @@ function getAccessLabelStatus(row) {
       align-items: center;
       :deep(.el-form-item) {
         margin-bottom: 0;
+        margin-right: 10px;
       }
       .clear-filter {
         margin-left: 10px;

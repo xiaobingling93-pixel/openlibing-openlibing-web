@@ -1353,15 +1353,6 @@ export default {
     position: absolute;
     text-align: center;
   }
-  :deep(.form-item-border) {
-    min-height: 100px;
-    max-height: 200px;
-    border: 1px solid #dcdfe6;
-    border-radius: 4px;
-    overflow: auto;
-    padding: 5px 15px;
-    line-height: 20px;
-  }
 }
 </style>
 <style lang="less">

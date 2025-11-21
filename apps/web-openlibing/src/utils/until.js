@@ -3,13 +3,13 @@ import { router } from '#/router/index';
 import { ElMessage } from 'element-plus';
 import dayjs from 'dayjs';
 import defaultImgMd from '@/assets/images/common/defaultImgMd.png';
-import { GITEE_BASE_URL, GITCODE_BASE_URL } from '@/assets/js/config.json';
+import { GITEE_BASE_URL, GITCODE_BASE_URL, GITHUB_BASE_URL } from '@/assets/js/config.json';
 import * as imageConversion from 'image-conversion';
 import { useAppStore } from '@/stores/app';
 
 const app = useAppStore();
 
-const whiteLinks = [GITEE_BASE_URL, GITCODE_BASE_URL];
+const whiteLinks = [GITEE_BASE_URL, GITCODE_BASE_URL, GITHUB_BASE_URL];
 
 function sortDataHelper(data, current, length, property, value) {
   for (let j = current + 1; j < length; j++) {
@@ -194,7 +194,7 @@ export function validateSafeUrl(url) {
 
 export const whiteList = {
   ...xss.getDefaultWhiteList(),
-  a: ['target', 'href', 'title', 'rel', 'class'],
+  a: ['href'],
   p: ['class'],
   em: ['class'],
   strong: ['class'],
@@ -221,12 +221,11 @@ export const whiteList = {
   thead: ['class'],
   tr: ['class', 'bgcolor', 'align'],
   th: ['class', 'bgcolor', 'align'],
-  td: ['class', 'bgcolor', 'align'],
+  td: ['class', 'bgcolor', 'align', 'rowspan'],
   pre: ['class'],
   code: ['class'],
 };
 
-delete whiteList.a;
 delete whiteList.video;
 
 Object.keys(whiteList).forEach(
@@ -255,12 +254,19 @@ const xssObj = new xss.FilterXSS({
   onTag: (tag, html) => {
     if (tag === 'a') {
       let href = '';
+      let notUrl = false
       parseAttr(html, (name, value) => {
-        if (name === 'href') {
-          href = value;
+        if (
+          name === 'href' &&
+          !(value.startsWith('https://') || value.startsWith('http://'))
+        ) {
+          href = '非法链接';
+          notUrl = true;
         }
       });
-      return href;
+      if (notUrl) {
+        return href;
+      }
     }
     if (tag === 'img') {
       let src = '';

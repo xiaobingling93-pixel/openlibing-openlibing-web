@@ -39,6 +39,7 @@ const getDefaultProject = () => {
     } else {
       openProjectBox();
     }
+    projectInfo.initProjectInfo = true
   });
 };
 

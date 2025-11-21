@@ -190,6 +190,8 @@ const routes: RouteRecordRaw[] = [
         name: 'transitionPrDetail',
         component: TransitionPrDetail,
         meta: {
+          hideInTab: true,
+          noKeepAlive: true,
           title: 'PR详情-过渡',
           hideInMenu: true,
         },
@@ -239,6 +241,7 @@ const routes: RouteRecordRaw[] = [
         component: Header,
         name: 'entryCheckNew',
         meta: {
+          noKeepAlive: true,
           title: '门禁检查',
           newProjectUrl: true,
         },
@@ -302,6 +305,7 @@ const routes: RouteRecordRaw[] = [
         name: 'versionCheckNew',
         component: Header,
         meta: {
+          noKeepAlive: true,
           title: '版本级检查',
           newProjectUrl: true,
         },

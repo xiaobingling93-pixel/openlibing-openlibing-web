@@ -17,7 +17,7 @@ const jobList = ref([]);
 const jobConfig = reactive({});
 const activeStage = ref('');
 const selectStageJob = ref([]);
-const handleActiveStage = job => {
+const handleActiveStage = (job) => {
   activeStage.value = job.stage.id;
   selectStageJob.value = job.jobs;
 };
@@ -27,39 +27,53 @@ const handleShowScheduleTaskList = () => {
 };
 const jobTypes = ref([]);
 const getPinelineJobTypes = () => {
-  getPinelineJobTypesAxios().then(res => {
+  getPinelineJobTypesAxios().then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
-      jobTypes.value = data || [];
+      jobTypes.value =
+        data.map((v) => ({ jobTypeCode: v.code, jobTypeName: v.nameCn })) || [];
     } else {
       ElMessage({ message: msg || '异常', type: 'error' });
     }
   });
 };
+const findJob = (selectJob) => {
+  const find = jobTypes.value.find((v) => v.jobTypeCode === selectJob);
+  return find
+    ? { jobTypeCode: selectJob, jobTypeName: find.jobTypeName }
+    : { jobTypeCode: '-1', jobTypeName: selectJob };
+};
 const pipelineJobTypes = computed(() => {
-  const arr = Object.entries(jobConfig).map(([key, value]) => ({
-    jobIdentifier: key,
-    jobTypeCode: value,
-  }));
+  const arr = Object.entries(jobConfig).map(([key, value]) => {
+    const { jobTypeCode, jobTypeName } = findJob(value);
+    return {
+      jobIdentifier: key,
+      jobTypeCode,
+      jobTypeName,
+    };
+  });
   return arr;
 });
 watch(
   () => pipelineDetailData.value,
-  val => {
+  (val) => {
     const pipelineJobTypes = val?.pipelineJobTypes ?? [];
     const obj = Object.fromEntries(
-      pipelineJobTypes.map(item => [item.jobIdentifier, item.jobTypeCode]),
+      pipelineJobTypes.map((item) => [
+        item.jobIdentifier,
+        item.jobTypeCode === '-1' ? item.jobTypeName : item.jobTypeCode,
+      ]),
     );
     // 获取任务全集
     jobList.value =
-      currentPipelineRunDetail.value.stages?.map(item => ({
+      currentPipelineRunDetail.value.stages?.map((item) => ({
         stage: { id: item.identifier, name: item.name },
-        jobs: item.jobs.map(v => ({ id: v.identifier, name: v.name })),
+        jobs: item.jobs.map((v) => ({ id: v.identifier, name: v.name })),
       })) ?? [];
     // 数组转对象
     const jobMap = jobList.value
-      .flatMap(v => v.jobs)
-      .map(v => v.id)
+      .flatMap((v) => v.jobs)
+      .map((v) => v.id)
       .reduce((acc, cur) => {
         acc[cur] = '';
         return acc;
@@ -82,12 +96,22 @@ defineExpose({ pipelineJobTypes });
 
 <template>
   <div class="trigger-settings-container">
+    <el-alert :closable="false" style="height: 30px;">
+      <span>根据流水线各任务阶段配置的报告类别在PR评论区打印流水线报告，</span>
+      <a href="/helpCenter?id=64" target="_blank" class="link-text">帮助文档</a>
+    </el-alert>
     <el-card shadow="never">
       <div class="wrapper">
         <div class="left-content">
-          <div class="schedule-list-header-wrapper" @click="handleShowScheduleTaskList">
+          <div
+            class="schedule-list-header-wrapper"
+            @click="handleShowScheduleTaskList"
+          >
             <div class="plan-item-title">任务阶段</div>
-            <el-icon class="m-icon-right" :class="{ down: showScheduleTaskList }">
+            <el-icon
+              class="m-icon-right"
+              :class="{ down: showScheduleTaskList }"
+            >
               <ArrowRight />
             </el-icon>
           </div>
@@ -101,7 +125,9 @@ defineExpose({ pipelineJobTypes });
                 @click="handleActiveStage(job)"
               >
                 <div class="name-isActive-wrapper">
-                  <span class="task-name" :title="job.stage.name">{{ job.stage.name }}</span>
+                  <span class="task-name" :title="job.stage.name">{{
+                    job.stage.name
+                  }}</span>
                 </div>
               </div>
             </div>
@@ -118,13 +144,24 @@ defineExpose({ pipelineJobTypes });
             style="max-width: 600px"
             label-position="left"
           >
-            <el-form-item v-for="job in selectStageJob" :key="job.id" :label="job.name">
-              <el-select v-model="jobConfig[job.id]" placeholder="" clearable>
+            <el-form-item
+              v-for="job in selectStageJob"
+              :key="job.id"
+              :label="job.name"
+            >
+              <el-select
+                v-model="jobConfig[job.id]"
+                placeholder=""
+                clearable
+                allow-create
+                filterable
+                default-first-option
+              >
                 <el-option
                   v-for="jobType in jobTypes"
-                  :key="jobType.code"
-                  :label="jobType.nameCn"
-                  :value="jobType.code"
+                  :key="jobType.jobTypeCode"
+                  :label="jobType.jobTypeName"
+                  :value="jobType.jobTypeCode"
                 />
               </el-select>
             </el-form-item>
@@ -140,6 +177,13 @@ defineExpose({ pipelineJobTypes });
 </template>
 
 <style lang="less" scoped>
+.link-text {
+  color: var(--el-color-primary);
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .trigger-settings-container {
   padding: 15px;
   background-color: #f6f6f8;
@@ -151,7 +195,7 @@ defineExpose({ pipelineJobTypes });
   .wrapper {
     height: 100%;
     display: flex;
-    min-height: 650px;
+    min-height: 620px;
 
     .left-content {
       max-height: 100%;
