@@ -135,8 +135,51 @@ const goSearch = async (query) => {
   }
 };
 
+const findTreeNodeData = (node, projectId, parentNode = null) => {
+  node.expand = false;
+  if (node.projectId === projectId) {
+    let currentNode = parentNode;
+    while (currentNode) {
+      currentNode.expand = !node.expand;
+      currentNode = currentNode.parentNode;
+    }
+    return true;
+  }
+
+  let list = [];
+  if (node.projectInfos && node.projectInfos.length) {
+    list = node.projectInfos;
+  } else if (node.childExist === '1' && node.children && node.children.length) {
+    list = node.children;
+  }
+  if (list && list.length) {
+    for (let child of list) {
+      child.parentNode = node;
+      if (findTreeNodeData(child, projectId, node)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+const formatTreeData = (treeData) => {
+  const projectId = projectInfo.projectInfo?.projectId || '';
+  if(projectId) {
+    for (let rootNode of treeData) {
+      if (findTreeNodeData(rootNode, projectId)) {
+        break;
+      }
+    }
+  } else {
+    treeData[0].expand = true;
+  }
+}
+
 const getTreeData = () => {
   getProjectSelectByUser().then((res) => {
+    formatTreeData(res.data);
     treeData.value = res.data;
   });
 };
