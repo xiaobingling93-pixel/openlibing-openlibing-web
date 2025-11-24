@@ -1,5 +1,13 @@
 <template>
   <div class="notificate-infor">
+    <div style="position: relative">
+      <sca-combination-condition
+        class="combination-condition"
+        :condition="condition"
+        :combination-condition="combinationCondition"
+        @updateCondition="updateCondition"
+      />
+    </div>
     <div v-show="notificateLists.length > 0" class="infor-condition">
       <el-checkbox
         v-show="activeType !== 'history'"
@@ -226,6 +234,52 @@ import rejectImg from '@/assets/sca/system/reject.png';
 import passImg from '@/assets/sca/system/pass.png';
 import rescindedImg from '@/assets/sca/system/rescinded.png';
 import { useAppStore } from '@/stores/app';
+import ScaCombinationCondition from '@/views/sca/component/combinationCondition/index.vue';
+const combinationCondition = [
+  {
+    label: '文件名',
+    key: 'scanFile',
+    type: 'input' // 文本条件
+  },
+  {
+    label: '消息Id',
+    key: 'dataId',
+    type: 'input' // 文本条件
+  },
+  {
+    label: '审核状态',
+    key: 'reviewStatus',
+    type: 'radio', // 单选条件
+    valueList: [
+      {
+        label: '待审核',
+        value: '待审核'
+      },
+      {
+        label: '申请撤回',
+        value: '申请撤回'
+      },
+      {
+        label: '审核拒绝',
+        value: '审核拒绝'
+      },
+      {
+        label: '审核通过',
+        value: '审核通过'
+      }
+    ]
+  },
+  {
+    label: '审核时间',
+    key: 'reviewTime',
+    type: 'daterange' // 时间
+  },
+  {
+    label: '申请时间',
+    key: 'applyTime',
+    type: 'daterange' // 时间
+  }
+]
 
 const app = useAppStore();
 
@@ -235,6 +289,7 @@ export default {
     monacoComponent,
     referralCom,
     Empty,
+    ScaCombinationCondition,
   },
   props: {
     activeType: {
@@ -249,6 +304,7 @@ export default {
       currentData: {},
       checkAll: false,
       isIndeterminate: false,
+      combinationCondition,
       pagesConfig: {
         pageNo: 1,
         pageSize: 5,
@@ -277,6 +333,7 @@ export default {
         40: passImg, // 通过
         50: rescindedImg, // 已撤销
       },
+      condition: {}
     };
   },
   computed: {
@@ -291,15 +348,22 @@ export default {
   },
   methods: {
     xssFilter,
+    updateCondition(val) {
+      this.condition = { ...val };
+      this.pagesConfig.pageNo = 1;
+      this.initData();
+    },
+
     // 获取初始化信息
     initData() {
       let params = {
         pageNo: this.pagesConfig.pageNo,
-        pageSize: this.pagesConfig.pageSize,
+        pageSize: this.pagesConfig.pageSize
       };
       if (this.activeType !== 'history') {
         params.type = this.activeType;
       }
+      params = this.adjustUpdateParams(params)
       this.notificateLists = [];
       this.loadingData = true;
       systemConfigAPI.queryNotificateInfor({ data: params }).then((res) => {
@@ -308,6 +372,51 @@ export default {
         this.notificateLists = data.list || [];
         this.pagesConfig.total = data.total || 0;
       });
+    },
+
+    /**
+     * 筛选参数适配选择
+     */
+    adjustUpdateParams(params) {
+      const condition = this.condition || {}
+
+      if (condition.reviewTime) { // 审核时间段
+        const [reviewStart, reviewEnd] = condition.reviewTime
+        if (reviewStart && reviewEnd) {
+          params.reviewTimeStart = reviewStart
+          params.reviewTime = reviewEnd
+        }
+      }
+
+      if (condition.applyTime) { // 申请时间
+        const [applyStart, applyEnd] = condition.applyTime
+        if (applyStart && applyEnd) {
+          params.applyTimeStart = applyStart
+          params.applyTime = applyEnd
+        }
+      }
+
+      if (condition.reviewStatus) { // 审核状态
+        let val = ''
+        switch (condition.reviewStatus) {
+          case '申请撤回':
+            val = '-10'
+            break
+          case '待审核':
+            val = '10'
+            break
+          case '审核拒绝':
+            val = '30'
+            break
+          default:
+            val = '40'
+            break
+        }
+        params.reviewStatus = val
+      }
+
+      Object.assign(params, condition)
+      return params
     },
     // 初始化选择的数据
     initChecked() {

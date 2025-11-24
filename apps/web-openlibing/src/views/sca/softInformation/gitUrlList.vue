@@ -126,6 +126,22 @@
                   @click="openBox"
                   >批量分析</el-button
                 >
+                <sca-combination-condition
+                  v-if="activeName === 'openSourceCompliance'"
+                  ref="combinationCondition"
+                  class="combination-condition"
+                  :condition="condition"
+                  :combination-condition="combinationCondition"
+                  @updateCondition="updateCondition"
+                />
+                <sca-combination-condition
+                  v-else
+                  ref="combinationCondition"
+                  class="combination-condition"
+                  :condition="condition"
+                  :combination-condition="combinationCondition2"
+                  @updateCondition="updateCondition"
+                />
                 <div v-if="showTips" class="tips">
                   <img src="@/assets/sca/tip.png" alt="" />
                   合规版本正在分析中，请稍后~
@@ -732,6 +748,7 @@ import monacoComponent from '@/views/sca/component/monacoComponent';
 import vulnerList from './vulnerList';
 import examineRecord from './examineRecords.vue';
 import Empty from '@/components/Empty.vue';
+import ScaCombinationCondition from '@/views/sca/component/combinationCondition/index.vue';
 import { drawerTableColumns } from './columns.js';
 import {
   column,
@@ -856,6 +873,7 @@ const data = {
   localCopyrights: [],
   localLicenses: [],
   reviewStatus: [],
+  filterCondition: {},
 };
 
 export default {
@@ -868,6 +886,7 @@ export default {
     vulnerList,
     examineRecord,
     Empty,
+    ScaCombinationCondition,
   },
   props: {
     chooseGitObject: {
@@ -1275,8 +1294,12 @@ export default {
       if (util.isEmptyValue(this.condition)) {
         return;
       }
+      const condition = {
+        ...this.condition,
+        ...this.filterCondition
+      }
 
-      for (const [key, value] of Object.entries(this.condition)) {
+      for (const [key, value] of Object.entries(condition)) {
         switch (key) {
           case 'reviewTime':
             if (!util.isEmptyValue(value)) {
@@ -1309,6 +1332,11 @@ export default {
             break;
         }
       }
+    },
+    updateCondition(val) {
+      this.filterCondition = { ...val };
+      this.pagesConfig.pageNo = 1;
+      this.queryRiskData();
     },
     processReviewStatusCondition(conditionValue, params, key) {
       const paramValues = [];
@@ -2270,18 +2298,18 @@ export default {
   }
   .table-top {
     display: flex;
-    align-items: center;
     justify-content: space-between;
     margin-bottom: 12px;
     .top-left {
       display: flex;
-      align-items: center;
+      .el-button{
+        margin-right: 12px;
+      }
     }
   }
 
   .operate-btn-list {
     display: flex;
-    align-items: center;
 
     .export-dropdown-btn {
       margin-left: 10px;
