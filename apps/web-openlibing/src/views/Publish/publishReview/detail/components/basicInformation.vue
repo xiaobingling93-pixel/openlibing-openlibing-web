@@ -17,7 +17,7 @@
         <el-input v-model="formInfo.productName" disabled />
       </el-form-item>
       <el-form-item label="版本号">
-        <el-input v-model="formInfo.version" disabled />
+        <el-input v-model="formInfo.productVersion" disabled />
       </el-form-item>
       <el-form-item label="发布模板" class="row">
         <el-select
@@ -59,18 +59,17 @@
       <el-form-item
         v-if="formInfo.releaseMethod === 1"
         label="流水线id"
-        @change="handleChange"
       >
-        <el-input v-model="formInfo.pipelineId" />
+        <el-input v-model="formInfo.pipelineId" @change="handleChange" />
       </el-form-item>
       <el-form-item
         v-if="formInfo.releaseMethod === 2"
         label="代码仓地址"
-        @change="handleChange"
       >
         <el-select
           v-model="formInfo.repoId"
           filterable
+          @change="handleChange"
         >
           <el-option
             v-for="(item, index) in repoList"

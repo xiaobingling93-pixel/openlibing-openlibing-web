@@ -206,11 +206,17 @@ const columns = ref([
   },
   {
     label: '版本号',
-    prop: 'version',
+    prop: 'productVersion',
   },
   {
     label: '发布模版名称',
     prop: 'templateName',
+  },
+  {
+    label: '评审状态',
+    prop: 'status',
+    type: 'txtColored',
+    className: 'statusColor',
   },
   { label: '创建时间', prop: 'createTime', type: 'date' },
   {
@@ -218,14 +224,14 @@ const columns = ref([
     prop: 'operation',
     width: '200',
     icons: [
-      {
-        label: '修改',
-        icon: 'iconfont icon-shezhi',
-        fnName: 'handleUpdate',
-        auth: 'platform_release_config',
-        type: 'icon',
-        operationModule: '修改发布评审',
-      },
+      // {
+      //   label: '修改',
+      //   icon: 'iconfont icon-shezhi',
+      //   fnName: 'handleUpdate',
+      //   auth: 'platform_release_config',
+      //   type: 'icon',
+      //   operationModule: '修改发布评审',
+      // },
       {
         label: '删除',
         icon: 'iconfont icon-shanchu',
@@ -252,6 +258,19 @@ const dialogTitle = ref('');
 const dialogType = ref('');
 const dialogInfo = ref({});
 const hasEditing = ref(false);
+const statusZh = ref({
+  '-1': '新建',
+  '0': '评审中',
+  '1': '发布中',
+  '2': '失败',
+  '3': '成功',
+});
+const statusColors = ref({
+  评审中: 'lightBlue',
+  发布中: 'darkBlue',
+  失败: 'red',
+  成功: 'lightGreen',
+});
 
 const handleShowTree = () => {
   showTree.value = !showTree.value;
@@ -347,13 +366,11 @@ const getTableData = () => {
       if (code === 200) {
         const { list, total } = data;
         list.forEach((item) => {
-          const { releaseReviewVo } = item;
-          const { runNumber, repoName, creatorName, createTime } =
-            releaseReviewVo || {};
-          item.lastExecution = releaseReviewVo
-            ? [`# ${runNumber} ${repoName}`, `${creatorName}`]
-            : null;
-          item.createTime = createTime;
+          ((item.executionInfor = `# ${item.runNumber}`),
+            (item.status =
+              statusZh.value[item.reviewStatus  + ''] || item.reviewStatus),
+            (item.statusColor =
+              statusColors.value[item.status] || 'lightBlue'));
         });
         tableData.value = list || [];
         pagination.value.total = total || 0;
@@ -370,21 +387,11 @@ const getTableData = () => {
 
 const functionsMap = {
   goDetail: (prop, row) => {
-    const { templateName, releaseReviewVo } = row;
-    const { id, runNumber, repoName, targetBranch } = releaseReviewVo || {};
     const query = {
-      templateId: row.id,
-      reviewId: id,
-      templateName,
-      runNumber,
-      repoName,
-      targetBranch,
+      reviewId: row.id,
     };
     router.push({
-      name:
-        prop === 'lastExecution'
-          ? 'publishReviewDetail'
-          : 'publishReviewHistory',
+      name: 'publishReviewDetail',
       query: { query: encodeURIComponent(JSON.stringify(query)) },
     });
   },
@@ -456,12 +463,10 @@ const deleteTableData = (data) => {
 const refresh = (data) => {
   search();
   showDialog.value = false;
-  const { templateName, releaseReviewVo } = data;
+  const { releaseReviewVo } = data;
   const { id, runNumber, repoName, targetBranch } = releaseReviewVo || {};
   const query = {
-    templateId: data.id,
     reviewId: id,
-    templateName,
     runNumber,
     repoName,
     targetBranch,
@@ -611,7 +616,7 @@ watch(
         return;
       }
       getTreeData();
-      // search();
+      search();
     }
   },
   {

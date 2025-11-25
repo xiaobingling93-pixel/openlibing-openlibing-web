@@ -12,8 +12,8 @@
       <el-form-item label="产品名称" prop="productName">
         <el-input v-model="formInfo.productName" placeholder="请输入" />
       </el-form-item>
-      <el-form-item label="版本号" prop="version">
-        <el-input v-model="formInfo.version" placeholder="请输入" />
+      <el-form-item label="版本号" prop="productVersion">
+        <el-input v-model="formInfo.productVersion" placeholder="请输入" />
       </el-form-item>
       <el-form-item label="发布模板" prop="templateId" class="row">
         <el-select
@@ -67,13 +67,13 @@ import type { FormInstance, FormRules } from 'element-plus';
 const formInfo = ref({
   id: null,
   productName: '',
-  version: '',
+  productVersion: '',
   templateId: '',
 });
 const addReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
   productName: [{ required: true, message: '请输入', trigger: 'blur' }],
-  version: [{ required: true, message: '请输入', trigger: 'blur' }],
+  productVersion: [{ required: true, message: '请输入', trigger: 'blur' }],
 });
 const templateList = ref([]);
 
@@ -122,7 +122,7 @@ const saveInfo = () => {
 const handleAdd = () => {
   const {
     productName,
-    version,
+    productVersion,
     templateId,
   } = formInfo.value;
   addPublishReview({
@@ -131,7 +131,7 @@ const handleAdd = () => {
     },
     data: {
       productName,
-      version,
+      productVersion,
       templateId,
     },
   }).then((res) => {
@@ -148,7 +148,7 @@ const handleAdd = () => {
 const handleUpdate = () => {
   const {
     productName,
-    version,
+    productVersion,
     templateId,
     id,
   } = formInfo.value;
@@ -159,7 +159,7 @@ const handleUpdate = () => {
     data: {
       id,
       productName,
-      version,
+      productVersion,
       templateId,
     },
   }).then((res) => {

@@ -10,49 +10,17 @@
         >
           <Back />
         </el-icon>
-        <div class="header-c">
-          <div class="nj-flex-center">
-            <i
-              class="icon icon-right-o header-status-icon"
-              style="color: #50d4ab"
-            ></i>
-            <span class="title">
-              #{{ currentReview.runNumber }}
-              {{ currentReview.templateName }}
-            </span>
-          </div>
-          <div class="nj-flex-center" style="margin-top: 12px">
-            <span class="txt1">仓库和分支：</span>
-            <span class="txt2">{{ currentReview.repoName }}</span>
-            <img
-              src="@/assets/images/pipeline/Branches.svg"
-              class="subtitle-item-icon"
-              alt=""
-            />
-            <span class="txt2">{{ currentReview.targetBranch }}</span>
-            <span
-              v-if="activeName === 'publishReviewDetail'"
-              class="txt3"
-              v-uem-record="{ operationModule: '查看构建流水线详情' }"
-              @click="goPipelinePage"
-            >
-              构建流水线详情
-            </span>
-          </div>
-        </div>
+        返回
       </div>
-    </div>
-    <el-tabs
-      v-model="activeName"
-      type="card"
-      class="review-detail-tab"
-      @tab-change="goPath"
-    >
-      <el-tab-pane name="publishReviewDetail" label="发布评审详情" />
-      <el-tab-pane name="publishReviewHistory" label="执行历史" />
-    </el-tabs>
+      <span
+        class="txt3"
+        v-uem-record="{ operationModule: '查看构建流水线详情' }"
+        @click="goPipelinePage"
+      >
+        构建流水线详情
+      </span>
     <div class="detail-content">
-      <RouterView />
+      <publishReviewDetail />
     </div>
   </div>
 </template>
@@ -62,11 +30,11 @@ import { ref, watch } from 'vue';
 import { useRoute, useRouter, RouterView } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { Back } from '@element-plus/icons-vue';
+import publishReviewDetail from '@/views/Publish/publishReview/detail/reviewDetail.vue'
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
 
-const activeName = ref(route.name || 'publishReviewDetail');
 const currentReview = ref({
   id: null,
   runNumber: null,
@@ -81,15 +49,6 @@ const currentReview = ref({
 const goBack = () => {
   router.push({
     name: 'publishReview',
-  });
-};
-
-const goPath = () => {
-  router.push({
-    name: activeName.value,
-    query: {
-      query: encodeURIComponent(JSON.stringify(currentReview.value)),
-    },
   });
 };
 
@@ -109,7 +68,6 @@ watch(
     const { query } = route.query;
     const tmp = Array.isArray(query) ? query[0] : query || '';
     currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
-    activeName.value = route.name || 'publishReviewDetail';
   },
   { immediate: true, deep: true },
 );
@@ -144,13 +102,13 @@ watch(
     margin-bottom: 20px;
     .header-left {
       display: flex;
-      align-items: baseline;
+      align-items: center;
+      cursor: pointer;
+      &:hover {
+        color: #5e7ce0;
+      }
       .back-icon {
-        cursor: pointer;
         margin-right: 6px;
-        &:hover {
-          color: #5e7ce0;
-        }
       }
       .icon {
         margin-right: 6px;

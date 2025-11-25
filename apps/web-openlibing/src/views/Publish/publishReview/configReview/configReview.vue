@@ -105,6 +105,7 @@
 <script setup lang="ts">
 import { ref, toRefs, reactive, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
+import { useRoute } from 'vue-router';
 const props = defineProps(['currentReview', 'currentGroup']);
 const { currentReview, currentGroup } = toRefs(props);
 const emit = defineEmits(['refresh', 'cancel']);
@@ -119,6 +120,7 @@ import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import reviewField from './reviewField.vue';
 const app = useAppStore();
+const route = useRoute();
 
 const formInfo = ref({
   id: '',
@@ -295,7 +297,7 @@ const handleAddConfig = () => {
     },
     data: {
       ...data,
-      groupId: currentGroup.value.id,
+      groupId: route.query.groupId || '',
     },
   }).then((res) => {
     if (res.code === 200) {

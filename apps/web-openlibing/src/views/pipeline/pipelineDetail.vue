@@ -503,7 +503,7 @@ async function getCurrentProjectAuth() {
                 class="show-param"
                 v-uem-record="{
                   operationModule: '查看发布评审详情',
-                  operationUrl: '/apps/publishReviewDetail/detail',
+                  operationUrl: '/apps/publishReviewDetail',
                 }"
                 @click="goReviewDetailPage"
               >

@@ -486,7 +486,10 @@ const getParams = () => {
 };
 
 const dataChange = (data) => {
-  console.log('dataList.value', dataList.value)
+  dataList.value = {
+    ...dataList.value,
+    ...data
+  };
 };
 
 const fieldDataChange = (data) => {

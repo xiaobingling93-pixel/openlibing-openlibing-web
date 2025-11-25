@@ -61,7 +61,6 @@
     >
       <configReview
         :currentReview="dialogInfo"
-        :currentGroup="currentGroup"
         @refresh="refresh"
         @cancel="closeDialog"
       />
@@ -91,16 +90,9 @@ const columns = ref([
   {
     label: '发布模版名称',
     prop: 'templateName',
-    fnName: 'goDetail',
-    operationModule: '查看发布执行历史',
   },
-  {
-    label: '最近一次执行',
-    prop: 'lastExecution',
-    fnName: 'goDetail',
-    operationModule: '查看发布评审详情',
-  },
-  { label: '最后一次执行时间', prop: 'createTime', type: 'date' },
+  { label: '创建人', prop: 'createName' },
+  { label: '创建时间', prop: 'createTime', type: 'date' },
   {
     label: '操作',
     prop: 'operation',
@@ -210,25 +202,6 @@ const getTableData = () => {
 };
 
 const functionsMap = {
-  goDetail: (prop, row) => {
-    const { templateName, releaseReviewVo } = row;
-    const { id, runNumber, repoName, targetBranch } = releaseReviewVo || {};
-    const query = {
-      templateId: row.id,
-      reviewId: id,
-      templateName,
-      runNumber,
-      repoName,
-      targetBranch,
-    };
-    router.push({
-      name:
-        prop === 'lastExecution'
-          ? 'publishReviewDetail'
-          : 'publishReviewHistory',
-      query: { query: encodeURIComponent(JSON.stringify(query)) },
-    });
-  },
   handleConfig: (prop, row) => {
     dialogTitle.value = '配置发布模板';
     dialogType.value = 'config';
