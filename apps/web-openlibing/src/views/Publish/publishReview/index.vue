@@ -382,17 +382,9 @@ const deleteTableData = (data) => {
     });
 };
 
-const refresh = (data) => {
+const refresh = (id) => {
   search();
   showDialog.value = false;
-  const { releaseReviewVo } = data;
-  const { id, runNumber, repoName, targetBranch } = releaseReviewVo || {};
-  const query = {
-    reviewId: id,
-    runNumber,
-    repoName,
-    targetBranch,
-  };
   router.push({
     name: 'publishReviewDetail',
     query: {

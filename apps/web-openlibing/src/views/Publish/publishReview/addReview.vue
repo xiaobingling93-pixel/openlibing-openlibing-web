@@ -140,7 +140,7 @@ const handleAdd = () => {
         type: 'success',
         message: '添加成功',
       });
-      emit('refresh', res.result);
+      emit('refresh', res.data);
     }
   });
 };

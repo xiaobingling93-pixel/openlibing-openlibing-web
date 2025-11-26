@@ -267,12 +267,14 @@ const getDetailData = () => {
           cicdPipelineId,
           cicdPipelineRunId,
         } = data;
-        data.virusScanTableData = scanVirusScanVoList.map(item => {
-          return {
-            ...item,
-            virusScanResultColor: virusScanResultColors.value[item.scanResult] || 'lightBlue'
-          }
-        });
+        data.virusScanTableData = scanVirusScanVoList
+          ? scanVirusScanVoList.map(item => {
+              return {
+                ...item,
+                virusScanResultColor: virusScanResultColors.value[item.scanResult] || 'lightBlue'
+              }
+            })
+          : [];
         data.publishWarehouseTableData = releaseUrl
           ? formatReleaseUrl(releaseUrl)
           : [];
