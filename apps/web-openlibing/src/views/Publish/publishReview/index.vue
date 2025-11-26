@@ -359,12 +359,11 @@ const deleteTableData = (data) => {
     type: 'warning',
   })
     .then(() => {
-      const ids = [data.id]
       deletePublishReview({
         params: {
           projectId: app.projectInfo?.projectId,
-        },
-        data: ids,
+          id: data.id
+        }
       }).then((res) => {
         if (res.code === 200) {
           ElMessage({
