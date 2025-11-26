@@ -145,6 +145,7 @@ export const GET_CHECK_OPENUBMC = FRAME_WORK + '/project/check-openubmc-project'
 export const SYNC_REPO_USER = FRAME_WORK + '/sync-user/sync-repo-user';
 export const GET_GITCODE_ROLE_MAPPING = FRAME_WORK + '/project-config/get-gitcode-role-mapping';
 export const UPDATE_GITCODE_ROLE_MAPPING = FRAME_WORK + '/project-config/update-gitcode-role-mapping';
+export const GET_PROJECT_COMMON_ACCOUNT = `${FRAME_WORK}/project-config/get-project-common-account`;
 export const GET_REPO_USER = FRAME_WORK + '/repo/user/query-repo-user';
 export const ADD_REPO_USER = FRAME_WORK + '/repo/user/add-repo-user';
 export const UPDATE_REPO_USER = FRAME_WORK + '/repo/user/update-repo-user';
