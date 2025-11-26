@@ -193,7 +193,7 @@ const getEventType = (type) => {
       break;
     }
     case 'Issue': {
-      str = 'Gitee 仓库Issue触发';
+      str = '仓库Issue触发';
       break;
     }
     case 'Manual': {
@@ -205,7 +205,7 @@ const getEventType = (type) => {
       break;
     }
     case 'Note': {
-      str = 'Gitee仓库评论触发';
+      str = '仓库评论触发';
       break;
     }
     case 'Push': {
