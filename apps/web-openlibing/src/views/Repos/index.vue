@@ -870,7 +870,7 @@ function goInspection() {
           >
             <template #default="scope">
               <span v-if="scope.row.isSetAccessToken">{{
-                `******** (${scope.row.publicName ? scope.row.publicName : '无效令牌'})`
+                `*** (${scope.row.publicName ? scope.row.publicName : '无效令牌'})`
               }}</span>
               <span v-else>--</span>
             </template>
@@ -1194,7 +1194,7 @@ function goInspection() {
                   class="input-with-icon"
                 >
                   <el-input
-                    :value="`******** (${formData.publicName || '无效令牌'})`"
+                    :value="`*** (${formData.publicName || '无效令牌'})`"
                     disabled
                     class="flex-input"
                   />

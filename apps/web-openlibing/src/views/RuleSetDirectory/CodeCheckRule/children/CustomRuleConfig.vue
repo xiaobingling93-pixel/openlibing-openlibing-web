@@ -130,22 +130,6 @@
               />
             </el-select>
           </el-form-item>
-          <!-- 规则集来源 -->
-          <el-form-item :label="$t('ruleConfigure.source')" prop="sourceType">
-            <el-select
-              v-model="ruleInForm.sourceType"
-              clearable
-              style="width: 300px"
-              :disabled="isConfig"
-            >
-              <el-option
-                v-for="item in sourceTypeList"
-                :label="item.name"
-                :value="item.id"
-                :key="item.id"
-              />
-            </el-select>
-          </el-form-item>
         </el-form>
       </div>
 
@@ -471,10 +455,6 @@ const tabbarStore = useTabbarStore();
 
 /* --------------------------------- 响应式数据 --------------------------------- */
 const baseList = ref([]);
-const sourceTypeList = ref([
-  { id: '2', name: '公司最小集' },
-  { id: '1', name: '计算产品线最小集' },
-]);
 const ruleList = ref([]);
 const ruleNodes = ref(JSON.parse(JSON.stringify(RuleNodes)));
 const ruleDetail = ref({});
@@ -522,7 +502,6 @@ const ruleInForm = reactive({
   baseRuleSet: '',
   projectName: '',
   projectId: '',
-  sourceType: '',
 });
 
 const rules = {
@@ -1040,7 +1019,7 @@ async function recordUseStatusReport(type) {
 }
 
 function handleSubmitData() {
-  const { ruleSetName, language, baseRuleSet, sourceType } = ruleInForm;
+  const { ruleSetName, language, baseRuleSet } = ruleInForm;
   const data = {
     templateId: baseRuleSet,
     templateName: ruleSetName,
@@ -1048,7 +1027,6 @@ function handleSubmitData() {
     isDefault: '0',
     ruleIds: '',
     uncheckIds: '',
-    ruleSetSourceType: sourceType,
   };
   let filterRuleID = [...enableRuleIds.value];
   data.uncheckIds = oldRule.value.length ? oldRule.value.join(',') : '';
@@ -1314,7 +1292,6 @@ async function init(node = '') {
     if (option.value === 'config')
       ruleInForm.ruleSetName = ruleSet.value?.templateName || '';
     else ruleInForm.ruleSetName = '';
-    ruleInForm.sourceType = ruleSet.value?.sourceType || '';
     ruleInForm.language = ruleSet.value?.language || '';
     ruleSetItem.language = ruleSet.value?.language || '';
     groupForm.language = baseList.value[0]?.language || '';

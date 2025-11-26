@@ -511,8 +511,8 @@ function formatsTime(time) {
   const m = Math.floor((time % 3600) / 60);
   const s = Math.floor(time % 60);
   const pad = (n) =>
-    (n > 0 ? `${n}h` : '') + (m ? `-${m}min` : '') + (s ? `-${s}s` : '');
-  return h ? pad(h) : m ? `${m}min${s ? `-${s}s` : ''}` : `${s}s`;
+    (n > 0 ? `${n}h` : '') + (m ? ` ${m}min` : '') + (s ? ` ${s}s` : '');
+  return h ? pad(h) : m ? `${m}min${s ? ` ${s}s` : ''}` : `${s}s`;
 }
 
 function switchTab() {
