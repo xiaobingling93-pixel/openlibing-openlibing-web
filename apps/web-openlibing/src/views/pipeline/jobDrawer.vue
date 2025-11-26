@@ -7,6 +7,7 @@ import {
   reactive,
   ref,
   toRefs,
+  watch,
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -25,6 +26,8 @@ import { download } from '@/majun/src/utils/common';
 import { useAppStore } from '@/stores/app';
 import { convertSecondsToHMS, getClassName } from '@/utils/tools';
 import * as monaco from 'monaco-editor';
+
+import pipelineTestResult from './pipelineTestResult.vue';
 
 const props = defineProps(['jobData', 'pipelineRunIdDetail']);
 const app = useAppStore();
@@ -328,7 +331,6 @@ const getPipelineExecLogs = () => {
 
 const showDrawer = () => {
   showLogDrawer.value = true;
-  drawerLoading.value = true;
   nextTick(() => {
     editor = monaco.editor.create(editorContainer.value, {
       value: execLogData.value,
@@ -337,10 +339,6 @@ const showDrawer = () => {
       automaticLayout: true, // 自动适应容器大小
       readOnly: true, // 设置为只读模式
     });
-    getPipelineLogs();
-    getPipelineExecLogs();
-    getPipelineFlow();
-    getPinelineObsProduct();
   });
 };
 
@@ -386,6 +384,23 @@ onBeforeUnmount(() => {
     timer = null;
   }
 });
+watch(
+  [() => activeName.value, () => showLogDrawer.value],
+  ([tab, show]) => {
+    if (!show) {
+      return;
+    }
+    if (tab === 'log') {
+      drawerLoading.value = true;
+      getPipelineLogs();
+      getPipelineExecLogs();
+    } else if (tab === 'product') {
+      getPipelineFlow();
+      getPinelineObsProduct();
+    }
+  },
+  { immediate: true },
+);
 defineExpose({
   showDrawer,
 });
@@ -520,6 +535,14 @@ defineExpose({
                 </template>
               </el-table-column>
             </el-table>
+          </el-tab-pane>
+          <el-tab-pane label="测试结果" name="test">
+            <pipelineTestResult
+              v-if="activeName === 'test'"
+              :pipeline-id="pipelineRunIdDetail.pipeline_id"
+              :pipeline-run-id="pipelineRunIdDetail.id"
+              :step-run-ids="jobData.steps?.[0].id"
+            />
           </el-tab-pane>
         </el-tabs>
       </div>

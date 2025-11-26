@@ -25,6 +25,7 @@ import detailTab from './detailTab.vue';
 import pipelineEditDialog from './pipelineEditDialog.vue';
 import pipelineHistory from './pipelineHistory.vue';
 import pipelineQueue from './pipelineQueue.vue';
+import pipelineTestResult from './pipelineTestResult.vue';
 import TipMemberListComp from './TipMemberListComp.vue';
 
 const app = useAppStore();
@@ -597,6 +598,7 @@ async function getCurrentProjectAuth() {
           <el-tab-pane name="detail" label="流水线详情" />
           <el-tab-pane name="history" label="执行历史" />
           <el-tab-pane name="queue" label="排队列表" />
+          <el-tab-pane name="testResult" label="测试结果" />
         </el-tabs>
         <detailTab
           v-if="activeName === 'detail'"
@@ -613,6 +615,11 @@ async function getCurrentProjectAuth() {
         <pipelineQueue
           v-else-if="activeName === 'queue'"
           :pipeline-id="currentPipelineId"
+        />
+        <pipelineTestResult
+          v-else-if="activeName === 'testResult'"
+          :pipeline-id="currentPipelineId"
+          :pipeline-run-id="currentPipelineRunId"
         />
       </div>
     </div>

@@ -243,6 +243,7 @@ export const PIPELINE_DETAIL = CICD + `/project/{projectId}/pipeline/{pipelineId
 export const PIPELINE_LIST = CICD + `/project/{projectId}/pipeline/list`;
 export const PIPELINE_QUEUE = CICD + `/project/{projectId}/pipeline/queuedPipeline`;
 export const CANCEL_PIPELINE_QUEUE = CICD + `/project/{projectId}/pipeline/cancelPipelineQueue`;
+export const PIPELINE_TEST_REPORT = CICD + `/project/{projectId}/pipeline/test-report`;
 export const PIPELINE_RUN_LIST = CICD + `/project/{projectId}/pipeline/pipeline-run/list`;
 export const PIPELINE_JOB_TYPES =  CICD + `/project/getPipelineJobTypes`;
 export const UPDATE_PIPELINE_JOB_TYPE =  CICD + `/project/{projectId}/pipeline/updatePipelineRelation`;

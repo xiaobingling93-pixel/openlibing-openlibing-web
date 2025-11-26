@@ -365,6 +365,8 @@ export const getPipelineQueueAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_QUEUE, a, s);
 export const cancelPipelineQueueAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.CANCEL_PIPELINE_QUEUE, a, s);
+export const getPipelineTestReportAxios: RequestFunc = (a, s) =>
+  apiClient.get(urls.PIPELINE_TEST_REPORT, a, s);
 export const getPipelineRunListAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
 export const getPipelineLogsAxios: RequestFunc = (a, s) =>
