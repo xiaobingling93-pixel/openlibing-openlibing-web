@@ -265,7 +265,8 @@ export default {
             // 判断条件筛选中是否含有意义的筛选项
             this.onSelect = false
             for (const key in this.condition) {
-              if (this.combinationCondition.some((item) => item.key === key)) {
+              const val = this.condition[key]
+              if (this.combinationCondition.some((item) => item.key === key) && val && val.length) {
                 this.onSelect = true
               }
             }

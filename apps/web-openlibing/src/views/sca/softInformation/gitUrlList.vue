@@ -1045,7 +1045,7 @@ export default {
                 this.committers.forEach((it) => {
                   const tem = {
                     label: it.userName,
-                    value: it.login,
+                    value: it.userId,
                   };
                   list.valueList.push(tem);
                 });
@@ -1317,12 +1317,11 @@ export default {
             this.processReviewStatusCondition(value, params, key);
             break;
           case 'type': // 类型
-            if (!util.isEmptyValue(this.condition[key])) {
-              const reskType = this.condition[key];
-              if (reskType.includes('license')) {
+            if (!util.isEmptyValue(value)) {
+              if (value.includes('license')) {
                 params.licenseStatus = '2';
               }
-              if (reskType.includes('copyright')) {
+              if (value.includes('copyright')) {
                 params.copyrightStatus = '2';
               }
             }
