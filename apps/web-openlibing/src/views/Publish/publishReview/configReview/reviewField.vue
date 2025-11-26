@@ -71,9 +71,10 @@ const getDataList = () => {
   }).then((res) => {
     const { code, data } = res;
     if (code === 200) {
-      dataList.value = data;
+      const resData = formatFieldData(data);
+      dataList.value = resData;
       nextTick(() => {
-        formatReviewTableSelection(data);
+        formatReviewTableSelection(resData);
       });
     }
   });
@@ -103,28 +104,34 @@ const setTableRef = (el, id) => {
   fieldTableRef.value[id] = el;
 };
 
-const formatReviewTableSelection = (fieldList) => {
+const formatFieldData = (fieldList) => {
   if (fieldList && fieldList.length) {
     fieldList.forEach((field) => {
-      const tempField = fieldItemList.value.find(selectedField => selectedField.id === field.id);
-      let rows = []
+      const tempField = fieldItemList.value ? fieldItemList.value.find(selectedField => selectedField.id === field.id) : null;
       if(tempField) {
-        field.releaseFieldItemsList.forEach(item => {
-          const tmpItem = tempField.releaseFieldItemsList.find(selectedItem => selectedItem.id === item.id);
+        field.releaseFieldItemsList.forEach((item, index) => {
+          const tmpItem = tempField.releaseFieldItemsList.find(selectedItem => selectedItem.itemId === item.id);
           if(tmpItem) {
-            item = {
+            field.releaseFieldItemsList[index] = {
               ...item,
-              ...tmpItem
+              enableStatus: true,
+              reviewerIds: tmpItem.reviewerIds,
             }
-            rows.push(item);
           }
         });
-      } else {
-        rows = field.releaseFieldItemsList.filter(
-          (d) => d.enableStatus === true,
-        );
       }
-      fieldTableRef.value[field.id].toggleSelection(rows, true);
+    });
+  }
+  return fieldList;
+};
+
+const formatReviewTableSelection = (field) => {
+  if (field && field.length) {
+    field.forEach((item) => {
+      const rows = item.releaseFieldItemsList.filter(
+        (d) => d.enableStatus === true,
+      );
+      fieldTableRef.value[item.id].toggleSelection(rows, true);
     });
   }
 };
@@ -136,7 +143,7 @@ watch(
       { label: '评审项', prop: 'itemContent' },
       {
         label: '评审专家',
-        prop: 'reviewerId',
+        prop: 'reviewerIds',
         selectOptions: expertList.value
       },
     ]
@@ -149,6 +156,18 @@ watch(
   () => currentReviewTemplateId.value,
   () => {
     getDataList();
+  },
+  {
+    immediate: true,
+  },
+);
+watch(
+  () => fieldItemList.value,
+  () => {
+    dataList.value = formatFieldData(dataList.value);
+    nextTick(() => {
+      formatReviewTableSelection(dataList.value);
+    });
   },
   {
     immediate: true,
