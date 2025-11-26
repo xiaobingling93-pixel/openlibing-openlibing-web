@@ -145,6 +145,8 @@ export const getProjectName: RequestFunc = (a, s) =>
   apiClient.get(urls.PROJECT_NAME, a, s);
 export const queryRepoBranchReviewerAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.QUERY_REPO_BRANCH_REVIEWER, a, s);
+export const checkBranchNameAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.CHECK_BRANCH_NAME, a, s);
 export const addRepoNewBranchAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.ADD_REPO_NEWBRANCH, a, s);
 export const addRepoNewTag: RequestFunc = (a, s) =>

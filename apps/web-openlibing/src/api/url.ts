@@ -180,6 +180,7 @@ export const CANCEL_SIGNING_USER_INFO = FRAME_WORK + '/privacy/profile/cancel';
 export const SET_REPO_WEBHOOK = FRAME_WORK + '/project-repo/auto-set-webhook';
 export const QUERY_REPO_BRANCHLIST = FRAME_WORK + '/project-repo/query-repo-branchList';
 export const QUERY_REPO_BRANCH_REVIEWER = FRAME_WORK + '/project-repo/query-repo-branch-reviewer';
+export const CHECK_BRANCH_NAME = FRAME_WORK + '/project-repo/branchName-regex';
 export const ADD_REPO_NEWBRANCH = FRAME_WORK + '/project-repo/add-repo-newBranch';
 export const ADD_REPO_NEW_TAG = FRAME_WORK + '/project-repo/add-repo-newTag';
 export const GET_APPLY_BRANCH_LIST = FRAME_WORK + '/apply-repoBranch/get/apply-list';
