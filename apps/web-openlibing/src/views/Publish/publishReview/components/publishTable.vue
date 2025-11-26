@@ -44,7 +44,7 @@
             <span v-else>{{ row[column.prop] }}</span>
           </div>
           <div v-else-if="column.prop === 'scanDetails' && row[column.prop]">
-            <el-tooltip effect="dark" placement="top">
+            <el-tooltip effect="dark" placement="top-start">
               <template #content>
                 <div v-html="formatContent(row[column.prop])"></div>
               </template>
@@ -279,5 +279,11 @@ defineExpose({
 .el-popper.is-dark {
   max-width: 700px;
   line-height: 24px;
+}
+.publish-table-container {
+  .el-select__wrapper.is-disabled{
+    background-color: #ffffff;
+    -webkit-text-fill-color: #191919;
+  }
 }
 </style>

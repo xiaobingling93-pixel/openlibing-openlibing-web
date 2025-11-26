@@ -69,7 +69,7 @@
           </legend>
           <div class="fieldset-content">
             <publishReviewField
-              :dataList="dataList.fieldReviewDTOList"
+              :dataList="dataList.fieldItemList"
               @refresh="getDetailData"
             />
           </div>
@@ -267,7 +267,12 @@ const getDetailData = () => {
           cicdPipelineId,
           cicdPipelineRunId,
         } = data;
-        data.virusScanTableData = scanVirusScanVoList
+        data.virusScanTableData = scanVirusScanVoList.map(item => {
+          return {
+            ...item,
+            virusScanResultColor: virusScanResultColors.value[item.scanResult] || 'lightBlue'
+          }
+        });
         data.publishWarehouseTableData = releaseUrl
           ? formatReleaseUrl(releaseUrl)
           : [];

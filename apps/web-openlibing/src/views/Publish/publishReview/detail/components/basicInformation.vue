@@ -6,6 +6,7 @@
       status-icon
       label-position="top"
       class="basicInformation-form"
+      :disabled="dataList.reviewStatus !== -1"
     >
       <el-form-item label="创建人">
         <el-input v-model="formInfo.creatorName" disabled />
@@ -23,6 +24,7 @@
         <el-select
           v-model="formInfo.templateId"
           filterable
+          placeholder=""
           @change="handleChange"
         >
           <el-option
@@ -36,14 +38,12 @@
       <el-form-item label="终端节点">
         <el-input
           v-model="formInfo.obsEndpoint"
-          placeholder="请输入"
           @change="handleChange"
         />
       </el-form-item>
       <el-form-item label="桶名称">
         <el-input
           v-model="formInfo.obsBucketName"
-          placeholder="请输入"
           @change="handleChange"
         />
       </el-form-item>
@@ -69,6 +69,7 @@
         <el-select
           v-model="formInfo.repoId"
           filterable
+          placeholder=""
           @change="handleChange"
         >
           <el-option
@@ -363,6 +364,10 @@ watch(
 .basicInformation-content{
   .el-form{
     .el-form-item{
+      .el-select__wrapper.is-disabled{
+        background-color: #ffffff;
+        -webkit-text-fill-color: #191919;
+      }
       .el-input.is-disabled{
         .el-input__wrapper{
           background-color: #ffffff;
@@ -370,6 +375,9 @@ watch(
         .el-input__inner {
           -webkit-text-fill-color: #191919;
         }
+      }
+      .el-radio__input.is-disabled + span.el-radio__label{
+        color: #191919;
       }
     }
   }

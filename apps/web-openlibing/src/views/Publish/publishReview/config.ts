@@ -104,15 +104,16 @@ const baseInfoConfig = ref([
 
 //病毒扫描表格
 const virusScanColumns = ref([
-  { label: '文件路径', prop: 'filePath' },
+  { label: '文件路径', prop: 'filePath', showToolTip: true },
   {
     label: '扫描结果',
     prop: 'scanResult',
     type: 'txtColored',
     className: 'virusScanResultColor',
+    width: 120
   },
-  { label: '扫描详情', prop: 'scanDetails', showToolTip: true },
-  { label: '扫描时间', prop: 'createTime' },
+  { label: '扫描详情', prop: 'scanDetails' },
+  { label: '扫描时间', prop: 'createTime', width: 200 },
 ]);
 
 //病毒扫描结果颜色配置

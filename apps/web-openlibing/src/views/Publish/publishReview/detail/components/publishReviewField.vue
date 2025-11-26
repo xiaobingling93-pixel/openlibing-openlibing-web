@@ -7,7 +7,7 @@
         </legend>
         <div class="fieldset-content">
           <publishTable
-            :data-list="field.fieldItemsReviewList"
+            :data-list="field.releaseFieldItemsList"
             :columns="fieldColumns"
             :hidePagination="true"
             @handleCellClick="handleCellClick"
@@ -194,8 +194,8 @@ const submitComment = () => {
 const formatDataList = () => {
   const data = dataList.value || [];
   data.forEach((field) => {
-    if (field.fieldItemsReviewList) {
-      field.fieldItemsReviewList.forEach((item, index) => {
+    if (field.releaseFieldItemsList) {
+      field.releaseFieldItemsList.forEach((item, index) => {
         item.num = index + 1;
         item.operation =
           (item.itemStatus === 0 || item.itemStatus === 2) &&
