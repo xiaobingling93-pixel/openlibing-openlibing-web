@@ -19,6 +19,8 @@ const BulletinBoard = () =>
 const ManageCenter = () => import('#/views/manageCenter/index.vue');
 const UserDashboard = () =>
   import('#/views/manageCenter/UserDashboard/index.vue');
+const OpenSourceProjectDashboard = () =>
+  import('@/views/Ops/openSourceProject/openSourceProject.vue');
 
 const routes: RouteRecordRaw[] = [
   {
@@ -201,6 +203,14 @@ const routes: RouteRecordRaw[] = [
               title: '用户数据看板',
             },
           },
+          {
+            path: 'openSourceProjectDashboard',
+            name: 'openSourceProjectDashboard',
+            component: OpenSourceProjectDashboard,
+            meta: {
+              title: '开源项目运营看板',
+            }
+          }
         ],
       },
     ],
