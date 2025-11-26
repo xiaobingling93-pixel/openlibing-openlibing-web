@@ -164,7 +164,7 @@ const routes: RouteRecordRaw[] = [
             component: Pv,
             meta: {
               title: '运维看板',
-              auth: 'operations _maintenance',
+              auth: 'operations_maintenance',
             },
           },
           {
@@ -173,7 +173,7 @@ const routes: RouteRecordRaw[] = [
             component: AllFeedback,
             meta: {
               title: '反馈管理',
-              auth: 'operations _maintenance',
+              auth: 'operations_maintenance',
             },
           },
           {
@@ -182,7 +182,7 @@ const routes: RouteRecordRaw[] = [
             component: AllEvaluation,
             meta: {
               title: '评价管理',
-              auth: 'operations _maintenance',
+              auth: 'operations_maintenance',
             },
           },
           {

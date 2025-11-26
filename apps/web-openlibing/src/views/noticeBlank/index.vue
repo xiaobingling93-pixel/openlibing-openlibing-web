@@ -29,17 +29,18 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { safeOpenValidate, safeOpen } from '@/utils/until.js';
+
 import { useAppStore } from '@/stores/app';
+import { safeOpen, safeOpenValidate } from '@/utils/until.js';
 
 const app = useAppStore();
 const route = useRoute();
 const trustDomain = ref(false);
 
 const url = computed(() => {
-  return decodeURIComponent(useRoute().query.url) || '';
+  return useRoute().query.url || '';
 });
 
 const continueJump = () => {

@@ -1,76 +1,17 @@
-<template>
-  <div ref="broadcastMain">
-    <div v-if="show" class="broadcast-container">
-      <el-carousel
-        v-if="messages.length"
-        ref="carousel"
-        height="34px"
-        direction="vertical"
-        arrow="never"
-        indicator-position="none"
-        :autoplay="true"
-        :interval="5000"
-        class="broadcast"
-        @change="handleChange"
-      >
-        <div class="broadcast-main">
-          <el-carousel-item v-for="(item, index) in messages" :key="index">
-            <div class="item">
-              <img :src="iconConfig[item.icon]" alt="" />
-              <span class="txt" v-html="xssFilter(item.information)"></span>
-              <el-tooltip
-                v-if="isShowMoreButton(item.information)"
-                placement="bottom"
-                popper-class="broadcastTooltip"
-              >
-                <template #content>
-                  <img :src="iconConfig[item.icon]" alt="" />
-                  <span class="txt" v-html="xssFilter(item.information)"></span>
-                </template>
-                <span class="btn">查看全部</span>
-              </el-tooltip>
-            </div>
-          </el-carousel-item>
-        </div>
-        <div class="control-buttons">
-          <span class="num">
-            {{ currentIndex + 1 }}/{{ messages.length }}
-          </span>
-          <el-icon @click="nextMessage">
-            <ArrowDown />
-          </el-icon>
-          <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="不再提示"
-            placement="top"
-          >
-            <el-icon class="close">
-              <Close @click="close" />
-            </el-icon>
-          </el-tooltip>
-        </div>
-      </el-carousel>
-    </div>
-  </div>
-</template>
+<script setup>
+import { onMounted, ref } from 'vue';
 
-<script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
 import { getBulletinBoardInformation } from '@/api/api';
-import { useAppStore } from '@/stores/app';
-import xss from 'xss';
-import { whiteList } from '@/utils/until.js';
-import { initSpecSkip } from '@/utils/until.js';
-import { Close, ArrowDown } from '@element-plus/icons-vue';
-
 import broadcast from '@/assets/img/notice/broadcast.png';
-import notice from '@/assets/img/notice/notice.png';
-import warn from '@/assets/img/notice/warn.png';
-import fail from '@/assets/img/notice/fail.png';
-import success from '@/assets/img/notice/success.png';
 import celebrate from '@/assets/img/notice/celebrate.png';
+import fail from '@/assets/img/notice/fail.png';
+import notice from '@/assets/img/notice/notice.png';
+import success from '@/assets/img/notice/success.png';
+import warn from '@/assets/img/notice/warn.png';
+import { useAppStore } from '@/stores/app';
+import { initSpecSkip, whiteList } from '@/utils/until.js';
+import { ArrowDown, Close } from '@element-plus/icons-vue';
+import xss from 'xss';
 
 const carousel = ref(null);
 
@@ -95,12 +36,12 @@ const messages = ref([]);
 const currentIndex = ref(0);
 
 const iconConfig = ref({
-  '0': broadcast,
-  '1': notice,
-  '2': warn,
-  '3': fail,
-  '4': success,
-  '5': celebrate,
+  0: broadcast,
+  1: notice,
+  2: warn,
+  3: fail,
+  4: success,
+  5: celebrate,
 });
 
 const getMessages = () => {
@@ -108,7 +49,7 @@ const getMessages = () => {
     if (res.code === 200) {
       messages.value = res.data.data || [];
       const str = messages.value.map((item) => item.information).join(';');
-      if (res.data.data && res.data.data.length) {
+      if (res.data.data && res.data.data.length > 0) {
         const showBroadcast = sessionStorage.getItem('showBroadcast');
         const broadcastInformation = sessionStorage.getItem(
           'broadcastInformation',
@@ -159,17 +100,75 @@ onMounted(() => {
 });
 </script>
 
+<template>
+  <div ref="broadcastMain">
+    <div v-if="show" class="broadcast-container">
+      <el-carousel
+        v-if="messages.length > 0"
+        ref="carousel"
+        height="34px"
+        direction="vertical"
+        arrow="never"
+        indicator-position="none"
+        :autoplay="true"
+        :interval="5000"
+        class="broadcast"
+        @change="handleChange"
+      >
+        <div class="broadcast-main">
+          <el-carousel-item v-for="(item, index) in messages" :key="index">
+            <div class="item">
+              <img :src="iconConfig[item.icon]" alt="" />
+              <span class="txt" v-html="xssFilter(item.information)"></span>
+              <el-tooltip
+                v-if="isShowMoreButton(item.information)"
+                placement="bottom"
+                popper-class="broadcastTooltip"
+                effect="light"
+              >
+                <template #content>
+                  <img :src="iconConfig[item.icon]" alt="" />
+                  <span class="txt" v-html="xssFilter(item.information)"></span>
+                </template>
+                <span class="btn">查看全部</span>
+              </el-tooltip>
+            </div>
+          </el-carousel-item>
+        </div>
+        <div class="control-buttons">
+          <span class="num">
+            {{ currentIndex + 1 }}/{{ messages.length }}
+          </span>
+          <el-icon @click="nextMessage">
+            <ArrowDown />
+          </el-icon>
+          <el-tooltip
+            class="box-item"
+            effect="dark"
+            content="不再提示"
+            placement="top"
+          >
+            <el-icon class="close">
+              <Close @click="close" />
+            </el-icon>
+          </el-tooltip>
+        </div>
+      </el-carousel>
+    </div>
+  </div>
+</template>
+
 <style scoped lang="scss">
 .broadcast-container {
   width: 100%;
   height: 34px;
   overflow: hidden;
-  color: #fff;
+  color: #252b3a;
   font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #333662;
+  background-color: #dbe2fa;
   padding: 0 20px;
 }
 .broadcast-main {
@@ -198,6 +197,7 @@ onMounted(() => {
   span.btn {
     margin-left: 20px;
     cursor: pointer;
+    color: #2951e0;
   }
 }
 .control-buttons {

@@ -1,9 +1,8 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-import { preferences } from '@vben/preferences';
+import { LOGIN_PATH } from '@vben/constants';
 
 import { $t } from '#/locales';
-import { LOGIN_PATH } from '@vben/constants';
 
 /** 无权限路由 policy login */
 // TODO
@@ -42,8 +41,6 @@ const coreRoutes: RouteRecordRaw[] = [
     },
     name: 'login',
     path: '/',
-    // redirect: preferences.app.defaultHomePath,
-    // redirect: '/apps/project',
     children: [],
   },
   {
@@ -78,25 +75,6 @@ const coreRoutes: RouteRecordRaw[] = [
       },
     ],
   },
-  // {
-  //   component: AuthPageLayout,
-  //   meta: {
-  //     hideInTab: true,
-  //     title: 'Authentication',
-  //   },
-  //   name: 'AuthenticationOpen',
-  //   path: '/login',
-  //   children: [
-  //     {
-  //       name: 'login',
-  //       path: '',
-  //       component: Login,
-  //       meta: {
-  //         title: $t('page.auth.login'),
-  //       },
-  //     },
-  //   ],
-  // },
 ];
 
 export { coreRoutes, fallbackNotFoundRoute };

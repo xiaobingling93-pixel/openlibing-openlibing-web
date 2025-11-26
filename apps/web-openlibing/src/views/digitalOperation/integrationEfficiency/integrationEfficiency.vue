@@ -47,35 +47,28 @@
           >
             <template #default="{ row }">
               <div
-                v-if="
-                  columnItem.prop === 'successRate' ||
-                  columnItem.prop === 'buildSuccessRate' ||
-                  columnItem.prop === 'deploySuccessRate' ||
-                  columnItem.prop === 'testSuccessRate'
-                "
+                v-if="columnItem.prop === 'successRate'"
                 class="m-flex-center"
               >
-                {{
-                  row[columnItem.prop]
-                    ? `${(row[columnItem.prop] * 100).toFixed(2)}%`
-                    : '-'
-                }}
+                {{ getSuccessRateStr(row, columnItem.prop) }}
               </div>
               <div v-else-if="columnItem.prop === 'pipelineName'">
                 <el-button
                   type="text"
                   @click="jumpToPipeline(row)"
                   v-uem-record="{ operationModule: '跳转流水线详情' }"
-                  >{{ row.pipelineName }}</el-button
                 >
+                  {{ row.pipelineName }}
+                </el-button>
               </div>
               <div v-else-if="columnItem.prop === 'failedCount'">
                 <el-button
                   type="text"
                   @click="jumpToPipeline(row, 'failedCount')"
                   v-uem-record="{ operationModule: '跳转流水线详情' }"
-                  >{{ row.failedCount }}</el-button
                 >
+                  {{ row.failedCount }}
+                </el-button>
               </div>
             </template>
           </el-table-column>
@@ -90,8 +83,7 @@
             :total="pagination.total"
             background
             layout="total , sizes, prev, pager, next , jumper"
-          >
-          </el-pagination>
+          />
         </div>
       </div>
     </div>
@@ -99,14 +91,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue';
-import Empty from '@/components/Empty.vue';
-import { Search } from '@element-plus/icons-vue';
-import dayjs from 'dayjs';
-import { getPipelineRunSummaryAxios } from '@/api/api.ts';
-import { useAppStore } from '@/stores/app';
-import useRouterActive from '@/hooks/routerActive.js';
+import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+
+import { getPipelineRunSummaryAxios } from '@/api/api.ts';
+import Empty from '@/components/Empty.vue';
+import useRouterActive from '@/hooks/routerActive.js';
+import { useAppStore } from '@/stores/app';
+import dayjs from 'dayjs';
 
 const router = useRouter();
 const active = useRouterActive();
@@ -227,6 +219,16 @@ const getPipelineRunSummary = () => {
     });
 };
 
+function getSuccessRateStr(row, prop) {
+  if (row.runCount === 0) {
+    return '--';
+  } else {
+    return row[prop] || row[prop] === 0
+      ? `${(row[prop] * 100).toFixed(2)}%`
+      : '-';
+  }
+}
+
 const handleSizeChange = (val) => {
   pagination.value.pageSize = val;
   pagination.value.pageNum = 1;
@@ -254,7 +256,7 @@ const sortChange = (data) => {
 };
 
 const jumpToPipeline = (row, propName) => {
-  let queryParam = {
+  const queryParam = {
     pipelineId: row.pipelineId,
   };
   if (propName === 'failedCount') {

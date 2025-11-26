@@ -119,6 +119,8 @@ interface FooterPreferences {
 }
 
 interface HeaderPreferences {
+  /** 消息提示框显示配置 */
+  broadcastHeight: number;
   /** 顶栏是否启用 */
   enable: boolean;
   /** 顶栏高度 */

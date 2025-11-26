@@ -1,9 +1,7 @@
 <script lang="ts" setup>
-import { Fallback } from '@vben/common-ui';
+import { useRouter } from 'vue-router';
 
-defineOptions({ name: 'Fallback404Demo' });
+const router = useRouter();
+
+router.push({ path: '/apps/entryCheck' });
 </script>
-
-<template>
-  <Fallback home-path="/apps/entryCheck" status="404" />
-</template>
