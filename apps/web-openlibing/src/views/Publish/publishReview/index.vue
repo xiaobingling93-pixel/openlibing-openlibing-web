@@ -61,14 +61,6 @@
               >
                 新建发布评审
               </el-button>
-              <el-button
-                v-if="canHandle('platform_release_config')"
-                type="primary"
-                v-uem-record="{ operationModule: '批量删除发布模板' }"
-                @click="deleteTableData(null)"
-              >
-                批量删除
-              </el-button>
               <el-input
                 v-model="templateName"
                 style="width: 300px"
@@ -108,12 +100,11 @@
           <publishTable
             :multiple="true"
             :data-list="tableData"
-            :columns="columns"
+            :columns="publishReviewColumns"
             :pagination="pagination"
             @handleCellClick="handleCellClick"
             @currentPageChange="currentPageChange"
             @sizeChange="sizeChange"
-            @selectionChange="selectionChange"
           />
         </div>
       </div>
@@ -166,6 +157,11 @@ import {
   sortPublishTreeNode,
   deletePublishReview,
 } from '@/api/api';
+import {
+  publishReviewColumns,
+  publishReviewStatusZh,
+  publishReviewStatusColors,
+} from './config.ts';
 import useRouterActive from '@/hooks/routerActive.js';
 
 const active = useRouterActive();
@@ -197,54 +193,7 @@ const treeConfigData = ref([
     child: [],
   },
 ]);
-const columns = ref([
-  {
-    label: '产品名称',
-    prop: 'productName',
-    fnName: 'goDetail',
-    operationModule: '查看发布评审详情',
-  },
-  {
-    label: '版本号',
-    prop: 'productVersion',
-  },
-  {
-    label: '发布模版名称',
-    prop: 'templateName',
-  },
-  {
-    label: '评审状态',
-    prop: 'status',
-    type: 'txtColored',
-    className: 'statusColor',
-  },
-  { label: '创建时间', prop: 'createTime', type: 'date' },
-  {
-    label: '操作',
-    prop: 'operation',
-    width: '200',
-    icons: [
-      // {
-      //   label: '修改',
-      //   icon: 'iconfont icon-shezhi',
-      //   fnName: 'handleUpdate',
-      //   auth: 'platform_release_config',
-      //   type: 'icon',
-      //   operationModule: '修改发布评审',
-      // },
-      {
-        label: '删除',
-        icon: 'iconfont icon-shanchu',
-        fnName: 'handleDelete',
-        auth: 'platform_release_config',
-        type: 'icon',
-        operationModule: '删除发布评审',
-      },
-    ],
-  },
-]);
 const tableData = ref([]);
-const selectedTableData = ref([]);
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,
@@ -258,19 +207,6 @@ const dialogTitle = ref('');
 const dialogType = ref('');
 const dialogInfo = ref({});
 const hasEditing = ref(false);
-const statusZh = ref({
-  '-1': '新建',
-  '0': '评审中',
-  '1': '发布中',
-  '2': '失败',
-  '3': '成功',
-});
-const statusColors = ref({
-  评审中: 'lightBlue',
-  发布中: 'darkBlue',
-  失败: 'red',
-  成功: 'lightGreen',
-});
 
 const handleShowTree = () => {
   showTree.value = !showTree.value;
@@ -339,10 +275,6 @@ const sizeChange = (val) => {
   search();
 };
 
-const selectionChange = (val) => {
-  selectedTableData.value = val;
-};
-
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
   getPublishReview(
@@ -366,11 +298,9 @@ const getTableData = () => {
       if (code === 200) {
         const { list, total } = data;
         list.forEach((item) => {
-          ((item.executionInfor = `# ${item.runNumber}`),
-            (item.status =
-              statusZh.value[item.reviewStatus  + ''] || item.reviewStatus),
-            (item.statusColor =
-              statusColors.value[item.status] || 'lightBlue'));
+          item.status = publishReviewStatusZh.value[item.reviewStatus  + ''] || item.reviewStatus;
+          item.statusColor = publishReviewStatusColors.value[item.status] || 'lightBlue';
+          item.canDelete = item.reviewStatus === -1;
         });
         tableData.value = list || [];
         pagination.value.total = total || 0;
@@ -392,7 +322,9 @@ const functionsMap = {
     };
     router.push({
       name: 'publishReviewDetail',
-      query: { query: encodeURIComponent(JSON.stringify(query)) },
+      query: {
+        reviewId: row.id,
+      },
     });
   },
   handleUpdate: (prop, row) => {
@@ -421,22 +353,13 @@ const addPublishReview = () => {
 };
 
 const deleteTableData = (data) => {
-  if (!data && !selectedTableData.value.length) {
-    ElMessage({
-      type: 'warning',
-      message: '请选择数据',
-    });
-    return;
-  }
   ElMessageBox.confirm('是否确定删除？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning',
   })
     .then(() => {
-      const ids = data
-        ? [data.id]
-        : selectedTableData.value.map((item) => item.id);
+      const ids = [data.id]
       deletePublishReview({
         params: {
           projectId: app.projectInfo?.projectId,
@@ -471,11 +394,12 @@ const refresh = (data) => {
     repoName,
     targetBranch,
   };
-  console.log('query', query)
-  // router.push({
-  //   name: 'publishReviewDetail',
-  //   query: { query: encodeURIComponent(JSON.stringify(query)) },
-  // })
+  router.push({
+    name: 'publishReviewDetail',
+    query: {
+      reviewId: id,
+    },
+  })
 };
 
 const closeDialog = () => {

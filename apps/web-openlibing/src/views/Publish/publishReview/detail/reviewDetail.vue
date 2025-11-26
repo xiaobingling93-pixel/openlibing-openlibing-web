@@ -23,7 +23,7 @@
         @togglePart="togglePartShow"
       />
       <div v-if="!isPartHide.quality" class="part">
-        <fieldset v-if="dataList.haveVirusScan === 1" class="fieldset">
+        <fieldset class="fieldset">
           <legend class="legend">
             <div class="legend-label">
               <statusIcon :status="getStatus('virusScanStatus')" />
@@ -164,7 +164,7 @@
         </fieldset>
       </div>
     </div>
-    <div class="buttons">
+    <div class="buttons" v-if="dataList.reviewStatus === -1">
       <el-button
         type="primary"
         v-uem-record="{ operationModule: '保存发布评审' }"
@@ -206,7 +206,7 @@ import {
   virusScanStatusConfig,
   reviewStatusConfig,
   releaseReviewStatusConfig,
-} from './config.ts';
+} from '../config.ts';
 import {
   getPublishReviewDetailById,
   triggerPublishVirusScan,
@@ -220,17 +220,6 @@ const isPartHide = ref({
 import useRouterActive from '@/hooks/routerActive.js';
 
 const active = useRouterActive();
-const currentReview = ref({
-  reviewId: null,
-  templateId: null,
-  runNumber: null,
-  templateName: '',
-  repoName: '',
-  targetBranch: '',
-  type: '',
-  pipelineId: '',
-  pipelineRunId: '',
-});
 const dataList = ref({
   decisionContent: '',
   statusList: {},
@@ -254,7 +243,7 @@ const togglePartShow = (prop) => {
   isPartHide.value[prop] = !isPartHide.value[prop];
 };
 const getDetailData = () => {
-  const { reviewId, pipelineId, pipelineRunId } = currentReview.value;
+  const { reviewId, pipelineId, pipelineRunId } = route.query;
   getPublishReviewDetailById(
     {
       params: {
@@ -273,33 +262,27 @@ const getDetailData = () => {
       if (code === 200) {
         const {
           id,
-          templateId,
-          scanVirusScanVoSum,
+          scanVirusScanVoList,
           releaseUrl,
           cicdPipelineId,
           cicdPipelineRunId,
         } = data;
-        data.virusScanTableData = scanVirusScanVoSum
-          ? [scanVirusScanVoSum]
-          : [];
+        data.virusScanTableData = scanVirusScanVoList
         data.publishWarehouseTableData = releaseUrl
           ? formatReleaseUrl(releaseUrl)
           : [];
         dataList.value = data || {};
-        currentReview.value = {
-          ...currentReview.value,
-          reviewId: id,
-          templateId,
-          pipelineId: cicdPipelineId,
-          pipelineRunId: cicdPipelineRunId,
-        };
         formatTimer();
-        router.push({
-          path: route.path,
-          query: {
-            query: encodeURIComponent(JSON.stringify(currentReview.value)),
-          },
-        });
+        if(!reviewId) {
+          router.push({
+            path: route.path,
+            query: {
+              reviewId: id,
+              pipelineId: cicdPipelineId,
+              pipelineRunId: cicdPipelineRunId,
+            },
+          });
+        }
       }
     })
     .catch((err) => {
@@ -382,7 +365,7 @@ const handleVirusScanning = () => {
   triggerPublishVirusScan({
     params: {
       projectId: app.projectInfo?.projectId,
-      reviewId: currentReview.value.reviewId,
+      reviewId: route.query.reviewId || '',
     },
   }).then((res) => {
     if (res.code === 200) {
@@ -416,7 +399,7 @@ const handlePublishPipelineDecision = () => {
     },
     data: {
       decisionContent: decisionContent || '',
-      reviewId: currentReview.value.reviewId,
+      reviewId: route.query.reviewId || '',
       releasePipelineParams: runParameterList.value,
     },
   }).then((res) => {
@@ -447,7 +430,7 @@ const handlePublishReleaseDecision = () => {
           tagName,
           releaseName,
           releaseDescription,
-          reviewId: currentReview.value.reviewId,
+          reviewId: route.query.reviewId || '',
         },
       }).then((res) => {
         if (res.code === 200) {
@@ -477,14 +460,6 @@ const handleCellClick = (fnName, { prop, data }) => {
   }
 };
 
-const getParams = () => {
-  const { query } = route.query;
-  const tmp = Array.isArray(query) ? query[0] : query || '';
-  currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
-  const { reviewId } = currentReview.value;
-  currentReview.value.reviewId = reviewId || reviewId === 0 ? reviewId : '';
-};
-
 const dataChange = (data) => {
   dataList.value = {
     ...dataList.value,
@@ -493,7 +468,7 @@ const dataChange = (data) => {
 };
 
 const fieldDataChange = (data) => {
-  fieldData.value = { ...data };
+  fieldData.value = data;
 };
 
 const saveReview = () => {
@@ -505,7 +480,7 @@ const saveReview = () => {
       },
       data: {
         ...dataList.value,
-        fieldVoList: fieldList,
+        fieldItemList: fieldList,
       },
     }
   ).then(res => {
@@ -528,7 +503,7 @@ const submitReview = () => {
       },
       data: {
         ...dataList.value,
-        fieldVoList: fieldList,
+        fieldItemList: fieldList,
       },
     }
   ).then(res => {
@@ -545,7 +520,6 @@ watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
-      getParams();
       getDetailData();
     }
   },

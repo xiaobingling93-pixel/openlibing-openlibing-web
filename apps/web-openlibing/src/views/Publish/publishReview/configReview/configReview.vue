@@ -26,7 +26,7 @@
         <el-input v-model="formInfo.pipelineId" placeholder="请输入" />
       </el-form-item>
       <el-form-item label="质量信息" class="row">
-        <el-checkbox-group v-model="formInfo.qualityInfo">
+        <el-checkbox-group v-model="formInfo.qualityInfo" disabled>
           <el-checkbox value="virusScan" name="virusScan">病毒扫描（开源引擎）</el-checkbox>
         </el-checkbox-group>
       </el-form-item>

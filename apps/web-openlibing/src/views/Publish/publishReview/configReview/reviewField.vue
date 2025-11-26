@@ -47,9 +47,12 @@ const props = defineProps({
   expertList: {
     default: [],
   },
+  fieldItemList: {
+    default: [],
+  },
 });
 
-const { currentReviewTemplateId, expertList } = toRefs(props);
+const { currentReviewTemplateId, expertList, fieldItemList } = toRefs(props);
 
 import { getPublishReviewFieldList } from '@/api/api';
 
@@ -100,13 +103,28 @@ const setTableRef = (el, id) => {
   fieldTableRef.value[id] = el;
 };
 
-const formatReviewTableSelection = (field) => {
-  if (field && field.length) {
-    field.forEach((item) => {
-      const rows = item.releaseFieldItemsList.filter(
-        (d) => d.enableStatus === true,
-      );
-      fieldTableRef.value[item.id].toggleSelection(rows, true);
+const formatReviewTableSelection = (fieldList) => {
+  if (fieldList && fieldList.length) {
+    fieldList.forEach((field) => {
+      const tempField = fieldItemList.value.find(selectedField => selectedField.id === field.id);
+      let rows = []
+      if(tempField) {
+        field.releaseFieldItemsList.forEach(item => {
+          const tmpItem = tempField.releaseFieldItemsList.find(selectedItem => selectedItem.id === item.id);
+          if(tmpItem) {
+            item = {
+              ...item,
+              ...tmpItem
+            }
+            rows.push(item);
+          }
+        });
+      } else {
+        rows = field.releaseFieldItemsList.filter(
+          (d) => d.enableStatus === true,
+        );
+      }
+      fieldTableRef.value[field.id].toggleSelection(rows, true);
     });
   }
 };
@@ -118,7 +136,7 @@ watch(
       { label: '评审项', prop: 'itemContent' },
       {
         label: '评审专家',
-        prop: 'reviewerIds',
+        prop: 'reviewerId',
         selectOptions: expertList.value
       },
     ]

@@ -84,13 +84,13 @@
           <span style="margin-right: 20px;">软件包/路径</span>
           <el-button
             type="primary"
-            @click="showDialog = true"
+            @click="openDialog"
           >
             选择
           </el-button>
         </template>
         <el-table
-          :data="softwarePackageList"
+          :data="softwareUrls"
           max-height="300px"
           show-overflow-tooltip
           style="width: 100%"
@@ -132,6 +132,7 @@
         v-if="formInfo.haveReview === 1"
         :expertList="userList"
         :currentReviewTemplateId="dataList.templateId"
+        :fieldItemList="dataList.fieldItemList"
         @selectChange="fieldSeleceChange"
       />
 
@@ -146,6 +147,7 @@
       class="dialog-common"
     >
       <softwarePath
+        :bucketName="formInfo.obsBucketName"
         @cancel="showDialog = false"
         @getSoftwarePath="getSoftwarePath"
       />
@@ -163,19 +165,22 @@ const app = useAppStore();
 import {
   getPublishReviewConfigRepoList,
   getPublishReviewConfigUserList,
+  getPublishReviewTemplateData,
 } from '@/api/api';
 import reviewField from '../../configReview/reviewField.vue';
 import softwarePath from './softwarePath.vue';
 import Empty from '@/components/Empty.vue';
 import { Remove, Delete } from '@element-plus/icons-vue';
+import { ElMessage } from 'element-plus';
 const templateList = ref([]);
 const repoList = ref([]);
 const userList = ref([]);
 const formInfo = ref({
-  softwarePackageList: []
+  softwareUrls: [],
+  obsBucketName: ''
 });
 const showDialog = ref(false);
-const softwarePackageList = ref([]);
+const softwareUrls = ref([]);
 
 const getRepoOptions = () => {
   getPublishReviewConfigRepoList(
@@ -231,6 +236,29 @@ const getUserOptions = () => {
     });
 };
 
+const getTemplateData = () => {
+  getPublishReviewTemplateData(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        pageNum: 1,
+        pageSize: 100,
+        groupId: '',
+        templateName: '',
+      },
+    },
+  )
+    .then((res) => {
+      const { code, data } = res;
+      if (code === 200) {
+        const { list, total } = data;
+        templateList.value = list;
+      }
+    })
+};
+
 const handleChange = () => {
   emit('dataChange', formInfo.value);
 };
@@ -240,23 +268,34 @@ const fieldSeleceChange = (data) => {
 };
 
 const getSoftwarePath = (val) => {
-  softwarePackageList.value = softwarePackageList.value.concat(val);
+  softwareUrls.value = softwareUrls.value.concat(val);
   // 去重
-  softwarePackageList.value = Array.from(
-    new Map(softwarePackageList.value.map(item => [item.path, item])).values()
+  softwareUrls.value = Array.from(
+    new Map(softwareUrls.value.map(item => [item.path, item])).values()
   );
   handleSoftwarePathChange();
   showDialog.value = false;
 };
 
 const subSoftwarePath = (index) => {
-  softwarePackageList.value.splice(index, 1);
+  softwareUrls.value.splice(index, 1);
   handleSoftwarePathChange();
 };
 
 const handleSoftwarePathChange = () => {
-  formInfo.value.softwarePackageList = softwarePackageList.value.map(item => item.path);
+  formInfo.value.softwareUrls = softwareUrls.value.map(item => item.path);
   handleChange();
+};
+
+const openDialog = () => {
+  if(!formInfo.value.obsBucketName) {
+    ElMessage({
+      type: 'warning',
+      message: '请输入桶名称',
+    });
+    return;
+  }
+  showDialog.value = true;
 };
 
 watch(
@@ -266,8 +305,8 @@ watch(
       // ...formInfo.value,
       ...dataList.value,
     };
-    softwarePackageList.value = dataList.value.softwarePackageList
-      ? dataList.value.softwarePackageList.map(item => {
+    softwareUrls.value = dataList.value.softwareUrls
+      ? dataList.value.softwareUrls.map(item => {
           return {
             path: item
           };
@@ -285,6 +324,7 @@ watch(
     if (app.projectInfo?.projectId) {
       getRepoOptions();
       getUserOptions();
+      getTemplateData();
     }
   },
   {

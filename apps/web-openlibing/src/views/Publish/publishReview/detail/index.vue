@@ -19,6 +19,7 @@
       >
         构建流水线详情
       </span>
+    </div>
     <div class="detail-content">
       <publishReviewDetail />
     </div>
@@ -100,6 +101,11 @@ watch(
   .detail-header {
     justify-content: space-between;
     margin-bottom: 20px;
+    .txt3 {
+      cursor: pointer;
+      margin-left: 15px;
+      color: #5e7ce0;
+    }
     .header-left {
       display: flex;
       align-items: center;
@@ -122,11 +128,6 @@ watch(
       }
       .txt2 {
         color: #333;
-      }
-      .txt3 {
-        cursor: pointer;
-        margin-left: 15px;
-        color: #5e7ce0;
       }
       img {
         height: 16px;

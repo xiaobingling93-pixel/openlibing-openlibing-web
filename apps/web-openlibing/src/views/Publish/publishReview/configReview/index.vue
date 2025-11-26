@@ -42,7 +42,7 @@
       <publishTable
         :multiple="true"
         :data-list="tableData"
-        :columns="columns"
+        :columns="publishTemplatecolumns"
         :pagination="pagination"
         @handleCellClick="handleCellClick"
         @currentPageChange="currentPageChange"
@@ -80,43 +80,13 @@ import {
   getPublishReviewTemplateData,
   deleteConfigTemplate,
 } from '@/api/api';
+import { publishTemplatecolumns } from '../config.ts';
 import useRouterActive from '@/hooks/routerActive.js';
 
 const active = useRouterActive();
 const app = useAppStore();
 const router = useRouter();
 const route = useRoute();
-const columns = ref([
-  {
-    label: '发布模版名称',
-    prop: 'templateName',
-  },
-  { label: '创建人', prop: 'createName' },
-  { label: '创建时间', prop: 'createTime', type: 'date' },
-  {
-    label: '操作',
-    prop: 'operation',
-    width: '200',
-    icons: [
-      {
-        label: '配置',
-        icon: 'iconfont icon-shezhi',
-        fnName: 'handleConfig',
-        auth: 'platform_release_config',
-        type: 'icon',
-        operationModule: '配置发布模版',
-      },
-      {
-        label: '删除',
-        icon: 'iconfont icon-shanchu',
-        fnName: 'handleDelete',
-        auth: 'platform_release_config',
-        type: 'icon',
-        operationModule: '删除发布模版',
-      },
-    ],
-  },
-]);
 const tableData = ref([]);
 const selectedTableData = ref([]);
 const pagination = ref({

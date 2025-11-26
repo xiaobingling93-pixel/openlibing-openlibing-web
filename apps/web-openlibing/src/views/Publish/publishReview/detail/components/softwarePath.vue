@@ -1,16 +1,10 @@
 <template>
   <div style="width: 100%;">
     <obsDetails
-      v-if="bucketName"
       :isPublishReview="true"
       :initBucketName="bucketName"
       @getSelectedData="getSelectedData"
       @goBack="goBack"
-    />
-    <obsArtifactRepository
-      v-else
-      :isPublishReview="true"
-      @getBucketName="getBucketName"
     />
     <div class="dialog-btns">
       <el-button
@@ -33,17 +27,12 @@
 <script setup lang="ts">
 import { ref, toRefs } from 'vue';
 const emit = defineEmits(['cancel', 'getSoftwarePath']);
-const props = defineProps(['softwarePath']);
-const { softwarePath } = toRefs(props);
+const props = defineProps(['bucketName']);
+const { bucketName } = toRefs(props);
 
-import obsArtifactRepository from '@/views/Publish/obs/obsArtifactRepository.vue';
 import obsDetails from '@/views/Publish/obs/obsDetails.vue';
 
 const pathList = ref([]);
-const bucketName = ref('');
-const getBucketName = (val) => {
-  bucketName.value = val;
-};
 const getSelectedData = (val) => {
   pathList.value = val;
 };
