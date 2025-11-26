@@ -61,16 +61,16 @@
               >
                 新建发布评审
               </el-button>
-              <el-input
+              <!-- <el-input
                 v-model="templateName"
                 style="width: 300px"
                 class="ml-10"
                 :prefix-icon="Search"
                 @change="search"
-                placeholder="请输入发布模版名称"
+                placeholder="请输入发布名称"
                 clearable
               >
-              </el-input>
+              </el-input> -->
             </div>
           </div>
           <div class="nj-flex-center">

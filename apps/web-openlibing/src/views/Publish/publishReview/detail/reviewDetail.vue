@@ -244,6 +244,10 @@ const togglePartShow = (prop) => {
 };
 const getDetailData = () => {
   const { reviewId, pipelineId, pipelineRunId } = route.query;
+  if(!reviewId && !pipelineId) {
+    clearReleaseInterval();
+    return;
+  };
   getPublishReviewDetailById(
     {
       params: {
