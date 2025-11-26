@@ -1,12 +1,11 @@
 <template>
   <div class="publish-review-detail-container">
     <div class="detail-header nj-flex-center">
-      <div class="header-left">
+      <div class="header-left" @click="goBack">
         <el-icon
           class="back-icon"
           size="18"
           v-uem-record="{ operationModule: '返回发布评审' }"
-          @click="goBack"
         >
           <Back />
         </el-icon>
