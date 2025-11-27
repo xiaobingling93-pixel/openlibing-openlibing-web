@@ -145,6 +145,8 @@ export const getProjectName: RequestFunc = (a, s) =>
   apiClient.get(urls.PROJECT_NAME, a, s);
 export const queryRepoBranchReviewerAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.QUERY_REPO_BRANCH_REVIEWER, a, s);
+export const checkBranchNameAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.CHECK_BRANCH_NAME, a, s);
 export const addRepoNewBranchAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.ADD_REPO_NEWBRANCH, a, s);
 export const addRepoNewTag: RequestFunc = (a, s) =>
@@ -363,6 +365,8 @@ export const getPipelineQueueAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_QUEUE, a, s);
 export const cancelPipelineQueueAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.CANCEL_PIPELINE_QUEUE, a, s);
+export const getPipelineTestReportAxios: RequestFunc = (a, s) =>
+  apiClient.get(urls.PIPELINE_TEST_REPORT, a, s);
 export const getPipelineRunListAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
 export const getPipelineLogsAxios: RequestFunc = (a, s) =>

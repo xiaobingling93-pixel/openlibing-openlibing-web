@@ -43,7 +43,37 @@
         }"
         :row-style="{ height: '40px' }"
       >
-        <el-table-column label="分支名称" prop="branchName"></el-table-column>
+        <el-table-column label="分支名称" prop="branchName">
+          <template #default="scope">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                overflow: hidden;
+                width: 100%;
+              "
+            >
+              <span
+                style="
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  white-space: nowrap;
+                "
+                >{{ scope.row.branchName }}</span
+              >
+              <el-tag
+                v-if="scope.row.isBranchNameCompliant !== true"
+                type="danger"
+                size="small"
+                effect="plain"
+                round
+                style="margin: 0 40px 0 20px"
+                >分支名不合规</el-tag
+              >
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column label="创建人" prop="createBy"></el-table-column>
         <el-table-column label="创建时间" prop="createTime"></el-table-column>
         <el-table-column label="更新人" prop="modify">
@@ -165,7 +195,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="分支名" prop="branchName">
+              <el-form-item label="分支名" prop="branchName" :inline-message="true">
                 <el-input
                   v-model="createBranchForm.branchName"
                   :disabled="!isCreateType"
@@ -379,6 +409,7 @@
 import { Edit, Delete, Plus, Filter, Search } from '@element-plus/icons-vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import { computed, onMounted, reactive, ref } from 'vue';
+import _ from 'lodash';
 import {
   queryRepoBranch,
   deleteRepoBranch,
@@ -390,6 +421,7 @@ import {
   queryRepo,
   deletePlatfromRepoBranchAxios,
   getRepoRulesetAxios,
+  checkBranchNameAxios,
 } from '@/api/api';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
@@ -617,8 +649,83 @@ const createBranchForm = ref({
   branchNewDTOList: [],
   isPlatformDelete: '0',
 });
+const checkBranchNameApi = async (branchName) => {
+  const params={
+    branchName,
+    projectName: app.projectInfo?.projectName,
+    repoId: props.repo.repoId,
+    repoName: props.repo.repoName,
+    platform: props.repo.platform,
+    platformOwner: props.repo.platformOwner,
+  }
+  try {
+    const { code, data, msg } = await checkBranchNameAxios(
+      {
+        data: params,
+      },
+      {
+        disabledLoading: true,
+        enabledErrorMsg: false,
+      }
+    )
+    if (code === 200) {
+      return {
+        valid: data === 'SUCCESS',
+        message: msg || '',
+      }
+    } else {
+      // 业务异常当作校验失败
+      return {
+        valid: false,
+        message: '后台检验异常',
+      }
+    }
+  } catch (error) {
+    return {
+      valid: false,
+      message: '后台检验异常',
+    }
+  }
+}
+const _doValidateBranchName =  async (value, callback) => {
+
+  // 如果不是“创建”模式，就直接通过，不调接口
+  if (!isCreateType.value) {
+    callback()
+    return
+  }
+
+  // 空值交给 required 规则处理，这里直接通过
+  if (!value) {
+    callback()
+    return
+  }
+  try {
+    const res = await checkBranchNameApi(value)
+    if (!res.valid) {
+      callback(new Error(res.message || '分支名不合规'))
+    } else {
+      callback()
+    }
+  } catch (e) {
+    callback(new Error(e.message))
+  }
+}
+const debouncedValidateBranchName = _.debounce(
+  (value, callback) => {
+    _doValidateBranchName(value, callback)
+  },
+  300,
+)
+const validateBranchName = (rule, value, callback) => {
+  debouncedValidateBranchName(value, callback)
+}
+
 const createBranchFormRules = ref({
-  branchName: [{ required: true, message: '请输入分支名', trigger: 'change' }],
+  branchName: [
+    { required: true, message: '请输入分支名', trigger: 'change' },
+    { validator: validateBranchName, trigger: 'change' },
+  ],
   branchReviewer: [
     { required: true, message: '请选择审核人', trigger: 'change' },
   ],

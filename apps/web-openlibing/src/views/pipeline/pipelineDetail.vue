@@ -17,7 +17,7 @@ import useRouterActive from '@/hooks/routerActive.js';
 import { useAppStore } from '@/stores/app';
 import { goToNotice } from '@/utils/until.js';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
-import { Back } from '@element-plus/icons-vue';
+import { Back, QuestionFilled } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
 
@@ -25,6 +25,7 @@ import detailTab from './detailTab.vue';
 import pipelineEditDialog from './pipelineEditDialog.vue';
 import pipelineHistory from './pipelineHistory.vue';
 import pipelineQueue from './pipelineQueue.vue';
+import pipelineTestResult from './pipelineTestResult.vue';
 import TipMemberListComp from './TipMemberListComp.vue';
 
 const app = useAppStore();
@@ -193,7 +194,7 @@ const getEventType = (type) => {
       break;
     }
     case 'Issue': {
-      str = 'Gitee 仓库Issue触发';
+      str = '仓库Issue触发';
       break;
     }
     case 'Manual': {
@@ -205,7 +206,7 @@ const getEventType = (type) => {
       break;
     }
     case 'Note': {
-      str = 'Gitee仓库评论触发';
+      str = '仓库评论触发';
       break;
     }
     case 'Push': {
@@ -311,7 +312,7 @@ const showObsProduct = async () => {
       productData.message =
         productData.total === 0
           ? msg
-          : `构建任务数 ${productData.total}，分析中 ${productData.total - productData.success - productData.failure}，已分析 ${productData.success}，失败 ${productData.failure} （产物链接根据关键字Upload successfully和obs://抓取，替换为可点击下载的http协议）`;
+          : `构建任务数 ${productData.total}，分析中 ${productData.total - productData.success - productData.failure}，已分析 ${productData.success}，失败 ${productData.failure}`;
     } else {
       ElMessage({
         message: msg || '获取流水线构建产物信息失败',
@@ -593,6 +594,28 @@ async function getCurrentProjectAuth() {
           <el-tab-pane name="detail" label="流水线详情" />
           <el-tab-pane name="history" label="执行历史" />
           <el-tab-pane name="queue" label="排队列表" />
+          <el-tab-pane name="testResult" label="测试结果">
+            <template #label>
+              <span>
+                <span>测试结果</span>
+                <el-tooltip placement="right">
+                  <template #content>
+                    <div>
+                      1. 根据日志关键字Test Cases OBS Upload
+                      Url:获取结果文件下载地址
+                    </div>
+                    <div>
+                      2.
+                      PR级流水线后台自动轮询分析测试用例，其他流水线需打开流水线页面后触发，分析进度与【构建产物】一致
+                    </div>
+                  </template>
+                  <el-icon style="position: relative; top: 2px; left: 2px">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
+              </span>
+            </template>
+          </el-tab-pane>
         </el-tabs>
         <detailTab
           v-if="activeName === 'detail'"
@@ -609,6 +632,11 @@ async function getCurrentProjectAuth() {
         <pipelineQueue
           v-else-if="activeName === 'queue'"
           :pipeline-id="currentPipelineId"
+        />
+        <pipelineTestResult
+          v-else-if="activeName === 'testResult'"
+          :pipeline-id="currentPipelineId"
+          :pipeline-run-id="currentPipelineRunId"
         />
       </div>
     </div>
@@ -663,6 +691,26 @@ async function getCurrentProjectAuth() {
       width="1200"
       class="dialog-common"
     >
+      <template #title>
+        <span class="el-dialog__title">
+          <span>构建产物</span>
+          <el-tooltip placement="right">
+            <template #content>
+              <div>
+                1. 产物链接根据关键字Upload
+                successfully和obs://抓取，替换为可点击下载的http协议
+              </div>
+              <div>
+                2.
+                PR级流水线后台自动轮询分析产物，其他流水线需打开流水线页面后触发
+              </div>
+            </template>
+            <el-icon style="position: relative; top: 2px; left: 2px">
+              <QuestionFilled />
+            </el-icon>
+          </el-tooltip>
+        </span>
+      </template>
       <el-alert
         v-if="productData.message && productData.message !== 'success'"
         type="primary"

@@ -454,10 +454,10 @@ const getEventType = (type) => {
       str = 'Tag 触发';
       break;
     case 'Note':
-      str = 'Gitee仓库评论触发';
+      str = '仓库评论触发';
       break;
     case 'Issue':
-      str = 'Gitee 仓库Issue触发';
+      str = '仓库Issue触发';
       break;
     case 'MR':
       str = '合并请求触发';
