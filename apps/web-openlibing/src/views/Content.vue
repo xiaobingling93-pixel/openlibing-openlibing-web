@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { h } from 'vue';
-import { RouterView, useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import {
   addProjectSelectMemory,
   apiClientInstant,
   checkAppStatus,
   getAppVersion,
+  getUserInfoAxios,
   getUserInfor,
   judgeAccountIsVisitor,
   searchProjectById,
@@ -14,7 +15,7 @@ import {
 } from '@/api/api';
 import { NEW_MENU_PROJECT_ID_LIST, VERSION } from '@/api/url';
 import { useAppStore } from '@/stores/app';
-import { ElNotification, ElButton } from 'element-plus';
+import { ElButton, ElNotification } from 'element-plus';
 import Cookies from 'js-cookie';
 
 const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
@@ -88,8 +89,8 @@ async function init() {
       }
     }
 
-    await getProjectInfo();
-    await reqNewMenuProjectIdList();
+    getProjectInfo();
+    reqNewMenuProjectIdList();
 
     app.queryTrustDomains();
 
@@ -100,6 +101,8 @@ async function init() {
       userName: '访客',
       haveUniportal: false,
     };
+
+    let loginInfo = {};
 
     try {
       const res = await getUserInfor(
@@ -117,11 +120,15 @@ async function init() {
         }
       }
 
+      const loginInfoRes = await getUserInfoAxios();
+
+      loginInfo = loginInfoRes?.data;
+
       if (route.name !== 'login') {
         await app.initTagList();
       }
-    } catch (e) {
-      console.log(e);
+    } catch (error) {
+      console.log(error);
       await app.initTagList();
       const lastRoute = localStorage.getItem('openlibing_route_last_name');
       const routeLast = lastRoute
@@ -132,6 +139,7 @@ async function init() {
       );
     } finally {
       app.user = data;
+      app.loginInfo = loginInfo;
     }
 
     if (
@@ -145,7 +153,7 @@ async function init() {
 
       router.replace({ name });
     }
-  } catch (e) {
+  } catch {
     if (route.name !== 'login') {
       localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
     }
@@ -163,14 +171,18 @@ let versionTimer;
 
 async function checkVersion() {
   const version = await getAppVersion(
-    { url: `${VERSION}?_=${new Date().valueOf()}` },
+    { url: `${VERSION}?_=${Date.now()}` },
     { enabledErrorMsg: false },
   );
   const closeCb = () => {
     window.location.reload();
   };
 
-  if (preVersion) {
+  const hasNotification = document.querySelectorAll(
+    '.version-notification.el-notification',
+  );
+
+  if (preVersion && hasNotification.length === 0) {
     if (preVersion !== version?.version) {
       preVersion = version?.version;
 
@@ -188,6 +200,7 @@ async function checkVersion() {
         ]),
         type: 'warning',
         duration: 0,
+        customClass: 'version-notification',
       });
     }
   } else {
@@ -199,7 +212,7 @@ function startVersionTimer() {
   clearInterval(versionTimer);
 
   checkVersion();
-  versionTimer = setInterval(checkVersion, 20000);
+  versionTimer = setInterval(checkVersion, 20_000);
 }
 
 async function getProjectInfo() {
@@ -219,7 +232,7 @@ async function getProjectInfo() {
  */
 async function getProject(routeQuery: object) {
   let projectInfo = {
-    projectId: import.meta.env.MODE === 'production' ? 1 : 100129,
+    projectId: import.meta.env.MODE === 'production' ? 1 : 100_129,
   };
   if (routeQuery.projectName) {
     const res = await searchProjectByName({

@@ -1,7 +1,9 @@
-import ApiClient from '@/api/ApiClient';
-import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
+
+import ApiClient from '@/api/ApiClient';
+
+import * as urls from './url';
 
 export type RequestFunc = (
   a?: AxiosRequestConfig,
@@ -103,6 +105,8 @@ export const addRepo: RequestFunc = (a, s) =>
   apiClient.post(urls.ADD_REPO, a, s);
 export const updateRepo: RequestFunc = (a, s) =>
   apiClient.post(urls.UPDATE_REPO, a, s);
+export const batchUpdateRepo: RequestFunc = (a, s) =>
+  apiClient.post(urls.BATCH_UPDATE_REPO, a, s);
 export const invalidRepo: RequestFunc = (a, s) =>
   apiClient.post(urls.INVALID_REPO, a, s);
 export const queryRepoBranch: RequestFunc = (a, s) =>
@@ -143,6 +147,8 @@ export const queryRepoBranchReviewerAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.QUERY_REPO_BRANCH_REVIEWER, a, s);
 export const addRepoNewBranchAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.ADD_REPO_NEWBRANCH, a, s);
+export const addRepoNewTag: RequestFunc = (a, s) =>
+  apiClient.post(urls.ADD_REPO_NEW_TAG, a, s);
 export const getApplyBranchListAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_APPLY_BRANCH_LIST, a, s);
 export const getReviewBranchListAxios: RequestFunc = (a, s) =>
@@ -353,6 +359,10 @@ export const exportPinelineBuildLogAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_BUILD_LOG_DOWNLOAD, a, s);
 export const getPinelineObsProductAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_OBS_PRODUCT, a, s);
+export const getPipelineQueueAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.PIPELINE_QUEUE, a, s);
+export const cancelPipelineQueueAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.CANCEL_PIPELINE_QUEUE, a, s);
 export const getPipelineRunListAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_RUN_LIST, a, s);
 export const getPipelineLogsAxios: RequestFunc = (a, s) =>

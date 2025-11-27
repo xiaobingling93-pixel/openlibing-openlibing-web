@@ -142,9 +142,15 @@ export default {
           <ArrowLeft />
         </el-icon>
       </div>
-      <div class="title" style="font-size: 16px; line-height: 18px">
-        <span>{{ $t('common.repo') }}：</span
-        >{{ getCodeCheckDetail.repoNameEn }}
+      <div class="title">
+        <span>{{ $t('common.repo') }}：</span>
+        {{ getCodeCheckDetail.repoNameEn }}
+        <el-divider direction="vertical" />
+        <template v-if="getCodeCheckDetail.owner">
+          <span>创建人：</span>{{ getCodeCheckDetail.owner }}
+          <el-divider direction="vertical" />
+        </template>
+        <span>源分支：</span>{{ getCodeCheckDetail.sourceBranch }}
         <el-divider direction="vertical" />
         <span>目标分支：</span>{{ getCodeCheckDetail.targetBranch }}
         <template v-if="isIncrement">
@@ -155,12 +161,12 @@ export default {
           }}</span>
         </template>
         <el-divider direction="vertical" />
-        <span>{{ $t('statistic.tool') }}：</span>{{ getTool }}
+        <span>{{ $t('staticCheck.list.executeTime') }}：</span>
+        {{ getCodeCheckDetail.executeDate }}
       </div>
       <div class="date">
-        {{ $t('staticCheck.list.executeTime') }}：{{
-          getCodeCheckDetail.executeDate
-        }}
+        {{ $t('statistic.tool') }}：
+        <span style="font-weight: bold; color: #000;">{{ getTool }}</span>
       </div>
     </el-header>
     <section class="tabs">
@@ -215,7 +221,7 @@ export default {
   }
   .title {
     font-size: 14px;
-    margin-left: 10px;
+    line-height: 18px;
     span {
       color: #666;
     }

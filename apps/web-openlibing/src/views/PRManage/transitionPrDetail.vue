@@ -23,8 +23,9 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+
 import { addProjectSelectMemory, getProjectForUser } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import { ElMessageBox } from 'element-plus';
@@ -84,7 +85,7 @@ function redirectPr(data) {
     number: queryParam.value.number,
     target: queryParam.value.target,
   };
-  router.push({ path: name, query: { ...query } });
+  router.replace({ path: name, query: { ...query } });
 }
 
 function noticeToRepo() {
@@ -103,17 +104,22 @@ function noticeToRepo() {
   );
 }
 
-onMounted(() => {
-  if (
-    !queryParam.value.owner ||
-    !queryParam.value.repo ||
-    !queryParam.value.number ||
-    !queryParam.value.platform
-  ) {
-    return;
-  }
-  getUserProject();
-});
+watch(
+  () => app.initProjectInfo,
+  (value) => {
+    if (value) {
+      if (
+        !queryParam.value.owner ||
+        !queryParam.value.repo ||
+        !queryParam.value.number ||
+        !queryParam.value.platform
+      ) {
+        return;
+      }
+      getUserProject();
+    }
+  },
+);
 </script>
 
 <style scoped lang="less">

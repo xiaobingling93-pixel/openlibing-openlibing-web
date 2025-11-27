@@ -106,38 +106,39 @@ function transformComponent(
         appear
         mode="out-in"
       >
-        <KeepAlive
-          v-if="!route?.meta?.noKeepAlive"
-          :max="10"
-        >
+        <KeepAlive :max="10">
           <component
             :is="transformComponent(Component, route)"
-            v-if="renderRouteView"
+            v-if="renderRouteView && !route?.meta?.noKeepAlive"
             v-show="!route.meta.iframeSrc"
             :key="getTabKey(route)"
           />
         </KeepAlive>
+      </Transition>
+      <Transition
+        v-if="getEnabledTransition"
+        :name="getTransitionName(route)"
+        appear
+        mode="out-in"
+      >
         <component
           :is="Component"
-          v-else-if="renderRouteView"
+          v-if="renderRouteView && route?.meta?.noKeepAlive"
           :key="getTabKey(route)"
         />
       </Transition>
       <template v-else>
-        <KeepAlive
-          :max="10"
-          v-if="!route?.meta?.noKeepAlive"
-        >
+        <KeepAlive :max="10">
           <component
             :is="transformComponent(Component, route)"
-            v-if="renderRouteView"
+            v-if="renderRouteView && !route?.meta?.noKeepAlive"
             v-show="!route.meta.iframeSrc"
             :key="getTabKey(route)"
           />
         </KeepAlive>
         <component
           :is="Component"
-          v-else-if="renderRouteView"
+          v-if="renderRouteView && route?.meta?.noKeepAlive"
           :key="getTabKey(route)"
         />
       </template>

@@ -156,7 +156,7 @@ export default {
       getOptions,
     };
   },
-  props: ['formInline', 'active', 'cveActive', 'contentWidth'],
+  props: ['formInline', 'active', 'cveActive'],
   components: {
     myTable,
     myDialog,

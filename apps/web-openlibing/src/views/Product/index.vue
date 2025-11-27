@@ -1,7 +1,7 @@
 <template>
   <div class="product-container">
     <div class="top">
-      <h3>产业</h3>
+      <h3>组织</h3>
       <div>
         <el-button
           v-if="canHandle('product_manage:add')"
@@ -9,7 +9,7 @@
           type="primary"
           @click="openDialog('create', {})"
         >
-          新增产业
+          新增组织
         </el-button>
       </div>
     </div>
@@ -17,7 +17,7 @@
       <template #empty>
         <Empty />
       </template>
-      <el-table-column label="产业" prop="productName"></el-table-column>
+      <el-table-column label="组织" prop="productName"></el-table-column>
       <el-table-column label="创建人" prop="createBy"></el-table-column>
       <el-table-column label="创建时间" prop="createTime"></el-table-column>
       <el-table-column label="操作">
@@ -49,7 +49,7 @@
         :model="form"
         label-width="120px"
       >
-        <el-form-item label="产业名称" required prop="name">
+        <el-form-item label="组织名称" required prop="name">
           <el-input :disabled="operateType == 'edit'" v-model="form.name" />
         </el-form-item>
         <el-form-item
@@ -73,7 +73,7 @@
       </el-form>
     </el-dialog>
 
-    <el-dialog v-model="showConfirm" title="删除产业" width="500">
+    <el-dialog v-model="showConfirm" title="删除组织" width="500">
       <el-form :model="deleteForm" ref="deleteFormRef">
         <div>
           <div
@@ -85,7 +85,7 @@
             "
           >
             <el-icon color="#fa9841" size="16"><WarnTriangleFilled /></el-icon>
-            该产业下存在项目等信息，删除操作会将其下项目等信息全部清除，该操作不可逆，无法重新激活
+            该组织下存在项目等信息，删除操作会将其下项目等信息全部清除，该操作不可逆，无法重新激活
           </div>
         </div>
         <div style="padding: 16px 0">
@@ -134,7 +134,7 @@ interface Product {
 
 const ruleFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
-  name: [{ required: true, message: '请输入产业名称', trigger: 'blur' }],
+  name: [{ required: true, message: '请输入组织名称', trigger: 'blur' }],
 });
 const submitLoading = ref(false);
 onMounted(() => {
@@ -190,7 +190,7 @@ async function confirmDelete() {
 
 let tableData = ref<Product[]>([]);
 const getProductData = () => {
-  // 获取产业数据
+  // 获取组织数据
   getProduct({
     data: {
       productId: '',
@@ -207,7 +207,7 @@ const getProductData = () => {
       total.value = 0;
     });
 };
-let title = ref('新增产业');
+let title = ref('新增组织');
 const form = reactive({
   name: '',
   id: '',
@@ -218,7 +218,7 @@ let showDialog = ref(false);
 const operateType = ref('create');
 const openDialog = (type: string, row: any) => {
   operateType.value = type;
-  title.value = type == 'edit' ? '编辑产业' : '新增产业';
+  title.value = type == 'edit' ? '编辑组织' : '新增组织';
   showDialog.value = true;
   if (type == 'edit') {
     form.name = row.productName;
@@ -234,7 +234,7 @@ const submit = () => {
   console.log(form);
   if (operateType.value == 'edit') {
     ElMessageBox.confirm(
-      '确定废弃该产业吗，废弃操作不可逆，无法重新激活',
+      '确定废弃该组织吗，废弃操作不可逆，无法重新激活',
       'Warning',
       {
         confirmButtonText: 'OK',

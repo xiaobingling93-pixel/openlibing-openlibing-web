@@ -101,17 +101,18 @@
           <el-form-item class="line row"> </el-form-item>
           <el-form-item label="审核人" prop="committers" class="row">
             <el-select v-model="form.committers" filterable>
-              <template :key="item" v-for="item in committers">
+              <template :key="item.key" v-for="item in committers">
                 <el-tooltip
-                  content="非openlibing注册用户无法选择"
+                  :content="item.disableTooltip"
                   placement="top"
-                  :disabled="item.userId"
+                  :disabled="!item.disableTooltip"
+                  :hide-after="0"
+                  transition="none"
                 >
                   <el-option
-                    :key="item.userId"
-                    :label="item.label"
-                    :value="item.userId"
-                    :disabled="!item.userId"
+                    :label="item.displayName"
+                    :value="item.userId || item.key"
+                    :disabled="!!item.disableTooltip"
                   />
                 </el-tooltip>
               </template>
@@ -169,6 +170,7 @@ import Empty from '@/components/Empty.vue';
 import { xssFilter } from '@/utils/until.js';
 import { useAppStore } from '@/stores/app';
 import { selectGetCommitter } from '@/api/api';
+import { mapCommitterList } from '#/utils/common.js';
 
 const app = useAppStore();
 const riskOptions = [
@@ -487,14 +489,7 @@ export default {
         selectGetCommitter({
           params: { ...params },
         }).then((res) => {
-          this.committers = (res?.data || []).map((v) => {
-            let label = v.userName ? v.userName : v.giteeName;
-            label = label ? label : v.gitcodeName;
-            return {
-              label: label,
-              ...v,
-            };
-          });
+          this.committers = mapCommitterList(res?.data || []);
         });
       }
     },

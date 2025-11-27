@@ -20,7 +20,15 @@
           style="zoom: 120%"
           @change="handleChangeSelect"
         />
-        <span>{{ $t('cve.selectAll') }}</span>
+        <span>全选本页&nbsp;</span>
+        <el-tooltip effect="light" trigger="hover" placement="top">
+          <template #content>
+            单次提交限制最多100条数据
+          </template>
+          <el-icon size="18" color="grey">
+            <QuestionFilled />
+          </el-icon>
+        </el-tooltip>
       </div>
       <i v-else />
       <div class="operation-buttons">
@@ -313,6 +321,7 @@
   </div>
 
   <majun-dialog
+    class="code-list-operation-dialog"
     :title="$t('staticCheck.' + operationList[operation])"
     :visible="dialogStatusVisible"
     width="600px"
@@ -376,17 +385,18 @@
       <template v-else-if="operation === '批量转审' || operation === '转审'">
         <el-form-item :label="$t('staticCheck.reviewer')" prop="committer">
           <el-select v-model="dialogForm.committer" size="large" filterable>
-            <template :key="item" v-for="item in dialogForm.committerList">
+            <template :key="item.key" v-for="item in dialogForm.committerList">
               <el-tooltip
-                content="非openlibing注册用户无法选择"
+                :content="item.disableTooltip"
                 placement="top"
-                :disabled="item.userId"
+                :disabled="!item.disableTooltip"
+                :hide-after="0"
+                transition="none"
               >
                 <el-option
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                  :disabled="!item.userId"
+                  :label="item.displayName"
+                  :value="item.userId || item.key"
+                  :disabled="!!item.disableTooltip"
                 />
               </el-tooltip>
             </template>
@@ -401,17 +411,18 @@
             filterable
             :placeholder="$t('common.pleaseSlect')"
           >
-            <template :key="item" v-for="item in dialogForm.committerList">
+            <template :key="item.key" v-for="item in dialogForm.committerList">
               <el-tooltip
-                content="非openlibing注册用户无法选择"
+                :content="item.disableTooltip"
                 placement="top"
-                :disabled="item.userId"
+                :disabled="!item.disableTooltip"
+                :hide-after="0"
+                transition="none"
               >
                 <el-option
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                  :disabled="!item.userId"
+                  :label="item.displayName"
+                  :value="item.userId || item.key"
+                  :disabled="!!item.disableTooltip"
                 />
               </el-tooltip>
             </template>
@@ -459,7 +470,9 @@
 </template>
 
 <script>
+import { QuestionFilled } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
+
 import MajunDialog from '@/components/majun/MajunDialog.vue';
 import { downloadLink } from '@/utils/until.js';
 import { typeMap, operationList } from './staticCheck.echarts.config';
@@ -482,6 +495,7 @@ import {
 } from '@/api/url.ts';
 import { applyShield } from './staticCheck.js';
 import { useAppStore } from '@/stores/app.ts';
+import { mapCommitterList } from '#/utils/common.js';
 
 const SEVERITY_MAP = [
   {
@@ -528,6 +542,7 @@ const dialogForm = {
 export default {
   name: 'codeListComponent',
   components: {
+    QuestionFilled,
     ChangeAdvice,
     MajunDialog,
     CodeLine,
@@ -879,15 +894,7 @@ export default {
           productId: this.appStore.projectInfo.productId,
         },
       });
-      this.dialogForm.committerList = (data || []).map((v) => {
-        let label = v.userName ? v.userName : v.giteeName;
-        label = label ? label : v.gitcodeName;
-        return {
-          label: label,
-          value: v.userId,
-          ...v,
-        };
-      });
+      this.dialogForm.committerList = mapCommitterList(data || []);
     },
     async getReferralReviewer() {
       const reportVo = this.getReportVo(this.reportVo);
@@ -908,15 +915,7 @@ export default {
           productId: this.appStore.projectInfo.productId,
         },
       });
-      this.dialogForm.committerList = (result || []).map((v) => {
-        let label = v.userName ? v.userName : v.giteeName;
-        label = label ? label : v.gitcodeName;
-        return {
-          label: label,
-          value: v.userId,
-          ...v,
-        };
-      });
+      this.dialogForm.committerList = mapCommitterList(result || []);
     },
     // 查询导出状态
     async getDownloadStatus() {
@@ -1063,7 +1062,7 @@ export default {
       const currentFile = this.contextDialog.fileList.find((item) => {
         return item.id === this.contextDialog.currentFileSelected;
       });
-      this.switchFile(currentFile);
+      this.switchFile(currentFile, this.contextDialog.data);
     },
 
     async switchFile(file, data) {
@@ -1071,8 +1070,8 @@ export default {
       this.contextDialog.currentFileSelected =
         this.setCurrentFileSelected(file);
       this.contextDialog.midLine = file.line;
-      const reportVo = this.getReportVo(data);
-      const { repoUrl, git_branch, gitBranch } = reportVo;
+      const ctxData = data || this.contextDialog.data || this.getReportVo();
+      const { repoUrl, git_branch, gitBranch } = ctxData;
       const projectId = this.appStore.projectInfo?.projectId || '';
       const { result, code, message } = await apiClientInstant.post(
         CK_FILE_CONTENTS,
@@ -1080,7 +1079,7 @@ export default {
           data: {
             projectName: repoUrl && repoUrl.split('/').reverse()[1],
             projectId: projectId,
-            repoUrl: reportVo.repoUrl,
+            repoUrl: ctxData.repoUrl,
             repoName:
               repoUrl && repoUrl.split('/').reverse()[0].replace('.git', ''),
             manifestBranch: git_branch || gitBranch,
@@ -1528,8 +1527,18 @@ export default {
       font-weight: 600;
       padding-bottom: 20px;
     }
-    .content {
-    }
+  }
+}
+
+.code-list-operation-dialog {
+  :deep(.form-item-border) {
+    min-height: 100px;
+    max-height: 200px;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    overflow: auto;
+    padding: 5px 15px;
+    line-height: 20px;
   }
 }
 </style>

@@ -55,10 +55,6 @@ export default {
       type: String,
       default: '',
     },
-    contentWidth: {
-      type: Number,
-      default: 0,
-    },
   },
   components: {
     myTable,

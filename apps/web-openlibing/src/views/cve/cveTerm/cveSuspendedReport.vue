@@ -28,7 +28,7 @@
         community: formInline.community,
         queryType: 'overdueWarning',
       }"
-      height="calc(100vh - 490px)"
+      height="calc(100vh - 470px)"
     />
   </div>
 </template>
@@ -74,10 +74,6 @@ export default {
     subActive: {
       type: String,
       default: '',
-    },
-    contentWidth: {
-      type: Number,
-      default: 0,
     },
   },
   components: {

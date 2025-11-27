@@ -144,7 +144,7 @@ const applyTableData = ref([]);
 const tableLoading = ref(false);
 const applyTableColumn = ref([
   {
-    label: '产业',
+    label: '组织',
     prop: 'productName',
     width: '50px',
   },
@@ -152,11 +152,6 @@ const applyTableColumn = ref([
     label: '项目',
     prop: 'projectName',
     width: '80px',
-  },
-  {
-    label: '仓库',
-    prop: 'repoName',
-    width: '120px',
   },
   {
     label: '角色',

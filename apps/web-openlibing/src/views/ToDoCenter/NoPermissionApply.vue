@@ -10,7 +10,7 @@
     <div class="content-main">
       <div>抱歉，您暂无权限访问，可通过以下方式进行权限申请：</div>
       <div>
-        1.请根据您所属的产业，申请加入下面对应空间，加入成功后，即可获得对应空间权限。因权限发生变化，系统会自动登出，请重新登录即可（首选）
+        1.请根据您所属的组织，申请加入下面对应空间，加入成功后，即可获得对应空间权限。因权限发生变化，系统会自动登出，请重新登录即可（首选）
       </div>
       <div>
         <el-table
@@ -82,7 +82,7 @@
         :rules="rules"
         style="max-width: 600px"
       >
-        <el-form-item label="产业" prop="productName">
+        <el-form-item label="组织" prop="productName">
           <el-input disabled v-model="applyForm.productName" />
         </el-form-item>
         <el-form-item label="项目" prop="projectName">
@@ -94,18 +94,6 @@
             clearable
             @select="handleProjectChange"
             @clear="handleProjectClear"
-          />
-        </el-form-item>
-        <el-form-item label="仓库" prop="repoName">
-          <el-autocomplete
-            v-model="applyForm.repoName"
-            placeholder="请选择仓库"
-            :fetch-suggestions="getRepoOptions"
-            value-key="repoName"
-            clearable
-            @select="handleRepoChange"
-            @clear="handleRepoClear"
-            :disabled="!applyForm.projectName"
           />
         </el-form-item>
         <el-form-item label="角色" prop="role">
@@ -177,7 +165,7 @@ const applyTableRef = ref(null);
 const applyTableData = ref([]);
 const applyTableColumn = ref([
   {
-    label: '产业',
+    label: '组织',
     prop: 'productName',
     width: '350px',
   },
@@ -288,35 +276,6 @@ const handleProjectClear = () => {
   applyForm.value.reviewer = '';
 };
 
-const getRepoOptions = (queryString, cb) => {
-  getRepoSelectAxios(
-    {
-      data: {
-        projectId: selectProjectItem.value.projectId,
-        repoName: queryString,
-        pageSize: 100,
-        pageNum: 1,
-      },
-    },
-    {
-      enabledErrorMsg: false,
-    },
-  ).then((res) => {
-    if (res.code === 200) {
-      const result =
-        res?.data?.data?.map((item) => {
-          return {
-            value: item.repoId,
-            ...item,
-          };
-        }) || [];
-      cb(result);
-    } else {
-      cb([]);
-    }
-  });
-};
-
 const handleRepoChange = (data) => {
   selectRepoItem.value = data;
   applyForm.value.reviewer = '';
@@ -335,6 +294,7 @@ const roleOptions = ref({}); // 全量角色
 
 // 当前可选角色：只与是否是项目还是仓库有关，与具体值无关
 const currentRoleOptions = computed(() => {
+  // 2025-11：去除了代码仓权限申请，repoName为空，但保留了逻辑供参考
   const list = applyForm.value?.repoName
     ? roleOptions.value.repoRole
     : roleOptions.value.projectRole;
@@ -367,6 +327,7 @@ const currentReviewerOptions = computed(() => {
 const getReviewerOptions = () => {
   let params = {};
   if (applyForm.value.repoName) {
+    // 2025-11：去除了代码仓权限申请，repoName为空，但保留了逻辑供参考
     params.repoId = selectRepoItem.value.repoId;
   } else if (applyForm.value.projectName) {
     params.projectId = selectProjectItem.value.projectId;
@@ -407,6 +368,7 @@ const confirmApply = () => {
     if (valid) {
       let params = {};
       if (applyForm.value.repoName) {
+        // 2025-11：去除了代码仓权限申请，repoName为空，但保留了逻辑供参考
         params = {
           repoId: selectRepoItem.value.repoId,
           role: applyForm.value.role,

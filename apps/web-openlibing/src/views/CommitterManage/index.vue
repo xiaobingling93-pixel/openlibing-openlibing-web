@@ -12,7 +12,7 @@
                 :options="departmentList"
                 :props="cascaderProps"
                 style="width: 350px"
-                placeholder="请选择产业"
+                placeholder="请选择组织"
                 popper-class="disable-parent"
                 @change="changeDepartment"
                 @clear="clearDepartment"

@@ -101,7 +101,7 @@ const toggle = (node) => {
 
 const getTitleType = () => {
   if (props.treeDepth === 0) {
-    return '产业';
+    return '组织';
   }
   return '项目';
 };

@@ -27,7 +27,6 @@ const codeCheckRuleConfig = () =>
   import(
     '@/views/RuleSetDirectory/CodeCheckRule/children/CustomRuleConfig.vue'
   );
-const JumpIntermediate = () => import('@/views/noticeBlank/index.vue');
 const SensitiveDictHome = () =>
   import('@/views/SensitiveDict/SensitiveDictHome.vue');
 const Header = () => import('@/views/AntiPoisoning/Header.vue');
@@ -80,6 +79,10 @@ const Vulnerability0DayViewDetail = () =>
   import(
     '@/views/Vulnerability0Day/vulnerabilityView/vulnDetail/index.vue'
   );
+const SbomManageDetail = () =>
+  import('@/views/SbomManagement/CompositionAnalysis/detail.vue');
+const SbomVulImpactChart = () =>
+  import('@/views/SbomManagement/components/SbomVulImpactChart.vue');
 
 const routes: RouteRecordRaw[] = [
   {
@@ -169,15 +172,6 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/jumpIntermediate',
-        name: 'jumpIntermediate',
-        component: JumpIntermediate,
-        meta: {
-          title: '风险提示',
-          noKeepAlive: true,
-        },
-      },
-      {
         path: '/apps/prDetail',
         name: 'prDetail',
         component: PRDetail,
@@ -200,6 +194,8 @@ const routes: RouteRecordRaw[] = [
         name: 'transitionPrDetail',
         component: TransitionPrDetail,
         meta: {
+          hideInTab: true,
+          noKeepAlive: true,
           title: 'PR详情-过渡',
           hideInMenu: true,
         },
@@ -249,6 +245,7 @@ const routes: RouteRecordRaw[] = [
         component: Header,
         name: 'entryCheckNew',
         meta: {
+          noKeepAlive: true,
           title: '门禁检查',
           newProjectUrl: true,
         },
@@ -312,6 +309,7 @@ const routes: RouteRecordRaw[] = [
         name: 'versionCheckNew',
         component: Header,
         meta: {
+          noKeepAlive: true,
           title: '版本级检查',
           newProjectUrl: true,
         },
@@ -615,6 +613,26 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: '0day漏洞分析详情',
           noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/sbomManageDetail',
+        name: 'sbomManageDetail',
+        component: SbomManageDetail,
+        meta: {
+          noKeepAlive: true,
+          title: '软件包详情',
+          // auth: 'sbom_manage',
+        },
+      },
+      {
+        path: '/apps/sbomVulImpactChart',
+        name: 'sbomVulImpactChart',
+        component: SbomVulImpactChart,
+        meta: {
+          noKeepAlive: true,
+          title: '漏洞影响范围',
+          // auth: 'sbom_manage',
         },
       },
     ],

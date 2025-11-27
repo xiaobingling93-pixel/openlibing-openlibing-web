@@ -70,7 +70,7 @@
           class="pipelineTable table-common"
           :data="pipelineTableData"
           style="width: 100%"
-          height="calc(100vh - 280px)"
+          max-height="calc(100vh - 280px)"
           @filter-change="filterChange"
         >
           <template #empty>
@@ -254,16 +254,11 @@
                   </el-tooltip>
                 </template>
                 <template v-else>
-                  <el-tooltip
-                    class="box-item"
-                    effect="dark"
-                    content="无操作权限，请联系CIE（流水线工程师）或项目管理员"
-                    placement="top"
-                  >
+                  <TipMemberListComp>
                     <el-icon class="disabled-icon" size="24">
                       <VideoPlay />
                     </el-icon>
-                  </el-tooltip>
+                  </TipMemberListComp>
                 </template>
                 <!-- <el-tooltip class="box-item" effect="dark" content="更多操作" placement="top">
                   <el-icon class="operate-icon" size="24"><MoreFilled /></el-icon>
@@ -328,6 +323,7 @@ import { useAppStore } from '@/stores/app';
 import { useRouter } from 'vue-router';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
 import useRouterActive from '@/hooks/routerActive.js';
+import TipMemberListComp from './TipMemberListComp.vue';
 
 const router = useRouter();
 const app = useAppStore();
@@ -667,6 +663,7 @@ const handleShowPipelineManage = () => {
 const getCurrentProjectAuth = () => {
   // Turing才做此权限判断，其他项目默认有权限
   if (app.projectInfo.projectId !== 300033) {
+    hasAuth.value = true;
     return;
   }
   getUserRole({

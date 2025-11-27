@@ -1,6 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router';
-
-import { h } from 'vue';
+import { getIcon } from "@/utils/common";
 
 import accessInspection from '@/assets/images/home/accessInspection.png';
 import aiManagement from '@/assets/images/home/aislogo.png';
@@ -22,6 +21,7 @@ import vulnerability from '@/assets/images/home/vulnerability.png';
 import vulnerabilityManagement from '@/assets/images/home/vulnerabilityManagement.png';
 import operate from '@/assets/images/home/operate.png';
 import obsCloud from '@/assets/obs/img_cloud.svg';
+import sbom from '@/assets/images/sbom/sbom.png';
 
 const Project = () => import('@/views/Project/index.vue');
 const AccountManage = () => import('@/views/AccountManage/index.vue');
@@ -58,6 +58,8 @@ const Vulnerability0Day = () => import('@/views/Vulnerability0Day/vulnerabilityV
 const getIcon = (imgSrc: string) => {
   return h('img', { src: imgSrc });
 };
+const SbomManage = () =>
+  import('@/views/SbomManagement/sbomHome.vue');
 
 const routes: RouteRecordRaw[] = [
   {
@@ -229,6 +231,16 @@ const routes: RouteRecordRaw[] = [
           auth: 'pipeline',
         },
       },
+      {
+        path: '/apps/sbomManage',
+        name: 'sbomManage',
+        component: SbomManage,
+        meta: {
+          icon: getIcon(sbom),
+          title: 'SBOM',
+          // auth: 'sbom_manage',
+        },
+      },
     ],
   },
   {
@@ -284,25 +296,25 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
-  // {
-  //   path: 'aiManagement',
-  //   name: 'aiManagement',
-  //   meta: {
-  //     title: 'AI工具管理',
-  //     icon: getIcon(aiManagement),
-  //   },
-  //   children: [
-  //     {
-  //       path: '/apps/ai',
-  //       name: 'aiTools',
-  //       component: AiTools,
-  //       meta: {
-  //         title: 'AI开发工具',
-  //         icon: getIcon(aiManagement),
-  //       },
-  //     },
-  //   ],
-  // },
+  {
+    path: 'aiManagement',
+    name: 'aiManagement',
+    meta: {
+      title: 'AI工具管理',
+      icon: getIcon(aiManagement),
+    },
+    children: [
+      {
+        path: '/apps/ai',
+        name: 'aiTools',
+        component: AiTools,
+        meta: {
+          title: 'AI开发工具',
+          icon: getIcon(aiManagement),
+        },
+      },
+    ],
+  },
   {
     meta: {
       icon: getIcon(vulnerability),
