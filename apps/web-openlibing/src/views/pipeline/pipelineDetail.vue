@@ -549,25 +549,29 @@ async function getCurrentProjectAuth() {
           </div>
         </div>
         <div class="header-right">
-          <el-button
-            v-if="
-              activeName === 'detail' &&
-              (currentPipelineRunDetail?.status === 'FAILED' ||
-                currentPipelineRunDetail?.status === 'CANCELED')
-            "
-            @click="reExecute"
-          >
-            重试
-          </el-button>
-          <el-button
-            v-if="
-              activeName === 'detail' &&
-              currentPipelineRunDetail?.status === 'RUNNING'
-            "
-            @click="stopPipeline"
-          >
-            停止
-          </el-button>
+          <template v-if="
+            activeName === 'detail' &&
+            (currentPipelineRunDetail?.status === 'FAILED' ||
+              currentPipelineRunDetail?.status === 'CANCELED')
+          ">
+            <el-button v-if="hasAuth" @click="reExecute">
+              重试
+            </el-button>
+            <TipMemberListComp v-else>
+              <el-button disabled>重试</el-button>
+            </TipMemberListComp>
+          </template>
+          <template v-if="
+            activeName === 'detail' &&
+            currentPipelineRunDetail?.status === 'RUNNING'
+          ">
+            <el-button v-if="hasAuth" @click="stopPipeline">
+              停止
+            </el-button>
+            <TipMemberListComp v-else>
+              <el-button disabled>停止</el-button>
+            </TipMemberListComp>
+          </template>
           <template v-if="hasAuth">
             <el-button type="default" text bg @click="editPipeline">
               编辑

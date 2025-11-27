@@ -45,10 +45,13 @@ import branches from './branches.vue';
 import batchEditDialog from './dialog/batchEditDialog.vue';
 import repoUserManage from './repoUserManage';
 import roleMappingDialog from './roleMappingDialog.vue';
+import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
 
 const useApp = useAppStore();
 const active = useRouterActive();
 const { appContext } = getCurrentInstance();
+
+const publicAccountDialogRef = ref();
 
 const purposeList = [
   '工程&配置文件',
@@ -787,6 +790,18 @@ function goInspection() {
             </el-tooltip>
           </el-button>
           <el-button
+            type="primary"
+            @click="publicAccountDialogRef?.openDialog()"
+          >
+            项目公共账号
+            <el-tooltip effect="light" trigger="hover" placement="top">
+              <template #content>
+                用于仓库私有性判断、同步仓库成员、执行门禁/版本级扫描等
+              </template>
+              <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
+            </el-tooltip>
+          </el-button>
+          <el-button
             v-uem-record="{ operationModule: '录入仓库' }"
             v-if="canHandle('repo_manage:add')"
             type="primary"
@@ -1513,6 +1528,7 @@ function goInspection() {
           v-if="showRoleMappingDialog"
           v-model="showRoleMappingDialog"
         />
+        <ProjectPublicAccountDialog ref="publicAccountDialogRef" />
       </div>
     </div>
     <div
