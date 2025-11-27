@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 
 import { getProjectSelectMemory } from '@/api/api';
 import { useAppStore } from '@/stores/app';
-import Project from '@/views/Project/versionSpace.vue';
+import Project from '#/views/Project/versionSpace.vue';
 import { LibraryBig } from '@vben/icons';
 
 const projectInfo = useAppStore();
