@@ -4,7 +4,6 @@
       :isPublishReview="true"
       :initBucketName="bucketName"
       @getSelectedData="getSelectedData"
-      @goBack="goBack"
     />
     <div class="dialog-btns">
       <el-button
@@ -35,10 +34,6 @@ import obsDetails from '@/views/Publish/obs/obsDetails.vue';
 const pathList = ref([]);
 const getSelectedData = (val) => {
   pathList.value = val;
-};
-const goBack = () => {
-  bucketName.value = '';
-  pathList.value = [];
 };
 
 const confirm = () => {

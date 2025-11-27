@@ -5,7 +5,7 @@
       { isPublishReview: isPublishReview }
     ]"
   >
-    <div class="back-icon" @click="returnBucketList">
+    <div v-if="!isPublishReview" class="back-icon" @click="returnBucketList">
       <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
     </div>
     <div class="bucket-object-main">
@@ -431,10 +431,6 @@ const downloadObject = (row) => {
 };
 
 const returnBucketList = () => {
-  if(isPublishReview.value) {
-    emit('goBack');
-    return;
-  }
   router.push({ name: 'obsArtifactRepository' });
 };
 
