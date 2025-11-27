@@ -34,7 +34,7 @@ const tableColumns = ref([
     prop: 'executionTime',
   },
   {
-    label: '',
+    label: '日志结果',
     prop: 'operation',
     width: '150',
   },

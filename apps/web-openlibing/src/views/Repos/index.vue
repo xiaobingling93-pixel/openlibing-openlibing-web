@@ -138,7 +138,7 @@ const rules = reactive({
     { required: true, message: '仓库责任人不可为空', trigger: 'blur' },
   ],
   openSource: [
-    { required: true, message: '参与开源类型不可为空', trigger: 'blur' },
+    { required: true, message: '开源类型不可为空', trigger: 'blur' },
   ],
   platform: [
     { required: true, message: '代码托管平台不可为空', trigger: 'change' },
@@ -977,7 +977,20 @@ function goInspection() {
               {{ visibilityMap[scope.row.visibility] }}
             </template>
           </el-table-column>
-          <el-table-column label="参与开源类型" prop="openSource" width="100px">
+          <el-table-column label="开源类型" prop="openSource" width="100px">
+            <template #header>
+              <span>开源类型</span>
+              <el-tooltip placement="top">
+                <template #content>
+                  <div>
+                    主导开源为自建开源仓，参与开源为fork他人开源仓
+                  </div>
+                </template>
+                <el-icon style="position: relative; top: 2px; left: 2px">
+                  <QuestionFilled />
+                </el-icon>
+              </el-tooltip>
+            </template>
             <template #default="scope">
               {{ openSourceMap[scope.row.openSource] }}
             </template>
@@ -1324,7 +1337,23 @@ function goInspection() {
                   <el-option label="外部开源" value="public" />
                 </el-select>
               </el-form-item>
-              <el-form-item label="参与开源类型" prop="openSource">
+              <el-form-item label="开源类型" prop="openSource">
+                <template #label>
+                  <div>
+                    <span>开源类型</span>
+                    <el-tooltip placement="right">
+                      <template #content>
+                        <div>
+                          主导开源为自建开源仓，参与开源为fork他人开源仓
+                        </div>
+                      </template>
+                      <el-icon style="position: relative; top: 2px; left: 5px"
+                        color="#73767a">
+                        <QuestionFilled />
+                      </el-icon>
+                    </el-tooltip>
+                  </div>
+                </template>
                 <el-select v-model="formData.openSource">
                   <el-option
                     v-for="item in openSourceList"

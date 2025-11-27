@@ -25,6 +25,7 @@ import Empty from '@/components/Empty.vue';
 import { download } from '@/majun/src/utils/common';
 import { useAppStore } from '@/stores/app';
 import { convertSecondsToHMS, getClassName } from '@/utils/tools';
+import { QuestionFilled } from '@element-plus/icons-vue';
 import * as monaco from 'monaco-editor';
 
 import pipelineTestResult from './pipelineTestResult.vue';
@@ -178,7 +179,7 @@ const getPinelineObsProduct = () => {
       productData.message =
         productData.total === 0
           ? msg
-          : `构建任务数${productData.total}，分析中${productData.total - productData.success - productData.failure}，已分析${productData.success}，失败${productData.failure}（产物链接根据关键字Upload successfully和obs://抓取，替换为可点击下载的http协议）`;
+          : `构建任务数${productData.total}，分析中${productData.total - productData.success - productData.failure}，已分析${productData.success}，失败${productData.failure}`;
     } else {
       ElMessage({
         message: msg || '获取流水线构建产物信息失败',
@@ -494,6 +495,26 @@ defineExpose({
             </div>
           </el-tab-pane>
           <el-tab-pane label="构建产物" name="product">
+            <template #label>
+              <span>
+                <span>构建产物</span>
+                <el-tooltip placement="right">
+                  <template #content>
+                    <div>
+                      1. 产物链接根据关键字Upload
+                      successfully和obs://抓取，替换为可点击下载的http协议
+                    </div>
+                    <div>
+                      2.
+                      PR级流水线后台自动轮询分析产物，其他流水线需打开流水线页面后触发
+                    </div>
+                  </template>
+                  <el-icon style="position: relative; top: 2px; left: 2px">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
+              </span>
+            </template>
             <el-alert
               v-if="productData.message && productData.message !== 'success'"
               type="primary"
@@ -537,6 +558,26 @@ defineExpose({
             </el-table>
           </el-tab-pane>
           <el-tab-pane label="测试结果" name="test">
+            <template #label>
+              <span>
+                <span>测试结果</span>
+                <el-tooltip placement="right">
+                  <template #content>
+                    <div>
+                      1. 根据日志关键字Test Cases OBS Upload
+                      Url:获取结果文件下载地址
+                    </div>
+                    <div>
+                      2.
+                      PR级流水线后台自动轮询分析测试用例，其他流水线需打开流水线页面后触发，分析进度与【构建产物】一致
+                    </div>
+                  </template>
+                  <el-icon style="position: relative; top: 2px; left: 2px">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
+              </span>
+            </template>
             <pipelineTestResult
               v-if="activeName === 'test'"
               :pipeline-id="pipelineRunIdDetail.pipeline_id"
