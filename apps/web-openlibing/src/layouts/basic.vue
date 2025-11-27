@@ -1,58 +1,42 @@
 <script lang="ts" setup>
-import type { NotificationItem } from '@vben/layouts';
-
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui';
 import { useWatermark } from '@vben/hooks';
-import { CircleHelp, FileBox, UserRoundPen } from '@vben/icons';
+import { CircleHelp, FileBox } from '@vben/icons';
 import {
   BasicLayout,
   LockScreen,
   Notification,
   UserDropdown,
 } from '@vben/layouts';
-import { preferences } from '@vben/preferences';
+import { preferences, updatePreferences } from '@vben/preferences';
 import { useAccessStore, useTabbarStore, useUserStore } from '@vben/stores';
 import { openWindow } from '@vben/utils';
-import { getIcon } from "@/utils/common";
 
 import { goLogout } from '@/api/api';
+import accountBind from '@/assets/images/management/accountBind.png';
+import accountSecurity from '@/assets/images/management/accountSecurity.png';
+import roleManagement from '@/assets/images/management/roleManagement.png';
+import userInfo from '@/assets/images/management/userInfo.png';
 import { useAppStore } from '@/stores/app';
+import { getIcon } from '@/utils/common';
 import Content from '@/views/Content.vue';
+import Broadcast from '@/views/Layout/Broadcast.vue';
 import Login from '@/views/Login.vue';
 
 import AuthPageLayout from '#/layouts/auth.vue';
-import { useAuthStore } from '#/store';
 import LoginForm from '#/views/_core/authentication/login.vue';
 import ProjectSelect from '#/views/Apps/ProjectSelect.vue';
 import Container from '#/views/Container.vue';
-import accountBind from "@/assets/images/management/accountBind.png";
-import accountSecurity from "@/assets/images/management/accountSecurity.png";
-import roleManagement from "@/assets/images/management/roleManagement.png";
-import userInfo from "@/assets/images/management/userInfo.png";
-
-const notifications = ref<NotificationItem[]>([
-  {
-    avatar: 'https://avatar.vercel.sh/vercel.svg?text=VB',
-    date: '3小时前',
-    isRead: true,
-    message: '描述信息描述信息描述信息',
-    title: '收到了 14 份新周报',
-  },
-]);
 
 const app = useAppStore();
 const route = useRoute();
 const router = useRouter();
 const userStore = useUserStore();
-const authStore = useAuthStore();
 const accessStore = useAccessStore();
 const { destroyWatermark, updateWatermark } = useWatermark();
-const showDot = computed(() =>
-  notifications.value.some((item) => !item.isRead),
-);
 const tabbarStore = useTabbarStore();
 
 const menus = computed(() => {
@@ -118,14 +102,6 @@ async function handleLogout() {
   window.location.reload();
 }
 
-function handleNoticeClear() {
-  notifications.value = [];
-}
-
-function handleMakeAll() {
-  notifications.value.forEach((item) => (item.isRead = true));
-}
-
 function goNotification() {
   router.push({ path: '/toDoCenter' });
 }
@@ -188,6 +164,18 @@ watch(
   { immediate: true },
 );
 
+watch(
+  () => app.showBroadcast,
+  (value) => {
+    updatePreferences({
+      header: {
+        broadcastHeight: value == 'true' ? 34 : 0,
+      },
+    });
+  },
+  { immediate: true },
+);
+
 const noticeVisible = computed(() => {
   return !!(
     app.pendingHandlerFeedBackCount +
@@ -230,6 +218,9 @@ const noticeVisible = computed(() => {
         </template>
         <template #lock-screen>
           <LockScreen :avatar @to-login="handleLogout" />
+        </template>
+        <template #broadcast>
+          <Broadcast />
         </template>
       </BasicLayout>
     </Container>

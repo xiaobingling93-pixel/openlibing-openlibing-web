@@ -130,6 +130,9 @@ const rules = reactive({
     { required: true, message: '审核人不可为空', trigger: 'change' },
   ],
   repoName: [{ required: true, message: '仓库名称不可为空', trigger: 'blur' }],
+  realProjectName: [
+    { required: true, message: '代码仓归属组织名称不可为空', trigger: 'blur' },
+  ],
   repoUrl: [
     { required: true, message: '仓库链接不可为空', trigger: 'blur' },
     { validator: validateUrl, trigger: 'blur' },
@@ -212,6 +215,7 @@ const formData = reactive({
   accessToken: '',
   isSetAccessToken: false,
   openSource: '',
+  realProjectName: '',
 });
 const repoManageTable = ref(null);
 const tableData = ref([]);
@@ -283,6 +287,7 @@ const openDialog = (type: string, row: any) => {
       accessToken: '',
       isSetAccessToken: false,
       openSource: '',
+      realProjectName: '',
     });
     isEditAccessToken.value = true;
   }
@@ -1110,6 +1115,16 @@ function goInspection() {
             autocomplete="off"
           >
             <div class="repo-dialog-left">
+              <el-form-item
+                v-if="operateType === 'create'"
+                label="代码仓归属组织名称"
+                prop="realProjectName"
+              >
+                <el-input
+                  v-model="formData.realProjectName"
+                  placeholder="请输入代码仓归属组织名称"
+                />
+              </el-form-item>
               <el-form-item label="仓库名称" prop="repoName">
                 <el-input
                   v-if="!isUBMC || operateType == 'edit'"

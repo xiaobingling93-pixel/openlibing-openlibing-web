@@ -108,7 +108,7 @@
           v-if="activeName === 'codeCheck'"
           border
           :data="tableList"
-          max-height="calc(100vh - 350px)"
+          max-height="calc(100vh - 360px)"
         >
           <template #empty>
             <Empty />
@@ -237,7 +237,7 @@
           v-else
           border
           :data="tableList"
-          max-height="calc(100vh - 350px)"
+          max-height="calc(100vh - 360px)"
         >
           <template #empty>
             <Empty />

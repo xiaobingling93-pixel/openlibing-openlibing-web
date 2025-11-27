@@ -7,6 +7,11 @@ import type {
 
 interface VbenLayoutProps {
   /**
+   * broadcastHeight
+   * @default 0
+   */
+  broadcastHeight?: number;
+  /**
    * 内容区域定宽
    * @default 'wide'
    */
@@ -56,7 +61,6 @@ interface VbenLayoutProps {
    * @default 32
    */
   footerHeight?: number;
-
   /**
    * header高度
    * @default 48

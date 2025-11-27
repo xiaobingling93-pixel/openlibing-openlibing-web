@@ -232,6 +232,7 @@ const headerSlots = computed(() => {
     :tabbar-enable="preferences.tabbar.enable"
     :tabbar-height="preferences.tabbar.height"
     :z-index="preferences.app.zIndex"
+    :broadcast-height="preferences.header.broadcastHeight"
     @side-mouse-leave="handleSideMouseLeave"
     @toggle-sidebar="toggleSidebar"
     @update:sidebar-collapse="
@@ -270,6 +271,10 @@ const headerSlots = computed(() => {
           <slot name="logo-text"></slot>
         </template>
       </VbenLogo>
+    </template>
+    <!--消息通知-->
+    <template #broadcast>
+      <slot name="broadcast"></slot>
     </template>
     <!-- 头部区域 -->
     <template #header>
@@ -388,10 +393,6 @@ const headerSlots = computed(() => {
 
     <template #extra>
       <slot name="extra"></slot>
-<!--      <CheckUpdates-->
-<!--        v-if="preferences.app.enableCheckUpdates"-->
-<!--        :check-updates-interval="preferences.app.checkUpdatesInterval"-->
-<!--      />-->
 
       <Transition v-if="preferences.widget.lockScreen" name="slide-up">
         <slot v-if="accessStore.isLockScreen" name="lock-screen"></slot>
