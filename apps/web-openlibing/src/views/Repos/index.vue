@@ -131,7 +131,7 @@ const rules = reactive({
   ],
   repoName: [{ required: true, message: '仓库名称不可为空', trigger: 'blur' }],
   realProjectName: [
-    { required: true, message: '仓库所属空间不可为空', trigger: 'blur' },
+    { required: true, message: '代码仓归属组织名称不可为空', trigger: 'blur' },
   ],
   repoUrl: [
     { required: true, message: '仓库链接不可为空', trigger: 'blur' },
@@ -1117,12 +1117,12 @@ function goInspection() {
             <div class="repo-dialog-left">
               <el-form-item
                 v-if="operateType === 'create'"
-                label="仓库所属空间"
+                label="代码仓归属组织名称"
                 prop="realProjectName"
               >
                 <el-input
                   v-model="formData.realProjectName"
-                  placeholder="请输入仓库所属空间"
+                  placeholder="请输入代码仓归属组织名称"
                 />
               </el-form-item>
               <el-form-item label="仓库名称" prop="repoName">
