@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="wangEditor-container">
     <div :id="id"></div>
   </div>
 </template>
@@ -118,7 +118,7 @@ defineExpose({
 </style>
 
 <style lang="less">
-#wang-editor {
+.wangEditor-container {
   .w-e-menu {
     font-size: 12px;
   }
@@ -128,6 +128,11 @@ defineExpose({
   }
   img {
     max-width: 100%;
+  }
+  .w-e-toolbar,
+  .w-e-text-container,
+  .w-e-content-mantle {
+    z-index: 10 !important;
   }
 }
 </style>

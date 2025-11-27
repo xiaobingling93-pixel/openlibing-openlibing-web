@@ -74,6 +74,10 @@ const VulnerabilityScanningReport = () =>
   import(
     '@/views/Publish/platformRelease/vulnerabilityScanningReport/index.vue'
   );
+const Vulnerability0DayViewDetail = () =>
+  import(
+    '@/views/Vulnerability0Day/vulnerabilityView/vulnDetail/index.vue'
+  );
 const SbomManageDetail = () =>
   import('@/views/SbomManagement/CompositionAnalysis/detail.vue');
 const SbomVulImpactChart = () =>
@@ -585,6 +589,15 @@ const routes: RouteRecordRaw[] = [
             },
           },
         ],
+      },
+      {
+        path: '/apps/vulnerability0DayViewDetail',
+        name: 'vulnerability0DayViewDetail',
+        component: Vulnerability0DayViewDetail,
+        meta: {
+          title: '0-day漏洞分析详情',
+          noKeepAlive: true,
+        },
       },
       {
         path: '/apps/sbomManageDetail',
