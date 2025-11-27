@@ -55,9 +55,6 @@ const PrAccessDashboard = () =>
 const AiTools = () => import('@/views/AiTools/AiTools.vue');
 const Vulnerability0Day = () => import('@/views/Vulnerability0Day/vulnerabilityView/index.vue');
 
-const getIcon = (imgSrc: string) => {
-  return h('img', { src: imgSrc });
-};
 const SbomManage = () =>
   import('@/views/SbomManagement/sbomHome.vue');
 
