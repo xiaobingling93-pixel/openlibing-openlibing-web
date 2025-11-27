@@ -44,7 +44,7 @@
             <span v-else>{{ row[column.prop] }}</span>
           </div>
           <div v-else-if="column.prop === 'scanDetails' && row[column.prop]">
-            <el-tooltip effect="dark" placement="top">
+            <el-tooltip effect="dark" placement="top-start">
               <template #content>
                 <div v-html="formatContent(row[column.prop])"></div>
               </template>
@@ -74,7 +74,7 @@
             <template v-for="(icon, iconIndex) in column.icons">
               <el-tooltip
                 v-if="
-                  icon.type === 'icon' && (!icon.auth || canHandle(icon.auth))
+                  icon.type === 'icon' && (!icon.auth || canHandle(icon.auth)) && (!icon.show || row[icon.show])
                 "
                 :key="iconIndex"
                 effect="dark"
@@ -92,6 +92,22 @@
                 ></i>
               </el-tooltip>
             </template>
+          </div>
+          <div v-else-if="column.selectOptions" style="width: 100%;">
+            <el-select
+              v-model="row[column.prop]"
+              filterable
+              placeholder="请选择"
+              clearable
+              @change="handleSelectChange"
+            >
+              <el-option
+                v-for="item in column.selectOptions"
+                :key="item.userId"
+                :label="item.userName"
+                :value="item.userId"
+              />
+            </el-select>
           </div>
           <div v-else>
             <span>{{
@@ -145,6 +161,7 @@ const emit = defineEmits([
   'handleCellClick',
   'currentPageChange',
   'sizeChange',
+  'selectChange',
 ]);
 const publishTableRef = ref<TableInstance>();
 
@@ -170,6 +187,10 @@ const handleCurrentChange = (val) => {
 
 const handleSizeChange = (val) => {
   emit('sizeChange', val);
+};
+
+const handleSelectChange = () => {
+  emit('selectChange', dataList.value);
 };
 
 const formatContent = (label) => {
@@ -258,5 +279,11 @@ defineExpose({
 .el-popper.is-dark {
   max-width: 700px;
   line-height: 24px;
+}
+.publish-table-container {
+  .el-select__wrapper.is-disabled{
+    background-color: #ffffff;
+    -webkit-text-fill-color: #191919;
+  }
 }
 </style>

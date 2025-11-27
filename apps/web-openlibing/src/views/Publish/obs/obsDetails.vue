@@ -1,6 +1,11 @@
 <template>
-  <div class="bucket-object-container">
-    <div class="back-icon" @click="returnBucketList">
+  <div
+    :class="[
+      'bucket-object-container',
+      { isPublishReview: isPublishReview }
+    ]"
+  >
+    <div v-if="!isPublishReview" class="back-icon" @click="returnBucketList">
       <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
     </div>
     <div class="bucket-object-main">
@@ -55,10 +60,17 @@
         show-overflow-tooltip
         style="width: 100%"
         class="table-common"
+        @selection-change="handleSelectionChange"
       >
         <template #empty>
           <Empty />
         </template>
+        <el-table-column
+          v-if="isPublishReview"
+          :selectable="selectable"
+          type="selection"
+          width="55"
+        />
         <el-table-column
           v-for="columnItem in tableColumn"
           :key="columnItem.prop"
@@ -108,7 +120,7 @@
                 <img v-else src="@/assets/obs/img_other.svg" alt="" />
                 <el-button
                   v-if="row.type === 'folder'"
-                  text
+                  type="text"
                   @click="showSubList(row)"
                   v-uem-record="{ operationModule: '查询桶对象' }"
                   >{{ row.fileName }}</el-button
@@ -117,7 +129,7 @@
               </div>
             </div>
             <div
-              v-if="columnItem.prop === 'operation' && row.type !== 'folder'"
+              v-if="columnItem.prop === 'operation' && row.type !== 'folder' && !isPublishReview"
             >
               <el-tooltip
                 content="下载"
@@ -184,6 +196,7 @@ import {
   nextTick,
   reactive,
   computed,
+  toRefs,
 } from 'vue';
 import { queryBucketFileInfoAxios, obsInfoDownloadFileAxios } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -194,12 +207,23 @@ import { useRoute, useRouter } from 'vue-router';
 import useRouterActive from '@/hooks/routerActive.js';
 import { formatUtcDate, formatBytes } from '@/utils/tools.ts';
 import { goToNotice, safeOpen } from '@/utils/until.js';
+const emit = defineEmits(['getSelectedData', 'goBack']);
+const props = defineProps(['isPublishReview', 'initBucketName']);
+const { isPublishReview, initBucketName } = toRefs(props);
 
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
 const active = useRouterActive();
-const bucketName = computed(() => route.query.bucketName);
+const bucketName = computed(
+  () => {
+    if(isPublishReview.value) {
+      return initBucketName.value;
+    } else {
+      return route.query.bucketName;
+    }
+  }
+);
 const tableData = ref([]);
 const searchValue = ref('');
 const pagination = ref({
@@ -410,6 +434,16 @@ const returnBucketList = () => {
   router.push({ name: 'obsArtifactRepository' });
 };
 
+const selectable = (row) => row.type !== 'folder';
+
+const handleSelectionChange = (val) => {
+  let res = [];
+  if(val && val.length) {
+    res = val.map(item => item.objectKey);
+  }
+  emit('getSelectedData', res);
+};
+
 let flag = false; // 只显示当前项目的桶对象
 
 watch(
@@ -432,6 +466,12 @@ watch(
 .bucket-object-container {
   padding: 20px;
   height: 100%;
+  &.isPublishReview{
+    padding: 0;
+    .bucket-object-main {
+      padding: 0;
+    }
+  }
 
   .back-icon {
     display: flex;

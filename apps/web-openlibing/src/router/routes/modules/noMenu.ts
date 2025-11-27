@@ -52,8 +52,7 @@ const PublishReviewDetailLayout = () =>
 const PublishReviewDetail = () =>
   import('@/views/Publish/publishReview/detail/reviewDetail.vue');
 const PublishSetting = () => import('@/views/Publish/publishSetting/index.vue');
-const PublishReviewHistory = () =>
-  import('@/views/Publish/publishReview/detail/executionHistory.vue');
+const PublishTemplate = () => import('@/views/Publish/publishReview/configReview/index.vue');
 const Sca = () => import('@/views/sca/layout/index.vue');
 const componentAnalysis = () =>
   import('@/views/sca/componentAnalysis/index.vue');
@@ -395,10 +394,9 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        name: 'publishReviewDetailLayout',
-        path: '/apps/publishReviewDetailLayout',
+        name: 'publishReviewDetail',
+        path: '/apps/publishReviewDetail',
         component: PublishReviewDetailLayout,
-        redirect: '/apps/publishReviewDetail/detail',
         meta: {
           title: '发布评审详情',
           icon: 'lucide:area-chart',
@@ -407,31 +405,6 @@ const routes: RouteRecordRaw[] = [
           hideInMenu: true,
           noKeepAlive: true,
         },
-        children: [
-          {
-            name: 'publishReviewDetail',
-            path: '/apps/publishReviewDetail/detail',
-            component: PublishReviewDetail,
-            meta: {
-              title: '发布评审详情',
-              auth: 'platform_release_base',
-              hideInMenu: true,
-              isPublishPlatform: true,
-              noKeepAlive: true,
-            },
-          },
-          {
-            name: 'publishReviewHistory',
-            path: '/apps/publishReviewDetail/history',
-            component: PublishReviewHistory,
-            meta: {
-              title: '发布评审历史',
-              auth: 'platform_release_base',
-              isPublishPlatform: true,
-              noKeepAlive: true,
-            },
-          },
-        ],
       },
       {
         path: '/apps/publishSetting',
@@ -440,6 +413,17 @@ const routes: RouteRecordRaw[] = [
         meta: {
           hideInMenu: true,
           title: '评审设置',
+          auth: 'platform_release_config',
+          isPublishPlatform: true,
+        },
+      },
+      {
+        path: '/apps/publishTemplate',
+        name: 'publishTemplate',
+        component: PublishTemplate,
+        meta: {
+          hideInMenu: true,
+          title: '发布模板',
           auth: 'platform_release_config',
           isPublishPlatform: true,
         },

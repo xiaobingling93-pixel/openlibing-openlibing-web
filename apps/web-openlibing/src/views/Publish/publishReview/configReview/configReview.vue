@@ -12,31 +12,28 @@
       <el-form-item label="模板名称" prop="templateName" class="row">
         <el-input v-model="formInfo.templateName" placeholder="请输入" />
       </el-form-item>
-      <el-form-item label="仓库" prop="repoIdSet" class="row">
-        <el-select
-          v-model="formInfo.repoIdSet"
-          multiple
-          filterable
-          placeholder="请选择"
-        >
-          <el-option
-            v-for="(item, index) in repoList"
-            :key="index"
-            :label="item.repoUrl"
-            :value="item.repoId"
-          />
-        </el-select>
+      <el-form-item label="发布路径" prop="releaseMethod">
+        <el-radio-group v-model="formInfo.releaseMethod">
+          <el-radio :value="1">华为云流水线</el-radio>
+          <el-radio :value="2">代码仓发行版</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item
+        v-if="formInfo.releaseMethod === 1"
+        label="流水线id"
+        prop="pipelineId"
+      >
+        <el-input v-model="formInfo.pipelineId" placeholder="请输入" />
       </el-form-item>
       <el-form-item label="质量信息" class="row">
-        <el-checkbox-group v-model="formInfo.qualityInfo">
-          <el-checkbox value="virusScan" name="virusScan">病毒扫描</el-checkbox>
+        <el-checkbox-group v-model="formInfo.qualityInfo" disabled>
+          <el-checkbox value="virusScan" name="virusScan">病毒扫描（开源引擎）</el-checkbox>
         </el-checkbox-group>
       </el-form-item>
       <template
         v-if="
           (formInfo.qualityInfo &&
-            formInfo.qualityInfo.includes('virusScan')) ||
-          formInfo.releaseMethod === 2
+            formInfo.qualityInfo.includes('virusScan'))
         "
       >
         <el-form-item
@@ -55,29 +52,19 @@
           <el-input v-model="formInfo.obsBucketName" placeholder="请输入" />
         </el-form-item>
       </template>
-      <el-form-item label="启用自动评审" prop="autoReview">
-        <el-radio-group
-          v-model="formInfo.autoReview"
-          @change="autoReviewChange"
-        >
-          <el-radio :value="1">是</el-radio>
-          <el-radio :value="0">否</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="启用多人评审" prop="haveReview">
+      <el-form-item label="评审方式" prop="haveReview">
         <el-radio-group
           v-model="formInfo.haveReview"
-          @change="haveReviewChange"
         >
-          <el-radio :value="1">是</el-radio>
-          <el-radio :value="0">否</el-radio>
+          <el-radio :value="1">线上评审</el-radio>
+          <el-radio :value="2">线下评审</el-radio>
         </el-radio-group>
       </el-form-item>
       <reviewField
         v-if="formInfo.haveReview === 1"
         :expertList="userList"
-        :currentReview="currentReview"
-        @seleceChange="fieldSeleceChange"
+        :currentReviewTemplateId="currentReview.id"
+        @selectChange="fieldSeleceChange"
       />
       <el-form-item label="发布决策角色" prop="decisionUserIdList" class="row">
         <el-select
@@ -93,20 +80,6 @@
             :value="item.role"
           />
         </el-select>
-      </el-form-item>
-      <el-form-item label="发布方式" prop="releaseMethod">
-        <el-radio-group v-model="formInfo.releaseMethod">
-          <el-radio :value="1">华为云流水线</el-radio>
-          <el-radio :value="2">代码仓发行版</el-radio>
-        </el-radio-group>
-      </el-form-item>
-
-      <el-form-item
-        v-if="formInfo.releaseMethod === 1"
-        label="发布流水线编号"
-        prop="pipelineId"
-      >
-        <el-input v-model="formInfo.pipelineId" placeholder="请输入" />
       </el-form-item>
     </el-form>
     <div class="dialog-btns">
@@ -132,6 +105,7 @@
 <script setup lang="ts">
 import { ref, toRefs, reactive, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
+import { useRoute } from 'vue-router';
 const props = defineProps(['currentReview', 'currentGroup']);
 const { currentReview, currentGroup } = toRefs(props);
 const emit = defineEmits(['refresh', 'cancel']);
@@ -146,25 +120,23 @@ import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import reviewField from './reviewField.vue';
 const app = useAppStore();
+const route = useRoute();
 
 const formInfo = ref({
   id: '',
   decisionUserIdList: [],
-  repoIdSet: [],
-  qualityInfo: [],
+  qualityInfo: ['virusScan'],
   softwareDownloadType: 1,
   obsEndpoint: '',
   obsBucketName: '',
   pipelineId: '',
   templateName: '',
-  haveReview: 0,
-  autoReview: 0,
+  haveReview: 1,
   releaseMethod: 1,
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
   templateName: [{ required: true, message: '请输入', trigger: 'blur' }],
-  repoIdSet: [{ required: true, message: '请选择', trigger: 'change' }],
   softwareDownloadType: [
     { required: true, message: '请选择', trigger: 'change' },
   ],
@@ -175,14 +147,13 @@ const formRules = reactive<FormRules<any>>({
   ],
   pipelineId: [{ required: true, message: '请输入', trigger: 'blur' }],
   haveReview: [{ required: true, message: '请选择', trigger: 'change' }],
-  autoReview: [{ required: true, message: '请选择', trigger: 'change' }],
   releaseMethod: [{ required: true, message: '请选择', trigger: 'change' }],
 });
 const repoList = ref([]);
 const userList = ref([]);
 const roleList = ref([]);
 const fieldData = ref([]);
-const expertFlag = ref(false);
+// const expertFlag = ref(false);
 
 const getRepoOptions = () => {
   getPublishReviewConfigRepoList(
@@ -283,14 +254,14 @@ const saveInfo = () => {
 
 const handleUpdateConfig = () => {
   const data = getParams();
-  if (expertFlag.value) {
-    ElMessage({
-      type: 'warning',
-      message: '请选择评审专家！',
-    });
-    expertFlag.value = false;
-    return;
-  }
+  // if (expertFlag.value) {
+  //   ElMessage({
+  //     type: 'warning',
+  //     message: '请选择评审专家！',
+  //   });
+  //   expertFlag.value = false;
+  //   return;
+  // }
   updateConfigTemplate({
     params: {
       projectId: app.projectInfo?.projectId,
@@ -312,21 +283,21 @@ const handleUpdateConfig = () => {
 
 const handleAddConfig = () => {
   const data = getParams();
-  if (expertFlag.value) {
-    ElMessage({
-      type: 'warning',
-      message: '请选择评审专家！',
-    });
-    expertFlag.value = false;
-    return;
-  }
+  // if (expertFlag.value) {
+  //   ElMessage({
+  //     type: 'warning',
+  //     message: '请选择评审专家！',
+  //   });
+  //   expertFlag.value = false;
+  //   return;
+  // }
   addConfigTemplate({
     params: {
       projectId: app.projectInfo?.projectId,
     },
     data: {
       ...data,
-      groupId: currentGroup.value.id,
+      groupId: route.query.groupId || '',
     },
   }).then((res) => {
     if (res.code === 200) {
@@ -343,14 +314,12 @@ const getParams = () => {
   let data = {};
   const {
     templateName,
-    repoIdSet,
     qualityInfo,
     softwareDownloadType,
     obsEndpoint,
     obsBucketName,
     haveReview,
     pipelineId,
-    autoReview,
     releaseMethod,
   } = formInfo.value;
   if (
@@ -369,20 +338,18 @@ const getParams = () => {
     };
   }
   const fieldList = JSON.parse(JSON.stringify(fieldData.value));
-  formatFieldExpert(fieldList);
-  fieldList.forEach((item) => {
-    item.reviewerIds = item.reviewerIdList ? item.reviewerIdList.join(',') : '';
-    delete item.reviewerIdList;
-  });
+  // formatFieldExpert(fieldList);
+  // fieldList.forEach((item) => {
+  //   item.reviewerIds = item.reviewerIdList ? item.reviewerIdList.join(',') : '';
+  //   delete item.reviewerIdList;
+  // });
   const roleInfoEntities = getRoleData();
 
   return {
     templateName,
     roleInfoEntities,
-    repoIdSet,
     haveReview,
     pipelineId: releaseMethod === 2 ? '' : pipelineId,
-    autoReview,
     releaseMethod,
     fieldVoList: fieldList,
     ...data,
@@ -406,44 +373,31 @@ const fieldSeleceChange = (data) => {
   fieldData.value = data;
 };
 
-const formatFieldExpert = (data) => {
-  if (data && data.length) {
-    data.forEach((field) => {
-      const { reviewerIdList, releaseFieldItemsList } = field;
-      const tmp = releaseFieldItemsList.find(
-        (item) => item.enableStatus === true,
-      );
-      if (tmp && (!reviewerIdList || !reviewerIdList.length)) {
-        expertFlag.value = true;
-      }
-    });
-  }
-};
-
-const autoReviewChange = (val) => {
-  if (val === 1) {
-    formInfo.value.haveReview = 0;
-  }
-};
-
-const haveReviewChange = (val) => {
-  if (val === 1) {
-    formInfo.value.autoReview = 0;
-  }
-};
+// const formatFieldExpert = (data) => {
+//   if (data && data.length) {
+//     data.forEach((field) => {
+//       const { reviewerIdList, releaseFieldItemsList } = field;
+//       const tmp = releaseFieldItemsList.find(
+//         (item) => item.enableStatus === true,
+//       );
+//       if (tmp && (!reviewerIdList || !reviewerIdList.length)) {
+//         expertFlag.value = true;
+//       }
+//     });
+//   }
+// };
 
 onMounted(() => {
   getUserOptions();
   getRoleOptions();
-  getRepoOptions();
-  const { haveVirusScan, repoIdList, decisionUserId } = currentReview.value;
+  // getRepoOptions();
+  const { haveVirusScan, decisionUserId } = currentReview.value;
   if (haveVirusScan && haveVirusScan === 1) {
     formInfo.value.qualityInfo.push('virusScan');
   }
   formInfo.value = {
     ...formInfo.value,
     ...currentReview.value,
-    repoIdSet: repoIdList,
     decisionUserIdList: decisionUserId ? decisionUserId.split(',') : [],
   };
 });

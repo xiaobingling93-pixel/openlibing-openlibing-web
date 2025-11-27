@@ -1,6 +1,12 @@
 <template>
   <div style="height: 100%">
-    <div v-if="!showBucketManage" class="obs-container">
+    <div
+      v-if="!showBucketManage"
+      :class="[
+        'obs-container',
+        { isPublishReview: isPublishReview }
+      ]"
+    >
       <div class="obs-main">
         <div class="top-content">
           <el-form :inline="true" :model="formInline" @submit.prevent>
@@ -15,7 +21,7 @@
             </el-form-item>
           </el-form>
           <el-button
-            v-if="canHandle('bucket_white')"
+            v-if="canHandle('bucket_white') && !isPublishReview"
             text
             class="has-icon"
             @click="handleShowBucketManage"
@@ -85,6 +91,7 @@ import {
   reactive,
   onBeforeMount,
   computed,
+  toRefs,
 } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { obsInfoQueryBucketAxios } from '@/api/api';
@@ -99,6 +106,9 @@ import { Document } from '@element-plus/icons-vue';
 const router = useRouter();
 const app = useAppStore();
 const active = useRouterActive();
+const emit = defineEmits(['getBucketName']);
+const props = defineProps(['isPublishReview']);
+const { isPublishReview } = toRefs(props);
 
 const bucketTableData = ref([]);
 const bucketTableColumn = ref([
@@ -198,6 +208,10 @@ const returnBucketList = () => {
 };
 
 const showDetail = (rowData) => {
+  if(isPublishReview.value) {
+    emit('getBucketName', rowData.bucketName);
+    return;
+  }
   router.push({
     name: 'obsDetails',
     query: {
@@ -236,6 +250,12 @@ watch(
   .top-content {
     display: flex;
     justify-content: space-between;
+  }
+  &.isPublishReview{
+    padding: 0;
+    .obs-main {
+      padding: 0;
+    }
   }
 }
 

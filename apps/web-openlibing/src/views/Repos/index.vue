@@ -709,6 +709,9 @@ function selectRule(row, val, type) {
 }
 
 function checkRepoRuleset() {
+  if (operateTypeRow.value.codecheckParentTaskId) {
+    return true;
+  }
   const allCodeCheckSelect =
     operateTypeRow.value.languageTableData?.every(
       (row) => row.selectedCodeCheckRulesetId,

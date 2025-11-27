@@ -388,21 +388,13 @@ const whetherShowReviewButton = () => {
 };
 
 const goReviewDetailPage = () => {
-  const { build_params, name, run_number } = currentPipelineRunDetail.value;
-  const { repo_name, target_branch } = build_params || {};
-  const query = {
-    templateId: '',
-    reviewId: '',
-    templateName: name,
-    runNumber: run_number,
-    repoName: repo_name,
-    targetBranch: target_branch,
-    pipelineId: currentPipelineId.value,
-    pipelineRunId: currentPipelineRunId.value,
-  };
   router.push({
     name: 'publishReviewDetail',
-    query: { query: encodeURIComponent(JSON.stringify(query)) },
+    query: {
+      reviewId: '',
+      pipelineId: currentPipelineId.value,
+      pipelineRunId: currentPipelineRunId.value,
+    },
   });
 };
 
@@ -546,7 +538,7 @@ async function getCurrentProjectAuth() {
                 class="show-param"
                 v-uem-record="{
                   operationModule: '查看发布评审详情',
-                  operationUrl: '/apps/publishReviewDetail/detail',
+                  operationUrl: '/apps/publishReviewDetail',
                 }"
                 @click="goReviewDetailPage"
               >

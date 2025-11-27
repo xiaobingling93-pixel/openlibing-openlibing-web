@@ -24,7 +24,11 @@
         <span class="title-type">
           {{ getTitleType() }}
         </span>
-        <span class="title" @click="toggle(item)">
+        <span
+          class="title"
+          :class="{ active: item.projectId === projectInfo.projectInfo?.projectId }"
+          @click="toggle(item)"
+        >
           <span>{{ item.label }}</span>
         </span>
       </div>
@@ -75,7 +79,7 @@ const formatList = (value) => {
       label: productlineName || productName || projectName,
       id: productId || projectId,
       children: list.length ? list : undefined,
-      expand: false,
+      // expand: false,
     });
   });
   return tempData;
@@ -110,11 +114,6 @@ watch(
   () => props.treeData,
   (newValue) => {
     treeList.value = formatList(newValue);
-    if (props.treeDepth === 0) {
-      if (treeList.value && treeList.value.length) {
-        toggleIcon(treeList.value[0]);
-      }
-    }
   },
   { immediate: true },
 );
@@ -174,7 +173,7 @@ li {
       color: #333333;
       cursor: pointer;
       font-size: 14px;
-
+      &.active,
       &:hover {
         color: #4971ff;
       }
