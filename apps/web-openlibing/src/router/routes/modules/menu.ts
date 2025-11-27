@@ -58,6 +58,7 @@ const Vulnerability0Day = () => import('@/views/Vulnerability0Day/vulnerabilityV
 
 const SbomManage = () =>
   import('@/views/SbomManagement/sbomHome.vue');
+const WujieMiddleware = () => import('#/views/WujieMiddleware.vue');
 
 const routes: RouteRecordRaw[] = [
   {
@@ -391,6 +392,17 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: getIcon(versionLevel),
           title: 'PR门禁看板',
+        },
+      },
+      {
+        path: '/digitalOperation/aaa',
+        name: 'aaa',
+        component: WujieMiddleware,
+        meta: {
+          url: 'https://beta.openlibing.com/',
+          icon: getIcon(versionLevel),
+          title: 'aaa',
+          noKeepAlive: true,
         },
       },
     ],
