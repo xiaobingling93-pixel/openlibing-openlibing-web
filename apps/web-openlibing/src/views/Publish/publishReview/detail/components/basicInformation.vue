@@ -35,90 +35,97 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="终端节点">
-        <el-input
-          v-model="formInfo.obsEndpoint"
-          @change="handleChange"
-        />
-      </el-form-item>
-      <el-form-item label="桶名称">
-        <el-input
-          v-model="formInfo.obsBucketName"
-          @change="handleChange"
-        />
-      </el-form-item>
-      <el-form-item label="发布路径">
-        <el-radio-group
-          v-model="formInfo.releaseMethod"
-          @change="handleChange"
-        >
-          <el-radio :value="1">华为云流水线</el-radio>
-          <el-radio :value="2">代码仓发行版</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
-        v-if="formInfo.releaseMethod === 1"
-        label="流水线id"
-      >
-        <el-input v-model="formInfo.pipelineId" @change="handleChange" />
-      </el-form-item>
-      <el-form-item
-        v-if="formInfo.releaseMethod === 2"
-        label="代码仓地址"
-      >
-        <el-select
-          v-model="formInfo.repoId"
-          filterable
-          placeholder=""
-          @change="handleChange"
-        >
-          <el-option
-            v-for="(item, index) in repoList"
-            :key="index"
-            :label="item.repoUrl"
-            :value="item.repoId"
+      <fieldset class="fieldset">
+        <legend class="legend">
+          <div class="legend-label">
+            发布制品
+          </div>
+        </legend>
+        <el-form-item label="终端节点">
+          <el-input
+            v-model="formInfo.obsEndpoint"
+            @change="handleChange"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="软件包/路径" class="row">
-        <template #label>
-          <span style="margin-right: 20px;">软件包/路径</span>
-          <el-button
-            type="primary"
-            @click="openDialog"
+        </el-form-item>
+        <el-form-item label="桶名称">
+          <el-input
+            v-model="formInfo.obsBucketName"
+            @change="handleChange"
+          />
+        </el-form-item>
+        <el-form-item label="发布路径">
+          <el-radio-group
+            v-model="formInfo.releaseMethod"
+            @change="handleChange"
           >
-            选择
-          </el-button>
-        </template>
-        <el-table
-          :data="softwareUrls"
-          max-height="300px"
-          show-overflow-tooltip
-          style="width: 100%"
-          class="table-common"
+            <el-radio :value="1">华为云流水线</el-radio>
+            <el-radio :value="2">代码仓发行版</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item
+          v-if="formInfo.releaseMethod === 1"
+          label="流水线id"
         >
-          <template #empty>
-            <Empty />
+          <el-input v-model="formInfo.pipelineId" @change="handleChange" />
+        </el-form-item>
+        <el-form-item
+          v-if="formInfo.releaseMethod === 2"
+          label="代码仓地址"
+        >
+          <el-select
+            v-model="formInfo.repoId"
+            filterable
+            placeholder=""
+            @change="handleChange"
+          >
+            <el-option
+              v-for="(item, index) in repoList"
+              :key="index"
+              :label="item.repoUrl"
+              :value="item.repoId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="软件包/路径" class="row">
+          <template #label>
+            <span style="margin-right: 20px;">软件包/路径</span>
+            <el-button
+              type="primary"
+              @click="openDialog"
+            >
+              选择
+            </el-button>
           </template>
-          <el-table-column label="序号" width="55">
-            <template #default="scope">
-              <span>{{ scope.$index + 1 }}</span>
+          <el-table
+            :data="softwareUrls"
+            max-height="300px"
+            show-overflow-tooltip
+            style="width: 100%"
+            class="table-common"
+          >
+            <template #empty>
+              <Empty />
             </template>
-          </el-table-column>
-          <el-table-column label="路径" prop="path"></el-table-column>
-          <el-table-column label="操作" prop="operate" width="100">
-            <template #default="scope">
-              <el-icon
-                v-uem-record="{ operationModule: '删除软件包路径' }"
-                style="cursor: pointer;"
-                @click="subSoftwarePath(scope.$index)"
-              >
-                <Delete />
-              </el-icon>
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-form-item>
+            <el-table-column label="序号" width="55">
+              <template #default="scope">
+                <span>{{ scope.$index + 1 }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="路径" prop="path"></el-table-column>
+            <el-table-column label="操作" prop="operate" width="100">
+              <template #default="scope">
+                <el-icon
+                  v-uem-record="{ operationModule: '删除软件包路径' }"
+                  style="cursor: pointer;"
+                  @click="subSoftwarePath(scope.$index)"
+                >
+                  <Delete />
+                </el-icon>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-form-item>
+      </fieldset>
       <el-form-item
         label="评审方式"
         class="row"
@@ -336,6 +343,27 @@ watch(
 
 <style lang="less" scoped>
 .basicInformation-content{
+  .fieldset {
+    width: 100%;
+    padding: 15px 20px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    .legend {
+      display: flex;
+      align-items: center;
+      padding: 0 15px;
+      .legend-label {
+        color: #333333;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+      }
+    }
+  }
   .el-form{
     display: flex;
     justify-content: space-between;
