@@ -52,7 +52,7 @@
             <template #default="{ row }">
               <div v-if="columnItem.prop === 'bucketName'">
                 <el-button
-                  text
+                  type="text"
                   @click="showDetail(row)"
                   v-uem-record="{ operationModule: '查询桶对象' }"
                 >{{ row.bucketName }}</el-button

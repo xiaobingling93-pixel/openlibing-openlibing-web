@@ -120,7 +120,7 @@
                 <img v-else src="@/assets/obs/img_other.svg" alt="" />
                 <el-button
                   v-if="row.type === 'folder'"
-                  text
+                  type="text"
                   @click="showSubList(row)"
                   v-uem-record="{ operationModule: '查询桶对象' }"
                   >{{ row.fileName }}</el-button
