@@ -611,7 +611,7 @@ const routes: RouteRecordRaw[] = [
         name: 'vulnerability0DayViewDetail',
         component: Vulnerability0DayViewDetail,
         meta: {
-          title: '漏洞奖励计划分析详情',
+          title: '0-day漏洞分析详情',
           noKeepAlive: true,
         },
       },

@@ -337,7 +337,7 @@ const routes: RouteRecordRaw[] = [
         component: Vulnerability0Day,
         meta: {
           icon: getIcon(operate),
-          title: '漏洞奖励计划',
+          title: '0-day漏洞',
           auth: 'cve:zero_manager',
         },
       },
