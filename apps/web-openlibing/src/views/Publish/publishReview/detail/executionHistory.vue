@@ -79,10 +79,7 @@ const shortcuts = [
     },
   },
 ];
-const dateRange = ref([
-  dayjs().subtract(1, 'month').format('YYYY-MM-DD'),
-  dayjs().format('YYYY-MM-DD'),
-]);
+const dateRange = ref([]);
 const columns = ref([
   {
     label: '执行信息',
@@ -158,8 +155,8 @@ const sizeChange = (val) => {
 
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
-  const createTimeStart = dateRange.value[0];
-  const createTimeEnd = dateRange.value[1];
+  const createTimeStart = dateRange.value[0] || '';
+  const createTimeEnd = dateRange.value[1] || '';
   getPublishReviewHistoryById(
     {
       params: {

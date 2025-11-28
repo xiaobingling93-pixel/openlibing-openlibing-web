@@ -95,6 +95,12 @@
         >
           批量分析
         </el-button>
+        <sca-combination-condition
+          class="combination-condition"
+          :condition="condition"
+          :combination-condition="combinationCondition"
+          @updateCondition="updateCondition"
+        />
         <div v-if="showTips" class="tips">
           <img src="@/assets/sca/tip.png" alt="" />
           {{
@@ -516,11 +522,12 @@ import monacoComponent from '@/views/sca/component/monacoComponent';
 import vulnerList from '@/views/sca/softInformation/vulnerList';
 import examineRecord from '@/views/sca/softInformation/examineRecords.vue';
 import Empty from '@/components/Empty.vue';
-import { column, reviewStatusMap } from '@/views/sca/analysisTable.config.js';
+import { column, reviewStatusMap, combinationCondition } from '@/views/sca/analysisTable.config.js';
 import { GITEE_BASE_URL, GITCODE_BASE_URL } from '@/assets/js/config.json';
 import { drawerTableColumns } from '@/views/sca/softInformation/columns.js';
 import passImg from '@/assets/scan/pass.png';
 import failedImg from '@/assets/scan/noPass.png';
+import ScaCombinationCondition from '@/views/sca/component/combinationCondition/index.vue';
 
 const data = {
   checkedList: [], // 选择的表头内容
@@ -532,6 +539,7 @@ const data = {
     column: column,
   },
   reviewStatusMap,
+  combinationCondition,
   multipleSelection: [], // 选择的表格数据
   dialogVisible: false, // 批量分析弹框
   reLoading: false,
@@ -569,7 +577,8 @@ const data = {
     combinedFlag: '',
   },
   isBatchStatus: true, // 默认支持批量更改确认
-  reviewStatus: [],
+  condition: {},
+  filterCondition: {}
 };
 
 export default {
@@ -581,6 +590,7 @@ export default {
     vulnerList,
     examineRecord,
     Empty,
+    ScaCombinationCondition,
   },
   props: {
     chooseScand: {
@@ -739,6 +749,12 @@ export default {
       });
     },
 
+    updateCondition(val) {
+      this.filterCondition = { ...val };
+      this.pagesConfig.pageNo = 1;
+      this.queryRiskData();
+    },
+
     /** 列表信息* */
     // 获取风险数据信息
     queryRiskData() {
@@ -746,8 +762,9 @@ export default {
         scanId: this.chooseScand.id || '',
         pageNo: this.pagesConfig.pageNo,
         pageSize: this.pagesConfig.pageSize,
-        reviewStatus: this.reviewStatus,
       };
+
+      this.adjustUpdateParams(params);
 
       this.reLoading = true;
       softWareCompent.getScanIssue({ data: params }).then((res) => {
@@ -763,6 +780,66 @@ export default {
         }
         this.reLoading = false;
       });
+    },
+
+    /**
+     * 筛选参数适配选择
+     */
+    adjustUpdateParams(params) {
+      const condition = {
+        ...this.condition,
+        ...this.filterCondition
+      }
+
+      Object.keys(condition || {}).forEach((key) => {
+        switch (key) {
+          case 'reviewTime': // 审核时间段
+            if (!util.isEmptyValue(condition[key])) {
+              params.reviewStartTime = condition[key][0]
+              params.reviewEndTime = condition[key][1]
+            }
+            break
+          case 'applyTime': // 申请时间
+            if (!util.isEmptyValue(condition[key])) {
+              params.applyStartTime = condition[key][0]
+              params.applyTimeEnd = condition[key][1]
+            }
+            break
+          case 'reviewStatus': // 分析状态
+            this.processReviewStatusCondition(params, key, condition)
+            break
+          case 'type': // 类型
+            if (!util.isEmptyValue(condition[key])) {
+              const reskType = condition[key]
+              if (reskType.length === 1 && reskType[0] === 'license') {
+                params.licenseStatus = '2'
+              } else if (reskType.length === 1 && reskType[0] === 'copyright') {
+                params.copyrightStatus = '2'
+              }
+            }
+            break
+          default:
+            params[key] = condition[key]
+            break
+        }
+      })
+    },
+    processReviewStatusCondition(params, key, condition) {
+      let val = []
+      const status = condition[key]
+      if (status.includes('未分析')) {
+        val = val.concat(['-10', '00'])
+      }
+      if (status.includes('待审核')) {
+        val = val.concat(['10'])
+      }
+      if (status.includes('审核拒绝')) {
+        val = val.concat(['30'])
+      }
+      if (status.includes('审核通过')) {
+        val = val.concat(['40'])
+      }
+      params[key] = val
     },
     formatTableData() {
       this.table.list.forEach((item) => {
@@ -861,6 +938,41 @@ export default {
       this.pagesConfig.pageNo = 1;
       this.queryRiskData(true);
       this.queryPersonFileCount();
+    },
+    // 快捷筛选
+    queryConditionList(value) {
+      let params = {}
+      let newParams = {}
+      let reviewStatus = null
+
+      switch (value) {
+        case 'riskHandle':
+          reviewStatus = ['审核通过']
+          break
+        case 'riskBeHandle':
+          reviewStatus = ['未分析', '待审核', '审核拒绝']
+          break
+        default:
+          if (value === 'All') {
+            Object.keys(params).forEach((key) => {
+              newParams[key] = []
+              if (['reviewStatus', 'clarifyType'].includes(key)) {
+                this.onlySpcialCond = true
+              }
+            })
+          } else {
+            newParams = { ...params }
+          }
+          break
+      }
+
+      if (reviewStatus !== null) {
+        newParams.reviewStatus = reviewStatus
+      }
+      this.condition = newParams
+      this.pagesConfig.pageNo = 1
+      this.queryRiskData(true)
+      this.queryPersonFileCount()
     },
     /**
      * 支持双击编辑单条信息
@@ -1176,18 +1288,19 @@ export default {
   }
   .table-top {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     margin-bottom: 12px;
     .top-left {
       display: flex;
-      align-items: center;
+      .el-button {
+        margin-right: 12px;
+      }
     }
   }
 
   .export-list-content {
     display: flex;
-    align-items: center;
 
     .export-dropdown-btn {
       margin-left: 10px;

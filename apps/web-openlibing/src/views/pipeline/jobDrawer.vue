@@ -1,5 +1,14 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRefs } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  toRefs,
+  watch,
+} from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import {
@@ -16,7 +25,10 @@ import Empty from '@/components/Empty.vue';
 import { download } from '@/majun/src/utils/common';
 import { useAppStore } from '@/stores/app';
 import { convertSecondsToHMS, getClassName } from '@/utils/tools';
+import { QuestionFilled } from '@element-plus/icons-vue';
 import * as monaco from 'monaco-editor';
+
+import pipelineTestResult from './pipelineTestResult.vue';
 
 const props = defineProps(['jobData', 'pipelineRunIdDetail']);
 const app = useAppStore();
@@ -34,7 +46,7 @@ const currentLog = ref('execLog'); // 调度日志
 let editor;
 let timer = null;
 const currentJobId = computed(() => {
-  return jobData.value.steps[0].inputs.find(v => v.key === 'jobId')?.value;
+  return jobData.value.steps[0].inputs.find((v) => v.key === 'jobId')?.value;
 });
 const buildList = ref([]);
 const getPipelineFlow = () => {
@@ -51,7 +63,7 @@ const getPipelineFlow = () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     buildList.value = res.data?.[0]?.builds ?? [];
   });
 };
@@ -60,7 +72,7 @@ const defaultProps = {
   label: 'label',
 };
 const stepTreeData = computed(() => {
-  const buildJobList = buildList.value.map(item => ({
+  const buildJobList = buildList.value.map((item) => ({
     label: item.display_name,
     status: item.status,
     name: item.display_name,
@@ -92,7 +104,7 @@ const stepTreeData = computed(() => {
   ];
 });
 
-const exportPinelineBuildLog = async buildNo => {
+const exportPinelineBuildLog = async (buildNo) => {
   exportLogLoading.value = true;
   const response = await exportPinelineBuildLogAxios(
     {
@@ -145,7 +157,7 @@ const getPinelineObsProduct = () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
       if (data === null) {
@@ -153,11 +165,11 @@ const getPinelineObsProduct = () => {
         return;
       }
       const productList = data.obs_products
-        .map(item => {
+        .map((item) => {
           const taskName = item.task_name;
           return item.products
-            .map(v => ({ taskName, productName: v.product_name, url: v.url }))
-            .filter(v => Boolean(v.productName));
+            .map((v) => ({ taskName, productName: v.product_name, url: v.url }))
+            .filter((v) => Boolean(v.productName));
         })
         .flat(2);
       productData.obs_products = productList;
@@ -167,9 +179,12 @@ const getPinelineObsProduct = () => {
       productData.message =
         productData.total === 0
           ? msg
-          : `构建任务数${productData.total}，分析中${productData.total - productData.success - productData.failure}，已分析${productData.success}，失败${productData.failure}（产物链接根据关键字Upload successfully和obs://抓取，替换为可点击下载的http协议）`;
+          : `构建任务数${productData.total}，分析中${productData.total - productData.success - productData.failure}，已分析${productData.success}，失败${productData.failure}`;
     } else {
-      ElMessage({ message: msg || '获取流水线构建产物信息失败', type: 'error' });
+      ElMessage({
+        message: msg || '获取流水线构建产物信息失败',
+        type: 'error',
+      });
     }
   });
 };
@@ -188,7 +203,7 @@ const getPipelineLogs = () => {
         projectId: app.projectInfo?.projectId,
       },
     },
-  ).then(res => {
+  ).then((res) => {
     logData.value = res.data?.log || '无日志';
   });
 };
@@ -215,7 +230,9 @@ const exportPipelineLogs = async () => {
   let response;
   exportLogLoading.value = true;
   const api =
-    currentLog.value === 'execLog' ? exportPipelineExecLogsAxios : exportPipelineLogsAxios;
+    currentLog.value === 'execLog'
+      ? exportPipelineExecLogsAxios
+      : exportPipelineLogsAxios;
   response = await api(AxiosRequestConfig, ApiClientSetting);
   exportLogLoading.value = false;
   let filename = `${currentLog.value}.log`;
@@ -243,7 +260,7 @@ const buildLogParams = ref({
   end_offset: 0,
 });
 const buildLogMap = ref(new Map());
-const getPinelineBuildLog = buildNo => {
+const getPinelineBuildLog = (buildNo) => {
   return new Promise((resolve, reject) => {
     getPinelineBuildLogAxios(
       {
@@ -262,11 +279,11 @@ const getPinelineBuildLog = buildNo => {
         },
       },
     )
-      .then(res => {
+      .then((res) => {
         buildLogMap.value.set(currentLog.value, res.data?.log || '无日志');
         resolve();
       })
-      .catch(error => {
+      .catch((error) => {
         reject(error);
       });
   });
@@ -295,7 +312,7 @@ const getPipelineExecLogs = () => {
       },
     },
   )
-    .then(res => {
+    .then((res) => {
       execLogData.value = execLogData.value + res.data?.log || '无日志';
       if (currentLog.value === 'execLog') {
         editor.getModel().setValue(execLogData.value);
@@ -315,7 +332,6 @@ const getPipelineExecLogs = () => {
 
 const showDrawer = () => {
   showLogDrawer.value = true;
-  drawerLoading.value = true;
   nextTick(() => {
     editor = monaco.editor.create(editorContainer.value, {
       value: execLogData.value,
@@ -324,10 +340,6 @@ const showDrawer = () => {
       automaticLayout: true, // 自动适应容器大小
       readOnly: true, // 设置为只读模式
     });
-    getPipelineLogs();
-    getPipelineExecLogs();
-    getPipelineFlow();
-    getPinelineObsProduct();
   });
 };
 
@@ -344,7 +356,7 @@ const closeDrawer = () => {
   router.replace({ path: route.path, query: rest });
 };
 
-const handleChangeLog = data => {
+const handleChangeLog = (data) => {
   const { logName } = data;
   currentLog.value = logName;
   const model = editor.getModel();
@@ -373,6 +385,23 @@ onBeforeUnmount(() => {
     timer = null;
   }
 });
+watch(
+  [() => activeName.value, () => showLogDrawer.value],
+  ([tab, show]) => {
+    if (!show) {
+      return;
+    }
+    if (tab === 'log') {
+      drawerLoading.value = true;
+      getPipelineLogs();
+      getPipelineExecLogs();
+    } else if (tab === 'product') {
+      getPipelineFlow();
+      getPinelineObsProduct();
+    }
+  },
+  { immediate: true },
+);
 defineExpose({
   showDrawer,
 });
@@ -403,16 +432,26 @@ defineExpose({
                   :expand-on-click-node="false"
                 >
                   <template #default="{ node, data }">
-                    <div class="step-node" :class="{ active: currentLog === data.logName }">
+                    <div
+                      class="step-node"
+                      :class="{ active: currentLog === data.logName }"
+                    >
                       <div class="step-decoration">
-                        <div class="step-number" :class="getClassName(data.status)">
+                        <div
+                          class="step-number"
+                          :class="getClassName(data.status)"
+                        >
                           {{ data.step }}
                         </div>
                       </div>
                       <div class="step-content">
-                        <div class="step-name" :title="data.name">{{ data.name }}</div>
+                        <div class="step-name" :title="data.name">
+                          {{ data.name }}
+                        </div>
                         <div class="running-time">
-                          {{ convertSecondsToHMS(data.start_time, data.end_time) }}
+                          {{
+                            convertSecondsToHMS(data.start_time, data.end_time)
+                          }}
                         </div>
                       </div>
                     </div>
@@ -421,13 +460,21 @@ defineExpose({
               </div>
               <div class="editer-wrapper">
                 <div class="logs-header">
-                  <div v-if="currentLog === 'execLog'">{{ jobData.name }}日志</div>
-                  <div v-else-if="currentLog === 'dispatchLog'">流水线调度日志</div>
+                  <div v-if="currentLog === 'execLog'">
+                    {{ jobData.name }}日志
+                  </div>
+                  <div v-else-if="currentLog === 'dispatchLog'">
+                    流水线调度日志
+                  </div>
                   <div v-else>日志详情</div>
                   <div class="tool-bar">
                     <div class="tool-list">
                       <div class="tool-item" @click="exportLog">
-                        <el-icon class="is-loading" v-if="exportLogLoading" :size="16">
+                        <el-icon
+                          class="is-loading"
+                          v-if="exportLogLoading"
+                          :size="16"
+                        >
                           <Loading />
                         </el-icon>
                         <img
@@ -448,38 +495,95 @@ defineExpose({
             </div>
           </el-tab-pane>
           <el-tab-pane label="构建产物" name="product">
+            <template #label>
+              <span>
+                <span>构建产物</span>
+                <el-tooltip placement="right">
+                  <template #content>
+                    <div>
+                      1. 产物链接根据关键字Upload
+                      successfully和obs://抓取，替换为可点击下载的http协议
+                    </div>
+                    <div>
+                      2.
+                      PR级流水线后台自动轮询分析产物，其他流水线需打开流水线页面后触发
+                    </div>
+                  </template>
+                  <el-icon style="position: relative; top: 2px; left: 2px">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
+              </span>
+            </template>
             <el-alert
               v-if="productData.message && productData.message !== 'success'"
               type="primary"
               :closable="false"
-              style="background: #e8eeff;"
+              style="background: #e8eeff"
               :title="productData.message"
             />
             <el-table
               :data="productData.obs_products"
               style="width: 100%; margin-top: 12px"
-              :header-cell-style="{
-                height: '18px',
-                borderLeftColor: 'transparent',
-                borderRightColor: 'transparent',
-              }"
-              :row-style="{
-                height: '18px',
-                borderLeftColor: 'transparent',
-                borderRightColor: 'transparent',
-              }"
+              class="table-common"
             >
               <template #empty>
                 <Empty />
               </template>
-              <el-table-column label="任务" prop="taskName" min-width="300" show-overflow-tooltip />
-              <el-table-column label="产物" prop="productName" min-width="600" show-overflow-tooltip />
-              <el-table-column label="" prop="download" width="100" align="center" show-overflow-tooltip>
+              <el-table-column
+                label="任务"
+                prop="taskName"
+                min-width="300"
+                show-overflow-tooltip
+              />
+              <el-table-column
+                label="产物"
+                prop="productName"
+                min-width="600"
+                show-overflow-tooltip
+              />
+              <el-table-column
+                label=""
+                prop="download"
+                width="100"
+                align="center"
+                show-overflow-tooltip
+              >
                 <template #default="scope">
-                  <a :href="scope.row.url" download class="product-link">下载</a>
+                  <a :href="scope.row.url" download class="product-link"
+                    >下载</a
+                  >
                 </template>
               </el-table-column>
             </el-table>
+          </el-tab-pane>
+          <el-tab-pane label="测试结果" name="test">
+            <template #label>
+              <span>
+                <span>测试结果</span>
+                <el-tooltip placement="right">
+                  <template #content>
+                    <div>
+                      1. 根据日志关键字Test Cases OBS Upload
+                      Url:获取结果文件下载地址
+                    </div>
+                    <div>
+                      2.
+                      PR级流水线后台自动轮询分析测试用例，其他流水线需打开流水线页面后触发，分析进度与【构建产物】一致
+                    </div>
+                  </template>
+                  <el-icon style="position: relative; top: 2px; left: 2px">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
+              </span>
+            </template>
+            <pipelineTestResult
+              v-if="activeName === 'test'"
+              :pipeline-id="pipelineRunIdDetail.pipeline_id"
+              :pipeline-run-id="pipelineRunIdDetail.id"
+              :step-run-ids="jobData.steps?.[0].id"
+            />
           </el-tab-pane>
         </el-tabs>
       </div>

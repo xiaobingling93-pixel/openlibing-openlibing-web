@@ -11,6 +11,7 @@ export function useContentMaximize() {
     updatePreferences({
       header: {
         hidden: !isMaximize,
+        broadcastHeight: isMaximize ? 34 : 0,
       },
       sidebar: {
         hidden: !isMaximize,

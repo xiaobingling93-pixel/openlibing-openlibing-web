@@ -1,15 +1,15 @@
-<script setup lang="ts">
+<script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 import { getReviewCountAxios } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 
 const app = useAppStore();
-const timer = ref(null);
+const timer = ref();
 
 const getCount = () => {
   getReviewCountAxios().then((res) => {
-    if (res.code == 200) {
+    if (res.code === 200) {
       app.setPendingReviewCount(res?.data?.pendingReviewCount || 0);
       app.setPermissionCount(res?.data?.permissionCount || 0);
       app.setBranchCount(res?.data?.branchCount || 0);
@@ -35,15 +35,3 @@ onBeforeUnmount(() => {
   clearInterval(timer.value);
 });
 </script>
-
-<template>
-  <div class="banner-container">
-    <!--    <Broadcast />-->
-  </div>
-</template>
-
-<style scoped lang="scss">
-.banner-container {
-  display: none !important;
-}
-</style>

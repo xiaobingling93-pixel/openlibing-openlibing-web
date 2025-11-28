@@ -53,6 +53,7 @@ const defaultPreferences: Preferences = {
     height: 32,
   },
   header: {
+    broadcast: true,
     enable: true,
     height: 50,
     hidden: false,

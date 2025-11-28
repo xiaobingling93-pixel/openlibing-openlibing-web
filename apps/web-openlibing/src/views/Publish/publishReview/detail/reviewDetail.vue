@@ -7,39 +7,12 @@
         :isHide="isPartHide.baseInfo"
         @togglePart="togglePartShow"
       />
-      <div v-if="!isPartHide.baseInfo" class="part baseinfo-content">
-        <div
-          v-for="(item, index) in baseInfoConfig"
-          :key="index"
-          class="baseinfo-item"
-        >
-          <div class="item-label">{{ item.label }}：</div>
-          <div class="item-value">{{ dataList[item.prop] || '--' }}</div>
-        </div>
-        <div class="baseinfo-item">
-          <div class="item-label">tag：</div>
-          <el-input
-            v-model="reviewTag"
-            placeholder="请输入软件包路径，示例：25.09/firmware"
-          ></el-input>
-        </div>
-        <div class="buttons">
-          <el-button
-            type="primary"
-            :disabled="btnDisabled"
-            v-uem-record="{ operationModule: '确定修改tag' }"
-            @click="saveTag"
-          >
-            保存
-          </el-button>
-          <el-button
-            v-if="!btnDisabled"
-            v-uem-record="{ operationModule: '取消修改tag' }"
-            @click="cancelReviewTag"
-          >
-            取消
-          </el-button>
-        </div>
+      <div v-if="!isPartHide.baseInfo" class="part">
+        <basicInformation
+          :dataList="dataList"
+          @dataChange="dataChange"
+          @fieldDataChange="fieldDataChange"
+        />
       </div>
     </div>
     <div class="detail-part">
@@ -50,7 +23,7 @@
         @togglePart="togglePartShow"
       />
       <div v-if="!isPartHide.quality" class="part">
-        <fieldset v-if="dataList.haveVirusScan === 1" class="fieldset">
+        <fieldset class="fieldset">
           <legend class="legend">
             <div class="legend-label">
               <statusIcon :status="getStatus('virusScanStatus')" />
@@ -95,8 +68,8 @@
             </div>
           </legend>
           <div class="fieldset-content">
-            <reviewField
-              :dataList="dataList.fieldReviewDTOList"
+            <publishReviewField
+              :dataList="dataList.fieldItemList"
               @refresh="getDetailData"
             />
           </div>
@@ -191,19 +164,22 @@
         </fieldset>
       </div>
     </div>
-    <el-dialog
-      title="病毒扫描结果"
-      v-model="showVirusScanDialog"
-      destroy-on-close
-      append-to-body
-      width="1100px"
-    >
-      <publishTable
-        :data-list="dataList.scanVirusScanVoList"
-        :columns="virusScanDialogColumns"
-        :hidePagination="true"
-      ></publishTable>
-    </el-dialog>
+    <div class="buttons" v-if="dataList.reviewStatus === -1">
+      <el-button
+        type="primary"
+        v-uem-record="{ operationModule: '保存发布评审' }"
+        @click="saveReview"
+      >
+        保存
+      </el-button>
+      <el-button
+        type="primary"
+        v-uem-record="{ operationModule: '发起评审' }"
+        @click="submitReview"
+      >
+        发起评审
+      </el-button>
+    </div>
   </div>
 </template>
 
@@ -219,24 +195,24 @@ import type { FormInstance, FormRules } from 'element-plus';
 import reviewPartHeader from './components/reviewPartHeader.vue';
 import statusIcon from './components/statusIcon.vue';
 import publishTable from '../components/publishTable.vue';
-import reviewField from './components/reviewField.vue';
+import publishReviewField from './components/publishReviewField.vue';
 import runParameterConfiguration from './components/runParameterConfiguration.vue';
+import basicInformation from './components/basicInformation.vue';
 import { goToNotice } from '@/utils/until.js';
 import {
-  baseInfoConfig,
   virusScanColumns,
-  virusScanDialogColumns,
   publishWarehouseColumns,
   virusScanResultColors,
   virusScanStatusConfig,
   reviewStatusConfig,
   releaseReviewStatusConfig,
-} from './config.ts';
+} from '../config.ts';
 import {
   getPublishReviewDetailById,
   triggerPublishVirusScan,
   triggerReleaseDecision,
-  savePublishReviewDetailTag,
+  updatePublishReview,
+  submitPublishReview,
 } from '@/api/api';
 const isPartHide = ref({
   baseInfo: false,
@@ -244,37 +220,16 @@ const isPartHide = ref({
 import useRouterActive from '@/hooks/routerActive.js';
 
 const active = useRouterActive();
-const currentReview = ref({
-  reviewId: null,
-  templateId: null,
-  runNumber: null,
-  templateName: '',
-  repoName: '',
-  targetBranch: '',
-  type: '',
-  pipelineId: '',
-  pipelineRunId: '',
-});
 const dataList = ref({
   decisionContent: '',
-  scanVirusScanVoList: [],
   statusList: {},
   tagName: '',
   releaseName: '',
   releaseDescription: '',
-  reviewTag: '',
   releaseMethod: null,
 });
-const showVirusScanDialog = ref(false);
 const releaseTimer = ref(null);
 const runParameterList = ref([]);
-const reviewTag = ref('');
-const btnDisabled = computed(() => {
-  return (
-    reviewTag.value === dataList.value.reviewTag ||
-    (!reviewTag.value && !dataList.value.reviewTag)
-  );
-});
 
 const publishDecisionFormRef = ref<FormInstance>();
 const publishDecisionRules = reactive<FormRules<any>>({
@@ -282,12 +237,17 @@ const publishDecisionRules = reactive<FormRules<any>>({
   releaseName: [{ required: true, message: '请输入', trigger: 'blur' }],
   releaseDescription: [{ required: true, message: '请输入', trigger: 'blur' }],
 });
+const fieldData = ref([]);
 
 const togglePartShow = (prop) => {
   isPartHide.value[prop] = !isPartHide.value[prop];
 };
 const getDetailData = () => {
-  const { reviewId, pipelineId, pipelineRunId } = currentReview.value;
+  const { reviewId, pipelineId, pipelineRunId } = route.query;
+  if(!reviewId && !pipelineId) {
+    clearReleaseInterval();
+    return;
+  };
   getPublishReviewDetailById(
     {
       params: {
@@ -306,45 +266,43 @@ const getDetailData = () => {
       if (code === 200) {
         const {
           id,
-          templateId,
-          scanVirusScanVoSum,
+          scanVirusScanVoList,
           releaseUrl,
           cicdPipelineId,
           cicdPipelineRunId,
         } = data;
-        data.virusScanTableData = scanVirusScanVoSum
-          ? [scanVirusScanVoSum]
+        data.virusScanTableData = scanVirusScanVoList
+          ? scanVirusScanVoList.map(item => {
+              return {
+                ...item,
+                virusScanResultColor: virusScanResultColors.value[item.scanResult] || 'lightBlue'
+              }
+            })
           : [];
         data.publishWarehouseTableData = releaseUrl
           ? formatReleaseUrl(releaseUrl)
           : [];
         dataList.value = data || {};
-        reviewTag.value = data.reviewTag || '';
-        currentReview.value = {
-          ...currentReview.value,
-          reviewId: id,
-          templateId,
-          pipelineId: cicdPipelineId,
-          pipelineRunId: cicdPipelineRunId,
-        };
         formatTimer();
-        router.push({
-          path: route.path,
-          query: {
-            query: encodeURIComponent(JSON.stringify(currentReview.value)),
-          },
-        });
+        if(!reviewId) {
+          router.push({
+            path: route.path,
+            query: {
+              reviewId: id,
+              pipelineId: cicdPipelineId,
+              pipelineRunId: cicdPipelineRunId,
+            },
+          });
+        }
       }
     })
     .catch((err) => {
       dataList.value = {
         decisionContent: '',
-        scanVirusScanVoList: [],
         statusList: {},
         tagName: '',
         releaseName: '',
         releaseDescription: '',
-        reviewTag: '',
         releaseMethod: null,
       };
     });
@@ -418,7 +376,7 @@ const handleVirusScanning = () => {
   triggerPublishVirusScan({
     params: {
       projectId: app.projectInfo?.projectId,
-      reviewId: currentReview.value.reviewId,
+      reviewId: route.query.reviewId || '',
     },
   }).then((res) => {
     if (res.code === 200) {
@@ -452,7 +410,7 @@ const handlePublishPipelineDecision = () => {
     },
     data: {
       decisionContent: decisionContent || '',
-      reviewId: currentReview.value.reviewId,
+      reviewId: route.query.reviewId || '',
       releasePipelineParams: runParameterList.value,
     },
   }).then((res) => {
@@ -483,7 +441,7 @@ const handlePublishReleaseDecision = () => {
           tagName,
           releaseName,
           releaseDescription,
-          reviewId: currentReview.value.reviewId,
+          reviewId: route.query.reviewId || '',
         },
       }).then((res) => {
         if (res.code === 200) {
@@ -499,13 +457,6 @@ const handlePublishReleaseDecision = () => {
 };
 
 const functionsMap = {
-  openVirusScanDialog: (prop, data) => {
-    showVirusScanDialog.value = true;
-    dataList.value.scanVirusScanVoList.forEach((item) => {
-      item.virusScanResultColor =
-        virusScanResultColors.value[item.scanResult] || 'white';
-    });
-  },
   goPath: (prop, data) => {
     if (data.url) {
       goToNotice(data.url);
@@ -520,38 +471,66 @@ const handleCellClick = (fnName, { prop, data }) => {
   }
 };
 
-const getParams = () => {
-  const { query } = route.query;
-  const tmp = Array.isArray(query) ? query[0] : query || '';
-  currentReview.value = tmp ? JSON.parse(decodeURIComponent(tmp)) : {};
-  const { reviewId } = currentReview.value;
-  currentReview.value.reviewId = reviewId || reviewId === 0 ? reviewId : '';
+const dataChange = (data) => {
+  dataList.value = {
+    ...dataList.value,
+    ...data
+  };
 };
 
-const saveTag = () => {
-  savePublishReviewDetailTag({
-    params: {
-      projectId: app.projectInfo?.projectId,
-      reviewId: currentReview.value.reviewId,
-      reviewTag: reviewTag.value,
-    },
-  }).then((res) => {
-    if (res.code === 200) {
-      getDetailData();
-      ElMessage.success('已保存！');
+const fieldDataChange = (data) => {
+  fieldData.value = data;
+};
+
+const saveReview = () => {
+  const fieldList = JSON.parse(JSON.stringify(fieldData.value));
+  updatePublishReview(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        ...dataList.value,
+        fieldItemList: fieldList,
+      },
     }
-  });
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '已保存评审！',
+      });
+      getDetailData();
+    }
+  })
 };
 
-const cancelReviewTag = () => {
-  reviewTag.value = dataList.value.reviewTag || '';
+const submitReview = () => {
+  const fieldList = JSON.parse(JSON.stringify(fieldData.value));
+  submitPublishReview(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+      },
+      data: {
+        ...dataList.value,
+        fieldItemList: fieldList,
+      },
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      ElMessage({
+        type: 'success',
+        message: '已发起评审！',
+      });
+    }
+  })
 };
 
 watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
-      getParams();
       getDetailData();
     }
   },
@@ -611,35 +590,11 @@ onBeforeUnmount(() => {
       }
     }
   }
-  .baseinfo-content {
+  .buttons{
     display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    .baseinfo-item {
-      height: 40px;
-      width: calc(50% - 10px);
-      display: flex;
-      align-items: center;
-      .item-label {
-        color: #666666;
-        width: 70px;
-        text-align: right;
-      }
-      .item-value {
-        color: #333333;
-        &.link {
-          cursor: pointer;
-          color: #4971ff;
-        }
-      }
-    }
-    .buttons {
-      width: 100%;
-      margin-top: 12px;
-      margin-left: 60px;
-      .el-button {
-        width: 88px;
-      }
+    justify-content: center;
+    .el-button{
+      width: 88px;
     }
   }
 }

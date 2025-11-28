@@ -45,10 +45,13 @@ import branches from './branches.vue';
 import batchEditDialog from './dialog/batchEditDialog.vue';
 import repoUserManage from './repoUserManage';
 import roleMappingDialog from './roleMappingDialog.vue';
+import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
 
 const useApp = useAppStore();
 const active = useRouterActive();
 const { appContext } = getCurrentInstance();
+
+const publicAccountDialogRef = ref();
 
 const purposeList = [
   '工程&配置文件',
@@ -130,6 +133,9 @@ const rules = reactive({
     { required: true, message: '审核人不可为空', trigger: 'change' },
   ],
   repoName: [{ required: true, message: '仓库名称不可为空', trigger: 'blur' }],
+  realProjectName: [
+    { required: true, message: '代码仓归属组织名称不可为空', trigger: 'blur' },
+  ],
   repoUrl: [
     { required: true, message: '仓库链接不可为空', trigger: 'blur' },
     { validator: validateUrl, trigger: 'blur' },
@@ -138,7 +144,7 @@ const rules = reactive({
     { required: true, message: '仓库责任人不可为空', trigger: 'blur' },
   ],
   openSource: [
-    { required: true, message: '参与开源类型不可为空', trigger: 'blur' },
+    { required: true, message: '开源类型不可为空', trigger: 'blur' },
   ],
   platform: [
     { required: true, message: '代码托管平台不可为空', trigger: 'change' },
@@ -212,6 +218,7 @@ const formData = reactive({
   accessToken: '',
   isSetAccessToken: false,
   openSource: '',
+  realProjectName: '',
 });
 const repoManageTable = ref(null);
 const tableData = ref([]);
@@ -283,6 +290,7 @@ const openDialog = (type: string, row: any) => {
       accessToken: '',
       isSetAccessToken: false,
       openSource: '',
+      realProjectName: '',
     });
     isEditAccessToken.value = true;
   }
@@ -704,6 +712,9 @@ function selectRule(row, val, type) {
 }
 
 function checkRepoRuleset() {
+  if (operateTypeRow.value.codecheckParentTaskId) {
+    return true;
+  }
   const allCodeCheckSelect =
     operateTypeRow.value.languageTableData?.every(
       (row) => row.selectedCodeCheckRulesetId,
@@ -774,6 +785,18 @@ function goInspection() {
             <el-tooltip effect="light" trigger="hover" placement="top">
               <template #content>
                 用于同步gitcode平台仓库成员。gitcode平台角色与openLiBing平台角色的映射关系，用于功能鉴权
+              </template>
+              <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
+            </el-tooltip>
+          </el-button>
+          <el-button
+            type="primary"
+            @click="publicAccountDialogRef?.openDialog()"
+          >
+            项目公共账号
+            <el-tooltip effect="light" trigger="hover" placement="top">
+              <template #content>
+                用于仓库私有性判断、同步仓库成员、执行门禁/版本级扫描等
               </template>
               <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
             </el-tooltip>
@@ -870,7 +893,7 @@ function goInspection() {
           >
             <template #default="scope">
               <span v-if="scope.row.isSetAccessToken">{{
-                `******** (${scope.row.publicName ? scope.row.publicName : '无效令牌'})`
+                `*** (${scope.row.publicName ? scope.row.publicName : '无效令牌'})`
               }}</span>
               <span v-else>--</span>
             </template>
@@ -977,7 +1000,20 @@ function goInspection() {
               {{ visibilityMap[scope.row.visibility] }}
             </template>
           </el-table-column>
-          <el-table-column label="参与开源类型" prop="openSource" width="100px">
+          <el-table-column label="开源类型" prop="openSource" width="100px">
+            <template #header>
+              <span>开源类型</span>
+              <el-tooltip placement="top">
+                <template #content>
+                  <div>
+                    主导开源为自建开源仓，参与开源为fork他人开源仓
+                  </div>
+                </template>
+                <el-icon style="position: relative; top: 2px; left: 2px">
+                  <QuestionFilled />
+                </el-icon>
+              </el-tooltip>
+            </template>
             <template #default="scope">
               {{ openSourceMap[scope.row.openSource] }}
             </template>
@@ -1110,6 +1146,16 @@ function goInspection() {
             autocomplete="off"
           >
             <div class="repo-dialog-left">
+              <el-form-item
+                v-if="operateType === 'create'"
+                label="代码仓归属组织名称"
+                prop="realProjectName"
+              >
+                <el-input
+                  v-model="formData.realProjectName"
+                  placeholder="请输入代码仓归属组织名称"
+                />
+              </el-form-item>
               <el-form-item label="仓库名称" prop="repoName">
                 <el-input
                   v-if="!isUBMC || operateType == 'edit'"
@@ -1194,7 +1240,7 @@ function goInspection() {
                   class="input-with-icon"
                 >
                   <el-input
-                    :value="`******** (${formData.publicName || '无效令牌'})`"
+                    :value="`*** (${formData.publicName || '无效令牌'})`"
                     disabled
                     class="flex-input"
                   />
@@ -1324,7 +1370,23 @@ function goInspection() {
                   <el-option label="外部开源" value="public" />
                 </el-select>
               </el-form-item>
-              <el-form-item label="参与开源类型" prop="openSource">
+              <el-form-item label="开源类型" prop="openSource">
+                <template #label>
+                  <div>
+                    <span>开源类型</span>
+                    <el-tooltip placement="right">
+                      <template #content>
+                        <div>
+                          主导开源为自建开源仓，参与开源为fork他人开源仓
+                        </div>
+                      </template>
+                      <el-icon style="position: relative; top: 2px; left: 5px"
+                        color="#73767a">
+                        <QuestionFilled />
+                      </el-icon>
+                    </el-tooltip>
+                  </div>
+                </template>
                 <el-select v-model="formData.openSource">
                   <el-option
                     v-for="item in openSourceList"
@@ -1495,6 +1557,7 @@ function goInspection() {
           v-if="showRoleMappingDialog"
           v-model="showRoleMappingDialog"
         />
+        <ProjectPublicAccountDialog ref="publicAccountDialogRef" />
       </div>
     </div>
     <div

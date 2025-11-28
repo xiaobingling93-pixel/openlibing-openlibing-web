@@ -57,31 +57,33 @@
                 v-if="canHandle('platform_release_config')"
                 type="primary"
                 v-uem-record="{ operationModule: '新建发布模板' }"
-                @click="addPublishConfig"
+                @click="addPublishReview"
               >
-                新建发布模板
+                新建发布评审
               </el-button>
-              <el-button
-                v-if="canHandle('platform_release_config')"
-                type="primary"
-                v-uem-record="{ operationModule: '批量删除发布模板' }"
-                @click="deleteTableData(null)"
-              >
-                批量删除
-              </el-button>
-              <el-input
+              <!-- <el-input
                 v-model="templateName"
                 style="width: 300px"
                 class="ml-10"
                 :prefix-icon="Search"
                 @change="search"
-                placeholder="请输入发布模版名称"
+                placeholder="请输入发布名称"
                 clearable
               >
-              </el-input>
+              </el-input> -->
             </div>
           </div>
           <div class="nj-flex-center">
+            <el-button
+              v-if="canHandle('platform_release_config')"
+              text
+              class="has-icon"
+              v-uem-record="{ operationModule: '发布模版' }"
+              @click="goTemplatePage"
+            >
+              <el-icon :size="16"><Document /></el-icon>
+              发布模版
+            </el-button>
             <el-button
               v-if="canHandle('platform_release_config')"
               text
@@ -98,12 +100,11 @@
           <publishTable
             :multiple="true"
             :data-list="tableData"
-            :columns="columns"
+            :columns="publishReviewColumns"
             :pagination="pagination"
             @handleCellClick="handleCellClick"
             @currentPageChange="currentPageChange"
             @sizeChange="sizeChange"
-            @selectionChange="selectionChange"
           />
         </div>
       </div>
@@ -117,21 +118,6 @@
       :close-on-click-modal="false"
       class="dialog-common"
     >
-      <div v-if="dialogType === 'add'">
-        <addReview
-          :currentReview="dialogInfo"
-          @refresh="refresh"
-          @cancel="closeDialog"
-        />
-      </div>
-      <div v-if="dialogType === 'config'">
-        <configReview
-          :currentReview="dialogInfo"
-          :currentGroup="currentGroup"
-          @refresh="refresh"
-          @cancel="closeDialog"
-        />
-      </div>
       <div v-if="dialogType === 'groupManagement'">
         <publishGroupTree
           :treeData="treeConfigData"
@@ -142,6 +128,14 @@
           @treeDataChange="configTreeDataChange"
           @refresh="refreshTreeData"
         ></publishGroupTree>
+      </div>
+      <div v-else>
+        <addReview
+          :currentReview="dialogInfo"
+          :dialogType="dialogType"
+          @refresh="refresh"
+          @cancel="closeDialog"
+        />
       </div>
     </el-dialog>
   </div>
@@ -156,13 +150,18 @@ import publishTable from './components/publishTable.vue';
 import addReview from './addReview.vue';
 import configReview from './configReview/configReview.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { Search, Setting } from '@element-plus/icons-vue';
+import { Search, Setting, Document } from '@element-plus/icons-vue';
 import {
   getPublishReviewTreeData,
-  getPublishReviewTableData,
+  getPublishReview,
   sortPublishTreeNode,
-  deleteConfigTemplate,
+  deletePublishReview,
 } from '@/api/api';
+import {
+  publishReviewColumns,
+  publishReviewStatusZh,
+  publishReviewStatusColors,
+} from './config.ts';
 import useRouterActive from '@/hooks/routerActive.js';
 
 const active = useRouterActive();
@@ -194,53 +193,7 @@ const treeConfigData = ref([
     child: [],
   },
 ]);
-const columns = ref([
-  {
-    label: '发布模版名称',
-    prop: 'templateName',
-    fnName: 'goDetail',
-    operationModule: '查看发布执行历史',
-  },
-  {
-    label: '最近一次执行',
-    prop: 'lastExecution',
-    fnName: 'goDetail',
-    operationModule: '查看发布评审详情',
-  },
-  { label: '最后一次执行时间', prop: 'createTime', type: 'date' },
-  {
-    label: '操作',
-    prop: 'operation',
-    width: '200',
-    icons: [
-      // {
-      //   label: '添加',
-      //   icon: 'iconfont icon-xinzeng',
-      //   fnName: 'handleAdd',
-      //   type: 'icon',
-      //   operationModule: '添加发布评审单'
-      // },
-      {
-        label: '配置',
-        icon: 'iconfont icon-shezhi',
-        fnName: 'handleConfig',
-        auth: 'platform_release_config',
-        type: 'icon',
-        operationModule: '配置发布模版',
-      },
-      {
-        label: '删除',
-        icon: 'iconfont icon-shanchu',
-        fnName: 'handleDelete',
-        auth: 'platform_release_config',
-        type: 'icon',
-        operationModule: '删除发布模版',
-      },
-    ],
-  },
-]);
 const tableData = ref([]);
-const selectedTableData = ref([]);
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,
@@ -322,13 +275,9 @@ const sizeChange = (val) => {
   search();
 };
 
-const selectionChange = (val) => {
-  selectedTableData.value = val;
-};
-
 const getTableData = () => {
   const { pageNum, pageSize } = pagination.value;
-  getPublishReviewTableData(
+  getPublishReview(
     {
       params: {
         projectId: app.projectInfo?.projectId,
@@ -349,13 +298,9 @@ const getTableData = () => {
       if (code === 200) {
         const { list, total } = data;
         list.forEach((item) => {
-          const { releaseReviewVo } = item;
-          const { runNumber, repoName, creatorName, createTime } =
-            releaseReviewVo || {};
-          item.lastExecution = releaseReviewVo
-            ? [`# ${runNumber} ${repoName}`, `${creatorName}`]
-            : null;
-          item.createTime = createTime;
+          item.status = publishReviewStatusZh.value[item.reviewStatus  + ''] || item.reviewStatus;
+          item.statusColor = publishReviewStatusColors.value[item.status] || 'lightBlue';
+          item.canDelete = item.reviewStatus === -1;
         });
         tableData.value = list || [];
         pagination.value.total = total || 0;
@@ -372,33 +317,19 @@ const getTableData = () => {
 
 const functionsMap = {
   goDetail: (prop, row) => {
-    const { templateName, releaseReviewVo } = row;
-    const { id, runNumber, repoName, targetBranch } = releaseReviewVo || {};
     const query = {
-      templateId: row.id,
-      reviewId: id,
-      templateName,
-      runNumber,
-      repoName,
-      targetBranch,
+      reviewId: row.id,
     };
     router.push({
-      name:
-        prop === 'lastExecution'
-          ? 'publishReviewDetail'
-          : 'publishReviewHistory',
-      query: { query: encodeURIComponent(JSON.stringify(query)) },
+      name: 'publishReviewDetail',
+      query: {
+        reviewId: row.id,
+      },
     });
   },
-  handleAdd: (prop, row) => {
-    dialogTitle.value = '添加发布评审单';
-    dialogType.value = 'add';
-    dialogInfo.value = row || {};
-    showDialog.value = true;
-  },
-  handleConfig: (prop, row) => {
-    dialogTitle.value = '配置发布模板';
-    dialogType.value = 'config';
+  handleUpdate: (prop, row) => {
+    dialogTitle.value = '修改发布评审';
+    dialogType.value = 'reviewUpdate';
     dialogInfo.value = row || {};
     showDialog.value = true;
   },
@@ -414,35 +345,25 @@ const handleCellClick = (fnName, { prop, data }) => {
   }
 };
 
-const addPublishConfig = () => {
-  dialogTitle.value = '新建发布模板';
-  dialogType.value = 'config';
+const addPublishReview = () => {
+  dialogTitle.value = '新建发布评审';
+  dialogType.value = 'reviewAdd';
   dialogInfo.value = {};
   showDialog.value = true;
 };
 
 const deleteTableData = (data) => {
-  if (!data && !selectedTableData.value.length) {
-    ElMessage({
-      type: 'warning',
-      message: '请选择数据',
-    });
-    return;
-  }
   ElMessageBox.confirm('是否确定删除？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning',
   })
     .then(() => {
-      const ids = data
-        ? [data.id]
-        : selectedTableData.value.map((item) => item.id);
-      deleteConfigTemplate({
+      deletePublishReview({
         params: {
           projectId: app.projectInfo?.projectId,
-        },
-        data: ids,
+          id: data.id
+        }
       }).then((res) => {
         if (res.code === 200) {
           ElMessage({
@@ -461,9 +382,15 @@ const deleteTableData = (data) => {
     });
 };
 
-const refresh = () => {
+const refresh = (id) => {
   search();
   showDialog.value = false;
+  router.push({
+    name: 'publishReviewDetail',
+    query: {
+      reviewId: id,
+    },
+  })
 };
 
 const closeDialog = () => {
@@ -582,6 +509,15 @@ const refreshTreeData = (type, id) => {
 
 const goPath = () => {
   router.push({ name: 'publishSetting' });
+};
+
+const goTemplatePage = () => {
+  router.push({
+    name: 'publishTemplate',
+    query: {
+      groupId: currentGroup.value.id
+    }
+  });
 };
 
 watch(

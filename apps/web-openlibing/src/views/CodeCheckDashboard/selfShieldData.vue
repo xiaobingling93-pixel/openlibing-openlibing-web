@@ -75,7 +75,7 @@
             class="selfForm"
           >
             <el-form-item
-              v-if="currentTag === 'examineHistory' || currentTag === 'undoHistory'"
+              v-if="currentTag === 'examineHistory' || currentTag === 'revokeHistory'"
               class="formQueryItem"
               label="本账号角色"
             >
@@ -178,7 +178,7 @@ const tags = [
   },
   {
     label: 'staticCheck.undoHistory',
-    value: 'undoHistory',
+    value: 'revokeHistory',
     count: 0,
     applicant: null,
     reviewerStatus: 4,

@@ -8,7 +8,9 @@
   >
     <div class="batch-operation">
       <div
-        v-if="currentTag !== 'all' || defectStatus === '0'"
+        v-if="(
+          currentTag !== 'all' || defectStatus === '0'
+        ) && currentTag !== 'revokeHistory'"
         class="check-all"
       >
         <el-checkbox

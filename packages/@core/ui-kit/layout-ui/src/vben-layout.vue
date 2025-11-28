@@ -61,6 +61,7 @@ const props = withDefaults(defineProps<Props>(), {
   tabbarEnable: true,
   tabbarHeight: 40,
   zIndex: 200,
+  broadcastHeight: 0,
 });
 
 const emit = defineEmits<{ sideMouseLeave: []; toggleSidebar: [] }>();
@@ -115,6 +116,7 @@ const headerWrapperHeight = computed(() => {
   if (props.tabbarEnable) {
     height += props.tabbarHeight;
   }
+  height += props.broadcastHeight;
   return height;
 });
 
@@ -542,6 +544,8 @@ const idMainContent = ELEMENT_ID_MAIN_CONTENT;
         :style="headerWrapperStyle"
         class="overflow-hidden transition-all duration-200"
       >
+        <slot v-if="broadcastHeight > 0" name="broadcast"></slot>
+
         <LayoutHeader
           v-if="headerVisible"
           :full-width="!isSideMode"
