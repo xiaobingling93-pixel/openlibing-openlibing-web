@@ -93,11 +93,17 @@ const menus = computed(() => {
       text: '账号信息',
     },
   ];
+  
+  const permissions = app?.user?.permissions;
 
   if (app?.user?.permissions?.find?.((i) => i === 'manage_config')) {
+    let openUrl = '/manageCenter';
+    if (permissions?.find?.((i) => i === 'open_source_project') && !permissions?.find?.((i) => i === 'role_manage')) {
+      openUrl = '/manageCenter/oSPDashboard';
+    }
     tmpMenus.unshift({
       handler: () => {
-        openWindow('/manageCenter');
+        openWindow(openUrl);
       },
       icon: FileBox,
       text: '管理中心',

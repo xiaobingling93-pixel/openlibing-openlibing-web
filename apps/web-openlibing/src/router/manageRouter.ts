@@ -204,8 +204,8 @@ const routes: RouteRecordRaw[] = [
             },
           },
           {
-            path: 'openSourceProjectDashboard',
-            name: 'openSourceProjectDashboard',
+            path: '/manageCenter/oSPDashboard',
+            name: 'oSPDashboard',
             component: OpenSourceProjectDashboard,
             meta: {
               title: '开源项目运营看板',
