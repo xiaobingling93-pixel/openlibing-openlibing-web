@@ -51,7 +51,7 @@ const IntegrationEfficiency = () =>
 const BuildEfficiency = () =>
   import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue');
 const PrAccessDashboard = () =>
-  import('@/views/digitalOperation/prAccess/prAccess.vue');
+  import('@/views/Ops/prAccess/prAccess.vue');
 const AiTools = () => import('@/views/AiTools/AiTools.vue');
 const Vulnerability0Day = () => import('@/views/Vulnerability0Day/vulnerabilityView/index.vue');
 

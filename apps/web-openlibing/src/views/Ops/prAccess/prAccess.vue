@@ -1,5 +1,7 @@
 <template>
-  <iframe class="iframe" :key="src" :src="src"></iframe>
+  <div class="w-full h-full p-5">
+    <iframe class="iframe" :key="src" :src="src"></iframe>
+  </div>
 </template>
 <script setup>
 import { nextTick, onBeforeMount, ref, watch } from 'vue';
@@ -14,7 +16,7 @@ onBeforeMount(() => {
 const setSrc = () => {
   if (app.projectInfo?.projectId) {
     nextTick(() => {
-      src.value = `${import.meta.env.VITE_APP_OPENLIBING_URL}/ops/#/dashboard/pr-access?projectId=${app.projectInfo.projectId}`;
+      src.value = `${window.location.origin}/ops/dashboard/pr-access?projectId=${app.projectInfo.projectId}`;
     });
   }
 };
