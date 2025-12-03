@@ -2,17 +2,15 @@ import { fileURLToPath, URL } from 'node:url';
 
 import { defineConfig } from '@vben/vite-config';
 
+import basicSsl from '@vitejs/plugin-basic-ssl';
+
 // import ElementPlus from 'unplugin-element-plus/vite';
 
 export default defineConfig(async () => {
   return {
     application: {},
     vite: {
-      // plugins: [
-      //   ElementPlus({
-      //     format: 'esm',
-      //   }),
-      // ],
+      plugins: [basicSsl()],
       resolve: {
         extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
         alias: {
@@ -41,7 +39,7 @@ export default defineConfig(async () => {
             headers: {
               Host: 'gamma.openlibing.com',
               Referer: 'https://gamma.openlibing.com',
-            }
+            },
           },
         },
       },
