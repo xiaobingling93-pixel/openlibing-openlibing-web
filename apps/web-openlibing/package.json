@@ -95,6 +95,7 @@
     "@codemirror/lint": "catalog:"
   },
   "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "catalog:",
     "unplugin-element-plus": "catalog:",
     "@rushstack/eslint-patch": "catalog:",
     "@tsconfig/node20": "catalog:",
