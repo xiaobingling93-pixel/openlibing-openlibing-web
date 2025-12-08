@@ -780,3 +780,7 @@ export const getTrustDomains: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_TRUST_DOMAINS, a, s);
 export const selectGetCommitter: RequestFunc = (a, s) =>
   apiClient.get(urls.SELECT_GET_COMMITTER, a, s);
+export const postInterfaceBaseline: RequestFunc = (a, s) =>
+  apiClient.post(urls.POST_INTERFACE_BASELINE + '/' + a?.params?.status, a, s);
+export const getInterfaceScanResult: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_INTERFACE_SCAN_RESULT, a, s);

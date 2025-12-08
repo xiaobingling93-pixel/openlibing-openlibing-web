@@ -1,0 +1,80 @@
+.gitCode-area {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between
+}
+
+.gitCode-md .gitCode-input {
+  border: var(--theme-line-border, #e3e3ee)1px solid;
+  background-color: var(--devui-base-bg, #ffffff) !important;
+  height: 28px;
+  vertical-align: middle;
+  padding: 0 6px;
+  border-radius: 4px
+}
+
+.gitCode-md textarea.gitCode-input {
+  padding: 6px;
+  width: 100%;
+  min-height: 120px
+}
+
+.gitCode-md .gitCode-button {
+  height: 28px;
+  padding: 0 12px;
+  vertical-align: middle;
+  cursor: pointer;
+  border-radius: 4px
+}
+
+.gitCode-md .gitCode-cancel {
+  border: var(--devui-btn-common-border-color, var(--devui-line, #dbdbdb))1px solid;
+  background-color: var(--devui-btn-common-bg, var(--devui-base-bg, #ffffff)) !important;
+  color: var(--devui-text, #191919)
+}
+
+.gitCode-md .gitCode-agree {
+  border: var(--color-B500, #2562C4)1px solid;
+  background-color: var(--color-B500, #2562C4) !important;
+  color: var(--color-G100, #fbfbfb)
+}
+
+.gitCode-md .gitCode-reject {
+  border: var(--color-R500, #e02932)1px solid;
+  background-color: var(--color-R500, #e02932) !important;
+  color: var(--color-G100, #fbfbfb)
+}
+
+.gitCode-md .gitCode-agree:hover {
+  border: var(--color-B600, #2562c4)1px solid;
+  background-color: var(--color-B600, #2562c4) !important
+}
+
+.gitCode-md .gitCode-reject:hover {
+  border: var(--theme-brand, #DA203E)1px solid;
+  background-color: var(--theme-brand, #DA203E) !important
+}
+
+.width-10 {
+  width: 10px;
+  display: inline-block
+}
+
+.ml5 {
+  margin-left: 5px
+}
+
+.gitCode-table table {
+  border-collapse: collapse;
+  width: 100% !important;
+  display: table !important
+}
+
+.gitCode-md .modal-footer {
+  border-top: none;
+  text-align: center;
+  padding: 0 20px 20px
+}

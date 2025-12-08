@@ -5,6 +5,7 @@ const SCA = GATEWAY + '/openlibing-sca';
 const CODE_CHECK = GATEWAY + '/openlibing-codecheck';
 const CICD = GATEWAY + '/openlibing-cicd';
 const PLATFORM_RELEASE = GATEWAY + '/openlibing-platform-release';
+const INTERFACE = GATEWAY + '/openlibing-design-api-management';
 const LOCAL = '/local';
 
 export const VERSION = '/version.json';
@@ -454,3 +455,6 @@ export const INITIALIZE_SIG = FRAME_WORK + '/sigInfo/initialize-sig';
 export const GET_PROJECT_CODE_CHECK_RULESET = FRAME_WORK + '/project-config/get-project-codecheck-rule-set';
 export const GET_PROJECT_ANTI_RULESET = FRAME_WORK + '/project-config/get-project-anti-rule-set';
 export const GET_REPO_RULESET = FRAME_WORK + '/project-repo/get-repo-rule-set';
+
+export const POST_INTERFACE_BASELINE = INTERFACE + '/interface/baseline';
+export const GET_INTERFACE_SCAN_RESULT = INTERFACE + '/interface/scan/result';

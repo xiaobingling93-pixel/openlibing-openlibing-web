@@ -38,6 +38,7 @@ import {
   QuestionFilled,
   RefreshLeft,
   Share,
+  Tickets,
 } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 
@@ -46,6 +47,7 @@ import batchEditDialog from './dialog/batchEditDialog.vue';
 import repoUserManage from './repoUserManage';
 import roleMappingDialog from './roleMappingDialog.vue';
 import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
+import scanResultDialog from './scanResultDialog.vue';
 
 const useApp = useAppStore();
 const active = useRouterActive();
@@ -224,6 +226,8 @@ const repoManageTable = ref(null);
 const tableData = ref([]);
 const showDialog = ref(false);
 const showBatchEditDialog = ref(false);
+const showScanResultDialog = ref(false);
+const currentRow = ref({});
 const isEditAccessToken = ref(false);
 const operateType = ref('add');
 const operateTypeRow = ref({});
@@ -298,6 +302,15 @@ const openDialog = (type: string, row: any) => {
     getRepoRuleset(row);
   }
   showDialog.value = true;
+};
+
+const openResultDialogAndgetValue = (row: any) => {
+  currentRow.value = {
+    gitUrl: row.repoUrl,
+    branch: row.branch || "master",
+    title: row.repoName
+  };
+  showScanResultDialog.value = true;
 };
 
 const changePlatform = (val) => {
@@ -994,6 +1007,29 @@ function goInspection() {
               </el-tooltip>
             </template>
           </el-table-column>
+          <el-table-column
+            label="自动触发代码仓扫描"
+            prop="autoTrigger"
+            width="100px"
+          >
+            <template #default="scope">
+              <span>{{
+                scope.row.autoTriggerScann === "1" ? "是" : "否"
+              }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="扫描结果" prop="scanResult" width="75px">
+            <template #default="scope">
+              <el-button
+                type="text"
+                @click="openResultDialogAndgetValue(scope.row)"
+              >
+                <el-icon>
+                  <Tickets />
+                </el-icon>
+              </el-button>
+            </template>
+          </el-table-column>
           <el-table-column label="用途" prop="purpose" width="120px" />
           <el-table-column label="可见性" prop="visibility" width="100px">
             <template #default="scope">
@@ -1126,6 +1162,13 @@ function goInspection() {
           :selected-list="multipleSelection"
           @success="getRepos"
         />
+        <scan-result-dialog
+          v-if="showScanResultDialog"
+          v-model="showScanResultDialog"
+          :title="currentRow?.title + ' 仓库扫描结果'"
+          :gitUrl="currentRow?.gitUrl"
+          :branch="currentRow?.branch"
+        ></scan-result-dialog>
         <!-- 新增、录入、编辑仓库 -->
         <el-dialog
           v-if="showDialog"
@@ -1338,6 +1381,28 @@ function goInspection() {
                 >
                   <template #content>
                     提交PR和更新代码时自动触发蓝区门禁流水线
+                  </template>
+                  <el-icon class="ml-20">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
+              </el-form-item>
+              <el-form-item label="自动触发代码仓扫描" prop="autoTriggerDesignScan">
+                <el-radio-group
+                  v-model="formData.autoTriggerDesignScan"
+                  :disabled="formData.platform !== 'gitcode'"
+                >
+                  <el-radio value="1">是</el-radio>
+                  <el-radio value="0">否</el-radio>
+                </el-radio-group>
+                <el-tooltip
+                  popper-class="webhook-tooltip"
+                  effect="light"
+                  trigger="hover"
+                  placement="right"
+                >
+                  <template #content>
+                    提交PR和更新代码时自动触发蓝区代码仓扫描，目前仅支持对gitcode代码托管平台的配置
                   </template>
                   <el-icon class="ml-20">
                     <QuestionFilled />
