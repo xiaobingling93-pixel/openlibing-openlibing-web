@@ -424,8 +424,6 @@ const antipoisoningTableHeader = [
   { label: 'common.branch', value: 'branch' },
   { label: 'staticCheck.list.executeTime', value: 'createTime' },
   { label: 'home.duration', value: 'timeConsuming' },
-  { label: 'staticCheck.detail.question.unhandled' },
-  { label: 'staticCheck.detail.question.handled' },
   { label: 'staticCheck.list.taskResult', value: 'executionStatus' },
   { label: 'ruleConfigure.operated', value: 'operation', width: '120' },
 ];

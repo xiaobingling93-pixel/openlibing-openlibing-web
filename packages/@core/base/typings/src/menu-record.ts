@@ -34,6 +34,10 @@ interface MenuRecordRaw extends MenuRecordBadgeRaw {
    */
   activeIcon?: string;
   /**
+   * 菜单权限
+   */
+  auth?: string;
+  /**
    * 子菜单
    */
   children?: MenuRecordRaw[];

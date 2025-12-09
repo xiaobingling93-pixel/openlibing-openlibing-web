@@ -87,6 +87,7 @@
 
 <script setup>
 import { ref } from 'vue';
+
 import deletePng from '@/assets/images/management/delete.png';
 
 const props = defineProps({
@@ -184,7 +185,7 @@ function clear() {
   highLightNodeClass.value = [];
   searchTagName.value = '';
   searchRuleName.value = '';
-  emit('handleSelectNode', highLightNodeClass.value);
+  emit('handleSelectNode', highLightNodeClass.value, 'clear');
 }
 
 defineExpose({

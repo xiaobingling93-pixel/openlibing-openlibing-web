@@ -50,6 +50,11 @@ onMounted(() => {
   init();
 });
 
+const unconsciousLoginType = {
+  gitee: 'gitee',
+  gitcode: 'gitlib',
+};
+
 const unconsciousLogin = () => {
   const entryCache = localStorage.getItem('openlibing_route_entry_cache');
 
@@ -59,12 +64,8 @@ const unconsciousLogin = () => {
       'codeHostingPlatformFlag',
     );
 
-    if (codeHostingPlatformFlag) {
-      if (codeHostingPlatformFlag === 'gitee') {
-        currentLogType.value = 'gitee';
-      } else if (codeHostingPlatformFlag === 'gitcode') {
-        currentLogType.value = 'gitlib';
-      }
+    if (codeHostingPlatformFlag && unconsciousLoginType[codeHostingPlatformFlag]) {
+      currentLogType.value = unconsciousLoginType[codeHostingPlatformFlag];
       const updatedEntryCache = removeRouteParam(
         entryCache,
         'codeHostingPlatformFlag',

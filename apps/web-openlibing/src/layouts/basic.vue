@@ -77,7 +77,7 @@ const menus = computed(() => {
       text: '账号信息',
     },
   ];
-  
+
   const permissions = app?.user?.permissions;
 
   if (app?.user?.permissions?.find?.((i) => i === 'manage_config')) {
@@ -136,11 +136,7 @@ watch(
     if (!nv || !nvSet || ov === nv) {
       return;
     }
-    const ovNewMenu = ov ? app.newMenuProjectIdSet!.has(ov) : null;
     const nvNewMenu = app.newMenuProjectIdSet!.has(nv);
-    if (ovNewMenu === nvNewMenu) {
-      return;
-    }
     const closeTab: any[] = [];
     tabbarStore.tabs.forEach((tab) => {
       if (tab.meta.newProjectUrl === undefined) {
@@ -149,7 +145,7 @@ watch(
       if (!tab.meta.newProjectUrl && nvNewMenu) {
         closeTab.push(tab);
       }
-      if (tab.meta.newProjectUrl && ovNewMenu) {
+      if (tab.meta.newProjectUrl && !nvNewMenu) {
         closeTab.push(tab);
       }
     });
@@ -163,7 +159,7 @@ watch(
     if (router.currentRoute.value.name === 'entryCheck' && nvNewMenu) {
       router.push({ name: 'entryCheckNew' });
     }
-    if (router.currentRoute.value.name === 'entryCheckNew' && ovNewMenu) {
+    if (router.currentRoute.value.name === 'entryCheckNew' && !nvNewMenu) {
       router.push({ name: 'entryCheck' });
     }
   },
@@ -189,6 +185,20 @@ const noticeVisible = computed(() => {
     app.pendingReviewCount
   );
 });
+
+watch(
+  () => app.user.permissions,
+  (value) => {
+    if (value?.length) {
+      updatePreferences({
+        sidebar: {
+          userPermissions: value,
+        },
+      });
+    }
+  },
+  { immediate: true, deep: true },
+);
 </script>
 
 <template>
