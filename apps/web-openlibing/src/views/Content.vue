@@ -18,6 +18,7 @@ import { useAppStore } from '@/stores/app';
 import { ElButton, ElNotification } from 'element-plus';
 import Cookies from 'js-cookie';
 import { entryCacheControl } from "#/utils/tools";
+import DefaultLoading from '#/components/DefaultLoading.vue';
 
 const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
 
@@ -282,4 +283,5 @@ startVersionTimer();
 
 <template>
   <slot v-if="app.initApp"></slot>
+  <DefaultLoading :hidden="app.initApp" />
 </template>
