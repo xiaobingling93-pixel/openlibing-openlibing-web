@@ -15,6 +15,7 @@
         fontSize: '12px',
         lineHeight: '20px',
       }"
+      row-key="signatureId"
       :row-style="{ height: '40px' }"
       :height="!tableData?.length || tableData?.length <= 5 ? '260px' : '450px'"
       :show-overflow-tooltip="true"
@@ -23,7 +24,7 @@
       <template #empty>
         <Empty />
       </template>
-      <el-table-column type="selection" width="40"> </el-table-column>
+      <el-table-column type="selection" width="40" :selectable="selectable"> </el-table-column>
       <el-table-column
         v-for="column in columns"
         :key="column.prop"
@@ -124,7 +125,7 @@ const pageSize = ref(10);
 
 const multipleSelection = ref([]);
 const handleSelectionChange = (val) => {
-  multipleSelection.value = val.map((item) => item.id);
+  multipleSelection.value = val.map((item) => item.signatureId);
 };
 
 onMounted(() => {
@@ -150,6 +151,11 @@ const getList = async () => {
   }
 };
 
+const selectable = (row, index) => {
+  // 只允许未基线的接口被选中
+  return row.baselineState === false;
+};
+
 const handleSizeChange = (val: number) => {
   currentPage.value = 1;
   pageSize.value = val;
@@ -162,6 +168,9 @@ const handleCurrentChange = (val: number) => {
 };
 
 const confirmBaseline = async () => {
+  if (multipleSelection.value.length === 0) {
+    return ElMessage.warning("请至少选择一个接口进行基线设置");
+  }
   try {
     const res = await postInterfaceBaseline({
       params: {
@@ -171,7 +180,7 @@ const confirmBaseline = async () => {
     });
     if (res) {
       ElMessage.success("基线设置成功");
-      showScanResultDialog.value = false;
+      getList()
     } else {
       ElMessage.error(res.message || "基线设置失败");
     }

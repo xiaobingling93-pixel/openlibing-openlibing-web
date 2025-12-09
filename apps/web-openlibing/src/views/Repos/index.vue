@@ -217,6 +217,7 @@ const formData = reactive({
   disallowSelfMerge: 1,
   disallowUnresolvedDiscussionsMerge: 0,
   autoTrigger: '0',
+  autoTriggerDesignScan: '0',
   accessToken: '',
   isSetAccessToken: false,
   openSource: '',
@@ -269,6 +270,7 @@ const openDialog = (type: string, row: any) => {
     formData.disallowUnresolvedDiscussionsMerge =
       formData?.disallowUnresolvedDiscussionsMerge || 0;
     formData.autoTrigger = formData?.autoTrigger || '0';
+    formData.autoTriggerDesignScan = formData?.autoTriggerDesignScan || '0';
     formData.syncRepoUser = formData?.syncRepoUser || '0'; // 防止为null
   } else {
     if (type === 'create') {
@@ -290,6 +292,7 @@ const openDialog = (type: string, row: any) => {
       disallowSelfMerge: 1,
       disallowUnresolvedDiscussionsMerge: 0,
       autoTrigger: '0',
+      autoTriggerDesignScan: '0',
       languageTableData: [],
       accessToken: '',
       isSetAccessToken: false,
@@ -316,6 +319,9 @@ const openResultDialogAndgetValue = (row: any) => {
 const changePlatform = (val) => {
   formData.reviewerId = '';
   formData.disallowUnresolvedDiscussionsMerge = 0;
+  if (val !== 'gitcode') {
+    formData.autoTriggerDesignScan = '0';
+  }
   if (val === 'github') {
     formData.assumePr = '0';
     formData.autoTrigger = '0';
@@ -1009,7 +1015,7 @@ function goInspection() {
           </el-table-column>
           <el-table-column
             label="自动触发代码仓扫描"
-            prop="autoTrigger"
+            prop="autoTriggerScann"
             width="100px"
           >
             <template #default="scope">
