@@ -458,3 +458,5 @@ export const GET_REPO_RULESET = FRAME_WORK + '/project-repo/get-repo-rule-set';
 
 export const POST_INTERFACE_BASELINE = INTERFACE + '/interface/baseline';
 export const GET_INTERFACE_SCAN_RESULT = INTERFACE + '/interface/scan/result';
+export const POST_INTERFACE_SCAN_LIST = INTERFACE + '/interface/merge/scan-list';
+export const POST_INTERFACE_OPINION = INTERFACE + '/interface/opinion';
