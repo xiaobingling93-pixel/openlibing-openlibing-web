@@ -1015,12 +1015,12 @@ function goInspection() {
           </el-table-column>
           <el-table-column
             label="自动触发代码仓扫描"
-            prop="autoTriggerScann"
+            prop="autoTriggerDesignScan"
             width="100px"
           >
             <template #default="scope">
               <span>{{
-                scope.row.autoTriggerScann === "1" ? "是" : "否"
+                scope.row.autoTriggerDesignScan === "1" ? "是" : "否"
               }}</span>
             </template>
           </el-table-column>
