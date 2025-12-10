@@ -235,7 +235,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: getIcon(sbom),
           title: 'SBOM',
-          // auth: 'sbom_manage',
+          auth: 'sbom_manage',
         },
       },
     ],
