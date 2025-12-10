@@ -150,7 +150,11 @@ import {
   DocumentDelete,
 } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
-import { postInterfaceScanList, postInterfaceOpinion } from '@/api/api';
+import {
+  postInterfaceScanList,
+  postInterfaceOpinion,
+  getMaintainers,
+} from '@/api/api';
 import { useRoute } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import Empty from '@/components/Empty.vue';
@@ -215,6 +219,8 @@ const formData = ref({ comments: '' });
 const actionType = ref('');
 const currentRow = ref(null);
 
+const maintainers = ref([]);
+
 const filterTableData = computed(() => {
   if (!searchQuery.value) {
     return tableData.value;
@@ -237,7 +243,8 @@ watch(
   () => app.projectInfo,
   async () => {
     if (app.projectInfo?.projectId) {
-      await getTableData();
+      getRoles();
+      getTableData();
     }
   },
   {
@@ -248,9 +255,26 @@ watch(
 
 onMounted(() => {
   if (app.projectInfo?.projectId) {
+    getRoles();
     getTableData();
   }
 });
+
+const getRoles = () => {
+  try {
+    getMaintainers({
+      data: {
+        projectName: app.projectInfo.projectName,
+      },
+    }).then((res) => {
+      maintainers.value = res?.map(item => item.gitcodeId) || [];
+      if (res) {
+        // maintainers.value = res.data?.map(item => item.gitcodeId) || [];
+      } else {
+      }
+    });
+  } catch (error) {}
+};
 
 const filterHandler = (value: string, row: any, column: any) => {
   const property = column.property;
@@ -260,12 +284,12 @@ const handleSelectionChange = (selection: any[]) => {
   multipleSelection.value = selection;
 };
 
-const getTableData = async () => {
+const getTableData = () => {
   // 这里可以添加实际的数据获取逻辑
   const { taskName, taskNumber } = route.query;
   const { projectName } = app.projectInfo;
   try {
-    const res = await postInterfaceScanList({
+    postInterfaceScanList({
       data: {
         taskName,
         taskNumber,
@@ -273,12 +297,13 @@ const getTableData = async () => {
         pageNo: pageNo.value,
         pageSize: pageSize.value,
       },
+    }).then((res) => {
+      if (res) {
+        tableData.value = res.data || [];
+        total.value = res.page?.totalCount || 0;
+      } else {
+      }
     });
-    if (res) {
-      tableData.value = res.data || [];
-      total.value = res.page?.totalCount || 0;
-    } else {
-    }
   } catch (error) {}
 };
 
@@ -294,6 +319,10 @@ const handleCurrentChange = (val: number) => {
 };
 
 const openDialog = (action: string, row?: any) => {
+  if (maintainers.value.length && !maintainers.value.includes(createBy)) {
+    ElMessage.warning('您暂无权限进行该操作');
+    return;
+  }
   actionType.value = action;
   currentRow.value = row || null;
 

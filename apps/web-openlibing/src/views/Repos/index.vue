@@ -310,8 +310,8 @@ const openDialog = (type: string, row: any) => {
 const openResultDialogAndgetValue = (row: any) => {
   currentRow.value = {
     gitUrl: row.repoUrl,
-    branch: row.branch || "master",
-    title: row.repoName
+    branch: row.branch || 'master',
+    title: row.repoName,
   };
   showScanResultDialog.value = true;
 };
@@ -622,8 +622,14 @@ async function getRuleSetList() {
     projectId: useApp.projectInfo.projectId,
   };
   const res = await Promise.all([
-    getProjectCodeCheckRuleset({ params: { ...param } }, {enabledAuth: active.value,}),
-    getProjectAntiRuleset({ params: { ...param } }, {enabledAuth: active.value,}),
+    getProjectCodeCheckRuleset(
+      { params: { ...param } },
+      { enabledAuth: active.value },
+    ),
+    getProjectAntiRuleset(
+      { params: { ...param } },
+      { enabledAuth: active.value },
+    ),
   ]);
   codeCheckRulesetList.value = res[0]?.data || [];
   antiRulesetList.value = res[1]?.data || [];
@@ -899,7 +905,8 @@ function goInspection() {
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a>
+                >{{ props.row.repoName }}</a
+              >
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
@@ -1020,20 +1027,23 @@ function goInspection() {
           >
             <template #default="scope">
               <span>{{
-                scope.row.autoTriggerDesignScan === "1" ? "是" : "否"
+                scope.row.autoTriggerDesignScan === '1' ? '是' : '否'
               }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="扫描结果" prop="scanResult" width="75px">
-            <template #default="scope">
-              <el-button
-                type="text"
-                @click="openResultDialogAndgetValue(scope.row)"
-              >
-                <el-icon>
-                  <Tickets />
-                </el-icon>
-              </el-button>
+              <template v-if="scope.row.autoTriggerDesignScan === '1'">
+                (
+                <el-tooltip content="查看接口扫描结果" placement="top">
+                  <el-button
+                    type="text"
+                    @click="openResultDialogAndgetValue(scope.row)"
+                    style="position: relative; top: -2px;"
+                  >
+                    <el-icon>
+                      <Tickets />
+                    </el-icon>
+                  </el-button>
+                </el-tooltip>
+                )
+              </template>
             </template>
           </el-table-column>
           <el-table-column label="用途" prop="purpose" width="120px" />
@@ -1047,9 +1057,7 @@ function goInspection() {
               <span>开源类型</span>
               <el-tooltip placement="top">
                 <template #content>
-                  <div>
-                    主导开源为自建开源仓，参与开源为fork他人开源仓
-                  </div>
+                  <div>主导开源为自建开源仓，参与开源为fork他人开源仓</div>
                 </template>
                 <el-icon style="position: relative; top: 2px; left: 2px">
                   <QuestionFilled />
@@ -1454,8 +1462,10 @@ function goInspection() {
                           主导开源为自建开源仓，参与开源为fork他人开源仓
                         </div>
                       </template>
-                      <el-icon style="position: relative; top: 2px; left: 5px"
-                        color="#73767a">
+                      <el-icon
+                        style="position: relative; top: 2px; left: 5px"
+                        color="#73767a"
+                      >
                         <QuestionFilled />
                       </el-icon>
                     </el-tooltip>
