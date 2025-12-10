@@ -1,68 +1,16 @@
-<template>
-  <div class="editor-check" v-if="detailData">
-    <div class="editor-header">
-      <div class="back">
-        <el-button :icon="ArrowLeft" circle @click="goBack" />
-        {{ $t('cve.edit') }}
-      </div>
-      <div class="editor-info">
-        <div>
-          {{ $t('vulnerabilityScanning.task') }}：<span>{{
-            detailData?.codecheckTaskName || '--'
-          }}</span>
-        </div>
-        <el-divider direction="vertical" />
-        <div>
-          {{ $t('common.branch') }}：<span>{{ detailData?.branchName }}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="editor-main">
-      <div class="editor-menu">
-        <div v-for="(item, index) in menuItem" :key="index" class="menu-item">
-          <div
-            @click="changeActive(item)"
-            :class="[
-              'menu-link',
-              { 'is-active': item.menu === activeMenu },
-              { disabled: isDisabled(item) },
-            ]"
-          >
-            <span>{{ $t(item.name) }}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="editor-content">
-        <BasicInformation
-          v-if="activeMenu === 'basicInfo'"
-          :detail-data="detailData"
-        />
-        <RuleSetEditor
-          v-if="activeMenu === 'ruleSet'"
-          :detail-data="detailData"
-        />
-        <IgnoreFile
-          v-if="activeMenu === 'ignoreFile'"
-          :detail-data="detailData"
-        />
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup>
 /* -------------------- imports -------------------- */
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft } from '@element-plus/icons-vue';
-import { menuItem } from './menu_tree';
-import { useAppStore } from '@/stores/app';
+
 import { getCodeCheckTask } from '@/api/ruleSetAndInspection/api';
+import { useAppStore } from '@/stores/app';
 import BasicInformation from '@/views/InspectionCenter/Codecheck/editorChildren/BasicInformation.vue';
 import IgnoreFile from '@/views/InspectionCenter/Codecheck/editorChildren/IgnoreFile.vue';
 import RuleSetEditor from '@/views/InspectionCenter/Codecheck/editorChildren/RuleSetEditor.vue';
+import { ArrowLeft } from '@element-plus/icons-vue';
+
+import { menuItem } from './menu_tree';
 
 /* -------------------- setup -------------------- */
 const route = useRoute();
@@ -153,6 +101,60 @@ function goBack() {
   router.push({ name: 'inspection', query: { activeMenu: 'codeCheck' } });
 }
 </script>
+
+<template>
+  <div class="editor-check" v-if="detailData">
+    <div class="editor-header">
+      <div class="back">
+        <el-button :icon="ArrowLeft" circle @click="goBack" />
+        {{ $t('cve.edit') }}
+      </div>
+      <div class="editor-info">
+        <div>
+          {{ $t('vulnerabilityScanning.task') }}：<span>{{
+            detailData?.codecheckTaskName || '--'
+          }}</span>
+        </div>
+        <el-divider direction="vertical" />
+        <div>
+          {{ $t('common.branch') }}：<span>{{ detailData?.branchName }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-main">
+      <div class="editor-menu">
+        <div v-for="(item, index) in menuItem" :key="index" class="menu-item">
+          <div
+            @click="changeActive(item)"
+            class="menu-link"
+            :class="[
+              { 'is-active': item.menu === activeMenu },
+              { disabled: isDisabled(item) },
+            ]"
+          >
+            <span>{{ $t(item.name) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-content">
+        <BasicInformation
+          v-if="activeMenu === 'basicInfo'"
+          :detail-data="detailData"
+        />
+        <RuleSetEditor
+          v-if="activeMenu === 'ruleSet'"
+          :detail-data="detailData"
+        />
+        <IgnoreFile
+          v-if="activeMenu === 'ignoreFile'"
+          :detail-data="detailData"
+        />
+      </div>
+    </div>
+  </div>
+</template>
 
 <style lang="less" scoped>
 .editor-check {
