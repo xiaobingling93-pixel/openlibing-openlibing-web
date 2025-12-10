@@ -24,7 +24,8 @@
       <template #empty>
         <Empty />
       </template>
-      <el-table-column type="selection" width="40" :selectable="selectable"> </el-table-column>
+      <el-table-column type="selection" width="40" :selectable="selectable">
+      </el-table-column>
       <el-table-column
         v-for="column in columns"
         :key="column.prop"
@@ -37,8 +38,11 @@
             <el-tag
               :type="scope.row[column.prop] === true ? 'success' : 'info'"
             >
-              {{ scope.row[column.prop] === true ? "已基线" : "未基线" }}
+              {{ scope.row[column.prop] === true ? '已基线' : '未基线' }}
             </el-tag>
+          </span>
+          <span v-else-if="column.prop === 'scanTime'">
+            {{ formatTime(scope.row[column.prop]) }}
           </span>
           <span v-else>{{ scope.row[column.prop] }}</span>
         </template>
@@ -64,23 +68,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, defineProps } from "vue";
-import { getInterfaceScanResult, postInterfaceBaseline } from "@/api/api";
-import { ElMessage } from "element-plus";
-import Empty from "@/components/Empty.vue";
+import { ref, onMounted, defineProps } from 'vue';
+import { getInterfaceScanResult, postInterfaceBaseline } from '@/api/api';
+import { ElMessage } from 'element-plus';
+import Empty from '@/components/Empty.vue';
+import dayjs from 'dayjs';
 
 const props = defineProps({
   title: {
     type: String,
-    default: "",
+    default: '',
   },
   gitUrl: {
     type: String,
-    default: "",
+    default: '',
   },
   branch: {
     type: String,
-    default: "",
+    default: '',
   },
 });
 
@@ -88,35 +93,40 @@ const showScanResultDialog = defineModel(false);
 
 const columns = ref([
   {
-    prop: "name",
-    label: "接口名称",
+    prop: 'name',
+    label: '接口名称',
   },
   {
-    prop: "filePath",
-    label: "接口路径",
+    prop: 'filePath',
+    label: '接口路径',
   },
   {
-    prop: "type",
-    label: "接口类型",
-    width: "100",
+    prop: 'type',
+    label: '接口类型',
+    width: '100',
   },
   {
-    prop: "parameters",
-    label: "接口参数",
+    prop: 'parameters',
+    label: '接口参数',
   },
   {
-    prop: "returnType",
-    label: "返回类型",
+    prop: 'returnType',
+    label: '返回类型',
   },
   {
-    prop: "baselineState",
-    label: "基线状态",
-    width: "90",
+    prop: 'baselineState',
+    label: '基线状态',
+    width: '90',
   },
   {
-    prop: "lineNumber",
-    label: "行号",
-    width: "80",
+    prop: 'lineNumber',
+    label: '行号',
+    width: '50',
+  },
+  {
+    prop: 'scanTime',
+    label: '扫描时间',
+    width: '160',
   },
 ]);
 const tableData = ref([]);
@@ -144,10 +154,10 @@ const getList = async () => {
       // 处理扫描结果
       tableData.value = res.data || [];
     } else {
-      ElMessage.error(res.message || "获取扫描结果失败");
+      ElMessage.error(res.message || '获取扫描结果失败');
     }
   } catch (error) {
-    ElMessage.error("获取扫描结果异常");
+    ElMessage.error('获取扫描结果异常');
   }
 };
 
@@ -169,7 +179,7 @@ const handleCurrentChange = (val: number) => {
 
 const confirmBaseline = async () => {
   if (multipleSelection.value.length === 0) {
-    return ElMessage.warning("请至少选择一个接口进行基线设置");
+    return ElMessage.warning('请至少选择一个接口进行基线设置');
   }
   try {
     const res = await postInterfaceBaseline({
@@ -179,18 +189,22 @@ const confirmBaseline = async () => {
       data: multipleSelection.value,
     });
     if (res) {
-      ElMessage.success("基线设置成功");
-      getList()
+      ElMessage.success('基线设置成功');
+      getList();
     } else {
-      ElMessage.error(res.message || "基线设置失败");
+      ElMessage.error(res.message || '基线设置失败');
     }
   } catch (error) {
-    ElMessage.error("基线设置异常");
+    ElMessage.error('基线设置异常');
   }
 };
 
 const closeDialog = () => {
   showScanResultDialog.value = false;
+};
+
+const formatTime = (time) => {
+  return time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '';
 };
 </script>
 

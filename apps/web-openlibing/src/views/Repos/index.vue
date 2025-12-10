@@ -1014,7 +1014,7 @@ function goInspection() {
             </template>
           </el-table-column>
           <el-table-column
-            label="自动触发代码仓扫描"
+            label="自动触发接口扫描"
             prop="autoTriggerDesignScan"
             width="100px"
           >
@@ -1171,7 +1171,7 @@ function goInspection() {
         <scan-result-dialog
           v-if="showScanResultDialog"
           v-model="showScanResultDialog"
-          :title="currentRow?.title + ' 仓库扫描结果'"
+          :title="currentRow?.title + ' 接口扫描结果'"
           :gitUrl="currentRow?.gitUrl"
           :branch="currentRow?.branch"
         ></scan-result-dialog>
@@ -1393,7 +1393,10 @@ function goInspection() {
                   </el-icon>
                 </el-tooltip>
               </el-form-item>
-              <el-form-item label="自动触发代码仓扫描" prop="autoTriggerDesignScan">
+              <el-form-item
+                label="自动触发接口扫描"
+                prop="autoTriggerDesignScan"
+              >
                 <el-radio-group
                   v-model="formData.autoTriggerDesignScan"
                   :disabled="formData.platform !== 'gitcode'"
