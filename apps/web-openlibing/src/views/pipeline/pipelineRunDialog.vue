@@ -149,7 +149,7 @@ const confirmClick = async () => {
       } else if (res.data === 'ABORT') {
         ElMessage.error(res.msg || '当前执行任务较多');
       } else {
-        closeDrawer(true);
+        closeDrawer(res.data);
       }
     } else {
       ElMessage.error(res.msg || '未知错误');
@@ -161,8 +161,8 @@ const cancelClick = () => {
   closeDrawer();
 };
 
-const closeDrawer = (queryList) => {
-  emits('closeDrawer', queryList);
+const closeDrawer = (pipelineRunId) => {
+  emits('closeDrawer', pipelineRunId);
 };
 
 const queryRepoList = async () => {

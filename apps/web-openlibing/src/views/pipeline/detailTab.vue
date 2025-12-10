@@ -20,6 +20,7 @@ import { ElMessage } from 'element-plus';
 import jobDrawer from './jobDrawer.vue';
 
 const props = defineProps(['pipelineId', 'pipelineRunId']);
+const emits = defineEmits(['refresh']);
 const app = useAppStore();
 const { pipelineId, pipelineRunId } = toRefs(props);
 const route = useRoute();
@@ -40,6 +41,7 @@ const openUrlSharedJob = () => {
   }
 };
 const getPipelineRunDetailData = () => {
+  emits('refresh');
   getPipelineRunDetail(
     {
       params: {

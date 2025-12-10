@@ -313,7 +313,7 @@ const getPipelineExecLogs = () => {
     },
   )
     .then((res) => {
-      execLogData.value = execLogData.value + res.data?.log || '无日志';
+      execLogData.value = execLogData.value + (res.data?.log ?? '无日志');
       if (currentLog.value === 'execLog') {
         editor.getModel().setValue(execLogData.value);
       }
@@ -351,6 +351,7 @@ const closeDrawer = () => {
     start_offset: 0,
     end_offset: 0,
   };
+  buildLogMap.value.clear();
   showLogDrawer.value = false;
   const { jobRunId, ...rest } = route.query;
   router.replace({ path: route.path, query: rest });
@@ -393,10 +394,11 @@ watch(
     }
     if (tab === 'log') {
       drawerLoading.value = true;
+      getPipelineFlow();
       getPipelineLogs();
+      execLogData.value = '';
       getPipelineExecLogs();
     } else if (tab === 'product') {
-      getPipelineFlow();
       getPinelineObsProduct();
     }
   },
@@ -501,12 +503,26 @@ defineExpose({
                 <el-tooltip placement="right">
                   <template #content>
                     <div>
-                      1. 产物链接根据关键字Upload
-                      successfully和obs://抓取，替换为可点击下载的http协议
+                      1.
+                      产物下载地址支持单文件（旧）和批量（新）两种适配方式获取
                     </div>
                     <div>
                       2.
                       PR级流水线后台自动轮询分析产物，其他流水线需打开流水线页面后触发
+                    </div>
+                    <div>
+                      <a
+                        href="/helpCenter?id=135"
+                        target="_blank"
+                        class="link-text"
+                      >
+                        <el-icon>
+                          <Paperclip />
+                        </el-icon>
+                        <span style="position: relative; left: 2px"
+                          >帮助文档</span
+                        ></a
+                      >
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
@@ -533,13 +549,19 @@ defineExpose({
               <el-table-column
                 label="任务"
                 prop="taskName"
-                min-width="300"
+                min-width="200"
                 show-overflow-tooltip
               />
               <el-table-column
                 label="产物"
                 prop="productName"
-                min-width="600"
+                min-width="400"
+                show-overflow-tooltip
+              />
+              <el-table-column
+                label="类型"
+                prop="type"
+                min-width="200"
                 show-overflow-tooltip
               />
               <el-table-column
@@ -550,9 +572,7 @@ defineExpose({
                 show-overflow-tooltip
               >
                 <template #default="scope">
-                  <a :href="scope.row.url" download class="product-link"
-                    >下载</a
-                  >
+                  <a :href="scope.row.url" download class="link-text">下载</a>
                 </template>
               </el-table-column>
             </el-table>
@@ -570,6 +590,20 @@ defineExpose({
                     <div>
                       2.
                       PR级流水线后台自动轮询分析测试用例，其他流水线需打开流水线页面后触发，分析进度与【构建产物】一致
+                    </div>
+                    <div>
+                      <a
+                        href="/helpCenter?id=134"
+                        target="_blank"
+                        class="link-text"
+                      >
+                        <el-icon>
+                          <Paperclip />
+                        </el-icon>
+                        <span style="position: relative; left: 2px"
+                          >帮助文档</span
+                        ></a
+                      >
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
@@ -595,19 +629,18 @@ defineExpose({
 :deep(.el-tree-node__content) {
   height: 36px;
 }
+.link-text {
+  color: var(--el-color-primary, #526ecc);
+  &:hover {
+    text-decoration: underline;
+  }
+}
 .job-drawer-container {
   .task-name {
     font-size: 20px;
     font-weight: 700;
     color: #252b3a;
     line-height: 28px;
-  }
-
-  .product-link {
-    color: #526ecc;
-    &:hover {
-      text-decoration: underline;
-    }
   }
 
   .log-container {
