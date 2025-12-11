@@ -243,7 +243,10 @@ defineExpose({
         <div class="row-result" v-else>
           <el-button
             v-show="userForm.user.length > 1"
-            @click="userForm.user.splice(i, 1)"
+            @click="() => {
+              userForm.user.splice(i, 1);
+              checkDuplicate(-1);
+            }"
           >
             删除
           </el-button>
