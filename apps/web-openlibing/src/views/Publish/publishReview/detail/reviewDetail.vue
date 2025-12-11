@@ -12,6 +12,7 @@
           :dataList="dataList"
           @dataChange="dataChange"
           @fieldDataChange="fieldDataChange"
+          @templateIdChange="templateIdChange"
         />
       </div>
     </div>
@@ -213,6 +214,7 @@ import {
   triggerReleaseDecision,
   updatePublishReview,
   submitPublishReview,
+  getPublishReviewBasicInfoByTemplateId,
 } from '@/api/api';
 const isPartHide = ref({
   baseInfo: false,
@@ -480,6 +482,24 @@ const dataChange = (data) => {
 
 const fieldDataChange = (data) => {
   fieldData.value = data;
+};
+
+const templateIdChange = (templateId) => {
+  getPublishReviewBasicInfoByTemplateId(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+        templateId: templateId,
+      },
+    }
+  ).then(res => {
+    if(res.code === 200) {
+      dataList.value = {
+        ...dataList.value,
+        ...res.result
+      };
+    }
+  });
 };
 
 const saveReview = () => {

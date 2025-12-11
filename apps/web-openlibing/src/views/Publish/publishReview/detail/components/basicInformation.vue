@@ -25,7 +25,7 @@
           v-model="formInfo.templateId"
           filterable
           placeholder=""
-          @change="handleChange"
+          @change="handleTemplateChange"
         >
           <el-option
             v-for="item in templateList"
@@ -167,7 +167,7 @@
 import { ref, toRefs, onMounted, watch } from 'vue';
 import { useAppStore } from '@/stores/app';
 const props = defineProps(['dataList']);
-const emit = defineEmits(['dataChange', 'fieldDataChange']);
+const emit = defineEmits(['dataChange', 'fieldDataChange', 'templateIdChange']);
 const { dataList } = toRefs(props);
 const app = useAppStore();
 import {
@@ -185,7 +185,8 @@ const repoList = ref([]);
 const userList = ref([]);
 const formInfo = ref({
   softwareUrls: [],
-  obsBucketName: ''
+  obsBucketName: '',
+  templateId: ''
 });
 const showDialog = ref(false);
 const softwareUrls = ref([]);
@@ -305,6 +306,10 @@ const openDialog = () => {
   }
   showDialog.value = true;
 };
+
+const handleTemplateChange = () => {
+  emit('templateIdChange', formInfo.value.templateId);
+}
 
 watch(
   () => dataList.value,
