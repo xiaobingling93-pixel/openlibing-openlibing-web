@@ -63,6 +63,7 @@
             :filters="column.filters"
             :column-key="column.prop"
             :filter-multiple="column.filterMultiple"
+            :show-overflow-tooltip="column.prop !== 'parameters'"
           >
             <template #default="scope">
               <template v-if="column.prop === 'scanType'">
@@ -75,8 +76,25 @@
                 </el-tag>
                 <span v-else>-</span>
               </template>
+              <template v-else-if="column.prop === 'gitUrl'">
+                <span class="word-break" v-if="scope.row[column.prop]">
+                  {{ scope.row[column.prop] }}
+                </span>
+                <span v-else>-</span>
+              </template>
               <template v-else-if="column.prop === 'parameters'">
-                <span v-html="highlight(scope.row[column.prop])"></span>
+                <el-tooltip placement="top">
+                  <template #content>
+                    <div v-html="highlight(scope.row[column.prop])"></div>
+                  </template>
+                  <div
+                    class="gitcode-view-code"
+                    v-html="highlight(scope.row[column.prop])"
+                  ></div>
+                </el-tooltip>
+              </template>
+              <template v-else-if="column.prop === 'returnType'">
+                <span v-html="scope.row[column.prop]"></span>
               </template>
               <template v-else-if="column.prop === 'operation'">
                 <div
@@ -164,8 +182,6 @@ import {
 import { useRoute } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import Empty from '@/components/Empty.vue';
-import hljs from 'highlight.js';
-import 'highlight.js/styles/github.css';
 
 const route = useRoute();
 
@@ -198,9 +214,9 @@ const typeOptions = ref([
   { value: 'DELETE', text: 'DELETE' },
 ]);
 const columns = ref([
-  { prop: 'gitUrl', label: '代码仓' },
-  { prop: 'name', label: '接口名称' },
-  { prop: 'filePath', label: '接口路径' },
+  { prop: 'gitUrl', label: '代码仓', width: 150 },
+  { prop: 'name', label: '接口名称', width: 150 },
+  { prop: 'filePath', label: '接口路径', width: 200 },
   {
     prop: 'type',
     label: '接口类型',
@@ -209,13 +225,14 @@ const columns = ref([
     filterMultiple: false,
   },
   { prop: 'parameters', label: '接口入参' },
-  { prop: 'returnType', label: '接口返回类型' },
-  { prop: 'fileName', label: '文件名称' },
+  { prop: 'returnType', label: '接口返回类型', width: 120 },
+  { prop: 'fileName', label: '文件名称', width: 150 },
   {
     prop: 'scanType',
     label: '变更类型',
     filters: changeOptions.value,
     filterMultiple: false,
+    width: 100,
   },
   { prop: 'lineNumber', label: '行号', width: 80 },
   { prop: 'operation', label: '操作', fixed: 'right', width: 160 },
@@ -425,10 +442,32 @@ const initParams = () => {
   return data;
 };
 
+const codeMap = {
+  type: '参数类型',
+  required: '是否必填',
+  default_value: '默认值',
+  description: '参数描述',
+};
+
 const highlight = (code: string) => {
   try {
-    return hljs.highlight(code, { language: 'json' }).value;
-  } catch (e) {
+    if (!code) return '-';
+    let highlightedCode = JSON.parse(code);
+    let str = '';
+    let number = 0;
+    for (let key in highlightedCode) {
+      number += 1;
+      str += `<p class="gitcode-code">参数${number} : ${key}`;
+      const value = highlightedCode[key];
+      for (let subKey in value) {
+        if (codeMap[subKey]) {
+          str += `, ${codeMap[subKey]} : ${value[subKey]}`;
+        }
+      }
+      str += '</p>';
+    }
+    return str;
+  } catch (error) {
     return code;
   }
 };
@@ -463,6 +502,25 @@ const highlight = (code: string) => {
 
 .gitCode-table {
   margin-top: 20px;
+  :deep(.word-break) {
+    white-space: normal;
+    display: inline-block;
+    max-width: 100%;
+  }
+  :deep(.gitcode-view-code) {
+    max-width: 100%;
+    .gitcode-code {
+      max-width: 100%;
+      margin: 3px 0;
+      padding: 0 4px;
+      border-radius: 4px;
+      background-color: #f4f6fa;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 }
 
 .gitCode-pager {
