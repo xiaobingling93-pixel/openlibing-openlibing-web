@@ -11,7 +11,11 @@ import {
   Notification,
   UserDropdown,
 } from '@vben/layouts';
-import { preferences, updatePreferences } from '@vben/preferences';
+import {
+  coverPreferences,
+  preferences,
+  updatePreferences,
+} from '@vben/preferences';
 import { useAccessStore, useTabbarStore, useUserStore } from '@vben/stores';
 import { openWindow } from '@vben/utils';
 
@@ -190,7 +194,7 @@ watch(
   () => app.user.permissions,
   (value) => {
     if (value?.length) {
-      updatePreferences({
+      coverPreferences({
         sidebar: {
           userPermissions: value,
         },
