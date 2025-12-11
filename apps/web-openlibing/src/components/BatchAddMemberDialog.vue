@@ -157,6 +157,7 @@ function beforeDialogClose(done: () => void) {
   formRef.value?.resetFields();
   userForm.user = [''];
   saveFailed.value = true;
+  canEdit.value = true;
   if (refreshFlag) {
     emit('refresh');
   }
