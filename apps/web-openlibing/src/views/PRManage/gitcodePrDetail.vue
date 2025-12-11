@@ -3,8 +3,7 @@
     <el-breadcrumb separator="/">
       <el-breadcrumb-item
         :to="{ name: 'prManage', query: { platform: 'gitcode' } }"
-        >Pull Requests</el-breadcrumb-item
-      >
+        >Pull Requests</el-breadcrumb-item>
       <el-breadcrumb-item @click="getDetail">详情</el-breadcrumb-item>
     </el-breadcrumb>
     <div class="content-layout" v-if="detail?.number">
@@ -25,7 +24,7 @@
               class="ml-10"
               @click="queryAllData"
               circle
-            ></el-button>
+            />
           </el-tooltip>
         </div>
         <div class="dis-flex mt-10">
@@ -1566,7 +1565,7 @@ function updateLabels() {
       margin: 124px 0 0 10px;
       width: 10%;
       box-shadow: 2px 2px 5px rgb(163 163 163 / 50%);
-      max-height: 100vh;
+      max-height: max-content;
       .description {
         min-height: 200px;
         max-height: 300px;

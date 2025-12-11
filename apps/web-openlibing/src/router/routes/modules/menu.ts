@@ -235,7 +235,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: getIcon(sbom),
           title: 'SBOM',
-          // auth: 'sbom_manage',
+          auth: 'sbom_manage',
         },
       },
     ],
@@ -348,7 +348,7 @@ const routes: RouteRecordRaw[] = [
     name: 'digitalOperation',
     redirect: '/digitalOperation/integrationEfficiency',
     meta: {
-      title: '软件工程能力',
+      title: '数字化运营',
       order: -1,
       icon: getIcon(development),
     },

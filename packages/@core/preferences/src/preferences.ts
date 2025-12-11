@@ -45,6 +45,22 @@ class PreferenceManager {
     });
   }
 
+  /**
+   * 覆盖指定Preference设置
+   * @param updates - 要更新的偏好设置
+   */
+  public coverPreferences(updates: DeepPartial<Preferences>) {
+    const keys = Object.keys(updates) as Array<keyof Preferences>;
+
+    keys.forEach((key) => {
+      Object.assign(this.state[key], updates[key]);
+    });
+
+    // 根据更新的键值执行相应的操作
+    this.handleUpdates(updates);
+    this.savePreferences(this.state);
+  }
+
   public getInitialPreferences() {
     return this.initialPreferences;
   }

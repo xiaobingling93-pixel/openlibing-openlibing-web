@@ -92,6 +92,7 @@ const defaultPreferences: Preferences = {
     hidden: false,
     mixedWidth: 80,
     width: 224,
+    userPermissions: [],
   },
   tabbar: {
     draggable: true,
