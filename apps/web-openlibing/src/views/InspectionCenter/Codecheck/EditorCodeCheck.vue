@@ -7,11 +7,11 @@ import { getCodeCheckTask } from '@/api/ruleSetAndInspection/api';
 import { useAppStore } from '@/stores/app';
 import BasicInformation from '@/views/InspectionCenter/Codecheck/editorChildren/BasicInformation.vue';
 import IgnoreFile from '@/views/InspectionCenter/Codecheck/editorChildren/IgnoreFile.vue';
+import IgnoreIssue from '@/views/InspectionCenter/Codecheck/editorChildren/IgnoreIssue.vue';
 import RuleSetEditor from '@/views/InspectionCenter/Codecheck/editorChildren/RuleSetEditor.vue';
 import { ArrowLeft } from '@element-plus/icons-vue';
 
 import { menuItem } from './menu_tree';
-
 /* -------------------- setup -------------------- */
 const route = useRoute();
 const router = useRouter();
@@ -149,6 +149,10 @@ function goBack() {
         />
         <IgnoreFile
           v-if="activeMenu === 'ignoreFile'"
+          :detail-data="detailData"
+        />
+        <IgnoreIssue
+          v-if="activeMenu === 'ignoreIssue'"
           :detail-data="detailData"
         />
       </div>
