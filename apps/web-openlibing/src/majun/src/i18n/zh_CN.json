@@ -635,6 +635,7 @@
     "RulesetCannotEmpty": "规则集名称不能为空",
     "LanguageCannotEmpty": "语言不能为空",
     "IgnoringFiles": "忽略文件",
+    "IgnoreIssue": "屏蔽数据继承",
     "AdvancedOptions": "高级选项",
     "isDeleteTask": "是否删除任务",
     "deleteTaskTip": "此操作会删除当前任务，且不可恢复,请谨慎操作！",

@@ -790,3 +790,5 @@ export const postInterfaceOpinion: RequestFunc = (a, s) =>
   apiClient.post(urls.POST_INTERFACE_OPINION + '/' + a?.params?.status, a, s);
 export const getMaintainers: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_MAINTAINERS, a, s);
+export const ignoredExtend: RequestFunc = (a, s) =>
+  apiClient.post(urls.IGNORED_EXTEND, a, s);

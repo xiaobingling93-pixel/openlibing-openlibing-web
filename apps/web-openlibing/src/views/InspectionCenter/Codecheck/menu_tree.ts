@@ -16,6 +16,12 @@ const menuItem = [
     canHandle: 'codecheckTaskId',
     component: 'IgnoreFile',
   },
+  {
+    menu: 'ignoreIssue',
+    name: 'ruleConfigure.IgnoreIssue',
+    canHandle: 'codecheckTaskId',
+    component: 'IgnoreIssue',
+  },
 ];
 
 export { menuItem };

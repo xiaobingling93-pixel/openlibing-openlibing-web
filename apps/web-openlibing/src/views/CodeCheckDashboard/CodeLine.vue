@@ -1,6 +1,6 @@
 <template>
   <div class="code-fragement" @copy="copyEvent">
-    <div class="checkbox">
+    <div class="checkbox" v-if="$route.name !== 'entryCheckReview'">
       <el-checkbox
         :disabled="
           (defectStatus === '0' && currentTag === 'examineHistory') ||

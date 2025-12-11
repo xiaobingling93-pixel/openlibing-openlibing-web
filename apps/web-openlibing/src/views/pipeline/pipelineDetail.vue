@@ -5,7 +5,6 @@ import { useRoute, useRouter } from 'vue-router';
 import {
   getPinelineObsProductAxios,
   getPipelineRunDetail,
-  getPipelineRunListAxios,
   getPipelineVars,
   getPublishReviewDetailById,
   getUserRole,
@@ -27,7 +26,9 @@ import pipelineHistory from './pipelineHistory.vue';
 import pipelineQueue from './pipelineQueue.vue';
 import pipelineTestResult from './pipelineTestResult.vue';
 import TipMemberListComp from './TipMemberListComp.vue';
+import { useUrlProjectWatcher } from './useUrlProjectWatcher';
 
+useUrlProjectWatcher();
 const app = useAppStore();
 const active = useRouterActive();
 const router = useRouter();
@@ -58,11 +59,46 @@ const currentPipelineGitUrl = computed(
   () => currentPipelineRunDetail.value?.build_params?.git_url || '',
 );
 
+const currentPipelinePrUrl = computed(() => {
+  const prId = currentPipelineRunDetail.value?.build_params?.merge_id;
+  if (!prId) {
+    return '';
+  }
+  const base = currentPipelineGitUrl.value.replace(/\.git$/, '');
+  return `${base}/pull/${prId}`;
+});
+
+const getRepoPlatform = (repoUrl) => {
+  let host = '';
+  try {
+    // 优先用 URL 解析
+    host = new URL(repoUrl).hostname;
+  } catch {
+    // 万一不是标准 URL，就简单兜底一下
+    host = repoUrl.split('/')[2] || repoUrl;
+  }
+
+  if (host.includes('gitcode.com')) {
+    return 'gitcode';
+  }
+  if (host.includes('gitee.com')) {
+    return 'gitee';
+  }
+  if (host.includes('github.com')) {
+    return 'github';
+  }
+  if (host.includes('gitlab.com')) {
+    return 'gitlab';
+  }
+
+  return 'unknown';
+};
+
 watch(
   () => app.projectInfo,
   () => {
     if (app.projectInfo?.projectId) {
-      queryDetail();
+      queryDetailByQueryParams();
       getCurrentProjectAuth();
     }
   },
@@ -77,26 +113,12 @@ const returnPipeline = () => {
   });
 };
 
-const refresh = async () => {
-  await getPipelineRunListAxios(
-    {
-      data: {
-        pipelineId: currentPipelineId.value,
-        offset: 0,
-        limit: 1,
-      },
-    },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
-  ).then((res) => {
-    if (res?.data?.pipeline_runs.length > 0) {
-      showPipelineRunDetail(res.data.pipeline_runs[0]);
-    }
-  });
-  if (activeName.value !== 'history') {
+const refresh = async ({ onlySelf = false } = {}) => {
+  await getCurrentPipelineRunDetail(
+    currentPipelineId.value,
+    currentPipelineRunId.value,
+  );
+  if (activeName.value === 'detail' && !onlySelf) {
     detailTabRef.value.getPipelineRunDetailData();
   }
 };
@@ -131,9 +153,14 @@ const runPipeline = () => {
   showDrawer.value = true;
 };
 
-const closeDrawer = (querrList) => {
-  if (querrList) {
-    refresh();
+const closeDrawer = async (runId) => {
+  if (runId) {
+    await getCurrentPipelineRunDetail(currentPipelineId.value, '');
+    if (activeName.value === 'detail') {
+      detailTabRef.value.getPipelineRunDetailData();
+    } else {
+      activeName.value = 'detail';
+    }
   }
   showDrawer.value = false;
 };
@@ -190,11 +217,11 @@ const getEventType = (type) => {
   let str = '';
   switch (type) {
     case 'CreateTag': {
-      str = 'Tag 触发';
+      str = 'Tag触发';
       break;
     }
     case 'Issue': {
-      str = '仓库Issue触发';
+      str = 'Issue触发';
       break;
     }
     case 'Manual': {
@@ -202,15 +229,15 @@ const getEventType = (type) => {
       break;
     }
     case 'MR': {
-      str = '合并请求触发';
+      str = 'PR新建触发';
       break;
     }
     case 'Note': {
-      str = '仓库评论触发';
+      str = 'PR评论触发';
       break;
     }
     case 'Push': {
-      str = '代码push触发';
+      str = 'PR提交触发';
       break;
     }
     case 'RollBack': {
@@ -228,12 +255,11 @@ const getEventType = (type) => {
   return str;
 };
 
-const showPipelineRunDetail = (data) => {
-  currentPipelineRunDetail.value = {
-    ...data,
-    id: data.pipeline_run_id,
-    name: currentPipelineRunDetail.value.name,
-  };
+const showPipelineRunDetail = async (data) => {
+  await getCurrentPipelineRunDetail(
+    currentPipelineId.value,
+    data.pipeline_run_id,
+  );
   router.replace({
     path: route.path,
     query: { ...route.query, pipelineRunId: data.pipeline_run_id },
@@ -322,8 +348,7 @@ const showObsProduct = async () => {
   });
   showObsProductDialog.value = true;
 };
-// 获取流水线详情
-async function queryDetail() {
+async function queryDetailByQueryParams() {
   if (!queryParam.pipelineId) {
     ElMessage({
       message: '流水线ID不存在，请输入正确的流水线ID',
@@ -331,17 +356,26 @@ async function queryDetail() {
     });
     return;
   }
+  await getCurrentPipelineRunDetail(
+    queryParam.pipelineId,
+    queryParam?.pipelineRunId || '',
+  );
+  activeName.value = queryParam.pipelineRunId ? 'detail' : 'history';
+}
+// 获取流水线详情
+async function getCurrentPipelineRunDetail(pipelineId, pipelineRunId) {
   await getPipelineRunDetail(
     {
       params: {
-        pipelineId: queryParam.pipelineId,
-        pipelineRunId: queryParam?.pipelineRunId || '',
+        pipelineId,
+        pipelineRunId,
       },
     },
     {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      disabledLoading: true,
       enabledAuth: active.value,
     },
   ).then((res) => {
@@ -358,7 +392,6 @@ async function queryDetail() {
       ElMessage.error(res.msg || '未知错误');
     }
   });
-  activeName.value = queryParam.pipelineRunId ? 'detail' : 'history';
 }
 
 // 发布评审详情
@@ -496,13 +529,27 @@ async function getCurrentProjectAuth() {
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
-              <span>触发来源：</span>
+              <span>触发方式：</span>
               <span>{{
-                getEventType(currentPipelineRunDetail?.build_params?.event_type)
+                getEventType(currentPipelineRunDetail?.trigger_type)
               }}</span>
-              <span class="ml-5">{{
-                currentPipelineRunDetail?.executor_name
+              <el-divider direction="vertical" />
+            </div>
+            <div class="subTitle-item">
+              <span>触发人：</span>
+              <span>{{
+                `${currentPipelineRunDetail?.executor_name} (${getRepoPlatform(currentPipelineGitUrl)})`
               }}</span>
+              <el-divider direction="vertical" />
+            </div>
+            <div v-if="currentPipelinePrUrl" class="subTitle-item">
+              <span>PR：</span>
+              <span
+                class="subtitle-link"
+                @click="goToNotice(currentPipelinePrUrl)"
+              >
+                {{ `#${currentPipelineRunDetail?.build_params?.merge_id}` }}
+              </span>
               <el-divider direction="vertical" />
             </div>
             <div class="subTitle-item">
@@ -550,25 +597,25 @@ async function getCurrentProjectAuth() {
           </div>
         </div>
         <div class="header-right">
-          <template v-if="
-            activeName === 'detail' &&
-            (currentPipelineRunDetail?.status === 'FAILED' ||
-              currentPipelineRunDetail?.status === 'CANCELED')
-          ">
-            <el-button v-if="hasAuth" @click="reExecute">
-              重试
-            </el-button>
+          <template
+            v-if="
+              activeName === 'detail' &&
+              (currentPipelineRunDetail?.status === 'FAILED' ||
+                currentPipelineRunDetail?.status === 'CANCELED')
+            "
+          >
+            <el-button v-if="hasAuth" @click="reExecute"> 重试 </el-button>
             <TipMemberListComp v-else>
               <el-button disabled>重试</el-button>
             </TipMemberListComp>
           </template>
-          <template v-if="
-            activeName === 'detail' &&
-            currentPipelineRunDetail?.status === 'RUNNING'
-          ">
-            <el-button v-if="hasAuth" @click="stopPipeline">
-              停止
-            </el-button>
+          <template
+            v-if="
+              activeName === 'detail' &&
+              currentPipelineRunDetail?.status === 'RUNNING'
+            "
+          >
+            <el-button v-if="hasAuth" @click="stopPipeline"> 停止 </el-button>
             <TipMemberListComp v-else>
               <el-button disabled>停止</el-button>
             </TipMemberListComp>
@@ -608,6 +655,20 @@ async function getCurrentProjectAuth() {
                       2.
                       PR级流水线后台自动轮询分析测试用例，其他流水线需打开流水线页面后触发，分析进度与【构建产物】一致
                     </div>
+                    <div>
+                      <a
+                        href="/helpCenter?id=134"
+                        target="_blank"
+                        class="link-text"
+                      >
+                        <el-icon>
+                          <Paperclip />
+                        </el-icon>
+                        <span style="position: relative; left: 2px"
+                          >帮助文档</span
+                        ></a
+                      >
+                    </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
                     <QuestionFilled />
@@ -622,6 +683,7 @@ async function getCurrentProjectAuth() {
           ref="detailTabRef"
           :pipeline-id="currentPipelineId"
           :pipeline-run-id="currentPipelineRunId"
+          @refresh="refresh({ onlySelf: true })"
         />
         <pipelineHistory
           v-else-if="activeName === 'history'"
@@ -697,12 +759,18 @@ async function getCurrentProjectAuth() {
           <el-tooltip placement="right">
             <template #content>
               <div>
-                1. 产物链接根据关键字Upload
-                successfully和obs://抓取，替换为可点击下载的http协议
+                1. 产物下载地址支持单文件（旧）和批量（新）两种适配方式获取
               </div>
               <div>
                 2.
                 PR级流水线后台自动轮询分析产物，其他流水线需打开流水线页面后触发
+              </div>
+              <div>
+                <a href="/helpCenter?id=135" target="_blank" class="link-text">
+                  <el-icon>
+                    <Paperclip />
+                  </el-icon>
+                  <span style="position: relative; left: 2px">帮助文档</span></a>
               </div>
             </template>
             <el-icon style="position: relative; top: 2px; left: 2px">
@@ -730,13 +798,19 @@ async function getCurrentProjectAuth() {
         <el-table-column
           label="任务"
           prop="taskName"
-          min-width="300"
+          min-width="200"
           show-overflow-tooltip
         />
         <el-table-column
           label="产物"
           prop="productName"
-          min-width="600"
+          min-width="400"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="类型"
+          prop="type"
+          min-width="200"
           show-overflow-tooltip
         />
         <el-table-column
@@ -747,7 +821,7 @@ async function getCurrentProjectAuth() {
           show-overflow-tooltip
         >
           <template #default="scope">
-            <a :href="scope.row.url" download class="product-link">下载</a>
+            <a :href="scope.row.url" download class="link-text">下载</a>
           </template>
         </el-table-column>
       </el-table>
@@ -782,8 +856,8 @@ async function getCurrentProjectAuth() {
   }
 }
 
-.product-link {
-  color: #526ecc;
+.link-text {
+  color: var(--el-color-primary, #526ecc);
   &:hover {
     text-decoration: underline;
   }

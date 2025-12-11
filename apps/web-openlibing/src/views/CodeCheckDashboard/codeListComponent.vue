@@ -6,7 +6,12 @@
         !formInline.codeList.length && !contentLoading ? 'flex' : 'block',
     }"
   >
-    <div class="batch-operation">
+    <div
+      class="batch-operation"
+      :style="{
+        visibility: $route.name === 'entryCheckReview' ? 'hidden' : 'visible',
+      }"
+    >
       <div
         v-if="(
           currentTag !== 'all' || defectStatus === '0'

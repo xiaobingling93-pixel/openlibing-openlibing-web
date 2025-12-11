@@ -21,6 +21,10 @@ interface RouteMeta {
    */
   affixTabOrder?: number;
   /**
+   *  权限标记
+   */
+  auth: string;
+  /**
    * 需要特定的角色标识才可以访问
    * @default []
    */
