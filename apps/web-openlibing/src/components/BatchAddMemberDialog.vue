@@ -2,14 +2,14 @@
 import { ElMessage } from 'element-plus';
 import { ref, reactive } from 'vue';
 import { useAppStore } from '#/stores/app';
-import { addCommunityUser, addRepoUser } from '@/api/api';
+import { addCommunityUser, addRepoUser } from '#/api/api';
 import { MEMBER_TYPE_OPTIONS } from '#/utils/common';
 
 import type { FormRules } from 'element-plus';
 
 const props = defineProps<{
   title: string,
-  roles: Array<Record<{role: string, roleName: string}>>,
+  roles: Array<{role: string, roleName: string}>,
   type: 'project' | 'repo',
   repoId?: number,
 }>();
@@ -64,7 +64,7 @@ function getReqData() {
     userEmails: [] as string[],
     accountLogins: [] as string[],
     accountPlatform: userForm.accountPlatform,
-  }
+  } as Record<string, unknown>
   if (data.accountPlatform === 'email') {
     data.userEmails = [...userForm.user];
   } else {
@@ -143,11 +143,10 @@ function resetUsers() {
   }
   formRef.value?.resetFields();
   userForm.user = savedUsers;
-  if (saveFailed.value) {
-    userForm.role = savedInfo.role;
-    userForm.accountPlatform = savedInfo.accountPlatform;
-  }
+  userForm.role = savedInfo.role;
+  userForm.accountPlatform = savedInfo.accountPlatform;
   userResMap.value.clear();
+  saveFailed.value = true;
   canEdit.value = true;
 }
 
@@ -155,8 +154,8 @@ function beforeDialogClose(done: () => void) {
   if (loading.value) {
     return;
   }
-  saveFailed.value = false;
-  resetUsers();
+  formRef.value?.resetFields();
+  userForm.user = [''];
   saveFailed.value = true;
   if (refreshFlag) {
     emit('refresh');
@@ -272,9 +271,9 @@ defineExpose({
         type="primary"
         @click="resetUsers"
       >
-        重置表单
+        继续添加
       </el-button>
-      <el-checkbox v-model="saveFailed">保留当前失败项、类型、角色</el-checkbox>
+      <el-checkbox v-model="saveFailed">保留失败项</el-checkbox>
     </div>
   </el-dialog>
 </template>
