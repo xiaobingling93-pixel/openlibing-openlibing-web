@@ -60,9 +60,9 @@ function defineApplicationConfig(userConfigPromise?: DefineApplicationOptions) {
       build: {
         rollupOptions: {
           output: {
-            assetFileNames: '[ext]/[name]-[hash].[ext]',
-            chunkFileNames: 'js/[name]-[hash].js',
-            entryFileNames: 'jse/index-[name]-[hash].js',
+            assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
+            chunkFileNames: 'assets/js/[name]-[hash].js',
+            entryFileNames: 'assets/jse/index-[name]-[hash].js',
           },
         },
         target: 'es2015',
