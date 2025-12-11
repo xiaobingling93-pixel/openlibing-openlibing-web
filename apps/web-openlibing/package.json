@@ -54,6 +54,7 @@
     "jquery": "catalog:",
     "js-cookie": "catalog:",
     "jszip": "catalog:",
+    "highlight.js": "catalog:",
     "lodash": "catalog:",
     "markdown-it": "catalog:",
     "markdown-it-vue": "catalog:",

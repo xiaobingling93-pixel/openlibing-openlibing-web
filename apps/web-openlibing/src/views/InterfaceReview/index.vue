@@ -7,7 +7,10 @@
             v-model="searchQuery"
             placeholder="请输入关键词搜索"
             clearable
-            @change="getTableData"
+            @change="
+              pageNo = 1;
+              getTableData();
+            "
             style="width: 300px"
           >
             <template #prefix>
@@ -43,6 +46,7 @@
           :row-style="{ height: '40px' }"
           max-height="calc(100vh - 280px)"
           :data="filterTableData"
+          @filter-change="filterHandler"
           @selection-change="handleSelectionChange"
         >
           <template #empty>
@@ -57,7 +61,8 @@
             :width="column.width"
             :fixed="column.fixed"
             :filters="column.filters"
-            :filter-method="column.filters ? filterHandler : undefined"
+            :column-key="column.prop"
+            :filter-multiple="column.filterMultiple"
           >
             <template #default="scope">
               <template v-if="column.prop === 'scanType'">
@@ -70,14 +75,9 @@
                 </el-tag>
                 <span v-else>-</span>
               </template>
-              <!-- <template v-else-if="column.prop === 'parameters'">
-                <span
-                  v-html="
-                    hljs.highlight(scope.row[column.prop], { language: 'json' })
-                      .value
-                  "
-                ></span>
-              </template> -->
+              <template v-else-if="column.prop === 'parameters'">
+                <span v-html="highlight(scope.row[column.prop])"></span>
+              </template>
               <template v-else-if="column.prop === 'operation'">
                 <div
                   class="header-option"
@@ -121,8 +121,14 @@
       custom-class="gitCode-dialog"
       center
     >
-      <el-form :model="formData" label-width="80px">
-        <el-form-item label="评审意见">
+      <el-form ref="formRef" :model="formData" label-width="80px">
+        <el-form-item
+          label="评审意见"
+          prop="comments"
+          :rules="[
+            { required: true, message: '请输入评审意见', trigger: 'blur' },
+          ]"
+        >
           <el-input
             type="textarea"
             v-model="formData.comments"
@@ -158,7 +164,8 @@ import {
 import { useRoute } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import Empty from '@/components/Empty.vue';
-// import hljs from 'highlight.js';
+import hljs from 'highlight.js';
+import 'highlight.js/styles/github.css';
 
 const route = useRoute();
 
@@ -167,8 +174,8 @@ const createBy = app.user?.gitcodeName?.[0];
 
 const changeOptions = ref([
   { value: 'add', text: '增加' },
-  { value: 'delete', text: '删除' },
   { value: 'modify', text: '修改' },
+  { value: 'delete', text: '删除' },
 ]);
 const changeTypeMap: any = {
   add: {
@@ -194,11 +201,22 @@ const columns = ref([
   { prop: 'gitUrl', label: '代码仓' },
   { prop: 'name', label: '接口名称' },
   { prop: 'filePath', label: '接口路径' },
-  { prop: 'type', label: '接口类型', filters: typeOptions.value, width: 100 },
+  {
+    prop: 'type',
+    label: '接口类型',
+    filters: typeOptions.value,
+    width: 100,
+    filterMultiple: false,
+  },
   { prop: 'parameters', label: '接口入参' },
   { prop: 'returnType', label: '接口返回类型' },
   { prop: 'fileName', label: '文件名称' },
-  { prop: 'scanType', label: '变更类型', filters: changeOptions.value },
+  {
+    prop: 'scanType',
+    label: '变更类型',
+    filters: changeOptions.value,
+    filterMultiple: false,
+  },
   { prop: 'lineNumber', label: '行号', width: 80 },
   { prop: 'operation', label: '操作', fixed: 'right', width: 160 },
 ]);
@@ -220,6 +238,9 @@ const actionType = ref('');
 const currentRow = ref(null);
 
 const maintainers = ref([]);
+const filterValue = ref({});
+
+const formRef = ref(null);
 
 const filterTableData = computed(() => {
   if (!searchQuery.value) {
@@ -234,7 +255,7 @@ const filterTableData = computed(() => {
       item.parameters?.toLowerCase().includes(query) ||
       item.returnType?.toLowerCase().includes(query) ||
       item.fileName?.toLowerCase().includes(query) ||
-      item.lineNumber?.toLowerCase().includes(query)
+      item.lineNumber.toString().includes(query)
     );
   });
 });
@@ -243,8 +264,10 @@ watch(
   () => app.projectInfo,
   async () => {
     if (app.projectInfo?.projectId) {
-      getRoles();
-      getTableData();
+      nextTick(() => {
+        getRoles();
+        getTableData();
+      });
     }
   },
   {
@@ -267,19 +290,22 @@ const getRoles = () => {
         projectName: app.projectInfo.projectName,
       },
     }).then((res) => {
-      maintainers.value = res?.map(item => item.gitcodeId) || [];
       if (res) {
-        // maintainers.value = res.data?.map(item => item.gitcodeId) || [];
+        maintainers.value = res.data?.map((item) => item.gitcodeId) || [];
       } else {
       }
     });
   } catch (error) {}
 };
 
-const filterHandler = (value: string, row: any, column: any) => {
-  const property = column.property;
-  return row[property] === value;
+const filterHandler = (value: any) => {
+  for (let key in value) {
+    filterValue.value[key] = value[key].join(',');
+  }
+  pageNo.value = 1;
+  return getTableData();
 };
+
 const handleSelectionChange = (selection: any[]) => {
   multipleSelection.value = selection;
 };
@@ -296,6 +322,8 @@ const getTableData = () => {
         projectName,
         pageNo: pageNo.value,
         pageSize: pageSize.value,
+        searchQuery: searchQuery.value,
+        ...filterValue.value,
       },
     }).then((res) => {
       if (res) {
@@ -327,24 +355,28 @@ const openDialog = (action: string, row?: any) => {
   currentRow.value = row || null;
 
   if (action === 'agree') {
-    dialogTitle.value = '同意接口' + row.name;
+    dialogTitle.value = '同意接口变更 - ' + row.name;
   } else if (action === 'reject') {
-    dialogTitle.value = '驳回接口' + row.name;
+    dialogTitle.value = '驳回接口变更 - ' + row.name;
   } else if (action === 'batch-agree') {
     if (!multipleSelection.value.length) {
       ElMessage.warning('请选择至少一条数据进行操作');
       return;
     }
-    dialogTitle.value = '批量同意接口';
+    dialogTitle.value = '批量同意接口变更';
   } else if (action === 'batch-reject') {
     if (!multipleSelection.value.length) {
       ElMessage.warning('请选择至少一条数据进行操作');
       return;
     }
-    dialogTitle.value = '批量驳回接口';
+    dialogTitle.value = '批量驳回接口变更';
   }
   formData.value.comments = '';
   dialogVisible.value = true;
+
+  nextTick(() => {
+    formRef.value.clearValidate();
+  });
 };
 
 const handleClose = () => {
@@ -352,24 +384,30 @@ const handleClose = () => {
 };
 
 const submitDialog = () => {
-  const data = initParams();
+  formRef.value.validate((valid: boolean) => {
+    if (valid) {
+      const data = initParams();
 
-  postInterfaceOpinion({
-    params: { status: actionType.value.includes('agree') ? true : false },
-    data,
-  })
-    .then((res) => {
-      if (res && res.code === 200) {
-        ElMessage.success('操作成功');
-        getTableData();
-      } else {
-        ElMessage.error(res.message || '操作失败');
-      }
-    })
-    .catch(() => {
-      ElMessage.error('操作异常');
-    });
-  dialogVisible.value = false;
+      postInterfaceOpinion({
+        params: { status: actionType.value.includes('agree') ? true : false },
+        data,
+      })
+        .then((res) => {
+          if (res && res.code === 200) {
+            ElMessage.success('操作成功');
+            getTableData();
+          } else {
+            ElMessage.error(res.message || '操作失败');
+          }
+        })
+        .catch(() => {
+          ElMessage.error('操作异常');
+        });
+      dialogVisible.value = false;
+    } else {
+      return false;
+    }
+  });
 };
 
 const initParams = () => {
@@ -385,6 +423,14 @@ const initParams = () => {
   }));
 
   return data;
+};
+
+const highlight = (code: string) => {
+  try {
+    return hljs.highlight(code, { language: 'json' }).value;
+  } catch (e) {
+    return code;
+  }
 };
 </script>
 <style lang="scss" scoped>
