@@ -54,7 +54,7 @@
             </div>
             <div class="input">
               <el-button
-                v-if="canHandle('platform_release_config')"
+                v-if="canHandle('platform_release_base')"
                 type="primary"
                 v-uem-record="{ operationModule: '新建发布模板' }"
                 @click="addPublishReview"
