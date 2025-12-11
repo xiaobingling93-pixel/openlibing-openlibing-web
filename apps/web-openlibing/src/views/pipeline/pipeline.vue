@@ -1,3 +1,410 @@
+<script setup>
+import {
+  onActivated,
+  onDeactivated,
+  onUnmounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
+import { useRouter } from 'vue-router';
+
+import {
+  getPipelineGroupTreeAxios,
+  getPipelineList,
+  getUserRole,
+  postPipelineStop,
+} from '@/api/api';
+import Empty from '@/components/Empty.vue';
+import useRouterActive from '@/hooks/routerActive.js';
+import { useAppStore } from '@/stores/app';
+import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
+import {
+  Calendar,
+  Clock,
+  Document,
+  Pointer,
+  Search,
+  VideoPause,
+  VideoPlay,
+} from '@element-plus/icons-vue';
+import dayjs from 'dayjs';
+import { ElMessage } from 'element-plus';
+
+import pipelineGroupTree from './pipelineGroupTree.vue';
+import TipMemberListComp from './TipMemberListComp.vue';
+
+const router = useRouter();
+const app = useAppStore();
+const active = useRouterActive();
+
+// 获取仓库名
+const extractRepoName = (url = '') => {
+  const match = url.match(/\/([^/]+)\.git$/);
+  return match ? match[1] : '';
+};
+
+const pipelineTableRef = ref(null);
+const pipelineTableColumn = ref([
+  {
+    label: '名称',
+    prop: 'name',
+    width: '350px',
+    filters: [
+      {
+        text: '已完成',
+        value: 'COMPLETED',
+      },
+      {
+        text: '进行中',
+        value: 'RUNNING',
+      },
+      {
+        text: '失败',
+        value: 'FAILED',
+      },
+      {
+        text: '已停止',
+        value: 'CANCELED',
+      },
+      {
+        text: '暂停',
+        value: 'PAUSED',
+      },
+      {
+        text: '挂起',
+        value: 'SUSPEND',
+      },
+      {
+        text: '忽略',
+        value: 'IGNORED',
+      },
+    ],
+  },
+  {
+    label: '最近一次执行',
+    prop: 'latest_run',
+    width: '350px',
+  },
+  {
+    label: '工作流',
+    prop: 'process',
+    width: '200px',
+  },
+  {
+    label: '开始时间&执行时长',
+    prop: 'startTime',
+    width: '200px',
+  },
+  {
+    label: '操作',
+    prop: 'operate',
+    width: '150px',
+  },
+]);
+const pipelineTableData = ref([]);
+const pipelineTableLoading = ref(false);
+const byGroup = ref(false);
+const currentPipelineGroup = ref({
+  name: '全部分组',
+  children: [],
+});
+const queryParam = reactive({
+  name: '',
+  status: [],
+});
+
+const currentPipelineId = ref({});
+const showDrawer = ref(false);
+const hasAuth = ref(true);
+
+onActivated(() => {
+  checkPolling();
+});
+
+onDeactivated(() => {
+  stopPolling();
+});
+
+function query() {
+  pagination.value.pageNum = 1;
+  pagination.value.pageSize = 10;
+  getPipelineListData();
+}
+
+function filterChange(filters) {
+  queryParam.status = filters.name;
+  query();
+}
+
+const getPipelineListData = () => {
+  getPipelineList(
+    {
+      data: {
+        ...queryParam,
+        offset: (pagination.value.pageNum - 1) * pagination.value.pageSize,
+        limit: pagination.value.pageSize,
+        byGroup: byGroup.value,
+        groupPathId: currentPipelineGroup.value.path_id,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      disabledLoading: true,
+      enabledAuth: active.value,
+    },
+  )
+    .then((res) => {
+      if (res.code === 200) {
+        pipelineTableData.value = res.data.pipelines;
+        pagination.value.total = res.data.total;
+      }
+      pipelineTableLoading.value = false;
+    })
+    .catch(() => {
+      pipelineTableData.value = [];
+      pagination.value.total = 0;
+      pipelineTableLoading.value = false;
+    });
+};
+
+const pagination = ref({
+  pageNum: 1,
+  pageSize: 10,
+  pageSizes: [10, 20, 50, 100],
+  total: 0,
+});
+
+const handleSizeChange = (val) => {
+  pipelineTableLoading.value = true;
+  pagination.value.pageNum = 1;
+  pagination.value.pageSize = val;
+  getPipelineListData();
+};
+
+const handleCurrentChange = (val) => {
+  pipelineTableLoading.value = true;
+  pagination.value.pageNum = val;
+  getPipelineListData();
+};
+
+// 计算时长
+const convertSecondsToHMS = (start_Time, end_Time) => {
+  const startTime = dayjs(start_Time); // 开始时间
+  const endTime = dayjs(end_Time); // 结束时间
+  const durationInSeconds = endTime.diff(startTime, 'second');
+  // 计算小时、分钟和秒
+  const hours = Math.floor(durationInSeconds / 3600); // 1小时 = 3600秒
+  const minutes = Math.floor((durationInSeconds % 3600) / 60); // 余下秒数计算分钟
+  const seconds = durationInSeconds % 60; // 余下秒数
+
+  return `${hours}h ${minutes}m ${seconds}s`;
+};
+
+// 根据状态获取颜色
+const getColor = (status) => {
+  let color = '';
+
+  switch (status) {
+    case 'COMPLETED': {
+      color = '#50d4ab';
+      break;
+    }
+    case 'FAILED': {
+      color = '#f66f6a';
+      break;
+    }
+    case 'RUNNING': {
+      color = '#5e7ce0';
+      break;
+    }
+    default: {
+      color = '#d7d8da';
+    }
+  }
+
+  return color;
+};
+
+const pipelineRowDetailData = ref({}); // 流水线表格行数据
+
+// 流水线详情
+const showPipelineDetail = (row) => {
+  pipelineRowDetailData.value = row;
+  router.push({
+    name: 'pipelineDetail',
+    query: {
+      pipelineId: row.pipeline_id,
+      projectId: app.projectInfo?.projectId,
+    },
+  });
+};
+
+const runPipeline = (row) => {
+  currentPipelineId.value = row.pipeline_id;
+  showDrawer.value = true;
+};
+
+const closeDrawer = (queryList) => {
+  if (queryList) {
+    handleSizeChange(10);
+  }
+  showDrawer.value = false;
+};
+
+const stopPipeline = async (row) => {
+  await postPipelineStop(
+    {
+      params: {
+        pipelineId: row.pipeline_id,
+        pipelineRunId: row.latest_run?.pipeline_run_id,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then((res) => {
+    if (res.code === 200) {
+      getPipelineListData();
+      ElMessage({
+        message: '流水线已停止',
+        type: 'success',
+      });
+    } else {
+      ElMessage.error(res.msg || '未知错误');
+    }
+  });
+};
+
+let intervalId = null; // 保存轮询的 ID
+
+// 开始轮询
+const startPolling = () => {
+  if (intervalId) return; // 防止重复启动轮询
+  intervalId = setInterval(getPipelineListData, 5000);
+};
+
+// 停止轮询
+const stopPolling = () => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+};
+
+function checkPolling() {
+  if (!active.value) {
+    return;
+  }
+  let flag = false;
+  pipelineTableData.value.forEach((item) => {
+    if (item.latest_run?.status === 'RUNNING') {
+      flag = true;
+    }
+  });
+
+  flag ? startPolling() : stopPolling();
+}
+
+watch(pipelineTableData, () => {
+  checkPolling();
+});
+
+// 在组件销毁时清理轮询
+onUnmounted(() => {
+  if (intervalId) {
+    clearInterval(intervalId); // 清除轮询
+    intervalId = null;
+  }
+});
+
+// 执行历史
+const handleShowHistory = (data) => {
+  showPipelineDetail(data);
+};
+
+const showGroupTree = ref(false);
+const groupTreeData = ref([
+  {
+    name: '全部分组',
+    children: [],
+  },
+]);
+
+const getPipelineGroupTree = () => {
+  getPipelineGroupTreeAxios(
+    {},
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+      enabledAuth: active.value,
+    },
+  )
+    .then((res) => {
+      groupTreeData.value[0].children = res.data?.body || [];
+    })
+    .catch(() => {
+      groupTreeData.value[0].children = [];
+    });
+};
+
+const handleShowGroupTree = () => {
+  showGroupTree.value = !showGroupTree.value;
+};
+
+const chosePipelineGroup = (data) => {
+  byGroup.value = data.name !== '全部分组';
+  pagination.value.pageNum = 1;
+  currentPipelineGroup.value = data;
+  pipelineTableLoading.value = true;
+  getPipelineListData();
+};
+
+const handleShowPipelineManage = () => {
+  router.push({ name: 'pipelineManage' });
+};
+
+const getCurrentProjectAuth = () => {
+  // Turing才做此权限判断，其他项目默认有权限
+  if (app.projectInfo.projectId !== 300_033) {
+    hasAuth.value = true;
+    return;
+  }
+  getUserRole({
+    data: {
+      pageNum: 1,
+      pageSize: 100,
+      projectId: app.projectInfo?.projectId,
+    },
+  }).then((res) => {
+    const list = res?.data?.list || [];
+    hasAuth.value = list.some(
+      (item) => item.role === 'project_manager' || item.role === 'project_cie',
+    );
+  });
+};
+
+watch(
+  () => app.projectInfo,
+  () => {
+    if (app.projectInfo?.projectId) {
+      pipelineTableLoading.value = true;
+      getCurrentProjectAuth();
+      getPipelineListData();
+      getPipelineGroupTree();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+</script>
+
 <template>
   <div class="pipeline-container">
     <div class="pipeline-list-wrap">
@@ -18,10 +425,10 @@
           </div>
           <div class="group-tree-layout">
             <pipelineGroupTree
-              :currentPipelineGroup="currentPipelineGroup"
-              :treeData="groupTreeData"
-              @chosePipelineGroup="chosePipelineGroup"
-            ></pipelineGroupTree>
+              :current-pipeline-group="currentPipelineGroup"
+              :tree-data="groupTreeData"
+              @chose-pipeline-group="chosePipelineGroup"
+            />
           </div>
         </div>
       </div>
@@ -52,7 +459,7 @@
               @change="query"
               placeholder="请输入流水线名称"
               clearable
-            ></el-input>
+            />
           </div>
           <el-button
             v-if="canHandle('pipeline_whitelist')"
@@ -235,8 +642,9 @@
                       class="operate-icon"
                       size="24"
                       @click="stopPipeline(row)"
-                      ><VideoPause
-                    /></el-icon>
+                    >
+                      <VideoPause />
+                    </el-icon>
                   </el-tooltip>
                   <el-tooltip
                     v-else
@@ -249,8 +657,9 @@
                       class="operate-icon"
                       size="24"
                       @click="runPipeline(row)"
-                      ><VideoPlay
-                    /></el-icon>
+                    >
+                      <VideoPlay />
+                    </el-icon>
                   </el-tooltip>
                 </template>
                 <template v-else>
@@ -276,425 +685,18 @@
             :page-size="pagination.pageSize"
             :total="pagination.total"
             layout="sizes, total, prev, pager, next"
-          >
-          </el-pagination>
+          />
         </div>
       </div>
     </div>
-    <pipeline-run-dialog
+    <PipelineRunDialog
       v-if="showDrawer"
       :visible="showDrawer"
       @close-drawer="closeDrawer"
-      :pipelineId="currentPipelineId"
+      :pipeline-id="currentPipelineId"
     />
   </div>
 </template>
-
-<script setup>
-import {
-  ref,
-  onMounted,
-  onUnmounted,
-  watch,
-  reactive,
-  onDeactivated,
-  onActivated,
-} from 'vue';
-import Empty from '@/components/Empty.vue';
-import pipelineGroupTree from './pipelineGroupTree.vue';
-import {
-  VideoPlay,
-  VideoPause,
-  Calendar,
-  Clock,
-  Pointer,
-  Search,
-  Document,
-} from '@element-plus/icons-vue';
-import {
-  getPipelineList,
-  postPipelineStop,
-  getPipelineGroupTreeAxios,
-  getUserRole,
-} from '@/api/api';
-import dayjs from 'dayjs';
-import { ElMessage } from 'element-plus';
-import { useAppStore } from '@/stores/app';
-import { useRouter } from 'vue-router';
-import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
-import useRouterActive from '@/hooks/routerActive.js';
-import TipMemberListComp from './TipMemberListComp.vue';
-
-const router = useRouter();
-const app = useAppStore();
-const active = useRouterActive();
-
-// 获取仓库名
-const extractRepoName = (url = '') => {
-  const match = url.match(/\/([^/]+)\.git$/);
-  return match ? match[1] : '';
-};
-
-const pipelineTableRef = ref(null);
-const pipelineTableColumn = ref([
-  {
-    label: '名称',
-    prop: 'name',
-    width: '350px',
-    filters: [
-      {
-        text: '已完成',
-        value: 'COMPLETED',
-      },
-      {
-        text: '进行中',
-        value: 'RUNNING',
-      },
-      {
-        text: '失败',
-        value: 'FAILED',
-      },
-      {
-        text: '已停止',
-        value: 'CANCELED',
-      },
-      {
-        text: '暂停',
-        value: 'PAUSED',
-      },
-      {
-        text: '挂起',
-        value: 'SUSPEND',
-      },
-      {
-        text: '忽略',
-        value: 'IGNORED',
-      },
-    ],
-  },
-  {
-    label: '最近一次执行',
-    prop: 'latest_run',
-    width: '350px',
-  },
-  {
-    label: '工作流',
-    prop: 'process',
-    width: '200px',
-  },
-  {
-    label: '开始时间&执行时长',
-    prop: 'startTime',
-    width: '200px',
-  },
-  {
-    label: '操作',
-    prop: 'operate',
-    width: '150px',
-  },
-]);
-const pipelineTableData = ref([]);
-const pipelineTableLoading = ref(false);
-const byGroup = ref(false);
-const currentPipelineGroup = ref({
-  name: '全部分组',
-  children: [],
-});
-const queryParam = reactive({
-  name: '',
-  status: [],
-});
-
-const currentPipelineId = ref({});
-const showDrawer = ref(false);
-const hasAuth = ref(true);
-
-onActivated(() => {
-  checkPolling();
-});
-
-onDeactivated(() => {
-  stopPolling();
-});
-
-function query() {
-  pagination.value.pageNum = 1;
-  pagination.value.pageSize = 10;
-  getPipelineListData();
-}
-
-function filterChange(filters) {
-  queryParam.status = filters.name;
-  query();
-}
-
-const getPipelineListData = () => {
-  getPipelineList(
-    {
-      data: {
-        ...queryParam,
-        offset: (pagination.value.pageNum - 1) * pagination.value.pageSize,
-        limit: pagination.value.pageSize,
-        byGroup: byGroup.value,
-        groupPathId: currentPipelineGroup.value.path_id,
-      },
-    },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-      disabledLoading: true,
-      enabledAuth: active.value,
-    },
-  )
-    .then((res) => {
-      if (res.code === 200) {
-        pipelineTableData.value = res.data.pipelines;
-        pagination.value.total = res.data.total;
-      }
-      pipelineTableLoading.value = false;
-    })
-    .catch(() => {
-      pipelineTableData.value = [];
-      pagination.value.total = 0;
-      pipelineTableLoading.value = false;
-    });
-};
-
-const pagination = ref({
-  pageNum: 1,
-  pageSize: 10,
-  pageSizes: [10, 20, 50, 100],
-  total: 0,
-});
-
-const handleSizeChange = (val) => {
-  pipelineTableLoading.value = true;
-  pagination.value.pageNum = 1;
-  pagination.value.pageSize = val;
-  getPipelineListData();
-};
-
-const handleCurrentChange = (val) => {
-  pipelineTableLoading.value = true;
-  pagination.value.pageNum = val;
-  getPipelineListData();
-};
-
-// 计算时长
-const convertSecondsToHMS = (start_Time, end_Time) => {
-  const startTime = dayjs(start_Time); // 开始时间
-  const endTime = dayjs(end_Time); // 结束时间
-  const durationInSeconds = endTime.diff(startTime, 'second');
-  // 计算小时、分钟和秒
-  const hours = Math.floor(durationInSeconds / 3600); // 1小时 = 3600秒
-  const minutes = Math.floor((durationInSeconds % 3600) / 60); // 余下秒数计算分钟
-  const seconds = durationInSeconds % 60; // 余下秒数
-
-  return `${hours}h ${minutes}m ${seconds}s`;
-};
-
-// 根据状态获取颜色
-const getColor = (status) => {
-  let color = '';
-
-  switch (status) {
-    case 'COMPLETED':
-      color = '#50d4ab';
-      break;
-    case 'FAILED':
-      color = '#f66f6a';
-      break;
-    case 'RUNNING':
-      color = '#5e7ce0';
-      break;
-    default:
-      color = '#d7d8da';
-  }
-
-  return color;
-};
-
-const pipelineRowDetailData = ref({}); // 流水线表格行数据
-
-// 流水线详情
-const showPipelineDetail = (row) => {
-  pipelineRowDetailData.value = row;
-  router.push({
-    name: 'pipelineDetail',
-    query: {
-      pipelineId: row.pipeline_id,
-      projectId: app.projectInfo?.projectId,
-    },
-  });
-};
-
-const runPipeline = (row) => {
-  currentPipelineId.value = row.pipeline_id;
-  showDrawer.value = true;
-};
-
-const closeDrawer = (queryList) => {
-  if (queryList) {
-    handleSizeChange(10);
-  }
-  showDrawer.value = false;
-};
-
-const stopPipeline = async (row) => {
-  await postPipelineStop(
-    {
-      params: {
-        pipelineId: row.pipeline_id,
-        pipelineRunId: row.latest_run?.pipeline_run_id,
-      },
-    },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
-  ).then((res) => {
-    if (res.code === 200) {
-      getPipelineListData();
-      ElMessage({
-        message: '流水线已停止',
-        type: 'success',
-      });
-    } else {
-      ElMessage.error(res.msg || '未知错误');
-    }
-  });
-};
-
-let intervalId = null; // 保存轮询的 ID
-
-// 开始轮询
-const startPolling = () => {
-  if (intervalId) return; // 防止重复启动轮询
-  intervalId = setInterval(getPipelineListData, 5000);
-};
-
-// 停止轮询
-const stopPolling = () => {
-  if (intervalId) {
-    clearInterval(intervalId); // 清除轮询
-    intervalId = null;
-  }
-};
-
-function checkPolling() {
-  if (!active.value) {
-    return;
-  }
-  let flag = false;
-  pipelineTableData.value.forEach((item) => {
-    if (item.latest_run?.status === 'RUNNING') {
-      flag = true;
-    }
-  });
-
-  flag ? startPolling() : stopPolling();
-}
-
-watch(pipelineTableData, () => {
-  checkPolling();
-});
-
-// 在组件销毁时清理轮询
-onUnmounted(() => {
-  if (intervalId) {
-    clearInterval(intervalId); // 清除轮询
-    intervalId = null;
-  }
-});
-
-// 执行历史
-const handleShowHistory = (data) => {
-  showPipelineDetail(data);
-};
-
-const showGroupTree = ref(false);
-const groupTreeData = ref([
-  {
-    name: '全部分组',
-    children: [],
-  },
-]);
-
-const getPipelineGroupTree = () => {
-  getPipelineGroupTreeAxios(
-    {},
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-      enabledAuth: active.value,
-    },
-  )
-    .then((res) => {
-      groupTreeData.value[0].children = res.data?.body || [];
-    })
-    .catch(() => {
-      groupTreeData.value[0].children = [];
-    });
-};
-
-const handleShowGroupTree = () => {
-  showGroupTree.value = !showGroupTree.value;
-};
-
-const chosePipelineGroup = (data) => {
-  if (data.name === '全部分组') {
-    byGroup.value = false;
-  } else {
-    byGroup.value = true;
-  }
-  pagination.value.pageNum = 1;
-  currentPipelineGroup.value = data;
-  pipelineTableLoading.value = true;
-  getPipelineListData();
-};
-
-const handleShowPipelineManage = () => {
-  router.push({ name: 'pipelineManage' });
-};
-
-const getCurrentProjectAuth = () => {
-  // Turing才做此权限判断，其他项目默认有权限
-  if (app.projectInfo.projectId !== 300033) {
-    hasAuth.value = true;
-    return;
-  }
-  getUserRole({
-    data: {
-      pageNum: 1,
-      pageSize: 100,
-      projectId: app.projectInfo?.projectId,
-    },
-  }).then((res) => {
-    const list = res?.data?.list || [];
-    hasAuth.value = list.some(
-      (item) => item.role === 'project_manager' || item.role === 'project_cie',
-    );
-  });
-};
-
-watch(
-  () => app.projectInfo,
-  () => {
-    if (app.projectInfo?.projectId) {
-      pipelineTableLoading.value = true;
-      getCurrentProjectAuth();
-      getPipelineListData();
-      getPipelineGroupTree();
-    }
-  },
-  {
-    immediate: true,
-  },
-);
-</script>
 
 <style scoped lang="less">
 .mr-5 {

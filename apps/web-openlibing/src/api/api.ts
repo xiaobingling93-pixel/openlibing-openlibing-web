@@ -780,3 +780,5 @@ export const getTrustDomains: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_TRUST_DOMAINS, a, s);
 export const selectGetCommitter: RequestFunc = (a, s) =>
   apiClient.get(urls.SELECT_GET_COMMITTER, a, s);
+export const ignoredExtend: RequestFunc = (a, s) =>
+  apiClient.post(urls.IGNORED_EXTEND, a, s);

@@ -454,3 +454,4 @@ export const INITIALIZE_SIG = FRAME_WORK + '/sigInfo/initialize-sig';
 export const GET_PROJECT_CODE_CHECK_RULESET = FRAME_WORK + '/project-config/get-project-codecheck-rule-set';
 export const GET_PROJECT_ANTI_RULESET = FRAME_WORK + '/project-config/get-project-anti-rule-set';
 export const GET_REPO_RULESET = FRAME_WORK + '/project-repo/get-repo-rule-set';
+export const IGNORED_EXTEND = CODE_CHECK + '/ci-portal/v1/codecheck/ignoredExtend';
