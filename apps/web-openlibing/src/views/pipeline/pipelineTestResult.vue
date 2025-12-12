@@ -34,8 +34,13 @@ const tableColumns = ref([
     prop: 'executionTime',
   },
   {
-    label: '日志结果',
-    prop: 'operation',
+    label: '用例结果',
+    prop: 'result',
+    width: '150',
+  },
+  {
+    label: '环境日志',
+    prop: 'env',
     width: '150',
   },
 ]);
@@ -69,7 +74,7 @@ const getDuration = (beginTime, endTime) => {
 
   const pad = (n) =>
     (n > 0 ? `${n}h` : '') + (m ? ` ${m}min` : '') + (s ? ` ${s}s` : '');
-  return h ? pad(h) : (m ? `${m}min${s ? ` ${s}s` : ''}` : `${s}s`);
+  return h ? pad(h) : m ? `${m}min${s ? ` ${s}s` : ''}` : `${s}s`;
 };
 const formatExecutionResult = (state) => {
   const stateMap = {
@@ -173,16 +178,24 @@ onMounted(() => {});
               <div :class="row.state" class="status-dot"></div>
               {{ row.executionResult }}
             </div>
-
-            <div v-else-if="columnItem.prop === 'operation'">
+            <div v-else-if="columnItem.prop === 'result'">
               <div class="operation-column">
                 <a
                   :href="row.resultPreviewUrl"
                   class="link"
                   :class="{ disabled: !row.resultPreviewUrl }"
-                  >预览</a
-                >
+                  >预览</a>
                 <a :href="row.resultDownloadUrl" download class="link">下载</a>
+              </div>
+            </div>
+            <div v-else-if="columnItem.prop === 'env'">
+              <div class="operation-column">
+                <a
+                  :href="row.envPreviewUrl"
+                  class="link"
+                  :class="{ disabled: !row.envPreviewUrl }"
+                  >预览</a>
+                <a :href="row.envDownloadUrl" download class="link">下载</a>
               </div>
             </div>
           </template>

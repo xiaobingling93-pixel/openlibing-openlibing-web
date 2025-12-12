@@ -563,7 +563,11 @@ defineExpose({
                 prop="type"
                 min-width="200"
                 show-overflow-tooltip
-              />
+              >
+                <template #default="scope">
+                  <span>{{ scope.row.type ?? '--' }}</span>
+                </template>
+              </el-table-column>
               <el-table-column
                 label=""
                 prop="download"

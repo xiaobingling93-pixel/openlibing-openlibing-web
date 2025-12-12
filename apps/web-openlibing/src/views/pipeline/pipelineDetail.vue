@@ -90,6 +90,9 @@ const getRepoPlatform = (repoUrl) => {
   if (host.includes('gitlab.com')) {
     return 'gitlab';
   }
+  if (host.includes('codehub.')) {
+    return 'codehub';
+  }
 
   return 'unknown';
 };
@@ -538,7 +541,7 @@ async function getCurrentProjectAuth() {
             <div class="subTitle-item">
               <span>触发人：</span>
               <span>{{
-                `${currentPipelineRunDetail?.executor_name} (${getRepoPlatform(currentPipelineGitUrl)})`
+                `${currentPipelineRunDetail?.executor_name} (${currentPipelineRunDetail?.build_params?.git_type ?? getRepoPlatform(currentPipelineGitUrl)})`
               }}</span>
               <el-divider direction="vertical" />
             </div>
@@ -664,10 +667,7 @@ async function getCurrentProjectAuth() {
                         <el-icon>
                           <Paperclip />
                         </el-icon>
-                        <span style="position: relative; left: 2px"
-                          >帮助文档</span
-                        ></a
-                      >
+                        <span style="position: relative; left: 2px">帮助文档</span></a>
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
@@ -770,7 +770,8 @@ async function getCurrentProjectAuth() {
                   <el-icon>
                     <Paperclip />
                   </el-icon>
-                  <span style="position: relative; left: 2px">帮助文档</span></a>
+                  <span style="position: relative; left: 2px">帮助文档</span></a
+                >
               </div>
             </template>
             <el-icon style="position: relative; top: 2px; left: 2px">
@@ -812,7 +813,11 @@ async function getCurrentProjectAuth() {
           prop="type"
           min-width="200"
           show-overflow-tooltip
-        />
+        >
+          <template #default="scope">
+            <span>{{ scope.row.type ?? '--' }}</span>
+          </template>
+        </el-table-column>
         <el-table-column
           label=""
           prop="download"
