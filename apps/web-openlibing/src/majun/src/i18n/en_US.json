@@ -554,6 +554,7 @@
     "RulesetCannotEmpty": "Rule set name cannot be empty",
     "LanguageCannotEmpty": "Language cannot be empty",
     "IgnoringFiles": "Ignoring Files",
+    "IgnoreIssue": "Ignoring Issue Inherent",
     "AdvancedOptions": "Advanced Options",
     "isDeleteTask": "Do you want to delete the task ?",
     "deleteTaskTip": "This operation will delete the current task and cannot be restored. Please operate with caution!",

@@ -92,6 +92,7 @@ const defaultPreferences: Preferences = {
     hidden: false,
     mixedWidth: 80,
     width: 224,
+    userPermissions: [],
   },
   tabbar: {
     draggable: true,
@@ -109,7 +110,7 @@ const defaultPreferences: Preferences = {
   },
   theme: {
     builtinType: 'violet',
-    colorPrimary: 'hsl(245 82% 67%)',
+    colorPrimary: 'hsl(212 100% 45%)',
     colorDestructive: 'hsl(348 100% 61%)',
     colorSuccess: 'hsl(144 57% 58%)',
     colorWarning: 'hsl(42 84% 61%)',

@@ -2,6 +2,14 @@ import { v4 } from 'uuid';
 import type { RouteLocationNormalized } from 'vue-router';
 import {h} from "vue";
 
+export const MEMBER_TYPE_OPTIONS: Readonly<Array<{label: string, prop: string}>> = [
+  { label: '绑定的邮箱账号', prop: 'email' },
+  { label: 'uniport账号', prop: 'uniportal' },
+  { label: '码云账号标识', prop: 'gitee' },
+  { label: 'gitCode账号标识', prop: 'gitcode' },
+  { label: 'openUBMC账号标识', prop: 'openUBMC' },
+];
+
 // 非ubmc的role列表过滤掉“项目审批人员”
 export function getRoleListApproverRemoved(
   roleList: Record<string, unknown>[],

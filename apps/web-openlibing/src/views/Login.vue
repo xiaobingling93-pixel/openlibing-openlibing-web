@@ -8,6 +8,7 @@ import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
 import FeedbackLogin from '@/views/Feedback/FeedbackLogin.vue';
 import HumanMachineVerification from '@/components/HumanMachineVerification.vue';
 import { getRouteParamValue, removeRouteParam } from '@/utils/tools.ts';
+import { entryCacheControl } from "#/utils/tools";
 
 const router = useRouter();
 const route = useRoute();
@@ -51,8 +52,13 @@ onMounted(() => {
   init();
 });
 
+const unconsciousLoginType = {
+  gitee: 'gitee',
+  gitcode: 'gitlib',
+};
+
 const unconsciousLogin = () => {
-  const entryCache = localStorage.getItem('openlibing_route_entry_cache');
+  const entryCache = entryCacheControl.getCache();
 
   if (entryCache) {
     let codeHostingPlatformFlag = getRouteParamValue(
@@ -60,17 +66,13 @@ const unconsciousLogin = () => {
       'codeHostingPlatformFlag',
     );
 
-    if (codeHostingPlatformFlag) {
-      if (codeHostingPlatformFlag === 'gitee') {
-        currentLogType.value = 'gitee';
-      } else if (codeHostingPlatformFlag === 'gitcode') {
-        currentLogType.value = 'gitlib';
-      }
+    if (codeHostingPlatformFlag && unconsciousLoginType[codeHostingPlatformFlag]) {
+      currentLogType.value = unconsciousLoginType[codeHostingPlatformFlag];
       const updatedEntryCache = removeRouteParam(
         entryCache,
         'codeHostingPlatformFlag',
       );
-      localStorage.setItem('openlibing_route_entry_cache', updatedEntryCache);
+      entryCacheControl.setCache(updatedEntryCache);
       goLogin();
     }
   }

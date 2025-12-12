@@ -176,6 +176,8 @@ interface SidebarPreferences {
   hidden: boolean;
   /** 混合侧边栏宽度 */
   mixedWidth: number;
+  /** 个人菜单权限 */
+  userPermissions: string[];
   /** 侧边栏宽度 */
   width: number;
 }

@@ -17,7 +17,7 @@
                 v-if="canHandle('project_user_manage:add')"
                 type="primary"
                 v-uem-record="{ operationModule: '添加项目成员' }"
-                @click="openDialog('add', null)"
+                @click="$refs.batchAddMemberDialogRef?.openDialog()"
                 >添加项目成员
               </el-button>
               <el-button
@@ -204,6 +204,13 @@
         </div>
       </div>
     </div>
+    <BatchAddMemberDialog
+      ref="batchAddMemberDialogRef"
+      title="添加项目成员"
+      type="project"
+      :roles="addRoleList"
+      @refresh="getCommunityUserList"
+    />
   </div>
 </template>
 
@@ -220,6 +227,7 @@ import {
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import ContactInformation from '@/components/ContactInformation';
+import BatchAddMemberDialog from '#/components/BatchAddMemberDialog.vue';
 import {Back, Refresh} from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -238,6 +246,7 @@ export default {
   components: {
     Empty,
     Back,
+    BatchAddMemberDialog,
     ContactInformation,
   },
   props: {

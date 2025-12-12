@@ -283,7 +283,7 @@ function handleItemDetail(ruleID) {
   }
 }
 
-function clearSelect() {
+function clearSelect(clearable) {
   Object.assign(formDatas, {
     language: '',
     ruleSeverity: '',
@@ -297,9 +297,13 @@ function clearSelect() {
     ruleTag: '',
     ruleType: '',
   });
+  if (clearable === 'clear') {
+    formDatas.ruleName = '';
+    groupForm.ruleName = '';
+  }
 }
-async function handleSelectNode(node) {
-  clearSelect();
+async function handleSelectNode(node, clearable) {
+  clearSelect(clearable);
   if (node.length) {
     node.forEach((item) => {
       const arr = item.split('-|-');

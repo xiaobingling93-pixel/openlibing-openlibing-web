@@ -25,7 +25,7 @@
             v-uem-record="{ operationModule: '添加仓库成员' }"
             v-if="canHandle('repo_user_manage:add')"
             type="primary"
-            @click="openDialog('add', null)"
+            @click="$refs.batchAddMemberDialogRef?.openDialog()"
           >
             添加仓库成员
           </el-button>
@@ -219,6 +219,14 @@
         </div>
       </div>
     </div>
+    <BatchAddMemberDialog
+      ref="batchAddMemberDialogRef"
+      title="添加仓库成员"
+      type="repo"
+      :roles="roleList || []"
+      :repo-id="currentRepo.repoId"
+      @refresh="getRepoUserList"
+    />
   </div>
 </template>
 
@@ -234,6 +242,7 @@ import {
 } from '@/api/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import Empty from '@/components/Empty.vue';
+import BatchAddMemberDialog from '#/components/BatchAddMemberDialog.vue';
 import ContactInformation from '@/components/ContactInformation';
 import { Back } from '@element-plus/icons-vue';
 
