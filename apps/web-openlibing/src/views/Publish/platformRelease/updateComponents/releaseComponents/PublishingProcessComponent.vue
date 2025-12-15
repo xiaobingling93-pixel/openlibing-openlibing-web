@@ -786,7 +786,7 @@ export default {
     },
     getVersionStatus() {
       const params = {
-        issueId: this.rowInfo.issueId,
+        issueUrl: this.rowInfo.issueUrl,
         reviewId: this.rowInfo.reviewId,
         status: this.rowInfo.versionStatus,
         operateType: '',
