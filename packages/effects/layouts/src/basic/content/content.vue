@@ -72,7 +72,6 @@ function transformComponent(
   }
 
   const routeName = route.name as string;
-  console.log(routeName)
   // 如果组件没有 name，则直接返回
   if (!routeName) {
     return component;

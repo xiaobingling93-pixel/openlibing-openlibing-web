@@ -6,7 +6,7 @@ if (env === 'beta') {
     window[n] = window[n] || {};
     window[n].config = {
       domain: 'https://apm-web.cn-north-4.myhuaweicloud.com',
-      appId: '',
+      appId: '7ce312c1644247158ea1135331850b3c',
       apiRepo: true,
       thirdApi: true,
       hashMode: true,
