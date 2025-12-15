@@ -42,6 +42,10 @@ function useNavigation() {
       const route = routeMetaMap.get(path);
       const { openInNewWindow = false, query = {}, link } = route?.meta ?? {};
 
+      if (route) {
+        localStorage.setItem('openlibing_route_entry_cache', route?.path);
+      }
+
       // 检查是否有外链
       if (link && typeof link === 'string') {
         openWindow(link, { target: '_blank' });

@@ -94,12 +94,13 @@ export const useTabbarStore = defineStore('core-tabbar', {
      * @param router
      */
     async _goToTab(tab: TabDefinition, router: Router) {
-      const { params, path, query } = tab;
+      const { params, path, query, fullPath } = tab;
       const toParams = {
         params: params || {},
         path,
         query: query || {},
       };
+      localStorage.setItem('openlibing_route_entry_cache', fullPath);
       await router.replace(toParams);
     },
     /**
