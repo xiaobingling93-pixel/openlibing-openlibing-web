@@ -46,7 +46,7 @@ async function init() {
     if (route.path === '/' && loginFlag) {
       await checkAppStatus(
         {},
-        { enabledErrorMsg: false, disableToken: true, fullRes: true },
+        { enabledErrorMsg: false, disableToken: true, fullRes: true, disabledLoading: true },
       ).then((res) => {
         if (import.meta.env.MODE === 'production') {
           Cookies.set(
@@ -241,7 +241,7 @@ async function getProject(routeQuery: object) {
       params: {
         projectName: routeQuery.projectName,
       },
-    });
+    }, { disabledLoading: true });
     if (res.code === 200 && res.data?.list?.length > 0) {
       projectInfo = res.data.list[0];
     }
@@ -250,7 +250,7 @@ async function getProject(routeQuery: object) {
       params: {
         projectId: routeQuery.projectId,
       },
-    });
+    }, { disabledLoading: true });
     if (res.code === 200 && res.data?.projectInfo) {
       projectInfo = res.data.projectInfo;
     }
@@ -262,7 +262,7 @@ async function getProject(routeQuery: object) {
         projectId: projectInfo.projectId,
       },
     },
-    { enabledErrorMsg: false },
+    { enabledErrorMsg: false, disabledLoading: true },
   );
 }
 
