@@ -1,11 +1,11 @@
 <template>
   <div class="layout-nav-container">
-    <el-row :class="['default-bg-color', 'isThirdPart']">
-      <el-col :span="15">
+    <el-row class="default-bg-color">
+      <el-col :span="12">
         <div>
           <el-menu
             :default-active="activeIndex"
-            class="el-menu-demo third-part-menu"
+            class="el-menu-demo"
             mode="horizontal"
             @select="handleSelect"
           >
@@ -14,7 +14,7 @@
           </el-menu>
         </div>
       </el-col>
-      <el-col :span="9" class="left-btn-group">
+      <el-col :span="12" class="left-btn-group">
         <template v-for="(btn, index) in tabsList" :key="index">
           <el-button
             v-if="canHandle(btn.auth)"
@@ -208,11 +208,30 @@ export default {
   flex-direction: column;
 
   // 第三方嵌套
-  .default-bg-color.isThirdPart {
-    margin: 20px 20px 20px;
-    background: #fff;
-    border-radius: 4px;
-    padding: 0 20px;
+  .default-bg-color {
+    .el-menu {
+      background-color: transparent;
+      margin-bottom: 20px;
+      justify-content: flex-end;
+      height: 40px;
+      margin-top: 12px;
+      .el-menu-item {
+        font-size: 16px;
+        color: #71717a;
+        background-color: transparent !important;
+        border-color: #e4e7edff !important;
+
+        &.is-active {
+          color: #409eff !important;
+          font-weight: bold;
+          border-color: #409eff !important;
+        }
+      }
+    }
+    .el-menu--horizontal {
+      border-bottom: none !important;
+    }
+
     .left-btn-group {
       display: flex;
       justify-content: flex-end;
@@ -237,29 +256,6 @@ export default {
           color: #5e7ce0;
         }
       }
-    }
-  }
-  .isThirdPart {
-    border-radius: 12px;
-    line-height: 60px;
-    .el-menu {
-      .el-menu-item {
-        height: 60px;
-        line-height: 60px;
-        font-size: 16px;
-        color: #191919;
-        margin-right: 60px;
-        background-color: transparent !important;
-
-        &.is-active {
-          color: #5e7ce0;
-          font-weight: bold;
-        }
-      }
-    }
-
-    .el-menu--horizontal {
-      border-bottom: none !important;
     }
   }
 }
