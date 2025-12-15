@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useTabbarStore } from '@vben/stores';
 
@@ -46,6 +46,9 @@ export const useAppStore = defineStore('app', () => {
 
   const initProjectInfo = ref(false);
   const tabbarStore = useTabbarStore();
+  const vbenTabs = computed(() => {
+    return [...useTabbarStore().tabs];
+  });
 
   async function initTagList() {
     const res = await getUserMenuTags();
@@ -307,13 +310,11 @@ export const useAppStore = defineStore('app', () => {
     { deep: true },
   );
 
-  watch(
-    () => tabbarStore.tabs,
-    async (value) => {
+  watch(vbenTabs, async (value, oldValue) => {
+    if (value.length !== oldValue.length) {
       await setTagList(value);
-    },
-    { deep: true },
-  );
+    }
+  });
 
   return {
     scaNoticeData,
