@@ -128,6 +128,7 @@
             :reportVo="reportVoComputed"
             :flag="flag"
             :showBatchOpt="false"
+            :showJumpTask="true"
             @refresh="search"
           />
         </div>
@@ -265,7 +266,7 @@ export default {
         .post(CK_SELF_SHIELD_PROJECTS, { data }, {})
         .then((res) => {
           if (Array.isArray(res?.result)) {
-            this.repoList = res.result;
+            this.repoList = res.result.filter(v => !!v);
             this.queryForm.repoId = res.result[0]?.repoId || '';
             this.search();
           }

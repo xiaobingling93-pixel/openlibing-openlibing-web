@@ -133,6 +133,7 @@
         :is-increment="isIncrement"
         :code-check-detail="getCodeCheckDetail"
         :show-batch-opt="showBatchOpt"
+        :show-jump-task="showJumpTask"
         @selectChange="selectChange"
         @changeAdvice="changeAdviceShow"
         @readContext="readContext"
@@ -600,6 +601,10 @@ export default {
     showBatchOpt: {
       type: Boolean,
       default: true,
+    },
+    showJumpTask: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {
