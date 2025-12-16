@@ -29,7 +29,6 @@ import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 
 import '@/utils/jqueryMiddle';
 import '@/utils/uem.js';
-import '@/utils/jsagent.js';
 
 import './assets/main.css';
 import '@/assets/reset.scss';
