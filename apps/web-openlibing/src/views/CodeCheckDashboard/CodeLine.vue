@@ -1,6 +1,6 @@
 <template>
   <div class="code-fragement" @copy="copyEvent">
-    <div class="checkbox" v-if="$route.name !== 'entryCheckReview'">
+    <div class="checkbox" v-if="showBatchOpt">
       <el-checkbox
         :disabled="
           (defectStatus === '0' && currentTag === 'examineHistory') ||
@@ -380,6 +380,10 @@ export default {
       default: () => {
         return {};
       },
+    },
+    showBatchOpt: {
+      type: Boolean,
+      default: true,
     },
   },
   computed: {

@@ -127,6 +127,7 @@
             :isReview="true"
             :reportVo="reportVoComputed"
             :flag="flag"
+            :showBatchOpt="false"
             @refresh="search"
           />
         </div>
