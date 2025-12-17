@@ -53,7 +53,7 @@
         数据列表
         <span class="link-text">
           可在帮助中心，查看
-          <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp"
+          <span style="color: #409eff; cursor: pointer" @click="jumpHelp"
             >“风险治理政策”</span
           >
         </span>
@@ -1121,7 +1121,7 @@ export default {
             color: #191919;
             padding: 0 30px;
             &.is-active {
-              color: #5e7ce0;
+              color: #409eff;
             }
             &:nth-child(2) {
               padding-left: 0;
@@ -1153,7 +1153,7 @@ export default {
   }
 
   .el-table__column-filter-trigger i {
-    color: #5e7ce0 !important;
+    color: #409eff !important;
     font-size: 16px;
     font-weight: bold;
     margin-left: 5px;
@@ -1334,7 +1334,7 @@ export default {
     padding: 20px;
 
     .scand-detail-title {
-      color: #5e7ce0;
+      color: #409eff;
       font-size: 22px;
       font-weight: bold;
       cursor: pointer;
@@ -1380,7 +1380,7 @@ export default {
           cursor: pointer;
 
           .can-click {
-            color: #5e7ce0;
+            color: #409eff;
           }
         }
 
@@ -1418,7 +1418,7 @@ export default {
 
       .create-repo {
         padding-left: 10px;
-        color: #5e7ce0;
+        color: #409eff;
         cursor: pointer;
         font-size: 14px;
       }
@@ -1519,7 +1519,7 @@ export default {
       > span {
         display: flex;
         align-items: center;
-        color: #5e7ce0;
+        color: #409eff;
         padding-left: 30px;
 
         img {
@@ -1536,7 +1536,6 @@ export default {
   .combination-condition {
     display: inline-block;
     width: 100%;
-    margin-bottom: 15px;
   }
 
   .db-click-span {
@@ -1562,7 +1561,7 @@ export default {
   .isClick,
   .link {
     cursor: pointer;
-    color: #5e7ce0;
+    color: #409eff;
   }
 
   .file-table-item {
@@ -1578,7 +1577,7 @@ export default {
     white-space: nowrap;
     color: #c0c0c0;
     &.link {
-      color: #5e7ce0;
+      color: #409eff;
       cursor: pointer;
     }
   }

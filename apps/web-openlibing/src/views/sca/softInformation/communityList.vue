@@ -2,29 +2,29 @@
   <div class="card community-list">
     <div class="tableList">
       <div class="title">
-        <scaTitleIcon />
         <div class="titleTxt">
           风险数据看板
-          <div class="link-text">
-            可在帮助中心，查看
-            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp"
-              >“风险治理政策”</span
-            >
-          </div>
         </div>
         <!-- 开源片段引用合规 -->
         <div class="counts" v-if="activeName === 'openSourceCompliance'">
           <div class="item">
-            <img src="@/assets/scan/riskCount.png" alt="" />
             <span class="item-label"> 社区告警总数：</span>
-            <span>{{ totalCount }}</span>
+            <span class="item-count">{{ totalCount }}</span>
           </div>
           <div class="item">
-            <img src="@/assets/scan/unResolved.png" alt="" />
             <span class="item-label">社区待处理告警总数：</span>
-            <span>{{ riskCount }}</span>
+            <span class="item-count">{{ riskCount }}</span>
           </div>
+          <div class="line"></div>
           <div class="btns">
+            <el-button
+              text
+              class="has-icon"
+              @click="jumpHelp"
+            >
+              <span class="iconfont icon-link"></span>
+              风险治理政策
+            </el-button>
             <el-button
               v-if="canHandle('community_export')"
               text
@@ -55,7 +55,7 @@
           v-if="activeName === 'openSourceCompliance'"
           ref="openSourceTable"
           v-loading="reLoading"
-          max-height="calc(100vh - 465px)"
+          max-height="calc(100vh - 380px)"
           :data="table.list"
           border
           class="table-common"
@@ -231,7 +231,7 @@
         <el-table
           v-else-if="activeName === 'projectCompliance'"
           v-loading="reLoading"
-          max-height="calc(100vh - 500px)"
+          max-height="calc(100vh - 400px)"
           :data="table.list"
           border
           class="table-common"
@@ -699,39 +699,31 @@ export default {
 
 <style lang="less" scoped>
 .card {
-  height: 100%;
+  // height: 100%;
   overflow: auto;
 }
 
 .tableList {
-  height: 100%;
-  overflow: auto;
-  padding: 12px 20px 0 20px;
+  // height: auto;
+  // overflow: auto;
   background: #fff;
   display: flex;
   flex-direction: column;
 }
 
 .title {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 
   .titleTxt {
     flex: 1;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: bold;
     display: flex;
-    align-items: end;
-
-    .link-text {
-      font-size: 14px;
-      font-family: PingFang SC;
-      font-weight: 500;
-      color: #bbbfc8;
-      padding-left: 30px;
-    }
+    align-items: center;
+    color: #020817;
   }
 
   .counts {
@@ -740,24 +732,25 @@ export default {
 
     .item {
       font-size: 14px;
-      margin-right: 50px;
+      margin-right: 20px;
       display: flex;
       align-items: center;
-
-      img {
-        padding-right: 6px;
+      color: #252b3a;
+      .item-count{
+        font-weight: bold;
       }
-
-      .item-label {
-        color: #bbbfc8;
-      }
+    }
+    .line{
+      width: 1px;
+      height: 16px;
+      background-color: #d8dbdc;
     }
   }
 }
 
 .isClick {
   cursor: pointer;
-  color: #5e7ce0;
+  color: #409eff;
 }
 
 .scan-result {

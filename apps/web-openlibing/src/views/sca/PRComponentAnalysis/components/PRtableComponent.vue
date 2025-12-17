@@ -104,7 +104,7 @@ export default {
 .prTable-container {
   .isClick {
     cursor: pointer;
-    color: #4971ff;
+    color: #409eff;
   }
 }
 </style>

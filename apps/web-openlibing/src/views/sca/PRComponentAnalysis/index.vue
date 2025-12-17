@@ -8,9 +8,11 @@
     >
       <el-tab-pane
         v-if="checkShow('pr_scanoss')"
-        label="开源片段引用合规"
         name="openSourceCompliance"
       >
+        <template #label>
+          <div class="label">开源片段引用合规</div>
+        </template>
         <open-source-compliance v-if="activeName === 'openSourceCompliance'" />
       </el-tab-pane>
     </el-tabs>
@@ -58,21 +60,31 @@ export default {
 
   .el-tabs__header {
     margin-bottom: 20px;
+    background-color: #f6f6f8ff;
+    border-radius: 4px 4px 0 0;
+    box-shadow: inset 0px -1px 0px rgba(238,240,245,1);
+    border: none;
+  }
+  .el-tabs__nav{
+    border: none;
   }
   .el-tabs__item {
-    height: 50px;
-    line-height: 48px;
-    padding: 0 25px;
+    height: 36px;
+    line-height: 34px;
+    padding: 0 20px;
     font-size: 14px;
-    font-weight: bold;
-    color: #000000;
-    border-color: #eef0f1;
-    border-top: 3px solid #fff;
-    min-width: 150px;
+    color: #252b3a;
     text-align: center;
+    border: none;
+    .label{
+      border-bottom: 2px solid transparent;
+    }
     &.is-active {
-      border-top: 3px solid #4971ff;
-      color: #4971ff;
+      color: #71757f;
+      background-color: #ffffff;
+      .label{
+        border-color:#409eff;
+      }
     }
   }
   .el-tabs.PRAnalysisDetail {

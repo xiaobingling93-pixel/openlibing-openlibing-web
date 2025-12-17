@@ -1,13 +1,8 @@
 <template>
-  <div class="card git-url-list">
+  <div class="git-url-list">
     <div class="tableList">
       <div class="detail-header">
-        <span style="display: flex; align-items: center">
-          <span class="return-icon" @click.native="returnBoard">
-            <el-icon><ArrowLeft /></el-icon>
-          </span>
-          <span class="title">风险数据详情</span>
-        </span>
+        <span class="title">风险数据详情</span>
         <span v-if="activeName === 'openSourceCompliance'" class="update-time"
           >最新扫描时间：
           <span class="time-num">{{ scanTime }}</span>
@@ -80,197 +75,196 @@
         <el-container>
           <div id="svgResize" class="hiddenHeaderChangeHeight" />
           <div class="table-main">
-            <div class="dispatch-confirm">
-              <div class="data-list-title">数据列表</div>
+            <div class="table-top">
               <div
                 class="file-infors"
                 v-if="activeName === 'openSourceCompliance'"
               >
-                <span>
-                  <img src="@/assets/scan/riskCount.png" alt="" />
+                <span
+                  class="infors-item"
+                  :class="{ active: formatReviewStatus('All') }"
+                  @click="queryConditionList('All')"
+                >
                   <span class="item-label">风险总数:</span>
-                  <span class="isClick" @click="queryConditionList('All')">{{
-                    CountFile.riskFileNum
-                  }}</span>
+                  <span>{{ CountFile.riskFileNum }}</span>
                 </span>
-                <span class="last-file">
-                  <img src="@/assets/scan/unResolved.png" alt="" />
+                <span
+                  class="infors-item"
+                  :class="{ active: formatReviewStatus('riskBeHandle') }"
+                  @click="queryConditionList('riskBeHandle')"
+                >
                   <span class="item-label">待处理风险数:</span>
-                  <span
-                    class="isClick"
-                    @click="queryConditionList('riskBeHandle')"
-                    >{{ CountFile.unConfirmedFileNum }}</span
-                  >
+                  <span>{{ CountFile.unConfirmedFileNum }}</span>
                 </span>
-                <span class="last-file">
-                  <img src="@/assets/scan/resolved.png" alt="" />
+                <span
+                  class="infors-item"
+                  :class="{ active: formatReviewStatus('riskHandle') }"
+                  @click="queryConditionList('riskHandle')"
+                >
                   <span class="item-label">已处理风险数:</span>
-                  <span
-                    class="isClick"
-                    @click="queryConditionList('riskHandle')"
-                    >{{
-                      CountFile.riskFileNum
+                  <span>
+                    {{ CountFile.riskFileNum
                         ? CountFile.riskFileNum - CountFile.unConfirmedFileNum
-                        : 0
-                    }}</span
-                  >
+                        : 0 }}
+                  </span>
                 </span>
               </div>
-            </div>
-            <div class="table-top">
-              <div class="top-left">
-                <el-button
-                  v-if="canHandle('repo_batch_analysis')"
-                  type="primary"
-                  :disabled="!batchUpdateStatus"
-                  @click="openBox"
-                  >批量分析</el-button
-                >
-                <sca-combination-condition
-                  v-if="activeName === 'openSourceCompliance'"
-                  ref="combinationCondition"
-                  class="combination-condition"
-                  :condition="condition"
-                  :combination-condition="combinationCondition"
-                  @updateCondition="updateCondition"
-                />
-                <sca-combination-condition
-                  v-else
-                  ref="combinationCondition"
-                  class="combination-condition"
-                  :condition="condition"
-                  :combination-condition="combinationCondition2"
-                  @updateCondition="updateCondition"
-                />
-                <div v-if="showTips" class="tips">
-                  <img src="@/assets/sca/tip.png" alt="" />
-                  合规版本正在分析中，请稍后~
-                </div>
+              <div v-if="showTips" class="tips">
+                <img src="@/assets/sca/tip.png" alt="" />
+                合规版本正在分析中，请稍后~
               </div>
-              <div
-                class="operate-btn-list"
-                v-if="activeName === 'openSourceCompliance'"
-              >
-                <!-- 暂时下线 -->
-                <el-button
-                  v-if="
-                    chooseGitObject.fileName &&
-                    chooseGitObject.fileName !== 'scan_result_empty' &&
-                    canHandle('repo_down_origin_report') &&
-                    false
-                  "
-                  @click="downloadFile"
-                  >下载原始报告</el-button
-                >
-                <el-dropdown
-                  type="primary"
-                  class="export-dropdown-btn"
-                  @command="expandCommand"
-                >
+              <div class="top-right">
+                <div class="filter-btn">
                   <el-button
-                    v-if="canHandle('repo_export')"
-                    text
-                    class="has-icon"
-                    :loading="exportLoading"
+                    v-if="canHandle('repo_batch_analysis')"
+                    type=""
+                    :disabled="!batchUpdateStatus"
+                    @click="openBox"
+                    >批量分析</el-button
                   >
-                    <span class="iconfont icon-daochu"></span>
-                    导出
-                    <el-icon style="margin-left: 5px"><ArrowDown /></el-icon>
-                  </el-button>
-                  <template #dropdown>
-                    <el-dropdown-menu>
-                      <el-dropdown-item command="excel">
-                        <div
-                          class="dropdown-item"
-                          style="display: flex; align-items: center"
-                        >
-                          <img
-                            style="padding-right: 10px"
-                            src="@/assets/scan/table.png"
-                            alt=""
-                          />
-                          导出Excel
-                        </div>
-                      </el-dropdown-item>
-                      <el-dropdown-item command="pdf">
-                        <div
-                          class="dropdown-item"
-                          style="display: flex; align-items: center"
-                        >
-                          <img
-                            style="padding-right: 10px"
-                            src="@/assets/scan/report.png"
-                            alt=""
-                          />
-                          导出报告
-                        </div>
-                      </el-dropdown-item>
-                    </el-dropdown-menu>
-                  </template>
-                </el-dropdown>
-                <div class="select-field-icon">
-                  <el-popover
-                    v-model:visible="tebelHeaderSelectVisible"
-                    placement="bottom-end"
-                    width="450"
-                    popper-class="reporsMultiSelect"
-                    trigger="click"
-                    @show="updateSelectList"
-                  >
-                    <div class="repo-multiselect-title">
-                      <span> 请选择表格标题内容 </span>
-                      <el-icon @click="cancelUpdateTabelHeader"
-                        ><Close
-                      /></el-icon>
-                    </div>
-                    <el-checkbox-group
-                      v-model="checkedList"
-                      :min="5"
-                      @change="handleCheckedTabelChange"
-                    >
-                      <el-row>
-                        <el-col
-                          v-for="_list in selectList"
-                          :key="_list.id"
-                          :span="8"
-                        >
-                          <el-checkbox
-                            class="repo-checkbox"
-                            :value="_list.id"
-                            :label="_list.id"
-                            :disabled="_list.disabled"
-                            >{{ _list.label }}</el-checkbox
-                          >
-                        </el-col>
-                      </el-row>
-                    </el-checkbox-group>
-                    <div class="check-all">
-                      <div class="check-all-box">
-                        <el-checkbox
-                          v-model="checkAll"
-                          class="check-all-box-button"
-                          :indeterminate="isIndeterminate"
-                          @change="handleCheckAllChange"
-                          >全选</el-checkbox
-                        >
-                      </div>
-                      <div>
-                        <el-button type="primary" @click="updateShowCulomList"
-                          >确认</el-button
-                        >
-                        <el-button @click="cancelUpdateTabelHeader"
-                          >取消</el-button
-                        >
-                      </div>
-                    </div>
-                    <template #reference>
-                      <el-button text class="has-icon">
-                        <el-icon :size="16"><Tools /></el-icon>
-                        列配置
-                      </el-button>
-                    </template>
-                  </el-popover>
+                  <sca-combination-condition
+                    v-if="activeName === 'openSourceCompliance'"
+                    ref="combinationCondition"
+                    class="combination-condition"
+                    :condition="condition"
+                    :combination-condition="combinationCondition"
+                    @updateCondition="updateCondition"
+                  />
+                  <sca-combination-condition
+                    v-else
+                    ref="combinationCondition"
+                    class="combination-condition"
+                    :condition="condition"
+                    :combination-condition="combinationCondition2"
+                    @updateCondition="updateCondition"
+                  />
                 </div>
+                <div
+                  class="operate-btn-list"
+                  v-if="activeName === 'openSourceCompliance'"
+                >
+                  <!-- 暂时下线 -->
+                  <el-button
+                    v-if="
+                      chooseGitObject.fileName &&
+                      chooseGitObject.fileName !== 'scan_result_empty' &&
+                      canHandle('repo_down_origin_report') &&
+                      false
+                    "
+                    @click="downloadFile"
+                    >下载原始报告</el-button
+                  >
+                  <el-dropdown
+                    type="primary"
+                    class="export-dropdown-btn"
+                    @command="expandCommand"
+                  >
+                    <el-button
+                      v-if="canHandle('repo_export')"
+                      text
+                      class="has-icon"
+                      :loading="exportLoading"
+                    >
+                      <span class="iconfont icon-daochu"></span>
+                      导出
+                      <el-icon style="margin-left: 5px"><ArrowDown /></el-icon>
+                    </el-button>
+                    <template #dropdown>
+                      <el-dropdown-menu>
+                        <el-dropdown-item command="excel">
+                          <div
+                            class="dropdown-item"
+                            style="display: flex; align-items: center"
+                          >
+                            <img
+                              style="padding-right: 10px"
+                              src="@/assets/scan/table.png"
+                              alt=""
+                            />
+                            导出Excel
+                          </div>
+                        </el-dropdown-item>
+                        <el-dropdown-item command="pdf">
+                          <div
+                            class="dropdown-item"
+                            style="display: flex; align-items: center"
+                          >
+                            <img
+                              style="padding-right: 10px"
+                              src="@/assets/scan/report.png"
+                              alt=""
+                            />
+                            导出报告
+                          </div>
+                        </el-dropdown-item>
+                      </el-dropdown-menu>
+                    </template>
+                  </el-dropdown>
+                  <div class="select-field-icon">
+                    <el-popover
+                      v-model:visible="tebelHeaderSelectVisible"
+                      placement="bottom-end"
+                      width="450"
+                      popper-class="reporsMultiSelect"
+                      trigger="click"
+                      @show="updateSelectList"
+                    >
+                      <div class="repo-multiselect-title">
+                        <span> 请选择表格标题内容 </span>
+                        <el-icon @click="cancelUpdateTabelHeader"
+                          ><Close
+                        /></el-icon>
+                      </div>
+                      <el-checkbox-group
+                        v-model="checkedList"
+                        :min="5"
+                        @change="handleCheckedTabelChange"
+                      >
+                        <el-row>
+                          <el-col
+                            v-for="_list in selectList"
+                            :key="_list.id"
+                            :span="8"
+                          >
+                            <el-checkbox
+                              class="repo-checkbox"
+                              :value="_list.id"
+                              :label="_list.id"
+                              :disabled="_list.disabled"
+                              >{{ _list.label }}</el-checkbox
+                            >
+                          </el-col>
+                        </el-row>
+                      </el-checkbox-group>
+                      <div class="check-all">
+                        <div class="check-all-box">
+                          <el-checkbox
+                            v-model="checkAll"
+                            class="check-all-box-button"
+                            :indeterminate="isIndeterminate"
+                            @change="handleCheckAllChange"
+                            >全选</el-checkbox
+                          >
+                        </div>
+                        <div>
+                          <el-button type="primary" @click="updateShowCulomList"
+                            >确认</el-button
+                          >
+                          <el-button @click="cancelUpdateTabelHeader"
+                            >取消</el-button
+                          >
+                        </div>
+                      </div>
+                      <template #reference>
+                        <el-button text class="has-icon">
+                          <el-icon :size="16"><Tools /></el-icon>
+                          列配置
+                        </el-button>
+                      </template>
+                    </el-popover>
+                  </div>
+                </div>
+                  
               </div>
             </div>
             <div
@@ -283,7 +277,7 @@
                 v-if="activeName === 'openSourceCompliance'"
                 ref="multipleTable"
                 :data="table.list"
-                max-height="calc(100vh - 550px)"
+                max-height="calc(100vh - 400px)"
                 class="table-common"
                 @selection-change="handleSelectionChange"
               >
@@ -441,7 +435,7 @@
                 ref="singleTable"
                 :data="table.list"
                 stripe
-                max-height="calc(100vh - 580px)"
+                max-height="calc(100vh - 400px)"
                 :header-cell-style="{
                   background: '#eff3f8',
                   height: '48px',
@@ -990,9 +984,6 @@ export default {
         Unrecognized: this.unrecognizedImg,
       }[key];
     },
-    returnBoard() {
-      this.$emit('returnBoard');
-    },
     handleCheckedTabelChange(val) {
       const checkedCount = val.length;
       this.checkAll = checkedCount === this.selectList.length;
@@ -1294,10 +1285,7 @@ export default {
       if (util.isEmptyValue(this.condition)) {
         return;
       }
-      const condition = {
-        ...this.condition,
-        ...this.filterCondition
-      }
+      const condition = { ...this.condition }
 
       for (const [key, value] of Object.entries(condition)) {
         switch (key) {
@@ -1333,7 +1321,7 @@ export default {
       }
     },
     updateCondition(val) {
-      this.filterCondition = { ...val };
+      this.condition = { ...val }
       this.pagesConfig.pageNo = 1;
       this.queryRiskData();
     },
@@ -1758,6 +1746,24 @@ export default {
       this.exportActiveParams.status = true;
     },
     handleClick() {},
+    formatReviewStatus(type) {
+      const currentStatus = this.condition.reviewStatus || [];
+      const paramConfig = {
+        All: ['未分析', '待审核', '审核拒绝', '审核通过'],
+        riskHandle: ['审核通过'],
+        riskBeHandle: ['未分析', '待审核', '审核拒绝'],
+      };
+      const status = paramConfig[type];
+      if(!currentStatus || !currentStatus.length) {
+        return type === 'All';
+      }
+      let flag = true;
+      status.forEach(item => {
+        const index = currentStatus.findIndex(currentItem => item === currentItem);
+        flag = flag && index > -1;
+      })
+      return flag;
+    },
   },
 };
 </script>
@@ -1788,7 +1794,7 @@ export default {
             color: #000000;
             padding: 0 30px;
             &.is-active {
-              color: #5e7ce0;
+              color: #409eff;
             }
             &:nth-child(2) {
               padding-left: 0;
@@ -2032,13 +2038,13 @@ export default {
   align-items: center;
   justify-content: center;
   &:hover {
-    color: #5e7ce0;
+    color: #409eff;
   }
 }
 
 #svgLeft {
   width: 328px;
-  padding-right: 15px;
+  padding-right: 20px;
   padding-top: 10px;
 
   .search {
@@ -2068,13 +2074,12 @@ export default {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #eef0f1;
+    margin-bottom: 12px;
 
     .title {
-      font-size: 16px;
+      font-size: 20px;
       font-weight: bold;
-      display: inline-block;
+      color: #020817;
     }
 
     .divider {
@@ -2082,12 +2087,8 @@ export default {
     }
 
     .update-time {
-      float: right;
       font-size: 14px;
-
-      .time-num {
-        color: #f97c39;
-      }
+      color: #252b3a;
     }
   }
 
@@ -2124,52 +2125,9 @@ export default {
 .table-main {
   width: 100%;
   display: flex;
-  margin-left: 15px;
+  padding-left: 20px;
   flex-direction: column;
   overflow: auto;
-
-  .dispatch-confirm {
-    .data-list-title {
-      font-size: 16px;
-      font-weight: bold;
-      color: #191919;
-    }
-
-    display: flex;
-    justify-content: space-between;
-    padding: 15px 0 12px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid #eef0f1;
-
-    .table-title {
-      color: #bbbfc8;
-    }
-
-    .file-infors {
-      color: #333;
-      display: flex;
-      text-align: right;
-      justify-content: right;
-      font-size: 14px;
-
-      > span {
-        display: flex;
-        align-items: center;
-        color: #5e7ce0;
-        padding-left: 30px;
-
-        img {
-          padding-right: 6px;
-        }
-
-        .item-label {
-          color: #bbbfc8;
-          margin-right: 6px;
-        }
-      }
-    }
-  }
-
   .table-list {
     flex: 1;
     overflow: auto;
@@ -2207,14 +2165,9 @@ export default {
   background-color: #ccc;
 }
 
-.card {
-  height: 100%;
-  overflow: auto;
-}
-
 .tableList {
   height: 100%;
-  padding: 20px;
+  padding: 20px 0px;
   background: #fff;
   display: flex;
   flex-direction: column;
@@ -2223,7 +2176,6 @@ export default {
 .combination-condition {
   display: inline-block;
   width: 100%;
-  margin-bottom: 15px;
 }
 
 .db-click-span {
@@ -2248,7 +2200,7 @@ export default {
 
 .isClick {
   cursor: pointer;
-  color: #5e7ce0;
+  color: #409eff;
 }
 
 .file-table-item {
@@ -2264,7 +2216,7 @@ export default {
   white-space: nowrap;
   color: #c0c0c0;
   &.link {
-    color: #5e7ce0;
+    color: #409eff;
     cursor: pointer;
   }
 }
@@ -2299,8 +2251,32 @@ export default {
     display: flex;
     justify-content: space-between;
     margin-bottom: 12px;
-    .top-left {
+    .file-infors {
       display: flex;
+      align-items: center;
+      font-size: 14px;
+      background-color: #f4f4f5ff;
+      padding: 0 4px;
+      .infors-item{
+        color: #909399;
+        padding: 5px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        .item-label {
+          margin-right: 6px;
+        }
+        &.active{
+          background-color: #ffffff;
+        }
+      }
+    }
+    .top-right{
+      display: flex;
+      align-items: center;
+    }
+    .filter-btn {
+      display: flex;
+      align-items: center;
       .el-button{
         margin-right: 12px;
       }

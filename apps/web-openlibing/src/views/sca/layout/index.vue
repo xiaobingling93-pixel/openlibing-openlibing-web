@@ -15,14 +15,18 @@
         </div>
       </el-col>
       <el-col :span="12" class="left-btn-group">
-        <template v-for="(btn, index) in tabsList" :key="index">
+        <template v-for="(btn, index) in tabsList">
           <el-button
             v-if="canHandle(btn.auth)"
-            type="text"
+            :key="index"
+            text
+            class="has-icon"
             :class="{ active: activeIndex === btn.value }"
             @click="expandCommand(btn.value)"
           >
+            <i v-if="btn.icon" class="iconfont" :class="btn.icon"></i>
             <img
+              v-else
               :src="activeIndex === btn.value ? btn.checkedSrc : btn.src"
               class="icon-img"
             />
@@ -74,22 +78,19 @@ const tabsList = [
     auth: 'export_query',
     label: '导出查询',
     value: 'exportList',
-    src: export1,
-    checkedSrc: exportChecked,
+    icon: 'icon-daochu',
   },
   {
     auth: 'commu_manager',
     label: '社区管理',
     value: 'managerConfiguration',
-    src: code,
-    checkedSrc: codeChecked,
+    icon: 'icon-yonghuxinxi',
   },
   {
     auth: 'audit',
     label: '审核信息',
     value: 'notification',
-    src: review,
-    checkedSrc: reviewChecked,
+    icon: 'icon-shenhe',
   },
 ];
 
@@ -201,7 +202,7 @@ export default {
 
 <style lang="less" scoped>
 .layout-nav-container {
-  height: 100%;
+  min-height: 100%;
   overflow: auto;
   background-color: #f0f2f5;
   display: flex;
@@ -209,6 +210,9 @@ export default {
 
   // 第三方嵌套
   .default-bg-color {
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
     .el-menu {
       background-color: transparent;
       margin-bottom: 20px;
@@ -236,13 +240,7 @@ export default {
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      height: 100%;
-      .el-button--text {
-        color: #191919;
-        font-size: 14px;
-        margin-left: 20px;
-        padding-left: 5px;
-        padding-right: 5px;
+      .has-icon {
         &:deep span {
           display: flex;
           align-items: center;

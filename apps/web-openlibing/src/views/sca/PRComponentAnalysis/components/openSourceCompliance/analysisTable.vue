@@ -1226,7 +1226,7 @@ export default {
             color: #000000;
             padding: 0 30px;
             &.is-active {
-              color: #5e7ce0;
+              color: #409eff;
             }
             &:nth-child(2) {
               padding-left: 0;
@@ -1437,7 +1437,7 @@ export default {
     padding: 15px;
 
     .scand-detail-title {
-      color: #5e7ce0;
+      color: #409eff;
       font-size: 22px;
       font-weight: bold;
       padding-bottom: 14px;
@@ -1484,7 +1484,7 @@ export default {
           cursor: pointer;
 
           .can-click {
-            color: #5e7ce0;
+            color: #409eff;
           }
         }
 
@@ -1522,7 +1522,7 @@ export default {
 
       .create-repo {
         padding-left: 10px;
-        color: #5e7ce0;
+        color: #409eff;
         cursor: pointer;
         font-size: 14px;
       }
@@ -1611,7 +1611,7 @@ export default {
       > span {
         display: flex;
         align-items: center;
-        color: #5e7ce0;
+        color: #409eff;
         padding-left: 30px;
 
         img {
@@ -1629,7 +1629,6 @@ export default {
   .combination-condition {
     display: inline-block;
     width: 100%;
-    margin-bottom: 15px;
   }
 
   .db-click-span {
@@ -1655,7 +1654,7 @@ export default {
   .isClick,
   .link {
     cursor: pointer;
-    color: #5e7ce0;
+    color: #409eff;
   }
 
   .file-table-item {
@@ -1671,7 +1670,7 @@ export default {
     white-space: nowrap;
     color: #c0c0c0;
     &.link {
-      color: #5e7ce0;
+      color: #409eff;
       cursor: pointer;
     }
   }

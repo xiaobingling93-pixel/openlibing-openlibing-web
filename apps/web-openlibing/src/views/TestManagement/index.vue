@@ -78,7 +78,7 @@
           </el-table-column>
         </el-table>
       </div>
-      <div class="pagination-common">
+      <div v-if="pagination.total > 0" class="pagination-common">
         <el-pagination
           @size-change="sizeChange"
           @current-change="currentPageChange"

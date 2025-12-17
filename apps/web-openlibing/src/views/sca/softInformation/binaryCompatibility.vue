@@ -342,14 +342,13 @@ export default {
 }
 
 .card {
-  height: 100%;
+  // height: 100%;
   overflow: auto;
 }
 
 .tableList {
   display: flex;
-  height: 100%;
-  padding: 20px;
+  // height: 100%;
   background: #fff;
   flex-direction: column;
 

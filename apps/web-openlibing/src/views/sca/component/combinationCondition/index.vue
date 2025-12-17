@@ -1,165 +1,179 @@
 <template>
   <div class="combinationCondition-container">
-    <div class="cc">
-      <div class="combinationCondition" @click="onSelect = !onSelect">
-        <span>所有筛选</span>
-        <el-icon style="margin-left: 5px">
-          <ArrowDown v-if="!onSelect" />
-          <ArrowUp v-else />
-        </el-icon>
-      </div>
-      <div v-show="onSelect && conditionList.length === 0" class="con-select">
-        <el-form
-          ref="form"
-          label-position="top"
-          label-width="80px"
-        >
-          <el-row :gutter="20">
-            <el-col
-              v-for="con in combinationCondition.filter((v) => !v.hidden)"
+    <el-popover
+      title=""
+      placement="bottom"
+      popper-class="combinationConditionPopper"
+      trigger="manual"
+      :visible="visible"
+      :width="1300"
+    >
+      <template #default>
+        <!-- <div v-show="onSelect && conditionList.length === 0" class="con-select"> -->
+        <div class="con-select">
+          <el-form
+            ref="form"
+            label-position="left"
+            label-width="70px"
+          >
+            <el-row :gutter="20">
+              <el-col
+                v-for="con in combinationCondition.filter((v) => !v.hidden)"
+                :key="con.key"
+                :span="8"
+              >
+                <el-form-item :key="con.key" :label="con.label">
+                  <template v-if="con.type === 'input'">
+                    <el-input
+                      :ref="`input${con.key}`"
+                      v-model.trim="con.value"
+                      :class="{ 'hava-value': con.value }"
+                      clearable
+                      :placeholder="con.placeholder || '请输入'"
+                      @keyup.enter.native="updateConditionList"
+                    />
+                  </template>
+                  <template v-else-if="con.type === 'radio'">
+                    <el-select
+                      :ref="`radio${con.key}`"
+                      v-model="con.value"
+                      :class="{ 'hava-value': con.value }"
+                      clearable
+                      placeholder="请选择"
+                    >
+                      <el-option
+                        v-for="v in con.valueList"
+                        :key="v.value"
+                        :label="v.label"
+                        :value="v.value"
+                      />
+                    </el-select>
+                  </template>
+                  <template v-else-if="con.type === 'checkbox'">
+                    <el-select
+                      :ref="`checkbox${con.key}`"
+                      v-model="con.value"
+                      :class="{ 'hava-value': !isEmptyValue(con.value) }"
+                      multiple
+                      clearable
+                      placeholder="请选择"
+                      collapse-tags
+                    >
+                      <el-option
+                        v-for="v in con.valueList"
+                        :key="v.value"
+                        :label="v.label"
+                        :value="v.value"
+                      />
+                    </el-select>
+                  </template>
+                  <template v-else-if="con.type === 'date'">
+                    <el-date-picker
+                      :ref="`date${con.key}`"
+                      v-model="con.value"
+                      :class="{ 'hava-value': con.value }"
+                      clearable
+                      type="date"
+                      value-format="YYYY-MM-DD"
+                    />
+                  </template>
+                  <template v-else-if="con.type === 'datetime'">
+                    <el-date-picker
+                      :ref="`datetime${con.key}`"
+                      v-model="con.value"
+                      :class="{ 'hava-value': con.value }"
+                      clearable
+                      type="datetime"
+                      value-format="YYYY-MM-DD HH:mm:ss"
+                    />
+                  </template>
+                  <template v-else-if="con.type === 'daterange'">
+                    <el-date-picker
+                      :ref="`daterange${con.key}`"
+                      v-model="con.value"
+                      :class="{ 'hava-value': !isEmptyValue(con.value) }"
+                      clearable
+                      type="daterange"
+                      value-format="YYYY-MM-DD"
+                      range-separator="至"
+                      start-placeholder="开始日期"
+                      end-placeholder="结束日期"
+                    />
+                  </template>
+                  <template v-else-if="con.type === 'datetimerange'">
+                    <el-date-picker
+                      :ref="`datetimerange${con.key}`"
+                      v-model="con.value"
+                      :class="{ 'hava-value': !isEmptyValue(con.value) }"
+                      clearable
+                      type="datetimerange"
+                      value-format="YYYY-MM-DD HH:mm:ss"
+                      range-separator="至"
+                      start-placeholder="开始时间"
+                      end-placeholder="结束时间"
+                    />
+                  </template>
+                </el-form-item>
+              </el-col>
+              <el-col
+                :span="8"
+                :offset="
+                  (2 -
+                    (combinationCondition.filter((v) => !v.hidden).length % 3)) *
+                    8
+                "
+                class="buttons"
+              >
+                <el-button
+                  type="primary"
+                  @click="updateConditionList"
+                >搜索</el-button>
+                <el-button
+                  @click="clear"
+                >重置</el-button>
+              </el-col>
+            </el-row>
+          </el-form>
+        </div>
+      </template>
+      <template #reference>
+        <div class="combinationCondition">
+          <!-- <div v-show="onSelect && conditionList.length > 0" class="con-show"> -->
+          <div v-show="conditionList.length > 0" class="con-show">
+            <el-tag
+              v-for="(con, index) in conditionList"
               :key="con.key"
-              :span="8"
+              closable
+              type="info"
+              class="clickable"
+              @close="tagHandleClose(index)"
+              @click="updateConditionListByTag(con)"
             >
-              <el-form-item :key="con.key" :label="con.label">
-                <template v-if="con.type === 'input'">
-                  <el-input
-                    :ref="`input${con.key}`"
-                    v-model.trim="con.value"
-                    :class="{ 'hava-value': con.value }"
-                    clearable
-                    :placeholder="con.placeholder || '请输入'"
-                    @keyup.enter.native="updateConditionList"
-                  />
-                </template>
-                <template v-else-if="con.type === 'radio'">
-                  <el-select
-                    :ref="`radio${con.key}`"
-                    v-model="con.value"
-                    :class="{ 'hava-value': con.value }"
-                    clearable
-                    placeholder="请选择"
-                  >
-                    <el-option
-                      v-for="v in con.valueList"
-                      :key="v.value"
-                      :label="v.label"
-                      :value="v.value"
-                    />
-                  </el-select>
-                </template>
-                <template v-else-if="con.type === 'checkbox'">
-                  <el-select
-                    :ref="`checkbox${con.key}`"
-                    v-model="con.value"
-                    :class="{ 'hava-value': !isEmptyValue(con.value) }"
-                    multiple
-                    clearable
-                    placeholder="请选择"
-                    collapse-tags
-                  >
-                    <el-option
-                      v-for="v in con.valueList"
-                      :key="v.value"
-                      :label="v.label"
-                      :value="v.value"
-                    />
-                  </el-select>
-                </template>
-                <template v-else-if="con.type === 'date'">
-                  <el-date-picker
-                    :ref="`date${con.key}`"
-                    v-model="con.value"
-                    :class="{ 'hava-value': con.value }"
-                    clearable
-                    type="date"
-                    value-format="YYYY-MM-DD"
-                  />
-                </template>
-                <template v-else-if="con.type === 'datetime'">
-                  <el-date-picker
-                    :ref="`datetime${con.key}`"
-                    v-model="con.value"
-                    :class="{ 'hava-value': con.value }"
-                    clearable
-                    type="datetime"
-                    value-format="YYYY-MM-DD HH:mm:ss"
-                  />
-                </template>
-                <template v-else-if="con.type === 'daterange'">
-                  <el-date-picker
-                    :ref="`daterange${con.key}`"
-                    v-model="con.value"
-                    :class="{ 'hava-value': !isEmptyValue(con.value) }"
-                    clearable
-                    type="daterange"
-                    value-format="YYYY-MM-DD"
-                    range-separator="至"
-                    start-placeholder="开始日期"
-                    end-placeholder="结束日期"
-                  />
-                </template>
-                <template v-else-if="con.type === 'datetimerange'">
-                  <el-date-picker
-                    :ref="`datetimerange${con.key}`"
-                    v-model="con.value"
-                    :class="{ 'hava-value': !isEmptyValue(con.value) }"
-                    clearable
-                    type="datetimerange"
-                    value-format="YYYY-MM-DD HH:mm:ss"
-                    range-separator="至"
-                    start-placeholder="开始时间"
-                    end-placeholder="结束时间"
-                  />
-                </template>
-              </el-form-item>
-            </el-col>
-            <el-col
-              :span="8"
-              :offset="
-                (2 -
-                  (combinationCondition.filter((v) => !v.hidden).length % 3)) *
-                  8
-              "
-              class="buttons"
-            >
+              <span style="color: #666666">{{ con.label }}：</span>
+              <span style="color: #000000">{{ con.valueLabel }}</span>
+            </el-tag>
+            <!-- <div class="sub-buttons" style="text-align: left; margin: 0 5px">
               <el-button
                 type="primary"
-                @click="updateConditionList"
-              >搜索</el-button>
+                size="small"
+                @click="updateConditionList(false, true, false)"
+              >修改过滤条件</el-button>
               <el-button
-                @click="clear"
-              >重置</el-button>
-            </el-col>
-          </el-row>
-        </el-form>
-      </div>
-      <!-- 条件展示区域 -->
-      <div v-show="onSelect && conditionList.length > 0" class="con-show">
-        <el-tag
-          v-for="(con, index) in conditionList"
-          :key="con.key"
-          closable
-          type="info"
-          class="clickable"
-          @close="tagHandleClose(index)"
-          @click="updateConditionListByTag(con)"
-        >
-          <span style="color: #666666">{{ con.label }}：</span>
-          <span style="color: #000000">{{ con.valueLabel }}</span>
-        </el-tag>
-        <div class="sub-buttons" style="text-align: left; margin: 0 5px">
-          <el-button
-            type="primary"
-            size="small"
-            @click="updateConditionList(false, true, false)"
-          >修改过滤条件</el-button>
-          <el-button
-            size="small"
-            @click="updateConditionList(false, false)"
-          >清空过滤条件</el-button>
+                size="small"
+                @click="updateConditionList(false, false)"
+              >清空过滤条件</el-button>
+            </div> -->
+          </div>
+          <div class="filter-btn" @click="popoverVisible">
+            <span>所有筛选</span>
+            <el-icon style="margin-left: 5px" color="#409effff">
+              <CaretTop v-if="onSelect" />
+              <CaretBottom v-else />
+            </el-icon>
+          </div>
         </div>
-      </div>
-    </div>
+      </template>
+    </el-popover>
     <template v-if="isMore">
       <el-tooltip content="筛选条件配置" placement="top">
         <i class="el-icon-setting" @click="settingCC" />
@@ -200,7 +214,7 @@
 
 <script>
 import util from '@/utils/UtilCompent'
-import { ArrowDown, ArrowUp } from "@element-plus/icons-vue";
+import { CaretBottom, CaretTop } from "@element-plus/icons-vue";
 
 export default {
   name: 'CombinationCondition',
@@ -247,7 +261,8 @@ export default {
       newCombinationCondition: [], // 更多条件设置-条件集合
       dialogVisible: false,
       onSelect: false, // 条件选择打开的状态，默认是关闭上的，需用户手动触发打开
-      isEmptyValue: util.isEmptyValue
+      isEmptyValue: util.isEmptyValue,
+      visible: false
     }
   },
   computed: {
@@ -315,6 +330,10 @@ export default {
     // bus.$off('clearFilter', this.clearCon)
   },
   methods: {
+    popoverVisible() {
+      this.visible = !this.visible
+      this.onSelect = !this.onSelect
+    },
     clearCon: function () {
       this.updateConditionList(false, false)
     },
@@ -426,6 +445,7 @@ export default {
       this.combinationCondition.forEach((con) => {
         this.initCd(con)
       })
+      this.visible = false
     },
 
     /** *****************选择条件 结束******************* */
@@ -497,6 +517,7 @@ export default {
         })
       }
       this.oldCondition = params
+      this.visible = false
     },
 
     // 用来生成条件展示内容
@@ -587,6 +608,38 @@ export default {
     min-width: 118px;
   }
 }
+.combinationCondition {
+  border: 1px solid #dcdfe6ff;
+  border-radius: 4px;
+  padding: 0 8px;
+  font-size: 14px;
+  cursor: pointer;
+  overflow-x: auto;
+  height: 32px;
+  overflow-y: hidden;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  .filter-btn{
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    color: #4971ff;
+  }
+  &.no-bottom {
+    background: #f2f4f4;
+    height: 38px;
+    border-radius: 2px 2px 0 0;
+    border-bottom: none;
+    margin-top: 10px;
+
+    .clear {
+      transform: rotate(180deg);
+    }
+  }
+}
 
 .cc {
   display: inline-block;
@@ -611,53 +664,6 @@ export default {
     }
   }
 
-  .combinationCondition {
-    color: #4971ff;
-    font-size: 14px;
-    cursor: pointer;
-    height: 40px;
-    background-color: #ffffff;
-    border: 1px solid #e5e5e5;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 130px;
-    span {
-      margin: 0 10px;
-    }
-  }
-
-  .combinationCondition {
-    // width: 130px;
-    border: 1px solid #e5e5e5;
-    border-radius: 4px;
-    padding: 0 8px;
-    position: relative;
-    left: 0;
-    line-height: 32px;
-    color: #4971ff;
-    font-size: 14px;
-    cursor: pointer;
-    overflow-x: auto;
-    height: 32px;
-    overflow-y: hidden;
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    &.no-bottom {
-      background: #f2f4f4;
-      height: 38px;
-      border-radius: 2px 2px 0 0;
-      border-bottom: none;
-      margin-top: 10px;
-
-      .clear {
-        transform: rotate(180deg);
-      }
-    }
-  }
   .con-select {
     margin-top: 15px;
     border: 1px solid #e5e5e5;
@@ -679,20 +685,6 @@ export default {
   }
 }
 
-.con-show {
-  border: 1px solid #d1d5dd;
-  background: #f4f7ff;
-  border-radius: 2px;
-  padding: 15px 20px;
-  margin-top: 15px;
-  >>> .el-tag {
-    margin: 5px;
-    background: #fff;
-    border-color: #fff;
-    height: 30px;
-    font-size: 14px;
-  }
-}
 </style>
 <style lang="scss">
 .el-input__icon,
@@ -714,45 +706,58 @@ export default {
 .combinationCondition-container {
   display: inline-block;
   width: 100%;
-  .elForm {
+  .con-show {
+    // height: 28px;
+    .el-tag {
+      margin-right: 3px;
+      background-color: #ecf5ffff;
+      border: 1px solid #b3d8ffff;
+      height: 26px;
+      font-size: 14px;
+      border-radius: 4px;
+      color: #71757f;
+      font-size: 12px;
+    }
+  }
+}
+.el-popover.combinationConditionPopper{
+  background-color: #ffffff;
+  box-shadow: 0px 4px 12px 5px rgba(0, 0, 0, 0.16);
+  border-radius: 4px;
+  padding: 18px;
+  .el-form {
     .el-form-item {
       margin-bottom: 16px;
       margin-right: 0px;
-      &:last-child {
-        margin-bottom: 0;
-      }
     }
     .el-form-item__label {
-      color: #666666;
+      color: #71757f;
       font-weight: normal;
     }
     .el-form-item__content {
       .el-input__inner,
       .el-textarea__inner {
-        background-color: #ffffff;
-        border-radius: 4px;
-        border: 1px solid #cfd5e3;
-        color: #000000;
+        color: #252b3a;
         font-size: 14px;
         &::placeholder {
-          color: #cfd5e3;
+          color: #babbc0;
           font-size: 14px;
         }
       }
       .el-select {
         width: 100%;
         .el-select__input {
-          background-color: #ffffff;
-          border-radius: 4px;
-          border: 1px solid #cfd5e3;
-          color: #000000;
+          color: #252b3a;
           &::placeholder {
-            color: #cfd5e3;
+            color: #babbc0;
             font-size: 14px;
           }
         }
         .el-input__icon {
           line-height: 36px;
+        }
+        .el-tag{
+          color: #252b3a;
         }
       }
       .el-input__count {
@@ -761,14 +766,14 @@ export default {
       .el-radio-group,
       .el-radio {
         .el-radio__label {
-          color: #010101;
+          color: #babbc0;
         }
       }
       .el-input__icon,
       .el-range-input {
-        color: #000000;
+        color: #babbc0;
         &::placeholder {
-          color: #cfd5e3;
+          color: #babbc0;
           font-size: 14px;
         }
       }
@@ -777,7 +782,7 @@ export default {
       .el-date-editor--timerange.el-input,
       .el-date-editor--timerange.el-input__inner {
         width: 100%;
-        color: #000000;
+        color: #252b3a;
       }
     }
   }
