@@ -310,11 +310,15 @@ export const useAppStore = defineStore('app', () => {
     { deep: true },
   );
 
-  watch(vbenTabs, async (value, oldValue) => {
-    if (value.length !== oldValue.length) {
-      await setTagList(value);
-    }
-  });
+  watch(
+    vbenTabs,
+    async (value, oldValue) => {
+      if (value.length !== oldValue.length) {
+        await setTagList(value);
+      }
+    },
+    { deep: true },
+  );
 
   return {
     scaNoticeData,
