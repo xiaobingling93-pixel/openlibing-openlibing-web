@@ -59,14 +59,6 @@ export const useAppStore = defineStore('app', () => {
     tabbarStore.tabs = appTags;
   }
 
-  async function setTagList(val: any) {
-    if (val?.length === 0) {
-      return;
-    }
-    tabbarStore.tabs = [ ...val ];
-    await saveTagListStorage();
-  }
-
   async function saveTagListStorage() {
     const appTags = {
       tagsList: tabbarStore.tabs,
@@ -314,7 +306,7 @@ export const useAppStore = defineStore('app', () => {
     vbenTabs,
     async (value, oldValue) => {
       if (value.length !== oldValue.length) {
-        await setTagList(value);
+        await saveTagListStorage();
       }
     },
     { deep: true },
