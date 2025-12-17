@@ -63,7 +63,7 @@ export const useAppStore = defineStore('app', () => {
     if (val?.length === 0) {
       return;
     }
-    tabbarStore.tabs = val;
+    tabbarStore.tabs = [ ...val ];
     await saveTagListStorage();
   }
 
