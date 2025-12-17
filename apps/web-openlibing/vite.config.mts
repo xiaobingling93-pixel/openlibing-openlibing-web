@@ -13,7 +13,7 @@ export default defineConfig(async ({ mode }) => {
     application: {},
     vite: {
       build: {
-        sourcemap: env.NODE_ENV !== 'gamma' && env.NODE_ENV !== 'production'
+        sourcemap: !!(env.VITE_APP_ENV !== 'gamma' && env.VITE_APP_ENV !== 'production'),
       },
       plugins: [basicSsl()],
       resolve: {
