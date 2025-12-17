@@ -60,8 +60,14 @@ export const useAppStore = defineStore('app', () => {
   }
 
   async function saveTagListStorage() {
+    const saveTabs = tabbarStore.tabs.map((tab) => {
+      return {
+        ...tab,
+        redirectedFrom: undefined,
+      };
+    });
     const appTags = {
-      tagsList: tabbarStore.tabs,
+      tagsList: saveTabs,
     };
     await updateUserMenuTags({
       data: { ...appTags },
