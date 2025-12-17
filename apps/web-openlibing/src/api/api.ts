@@ -602,8 +602,6 @@ export const getPublishReviewFieldList: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_PUBLISH_REVIEW_FIELD_LIST, a, s);
 export const savePublishFieldItemComment: RequestFunc = (a, s) =>
   apiClient.post(urls.SAVE_PUBLISH_FIELD_ITEM_COMMENT, a, s);
-export const getPublishReviewBasicInfoByTemplateId: RequestFunc = (a, s) =>
-  apiClient.post(urls.GET_PUBLISH_REVIEW_BASIC_INFO_BY_TEMPLATE_ID, a, s);
 export const addCmc: RequestFunc = (a, s) =>
   apiClient.post(urls.COMMITTER_ADD_CMC, a, s);
 export const updateCmc: RequestFunc = (a, s) =>

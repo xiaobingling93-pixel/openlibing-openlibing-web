@@ -41,18 +41,6 @@
             发布制品
           </div>
         </legend>
-        <el-form-item label="终端节点">
-          <el-input
-            v-model="formInfo.obsEndpoint"
-            @change="handleChange"
-          />
-        </el-form-item>
-        <el-form-item label="桶名称">
-          <el-input
-            v-model="formInfo.obsBucketName"
-            @change="handleChange"
-          />
-        </el-form-item>
         <el-form-item label="发布路径">
           <el-radio-group
             v-model="formInfo.releaseMethod"
@@ -85,6 +73,12 @@
               :value="item.repoId"
             />
           </el-select>
+        </el-form-item>
+        <el-form-item label="桶名称">
+          <el-input
+            v-model="formInfo.obsBucketName"
+            @change="handleChange"
+          />
         </el-form-item>
         <el-form-item label="软件包/路径" class="row">
           <template #label>
@@ -308,7 +302,8 @@ const openDialog = () => {
 };
 
 const handleTemplateChange = () => {
-  emit('templateIdChange', formInfo.value.templateId);
+  const templateInfo = templateList.value.find(item => item.id === formInfo.value.templateId);
+  emit('templateIdChange', templateInfo);
 }
 
 watch(

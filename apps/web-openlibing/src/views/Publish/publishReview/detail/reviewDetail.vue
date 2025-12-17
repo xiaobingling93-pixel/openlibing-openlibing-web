@@ -214,7 +214,6 @@ import {
   triggerReleaseDecision,
   updatePublishReview,
   submitPublishReview,
-  getPublishReviewBasicInfoByTemplateId,
 } from '@/api/api';
 const isPartHide = ref({
   baseInfo: false,
@@ -484,22 +483,18 @@ const fieldDataChange = (data) => {
   fieldData.value = data;
 };
 
-const templateIdChange = (templateId) => {
-  getPublishReviewBasicInfoByTemplateId(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-        templateId: templateId,
-      },
-    }
-  ).then(res => {
-    if(res.code === 200) {
-      dataList.value = {
-        ...dataList.value,
-        ...res.result
-      };
-    }
-  });
+const templateIdChange = (templateInfo) => {
+  const { obsBucketName, releaseMethod, haveReview, id } = templateInfo;
+  const tmp = {
+    obsBucketName,
+    releaseMethod,
+    haveReview,
+    templateId: id
+  }
+  dataList.value = {
+    ...dataList.value,
+    ...tmp
+  };
 };
 
 const saveReview = () => {

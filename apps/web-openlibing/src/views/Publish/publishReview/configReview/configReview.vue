@@ -45,10 +45,7 @@
             <el-radio :value="1">华为云OBS</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="终端节点" prop="obsEndpoint">
-          <el-input v-model="formInfo.obsEndpoint" placeholder="请输入" />
-        </el-form-item>
-        <el-form-item label="桶名称" prop="obsBucketName">
+        <el-form-item label="桶名称" prop="obsBucketName" class="row">
           <el-input v-model="formInfo.obsBucketName" placeholder="请输入" />
         </el-form-item>
       </template>
@@ -66,21 +63,6 @@
         :currentReviewTemplateId="currentReview.id"
         @selectChange="fieldSeleceChange"
       />
-      <el-form-item label="发布决策角色" prop="decisionUserIdList" class="row">
-        <el-select
-          v-model="formInfo.decisionUserIdList"
-          filterable
-          multiple
-          placeholder="请选择"
-        >
-          <el-option
-            v-for="item in roleList"
-            :key="item.role"
-            :label="item.roleName"
-            :value="item.role"
-          />
-        </el-select>
-      </el-form-item>
     </el-form>
     <div class="dialog-btns">
       <el-button
@@ -113,7 +95,6 @@ import {
   updateConfigTemplate,
   getPublishReviewConfigRepoList,
   getPublishReviewConfigUserList,
-  getPublishReviewConfigRoleList,
   addConfigTemplate,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
@@ -124,10 +105,8 @@ const route = useRoute();
 
 const formInfo = ref({
   id: '',
-  decisionUserIdList: [],
   qualityInfo: ['virusScan'],
   softwareDownloadType: 1,
-  obsEndpoint: '',
   obsBucketName: '',
   pipelineId: '',
   templateName: '',
@@ -140,20 +119,14 @@ const formRules = reactive<FormRules<any>>({
   softwareDownloadType: [
     { required: true, message: '请选择', trigger: 'change' },
   ],
-  obsEndpoint: [{ required: true, message: '请输入', trigger: 'blur' }],
   obsBucketName: [{ required: true, message: '请输入', trigger: 'blur' }],
-  decisionUserIdList: [
-    { required: true, message: '请选择', trigger: 'change' },
-  ],
   pipelineId: [{ required: true, message: '请输入', trigger: 'blur' }],
   haveReview: [{ required: true, message: '请选择', trigger: 'change' }],
   releaseMethod: [{ required: true, message: '请选择', trigger: 'change' }],
 });
 const repoList = ref([]);
 const userList = ref([]);
-const roleList = ref([]);
 const fieldData = ref([]);
-// const expertFlag = ref(false);
 
 const getRepoOptions = () => {
   getPublishReviewConfigRepoList(
@@ -209,30 +182,6 @@ const getUserOptions = () => {
     });
 };
 
-const getRoleOptions = () => {
-  getPublishReviewConfigRoleList(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
-    {
-      disabledLoading: true,
-    },
-  )
-    .then((res) => {
-      const { code, data } = res;
-      if (code === 200) {
-        roleList.value = data;
-      } else {
-        roleList.value = [];
-      }
-    })
-    .catch(() => {
-      roleList.value = [];
-    });
-};
-
 const cancel = () => {
   emit('cancel');
 };
@@ -254,14 +203,6 @@ const saveInfo = () => {
 
 const handleUpdateConfig = () => {
   const data = getParams();
-  // if (expertFlag.value) {
-  //   ElMessage({
-  //     type: 'warning',
-  //     message: '请选择评审专家！',
-  //   });
-  //   expertFlag.value = false;
-  //   return;
-  // }
   updateConfigTemplate({
     params: {
       projectId: app.projectInfo?.projectId,
@@ -283,14 +224,6 @@ const handleUpdateConfig = () => {
 
 const handleAddConfig = () => {
   const data = getParams();
-  // if (expertFlag.value) {
-  //   ElMessage({
-  //     type: 'warning',
-  //     message: '请选择评审专家！',
-  //   });
-  //   expertFlag.value = false;
-  //   return;
-  // }
   addConfigTemplate({
     params: {
       projectId: app.projectInfo?.projectId,
@@ -316,7 +249,6 @@ const getParams = () => {
     templateName,
     qualityInfo,
     softwareDownloadType,
-    obsEndpoint,
     obsBucketName,
     haveReview,
     pipelineId,
@@ -329,7 +261,6 @@ const getParams = () => {
     data = {
       haveVirusScan: 1,
       softwareDownloadType,
-      obsEndpoint,
       obsBucketName,
     };
   } else {
@@ -338,16 +269,9 @@ const getParams = () => {
     };
   }
   const fieldList = JSON.parse(JSON.stringify(fieldData.value));
-  // formatFieldExpert(fieldList);
-  // fieldList.forEach((item) => {
-  //   item.reviewerIds = item.reviewerIdList ? item.reviewerIdList.join(',') : '';
-  //   delete item.reviewerIdList;
-  // });
-  const roleInfoEntities = getRoleData();
 
   return {
     templateName,
-    roleInfoEntities,
     haveReview,
     pipelineId: releaseMethod === 2 ? '' : pipelineId,
     releaseMethod,
@@ -356,49 +280,19 @@ const getParams = () => {
   };
 };
 
-const getRoleData = () => {
-  let arr = [];
-  if (formInfo.value.decisionUserIdList) {
-    formInfo.value.decisionUserIdList.forEach((role) => {
-      const tmp = roleList.value.find((item) => item.role === role);
-      if (tmp) {
-        arr.push(tmp);
-      }
-    });
-  }
-  return arr;
-};
-
 const fieldSeleceChange = (data) => {
   fieldData.value = data;
 };
 
-// const formatFieldExpert = (data) => {
-//   if (data && data.length) {
-//     data.forEach((field) => {
-//       const { reviewerIdList, releaseFieldItemsList } = field;
-//       const tmp = releaseFieldItemsList.find(
-//         (item) => item.enableStatus === true,
-//       );
-//       if (tmp && (!reviewerIdList || !reviewerIdList.length)) {
-//         expertFlag.value = true;
-//       }
-//     });
-//   }
-// };
-
 onMounted(() => {
   getUserOptions();
-  getRoleOptions();
-  // getRepoOptions();
-  const { haveVirusScan, decisionUserId } = currentReview.value;
+  const { haveVirusScan } = currentReview.value;
   if (haveVirusScan && haveVirusScan === 1) {
     formInfo.value.qualityInfo.push('virusScan');
   }
   formInfo.value = {
     ...formInfo.value,
     ...currentReview.value,
-    decisionUserIdList: decisionUserId ? decisionUserId.split(',') : [],
   };
 });
 </script>
