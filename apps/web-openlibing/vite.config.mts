@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from 'node:url';
+import { loadEnv } from "vite";
 
 import { defineConfig } from '@vben/vite-config';
 
@@ -6,10 +7,14 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 
 // import ElementPlus from 'unplugin-element-plus/vite';
 
-export default defineConfig(async () => {
+export default defineConfig(async ({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
   return {
     application: {},
     vite: {
+      build: {
+        sourcemap: env.NODE_ENV !== 'gamma' && env.NODE_ENV !== 'production'
+      },
       plugins: [basicSsl()],
       resolve: {
         extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
