@@ -51,7 +51,7 @@ export const useAppStore = defineStore('app', () => {
   });
 
   async function initTagList() {
-    const res = await getUserMenuTags();
+    const res = await getUserMenuTags({}, { disabledLoading: true });
     let appTags = [];
     if (res.code === 200) {
       appTags = res?.data?.tagsList || [];
@@ -219,7 +219,7 @@ export const useAppStore = defineStore('app', () => {
   }
 
   function queryTrustDomains() {
-    getTrustDomains().then((res) => {
+    getTrustDomains({}, { disabledLoading: true }).then((res) => {
       if (res.code === 200) {
         trustDomains.value = res.data;
         localStorage.setItem(

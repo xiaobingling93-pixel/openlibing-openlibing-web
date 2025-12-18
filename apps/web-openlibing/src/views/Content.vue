@@ -12,12 +12,13 @@ import {
   judgeAccountIsVisitor,
   searchProjectById,
   searchProjectByName,
-} from '@/api/api';
+} from '#/api/api';
 import { NEW_MENU_PROJECT_ID_LIST, VERSION } from '@/api/url';
-import { useAppStore } from '@/stores/app';
+import { useAppStore } from '#/stores/app';
 import { ElButton, ElNotification } from 'element-plus';
 import Cookies from 'js-cookie';
 import { entryCacheControl } from "#/utils/tools";
+import DefaultLoading from '#/components/DefaultLoading.vue';
 
 const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
 
@@ -45,7 +46,7 @@ async function init() {
     if (route.path === '/' && loginFlag) {
       await checkAppStatus(
         {},
-        { enabledErrorMsg: false, disableToken: true, fullRes: true },
+        { enabledErrorMsg: false, disableToken: true, fullRes: true, disabledLoading: true },
       ).then((res) => {
         if (import.meta.env.MODE === 'production') {
           Cookies.set(
@@ -78,7 +79,7 @@ async function init() {
 
     app.queryTrustDomains();
 
-    judgeAccountIsVisitor();
+    judgeAccountIsVisitor({}, { disabledLoading: true });
 
     let data = {
       permissions: [],
@@ -91,7 +92,7 @@ async function init() {
     try {
       const res = await getUserInfor(
         {},
-        { enabledErrorMsg: false, disableToken: true },
+        { enabledErrorMsg: false, disableToken: true, disabledLoading: true },
       );
 
       data = res.data;
@@ -104,7 +105,7 @@ async function init() {
         }
       }
 
-      const loginInfoRes = await getUserInfoAxios();
+      const loginInfoRes = await getUserInfoAxios({}, { disabledLoading: true });
 
       loginInfo = loginInfoRes?.data;
 
@@ -149,7 +150,7 @@ let versionTimer;
 async function checkVersion() {
   const version = await getAppVersion(
     { url: `${VERSION}?_=${Date.now()}` },
-    { enabledErrorMsg: false },
+    { enabledErrorMsg: false, disabledLoading: true },
   );
   const closeCb = () => {
     window.location.reload();
@@ -201,7 +202,6 @@ function getRouteEntryCache() {
 function startVersionTimer() {
   clearInterval(versionTimer);
 
-  checkVersion();
   versionTimer = setInterval(checkVersion, 20_000);
 }
 
@@ -229,7 +229,7 @@ async function getProject(routeQuery: object) {
       params: {
         projectName: routeQuery.projectName,
       },
-    });
+    }, { disabledLoading: true });
     if (res.code === 200 && res.data?.list?.length > 0) {
       projectInfo = res.data.list[0];
     }
@@ -238,7 +238,7 @@ async function getProject(routeQuery: object) {
       params: {
         projectId: routeQuery.projectId,
       },
-    });
+    }, { disabledLoading: true });
     if (res.code === 200 && res.data?.projectInfo) {
       projectInfo = res.data.projectInfo;
     }
@@ -250,13 +250,13 @@ async function getProject(routeQuery: object) {
         projectId: projectInfo.projectId,
       },
     },
-    { enabledErrorMsg: false },
+    { enabledErrorMsg: false, disabledLoading: true },
   );
 }
 
 async function reqNewMenuProjectIdList() {
   const res = await apiClientInstant
-    .get(NEW_MENU_PROJECT_ID_LIST)
+    .get(NEW_MENU_PROJECT_ID_LIST, {}, { disabledLoading: true })
     .catch(() => {});
   let idSet = new Set<string>();
   if (Array.isArray(res?.data)) {
@@ -271,4 +271,5 @@ startVersionTimer();
 
 <template>
   <slot v-if="app.initApp"></slot>
+  <DefaultLoading :hidden="app.initApp" />
 </template>

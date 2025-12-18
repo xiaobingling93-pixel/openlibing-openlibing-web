@@ -8,7 +8,7 @@ import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
 import FeedbackLogin from '@/views/Feedback/FeedbackLogin.vue';
 import HumanMachineVerification from '@/components/HumanMachineVerification.vue';
 import { getRouteParamValue, removeRouteParam } from '@/utils/tools.ts';
-import { entryCacheControl } from "#/utils/tools";
+import { entryCacheControl } from '#/utils/tools';
 
 const router = useRouter();
 const route = useRoute();
