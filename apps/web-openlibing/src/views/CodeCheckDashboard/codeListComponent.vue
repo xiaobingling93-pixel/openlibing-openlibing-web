@@ -8,7 +8,7 @@
   >
     <div
       class="batch-operation"
-      :style="{ visibility: showBatchOpt ? 'hidden' : 'visible' }"
+      :style="{ visibility: showBatchOpt ? 'visible' : 'hidden' }"
     >
       <div
         v-if="(
