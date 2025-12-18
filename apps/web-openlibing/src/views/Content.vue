@@ -71,24 +71,7 @@ async function init() {
       }
     }
 
-    if (route.name === 'login') {
-      const entryCache = entryCacheControl.getCache();
-
-      if (entryCache) {
-        await router.replace(entryCache);
-
-        localStorage.removeItem('openlibing_route_entry_cache');
-      } else {
-        await app.initTagList();
-        const lastRoute = localStorage.getItem('openlibing_route_last_name');
-        const routeLast = lastRoute
-          ? app?.tagList?.find((item) => item.name === lastRoute)
-          : '';
-        await router.replace(
-          routeLast ? routeLast.fullPath : { path: '/apps/entryCheck' },
-        );
-      }
-    }
+    route.name === 'login' && getRouteEntryCache();
 
     getProjectInfo();
     reqNewMenuProjectIdList();
@@ -130,14 +113,7 @@ async function init() {
       }
     } catch (error) {
       console.log(error);
-      await app.initTagList();
-      const lastRoute = localStorage.getItem('openlibing_route_last_name');
-      const routeLast = lastRoute
-        ? app?.tagList?.find((item) => item.name === lastRoute)
-        : '';
-      await router.replace(
-        routeLast ? routeLast.fullPath : { path: '/apps/entryCheck' },
-      );
+      getRouteEntryCache();
     } finally {
       app.user = data;
       app.loginInfo = loginInfo;
@@ -206,6 +182,19 @@ async function checkVersion() {
     }
   } else {
     preVersion = version?.version;
+  }
+}
+
+function getRouteEntryCache() {
+  const entryCache = entryCacheControl.getCache();
+
+  app.initTagList();
+  if (entryCache) {
+    router.replace(entryCache);
+
+    localStorage.removeItem('openlibing_route_entry_cache');
+  } else {
+    router.replace({ path: '/apps/entryCheck' });
   }
 }
 

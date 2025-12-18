@@ -1,5 +1,8 @@
 import type { RouteRecordRaw } from 'vue-router';
 
+import publishReview from '@/assets/images/home/publishReview.png';
+import {getIcon} from "@/utils/common";
+
 const NoPermission = () => import('@/views/Apps/NoPermission.vue');
 const HelpCenter = () => import('@/views/HelpCenter/helpCenter.vue');
 const ToDoCenter = () => import('@/views/ToDoCenter/ToDoCenter.vue');
@@ -438,6 +441,7 @@ const routes: RouteRecordRaw[] = [
         name: 'openeulerPublishReview',
         component: PlatformRelease,
         meta: {
+          icon: getIcon(publishReview),
           title: '发布评审',
           auth: 'platform_release_openeuler',
           isOpeneulerPublishPlatform: true,

@@ -77,6 +77,7 @@ export function useTabbar() {
   // 点击tab,跳转路由
   const handleClick = (key: string) => {
     const { fullPath, path } = tabbarStore.getTabByKey(key);
+    localStorage.setItem('openlibing_route_entry_cache', fullPath);
     router.push(fullPath || path);
   };
 
