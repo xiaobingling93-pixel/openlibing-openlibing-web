@@ -7,6 +7,7 @@ import { ElLoading, ElMessage } from 'element-plus';
 import Cookies from 'js-cookie';
 
 import { router } from '#/router';
+import { entryCacheControl } from "#/utils/tools";
 
 const methods = ['get', 'post', 'put', 'patch', 'delete'];
 const sourceTokenMap: any = {};
@@ -145,12 +146,9 @@ export default class ApiClient {
     ) {
       return;
     }
-    localStorage.setItem(
-      'openlibing_route_entry_cache',
-      router.currentRoute.value.fullPath?.includes?.('manageCenter/')
-        ? '/apps/entryCheck'
-        : router.currentRoute.value.fullPath,
-    );
+
+    entryCacheControl.setCache(router.currentRoute.value.fullPath);
+
     await router.push({ name: 'login', query: { loginFlag: 'true' } });
   }
   delete: ApiRequestFunc = () => {};

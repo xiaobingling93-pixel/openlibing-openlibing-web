@@ -43,6 +43,7 @@ function generateMenus(
       link,
       order,
       title = '',
+      auth,
     } = meta;
 
     // 确保菜单名称不为空
@@ -77,6 +78,7 @@ function generateMenus(
       path: resultPath,
       show: !meta.hideInMenu,
       children: resultChildren,
+      auth,
     };
   });
 

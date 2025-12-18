@@ -17,6 +17,7 @@ import { NEW_MENU_PROJECT_ID_LIST, VERSION } from '@/api/url';
 import { useAppStore } from '@/stores/app';
 import { ElButton, ElNotification } from 'element-plus';
 import Cookies from 'js-cookie';
+import { entryCacheControl } from "#/utils/tools";
 
 const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
 
@@ -71,7 +72,7 @@ async function init() {
     }
 
     if (route.name === 'login') {
-      const entryCache = localStorage.getItem('openlibing_route_entry_cache');
+      const entryCache = entryCacheControl.getCache();
 
       if (entryCache) {
         await router.replace(entryCache);
@@ -155,7 +156,7 @@ async function init() {
     }
   } catch {
     if (route.name !== 'login') {
-      localStorage.setItem('openlibing_route_entry_cache', route.fullPath);
+      entryCacheControl.setCache(route.fullPath);
     }
 
     router.replace({

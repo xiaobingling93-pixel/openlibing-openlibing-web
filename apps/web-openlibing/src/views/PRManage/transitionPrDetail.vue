@@ -23,7 +23,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { addProjectSelectMemory, getProjectForUser } from '@/api/api';
@@ -33,9 +33,7 @@ import { ElMessageBox } from 'element-plus';
 const visible = ref(false);
 const route = useRoute();
 const router = useRouter();
-const queryParam = computed(() => {
-  return route.query || {};
-});
+const queryParam = ref();
 const projectInfoList = ref([]);
 const app = useAppStore();
 
@@ -108,6 +106,7 @@ watch(
   () => app.initProjectInfo,
   (value) => {
     if (value) {
+      queryParam.value = route.query;
       if (
         !queryParam.value.owner ||
         !queryParam.value.repo ||

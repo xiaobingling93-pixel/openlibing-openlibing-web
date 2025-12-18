@@ -7,7 +7,7 @@
         @change="handleSelectChange"
       >
         <el-option
-          v-for="item in options"
+          v-for="item in MEMBER_TYPE_OPTIONS"
           :key="item.prop"
           :label="item.label"
           :value="item.prop"
@@ -48,7 +48,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, toRefs } from 'vue';
+import { toRefs } from 'vue';
+import { MEMBER_TYPE_OPTIONS } from '#/utils/common';
 
 const props = defineProps({
   userForm: {
@@ -64,14 +65,6 @@ const props = defineProps({
 });
 const { userForm } = toRefs(props);
 const emit = defineEmits(['getFormInfor']);
-
-const options = ref([
-  { label: '绑定的邮箱账号', prop: 'email' },
-  { label: 'uniport账号', prop: 'uniportal' },
-  { label: '码云账号标识', prop: 'gitee' },
-  { label: 'gitCode账号标识', prop: 'gitcode' },
-  { label: 'openUBMC账号标识', prop: 'openUBMC' },
-]);
 
 function handleSelectChange() {
   userForm.value.userEmail = '';

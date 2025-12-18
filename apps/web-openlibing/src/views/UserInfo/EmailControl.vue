@@ -18,10 +18,41 @@ const emailForm = ref({
 const emailFormRef = ref(null);
 const showConfirm = ref(false); // 修改邮箱弹窗显示
 const codeButtonDisabled = computed(
-  () => codeText.value !== '发送验证码' || !emailForm.value.email,
+  () => codeText.value !== '发送验证码' || !emailForm.value.email || !!emailError.value,
 );
 let time = 60;
 let codeTimer = null;
+const emailError = ref('');
+const rules = {
+  email: [
+    { 
+      required: true, 
+      message: '请输入邮箱', 
+      trigger: 'blur'
+    },
+    {
+      validator: (rule, value, callback) => {
+        emailError.value = ''
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!value || !emailPattern.test(value)) {
+          emailError.value = '请输入有效的邮箱'
+          return callback(new Error('请输入有效的邮箱'));
+        }
+        const emailDomain = value.split('@')[1];
+        if(emailDomain.includes('gmail.com')) {
+          emailError.value = '暂不支持谷歌邮箱'
+          return callback(new Error('暂不支持谷歌邮箱'));
+        }
+        if(emailDomain.includes('noreply.gitcode.com')) {
+          emailError.value = 'GitCode自动生成邮箱不支持接收邮件'
+          return callback(new Error('GitCode自动生成邮箱不支持接收邮件'));
+        }
+        callback();
+      },
+      trigger: 'blur',
+    }
+  ]
+};
 
 async function getEmail() {
   const res = await getUserEmail();
@@ -164,7 +195,7 @@ function handleDialogCancel() {
         </el-descriptions>
       </div>
       <el-dialog v-model="showConfirm" title="修改邮箱" width="374">
-        <el-form :model="emailForm" ref="emailFormRef">
+        <el-form :model="emailForm" :rules="rules" ref="emailFormRef">
           <div style="padding-top: 10px">
             <el-form-item required prop="email">
               <el-input
@@ -174,9 +205,9 @@ function handleDialogCancel() {
                 placeholder="请输入邮箱"
                 :prefix-icon="Message"
               />
-              <template #error>
+              <!-- <template #error>
                 <span style="color: red; font-size: 12px">请输入邮箱</span>
-              </template>
+              </template> -->
             </el-form-item>
           </div>
           <div>

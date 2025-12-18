@@ -82,6 +82,7 @@ const SbomManageDetail = () =>
   import('@/views/SbomManagement/CompositionAnalysis/detail.vue');
 const SbomVulImpactChart = () =>
   import('@/views/SbomManagement/components/SbomVulImpactChart.vue');
+const InterfaceReview = () => import('@/views/InterfaceReview/index.vue');
 
 const routes: RouteRecordRaw[] = [
   {
@@ -619,6 +620,16 @@ const routes: RouteRecordRaw[] = [
           // auth: 'sbom_manage',
         },
       },
+      {
+        component: InterfaceReview,
+        meta: {
+          hideInBreadcrumb: true,
+          title: '接口审批',
+        },
+        name: 'InterfaceReview',
+        path: '/interfaceReview',
+        children: [],
+      }
     ],
   },
 ];

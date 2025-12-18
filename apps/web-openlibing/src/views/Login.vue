@@ -8,6 +8,7 @@ import PrivacyPolicyDialog from '@/views/Policy/PrivacyPolicyDialog.vue';
 import FeedbackLogin from '@/views/Feedback/FeedbackLogin.vue';
 import HumanMachineVerification from '@/components/HumanMachineVerification.vue';
 import { getRouteParamValue, removeRouteParam } from '@/utils/tools.ts';
+import { entryCacheControl } from "#/utils/tools";
 
 const router = useRouter();
 const route = useRoute();
@@ -34,13 +35,14 @@ const pluginLoginUrl = ref({
 });
 
 const codeButtonDisabled = computed(
-  () => codeText.value !== '发送验证码' || !email.value || showErrorTip.value,
+  () => codeText.value !== '发送验证码' || !email.value || !!emailError.value,
 );
 const showErrorTip = ref(false);
 const showDialog = ref(false);
 const clientType = ref('');
 const stateId = ref('');
 const pluginId = ref('');
+const emailError = ref('');
 
 onBeforeMount(() => {
   unconsciousLogin();
@@ -50,8 +52,13 @@ onMounted(() => {
   init();
 });
 
+const unconsciousLoginType = {
+  gitee: 'gitee',
+  gitcode: 'gitlib',
+};
+
 const unconsciousLogin = () => {
-  const entryCache = localStorage.getItem('openlibing_route_entry_cache');
+  const entryCache = entryCacheControl.getCache();
 
   if (entryCache) {
     let codeHostingPlatformFlag = getRouteParamValue(
@@ -59,17 +66,13 @@ const unconsciousLogin = () => {
       'codeHostingPlatformFlag',
     );
 
-    if (codeHostingPlatformFlag) {
-      if (codeHostingPlatformFlag === 'gitee') {
-        currentLogType.value = 'gitee';
-      } else if (codeHostingPlatformFlag === 'gitcode') {
-        currentLogType.value = 'gitlib';
-      }
+    if (codeHostingPlatformFlag && unconsciousLoginType[codeHostingPlatformFlag]) {
+      currentLogType.value = unconsciousLoginType[codeHostingPlatformFlag];
       const updatedEntryCache = removeRouteParam(
         entryCache,
         'codeHostingPlatformFlag',
       );
-      localStorage.setItem('openlibing_route_entry_cache', updatedEntryCache);
+      entryCacheControl.setCache(updatedEntryCache);
       goLogin();
     }
   }
@@ -171,6 +174,22 @@ const element = document.getElementById('ihelpTool');
 if (element) {
   element.style.display = 'none';
 }
+
+const validateEmail = () => {
+  emailError.value = '';
+  const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!email.value || !emailPattern.test(email.value)) {
+    emailError.value = '请输入有效的邮箱';
+    return;
+  }
+  const emailDomain = email.value.split('@')[1];
+  if(emailDomain.includes('gmail.com')) {
+    emailError.value = '暂不支持谷歌邮箱';
+  }
+  if(emailDomain.includes('noreply.gitcode.com')) {
+    emailError.value = 'GitCode自动生成邮箱不支持接收邮件';
+  }
+};
 </script>
 
 <template>
@@ -197,7 +216,15 @@ if (element) {
               style="width: 342px"
               placeholder="请输入邮箱"
               :prefix-icon="Message"
+              @blur="validateEmail"
+              :class="{'is-invalid': emailError}"
             />
+            <div
+              v-if="emailError"
+              class="error-msg"
+            >
+              {{ emailError }}
+            </div>
           </div>
           <div>
             <el-input
@@ -220,7 +247,7 @@ if (element) {
           <div class="loginText" style="padding-top: 70px">
             <el-button
               style="width: 342px"
-              :disabled="!email || !emailCode || showErrorTip"
+              :disabled="!email || !emailCode || !!emailError"
               @click="changeEmail"
               type="primary"
               >绑定并登录</el-button
@@ -445,6 +472,16 @@ if (element) {
         position: absolute;
         left: 30px;
         margin-top: 4px;
+      }
+      .is-invalid {
+        border-color: #f56c6c !important;
+      }
+      .error-msg{
+        font-size: 12px;
+        color: #f56c6c;
+        margin-top: 12px;
+        text-align: left;
+        padding-left: 30px;
       }
     }
 

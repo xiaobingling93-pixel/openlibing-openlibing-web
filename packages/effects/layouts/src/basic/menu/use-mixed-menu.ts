@@ -55,7 +55,18 @@ function useMixedMenu() {
    * 侧边菜单
    */
   const sidebarMenus = computed(() => {
-    return needSplit.value ? splitSideMenus.value : menus.value;
+    const source = needSplit.value ? splitSideMenus.value : menus.value;
+
+    return source
+      .map((menu) => {
+        const copy = { ...menu };
+        copy.children = copy.children?.filter(
+          (sub) =>
+            preferences.sidebar.userPermissions.includes(sub.auth) || !sub.auth,
+        );
+        return copy;
+      })
+      .filter((menu) => menu.children?.length);
   });
 
   const mixHeaderMenus = computed(() => {

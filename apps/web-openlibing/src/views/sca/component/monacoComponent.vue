@@ -171,6 +171,7 @@ function parseRanges(str, total) {
     let segs = str.includes(',') ? str.split(',') : [str];
     segs = new Set(
       segs
+        .filter((seg) => !!seg)
         .map((s) => s.split('-').map(Number))
         .sort((a, b) => a[0] - b[0] || a[1] - b[1])
         .map(([s, e]) => `${s}-${e}`),
