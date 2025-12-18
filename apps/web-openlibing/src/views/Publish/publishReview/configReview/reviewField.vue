@@ -13,6 +13,7 @@
       </div>
       <div v-show="!isPartHidden[field.id]" class="field-table">
         <publishTable
+          v-if="dataList.length"
           :multiple="true"
           :data-list="field.releaseFieldItemsList"
           :columns="fieldColumns"
@@ -62,6 +63,7 @@ const isPartHidden = ref({});
 const fieldTableRef = ref({});
 
 const getDataList = () => {
+  dataList.value = [];
   getPublishReviewFieldList({
     params: {
       projectId: app.projectInfo?.projectId,

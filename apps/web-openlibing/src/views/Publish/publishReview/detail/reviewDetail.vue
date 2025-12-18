@@ -12,6 +12,7 @@
           :dataList="dataList"
           @dataChange="dataChange"
           @fieldDataChange="fieldDataChange"
+          @templateIdChange="templateIdChange"
         />
       </div>
     </div>
@@ -480,6 +481,20 @@ const dataChange = (data) => {
 
 const fieldDataChange = (data) => {
   fieldData.value = data;
+};
+
+const templateIdChange = (templateInfo) => {
+  const { obsBucketName, releaseMethod, haveReview, id } = templateInfo;
+  const tmp = {
+    obsBucketName,
+    releaseMethod,
+    haveReview,
+    templateId: id
+  }
+  dataList.value = {
+    ...dataList.value,
+    ...tmp
+  };
 };
 
 const saveReview = () => {
