@@ -106,35 +106,39 @@ const stepTreeData = computed(() => {
 
 const exportPinelineBuildLog = async (buildNo) => {
   exportLogLoading.value = true;
-  const response = await exportPinelineBuildLogAxios(
-    {
-      params: {
-        jobId: currentJobId.value,
-        buildNo,
-        stepRunId: jobData.value.steps?.[0].id,
+  try {
+    const response = await exportPinelineBuildLogAxios(
+      {
+        params: {
+          jobId: currentJobId.value,
+          buildNo,
+          stepRunId: jobData.value.steps?.[0].id,
+        },
+        responseType: 'blob',
       },
-      responseType: 'blob',
-    },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+        },
+        fullRes: true,
+        disabledLoading: true,
       },
-      fullRes: true,
-    },
-  );
-  exportLogLoading.value = false;
-  let filename = `${currentLog.value}.log`;
-  const disposition = response.headers['content-disposition'];
-  if (disposition) {
-    const match = disposition.match(/filename\*?=(?:UTF-8'')?([^;\n]*)/i);
-    if (match && match[1]) {
-      filename = decodeURIComponent(match[1].replaceAll(/["']/g, '').trim());
+    );
+    let filename = `${currentLog.value}.log`;
+    const disposition = response.headers['content-disposition'];
+    if (disposition) {
+      const match = disposition.match(/filename\*?=(?:UTF-8'')?([^;\n]*)/i);
+      if (match && match[1]) {
+        filename = decodeURIComponent(match[1].replaceAll(/["']/g, '').trim());
+      }
     }
+    const blob = new Blob([response.data]);
+    const url = URL.createObjectURL(blob);
+    download(url, filename);
+    URL.revokeObjectURL(url);
+  } finally {
+    exportLogLoading.value = false;
   }
-  const blob = new Blob([response.data]);
-  const url = URL.createObjectURL(blob);
-  download(url, filename);
-  URL.revokeObjectURL(url);
 };
 const productData = reactive({
   obs_products: [],
@@ -226,27 +230,31 @@ const exportPipelineLogs = async () => {
       projectId: app.projectInfo?.projectId,
     },
     fullRes: true,
+    disabledLoading: true,
   };
-  let response;
-  exportLogLoading.value = true;
   const api =
     currentLog.value === 'execLog'
       ? exportPipelineExecLogsAxios
       : exportPipelineLogsAxios;
-  response = await api(AxiosRequestConfig, ApiClientSetting);
-  exportLogLoading.value = false;
-  let filename = `${currentLog.value}.log`;
-  const disposition = response.headers['content-disposition'];
-  if (disposition) {
-    const match = disposition.match(/filename\*?=(?:UTF-8'')?([^;\n]*)/i);
-    if (match && match[1]) {
-      filename = decodeURIComponent(match[1].replaceAll(/["']/g, '').trim());
+
+  exportLogLoading.value = true;
+  try {
+    const response = await api(AxiosRequestConfig, ApiClientSetting);
+    let filename = `${currentLog.value}.log`;
+    const disposition = response.headers['content-disposition'];
+    if (disposition) {
+      const match = disposition.match(/filename\*?=(?:UTF-8'')?([^;\n]*)/i);
+      if (match && match[1]) {
+        filename = decodeURIComponent(match[1].replaceAll(/["']/g, '').trim());
+      }
     }
+    const blob = new Blob([response.data]);
+    const url = URL.createObjectURL(blob);
+    download(url, filename);
+    URL.revokeObjectURL(url);
+  } finally {
+    exportLogLoading.value = false;
   }
-  const blob = new Blob([response.data]);
-  const url = URL.createObjectURL(blob);
-  download(url, filename);
-  URL.revokeObjectURL(url);
 };
 const exportLog = () => {
   if (currentLog.value === 'execLog' || currentLog.value === 'dispatchLog') {
