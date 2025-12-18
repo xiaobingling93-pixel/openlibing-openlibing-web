@@ -310,7 +310,7 @@
     >
       <el-form
         :model="issueInfo"
-        label-width="122px"
+        label-width="100px"
         label-position="left"
         ref="issueInfo"
         v-if="dialogType === 'addRow'"
@@ -329,7 +329,7 @@
           </div>
         </el-form-item>
         <el-form-item
-          :label="$t('CVETable.IssueID')"
+          :label="$t('platformRelease.issueUrl')"
           prop="issueId"
           :rules="[
             {
@@ -341,9 +341,11 @@
         >
           <el-input
             v-model="issueInfo.issueId"
+            type="textarea"
             :placeholder="
               $t('platformRelease.example') +
-              '：I651K5,' +
+              GITCODE_BASE_URL +
+              'src-openeuler/kernel/issues/12260,' +
               $t('platformRelease.commasSeparated')
             "
           ></el-input>
@@ -416,7 +418,7 @@ import {
   exportFile,
 } from '../columns';
 import { goToNotice } from '@/utils/until.js';
-import { ISSUE_URL_EXAMPLE } from '@/assets/js/config.json';
+import { ISSUE_URL_EXAMPLE, GITCODE_BASE_URL } from '@/assets/js/config.json';
 import virusScanDetail from './virusScanDetail.vue';
 import verifySignatureDetail from './verifySignatureDetail.vue';
 import statusIcon from './statusIcon.vue';
@@ -538,6 +540,7 @@ export default {
         operations: [],
       },
       ISSUE_URL_EXAMPLE,
+      GITCODE_BASE_URL,
       iconImgSrc: titleIcon,
       isTableHidden,
     };
@@ -783,7 +786,7 @@ export default {
     },
     getVersionStatus() {
       const params = {
-        issueId: this.rowInfo.issueId,
+        issueUrl: this.rowInfo.issueUrl,
         reviewId: this.rowInfo.reviewId,
         status: this.rowInfo.versionStatus,
         operateType: '',
@@ -1810,6 +1813,7 @@ export default {
 .el-dialog.dialog-common {
   .el-form {
     .issue {
+      width: 100%;
       display: flex;
       .el-button {
         padding: 6px 8px;

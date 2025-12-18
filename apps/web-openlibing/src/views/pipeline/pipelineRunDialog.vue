@@ -1,154 +1,13 @@
-<template>
-  <el-drawer
-    v-model="visible"
-    size="800px"
-    destroy-on-close
-    @close="closeDrawer"
-  >
-    <template #header>
-      <div class="execute-config-title">执行配置</div>
-    </template>
-    <template #default>
-      <div>
-        <div class="source-setting">
-          <div class="source-txt">代码源</div>
-          <div class="source-code-table">
-            <div class="source-header">
-              <div class="repo-column" style="width: 450px">仓库</div>
-              <div class="branch-label-column">资源类型</div>
-              <div class="branch-label-column">分支/标签</div>
-            </div>
-            <div>
-              <div class="source-content-row">
-                <div class="repository-form repo-column">
-                  <div class="repository-txt">
-                    {{ pipelineDetailData?.sources?.[0]?.params?.repo_name }}
-                  </div>
-                </div>
-                <div class="branch-label-column repository-form">
-                  <el-select
-                    v-model="branchLabelValue"
-                    disabled
-                    style="width: 120px"
-                  >
-                    <el-option
-                      v-for="item in branchLabelOptions"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
-                  </el-select>
-                  <el-input
-                    v-model="branchLabelSubValue"
-                    style="margin-left: 20px"
-                  ></el-input>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <el-collapse v-model="activeDrawerNames">
-          <el-collapse-item name="1">
-            <template #title>
-              <div class="execution-txt">运行参数配置</div>
-            </template>
-            <template #default>
-              <div class="execution-table">
-                <div class="execution-header">
-                  <div class="name-column">名称</div>
-                  <div class="type-column">类型</div>
-                  <div class="value-column">默认值</div>
-                </div>
-                <el-form ref="ruleFormRef" :model="ruleForm">
-                  <div>
-                    <div
-                      class="execution-content-row"
-                      v-for="(item, index) in executionParams"
-                      :key="index"
-                    >
-                      <el-form-item
-                        :rules="itemRules"
-                        style="margin: 0"
-                        :prop="'executionParams.' + index + '.name'"
-                      >
-                        <el-input
-                          v-model="item.name"
-                          class="name-content-column"
-                        />
-                      </el-form-item>
-                      <el-select
-                        v-model="item.type"
-                        disabled
-                        class="type-content-column"
-                      >
-                        <el-option
-                          v-for="typeItem in executionTypeOptions"
-                          :key="typeItem.value"
-                          :label="typeItem.label"
-                          :value="typeItem.value"
-                        />
-                      </el-select>
-
-                      <el-select
-                        v-if="item.name === 'repo' && isUbmc"
-                        v-model="item.value"
-                        class="value-content-column"
-                      >
-                        <el-option
-                          v-for="typeItem in repoList"
-                          :key="typeItem"
-                          :label="typeItem"
-                          :value="typeItem"
-                        />
-                      </el-select>
-                      <el-input
-                        v-else
-                        v-model="item.value"
-                        class="value-content-column"
-                      />
-
-                      <el-icon
-                        style="
-                          color: #409eff;
-                          font-size: 18px;
-                          margin: 0 5px;
-                          cursor: pointer;
-                        "
-                        ><CirclePlus @click="addIp(index)"
-                      /></el-icon>
-                      <el-icon
-                        style="color: #f78686; font-size: 18px; cursor: pointer"
-                        ><Remove
-                          @click="subIp(index)"
-                          v-if="executionParams.length > 1"
-                      /></el-icon>
-                    </div>
-                  </div>
-                </el-form>
-              </div>
-            </template>
-          </el-collapse-item>
-        </el-collapse>
-      </div>
-    </template>
-    <template #footer>
-      <div style="display: flex; justify-content: center">
-        <el-button type="primary" @click="confirmClick">执行</el-button>
-        <el-button @click="cancelClick">取消</el-button>
-      </div>
-    </template>
-  </el-drawer>
-</template>
-
 <script setup>
-import { CirclePlus, Remove } from '@element-plus/icons-vue';
 import { computed, onMounted, ref, toRefs } from 'vue';
-import { useAppStore } from '@/stores/app';
+
 import {
   getPipelineDetailAxios,
   getRepoList,
   postPipelineRun,
 } from '@/api/api';
+import { useAppStore } from '@/stores/app';
+import { CirclePlus, Remove } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 
 const props = defineProps({
@@ -163,7 +22,7 @@ const props = defineProps({
 const emits = defineEmits(['closeDrawer']);
 
 const app = useAppStore();
-const ubmcProjectId = import.meta.env.MODE === 'production' ? 2 : 100141;
+const ubmcProjectId = import.meta.env.MODE === 'production' ? 2 : 100_141;
 const isUbmc = computed(() => {
   return app.projectInfo.projectId === ubmcProjectId;
 });
@@ -260,7 +119,7 @@ const executePipeline = async () => {
 const confirmClick = async () => {
   await ruleFormRef.value.validate();
 
-  let variables = executionParams.value.map((item) => {
+  const variables = executionParams.value.map((item) => {
     return {
       name: item.name,
       value: item.value,
@@ -290,7 +149,7 @@ const confirmClick = async () => {
       } else if (res.data === 'ABORT') {
         ElMessage.error(res.msg || '当前执行任务较多');
       } else {
-        closeDrawer(true);
+        closeDrawer(res.data);
       }
     } else {
       ElMessage.error(res.msg || '未知错误');
@@ -302,8 +161,8 @@ const cancelClick = () => {
   closeDrawer();
 };
 
-const closeDrawer = (queryList) => {
-  emits('closeDrawer', queryList);
+const closeDrawer = (pipelineRunId) => {
+  emits('closeDrawer', pipelineRunId);
 };
 
 const queryRepoList = async () => {
@@ -326,6 +185,151 @@ onMounted(async () => {
   await executePipeline();
 });
 </script>
+
+<template>
+  <el-drawer
+    v-model="visible"
+    size="800px"
+    destroy-on-close
+    @close="closeDrawer"
+  >
+    <template #header>
+      <div class="execute-config-title">执行配置</div>
+    </template>
+    <template #default>
+      <div>
+        <div class="source-setting">
+          <div class="source-txt">代码源</div>
+          <div class="source-code-table">
+            <div class="source-header">
+              <div class="repo-column" style="width: 450px">仓库</div>
+              <div class="branch-label-column">资源类型</div>
+              <div class="branch-label-column">分支/标签</div>
+            </div>
+            <div>
+              <div class="source-content-row">
+                <div class="repository-form repo-column">
+                  <div class="repository-txt">
+                    {{ pipelineDetailData?.sources?.[0]?.params?.repo_name }}
+                  </div>
+                </div>
+                <div class="branch-label-column repository-form">
+                  <el-select
+                    v-model="branchLabelValue"
+                    disabled
+                    style="width: 120px"
+                  >
+                    <el-option
+                      v-for="item in branchLabelOptions"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+                  <el-input
+                    v-model="branchLabelSubValue"
+                    style="margin-left: 20px"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <el-collapse v-model="activeDrawerNames">
+          <el-collapse-item name="1">
+            <template #title>
+              <div class="execution-txt">运行参数配置</div>
+            </template>
+            <template #default>
+              <div class="execution-table">
+                <div class="execution-header">
+                  <div class="name-column">名称</div>
+                  <div class="type-column">类型</div>
+                  <div class="value-column">默认值</div>
+                </div>
+                <el-form ref="ruleFormRef" :model="ruleForm">
+                  <div>
+                    <div
+                      class="execution-content-row"
+                      v-for="(item, index) in executionParams"
+                      :key="index"
+                    >
+                      <el-form-item
+                        :rules="itemRules"
+                        style="margin: 0"
+                        :prop="`executionParams.${index}.name`"
+                      >
+                        <el-input
+                          v-model="item.name"
+                          class="name-content-column"
+                        />
+                      </el-form-item>
+                      <el-select
+                        v-model="item.type"
+                        disabled
+                        class="type-content-column"
+                      >
+                        <el-option
+                          v-for="typeItem in executionTypeOptions"
+                          :key="typeItem.value"
+                          :label="typeItem.label"
+                          :value="typeItem.value"
+                        />
+                      </el-select>
+
+                      <el-select
+                        v-if="item.name === 'repo' && isUbmc"
+                        v-model="item.value"
+                        class="value-content-column"
+                      >
+                        <el-option
+                          v-for="typeItem in repoList"
+                          :key="typeItem"
+                          :label="typeItem"
+                          :value="typeItem"
+                        />
+                      </el-select>
+                      <el-input
+                        v-else
+                        v-model="item.value"
+                        class="value-content-column"
+                      />
+
+                      <el-icon
+                        style="
+                          color: #409eff;
+                          font-size: 18px;
+                          margin: 0 5px;
+                          cursor: pointer;
+                        "
+                      >
+                        <CirclePlus @click="addIp(index)" />
+                      </el-icon>
+                      <el-icon
+                        style="color: #f78686; font-size: 18px; cursor: pointer"
+                      >
+                        <Remove
+                          @click="subIp(index)"
+                          v-if="executionParams.length > 1"
+                        />
+                      </el-icon>
+                    </div>
+                  </div>
+                </el-form>
+              </div>
+            </template>
+          </el-collapse-item>
+        </el-collapse>
+      </div>
+    </template>
+    <template #footer>
+      <div style="display: flex; justify-content: center">
+        <el-button type="primary" @click="confirmClick">执行</el-button>
+        <el-button @click="cancelClick">取消</el-button>
+      </div>
+    </template>
+  </el-drawer>
+</template>
 
 <style scoped lang="less">
 .execute-config-title {

@@ -48,11 +48,11 @@ const getEventType = (type) => {
   let str = '';
   switch (type) {
     case 'CreateTag': {
-      str = 'Tag 触发';
+      str = 'Tag触发';
       break;
     }
     case 'Issue': {
-      str = '仓库Issue触发';
+      str = 'Issue触发';
       break;
     }
     case 'Manual': {
@@ -60,15 +60,15 @@ const getEventType = (type) => {
       break;
     }
     case 'MR': {
-      str = '合并请求触发';
+      str = 'PR新建触发';
       break;
     }
     case 'Note': {
-      str = '仓库评论触发';
+      str = 'PR评论触发';
       break;
     }
     case 'Push': {
-      str = '代码push触发';
+      str = 'PR提交触发';
       break;
     }
     case 'RollBack': {

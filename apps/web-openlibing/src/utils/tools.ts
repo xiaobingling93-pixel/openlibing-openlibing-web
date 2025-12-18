@@ -5,6 +5,23 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 dayjs.extend(duration);
 
+export const entryCacheControl = {
+  setCache: (path: string) => {
+    localStorage.setItem(
+      'openlibing_route_entry_cache',
+      path?.includes?.('manageCenter/') ? '/apps/entryCheck' : path,
+    );
+  },
+  getCache: () => {
+    const cachePath =
+      localStorage.getItem('openlibing_route_entry_cache') || '';
+
+    return cachePath?.includes?.('manageCenter/')
+      ? '/apps/entryCheck'
+      : cachePath;
+  },
+};
+
 /**
     解析restful接口参数
  */

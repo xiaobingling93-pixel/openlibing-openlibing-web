@@ -38,6 +38,7 @@ import {
   QuestionFilled,
   RefreshLeft,
   Share,
+  Tickets,
 } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 
@@ -46,6 +47,7 @@ import batchEditDialog from './dialog/batchEditDialog.vue';
 import repoUserManage from './repoUserManage';
 import roleMappingDialog from './roleMappingDialog.vue';
 import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
+import scanResultDialog from './scanResultDialog.vue';
 
 const useApp = useAppStore();
 const active = useRouterActive();
@@ -215,6 +217,7 @@ const formData = reactive({
   disallowSelfMerge: 1,
   disallowUnresolvedDiscussionsMerge: 0,
   autoTrigger: '0',
+  autoTriggerDesignScan: '0',
   accessToken: '',
   isSetAccessToken: false,
   openSource: '',
@@ -224,6 +227,8 @@ const repoManageTable = ref(null);
 const tableData = ref([]);
 const showDialog = ref(false);
 const showBatchEditDialog = ref(false);
+const showScanResultDialog = ref(false);
+const currentRow = ref({});
 const isEditAccessToken = ref(false);
 const operateType = ref('add');
 const operateTypeRow = ref({});
@@ -265,6 +270,7 @@ const openDialog = (type: string, row: any) => {
     formData.disallowUnresolvedDiscussionsMerge =
       formData?.disallowUnresolvedDiscussionsMerge || 0;
     formData.autoTrigger = formData?.autoTrigger || '0';
+    formData.autoTriggerDesignScan = formData?.autoTriggerDesignScan || '0';
     formData.syncRepoUser = formData?.syncRepoUser || '0'; // 防止为null
   } else {
     if (type === 'create') {
@@ -286,6 +292,7 @@ const openDialog = (type: string, row: any) => {
       disallowSelfMerge: 1,
       disallowUnresolvedDiscussionsMerge: 0,
       autoTrigger: '0',
+      autoTriggerDesignScan: '0',
       languageTableData: [],
       accessToken: '',
       isSetAccessToken: false,
@@ -300,9 +307,21 @@ const openDialog = (type: string, row: any) => {
   showDialog.value = true;
 };
 
+const openResultDialogAndgetValue = (row: any) => {
+  currentRow.value = {
+    gitUrl: row.repoUrl,
+    branch: row.branch || 'master',
+    title: row.repoName,
+  };
+  showScanResultDialog.value = true;
+};
+
 const changePlatform = (val) => {
   formData.reviewerId = '';
   formData.disallowUnresolvedDiscussionsMerge = 0;
+  if (val !== 'gitcode') {
+    formData.autoTriggerDesignScan = '0';
+  }
   if (val === 'github') {
     formData.assumePr = '0';
     formData.autoTrigger = '0';
@@ -603,8 +622,14 @@ async function getRuleSetList() {
     projectId: useApp.projectInfo.projectId,
   };
   const res = await Promise.all([
-    getProjectCodeCheckRuleset({ params: { ...param } }, {enabledAuth: active.value,}),
-    getProjectAntiRuleset({ params: { ...param } }, {enabledAuth: active.value,}),
+    getProjectCodeCheckRuleset(
+      { params: { ...param } },
+      { enabledAuth: active.value },
+    ),
+    getProjectAntiRuleset(
+      { params: { ...param } },
+      { enabledAuth: active.value },
+    ),
   ]);
   codeCheckRulesetList.value = res[0]?.data || [];
   antiRulesetList.value = res[1]?.data || [];
@@ -880,7 +905,8 @@ function goInspection() {
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a>
+                >{{ props.row.repoName }}</a
+              >
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
@@ -994,6 +1020,32 @@ function goInspection() {
               </el-tooltip>
             </template>
           </el-table-column>
+          <el-table-column
+            label="自动触发接口扫描"
+            prop="autoTriggerDesignScan"
+            width="100px"
+          >
+            <template #default="scope">
+              <span>{{
+                scope.row.autoTriggerDesignScan === '1' ? '是' : '否'
+              }}</span>
+              <template v-if="scope.row.autoTriggerDesignScan === '1'">
+                (
+                <el-tooltip content="查看接口扫描结果" placement="top">
+                  <el-button
+                    type="text"
+                    @click="openResultDialogAndgetValue(scope.row)"
+                    style="position: relative; top: -2px;"
+                  >
+                    <el-icon>
+                      <Tickets />
+                    </el-icon>
+                  </el-button>
+                </el-tooltip>
+                )
+              </template>
+            </template>
+          </el-table-column>
           <el-table-column label="用途" prop="purpose" width="120px" />
           <el-table-column label="可见性" prop="visibility" width="100px">
             <template #default="scope">
@@ -1005,9 +1057,7 @@ function goInspection() {
               <span>开源类型</span>
               <el-tooltip placement="top">
                 <template #content>
-                  <div>
-                    主导开源为自建开源仓，参与开源为fork他人开源仓
-                  </div>
+                  <div>主导开源为自建开源仓，参与开源为fork他人开源仓</div>
                 </template>
                 <el-icon style="position: relative; top: 2px; left: 2px">
                   <QuestionFilled />
@@ -1126,6 +1176,13 @@ function goInspection() {
           :selected-list="multipleSelection"
           @success="getRepos"
         />
+        <scan-result-dialog
+          v-if="showScanResultDialog"
+          v-model="showScanResultDialog"
+          :title="currentRow?.title + ' 接口扫描结果'"
+          :gitUrl="currentRow?.gitUrl"
+          :branch="currentRow?.branch"
+        ></scan-result-dialog>
         <!-- 新增、录入、编辑仓库 -->
         <el-dialog
           v-if="showDialog"
@@ -1344,6 +1401,31 @@ function goInspection() {
                   </el-icon>
                 </el-tooltip>
               </el-form-item>
+              <el-form-item
+                label="自动触发接口扫描"
+                prop="autoTriggerDesignScan"
+              >
+                <el-radio-group
+                  v-model="formData.autoTriggerDesignScan"
+                  :disabled="formData.platform !== 'gitcode'"
+                >
+                  <el-radio value="1">是</el-radio>
+                  <el-radio value="0">否</el-radio>
+                </el-radio-group>
+                <el-tooltip
+                  popper-class="webhook-tooltip"
+                  effect="light"
+                  trigger="hover"
+                  placement="right"
+                >
+                  <template #content>
+                    提交PR和更新代码时自动触发蓝区代码仓扫描，目前仅支持对gitcode代码托管平台的配置
+                  </template>
+                  <el-icon class="ml-20">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
+              </el-form-item>
               <el-form-item label="是否同步仓库成员" prop="syncRepoUser">
                 <el-radio-group
                   v-model="formData.syncRepoUser"
@@ -1380,8 +1462,10 @@ function goInspection() {
                           主导开源为自建开源仓，参与开源为fork他人开源仓
                         </div>
                       </template>
-                      <el-icon style="position: relative; top: 2px; left: 5px"
-                        color="#73767a">
+                      <el-icon
+                        style="position: relative; top: 2px; left: 5px"
+                        color="#73767a"
+                      >
                         <QuestionFilled />
                       </el-icon>
                     </el-tooltip>

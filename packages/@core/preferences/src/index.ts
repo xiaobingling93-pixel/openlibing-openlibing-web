@@ -21,8 +21,13 @@ const clearPreferencesCache =
 const initPreferences =
   preferencesManager.initPreferences.bind(preferencesManager);
 
+// 覆盖偏好设置
+const coverPreferences =
+  preferencesManager.coverPreferences.bind(preferencesManager);
+
 export {
   clearPreferencesCache,
+  coverPreferences,
   initPreferences,
   preferences,
   preferencesManager,
