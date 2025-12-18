@@ -5,6 +5,12 @@ const menuItem = [
     component: 'BasicInformation',
   },
   {
+    menu: 'ignoreIssue',
+    name: 'ruleConfigure.IgnoreIssue',
+    canHandle: 'codecheckTaskId',
+    component: 'IgnoreIssue',
+  },
+  {
     menu: 'ruleSet',
     name: 'inspection.ruleSetEditor',
     canHandle: 'codecheckTaskId',
@@ -15,12 +21,6 @@ const menuItem = [
     name: 'ruleConfigure.IgnoringFiles',
     canHandle: 'codecheckTaskId',
     component: 'IgnoreFile',
-  },
-  {
-    menu: 'ignoreIssue',
-    name: 'ruleConfigure.IgnoreIssue',
-    canHandle: 'codecheckTaskId',
-    component: 'IgnoreIssue',
   },
 ];
 

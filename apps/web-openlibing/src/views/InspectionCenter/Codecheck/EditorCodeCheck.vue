@@ -143,16 +143,16 @@ function goBack() {
           v-if="activeMenu === 'basicInfo'"
           :detail-data="detailData"
         />
+        <IgnoreIssue
+          v-if="activeMenu === 'ignoreIssue'"
+          :detail-data="detailData"
+        />
         <RuleSetEditor
           v-if="activeMenu === 'ruleSet'"
           :detail-data="detailData"
         />
         <IgnoreFile
           v-if="activeMenu === 'ignoreFile'"
-          :detail-data="detailData"
-        />
-        <IgnoreIssue
-          v-if="activeMenu === 'ignoreIssue'"
           :detail-data="detailData"
         />
       </div>

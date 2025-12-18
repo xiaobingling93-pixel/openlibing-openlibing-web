@@ -519,10 +519,7 @@ defineExpose({
                         <el-icon>
                           <Paperclip />
                         </el-icon>
-                        <span style="position: relative; left: 2px"
-                          >帮助文档</span
-                        ></a
-                      >
+                        <span style="position: relative; left: 2px">帮助文档</span></a>
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
@@ -547,32 +544,31 @@ defineExpose({
                 <Empty />
               </template>
               <el-table-column
-                label="任务"
+                label="产物名称"
+                prop="productName"
+                min-width="400"
+                show-overflow-tooltip
+              >
+                <template #default="scope">
+                  <a :href="scope.row.url" download class="link-text">{{
+                    scope.row.productName
+                  }}</a>
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="来源任务"
                 prop="taskName"
                 min-width="200"
                 show-overflow-tooltip
               />
               <el-table-column
-                label="产物"
-                prop="productName"
-                min-width="400"
-                show-overflow-tooltip
-              />
-              <el-table-column
-                label="类型"
+                label="产物类型"
                 prop="type"
                 min-width="200"
                 show-overflow-tooltip
-              />
-              <el-table-column
-                label=""
-                prop="download"
-                width="100"
-                align="center"
-                show-overflow-tooltip
               >
                 <template #default="scope">
-                  <a :href="scope.row.url" download class="link-text">下载</a>
+                  <span>{{ scope.row.type ?? '未定义' }}</span>
                 </template>
               </el-table-column>
             </el-table>
@@ -600,10 +596,7 @@ defineExpose({
                         <el-icon>
                           <Paperclip />
                         </el-icon>
-                        <span style="position: relative; left: 2px"
-                          >帮助文档</span
-                        ></a
-                      >
+                        <span style="position: relative; left: 2px">帮助文档</span></a>
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
