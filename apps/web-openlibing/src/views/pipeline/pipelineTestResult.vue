@@ -39,7 +39,7 @@ const tableColumns = ref([
     width: '150',
   },
   {
-    label: '环境日志',
+    label: '测试环境日志',
     prop: 'env',
     width: '150',
   },
