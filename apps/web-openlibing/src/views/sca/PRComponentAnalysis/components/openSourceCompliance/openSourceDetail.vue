@@ -3,9 +3,6 @@
     <div class="tableList">
       <div class="detail-header" v-if="!hideHeader">
         <span class="detail-title">
-          <span class="return-icon" @click.native="returnBoard">
-            <el-icon><ArrowLeft /></el-icon>
-          </span>
           开源片段引用合规
         </span>
       </div>
@@ -16,9 +13,9 @@
           width="328px"
           class="left-content"
         >
-          <span class="root-switch-content">
+          <!-- <span class="root-switch-content">
             <span class="root-switch-label"> PR列表 </span>
-          </span>
+          </span> -->
           <el-input
             v-model="filterCommitName"
             placeholder="输入PR提交人"
@@ -330,9 +327,6 @@ export default {
       this.pagesConfig.pageNo = 1;
       this.qeuryScandList();
     },
-    returnBoard() {
-      this.$emit('returnBoard');
-    },
   },
 };
 </script>
@@ -393,7 +387,6 @@ export default {
   overflow: auto;
 }
 .pr-scan-card {
-  margin-top: 10px;
   widows: 100%;
   flex: 1;
   display: flex;
@@ -409,14 +402,12 @@ export default {
     .detail-header {
       display: flex;
       align-items: center;
-      margin-top: -10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #eef0f1;
       .detail-title {
-        font-size: 16px;
+        font-size: 20px;
         font-weight: bold;
         display: flex;
         align-items: center;
+        color: #020817;
       }
       .divider {
         margin: 0 15px;

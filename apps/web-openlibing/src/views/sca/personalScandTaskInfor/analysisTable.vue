@@ -1098,16 +1098,14 @@ export default {
 <style lang="less">
 .detail-show-content {
   .el-drawer__header {
-    padding: 20px 20px 14px 35px;
+    padding: 20px;
     font-size: 16px;
     font-weight: bold;
-    color: #191919;
+    color: #020817;
     border: 1px solid #dededf;
-    margin-bottom: 10px;
+    margin-bottom: 0px;
     .el-dialog__close {
       font-size: 18px;
-      color: #333333;
-      font-weight: bold;
     }
   }
   .detail-tabs-content {

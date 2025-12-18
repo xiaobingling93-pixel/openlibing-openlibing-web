@@ -85,7 +85,7 @@
                   :class="{ active: formatReviewStatus('All') }"
                   @click="queryConditionList('All')"
                 >
-                  <span class="item-label">风险总数:</span>
+                  <span class="item-label">全部风险:</span>
                   <span>{{ CountFile.riskFileNum }}</span>
                 </span>
                 <span
@@ -93,7 +93,7 @@
                   :class="{ active: formatReviewStatus('riskBeHandle') }"
                   @click="queryConditionList('riskBeHandle')"
                 >
-                  <span class="item-label">待处理风险数:</span>
+                  <span class="item-label">待处理:</span>
                   <span>{{ CountFile.unConfirmedFileNum }}</span>
                 </span>
                 <span
@@ -101,7 +101,7 @@
                   :class="{ active: formatReviewStatus('riskHandle') }"
                   @click="queryConditionList('riskHandle')"
                 >
-                  <span class="item-label">已处理风险数:</span>
+                  <span class="item-label">已处理:</span>
                   <span>
                     {{ CountFile.riskFileNum
                         ? CountFile.riskFileNum - CountFile.unConfirmedFileNum
@@ -1771,16 +1771,14 @@ export default {
 <style lang="less">
 .detail-show-content {
   .el-drawer__header {
-    padding: 20px 20px 14px 35px;
+    padding: 20px;
     font-size: 16px;
     font-weight: bold;
-    color: #000000;
+    color: #020817;
     border: 1px solid #dededf;
-    margin-bottom: 10px;
+    margin-bottom: 0px;
     .el-dialog__close {
       font-size: 18px;
-      color: #333333;
-      font-weight: bold;
     }
   }
   .detail-tabs-content {
@@ -2082,10 +2080,6 @@ export default {
       color: #020817;
     }
 
-    .divider {
-      margin: 0 15px;
-    }
-
     .update-time {
       font-size: 14px;
       color: #252b3a;
@@ -2257,6 +2251,7 @@ export default {
       font-size: 14px;
       background-color: #f4f4f5ff;
       padding: 0 4px;
+      border-radius: 4px;
       .infors-item{
         color: #909399;
         padding: 5px 12px;

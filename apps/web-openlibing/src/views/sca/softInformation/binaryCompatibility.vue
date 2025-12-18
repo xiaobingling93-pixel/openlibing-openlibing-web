@@ -1,29 +1,24 @@
 <template>
-  <div class="card">
+  <div class="binaryCompatibility-container">
     <div class="tableList">
       <div class="detail-header">
-        <span style="display: flex; align-items: center">
-          <span class="return-icon" @click.native="returnBinaryList">
-            <el-icon><ArrowLeft /></el-icon>
-          </span>
-          <span class="title">依赖包详情</span>
-        </span>
+        <span class="title">依赖包详情</span>
         <div class="counts">
           <div class="item">
             <span class="item-label"> 依赖包总数：</span>
-            <span>{{ countData.total }}</span>
+            <span class="item-count">{{ countData.total }}</span>
           </div>
           <div class="item">
             <span class="item-label">兼容数：</span>
-            <span>{{ countData.compatibleNum }}</span>
+            <span class="item-count">{{ countData.compatibleNum }}</span>
           </div>
           <div class="item">
             <span class="item-label">不兼容数：</span>
-            <span>{{ countData.incompatibleNum }}</span>
+            <span class="item-count">{{ countData.incompatibleNum }}</span>
           </div>
           <div class="item">
             <span class="item-label">未识别数：</span>
-            <span>{{ countData.unrecognizedNum }}</span>
+            <span class="item-count">{{ countData.unrecognizedNum }}</span>
           </div>
         </div>
       </div>
@@ -34,15 +29,8 @@
             <el-table
               ref="singleTable"
               :data="paginatedData"
-              height="auto"
-              :header-cell-style="{
-                background: '#eff3f8',
-                height: '48px',
-              }"
-              :row-style="{
-                height: '48px',
-                borderColor: '#DFE1E6',
-              }"
+              max-height="calc(100vh - 380px)"
+              class="table-common"
             >
               <template #empty>
                 <Empty />
@@ -70,11 +58,11 @@
             </el-table>
           </div>
           <el-pagination
-            class="pagination-item"
+            class="pagination-common"
             :current-page="pagesConfig.pageNo"
             :page-sizes="[5, 10, 50, 100]"
             :page-size="pagesConfig.pageSize"
-            layout="total,sizes, prev, pager, next"
+            layout="sizes, total, prev, pager, next"
             :total="pagesConfig.total"
             @size-change="handleSizeChange"
             @current-change="handleCurrentChange"
@@ -89,7 +77,7 @@
       size="60%"
       @close="closeDrawer"
     >
-      <div class="detail-tabs-content binary-compatibility-drawer-table">
+      <div class="binary-compatibility-drawer-table">
         <div
           v-if="drawerTableLoading"
           v-loading="drawerTableLoading"
@@ -98,15 +86,8 @@
         <div v-else>
           <el-table
             :data="drawerTablePaginatedData"
-            height="auto"
-            :header-cell-style="{
-              background: '#eff3f8',
-              height: '48px',
-            }"
-            :row-style="{
-              height: '48px',
-              borderColor: '#DFE1E6',
-            }"
+            max-height="calc(100vh - 150px)"
+            class="table-common"
           >
             <template #empty>
               <Empty />
@@ -127,11 +108,11 @@
           </el-table>
         </div>
         <el-pagination
-          class="pagination-item"
+          class="pagination-common"
           :current-page="drawerPagesConfig.pageNo"
           :page-sizes="[5, 10, 50, 100]"
           :page-size="drawerPagesConfig.pageSize"
-          layout="total,sizes, prev, pager, next"
+          layout="sizes, total, prev, pager, next"
           :total="drawerPagesConfig.total"
           @size-change="handleDrawerSizeChange"
           @current-change="handleDrawerCurrentChange"
@@ -289,9 +270,6 @@ export default {
           }
         });
     },
-    returnBinaryList() {
-      this.$emit('returnBinaryList');
-    },
     getBinaryDeptLicense() {
       const params = {
         deptId: this.drawerDetailData.deptId,
@@ -341,93 +319,46 @@ export default {
   }
 }
 
-.card {
-  // height: 100%;
-  overflow: auto;
+.binaryCompatibility-container {
+  padding-top: 20px;
 }
 
 .tableList {
-  display: flex;
-  // height: 100%;
-  background: #fff;
-  flex-direction: column;
 
   .detail-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 10px;
+    margin-bottom: 12px;
 
     .title {
-      font-size: 16px;
+      font-size: 20px;
       font-weight: bold;
-      display: inline-block;
+      color: #020817;
     }
 
     .counts {
       display: flex;
-      align-items: center;
-
+      align-items: center;    
       .item {
         font-size: 14px;
-        margin-right: 50px;
+        margin-right: 20px;
         display: flex;
         align-items: center;
-
-        img {
-          padding-right: 6px;
-        }
-
-        i {
-          font-size: 16px;
-          margin-right: 5px;
-        }
-
-        .item-label {
-          color: #bbbfc8;
+        color: #252b3a;
+        .item-count{
+          font-weight: bold;
         }
       }
     }
-  }
-
-  .data-detail-content {
-    overflow: auto;
   }
 }
 
 .table-main {
   width: 100%;
   display: flex;
-  margin-left: 15px;
   flex-direction: column;
   overflow: auto;
-
-  .dispatch-confirm {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 0 15px;
-    margin-bottom: 15px;
-    border-bottom: 1px solid #eef0f1;
-
-    .data-list-title {
-      font-size: 16px;
-      font-family: PingFang SC;
-      font-weight: bold;
-      color: #191a35;
-    }
-  }
-
-  .table-list {
-    flex: 1;
-    flex-grow: 0.95;
-    overflow: auto;
-  }
-}
-
-.pagination-item {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
 }
 
 .loading-content {

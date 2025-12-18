@@ -140,18 +140,21 @@
         <div class="combinationCondition">
           <!-- <div v-show="onSelect && conditionList.length > 0" class="con-show"> -->
           <div v-show="conditionList.length > 0" class="con-show">
-            <el-tag
-              v-for="(con, index) in conditionList"
-              :key="con.key"
-              closable
-              type="info"
-              class="clickable"
-              @close="tagHandleClose(index)"
-              @click="updateConditionListByTag(con)"
-            >
-              <span style="color: #666666">{{ con.label }}：</span>
-              <span style="color: #000000">{{ con.valueLabel }}</span>
-            </el-tag>
+            <template v-for="(con, index) in conditionList">
+              <el-tag
+                v-if="index < 3"
+                :key="con.key"
+                closable
+                type="info"
+                class="clickable"
+                @close="tagHandleClose(index)"
+                @click="updateConditionListByTag(con)"
+              >
+                <span style="color: #666666">{{ con.label }}：</span>
+                <span style="color: #000000" class="con-text">{{ con.valueLabel }}</span>
+              </el-tag>
+            </template>
+            <span v-if="conditionList.length > 3" style="margin-right: 12px">...</span>
             <!-- <div class="sub-buttons" style="text-align: left; margin: 0 5px">
               <el-button
                 type="primary"
@@ -167,7 +170,7 @@
           <div class="filter-btn" @click="popoverVisible">
             <span>所有筛选</span>
             <el-icon style="margin-left: 5px" color="#409effff">
-              <CaretTop v-if="onSelect" />
+              <CaretTop v-if="visible" />
               <CaretBottom v-else />
             </el-icon>
           </div>
@@ -452,12 +455,14 @@ export default {
 
     /** *****************填充条件 开始******************* */
     // 条件选择完毕，组装conditionList
-    updateConditionList(flag = true, onSelect = true, hasSubmit = true) {
+    updateConditionList(flag = true, onSelect = true, hasSubmit = true, clearCondition = true) {
       if (!onSelect) {
         // 回归初始状态，需要走一遍重置重置
         this.clear()
       }
-      this.conditionList = []
+      if(clearCondition) {
+        this.conditionList = []
+      }
       if (flag) {
         this.combinationCondition.forEach((con) => {
           if (this.conSwitch(con)) {
@@ -480,7 +485,7 @@ export default {
 
     // 点击单个条件，直接快速修改
     updateConditionListByTag(con) {
-      this.updateConditionList(false, true, false)
+      this.updateConditionList(false, true, false, false)
       setTimeout(() => {
         if (con.type !== 'input') {
           this.$refs[con.type + con.key][0].$el.click()
@@ -488,6 +493,7 @@ export default {
           this.$refs[con.type + con.key][0].focus()
         }
       }, 300)
+      this.visible = !this.visible
     },
 
     // 提交
@@ -707,7 +713,6 @@ export default {
   display: inline-block;
   width: 100%;
   .con-show {
-    // height: 28px;
     .el-tag {
       margin-right: 3px;
       background-color: #ecf5ffff;
@@ -717,6 +722,12 @@ export default {
       border-radius: 4px;
       color: #71757f;
       font-size: 12px;
+      .con-text{
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
   }
 }
@@ -771,7 +782,7 @@ export default {
       }
       .el-input__icon,
       .el-range-input {
-        color: #babbc0;
+        color: #252b3a;
         &::placeholder {
           color: #babbc0;
           font-size: 14px;

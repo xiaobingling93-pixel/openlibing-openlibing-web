@@ -1,7 +1,7 @@
 <template>
   <div class="PRAnalysis-container">
     <el-tabs
-      v-if="checkShow('pr_scanoss') || checkShow('community_sca')"
+      v-if="(checkShow('pr_scanoss') || checkShow('community_sca')) && !isDetail"
       v-model="activeName"
       type="card"
       class="PRAnalysis"
@@ -13,9 +13,13 @@
         <template #label>
           <div class="label">开源片段引用合规</div>
         </template>
-        <open-source-compliance v-if="activeName === 'openSourceCompliance'" />
       </el-tab-pane>
     </el-tabs>
+    <open-source-compliance
+      v-if="activeName === 'openSourceCompliance'"
+      :isDetail="isDetail"
+      @toogleDetail="toogleDetail"
+    />
     <PRScanDetail v-else />
   </div>
 </template>
@@ -33,6 +37,7 @@ export default {
   data() {
     return {
       activeName: 'openSourceCompliance',
+      isDetail: false
     };
   },
   computed: {},
@@ -43,13 +48,15 @@ export default {
       return true;
       // return this.$store.state.user.allPermission.find(i => i === name);
     },
+    toogleDetail(val) {
+      this.isDetail = val;
+    },
   },
 };
 </script>
 
 <style lang="less" scoped>
 .PRAnalysis-container {
-  background-color: #ffffff;
   height: 100%;
 }
 </style>
@@ -59,7 +66,7 @@ export default {
   --el-tabs-header-height: initial;
 
   .el-tabs__header {
-    margin-bottom: 20px;
+    margin-bottom: 0px;
     background-color: #f6f6f8ff;
     border-radius: 4px 4px 0 0;
     box-shadow: inset 0px -1px 0px rgba(238,240,245,1);

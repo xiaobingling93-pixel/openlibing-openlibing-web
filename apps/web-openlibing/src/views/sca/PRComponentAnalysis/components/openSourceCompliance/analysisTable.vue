@@ -9,7 +9,7 @@
           <span :class="['txt-btn', PRCountFile.combinedFlag]">
             {{ PRCountFile.combinedFlag === 'combined' ? '已合入' : '未合入' }}
           </span>
-          {{ PRCountFile.combinedFlag }}
+          <!-- {{ PRCountFile.combinedFlag }} -->
           <span style="text-decoration: underline">
             {{ chooseScand.mergeName }}
           </span>
@@ -1197,22 +1197,16 @@ export default {
 
 <style lang="less">
 .detail-show-content {
-  .el-drawer__header {
-    padding: 20px 20px 14px 35px;
+ .el-drawer__header {
+    padding: 20px;
     font-size: 16px;
     font-weight: bold;
-    color: #191919;
+    color: #020817;
     border: 1px solid #dededf;
-    margin-bottom: 10px;
+    margin-bottom: 0px;
     .el-dialog__close {
       font-size: 18px;
-      color: #333333;
-      font-weight: bold;
     }
-  }
-
-  .el-drawer__body {
-    padding: 0 20px;
   }
 
   .detail-tabs-content {
