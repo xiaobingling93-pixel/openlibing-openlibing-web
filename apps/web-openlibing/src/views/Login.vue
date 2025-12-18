@@ -15,7 +15,7 @@ const route = useRoute();
 const app = useAppStore();
 let codeTimer = null;
 let time = 60;
-const currentLogType = ref('gitee'); // gitee | gitlib
+const currentLogType = ref('gitlib'); // gitee | gitlib
 const email = ref('');
 const emailCode = ref('');
 const codeText = ref('发送验证码');
@@ -292,24 +292,6 @@ const validateEmail = () => {
           <div class="third-party">
             <el-tooltip
               :hide-after="0"
-              content="gitee"
-              effect="dark"
-              placement="top"
-            >
-              <div
-                :class="{ border: currentLogType === 'gitee' }"
-                @click="changeLogType('gitee')"
-              >
-                <img
-                  v-if="currentLogType === 'gitee'"
-                  src="@/assets/img/login/gitee-active.png"
-                  alt=""
-                />
-                <img v-else src="@/assets/img/login/gitee.png" alt="" />
-              </div>
-            </el-tooltip>
-            <el-tooltip
-              :hide-after="0"
               content="gitcode"
               effect="dark"
               placement="top"
@@ -324,6 +306,24 @@ const validateEmail = () => {
                   alt=""
                 />
                 <img v-else src="@/assets/img/login/gitlib.png" alt="" />
+              </div>
+            </el-tooltip>
+            <el-tooltip
+              :hide-after="0"
+              content="gitee"
+              effect="dark"
+              placement="top"
+            >
+              <div
+                :class="{ border: currentLogType === 'gitee' }"
+                @click="changeLogType('gitee')"
+              >
+                <img
+                  v-if="currentLogType === 'gitee'"
+                  src="@/assets/img/login/gitee-active.png"
+                  alt=""
+                />
+                <img v-else src="@/assets/img/login/gitee.png" alt="" />
               </div>
             </el-tooltip>
             <el-tooltip
