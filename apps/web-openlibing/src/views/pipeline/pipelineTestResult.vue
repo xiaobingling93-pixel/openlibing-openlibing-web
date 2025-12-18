@@ -185,7 +185,12 @@ onMounted(() => {});
                   class="link"
                   :class="{ disabled: !row.resultPreviewUrl }"
                   >预览</a>
-                <a :href="row.resultDownloadUrl" download class="link">下载</a>
+                <a
+                  :href="row.resultDownloadUrl"
+                  download
+                  class="link"
+                  :class="{ disabled: !row.resultDownloadUrl }"
+                  >下载</a>
               </div>
             </div>
             <div v-else-if="columnItem.prop === 'env'">
@@ -195,7 +200,13 @@ onMounted(() => {});
                   class="link"
                   :class="{ disabled: !row.envPreviewUrl }"
                   >预览</a>
-                <a :href="row.envDownloadUrl" download class="link">下载</a>
+                <a
+                  :href="row.envDownloadUrl"
+                  download
+                  class="link"
+                  :class="{ disabled: !row.envDownloadUrl }"
+                  >下载</a
+                >
               </div>
             </div>
           </template>
