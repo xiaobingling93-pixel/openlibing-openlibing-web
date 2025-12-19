@@ -1,4 +1,6 @@
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+
+import { useTabbarStore } from '@vben/stores';
 
 import {
   checkGitcodeToken,
@@ -43,46 +45,33 @@ export const useAppStore = defineStore('app', () => {
   const trustDomains = ref([]);
 
   const initProjectInfo = ref(false);
+  const tabbarStore = useTabbarStore();
+  const vbenTabs = computed(() => {
+    return [...useTabbarStore().tabs];
+  });
 
   async function initTagList() {
-    const res = await getUserMenuTags();
+    const res = await getUserMenuTags({}, { disabledLoading: true });
     let appTags = [];
     if (res.code === 200) {
       appTags = res?.data?.tagsList || [];
     }
-    tagList.value = appTags;
+    tabbarStore.tabs = appTags;
   }
 
-  async function setTagList(val: any) {
-    if (val?.length === 0) {
-      val.push(defaultTag);
-    }
-    tagList.value = val;
-    await saveTagListStorage();
-  }
-
-  async function addMenuTag(tag: any) {
-    tagList.value.push(tag);
-    await saveTagListStorage();
-  }
-
-  async function deleteMenuTag(index) {
-    if (index < 0) {
-      return;
-    }
-    tagList.value.splice(index, 1);
-    await saveTagListStorage();
-  }
-
-  async function replaceMenuTag(menuTags: (typeof defaultTag)[]) {
-    menuTags.forEach((menuTag) => {
-      tagList.value.forEach((item) => {
-        if (item.label === menuTag.label) {
-          item.fullPath = menuTag.fullPath;
-        }
-      });
+  async function saveTagListStorage() {
+    const saveTabs = tabbarStore.tabs.map((tab) => {
+      return {
+        ...tab,
+        redirectedFrom: undefined,
+      };
     });
-    await saveTagListStorage();
+    const appTags = {
+      tagsList: saveTabs,
+    };
+    await updateUserMenuTags({
+      data: { ...appTags },
+    });
   }
 
   const addProjectStatus = ref(false); // 用于更新项目管理页面数据
@@ -229,17 +218,8 @@ export const useAppStore = defineStore('app', () => {
     return true;
   }
 
-  async function saveTagListStorage() {
-    const appTags = {
-      tagsList: tagList.value,
-    };
-    await updateUserMenuTags({
-      data: { ...appTags },
-    });
-  }
-
   function queryTrustDomains() {
-    getTrustDomains().then((res) => {
+    getTrustDomains({}, { disabledLoading: true }).then((res) => {
       if (res.code === 200) {
         trustDomains.value = res.data;
         localStorage.setItem(
@@ -328,6 +308,16 @@ export const useAppStore = defineStore('app', () => {
     { deep: true },
   );
 
+  watch(
+    vbenTabs,
+    async (value, oldValue) => {
+      if (value.length !== oldValue.length) {
+        await saveTagListStorage();
+      }
+    },
+    { deep: true },
+  );
+
   return {
     scaNoticeData,
     setScaNoticeData,
@@ -366,11 +356,7 @@ export const useAppStore = defineStore('app', () => {
     setProjectInfo,
     initAppToken,
     setUpdateProjectStatus,
-    setTagList,
     initTagList,
-    addMenuTag,
-    deleteMenuTag,
-    replaceMenuTag,
     checkGiteeLogin,
     checkGitcodeLogin,
     setShowBroadcast,

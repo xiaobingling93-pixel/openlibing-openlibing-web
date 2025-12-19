@@ -105,6 +105,7 @@ const getSourceTasks = async () => {
       fullTaskVos?.map((item) => ({
         ...item,
         projectName: taskFilters.projectName,
+        codecheckTaskName: item.codecheckTaskName || '--',
       })) ?? [];
     pager.total = count ?? 0;
   } catch {
@@ -247,17 +248,12 @@ const inheritIgnoreIssue = () => {
 </script>
 
 <template>
-  <div
-    style="
-      height: 100%;
-      display: flex;
-      overflow: hidden;
-      flex-direction: column;
-      padding: 10px 20px;
-    "
-  >
+  <div class="layout-main">
     <div class="transfer-container">
       <div class="transfer-table">
+        <div class="table-title">
+          可选任务列表（选择任务添加至迁移任务列表）
+        </div>
         <el-form
           label-position="right"
           :inline="true"
@@ -266,7 +262,7 @@ const inheritIgnoreIssue = () => {
         >
           <el-form-item label="项目名称">
             <el-select
-              style="width: 140px"
+              style="width: 160px"
               v-model="taskFilters.projectId"
               filterable
               remote
@@ -287,7 +283,7 @@ const inheritIgnoreIssue = () => {
           </el-form-item>
           <el-form-item label="任务名称">
             <el-input
-              style="width: 140px"
+              style="width: 160px"
               v-model="taskFilters.taskName"
               clearable
               placeholder="请输入任务名称"
@@ -296,7 +292,7 @@ const inheritIgnoreIssue = () => {
           </el-form-item>
           <el-form-item label="仓库">
             <el-select
-              style="width: 140px"
+              style="width: 160px"
               v-model="taskFilters.repoId"
               filterable
               placeholder="请选择仓库"
@@ -316,7 +312,7 @@ const inheritIgnoreIssue = () => {
           </el-form-item>
           <el-form-item label="分支">
             <el-select
-              style="width: 140px"
+              style="width: 160px"
               v-model="taskFilters.branchId"
               filterable
               placeholder="请选择分支"
@@ -334,7 +330,6 @@ const inheritIgnoreIssue = () => {
             </el-select>
           </el-form-item>
         </el-form>
-        <div class="table-title">任务列表</div>
         <el-table
           ref="multipleTableLeftRef"
           :data="sourceTaskList"
@@ -355,6 +350,7 @@ const inheritIgnoreIssue = () => {
           <el-table-column label="任务名称" prop="codecheckTaskName" />
           <el-table-column label="仓库" prop="repoName" />
           <el-table-column label="分支" prop="branchName" />
+          <el-table-column label="屏蔽数" prop="ignoreCount" />
         </el-table>
       </div>
 
@@ -365,7 +361,7 @@ const inheritIgnoreIssue = () => {
           size="small"
           @click="popSourceTask"
         >
-          <el-icon><Back /></el-icon>移除
+          <el-icon><Back /></el-icon>移除任务
         </el-button>
         <el-button
           type="primary"
@@ -373,21 +369,29 @@ const inheritIgnoreIssue = () => {
           :disabled="multipleSelectionLeft.length === 0"
           @click="pushSourceTask"
         >
-          添加<el-icon><Right /></el-icon>
+          添加任务<el-icon><Right /></el-icon>
         </el-button>
       </div>
       <div class="transfer-table">
-        <div style="height: 42px">
+        <div class="table-title">迁移任务（基于任务列表迁移屏蔽数据）</div>
+        <div
+          style="
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: start;
+          "
+        >
           <el-button
             type="primary"
             size="small"
             :loading="inheritLoading"
+            :disabled="selectedTaskIds.length === 0"
             @click="inheritIgnoreIssue"
           >
-            继承
+            开始迁移
           </el-button>
         </div>
-        <div class="table-title">继承源任务列表</div>
         <el-table
           ref="multipleTableRightRef"
           :data="selectedTaskList"
@@ -396,59 +400,89 @@ const inheritIgnoreIssue = () => {
           show-overflow-tooltip
           @selection-change="handleSelectionRightChange"
         >
-          <template #empty>
-            <Empty />
-          </template>
+          <template #empty> 请添加迁移任务 </template>
           <el-table-column type="selection" width="55" />
           <el-table-column label="项目名称" prop="projectName" />
           <el-table-column label="任务名称" prop="codecheckTaskName" />
           <el-table-column label="仓库" prop="repoName" />
           <el-table-column label="分支" prop="branchName" />
+          <el-table-column label="屏蔽数" prop="ignoreCount" />
         </el-table>
       </div>
     </div>
-    <el-pagination
-      style="margin-top: 12px"
-      v-model:current-page="pager.pageNum"
-      v-model:page-size="pager.pageSize"
-      :page-sizes="[10, 20, 50, 100]"
-      size="small"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="pager.total"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    />
+
+    <div class="operate-bottom">
+      <el-pagination
+        v-model:current-page="pager.pageNum"
+        v-model:page-size="pager.pageSize"
+        :page-sizes="[10, 20, 50, 100]"
+        size="small"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="pager.total"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
+    </div>
   </div>
 </template>
 
 <style lang="less" scoped>
-.transfer-container {
-  width: 100%;
-  margin-top: 4px;
-  overflow: hidden;
-  flex: 0 1 auto;
+.layout-main {
+  height: 100%;
   display: flex;
-  .transfer-table {
-    width: 45%;
-    height: 100%;
-    .table-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    :deep(.el-scrollbar__view) {
-      display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  padding: 10px 20px;
+  .transfer-container {
+    width: 100%;
+    margin-top: 4px;
+    overflow: hidden;
+    flex: 0 1 auto;
+    display: flex;
+    justify-content: space-between;
+    .transfer-table {
+      width: 45%;
       height: 100%;
+      display: flex;
       flex-direction: column;
+      .table-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .el-form-item {
+        margin-bottom: 10px;
+        margin-right: 12px;
+      }
+      .el-table {
+        overflow: hidden;
+        flex: 1;
+        :deep(.el-scrollbar__view) {
+          display: flex;
+          height: 100%;
+          flex-direction: column;
+          justify-content: center;
+        }
+      }
+    }
+    .transfer-operate {
+      width: 8%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      row-gap: 12px;
+      align-items: center;
       justify-content: center;
+      .el-button + .el-button {
+        margin-left: 0;
+      }
     }
   }
-  .transfer-operate {
-    width: 10%;
-    height: 100%;
+  .operate-bottom {
+    margin-top: 12px;
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
   }
 }
 </style>

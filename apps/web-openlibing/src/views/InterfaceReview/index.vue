@@ -20,18 +20,26 @@
         </div>
         <div class="gitCode-area-right">
           <span class="width-10"></span>
-          <div class="header-option" @click="openDialog('batch-agree')">
+          <el-button
+            type="text"
+            :disabled="!multipleSelection?.length"
+            @click="openDialog('batch-agree')"
+          >
             <el-icon size="16">
               <DocumentChecked />
             </el-icon>
-            批量同意
-          </div>
-          <div class="header-option" @click="openDialog('batch-reject')">
+            同意
+          </el-button>
+          <el-button
+            type="text"
+            :disabled="!multipleSelection?.length"
+            @click="openDialog('batch-reject')"
+          >
             <el-icon size="16">
               <DocumentDelete />
             </el-icon>
-            批量驳回
-          </div>
+            驳回
+          </el-button>
         </div>
       </div>
       <div class="gitCode-table">
@@ -97,24 +105,18 @@
                 <span v-html="scope.row[column.prop]"></span>
               </template>
               <template v-else-if="column.prop === 'operation'">
-                <div
-                  class="header-option"
-                  @click="openDialog('agree', scope.row)"
-                >
+                <el-button type="text" @click="openDialog('agree', scope.row)">
                   <el-icon size="16">
                     <DocumentChecked />
                   </el-icon>
                   同意
-                </div>
-                <div
-                  class="header-option"
-                  @click="openDialog('reject', scope.row)"
-                >
+                </el-button>
+                <el-button type="text" @click="openDialog('reject', scope.row)">
                   <el-icon size="16">
-                    <DocumentDelete />
+                    <DocumentChecked />
                   </el-icon>
                   驳回
-                </div>
+                </el-button>
               </template>
               <span v-else>{{ scope.row[column.prop] || '-' }}</span>
             </template>
@@ -329,13 +331,11 @@ const handleSelectionChange = (selection: any[]) => {
 
 const getTableData = () => {
   // 这里可以添加实际的数据获取逻辑
-  const { taskName, taskNumber } = route.query;
   const { projectName } = app.projectInfo;
   try {
     postInterfaceScanList({
       data: {
-        taskName,
-        taskNumber,
+        ...route.query,
         projectName,
         pageNo: pageNo.value,
         pageSize: pageSize.value,
@@ -487,6 +487,12 @@ const highlight = (code: string) => {
   }
   :deep(.cm-container) {
     min-height: 30px;
+  }
+  .el-button--text {
+    --el-color-primary: #000000;
+    .el-icon {
+      margin-right: 4px;
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 <template>
   <div class="code-fragement" @copy="copyEvent">
-    <div class="checkbox" v-if="$route.name !== 'entryCheckReview'">
+    <div class="checkbox" v-if="showBatchOpt">
       <el-checkbox
         :disabled="
           (defectStatus === '0' && currentTag === 'examineHistory') ||
@@ -135,10 +135,20 @@
                   <span>{{ $t('staticCheck.ViewContext') }}</span>
                 </div>
                 <div class="advice" @click="changeAdvice(defectCheckerName)">
-                  <el-icon style="margin-right: 3px; vertical-align: middle">
+                  <el-icon size="16" style="margin-right: 3px; vertical-align: bottom">
                     <ChatDotRound />
                   </el-icon>
                   <span>{{ $t('staticCheck.changeAdvice.changeAdvice') }}</span>
+                </div>
+                <div
+                  v-if="showJumpTask"
+                  class="advice"
+                  @click="jumpTaskPage"
+                >
+                  <el-icon size="16" style="margin-right: 3px; vertical-align: bottom">
+                    <HomeFilled />
+                  </el-icon>
+                  <span>前往任务详情</span>
                 </div>
                 <!--                目前未调试AI建议，暂时关闭入口-->
                 <!--                <div class="ai-advice" @click="queryRuleSuggestion()">-->
@@ -242,7 +252,7 @@
 
 <script>
 import dayjs from 'dayjs';
-import { ChatDotRound, Ship } from '@element-plus/icons-vue';
+import { ChatDotRound, HomeFilled, Ship } from '@element-plus/icons-vue';
 import { mapState } from 'pinia';
 import { VueMarkdownIt } from '@f3ve/vue-markdown-it';
 import 'markdown-it-vue/dist/markdown-it-vue.css';
@@ -262,6 +272,7 @@ export default {
   components: {
     VueMarkdownIt,
     ChatDotRound,
+    HomeFilled,
     Ship,
   },
   data() {
@@ -380,6 +391,14 @@ export default {
       default: () => {
         return {};
       },
+    },
+    showBatchOpt: {
+      type: Boolean,
+      default: true,
+    },
+    showJumpTask: {
+      type: Boolean,
+      default: false,
     },
   },
   computed: {
@@ -635,6 +654,19 @@ export default {
       } finally {
         this.aiSuggestionFlag = false;
       }
+    },
+    jumpTaskPage() {
+      const pathSegments = [
+        `${this.isIncrement ? 'entry' : 'version'}CheckDashCode`,
+        this.isIncrement ? this.detail?.taskId : this.detail?.summaryId,
+        this.isIncrement ? this.detail?.uuid : this.detail?.taskId,
+      ];
+      if (pathSegments.some(v => !v)) {
+        return;
+      }
+      this.$router.push({
+        path: `/apps/${pathSegments.join('/')}`,
+      });
     },
   },
   watch: {

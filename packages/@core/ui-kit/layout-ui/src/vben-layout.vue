@@ -544,7 +544,9 @@ const idMainContent = ELEMENT_ID_MAIN_CONTENT;
         :style="headerWrapperStyle"
         class="overflow-hidden transition-all duration-200"
       >
-        <slot v-if="broadcastHeight > 0" name="broadcast"></slot>
+        <div v-show="broadcastHeight > 0">
+          <slot name="broadcast"></slot>
+        </div>
 
         <LayoutHeader
           v-if="headerVisible"

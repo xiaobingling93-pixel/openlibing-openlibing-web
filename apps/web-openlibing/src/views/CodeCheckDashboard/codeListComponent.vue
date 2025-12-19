@@ -8,9 +8,7 @@
   >
     <div
       class="batch-operation"
-      :style="{
-        visibility: $route.name === 'entryCheckReview' ? 'hidden' : 'visible',
-      }"
+      :style="{ visibility: showBatchOpt ? 'visible' : 'hidden' }"
     >
       <div
         v-if="(
@@ -134,6 +132,8 @@
         :type-map="dialogForm.typeList"
         :is-increment="isIncrement"
         :code-check-detail="getCodeCheckDetail"
+        :show-batch-opt="showBatchOpt"
+        :show-jump-task="showJumpTask"
         @selectChange="selectChange"
         @changeAdvice="changeAdviceShow"
         @readContext="readContext"
@@ -597,6 +597,14 @@ export default {
     flag: {
       type: String,
       default: '',
+    },
+    showBatchOpt: {
+      type: Boolean,
+      default: true,
+    },
+    showJumpTask: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {

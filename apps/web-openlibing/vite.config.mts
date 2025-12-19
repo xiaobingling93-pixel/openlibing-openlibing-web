@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from 'node:url';
+import { loadEnv } from "vite";
 
 import { defineConfig } from '@vben/vite-config';
 
@@ -6,10 +7,14 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 
 // import ElementPlus from 'unplugin-element-plus/vite';
 
-export default defineConfig(async () => {
+export default defineConfig(async ({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
   return {
     application: {},
     vite: {
+      build: {
+        sourcemap: !!(env.VITE_APP_ENV !== 'gamma' && env.VITE_APP_ENV !== 'production'),
+      },
       plugins: [basicSsl()],
       resolve: {
         extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
@@ -18,7 +23,7 @@ export default defineConfig(async () => {
         },
       },
       server: {
-        host: 'localhost.gamma.openlibing.com',
+        host: 'localhost.beta.openlibing.com',
         proxy: {
           '/api': {
             changeOrigin: true,
@@ -33,12 +38,12 @@ export default defineConfig(async () => {
             rewrite: (path) => path.replace(/^\/local\//, ''),
           },
           '/gateway': {
-            target: 'https://gamma.openlibing.com',
+            target: 'https://beta.openlibing.com',
             changeOrigin: true,
             secure: false,
             headers: {
-              Host: 'gamma.openlibing.com',
-              Referer: 'https://gamma.openlibing.com',
+              Host: 'beta.openlibing.com',
+              Referer: 'https://beta.openlibing.com',
             },
           },
         },

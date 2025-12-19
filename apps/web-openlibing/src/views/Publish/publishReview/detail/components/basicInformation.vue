@@ -25,7 +25,7 @@
           v-model="formInfo.templateId"
           filterable
           placeholder=""
-          @change="handleChange"
+          @change="handleTemplateChange"
         >
           <el-option
             v-for="item in templateList"
@@ -41,18 +41,6 @@
             发布制品
           </div>
         </legend>
-        <el-form-item label="终端节点">
-          <el-input
-            v-model="formInfo.obsEndpoint"
-            @change="handleChange"
-          />
-        </el-form-item>
-        <el-form-item label="桶名称">
-          <el-input
-            v-model="formInfo.obsBucketName"
-            @change="handleChange"
-          />
-        </el-form-item>
         <el-form-item label="发布路径">
           <el-radio-group
             v-model="formInfo.releaseMethod"
@@ -85,6 +73,12 @@
               :value="item.repoId"
             />
           </el-select>
+        </el-form-item>
+        <el-form-item label="桶名称">
+          <el-input
+            v-model="formInfo.obsBucketName"
+            @change="handleChange"
+          />
         </el-form-item>
         <el-form-item label="软件包/路径" class="row">
           <template #label>
@@ -167,7 +161,7 @@
 import { ref, toRefs, onMounted, watch } from 'vue';
 import { useAppStore } from '@/stores/app';
 const props = defineProps(['dataList']);
-const emit = defineEmits(['dataChange', 'fieldDataChange']);
+const emit = defineEmits(['dataChange', 'fieldDataChange', 'templateIdChange']);
 const { dataList } = toRefs(props);
 const app = useAppStore();
 import {
@@ -185,7 +179,8 @@ const repoList = ref([]);
 const userList = ref([]);
 const formInfo = ref({
   softwareUrls: [],
-  obsBucketName: ''
+  obsBucketName: '',
+  templateId: ''
 });
 const showDialog = ref(false);
 const softwareUrls = ref([]);
@@ -305,6 +300,11 @@ const openDialog = () => {
   }
   showDialog.value = true;
 };
+
+const handleTemplateChange = () => {
+  const templateInfo = templateList.value.find(item => item.id === formInfo.value.templateId);
+  emit('templateIdChange', templateInfo);
+}
 
 watch(
   () => dataList.value,
