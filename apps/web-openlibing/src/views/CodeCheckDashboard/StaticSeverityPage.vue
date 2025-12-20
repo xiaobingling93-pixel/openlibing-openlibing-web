@@ -155,6 +155,7 @@
   </div>
 </template>
 <script>
+import { useAppStore } from '@/stores/app.ts';
 import { Splitpanes, Pane } from 'splitpanes';
 import { useCodecheckStore, useVersionCheckStore } from '@/stores/codecheck.ts';
 import { filterNodes } from './staticCheck.echarts.config';
@@ -262,6 +263,7 @@ export default {
       codeCheckStore: useCodecheckStore(),
       versionStore: useVersionCheckStore(),
       storeProjectId,
+      appStore: useAppStore(),
     };
   },
   data() {
@@ -395,7 +397,10 @@ export default {
       }
 
       await this.getReport();
-      await this.getShieldCount();
+
+      if (!(isInit && this.appStore.simpleAuth)) {
+        await this.getShieldCount();
+      }
     },
     formatSwitchValue(type) {
       switch (type) {

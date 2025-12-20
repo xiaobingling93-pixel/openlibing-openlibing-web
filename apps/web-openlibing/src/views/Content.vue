@@ -17,8 +17,9 @@ import { NEW_MENU_PROJECT_ID_LIST, VERSION } from '@/api/url';
 import { useAppStore } from '#/stores/app';
 import { ElButton, ElNotification } from 'element-plus';
 import Cookies from 'js-cookie';
-import { entryCacheControl } from "#/utils/tools";
+import { entryCacheControl } from '#/utils/tools';
 import DefaultLoading from '#/components/DefaultLoading.vue';
+import { updatePreferences } from '@vben/preferences';
 
 const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
 
@@ -71,6 +72,8 @@ async function init() {
         return;
       }
     }
+
+    initPreferences();
 
     route.name === 'login' && getRouteEntryCache();
 
@@ -263,6 +266,34 @@ async function reqNewMenuProjectIdList() {
     idSet = new Set(res.data);
   }
   app.setNewMenuProjectIdSet(idSet);
+}
+
+function initPreferences() {
+  const preferences = {
+    tabbar: {
+      enable: true,
+    },
+    sidebar: {
+      enable: true,
+    },
+    header: {
+      enable: true,
+    }
+  };
+
+  const simplePreferences = {
+    tabbar: {
+      enable: false,
+    },
+    sidebar: {
+      enable: false,
+    },
+    header: {
+      enable: false,
+    }
+  }
+
+  updatePreferences(preferences);
 }
 
 init();

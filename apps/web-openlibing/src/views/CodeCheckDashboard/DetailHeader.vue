@@ -137,7 +137,7 @@ export default {
 <template>
   <div class="detail-header">
     <el-header class="header" style="height: 35px">
-      <div class="goback" @click="goback">
+      <div v-if="!appStore.simpleAuth" class="goback" @click="goback">
         <el-icon>
           <ArrowLeft />
         </el-icon>
