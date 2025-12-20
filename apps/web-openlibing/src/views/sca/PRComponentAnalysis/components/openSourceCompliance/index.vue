@@ -70,7 +70,6 @@
         </div>
       </div>
       <PRtableComponent
-        v-loading="loading"
         :columns="columns"
         :data-list="dataList"
         :pagination="{

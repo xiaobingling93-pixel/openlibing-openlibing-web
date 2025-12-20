@@ -7,6 +7,7 @@
         row-key="id"
         :tree-props="{ children: 'children' }"
         class="table-common"
+        max-height="calc(100vh - 475px)"
         @selection-change="handleSelectionChange"
       >
         <template #empty>

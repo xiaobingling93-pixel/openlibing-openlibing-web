@@ -129,7 +129,7 @@
                   @click="updateConditionList"
                 >搜索</el-button>
                 <el-button
-                  @click="clear"
+                  @click="updateConditionList(false, false)"
                 >重置</el-button>
               </el-col>
             </el-row>
@@ -137,12 +137,14 @@
         </div>
       </template>
       <template #reference>
-        <div class="combinationCondition">
-          <!-- <div v-show="onSelect && conditionList.length > 0" class="con-show"> -->
-          <div v-show="conditionList.length > 0" class="con-show">
+        <div
+          class="combinationCondition"
+          :class="{ active: visible }"
+        >
+          <div v-if="conditionList.length > 0" class="con-show">
             <template v-for="(con, index) in conditionList">
               <el-tag
-                v-if="index < 3"
+                v-if="index < defaultIndex"
                 :key="con.key"
                 closable
                 type="info"
@@ -154,7 +156,7 @@
                 <span style="color: #000000" class="con-text">{{ con.valueLabel }}</span>
               </el-tag>
             </template>
-            <span v-if="conditionList.length > 3" style="margin-right: 12px">...</span>
+            <span v-if="conditionList.length > defaultIndex" style="margin-right: 12px">...</span>
             <!-- <div class="sub-buttons" style="text-align: left; margin: 0 5px">
               <el-button
                 type="primary"
@@ -167,9 +169,12 @@
               >清空过滤条件</el-button>
             </div> -->
           </div>
-          <div class="filter-btn" @click="popoverVisible">
+          <div
+            class="filter-btn"
+            @click="popoverVisible"
+          >
             <span>所有筛选</span>
-            <el-icon style="margin-left: 5px" color="#409effff">
+            <el-icon style="margin-left: 5px">
               <CaretTop v-if="visible" />
               <CaretBottom v-else />
             </el-icon>
@@ -250,6 +255,12 @@ export default {
       default: function() {
         return 150
       }
+    },
+    defaultIndex: {
+      type: Number,
+      default: function() {
+        return 3
+      }
     }
   },
   data() {
@@ -274,6 +285,7 @@ export default {
   watch: {
     condition: {
       handler(nVal, oVal) {
+        debugger
         // 这个watch主要用来监听 外部业务触发condition的改变时 的逻辑
         if (!this.isSubmit) {
           if (JSON.stringify(nVal) !== JSON.stringify(oVal)) {
@@ -343,13 +355,24 @@ export default {
     init(cd = {}) {
       // 将格式化好的条件进行还原，并初始化conditionList
       this.conditionList = []
-      Object.keys(cd).forEach(key => {
-        const c = this.combinationCondition.find(c => c.key === key) || null
-        if (c) {
-          c.value = cd[key]
+      // Object.keys(cd).forEach(key => {
+      //   const c = this.combinationCondition.find(c => c.key === key) || null
+      //   if (c) {
+      //     c.value = cd[key]
+      //     if (this.conSwitch(c)) {
+      //       this.conditionList.push(c)
+      //     }
+      //   }
+      // })
+      this.combinationCondition.forEach(c => {
+        const tmpKey = Object.keys(cd).find(key => c.key === key) || null
+        if(tmpKey) {
+          c.value = cd[tmpKey]
           if (this.conSwitch(c)) {
             this.conditionList.push(c)
           }
+        } else {
+          c.value = null
         }
       })
     },
@@ -448,7 +471,6 @@ export default {
       this.combinationCondition.forEach((con) => {
         this.initCd(con)
       })
-      this.visible = false
     },
 
     /** *****************选择条件 结束******************* */
@@ -632,7 +654,14 @@ export default {
     cursor: pointer;
     display: flex;
     align-items: center;
-    color: #4971ff;
+    color: #323639;
+  }
+  &.active{
+    border-color: #b3d8ffff;
+    background-color: #ecf5ffff;
+    .filter-btn{
+      color: #4971ff;
+    }
   }
   &.no-bottom {
     background: #f2f4f4;
@@ -711,7 +740,7 @@ export default {
 }
 .combinationCondition-container {
   display: inline-block;
-  width: 100%;
+  width: auto;
   .con-show {
     .el-tag {
       margin-right: 3px;

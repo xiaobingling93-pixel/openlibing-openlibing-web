@@ -9,7 +9,7 @@
     >
       <div
         class="over-flow"
-        :style="{ width: computeWidth }"
+        :style="{ width: computeWidth, maxWidth: computeMaxWidth }"
         @mouseover="onMouseOver(refName)"
       >
         <span :ref="refName">{{ content || '--' }}</span>
@@ -35,6 +35,12 @@ export default {
         return '';
       },
     },
+    maxWidth: {
+      type: String,
+      default: () => {
+        return '';
+      },
+    },
     // 页面文字标识
     refName: {
       type: String,
@@ -51,6 +57,9 @@ export default {
   computed: {
     computeWidth() {
       return this.width;
+    },
+    computeMaxWidth() {
+      return this.maxWidth;
     },
   },
   methods: {
@@ -71,8 +80,8 @@ export default {
 
 <style lang="less" scoped>
 .text-tooltip {
-  display: inline-block;
-  height: 30px;
+  display: flex;
+  align-items: center;
 }
 
 .over-flow {

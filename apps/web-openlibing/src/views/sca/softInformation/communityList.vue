@@ -55,7 +55,7 @@
           v-if="activeName === 'openSourceCompliance'"
           ref="openSourceTable"
           v-loading="reLoading"
-          max-height="calc(100vh - 380px)"
+          max-height="calc(100vh - 420px)"
           :data="table.list"
           border
           class="table-common"

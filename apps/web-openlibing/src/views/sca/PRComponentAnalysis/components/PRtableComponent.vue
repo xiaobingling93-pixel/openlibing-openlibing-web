@@ -5,34 +5,34 @@
         ref="multipleTable"
         :data="dataList"
         class="table-common"
-        max-height="calc(100vh - 470px)"
+        max-height="calc(100vh - 420px)"
         border
       >
         <template #empty>
           <Empty />
         </template>
-        <template v-for="column in columns" :key="column.prop">
-          <el-table-column
-            :label="column.label"
-            :min-width="column.width || '140'"
-            :prop="column.prop"
-            :sortable="column.sortable"
-            show-overflow-tooltip
-          >
-            <template #default="scope">
-              <span
-                v-if="column.link"
-                class="isClick"
-                @click="handleCellClick(column, scope.row)"
-                >{{ scope.row[column.prop] || 0 }}</span
-              >
-              <span v-else-if="column.notNumber">{{
-                scope.row[column.prop] || '--'
-              }}</span>
-              <span v-else>{{ scope.row[column.prop] || 0 }}</span>
-            </template>
-          </el-table-column>
-        </template>
+        <el-table-column
+          v-for="column in columns"
+          :key="column.prop"
+          :label="column.label"
+          :min-width="column.width || '140'"
+          :prop="column.prop"
+          :sortable="column.sortable"
+          show-overflow-tooltip
+        >
+          <template #default="scope">
+            <span
+              v-if="column.link"
+              class="isClick"
+              @click="handleCellClick(column, scope.row)"
+              >{{ scope.row[column.prop] || 0 }}</span
+            >
+            <span v-else-if="column.notNumber">{{
+              scope.row[column.prop] || '--'
+            }}</span>
+            <span v-else>{{ scope.row[column.prop] || 0 }}</span>
+          </template>
+        </el-table-column>
       </el-table>
     </div>
     <sca-pagination

@@ -1,10 +1,11 @@
 <template>
   <div class="notificate-infor">
-    <div style="position: relative">
+    <div class="top-btn">
       <sca-combination-condition
         class="combination-condition"
         :condition="condition"
         :combination-condition="combinationCondition"
+        :defaultIndex="6"
         @updateCondition="updateCondition"
       />
     </div>
@@ -569,6 +570,10 @@ export default {
 
 <style lang="less" scoped>
 .notificate-infor {
+  .top-btn{
+    display: flex;
+    align-items: center;
+  }
   .infor-condition {
     display: flex;
     justify-content: space-between;

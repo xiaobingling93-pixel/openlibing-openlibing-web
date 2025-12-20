@@ -277,7 +277,7 @@
                 v-if="activeName === 'openSourceCompliance'"
                 ref="multipleTable"
                 :data="table.list"
-                max-height="calc(100vh - 400px)"
+                max-height="calc(100vh - 420px)"
                 class="table-common"
                 @selection-change="handleSelectionChange"
               >
@@ -2161,7 +2161,7 @@ export default {
 
 .tableList {
   height: 100%;
-  padding: 20px 0px;
+  padding-top: 20px;
   background: #fff;
   display: flex;
   flex-direction: column;

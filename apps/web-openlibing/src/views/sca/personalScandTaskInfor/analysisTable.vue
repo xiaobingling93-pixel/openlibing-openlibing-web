@@ -2,81 +2,118 @@
   <div class="analysis-table-list" :class="{ 'only-show-detail': onlyDetail }">
     <div class="scand-detail-des">
       <div class="scand-detail-title">
-        <span v-show="onlyDetail" class="base-infor">
-          <span style="padding-right: 10px"
+        <div v-show="onlyDetail" class="base-infor">
+          <span style="margin-right: 30px"
             >社区：{{ chooseScand.community }}</span
           >
-          <span style="padding-right: 10px"
+          <span style="margin-right: 30px"
             >代码仓：{{ chooseScand.repository }}</span
           >
           <span v-show="type === 'person'">PR扫描名称：</span>
-        </span>
-        <span
+        </div>
+        <div
           v-show="type === 'person'"
+          class="link"
           @click="jumpToSourceUrl(chooseScand.mergeUrl)"
         >
           <span :class="['txt-btn', PRCountFile.combinedFlag]">
             {{ PRCountFile.combinedFlag === 'combined' ? '已合入' : '未合入' }}
           </span>
-          {{ PRCountFile.combinedFlag }}
-          <span style="text-decoration: underline">
+          <span
+            
+          >
             {{ chooseScand.mergeName }}
           </span>
-        </span>
+        </div>
       </div>
       <div v-show="type === 'person'" class="scand-detail-infor">
-        <span class="branch-infor">
-          <span class="branch-label" @click="openReposUrl('sourceBranch')">
-            <span>{{ chooseScand.sourceCommunity }}：</span>
-            <span class="can-click">{{ chooseScand.sourceBranch }}</span>
-            <span class="can-click branch-commid">
-              <textTooltip
-                :content="chooseScand.commitId"
-                width="100px"
-                ref-name="branchCommitId"
-              />
-            </span>
+        <div class="item">
+          <span class="label">源仓库：</span>
+          <span class="value isClick" @click="openReposUrl('sourceBranch')">
+            {{ chooseScand.sourceCommunity }}
           </span>
-        </span>
-        <span class="create-data">
-          <span class="create-infor">{{ chooseScand.creator }}:</span>
-          <span class="create-time-infor">{{ chooseScand.created }}</span>
-          <span class="create-repo" @click="openReposUrl('targetBranch')">
-            <span>{{ chooseScand.community }}：</span>
-            <span>{{ chooseScand.targetBranch }}</span>
+        </div>
+        <div class="item">
+          <span class="label">源分支：</span>
+          <span class="value isClick" @click="openReposUrl('sourceBranch')">
+            <textTooltip
+              :content="chooseScand.sourceBranch"
+              maxWidth="130px"
+              ref-name="sourceBranch"
+            />
           </span>
-        </span>
+        </div>
+        <div class="item">
+          <span class="label">commitId：</span>
+          <span class="value">
+            <textTooltip
+              :content="chooseScand.commitId"
+              maxWidth="130px"
+              ref-name="branchCommitId"
+            />
+          </span>
+        </div>
+        <div class="item">
+          <span class="label">创建人：</span>
+          <span class="value">{{ chooseScand.creator }}</span>
+        </div>
+        <div class="item">
+          <span class="label">创建时间：</span>
+          <span class="value">
+            <textTooltip
+              :content="chooseScand.created"
+              maxWidth="130px"
+              ref-name="branchCreated"
+            />
+          </span>
+        </div>
+        <div class="item">
+          <span class="label">目标仓库：</span>
+          <span class="value isClick" @click="openReposUrl('targetBranch')">
+            {{ chooseScand.community }}
+          </span>
+        </div>
+        <div class="item">
+          <span class="label">目标分支：</span>
+          <span class="value isClick" @click="openReposUrl('targetBranch')">
+            <textTooltip
+              :content="chooseScand.targetBranch"
+              maxWidth="130px"
+              ref-name="targetBranch"
+            />
+          </span>
+        </div>
       </div>
     </div>
-    <div class="dispatch-confirm">
-      <div class="data-list-title">
-        数据列表
-        <span class="link-text">
-          可在帮助中心，查看
-          <span style="color: #409eff; cursor: pointer" @click="jumpHelp"
-            >“风险治理政策”</span
-          >
-        </span>
-      </div>
+    <div class="table-top">
       <div class="file-infors">
-        <span>
-          <img src="@/assets/scan/riskCount.png" alt />
-          <span class="item-label">风险总数:</span>
-          <span class="isClick" @click="queryConditionList('All')">
+        <span
+          class="infors-item"
+          :class="{ active: formatReviewStatus('All') }"
+          @click="queryConditionList('All')"
+        >
+          <span class="item-label">全部风险:</span>
+          <span>
             {{ PRCountFile.riskFileNum }}
           </span>
         </span>
-        <span class="last-file">
-          <img src="@/assets/scan/unResolved.png" alt />
-          <span class="item-label">待处理风险数:</span>
-          <span class="isClick" @click="queryConditionList('riskBeHandle')">
+        <span
+          class="infors-item"
+          :class="{ active: formatReviewStatus('riskBeHandle') }"
+          @click="queryConditionList('riskBeHandle')"
+        >
+          <span class="item-label">待处理:</span>
+          <span>
             {{ PRCountFile.unConfirmedFileNum }}
           </span>
         </span>
-        <span class="last-file">
-          <img src="@/assets/scan/resolved.png" alt />
-          <span class="item-label">已处理风险数:</span>
-          <span class="isClick" @click="queryConditionList('riskHandle')">
+        <span
+          class="infors-item"
+          :class="{ active: formatReviewStatus('riskHandle') }"
+          @click="queryConditionList('riskHandle')"
+        >
+          <span class="item-label">已处理:</span>
+          <span>
             {{
               PRCountFile.riskFileNum
                 ? PRCountFile.riskFileNum - PRCountFile.unConfirmedFileNum
@@ -85,97 +122,104 @@
           </span>
         </span>
       </div>
-    </div>
-    <div class="table-top">
-      <div class="top-left">
-        <el-button
-          type="primary"
-          :disabled="!batchUpdateStatus"
-          @click="openBox"
-        >
-          批量分析
-        </el-button>
-        <sca-combination-condition
-          class="combination-condition"
-          :condition="condition"
-          :combination-condition="combinationCondition"
-          @updateCondition="updateCondition"
-        />
-        <div v-if="showTips" class="tips">
-          <img src="@/assets/sca/tip.png" alt="" />
-          {{
-            type && type === 'version'
-              ? '合规版本正在分析中，请稍后~'
-              : '当前PR正在合规分析中，请稍后~'
-          }}
-        </div>
+      <div v-if="showTips" class="tips">
+        <img src="@/assets/sca/tip.png" alt="" />
+        {{
+          type && type === 'version'
+            ? '合规版本正在分析中，请稍后~'
+            : '当前PR正在合规分析中，请稍后~'
+        }}
       </div>
-
-      <div class="export-list-content">
-        <el-button
-          v-if="canHandle('audit')"
-          text
-          class="has-icon"
-          @click="jumpNotification"
-        >
-          <el-icon><BellFilled /></el-icon>
-          审核信息
-        </el-button>
-        <!-- v-if="canHandle('batch_analysis')" -->
-        <div class="select-field-icon">
-          <el-popover
-            v-model:visible="tebelHeaderSelectVisible"
-            placement="bottom-end"
-            width="450"
-            popper-class="reporsMultiSelect"
-            trigger="click"
-            @show="updateSelectList"
+      <div class="top-right">
+        <div class="right-btn">
+          <el-button
+            type=""
+            :disabled="!batchUpdateStatus"
+            @click="openBox"
           >
-            <div class="repo-multiselect-title">
-              <span>请选择表格标题内容</span>
-              <el-icon @click="cancelUpdateTabelHeader"><Close /></el-icon>
-            </div>
-            <el-checkbox-group
-              v-model="checkedList"
-              @change="handleCheckedTabelChange"
+            批量分析
+          </el-button>
+          <sca-combination-condition
+            class="combination-condition"
+            :condition="condition"
+            :combination-condition="combinationCondition"
+            @updateCondition="updateCondition"
+          />
+        </div>
+        <div class="export-list-content">
+          <el-button
+            text
+            class="has-icon"
+            @click="jumpHelp"
+          >
+            <span class="iconfont icon-link"></span>
+            风险治理政策
+          </el-button>
+          <el-button
+            v-if="canHandle('audit')"
+            text
+            class="has-icon"
+            @click="jumpNotification"
+          >
+            <el-icon><BellFilled /></el-icon>
+            审核信息
+          </el-button>
+          <!-- v-if="canHandle('batch_analysis')" -->
+          <div class="select-field-icon">
+            <el-popover
+              v-model:visible="tebelHeaderSelectVisible"
+              placement="bottom-end"
+              width="450"
+              popper-class="reporsMultiSelect"
+              trigger="click"
+              @show="updateSelectList"
             >
-              <el-row>
-                <el-col v-for="_list in selectList" :key="_list.id" :span="8">
+              <div class="repo-multiselect-title">
+                <span>请选择表格标题内容</span>
+                <el-icon @click="cancelUpdateTabelHeader"><Close /></el-icon>
+              </div>
+              <el-checkbox-group
+                v-model="checkedList"
+                @change="handleCheckedTabelChange"
+              >
+                <el-row>
+                  <el-col v-for="_list in selectList" :key="_list.id" :span="8">
+                    <el-checkbox
+                      class="repo-checkbox"
+                      :label="_list.id"
+                      :value="_list.id"
+                      :disabled="_list.disabled"
+                    >
+                      {{ _list.label }}
+                    </el-checkbox>
+                  </el-col>
+                </el-row>
+              </el-checkbox-group>
+              <div class="check-all">
+                <div class="check-all-box">
                   <el-checkbox
-                    class="repo-checkbox"
-                    :label="_list.id"
-                    :value="_list.id"
-                    :disabled="_list.disabled"
+                    v-model="checkAll"
+                    class="check-all-box-button"
+                    :indeterminate="isIndeterminate"
+                    @change="handleCheckAllChange"
+                    >全选</el-checkbox
                   >
-                    {{ _list.label }}
-                  </el-checkbox>
-                </el-col>
-              </el-row>
-            </el-checkbox-group>
-            <div class="check-all">
-              <div class="check-all-box">
-                <el-checkbox
-                  v-model="checkAll"
-                  class="check-all-box-button"
-                  :indeterminate="isIndeterminate"
-                  @change="handleCheckAllChange"
-                  >全选</el-checkbox
-                >
+                </div>
+                <div>
+                  <el-button type="primary" @click="updateShowCulomList"
+                    >确认</el-button
+                  >
+                  <el-button @click="cancelUpdateTabelHeader">取消</el-button>
+                </div>
               </div>
-              <div>
-                <el-button type="primary" @click="updateShowCulomList"
-                  >确认</el-button
-                >
-                <el-button @click="cancelUpdateTabelHeader">取消</el-button>
-              </div>
-            </div>
-            <template #reference>
-              <el-button text class="has-icon">
-                <el-icon :size="16"><Tools /></el-icon>
-                列配置
-              </el-button>
-            </template>
-          </el-popover>
+              <template #reference>
+                <el-button text class="has-icon">
+                  <el-icon :size="16"><Tools /></el-icon>
+                  列配置
+                </el-button>
+              </template>
+            </el-popover>
+          </div>
         </div>
       </div>
     </div>
@@ -578,7 +622,6 @@ const data = {
   },
   isBatchStatus: true, // 默认支持批量更改确认
   condition: {},
-  filterCondition: {}
 };
 
 export default {
@@ -648,7 +691,7 @@ export default {
     this.updateSelectList();
   },
   mounted() {
-    this.initData();
+    // this.initData();
   },
   methods: {
     // 表头设置
@@ -750,7 +793,7 @@ export default {
     },
 
     updateCondition(val) {
-      this.filterCondition = { ...val };
+      this.condition = { ...val }
       this.pagesConfig.pageNo = 1;
       this.queryRiskData();
     },
@@ -788,7 +831,6 @@ export default {
     adjustUpdateParams(params) {
       const condition = {
         ...this.condition,
-        ...this.filterCondition
       }
 
       Object.keys(condition || {}).forEach((key) => {
@@ -928,17 +970,17 @@ export default {
       return str;
     },
     // 快捷筛选
-    queryConditionList(value) {
-      const paramConfig = {
-        All: [],
-        riskHandle: ['40'], // 审核通过
-        riskBeHandle: ['-10', '00', '10', '30'], //未分析, 未分析, 待审核, 审核拒绝
-      };
-      this.reviewStatus = paramConfig[value];
-      this.pagesConfig.pageNo = 1;
-      this.queryRiskData(true);
-      this.queryPersonFileCount();
-    },
+    // queryConditionList(value) {
+    //   const paramConfig = {
+    //     All: [],
+    //     riskHandle: ['40'], // 审核通过
+    //     riskBeHandle: ['-10', '00', '10', '30'], //未分析, 未分析, 待审核, 审核拒绝
+    //   };
+    //   this.reviewStatus = paramConfig[value];
+    //   this.pagesConfig.pageNo = 1;
+    //   this.queryRiskData(true);
+    //   this.queryPersonFileCount();
+    // },
     // 快捷筛选
     queryConditionList(value) {
       let params = {}
@@ -1090,6 +1132,25 @@ export default {
     },
     jumpNotification() {
       this.$router.push({ name: 'notification' });
+    },
+    
+    formatReviewStatus(type) {
+      const currentStatus = this.condition.reviewStatus || [];
+      const paramConfig = {
+        All: ['未分析', '待审核', '审核拒绝', '审核通过'],
+        riskHandle: ['审核通过'],
+        riskBeHandle: ['未分析', '待审核', '审核拒绝'],
+      };
+      const status = paramConfig[type];
+      if(!currentStatus || !currentStatus.length) {
+        return type === 'All';
+      }
+      let flag = true;
+      status.forEach(item => {
+        const index = currentStatus.findIndex(currentItem => item === currentItem);
+        flag = flag && index > -1;
+      })
+      return flag;
     },
   },
 };
@@ -1289,10 +1350,36 @@ export default {
     align-items: baseline;
     justify-content: space-between;
     margin-bottom: 12px;
-    .top-left {
+    margin-top: 20px;
+    .file-infors {
       display: flex;
-      .el-button {
-        margin-right: 12px;
+      align-items: center;
+      font-size: 14px;
+      background-color: #f4f4f5ff;
+      padding: 4px;
+      border-radius: 4px;
+      .infors-item{
+        color: #909399;
+        padding: 5px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        .item-label {
+          margin-right: 6px;
+        }
+        &.active{
+          background-color: #ffffff;
+        }
+      }
+    }
+    .top-right{
+      display: flex;
+      align-items: center;
+      .right-btn {
+        display: flex;
+        align-items: center;
+        .el-button {
+          margin-right: 12px;
+        }
       }
     }
   }
@@ -1328,34 +1415,38 @@ export default {
 
   .scand-detail-des {
     background: #f4f7ff;
-    border-radius: 8px;
-    padding: 20px;
+    border-radius: 4px;
+    padding: 12px 20px;
 
     .scand-detail-title {
       color: #409eff;
-      font-size: 22px;
+      font-size: 18px;
       font-weight: bold;
-      cursor: pointer;
-
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
       .base-infor {
-        color: #191919;
-        cursor: default;
+        color: #020817;
       }
-
+      .link{
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+      }
       .txt-btn {
         display: inline-block;
         padding: 5px 8px;
-        border-radius: 5px;
+        border-radius: 4px;
         color: #ffffff;
         font-weight: normal;
         font-size: 14px;
-
+        margin-right: 10px;
         &.combined {
-          background-color: #909399;
+          background-color: #67c23a;
         }
 
         &.uncombined {
-          background-color: #67c23a;
+          background-color: #409eff;
         }
       }
     }
@@ -1363,62 +1454,29 @@ export default {
     .scand-detail-infor {
       display: flex;
       align-items: center;
-      line-height: 24px;
-
-      .branch-infor {
-        font-size: 14px;
-
-        .branch-label {
-          display: inline-block;
-          display: flex;
-          align-items: center;
-          padding: 2px 10px;
-          background-color: #fff;
-          border-radius: 2px;
-          cursor: pointer;
-
-          .can-click {
-            color: #409eff;
-          }
-        }
-
-        .branch-commid {
-          position: relative;
-          top: 4px;
-          margin-left: 10px;
-
-          .text-tooltip {
-            height: 14px !important;
-          }
-        }
-      }
-
-      .to-right {
-        margin: 0 20px;
-      }
-
-      .create-data {
-        height: 35px;
+      justify-content: space-between;
+      font-size: 14px;
+      width: 100%;
+      .item{
         display: flex;
         align-items: center;
-        background: #ffffff;
-        border-radius: 4px;
-        padding: 2px 10px;
-      }
-
-      .create-infor {
-        font-size: 14px;
-      }
-
-      .create-time-infor {
-        font-size: 14px;
-      }
-
-      .create-repo {
-        padding-left: 10px;
-        color: #409eff;
-        cursor: pointer;
-        font-size: 14px;
+        margin-right: 20px;
+        &:last-child{
+          margin-right: 0;
+        }
+        .label{
+          color: #909399;
+        }
+        .value{
+          color: #020817;
+          &.isClick {
+            color: #409eff;
+            cursor: pointer;
+          }
+        }
+        .text-tooltip {
+          height: 14px !important;
+        }
       }
     }
   }
@@ -1478,59 +1536,6 @@ export default {
     margin-right: 10px;
     font-size: 14px;
   }
-
-  .dispatch-confirm {
-    margin-top: 20px;
-    .data-list-title {
-      font-size: 16px;
-      font-weight: bold;
-      color: #191919;
-
-      .link-text {
-        font-size: 14px;
-        font-family: PingFang SC;
-        font-weight: 500;
-        color: #bbbfc8;
-        padding-left: 30px;
-        position: relative;
-        bottom: -1px;
-      }
-    }
-
-    display: flex;
-    justify-content: space-between;
-    padding-bottom: 15px;
-    margin-bottom: 15px;
-    border-bottom: 1px solid #eef0f1;
-
-    .table-title {
-      color: #bbbfc8;
-    }
-
-    .file-infors {
-      color: #333;
-      display: flex;
-      text-align: right;
-      justify-content: right;
-      font-size: 14px;
-
-      > span {
-        display: flex;
-        align-items: center;
-        color: #409eff;
-        padding-left: 30px;
-
-        img {
-          padding-right: 6px;
-        }
-
-        .item-label {
-          color: #bbbfc8;
-        }
-      }
-    }
-  }
-
   .combination-condition {
     display: inline-block;
     width: 100%;

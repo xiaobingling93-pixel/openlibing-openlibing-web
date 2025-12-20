@@ -13,9 +13,6 @@
           width="328px"
           class="left-content"
         >
-          <!-- <span class="root-switch-content">
-            <span class="root-switch-label"> PR列表 </span>
-          </span> -->
           <el-input
             v-model="filterCommitName"
             placeholder="输入PR提交人"
@@ -458,8 +455,7 @@ export default {
   }
   .left-content {
     background-color: #fff;
-    margin: 5px;
-    padding-right: 6px;
+    padding: 20px 12px 0 0;
     overflow: auto;
     .root-active-select {
       background-color: #f1f4ff !important;
