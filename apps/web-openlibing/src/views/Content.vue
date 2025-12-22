@@ -75,11 +75,11 @@ async function init() {
           );
         }
 
-        if (!res.data.data) {
+        if (!res.data?.data?.hasBindEmail) {
           app.needEmail = true;
         }
 
-        if (res.data?.simpleAuth) {
+        if (res?.data?.data?.simpleAuth) {
           app.needEmail = false;
           localStorage.setItem('simpleAuth', 'ture');
         }
