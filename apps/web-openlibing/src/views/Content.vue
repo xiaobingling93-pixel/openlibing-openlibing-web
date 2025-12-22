@@ -22,11 +22,15 @@ import DefaultLoading from '#/components/DefaultLoading.vue';
 import { updatePreferences } from '@vben/preferences';
 
 const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
+const unconsciousLoginType: any = {
+  gitee: 'gitee',
+  gitcode: 'gitlib',
+};
 
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-const { sign, update, client, code, state, loginFlag, pluginId } = route.query;
+const { sign, update, client, code, state, loginFlag, pluginId, codeHostingPlatformFlag } = route.query;
 const targetPluginId =
   !pluginId || pluginId === 'null' ? DEFAULT_VSC_PLUGIN_ID : pluginId;
 
@@ -45,8 +49,14 @@ async function init() {
     }
 
     if (route.path === '/' && loginFlag) {
+      let appStatusParams = {};
+
+      if (unconsciousLoginType[codeHostingPlatformFlag as any]) {
+        appStatusParams = { params: { simpleAuth: true } };
+      }
+
       await checkAppStatus(
-        {},
+        appStatusParams,
         { enabledErrorMsg: false, disableToken: true, fullRes: true, disabledLoading: true },
       ).then((res) => {
         if (import.meta.env.MODE === 'production') {
@@ -63,8 +73,14 @@ async function init() {
             },
           );
         }
+
         if (!res.data.data) {
           app.needEmail = true;
+        }
+
+        if (res.data?.simpleAuth) {
+          app.needEmail = false;
+          localStorage.setItem('simpleAuth', 'ture');
         }
       });
 
@@ -73,14 +89,14 @@ async function init() {
       }
     }
 
-    initPreferences();
+    const isSimpleAuth = initPreferences();
 
     route.name === 'login' && getRouteEntryCache();
 
-    getProjectInfo();
+    await getProjectInfo();
     reqNewMenuProjectIdList();
 
-    app.queryTrustDomains();
+    if (!isSimpleAuth) app.queryTrustDomains();
 
     judgeAccountIsVisitor({}, { disabledLoading: true });
 
@@ -209,14 +225,23 @@ function startVersionTimer() {
 }
 
 async function getProjectInfo() {
+  let hasError = false;
   const tempQuery = { ...route.query };
   if (!tempQuery.projectName && !tempQuery.projectId) {
     return;
   }
-  await getProject(tempQuery);
-  delete tempQuery.projectName; // 移除route query上的projectName，避免url影响项目选择
-  delete tempQuery.projectId; // 移除route query上的projectId，避免url影响项目选择
-  router.replace({ name: route.name, query: tempQuery });
+  try {
+    await getProject(tempQuery);
+  } catch (e) {
+    console.log(e);
+    hasError = true;
+  }
+
+  if (!hasError) {
+    delete tempQuery.projectName; // 移除route query上的projectName，避免url影响项目选择
+    delete tempQuery.projectId; // 移除route query上的projectId，避免url影响项目选择
+    router.replace({ name: route.name, query: tempQuery, params: route.params });
+  }
 }
 
 /**
@@ -269,6 +294,10 @@ async function reqNewMenuProjectIdList() {
 }
 
 function initPreferences() {
+  const simpleAuth = !!localStorage.getItem('simpleAuth');
+
+  app.simpleAuth = simpleAuth;
+
   const preferences = {
     tabbar: {
       enable: true,
@@ -291,9 +320,12 @@ function initPreferences() {
     header: {
       enable: false,
     }
-  }
+  };
 
-  updatePreferences(preferences);
+  updatePreferences(simpleAuth ? simplePreferences : preferences);
+  localStorage.removeItem('simpleAuth');
+
+  return simpleAuth;
 }
 
 init();
