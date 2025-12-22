@@ -307,15 +307,6 @@ const openDialog = (type: string, row: any) => {
   showDialog.value = true;
 };
 
-const openResultDialogAndgetValue = (row: any) => {
-  currentRow.value = {
-    gitUrl: row.repoUrl,
-    branch: row.branch || 'master',
-    title: row.repoName,
-  };
-  showScanResultDialog.value = true;
-};
-
 const changePlatform = (val) => {
   formData.reviewerId = '';
   formData.disallowUnresolvedDiscussionsMerge = 0;
@@ -1029,21 +1020,6 @@ function goInspection() {
               <span>{{
                 scope.row.autoTriggerDesignScan === '1' ? '是' : '否'
               }}</span>
-              <template v-if="scope.row.autoTriggerDesignScan === '1'">
-                (
-                <el-tooltip content="查看接口扫描结果" placement="top">
-                  <el-button
-                    type="text"
-                    @click="openResultDialogAndgetValue(scope.row)"
-                    style="position: relative; top: -2px;"
-                  >
-                    <el-icon>
-                      <Tickets />
-                    </el-icon>
-                  </el-button>
-                </el-tooltip>
-                )
-              </template>
             </template>
           </el-table-column>
           <el-table-column label="用途" prop="purpose" width="120px" />
@@ -1176,13 +1152,6 @@ function goInspection() {
           :selected-list="multipleSelection"
           @success="getRepos"
         />
-        <scan-result-dialog
-          v-if="showScanResultDialog"
-          v-model="showScanResultDialog"
-          :title="currentRow?.title + ' 接口扫描结果'"
-          :gitUrl="currentRow?.gitUrl"
-          :branch="currentRow?.branch"
-        ></scan-result-dialog>
         <!-- 新增、录入、编辑仓库 -->
         <el-dialog
           v-if="showDialog"
