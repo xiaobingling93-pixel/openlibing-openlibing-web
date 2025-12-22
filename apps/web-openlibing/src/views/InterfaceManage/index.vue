@@ -13,7 +13,7 @@ onBeforeMount(() => {
 const setSrc = () => {
   if (app.projectInfo?.projectId) {
     nextTick(() => {
-      src.value = `${window.location.origin.includes('localhost') ? window.location.protocol + '//' + window.location.hostname + ':5173' : window.location.origin}/api-management#/?projectId=${app.projectInfo.projectId}`;
+      src.value = `${window.location.origin.includes('localhost') ? `${window.location.protocol}//${window.location.hostname}:5173` : window.location.origin}/api-management#/?projectId=${app.projectInfo.projectId}&createBy=${app.user?.gitcodeName?.[0]}`;
     });
   }
 };
