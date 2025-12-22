@@ -321,6 +321,7 @@ export const ASSOCIATE_GITCODE_PR_ISSUES = CICD + '/project/{projectId}/pr/gitco
 export const DELETE_GITCODE_PR_ISSUES = CICD + '/project/{projectId}/pr/gitcode/issues/delete';
 export const GET_GITCODE_REPO_ISSUES = CICD + '/project/{projectId}/pr/gitcode/issues/all';
 
+export const BUSINESS_PROJECT_INFO = FRAME_WORK + '/select/get-business-project-info';
 export const PRIVACY_COOKIE_CONSENT = FRAME_WORK + '/privacy/cookie/consent';
 export const HELPCENTER_QUERY_FILE = FRAME_WORK + '/manage/wiki/query/all/wiki';
 export const HELPCENTER_ADD_FILE = FRAME_WORK + '/manage/wiki/add/file';
