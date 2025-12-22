@@ -16,9 +16,9 @@ const setSrc = () => {
   if (app.projectInfo?.projectId) {
     nextTick(() => {
       const query = route.fullPath?.includes('?')
-        ? `&${route.fullPath.split('?')?.[1]}`
+        ? `${route.fullPath.split('?')?.[1]}`
         : '';
-      src.value = `${window.location.origin.includes('localhost') ? `${window.location.protocol}//${window.location.hostname}:5173` : window.location.origin}/api-management#/change-approval?projectId=${app.projectInfo.projectId}&${query}`;
+      src.value = `${window.location.origin.includes('localhost') ? `${window.location.protocol}//${window.location.hostname}:5173` : window.location.origin}/api-management#/change-approval?projectId=${app.projectInfo.projectId}&projectName=${app.projectInfo.projectName}&${query}`;
     });
   }
 };
