@@ -36,6 +36,7 @@
         <el-button
           v-if="canHandle('stock_vulnerability:revoke')"
           text
+          :disabled="!stockSelection.length"
           class="has-icon"
           @click="openDialog"
         >

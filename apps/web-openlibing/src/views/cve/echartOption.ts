@@ -9,8 +9,8 @@ const color: Array<string> = [
 ];
 const baseTitleStyle: Object = {
   textStyle: {
-    color: '#000000',
-    fontSize: 16,
+    color: '#191919',
+    fontSize: 14,
     fontFamily: 'PingFang SC',
   },
 };
@@ -203,6 +203,8 @@ function generatePieOption(
       right: 0,
       icon: 'circle',
       itemWidth: 10,
+      orient: 'vertical',
+      top: 'middle',
       ...legendStyle,
     },
     series,

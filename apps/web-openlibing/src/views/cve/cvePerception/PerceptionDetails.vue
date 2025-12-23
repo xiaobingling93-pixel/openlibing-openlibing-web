@@ -5,6 +5,7 @@
         <div class="topBtns">
           <el-button
             type="primary"
+            :disabled="!awarenessSelection.length"
             @click="openDialog('stock')"
             v-if="canHandle('loophole_perception_details:stock')"
           >
@@ -12,6 +13,7 @@
           </el-button>
           <el-button
             type="primary"
+            :disabled="!awarenessSelection.length"
             @click="openDialog('abnormal')"
             v-if="canHandle('loophole_perception_details:update')"
           >
