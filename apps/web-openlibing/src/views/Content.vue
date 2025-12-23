@@ -261,8 +261,7 @@ async function getProject(routeQuery: any) {
     },
     personalScandTaskInfor: {
       taskId: route.params.scanId,
-      businessScenario:
-        route.params.scanId === 'person' ? 'sca-inc' : 'sca-full',
+      businessScenario: route.params.type === 'person' ? 'sca-inc' : 'sca-full',
     },
     pipelineDetail: {
       pipelineId: route.query.pipelineId,
