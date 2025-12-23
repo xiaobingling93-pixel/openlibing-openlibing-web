@@ -15,6 +15,8 @@ import {
   getUserInfoAxios,
   getUserInfor,
   judgeAccountIsVisitor,
+  searchProjectById,
+  searchProjectByName,
 } from '#/api/api';
 import DefaultLoading from '#/components/DefaultLoading.vue';
 import { useAppStore } from '#/stores/app';
@@ -222,7 +224,7 @@ async function getProjectInfo() {
   }
 
   try {
-    await getProject();
+    await getProject(tempQuery);
   } catch (error) {
     console.log(error);
     hasError = true;
@@ -243,7 +245,7 @@ async function getProjectInfo() {
  * route query带projectName或projectId时，获取projectInfo，并更新缓存
  * @params { routeQuery }
  */
-async function getProject() {
+async function getProject(routeQuery: any) {
   const routeName = route.name;
   const projectName = route.query.projectName;
   const projectId = route.query.projectId;
@@ -269,25 +271,53 @@ async function getProject() {
     },
   };
 
-  const res = await getBusinessProjectInfo(
-    {
-      data: {
-        projectId,
-        projectName,
-        ...routeNeedParams[routeName],
-      },
-    },
-    { disabledLoading: true, enabledErrorMsg: false },
-  );
-
-  const newId = res?.data?.list?.[0]?.projectId;
-
-  const projectInfo = {
+  let projectInfo = {
     projectId: import.meta.env.MODE === 'production' ? 1 : 100_129,
   };
 
-  if (newId) {
-    projectInfo.projectId = newId;
+  if (routeNeedParams[routeName]) {
+    const res = await getBusinessProjectInfo(
+      {
+        data: {
+          projectId,
+          projectName,
+          ...routeNeedParams[routeName],
+        },
+      },
+      { disabledLoading: true, enabledErrorMsg: false },
+    );
+
+    const newId = res?.data?.list?.[0]?.projectId;
+
+    if (newId) {
+      projectInfo.projectId = newId;
+    }
+  } else {
+    if (routeQuery.projectName) {
+      const res = await searchProjectByName(
+        {
+          params: {
+            projectName: routeQuery.projectName,
+          },
+        },
+        { disabledLoading: true, enabledErrorMsg: false },
+      );
+      if (res.code === 200 && res.data?.list?.length > 0) {
+        projectInfo = res.data.list[0];
+      }
+    } else if (routeQuery.projectId) {
+      const res = await searchProjectById(
+        {
+          params: {
+            projectId: routeQuery.projectId,
+          },
+        },
+        { disabledLoading: true, enabledErrorMsg: false },
+      );
+      if (res.code === 200 && res.data?.projectInfo) {
+        projectInfo = res.data.projectInfo;
+      }
+    }
   }
 
   await addProjectSelectMemory(
