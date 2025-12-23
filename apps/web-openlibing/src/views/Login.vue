@@ -281,8 +281,8 @@ const validateEmail = () => {
             <el-button @click="() => goLogin()" type="primary">登录</el-button>
           </div>
           <div class="tips">
-            <img src="@/assets/img/login/gitee-s.png" alt="" />
-            本平台默认使用码云账号登录
+            <img src="@/assets/img/login/gitlib.png" alt="" style="width: 16px" />
+            本平台默认使用GitCode账号登录
           </div>
           <div class="chose-login">
             <p></p>
