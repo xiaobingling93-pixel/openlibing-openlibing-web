@@ -5,6 +5,7 @@
       ref="formRef"
       :model="formData"
       label-width="auto"
+      label-position="top"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
       :before-close="resetFormData"
@@ -42,7 +43,7 @@
           :options="projectOptions"
           :props="cascaderProps"
           :show-all-levels="false"
-          popper-class="dropDownPanel"
+          popper-class="dropDownPanel-project-form-unscoped"
           clearable
           style="width: 100%"
         />
@@ -59,7 +60,7 @@
           <el-radio value="0" size="large">否</el-radio>
         </el-radio-group>
       </el-form-item> -->
-      <el-form-item>
+      <el-form-item class="w-100" label-position="left">
         <template #label>
           <div class="m-flex-center">
             对接华为云项目
@@ -81,7 +82,7 @@
           <el-radio value="0" size="large">否</el-radio>
         </el-radio-group>
       </el-form-item>
-      <div v-if="formData.isHwProject === '1'" style="margin-bottom: 16px">
+      <template v-if="formData.isHwProject === '1'">
         <el-form-item
           label="项目ID"
           required
@@ -179,8 +180,8 @@
             />
           </el-select>
         </el-form-item>
-      </div>
-      <el-form-item>
+      </template>
+      <el-form-item label-position="left">
         <template #label>
           <div class="m-flex-center">
             对接代码托管平台
@@ -200,7 +201,7 @@
         </el-radio-group>
       </el-form-item>
       <template v-if="formData.isHaveCommonAccount === '1'">
-        <el-form-item>
+        <el-form-item label-position="left">
           <template #label>
             <div class="m-flex-center">
               同步项目成员
@@ -219,7 +220,13 @@
             <el-radio value="0" size="large">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="对接Gitee" prop="isDockGitee">
+        <el-form-item />
+        <el-form-item
+          class="w-100"
+          label="对接Gitee"
+          prop="isDockGitee"
+          label-position="left"
+        >
           <el-radio-group
             v-model="formData.isDockGitee"
             @change="handleChangeDockGitee"
@@ -310,7 +317,12 @@
             </div>
           </el-form-item>
         </template>
-        <el-form-item label="对接Gitcode" prop="isDockGitcode">
+        <el-form-item
+          class="w-100"
+          label="对接Gitcode"
+          prop="isDockGitcode"
+          label-position="left"
+        >
           <el-radio-group
             v-model="formData.isDockGitcode"
             @change="handleChangeDockGitcode"
@@ -375,7 +387,11 @@
             </div>
           </el-form-item>
         </template>
-        <el-form-item prop="isDockGithub">
+        <el-form-item
+          class="w-100"
+          prop="isDockGithub"
+          label-position="left"
+        >
           <template #label>
             <div class="m-flex-center">
               对接GitHub
@@ -454,7 +470,7 @@
           </el-form-item>
         </template>
       </template>
-      <el-form-item>
+      <el-form-item class="w-100">
         <div class="footer-btn">
           <el-button
             v-uem-record="{ operationModule: '编辑项目' }"
@@ -946,7 +962,18 @@ onMounted(() => {
 </script>
 
 <style lang="less">
-.dropDownPanel {
+.dropDownPanel-project-form-unscoped {
+  .el-cascader-menu {
+    min-width: 341px;
+  }
+
+  .el-cascader-node {
+    padding: 0;
+    .el-cascader-node__label {
+      padding-left: 20px;
+    }
+  }
+
   .el-cascader-panel .el-cascader-menu .el-radio {
     position: absolute;
     width: 100%;
@@ -970,10 +997,32 @@ onMounted(() => {
 }
 
 :deep(.project-form) {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
   .el-form-item {
+    width: calc(33% - 4px);
+    margin-right: 0;
+    margin-bottom: 12px;
+    padding: 0;
     align-items: center;
-    margin-bottom: 15px;
-    padding: 0 20px;
+
+    .el-cascader {
+      .el-input__suffix i.icon-arrow-down:before {
+        content: '';
+      }
+    }
+
+    &.el-form-item--label-left {
+      margin-bottom: 0;
+    }
+
+    &.w-100 {
+      width: 100%;
+    }
+  }
+  .el-form-item__label {
+    margin-bottom: 2px;
   }
 }
 

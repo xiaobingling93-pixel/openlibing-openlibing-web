@@ -1,48 +1,53 @@
 <template>
-  <div class="contact-container">
-    <el-form-item prop="accountPlatform" class="select">
-      <el-select
-        v-model="userForm.accountPlatform"
-        style="width: 150px"
-        @change="handleSelectChange"
-      >
-        <el-option
-          v-for="item in MEMBER_TYPE_OPTIONS"
-          :key="item.prop"
-          :label="item.label"
-          :value="item.prop"
-        />
-      </el-select>
+  <div class="contact-container" :class="{ 'contact-hybrid': isHybrid }">
+    <el-form-item
+      v-if="!isHybrid"
+      prop="accountPlatform"
+      class="select-form-item"
+    >
+      <MemberTypeSelect />
     </el-form-item>
     <el-form-item
       v-if="userForm.accountPlatform === 'email'"
       prop="userEmail"
-      class="input"
+      class="input-form-item"
     >
       <el-input
         v-model="userForm.userEmail"
         @change="getFormInfor"
         placeholder="示例：example@xxx.com"
-      />
+      >
+        <template #prepend v-if="isHybrid">
+          <MemberTypeSelect />
+        </template>
+      </el-input>
     </el-form-item>
     <el-form-item
       v-else-if="userForm.accountPlatform === 'uniportal'"
       prop="accountLogin"
-      class="input"
+      class="input-form-item"
     >
       <el-input
         v-model="userForm.accountLogin"
         @change="getFormInfor"
         placeholder="示例：x00123456"
-      />
+      >
+        <template #prepend v-if="isHybrid">
+          <MemberTypeSelect />
+        </template>
+      </el-input>
     </el-form-item>
-    <el-form-item v-else prop="accountLogin" class="input">
+    <el-form-item v-else prop="accountLogin" class="input-form-item">
       <el-input
         v-model="userForm.accountLogin"
         @change="getFormInfor"
         placeholder="示例：xxx"
         @keydown.enter="getFormInfor"
-      />
+      >
+        <template #prepend v-if="isHybrid">
+          <MemberTypeSelect />
+        </template>
+      </el-input>
     </el-form-item>
   </div>
 </template>
@@ -62,6 +67,10 @@ const props = defineProps({
       };
     },
   },
+  isHybrid: {
+    type: Boolean,
+    default: false,
+  },
 });
 const { userForm } = toRefs(props);
 const emit = defineEmits(['getFormInfor']);
@@ -76,22 +85,48 @@ function getFormInfor() {
     ...userForm.value,
   });
 }
+
+const MemberTypeSelect = {
+  setup() {
+    return {
+      MEMBER_TYPE_OPTIONS,
+      userForm,
+      selChange: handleSelectChange,
+    }
+  },
+  template: `
+    <el-select
+      v-model="userForm.accountPlatform"
+      style="width: 150px"
+      @change="selChange"
+    >
+      <el-option
+        v-for="item in MEMBER_TYPE_OPTIONS"
+        :key="item.prop"
+        :label="item.label"
+        :value="item.prop"
+      />
+    </el-select>
+  `,
+}
 </script>
 
-<style lang="less">
+<style lang="less" scoped>
 .contact-container {
   width: 100%;
   display: flex;
   align-items: center;
-  .select.el-form-item {
-    margin-right: 12px !important;
-    margin-bottom: 0 !important;
-    .el-select__wrapper {
-      min-width: 0 !important;
-    }
+  .select-form-item {
+    margin-right: 12px;
+    margin-bottom: 0;
   }
-  .input.el-form-item {
+  .input-form-item {
     width: calc(100% - 162px);
+  }
+
+  &.contact-hybrid .input-form-item {
+    width: 100%;
+    margin-right: 0;
   }
 }
 </style>
