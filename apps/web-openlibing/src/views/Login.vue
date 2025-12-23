@@ -73,7 +73,7 @@ const unconsciousLogin = () => {
         'codeHostingPlatformFlag',
       );
       entryCacheControl.setCache(updatedEntryCache);
-      goLogin();
+      goLogin(true);
     }
   }
 };
@@ -144,14 +144,14 @@ function beginTimer(emitData) {
   }, 1000);
 }
 
-function goLogin() {
+function goLogin(simpleAuth) {
   if (clientType.value) {
     const hrefPrefix = pluginLoginUrl.value[currentLogType.value];
-    const targetHref = `${hrefPrefix}?client=${clientType.value}&state=${stateId.value}`;
+    const targetHref = `${hrefPrefix}?client=${clientType.value}&state=${stateId.value}${simpleAuth ? '&simpleAuth=true' : ''}`;
     const pluginIdQuery = pluginId.value ? `&pluginId=${pluginId.value}` : '';
     window.location.href = `${targetHref}${pluginIdQuery}`;
   } else {
-    window.location.href = loginUrl.value[currentLogType.value];
+    window.location.href = loginUrl.value[currentLogType.value] + (simpleAuth ? '?simpleAuth=true' : '');
   }
 }
 
@@ -278,7 +278,7 @@ const validateEmail = () => {
             />
           </div>
           <div class="loginText">
-            <el-button @click="goLogin" type="primary">登录</el-button>
+            <el-button @click="() => goLogin()" type="primary">登录</el-button>
           </div>
           <div class="tips">
             <img src="@/assets/img/login/gitee-s.png" alt="" />

@@ -31,7 +31,7 @@ const unconsciousLoginType: any = {
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-const { sign, update, client, code, state, loginFlag, pluginId, codeHostingPlatformFlag } = route.query;
+const { sign, update, client, code, state, loginFlag, pluginId, simpleAuth } = route.query;
 const targetPluginId =
   !pluginId || pluginId === 'null' ? DEFAULT_VSC_PLUGIN_ID : pluginId;
 
@@ -52,7 +52,7 @@ async function init() {
     if (route.path === '/' && loginFlag) {
       let appStatusParams = {};
 
-      if (unconsciousLoginType[codeHostingPlatformFlag as any]) {
+      if (simpleAuth) {
         appStatusParams = { params: { simpleAuth: true } };
       }
 
