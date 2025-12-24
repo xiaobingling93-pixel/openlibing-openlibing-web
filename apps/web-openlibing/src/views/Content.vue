@@ -25,10 +25,6 @@ import { useAppStore } from '#/stores/app';
 import { entryCacheControl } from '#/utils/tools';
 
 const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
-const unconsciousLoginType: any = {
-  gitee: 'gitee',
-  gitcode: 'gitlib',
-};
 
 const router = useRouter();
 const route = useRoute();
@@ -289,7 +285,7 @@ async function getProject(routeQuery: any) {
   };
 
   let projectInfo = {
-    projectId: import.meta.env.MODE === 'production' ? 1 : 100_129,
+    projectId: 3,
   };
 
   if (routeNeedParams[routeName]) {
@@ -373,7 +369,7 @@ function initPreferences() {
     },
     header: {
       enable: true,
-    }
+    },
   };
 
   const simplePreferences = {
@@ -385,7 +381,8 @@ function initPreferences() {
     },
     header: {
       enable: false,
-    }
+      broadcastHeight: 0,
+    },
   };
 
   updatePreferences(simpleAuth ? simplePreferences : preferences);

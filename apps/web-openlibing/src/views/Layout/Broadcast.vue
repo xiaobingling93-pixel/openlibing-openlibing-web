@@ -96,7 +96,10 @@ const isShowMoreButton = (html) => {
 
 onMounted(() => {
   initSpecSkip(broadcastMain.value);
-  getMessages();
+
+  if (!app.simpleAuth) {
+    getMessages();
+  }
 });
 </script>
 

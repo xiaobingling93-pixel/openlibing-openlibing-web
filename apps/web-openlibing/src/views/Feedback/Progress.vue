@@ -233,7 +233,9 @@ import {
   getUserRootMenu,
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
+import { useAppStore } from '@/stores/app';
 
+const app = useAppStore();
 const feedbackTypeList = [
   { value: '新需求', name: '新需求' },
   { value: '问题修复', name: '问题修复' },
@@ -397,14 +399,16 @@ const delRecord = (row) => {
   });
 };
 onMounted(async () => {
-  getUserRootMenu().then((res) => {
-    if (res.code === 200) {
-      const menus = res.data;
-      serviceList.value = menus.map((item) => ({
-        name: item.menuName,
-      }));
-    }
-  });
+  if (!app.simpleAuth) {
+    getUserRootMenu().then((res) => {
+      if (res.code === 200) {
+        const menus = res.data;
+        serviceList.value = menus.map((item) => ({
+          name: item.menuName,
+        }));
+      }
+    });
+  }
   getFeedManager();
   await getBill();
 });
