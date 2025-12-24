@@ -97,7 +97,7 @@ async function init() {
 
     const isSimpleAuth = initPreferences();
 
-    if (!isSimpleAuth && route.name === 'login') getRouteEntryCache();
+    if (route.name === 'login') getRouteEntryCache(isSimpleAuth);
 
     await getProjectInfo();
 
@@ -217,10 +217,11 @@ async function checkVersion() {
   }
 }
 
-function getRouteEntryCache() {
+function getRouteEntryCache(isSimpleAuth: boolean) {
   const entryCache = entryCacheControl.getCache();
 
-  app.initTagList();
+  if (!isSimpleAuth) app.initTagList();
+
   if (entryCache) {
     router.replace(entryCache);
 
