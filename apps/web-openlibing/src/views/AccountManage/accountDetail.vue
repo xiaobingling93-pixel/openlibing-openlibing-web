@@ -29,7 +29,7 @@
         <div v-else class="value">{{ accountInfor[item.prop] }}</div>
       </div>
       <div class="content-item">
-        <div class="label">授权列表</div>
+        <div class="label label-bold">授权列表</div>
       </div>
       <authorizeTable :accountInfor="accountInfor" :roleList="roleList" />
       <div class="content-button">
@@ -41,14 +41,6 @@
           一键登录
         </el-button>
       </div>
-    </div>
-    <div class="dialog-btns">
-      <el-button
-        v-uem-record="{ operationModule: '关闭账号详情窗口' }"
-        @click="cancel"
-      >
-        关闭窗口
-      </el-button>
     </div>
   </div>
 </template>
@@ -105,6 +97,9 @@ onMounted(() => {
       .label {
         color: #606266;
         width: 120px;
+        &-bold {
+          font-weight: bold;
+        }
       }
       .value {
         color: #191a36;
@@ -118,10 +113,6 @@ onMounted(() => {
     .content-button {
       margin-top: 20px;
     }
-  }
-  .dialog-btns {
-    text-align: right;
-    margin-top: 30px;
   }
 }
 </style>

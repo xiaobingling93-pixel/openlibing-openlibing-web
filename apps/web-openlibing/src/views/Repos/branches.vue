@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-tabs v-model="activeName" type="card" class="notificationModule">
+    <el-tabs v-model="activeName" type="card" class="designed-tab">
       <el-tab-pane
         v-for="item in tabList"
         :key="item.props"
@@ -31,17 +31,19 @@
       </div>
       <el-table
         :data="tableData"
-        max-height="calc(100vh - 320px)"
+        :max-height="tableHeight"
         class="branch-manage-table"
         show-overflow-tooltip
         :header-cell-style="{
           background: '#f4f6fa',
           height: '40px',
           borderBottom: '1px solid #f0f0f0',
-          fontSize: '12px',
+          fontSize: '14px',
+          color: '#191919',
+          fontWeight: 'bold',
           lineHeight: '20px',
         }"
-        :row-style="{ height: '40px' }"
+        :row-style="{ height: '40px', color: '#191919' }"
       >
         <el-table-column label="分支名称" prop="branchName">
           <template #default="scope">
@@ -106,6 +108,7 @@
         </el-table-column>
       </el-table>
       <el-pagination
+        v-show="total > 0"
         class="branch-manage-pager"
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"
@@ -429,6 +432,7 @@ import Empty from '@/components/Empty.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 import tagManagement from './tagManagement.vue';
 import { formatLanguage } from '@/majun/src/utils/common';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const props = defineProps(['repo']);
 const emits = defineEmits(['freshData', 'toUpdate']);
@@ -443,6 +447,7 @@ const form = reactive({
 });
 
 let tableData = ref([]);
+const { vhNoBc: tableHeight } = useVhRemoveBroadcast('-334px');
 
 const getBranchedData = () => {
   // 获取产品线数据
@@ -956,6 +961,8 @@ onMounted(() => {
 </script>
 
 <style lang="less" scoped>
+@import '#/assets/css/shared/designed/designed_tab.less';
+
 .branch-header {
   display: flex;
   justify-content: flex-start;
@@ -985,28 +992,6 @@ onMounted(() => {
   color: #999;
 }
 
-.notificationModule {
-  :deep .el-tabs__header {
-    height: auto;
-  }
-
-  :deep .el-tabs__item {
-    height: 50px;
-    line-height: 48px;
-    padding: 0 25px;
-    font-size: 14px;
-    font-weight: bold;
-    color: #000000;
-    border-color: #eef0f1;
-    border-top: 3px solid #fff;
-
-    &.is-active {
-      border-top: 3px solid #4971ff;
-      color: #4971ff;
-      border-bottom-color: #fff;
-    }
-  }
-}
 .to-update {
   color: #5e7ce0;
   &:hover {

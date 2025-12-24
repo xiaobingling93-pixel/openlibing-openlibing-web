@@ -13,7 +13,21 @@
         </el-button>
       </div>
       <div class="cl-table">
-        <el-table :data="tableData" border class="table-common">
+        <el-table
+          class="table-common"
+          :data="tableData"
+          :header-cell-style="{
+              background: '#f4f6fa',
+              height: '40px',
+              borderBottom: '1px solid #f0f0f0',
+              fontSize: '14px',
+              color: '#191919',
+              fontWeight: 'bold',
+              lineHeight: '20px',
+            }"
+          :row-style="{ height: '40px', color: '#191919' }"
+          :max-height="tableHeight"
+        >
           <template #empty>
             <Empty />
           </template>
@@ -188,10 +202,11 @@
     <el-drawer
       v-if="showDrawer"
       v-model="showDrawer"
-      :title="`账号 ${currentAccount.name} 详情`"
+      :title="`账号详情: ${currentAccount.name}`"
       size="50%"
       direction="rtl"
       class="account-drawer"
+      @close="sendUem({ operationModule: '关闭账号详情窗口' })"
     >
       <accountDetail
         :accountInfor="currentAccount"
@@ -207,8 +222,7 @@
 import { ref, watch, onMounted } from 'vue';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
-const app = useAppStore();
-const active = useRouterActive();
+
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Operation, Delete, Edit, Pointer } from '@element-plus/icons-vue';
 
@@ -223,8 +237,14 @@ import accountFormInfor from './accountFormInfor.vue';
 import accountAuthorize from './accountAuthorize.vue';
 import accountDetail from './accountDetail.vue';
 import { goToNotice } from '@/utils/until.js';
+import sendUem from '#/directive/uemRecord.ts';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
+
+const app = useAppStore();
+const active = useRouterActive();
 
 const tableData = ref([]);
+const { vhNoBc: tableHeight } = useVhRemoveBroadcast('-258px');
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,

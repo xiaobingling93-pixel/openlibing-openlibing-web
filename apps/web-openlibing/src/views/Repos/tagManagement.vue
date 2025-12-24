@@ -18,11 +18,13 @@
         background: '#f4f6fa',
         height: '40px',
         borderBottom: '1px solid #f0f0f0',
-        fontSize: '12px',
+        fontSize: '14px',
+        color: '#191919',
+        fontWeight: 'bold',
         lineHeight: '20px',
       }"
-      :row-style="{ height: '40px' }"
-      max-height="calc(100vh - 320px)"
+      :row-style="{ height: '40px', color: '#191919' }"
+      :max-height="tableHeight"
       show-overflow-tooltip
       v-loading="tableLoading"
     >
@@ -47,6 +49,7 @@
       </el-table-column>
     </el-table>
     <el-pagination
+      v-show="pagination.total > 0"
       class="tag-manage-pager"
       @size-change="handleSizeChange"
       @current-change="handleCurrentChange"
@@ -239,12 +242,14 @@ import {
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import { useAppStore } from '@/stores/app';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const app = useAppStore();
 const props = defineProps(['repo']);
 const tableRef = ref(null);
 const tableData = ref([]);
 const tableLoading = ref(false);
+const { vhNoBc: tableHeight } = useVhRemoveBroadcast('-334px');
 const tbleColumn = ref([
   {
     label: 'Tag名称',
