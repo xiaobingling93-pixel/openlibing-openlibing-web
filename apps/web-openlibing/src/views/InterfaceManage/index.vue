@@ -22,7 +22,14 @@ watch(
 const setSrc = () => {
   if (app.projectInfo?.projectId) {
     nextTick(() => {
-      src.value = `${window.location.origin.includes('localhost') ? `${window.location.protocol}//${window.location.hostname}:5173` : window.location.origin}/api-management#/?projectId=${app.projectInfo.projectId}&createBy=${app.user?.gitcodeName?.[0]}&repoUrl=${route.query.repoUrl}`;
+      const userName =
+        app.user?.gitcodeLogin?.[0] ||
+        app.user?.gitcodeName?.[0] ||
+        app.user?.giteeLogin?.[0] ||
+        app.user?.giteeName?.[0] ||
+        app.user?.userName ||
+        '';
+      src.value = `${window.location.origin.includes('localhost') ? `${window.location.protocol}//${window.location.hostname}:5173` : window.location.origin}/api-management#/?projectId=${app.projectInfo.projectId}&createBy=${userName}&repoUrl=${route.query.repoUrl}`;
     });
   }
 };
