@@ -296,16 +296,29 @@ li {
   .el-table__header thead th {
     background-color: #f4f6fa !important;
     padding: 0;
-    border-bottom: 0;
+    // border-bottom: 0;
     .cell {
       font-weight: bold;
+    }
+  }
+  .is-group {
+    tr {
+      th {
+        .cell {
+          justify-content: center;
+        }
+        &.is-leaf .cell {
+          justify-content: flex-start;
+        }
+      }
     }
   }
   .el-table__body {
     tr td {
       padding: 0;
-      border-right: 0 !important;
-      border-bottom: 1px solid #dbdbdb;
+      // border-right: 0 !important;
+      border-bottom: 1px solid #ebeef5ff;
+      border-right: 1px solid #ebeef5ff;
     }
   }
   .el-table__body-wrapper {

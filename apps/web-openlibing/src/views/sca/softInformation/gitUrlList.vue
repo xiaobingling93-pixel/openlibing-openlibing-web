@@ -279,12 +279,13 @@
                 :data="table.list"
                 max-height="calc(100vh - 420px)"
                 class="table-common"
+                border
                 @selection-change="handleSelectionChange"
               >
                 <template #empty>
                   <Empty />
                 </template>
-                <el-table-column type="selection" width="65" />
+                <el-table-column type="selection" width="45" />
                 <el-table-column
                   v-for="column in table.column.filter((it) => it.show)"
                   :key="column.id"
@@ -2262,6 +2263,7 @@ export default {
         }
         &.active{
           background-color: #ffffff;
+          color: #020817;
         }
       }
     }

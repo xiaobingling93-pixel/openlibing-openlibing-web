@@ -297,6 +297,7 @@ export default {
   width: 100%;
   overflow: auto;
   .sca-list-table {
+    min-height: calc(100vh - 315px);
     padding: 10px 20px 20px 20px;
     border-radius: 4px;
     background-color: #ffffff;

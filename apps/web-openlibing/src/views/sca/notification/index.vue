@@ -73,11 +73,6 @@ export default {
 <style lang="less" scoped>
 .notification-content {
   width: 100%;
-  height: auto;
-  min-height: 100%;
-  padding: 15px 20px;
-  border-radius: 4px;
-  background-color: #fff;
 }
 </style>
 
@@ -85,7 +80,8 @@ export default {
 .notification-content {
   .el-tabs.notificationModule {
     .el-tabs__header {
-      margin-bottom: 20px;
+      height: 36px;
+      margin-bottom: 0px;
       background-color: #f6f6f8ff;
       border-radius: 4px 4px 0 0;
       box-shadow: inset 0px -1px 0px rgba(238,240,245,1);

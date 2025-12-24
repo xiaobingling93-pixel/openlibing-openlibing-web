@@ -6,6 +6,7 @@
         :condition="condition"
         :combination-condition="combinationCondition"
         :defaultIndex="6"
+        placement="bottom-start"
         @updateCondition="updateCondition"
       />
     </div>
@@ -570,6 +571,11 @@ export default {
 
 <style lang="less" scoped>
 .notificate-infor {
+  height: auto;
+  min-height: calc(100vh - 250px);
+  padding: 15px 20px;
+  border-radius: 0 0 4px 4px;
+  background-color: #fff;
   .top-btn{
     display: flex;
     align-items: center;

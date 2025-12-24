@@ -26,63 +26,48 @@
           </span>
         </div>
       </div>
-      <div v-show="type === 'person'" class="scand-detail-infor">
+      <div class="scand-detail-infor">
         <div class="item">
           <span class="label">源仓库：</span>
           <span class="value isClick" @click="openReposUrl('sourceBranch')">
             {{ chooseScand.sourceCommunity }}
           </span>
         </div>
+        <div class="line"></div>
         <div class="item">
           <span class="label">源分支：</span>
           <span class="value isClick" @click="openReposUrl('sourceBranch')">
-            <textTooltip
-              :content="chooseScand.sourceBranch"
-              maxWidth="130px"
-              ref-name="sourceBranch"
-            />
+            {{ chooseScand.sourceBranch }}
           </span>
         </div>
-        <div class="item">
-          <span class="label">commitId：</span>
-          <span class="value">
-            <textTooltip
-              :content="chooseScand.commitId"
-              maxWidth="130px"
-              ref-name="branchCommitId"
-            />
-          </span>
-        </div>
-        <div class="item">
-          <span class="label">创建人：</span>
-          <span class="value">{{ chooseScand.creator }}</span>
-        </div>
-        <div class="item">
-          <span class="label">创建时间：</span>
-          <span class="value">
-            <textTooltip
-              :content="chooseScand.created"
-              maxWidth="130px"
-              ref-name="branchCreated"
-            />
-          </span>
-        </div>
-        <div class="item">
-          <span class="label">目标仓库：</span>
-          <span class="value isClick" @click="openReposUrl('targetBranch')">
-            {{ chooseScand.community }}
-          </span>
-        </div>
-        <div class="item">
-          <span class="label">目标分支：</span>
-          <span class="value isClick" @click="openReposUrl('targetBranch')">
-            <textTooltip
-              :content="chooseScand.targetBranch"
-              maxWidth="130px"
-              ref-name="targetBranch"
-            />
-          </span>
-        </div>
+        <template v-if="type === 'person'">
+          <div class="line"></div>
+          <div class="item">
+            <span class="label">目标仓库：</span>
+            <span class="value isClick" @click="openReposUrl('targetBranch')">
+              {{ chooseScand.community }}
+            </span>
+          </div>
+          <div class="line"></div>
+          <div class="item">
+            <span class="label">目标分支：</span>
+            <span class="value isClick" @click="openReposUrl('targetBranch')">
+              {{ chooseScand.targetBranch }}
+            </span>
+          </div>
+          <div class="line"></div>
+          <div class="item">
+            <span class="label">创建人：</span>
+            <span class="value">{{ chooseScand.creator }}</span>
+          </div>
+          <div class="line"></div>
+          <div class="item">
+            <span class="label">创建时间：</span>
+            <span class="value">
+              <span class="value">{{ chooseScand.created }}</span>
+            </span>
+          </div>
+        </template>
       </div>
     </div>
     <div class="table-top">
@@ -230,12 +215,13 @@
         :data="table.list"
         max-height="calc(100vh - 420px)"
         class="table-common"
+        border
         @selection-change="handleSelectionChange"
       >
         <template #empty>
           <Empty />
         </template>
-        <el-table-column type="selection" width="55" />
+        <el-table-column type="selection" width="45" />
         <el-table-column
           v-for="column in table.column.filter((it) => it.show)"
           :key="column.id"
@@ -1368,6 +1354,7 @@ export default {
         }
         &.active{
           background-color: #ffffff;
+          color: #020817;
         }
       }
     }
@@ -1416,7 +1403,7 @@ export default {
   .scand-detail-des {
     background: #f4f7ff;
     border-radius: 4px;
-    padding: 12px 20px;
+    padding: 15px 20px;
 
     .scand-detail-title {
       color: #409eff;
@@ -1424,7 +1411,7 @@ export default {
       font-weight: bold;
       display: flex;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 15px;
       .base-infor {
         color: #020817;
       }
@@ -1454,16 +1441,11 @@ export default {
     .scand-detail-infor {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       font-size: 14px;
       width: 100%;
       .item{
         display: flex;
         align-items: center;
-        margin-right: 20px;
-        &:last-child{
-          margin-right: 0;
-        }
         .label{
           color: #909399;
         }
@@ -1477,6 +1459,12 @@ export default {
         .text-tooltip {
           height: 14px !important;
         }
+      }
+      .line{
+        width: 1px;
+        height: 16px;
+        background-color: #d8dbdc;
+        margin: 0 12px;
       }
     }
   }

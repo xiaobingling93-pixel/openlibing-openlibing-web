@@ -479,6 +479,7 @@ export default {
   }
 }
 .main-content{
+  min-height: calc(100vh - 315px);
   border-radius: 4px;
   background-color: #ffffff;
   padding: 0 20px 20px 20px;

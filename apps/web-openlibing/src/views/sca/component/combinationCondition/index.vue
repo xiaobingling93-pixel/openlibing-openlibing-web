@@ -2,14 +2,13 @@
   <div class="combinationCondition-container">
     <el-popover
       title=""
-      placement="bottom"
+      :placement="placement"
       popper-class="combinationConditionPopper"
-      trigger="manual"
+      trigger="click"
       :visible="visible"
       :width="1300"
     >
       <template #default>
-        <!-- <div v-show="onSelect && conditionList.length === 0" class="con-select"> -->
         <div class="con-select">
           <el-form
             ref="form"
@@ -261,7 +260,11 @@ export default {
       default: function() {
         return 3
       }
-    }
+    },
+    placement: {
+      type: String,
+      default: 'bottom-end'
+    },
   },
   data() {
     return {
