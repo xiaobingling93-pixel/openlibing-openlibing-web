@@ -83,7 +83,10 @@ async function init() {
 
         if (res?.data?.data?.simpleAuth) {
           app.needEmail = false;
+
           localStorage.setItem('simpleAuth', 'ture');
+        } else {
+          localStorage.removeItem('simpleAuth');
         }
       });
 
@@ -94,14 +97,15 @@ async function init() {
 
     const isSimpleAuth = initPreferences();
 
-    route.name === 'login' && getRouteEntryCache();
+    if (!isSimpleAuth && route.name === 'login') getRouteEntryCache();
 
     await getProjectInfo();
-    reqNewMenuProjectIdList();
+
+    if (!isSimpleAuth) reqNewMenuProjectIdList();
 
     if (!isSimpleAuth) app.queryTrustDomains();
 
-    judgeAccountIsVisitor({}, { disabledLoading: true });
+    if (!isSimpleAuth) judgeAccountIsVisitor({}, { disabledLoading: true });
 
     let data = {
       permissions: [],
@@ -112,30 +116,32 @@ async function init() {
     let loginInfo = {};
 
     try {
-      const res = await getUserInfor(
-        {},
-        { enabledErrorMsg: false, disableToken: true, disabledLoading: true },
-      );
+      if (!isSimpleAuth) {
+        const res = await getUserInfor(
+          {},
+          { enabledErrorMsg: false, disableToken: true, disabledLoading: true },
+        );
 
-      data = res.data;
+        data = res.data;
 
-      if (data.haveUniportal) {
-        const el = document.querySelector('#usp_yan');
+        if (data.haveUniportal) {
+          const el = document.querySelector('#usp_yan');
 
-        if (el) {
-          el.style = 'display: block !important';
+          if (el) {
+            el.style = 'display: block !important';
+          }
         }
-      }
 
-      const loginInfoRes = await getUserInfoAxios(
-        {},
-        { disabledLoading: true },
-      );
+        const loginInfoRes = await getUserInfoAxios(
+          {},
+          { disabledLoading: true },
+        );
 
-      loginInfo = loginInfoRes?.data;
+        loginInfo = loginInfoRes?.data;
 
-      if (route.name !== 'login') {
-        await app.initTagList();
+        if (route.name !== 'login') {
+          await app.initTagList();
+        }
       }
     } catch (error) {
       console.log(error);
@@ -382,7 +388,6 @@ function initPreferences() {
   };
 
   updatePreferences(simpleAuth ? simplePreferences : preferences);
-  localStorage.removeItem('simpleAuth');
 
   return simpleAuth;
 }
