@@ -1,19 +1,28 @@
 <script setup>
 import { nextTick, onBeforeMount, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { useAppStore } from '@/stores/app';
 
 const app = useAppStore();
+const route = useRoute();
 const src = ref('');
 
 onBeforeMount(() => {
   setSrc();
 });
 
+watch(
+  () => route.query.repoUrl,
+  () => {
+    setSrc();
+  },
+);
+
 const setSrc = () => {
   if (app.projectInfo?.projectId) {
     nextTick(() => {
-      src.value = `${window.location.origin.includes('localhost') ? `${window.location.protocol}//${window.location.hostname}:5173` : window.location.origin}/api-management#/?projectId=${app.projectInfo.projectId}&createBy=${app.user?.gitcodeName?.[0]}`;
+      src.value = `${window.location.origin.includes('localhost') ? `${window.location.protocol}//${window.location.hostname}:5173` : window.location.origin}/api-management#/?projectId=${app.projectInfo.projectId}&createBy=${app.user?.gitcodeName?.[0]}&repoUrl=${route.query.repoUrl}`;
     });
   }
 };
@@ -37,5 +46,6 @@ watch(
   width: 100%;
   height: 100%;
   display: block;
+  overflow: hidden;
 }
 </style>

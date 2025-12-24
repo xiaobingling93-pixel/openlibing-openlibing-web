@@ -44,10 +44,9 @@ import { ElMessage } from 'element-plus';
 
 import branches from './branches.vue';
 import batchEditDialog from './dialog/batchEditDialog.vue';
+import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
 import repoUserManage from './repoUserManage';
 import roleMappingDialog from './roleMappingDialog.vue';
-import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
-import scanResultDialog from './scanResultDialog.vue';
 
 const useApp = useAppStore();
 const active = useRouterActive();
@@ -781,6 +780,15 @@ function goInspection() {
     },
   });
 }
+
+function openScanResult(row: any) {
+  router.push({
+    name: 'interfaceManage',
+    query: {
+      repoUrl: row.repoUrl,
+    },
+  });
+}
 </script>
 
 <template>
@@ -896,8 +904,7 @@ function goInspection() {
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a
-              >
+                >{{ props.row.repoName }}</a>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
@@ -1017,9 +1024,22 @@ function goInspection() {
             width="100px"
           >
             <template #default="scope">
-              <span>{{
-                scope.row.autoTriggerDesignScan === '1' ? '是' : '否'
-              }}</span>
+              <span>
+                {{ scope.row.autoTriggerDesignScan === '1' ? '是' : '否' }}
+              </span>
+              <template v-if="scope.row.autoTriggerDesignScan === '1'">
+                (
+                <el-link
+                  href="#"
+                  @click="openScanResult(scope.row)"
+                  :underline="false"
+                >
+                  <el-icon title="查看扫描结果">
+                    <Tickets />
+                  </el-icon>
+                </el-link>
+                )
+              </template>
             </template>
           </el-table-column>
           <el-table-column label="用途" prop="purpose" width="120px" />
