@@ -53,7 +53,8 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs } from 'vue';
+import { h, toRefs } from 'vue';
+import { ElSelect, ElOption } from 'element-plus'
 import { MEMBER_TYPE_OPTIONS } from '#/utils/common';
 
 const props = defineProps({
@@ -88,26 +89,21 @@ function getFormInfor() {
 
 const MemberTypeSelect = {
   setup() {
-    return {
-      MEMBER_TYPE_OPTIONS,
-      userForm,
-      selChange: handleSelectChange,
-    }
+    return () => h(
+      ElSelect,
+      {
+        modelValue: userForm.value.accountPlatform,
+        'onUpdate:modelValue': (val) => userForm.value.accountPlatform = val,
+        style: { width: '150px' },
+        onChange: handleSelectChange,
+      },
+      () => MEMBER_TYPE_OPTIONS.map(item => h(ElOption, {
+        key: item.prop,
+        label: item.label,
+        value: item.prop,
+      })),
+    );
   },
-  template: `
-    <el-select
-      v-model="userForm.accountPlatform"
-      style="width: 150px"
-      @change="selChange"
-    >
-      <el-option
-        v-for="item in MEMBER_TYPE_OPTIONS"
-        :key="item.prop"
-        :label="item.label"
-        :value="item.prop"
-      />
-    </el-select>
-  `,
 }
 </script>
 
