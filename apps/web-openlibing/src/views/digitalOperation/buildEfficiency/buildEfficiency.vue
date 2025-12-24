@@ -75,9 +75,9 @@
             <span>MR级时长分布详情</span>
           </div>
           <el-form v-model="tableFormData" :inline="true" label-width="auto">
-            <el-form-item label="MR级时长统计" prop="durationIndex">
+            <el-form-item label="MR级时长" prop="durationIndex">
               <el-select
-                style="width: 220px"
+                style="width: 200px"
                 v-model="tableFormData.durationIndex"
                 clearable
                 @change="queryTable(true)"
@@ -90,9 +90,9 @@
                 ></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item label="失败统计" prop="failReason">
+            <el-form-item label="失败原因" prop="failReason">
               <el-select
-                style="width: 220px"
+                style="width: 200px"
                 v-model="tableFormData.failReason"
                 clearable
                 @change="queryTable(true)"
@@ -193,7 +193,11 @@
               min-width="200px"
               prop="failReason"
               show-overflow-tooltip
-            />
+            >
+              <template #default="{ row }">
+                <span>{{ row.failReason || '--' }}</span>
+              </template>
+            </el-table-column>
             <el-table-column
               label="构建时长"
               min-width="100px"
@@ -264,14 +268,15 @@
         v-model="showDrawer"
         size="800px"
         destroy-on-close
-        title="编辑"
+        :show-close="false"
+        :with-header="false"
         footer-class="text-center"
         @close="closeDrawer"
       >
         <div class="ml-10">
           <div class="detail-info">
             <el-descriptions
-              title="详细信息"
+              title="详情"
               column="1"
               size="large"
               label-width="120px"
@@ -547,7 +552,7 @@ const initDuration = () => {
     graphic: {
       left: 'center',
       type: 'text',
-      top: '53%',
+      top: 'center',
       style: {
         text: `平均时长\n\n${chartsData.totalAvgDuration}min`,
         textAlign: 'center',
@@ -557,19 +562,17 @@ const initDuration = () => {
       },
     },
     legend: {
-      orient: 'vertical',
-      left: 'right',
-      top: '15',
+      left: 'center',
+      top: 'bottom',
       icon: 'circle',
       formatter: (name) => {
-        return `${name}  ${data.find((item) => item.name === name)?.value || 0}`;
+        return `${name}  ${data.find((item) => item.name === name)?.value || 0}个`;
       },
     },
     series: [
       {
         type: 'pie',
         radius: ['40%', '70%'],
-        center: ['50%', '60%'],
         label: {
           show: false,
         },
@@ -595,26 +598,24 @@ const initFailed = () => {
   });
   const failedOptions = {
     title: {
-      text: '失败统计',
+      text: '失败原因统计',
       left: 'left',
     },
     tooltip: {
       trigger: 'item',
     },
     legend: {
-      orient: 'vertical',
-      left: 'right',
-      top: '15',
+      left: 'center',
+      top: 'bottom',
       icon: 'circle',
       formatter: (name) => {
-        return `${name}  ${data.find((item) => item.name === name)?.value || 0}`;
+        return `${name}  ${data.find((item) => item.name === name)?.value || 0}个`;
       },
     },
     series: [
       {
         type: 'pie',
         radius: ['40%', '70%'],
-        center: ['50%', '60%'],
         label: {
           show: false,
         },
@@ -975,9 +976,11 @@ function submitAnalyse() {
       padding: 20px 0;
 
       .table-title {
-        font-size: 16px;
+        font-size: 18px;
         font-weight: 700;
         margin-bottom: 10px;
+        color: #333;
+        font-family: sans-serif;
       }
       :deep(.statistic-table) {
         .running {
