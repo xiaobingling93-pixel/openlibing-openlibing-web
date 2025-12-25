@@ -1,62 +1,72 @@
 <template>
   <div class="repo-member-mamagement-container backend-main">
-    <div class="repo-main">
-      <div class="flex-center back-icon pointer" @click="returnRepo">
-        <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
+    <div class="designed-breadcrumb">
+      <div class="dbc-arrow" @click="returnRepo">
+        <el-icon size="20">
+          <Back />
+        </el-icon>
       </div>
+      <div class="dbc-nav">
+        <span>仓库管理&nbsp;&nbsp;/&nbsp;&nbsp;</span>
+        <span class="dbc-current">成员管理：{{ currentRepo?.repoName || '-' }}</span>
+      </div>
+    </div>
+    <div class="repo-main">
       <div class="right-table">
         <div class="header">
-          <el-button
-            v-uem-record="{ operationModule: '刷新' }"
-            type="primary"
-            @click="searchUser()"
-          >
-            刷新
-          </el-button>
-          <el-button
-            v-uem-record="{ operationModule: '同步仓库成员' }"
-            v-if="currentRepo.syncRepoUser == '1'"
-            type="primary"
-            @click="syncRepoUser()"
-          >
-            同步仓库成员
-          </el-button>
-          <el-button
-            v-uem-record="{ operationModule: '添加仓库成员' }"
-            v-if="canHandle('repo_user_manage:add')"
-            type="primary"
-            @click="$refs.batchAddMemberDialogRef?.openDialog()"
-          >
-            添加仓库成员
-          </el-button>
-          <el-form class="user-form" :inline="true" :model="formInline">
-            <el-form-item
-              label="账号类型"
-              style="width: 500px; margin-bottom: 0; margin-right: 20px"
+          <div class="header-left">
+            <el-button
+              v-uem-record="{ operationModule: '同步仓库成员' }"
+              v-if="currentRepo.syncRepoUser == '1'"
+              type="primary"
+              @click="syncRepoUser()"
             >
-              <ContactInformation
-                :userForm="formInline"
-                @getFormInfor="getFormInline"
-              />
-            </el-form-item>
-            <el-form-item label="角色">
-              <el-select
-                style="width: 180px"
-                v-model="formInline.userRole"
-                placeholder="请选择角色"
-                clearable
-                @change="searchUser"
+              同步仓库成员
+            </el-button>
+            <el-button
+              v-uem-record="{ operationModule: '添加仓库成员' }"
+              v-if="canHandle('repo_user_manage:add')"
+              type="primary"
+              @click="$refs.batchAddMemberDialogRef?.openDialog()"
+            >
+              添加仓库成员
+            </el-button>
+            <el-form class="user-form" :inline="true" :model="formInline">
+              <el-form-item
+                label="账号"
+                style="width: 500px; margin-bottom: 0; margin-right: 16px"
               >
-                <el-option
-                  v-for="item in roleList || []"
-                  :key="item.id"
-                  :label="item.roleName"
-                  :value="item.role"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-form>
-          <div></div>
+                <ContactInformation
+                  :userForm="formInline"
+                  :is-hybrid="true"
+                  @getFormInfor="getFormInline"
+                />
+              </el-form-item>
+              <el-form-item label="角色">
+                <el-select
+                  style="width: 180px"
+                  v-model="formInline.userRole"
+                  placeholder="请选择角色"
+                  clearable
+                  @change="searchUser"
+                >
+                  <el-option
+                    v-for="item in roleList || []"
+                    :key="item.id"
+                    :label="item.roleName"
+                    :value="item.role"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+            </el-form>
+          </div>
+
+          <el-button
+            link
+            :icon="Refresh"
+            @click="searchUser"
+            v-uem-record="{ operationModule: '刷新' }"
+          >刷新</el-button>
         </div>
         <div class="cl-table">
           <el-table
@@ -67,10 +77,13 @@
               background: '#f4f6fa',
               height: '40px',
               borderBottom: '1px solid #f0f0f0',
-              fontSize: '12px',
+              fontSize: '14px',
+              color: '#191919',
+              fontWeight: 'bold',
               lineHeight: '20px',
             }"
-            :row-style="{ height: '40px' }"
+            :row-style="{ height: '40px', color: '#191919' }"
+            :max-height="tableHeight"
           >
             <template #empty>
               <Empty />
@@ -155,6 +168,7 @@
           </el-table>
         </div>
         <el-pagination
+          v-show="paginationOption.total > 0"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
           :current-page="paginationOption.pageNum"
@@ -244,7 +258,8 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import Empty from '@/components/Empty.vue';
 import BatchAddMemberDialog from '#/components/BatchAddMemberDialog.vue';
 import ContactInformation from '@/components/ContactInformation';
-import { Back } from '@element-plus/icons-vue';
+import { Back, Refresh } from '@element-plus/icons-vue';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const props = defineProps(['currentRepo']);
 const { currentRepo } = toRefs(props);
@@ -289,6 +304,7 @@ const handleCurrentChange = (val) => {
 };
 
 const tableLoading = ref(false);
+const { vhNoBc: tableHeight } = useVhRemoveBroadcast('-305px');
 
 const getRepoUserList = async () => {
   tableLoading.value = true;
@@ -466,6 +482,7 @@ onMounted(() => {
 
 <style lang="less" scoped>
 @import '../../assets/css/backend.less';
+@import '#/assets/css/shared/designed/designed_breadcrumb.less';
 
 .repo-member-mamagement-container {
   height: 100%;
@@ -475,17 +492,10 @@ onMounted(() => {
   }
 
   .repo-main {
-    height: 100%;
+    height: calc(100% - 40px);
     background-color: #ffffff;
     border-radius: 4px;
     padding: 20px 0;
-
-    .back-icon {
-      margin: 0 0 20px 15px;
-      font-size: 18px;
-      font-weight: 700;
-      width: 70px;
-    }
   }
 
   .right-table {
@@ -504,16 +514,22 @@ onMounted(() => {
 
 .header {
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
   padding: 0 20px;
 
-  .el-button {
-    --el-button-bg-color: #006be6;
-    --el-button-font-weight: normal;
-    margin: 0 16px 0 0;
-    height: 32px;
+  &-left {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+
+    .el-button {
+      --el-button-bg-color: #006be6;
+      --el-button-font-weight: normal;
+      margin: 0 16px 0 0;
+      height: 32px;
+    }
   }
 }
 
@@ -536,7 +552,7 @@ onMounted(() => {
 }
 
 .user-form {
-  margin-left: 12px;
+  margin-left: 0;
 }
 
 .el-table.list {
