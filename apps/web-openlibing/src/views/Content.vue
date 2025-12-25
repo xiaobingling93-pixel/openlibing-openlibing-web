@@ -79,7 +79,7 @@ async function init() {
       }
     }
 
-    route.name === 'login' && getRouteEntryCache();
+    route.name === 'login' && await getRouteEntryCache();
 
     await getProjectInfo();
     reqNewMenuProjectIdList();
@@ -196,16 +196,16 @@ async function checkVersion() {
   }
 }
 
-function getRouteEntryCache() {
+async function getRouteEntryCache() {
   const entryCache = entryCacheControl.getCache();
 
   app.initTagList();
   if (entryCache) {
-    router.replace(entryCache);
+    await router.replace(entryCache);
 
     localStorage.removeItem('openlibing_route_entry_cache');
   } else {
-    router.replace({ path: '/apps/entryCheck' });
+    await router.replace({ path: '/apps/entryCheck' });
   }
 }
 
