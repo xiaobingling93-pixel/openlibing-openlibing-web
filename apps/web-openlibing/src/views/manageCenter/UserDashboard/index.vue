@@ -51,7 +51,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <div class="pagination-common">
+    <div v-if="totalNum > 0" class="pagination-common">
       <el-pagination
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"

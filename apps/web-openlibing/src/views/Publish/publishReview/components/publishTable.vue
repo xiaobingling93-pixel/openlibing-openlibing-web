@@ -119,7 +119,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <div v-if="!hidePagination" class="pagination-common">
+    <div v-if="!hidePagination  && pagination && pagination.total > 0" class="pagination-common">
       <el-pagination
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"

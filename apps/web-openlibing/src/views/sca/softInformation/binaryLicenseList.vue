@@ -2,18 +2,19 @@
   <div class="card binary-list">
     <div class="tableList">
       <div class="title">
-        <scaTitleIcon />
         <div class="titleTxt">
           风险数据看板
-          <div class="link-text">
-            可在帮助中心，查看
-            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp"
-              >“风险治理政策”</span
-            >
-          </div>
         </div>
         <div class="counts">
           <div class="btns">
+            <el-button
+              text
+              class="has-icon"
+              @click="jumpHelp"
+            >
+              <span class="iconfont icon-link"></span>
+              风险治理政策
+            </el-button>
             <el-button
               v-if="false"
               type="primary"
@@ -27,7 +28,7 @@
       <div class="sca-table">
         <el-table
           v-loading="reLoading"
-          max-height="calc(100vh - 470px)"
+          max-height="calc(100vh - 400px)"
           class="table-common"
           :data="table.list"
           border
@@ -217,74 +218,42 @@ export default {
 
 <style lang="less" scoped>
 .card {
-  height: 100%;
+  // height: 100%;
   overflow: auto;
 }
 
 .tableList {
-  height: 100%;
+  // height: 100%;
   overflow: auto;
-  padding: 20px;
   background: #fff;
   display: flex;
   flex-direction: column;
 }
 
 .title {
-  margin: -10px 0 10px;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 34px;
 
   .titleTxt {
     flex: 1;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: bold;
     display: flex;
-    align-items: end;
-
-    .link-text {
-      font-size: 14px;
-      font-family: PingFang SC;
-      font-weight: 500;
-      color: #bbbfc8;
-      padding-left: 30px;
-    }
+    align-items: center;
+    color: #020817;
   }
 
   .counts {
     display: flex;
     align-items: center;
-
-    .item {
-      font-size: 14px;
-      margin-right: 50px;
-      display: flex;
-      align-items: center;
-
-      img {
-        padding-right: 6px;
-      }
-
-      i {
-        font-size: 16px;
-        margin-right: 5px;
-      }
-
-      .item-label {
-        color: #bbbfc8;
-      }
-      &:last-child {
-        margin-right: 0;
-      }
-    }
   }
 }
 
 .isClick {
   cursor: pointer;
-  color: #5e7ce0;
+  color: #409eff;
 }
 
 .scan-result {
