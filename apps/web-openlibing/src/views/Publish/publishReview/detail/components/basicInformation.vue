@@ -613,22 +613,26 @@ const queryBranchList = () => {
 
 watch(
   () => dataList.value,
-  () => {
-    formInfo.value = {
-      ...dataList.value,
-    };
+  (val) => {
     scanVirusScanVoList.value = _.cloneDeep(
-      formInfo.value?.scanVirusScanVoList?.map((item) => {
+      val?.scanVirusScanVoList?.map((item) => {
         return {
           ...item,
           contentLengthStr: formatBytes(item.contentLength),
         };
       }) || [],
     );
-    if (initFlag.value && formInfo.value.softwareDownloadType) {
+    if (
+      (initFlag.value && formInfo.value.softwareDownloadType) ||
+      val.repoId !== dataList.value?.repoId
+    ) {
       initFlag.value = false;
+      formInfo.value.repoId = dataList.value?.repoId || '';
       queryBranchList();
     }
+    formInfo.value = {
+      ...val,
+    };
   },
   {
     immediate: true,
