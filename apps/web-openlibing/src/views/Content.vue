@@ -243,7 +243,10 @@ async function getProjectInfo() {
  */
 async function getProject(routeQuery: any) {
   const routeName = route.name;
-  const projectName = route.query.projectName;
+  let projectName = route.query.projectName;
+  if (projectName === 'Turing') {
+    projectName = 'CANN';
+  }
   const projectId = route.query.projectId;
   const routeNeedParams: any = {
     entryCheckDashSens: {
