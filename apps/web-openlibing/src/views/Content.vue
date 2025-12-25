@@ -168,6 +168,10 @@ async function init() {
     });
   } finally {
     app.initApp = true;
+
+    if (import.meta.env.MODE !== 'production') {
+      window.__app = app;
+    }
   }
 }
 
