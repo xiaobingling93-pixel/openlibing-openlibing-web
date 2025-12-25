@@ -391,6 +391,7 @@
           <el-tab-pane label="疑似开源代码片段" name="comparison">
             <div class="comparison-content">
               <monacoComponent
+                v-if="!drawerLoading"
                 :row="diffValueObj.row"
                 :height="minHeight"
                 :old-value="diffValueObj.oldValue"
@@ -949,18 +950,6 @@ export default {
       }
       return str;
     },
-    // 快捷筛选
-    // queryConditionList(value) {
-    //   const paramConfig = {
-    //     All: [],
-    //     riskHandle: ['40'], // 审核通过
-    //     riskBeHandle: ['-10', '00', '10', '30'], //未分析, 未分析, 待审核, 审核拒绝
-    //   };
-    //   this.reviewStatus = paramConfig[value];
-    //   this.pagesConfig.pageNo = 1;
-    //   this.queryRiskData(true);
-    //   this.queryPersonFileCount();
-    // },
     // 快捷筛选
     queryConditionList(value) {
       let params = {}
