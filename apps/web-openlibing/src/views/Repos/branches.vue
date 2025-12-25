@@ -7,6 +7,9 @@
         :label="item.label"
         :name="item.props"
       >
+        <template #label>
+          <div class="label">{{ item.label }}</div>
+        </template>
       </el-tab-pane>
     </el-tabs>
     <div v-if="activeName === 'branch'">
@@ -45,6 +48,9 @@
         }"
         :row-style="{ height: '40px', color: '#191919' }"
       >
+        <template #empty>
+          <Empty />
+        </template>
         <el-table-column label="分支名称" prop="branchName">
           <template #default="scope">
             <div
@@ -428,7 +434,7 @@ import {
 } from '@/api/api';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
-import Empty from '@/components/Empty.vue';
+import Empty from '#/components/Empty.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 import tagManagement from './tagManagement.vue';
 import { formatLanguage } from '@/majun/src/utils/common';

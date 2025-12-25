@@ -1541,7 +1541,7 @@ function openScanResult(row: any) {
                 border
                 :data="operateTypeRow.languageTableData"
               >
-                <el-table-column label="语言" prop="language">
+                <el-table-column label="语言" prop="language" width="160px">
                   <template #default="{ row }">
                     <span>{{ formatLanguage(row.language) }}</span>
                   </template>

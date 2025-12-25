@@ -118,6 +118,9 @@ const MemberTypeSelect = {
   }
   .input-form-item {
     width: calc(100% - 162px);
+    :deep .el-input-group__prepend {
+      background-color: var(--el-input-bg-color);
+    }
   }
 
   &.contact-hybrid .input-form-item {

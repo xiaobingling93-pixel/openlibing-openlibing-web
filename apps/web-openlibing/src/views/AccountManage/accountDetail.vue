@@ -98,6 +98,7 @@ onMounted(() => {
         color: #606266;
         width: 120px;
         &-bold {
+          color: #000;
           font-weight: bold;
         }
       }
