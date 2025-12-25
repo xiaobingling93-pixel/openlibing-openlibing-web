@@ -244,9 +244,6 @@ async function getProjectInfo() {
 async function getProject(routeQuery: any) {
   const routeName = route.name;
   let projectName = route.query.projectName;
-  if (projectName === 'Turing') {
-    projectName = 'CANN';
-  }
   const projectId = route.query.projectId;
   const routeNeedParams: any = {
     entryCheckDashSens: {
@@ -278,6 +275,9 @@ async function getProject(routeQuery: any) {
       businessScenario: 'pipeline',
     },
   };
+  if (routeName === 'pipelineDetail' && projectName === 'Turing') {
+    projectName = 'CANN';
+  }
 
   let projectInfo = {
     projectId: 3,
