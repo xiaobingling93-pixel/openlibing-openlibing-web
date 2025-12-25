@@ -264,6 +264,16 @@ async function getProject(routeQuery: any, isSimpleAuth: boolean) {
   const projectName = route.query.projectName;
   const projectId = route.query.projectId;
   const routeNeedParams: any = {
+    entryCheckDashSens: {
+      taskId: route.params.taskid,
+      uuid: route.params.uuid,
+      businessScenario: 'codecheck-inc',
+    },
+    entryCheckDash: {
+      taskId: route.params.taskid,
+      uuid: route.params.uuid,
+      businessScenario: 'codecheck-inc',
+    },
     entryCheckDashCode: {
       taskId: route.params.taskid,
       uuid: route.params.uuid,
@@ -300,10 +310,8 @@ async function getProject(routeQuery: any, isSimpleAuth: boolean) {
       { disabledLoading: true, enabledErrorMsg: false },
     );
 
-    const newId = res?.data?.list?.[0]?.projectId;
-
-    if (newId) {
-      projectInfo.projectId = newId;
+    if (res?.data?.list?.[0]?.projectId) {
+      projectInfo = res.data.list[0];
     }
   } else {
     if (routeQuery.projectName) {
@@ -333,16 +341,19 @@ async function getProject(routeQuery: any, isSimpleAuth: boolean) {
     }
   }
 
-  if (!isSimpleAuth)
+  if (isSimpleAuth) {
+    app.projectInfo = projectInfo;
+  } else {
     await addProjectSelectMemory(
       {
         data: {
           scene: 'project',
-          projectId: projectInfo.projectId
-        }
+          projectId: projectInfo.projectId,
+        },
       },
-      { enabledErrorMsg: false, disabledLoading: true }
+      { enabledErrorMsg: false, disabledLoading: true },
     );
+  }
 }
 
 async function reqNewMenuProjectIdList() {
