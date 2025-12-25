@@ -130,6 +130,7 @@
                       <el-input
                         v-model="formInfo.tagName"
                         :disabled="!formInfo.releaseMethodList.includes('2')"
+                        @change="handleChange"
                         placeholder="请输入tag名称,最长不超过50个字符"
                       />
                     </el-form-item>
@@ -143,6 +144,7 @@
                       <el-input
                         :disabled="!formInfo.releaseMethodList.includes('2')"
                         v-model="formInfo.tagMessage"
+                        @change="handleChange"
                         placeholder="请输入tag描述"
                       />
                     </el-form-item>
@@ -157,6 +159,7 @@
                     >
                       <el-input
                         v-model="formInfo.releaseName"
+                        @change="handleChange"
                         :disabled="!formInfo.releaseMethodList.includes('2')"
                         placeholder="名称"
                       />
@@ -170,6 +173,7 @@
                     >
                       <el-input
                         v-model="formInfo.releaseDescription"
+                        @change="handleChange"
                         :disabled="!formInfo.releaseMethodList.includes('2')"
                         placeholder="描述"
                       />
