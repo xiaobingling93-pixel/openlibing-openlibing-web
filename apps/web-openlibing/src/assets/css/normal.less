@@ -369,7 +369,9 @@ li {
   left: 50%;
   transform: translate(-50%, -50%);
   max-height: calc(100% - 30px);
-  overflow: auto;
+  .el-dialog__body {
+    overflow: auto;
+  }
   .el-dialog__header {
     padding-bottom: 20px;
   }

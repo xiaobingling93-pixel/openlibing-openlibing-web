@@ -28,10 +28,10 @@
           </div>
           <div class="tree-content">
             <publishGroupTree
-              :currentGroup="currentGroup"
-              :treeData="treeData"
-              @handleCheckedGroup="handleCheckedGroup"
-            ></publishGroupTree>
+              :current-group="currentGroup"
+              :tree-data="treeData"
+              @handle-checked-group="handleCheckedGroup"
+            />
           </div>
         </div>
       </div>
@@ -102,9 +102,10 @@
             :data-list="tableData"
             :columns="publishReviewColumns"
             :pagination="pagination"
-            @handleCellClick="handleCellClick"
-            @currentPageChange="currentPageChange"
-            @sizeChange="sizeChange"
+            @handle-cell-click="handleCellClick"
+            @current-page-change="currentPageChange"
+            @size-change="sizeChange"
+            @open-history-dialog="openHistoryDialog"
           />
         </div>
       </div>
@@ -120,49 +121,113 @@
     >
       <div v-if="dialogType === 'groupManagement'">
         <publishGroupTree
-          :treeData="treeConfigData"
+          :tree-data="treeConfigData"
           :manageable="true"
-          :currentGroup="currentTreeData"
-          :hasEditing="hasEditing"
-          @handleCheckedGroup="changeCurrentTreeData"
-          @treeDataChange="configTreeDataChange"
+          :current-group="currentTreeData"
+          :has-editing="hasEditing"
+          @handle-checked-group="changeCurrentTreeData"
+          @tree-data-change="configTreeDataChange"
           @refresh="refreshTreeData"
-        ></publishGroupTree>
+        />
       </div>
       <div v-else>
         <addReview
-          :currentReview="dialogInfo"
-          :dialogType="dialogType"
+          :current-review="dialogInfo"
+          :dialog-type="dialogType"
           @refresh="refresh"
           @cancel="closeDialog"
         />
       </div>
     </el-dialog>
+    <el-dialog
+      v-model="showHistoryDialog"
+      v-if="showHistoryDialog"
+      title="评审历史"
+      width="63%"
+      class="dialog-common"
+      :close-on-click-modal="false"
+      @close="showHistoryDialog = false"
+    >
+      <div class="historyListPart" v-if="historyList && historyList.length > 0">
+        <div
+          class="historyItem"
+          v-for="(item, itemIndex) in historyList"
+          :key="itemIndex"
+        >
+          <div class="part1">
+            <div class="list">
+              <div class="item">
+                <div class="itemLeft">评审项</div>
+                <div class="itemRight">
+                  <div>{{ item.itemContent }}</div>
+                </div>
+              </div>
+              <div class="item">
+                <div class="itemLeft">评审内容</div>
+                <div class="itemRight">
+                  <div>{{ item.itemComment }}</div>
+                </div>
+              </div>
+              <div class="item">
+                <div class="itemLeft">评审结果</div>
+                <div class="txt2" :class="[formatStatusColor(item.itemStatus)]">
+                  {{ formatStatus(item.itemStatus) }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="part2">
+            <div class="item">
+              <div class="img">
+                <img src="@/assets/images/release/applicationTime.png" alt="" />
+              </div>
+              <div class="txt1">
+                {{ $t('platformRelease.OperationTime') }}：
+              </div>
+              <div class="txt2">{{ item.updateTime }}</div>
+            </div>
+            <div class="item">
+              <div class="img">
+                <img src="@/assets/images/release/applicant.png" alt="" />
+              </div>
+              <div class="txt1">{{ $t('platformRelease.operator') }}：</div>
+              <div class="txt2">{{ item.reviewerName }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div v-else>
+        <Empty />
+      </div>
+    </el-dialog>
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup>
 import { ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import {
+  deletePublishReview,
+  getPublishReview,
+  getPublishReviewTreeData,
+  sortPublishTreeNode,
+} from '@/api/api';
+import { getPublishHistory } from '@/api/PlatformRelease/api.js';
+import Empty from "@/components/Empty.vue";
+import useRouterActive from '@/hooks/routerActive.js';
 import { useAppStore } from '@/stores/app';
-import { useRouter, useRoute } from 'vue-router';
+import { Document, Setting } from '@element-plus/icons-vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+
+import addReview from './addReview.vue';
 import publishGroupTree from './components/publishGroupTree.vue';
 import publishTable from './components/publishTable.vue';
-import addReview from './addReview.vue';
-import configReview from './configReview/configReview.vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { Search, Setting, Document } from '@element-plus/icons-vue';
-import {
-  getPublishReviewTreeData,
-  getPublishReview,
-  sortPublishTreeNode,
-  deletePublishReview,
-} from '@/api/api';
 import {
   publishReviewColumns,
-  publishReviewStatusZh,
   publishReviewStatusColors,
+  publishReviewStatusZh,
 } from './config.ts';
-import useRouterActive from '@/hooks/routerActive.js';
 
 const active = useRouterActive();
 const app = useAppStore();
@@ -208,6 +273,9 @@ const dialogType = ref('');
 const dialogInfo = ref({});
 const hasEditing = ref(false);
 
+const showHistoryDialog = ref(false);
+const historyList = ref([]);
+
 const handleShowTree = () => {
   showTree.value = !showTree.value;
 };
@@ -231,7 +299,7 @@ const getTreeData = () => {
         );
       }
     })
-    .catch((err) => {
+    .catch(() => {
       treeData.value[0].child = [];
       treeConfigData.value = getTreeConfigData(
         JSON.parse(JSON.stringify(treeData.value)),
@@ -243,7 +311,7 @@ const getTreeConfigData = (tree) => {
   tree.forEach((node) => {
     node.tmpGroupName = node.groupName;
     node.canEdit = false;
-    node.expand = node.child && node.child.length;
+    node.expand = node.child && node.child.length > 0;
     if (node.child && node.child.length > 0) {
       getTreeConfigData(node.child);
     }
@@ -298,9 +366,13 @@ const getTableData = () => {
       if (code === 200) {
         const { list, total } = data;
         list.forEach((item) => {
-          item.status = publishReviewStatusZh.value[item.reviewStatus  + ''] || item.reviewStatus;
-          item.statusColor = publishReviewStatusColors.value[item.status] || 'lightBlue';
+          item.status =
+            publishReviewStatusZh.value[`${item.reviewStatus}`] ||
+            item.reviewStatus;
+          item.statusColor =
+            publishReviewStatusColors.value[item.status] || 'lightBlue';
           item.canDelete = item.reviewStatus === -1;
+          item.hasHistory = item.reviewStatus !== -1;
         });
         tableData.value = list || [];
         pagination.value.total = total || 0;
@@ -317,9 +389,6 @@ const getTableData = () => {
 
 const functionsMap = {
   goDetail: (prop, row) => {
-    const query = {
-      reviewId: row.id,
-    };
     router.push({
       name: 'publishReviewDetail',
       query: {
@@ -336,6 +405,40 @@ const functionsMap = {
   handleDelete: (prop, row) => {
     deleteTableData(row);
   },
+  openHistoryDialog: (prop, rowInfo) => {
+    showHistoryDialog.value = true;
+    historyList.value = [];
+    getPublishHistory({
+      params: {
+        reviewId: rowInfo.id,
+        projectId: app.projectInfo.projectId,
+      },
+    })
+      .then((res) => {
+        historyList.value = res.data || [];
+      })
+      .catch(() => {
+        historyList.value = [];
+      });
+  },
+};
+
+const formatStatus = (value) => {
+  const map = {
+    0: '评审中',
+    1: '通过',
+    2: '失败',
+  };
+  return map[value];
+};
+
+const formatStatusColor = (value) => {
+  const map = {
+    0: 'darkBlue',
+    1: 'lightGreen',
+    2: 'red',
+  };
+  return map[value];
 };
 
 const handleCellClick = (fnName, { prop, data }) => {
@@ -362,8 +465,8 @@ const deleteTableData = (data) => {
       deletePublishReview({
         params: {
           projectId: app.projectInfo?.projectId,
-          id: data.id
-        }
+          id: data.id,
+        },
       }).then((res) => {
         if (res.code === 200) {
           ElMessage({
@@ -390,7 +493,7 @@ const refresh = (id) => {
     query: {
       reviewId: id,
     },
-  })
+  });
 };
 
 const closeDialog = () => {
@@ -422,27 +525,35 @@ const modifyTreeData = (tree, operation, node, data, addNode) => {
   for (let i = 0; i < tree.length; i++) {
     let tmp = tree[i];
     if (tmp.id === node.id) {
-      if (operation === 'add') {
-        tmp = handleAddNode(tmp, addNode);
-        currentTreeData.value = addNode;
-      } else if (operation === 'cancel') {
-        if (!data.tmpGroupName && node.id.includes('tmp')) {
-          tree.splice(i, 1);
+      switch (operation) {
+        case 'add': {
+          tmp = handleAddNode(tmp, addNode);
+          currentTreeData.value = addNode;
+
+          break;
+        }
+        case 'cancel': {
+          if (!data.tmpGroupName && node.id.includes('tmp')) {
+            tree.splice(i, 1);
+            return;
+          }
+
+          break;
+        }
+        case 'move': {
+          if (data.moveType === 'up') {
+            if (i > 0) {
+              tree.splice(i, 1);
+              tree.splice(i - 1, 0, tmp);
+            }
+          } else {
+            if (i < tree.length - 1) {
+              tree.splice(i, 1);
+              tree.splice(i + 1, 0, tmp);
+            }
+          }
           return;
         }
-      } else if (operation === 'move') {
-        if (data.moveType === 'up') {
-          if (i > 0) {
-            tree.splice(i, 1);
-            tree.splice(i - 1, 0, tmp);
-          }
-        } else {
-          if (i < tree.length - 1) {
-            tree.splice(i, 1);
-            tree.splice(i + 1, 0, tmp);
-          }
-        }
-        return;
       }
       tmp = {
         ...tmp,
@@ -500,10 +611,10 @@ const formatTreeDataSort = (tree, id) => {
 
 const refreshTreeData = (type, id) => {
   hasEditing.value = false;
-  if (type !== 'update') {
-    sortPublishTreeData(id);
-  } else {
+  if (type === 'update') {
     getTreeData();
+  } else {
+    sortPublishTreeData(id);
   }
 };
 
@@ -515,8 +626,8 @@ const goTemplatePage = () => {
   router.push({
     name: 'publishTemplate',
     query: {
-      groupId: currentGroup.value.id
-    }
+      groupId: currentGroup.value.id,
+    },
   });
 };
 
@@ -653,6 +764,94 @@ watch(
       .input {
         .el-input {
           margin-left: 12px;
+        }
+      }
+    }
+  }
+}
+.historyListPart {
+  .historyItem {
+    margin-bottom: 20px;
+    padding: 20px;
+    box-shadow: 0 5px 20px 0 rgba(73, 113, 255, 0.1);
+    border-radius: 12px;
+    .part1 {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      align-items: center;
+      .list {
+        width: 100%;
+        .item {
+          display: flex;
+          justify-content: flex-start;
+          margin-bottom: 16px;
+          align-items: center;
+          .itemLeft {
+            text-align: left;
+            width: 60px;
+            margin-right: 40px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #999999;
+          }
+          .txt2 {
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 13px;
+            padding: 3px 10px;
+            &.darkBlue {
+              color: #5e7ce0;
+              background-color: rgba(73, 113, 255, 0.1);
+            }
+            &.red {
+              color: #f06077;
+              background-color: rgba(240, 96, 119, 0.1);
+            }
+            &.lightGreen {
+              color: #41cf78;
+              background-color: rgba(65, 207, 120, 0.1);
+            }
+          }
+          .itemRight {
+            font-size: 14px;
+            font-weight: 500;
+            color: #000000;
+            max-width: calc(100% - 100px);
+            line-height: 24px;
+            .el-tooltip {
+              text-overflow: -o-ellipsis-lastline;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              display: -webkit-box;
+              -webkit-line-clamp: 2;
+              line-clamp: 2;
+              -webkit-box-orient: vertical;
+            }
+          }
+          &:last-child {
+            margin-bottom: 0px;
+          }
+        }
+      }
+      .icon {
+        width: 120px;
+      }
+    }
+    .part2 {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      border-top: 1px solid #eef0f1;
+      padding-top: 15px;
+      .item {
+        display: flex;
+        min-width: 150px;
+        .txt1 {
+          font-size: 14px;
+          font-weight: bold;
+          color: #999999;
+          margin: 0 10px 0 6px;
         }
       }
     }

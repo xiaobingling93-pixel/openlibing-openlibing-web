@@ -1,31 +1,43 @@
 <template>
   <div class="issuePerson-container">
-    <div class="right-top">
-      <div class="btns">
-        <el-button
-          v-if="hasReleaseAuth"
-          type="primary"
-          @click="openDialog('add')"
+    <div class="top-operations">
+      <div class="left">
+        <div class="btns">
+          <el-button
+            v-if="hasReleaseAuth"
+            type="primary"
+            @click="openDialog('add')"
           >{{ $t('platformRelease.add') }}</el-button
-        >
-        <el-button
-          v-if="hasReleaseAuth"
-          type="primary"
-          @click="openDialog('batchDelete', null, 'items')"
+          >
+          <el-button
+            v-if="hasReleaseAuth"
+            type="primary"
+            @click="openDialog('batchDelete', null, 'items')"
           >{{ $t('platformRelease.deleteItems') }}</el-button
-        >
+          >
+        </div>
+        <div class="search">
+          <el-input
+            v-model="keyword"
+            :placeholder="$t('platformRelease.issuePersonKeyword')"
+            clearable
+            @change="search"
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+        </div>
       </div>
-      <div class="search">
-        <el-input
-          v-model="keyword"
-          :placeholder="$t('platformRelease.issuePersonKeyword')"
-          clearable
-          @change="search"
+      <div class="right">
+        <el-button
+          link
+          @click="exportIssuePersons"
+          v-uem-record="{ operationModule: '导出Issue责任人' }"
         >
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
+          <el-icon :size="16" class="mr-5"><Download /></el-icon>
+          导出责任人
+        </el-button>
       </div>
     </div>
     <div class="right-main">
@@ -119,13 +131,15 @@
 import PlatformTable from '@/views/Publish/platformRelease/updateComponents/platformTable.vue';
 import DeleteConfirmBox from '@/views/Publish/platformRelease/updateComponents/deleteConfirmBox.vue';
 import { issuePersonTableColumns } from '../columns';
-import { Search } from '@element-plus/icons-vue';
+import {Download, Search, Setting} from '@element-plus/icons-vue';
 import {
   getIssuePersonList,
   addIssuePerson,
   updateIssuePerson,
-  deleteIssuePerson,
+  deleteIssuePerson, exportIssueOwnerManagerList,
 } from '@/api/PlatformRelease/api';
+import {download, formatTime} from "@/majun/src/utils/common.js";
+import {exportRulesByTable} from "@/api/ruleSetAndInspection/api.js";
 
 function defaultPagination() {
   return {
@@ -185,9 +199,12 @@ export default {
       },
       selectedData: [],
       deleteInfo: {},
+      exporting: false,
     };
   },
   components: {
+    Download,
+    Setting,
     PlatformTable,
     DeleteConfirmBox,
   },
@@ -322,9 +339,51 @@ export default {
         }
       });
     },
+    async exportIssuePersons() {
+      if (this.exporting) return;
+      try {
+        this.exporting = true;
+        const tableName = `issue责任人列表${formatTime()}`;
+        const result = await exportIssueOwnerManagerList(
+          { responseType: 'blob' },
+          {},
+        );
+        const blob = new Blob([result]);
+        const url = URL.createObjectURL(blob);
+        url && download(url, `${tableName}.xlsx`);
+        URL.revokeObjectURL(url);
+      } finally {
+        this.exporting = false;
+      }
+    },
   },
 };
 </script>
 <style lang="less" scoped>
 @import '../../updateComponents/common.less';
+.mr-5 {
+  margin-right: 5px;
+}
+
+.top-operations {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  .left {
+    display: flex;
+    align-items: center;
+    .search {
+      width: 272px;
+    }
+    .btns {
+      .el-button {
+        width: @elButtonWidth;
+        font-size: @elButtonFontSize;
+        border-radius: @elButtonBorderRadius;
+        margin-right: 12px;
+        margin-left: 0;
+      }
+    }
+  }
+}
 </style>
