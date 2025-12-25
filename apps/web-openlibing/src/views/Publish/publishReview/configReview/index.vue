@@ -52,6 +52,7 @@
     </div>
     <el-dialog
       :title="dialogTitle"
+      v-if="showDialog"
       v-model="showDialog"
       destroy-on-close
       append-to-body
@@ -60,7 +61,7 @@
       class="dialog-common"
     >
       <configReview
-        :currentReview="dialogInfo"
+        :current-review="dialogInfo"
         @refresh="refresh"
         @cancel="closeDialog"
       />
@@ -166,7 +167,10 @@ const functionsMap = {
   handleConfig: (prop, row) => {
     dialogTitle.value = '配置发布模板';
     dialogType.value = 'config';
-    dialogInfo.value = row || {};
+    dialogInfo.value = {
+      ...row,
+      releaseMethodList: row?.releaseMethod?.split(',') || [],
+    };
     showDialog.value = true;
   },
   handleDelete: (prop, row) => {

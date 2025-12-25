@@ -14,7 +14,10 @@
       </el-form-item>
       <div class="more-form-item">
         <el-form-item label="发布内容" prop="softwareDownloadType">
-          <el-radio-group v-model="formInfo.softwareDownloadType">
+          <el-radio-group
+            v-model="formInfo.softwareDownloadType"
+            @change="changeDownloadType"
+          >
             <el-radio :value="1">制品包</el-radio>
             <el-radio :value="2">源码包</el-radio>
           </el-radio-group>
@@ -66,7 +69,7 @@
           class="vertical-check-group"
         >
           <div class="check-row">
-            <el-checkbox :value="1">
+            <el-checkbox value="1">
               <span>自定义发布方式(华为云流水线)</span>
             </el-checkbox>
             <div class="check-row-content">
@@ -75,10 +78,10 @@
                 label-width="100px"
                 label="流水线id"
                 class="inline-form-item"
-                :required="formInfo.releaseMethodList.includes(1)"
+                :required="formInfo.releaseMethodList.includes('1')"
               >
                 <el-input
-                  :disabled="!formInfo.releaseMethodList.includes(1)"
+                  :disabled="!formInfo.releaseMethodList.includes('1')"
                   v-model="formInfo.pipelineId"
                   placeholder="请输入流水线id"
                 />
@@ -86,7 +89,7 @@
             </div>
           </div>
           <div class="check-row">
-            <el-checkbox :value="2">
+            <el-checkbox value="2">
               <span>代码仓发行版</span>
             </el-checkbox>
             <div class="check-row-content">
@@ -95,13 +98,13 @@
                 label-width="100px"
                 label="代码仓地址"
                 class="inline-form-item"
-                :required="formInfo.releaseMethodList.includes(2)"
+                :required="formInfo.releaseMethodList.includes('2')"
               >
                 <el-select
                   v-model="formInfo.repoId"
                   filterable
                   placeholder="请选择代码仓地址"
-                  :disabled="!formInfo.releaseMethodList.includes(2)"
+                  :disabled="!formInfo.releaseMethodList.includes('2')"
                 >
                   <el-option
                     v-for="(item, index) in repoList"
@@ -114,7 +117,7 @@
             </div>
           </div>
           <div class="check-row">
-            <el-checkbox :value="3">
+            <el-checkbox value="3">
               <span>PYPI</span>
             </el-checkbox>
           </div>
@@ -169,7 +172,8 @@ import { useRoute } from 'vue-router';
 import {
   addConfigTemplate,
   getPublishReviewConfigRepoList,
-  getPublishReviewConfigUserList, obsInfoQueryBucketAxios,
+  getPublishReviewConfigUserList,
+  obsInfoQueryBucketAxios,
   updateConfigTemplate,
 } from '@/api/api';
 import { useAppStore } from '@/stores/app';
@@ -193,7 +197,7 @@ const formInfo = ref({
   templateName: '',
   haveReview: 1,
   repoId: '',
-  releaseMethodList: [1],
+  releaseMethodList: ['1'],
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -254,11 +258,7 @@ const getUserOptions = () => {
   )
     .then((res) => {
       const { code, data } = res;
-      if (code === 200) {
-        userList.value = data;
-      } else {
-        userList.value = [];
-      }
+      userList.value = code === 200 ? data : [];
     })
     .catch(() => {
       userList.value = [];
@@ -326,6 +326,11 @@ const handleAddConfig = () => {
   });
 };
 
+const changeDownloadType = () => {
+  formInfo.value.releaseMethodList =
+    formInfo.value.softwareDownloadType === 1 ? ['1'] : [];
+};
+
 const getParams = () => {
   let data = {};
   const {
@@ -340,7 +345,6 @@ const getParams = () => {
   if (softwareDownloadType === 1) {
     data = {
       obsBucketName,
-      releaseMethod: releaseMethodList.join(','),
     };
   }
   const fieldList = JSON.parse(JSON.stringify(fieldData.value));
@@ -351,6 +355,7 @@ const getParams = () => {
     templateName,
     haveReview,
     pipelineId: releaseMethodList.includes('1') ? pipelineId : '',
+    releaseMethod: releaseMethodList.join(',') || '',
     fieldVoList: fieldList,
     repoId,
     ...data,

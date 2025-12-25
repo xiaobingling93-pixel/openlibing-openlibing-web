@@ -449,7 +449,9 @@ const submitReview = async () => {
         type: 'success',
         message: '已发起评审！',
       });
-      getDetailData();
+      setTimeout(() => {
+        getDetailData();
+      }, 5 * 1000);
     }
   });
 };
