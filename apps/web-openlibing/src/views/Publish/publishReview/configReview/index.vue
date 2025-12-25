@@ -149,15 +149,6 @@ const getTableData = () => {
       const { code, data } = res;
       if (code === 200) {
         const { list, total } = data;
-        list.forEach((item) => {
-          const { releaseReviewVo } = item;
-          const { runNumber, repoName, creatorName, createTime } =
-            releaseReviewVo || {};
-          item.lastExecution = releaseReviewVo
-            ? [`# ${runNumber} ${repoName}`, `${creatorName}`]
-            : null;
-          item.createTime = createTime;
-        });
         tableData.value = list || [];
         pagination.value.total = total || 0;
       } else {
