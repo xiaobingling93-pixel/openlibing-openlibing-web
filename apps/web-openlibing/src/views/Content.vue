@@ -2,23 +2,25 @@
 import { h } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { NEW_MENU_PROJECT_ID_LIST, VERSION } from '@/api/url';
+import { ElButton, ElNotification } from 'element-plus';
+import Cookies from 'js-cookie';
+
 import {
   addProjectSelectMemory,
   apiClientInstant,
   checkAppStatus,
   getAppVersion,
+  getBusinessProjectInfo,
   getUserInfoAxios,
   getUserInfor,
   judgeAccountIsVisitor,
   searchProjectById,
   searchProjectByName,
 } from '#/api/api';
-import { NEW_MENU_PROJECT_ID_LIST, VERSION } from '@/api/url';
-import { useAppStore } from '#/stores/app';
-import { ElButton, ElNotification } from 'element-plus';
-import Cookies from 'js-cookie';
-import { entryCacheControl } from "#/utils/tools";
 import DefaultLoading from '#/components/DefaultLoading.vue';
+import { useAppStore } from '#/stores/app';
+import { entryCacheControl } from '#/utils/tools';
 
 const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
 
@@ -46,7 +48,12 @@ async function init() {
     if (route.path === '/' && loginFlag) {
       await checkAppStatus(
         {},
-        { enabledErrorMsg: false, disableToken: true, fullRes: true, disabledLoading: true },
+        {
+          enabledErrorMsg: false,
+          disableToken: true,
+          fullRes: true,
+          disabledLoading: true,
+        },
       ).then((res) => {
         if (import.meta.env.MODE === 'production') {
           Cookies.set(
@@ -72,9 +79,9 @@ async function init() {
       }
     }
 
-    route.name === 'login' && getRouteEntryCache();
+    route.name === 'login' && await getRouteEntryCache();
 
-    getProjectInfo();
+    await getProjectInfo();
     reqNewMenuProjectIdList();
 
     app.queryTrustDomains();
@@ -105,7 +112,10 @@ async function init() {
         }
       }
 
-      const loginInfoRes = await getUserInfoAxios({}, { disabledLoading: true });
+      const loginInfoRes = await getUserInfoAxios(
+        {},
+        { disabledLoading: true },
+      );
 
       loginInfo = loginInfoRes?.data;
 
@@ -186,16 +196,16 @@ async function checkVersion() {
   }
 }
 
-function getRouteEntryCache() {
+async function getRouteEntryCache() {
   const entryCache = entryCacheControl.getCache();
 
   app.initTagList();
   if (entryCache) {
-    router.replace(entryCache);
+    await router.replace(entryCache);
 
     localStorage.removeItem('openlibing_route_entry_cache');
   } else {
-    router.replace({ path: '/apps/entryCheck' });
+    await router.replace({ path: '/apps/entryCheck' });
   }
 }
 
@@ -207,42 +217,112 @@ function startVersionTimer() {
 
 async function getProjectInfo() {
   const tempQuery = { ...route.query };
-  if (!tempQuery.projectName && !tempQuery.projectId) {
-    return;
+  let hasError = false;
+
+  try {
+    await getProject(tempQuery);
+  } catch (error) {
+    console.log(error);
+    hasError = true;
   }
-  await getProject(tempQuery);
-  delete tempQuery.projectName; // 移除route query上的projectName，避免url影响项目选择
-  delete tempQuery.projectId; // 移除route query上的projectId，避免url影响项目选择
-  router.replace({ name: route.name, query: tempQuery });
+
+  if (!hasError) {
+    delete tempQuery.projectName; // 移除route query上的projectName，避免url影响项目选择
+    delete tempQuery.projectId; // 移除route query上的projectId，避免url影响项目选择
+    router.replace({
+      name: route.name,
+      query: tempQuery,
+      params: route.params,
+    });
+  }
 }
 
 /**
  * route query带projectName或projectId时，获取projectInfo，并更新缓存
  * @params { routeQuery }
  */
-async function getProject(routeQuery: object) {
-  let projectInfo = {
-    projectId: import.meta.env.MODE === 'production' ? 1 : 100_129,
+async function getProject(routeQuery: any) {
+  const routeName = route.name;
+  const projectName = route.query.projectName;
+  const projectId = route.query.projectId;
+  const routeNeedParams: any = {
+    entryCheckDashSens: {
+      taskId: route.params.taskid,
+      uuid: route.params.uuid,
+      businessScenario: 'codecheck-inc',
+    },
+    entryCheckDash: {
+      taskId: route.params.taskid,
+      uuid: route.params.uuid,
+      businessScenario: 'codecheck-inc',
+    },
+    entryCheckDashCode: {
+      taskId: route.params.taskid,
+      uuid: route.params.uuid,
+      businessScenario: 'codecheck-inc',
+    },
+    entryCheckAntipoisoningResult: {
+      taskId: route.params.id,
+      businessScenario: 'anti-poison-inc',
+    },
+    personalScandTaskInfor: {
+      taskId: route.params.scanId,
+      businessScenario: route.params.type === 'person' ? 'sca-inc' : 'sca-full',
+    },
+    pipelineDetail: {
+      pipelineId: route.query.pipelineId,
+      pipelineRunId: route.query.pipelineRunId,
+      businessScenario: 'pipeline',
+    },
   };
-  if (routeQuery.projectName) {
-    const res = await searchProjectByName({
-      params: {
-        projectName: routeQuery.projectName,
+
+  let projectInfo = {
+    projectId: 3,
+  };
+
+  if (routeNeedParams[routeName]) {
+    const res = await getBusinessProjectInfo(
+      {
+        data: {
+          projectId,
+          projectName,
+          ...routeNeedParams[routeName],
+        },
       },
-    }, { disabledLoading: true });
+      { disabledLoading: true, enabledErrorMsg: false },
+    );
+
+    if (res?.data?.list?.[0]?.projectId) {
+      projectInfo = res.data.list[0];
+    }
+  } else if (routeQuery.projectName) {
+    const res = await searchProjectByName(
+      {
+        params: {
+          projectName: routeQuery.projectName,
+        },
+      },
+      { disabledLoading: true, enabledErrorMsg: false },
+    );
     if (res.code === 200 && res.data?.list?.length > 0) {
       projectInfo = res.data.list[0];
     }
   } else if (routeQuery.projectId) {
-    const res = await searchProjectById({
-      params: {
-        projectId: routeQuery.projectId,
+    const res = await searchProjectById(
+      {
+        params: {
+          projectId: routeQuery.projectId,
+        },
       },
-    }, { disabledLoading: true });
+      { disabledLoading: true, enabledErrorMsg: false },
+    );
     if (res.code === 200 && res.data?.projectInfo) {
       projectInfo = res.data.projectInfo;
     }
+  } else {
+    return Promise.reject('无匹配类型');
   }
+
   await addProjectSelectMemory(
     {
       data: {
