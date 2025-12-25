@@ -402,13 +402,13 @@ import {
 } from '@/api/api';
 import Empty from '@/components/Empty.vue';
 import { useAppStore } from '@/stores/app';
+import { formatBytes } from '@/utils/tools.js';
 import { Delete } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
-import cloneDeep from "lodash.clonedeep";
+import cloneDeep from 'lodash/clonedeep';
 
 import reviewField from '../../configReview/reviewField.vue';
 import softwarePath from './softwarePath.vue';
-import {formatBytes} from "@/utils/tools.js";
 
 const props = defineProps(['dataList']);
 const emit = defineEmits(['dataChange', 'fieldDataChange', 'templateIdChange']);
