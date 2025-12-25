@@ -92,7 +92,8 @@
     "@codemirror/lang-xml": "catalog:",
     "@codemirror/state": "catalog:",
     "@codemirror/view": "catalog:",
-    "@codemirror/lint": "catalog:"
+    "@codemirror/lint": "catalog:",
+    "@types/lodash.clonedeep": "catalog:"
   },
   "devDependencies": {
     "@vitejs/plugin-basic-ssl": "catalog:",

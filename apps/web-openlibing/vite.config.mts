@@ -33,7 +33,7 @@ export default defineConfig(async ({ mode }) => {
             ws: true,
           },
           '/local': {
-            target: 'http://192.168.0.74:8077',
+            target: 'http://192.168.0.94:8091',
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/local\//, ''),
           },
