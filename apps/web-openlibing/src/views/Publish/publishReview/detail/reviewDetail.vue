@@ -416,6 +416,7 @@ const templateIdChange = (templateInfo) => {
     softwareDownloadType,
     obsBucketName,
     repoId,
+    releaseMethod,
     releaseMethodList: releaseMethod?.split(',') || [],
     templateId: id,
   };
