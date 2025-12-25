@@ -317,7 +317,7 @@ export default {
     abnormalTip3: '漏洞状态为空',
     abnormalTip4: '手动设置异常',
     abnormalTip5: '人工设置异常',
-    emailTip: '配置漏洞信息邮件发送的过滤条件',
+    emailTip: '满足一下条件时，会发送漏洞超期预警邮件',
     NA: 'NA',
     OETotalNum: 'OE漏洞总数',
     OEFixedNum: 'OE已修复数',

@@ -2,31 +2,11 @@
   <div class="tabContent cve-email-container">
     <div class="tableTop">
       <div class="queryList">
-        <div class="topBtns" v-if="canHandle('overdue_mail:update')">
-          <el-button type="primary" @click="isDisabled = false">
-            {{ $t('cve.edit') }}
-          </el-button>
-          <el-button type="info" @click="cancel">
-            {{ $t('feedBack.cancel') }}
-          </el-button>
-
-          <el-tooltip
-            effect="dark"
-            placement="top"
-            popper-class="abnormalTipsTooltip"
-          >
-            <template #content>
-              <div>
-                {{ $t('CVETable.emailTip') }}
-              </div>
-            </template>
-            <img
-              src="@/assets/images/release/question.png"
-              alt=""
-              style="margin-left: 20px"
-            />
-          </el-tooltip>
-        </div>
+        <el-alert
+          :title="$t('CVETable.emailTip')"
+          type="warning"
+          :closable="false"
+        />
       </div>
     </div>
     <div v-loading="loading">
@@ -37,10 +17,25 @@
         :emailInfo="emailInfo"
         :isDisabled="isDisabled"
       />
-      <div class="addBtn" v-if="!isDisabled">
-        <el-button type="primary" @click="saveEmailInfo">
-          {{ $t('feedBack.submit') }}
+      <div class="addBtn">
+        <el-button
+          v-if="isDisabled"
+          type="primary"
+          @click="isDisabled = false"
+        >
+          {{ $t('cve.edit') }}
         </el-button>
+        <template v-else>
+          <el-button
+            type="primary"
+            @click="saveEmailInfo"
+          >
+            {{ $t('feedBack.submit') }}
+          </el-button>
+          <el-button type="" @click="cancel">
+            {{ $t('feedBack.cancel') }}
+          </el-button>
+        </template>
       </div>
     </div>
   </div>
@@ -198,6 +193,9 @@ export default {
   .tableTop {
     width: calc(50% + 120px) !important;
   }
+  .el-alert{
+    padding: 4px 16px;
+  }
   .addBtn {
     width: 50%;
     text-align: center;
@@ -206,8 +204,6 @@ export default {
       width: 88px;
       padding: 10px 12px;
       border-radius: 4px;
-      background-color: #5e7ce0;
-      color: #ffffff;
       font-size: 14px;
     }
   }

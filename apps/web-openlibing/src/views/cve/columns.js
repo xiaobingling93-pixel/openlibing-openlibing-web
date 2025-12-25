@@ -2,8 +2,8 @@ import dayjs from 'dayjs';
 import { CVE_NVD_BASE_URL } from '@/assets/js/config.json';
 const ISSUE_STATE_FILTERS = [
   { label: '已开启', value: 'open' },
-  { label: '已关闭', value: 'closed' },
   { label: '已拒绝', value: 'rejected' },
+  { label: '已关闭', value: 'closed' },
 ];
 const CVE_LEVEL_FILTERS = [
   { label: '致命', value: 'Critical' },

@@ -11,7 +11,7 @@
         <i class="el-icon-user-solid"></i>
         {{ $t(tab.label) }}
         <span
-          class="border"
+          class="line"
           :class="{ active: activeName === tab.prop }"
         ></span>
       </div>
@@ -19,14 +19,6 @@
     <div class="rightPart" v-loading="loading">
       <div v-show="activeName === 'project'">
         <div class="main">
-          <div class="topBtns" v-if="canHandle('community_adaptation:update')">
-            <el-button type="primary" @click="proDisabled = false">
-              {{ $t('cve.edit') }}
-            </el-button>
-            <el-button type="info" @click="proDisabled = true">
-              {{ $t('feedBack.cancel') }}
-            </el-button>
-          </div>
           <div class="part1">
             <div class="item">
               <div class="label">{{ $t('cve.adaptationField') }}</div>
@@ -74,23 +66,30 @@
               +{{ $t('CVETable.add') }}
             </div>
           </div>
-          <div class="btns" v-if="!proDisabled">
-            <el-button type="primary" @click="submitPro('project')">{{
-              $t('feedBack.submit')
-            }}</el-button>
+          <div class="btns" v-if="canHandle('community_adaptation:update')">
+            <el-button
+              v-if="proDisabled"
+              type="primary"
+              @click="proDisabled = false"
+            >
+              {{ $t('cve.edit') }}
+            </el-button>
+            <template v-else>
+              <el-button
+                type="primary"
+                @click="submitPro('project')"
+              >
+                {{ $t('feedBack.submit') }}
+              </el-button>
+              <el-button type="info" @click="cancelEdit('project')">
+                {{ $t('feedBack.cancel') }}
+              </el-button>
+            </template>
           </div>
         </div>
       </div>
       <div v-show="activeName === 'community'">
         <div class="main">
-          <div class="topBtns">
-            <el-button type="info" @click="comDisabled = true">
-              {{ $t('feedBack.cancel') }}
-            </el-button>
-            <el-button type="primary" @click="comDisabled = false">
-              {{ $t('cve.edit') }}
-            </el-button>
-          </div>
           <div class="part1">
             <div class="item">
               <div class="label">{{ $t('cve.adaptationField') }}</div>
@@ -115,7 +114,7 @@
               v-for="(item, itemIndex) in comDataList"
               :key="itemIndex"
             >
-              <div class="label">{{ $t('cve.originalValue') }}</div>
+              <div class="label">将</div>
               <el-select
                 v-model="item.originalValue"
                 clearable
@@ -131,7 +130,7 @@
                   </el-option>
                 </template>
               </el-select>
-              <div class="label input">{{ $t('cve.adaptationValue') }}</div>
+              <div class="label input">适配/映射为</div>
               <el-input
                 v-model="item.adaptationValue"
                 :disabled="comDisabled"
@@ -151,10 +150,25 @@
               +{{ $t('CVETable.add') }}
             </div>
           </div>
-          <div class="btns" v-if="!comDisabled">
-            <el-button type="primary" @click="submitPro('community')">{{
-              $t('feedBack.submit')
-            }}</el-button>
+          <div class="btns">
+            <el-button
+              v-if="comDisabled"
+              type="primary"
+              @click="comDisabled = false"
+            >
+              {{ $t('cve.edit') }}
+            </el-button>
+            <template v-else>
+              <el-button
+                type="primary"
+                @click="submitPro('community')"
+              >
+                {{ $t('feedBack.submit') }}
+              </el-button>
+              <el-button type="" @click="cancelEdit('community')">
+                {{ $t('feedBack.cancel') }}
+              </el-button>
+            </template>
           </div>
         </div>
       </div>
@@ -330,7 +344,6 @@ export default {
               this.getCommunityData();
             }
           } else {
-            this.$message.error(res.message);
             if (flag) {
               this.handleProChange();
             } else {
@@ -341,6 +354,15 @@ export default {
         .catch((error) => {
           this.$message.error(error.message);
         });
+    },
+    cancelEdit(type) {
+      if (type === 'project') {
+        this.handleProChange();
+        this.proDisabled = true;
+      } else {
+        this.handleComChange();
+        this.comDisabled = true;
+      }
     },
     initData() {
       if (!this.formInline.community) {
@@ -406,7 +428,7 @@ export default {
         color: #a0a6ba;
         margin-right: 10px;
       }
-      .border {
+      .line {
         float: right;
         height: 20px;
         width: 3px;
@@ -439,7 +461,7 @@ export default {
         justify-content: flex-start;
         .label {
           color: #666666;
-          width: 80px;
+          min-width: 80px;
           text-align: right;
           padding-right: 15px;
         }
@@ -466,9 +488,6 @@ export default {
           color: #adabab;
           margin-left: 25px;
         }
-      }
-      .part1 {
-        margin-top: 40px;
       }
       .part2 {
         .addBtn {
