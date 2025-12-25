@@ -241,10 +241,6 @@ async function getProjectInfo(isSimpleAuth: boolean) {
   const tempQuery = { ...route.query };
   let hasError = false;
 
-  if (!tempQuery.projectName && !tempQuery.projectId) {
-    return;
-  }
-
   try {
     await getProject(tempQuery, isSimpleAuth);
   } catch (error) {
@@ -317,32 +313,32 @@ async function getProject(routeQuery: any, isSimpleAuth: boolean) {
     if (res?.data?.list?.[0]?.projectId) {
       projectInfo = res.data.list[0];
     }
-  } else {
-    if (routeQuery.projectName) {
-      const res = await searchProjectByName(
-        {
-          params: {
-            projectName: routeQuery.projectName,
-          },
+  } else if (routeQuery.projectName) {
+    const res = await searchProjectByName(
+      {
+        params: {
+          projectName: routeQuery.projectName,
         },
-        { disabledLoading: true, enabledErrorMsg: false },
-      );
-      if (res.code === 200 && res.data?.list?.length > 0) {
-        projectInfo = res.data.list[0];
-      }
-    } else if (routeQuery.projectId) {
-      const res = await searchProjectById(
-        {
-          params: {
-            projectId: routeQuery.projectId,
-          },
-        },
-        { disabledLoading: true, enabledErrorMsg: false },
-      );
-      if (res.code === 200 && res.data?.projectInfo) {
-        projectInfo = res.data.projectInfo;
-      }
+      },
+      { disabledLoading: true, enabledErrorMsg: false },
+    );
+    if (res.code === 200 && res.data?.list?.length > 0) {
+      projectInfo = res.data.list[0];
     }
+  } else if (routeQuery.projectId) {
+    const res = await searchProjectById(
+      {
+        params: {
+          projectId: routeQuery.projectId,
+        },
+      },
+      { disabledLoading: true, enabledErrorMsg: false },
+    );
+    if (res.code === 200 && res.data?.projectInfo) {
+      projectInfo = res.data.projectInfo;
+    }
+  } else {
+    return Promise.reject('无匹配类型');
   }
 
   if (isSimpleAuth) {
