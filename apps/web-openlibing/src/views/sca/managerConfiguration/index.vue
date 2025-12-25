@@ -377,7 +377,7 @@ export default {
     width: 100%;
     .left-block {
       width: 300px;
-      max-height: calc(100vh - 210px);
+      max-height: calc(100vh - 190px);
       overflow: auto;
       background-color: #ffffff;
       border-radius: 4px;

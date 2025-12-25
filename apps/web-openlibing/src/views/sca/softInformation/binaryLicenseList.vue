@@ -28,7 +28,7 @@
       <div class="sca-table">
         <el-table
           v-loading="reLoading"
-          max-height="calc(100vh - 420px)"
+          max-height="calc(100vh - 400px)"
           class="table-common"
           :data="table.list"
           border

@@ -481,7 +481,7 @@ export default {
     }
     .left-content-mr-list {
       width: 100%;
-      max-height: calc(100vh - 405px);
+      max-height: calc(100vh - 380px);
       flex: 1;
       display: flex;
       flex-direction: column;
