@@ -304,7 +304,7 @@ export const useAppStore = defineStore('app', () => {
   watch(
     () => projectInfo,
     (info) => {
-      if (info.value.projectName) initAppToken();
+      if (info.value.projectName && !simpleAuth.value) initAppToken();
     },
     { deep: true },
   );
