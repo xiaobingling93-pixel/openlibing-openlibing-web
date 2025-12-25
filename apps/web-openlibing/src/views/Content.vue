@@ -219,10 +219,6 @@ async function getProjectInfo() {
   const tempQuery = { ...route.query };
   let hasError = false;
 
-  if (!tempQuery.projectName && !tempQuery.projectId) {
-    return;
-  }
-
   try {
     await getProject(tempQuery);
   } catch (error) {
@@ -250,6 +246,16 @@ async function getProject(routeQuery: any) {
   const projectName = route.query.projectName;
   const projectId = route.query.projectId;
   const routeNeedParams: any = {
+    entryCheckDashSens: {
+      taskId: route.params.taskid,
+      uuid: route.params.uuid,
+      businessScenario: 'codecheck-inc',
+    },
+    entryCheckDash: {
+      taskId: route.params.taskid,
+      uuid: route.params.uuid,
+      businessScenario: 'codecheck-inc',
+    },
     entryCheckDashCode: {
       taskId: route.params.taskid,
       uuid: route.params.uuid,
@@ -271,7 +277,7 @@ async function getProject(routeQuery: any) {
   };
 
   let projectInfo = {
-    projectId: import.meta.env.MODE === 'production' ? 1 : 100_129,
+    projectId: 3,
   };
 
   if (routeNeedParams[routeName]) {
@@ -286,37 +292,35 @@ async function getProject(routeQuery: any) {
       { disabledLoading: true, enabledErrorMsg: false },
     );
 
-    const newId = res?.data?.list?.[0]?.projectId;
-
-    if (newId) {
-      projectInfo.projectId = newId;
+    if (res?.data?.list?.[0]?.projectId) {
+      projectInfo = res.data.list[0];
+    }
+  } else if (routeQuery.projectName) {
+    const res = await searchProjectByName(
+      {
+        params: {
+          projectName: routeQuery.projectName,
+        },
+      },
+      { disabledLoading: true, enabledErrorMsg: false },
+    );
+    if (res.code === 200 && res.data?.list?.length > 0) {
+      projectInfo = res.data.list[0];
+    }
+  } else if (routeQuery.projectId) {
+    const res = await searchProjectById(
+      {
+        params: {
+          projectId: routeQuery.projectId,
+        },
+      },
+      { disabledLoading: true, enabledErrorMsg: false },
+    );
+    if (res.code === 200 && res.data?.projectInfo) {
+      projectInfo = res.data.projectInfo;
     }
   } else {
-    if (routeQuery.projectName) {
-      const res = await searchProjectByName(
-        {
-          params: {
-            projectName: routeQuery.projectName,
-          },
-        },
-        { disabledLoading: true, enabledErrorMsg: false },
-      );
-      if (res.code === 200 && res.data?.list?.length > 0) {
-        projectInfo = res.data.list[0];
-      }
-    } else if (routeQuery.projectId) {
-      const res = await searchProjectById(
-        {
-          params: {
-            projectId: routeQuery.projectId,
-          },
-        },
-        { disabledLoading: true, enabledErrorMsg: false },
-      );
-      if (res.code === 200 && res.data?.projectInfo) {
-        projectInfo = res.data.projectInfo;
-      }
-    }
+    return Promise.reject('无匹配类型');
   }
 
   await addProjectSelectMemory(
