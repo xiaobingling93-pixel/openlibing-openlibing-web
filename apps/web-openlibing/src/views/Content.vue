@@ -93,7 +93,7 @@ async function init() {
 
     const isSimpleAuth = initPreferences();
 
-    if (route.name === 'login') getRouteEntryCache(isSimpleAuth);
+    if (route.name === 'login') await getRouteEntryCache(isSimpleAuth);
 
     await getProjectInfo(isSimpleAuth);
 
@@ -217,17 +217,17 @@ async function checkVersion() {
   }
 }
 
-function getRouteEntryCache(isSimpleAuth: boolean) {
+async function getRouteEntryCache(isSimpleAuth: boolean) {
   const entryCache = entryCacheControl.getCache();
 
   if (!isSimpleAuth) app.initTagList();
 
   if (entryCache) {
-    router.replace(entryCache);
+    await router.replace(entryCache);
 
     localStorage.removeItem('openlibing_route_entry_cache');
   } else {
-    router.replace({ path: '/apps/entryCheck' });
+    await router.replace({ path: '/apps/entryCheck' });
   }
 }
 
