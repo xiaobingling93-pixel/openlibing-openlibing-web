@@ -44,10 +44,9 @@ import { ElMessage } from 'element-plus';
 
 import branches from './branches.vue';
 import batchEditDialog from './dialog/batchEditDialog.vue';
+import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
 import repoUserManage from './repoUserManage';
 import roleMappingDialog from './roleMappingDialog.vue';
-import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
-import scanResultDialog from './scanResultDialog.vue';
 
 const useApp = useAppStore();
 const active = useRouterActive();
@@ -305,15 +304,6 @@ const openDialog = (type: string, row: any) => {
     getRepoRuleset(row);
   }
   showDialog.value = true;
-};
-
-const openResultDialogAndgetValue = (row: any) => {
-  currentRow.value = {
-    gitUrl: row.repoUrl,
-    branch: row.branch || 'master',
-    title: row.repoName,
-  };
-  showScanResultDialog.value = true;
 };
 
 const changePlatform = (val) => {
@@ -790,6 +780,15 @@ function goInspection() {
     },
   });
 }
+
+function openScanResult(row: any) {
+  router.push({
+    name: 'interfaceManage',
+    query: {
+      repoUrl: row.repoUrl,
+    },
+  });
+}
 </script>
 
 <template>
@@ -905,8 +904,7 @@ function goInspection() {
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a
-              >
+                >{{ props.row.repoName }}</a>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
@@ -1026,22 +1024,20 @@ function goInspection() {
             width="100px"
           >
             <template #default="scope">
-              <span>{{
-                scope.row.autoTriggerDesignScan === '1' ? '是' : '否'
-              }}</span>
+              <span>
+                {{ scope.row.autoTriggerDesignScan === '1' ? '是' : '否' }}
+              </span>
               <template v-if="scope.row.autoTriggerDesignScan === '1'">
                 (
-                <el-tooltip content="查看接口扫描结果" placement="top">
-                  <el-button
-                    type="text"
-                    @click="openResultDialogAndgetValue(scope.row)"
-                    style="position: relative; top: -2px;"
-                  >
-                    <el-icon>
-                      <Tickets />
-                    </el-icon>
-                  </el-button>
-                </el-tooltip>
+                <el-link
+                  href="#"
+                  @click="openScanResult(scope.row)"
+                  :underline="false"
+                >
+                  <el-icon title="查看扫描结果">
+                    <Tickets />
+                  </el-icon>
+                </el-link>
                 )
               </template>
             </template>
@@ -1176,13 +1172,6 @@ function goInspection() {
           :selected-list="multipleSelection"
           @success="getRepos"
         />
-        <scan-result-dialog
-          v-if="showScanResultDialog"
-          v-model="showScanResultDialog"
-          :title="currentRow?.title + ' 接口扫描结果'"
-          :gitUrl="currentRow?.gitUrl"
-          :branch="currentRow?.branch"
-        ></scan-result-dialog>
         <!-- 新增、录入、编辑仓库 -->
         <el-dialog
           v-if="showDialog"
