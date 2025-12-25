@@ -219,7 +219,6 @@ import useRouterActive from '@/hooks/routerActive.js';
 import { useAppStore } from '@/stores/app';
 import { Document, Setting } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import cloneDeep from 'lodash.clonedeep';
 
 import addReview from './addReview.vue';
 import publishGroupTree from './components/publishGroupTree.vue';
@@ -296,13 +295,15 @@ const getTreeData = () => {
       if (code === 200) {
         treeData.value[0].child = data || [];
         treeConfigData.value = getTreeConfigData(
-          cloneDeep(treeData.value),
+          JSON.parse(JSON.stringify(treeData.value)),
         );
       }
     })
     .catch(() => {
       treeData.value[0].child = [];
-      treeConfigData.value = getTreeConfigData(cloneDeep(treeData.value));
+      treeConfigData.value = getTreeConfigData(
+        JSON.parse(JSON.stringify(treeData.value)),
+      );
     });
 };
 
