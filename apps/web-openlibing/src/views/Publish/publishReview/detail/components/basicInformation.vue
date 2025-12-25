@@ -405,7 +405,7 @@ import { useAppStore } from '@/stores/app';
 import { formatBytes } from '@/utils/tools.js';
 import { Delete } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
-import cloneDeep from 'lodash/clonedeep';
+import _ from 'lodash';
 
 import reviewField from '../../configReview/reviewField.vue';
 import softwarePath from './softwarePath.vue';
@@ -544,7 +544,7 @@ const subSoftwarePath = (index) => {
 };
 
 const handleSoftwarePathChange = () => {
-  formInfo.value.scanVirusScanVoList = cloneDeep(scanVirusScanVoList.value);
+  formInfo.value.scanVirusScanVoList = _.cloneDeep(scanVirusScanVoList.value);
   handleChange();
 };
 
@@ -617,7 +617,7 @@ watch(
     formInfo.value = {
       ...dataList.value,
     };
-    scanVirusScanVoList.value = cloneDeep(
+    scanVirusScanVoList.value = _.cloneDeep(
       formInfo.value?.scanVirusScanVoList?.map((item) => {
         return {
           ...item,
