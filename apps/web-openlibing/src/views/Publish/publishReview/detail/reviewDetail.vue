@@ -326,7 +326,6 @@ const handlePublishPipelineDecision = () => {
   triggerReleaseDecision({
     params: {
       projectId: app.projectInfo?.projectId,
-      userId: '0573028e21854971bc7930cd84acc09e',
     },
     data: {
       decisionContent: decisionContent || '',
@@ -418,7 +417,6 @@ const saveReview = async () => {
   updatePublishReview({
     params: {
       projectId: app.projectInfo?.projectId,
-      userId: '0573028e21854971bc7930cd84acc09e',
     },
     data: {
       ...dataList.value,
@@ -440,7 +438,6 @@ const submitReview = async () => {
   submitPublishReview({
     params: {
       projectId: app.projectInfo?.projectId,
-      userId: '0573028e21854971bc7930cd84acc09e',
     },
     data: {
       ...dataList.value,
