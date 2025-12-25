@@ -399,13 +399,12 @@ const fieldDataChange = (data) => {
 };
 
 const templateIdChange = (templateInfo) => {
-  const { obsBucketName, releaseMethod, haveReview, id } = templateInfo;
   const tmp = {
-    obsBucketName,
-    releaseMethod,
-    haveReview,
-    templateId: id,
+    ...templateInfo,
+    releaseMethodList: templateInfo.releaseMethod?.split(',') || [],
+    templateId: templateInfo.id,
   };
+  delete tmp.id;
   dataList.value = {
     ...dataList.value,
     ...tmp,
