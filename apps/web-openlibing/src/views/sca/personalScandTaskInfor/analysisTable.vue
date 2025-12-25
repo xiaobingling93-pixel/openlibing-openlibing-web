@@ -2,25 +2,21 @@
   <div class="analysis-table-list" :class="{ 'only-show-detail': onlyDetail }">
     <div class="scand-detail-des">
       <div class="scand-detail-title">
-        <div v-show="onlyDetail" class="base-infor">
-          <span style="margin-right: 30px"
-            >社区：{{ chooseScand.community }}</span
-          >
-          <span style="margin-right: 30px"
-            >代码仓：{{ chooseScand.repository }}</span
-          >
-          <span v-show="type === 'person'">PR扫描名称：</span>
+        <div v-show="onlyDetail && type === 'person'" class="base-infor">
+          PR名称：
         </div>
         <div
           v-show="type === 'person'"
           class="link"
           @click="jumpToSourceUrl(chooseScand.mergeUrl)"
         >
-          <span :class="['txt-btn', PRCountFile.combinedFlag]">
+          <span
+            v-if="PRCountFile.combinedFlag"
+            :class="['txt-btn', PRCountFile.combinedFlag]"
+          >
             {{ PRCountFile.combinedFlag === 'combined' ? '已合入' : '未合入' }}
           </span>
           <span
-            
           >
             {{ chooseScand.mergeName }}
           </span>
@@ -395,13 +391,11 @@
           <el-tab-pane label="疑似开源代码片段" name="comparison">
             <div class="comparison-content">
               <monacoComponent
-                v-if="!drawerLoading"
                 :row="diffValueObj.row"
                 :height="minHeight"
                 :old-value="diffValueObj.oldValue"
                 :value="diffValueObj.value"
               />
-              <div v-else v-loading="true" class="loading-content" />
             </div>
           </el-tab-pane>
           <el-tab-pane name="licenses">

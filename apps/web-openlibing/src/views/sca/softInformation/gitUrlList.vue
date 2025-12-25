@@ -2342,6 +2342,7 @@ export default {
     }
 
     .left-content-tree {
+      max-height: calc(100vh - 450px);
       flex: 1;
       width: 100%;
       padding-bottom: 10px;

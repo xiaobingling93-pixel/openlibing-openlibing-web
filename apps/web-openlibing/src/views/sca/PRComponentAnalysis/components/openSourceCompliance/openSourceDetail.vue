@@ -392,7 +392,7 @@ export default {
   .tableList {
     flex: 1;
     overflow: auto;
-    padding: 20px;
+    padding: 15px 20px;
     background: #fff;
     display: flex;
     flex-direction: column;
@@ -481,6 +481,7 @@ export default {
     }
     .left-content-mr-list {
       width: 100%;
+      max-height: calc(100vh - 405px);
       flex: 1;
       display: flex;
       flex-direction: column;

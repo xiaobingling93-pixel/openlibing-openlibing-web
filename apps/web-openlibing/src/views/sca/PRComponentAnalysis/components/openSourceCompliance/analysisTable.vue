@@ -236,7 +236,7 @@
       <el-table
         ref="multipleTable"
         :data="table.list"
-        height="auto"
+        max-height="calc(100vh - 500px)"
         class="table-common"
         border
         @selection-change="handleSelectionChange"
