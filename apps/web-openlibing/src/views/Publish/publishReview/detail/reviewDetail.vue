@@ -297,7 +297,7 @@ const startReleaseInterval = () => {
   clearReleaseInterval();
   releaseTimer.value = setInterval(() => {
     getDetailData();
-  }, 30 * 1000);
+  }, 20 * 1000);
 };
 
 // 关闭定时器
@@ -337,8 +337,11 @@ const handlePublishPipelineDecision = () => {
       ElMessage({
         type: 'success',
         message: '发布成功',
+        duration: 2000,
+        onClose() {
+          getDetailData();
+        },
       });
-      getDetailData();
     }
   });
 };
@@ -364,8 +367,11 @@ const handlePublishReleaseDecision = () => {
           ElMessage({
             type: 'success',
             message: '发布成功',
+            duration: 2000,
+            onClose() {
+              getDetailData();
+            },
           });
-          getDetailData();
         }
       });
     }
@@ -441,8 +447,11 @@ const saveReview = async () => {
       ElMessage({
         type: 'success',
         message: '已保存评审！',
+        duration: 2000,
+        onClose() {
+          getDetailData();
+        },
       });
-      getDetailData();
     }
   });
 };
@@ -462,10 +471,11 @@ const submitReview = async () => {
       ElMessage({
         type: 'success',
         message: '已发起评审！',
+        duration: 2000,
+        onClose() {
+          getDetailData();
+        },
       });
-      setTimeout(() => {
-        getDetailData();
-      }, 5 * 1000);
     }
   });
 };
