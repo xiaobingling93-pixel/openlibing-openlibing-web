@@ -95,7 +95,7 @@ async function init() {
 
     if (route.name === 'login') getRouteEntryCache(isSimpleAuth);
 
-    await getProjectInfo();
+    await getProjectInfo(isSimpleAuth);
 
     if (!isSimpleAuth) reqNewMenuProjectIdList();
 
@@ -233,7 +233,7 @@ function startVersionTimer() {
   versionTimer = setInterval(checkVersion, 20_000);
 }
 
-async function getProjectInfo() {
+async function getProjectInfo(isSimpleAuth: boolean) {
   const tempQuery = { ...route.query };
   let hasError = false;
 
@@ -242,7 +242,7 @@ async function getProjectInfo() {
   }
 
   try {
-    await getProject(tempQuery);
+    await getProject(tempQuery, isSimpleAuth);
   } catch (error) {
     console.log(error);
     hasError = true;
@@ -259,7 +259,7 @@ async function getProjectInfo() {
  * route query带projectName或projectId时，获取projectInfo，并更新缓存
  * @params { routeQuery }
  */
-async function getProject(routeQuery: any) {
+async function getProject(routeQuery: any, isSimpleAuth: boolean) {
   const routeName = route.name;
   const projectName = route.query.projectName;
   const projectId = route.query.projectId;
@@ -333,15 +333,16 @@ async function getProject(routeQuery: any) {
     }
   }
 
-  await addProjectSelectMemory(
-    {
-      data: {
-        scene: 'project',
-        projectId: projectInfo.projectId,
+  if (!isSimpleAuth)
+    await addProjectSelectMemory(
+      {
+        data: {
+          scene: 'project',
+          projectId: projectInfo.projectId
+        }
       },
-    },
-    { enabledErrorMsg: false, disabledLoading: true },
-  );
+      { enabledErrorMsg: false, disabledLoading: true }
+    );
 }
 
 async function reqNewMenuProjectIdList() {
