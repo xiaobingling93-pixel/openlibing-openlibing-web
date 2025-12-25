@@ -399,12 +399,26 @@ const fieldDataChange = (data) => {
 };
 
 const templateIdChange = (templateInfo) => {
+  const {
+    releaseMethod,
+    id,
+    pipelineId,
+    haveVirusScan,
+    haveReview,
+    softwareDownloadType,
+    obsBucketName,
+    repoId,
+  } = templateInfo;
   const tmp = {
-    ...templateInfo,
-    releaseMethodList: templateInfo.releaseMethod?.split(',') || [],
-    templateId: templateInfo.id,
+    pipelineId,
+    haveVirusScan,
+    haveReview,
+    softwareDownloadType,
+    obsBucketName,
+    repoId,
+    releaseMethodList: releaseMethod?.split(',') || [],
+    templateId: id,
   };
-  delete tmp.id;
   dataList.value = {
     ...dataList.value,
     ...tmp,
