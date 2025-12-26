@@ -11,13 +11,6 @@
         </el-icon>
         返回
       </div>
-      <span
-        class="txt3"
-        v-uem-record="{ operationModule: '查看构建流水线详情' }"
-        @click="goPipelinePage"
-      >
-        构建流水线详情
-      </span>
     </div>
     <div class="detail-content">
       <publishReviewDetail />
@@ -27,10 +20,12 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { useRoute, useRouter, RouterView } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+
 import { useAppStore } from '@/stores/app';
-import { Back } from '@element-plus/icons-vue';
 import publishReviewDetail from '@/views/Publish/publishReview/detail/reviewDetail.vue'
+import { Back } from '@element-plus/icons-vue';
+
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
@@ -49,16 +44,6 @@ const currentReview = ref({
 const goBack = () => {
   router.push({
     name: 'publishReview',
-  });
-};
-
-const goPipelinePage = () => {
-  router.push({
-    name: 'pipelineDetail',
-    query: {
-      pipelineId: currentReview.value.pipelineId,
-      pipelineRunId: currentReview.value.pipelineRunId,
-    },
   });
 };
 

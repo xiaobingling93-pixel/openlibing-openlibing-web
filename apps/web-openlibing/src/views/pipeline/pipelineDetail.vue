@@ -326,14 +326,12 @@ const showObsProduct = async () => {
         showObsProductDialog.value = true;
         return;
       }
-      const productList = data.obs_products
-        .map((item) => {
-          const taskName = item.task_name;
-          return item.products
-            .map((v) => ({ taskName, productName: v.product_name, url: v.url }))
-            .filter((v) => Boolean(v.productName));
-        })
-        .flat(2);
+      const productList = data.obs_products.map((item) => ({
+        taskName: item.task_name,
+        productName: item.product_name,
+        url: item.url,
+        type: item.type,
+      }));
       productData.obs_products = productList;
       productData.total = data.total || 0;
       productData.success = data.success || 0;
@@ -667,10 +665,7 @@ async function getCurrentProjectAuth() {
                         <el-icon>
                           <Paperclip />
                         </el-icon>
-                        <span style="position: relative; left: 2px"
-                          >帮助文档</span
-                        ></a
-                      >
+                        <span style="position: relative; left: 2px">帮助文档</span></a>
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
@@ -773,7 +768,8 @@ async function getCurrentProjectAuth() {
                   <el-icon>
                     <Paperclip />
                   </el-icon>
-                  <span style="position: relative; left: 2px">帮助文档</span></a>
+                  <span style="position: relative; left: 2px">帮助文档</span></a
+                >
               </div>
             </template>
             <el-icon style="position: relative; top: 2px; left: 2px">

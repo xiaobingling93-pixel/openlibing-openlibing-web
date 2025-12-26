@@ -15,9 +15,9 @@ export default {
 
 <style scoped>
 .app-main {
-  flex: 1;
+  /* flex: 1; */
   overflow: auto;
-  margin: 0 20px 20px;
+  padding: 0 20px;
 }
 .fixed-header + .app-main {
   padding-top: 50px;

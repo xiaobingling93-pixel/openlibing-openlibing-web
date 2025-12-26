@@ -13,11 +13,11 @@
             :hidden="statisticsNum(item.props) === 0"
             :value="statisticsNum(item.props)"
             :max="99"
-            class="item"
+            class="label"
           >
             <span>{{ item.label }}</span>
           </el-badge>
-          <span v-else>{{ item.label }}</span>
+          <span v-else class="label">{{ item.label }}</span>
         </template>
         <div>
           <notificateInfors
@@ -73,11 +73,6 @@ export default {
 <style lang="less" scoped>
 .notification-content {
   width: 100%;
-  height: auto;
-  min-height: 100%;
-  padding: 15px 20px;
-  border-radius: 4px;
-  background-color: #fff;
 }
 </style>
 
@@ -85,22 +80,33 @@ export default {
 .notification-content {
   .el-tabs.notificationModule {
     .el-tabs__header {
-      height: auto;
-      margin-bottom: 16px;
+      height: 36px;
+      margin-bottom: 0px;
+      background-color: #f6f6f8ff;
+      border-radius: 4px 4px 0 0;
+      box-shadow: inset 0px -1px 0px rgba(238,240,245,1);
+      border: none;
+    }
+    .el-tabs__nav{
+      border: none;
     }
     .el-tabs__item {
-      height: 50px;
-      line-height: 48px;
-      padding: 0 25px;
+      height: 36px;
+      line-height: 34px;
+      padding: 0 20px;
       font-size: 14px;
-      font-weight: bold;
-      color: #191919;
-      border-color: #eef0f1;
-      border-top: 3px solid #fff;
+      color: #252b3a;
+      text-align: center;
+      border: none;
+      .label{
+        border-bottom: 2px solid transparent;
+      }
       &.is-active {
-        border-top: 3px solid #5e7ce0;
-        color: #5e7ce0;
-        border-bottom-color: #fff;
+        color: #71757f;
+        background-color: #ffffff;
+        .label{
+          border-color:#409eff;
+        }
       }
     }
   }

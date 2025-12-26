@@ -346,7 +346,7 @@
       </template>
       <slot></slot>
     </el-table>
-    <div class="pagination-common" v-if="showPagination || showDownload">
+    <div class="pagination-common" v-if="(showPagination || showDownload) && pagination.total > 0">
       <el-tooltip
         class="item"
         effect="dark"

@@ -62,6 +62,7 @@ const getPipelineFlow = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      disabledLoading: true,
     },
   ).then((res) => {
     buildList.value = res.data?.[0]?.builds ?? [];
@@ -160,6 +161,7 @@ const getPinelineObsProduct = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      disabledLoading: true,
     },
   ).then((res) => {
     const { code, data, msg } = res;
@@ -168,14 +170,12 @@ const getPinelineObsProduct = () => {
         productData.message = msg;
         return;
       }
-      const productList = data.obs_products
-        .map((item) => {
-          const taskName = item.task_name;
-          return item.products
-            .map((v) => ({ taskName, productName: v.product_name, url: v.url }))
-            .filter((v) => Boolean(v.productName));
-        })
-        .flat(2);
+      const productList = data.obs_products.map((item) => ({
+        taskName: item.task_name,
+        productName: item.product_name,
+        url: item.url,
+        type: item.type,
+      }));
       productData.obs_products = productList;
       productData.total = data.total || 0;
       productData.success = data.success || 0;
@@ -206,6 +206,7 @@ const getPipelineLogs = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      disabledLoading: true,
     },
   ).then((res) => {
     logData.value = res.data?.log || '无日志';
@@ -285,6 +286,7 @@ const getPinelineBuildLog = (buildNo) => {
         restfulParams: {
           projectId: app.projectInfo?.projectId,
         },
+        disabledLoading: true,
       },
     )
       .then((res) => {
@@ -318,6 +320,7 @@ const getPipelineExecLogs = () => {
       restfulParams: {
         projectId: app.projectInfo?.projectId,
       },
+      disabledLoading: true,
     },
   )
     .then((res) => {

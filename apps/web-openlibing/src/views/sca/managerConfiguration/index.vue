@@ -1,20 +1,8 @@
 <template>
   <div class="app-wrapper">
-    <el-tabs
-      v-model="activeName"
-      class="systemModule"
-      type="card"
-      @tab-click="handleClick"
-    >
-      <el-tab-pane label="屏蔽设置" name="Shield" />
-    </el-tabs>
     <div class="main-content">
       <div class="left-block">
         <div class="title">
-          <div class="icons">
-            <span class="blue" />
-            <span class="black" />
-          </div>
           社区列表
         </div>
         <el-tree
@@ -65,15 +53,6 @@
         </el-tree>
       </div>
       <div class="right-block">
-        <div class="tabBtns">
-          <div
-            class="tabBtn"
-            :class="{ active: childActiveName === 'vendorType' }"
-            @click="childhandleClick('vendorType')"
-          >
-            供应商
-          </div>
-        </div>
         <el-row>
           <div class="descript-box">
             <div class="descript">
@@ -126,7 +105,7 @@
             </el-autocomplete>
           </el-col>
         </el-row>
-        <div v-loading="tableLoading" class="table-content">
+        <div class="table-content">
           <tableList
             :table-show-datas="tableShowDatas"
             :total="total"
@@ -175,8 +154,6 @@ export default {
   data() {
     return {
       dialogVisible: false,
-      activeName: 'Shield',
-      childActiveName: 'vendorType',
       communityOpts: [],
       chooseGitObject: {}, // 选择的代码仓的数据
       tableDatas: [],
@@ -225,27 +202,6 @@ export default {
         this.getShieldList();
         this.pageChange();
       });
-    },
-    handleClick(tab) {
-      this.activeName = tab.paneName;
-      this.searchKeyword = '';
-      this.deleteStatus = '0';
-      this.childChooseDatas = {};
-      this.pageNum = 1;
-      this.pageSize = 10;
-      this.total = 0;
-      this.childActiveName = 'vendorType';
-      this.tableDatas = [];
-      this.tableShowDatas = [];
-      this.chooseDatas = util.isEmptyValue(this.computedCommunityOpts)
-        ? {}
-        : this.computedCommunityOpts[0];
-      this.getShieldList();
-    },
-    childhandleClick(value) {
-      this.chooseTableList = [];
-      this.childActiveName = value;
-      this.getShieldList();
     },
     // 切换社区
     changeCommunity(val) {
@@ -409,92 +365,37 @@ export default {
 
 <style lang="less" scoped>
 .app-wrapper {
-  padding: 15px 20px;
   width: 100%;
-  height: calc(100% - 6px);
-  background-color: white;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  .permission-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    .permission-tag {
-      display: flex;
-      font-size: 14px;
-      margin-bottom: 15px;
-      > div {
-        width: 112px;
-        line-height: 33px;
-        background: #f3f5fa;
-        margin-right: 10px;
-        color: #7c7c7c;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        .dot {
-          width: 4px;
-          height: 4px;
-          background: #7c7c7c;
-          margin-right: 5px;
-          border-radius: 50%;
-        }
-        &.is-actived {
-          background: #4971ff;
-          color: #ffffff;
-          .dot {
-            background: #ffffff;
-          }
-        }
-      }
-    }
-  }
+  height: 100%;
   .el-row {
     flex: 1;
-    padding-right: 10px;
   }
   .main-content {
     height: 100%;
-    flex: 1;
-    overflow: hidden;
     display: flex;
+    justify-content: space-between;
+    width: 100%;
     .left-block {
       width: 300px;
-      height: 100%;
-      padding: 10px;
-      margin-right: 20px;
-      border-right: 2px solid #eef0f1;
-      overflow-y: auto;
+      max-height: calc(100vh - 190px);
+      overflow: auto;
+      background-color: #ffffff;
+      border-radius: 4px;
+      padding: 20px 12px;
       .title {
-        margin-bottom: 25px;
+        margin-bottom: 12px;
         font-size: 16px;
         font-weight: bold;
         color: #191a35;
-        .icons {
-          display: inline-block;
-          span {
-            display: inline-block;
-            height: 14px;
-            width: 14px;
-            border-radius: 50%;
-            &.blue {
-              background-color: #4971ff;
-            }
-            &.black {
-              background-color: #021457;
-              margin-left: -6px;
-            }
-          }
-        }
       }
     }
     .right-block {
-      display: inline-block;
-      flex: 1;
       height: 100%;
       overflow: auto;
+      width: calc(100% - 320px);
+      background-color: #ffffff;
+      border-radius: 4px;
+      padding: 20px;
       .el-icon-search {
         cursor: pointer;
       }
@@ -528,24 +429,4 @@ export default {
 </style>
 <style lang="less">
 @import './common.less';
-.el-tabs.systemModule {
-  .el-tabs__header {
-    height: auto;
-    margin-bottom: 20px;
-  }
-  .el-tabs__item {
-    height: 50px;
-    line-height: 48px;
-    padding: 0 25px;
-    font-size: 14px;
-    font-weight: bold;
-    color: #000000;
-    border-color: #eef0f1;
-    border-top: 3px solid #fff;
-    &.is-active {
-      border-top: 3px solid #4971ff;
-      color: #4971ff;
-    }
-  }
-}
 </style>

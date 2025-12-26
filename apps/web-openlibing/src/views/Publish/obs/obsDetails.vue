@@ -150,7 +150,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="pagination-common">
+      <div v-if="pagination.total > 0" class="pagination-common">
         <span style="margin-right: 20px">总条数：{{ pagination.total }}</span>
         <el-pagination
           @size-change="handleSizeChange"
@@ -319,7 +319,7 @@ const getBucketFileData = () => {
     },
   }).then((res) => {
     if (res.code === 200) {
-      let { pageData, isTruncated, nextMarker, total } = res.data;
+      const { pageData, isTruncated, nextMarker, total } = res.data;
       if (isTruncated) {
         // 存在下一页
         prevMarkerArray.value[pagination.value.pageNum - 1] = nextMarker;
@@ -338,6 +338,7 @@ const getBucketFileData = () => {
             fileName: getLastPathComponent(item),
             objectStorageClass: '-',
             contentLength: '-',
+            originalContentLength: 0,
             lastModified: '-',
             path: item,
           };
@@ -348,6 +349,7 @@ const getBucketFileData = () => {
             objectStorageClass:
               storageClassEnum?.[item?.metadata?.objectStorageClass] || '-',
             contentLength: formatBytes(item?.metadata?.contentLength),
+            originalContentLength: item?.metadata?.contentLength || 0,
             lastModified: item?.metadata?.lastModified
               ? formatUtcDate(item?.metadata?.lastModified)
               : '',
@@ -437,10 +439,14 @@ const returnBucketList = () => {
 const selectable = (row) => row.type !== 'folder';
 
 const handleSelectionChange = (val) => {
-  let res = [];
-  if(val && val.length) {
-    res = val.map(item => item.objectKey);
-  }
+  const res = val?.map((item) => {
+    return {
+      filePath: item.objectKey,
+      lastModified: item.lastModified,
+      contentLength: item.originalContentLength,
+      contentLengthStr: item.contentLength,
+    };
+  });
   emit('getSelectedData', res);
 };
 

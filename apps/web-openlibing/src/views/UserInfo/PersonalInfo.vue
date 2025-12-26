@@ -185,7 +185,7 @@ onBeforeMount(() => {
         <el-table-column prop="repoName" label="仓库" />
         <el-table-column prop="createTime" label="创建时间" />
       </el-table>
-      <div class="pagination-common">
+      <div  v-if="page.total > 0" class="pagination-common">
         <el-pagination
           v-model:current-page="page.page"
           v-model:page-size="page.pageSize"

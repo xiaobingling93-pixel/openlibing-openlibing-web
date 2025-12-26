@@ -261,7 +261,7 @@ async function getProjectInfo(isSimpleAuth: boolean) {
  */
 async function getProject(routeQuery: any, isSimpleAuth: boolean) {
   const routeName = route.name;
-  const projectName = route.query.projectName;
+  let projectName = route.query.projectName;
   const projectId = route.query.projectId;
   const routeNeedParams: any = {
     entryCheckDashSens: {
@@ -293,6 +293,9 @@ async function getProject(routeQuery: any, isSimpleAuth: boolean) {
       businessScenario: 'pipeline',
     },
   };
+  if (routeName === 'pipelineDetail' && projectName === 'Turing') {
+    projectName = 'CANN';
+  }
 
   let projectInfo = {
     projectId: 3,
