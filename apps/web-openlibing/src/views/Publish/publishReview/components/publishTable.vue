@@ -119,7 +119,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <div v-if="!hidePagination" class="pagination-common">
+    <div v-if="!hidePagination  && pagination && pagination.total > 0" class="pagination-common">
       <el-pagination
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
@@ -135,13 +135,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, toRefs, defineExpose } from 'vue';
+import type { TableInstance } from 'element-plus';
+
+import { defineExpose, ref, toRefs } from 'vue';
 import { useRoute } from 'vue-router';
-const route = useRoute();
+
 import Empty from '@/components/Empty.vue';
 import { xssFilter } from '@/utils/until.js';
-import { Pointer, Calendar } from '@element-plus/icons-vue';
-import type { TableInstance } from 'element-plus';
+import { Calendar, Pointer } from '@element-plus/icons-vue';
 
 const props = defineProps([
   'dataList',
@@ -151,10 +152,6 @@ const props = defineProps([
   'multiple',
   'rowKey',
 ]);
-
-const { dataList, columns, pagination, hidePagination, multiple, rowKey } =
-  toRefs(props);
-
 const emit = defineEmits([
   'selectionChange',
   'filterChange',
@@ -163,6 +160,10 @@ const emit = defineEmits([
   'sizeChange',
   'selectChange',
 ]);
+const route = useRoute();
+const { dataList, columns, pagination, hidePagination, multiple, rowKey } =
+  toRefs(props);
+
 const publishTableRef = ref<TableInstance>();
 
 const handleSelectionChange = (data) => {
@@ -260,7 +261,7 @@ defineExpose({
   }
   .icon {
     cursor: pointer;
-    margin-right: 25px;
+    margin-right: 10px;
     color: #333662;
     &:hover {
       color: #5e7ce0;

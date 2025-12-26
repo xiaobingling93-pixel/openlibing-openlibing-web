@@ -7,12 +7,14 @@
         row-key="id"
         :tree-props="{ children: 'children' }"
         class="table-common"
+        max-height="calc(100vh - 455px)"
+        border
         @selection-change="handleSelectionChange"
       >
         <template #empty>
           <Empty />
         </template>
-        <el-table-column type="selection" width="55" />
+        <el-table-column type="selection" width="45" />
         <el-table-column
           v-for="column in tableHeader"
           :key="column.id"

@@ -3,9 +3,6 @@
     <div class="tableList">
       <div class="detail-header" v-if="!hideHeader">
         <span class="detail-title">
-          <span class="return-icon" @click.native="returnBoard">
-            <el-icon><ArrowLeft /></el-icon>
-          </span>
           开源片段引用合规
         </span>
       </div>
@@ -16,9 +13,6 @@
           width="328px"
           class="left-content"
         >
-          <span class="root-switch-content">
-            <span class="root-switch-label"> PR列表 </span>
-          </span>
           <el-input
             v-model="filterCommitName"
             placeholder="输入PR提交人"
@@ -330,9 +324,6 @@ export default {
       this.pagesConfig.pageNo = 1;
       this.qeuryScandList();
     },
-    returnBoard() {
-      this.$emit('returnBoard');
-    },
   },
 };
 </script>
@@ -393,7 +384,6 @@ export default {
   overflow: auto;
 }
 .pr-scan-card {
-  margin-top: 10px;
   widows: 100%;
   flex: 1;
   display: flex;
@@ -402,21 +392,19 @@ export default {
   .tableList {
     flex: 1;
     overflow: auto;
-    padding: 20px;
+    padding: 15px 20px;
     background: #fff;
     display: flex;
     flex-direction: column;
     .detail-header {
       display: flex;
       align-items: center;
-      margin-top: -10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #eef0f1;
       .detail-title {
-        font-size: 16px;
+        font-size: 20px;
         font-weight: bold;
         display: flex;
         align-items: center;
+        color: #020817;
       }
       .divider {
         margin: 0 15px;
@@ -467,8 +455,7 @@ export default {
   }
   .left-content {
     background-color: #fff;
-    margin: 5px;
-    padding-right: 6px;
+    padding: 20px 12px 0 0;
     overflow: auto;
     .root-active-select {
       background-color: #f1f4ff !important;
@@ -494,6 +481,7 @@ export default {
     }
     .left-content-mr-list {
       width: 100%;
+      max-height: calc(100vh - 380px);
       flex: 1;
       display: flex;
       flex-direction: column;

@@ -228,6 +228,8 @@ export const getHumanMachineImageAxios: RequestFunc = (a, s) =>
 export const verifyHumanMachineAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.VERIFY_HUMAN_MACHINE, a, s);
 
+export const getBusinessProjectInfo: RequestFunc = (a, s) =>
+  apiClient.post(urls.BUSINESS_PROJECT_INFO, a, s);
 export const getCommunityUser: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_CUMMUNITY_USER, a, s);
 export const addCommunityUser: RequestFunc = (a, s) =>

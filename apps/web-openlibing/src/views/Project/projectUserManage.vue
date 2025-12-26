@@ -1,18 +1,24 @@
 <template>
   <div class="user-side-container backend-main">
-    <div class="user-side-main">
-      <div class="nj-flex-center back-icon pointer" @click="returnProject">
+    <div class="designed-breadcrumb">
+      <div class="dbc-arrow" @click="returnProject">
         <el-icon
           v-uem-record="{ operationModule: '返回' }"
           size="20"
-          style="margin-right: 5px"
-          ><Back /></el-icon
-        >返回
+        >
+          <Back />
+        </el-icon>
       </div>
+      <div class="dbc-nav">
+        <span>项目管理&nbsp;&nbsp;/&nbsp;&nbsp;</span>
+        <span class="dbc-current">成员管理：{{ currentProject?.projectName || '-' }}</span>
+      </div>
+    </div>
+    <div class="user-side-main">
       <div class="right-table">
         <div class="header">
           <div class="nj-flex-center">
-            <div class="mr10">
+            <div class="mr-16">
               <el-button
                 v-if="canHandle('project_user_manage:add')"
                 type="primary"
@@ -23,6 +29,7 @@
               <el-button
                 v-uem-record="{ operationModule: '同步项目成员' }"
                 v-if="currentProject?.syncProjectUser == '1'"
+                class="ml-16"
                 type="primary"
                 @click="syncProjectUser()"
               >同步项目成员
@@ -31,9 +38,10 @@
 
             <div class="nj-flex-center">
               <el-form class="user-form" inline :model="formInline">
-                <el-form-item label="账号类型" style="width: 500px">
+                <el-form-item label="账号" style="width: 500px">
                   <ContactInformation
                     :userForm="formInline"
+                    :is-hybrid="true"
                     @getFormInfor="getFormInline"
                   />
                 </el-form-item>
@@ -70,13 +78,28 @@
           <el-table
             :data="usersData"
             class="list"
-            max-height="calc(100vh - 320px)"
+            :max-height="tHeight"
+            ref="userTable"
+            :header-cell-style="{
+              background: '#f4f6fa',
+              height: '40px',
+              borderBottom: '1px solid #f0f0f0',
+              fontSize: '14px',
+              color: '#191919',
+              fontWeight: 'bold',
+              lineHeight: '20px',
+            }"
+            :row-style="{
+              height: '40px',
+              fontSize: '14px',
+              color: '#191919',
+            }"
           >
             <template #empty>
               <Empty />
             </template>
             <el-table-column prop="userName" label="用户名"> </el-table-column>
-            <el-table-column prop="userEmail" label="邮箱"></el-table-column>
+            <el-table-column prop="userEmail" label="绑定的邮箱"></el-table-column>
             <el-table-column label="角色" prop="role">
               <template #default="scope">
                 {{ getDsc(scope.row.role) }}
@@ -136,20 +159,18 @@
             </el-table-column>
           </el-table>
         </div>
-        <div class="cl-pagenation">
-          <el-pagination
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            :current-page="pageNum"
-            :page-sizes="[10, 20, 50, 100]"
-            :page-size="pageSize"
-            :total="total"
-            background
-            layout="total ,sizes, prev, pager, next , jumper"
-            class="pagination"
-          >
-          </el-pagination>
-        </div>
+        <el-pagination
+          v-show="total > 0"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="pageNum"
+          :page-sizes="[10, 20, 50, 100]"
+          :page-size="pageSize"
+          :total="total"
+          background
+          layout="sizes,total,prev,pager,next"
+          class="designed-pagination"
+        />
         <div class="majun-dialog">
           <el-dialog
             :title="dialogType === 'add' ? '添加项目成员' : '修改用户信息'"
@@ -228,10 +249,11 @@ import {
 import Empty from '@/majun/src/components/Empty.vue';
 import ContactInformation from '@/components/ContactInformation';
 import BatchAddMemberDialog from '#/components/BatchAddMemberDialog.vue';
-import {Back, Refresh} from '@element-plus/icons-vue';
+import { Back, Refresh } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getRoleListApproverRemoved } from '@/utils/common.ts';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const PROJECT_MANAGER_ROLE_KEY = 'project_manager';
 const DEFAULT_ROLES = [{
@@ -243,6 +265,12 @@ const DEFAULT_ROLES = [{
 const committerList = ['project_cmc', 'committer_project'];
 
 export default {
+  setup() {
+    const { vhNoBc: tHeight } = useVhRemoveBroadcast('-300px');
+    return {
+      tHeight,
+    }
+  },
   components: {
     Empty,
     Back,
@@ -480,14 +508,16 @@ export default {
 
 <style lang="less" scoped>
 @import '../../assets/css/backend.less';
+@import '../../assets/css/shared/designed/designed_breadcrumb.less';
+@import '../../assets/css/shared/designed/designed_pagination.less';
 
 .user-side-container {
   height: 100%;
-  background-color: #e2e5f1;
+  background-color: #f1f3f6;
   padding: 20px;
 
   .user-side-main {
-    height: 100%;
+    height: calc(100% - 40px);
     background-color: #ffffff;
     border-radius: 6px;
     padding: 20px 0;
@@ -502,6 +532,10 @@ export default {
 
   .right-table {
     width: 100%;
+
+    .header {
+      margin-bottom: 12px;
+    }
   }
 }
 
@@ -522,15 +556,19 @@ export default {
   justify-content: space-between;
 }
 
-.mr10 {
-  margin-right: 10px;
+.mr-16 {
+  margin-right: 16px;
 }
 
-.pagination {
-  display: flex;
-  width: 100%;
-  height: 35px;
-  margin-top: 35px;
-  background: #fff;
+.ml-16 {
+  margin-left: 16px;
+}
+
+.el-form.user-form .el-form-item {
+  margin-right: 16px;
+}
+
+.designed-pagination {
+  padding: 0 20px;
 }
 </style>

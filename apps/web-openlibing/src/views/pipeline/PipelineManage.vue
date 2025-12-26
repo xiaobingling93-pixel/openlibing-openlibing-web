@@ -294,7 +294,7 @@ watch(
           </template>
         </el-table-column>
       </el-table>
-      <div class="pagination-common">
+      <div v-if="total > 0" class="pagination-common">
         <el-pagination
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
