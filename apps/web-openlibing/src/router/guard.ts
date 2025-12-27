@@ -215,13 +215,14 @@ function setGlobalRouterGuard(router: Router) {
       try {
         ElMessageBox.close();
 
+        localStorage.removeItem('simpleAuth');
+        localStorage.removeItem('openlibing_route_entry_cache');
+
         await ElMessageBox.confirm('无权限操作，请登录后再试。', '提示', {
           confirmButtonText: '去登录',
           cancelButtonText: '取消',
         });
 
-        localStorage.removeItem('simpleAuth');
-        localStorage.removeItem('openlibing_route_entry_cache');
         app.simpleAuth = false;
 
         next();
