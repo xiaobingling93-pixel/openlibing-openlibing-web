@@ -1,5 +1,5 @@
 const GATEWAY = '/gateway';
-const PLATFORM_RELEASE = GATEWAY + '/openlibing-platform-release';
+export const PLATFORM_RELEASE = GATEWAY + '/openlibing-platform-release';
 const PLATFORM_RELEASE_VSS = PLATFORM_RELEASE + '/vss/sbc';
 const LOCAL = '/local';
 
