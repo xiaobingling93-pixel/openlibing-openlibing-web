@@ -220,6 +220,7 @@ function setGlobalRouterGuard(router: Router) {
           cancelButtonText: '取消',
         });
 
+        localStorage.removeItem('simpleAuth');
         app.simpleAuth = false;
 
         next();
