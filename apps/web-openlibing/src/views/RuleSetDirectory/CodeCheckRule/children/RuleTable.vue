@@ -4,12 +4,24 @@
       :row-class-name="handleRowClassName"
       :data="tableData.tableDatas"
       border
-      style="width: 100%"
+      :header-cell-style="{
+        background: '#f4f6fa',
+        height: '40px',
+        borderBottom: '1px solid #f0f0f0',
+        fontSize: '14px',
+        color: '#191919',
+        fontWeight: 'bold',
+        lineHeight: '20px',
+      }"
+      :row-style="{
+        fontSize: '14px',
+        color: '#191919',
+      }"
     >
       <template #empty>
         <Empty />
       </template>
-      <el-table-column width="300">
+      <el-table-column width="400">
         <template #header>
           <div class="center">
             {{ formatLg(tableData.language) }}
@@ -98,31 +110,39 @@
         </template>
       </el-table-column>
 
-      <el-table-column :label="$t('common.operated')" width="150">
+      <el-table-column :label="$t('common.operated')" width="170">
         <template #default="{ row }">
           <div class="operation-btn">
             <!-- 配置 -->
             <el-tooltip
-              :disabled="!row.hasEditAuth"
+              :disabled="row.hasEditAuth"
               effect="dark"
               content="白名单管控"
               placement="top"
               :persistent="false"
             >
-              <div
-                :class="!row.hasEditAuth ? 'isdelete' : isOption('config', row)"
+              <el-button
                 class="btn"
                 @click="handleOption('config', row)"
+                :disabled="
+                  !row.hasEditAuth
+                  || isOption('config', row) === 'isdelete'
+                "
+                :icon="Setting"
+                link
               >
-                <el-icon><Setting /></el-icon>
-                <span>{{ $t('common.configuration') }}</span>
-              </div>
+                {{ $t('common.configuration') }}
+              </el-button>
             </el-tooltip>
             <!-- 复制 -->
-            <div class="btn" @click="handleOption('copy', row)">
-              <el-icon><CopyDocument /></el-icon>
-              <span>{{ $t('ruleConfigure.copy') }}</span>
-            </div>
+            <el-button
+              class="btn"
+              @click="handleOption('copy', row)"
+              :icon="CopyDocument"
+              link
+            >
+              {{ $t('ruleConfigure.copy') }}
+            </el-button>
             <el-popover
               popper-class="rule-popover"
               placement="bottom-end"
@@ -131,7 +151,10 @@
               :persistent="false"
             >
               <template #reference>
-                <i class="iconfont icon-gengduo-shuxiang"></i>
+                <i
+                  class="iconfont icon-gengduo-shuxiang"
+                  style="cursor: pointer;"
+                />
               </template>
               <ul>
                 <!-- 删除 -->
@@ -156,7 +179,7 @@
                 <!-- 默认 -->
                 <li @click="setDefaultRuleSet(row)">
                   <el-icon><DocumentChecked /></el-icon>
-                  <span>{{ $t('common.default') }}</span>
+                  <span>设为默认</span>
                 </li>
 
                 <!-- 导出 -->
@@ -345,10 +368,8 @@ const staticHeader = [
   display: flex;
   align-items: center;
   .btn {
-    display: flex;
-    align-items: center;
     font-size: 14px;
-    margin-right: 10px;
+    margin: 0 5px 0 0;
   }
 }
 .rule-popover {
@@ -396,6 +417,7 @@ const staticHeader = [
     font-size: 12px;
     padding: 0 4px;
     margin-left: 5px;
+    white-space: nowrap;
     &.system {
       background-color: rgba(149, 168, 255, 0.2);
       border: 1px solid #95a8ff;

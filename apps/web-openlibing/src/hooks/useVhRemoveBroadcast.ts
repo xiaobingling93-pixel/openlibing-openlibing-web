@@ -8,7 +8,7 @@ export function useVhRemoveBroadcast(suffixPart?: string) {
   let str = suffixPart?.trim();
   if (str) {
     // calc括号中操作符的左右有且只有1个空格
-    suffix = ` ${str.replace(/\s*([+\-*/])\s*/g, ' $1 ')}`;
+    suffix = `${str.replace(/\s*([+\-*/])\s*/g, ' $1 ')}`;
   }
 
   const app = useAppStore();
