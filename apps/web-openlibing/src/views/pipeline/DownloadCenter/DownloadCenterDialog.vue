@@ -288,7 +288,7 @@ function toYmdHm(d) {
     <div class="toolbar">
       <el-input
         v-model="keyword"
-        placeholder="搜索日志名称"
+        placeholder="搜索导出任务"
         clearable
         style="width: 280px"
       />
@@ -318,7 +318,7 @@ function toYmdHm(d) {
       empty-text="暂无导出记录"
       class="table-common"
     >
-      <el-table-column prop="taskName" label="日志名称" min-width="380">
+      <el-table-column prop="taskName" label="导出任务" min-width="380">
         <template #default="{ row }">
           <span class="name" :title="row.taskName">{{ row.taskName }}</span>
         </template>
