@@ -215,7 +215,7 @@ function setGlobalRouterGuard(router: Router) {
       try {
         ElMessageBox.close();
 
-        await ElMessageBox.confirm('无权限，请登录后操作。', '提示', {
+        await ElMessageBox.confirm('无权限操作，请登录后再试。', '提示', {
           confirmButtonText: '去登录',
           cancelButtonText: '取消',
         });

@@ -1,7 +1,7 @@
 <template>
   <div class="poisoning-result">
     <el-header class="header" style="height: 35px">
-      <div class="goback" @click="goback">
+      <div v-if="!app.simpleAuth" class="goback" @click="goback">
         <el-icon><ArrowLeft /></el-icon>
       </div>
       <div class="repo-info">
@@ -545,6 +545,7 @@ export default {
   },
   data() {
     return {
+      app,
       rules: {
         type: [
           {

@@ -394,17 +394,6 @@ const routes: RouteRecordRaw[] = [
           title: 'PR门禁看板',
         },
       },
-      {
-        path: '/digitalOperation/aaa',
-        name: 'aaa',
-        component: WujieMiddleware,
-        meta: {
-          url: 'https://beta.openlibing.com/',
-          icon: getIcon(versionLevel),
-          title: 'aaa',
-          noKeepAlive: true,
-        },
-      },
     ],
   },
 ];
