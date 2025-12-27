@@ -358,7 +358,7 @@ export const getPinelineFlowAxios: RequestFunc = (a, s) =>
 export const getPinelineBuildLogAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_BUILD_LOG, a, s);
 export const exportPinelineBuildLogAxios: RequestFunc = (a, s) =>
-  apiClient.get(urls.PIPELINE_BUILD_LOG_DOWNLOAD, a, s);
+  apiClient.post(urls.PIPELINE_BUILD_LOG_DOWNLOAD, a, s);
 export const getPinelineObsProductAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_OBS_PRODUCT, a, s);
 export const getPipelineQueueAxios: RequestFunc = (a, s) =>
@@ -375,6 +375,8 @@ export const exportPipelineExecLogsAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_EXEC_LOGS_DOWNLOAD, a, s);
 export const exportPipelineLogsAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_LOGS_DOWNLOAD, a, s);
+export const exportPipelineLogList: RequestFunc = (a, s) =>
+  apiClient.get(urls.PIPELINE_LOG_List, a, s);
 export const getPipelineExecLogsAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_EXEC_LOGS, a, s);
 export const getRegion: RequestFunc = (a, s) =>
