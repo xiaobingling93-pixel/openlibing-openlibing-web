@@ -271,6 +271,10 @@ export const UPDATE_SIG_MEMBERS =
   PLATFORM_RELEASE + '/publish/ltsBaseInfo/modifyLtsReviewSigMember';
 export const DELETE_SIG_MEMBERS =
   PLATFORM_RELEASE + '/publish/ltsBaseInfo/deleteLtsReviewSigMemberById';
+export const GET_PUBLISH_HISTORY =
+  PLATFORM_RELEASE + '/base/queryReviewHistory';
+export const EXPORT_ISSUE_OWNER_MANAGER_LIST =
+  PLATFORM_RELEASE + '/publish/export/exportIssueOwnerManagerList';
 export const GET_OPENSOURCE_BY_ID =
   PLATFORM_RELEASE_VSS + '/task/summary/child/opensource';
 export const GET_INFOLEAK_BY_ID =

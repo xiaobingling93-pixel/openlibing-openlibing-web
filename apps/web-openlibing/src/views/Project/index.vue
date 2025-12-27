@@ -5,11 +5,24 @@
         <el-table
           :data="tableData"
           fit
-          stripe
           row-key="projectId"
           lazy
           :load="loadProject"
           max-height="calc(100vh - 220px)"
+          :header-cell-style="{
+            background: '#f4f6fa',
+            height: '40px',
+            borderBottom: '1px solid #f0f0f0',
+            fontSize: '14px',
+            color: '#191919',
+            fontWeight: 'bold',
+            lineHeight: '20px',
+          }"
+          :row-style="{
+            height: '40px',
+            fontSize: '14px',
+            color: '#191919',
+          }"
         >
           <el-table-column
             label="项目名称"
@@ -73,7 +86,7 @@
           v-model="showDialog"
           destroy-on-close
           append-to-body
-          style="width: 600px"
+          style="width: 1080px"
         >
           <projectAddEditForm
             type="edit"

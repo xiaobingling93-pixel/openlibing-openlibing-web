@@ -12,56 +12,135 @@
       <el-form-item label="模板名称" prop="templateName" class="row">
         <el-input v-model="formInfo.templateName" placeholder="请输入" />
       </el-form-item>
-      <el-form-item label="发布路径" prop="releaseMethod">
-        <el-radio-group v-model="formInfo.releaseMethod">
-          <el-radio :value="1">华为云流水线</el-radio>
-          <el-radio :value="2">代码仓发行版</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
-        v-if="formInfo.releaseMethod === 1"
-        label="流水线id"
-        prop="pipelineId"
-      >
-        <el-input v-model="formInfo.pipelineId" placeholder="请输入" />
-      </el-form-item>
-      <el-form-item label="质量信息" class="row">
-        <el-checkbox-group v-model="formInfo.qualityInfo" disabled>
-          <el-checkbox value="virusScan" name="virusScan">病毒扫描（开源引擎）</el-checkbox>
-        </el-checkbox-group>
-      </el-form-item>
-      <template
-        v-if="
-          (formInfo.qualityInfo &&
-            formInfo.qualityInfo.includes('virusScan'))
-        "
-      >
-        <el-form-item
-          label="软件包下载途径"
-          prop="softwareDownloadType"
-          class="row"
-        >
-          <el-radio-group v-model="formInfo.softwareDownloadType">
-            <el-radio :value="1">华为云OBS</el-radio>
+      <div class="more-form-item">
+        <el-form-item label="发布内容" prop="softwareDownloadType">
+          <el-radio-group
+            v-model="formInfo.softwareDownloadType"
+            @change="changeDownloadType"
+          >
+            <el-radio :value="1">制品包</el-radio>
+            <el-radio :value="2">源码包</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="桶名称" prop="obsBucketName" class="row">
-          <el-input v-model="formInfo.obsBucketName" placeholder="请输入" />
-        </el-form-item>
-      </template>
-      <el-form-item label="评审方式" prop="haveReview">
-        <el-radio-group
-          v-model="formInfo.haveReview"
+        <el-form-item
+          v-if="formInfo.softwareDownloadType === 1"
+          props="obsBucketName"
+          label="华为云obs桶名称"
+          class="form-item-more"
+          :required="formInfo.softwareDownloadType === 1"
         >
+          <el-select
+            v-model="formInfo.obsBucketName"
+            filterable
+            placeholder="请选择obs桶"
+          >
+            <el-option
+              v-for="(item, index) in obsBucketList"
+              :key="index"
+              :label="item.bucketName"
+              :value="item.bucketName"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item
+          v-else
+          props="repoId"
+          label="代码仓地址"
+          class="form-item-more"
+          :required="formInfo.softwareDownloadType === 2"
+        >
+          <el-select
+            v-model="formInfo.repoId"
+            filterable
+            placeholder="请选择代码仓地址"
+          >
+            <el-option
+              v-for="(item, index) in repoList"
+              :key="index"
+              :label="item.repoUrl"
+              :value="item.repoId"
+            />
+          </el-select>
+        </el-form-item>
+      </div>
+      <template v-if="formInfo.softwareDownloadType === 1">
+        <el-checkbox-group
+          v-model="formInfo.releaseMethodList"
+          class="vertical-check-group"
+        >
+          <div class="check-row">
+            <el-checkbox value="1">
+              <span>自定义发布方式(华为云流水线)</span>
+            </el-checkbox>
+            <div class="check-row-content">
+              <el-form-item
+                label-position="left"
+                label-width="100px"
+                label="流水线id"
+                class="inline-form-item"
+                :required="formInfo.releaseMethodList.includes('1')"
+              >
+                <el-input
+                  :disabled="!formInfo.releaseMethodList.includes('1')"
+                  v-model="formInfo.pipelineId"
+                  placeholder="请输入流水线id"
+                />
+              </el-form-item>
+            </div>
+          </div>
+          <div class="check-row">
+            <el-checkbox value="2">
+              <span>代码仓发行版</span>
+            </el-checkbox>
+            <div class="check-row-content">
+              <el-form-item
+                label-position="left"
+                label-width="100px"
+                label="代码仓地址"
+                class="inline-form-item"
+                :required="formInfo.releaseMethodList.includes('2')"
+              >
+                <el-select
+                  v-model="formInfo.repoId"
+                  filterable
+                  placeholder="请选择代码仓地址"
+                  :disabled="!formInfo.releaseMethodList.includes('2')"
+                >
+                  <el-option
+                    v-for="(item, index) in repoList"
+                    :key="index"
+                    :label="item.repoUrl"
+                    :value="item.repoId"
+                  />
+                </el-select>
+              </el-form-item>
+            </div>
+          </div>
+          <div class="check-row">
+            <el-checkbox value="3">
+              <span>PYPI</span>
+            </el-checkbox>
+          </div>
+        </el-checkbox-group>
+      </template>
+      <el-form-item label="质量信息" class="row">
+        <el-checkbox-group v-model="formInfo.qualityInfo" disabled>
+          <el-checkbox value="virusScan" name="virusScan">
+            病毒扫描（开源引擎）
+          </el-checkbox>
+        </el-checkbox-group>
+      </el-form-item>
+      <el-form-item label="评审方式" prop="haveReview">
+        <el-radio-group v-model="formInfo.haveReview">
           <el-radio :value="1">线上评审</el-radio>
           <el-radio :value="2">线下评审</el-radio>
         </el-radio-group>
       </el-form-item>
       <reviewField
         v-if="formInfo.haveReview === 1"
-        :expertList="userList"
-        :currentReviewTemplateId="currentReview.id"
-        @selectChange="fieldSeleceChange"
+        :expert-list="userList"
+        :current-review-template-id="currentReview.id"
+        @select-change="fieldSeleceChange"
       />
     </el-form>
     <div class="dialog-btns">
@@ -85,21 +164,27 @@
 </template>
 
 <script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus';
+
 import { ref, toRefs, reactive, onMounted } from 'vue';
-import { useAppStore } from '@/stores/app';
 import { useRoute } from 'vue-router';
-const props = defineProps(['currentReview', 'currentGroup']);
-const { currentReview, currentGroup } = toRefs(props);
-const emit = defineEmits(['refresh', 'cancel']);
+
 import {
-  updateConfigTemplate,
+  addConfigTemplate,
   getPublishReviewConfigRepoList,
   getPublishReviewConfigUserList,
-  addConfigTemplate,
+  obsInfoQueryBucketAxios,
+  updateConfigTemplate,
 } from '@/api/api';
+import { useAppStore } from '@/stores/app';
 import { ElMessage } from 'element-plus';
-import type { FormInstance, FormRules } from 'element-plus';
+
 import reviewField from './reviewField.vue';
+
+const props = defineProps(['currentReview', 'currentGroup']);
+const emit = defineEmits(['refresh', 'cancel']);
+const { currentReview, currentGroup } = toRefs(props);
+
 const app = useAppStore();
 const route = useRoute();
 
@@ -111,7 +196,8 @@ const formInfo = ref({
   pipelineId: '',
   templateName: '',
   haveReview: 1,
-  releaseMethod: 1,
+  repoId: '',
+  releaseMethodList: ['1'],
 });
 const configReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -127,6 +213,7 @@ const formRules = reactive<FormRules<any>>({
 const repoList = ref([]);
 const userList = ref([]);
 const fieldData = ref([]);
+const obsBucketList = ref([]);
 
 const getRepoOptions = () => {
   getPublishReviewConfigRepoList(
@@ -171,11 +258,7 @@ const getUserOptions = () => {
   )
     .then((res) => {
       const { code, data } = res;
-      if (code === 200) {
-        userList.value = data;
-      } else {
-        userList.value = [];
-      }
+      userList.value = code === 200 ? data : [];
     })
     .catch(() => {
       userList.value = [];
@@ -243,39 +326,38 @@ const handleAddConfig = () => {
   });
 };
 
+const changeDownloadType = () => {
+  formInfo.value.releaseMethodList =
+    formInfo.value.softwareDownloadType === 1 ? ['1'] : [];
+};
+
 const getParams = () => {
   let data = {};
   const {
     templateName,
-    qualityInfo,
     softwareDownloadType,
     obsBucketName,
     haveReview,
     pipelineId,
-    releaseMethod,
+    releaseMethodList,
+    repoId,
   } = formInfo.value;
-  if (
-    (qualityInfo && qualityInfo.includes('virusScan')) ||
-    releaseMethod === 2
-  ) {
+  if (softwareDownloadType === 1) {
     data = {
-      haveVirusScan: 1,
-      softwareDownloadType,
       obsBucketName,
-    };
-  } else {
-    data = {
-      haveVirusScan: 0,
     };
   }
   const fieldList = JSON.parse(JSON.stringify(fieldData.value));
 
   return {
+    haveVirusScan: 1,
+    softwareDownloadType,
     templateName,
     haveReview,
-    pipelineId: releaseMethod === 2 ? '' : pipelineId,
-    releaseMethod,
+    pipelineId: releaseMethodList.includes('1') ? pipelineId : '',
+    releaseMethod: releaseMethodList.join(',') || '',
     fieldVoList: fieldList,
+    repoId,
     ...data,
   };
 };
@@ -284,8 +366,31 @@ const fieldSeleceChange = (data) => {
   fieldData.value = data;
 };
 
+const queryObsBucket = () => {
+  obsBucketList.value = [];
+  const param = {
+    pageNum: 1,
+    pageSize: 100,
+    projectId: app.projectInfo.projectId,
+  };
+  obsInfoQueryBucketAxios(
+    {
+      data: { ...param },
+    },
+    {
+      disabledLoading: true,
+    },
+  ).then((res) => {
+    if (res.code === 200) {
+      obsBucketList.value = res?.data?.data || [];
+    }
+  });
+};
+
 onMounted(() => {
   getUserOptions();
+  getRepoOptions();
+  queryObsBucket();
   const { haveVirusScan } = currentReview.value;
   if (haveVirusScan && haveVirusScan === 1) {
     formInfo.value.qualityInfo.push('virusScan');
@@ -296,3 +401,38 @@ onMounted(() => {
   };
 });
 </script>
+<style lang="less" scoped>
+.vertical-check-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+  .check-row {
+    width: 100%;
+    display: flex;
+    .el-checkbox {
+      width: 230px;
+    }
+    .check-row-content {
+      width: calc(100% - 230px);
+      margin-left: 50px;
+    }
+  }
+}
+.inline-form-item {
+  width: 81% !important;
+  display: flex;
+}
+
+.more-form-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  .form-item-more {
+    width: calc(100% - 230px);
+    .el-select {
+      width: 80%;
+    }
+  }
+}
+</style>

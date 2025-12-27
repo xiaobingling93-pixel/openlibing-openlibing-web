@@ -296,3 +296,7 @@ export const isDownloadTaskTimeout: RequestFunc = (a, s) =>
   apiClient.get(urls.IS_DOWNLOAD_TASK_TIMEOUT, a, s);
 export const getOpenSourceVulnDataById: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_OPENSOURCE_VULN_DATA_BY_ID, a, s);
+export const getPublishHistory: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_PUBLISH_HISTORY, a, s);
+export const exportIssueOwnerManagerList: RequestFunc = (a, s) =>
+  apiClient.post(urls.EXPORT_ISSUE_OWNER_MANAGER_LIST, a, s);

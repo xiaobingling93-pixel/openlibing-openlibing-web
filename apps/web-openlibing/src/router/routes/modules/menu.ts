@@ -36,6 +36,7 @@ const SensitiveDictHome = () =>
   import('@/views/SensitiveDict/SensitiveDictHome.vue');
 const Inspection = () => import('@/views/InspectionCenter/index.vue');
 const Repos = () => import('@/views/Repos/index.vue');
+const InterfaceManage = () => import('@/views/InterfaceManage/index.vue');
 const CommitterManage = () => import('@/views/CommitterManage/index.vue');
 const PRManage = () => import('@/views/PRManage/list.vue');
 const Pipeline = () => import('#/views/pipeline/pipeline.vue');
@@ -185,6 +186,16 @@ const routes: RouteRecordRaw[] = [
           icon: getIcon(codeRepository),
           title: '代码仓管理',
           auth: 'repo_manage',
+        },
+      },
+      {
+        name: 'interfaceManage',
+        path: '/apps/interfaceManage',
+        component: InterfaceManage,
+        meta: {
+          icon: getIcon(codeRepository),
+          title: '接口兼容性管理',
+          auth: 'interface_manage',
         },
       },
       {

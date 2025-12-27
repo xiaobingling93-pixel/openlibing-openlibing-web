@@ -1,11 +1,11 @@
 <template>
   <div class="layout-nav-container">
-    <el-row :class="['default-bg-color', 'isThirdPart']">
-      <el-col :span="15">
+    <el-row class="default-bg-color">
+      <el-col :span="12">
         <div>
           <el-menu
             :default-active="activeIndex"
-            class="el-menu-demo third-part-menu"
+            class="el-menu-demo"
             mode="horizontal"
             @select="handleSelect"
           >
@@ -14,15 +14,19 @@
           </el-menu>
         </div>
       </el-col>
-      <el-col :span="9" class="left-btn-group">
-        <template v-for="(btn, index) in tabsList" :key="index">
+      <el-col :span="12" class="left-btn-group">
+        <template v-for="(btn, index) in tabsList">
           <el-button
             v-if="canHandle(btn.auth)"
-            type="text"
+            :key="index"
+            text
+            class="has-icon"
             :class="{ active: activeIndex === btn.value }"
             @click="expandCommand(btn.value)"
           >
+            <i v-if="btn.icon" class="iconfont" :class="btn.icon"></i>
             <img
+              v-else
               :src="activeIndex === btn.value ? btn.checkedSrc : btn.src"
               class="icon-img"
             />
@@ -74,22 +78,19 @@ const tabsList = [
     auth: 'export_query',
     label: '导出查询',
     value: 'exportList',
-    src: export1,
-    checkedSrc: exportChecked,
+    icon: 'icon-daochu',
   },
   {
     auth: 'commu_manager',
     label: '社区管理',
     value: 'managerConfiguration',
-    src: code,
-    checkedSrc: codeChecked,
+    icon: 'icon-yonghuxinxi',
   },
   {
     auth: 'audit',
     label: '审核信息',
     value: 'notification',
-    src: review,
-    checkedSrc: reviewChecked,
+    icon: 'icon-shenhe',
   },
 ];
 
@@ -201,29 +202,45 @@ export default {
 
 <style lang="less" scoped>
 .layout-nav-container {
-  height: 100%;
+  min-height: 100%;
   overflow: auto;
   background-color: #f0f2f5;
   display: flex;
   flex-direction: column;
 
   // 第三方嵌套
-  .default-bg-color.isThirdPart {
-    margin: 20px 20px 20px;
-    background: #fff;
-    border-radius: 4px;
+  .default-bg-color {
     padding: 0 20px;
+    display: flex;
+    align-items: center;
+    .el-menu {
+      background-color: transparent;
+      margin-bottom: 20px;
+      justify-content: flex-end;
+      height: 40px;
+      margin-top: 12px;
+      .el-menu-item {
+        font-size: 16px;
+        color: #71717a;
+        background-color: transparent !important;
+        border-color: #e4e7edff !important;
+
+        &.is-active {
+          color: #409eff !important;
+          font-weight: bold;
+          border-color: #409eff !important;
+        }
+      }
+    }
+    .el-menu--horizontal {
+      border-bottom: none !important;
+    }
+
     .left-btn-group {
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      height: 100%;
-      .el-button--text {
-        color: #191919;
-        font-size: 14px;
-        margin-left: 20px;
-        padding-left: 5px;
-        padding-right: 5px;
+      .has-icon {
         &:deep span {
           display: flex;
           align-items: center;
@@ -237,29 +254,6 @@ export default {
           color: #5e7ce0;
         }
       }
-    }
-  }
-  .isThirdPart {
-    border-radius: 12px;
-    line-height: 60px;
-    .el-menu {
-      .el-menu-item {
-        height: 60px;
-        line-height: 60px;
-        font-size: 16px;
-        color: #191919;
-        margin-right: 60px;
-        background-color: transparent !important;
-
-        &.is-active {
-          color: #5e7ce0;
-          font-weight: bold;
-        }
-      }
-    }
-
-    .el-menu--horizontal {
-      border-bottom: none !important;
     }
   }
 }

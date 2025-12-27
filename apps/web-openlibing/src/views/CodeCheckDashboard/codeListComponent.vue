@@ -1085,8 +1085,9 @@ export default {
       this.contextDialog.currentFileSelected =
         this.setCurrentFileSelected(file);
       this.contextDialog.midLine = file.line;
-      const ctxData = data || this.contextDialog.data || this.getReportVo();
-      const { repoUrl, git_branch, gitBranch } = ctxData;
+      const reportVo = this.getReportVo(data || this.contextDialog.data);
+      let { repoUrl, git_branch, gitBranch } = reportVo;
+      repoUrl = repoUrl || this.reportVo?.repoUrl;
       const projectId = this.appStore.projectInfo?.projectId || '';
       const { result, code, message } = await apiClientInstant.post(
         CK_FILE_CONTENTS,
@@ -1094,7 +1095,7 @@ export default {
           data: {
             projectName: repoUrl && repoUrl.split('/').reverse()[1],
             projectId: projectId,
-            repoUrl: ctxData.repoUrl,
+            repoUrl: repoUrl,
             repoName:
               repoUrl && repoUrl.split('/').reverse()[0].replace('.git', ''),
             manifestBranch: git_branch || gitBranch,

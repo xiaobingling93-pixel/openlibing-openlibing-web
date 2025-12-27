@@ -20,7 +20,7 @@ export const column = [
   { label: '分析状态', id: 'reviewStatus', width: 120, show: true },
   { label: '风险等级', id: 'riskLevel', width: 120, show: true },
   { label: '确认方式', id: 'committerType', width: 120, show: true },
-  { label: '漏洞', id: 'vulnerLeveList', width: 150, show: true },
+  { label: '漏洞', id: 'vulnerLeveList', width: 150, show: false },
   { label: '分析人', id: 'clarifyAuthor', width: 120, show: false },
   { label: '分析时间', id: 'applyTime', width: 160, show: false },
   { label: '审核人', id: 'reviewUserName', show: true },

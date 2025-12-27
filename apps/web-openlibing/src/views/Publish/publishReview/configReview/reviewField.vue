@@ -13,34 +13,36 @@
       </div>
       <div v-show="!isPartHidden[field.id]" class="field-table">
         <publishTable
-          v-if="dataList.length"
+          v-if="dataList.length > 0"
           :multiple="true"
           :data-list="field.releaseFieldItemsList"
           :columns="fieldColumns"
-          :hidePagination="true"
+          :hide-pagination="true"
           :ref="
             (el) => {
               setTableRef(el, field.id);
             }
           "
-          rowKey="id"
-          @selectionChange="
+          row-key="id"
+          @selection-change="
             (data) => {
               selectionChange(data, field);
             }
           "
-          @selectChange="expertChange"
+          @select-change="expertChange"
         />
       </div>
     </div>
   </div>
 </template>
-<script setup lang="ts">
+<script setup>
 import { onMounted, ref, toRefs, nextTick, watch } from 'vue';
+
+import { getPublishReviewFieldList } from '@/api/api';
 import { useAppStore } from '@/stores/app';
+
 import publishTable from '../components/publishTable.vue';
-const app = useAppStore();
-const emit = defineEmits(['selectChange']);
+
 const props = defineProps({
   currentReviewTemplateId: {
     default: null,
@@ -52,10 +54,9 @@ const props = defineProps({
     default: [],
   },
 });
-
+const emit = defineEmits(['selectChange']);
+const app = useAppStore();
 const { currentReviewTemplateId, expertList, fieldItemList } = toRefs(props);
-
-import { getPublishReviewFieldList } from '@/api/api';
 
 const fieldColumns = ref([]);
 const dataList = ref([]);
@@ -91,7 +92,7 @@ const selectionChange = (data, field) => {
   dataList.value.forEach((item) => {
     if (item.id === field.id) {
       item.releaseFieldItemsList.forEach((subItem) => {
-        subItem.enableStatus = !!data.find((d) => d.id === subItem.id);
+        subItem.enableStatus = !!data?.find((d) => d.id === subItem.id);
       });
     }
   });
@@ -107,18 +108,22 @@ const setTableRef = (el, id) => {
 };
 
 const formatFieldData = (fieldList) => {
-  if (fieldList && fieldList.length) {
+  if (fieldList && fieldList.length > 0) {
     fieldList.forEach((field) => {
-      const tempField = fieldItemList.value ? fieldItemList.value.find(selectedField => selectedField.id === field.id) : null;
-      if(tempField) {
+      const tempField = fieldItemList.value
+        ? fieldItemList.value.find(
+            (selectedField) => selectedField.id === field.id,
+          )
+        : null;
+      if (tempField) {
         field.releaseFieldItemsList.forEach((item, index) => {
           const tmpItem = tempField.releaseFieldItemsList.find(selectedItem => selectedItem.itemId === item.id);
-          if(tmpItem) {
+          if (tmpItem) {
             field.releaseFieldItemsList[index] = {
               ...item,
               enableStatus: true,
               reviewerIds: tmpItem.reviewerIds,
-            }
+            };
           }
         });
       }
@@ -128,30 +133,35 @@ const formatFieldData = (fieldList) => {
 };
 
 const formatReviewTableSelection = (field) => {
-  if (field && field.length) {
+  if (field && field.length > 0) {
     field.forEach((item) => {
       const rows = item.releaseFieldItemsList.filter(
         (d) => d.enableStatus === true,
       );
-      fieldTableRef.value[item.id].toggleSelection(rows, true);
+      fieldTableRef.value[item.id]?.toggleSelection(rows, true);
     });
   }
 };
 
 watch(
-  () => expertList.value,
-  () => {
+  () => props.expertList,
+  (value) => {
+    expertList.value = value;
     fieldColumns.value = [
-      { label: '评审项', prop: 'itemContent' },
+      {
+        label: '评审项',
+        prop: 'itemContent',
+      },
       {
         label: '评审专家',
         prop: 'reviewerIds',
-        selectOptions: expertList.value
+        selectOptions: expertList.value,
       },
-    ]
+    ];
   },
   {
     immediate: true,
+    deep: true,
   },
 );
 watch(

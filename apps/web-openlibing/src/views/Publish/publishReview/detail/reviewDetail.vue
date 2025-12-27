@@ -4,61 +4,27 @@
       <reviewPartHeader
         label="基本信息"
         prop="baseInfo"
-        :isHide="isPartHide.baseInfo"
-        @togglePart="togglePartShow"
+        :is-hide="isPartHide.baseInfo"
+        @toggle-part="togglePartShow"
       />
       <div v-if="!isPartHide.baseInfo" class="part">
         <basicInformation
-          :dataList="dataList"
-          @dataChange="dataChange"
-          @fieldDataChange="fieldDataChange"
-          @templateIdChange="templateIdChange"
+          :data-list="dataList"
+          @data-change="dataChange"
+          @field-data-change="fieldDataChange"
+          @template-id-change="templateIdChange"
         />
       </div>
     </div>
-    <div class="detail-part">
-      <reviewPartHeader
-        label="质量信息"
-        prop="quality"
-        :isHide="isPartHide.quality"
-        @togglePart="togglePartShow"
-      />
-      <div v-if="!isPartHide.quality" class="part">
-        <fieldset class="fieldset">
-          <legend class="legend">
-            <div class="legend-label">
-              <statusIcon :status="getStatus('virusScanStatus')" />
-              病毒扫描
-            </div>
-            <div
-              v-if="canHandle('platform_release_safeScan')"
-              class="legend-value"
-            >
-              <el-button
-                type="primary"
-                v-uem-record="{ operationModule: '执行病毒扫描' }"
-                @click="handleVirusScanning"
-                >执行</el-button
-              >
-            </div>
-          </legend>
-          <div class="fieldset-content">
-            <publishTable
-              :data-list="dataList.virusScanTableData"
-              :columns="virusScanColumns"
-              :hidePagination="true"
-              @handleCellClick="handleCellClick"
-            />
-          </div>
-        </fieldset>
-      </div>
-    </div>
-    <div v-if="dataList.haveReview === 1" class="detail-part">
+    <div
+      v-if="dataList.haveReview === 1 && dataList.reviewStatus !== -1"
+      class="detail-part"
+    >
       <reviewPartHeader
         label="评审信息"
         prop="field"
-        :isHide="isPartHide.field"
-        @togglePart="togglePartShow"
+        :is-hide="isPartHide.field"
+        @toggle-part="togglePartShow"
       />
       <div v-if="!isPartHide.field" class="part">
         <fieldset class="fieldset">
@@ -70,22 +36,25 @@
           </legend>
           <div class="fieldset-content">
             <publishReviewField
-              :dataList="dataList.fieldItemList"
+              :data-list="dataList.fieldItemList"
               @refresh="getDetailData"
             />
           </div>
         </fieldset>
       </div>
     </div>
-    <div class="detail-part">
+    <div
+      v-if="dataList.reviewStatus !== -1 && dataList.reviewStatus !== 0"
+      class="detail-part"
+    >
       <reviewPartHeader
         label="发布信息"
         prop="publishInfo"
-        :isHide="isPartHide.publishInfo"
-        @togglePart="togglePartShow"
+        :is-hide="isPartHide.publishInfo"
+        @toggle-part="togglePartShow"
       />
       <div v-if="!isPartHide.publishInfo" class="part">
-        <fieldset class="fieldset">
+        <fieldset v-if="dataList.reviewStatus === 1" class="fieldset">
           <legend class="legend">
             <div class="legend-label">发布决策</div>
             <div class="legend-value">
@@ -98,31 +67,10 @@
             <el-form
               ref="publishDecisionFormRef"
               :model="dataList"
-              :rules="publishDecisionRules"
               :disabled="getStatus('reviewStatus') === 'execute_success'"
               label-width="auto"
               label-position="top"
             >
-              <template v-if="dataList.releaseMethod === 2">
-                <el-form-item label="tag 名称" prop="tagName">
-                  <el-input
-                    v-model="dataList.tagName"
-                    placeholder="请输入tag名称"
-                  />
-                </el-form-item>
-                <el-form-item label="Release 名称" prop="releaseName">
-                  <el-input
-                    v-model="dataList.releaseName"
-                    placeholder="请输入Release名称"
-                  />
-                </el-form-item>
-                <el-form-item label="Release 描述" prop="releaseDescription">
-                  <el-input
-                    v-model="dataList.releaseDescription"
-                    placeholder="请输入Release描述"
-                  />
-                </el-form-item>
-              </template>
               <el-form-item label="决策意见" prop="decisionContent">
                 <el-input
                   type="textarea"
@@ -130,10 +78,10 @@
                   :rows="4"
                   maxlength="200"
                   placeholder="请输入决策内容"
-                ></el-input>
+                />
               </el-form-item>
               <runParameterConfiguration
-                v-if="dataList.releaseMethod === 1"
+                v-if="dataList.releaseMethodList.includes('1')"
                 :data="dataList"
                 @change="getRunParameter"
               />
@@ -143,11 +91,15 @@
               type="primary"
               v-uem-record="{ operationModule: '发布决策内容' }"
               @click="handlePublishDecision"
-              >同意发布</el-button
             >
+              同意发布
+            </el-button>
           </div>
         </fieldset>
-        <fieldset class="fieldset">
+        <fieldset
+          v-if="dataList.reviewStatus === 2 || dataList.reviewStatus === 3"
+          class="fieldset"
+        >
           <legend class="legend">
             <div class="legend-label">
               <statusIcon :status="getStatus('reviewStatus')" />
@@ -156,10 +108,10 @@
           </legend>
           <div class="fieldset-content">
             <publishTable
-              :data-list="dataList.publishWarehouseTableData"
+              :data-list="dataList.releaseResultList"
               :columns="publishWarehouseColumns"
-              :hidePagination="true"
-              @handleCellClick="handleCellClick"
+              :hide-pagination="true"
+              @handle-cell-click="handleCellClick"
             />
           </div>
         </fieldset>
@@ -183,61 +135,60 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
-import { ref, watch, onBeforeUnmount, reactive, computed } from 'vue';
+import type { FormInstance } from 'element-plus';
+
+import { onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+
+import {
+  getPublishReviewDetailById,
+  submitPublishReview,
+  triggerReleaseDecision,
+  updatePublishReview,
+} from '@/api/api';
+import useRouterActive from '@/hooks/routerActive.js';
 import { useAppStore } from '@/stores/app';
+import { goToNotice } from '@/utils/until.js';
+import { ElMessage } from 'element-plus';
+
+import publishTable from '../components/publishTable.vue';
+import {
+  publishWarehouseColumns,
+  releaseReviewStatusConfig,
+  reviewStatusConfig,
+  virusScanStatusConfig,
+} from '../config.ts';
+import basicInformation from './components/basicInformation.vue';
+import publishReviewField from './components/publishReviewField.vue';
+import reviewPartHeader from './components/reviewPartHeader.vue';
+import runParameterConfiguration from './components/runParameterConfiguration.vue';
+import statusIcon from './components/statusIcon.vue';
+
+const releaseMethodMap = {
+  '1': '自定义发布方式(华为云流水线)',
+  '2': '代码仓发行版',
+  '3': 'PYPI',
+};
+
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-import { ElMessage } from 'element-plus';
-import type { FormInstance, FormRules } from 'element-plus';
-import reviewPartHeader from './components/reviewPartHeader.vue';
-import statusIcon from './components/statusIcon.vue';
-import publishTable from '../components/publishTable.vue';
-import publishReviewField from './components/publishReviewField.vue';
-import runParameterConfiguration from './components/runParameterConfiguration.vue';
-import basicInformation from './components/basicInformation.vue';
-import { goToNotice } from '@/utils/until.js';
-import {
-  virusScanColumns,
-  publishWarehouseColumns,
-  virusScanResultColors,
-  virusScanStatusConfig,
-  reviewStatusConfig,
-  releaseReviewStatusConfig,
-} from '../config.ts';
-import {
-  getPublishReviewDetailById,
-  triggerPublishVirusScan,
-  triggerReleaseDecision,
-  updatePublishReview,
-  submitPublishReview,
-} from '@/api/api';
 const isPartHide = ref({
   baseInfo: false,
 });
-import useRouterActive from '@/hooks/routerActive.js';
 
 const active = useRouterActive();
 const dataList = ref({
   decisionContent: '',
   statusList: {},
-  tagName: '',
-  releaseName: '',
-  releaseDescription: '',
-  releaseMethod: null,
+  releaseMethod: '',
+  releaseMethodList: [],
 });
 const releaseTimer = ref(null);
 const runParameterList = ref([]);
 
 const publishDecisionFormRef = ref<FormInstance>();
-const publishDecisionRules = reactive<FormRules<any>>({
-  tagName: [{ required: true, message: '请输入', trigger: 'blur' }],
-  releaseName: [{ required: true, message: '请输入', trigger: 'blur' }],
-  releaseDescription: [{ required: true, message: '请输入', trigger: 'blur' }],
-});
 const fieldData = ref([]);
 
 const togglePartShow = (prop) => {
@@ -245,15 +196,15 @@ const togglePartShow = (prop) => {
 };
 const getDetailData = () => {
   const { reviewId, pipelineId, pipelineRunId } = route.query;
-  if(!reviewId && !pipelineId) {
+  if (!reviewId && !pipelineId) {
     clearReleaseInterval();
     return;
-  };
+  }
   getPublishReviewDetailById(
     {
       params: {
         projectId: app.projectInfo?.projectId,
-        reviewId: reviewId,
+        reviewId,
         cicdPipelineId: pipelineId || '',
         cicdPipelineRunId: pipelineRunId || '',
       },
@@ -265,27 +216,20 @@ const getDetailData = () => {
     .then((res) => {
       const { code, data } = res;
       if (code === 200) {
-        const {
-          id,
-          scanVirusScanVoList,
-          releaseUrl,
-          cicdPipelineId,
-          cicdPipelineRunId,
-        } = data;
-        data.virusScanTableData = scanVirusScanVoList
-          ? scanVirusScanVoList.map(item => {
-              return {
-                ...item,
-                virusScanResultColor: virusScanResultColors.value[item.scanResult] || 'lightBlue'
-              }
-            })
-          : [];
-        data.publishWarehouseTableData = releaseUrl
-          ? formatReleaseUrl(releaseUrl)
-          : [];
+        const { id, releaseResultList, cicdPipelineId, cicdPipelineRunId } = data;
+        data.releaseResultList =
+          releaseResultList?.map((item) => {
+            return {
+              ...item,
+              releaseMethod: releaseMethodMap[item.releaseMethod],
+            };
+          }) || [];
+        data.releaseMethodList = data.releaseMethod?.split(',') || [];
+        data.softwareDownloadType = data.softwareDownloadType || 1;
+        data.tagSource = data.tagSource || 1;
         dataList.value = data || {};
         formatTimer();
-        if(!reviewId) {
+        if (!reviewId) {
           router.push({
             path: route.path,
             query: {
@@ -297,14 +241,12 @@ const getDetailData = () => {
         }
       }
     })
-    .catch((err) => {
+    .catch(() => {
       dataList.value = {
         decisionContent: '',
         statusList: {},
-        tagName: '',
-        releaseName: '',
-        releaseDescription: '',
-        releaseMethod: null,
+        releaseMethod: '',
+        releaseMethodList: [],
       };
     });
 };
@@ -315,7 +257,7 @@ const getStatus = (prop) => {
 };
 
 const formatTimer = () => {
-  let statusList = {};
+  const statusList = {};
   const showStatusArray = [
     'virusScanStatus',
     'reviewStatus',
@@ -334,14 +276,19 @@ const formatTimer = () => {
 };
 
 const getStatusValue = (prop, val) => {
-  if (prop === 'virusScanStatus') {
-    return virusScanStatusConfig.value[val];
-  } else if (prop === 'reviewStatus') {
-    return reviewStatusConfig.value[val];
-  } else if (prop === 'releaseReviewStatus') {
-    return releaseReviewStatusConfig.value[val];
-  } else {
-    return '';
+  switch (prop) {
+    case 'releaseReviewStatus': {
+      return releaseReviewStatusConfig.value[val];
+    }
+    case 'reviewStatus': {
+      return reviewStatusConfig.value[val];
+    }
+    case 'virusScanStatus': {
+      return virusScanStatusConfig.value[val];
+    }
+    default: {
+      return '';
+    }
   }
 };
 
@@ -350,7 +297,7 @@ const startReleaseInterval = () => {
   clearReleaseInterval();
   releaseTimer.value = setInterval(() => {
     getDetailData();
-  }, 30 * 1000);
+  }, 20 * 1000);
 };
 
 // 关闭定时器
@@ -361,42 +308,13 @@ const clearReleaseInterval = () => {
   }
 };
 
-const formatReleaseUrl = (data) => {
-  let res = [];
-  const arr = data.split(',');
-  arr.forEach((item) => {
-    res.push({
-      url: item,
-    });
-  });
-  return res;
-};
-
-// 病毒扫描
-const handleVirusScanning = () => {
-  triggerPublishVirusScan({
-    params: {
-      projectId: app.projectInfo?.projectId,
-      reviewId: route.query.reviewId || '',
-    },
-  }).then((res) => {
-    if (res.code === 200) {
-      ElMessage({
-        type: 'success',
-        message: '执行成功',
-      });
-      getDetailData();
-    }
-  });
-};
-
 const getRunParameter = (value) => {
   runParameterList.value = value;
 };
 
 // 发布决策
 const handlePublishDecision = () => {
-  if (dataList.value.releaseMethod === 1) {
+  if (dataList.value.releaseMethodList.includes('1')) {
     handlePublishPipelineDecision();
   } else {
     handlePublishReleaseDecision();
@@ -419,8 +337,11 @@ const handlePublishPipelineDecision = () => {
       ElMessage({
         type: 'success',
         message: '发布成功',
+        duration: 2000,
+        onClose() {
+          getDetailData();
+        },
       });
-      getDetailData();
     }
   });
 };
@@ -431,17 +352,14 @@ const handlePublishReleaseDecision = () => {
   }
   publishDecisionFormRef.value.validate((valid) => {
     if (valid) {
-      const { decisionContent, tagName, releaseName, releaseDescription } =
-        dataList.value;
+      const { decisionContent } = dataList.value;
       triggerReleaseDecision({
         params: {
           projectId: app.projectInfo?.projectId,
+          userId: '0573028e21854971bc7930cd84acc09e',
         },
         data: {
           decisionContent: decisionContent || '',
-          tagName,
-          releaseName,
-          releaseDescription,
           reviewId: route.query.reviewId || '',
         },
       }).then((res) => {
@@ -449,8 +367,11 @@ const handlePublishReleaseDecision = () => {
           ElMessage({
             type: 'success',
             message: '发布成功',
+            duration: 2000,
+            onClose() {
+              getDetailData();
+            },
           });
-          getDetailData();
         }
       });
     }
@@ -459,8 +380,8 @@ const handlePublishReleaseDecision = () => {
 
 const functionsMap = {
   goPath: (prop, data) => {
-    if (data.url) {
-      goToNotice(data.url);
+    if (data.softwareReleaseUrl) {
+      goToNotice(data.softwareReleaseUrl);
     }
   },
 };
@@ -475,7 +396,7 @@ const handleCellClick = (fnName, { prop, data }) => {
 const dataChange = (data) => {
   dataList.value = {
     ...dataList.value,
-    ...data
+    ...data,
   };
 };
 
@@ -484,62 +405,79 @@ const fieldDataChange = (data) => {
 };
 
 const templateIdChange = (templateInfo) => {
-  const { obsBucketName, releaseMethod, haveReview, id } = templateInfo;
-  const tmp = {
-    obsBucketName,
+  const {
     releaseMethod,
+    id,
+    pipelineId,
+    haveVirusScan,
     haveReview,
-    templateId: id
-  }
+    softwareDownloadType,
+    obsBucketName,
+    repoId,
+  } = templateInfo;
+  const tmp = {
+    pipelineId,
+    haveVirusScan,
+    haveReview,
+    softwareDownloadType,
+    obsBucketName,
+    repoId,
+    releaseMethod,
+    releaseMethodList: releaseMethod?.split(',') || [],
+    templateId: id,
+  };
   dataList.value = {
     ...dataList.value,
-    ...tmp
+    ...tmp,
   };
 };
 
-const saveReview = () => {
+const saveReview = async () => {
   const fieldList = JSON.parse(JSON.stringify(fieldData.value));
-  updatePublishReview(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        ...dataList.value,
-        fieldItemList: fieldList,
-      },
-    }
-  ).then(res => {
-    if(res.code === 200) {
+  updatePublishReview({
+    params: {
+      projectId: app.projectInfo?.projectId,
+    },
+    data: {
+      ...dataList.value,
+      fieldItemList: fieldList,
+    },
+  }).then(res => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '已保存评审！',
+        duration: 2000,
+        onClose() {
+          getDetailData();
+        },
       });
-      getDetailData();
     }
-  })
+  });
 };
 
-const submitReview = () => {
+const submitReview = async () => {
   const fieldList = JSON.parse(JSON.stringify(fieldData.value));
-  submitPublishReview(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-      },
-      data: {
-        ...dataList.value,
-        fieldItemList: fieldList,
-      },
-    }
-  ).then(res => {
-    if(res.code === 200) {
+  submitPublishReview({
+    params: {
+      projectId: app.projectInfo?.projectId,
+    },
+    data: {
+      ...dataList.value,
+      fieldItemList: fieldList,
+    },
+  }).then(res => {
+    if (res.code === 200) {
       ElMessage({
         type: 'success',
         message: '已发起评审！',
+        duration: 2000,
+        onClose() {
+          getDetailData();
+        },
       });
     }
-  })
+  });
 };
 
 watch(
