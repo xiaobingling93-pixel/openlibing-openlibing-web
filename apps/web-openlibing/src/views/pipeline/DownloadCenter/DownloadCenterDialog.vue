@@ -4,18 +4,17 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { InfoFilled } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 
-import { exportPipelineLogList, exportPipelineLogListById } from '#/api/api';
-import { useAppStore } from '#/stores/app';
+import { exportPipelineLogList } from '#/api/api';
 
 const props = defineProps({
   modelValue: { type: Boolean, required: true },
   pollIntervalMs: { type: Number, default: 3000 },
   // 没有 generating 时自动停止轮询（减少请求）
   autoStopWhenIdle: { type: Boolean, default: true },
-  exportId: { type: String, default: '' },
 });
+
 const emit = defineEmits(['update:modelValue']);
-const app = useAppStore();
+
 const visible = computed({
   get: () => props.modelValue,
   set: (v) => emit('update:modelValue', v),
@@ -117,34 +116,6 @@ async function fetchList() {
   }
 }
 
-// 无登录状态访问
-async function fetchListById() {
-  if (!props.exportId) {
-    return [];
-  }
-  try {
-    const res = await exportPipelineLogListById(
-      {
-        params: {
-          id: props.exportId,
-        },
-      },
-      {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-        },
-        disabledLoading: true,
-      },
-    );
-    if (res.code === 200) {
-      return [res.data];
-    }
-    return [];
-  } catch {
-    return [];
-  }
-}
-
 /**
  * silent=true：轮询（无 loading、无 toast）
  * silent=false：手动刷新（失败 toast）
@@ -153,7 +124,7 @@ async function refreshOnce({ silent } = { silent: true }) {
   if (inFlight) return;
   inFlight = true;
   try {
-    const raw = app.simpleAuth ? await fetchListById() : await fetchList();
+    const raw = await fetchList();
     list.value = adaptList(raw);
   } catch {
     if (!silent) ElMessage.error('获取导出日志列表失败');
