@@ -5,6 +5,7 @@ import { InfoFilled } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 
 import { exportPipelineLogList } from '#/api/api';
+import { useAppStore } from '#/stores/app';
 
 const props = defineProps({
   modelValue: { type: Boolean, required: true },
@@ -12,9 +13,8 @@ const props = defineProps({
   // 没有 generating 时自动停止轮询（减少请求）
   autoStopWhenIdle: { type: Boolean, default: true },
 });
-
 const emit = defineEmits(['update:modelValue']);
-
+const app = useAppStore();
 const visible = computed({
   get: () => props.modelValue,
   set: (v) => emit('update:modelValue', v),
@@ -240,32 +240,6 @@ function statusTagType(s) {
     }
   }
 }
-
-/** createTime 格式化：支持秒/毫秒时间戳、ISO、常见日期字符串 */
-function formatTime(val) {
-  if (!val && val !== 0) return '—';
-  if (val instanceof Date) return toYmdHm(val);
-
-  const s = String(val).trim();
-  if (/^\d+$/.test(s)) {
-    const n = Number(s);
-    const ms = n < 1e12 ? n * 1000 : n;
-    const d = new Date(ms);
-    return Number.isNaN(d.getTime()) ? '—' : toYmdHm(d);
-  }
-
-  const d = new Date(s);
-  return Number.isNaN(d.getTime()) ? s : toYmdHm(d);
-}
-
-function toYmdHm(d) {
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mi = String(d.getMinutes()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
-}
 </script>
 
 <template>
@@ -326,7 +300,7 @@ function toYmdHm(d) {
 
       <el-table-column prop="createTime" label="创建时间" width="180">
         <template #default="{ row }">
-          {{ formatTime(row.createTime) }}
+          {{ row.createTime || '--' }}
         </template>
       </el-table-column>
 
