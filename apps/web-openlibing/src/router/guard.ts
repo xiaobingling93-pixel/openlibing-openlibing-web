@@ -219,6 +219,9 @@ function setGlobalRouterGuard(router: Router) {
           confirmButtonText: '去登录',
           cancelButtonText: '取消',
         });
+
+        app.simpleAuth = false;
+
         next();
       } catch {
         next(false);
