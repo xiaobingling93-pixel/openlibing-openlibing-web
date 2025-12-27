@@ -221,6 +221,7 @@ function setGlobalRouterGuard(router: Router) {
         });
 
         localStorage.removeItem('simpleAuth');
+        localStorage.removeItem('openlibing_route_entry_cache');
         app.simpleAuth = false;
 
         next();
