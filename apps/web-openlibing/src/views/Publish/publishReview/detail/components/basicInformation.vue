@@ -48,265 +48,303 @@
             <el-radio :value="2">源码包</el-radio>
           </el-radio-group>
         </el-form-item>
-        <template v-if="formInfo.softwareDownloadType === 1">
-          <el-form-item label="桶名称" class="publish-info">
-            <el-select
-              v-model="formInfo.obsBucketName"
-              filterable
-              placeholder="请选择obs桶"
-              style="width: 30%"
-              @change="handleChange"
-            >
-              <el-option
-                v-for="(item, index) in obsBucketList"
-                :key="index"
-                :label="item.bucketName"
-                :value="item.bucketName"
-              />
-            </el-select>
-          </el-form-item>
-          <el-checkbox-group
-            v-model="formInfo.releaseMethodList"
-            @change="changeReleaseMethod"
-            class="vertical-check-group"
-          >
-            <div class="check-row">
-              <el-checkbox value="1">
-                <span>自定义发布方式(华为云流水线)</span>
-              </el-checkbox>
-              <div class="check-row-content">
-                <el-row :gutter="12" style="width: 100%">
-                  <el-col :span="8">
-                    <el-form-item
-                      :required="getItemRequired('1')"
-                      label="流水线id"
-                      class="inline-form-item"
-                    >
-                      <el-input
-                        v-model="formInfo.pipelineId"
-                        :disabled="!formInfo.releaseMethodList.includes(1)"
-                        @change="handleChange"
-                        placeholder="请输入流水线id"
-                      />
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-              </div>
-            </div>
-            <div class="check-row">
-              <el-checkbox value="2">
-                <span>代码仓发行版</span>
-              </el-checkbox>
-              <div class="check-row-content">
-                <el-row :gutter="12" style="width: 100%">
-                  <el-col :span="8">
-                    <el-form-item
-                      :required="getItemRequired('2')"
-                      label="代码仓地址"
-                      class="inline-form-item"
-                    >
-                      <el-select
-                        v-model="formInfo.repoId"
-                        :disabled="!formInfo.releaseMethodList.includes('2')"
-                        filterable
-                        placeholder="请选择代码仓地址"
-                        @change="changeRepo"
-                      >
-                        <el-option
-                          v-for="(item, index) in repoList"
-                          :key="index"
-                          :label="item.repoUrl"
-                          :value="item.repoId"
-                        />
-                      </el-select>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-form-item
-                      :required="getItemRequired('2')"
-                      label="tag名称"
-                      class="inline-form-item"
-                    >
-                      <el-input
-                        v-model="formInfo.tagName"
-                        :disabled="!formInfo.releaseMethodList.includes('2')"
-                        @change="handleChange"
-                        placeholder="请输入tag名称,最长不超过50个字符"
-                      />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-form-item
-                      :required="getItemRequired('2')"
-                      label="tag描述"
-                      class="inline-form-item"
-                    >
-                      <el-input
-                        :disabled="!formInfo.releaseMethodList.includes('2')"
-                        v-model="formInfo.tagMessage"
-                        @change="handleChange"
-                        placeholder="请输入tag描述"
-                      />
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-                <el-row :gutter="12" style="width: 100%">
-                  <el-col :span="8">
-                    <el-form-item
-                      :required="getItemRequired('2')"
-                      label="release名称"
-                      class="inline-form-item"
-                    >
-                      <el-input
-                        v-model="formInfo.releaseName"
-                        @change="handleChange"
-                        :disabled="!formInfo.releaseMethodList.includes('2')"
-                        placeholder="名称"
-                      />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-form-item
-                      :required="getItemRequired('2')"
-                      label="release描述"
-                      class="inline-form-item"
-                    >
-                      <el-input
-                        v-model="formInfo.releaseDescription"
-                        @change="handleChange"
-                        :disabled="!formInfo.releaseMethodList.includes('2')"
-                        placeholder="描述"
-                      />
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-              </div>
-            </div>
-            <div class="check-row">
-              <el-checkbox value="3">
-                <span>PYPI</span>
-              </el-checkbox>
-              <div class="check-row-content">
-                <el-row :gutter="12" style="width: 100%">
-                  <el-col :span="8">
-                    <el-form-item label="仓库地址" class="inline-form-item">
-                      <el-input
-                        v-model="formInfo.pypiRepositoryUrl"
-                        disabled
-                        placeholder="请输入仓库地址"
-                      />
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-              </div>
-            </div>
-          </el-checkbox-group>
-        </template>
-        <template v-else>
-          <el-row :gutter="12" style="width: 100%">
-            <el-col :span="8">
-              <el-form-item
-                required
-                label="代码仓地址"
-                class="inline-form-item"
+        <SubDetail class="publish-sub-detail" label="发布路径">
+          <template #content>
+            <template v-if="formInfo.softwareDownloadType === 1">
+              <el-checkbox-group
+                v-model="formInfo.releaseMethodList"
+                @change="changeReleaseMethod"
+                class="vertical-check-group"
               >
-                <el-select
-                  v-model="formInfo.repoId"
-                  filterable
-                  placeholder="请选择仓库"
-                  @change="changeRepo"
-                >
-                  <el-option
-                    v-for="(item, index) in repoList"
-                    :key="index"
-                    :label="item.repoUrl"
-                    :value="item.repoId"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item required class="inline-form-item radio-item">
-                <template #label>
-                  <el-radio-group
-                    v-model="formInfo.tagSource"
-                    @change="changeTagSource"
+                <div class="check-row">
+                  <el-checkbox value="1">
+                    <span>自定义发布方式(华为云流水线)</span>
+                  </el-checkbox>
+                  <div
+                    v-if="formInfo.releaseMethodList.includes('1')"
+                    class="check-row-content"
                   >
-                    <el-radio :label="1">分支</el-radio>
-                    <el-radio :label="2">commitId</el-radio>
-                  </el-radio-group>
-                </template>
-                <el-select
-                  v-if="formInfo.tagSource === 1"
-                  v-model="formInfo.tagSourceData"
-                  filterable
-                  placeholder="请选择分支信息"
-                  @change="handleChange"
-                >
-                  <el-option
-                    v-for="(item, index) in branchList"
-                    :key="index"
-                    :label="item"
-                    :value="item"
-                  />
-                </el-select>
-                <el-input
-                  v-else
-                  v-model="formInfo.tagSourceData"
-                  @change="handleChange"
-                  filterable
-                  placeholder="请输入commitId信息"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item required label="tag名称" class="inline-form-item">
-                <el-input
-                  v-model="formInfo.tagName"
-                  @change="handleChange"
-                  placeholder="请输入tag名称,最长不超过50个字符"
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="12" style="width: 100%">
-            <el-col :span="8">
-              <el-form-item required label="tag描述" class="inline-form-item">
-                <el-input
-                  v-model="formInfo.tagMessage"
-                  @change="handleChange"
-                  placeholder="请输入tag描述"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item
-                required
-                label="release名称"
-                class="inline-form-item"
-              >
-                <el-input
-                  v-model="formInfo.releaseName"
-                  @change="handleChange"
-                  placeholder="请输入release名称"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item
-                required
-                label="release描述"
-                class="inline-form-item"
-              >
-                <el-input
-                  v-model="formInfo.releaseDescription"
-                  @change="handleChange"
-                  placeholder="请输入release描述"
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </template>
+                    <el-row :gutter="12" style="width: 100%">
+                      <el-col :span="8">
+                        <el-form-item
+                          :required="getItemRequired('1')"
+                          label="流水线id"
+                          class="inline-form-item"
+                        >
+                          <el-input
+                            v-model="formInfo.pipelineId"
+                            @change="handleChange"
+                            placeholder="请输入流水线id"
+                          />
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                  </div>
+                </div>
+                <div class="check-row">
+                  <el-checkbox value="2">
+                    <span>代码仓发行版</span>
+                  </el-checkbox>
+                  <div
+                    v-if="formInfo.releaseMethodList.includes('2')"
+                    class="check-row-content"
+                  >
+                    <el-row :gutter="12" style="width: 100%">
+                      <el-col :span="8">
+                        <el-form-item
+                          :required="getItemRequired('2')"
+                          label="代码仓地址"
+                          class="inline-form-item"
+                        >
+                          <el-select
+                            v-model="formInfo.repoId"
+                            filterable
+                            placeholder="请选择代码仓地址"
+                            @change="changeRepo"
+                          >
+                            <el-option
+                              v-for="(item, index) in repoList"
+                              :key="index"
+                              :label="item.repoUrl"
+                              :value="item.repoId"
+                            />
+                          </el-select>
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item
+                          :required="getItemRequired('2')"
+                          label="tag名称"
+                          class="inline-form-item"
+                        >
+                          <el-input
+                            v-model="formInfo.tagName"
+                            @change="handleChange"
+                            placeholder="请输入tag名称,最长不超过50个字符"
+                          />
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item
+                          :required="getItemRequired('2')"
+                          label="tag描述"
+                          class="inline-form-item"
+                        >
+                          <el-input
+                            v-model="formInfo.tagMessage"
+                            @change="handleChange"
+                            placeholder="请输入tag描述"
+                          />
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                    <el-row :gutter="12" style="width: 100%">
+                      <el-col :span="8">
+                        <el-form-item
+                          :required="getItemRequired('2')"
+                          label="release名称"
+                          class="inline-form-item"
+                        >
+                          <el-input
+                            v-model="formInfo.releaseName"
+                            @change="handleChange"
+                            placeholder="名称"
+                          />
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item
+                          :required="getItemRequired('2')"
+                          label="release描述"
+                          class="inline-form-item"
+                        >
+                          <el-input
+                            v-model="formInfo.releaseDescription"
+                            @change="handleChange"
+                            placeholder="描述"
+                          />
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                  </div>
+                </div>
+                <div class="check-row">
+                  <el-checkbox value="3">
+                    <span>PYPI</span>
+                  </el-checkbox>
+                  <div
+                    v-if="formInfo.releaseMethodList.includes('3')"
+                    class="check-row-content"
+                  >
+                    <el-row :gutter="12" style="width: 100%">
+                      <el-col :span="8">
+                        <el-form-item label="仓库地址" class="inline-form-item">
+                          <el-select
+                            v-model="formInfo.pypiRepoIds"
+                            filterable
+                            clearable
+                            multiple
+                            placeholder="请选择PYPI仓库地址"
+                            @change="handleChange"
+                          >
+                            <template #label="row">
+                              <span>{{
+                                formInfo.centralRepoInfoList?.find(
+                                  (item) => item.id === row.value,
+                                )?.repoName
+                              }}</span>
+                            </template>
+                            <el-option
+                              v-for="(
+                                item, index
+                              ) in formInfo.centralRepoInfoList"
+                              :key="index"
+                              :label="`${item.repoName}(${item.repoUrl})`"
+                              :value="item.id"
+                            />
+                          </el-select>
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                  </div>
+                </div>
+              </el-checkbox-group>
+            </template>
+            <template v-else>
+              <el-row :gutter="12" style="width: 100%">
+                <el-col :span="8">
+                  <el-form-item
+                    required
+                    label="代码仓地址"
+                    class="inline-form-item"
+                  >
+                    <el-select
+                      v-model="formInfo.repoId"
+                      filterable
+                      placeholder="请选择仓库"
+                      @change="changeRepo"
+                    >
+                      <el-option
+                        v-for="(item, index) in repoList"
+                        :key="index"
+                        :label="item.repoUrl"
+                        :value="item.repoId"
+                      />
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item required class="inline-form-item radio-item">
+                    <template #label>
+                      <el-radio-group
+                        v-model="formInfo.tagSource"
+                        @change="changeTagSource"
+                      >
+                        <el-radio :label="1">分支</el-radio>
+                        <el-radio :label="2">commitId</el-radio>
+                      </el-radio-group>
+                    </template>
+                    <el-select
+                      v-if="formInfo.tagSource === 1"
+                      v-model="formInfo.tagSourceData"
+                      filterable
+                      placeholder="请选择分支信息"
+                      @change="handleChange"
+                    >
+                      <el-option
+                        v-for="(item, index) in branchList"
+                        :key="index"
+                        :label="item"
+                        :value="item"
+                      />
+                    </el-select>
+                    <el-input
+                      v-else
+                      v-model="formInfo.tagSourceData"
+                      @change="handleChange"
+                      filterable
+                      placeholder="请输入commitId信息"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item
+                    required
+                    label="tag名称"
+                    class="inline-form-item"
+                  >
+                    <el-input
+                      v-model="formInfo.tagName"
+                      @change="handleChange"
+                      placeholder="请输入tag名称,最长不超过50个字符"
+                    />
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="12" style="width: 100%">
+                <el-col :span="8">
+                  <el-form-item
+                    required
+                    label="tag描述"
+                    class="inline-form-item"
+                  >
+                    <el-input
+                      v-model="formInfo.tagMessage"
+                      @change="handleChange"
+                      placeholder="请输入tag描述"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item
+                    required
+                    label="release名称"
+                    class="inline-form-item"
+                  >
+                    <el-input
+                      v-model="formInfo.releaseName"
+                      @change="handleChange"
+                      placeholder="请输入release名称"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item
+                    required
+                    label="release描述"
+                    class="inline-form-item"
+                  >
+                    <el-input
+                      v-model="formInfo.releaseDescription"
+                      @change="handleChange"
+                      placeholder="请输入release描述"
+                    />
+                  </el-form-item>
+                </el-col>
+              </el-row>
+            </template>
+          </template>
+        </SubDetail>
+        <el-form-item
+          v-if="formInfo.softwareDownloadType === 1"
+          label="桶名称"
+          class="publish-info"
+        >
+          <el-select
+            v-model="formInfo.obsBucketName"
+            filterable
+            placeholder="请选择obs桶"
+            style="width: 30%"
+            @change="handleChange"
+          >
+            <el-option
+              v-for="(item, index) in obsBucketList"
+              :key="index"
+              :label="item.bucketName"
+              :value="item.bucketName"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="软件包/路径" class="row">
           <template #label>
             <span style="margin-right: 20px">软件包/路径</span>
@@ -338,9 +376,21 @@
             <el-table-column label="路径" prop="filePath" />
             <el-table-column label="大小" prop="contentLengthStr" />
             <el-table-column label="最后修改时间" prop="lastModified" />
-            <el-table-column label="病毒扫描状态" prop="scanResult" />
+            <el-table-column label="病毒扫描状态" prop="scanResult">
+              <template #default="{ row }">
+                <div class="status-result" :class="getResultStatus(row.scanResult)?.class">
+                  {{ getResultStatus(row.scanResult)?.name }}
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column label="病毒扫描详情" prop="scanDetails" />
-            <el-table-column label="完整性验证结果" prop="integrityCheck" />
+            <el-table-column label="完整性验证结果" prop="integrityCheck">
+              <template #default="{ row }">
+                <div class="status-result" :class="getResultStatus(row.integrityCheck)?.class">
+                  {{ getResultStatus(row.integrityCheck)?.name }}
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column label="sha256值" prop="sha256Sum" />
             <el-table-column label="验证时间" prop="updateTime" />
             <el-table-column
@@ -412,6 +462,7 @@ import { ElMessage } from 'element-plus';
 import _ from 'lodash';
 
 import reviewField from '../../configReview/reviewField.vue';
+import SubDetail from '../components/subDetail.vue';
 import softwarePath from './softwarePath.vue';
 
 const props = defineProps(['dataList']);
@@ -540,6 +591,23 @@ const getSoftwarePath = (val) => {
   ];
   handleSoftwarePathChange();
   showDialog.value = false;
+};
+
+const getResultStatus = (status) => {
+  const nameMap = {
+    success: '成功',
+    failed: '失败',
+    NotVerified: formInfo.value.softwareDownloadType === 1 ? '校验中' : '--',
+  };
+  const classMap = {
+    success: 'success',
+    failed: 'failed',
+    NotVerified: formInfo.value.softwareDownloadType === 1 ? 'notVerified' : '',
+  };
+  return {
+    name: nameMap[status],
+    class: classMap[status]
+  }
 };
 
 const subSoftwarePath = (index) => {
@@ -685,6 +753,10 @@ watch(
       }
     }
   }
+  .publish-sub-detail {
+    margin-bottom: 10px;
+    width: 100%;
+  }
   .el-form {
     display: flex;
     justify-content: space-between;
@@ -712,16 +784,16 @@ watch(
       width: 100%;
       display: flex;
       flex-direction: column;
-      margin-bottom: 10px;
       .check-row {
         width: 100%;
         display: flex;
+        flex-direction: column;
         .el-checkbox {
           width: 250px;
         }
         .check-row-content {
           width: 100%;
-          margin-left: 5%;
+          margin-top: 5px;
         }
       }
     }
@@ -730,6 +802,26 @@ watch(
       &.radio-item {
         :deep(.el-form-item__label) {
           margin-bottom: -2px;
+        }
+      }
+    }
+  }
+  .table-common {
+    :deep(.cell) {
+      .status-result {
+        border-radius: 10px;
+        padding: 0 5px;
+        &.success {
+          background-color: #41cf79;
+          color: white;
+        }
+        &.failed {
+          background-color: #f06077;
+          color: white;
+        }
+        &.notVerified {
+          background-color: #409eff;
+          color: white;
         }
       }
     }
