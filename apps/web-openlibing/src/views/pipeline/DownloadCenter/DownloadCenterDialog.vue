@@ -1,19 +1,21 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
 
+import { InfoFilled } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 
-import { exportPipelineLogList } from '#/api/api';
+import { exportPipelineLogList, exportPipelineLogListById } from '#/api/api';
+import { useAppStore } from '#/stores/app';
 
 const props = defineProps({
   modelValue: { type: Boolean, required: true },
   pollIntervalMs: { type: Number, default: 3000 },
   // 没有 generating 时自动停止轮询（减少请求）
   autoStopWhenIdle: { type: Boolean, default: true },
+  exportId: { type: String, default: '' },
 });
-
 const emit = defineEmits(['update:modelValue']);
-
+const app = useAppStore();
 const visible = computed({
   get: () => props.modelValue,
   set: (v) => emit('update:modelValue', v),
@@ -96,13 +98,51 @@ function normalizeStatus({ url, message }) {
 }
 
 async function fetchList() {
-  const res = await exportPipelineLogList();
-  // 兼容常见返回体
-  if (Array.isArray(res)) return res;
-  if (Array.isArray(res?.data)) return res.data;
-  if (Array.isArray(res?.list)) return res.list;
-  if (Array.isArray(res?.data?.list)) return res.data.list;
-  return [];
+  try {
+    const res = await exportPipelineLogList(
+      {},
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+        },
+        disabledLoading: true,
+      },
+    );
+    if (res.code === 200 && Array.isArray(res?.data)) {
+      return res.data;
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+// 无登录状态访问
+async function fetchListById() {
+  if (!props.exportId) {
+    return [];
+  }
+  try {
+    const res = await exportPipelineLogListById(
+      {
+        params: {
+          id: props.exportId,
+        },
+      },
+      {
+        restfulParams: {
+          projectId: app.projectInfo?.projectId,
+        },
+        disabledLoading: true,
+      },
+    );
+    if (res.code === 200) {
+      return [res.data];
+    }
+    return [];
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -113,7 +153,7 @@ async function refreshOnce({ silent } = { silent: true }) {
   if (inFlight) return;
   inFlight = true;
   try {
-    const raw = await fetchList();
+    const raw = app.simpleAuth ? await fetchListById() : await fetchList();
     list.value = adaptList(raw);
   } catch {
     if (!silent) ElMessage.error('获取导出日志列表失败');
@@ -260,12 +300,20 @@ function toYmdHm(d) {
 <template>
   <el-dialog
     v-model="visible"
-    title="我的导出"
     class="dialog-common"
     :close-on-click-modal="false"
     @open="startPolling"
     @closed="stopPolling"
   >
+    <template #title>
+      <span>我的导出</span>
+      <el-tooltip placement="right">
+        <template #content> 仅保留最近3天的记录，过期自动清理 </template>
+        <el-icon style="position: relative; left: 5px; top: 2px">
+          <InfoFilled />
+        </el-icon>
+      </el-tooltip>
+    </template>
     <div class="toolbar">
       <el-input
         v-model="keyword"
