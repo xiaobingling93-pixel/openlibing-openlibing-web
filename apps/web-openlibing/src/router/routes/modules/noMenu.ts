@@ -48,7 +48,7 @@ const Progress = () => import('@/views/Feedback/Progress.vue');
 const Approve = () => import('@/views/Feedback/Approve.vue');
 const MyOrder = () => import('@/views/Feedback/MyOrder.vue');
 const PipelineManage = () => import('@/views/pipeline/PipelineManage.vue');
-const PipelineDetail = () => import('@/views/pipeline/pipelineDetail.vue');
+const PipelineDetail = () => import('@/views/pipeline/PipelineDetail/index.vue');
 const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
 const PublishReviewDetailLayout = () =>
   import('@/views/Publish/publishReview/detail/index.vue');

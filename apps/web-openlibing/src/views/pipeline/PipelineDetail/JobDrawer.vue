@@ -28,8 +28,8 @@ import { QuestionFilled } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import * as monaco from 'monaco-editor';
 
-import DownloadCenter from './DownloadCenter/index.vue';
-import pipelineTestResult from './pipelineTestResult.vue';
+import DownloadCenter from '../DownloadCenter/index.vue';
+import pipelineTestResult from '../pipelineTestResult.vue';
 
 const props = defineProps(['jobData', 'pipelineRunIdDetail']);
 const app = useAppStore();
