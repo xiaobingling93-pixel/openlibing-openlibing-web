@@ -41,7 +41,7 @@
         </legend>
         <el-form-item label="发布内容" class="publish-info">
           <el-radio-group
-            @change="handleChange"
+            @change="changeDownloadType"
             v-model="formInfo.softwareDownloadType"
           >
             <el-radio :value="1">制品包</el-radio>
@@ -553,6 +553,19 @@ const getTemplateData = () => {
       templateList.value = list;
     }
   });
+};
+
+const changeDownloadType = (val) => {
+  formInfo.value.scanVirusScanVoList = [];
+  if (val === 1) {
+    formInfo.value.releaseMethodList = ['2'];
+    formInfo.value.releaseMethod = '2';
+    formInfo.value.pipelineId = '';
+    formInfo.value.pypiRepoIds = [];
+  } else {
+    formInfo.value.releaseMethod = '2';
+  }
+  handleChange();
 };
 
 const changeRepo = () => {
