@@ -1,65 +1,89 @@
 <template>
   <div class="analysis-table-list">
     <div class="scand-detail-des" v-show="chooseScand.id">
-      <div class="scand-detail-title">
-        <span
-          v-show="type === 'person'"
-          @click="jumpToSourceUrl(chooseScand.mergeUrl)"
-        >
-          <span :class="['txt-btn', PRCountFile.combinedFlag]">
-            {{ PRCountFile.combinedFlag === 'combined' ? '已合入' : '未合入' }}
-          </span>
-          {{ PRCountFile.combinedFlag }}
-          <span style="text-decoration: underline">
-            {{ chooseScand.mergeName }}
-          </span>
+      <div
+        class="scand-detail-title"
+        v-show="type === 'person'"
+        @click="jumpToSourceUrl(chooseScand.mergeUrl)"
+      >
+        <span :class="['txt-btn', PRCountFile.combinedFlag]">
+          {{ PRCountFile.combinedFlag === 'combined' ? '已合入' : '未合入' }}
+        </span>
+        <span class="link">
+          {{ chooseScand.mergeName }}
         </span>
       </div>
       <div v-show="type === 'person'" class="scand-detail-infor">
-        <span class="branch-infor">
-          <span class="branch-label" @click="openReposUrl('sourceBranch')">
-            <span>{{ chooseScand.sourceCommunity }}：</span>
-            <span class="can-click">{{ chooseScand.sourceBranch }}</span>
-            <span class="can-click branch-commid">
-              <textTooltip
-                :content="chooseScand.commitId"
-                width="100px"
-                ref-name="branchCommitId"
-              />
-            </span>
+        <div class="item">
+          <span class="label">源仓库：</span>
+          <span class="value isClick" @click="openReposUrl('sourceBranch')">
+            {{ chooseScand.sourceCommunity }}
           </span>
-        </span>
-        <span class="create-data">
-          <span class="create-infor">{{ chooseScand.creator }}:</span>
-          <span class="create-time-infor">{{ chooseScand.created }}</span>
-          <span class="create-repo" @click="openReposUrl('targetBranch')">
-            <span>{{ chooseScand.community }}：</span>
-            <span>{{ chooseScand.targetBranch }}</span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
+          <span class="label">源分支：</span>
+          <span class="value isClick" @click="openReposUrl('sourceBranch')">
+            {{ chooseScand.sourceBranch }}
           </span>
-        </span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
+          <span class="label">目标仓库：</span>
+          <span class="value isClick" @click="openReposUrl('targetBranch')">
+            {{ chooseScand.community }}
+          </span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
+          <span class="label">目标分支：</span>
+          <span class="value isClick" @click="openReposUrl('targetBranch')">
+            {{ chooseScand.targetBranch }}
+          </span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
+          <span class="label">创建人：</span>
+          <span class="value">{{ chooseScand.creator }}</span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
+          <span class="label">创建时间：</span>
+          <span class="value">
+            <span class="value">{{ chooseScand.created }}</span>
+          </span>
+        </div>
       </div>
     </div>
-    <div class="dispatch-confirm" style="margin-top: 15px">
-      <div class="data-list-title">数据列表</div>
+    <div class="dispatch-confirm">
       <div class="file-infors">
-        <span>
-          <img src="@/assets/scan/riskCount.png" alt />
-          <span class="item-label">风险总数:</span>
-          <span class="isClick" @click="queryConditionList('All')">
+        <span
+          class="infors-item"
+          :class="{ active: formatReviewStatus('All') }"
+          @click="queryConditionList('All')"
+        >
+          <span class="item-label">全部风险:</span>
+          <span>
             {{ PRCountFile.riskFileNum }}
           </span>
         </span>
-        <span class="last-file">
-          <img src="@/assets/scan/unResolved.png" alt />
-          <span class="item-label">待处理风险数:</span>
-          <span class="isClick" @click="queryConditionList('riskBeHandle')">
+        <span
+          class="infors-item"
+          :class="{ active: formatReviewStatus('riskBeHandle') }"
+          @click="queryConditionList('riskBeHandle')"
+        >
+          <span class="item-label">待处理:</span>
+          <span>
             {{ PRCountFile.unConfirmedFileNum }}
           </span>
         </span>
-        <span class="last-file">
-          <img src="@/assets/scan/resolved.png" alt />
-          <span class="item-label">已处理风险数:</span>
-          <span class="isClick" @click="queryConditionList('riskHandle')">
+        <span
+          class="infors-item"
+          :class="{ active: formatReviewStatus('riskHandle') }"
+          @click="queryConditionList('riskHandle')"
+        >
+          <span class="item-label">已处理:</span>
+          <span>
             {{
               PRCountFile.riskFileNum
                 ? PRCountFile.riskFileNum - PRCountFile.unConfirmedFileNum
@@ -68,32 +92,30 @@
           </span>
         </span>
       </div>
-    </div>
-    <div class="table-top">
-      <div class="top-left">
-        <el-button
-          v-if="canHandle('batch_analysis')"
-          type="primary"
-          :disabled="!batchUpdateStatus"
-          @click="openBox"
-          >批量分析</el-button
-        >
-        <sca-combination-condition
-          class="combination-condition"
-          :condition="condition"
-          :combination-condition="combinationCondition"
-          @updateCondition="updateCondition"
-        />
-        <div v-if="showTips" class="tips">
-          <img src="@/assets/sca/tip.png" alt="" />
-          {{
-            type && type === 'version'
-              ? '合规版本正在分析中，请稍后~'
-              : '当前PR正在合规分析中，请稍后~'
-          }}
-        </div>
+      <div v-if="showTips" class="tips">
+        <img src="@/assets/sca/tip.png" alt="" />
+        {{
+          type && type === 'version'
+            ? '合规版本正在分析中，请稍后~'
+            : '当前PR正在合规分析中，请稍后~'
+        }}
       </div>
-      <div class="export-list-content">
+      <div class="right-btn">
+        <div class="filter-btn">
+          <el-button
+            v-if="canHandle('batch_analysis')"
+            type=""
+            :disabled="!batchUpdateStatus"
+            @click="openBox"
+            >批量分析</el-button
+          >
+          <sca-combination-condition
+            class="combination-condition"
+            :condition="condition"
+            :combination-condition="combinationCondition"
+            @updateCondition="updateCondition"
+          />
+        </div>
         <!-- 暂时下线 -->
         <el-button
           v-if="
@@ -214,14 +236,15 @@
       <el-table
         ref="multipleTable"
         :data="table.list"
-        height="auto"
+        max-height="calc(100vh - 480px)"
         class="table-common"
+        border
         @selection-change="handleSelectionChange"
       >
         <template #empty>
           <Empty />
         </template>
-        <el-table-column type="selection" width="55" />
+        <el-table-column type="selection" width="45" />
         <el-table-column
           v-for="column in table.column.filter((it) => it.show)"
           :key="column.id"
@@ -633,7 +656,6 @@ const data = {
   },
   isBatchStatus: true, // 默认支持批量更改确认
   condition: {},
-  filterCondition: {}
 };
 export default {
   name: 'AnalysisListComponent',
@@ -804,7 +826,7 @@ export default {
     },
 
     updateCondition(val) {
-      this.filterCondition = { ...val };
+      this.condition = { ...val }
       this.pagesConfig.pageNo = 1
       this.queryRiskData();
     },
@@ -842,7 +864,6 @@ export default {
     adjustUpdateParams(params) {
       const condition = {
         ...this.condition,
-        ...this.filterCondition
       }
 
       Object.keys(condition || {}).forEach((key) => {
@@ -1191,32 +1212,45 @@ export default {
         goToNotice(url);
       }
     },
+    
+    formatReviewStatus(type) {
+      const currentStatus = this.condition.reviewStatus || [];
+      const paramConfig = {
+        All: ['未分析', '待审核', '审核拒绝', '审核通过'],
+        riskHandle: ['审核通过'],
+        riskBeHandle: ['未分析', '待审核', '审核拒绝'],
+      };
+      const status = paramConfig[type];
+      if(!currentStatus || !currentStatus.length) {
+        return type === 'All';
+      }
+      let flag = true;
+      status.forEach(item => {
+        const index = currentStatus.findIndex(currentItem => item === currentItem);
+        flag = flag && index > -1;
+      })
+      return flag;
+    },
   },
 };
 </script>
 
 <style lang="less">
 .detail-show-content {
-  .el-drawer__header {
-    padding: 20px 20px 14px 35px;
+ .el-drawer__header {
+    padding: 20px;
     font-size: 16px;
     font-weight: bold;
-    color: #191919;
+    color: #020817;
     border: 1px solid #dededf;
-    margin-bottom: 10px;
+    margin-bottom: 0px;
     .el-dialog__close {
       font-size: 18px;
-      color: #333333;
-      font-weight: bold;
     }
   }
 
-  .el-drawer__body {
-    padding: 0 20px;
-  }
-
   .detail-tabs-content {
-    padding: 0px 20px 20px 20px;
+    // padding: 0px 20px 20px 20px;
     .el-tabs {
       .el-tabs__header.is-top {
         .el-tabs__nav-wrap {
@@ -1226,7 +1260,7 @@ export default {
             color: #000000;
             padding: 0 30px;
             &.is-active {
-              color: #5e7ce0;
+              color: #409eff;
             }
             &:nth-child(2) {
               padding-left: 0;
@@ -1388,143 +1422,65 @@ export default {
     font-size: 16px;
     font-weight: bold;
   }
-  .table-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 12px;
-    .top-left {
-      display: flex;
-      .el-button {
-        margin-right: 12px;
-      }
-    }
-  }
-
-  .export-list-content {
-    display: flex;
-
-    .export-dropdown-btn {
-      margin-left: 10px;
-
-      .dropdown-item {
-        display: flex;
-        align-items: center;
-      }
-    }
-  }
-  .tips {
-    display: flex;
-    align-items: center;
-    line-height: 32px;
-    background-color: #fef8e9;
-    border-radius: 4px;
-    padding-left: 10px;
-    padding-right: 10px;
-    font-size: 12px;
-    font-weight: 400;
-    color: #ffa800;
-    margin-left: 12px;
-    img {
-      margin-right: 5px;
-    }
-  }
 
   .scand-detail-des {
     background: #f4f7ff;
-    border-radius: 8px;
-    margin: 10px 0 0px;
-    padding: 15px;
-
+    border-radius: 4px;
+    padding: 10px 15px;
     .scand-detail-title {
-      color: #5e7ce0;
-      font-size: 22px;
-      font-weight: bold;
       padding-bottom: 14px;
-      cursor: pointer;
-
-      .base-infor {
-        color: #191919;
-        cursor: default;
-      }
-
+      display: flex;
+      align-items: center;
       .txt-btn {
         display: inline-block;
         padding: 5px 8px;
-        border-radius: 5px;
+        border-radius: 4px;
         color: #ffffff;
         font-weight: normal;
         font-size: 14px;
-
+        margin-right: 12px;
         &.combined {
-          background-color: #909399;
+          background-color: #67c23a;
         }
 
         &.uncombined {
-          background-color: #67c23a;
+          background-color: #409eff;
         }
+      }
+      .link{
+        font-size: 20px;
+        font-weight: bold;
+        cursor: pointer;
       }
     }
 
     .scand-detail-infor {
       display: flex;
       align-items: center;
-      line-height: 24px;
-
-      .branch-infor {
-        font-size: 14px;
-
-        .branch-label {
-          display: inline-block;
-          display: flex;
-          align-items: center;
-          padding: 2px 10px;
-          background-color: #fff;
-          border-radius: 2px;
-          cursor: pointer;
-
-          .can-click {
-            color: #5e7ce0;
-          }
-        }
-
-        .branch-commid {
-          position: relative;
-          top: 4px;
-          margin-left: 15px;
-
-          .text-tooltip {
-            height: 14px !important;
-          }
-        }
-      }
-
-      .to-right {
-        margin: 0 20px;
-      }
-
-      .create-data {
-        height: 35px;
+      font-size: 14px;
+      width: 100%;
+      .item{
         display: flex;
         align-items: center;
-        background: #ffffff;
-        border-radius: 4px;
-        padding: 2px 10px;
+        .label{
+          color: #909399;
+        }
+        .value{
+          color: #020817;
+          &.isClick {
+            color: #409eff;
+            cursor: pointer;
+          }
+        }
+        .text-tooltip {
+          height: 14px !important;
+        }
       }
-
-      .create-infor {
-        font-size: 14px;
-      }
-
-      .create-time-infor {
-        font-size: 14px;
-      }
-
-      .create-repo {
-        padding-left: 10px;
-        color: #5e7ce0;
-        cursor: pointer;
-        font-size: 14px;
+      .line{
+        width: 1px;
+        height: 16px;
+        background-color: #d8dbdc;
+        margin: 0 12px;
       }
     }
   }
@@ -1584,44 +1540,64 @@ export default {
   }
 
   .dispatch-confirm {
-    .data-list-title {
-      font-size: 16px;
-      font-family: PingFang SC;
-      font-weight: bold;
-      color: #191919;
-    }
-
     display: flex;
     justify-content: space-between;
-    padding-bottom: 15px;
-    margin-bottom: 15px;
-    border-bottom: 1px solid #eef0f1;
-
-    .table-title {
-      color: #bbbfc8;
-    }
-
+    margin-bottom: 12px;
+    margin-top: 20px;
     .file-infors {
-      color: #191919;
       display: flex;
-      text-align: right;
-      justify-content: right;
+      align-items: center;
       font-size: 14px;
-
-      > span {
-        display: flex;
-        align-items: center;
-        color: #5e7ce0;
-        padding-left: 30px;
-
-        img {
-          padding-right: 6px;
-        }
-
+      background-color: #f4f4f5ff;
+      padding: 0 4px;
+      border-radius: 4px;
+      .infors-item{
+        color: #909399;
+        padding: 5px 12px;
+        border-radius: 4px;
+        cursor: pointer;
         .item-label {
-          color: #bbbfc8;
           margin-right: 6px;
         }
+        &.active{
+          background-color: #ffffff;
+          color: #020817;
+        }
+      }
+    }
+    .right-btn {
+      display: flex;
+      align-items: center;
+      .filter-btn {
+        display: flex;
+        align-items: center;
+        .el-button{
+          margin-right: 12px;
+        }
+      }
+      .export-dropdown-btn {
+        margin-left: 10px;
+
+        .dropdown-item {
+          display: flex;
+          align-items: center;
+        }
+      }
+    }
+    .tips {
+      display: flex;
+      align-items: center;
+      line-height: 32px;
+      background-color: #fef8e9;
+      border-radius: 4px;
+      padding-left: 10px;
+      padding-right: 10px;
+      font-size: 12px;
+      font-weight: 400;
+      color: #ffa800;
+      margin-left: 12px;
+      img {
+        margin-right: 5px;
       }
     }
   }
@@ -1629,7 +1605,6 @@ export default {
   .combination-condition {
     display: inline-block;
     width: 100%;
-    margin-bottom: 15px;
   }
 
   .db-click-span {
@@ -1655,7 +1630,7 @@ export default {
   .isClick,
   .link {
     cursor: pointer;
-    color: #5e7ce0;
+    color: #409eff;
   }
 
   .file-table-item {
@@ -1671,7 +1646,7 @@ export default {
     white-space: nowrap;
     color: #c0c0c0;
     &.link {
-      color: #5e7ce0;
+      color: #409eff;
       cursor: pointer;
     }
   }

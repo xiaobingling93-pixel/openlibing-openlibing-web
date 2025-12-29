@@ -284,7 +284,7 @@
     <div v-if="addRow" class="addRow" @click="handleAddRow">
       <el-icon><Plus /></el-icon> {{ $t('CVETable.add') }}
     </div>
-    <div class="pagination-common" v-if="showPagination">
+    <div class="pagination-common" v-if="showPagination && pagination.total > 0">
       <el-pagination
         @size-change="sizeChange"
         @current-change="pageChange"

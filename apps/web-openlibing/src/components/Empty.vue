@@ -2,7 +2,7 @@
   <div class="no-data-wrap">
     <div class="no-data">
       <div><img :src="emptyPic" /></div>
-      <div>暂无相关内容！</div>
+      <div class="txt">暂无相关内容！</div>
     </div>
   </div>
 </template>
@@ -17,10 +17,14 @@ import emptyPic from '@/assets/images/common/no-data.png';
   width: 100%;
   justify-content: center;
   align-items: center;
+  padding: 40px 0;
   .no-data {
     color: #191919;
     font-size: 14px;
     text-align: center;
+    .txt{
+      margin-top: 8px;
+    }
   }
 }
 </style>

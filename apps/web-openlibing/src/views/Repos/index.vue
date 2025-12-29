@@ -24,6 +24,7 @@ import Empty from '@/components/Empty.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 import { formatLanguage } from '@/majun/src/utils/common';
 import { useAppStore } from '@/stores/app';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 import {
   isExternalLink,
   isTrustDomain,
@@ -44,10 +45,9 @@ import { ElMessage } from 'element-plus';
 
 import branches from './branches.vue';
 import batchEditDialog from './dialog/batchEditDialog.vue';
+import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
 import repoUserManage from './repoUserManage';
 import roleMappingDialog from './roleMappingDialog.vue';
-import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
-import scanResultDialog from './scanResultDialog.vue';
 
 const useApp = useAppStore();
 const active = useRouterActive();
@@ -100,6 +100,8 @@ const topFormData = ref({
   platform: '',
   repoId: '',
 });
+
+const { vhNoBc: tHeight } = useVhRemoveBroadcast('-260px');
 
 watch(
   () => useApp.projectInfo,
@@ -305,15 +307,6 @@ const openDialog = (type: string, row: any) => {
     getRepoRuleset(row);
   }
   showDialog.value = true;
-};
-
-const openResultDialogAndgetValue = (row: any) => {
-  currentRow.value = {
-    gitUrl: row.repoUrl,
-    branch: row.branch || 'master',
-    title: row.repoName,
-  };
-  showScanResultDialog.value = true;
 };
 
 const changePlatform = (val) => {
@@ -790,6 +783,15 @@ function goInspection() {
     },
   });
 }
+
+function openScanResult(row: any) {
+  router.push({
+    name: 'interfaceManage',
+    query: {
+      repoUrl: row.repoUrl,
+    },
+  });
+}
 </script>
 
 <template>
@@ -801,6 +803,24 @@ function goInspection() {
       <div v-else>
         <div class="top">
           <el-button
+            v-uem-record="{ operationModule: '新建仓库' }"
+            v-if="canHandle('repo_manage:add')"
+            type="primary"
+            @click="openDialog('create', {})"
+            :icon="Plus"
+          >
+            新建仓库
+          </el-button>
+          <el-button
+            v-uem-record="{ operationModule: '录入仓库' }"
+            v-if="canHandle('repo_manage:add')"
+            type="primary"
+            @click="openDialog('add', {})"
+            :icon="Plus"
+          >
+            录入仓库
+          </el-button>
+          <el-button
             v-uem-record="{ operationModule: 'gitcode角色映射' }"
             v-if="canHandle('repo_manage:add')"
             type="primary"
@@ -809,7 +829,7 @@ function goInspection() {
             gitcode角色映射
             <el-tooltip effect="light" trigger="hover" placement="top">
               <template #content>
-                用于同步gitcode平台仓库成员。gitcode平台角色与openLiBing平台角色的映射关系，用于功能鉴权
+                根据gitcode平台角色和openLiBing平台角色的映射关系同步gitcode仓库成员，用于功能鉴权
               </template>
               <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
             </el-tooltip>
@@ -826,31 +846,13 @@ function goInspection() {
               <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
             </el-tooltip>
           </el-button>
-          <el-button
-            v-uem-record="{ operationModule: '录入仓库' }"
-            v-if="canHandle('repo_manage:add')"
-            type="primary"
-            @click="openDialog('add', {})"
-            :icon="Plus"
-          >
-            录入仓库
-          </el-button>
-          <el-button
-            v-uem-record="{ operationModule: '新建仓库' }"
-            v-if="canHandle('repo_manage:add')"
-            type="primary"
-            @click="openDialog('create', {})"
-            :icon="Plus"
-          >
-            新建仓库
-          </el-button>
+
           <el-form ref="topFormRef" :model="topFormData" inline>
             <el-form-item label="代码托管平台" prop="platform">
               <el-select
                 size="default"
                 v-model="topFormData.platform"
                 clearable
-                style="width: 240px"
                 @change="handleSearchRepo"
               >
                 <el-option value="gitee" label="gitee" />
@@ -866,7 +868,6 @@ function goInspection() {
                 clearable
                 remote
                 :remote-method="getRepoOptions"
-                style="width: 240px"
                 @change="handleSearchRepo"
               >
                 <el-option
@@ -887,11 +888,13 @@ function goInspection() {
             background: '#f4f6fa',
             height: '40px',
             borderBottom: '1px solid #f0f0f0',
-            fontSize: '12px',
+            fontSize: '14px',
+            fontWeight: 'bold',
+            color: '#191919',
             lineHeight: '20px',
           }"
-          :row-style="{ height: '40px' }"
-          max-height="calc(100vh - 280px)"
+          :row-style="{ height: '40px', color: '#191919' }"
+          :max-height="tHeight"
           :show-overflow-tooltip="true"
           @selection-change="handleSelectionChange"
         >
@@ -905,8 +908,7 @@ function goInspection() {
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a
-              >
+                >{{ props.row.repoName }}</a>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
@@ -924,7 +926,7 @@ function goInspection() {
               <span v-else>--</span>
             </template>
           </el-table-column>
-          <el-table-column label="接管PR管理" prop="assumePr" width="100px">
+          <el-table-column label="接管PR管理" prop="assumePr" width="120px">
             <template #default="scope">
               <span>{{ scope.row.assumePr === '1' ? '是' : '否' }}</span>
               <el-tooltip
@@ -988,7 +990,7 @@ function goInspection() {
           <el-table-column
             label="自动触发门禁流水线"
             prop="autoTrigger"
-            width="100px"
+            width="120px"
           >
             <template #default="scope">
               <span>{{ scope.row.autoTrigger === '1' ? '是' : '否' }}</span>
@@ -1026,22 +1028,20 @@ function goInspection() {
             width="100px"
           >
             <template #default="scope">
-              <span>{{
-                scope.row.autoTriggerDesignScan === '1' ? '是' : '否'
-              }}</span>
+              <span>
+                {{ scope.row.autoTriggerDesignScan === '1' ? '是' : '否' }}
+              </span>
               <template v-if="scope.row.autoTriggerDesignScan === '1'">
                 (
-                <el-tooltip content="查看接口扫描结果" placement="top">
-                  <el-button
-                    type="text"
-                    @click="openResultDialogAndgetValue(scope.row)"
-                    style="position: relative; top: -2px;"
-                  >
-                    <el-icon>
-                      <Tickets />
-                    </el-icon>
-                  </el-button>
-                </el-tooltip>
+                <el-link
+                  href="#"
+                  @click="openScanResult(scope.row)"
+                  :underline="false"
+                >
+                  <el-icon title="查看扫描结果">
+                    <Tickets />
+                  </el-icon>
+                </el-link>
                 )
               </template>
             </template>
@@ -1176,13 +1176,6 @@ function goInspection() {
           :selected-list="multipleSelection"
           @success="getRepos"
         />
-        <scan-result-dialog
-          v-if="showScanResultDialog"
-          v-model="showScanResultDialog"
-          :title="currentRow?.title + ' 接口扫描结果'"
-          :gitUrl="currentRow?.gitUrl"
-          :branch="currentRow?.branch"
-        ></scan-result-dialog>
         <!-- 新增、录入、编辑仓库 -->
         <el-dialog
           v-if="showDialog"
@@ -1190,7 +1183,7 @@ function goInspection() {
           v-model="showDialog"
           destroy-on-close
           :before-close="resetFormData"
-          width="50%"
+          width="1080px"
           class="dialog-common"
         >
           <el-form
@@ -1199,364 +1192,396 @@ function goInspection() {
             label-width="auto"
             :rules="rules"
             class="repo-dialog"
-            label-position="left"
+            label-position="top"
             autocomplete="off"
           >
-            <div class="repo-dialog-left">
-              <el-form-item
-                v-if="operateType === 'create'"
-                label="代码仓归属组织名称"
-                prop="realProjectName"
+            <el-form-item
+              v-if="operateType === 'create'"
+              label="代码仓归属组织名称"
+              prop="realProjectName"
+            >
+              <el-input
+                v-model="formData.realProjectName"
+                placeholder="请输入代码仓归属组织名称"
+              />
+            </el-form-item>
+            <el-form-item label="仓库名称" prop="repoName">
+              <el-input
+                v-if="!isUBMC || operateType == 'edit'"
+                :disabled="operateType == 'edit'"
+                v-model="formData.repoName"
+              />
+              <el-autocomplete
+                v-else
+                v-model="formData.repoName"
+                clearable
+                placeholder="请选择"
+                :fetch-suggestions="goSearch"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="operateType !== 'create'"
+              label="仓库链接"
+              prop="repoUrl"
+            >
+              <el-input
+                :disabled="operateType == 'edit'"
+                v-model="formData.repoUrl"
+              />
+            </el-form-item>
+            <el-form-item
+              v-if="operateType !== 'create'"
+              label="仓库责任人"
+              prop="repoOwner"
+            >
+              <el-input v-model="formData.repoOwner" />
+            </el-form-item>
+            <el-form-item label="代码托管平台" prop="platform">
+              <el-select
+                v-model="formData.platform"
+                :disabled="operateType === 'edit'"
+                @change="changePlatform"
               >
-                <el-input
-                  v-model="formData.realProjectName"
-                  placeholder="请输入代码仓归属组织名称"
+                <el-option label="gitcode" value="gitcode" />
+                <el-option label="gitee" value="gitee" />
+                <el-option
+                  v-if="operateType === 'add'"
+                  label="github"
+                  value="github"
                 />
-              </el-form-item>
-              <el-form-item label="仓库名称" prop="repoName">
-                <el-input
-                  v-if="!isUBMC || operateType == 'edit'"
-                  :disabled="operateType == 'edit'"
-                  v-model="formData.repoName"
+              </el-select>
+            </el-form-item>
+            <el-form-item
+              v-if="operateType === 'create'"
+              label="审核人"
+              prop="reviewerId"
+            >
+              <el-select v-model="formData.reviewerId">
+                <el-option
+                  v-for="item in reviewerList"
+                  :key="item.userId"
+                  :label="item.accountName || item.userName"
+                  :value="item.userId"
                 />
-                <el-autocomplete
-                  v-else
-                  v-model="formData.repoName"
-                  clearable
-                  placeholder="请选择"
-                  :fetch-suggestions="goSearch"
-                />
-              </el-form-item>
-              <el-form-item
-                v-if="operateType !== 'create'"
-                label="仓库链接"
-                prop="repoUrl"
-              >
-                <el-input
-                  :disabled="operateType == 'edit'"
-                  v-model="formData.repoUrl"
-                />
-              </el-form-item>
-              <el-form-item
-                v-if="operateType !== 'create'"
-                label="仓库责任人"
-                prop="repoOwner"
-              >
-                <el-input v-model="formData.repoOwner" />
-              </el-form-item>
-              <el-form-item label="代码托管平台" prop="platform">
-                <el-select
-                  v-model="formData.platform"
-                  :disabled="operateType === 'edit'"
-                  @change="changePlatform"
-                >
-                  <el-option label="gitcode" value="gitcode" />
-                  <el-option label="gitee" value="gitee" />
-                  <el-option
-                    v-if="operateType === 'add'"
-                    label="github"
-                    value="github"
-                  />
-                </el-select>
-              </el-form-item>
-              <el-form-item
-                v-if="operateType === 'create'"
-                label="审核人"
-                prop="reviewerId"
-              >
-                <el-select v-model="formData.reviewerId">
-                  <el-option
-                    v-for="item in reviewerList"
-                    :key="item.userId"
-                    :label="item.accountName || item.userName"
-                    :value="item.userId"
-                  />
-                </el-select>
-              </el-form-item>
-              <el-form-item label="公共账号令牌" prop="accessToken">
-                <template #label>
-                  <div>
-                    <span>公共账号令牌</span>
-                    <el-tooltip trigger="hover" placement="right">
-                      <template #content>
-                        该令牌为代码仓机器人账号，用来打印评论、标签等信息，未配置时自动使用项目配置的公共账号
-                      </template>
-                      <el-icon
-                        style="position: relative; top: 2px; left: 5px"
-                        color="#73767a"
-                      >
-                        <QuestionFilled />
-                      </el-icon>
-                    </el-tooltip>
-                  </div>
-                </template>
-                <div
-                  v-if="
-                    formData.isSetAccessToken && isEditAccessToken === false
-                  "
-                  class="input-with-icon"
-                >
-                  <el-input
-                    :value="`*** (${formData.publicName || '无效令牌'})`"
-                    disabled
-                    class="flex-input"
-                  />
-                  <el-button
-                    :icon="Edit"
-                    type="primary"
-                    link
-                    size="small"
-                    @click="isEditAccessToken = true"
-                  >
-                    修改令牌
-                  </el-button>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="公共账号令牌" prop="accessToken">
+              <template #label>
+                <div class="form-label-fc">
+                  公共账号令牌
+                  <el-tooltip trigger="hover" placement="right" effect="light">
+                    <template #content>
+                      该令牌为代码仓机器人账号，用来打印评论、标签等信息，未配置时自动使用项目配置的公共账号
+                    </template>
+                    <el-icon>
+                      <QuestionFilled />
+                    </el-icon>
+                  </el-tooltip>
                 </div>
-                <div v-else class="input-with-icon">
-                  <el-input
-                    v-model="formData.accessToken"
-                    type="password"
-                    class="flex-input"
-                    show-password
-                    :placeholder="`请输入令牌${formData.isSetAccessToken ? '，输入为空将清除令牌' : ''}`"
-                  />
-                  <el-button
-                    v-if="formData.isSetAccessToken"
-                    :icon="RefreshLeft"
-                    link
-                    size="small"
-                    @click="
-                      isEditAccessToken = false;
-                      formData.accessToken = '';
-                    "
-                  >
-                    取消修改
-                  </el-button>
-                </div>
-              </el-form-item>
-              <el-form-item label="接管PR管理" prop="assumePr">
-                <el-radio-group
-                  v-model="formData.assumePr"
-                  :disabled="formData.platform === 'github'"
-                >
-                  <el-radio value="1">是</el-radio>
-                  <el-radio value="0">否</el-radio>
-                </el-radio-group>
-                <el-tooltip
-                  popper-class="webhook-tooltip"
-                  effect="light"
-                  trigger="hover"
-                  placement="right"
-                >
-                  <template #content>
-                    选择接管PR管理需将AtlasAccount(gitee)/openLiBingCI(gitcode)账号添加为代码仓管理员，<br />系统将自动配置相关webhook
-                  </template>
-                  <el-icon class="ml-20">
-                    <QuestionFilled />
-                  </el-icon>
-                </el-tooltip>
-              </el-form-item>
-              <el-form-item
-                v-if="formData.assumePr === '1'"
-                label="禁止合并自己的PR"
-                prop="disallowSelfMerge"
-              >
-                <el-radio-group v-model="formData.disallowSelfMerge">
-                  <el-radio :value="1">是</el-radio>
-                  <el-radio :value="0">否</el-radio>
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item
+              </template>
+              <div
                 v-if="
-                  formData.assumePr === '1' && formData.platform === 'gitcode'
+                  formData.isSetAccessToken && isEditAccessToken === false
                 "
-                label="评审问题全部解决才能合并"
-                prop="disallowUnresolvedDiscussionsMerge"
+                class="input-with-icon"
               >
-                <el-radio-group
-                  v-model="formData.disallowUnresolvedDiscussionsMerge"
+                <el-input
+                  :value="`*** (${formData.publicName || '无效令牌'})`"
+                  disabled
+                  class="flex-input"
+                />
+                <el-button
+                  :icon="Edit"
+                  type="primary"
+                  link
+                  size="small"
+                  @click="isEditAccessToken = true"
                 >
-                  <el-radio :value="1">是</el-radio>
-                  <el-radio :value="0">否</el-radio>
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item label="自动触发门禁流水线" prop="autoTrigger">
-                <el-radio-group
-                  v-model="formData.autoTrigger"
-                  :disabled="formData.platform === 'github'"
-                >
-                  <el-radio value="1">是</el-radio>
-                  <el-radio value="0">否</el-radio>
-                </el-radio-group>
-                <el-tooltip
-                  popper-class="webhook-tooltip"
-                  effect="light"
-                  trigger="hover"
-                  placement="right"
-                >
-                  <template #content>
-                    提交PR和更新代码时自动触发蓝区门禁流水线
-                  </template>
-                  <el-icon class="ml-20">
-                    <QuestionFilled />
-                  </el-icon>
-                </el-tooltip>
-              </el-form-item>
-              <el-form-item
-                label="自动触发接口扫描"
-                prop="autoTriggerDesignScan"
-              >
-                <el-radio-group
-                  v-model="formData.autoTriggerDesignScan"
-                  :disabled="formData.platform !== 'gitcode'"
-                >
-                  <el-radio value="1">是</el-radio>
-                  <el-radio value="0">否</el-radio>
-                </el-radio-group>
-                <el-tooltip
-                  popper-class="webhook-tooltip"
-                  effect="light"
-                  trigger="hover"
-                  placement="right"
-                >
-                  <template #content>
-                    提交PR和更新代码时自动触发蓝区代码仓扫描，目前仅支持对gitcode代码托管平台的配置
-                  </template>
-                  <el-icon class="ml-20">
-                    <QuestionFilled />
-                  </el-icon>
-                </el-tooltip>
-              </el-form-item>
-              <el-form-item label="是否同步仓库成员" prop="syncRepoUser">
-                <el-radio-group
-                  v-model="formData.syncRepoUser"
-                  :disabled="formData.platform === 'github'"
-                >
-                  <el-radio value="1">是</el-radio>
-                  <el-radio value="0">否</el-radio>
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item label="用途" prop="purpose">
-                <el-select v-model="formData.purpose">
-                  <el-option
-                    v-for="item in purposeList"
-                    :key="item"
-                    :label="item"
-                    :value="item"
-                  />
-                </el-select>
-              </el-form-item>
-              <el-form-item label="可见性" prop="visibility">
-                <el-select v-model="formData.visibility">
-                  <el-option label="私有" value="private" />
-                  <el-option label="内部开源" value="internal_source" />
-                  <el-option label="外部开源" value="public" />
-                </el-select>
-              </el-form-item>
-              <el-form-item label="开源类型" prop="openSource">
-                <template #label>
-                  <div>
-                    <span>开源类型</span>
-                    <el-tooltip placement="right">
-                      <template #content>
-                        <div>
-                          主导开源为自建开源仓，参与开源为fork他人开源仓
-                        </div>
-                      </template>
-                      <el-icon
-                        style="position: relative; top: 2px; left: 5px"
-                        color="#73767a"
-                      >
-                        <QuestionFilled />
-                      </el-icon>
-                    </el-tooltip>
-                  </div>
-                </template>
-                <el-select v-model="formData.openSource">
-                  <el-option
-                    v-for="item in openSourceList"
-                    :key="item.value"
-                    :label="item.name"
-                    :value="item.value"
-                  />
-                </el-select>
-              </el-form-item>
-            </div>
-            <div class="repo-dialog-right">
-              <el-form-item label="语言" prop="repoLanguage">
-                <el-select
-                  multiple
-                  v-model="formData.repoLanguage"
-                  @visible-change="changeLanguage"
-                  @remove-tag="changeLanguage(false)"
-                >
-                  <el-option
-                    v-for="item in languageList"
-                    :key="item"
-                    :labal="item"
-                    :value="item"
-                  />
-                </el-select>
-              </el-form-item>
-              <div v-if="formData.platform !== 'github'">
-                <div>
-                  <span>仓库规则集配置</span>
-                  <span
-                    v-if="operateTypeRow.codecheckParentTaskId"
-                    class="dis-rule"
-                  >
-                    当前仓库codeCheck存在使用中的规则集，请前往
-                    <a @click="goInspection">检测中心</a>
-                    进行规则集变更
-                  </span>
-                </div>
-                <el-table
-                  class="repo-ruleset"
-                  max-height="350px"
-                  border
-                  :data="operateTypeRow.languageTableData"
-                >
-                  <el-table-column label="语言" prop="language">
-                    <template #default="{ row }">
-                      <span>{{ formatLanguage(row.language) }}</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="codeCheck规则集">
-                    <template #default="{ row }">
-                      <el-select
-                        v-model="row.selectedCodeCheckRulesetId"
-                        clearable
-                        :disabled="!!operateTypeRow?.codecheckParentTaskId"
-                        @change="(val) => selectRule(row, val, 'codeCheck')"
-                        @clear="(val) => selectRule(row, val, 'anti')"
-                      >
-                        <el-option
-                          v-for="item in row.codeCheckRulesetList"
-                          :key="item.templateId"
-                          :label="item.templateName"
-                          :value="item.templateId"
-                        />
-                      </el-select>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="防投毒规则集">
-                    <template #default="{ row }">
-                      <el-select
-                        v-model="row.selectedAntiRulesetId"
-                        clearable
-                        @change="(val) => selectRule(row, val, 'anti')"
-                        @clear="(val) => selectRule(row, val, 'anti')"
-                      >
-                        <el-option
-                          v-for="item in row.antiRulesetList"
-                          :key="item.id"
-                          :label="item.templateName"
-                          :value="item.id"
-                        />
-                      </el-select>
-                    </template>
-                  </el-table-column>
-                </el-table>
+                  修改令牌
+                </el-button>
               </div>
+              <div v-else class="input-with-icon">
+                <el-input
+                  v-model="formData.accessToken"
+                  type="password"
+                  class="flex-input"
+                  show-password
+                  :placeholder="`请输入令牌${formData.isSetAccessToken ? '，输入为空将清除令牌' : ''}`"
+                />
+                <el-button
+                  v-if="formData.isSetAccessToken"
+                  :icon="RefreshLeft"
+                  link
+                  size="small"
+                  @click="
+                    isEditAccessToken = false;
+                    formData.accessToken = '';
+                  "
+                >
+                  取消修改
+                </el-button>
+              </div>
+            </el-form-item>
+            <el-form-item />
+            <el-form-item
+              label="接管PR管理"
+              prop="assumePr"
+              label-position="left"
+              label-width="200px"
+            >
+              <template #label>
+                <div class="form-label-fc">
+                  接管PR管理
+                  <el-tooltip
+                    popper-class="webhook-tooltip"
+                    effect="light"
+                    trigger="hover"
+                    placement="right"
+                  >
+                    <template #content>
+                      选择接管PR管理需将AtlasAccount(gitee)/openLiBingCI(gitcode)账号添加为代码仓管理员，<br />系统将自动配置相关webhook
+                    </template>
+                    <el-icon>
+                      <QuestionFilled />
+                    </el-icon>
+                  </el-tooltip>
+                </div>
+              </template>
+              <el-radio-group
+                v-model="formData.assumePr"
+                :disabled="formData.platform === 'github'"
+              >
+                <el-radio value="1">是</el-radio>
+                <el-radio value="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item
+              v-if="formData.assumePr === '1'"
+              label="禁止合并自己的PR"
+              label-position="left"
+              label-width="200px"
+              prop="disallowSelfMerge"
+            >
+              <el-radio-group v-model="formData.disallowSelfMerge">
+                <el-radio :value="1">是</el-radio>
+                <el-radio :value="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item v-else />
+            <el-form-item
+              v-if="
+                formData.assumePr === '1' && formData.platform === 'gitcode'
+              "
+              label="评审问题全部解决才能合并"
+              label-position="left"
+              label-width="200px"
+              prop="disallowUnresolvedDiscussionsMerge"
+            >
+              <el-radio-group
+                v-model="formData.disallowUnresolvedDiscussionsMerge"
+              >
+                <el-radio :value="1">是</el-radio>
+                <el-radio :value="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item v-else />
+            <el-form-item
+              label="自动触发门禁流水线"
+              label-width="200px"
+              label-position="left"
+              prop="autoTrigger"
+            >
+              <template #label>
+                <div class="form-label-fc">
+                  自动触发门禁流水线
+                  <el-tooltip
+                    popper-class="webhook-tooltip"
+                    effect="light"
+                    trigger="hover"
+                    placement="right"
+                  >
+                    <template #content>
+                      提交PR和更新代码时自动触发蓝区门禁流水线
+                    </template>
+                    <el-icon>
+                      <QuestionFilled />
+                    </el-icon>
+                  </el-tooltip>
+                </div>
+              </template>
+              <el-radio-group
+                v-model="formData.autoTrigger"
+                :disabled="formData.platform === 'github'"
+              >
+                <el-radio value="1">是</el-radio>
+                <el-radio value="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item
+              label="自动触发接口扫描"
+              label-width="200px"
+              label-position="left"
+              prop="autoTriggerDesignScan"
+            >
+              <template #label>
+                <div class="form-label-fc">
+                  自动触发接口扫描
+                  <el-tooltip
+                    popper-class="webhook-tooltip"
+                    effect="light"
+                    trigger="hover"
+                    placement="right"
+                  >
+                    <template #content>
+                      提交PR和更新代码时自动触发蓝区代码仓扫描，目前仅支持对gitcode代码托管平台的配置
+                    </template>
+                    <el-icon>
+                      <QuestionFilled />
+                    </el-icon>
+                  </el-tooltip>
+                </div>
+              </template>
+              <el-radio-group
+                v-model="formData.autoTriggerDesignScan"
+                :disabled="formData.platform !== 'gitcode'"
+              >
+                <el-radio value="1">是</el-radio>
+                <el-radio value="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item
+              label="是否同步仓库成员"
+              label-width="200px"
+              label-position="left"
+              prop="syncRepoUser"
+            >
+              <el-radio-group
+                v-model="formData.syncRepoUser"
+                :disabled="formData.platform === 'github'"
+              >
+                <el-radio value="1">是</el-radio>
+                <el-radio value="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="用途" prop="purpose">
+              <el-select v-model="formData.purpose">
+                <el-option
+                  v-for="item in purposeList"
+                  :key="item"
+                  :label="item"
+                  :value="item"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="可见性" prop="visibility">
+              <el-select v-model="formData.visibility">
+                <el-option label="私有" value="private" />
+                <el-option label="内部开源" value="internal_source" />
+                <el-option label="外部开源" value="public" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="开源类型" prop="openSource">
+              <template #label>
+                <div class="form-label-fc">
+                  开源类型
+                  <el-tooltip
+                    popper-class="webhook-tooltip"
+                    effect="light"
+                    trigger="hover"
+                    placement="right"
+                  >
+                    <template #content>
+                      主导开源为自建开源仓，参与开源为fork他人开源仓
+                    </template>
+                    <el-icon>
+                      <QuestionFilled />
+                    </el-icon>
+                  </el-tooltip>
+                </div>
+              </template>
+              <el-select v-model="formData.openSource">
+                <el-option
+                  v-for="item in openSourceList"
+                  :key="item.value"
+                  :label="item.name"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="语言" prop="repoLanguage">
+              <el-select
+                multiple
+                v-model="formData.repoLanguage"
+                @visible-change="changeLanguage"
+                @remove-tag="changeLanguage(false)"
+              >
+                <el-option
+                  v-for="item in languageList"
+                  :key="item"
+                  :labal="item"
+                  :value="item"
+                />
+              </el-select>
+            </el-form-item>
+            <div class="repo-ruleset-wrapper" v-if="formData.platform !== 'github'">
+              <div>
+                <span>仓库规则集配置</span>
+                <span
+                  v-if="operateTypeRow.codecheckParentTaskId"
+                  class="dis-rule"
+                >
+                  当前仓库codeCheck存在使用中的规则集，请前往
+                  <a @click="goInspection">检测中心</a>
+                  进行规则集变更
+                </span>
+              </div>
+              <el-table
+                class="repo-ruleset"
+                max-height="300px"
+                border
+                :data="operateTypeRow.languageTableData"
+              >
+                <el-table-column label="语言" prop="language" width="160px">
+                  <template #default="{ row }">
+                    <span>{{ formatLanguage(row.language) }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="codeCheck规则集">
+                  <template #default="{ row }">
+                    <el-select
+                      v-model="row.selectedCodeCheckRulesetId"
+                      clearable
+                      :disabled="!!operateTypeRow?.codecheckParentTaskId"
+                      @change="(val) => selectRule(row, val, 'codeCheck')"
+                      @clear="(val) => selectRule(row, val, 'anti')"
+                    >
+                      <el-option
+                        v-for="item in row.codeCheckRulesetList"
+                        :key="item.templateId"
+                        :label="item.templateName"
+                        :value="item.templateId"
+                      />
+                    </el-select>
+                  </template>
+                </el-table-column>
+                <el-table-column label="防投毒规则集">
+                  <template #default="{ row }">
+                    <el-select
+                      v-model="row.selectedAntiRulesetId"
+                      clearable
+                      @change="(val) => selectRule(row, val, 'anti')"
+                      @clear="(val) => selectRule(row, val, 'anti')"
+                    >
+                      <el-option
+                        v-for="item in row.antiRulesetList"
+                        :key="item.id"
+                        :label="item.templateName"
+                        :value="item.id"
+                      />
+                    </el-select>
+                  </template>
+                </el-table-column>
+              </el-table>
             </div>
           </el-form>
           <div class="footer-btns form-btns">
@@ -1644,25 +1669,25 @@ function goInspection() {
         <ProjectPublicAccountDialog ref="publicAccountDialogRef" />
       </div>
     </div>
-    <div
-      v-else-if="showBranch"
-      style="background-color: #fff; width: 100%; height: 100%; padding: 20px"
-    >
-      <div class="flex-center back-icon pointer">
-        <el-icon
-          @click="branchBack"
-          size="20"
-          style="margin-right: 5px; cursor: pointer"
-        >
-          <Back />
-        </el-icon>
-        <span @click="branchBack" style="cursor: pointer"> 返回 </span>
+    <div v-else-if="showBranch" class="repo-branches-wrapper">
+      <div class="designed-breadcrumb">
+        <div class="dbc-arrow" @click="branchBack">
+          <el-icon size="20">
+            <Back />
+          </el-icon>
+        </div>
+        <div class="dbc-nav">
+          <span>仓库管理&nbsp;&nbsp;/&nbsp;&nbsp;</span>
+          <span class="dbc-current">分支管理：{{ branchData?.repoName || '-' }}</span>
+        </div>
       </div>
-      <branches
-        @fresh-data="getRepos"
-        :repo="branchData"
-        @to-update="toUpdate"
-      />
+      <div class="repo-container">
+        <branches
+          @fresh-data="getRepos"
+          :repo="branchData"
+          @to-update="toUpdate"
+        />
+      </div>
     </div>
     <repoUserManage
       v-else
@@ -1673,7 +1698,8 @@ function goInspection() {
 </template>
 
 <style lang="less" scoped>
-@import '@/assets/css/backend.less';
+@import '#/assets/css/backend.less';
+@import '#/assets/css/shared/designed/designed_breadcrumb.less';
 
 .backend-main {
   height: 100%;
@@ -1730,6 +1756,18 @@ function goInspection() {
       margin: 0 16px 0 0;
       height: 32px;
     }
+    .el-input, .el-select {
+      width: 240px;
+      @media (max-width: 1520px) {
+        width: 200px;
+      }
+      @media (max-width: 1440px) {
+        width: 160px;
+      }
+      @media (max-width: 1360px) {
+        width: 120px;
+      }
+    }
   }
 }
 .webhook-tooltip {
@@ -1753,18 +1791,38 @@ function goInspection() {
   margin-left: 10px;
   color: #999;
 }
-.repo-dialog {
+
+:deep(.repo-dialog) {
   display: flex;
-  flex-direction: row;
-  .repo-dialog-left {
-    width: 50%;
-    margin-bottom: 16px;
-    border-right: 3px dashed #cfd5e3;
-    padding-right: 20px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  .el-form-item {
+    width: calc(33% - 4px);
+    margin-right: 0;
+    margin-bottom: 12px;
+    padding: 0;
+    align-items: center;
+
+    &.el-form-item--label-left {
+      margin-bottom: 0;
+    }
   }
-  .repo-dialog-right {
-    width: 50%;
-    padding-left: 20px;
+
+  .el-form-item__label {
+    margin-bottom: 2px;
+  }
+
+  .form-label-fc {
+    display: inline-flex;
+    align-items: center;
+    .el-icon {
+      margin-left: 12px;
+    }
+  }
+
+  .repo-ruleset-wrapper {
+    width: 100%;
     .repo-ruleset {
       margin-top: 10px;
     }
@@ -1801,11 +1859,13 @@ function goInspection() {
   --el-button-active-bg-color: transparent;
   --el-button-active-border-color: transparent;
   padding: 0;
+  font-size: 16px;
+  vertical-align: text-bottom;
 }
 
 .user-manage-img {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   filter: brightness(0);
 }
 .input-with-icon {
@@ -1817,5 +1877,9 @@ function goInspection() {
   .flex-input {
     flex: 1;
   }
+}
+
+.repo-branches-wrapper {
+  height: calc(100% - 40px);
 }
 </style>

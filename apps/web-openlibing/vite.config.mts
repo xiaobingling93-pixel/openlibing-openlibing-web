@@ -8,7 +8,9 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 // import ElementPlus from 'unplugin-element-plus/vite';
 
 export default defineConfig(async ({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
+  const env = loadEnv(mode, process.cwd(), '');
+  const devHost = 'beta.openlibing.com';
+
   return {
     application: {},
     vite: {
@@ -23,7 +25,7 @@ export default defineConfig(async ({ mode }) => {
         },
       },
       server: {
-        host: 'localhost.beta.openlibing.com',
+        host: `localhost.${devHost}`,
         proxy: {
           '/api': {
             changeOrigin: true,
@@ -33,17 +35,17 @@ export default defineConfig(async ({ mode }) => {
             ws: true,
           },
           '/local': {
-            target: 'http://192.168.0.74:8077',
+            target: 'http://192.168.0.94:8091',
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/local\//, ''),
           },
           '/gateway': {
-            target: 'https://beta.openlibing.com',
+            target: `https://${devHost}`,
             changeOrigin: true,
             secure: false,
             headers: {
-              Host: 'beta.openlibing.com',
-              Referer: 'https://beta.openlibing.com',
+              Host: devHost,
+              Referer: `https://${devHost}`,
             },
           },
         },

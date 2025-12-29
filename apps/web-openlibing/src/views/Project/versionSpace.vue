@@ -57,7 +57,7 @@
     v-model="showDialog"
     destroy-on-close
     append-to-body
-    style="width: 600px"
+    style="width: 1080px"
   >
     <projectAddEditForm
       type="create"

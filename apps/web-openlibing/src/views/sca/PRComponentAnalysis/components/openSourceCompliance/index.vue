@@ -1,65 +1,75 @@
 <template>
   <div class="openSource-container front">
-    <div class="repo-list">
-      <span class="selectLabel">平台</span>
-      <el-select
-        v-model="choosePlatformValue"
-        class="select"
-        placeholder="请选择平台"
-        clearable
-        @change="changeSelectPlatform"
-        @clear="changeSelectCommunity"
-      >
-        <el-option
-          v-for="item in platformOptions"
-          :key="item"
-          :label="item"
-          :value="item"
-        />
-      </el-select>
+    <div
+      class="query-list"
+      :class="{ isDetail: isDetail }"
+    >
+      <el-breadcrumb v-if="isDetail" separator="/">
+        <el-breadcrumb-item>
+          <div class="breadcrumb-item" @click="returnDetail">
+            开源片段引用合规
+          </div>
+        </el-breadcrumb-item>
+        <el-breadcrumb-item>
+          开源片段引用合规详情
+        </el-breadcrumb-item>
+      </el-breadcrumb>
+      <div class="repo-list">
+        <!-- <span class="selectLabel">平台</span> -->
+        <el-select
+          v-model="choosePlatformValue"
+          class="select"
+          placeholder="请选择平台"
+          clearable
+          @change="changeSelectPlatform"
+          @clear="changeSelectCommunity"
+        >
+          <el-option
+            v-for="item in platformOptions"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
+        </el-select>
 
-      <span class="selectLabel">代码仓</span>
-      <el-select
-        v-model="chooseGitUrlValue"
-        class="select"
-        clearable
-        placeholder="请选择代码仓"
-        filterable
-        @change="changeSelectGitUrl"
-        @clear="changeSelectPlatform"
-      >
-        <el-option
-          v-for="item in gitUrlOpts"
-          :key="item.id"
-          :label="item.repository"
-          :value="item.id"
-        />
-      </el-select>
+        <!-- <span class="selectLabel">代码仓</span> -->
+        <el-select
+          v-model="chooseGitUrlValue"
+          class="select"
+          clearable
+          placeholder="请选择代码仓"
+          filterable
+          @change="changeSelectGitUrl"
+          @clear="changeSelectPlatform"
+        >
+          <el-option
+            v-for="item in gitUrlOpts"
+            :key="item.id"
+            :label="item.repository"
+            :value="item.id"
+          />
+        </el-select>
+      </div>
     </div>
-    <div v-if="current === 'list'" class="sca-list-table">
+    <div v-if="!isDetail" class="sca-list-table">
       <div class="title">
-        <scaTitleIcon />
         <div class="titleTxt">开源片段引用合规看板</div>
         <div class="counts">
           <div class="item">
-            <img src="@/assets/scan/riskCount.png" alt="" />
             <span class="item-label"> PR总数：</span>
-            <span>{{ totalPrNum }}</span>
+            <span class="item-count">{{ totalPrNum }}</span>
           </div>
           <div class="item">
-            <img src="@/assets/scan/unResolved.png" alt="" />
             <span class="item-label">PR通过总数：</span>
-            <span>{{ totalPrPassNum }}</span>
+            <span class="item-count">{{ totalPrPassNum }}</span>
           </div>
           <div class="item">
-            <img src="@/assets/scan/unResolved.png" alt="" />
             <span class="item-label">PR未通过总数：</span>
-            <span>{{ totalPrNoPassNum }}</span>
+            <span class="item-count">{{ totalPrNoPassNum }}</span>
           </div>
         </div>
       </div>
       <PRtableComponent
-        v-loading="loading"
         :columns="columns"
         :data-list="dataList"
         :pagination="{
@@ -72,12 +82,11 @@
         @goPath="goPath"
       />
     </div>
-    <div v-if="current === 'detail'" class="list">
+    <div v-if="isDetail" class="list">
       <open-source-detail
         :choose-git-object="chooseGitObject"
         :choosePlatformValue="choosePlatformValue"
         :choose-prop="checkedProp"
-        @returnBoard="returnBoard"
       />
     </div>
   </div>
@@ -103,6 +112,12 @@ export default {
     openSourceDetail,
     ScaTitleIcon,
   },
+  props: {
+    isDetail: {
+      type: Boolean,
+      default: false
+    }
+  },
   data() {
     return {
       chooseGitUrlValue: '',
@@ -116,7 +131,6 @@ export default {
       totalPrNum: 0,
       totalPrNoPassNum: 0,
       totalPrPassNum: 0,
-      current: 'list',
       chooseGitObject: {},
       checkedProp: '',
       loading: false,
@@ -164,7 +178,7 @@ export default {
         this.choosePlatformValue,
       );
 
-      this.current = 'list';
+      this.$emit('toogleDetail', false)
       this.checkedProp = {};
       this.getTableData();
     },
@@ -260,11 +274,11 @@ export default {
       this.chooseGitUrlValue = repo ? repo.id : '';
       this.checkedProp =
         prop === 'prPassNum' ? 'success' : prop === 'prNoPassNum' ? 'fail' : '';
-      this.current = 'detail';
+      this.$emit('toogleDetail', true)
     },
 
-    returnBoard() {
-      this.current = 'list';
+    returnDetail() {
+      this.$emit('toogleDetail', false)
       this.chooseGitObject = {};
       this.checkedProp = '';
       this.chooseGitUrlValue = '';
@@ -276,8 +290,6 @@ export default {
 
 <style lang="less" scoped>
 .openSource-container {
-  background: #fff;
-  border-radius: 4px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -285,27 +297,23 @@ export default {
   width: 100%;
   overflow: auto;
   .sca-list-table {
-    padding: 20px;
+    min-height: calc(100vh - 300px);
+    padding: 10px 20px 20px 20px;
+    border-radius: 4px;
+    background-color: #ffffff;
     .title {
-      margin-bottom: 15px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
 
       .titleTxt {
         flex: 1;
-        font-size: 16px;
-        font-weight: 700;
+        font-size: 20px;
+        font-weight: bold;
         display: flex;
-        align-items: end;
-
-        .link-text {
-          font-size: 14px;
-          font-family: PingFang SC;
-          font-weight: 500;
-          color: #bbbfc8;
-          padding-left: 30px;
-        }
+        align-items: center;
+        color: #020817;
       }
 
       .counts {
@@ -314,36 +322,47 @@ export default {
 
         .item {
           font-size: 14px;
-          margin-right: 50px;
+          margin-right: 20px;
           display: flex;
           align-items: center;
-
-          img {
-            padding-right: 6px;
-          }
-
-          .item-label {
-            color: #bbbfc8;
-          }
-          &:last-child {
-            margin-right: 0;
+          color: #252b3a;
+          .item-count{
+            font-weight: bold;
           }
         }
       }
     }
   }
 }
-.repo-list {
-  padding: 0 20px 12px 20px;
-  border-bottom: 1px solid #e6e6e6;
-  .selectLabel {
-    color: #666;
-    padding-right: 20px;
-    font-size: 14px;
+.query-list{
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 20px 12px 20px;
+  background-color: #ffffff;
+  align-items: center;
+  &.isDetail{
+    background-color: transparent;
+    padding-top: 0;
+    .breadcrumb-item{
+      cursor: pointer;
+      color: #575d6c;
+      &:hover{
+        color: #409eff;
+      }
+    }
   }
-  .select {
-    margin-right: 40px;
-    width: 200px;
+  .repo-list {
+    display: flex;
+    align-items: center;
+    .selectLabel {
+      color: #666;
+      padding-right: 20px;
+      font-size: 14px;
+    }
+    .select {
+      margin-right: 12px;
+      width: 200px;
+    }
   }
 }
 </style>

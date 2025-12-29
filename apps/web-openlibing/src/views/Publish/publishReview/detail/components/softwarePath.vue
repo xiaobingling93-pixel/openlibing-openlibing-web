@@ -1,9 +1,9 @@
 <template>
   <div style="width: 100%;">
     <obsDetails
-      :isPublishReview="true"
-      :initBucketName="bucketName"
-      @getSelectedData="getSelectedData"
+      :is-publish-review="true"
+      :init-bucket-name="bucketName"
+      @get-selected-data="getSelectedData"
     />
     <div class="dialog-btns">
       <el-button
@@ -25,11 +25,12 @@
 
 <script setup lang="ts">
 import { ref, toRefs } from 'vue';
-const emit = defineEmits(['cancel', 'getSoftwarePath']);
-const props = defineProps(['bucketName']);
-const { bucketName } = toRefs(props);
 
 import obsDetails from '@/views/Publish/obs/obsDetails.vue';
+
+const props = defineProps(['bucketName']);
+const emit = defineEmits(['cancel', 'getSoftwarePath']);
+const { bucketName } = toRefs(props);
 
 const pathList = ref([]);
 const getSelectedData = (val) => {
@@ -37,20 +38,12 @@ const getSelectedData = (val) => {
 };
 
 const confirm = () => {
-  const res = pathList.value.map(item => {
-    return {
-      path: item
-    };
-  });
-  emit('getSoftwarePath', res);
+  emit('getSoftwarePath', pathList.value);
 };
 
 const cancel = () => {
-  emit('cancel')
+  emit('cancel');
 };
-
 </script>
 
-<style lang="less" scoped>
-
-</style>
+<style lang="less" scoped></style>
