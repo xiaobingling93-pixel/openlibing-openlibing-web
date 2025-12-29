@@ -376,7 +376,7 @@
             <el-table-column label="路径" prop="filePath" />
             <el-table-column label="大小" prop="contentLengthStr" />
             <el-table-column label="最后修改时间" prop="lastModified" />
-            <el-table-column label="病毒扫描状态" prop="scanResult">
+            <el-table-column label="病毒扫描结果" prop="scanResult">
               <template #default="{ row }">
                 <div class="status-result" :class="getResultStatus(row.scanResult)?.class">
                   {{ getResultStatus(row.scanResult)?.name }}
