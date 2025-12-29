@@ -316,10 +316,12 @@ const routes: RouteRecordRaw[] = [
       {
         path: '/apps/ai',
         name: 'aiTools',
-        component: AiTools,
+        component: WujieMiddleware,
         meta: {
           title: 'AI开发工具',
+          url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/`,
           icon: getIcon(aiManagement),
+          noKeepAlive: true,
         },
       },
     ],
@@ -392,17 +394,6 @@ const routes: RouteRecordRaw[] = [
         meta: {
           icon: getIcon(versionLevel),
           title: 'PR门禁看板',
-        },
-      },
-      {
-        path: '/digitalOperation/aaa',
-        name: 'aaa',
-        component: WujieMiddleware,
-        meta: {
-          url: 'https://beta.openlibing.com/',
-          icon: getIcon(versionLevel),
-          title: 'aaa',
-          noKeepAlive: true,
         },
       },
     ],
