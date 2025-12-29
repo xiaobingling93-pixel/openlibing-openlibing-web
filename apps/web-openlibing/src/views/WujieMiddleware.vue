@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { DocElementRectPlugin } from 'wujie-polyfill';
 
+import { DocElementRectPlugin } from 'wujie-polyfill';
 import WujieVue from 'wujie-vue3';
 
 import { useAppStore } from '#/stores/app';
@@ -10,6 +10,26 @@ import { useAppStore } from '#/stores/app';
 const { bus } = WujieVue;
 const route = useRoute();
 const app = useAppStore();
+
+const plugins = [
+  DocElementRectPlugin(),
+  {
+    jsBeforeLoaders: [
+      {
+        content: `
+        const styleEl = document.createElement('style');
+        styleEl.textContent = \`
+        body { position: relative !important; }
+        .el-popper {
+          position: absolute !important;
+        }
+        \`;
+        document.head.appendChild(styleEl);
+      `,
+      },
+    ],
+  },
+];
 
 watch(
   () => app.projectInfo,
@@ -28,6 +48,6 @@ watch(
     height="100%"
     :sync="true"
     :props="{ app }"
-    :plugins="[DocElementRectPlugin()]"
+    :plugins="plugins"
   />
 </template>
