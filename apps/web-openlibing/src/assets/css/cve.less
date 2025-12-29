@@ -2,7 +2,7 @@
 // @elFormItemBgColor: #f4f4f5;
 @elFormItemBgColor: #ffffff;
 @elFormFontSize: 14px;
-@txtColor: #000000;
+@txtColor: #191919;
 @iconColor: #191919;
 @elTableRowHeight: 48px;
 @elTableFontSize: 14px;
@@ -28,6 +28,10 @@
     }
     .el-form-item__content {
       line-height: @elFormItemHeight;
+      .el-textarea {
+        --el-input-border-color: #c9c9c9;
+        --el-input-hover-border-color: #c9c9c9;
+      }
       .el-input__inner,
       .el-textarea__inner {
         background-color: @elFormItemBgColor;
@@ -58,7 +62,7 @@
       }
       .el-checkbox.is-disabled {
         .el-checkbox__input.is-disabled.is-checked .el-checkbox__inner {
-          background-color: #5e7ce0;
+          background-color: #409eff;
           &::after {
             border-color: #ffffff;
           }
@@ -145,20 +149,20 @@
             }
             &.active {
               &::before {
-                background-color: #5e7ce0;
+                background-color: #409eff;
               }
             }
           }
           &.active {
             color: #ffffff;
-            background-color: #5e7ce0;
+            background-color: #409eff;
             font-weight: bold;
             &::after {
               // border: 16px solid transparent;
-              border-left-color: #5e7ce0;
+              border-left-color: #409eff;
             }
             &::before {
-              border-color: #5e7ce0;
+              border-color: #409eff;
               border-left-color: transparent;
             }
           }
@@ -170,10 +174,10 @@
         div.btn {
           font-size: 14px;
           color: @txtColor;
-          margin-left: 50px;
+          margin-left: 16px;
           cursor: pointer;
           .iconfont {
-            color: #5e7ce0;
+            color: #409eff;
             font-size: 16px;
             margin-right: 5px;
           }
@@ -186,15 +190,26 @@
           cursor: pointer;
           margin-left: 10px;
         }
+        .line{
+          width: 1px;
+          height: 16px;
+          background-color: #d8dbdc;
+          margin-left: 12px;
+          margin-right: 12px;
+        }
+        .syncTime{
+          display: flex;
+          align-items: center;
+        }
         .tipTxt {
           padding: 3px 7px;
           background-color: #6dcb81;
           color: #fff;
-          margin-left: 10px;
           border-radius: 6px;
           font-size: 12px;
+          margin-right: 12px;
           &.active {
-            background-color: #5e7ce0;
+            background-color: #409eff;
           }
         }
       }
@@ -226,9 +241,9 @@
               }
               &.is-active {
                 border-bottom-color: transparent;
-                border-top-color: #5e7ce0;
+                border-top-color: #409eff;
                 background-color: #ffffff;
-                color: #5e7ce0;
+                color: #409eff;
               }
             }
           }
@@ -337,58 +352,54 @@
       &::before {
         height: 0px;
       }
+      th.el-table__cell,
+      td.el-table__cell {
+        .cell {
+          span {
+            display: inline-flex;
+            align-items: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+          a,
+          .my-table-fake-a {
+            color: #409eff;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: pointer;
+            &:hover {
+              text-decoration: underline;
+            }
+          }
+
+        }
+        &.primary .cell{
+          color: #6cd7d8 !important;
+        }
+        &.success .cell {
+          color: #6dcb80 !important;
+        }
+        &.warning .cell {
+          color: #f4d155 !important;
+        }
+        &.error .cell {
+          color: #df6a7a !important;
+        }
+        &.info .cell {
+          color: #889683 !important;
+        }
+        .canClick .cell {
+          color: #409eff;
+          cursor: pointer;
+        }
+      }
     }
     .el-table__header-wrapper,
     .el-table__fixed-header-wrapper {
       border: 1px solid #eef0f1;
       border-bottom: none;
-    }
-    //table body
-    .el-table__body-wrapper {
-      // max-height: calc(100vh - 472px);
-      height: auto !important;
-      overflow: auto;
-    }
-
-    th.el-table__cell > .cell,
-    td.el-table__cell > .cell {
-      span {
-        display: inline-flex;
-        align-items: center;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      a,
-      .my-table-fake-a {
-        color: #5e7ce0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        cursor: pointer;
-        &:hover {
-          text-decoration: underline;
-        }
-      }
-      &.primary {
-        color: #6cd7d8 !important;
-      }
-      &.success {
-        color: #6dcb80 !important;
-      }
-      &.warning {
-        color: #f4d155 !important;
-      }
-      &.error {
-        color: #df6a7a !important;
-      }
-      &.info {
-        color: #889683 !important;
-      }
-      .canClick {
-        color: #5e7ce0;
-        cursor: pointer;
-      }
     }
     .el-table__header {
       tr th {
@@ -403,6 +414,12 @@
               width: 7px;
               margin-left: 5px;
             }
+            .iconfont{
+              margin-left: 5px;
+            }
+            &.el-tooltip__trigger{
+              color: @txtColor;
+            }
           }
           .caret-wrapper {
             margin-left: 8px;
@@ -412,9 +429,10 @@
           }
         }
       }
-      .is-group.has-gutter {
+      .is-group {
         tr {
           th {
+            border-bottom: 1px solid #eef0f1;
             .cell {
               justify-content: center;
             }
@@ -450,7 +468,7 @@
               background-color: #bfc0ce;
             }
             &.lightGray {
-              background-color: #eff3ff;
+              background-color: #3ac295;
             }
           }
           .cell {
@@ -466,7 +484,7 @@
               font-size: 16px;
               &.primary,
               &:hover {
-                color: #5e7ce0;
+                color: #409eff;
               }
               &.danger {
                 color: #f3092f;
@@ -583,7 +601,7 @@
           max-width: 390px;
           font-size: 16px;
           font-weight: 800;
-          color: #000000;
+          color: #191919;
           margin-left: 10px;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -609,7 +627,7 @@
         .btn {
           cursor: pointer;
           font-size: 14px;
-          color: #5e7ce0;
+          color: #409eff;
         }
       }
     }
@@ -621,7 +639,7 @@
         font-size: 14px;
         cursor: pointer;
         padding: 10px;
-        color: #5e7ce0;
+        color: #409eff;
         border-radius: 4px;
         background-color: #dae3ff;
         &.btn {
@@ -645,7 +663,7 @@
         padding: 14px 20px;
         height: auto;
         &.is-active {
-          color: #5e7ce0;
+          color: #409eff;
           font-weight: bold;
         }
       }
@@ -682,7 +700,7 @@
       padding: 0 20px;
       cursor: pointer;
       &.isactive {
-        color: #5e7ce0;
+        color: #409eff;
         background: #f2f4fc;
       }
       &:hover {
@@ -697,7 +715,7 @@
         background-color: #f4f4f4;
         border: 1px solid #cfd5e3;
         border-radius: 4px;
-        color: #000000;
+        color: #191919;
         font-size: 16px;
         &::placeholder {
           color: #bebebe;
@@ -747,7 +765,7 @@
         .isDelete {
           font-size: 16px;
           font-weight: 500;
-          color: #000000;
+          color: #191919;
           margin-bottom: 5px;
         }
         .delete-tip {
@@ -855,14 +873,14 @@
             span.mj-name {
               font-size: 14px;
               font-weight: bold;
-              color: #000;
+              color: #191919;
               // word-break: break-all;
               overflow: hidden;
               text-overflow: ellipsis;
               white-space: nowrap;
               &:hover {
                 cursor: pointer;
-                color: #5e7ce0;
+                color: #409eff;
               }
             }
             .mj-out {
@@ -883,7 +901,7 @@
               }
             }
             .borderSize {
-              background-color: #5e7ce0;
+              background-color: #409eff;
             }
           }
           .mj-li-minddle {
@@ -910,10 +928,10 @@
           }
           &.higglight {
             background-color: #f4f7ff;
-            border: 1px solid #5e7ce0;
-            border-left: 5px solid #5e7ce0;
+            border: 1px solid #409eff;
+            border-left: 5px solid #409eff;
             .mj-li-top span {
-              color: #000;
+              color: #191919;
             }
           }
         }
@@ -942,7 +960,7 @@
         }
         .el-button {
           padding: 9px 12px;
-          background-color: #5e7ce0;
+          background-color: #409eff;
           border-radius: 4px;
           font-size: 14px;
           color: #fff;
@@ -1016,7 +1034,7 @@
   .drawer-title {
     font-size: 16px;
     font-weight: bold;
-    color: #000;
+    color: #191919;
   }
   .notice {
     > div {

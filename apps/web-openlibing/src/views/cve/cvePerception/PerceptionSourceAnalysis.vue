@@ -6,10 +6,6 @@
     >
       <div class="tableTop">
         <div class="title">
-          <div class="icons">
-            <span class="blue"></span>
-            <span class="black"></span>
-          </div>
           {{ $t('cve.perceptualStatistics') }}
         </div>
         <div class="iconBtns">
@@ -188,6 +184,9 @@ export default {
         )
         .then((res) => {
           if (res.code === 200) {
+            res.result.data.sort((a, b) => {
+                return b.year_month.localeCompare(a.year_month)
+            });
             this.vtopiaStatisticsList = res.result.data;
             const pieData = [];
             if (this.componentType === 'Majun' && res.result.ratio.otherCount) {
@@ -216,6 +215,11 @@ export default {
               this.componentType === 'Majun'
                 ? ['#4971FF', '#41CF79', '#FCD132']
                 : null,
+              null,
+              {
+                orient: 'vertical',
+                top: 'middle',
+              }
             );
             this.getFlawPieData(res.result.stateRatio);
             this.getVtopiaStatisticsBarOption(res.result.data);
@@ -255,6 +259,12 @@ export default {
         flawPieData,
         true,
         true,
+        null,
+        null,
+        {
+          orient: 'vertical',
+          top: 'middle',
+        }
       );
     },
     getVtopiaStatisticsBarOption(dataList) {

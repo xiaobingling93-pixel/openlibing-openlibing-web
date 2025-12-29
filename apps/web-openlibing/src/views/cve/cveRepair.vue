@@ -17,6 +17,7 @@
               <div class="topBtns">
                 <el-button
                   type="primary"
+                  :disabled="!repairDetailSelection.length"
                   @click="openDialog(null)"
                   v-if="canHandle('loophole_repair_detail:update')"
                 >
@@ -24,6 +25,7 @@
                 </el-button>
                 <el-button
                   type="primary"
+                  :disabled="!repairDetailSelection.length"
                   @click="openRemarkDialog('startTime')"
                   v-if="canHandle('loophole_repair_detail:overdueStartTime')"
                 >
@@ -31,6 +33,7 @@
                 </el-button>
                 <el-button
                   type="primary"
+                  :disabled="!repairDetailSelection.length"
                   @click="openRemarkDialog('remark')"
                   v-if="canHandle('loophole_repair_detail:overdueRemark')"
                 >
@@ -457,6 +460,7 @@
             v-model="abnormalInfo.reason"
             placeholder=""
             type="textarea"
+            :rows="5"
           ></el-input>
         </el-form-item>
       </el-form>

@@ -1,14 +1,15 @@
 import dayjs from 'dayjs';
 import { CVE_NVD_BASE_URL } from '@/assets/js/config.json';
 const ISSUE_STATE_FILTERS = [
-  { label: 'open', value: 'open' },
-  { label: 'closed', value: 'closed' },
-  { label: 'rejected', value: 'rejected' },
+  { label: '进行中', value: 'progressing' },
+  { label: '已开启', value: 'open' },
+  { label: '已拒绝', value: 'rejected' },
+  { label: '已关闭', value: 'closed' },
 ];
 const CVE_LEVEL_FILTERS = [
+  { label: '致命', value: 'Critical' },
   { label: '高', value: 'High' },
   { label: '中', value: 'Medium' },
-  { label: '致命', value: 'Critical' },
   { label: '低', value: 'Low' },
   { label: '无', value: 'None' },
 ];
@@ -187,7 +188,7 @@ const VULNERABILITIES_COLUMNS = [
 const VULNERABILITIES_STATISTICS_COLUMNS = [
   { label: 'CVETable.month', prop: 'year_month' },
   {
-    label: 'CVETable.averagePerception',
+    label: 'CVETable.averagePerceptionHour',
     prop: 'avg',
     tip: 'cve.avgPerceiveTip',
   },
@@ -967,6 +968,7 @@ const ABNORMAL_COLUMNS = [
     label: 'CVETable.CVELevel',
     prop: 'cveLevel',
     name: 'cveLevel',
+    hasBgColor: true,
   },
   {
     label: 'CVETable.rpmPublicTime',
@@ -2000,6 +2002,7 @@ export {
   CVE_PENDING_REPORT_COLUMNS,
   CVE_SUBMIT_COLUMNS,
   CVE_LEVEL_COLORS,
+  ISSUE_STATE_FILTERS,
   baseCveUrl,
   CVE_EMAIL_COLUMNS,
   STOCK_COLUMNS,

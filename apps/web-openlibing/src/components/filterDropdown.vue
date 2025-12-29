@@ -7,23 +7,23 @@
   >
     <span class="el-dropdown-link" ref="">
       {{ label }}
-      <img
+      <i
         v-if="!newFilterIcon"
-        class="arrowImg"
-        :src="
-          checkedOptions.length || radioOption || radioOption === 0
-            ? arrowBlue
-            : arrowGrey
-        "
-        alt=""
-      />
+        class="iconfont icon-screen1641884778617"
+        :style="{
+          fontSize: '14px',
+          color: checkedOptions.length || radioOption || radioOption === 0
+            ? '#409eff'
+            : '#191919'
+        }"
+      ></i>
       <el-icon
         v-else
         size="12"
         :color="
           checkedOptions.length || radioOption || radioOption === 0
-            ? '#006be6'
-            : '#000'
+            ? '#409eff'
+            : '#191919'
         "
       >
         <FilterIcon />
@@ -309,7 +309,7 @@ export default {
     .el-input__inner {
       height: 36px;
       background: #ffffff;
-      color: #000;
+      color: #191919;
       font-size: 14px;
       &::placeholder {
         color: #bebebe;
@@ -338,7 +338,7 @@ export default {
     }
     .el-checkbox__label,
     .el-radio__label {
-      color: #000;
+      color: #191919;
       padding-left: 12px;
     }
   }
