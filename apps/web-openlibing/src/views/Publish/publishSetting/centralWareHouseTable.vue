@@ -26,13 +26,17 @@
         <el-table-column type="selection" />
         <el-table-column type="index" label="序号" width="80" />
         <el-table-column label="仓库名称" prop="repoName" />
-        <el-table-column label="仓库地址" prop="repoUrl" />
-        <el-table-column label="仓库类型">
+        <el-table-column
+          label="仓库地址"
+          prop="repoUrl"
+          show-overflow-tooltip
+        />
+        <el-table-column label="仓库类型" width="140">
           <template #default="{ row }">
             {{ repoTypeMap[row.repoType] }}
           </template>
         </el-table-column>
-        <el-table-column label="仓库用户名" prop="userName" />
+        <el-table-column label="仓库用户名" prop="userName" width="180" />
         <el-table-column label="操作" width="120">
           <template #default="{ row }">
             <el-tooltip effect="dark" content="编辑中心仓" placement="top">
