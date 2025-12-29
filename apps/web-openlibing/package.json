@@ -79,6 +79,7 @@
     "xss": "catalog:",
     "ztree": "catalog:",
     "wujie-vue3": "catalog:",
+    "wujie-polyfill": "catalog:",
     "codemirror": "catalog:",
     "@codemirror/commands": "catalog:",
     "@codemirror/lang-cpp": "catalog:",
