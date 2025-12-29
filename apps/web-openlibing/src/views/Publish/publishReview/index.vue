@@ -92,7 +92,7 @@
               @click="goPath"
             >
               <el-icon :size="16"><Setting /></el-icon>
-              评审设置
+              发布设置
             </el-button>
           </div>
         </div>

@@ -138,11 +138,11 @@ const publishWarehouseColumns = ref([
     prop: 'releaseMethod',
   },
   {
-    label: '发布状态',
+    label: '发布结果',
     prop: 'releaseStatusName',
   },
   {
-    label: '发布结果',
+    label: '发布地址',
     prop: 'softwareReleaseUrl',
     fnName: 'goPath',
     operationModule: '查看发布结果',
