@@ -555,6 +555,7 @@ export default {
   setup() {
     const { vhNoBc: outerHeight } = useVhRemoveBroadcast('-88px');
     return {
+      app: useAppStore(),
       outerHeight,
     }
   },
