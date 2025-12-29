@@ -1,5 +1,5 @@
 <template>
-  <div style="height: 100%">
+  <div :style="{ height: outerHeight }">
     <div
       v-if="permission"
       ref="mainContent"
@@ -137,11 +137,12 @@
                 @refresh="refresh"
               />
               <el-pagination
+                v-show="formInline.total > 0"
                 :current-page="this.filterLine.pageNum"
                 :page-sizes="[20, 50, 100]"
                 :page-size="filterLine.pageSize"
                 :total="formInline.total"
-                class="pagination"
+                class="pagination designed-pagination"
                 layout="total, sizes, prev, pager, next, jumper"
                 @size-change="handleSizeChange"
                 @current-change="handleCurrentChange"
@@ -171,6 +172,7 @@ import {
 } from './staticCheck.js';
 import DetailHeader from './DetailHeader.vue';
 import NoPermission from '@/views/Apps/NoPermission.vue';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const DEFLAULT_PERCENT_MAX = 18;
 const DEFLAULT_PERCENT_MIN = 0;
@@ -258,10 +260,12 @@ export default {
   },
   setup() {
     const { storeProjectId } = useUrlProjectWatcher();
+    const { vhNoBc: outerHeight } = useVhRemoveBroadcast('-88px');
     return {
       codeCheckStore: useCodecheckStore(),
       versionStore: useVersionCheckStore(),
       storeProjectId,
+      outerHeight,
     };
   },
   data() {
@@ -1161,7 +1165,8 @@ export default {
 </script>
 <style scoped lang="less">
 @import 'splitpanes/dist/splitpanes.css';
-@import '@/assets/css/shared/splitpanes_scoped_fix.less';
+@import '#/assets/css/shared/splitpanes_scoped_fix.less';
+@import '#/assets/css/shared/designed/designed_pagination.less';
 
 :deep(.splitpanes .splitpanes__splitter) {
   min-width: 12px;
@@ -1175,13 +1180,13 @@ export default {
   .problem-detail {
     margin-top: 15px;
     display: flex;
-    height: calc(100% - 120px);
+    height: calc(100% - 145px);
     .filter-tree {
       background: white;
       border-radius: 12px;
       height: 100%;
       .el-tree {
-        height: calc(100% - 72px);
+        height: calc(100% - 88px);
         padding-top: 5px;
         overflow: auto;
       }
@@ -1195,7 +1200,7 @@ export default {
       position: relative;
       .tags {
         display: flex;
-        margin: 17px;
+        margin: 16px;
         line-height: 1;
         .tag {
           padding: 9px 19px;
@@ -1229,11 +1234,8 @@ export default {
         background: #eef0f1;
       }
       .pagination {
-        position: absolute;
         width: 100%;
-        text-align: center;
-        bottom: 0;
-        justify-content: center;
+        padding: 0 20px;
       }
       .no-data {
         font-size: 16px;
@@ -1348,10 +1350,6 @@ export default {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-  }
-  .pagination {
-    position: absolute;
-    text-align: center;
   }
 }
 </style>

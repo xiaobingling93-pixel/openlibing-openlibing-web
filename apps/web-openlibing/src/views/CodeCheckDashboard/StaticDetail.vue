@@ -1,5 +1,5 @@
 <template>
-  <div style="height: 100%">
+  <div :style="{ height: outerHeight }">
     <div class="static-detail-container" v-if="permission">
       <DetailHeader
         :isIncrement="isIncrement"
@@ -180,6 +180,7 @@ import codeLineImg from '@/assets/images/staticCheck/bars_orange.png';
 import codeLineTotalImg from '@/assets/images/staticCheck/bars_grey.png';
 import { xssFilter } from '@/utils/until.js';
 import { useUrlProjectWatcher } from './useUrlProjectWatcher.ts';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const SUMMARY_ROUTE_NAMES = ['entryCheckDash', 'versionCheckDash'];
 
@@ -270,11 +271,13 @@ export default {
   },
   setup() {
     useUrlProjectWatcher();
+    const { vhNoBc: outerHeight } = useVhRemoveBroadcast('-88px');
     return {
       codeCheckStore: useCodecheckStore(),
       versionStore: useVersionCheckStore(),
       appStore: useAppStore(),
       xssFilter,
+      outerHeight,
     };
   },
   data() {
@@ -788,7 +791,7 @@ export default {
   background: #f3f6f8;
 
   .main {
-    height: calc(100% - 100px);
+    height: calc(100% - 130px);
     overflow-y: auto;
   }
   .metrics {

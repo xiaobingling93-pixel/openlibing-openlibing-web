@@ -5,12 +5,15 @@
       :header-cell-style="{
         background: '#f4f6fa',
         height: '40px',
-        borderBottom: '1px solid #f0f0f0',
-        fontSize: '12px',
+        fontSize: '14px',
+        color: '#191919',
+        fontWeight: 'bold',
         lineHeight: '20px',
       }"
       :row-style="{
         height: '40px',
+        fontSize: '14px',
+        color: '#191919',
       }"
       class="list"
       style="width: 100%"
@@ -112,16 +115,18 @@ export default {
     &.el-table--border :deep(.el-table__inner-wrapper::after) {
       background: transparent;
     }
-  }
-  thead {
-    tr {
-      border: none;
+
+    :deep tbody {
+      td.el-table__cell,
+      .el-table-fixed-column--left.is-last-column.el-table__cell {
+        border-left: none;
+        border-right: none;
+      }
     }
-  }
-  :deep(th),
-  :deep(td) {
-    border-left: none !important;
-    border-right: none !important;
+
+    :deep th.td-pr-line .cell {
+      padding-left: 32px;
+    }
   }
   :deep(th .cell) {
     align-items: center;
