@@ -278,7 +278,7 @@ li {
 
 .el-table.table-common {
   .cell {
-    color: #191919;
+    color: #030712;
     display: flex;
     align-items: center;
     min-height: 40px;
@@ -294,16 +294,29 @@ li {
   .el-table__header thead th {
     background-color: #f4f6fa !important;
     padding: 0;
-    border-bottom: 0;
+    // border-bottom: 0;
     .cell {
       font-weight: bold;
+    }
+  }
+  .is-group {
+    tr {
+      th {
+        .cell {
+          justify-content: center;
+        }
+        &.is-leaf .cell {
+          justify-content: flex-start;
+        }
+      }
     }
   }
   .el-table__body {
     tr td {
       padding: 0;
-      border-right: 0 !important;
-      border-bottom: 1px solid #dbdbdb;
+      // border-right: 0 !important;
+      border-bottom: 1px solid #ebeef5ff;
+      border-right: 1px solid #ebeef5ff;
     }
   }
   .el-table__body-wrapper {
@@ -323,7 +336,7 @@ li {
 }
 
 .pagination-common {
-  padding-top: 15px;
+  padding-top: 12px;
   .el-pagination {
     .el-pager li {
       color: #777777;
@@ -332,7 +345,7 @@ li {
       margin: 0 5px;
       &.is-active {
         background-color: #e6eeff;
-        color: #191919;
+        color: #252b3a;
         font-weight: normal;
       }
     }
@@ -354,12 +367,14 @@ li {
   left: 50%;
   transform: translate(-50%, -50%);
   max-height: calc(100% - 30px);
-  overflow: auto;
+  .el-dialog__body {
+    overflow: auto;
+  }
   .el-dialog__header {
     padding-bottom: 20px;
   }
   .el-dialog__title {
-    color: #191919;
+    color: #252b3a;
   }
   .dialog-top {
     display: flex;
@@ -368,7 +383,7 @@ li {
     margin-bottom: 12px;
     .dialog-title {
       font-size: 14px;
-      color: #191919;
+      color: #252b3a;
     }
     .btns {
       display: flex;
@@ -376,7 +391,7 @@ li {
     }
   }
   .el-dialog__close {
-    color: #191919;
+    color: #252b3a;
   }
   .el-form.form-common {
     display: flex;
@@ -398,7 +413,7 @@ li {
     margin-top: 40px;
     .el-button {
       width: 88px;
-      color: #191919;
+      color: #252b3a;
       &.el-button--primary {
         color: #ffffff;
       }
@@ -406,7 +421,7 @@ li {
   }
 }
 .el-button.is-text.has-icon {
-  color: #191919;
+  color: #252b3a;
   padding: 0;
   margin-left: 20px;
   &:hover {

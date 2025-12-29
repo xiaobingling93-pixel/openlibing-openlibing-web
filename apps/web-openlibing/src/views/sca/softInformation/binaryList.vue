@@ -1,41 +1,43 @@
 <template>
   <div class="card binary-list">
-    <div v-if="!showDetail" class="tableList">
+    <div v-if="!binaryShowDetail" class="tableList">
       <div class="title">
-        <scaTitleIcon />
         <div class="titleTxt">
           风险数据看板
-          <div class="link-text">
-            可在帮助中心，查看
-            <span style="color: #5e7ce0; cursor: pointer" @click="jumpHelp"
-              >“风险治理政策”</span
-            >
-          </div>
         </div>
         <div class="counts">
           <div class="item">
             <span class="item-label"> 项目包总数：</span>
-            <span>{{ countData.total }}</span>
+            <span class="item-count">{{ countData.total }}</span>
           </div>
           <div class="item">
             <span class="item-label">兼容数：</span>
-            <span>{{ countData.compatibleNum }}</span>
+            <span class="item-count">{{ countData.compatibleNum }}</span>
           </div>
           <div class="item">
             <span class="item-label">不兼容数：</span>
-            <span>{{ countData.incompatibleNum }}</span>
+            <span class="item-count">{{ countData.incompatibleNum }}</span>
           </div>
           <div class="item">
             <span class="item-label">未识别数：</span>
-            <span>{{ countData.unrecognizedNum }}</span>
+            <span class="item-count">{{ countData.unrecognizedNum }}</span>
           </div>
-          <div v-if="false" class="btns">
+          <div class="line"></div>
+          <div class="btns">
             <el-button
+              text
+              class="has-icon"
+              @click="jumpHelp"
+            >
+              <span class="iconfont icon-link"></span>
+              风险治理政策
+            </el-button>
+            <!-- <el-button
               type="primary"
               :loading="exportLoading"
               @click="exportNoticeExcel"
               >导出notice文件</el-button
-            >
+            > -->
           </div>
         </div>
       </div>
@@ -44,7 +46,7 @@
           v-loading="reLoading"
           :data="table.list"
           border
-          max-height="calc(100vh - 470px)"
+          max-height="calc(100vh - 380px)"
           class="table-common"
         >
           <template #empty>
@@ -141,6 +143,10 @@ export default {
       default: [],
       require: true,
     },
+    binaryShowDetail: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -159,7 +165,6 @@ export default {
         pageSizes: [10, 20, 30, 50, 100, 200],
       },
       reLoading: false,
-      showDetail: false,
       detailData: {},
       countData: {
         total: 0,
@@ -189,9 +194,6 @@ export default {
     }, 500),
     chooseCompatibilityValue: function (val) {
       this.initQueryData();
-    },
-    showDetail: function (val) {
-      this.$emit('updateShowDetail', val);
     },
   },
   mounted() {
@@ -271,11 +273,11 @@ export default {
         });
     },
     cellClick(prop, row) {
-      this.showDetail = true;
+      this.$emit('updateShowDetail', true);
       this.detailData = row;
     },
     returnBinaryList() {
-      this.showDetail = false;
+      this.$emit('updateShowDetail', false);
     },
     exportNoticeExcel() {
       this.exportLoading = true;
@@ -304,74 +306,57 @@ export default {
 
 <style lang="less" scoped>
 .card {
-  height: 100%;
+  // height: 100%;
   overflow: auto;
 }
 
 .tableList {
-  height: 100%;
+  // height: 100%;
   overflow: auto;
-  padding: 20px;
   background: #fff;
   display: flex;
   flex-direction: column;
 }
 
 .title {
-  margin: -10px 0 10px;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 34px;
 
   .titleTxt {
     flex: 1;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: bold;
     display: flex;
-    align-items: end;
-
-    .link-text {
-      font-size: 14px;
-      font-family: PingFang SC;
-      font-weight: 500;
-      color: #bbbfc8;
-      padding-left: 30px;
-    }
+    align-items: center;
+    color: #020817;
   }
 
   .counts {
     display: flex;
-    align-items: center;
-
+    align-items: center;    
     .item {
       font-size: 14px;
-      margin-right: 50px;
+      margin-right: 20px;
       display: flex;
       align-items: center;
-
-      img {
-        padding-right: 6px;
+      color: #252b3a;
+      .item-count{
+        font-weight: bold;
       }
-
-      i {
-        font-size: 16px;
-        margin-right: 5px;
-      }
-
-      .item-label {
-        color: #bbbfc8;
-      }
-      &:last-child {
-        margin-right: 0;
-      }
+    }
+    .line{
+      width: 1px;
+      height: 16px;
+      background-color: #d8dbdc;
     }
   }
 }
 
 .isClick {
   cursor: pointer;
-  color: #5e7ce0;
+  color: #409eff;
 }
 
 .scan-result {
