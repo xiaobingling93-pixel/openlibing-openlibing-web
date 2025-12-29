@@ -791,14 +791,16 @@ export default {
   background: #f3f6f8;
 
   .main {
-    height: calc(100% - 130px);
+    margin-top: 16px;
+    height: calc(100% - 146px);
     overflow-y: auto;
   }
   .metrics {
+    width: 100%;
+    margin-top: 0;
+    border-radius: 12px;
     display: flex;
     justify-content: space-between;
-    border-radius: 12px;
-    width: 100%;
     .metrics-item {
       background: white;
       border-radius: 12px;

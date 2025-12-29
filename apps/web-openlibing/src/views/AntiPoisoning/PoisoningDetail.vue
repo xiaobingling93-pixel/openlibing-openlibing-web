@@ -470,7 +470,7 @@ export default {
       color: #41cf79;
     }
     &.interception {
-      color: #ec8c45;
+      color: #f06077;
     }
     img {
       height: 14px;

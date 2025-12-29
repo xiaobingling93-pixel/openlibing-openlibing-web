@@ -5,8 +5,8 @@ export function severityOptConstructor(
 ) {
   const legend = isTemplate
     ? {
-        left: isStatistics ? '75%' : 20, // 图例组件离右边的距离
-        top: isStatistics ? 'center' : 50,
+        ...(isStatistics ? { left: '75%' } : { right: '5%' }),
+        top: 'center',
         orient: 'vertical', // 布局  纵向布局 图例标记居文字的左边 vertical则反之
         icon: 'circle',
         itemWidth: 10, // 图例标记的图形宽度

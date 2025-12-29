@@ -116,14 +116,6 @@ export default {
       background: transparent;
     }
 
-    :deep tbody {
-      td.el-table__cell,
-      .el-table-fixed-column--left.is-last-column.el-table__cell {
-        border-left: none;
-        border-right: none;
-      }
-    }
-
     :deep th.td-pr-line .cell {
       padding-left: 32px;
     }

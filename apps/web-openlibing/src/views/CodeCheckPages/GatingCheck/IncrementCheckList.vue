@@ -70,7 +70,7 @@
               v-if="item.prop === 'mrId'"
               class="pr-line ellipsis"
               :style="{
-                color: '#1387ff',
+                color: '#4971ff',
                 cursor: 'pointer',
                 paddingLeft: !treeNode && item.prop === 'mrId' && '18px',
               }"

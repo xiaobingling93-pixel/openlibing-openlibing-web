@@ -159,16 +159,14 @@
               <ul>
                 <!-- 删除 -->
                 <el-tooltip
-                  :disabled="!row.hasDeleteAuth"
+                  :disabled="row.hasDeleteAuth"
                   effect="dark"
                   content="白名单管控"
                   placement="top"
                   :persistent="false"
                 >
                   <li
-                    :class="
-                      !row.hasDeleteAuth ? 'isdelete' : isOption('delete', row)
-                    "
+                    :class="!row.hasDeleteAuth ? 'isdelete' : isOption('delete', row)"
                     @click="handleOption('delete', row)"
                   >
                     <el-icon><Delete /></el-icon>
