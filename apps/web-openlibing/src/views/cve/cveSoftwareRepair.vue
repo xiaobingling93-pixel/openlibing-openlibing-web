@@ -2,63 +2,58 @@
   <div class="tabContent">
     <div class="tableTop">
       <div class="queryList">
-        <!-- <div class="title">
-          <div class="icons">
-            <span class="blue"></span>
-            <span class="black"></span>
+        <div class="query-tab">
+          <div class="iconBtns">
+            <div
+              v-if="canHandle('software_repair_branch_score:query')"
+              :class="{ activeTab: activeTab === 'software' }"
+              class="iconBtn"
+              @click="tabChange('software')"
+            >
+              {{ $t('CVETable.softwarePackage') }}
+            </div>
+            <div
+              v-if="canHandle('sig_cve_repair:query')"
+              :class="{ activeTab: activeTab === 'sig' }"
+              @click="tabChange('sig')"
+              class="iconBtn"
+            >
+              {{ $t('CVETable.SIG') }}
+            </div>
           </div>
-          {{ $t('cve.softwareRepair') }}
-        </div> -->
-        <div v-show="activeTab === 'software'" style="display: flex">
-          <el-form label-width="auto" label-position="right" :model="queryList">
-            <el-form-item :label="$t('common.branch')">
-              <el-select
-                v-model="queryList.branches"
-                style="width: 300px"
-                clearable
-                multiple
-                :placeholder="$t('home.hint.plzSelectBranch')"
-                collapse-tags
-                @change="handleBranchChange"
-              >
-                <el-option
-                  v-for="(item, key) in branchList"
-                  :key="key"
-                  :label="item"
-                  :value="item"
+          <div v-show="activeTab === 'software'" style="display: flex">
+            <el-form label-width="auto" label-position="right" :model="queryList">
+              <el-form-item :label="$t('common.branch')">
+                <el-select
+                  v-model="queryList.branches"
+                  style="width: 300px"
+                  clearable
+                  multiple
+                  :placeholder="$t('home.hint.plzSelectBranch')"
+                  collapse-tags
+                  @change="handleBranchChange"
                 >
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </div>
-        <div v-show="activeTab === 'sig'" style="display: flex">
-          <el-form label-width="auto" label-position="right" :model="queryList">
-            <el-form-item :label="$t('cve.statisticsSIG')">
-              <cve-sigs-pulldown-component
-                ref="cveSoftwareSigsPulldownComponent"
-                @change="getSigs"
-              />
-            </el-form-item>
-          </el-form>
-        </div>
-      </div>
-      <div class="iconBtns">
-        <div
-          v-if="canHandle('software_repair_branch_score:query')"
-          :class="{ activeTab: activeTab === 'software' }"
-          class="iconBtn"
-          @click="tabChange('software')"
-        >
-          {{ $t('CVETable.softwarePackage') }}
-        </div>
-        <div
-          v-if="canHandle('sig_cve_repair:query')"
-          :class="{ activeTab: activeTab === 'sig' }"
-          @click="tabChange('sig')"
-          class="iconBtn"
-        >
-          {{ $t('CVETable.SIG') }}
+                  <el-option
+                    v-for="(item, key) in branchList"
+                    :key="key"
+                    :label="item"
+                    :value="item"
+                  >
+                  </el-option>
+                </el-select>
+              </el-form-item>
+            </el-form>
+          </div>
+          <div v-show="activeTab === 'sig'" style="display: flex">
+            <el-form label-width="auto" label-position="right" :model="queryList">
+              <el-form-item :label="$t('cve.statisticsSIG')">
+                <cve-sigs-pulldown-component
+                  ref="cveSoftwareSigsPulldownComponent"
+                  @change="getSigs"
+                />
+              </el-form-item>
+            </el-form>
+          </div>
         </div>
       </div>
       <div class="setting-btns">
@@ -1253,6 +1248,17 @@ export default {
     &.line {
       width: 100%;
       padding-top: 20px;
+    }
+  }
+}
+.cve-container .cve-main .tabContent .query-tab{
+  display: flex;
+  align-items: center;
+  .iconBtns{
+    margin-right: 20px;
+    .iconBtn{
+      height: 32px;
+      line-height: 32px;
     }
   }
 }

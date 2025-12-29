@@ -460,6 +460,7 @@
             v-model="abnormalInfo.reason"
             placeholder=""
             type="textarea"
+            :rows="5"
           ></el-input>
         </el-form-item>
       </el-form>

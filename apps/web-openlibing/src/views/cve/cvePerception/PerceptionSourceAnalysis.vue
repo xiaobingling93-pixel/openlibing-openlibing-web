@@ -215,6 +215,11 @@ export default {
               this.componentType === 'Majun'
                 ? ['#4971FF', '#41CF79', '#FCD132']
                 : null,
+              null,
+              {
+                orient: 'vertical',
+                top: 'middle',
+              }
             );
             this.getFlawPieData(res.result.stateRatio);
             this.getVtopiaStatisticsBarOption(res.result.data);
@@ -254,6 +259,12 @@ export default {
         flawPieData,
         true,
         true,
+        null,
+        null,
+        {
+          orient: 'vertical',
+          top: 'middle',
+        }
       );
     },
     getVtopiaStatisticsBarOption(dataList) {

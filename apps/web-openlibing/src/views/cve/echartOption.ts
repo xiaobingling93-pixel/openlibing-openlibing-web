@@ -203,8 +203,6 @@ function generatePieOption(
       right: 0,
       icon: 'circle',
       itemWidth: 10,
-      orient: 'vertical',
-      top: 'middle',
       ...legendStyle,
     },
     series,

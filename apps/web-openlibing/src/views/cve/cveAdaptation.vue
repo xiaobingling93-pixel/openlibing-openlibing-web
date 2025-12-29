@@ -52,10 +52,13 @@
               <template
                 v-if="!proDisabled && canHandle('community_adaptation:detele')"
               >
-                <i
-                  class="icon el-icon-error"
+                <el-icon
+                  :size="16"
+                  class="icon"
                   @click="handleProClick('delete', item, itemIndex)"
-                ></i>
+                >
+                  <CircleCloseFilled />
+                </el-icon>
               </template>
             </div>
             <div
@@ -136,10 +139,13 @@
                 :disabled="comDisabled"
               ></el-input>
               <template v-if="!comDisabled">
-                <i
-                  class="icon el-icon-error"
+                <el-icon
+                  :size="16"
+                  class="icon"
                   @click="handleComClick('delete', item, itemIndex)"
-                ></i>
+                >
+                  <CircleCloseFilled />
+                </el-icon>
               </template>
             </div>
             <div
@@ -487,6 +493,9 @@ export default {
           cursor: pointer;
           color: #adabab;
           margin-left: 25px;
+          &:hover{
+            color: #191919;
+          }
         }
       }
       .part2 {
@@ -508,6 +517,7 @@ export default {
             }
             .input {
               margin-left: 20px;
+              min-width: 100px;
             }
           }
         }

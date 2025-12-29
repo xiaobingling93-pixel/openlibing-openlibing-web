@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { CVE_NVD_BASE_URL } from '@/assets/js/config.json';
 const ISSUE_STATE_FILTERS = [
+  { label: '进行中', value: 'progressing' },
   { label: '已开启', value: 'open' },
   { label: '已拒绝', value: 'rejected' },
   { label: '已关闭', value: 'closed' },
@@ -187,7 +188,7 @@ const VULNERABILITIES_COLUMNS = [
 const VULNERABILITIES_STATISTICS_COLUMNS = [
   { label: 'CVETable.month', prop: 'year_month' },
   {
-    label: 'CVETable.averagePerception',
+    label: 'CVETable.averagePerceptionHour',
     prop: 'avg',
     tip: 'cve.avgPerceiveTip',
   },

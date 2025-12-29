@@ -6,6 +6,7 @@
           :title="$t('CVETable.blacklistTip')"
           type="warning"
           :closable="false"
+          show-icon
         />
       </div>
     </div>
@@ -296,6 +297,9 @@ export default {
         cursor: pointer;
         color: #adabab;
         margin-left: 25px;
+        &:hover{
+          color: #191919;
+        }
       }
     }
   }

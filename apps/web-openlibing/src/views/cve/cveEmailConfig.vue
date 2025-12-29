@@ -6,6 +6,7 @@
           :title="$t('CVETable.emailTip')"
           type="warning"
           :closable="false"
+          show-icon
         />
       </div>
     </div>
