@@ -6,7 +6,7 @@
           PR名称：
         </div>
         <div
-          v-show="type === 'person'"
+          v-if="type === 'person'"
           class="link"
           @click="jumpToSourceUrl(chooseScand.mergeUrl)"
         >
@@ -21,12 +21,33 @@
             {{ chooseScand.mergeName }}
           </span>
         </div>
+        <div v-else class="base-infor">
+          <div class="item">
+            <span class="label">仓库：</span>
+            <span class="value">
+              {{ chooseScand.repository }}
+            </span>
+          </div>
+          <div class="item">
+            <span class="label">分支：</span>
+            <span class="value isClick" @click="openReposUrl('branch')">
+              {{ chooseScand.branch }}
+            </span>
+          </div>
+        </div>
       </div>
-      <div class="scand-detail-infor">
+      <div class="scand-detail-infor" v-if="type === 'person'">
+        <div class="item">
+          <span class="label">源社区：</span>
+          <span class="value">
+            {{ chooseScand.sourceCommunity }}
+          </span>
+        </div>
+        <div class="line"></div>
         <div class="item">
           <span class="label">源仓库：</span>
           <span class="value isClick" @click="openReposUrl('sourceBranch')">
-            {{ chooseScand.sourceCommunity }}
+            {{ chooseScand.sourceRepository }}
           </span>
         </div>
         <div class="line"></div>
@@ -36,34 +57,39 @@
             {{ chooseScand.sourceBranch }}
           </span>
         </div>
-        <template v-if="type === 'person'">
-          <div class="line"></div>
-          <div class="item">
-            <span class="label">目标仓库：</span>
-            <span class="value isClick" @click="openReposUrl('targetBranch')">
-              {{ chooseScand.community }}
-            </span>
-          </div>
-          <div class="line"></div>
-          <div class="item">
-            <span class="label">目标分支：</span>
-            <span class="value isClick" @click="openReposUrl('targetBranch')">
-              {{ chooseScand.targetBranch }}
-            </span>
-          </div>
-          <div class="line"></div>
-          <div class="item">
-            <span class="label">创建人：</span>
-            <span class="value">{{ chooseScand.creator }}</span>
-          </div>
-          <div class="line"></div>
-          <div class="item">
-            <span class="label">创建时间：</span>
-            <span class="value">
-              <span class="value">{{ chooseScand.created }}</span>
-            </span>
-          </div>
-        </template>
+        <div class="line"></div>
+        <div class="item">
+          <span class="label">目标社区：</span>
+          <span class="value">
+            {{ chooseScand.community }}
+          </span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
+          <span class="label">目标仓库：</span>
+          <span class="value isClick" @click="openReposUrl('targetBranch')">
+            {{ chooseScand.repository }}
+          </span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
+          <span class="label">目标分支：</span>
+          <span class="value isClick" @click="openReposUrl('targetBranch')">
+            {{ chooseScand.targetBranch }}
+          </span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
+          <span class="label">创建人：</span>
+          <span class="value">{{ chooseScand.creator }}</span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
+          <span class="label">创建时间：</span>
+          <span class="value">
+            <span class="value">{{ chooseScand.created }}</span>
+          </span>
+        </div>
       </div>
     </div>
     <div class="table-top">
@@ -1079,15 +1105,12 @@ export default {
     },
 
     // 代码仓地址跳转
-    openReposUrl(type) {
-      let url = '';
+    openReposUrl(branch) {
       if (!util.isEmptyValue(this.chooseScand)) {
+        const communityProp = branch === 'sourceBranch' ? 'sourceCommunity' : 'community';
+        const repositoryProp = branch === 'sourceBranch' ? 'sourceRepository' : 'repository';
         // 源文件地址
-        if (type === 'sourceBranch') {
-          url = `${this.chooseScand?.platform === 'gitee' ? GITEE_BASE_URL : GITCODE_BASE_URL}${this.chooseScand.sourceCommunity}/${this.chooseScand.sourceRepository}/tree/${this.chooseScand.sourceBranch}`;
-        } else {
-          url = `${this.chooseScand?.platform === 'gitee' ? GITEE_BASE_URL : GITCODE_BASE_URL}${this.chooseScand.community}/${this.chooseScand.repository}/tree/${this.chooseScand.targetBranch}`;
-        }
+        const url = `${this.chooseScand?.platform === 'gitee' ? GITEE_BASE_URL : GITCODE_BASE_URL}${this.chooseScand[communityProp]}/${this.chooseScand[repositoryProp]}/tree/${this.chooseScand[branch]}`
         goToNotice(url);
       }
     },
@@ -1394,9 +1417,13 @@ export default {
       font-weight: bold;
       display: flex;
       align-items: center;
-      margin-bottom: 15px;
       .base-infor {
         color: #020817;
+        display: flex;
+        align-items: center;
+        .item{
+          margin-right: 20px;
+        }
       }
       .link{
         display: flex;
@@ -1426,6 +1453,7 @@ export default {
       align-items: center;
       font-size: 14px;
       width: 100%;
+      margin-top: 15px;
       .item{
         display: flex;
         align-items: center;

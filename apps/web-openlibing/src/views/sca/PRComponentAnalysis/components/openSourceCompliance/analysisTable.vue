@@ -15,9 +15,16 @@
       </div>
       <div v-show="type === 'person'" class="scand-detail-infor">
         <div class="item">
+          <span class="label">源社区：</span>
+          <span class="value">
+            {{ chooseScand.sourceCommunity }}
+          </span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
           <span class="label">源仓库：</span>
           <span class="value isClick" @click="openReposUrl('sourceBranch')">
-            {{ chooseScand.sourceCommunity }}
+            {{ chooseScand.sourceRepository }}
           </span>
         </div>
         <div class="line"></div>
@@ -29,9 +36,16 @@
         </div>
         <div class="line"></div>
         <div class="item">
+          <span class="label">目标社区：</span>
+          <span class="value">
+            {{ chooseScand.community }}
+          </span>
+        </div>
+        <div class="line"></div>
+        <div class="item">
           <span class="label">目标仓库：</span>
           <span class="value isClick" @click="openReposUrl('targetBranch')">
-            {{ chooseScand.community }}
+            {{ chooseScand.repository }}
           </span>
         </div>
         <div class="line"></div>
