@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { DocElementRectPlugin } from 'wujie-polyfill';
 
 import WujieVue from 'wujie-vue3';
 
@@ -27,5 +28,6 @@ watch(
     height="100%"
     :sync="true"
     :props="{ app }"
+    :plugins="[DocElementRectPlugin()]"
   />
 </template>
