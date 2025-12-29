@@ -58,6 +58,7 @@ const Vulnerability0Day = () => import('@/views/Vulnerability0Day/vulnerabilityV
 
 const SbomManage = () =>
   import('@/views/SbomManagement/sbomHome.vue');
+const WujieMiddleware = () => import('#/views/WujieMiddleware.vue');
 
 const routes: RouteRecordRaw[] = [
   {
@@ -315,10 +316,12 @@ const routes: RouteRecordRaw[] = [
       {
         path: '/apps/ai',
         name: 'aiTools',
-        component: AiTools,
+        component: WujieMiddleware,
         meta: {
           title: 'AI开发工具',
+          url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/`,
           icon: getIcon(aiManagement),
+          noKeepAlive: true,
         },
       },
     ],
