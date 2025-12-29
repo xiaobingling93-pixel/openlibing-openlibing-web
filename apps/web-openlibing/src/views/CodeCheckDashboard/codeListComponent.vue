@@ -1392,9 +1392,7 @@ export default {
 }
 
 .code-line-wrapper {
-  height: calc(100% - 100px);
-  min-height: calc(100vh - 400px);
-  max-height: unset;
+  height: calc(100% - 120px);
   flex-direction: column;
 }
 
