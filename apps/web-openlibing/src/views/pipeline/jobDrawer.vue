@@ -22,12 +22,13 @@ import {
   getPipelineLogsAxios,
 } from '@/api/api';
 import Empty from '@/components/Empty.vue';
-import { download } from '@/majun/src/utils/common';
 import { useAppStore } from '@/stores/app';
 import { convertSecondsToHMS, getClassName } from '@/utils/tools';
 import { QuestionFilled } from '@element-plus/icons-vue';
+import { ElMessage } from 'element-plus';
 import * as monaco from 'monaco-editor';
 
+import DownloadCenter from './DownloadCenter/index.vue';
 import pipelineTestResult from './pipelineTestResult.vue';
 
 const props = defineProps(['jobData', 'pipelineRunIdDetail']);
@@ -42,6 +43,12 @@ const drawerLoading = ref(false);
 const activeName = ref('log');
 const editorContainer = ref(null);
 const currentLog = ref('execLog'); // 调度日志
+
+const myExport = ref(null);
+
+const openMyExport = () => {
+  myExport.value?.open();
+};
 
 let editor;
 let timer = null;
@@ -105,38 +112,35 @@ const stepTreeData = computed(() => {
   ];
 });
 
+const currentBuildLogName = ref('');
 const exportPinelineBuildLog = async (buildNo) => {
   exportLogLoading.value = true;
   try {
     const response = await exportPinelineBuildLogAxios(
       {
-        params: {
+        data: {
           jobId: currentJobId.value,
           buildNo,
           stepRunId: jobData.value.steps?.[0].id,
+          pipelineRunId: pipelineRunIdDetail.value.id,
+          taskName: currentBuildLogName.value,
         },
-        responseType: 'blob',
       },
       {
         restfulParams: {
           projectId: app.projectInfo?.projectId,
         },
-        fullRes: true,
         disabledLoading: true,
       },
     );
-    let filename = `${currentLog.value}.log`;
-    const disposition = response.headers['content-disposition'];
-    if (disposition) {
-      const match = disposition.match(/filename\*?=(?:UTF-8'')?([^;\n]*)/i);
-      if (match && match[1]) {
-        filename = decodeURIComponent(match[1].replaceAll(/["']/g, '').trim());
-      }
+    const { code } = response;
+    if (code === 200) {
+      ElMessage({
+        message: '导出日志生成中，请稍候查看导出结果',
+        type: 'success',
+      });
+      openMyExport();
     }
-    const blob = new Blob([response.data]);
-    const url = URL.createObjectURL(blob);
-    download(url, filename);
-    URL.revokeObjectURL(url);
   } finally {
     exportLogLoading.value = false;
   }
@@ -223,14 +227,13 @@ const exportPipelineLogs = async () => {
       pipelineRunId: pipelineRunIdDetail.value.id,
       jobRunId: jobData.value.id,
       stepRunId: jobData.value.steps?.[0].id,
+      taskName: jobData.value.name,
     },
-    responseType: 'blob',
   };
   const ApiClientSetting = {
     restfulParams: {
       projectId: app.projectInfo?.projectId,
     },
-    fullRes: true,
     disabledLoading: true,
   };
   const api =
@@ -241,18 +244,14 @@ const exportPipelineLogs = async () => {
   exportLogLoading.value = true;
   try {
     const response = await api(AxiosRequestConfig, ApiClientSetting);
-    let filename = `${currentLog.value}.log`;
-    const disposition = response.headers['content-disposition'];
-    if (disposition) {
-      const match = disposition.match(/filename\*?=(?:UTF-8'')?([^;\n]*)/i);
-      if (match && match[1]) {
-        filename = decodeURIComponent(match[1].replaceAll(/["']/g, '').trim());
-      }
+    const { code } = response;
+    if (code === 200) {
+      ElMessage({
+        message: '导出日志生成中，请稍候查看导出结果',
+        type: 'success',
+      });
+      openMyExport();
     }
-    const blob = new Blob([response.data]);
-    const url = URL.createObjectURL(blob);
-    download(url, filename);
-    URL.revokeObjectURL(url);
   } finally {
     exportLogLoading.value = false;
   }
@@ -278,6 +277,7 @@ const getPinelineBuildLog = (buildNo) => {
           buildNo,
           stepRunId: jobData.value.steps?.[0].id,
           startOffset: buildLogParams.value.start_offset,
+          pipelineRunId: pipelineRunIdDetail.value.id,
           endOffset: buildLogParams.value.end_offset,
           sort: 'DESC',
         },
@@ -369,8 +369,9 @@ const closeDrawer = () => {
 };
 
 const handleChangeLog = (data) => {
-  const { logName } = data;
+  const { logName, name } = data;
   currentLog.value = logName;
+  currentBuildLogName.value = name;
   const model = editor.getModel();
   if (logName === 'dispatchLog') {
     model.setValue(logData.value);
@@ -430,6 +431,7 @@ defineExpose({
   >
     <template #header>
       <div class="task-name">{{ jobData.name }}</div>
+      <DownloadCenter ref="myExport" class="download-center" />
     </template>
     <template #default>
       <div>
@@ -498,7 +500,7 @@ defineExpose({
                           height="14px"
                           style="margin-right: 2px"
                         />
-                        <span>全量日志</span>
+                        <span>导出日志</span>
                       </div>
                     </div>
                   </div>
@@ -530,7 +532,10 @@ defineExpose({
                         <el-icon>
                           <Paperclip />
                         </el-icon>
-                        <span style="position: relative; left: 2px">帮助文档</span></a>
+                        <span style="position: relative; left: 2px"
+                          >帮助文档</span
+                        ></a
+                      >
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
@@ -607,7 +612,10 @@ defineExpose({
                         <el-icon>
                           <Paperclip />
                         </el-icon>
-                        <span style="position: relative; left: 2px">帮助文档</span></a>
+                        <span style="position: relative; left: 2px"
+                          >帮助文档</span
+                        ></a
+                      >
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
@@ -645,6 +653,9 @@ defineExpose({
     font-weight: 700;
     color: #252b3a;
     line-height: 28px;
+  }
+  .download-center {
+    margin-right: 20px;
   }
 
   .log-container {
