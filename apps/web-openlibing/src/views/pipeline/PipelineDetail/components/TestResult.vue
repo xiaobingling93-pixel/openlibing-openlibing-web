@@ -179,75 +179,80 @@ whenever(
         </el-tooltip>
       </span>
     </template>
-    <el-table
-      :data="tableData"
-      ref="tableRef"
-      class="table-common"
-      max-height="calc(100vh - 400px)"
-      show-overflow-tooltip
-    >
-      <template #empty>
-        <Empty />
-      </template>
-      <el-table-column
-        v-for="columnItem in tableColumns"
-        :key="columnItem.prop"
-        :label="columnItem.label"
-        :prop="columnItem.prop"
-        :min-width="columnItem.minWidth"
-        :width="columnItem.width"
+    <div class="m-table">
+      <el-table
+        :data="tableData"
+        ref="tableRef"
+        class="table-common"
+        max-height="calc(100vh - 400px)"
+        show-overflow-tooltip
       >
-        <template #default="{ row }">
-          <div v-if="columnItem.prop === 'executionResult'" class="status-wrap">
-            <div :class="row.state" class="status-dot"></div>
-            {{ row.executionResult }}
-          </div>
-          <div v-else-if="columnItem.prop === 'result'">
-            <div class="operation-column">
-              <a
-                :href="row.resultPreviewUrl"
-                class="link"
-                :class="{ disabled: !row.resultPreviewUrl }"
-                >预览</a
-              >
-              <a
-                :href="row.resultDownloadUrl"
-                download
-                class="link"
-                :class="{ disabled: !row.resultDownloadUrl }"
-                >下载</a
-              >
-            </div>
-          </div>
-          <div v-else-if="columnItem.prop === 'env'">
-            <div class="operation-column">
-              <a
-                :href="row.envPreviewUrl"
-                class="link"
-                :class="{ disabled: !row.envPreviewUrl }"
-                >预览</a
-              >
-              <a
-                :href="row.envDownloadUrl"
-                download
-                class="link"
-                :class="{ disabled: !row.envDownloadUrl }"
-                >下载</a>
-            </div>
-          </div>
+        <template #empty>
+          <Empty />
         </template>
-      </el-table-column>
-    </el-table>
-    <div v-if="pagination.total > 0" class="pagination-common">
-      <el-pagination
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        :current-page="pagination.pageNum"
-        :page-sizes="pagination.pageSizes"
-        :page-size="pagination.pageSize"
-        :total="pagination.total"
-        layout="sizes, total, prev, pager, next"
-      />
+        <el-table-column
+          v-for="columnItem in tableColumns"
+          :key="columnItem.prop"
+          :label="columnItem.label"
+          :prop="columnItem.prop"
+          :min-width="columnItem.minWidth"
+          :width="columnItem.width"
+        >
+          <template #default="{ row }">
+            <div
+              v-if="columnItem.prop === 'executionResult'"
+              class="status-wrap"
+            >
+              <div :class="row.state" class="status-dot"></div>
+              {{ row.executionResult }}
+            </div>
+            <div v-else-if="columnItem.prop === 'result'">
+              <div class="operation-column">
+                <a
+                  :href="row.resultPreviewUrl"
+                  class="link"
+                  :class="{ disabled: !row.resultPreviewUrl }"
+                  >预览</a
+                >
+                <a
+                  :href="row.resultDownloadUrl"
+                  download
+                  class="link"
+                  :class="{ disabled: !row.resultDownloadUrl }"
+                  >下载</a
+                >
+              </div>
+            </div>
+            <div v-else-if="columnItem.prop === 'env'">
+              <div class="operation-column">
+                <a
+                  :href="row.envPreviewUrl"
+                  class="link"
+                  :class="{ disabled: !row.envPreviewUrl }"
+                  >预览</a
+                >
+                <a
+                  :href="row.envDownloadUrl"
+                  download
+                  class="link"
+                  :class="{ disabled: !row.envDownloadUrl }"
+                  >下载</a>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div v-if="pagination.total > 0" class="pagination-common">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="pagination.pageNum"
+          :page-sizes="pagination.pageSizes"
+          :page-size="pagination.pageSize"
+          :total="pagination.total"
+          layout="sizes, total, prev, pager, next"
+        />
+      </div>
     </div>
   </el-dialog>
 </template>
@@ -256,6 +261,55 @@ whenever(
   color: var(--el-color-primary, #526ecc);
   &:hover {
     text-decoration: underline;
+  }
+}
+.m-table {
+  width: 100%;
+  :deep(.cell) {
+    display: flex;
+    align-items: center;
+  }
+
+  .status-wrap {
+    display: flex;
+    align-items: center;
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-right: 5px;
+    }
+    .passed {
+      background: #3ac295;
+    }
+    .failed {
+      background: #f66f6a;
+    }
+    .running {
+      background: #54a9f9;
+    }
+    .init {
+      background: #e9edfa;
+    }
+  }
+  .operation-column {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    .link {
+      color: #526ecc;
+      &:hover {
+        text-decoration: underline;
+      }
+      &.disabled {
+        color: var(--el-button-disabled-text-color, #b4b7bd);
+        cursor: not-allowed;
+        text-decoration: unset;
+      }
+    }
   }
 }
 </style>

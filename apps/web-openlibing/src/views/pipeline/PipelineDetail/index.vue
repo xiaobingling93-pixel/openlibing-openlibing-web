@@ -151,7 +151,7 @@ const showPipelineRunDetail = async (data) => {
     background-color: #ffffff;
     border-radius: 4px;
     border: none;
-    margin: 0 0 0 20px;
+    margin: 0 0 0 12px;
     .el-tabs__nav {
       border: none;
     }
