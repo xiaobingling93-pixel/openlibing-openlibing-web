@@ -503,6 +503,7 @@ defineExpose({
     destroy-on-close
     append-to-body
     width="1200"
+    class="dialog-common"
   >
     <div>
       <el-tabs v-model="activeParamName" type="card" class="pipeline-tab">
@@ -568,7 +569,7 @@ defineExpose({
 
 .history-tab-container {
   width: 100%;
-  height: calc(100vh - 270px);
+  height: calc(100vh - 190px);
   background-color: #ffffff;
   padding: 20px;
   border-radius: 4px;
