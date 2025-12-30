@@ -18,12 +18,7 @@ import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
 import dayjs from 'dayjs';
 import { ElMessage } from 'element-plus';
 
-import {
-  getPublishReviewDetailById,
-  getUserRole,
-  pipelineRetry,
-  postPipelineStop,
-} from '#/api/api';
+import { getUserRole, pipelineRetry, postPipelineStop } from '#/api/api';
 
 import pipelineEditDialog from '../pipelineEditDialog.vue';
 import TipMemberListComp from '../TipMemberListComp.vue';
@@ -602,43 +597,6 @@ async function getCurrentProjectAuth() {
     );
   });
 }
-// 发布评审详情
-const showReviewButton = ref(false);
-const whetherShowReviewButton = () => {
-  getPublishReviewDetailById(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-        reviewId: '',
-        cicdPipelineId: currentPipelineId.value,
-        cicdPipelineRunId: currentPipelineRunId.value,
-      },
-    },
-    {
-      enabledAuth: false, // 当用户有流水线权限却无发布权限时，避免code为403跳转权限申请页面
-      enabledErrorMsg: false,
-      disabledLoading: true,
-    },
-  )
-    .then((res) => {
-      if (res.code === 200) {
-        showReviewButton.value = true;
-      }
-    })
-    .catch(() => {
-      showReviewButton.value = false;
-    });
-};
-const goReviewDetailPage = () => {
-  router.push({
-    name: 'publishReviewDetail',
-    query: {
-      reviewId: '',
-      pipelineId: currentPipelineId.value,
-      pipelineRunId: currentPipelineRunId.value,
-    },
-  });
-};
 onMounted(() => {});
 // 在组件销毁时清理轮询
 onUnmounted(() => {
@@ -655,15 +613,6 @@ watch(
       getPipelineRunDetailData();
       getCurrentProjectAuth();
     }
-  },
-  {
-    immediate: true,
-  },
-);
-watch(
-  () => currentPipelineRunId.value,
-  () => {
-    whetherShowReviewButton();
   },
   {
     immediate: true,
@@ -783,20 +732,6 @@ watch(
           <div class="subTitle-item">
             <span class="item-label">参数：</span>
             <a class="subtitle-link" @click="showParamsDetail">查看详情</a>
-            <el-divider direction="vertical" />
-          </div>
-          <div v-if="showReviewButton" class="subTitle-item">
-            <span class="item-label">发布评审：</span>
-            <a
-              class="subtitle-link"
-              v-uem-record="{
-                operationModule: '查看发布评审详情',
-                operationUrl: '/apps/publishReviewDetail',
-              }"
-              @click="goReviewDetailPage"
-            >
-              查看详情
-            </a>
             <el-divider direction="vertical" />
           </div>
           <div class="subTitle-item important-item">
