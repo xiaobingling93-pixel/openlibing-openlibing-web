@@ -1339,6 +1339,7 @@ watch(
     height: calc(100% - 60px);
     background-color: #ffffff;
     border-radius: 4px;
+    overflow-x: auto;
 
     .flow-sketch-content {
       padding: 12px 20px;
@@ -1724,6 +1725,7 @@ watch(
                   font-size: 12px;
                   line-height: 16px;
                   color: #8a8e99;
+                  position: absolute;
 
                   &.failed,
                   &.running {
