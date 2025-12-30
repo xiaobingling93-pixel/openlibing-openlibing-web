@@ -17,6 +17,7 @@
           v-model="formInfo.overdueRemark"
           placeholder=""
           type="textarea"
+          :rows="5"
         ></el-input>
       </el-form-item>
       <template v-else>
@@ -34,6 +35,7 @@
             v-model="formInfo.reason"
             placeholder=""
             type="textarea"
+            :rows="5"
           ></el-input>
         </el-form-item>
       </template>

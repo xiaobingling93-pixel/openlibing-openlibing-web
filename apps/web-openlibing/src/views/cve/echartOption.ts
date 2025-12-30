@@ -9,8 +9,8 @@ const color: Array<string> = [
 ];
 const baseTitleStyle: Object = {
   textStyle: {
-    color: '#000000',
-    fontSize: 16,
+    color: '#191919',
+    fontSize: 14,
     fontFamily: 'PingFang SC',
   },
 };

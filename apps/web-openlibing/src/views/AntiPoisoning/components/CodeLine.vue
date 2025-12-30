@@ -161,13 +161,12 @@
             {{ item.line }}
           </div>
           <div class="code-panel">
-            <pre
+            <span
               :style="computedIndent(item)"
               :class="[item.highlight && 'highlight', 'ellipsis']"
             >
-                  {{ item.content }}
-                </pre
-            >
+              {{ item.content }}
+            </span>
           </div>
         </div>
       </div>
@@ -361,7 +360,12 @@ export default {
       padding: 20px 5px 10px 0;
       overflow-x: auto;
       .code-panel {
-        pre {
+        height: 24px;
+        line-height: 24px;
+        flex: 1;
+        padding: 0 0 0 20px;
+        color: #333;
+        > span {
           font-size: 12px;
           font-family:
             PingFang SC,
@@ -378,13 +382,14 @@ export default {
       }
       .line {
         display: flex;
-        height: 24px;
         .code-line {
+          width: 40px;
+          height: 24px;
           border-right: 1px solid #dcdfe6;
           color: #8a8e99;
-          width: 40px;
           flex-shrink: 0;
           text-align: center;
+          line-height: 24px;
           font-size: 12px;
         }
         .highlight {

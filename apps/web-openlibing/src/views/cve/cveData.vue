@@ -62,6 +62,7 @@ import {
   formatSeriesTime,
   CVE_LEVEL_COLORS,
   baseCveUrl,
+  ISSUE_STATE_FILTERS,
 } from './columns';
 import { exportExcelData } from './exportMethods';
 import { apiClientInstant } from '@/api/api.ts';
@@ -218,6 +219,8 @@ export default {
                 ? this.$t('CVETable.yes')
                 : this.$t('CVETable.no');
               item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              const issueState = ISSUE_STATE_FILTERS.find(state => state.value === item.issueState);
+              item.issueState = issueState ? issueState.label : item.issueState;
             });
             this.CVEList = res.result.list;
             this.cveDataLoading = false;

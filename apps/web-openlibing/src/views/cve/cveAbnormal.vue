@@ -55,6 +55,7 @@
           v-if="canHandle('abnormal_data:revoke')"
           text
           class="has-icon"
+          :disabled="!abnormalSelection.length"
           @click="openDialog"
         >
           <span class="iconfont icon-chexiao"></span>
@@ -135,6 +136,7 @@
             v-model="revokeInfo.reason"
             placeholder=""
             type="textarea"
+            :rows="5"
           ></el-input>
         </el-form-item>
       </el-form>
@@ -159,6 +161,7 @@ import {
   formatQueryTime,
   formatSeriesTime,
   baseCveUrl,
+  CVE_LEVEL_COLORS,
 } from './columns';
 import { apiClientInstant } from '@/api/api.ts';
 
@@ -264,6 +267,15 @@ export default {
           if (res.code === 200) {
             this.abnormalList = res.result.list.map((item) => {
               item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              item.colorClass = item.cveLevel
+                ? CVE_LEVEL_COLORS[item.cveLevel]
+                : '';
+              item.cveLevel = item.cveLevel
+                ? this.$t(`CVETable.${item.cveLevel}`)
+                : '';
+              item.isSlo = item.isSlo
+                ? this.$t('CVETable.yes')
+                : this.$t('CVETable.no');
               return { ...item };
             });
             this.pagination.total = res.result.size;

@@ -1,7 +1,9 @@
-import ApiClient from '@/api/ApiClient';
-import * as urls from './url';
 import type { ApiClientSetting } from '@/api/ApiClient';
 import type { AxiosPromise, AxiosRequestConfig } from 'axios';
+
+import ApiClient from '@/api/ApiClient';
+
+import * as urls from './url';
 
 export type RequestFunc = (
   a?: AxiosRequestConfig,
@@ -300,3 +302,11 @@ export const getPublishHistory: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_PUBLISH_HISTORY, a, s);
 export const exportIssueOwnerManagerList: RequestFunc = (a, s) =>
   apiClient.post(urls.EXPORT_ISSUE_OWNER_MANAGER_LIST, a, s);
+export const queryCentralRepoInfoList: RequestFunc = (a, s) =>
+  apiClient.post(urls.QUERY_CENTRAL_REPO_INFO_LIST, a, s);
+export const addCentralRepoInfo: RequestFunc = (a, s) =>
+  apiClient.post(urls.ADD_CENTRAL_REPO_INFO, a, s);
+export const deleteCentralRepoInfo: RequestFunc = (a, s) =>
+  apiClient.post(urls.DELETE_CENTRAL_REPO_INFO, a, s);
+export const updateCentralRepoInfo: RequestFunc = (a, s) =>
+  apiClient.post(urls.UPDATE_CENTRAL_REPO_INFO, a, s);

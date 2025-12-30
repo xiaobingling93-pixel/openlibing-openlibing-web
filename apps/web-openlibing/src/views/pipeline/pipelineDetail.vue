@@ -6,7 +6,6 @@ import {
   getPinelineObsProductAxios,
   getPipelineRunDetail,
   getPipelineVars,
-  getPublishReviewDetailById,
   getUserRole,
   pipelineRetry,
   postPipelineStop,
@@ -268,7 +267,6 @@ const showPipelineRunDetail = async (data) => {
     query: { ...route.query, pipelineRunId: data.pipeline_run_id },
   });
   activeName.value = 'detail';
-  whetherShowReviewButton();
 };
 
 const showParams = async () => {
@@ -388,50 +386,11 @@ async function getCurrentPipelineRunDetail(pipelineId, pipelineRunId) {
       };
       // 流水线编辑弹窗传入参数
       latestPipelineRunDetail.value = currentPipelineRunDetail.value;
-      whetherShowReviewButton();
     } else {
       ElMessage.error(res.msg || '未知错误');
     }
   });
 }
-
-// 发布评审详情
-const showReviewButton = ref(false);
-const whetherShowReviewButton = () => {
-  getPublishReviewDetailById(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-        reviewId: '',
-        cicdPipelineId: currentPipelineId.value,
-        cicdPipelineRunId: currentPipelineRunId.value,
-      },
-    },
-    {
-      enabledAuth: false, // 当用户有流水线权限却无发布权限时，避免code为403跳转权限申请页面
-      enabledErrorMsg: false,
-    },
-  )
-    .then((res) => {
-      if (res.code === 200) {
-        showReviewButton.value = true;
-      }
-    })
-    .catch(() => {
-      showReviewButton.value = false;
-    });
-};
-
-const goReviewDetailPage = () => {
-  router.push({
-    name: 'publishReviewDetail',
-    query: {
-      reviewId: '',
-      pipelineId: currentPipelineId.value,
-      pipelineRunId: currentPipelineRunId.value,
-    },
-  });
-};
 
 const showEditPipelineDialog = ref(false);
 
@@ -580,20 +539,6 @@ async function getCurrentProjectAuth() {
             <div class="subTitle-item">
               <span>构建产物：</span>
               <a class="show-param" @click="showObsProduct">查看详情</a>
-            </div>
-            <div v-if="showReviewButton" class="subTitle-item">
-              <span>发布评审：</span>
-              <a
-                class="show-param"
-                v-uem-record="{
-                  operationModule: '查看发布评审详情',
-                  operationUrl: '/apps/publishReviewDetail',
-                }"
-                @click="goReviewDetailPage"
-              >
-                查看详情
-              </a>
-              <el-divider direction="vertical" />
             </div>
           </div>
         </div>

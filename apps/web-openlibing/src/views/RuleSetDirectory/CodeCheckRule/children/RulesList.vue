@@ -242,10 +242,11 @@ function getSingleRuleSets(res) {
 function handleDefaultRuleSet(data) {
   const { templateId, language, projectName, templateName } = data;
   setDefaultRuleset({
-    data: {
+    params: {
       templateId,
       language,
       projectName,
+      projectId: app.projectInfo?.projectId,
     },
   })
     .then((res) => {
@@ -498,16 +499,21 @@ function handleSynchronization() {
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
-      margin-left: 10px;
 
       .el-form-item {
-        margin-right: 10px !important;
+        margin-left: 0;
+        margin-right: 0;
       }
     }
 
     .btns {
       display: flex;
-      gap: 8px;
+      gap: 16px;
+
+      > * {
+        margin-left: 0;
+        margin-right: 0;
+      }
     }
   }
 

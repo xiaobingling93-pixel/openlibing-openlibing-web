@@ -118,6 +118,7 @@
         <div class="topBtns">
           <el-button
             type="primary"
+            :disabled="!overDueSelectionData.warning.length"
             @click="openDialog('warning', 'startTime')"
             v-if="canHandle('overdue_alert_report:overdueStartTime')"
           >
@@ -125,6 +126,7 @@
           </el-button>
           <el-button
             type="primary"
+            :disabled="!overDueSelectionData.warning.length"
             @click="openDialog('warning', 'remark')"
             v-if="canHandle('overdue_alert_report:overdueRemark')"
           >
@@ -195,6 +197,7 @@
         <div class="topBtns">
           <el-button
             type="primary"
+            :disabled="!overDueSelectionData.alarm.length"
             @click="openDialog('alarm', 'startTime')"
             v-if="canHandle('overdue_alarm_report:overdueStartTime')"
           >
@@ -202,6 +205,7 @@
           </el-button>
           <el-button
             type="primary"
+            :disabled="!overDueSelectionData.alarm.length"
             @click="openDialog('alarm', 'remark')"
             v-if="canHandle('overdue_alarm_report:overdueRemark')"
           >
@@ -827,6 +831,10 @@ export default {
         this.resetData();
         return;
       }
+      this.overDueSelectionData = {
+        alarm: [],
+        warning: [],
+      };
       const activeName = this.activeName;
       this.$refs.table && this.$refs.table.initOptions();
       const str =

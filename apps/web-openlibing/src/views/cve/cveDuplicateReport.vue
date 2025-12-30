@@ -6,6 +6,7 @@
           <el-button
             v-if="canHandle('duplicate_single_report:update')"
             type="primary"
+            :disabled="!duplicateReportSelection.length"
             @click="openDialog"
           >
             {{ $t('cve.setting') }}
@@ -52,6 +53,7 @@ import {
   formatQueryTime,
   formatSeriesTime,
   baseCveUrl,
+  CVE_LEVEL_COLORS,
 } from './columns';
 import { getOptions } from './shared.ts';
 import { apiClientInstant } from '@/api/api.ts';
@@ -150,6 +152,15 @@ export default {
           if (res.code === 200) {
             this.duplicateReportDataList = res.result.data.map((item) => {
               item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              item.colorClass = item.cveLevel
+                ? CVE_LEVEL_COLORS[item.cveLevel]
+                : '';
+              item.cveLevel = item.cveLevel
+                ? this.$t(`CVETable.${item.cveLevel}`)
+                : '';
+              item.isSlo = item.isSlo
+                ? this.$t('CVETable.yes')
+                : this.$t('CVETable.no');
               return { ...item };
             });
             this.pagination.total = res.result.count;

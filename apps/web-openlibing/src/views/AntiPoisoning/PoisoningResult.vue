@@ -1,33 +1,46 @@
 <template>
-  <div class="poisoning-result">
-    <el-header class="header" style="height: 35px">
-      <div class="goback" @click="goback">
-        <el-icon><ArrowLeft /></el-icon>
+  <div class="poisoning-result" :style="{ height: outerHeight }">
+    <div class="detail-header">
+      <div class="detail-breadcrumb">
+        {{ isInc ? '门禁检查' : '版本级检查' }}
+        <span class="db-slash">/</span>
+        <span class="db-current">代码检查结果</span>
       </div>
-      <div class="repo-info">
-        <span>{{ $t('common.project') }}：</span>
-        {{ repoDetail.projectName }}
-        <el-divider direction="vertical" />
-        <span>{{ $t('common.repo') }}：</span>
-        {{ repoDetail.repoName }}
-        <el-divider direction="vertical" />
-        <span>{{ $t('common.branch') }}：</span>
-        {{ repoDetail.branch }}
-        <template v-if="isInc">
-          <el-divider direction="vertical" />
-          <span>{{ $t('detail.request') }}：</span>
-          <span class="jump" @click="linkPr">{{ repoDetail.prNumber }}</span>
-        </template>
-        <el-divider direction="vertical" />
-        <span>{{ $t('statistic.tool') }}：</span>
-        AntiPoison
+      <div class="header">
+        <div v-if="!app.simpleAuth" class="bk-arrow" @click="goback">
+          <el-icon size="24">
+            <Back />
+          </el-icon>
+        </div>
+        <div class="title">
+          <div class="title-tt">
+            {{ repoDetail.repoName || '-' }}
+          </div>
+          <div class="title-sub">
+            <template v-if="repoDetail.projectName">
+              <span>{{ $t('common.project') }}：</span>
+              {{ repoDetail.projectName }}
+              <el-divider direction="vertical" />
+            </template>
+            <template v-if="repoDetail.branch">
+              <span>{{ $t('common.branch') }}：</span>{{ repoDetail.branch }}
+              <el-divider direction="vertical" />
+            </template>
+            <template v-if="isInc">
+              <span>{{ $t('detail.request') }}：</span>
+              <span @click="linkPr" class="jump">
+                {{ repoDetail.prNumber }}
+              </span>
+              <el-divider direction="vertical" />
+            </template>
+            <span>{{ $t('statistic.tool') }}：</span>AntiPoison
+            <el-divider direction="vertical" />
+            <span>{{ $t('staticCheck.list.executeTime') }}：</span>
+            {{ repoDetail.executeStartTime || '-' }}
+          </div>
+        </div>
       </div>
-      <div class="date">
-        {{ $t('staticCheck.list.executeTime') }}：{{
-          repoDetail.executeStartTime
-        }}
-      </div>
-    </el-header>
+    </div>
     <div class="problem-detail">
       <Splitpanes
         :default-percent="18"
@@ -229,11 +242,12 @@
               </div>
             </div>
             <el-pagination
+              v-show="total > 0"
               :current-page="filterLine.pageNum"
               :page-sizes="[20, 50, 100, 120]"
               :page-size="filterLine.pageSize"
               :total="total"
-              class="pagination"
+              class="pagination designed-pagination"
               layout="total, sizes, prev, pager, next, jumper"
               @size-change="handleSizeChange"
               @current-change="handleCurrentChange"
@@ -504,9 +518,10 @@ import { treeConfig, typeMap } from './tree-config';
 import { Splitpanes, Pane } from 'splitpanes';
 import 'splitpanes/dist/splitpanes.css';
 import { formatTime, goToNotice, xssFilter } from '@/utils/until.js';
-import { ArrowLeft } from '@element-plus/icons-vue';
+import { Back } from '@element-plus/icons-vue';
 import { selectGetCommitter } from '@/api/api';
 import { useAppStore } from '@/stores/app';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const app = useAppStore();
 const tags = [
@@ -537,10 +552,18 @@ const operationList = {
 };
 
 export default {
+  setup() {
+    const { vhNoBc: outerHeight } = useVhRemoveBroadcast('-88px');
+    return {
+      app: useAppStore(),
+      outerHeight,
+    }
+  },
   components: {
     CodeLine,
     Splitpanes,
     Pane,
+    Back,
   },
   data() {
     return {
@@ -1414,53 +1437,13 @@ export default {
 </script>
 
 <style lang="less" scoped>
+@import '#/assets/css/shared/designed/designed_gating_header.less';
+@import '#/assets/css/shared/designed/designed_pagination.less';
+
 .poisoning-result {
-  height: 100%;
   font-size: 14px;
-  padding: 16px;
-  .header {
-    display: flex;
-    align-items: center;
-    margin-top: -5px;
-    color: #000000;
-    .goback {
-      font-size: 12px;
-      font-weight: bold;
-      border: 1px solid #ccc;
-      width: 26px;
-      line-height: 24px;
-      text-align: center;
-      border-radius: 50%;
-      margin-right: 10px;
-      > i {
-        font-weight: bolder;
-      }
-      &:hover {
-        cursor: pointer;
-        font-weight: bold;
-        color: #4971ff;
-        border-color: #4971ff;
-      }
-    }
-    .repo-info {
-      flex: 1;
-      > span {
-        color: #666;
-      }
-      .jump {
-        color: #4971ff;
-        text-decoration: underline;
-        &:hover {
-          cursor: pointer;
-        }
-      }
-    }
-    .date {
-      color: #666;
-      font-size: 12px;
-      margin-left: auto;
-    }
-  }
+  padding: 20px;
+
   .majun-drawer {
     .drawer {
       padding: 0 20px;
@@ -1539,16 +1522,17 @@ export default {
     }
   }
   .problem-detail {
+    height: calc(100% - 94px);
+    padding-top: 16px;
     display: flex;
-    height: calc(100vh - 150px);
     .filter-tree {
       background: white;
       border-radius: 12px;
       margin-right: 5px;
-      height: calc(100vh - 150px);
+      height: 100%;
       .el-tree {
-        height: calc(100vh - 230px);
-        padding-top: 10px;
+        height: calc(100% - 88px);
+        padding-top: 5px;
         overflow: auto;
       }
     }
@@ -1557,12 +1541,12 @@ export default {
       flex: 1;
       background: white;
       border-radius: 12px;
-      height: calc(100vh - 150px);
+      height: 100%;
       overflow: hidden;
       position: relative;
       .tags {
         display: flex;
-        margin: 17px;
+        margin: 16px;
         line-height: 1;
         .tag {
           padding: 9px 19px;
@@ -1634,7 +1618,7 @@ export default {
         }
       }
       .code-line {
-        height: calc(100% - 100px);
+        height: calc(100% - 120px);
         overflow-y: auto;
         .code-content {
           height: calc(100% - 60px);
@@ -1661,11 +1645,8 @@ export default {
         }
       }
       .pagination {
-        position: absolute;
         width: 100%;
-        bottom: 0;
-        display: flex;
-        justify-content: flex-end;
+        padding: 0 20px;
       }
     }
   }
@@ -1745,10 +1726,6 @@ export default {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-  }
-  .pagination {
-    position: absolute;
-    text-align: center;
   }
 }
 </style>

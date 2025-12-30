@@ -2,66 +2,64 @@
   <div class="tabContent cve-blacklist-container">
     <div class="tableTop">
       <div class="queryList">
-        <div class="topBtns" v-if="canHandle('repo_black_config:add')">
-          <el-button type="primary" @click="isDisabled = false">
-            {{ $t('cve.edit') }}
-          </el-button>
-          <el-button type="info" @click="cancel">
-            {{ $t('feedBack.cancel') }}
-          </el-button>
-          <el-tooltip
-            effect="dark"
-            placement="top"
-            popper-class="abnormalTipsTooltip"
-          >
-            <template #content>
-              <div>
-                {{ $t('CVETable.blacklistTip') }}
-              </div>
-            </template>
-            <img
-              src="@/assets/images/release/question.png"
-              alt=""
-              style="margin-left: 20px"
-            />
-          </el-tooltip>
-        </div>
+        <el-alert
+          :title="$t('CVETable.blacklistTip')"
+          type="warning"
+          :closable="false"
+          show-icon
+        />
       </div>
     </div>
     <div v-loading="loading" class="content">
-      <div class="label">{{ $t('warehouse.WarehouseName') }}</div>
-      <div class="box">
-        <div
-          class="item"
-          v-for="(item, itemIndex) in blackListData"
-          :key="itemIndex"
-        >
-          <el-input
-            v-model="item.value"
-            :disabled="isDisabled"
-            :placeholder="$t('warehouse.enterWarehouseName')"
-          ></el-input>
-          <template v-if="!isDisabled && canHandle('repo_black_config:add')">
-            <i
-              class="icon el-icon-error"
-              @click="handleClick('delete', item, itemIndex)"
-            ></i>
-          </template>
-        </div>
-        <div
-          v-if="!isDisabled && canHandle('repo_black_config:add')"
-          class="addIcon"
-          @click="handleClick('add')"
-        >
-          +{{ $t('CVETable.add') }}
-        </div>
+      <div
+        class="item"
+        v-for="(item, itemIndex) in blackListData"
+        :key="itemIndex"
+      >
+        <div class="label">{{ $t('warehouse.WarehouseName') }}</div>
+        <el-input
+          v-model="item.value"
+          :disabled="isDisabled"
+          :placeholder="$t('warehouse.enterWarehouseName')"
+        ></el-input>
+        <template v-if="!isDisabled && canHandle('repo_black_config:add')">
+          <el-icon
+            :size="16"
+            class="icon"
+            @click="handleClick('delete', item, itemIndex)"
+          >
+            <CircleCloseFilled />
+          </el-icon>
+        </template>
+      </div>
+      <div
+        v-if="!isDisabled && canHandle('repo_black_config:add')"
+        class="addIcon"
+        @click="handleClick('add')"
+      >
+        +{{ $t('CVETable.add') }}
       </div>
     </div>
 
-    <div class="addBtn" v-if="!isDisabled">
-      <el-button type="primary" @click="saveInfo">
-        {{ $t('feedBack.submit') }}
+    <div class="addBtn" v-if="canHandle('repo_black_config:add')">
+      <el-button
+        v-if="isDisabled"
+        type="primary"
+        @click="isDisabled = false"
+      >
+        {{ $t('cve.edit') }}
       </el-button>
+      <template v-else>
+        <el-button
+          type="primary"
+          @click="saveInfo"
+        >
+          {{ $t('feedBack.submit') }}
+        </el-button>
+        <el-button type="info" @click="cancel">
+          {{ $t('feedBack.cancel') }}
+        </el-button>
+      </template>
     </div>
   </div>
 </template>
@@ -243,65 +241,64 @@ export default {
 <style lang="less" scoped>
 .tabContent.cve-blacklist-container {
   .tableTop {
-    width: calc(50% + 120px) !important;
+    margin-bottom: 0;
+  }
+  .el-alert{
+    padding: 4px 16px;
   }
   .addBtn {
     width: 50%;
     text-align: center;
     margin-top: 40px;
     .el-button {
+      width: 88px;
       padding: 10px 12px;
       border-radius: 4px;
-      background-color: #4971ff;
-      color: #ffffff;
       font-size: 14px;
     }
   }
   .content {
-    display: flex;
-    align-items: baseline;
+    width: 50%;
     .label {
       color: #666666;
       width: 80px;
       text-align: right;
       padding-right: 15px;
     }
-    .box {
-      width: 600px;
-      .addIcon {
-        color: #4971ff;
-        font-size: 14px;
-        cursor: pointer;
-        margin-left: 95px;
-        margin-top: 15px;
-      }
-      .item {
-        display: flex;
-        height: 36px;
-        align-items: center;
-        justify-content: flex-start;
-        padding: 15px 0;
-        border-bottom: 1px solid #ededef;
-        height: 80px;
-        .el-input {
-          width: 560px;
-          .el-input__inner {
-            background-color: #f5f7fa;
-            height: 36px;
-            line-height: 36px;
-            border-radius: 4px;
-            border: 1px solid #cfd5e3;
-            color: #000000;
-            &::placeholder {
-              color: #cfd5e3;
-              font-size: 14;
-            }
+    .addIcon {
+      color: #4971ff;
+      font-size: 14px;
+      cursor: pointer;
+      margin-left: 95px;
+      margin-top: 15px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 15px 0;
+      border-bottom: 1px solid #ededef;
+      .el-input {
+        width: calc(100% - 100px);
+        .el-input__inner {
+          background-color: #f5f7fa;
+          height: 36px;
+          line-height: 36px;
+          border-radius: 4px;
+          border: 1px solid #cfd5e3;
+          color: #000000;
+          &::placeholder {
+            color: #cfd5e3;
+            font-size: 14;
           }
         }
-        .icon {
-          cursor: pointer;
-          color: #adabab;
-          margin-left: 25px;
+      }
+      .icon {
+        cursor: pointer;
+        color: #adabab;
+        margin-left: 25px;
+        &:hover{
+          color: #191919;
         }
       }
     }

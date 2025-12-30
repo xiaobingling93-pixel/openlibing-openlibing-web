@@ -1,7 +1,7 @@
 <template>
   <div class="container-inc-check-list">
     <MajunTable
-      tableMaxHeight="calc(100vh - 360px)"
+      :tableMaxHeight="tHeight"
       :tableData="codecheckList"
       :rowKey="getRowKey"
       :lazy="true"
@@ -70,7 +70,7 @@
               v-if="item.prop === 'mrId'"
               class="pr-line ellipsis"
               :style="{
-                color: '#1387ff',
+                color: '#4971ff',
                 cursor: 'pointer',
                 paddingLeft: !treeNode && item.prop === 'mrId' && '18px',
               }"
@@ -151,9 +151,7 @@
               :class="{ link: row.codeCheckStatus === 'Failed' }"
               @click="downloadFailureLog(row)"
             >
-              <template v-if="row.codeCheckStatus === 'Failed'">
-                {{ $t('staticCheck.scanning.downloadLink') }}
-              </template>
+              <template v-if="row.codeCheckStatus === 'Failed'">下载</template>
               <template v-else> -- </template>
             </span>
             <span v-else :class="[item.prop]">
@@ -189,6 +187,7 @@ import {
   getIncChildCheckList,
   downloadLog,
 } from '../shared.ts';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const NUM_PROPS_QUERY_MAP = new Map([
   ['issueCount', '0'], // 未解决
@@ -202,9 +201,11 @@ export default {
   name: 'incrementCheckList',
   props: ['tableCol'],
   setup() {
+    const { vhNoBc: tHeight } = useVhRemoveBroadcast('-300px');
     return {
       ckStore: useCodecheckStore(),
       formInlineShared: formInlineGating,
+      tHeight,
     };
   },
   data() {

@@ -15,22 +15,8 @@
       <el-form-item label="版本号" prop="productVersion">
         <el-input v-model="formInfo.productVersion" placeholder="请输入" />
       </el-form-item>
-      <el-form-item label="发布模板" prop="templateId" class="row">
-        <el-select
-          v-model="formInfo.templateId"
-          filterable
-          placeholder="请选择"
-        >
-          <el-option
-            v-for="item in templateList"
-            :key="item.id"
-            :label="item.templateName"
-            :value="item.id"
-          />
-        </el-select>
-      </el-form-item>
     </el-form>
-    
+
     <div class="dialog-btns">
       <el-button
         type="primary"
@@ -50,25 +36,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref, toRefs, reactive, watch, onMounted } from 'vue';
-import { useAppStore } from '@/stores/app';
-const props = defineProps(['currentReview', 'dialogType']);
-const { currentReview, dialogType } = toRefs(props);
-const emit = defineEmits(['refresh', 'cancel']);
+import type { FormInstance, FormRules } from 'element-plus';
+
+import { onMounted, reactive, ref, toRefs, watch } from 'vue';
+
 import {
   addPublishReview,
-  updatePublishReview,
   getPublishReviewTemplateData,
+  updatePublishReview,
 } from '@/api/api';
-const app = useAppStore();
+import { useAppStore } from '@/stores/app';
 import { ElMessage } from 'element-plus';
-import type { FormInstance, FormRules } from 'element-plus';
+
+const props = defineProps(['currentReview', 'dialogType']);
+const emit = defineEmits(['refresh', 'cancel']);
+const { currentReview, dialogType } = toRefs(props);
+const app = useAppStore();
 
 const formInfo = ref({
   id: null,
   productName: '',
   productVersion: '',
-  templateId: '',
 });
 const addReviewFormRef = ref<FormInstance>();
 const formRules = reactive<FormRules<any>>({
@@ -123,7 +111,6 @@ const handleAdd = () => {
   const {
     productName,
     productVersion,
-    templateId,
   } = formInfo.value;
   addPublishReview({
     params: {
@@ -132,7 +119,6 @@ const handleAdd = () => {
     data: {
       productName,
       productVersion,
-      templateId,
     },
   }).then((res) => {
     if (res.code === 200) {
@@ -149,7 +135,6 @@ const handleUpdate = () => {
   const {
     productName,
     productVersion,
-    templateId,
     id,
   } = formInfo.value;
   updatePublishReview({
@@ -160,7 +145,6 @@ const handleUpdate = () => {
       id,
       productName,
       productVersion,
-      templateId,
     },
   }).then((res) => {
     if (res.code === 200) {

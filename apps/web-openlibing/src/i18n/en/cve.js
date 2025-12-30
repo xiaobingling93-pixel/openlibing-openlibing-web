@@ -248,6 +248,7 @@ export default {
     total7: 'Total(<7)',
     month: 'Month',
     averagePerception: 'Average perceived duration',
+    averagePerceptionHour: 'Average perceived duration(hours)',
     CVEAccount: 'Number',
     lte24: '<= 24 hours',
     lte48: '> 24 hours',

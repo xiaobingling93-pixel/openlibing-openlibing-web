@@ -420,7 +420,7 @@ const routes: RouteRecordRaw[] = [
         component: PublishSetting,
         meta: {
           hideInMenu: true,
-          title: '评审设置',
+          title: '发布设置',
           auth: 'platform_release_config',
           isPublishPlatform: true,
         },

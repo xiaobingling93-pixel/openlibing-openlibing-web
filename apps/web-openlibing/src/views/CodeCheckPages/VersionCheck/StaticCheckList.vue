@@ -2,7 +2,7 @@
   <div class="container-check-list">
     <MajunTable
       v-if="tableCol.length"
-      tableMaxHeight="calc(100vh - 360px)"
+      :tableMaxHeight="tHeight"
       :tableData="codecheckList"
     >
       <el-table-column
@@ -115,6 +115,7 @@
       </el-table-column>
     </MajunTable>
     <el-pagination
+      v-show="total > 0"
       @size-change="handleSizeChange"
       @current-change="handleCurrentChange"
       :current-page="pageNum"
@@ -123,7 +124,7 @@
       :total="total"
       background
       layout="sizes,total,prev,pager,next"
-      class="pagination center"
+      class="designed-pagination"
     ></el-pagination>
   </div>
 </template>
@@ -136,6 +137,7 @@ import { useVersionCheckStore } from '@/stores/codecheck.ts';
 import { goToNotice } from '@/utils/until.js';
 import { apiClientInstant } from '@/api/api.ts';
 import { CK_VER_TASK_RESULT_SUMMARY } from '@/api/url.ts';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const NUM_PROPS_QUERY_MAP = new Map([
   ['issue_count', '0'], // 未解决
@@ -148,9 +150,11 @@ const NUM_PROPS_QUERY_MAP = new Map([
 export default {
   name: 'StaticCheckList',
   setup() {
+    const { vhNoBc: tHeight } = useVhRemoveBroadcast('-300px');
     return {
       ckStore: useVersionCheckStore(),
       formInlineShared: formInlineVersion,
+      tHeight,
     };
   },
   data() {
@@ -394,6 +398,8 @@ export default {
 };
 </script>
 <style lang="less" scoped>
+@import '#/assets/css/shared/designed/designed_pagination.less';
+
 .container-check-list {
   width: 100%;
   height: 100%;
@@ -408,21 +414,6 @@ export default {
       &:hover {
         cursor: pointer;
       }
-    }
-  }
-  .pagination {
-    --el-pagination-button-bg-color: transparent;
-    --el-disabled-bg-color: transparent;
-    justify-content: flex-start;
-    width: 100%;
-    height: 35px;
-    margin-top: 12px;
-    background: #fff;
-    :deep(li.is-active) {
-      background-color: #e6eeff;
-      color: #000;
-      font-weight: normal;
-      border-radius: 4px;
     }
   }
   .failedStatus {

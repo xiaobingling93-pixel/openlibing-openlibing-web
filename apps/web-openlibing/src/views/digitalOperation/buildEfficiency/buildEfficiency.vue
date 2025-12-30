@@ -5,12 +5,11 @@
         <el-form
           v-model="formData"
           :inline="true"
-          label-width="100px"
+          label-width="auto"
           class="header-form"
         >
           <el-form-item label="平台" prop="platform">
             <el-select
-              size="small"
               style="width: 200px"
               v-model="formData.platform"
               @change="changePlatform"
@@ -22,7 +21,6 @@
           </el-form-item>
           <el-form-item label="组织" prop="platformOwner">
             <el-select
-              size="small"
               style="width: 200px"
               v-model="formData.platformOwner"
               @change="changeOwner"
@@ -38,7 +36,6 @@
           </el-form-item>
           <el-form-item label="仓库" prop="repo">
             <el-select
-              size="small"
               style="width: 200px"
               v-model="formData.repoId"
               @change="queryData"
@@ -52,9 +49,8 @@
               ></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="选择时间">
+          <el-form-item label="时间">
             <el-date-picker
-              size="small"
               v-model="formData.times"
               type="daterange"
               range-separator="至"
@@ -79,9 +75,8 @@
             <span>MR级时长分布详情</span>
           </div>
           <el-form v-model="tableFormData" :inline="true" label-width="auto">
-            <el-form-item label="MR级时长统计" prop="durationIndex">
+            <el-form-item label="MR级时长" prop="durationIndex">
               <el-select
-                size="small"
                 style="width: 200px"
                 v-model="tableFormData.durationIndex"
                 clearable
@@ -95,9 +90,8 @@
                 ></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item label="失败统计" prop="failReason">
+            <el-form-item label="失败原因" prop="failReason">
               <el-select
-                size="small"
                 style="width: 200px"
                 v-model="tableFormData.failReason"
                 clearable
@@ -113,10 +107,9 @@
             </el-form-item>
           </el-form>
           <el-table
-            class="statistic-table"
-            max-height="400"
+            class="statistic-table table-common"
+            max-height="500"
             :data="tableData"
-            header-cell-class-name="center-cell"
             fit
             stripe
             :tooltip-options="{
@@ -131,7 +124,6 @@
               label="组织名称"
               min-width="140px"
               show-overflow-tooltip
-              align="center"
             >
               <template #default="{ row }">
                 <span>{{ row.pr.orgName }}</span>
@@ -142,7 +134,6 @@
               min-width="250px"
               prop="taskUrl"
               show-overflow-tooltip
-              align="center"
             >
               <template #default="{ row }">
                 <el-link
@@ -159,7 +150,6 @@
               label="黄区链接"
               min-width="250px"
               show-overflow-tooltip
-              align="center"
             >
               <template #default="{ row }">
                 <el-link
@@ -175,7 +165,6 @@
               label="源分支"
               min-width="150px"
               show-overflow-tooltip
-              align="center"
             >
               <template #default="{ row }">
                 <span>{{ row.pr.sourceBranch }}</span>
@@ -185,7 +174,6 @@
               label="目标分支"
               min-width="150px"
               show-overflow-tooltip
-              align="center"
             >
               <template #default="{ row }">
                 <span>{{ row.pr.targetBranch }}</span>
@@ -195,7 +183,6 @@
               label="构建状态"
               min-width="80px"
               show-overflow-tooltip
-              align="center"
             >
               <template #default="{ row }">
                 <span :class="row.status">{{ statusMap[row.status] }}</span>
@@ -206,41 +193,39 @@
               min-width="200px"
               prop="failReason"
               show-overflow-tooltip
-              align="center"
-            />
+            >
+              <template #default="{ row }">
+                <span>{{ row.failReason || '--' }}</span>
+              </template>
+            </el-table-column>
             <el-table-column
               label="构建时长"
               min-width="100px"
               prop="duration"
               show-overflow-tooltip
-              align="center"
             />
             <el-table-column
               label="启动时间"
               min-width="180px"
               prop="startTime"
               show-overflow-tooltip
-              align="center"
             />
             <el-table-column
               label="启动人"
               min-width="150px"
               prop="execUser"
               show-overflow-tooltip
-              align="center"
             />
             <el-table-column
               label="问题分类"
               min-width="120px"
               prop="questionType"
               show-overflow-tooltip
-              align="center"
             />
             <el-table-column
               label="详细分析"
               prop="detailAnalyse"
               show-overflow-tooltip
-              align="center"
               min-width="200px"
             />
             <el-table-column
@@ -248,18 +233,21 @@
               min-width="80px"
               prop="pr.number"
               show-overflow-tooltip
-              align="center"
             />
-            <el-table-column
-              label="操作"
-              fixed="right"
-              align="center"
-              width="80px"
-            >
+            <el-table-column label="操作" fixed="right" width="80px">
               <template #default="{ row }">
-                <el-button link @click="editPr(row)" type="primary"
-                  >编辑</el-button
+                <el-tooltip
+                  :hide-after="0"
+                  effect="dark"
+                  content="编辑"
+                  placement="top"
                 >
+                  <el-button @click="editPr(row)" link>
+                    <el-icon :size="16">
+                      <Edit />
+                    </el-icon>
+                  </el-button>
+                </el-tooltip>
               </template>
             </el-table-column>
           </el-table>
@@ -280,14 +268,15 @@
         v-model="showDrawer"
         size="800px"
         destroy-on-close
-        title="编辑"
+        :show-close="false"
+        :with-header="false"
         footer-class="text-center"
         @close="closeDrawer"
       >
         <div class="ml-10">
           <div class="detail-info">
             <el-descriptions
-              title="详细信息"
+              title="详情"
               column="1"
               size="large"
               label-width="120px"
@@ -350,7 +339,7 @@
                   :rows="3"
                   maxlength="1000"
                   type="textarea"
-                  autosize
+                  :autosize="{ minRows: 5 }"
                   show-word-limit
                   placeholder="请输入详细分析"
                 ></el-input>
@@ -359,8 +348,10 @@
           </div>
         </div>
         <template #footer>
-          <el-button type="primary" @click="submitAnalyse">确 定</el-button>
-          <el-button @click="closeDrawer">取 消</el-button>
+          <div class="drawer-footer">
+            <el-button type="primary" @click="submitAnalyse">确 定</el-button>
+            <el-button @click="closeDrawer">取 消</el-button>
+          </div>
         </template>
       </el-drawer>
     </div>
@@ -384,6 +375,7 @@ import { goToNotice } from '@/utils/until.js';
 import { useAppStore } from '@/stores/app';
 import useRouterActive from '@/hooks/routerActive.js';
 import { useRouter } from 'vue-router';
+import { Edit } from '@element-plus/icons-vue';
 
 const app = useAppStore();
 const active = useRouterActive();
@@ -570,12 +562,11 @@ const initDuration = () => {
       },
     },
     legend: {
-      orient: 'vertical',
-      left: 'left',
-      top: '30',
+      left: 'center',
+      top: 'bottom',
       icon: 'circle',
       formatter: (name) => {
-        return `${name}  ${data.find((item) => item.name === name)?.value || 0}`;
+        return `${name}  ${data.find((item) => item.name === name)?.value || 0}个`;
       },
     },
     series: [
@@ -607,19 +598,18 @@ const initFailed = () => {
   });
   const failedOptions = {
     title: {
-      text: '失败统计',
+      text: '失败原因统计',
       left: 'left',
     },
     tooltip: {
       trigger: 'item',
     },
     legend: {
-      orient: 'vertical',
-      left: 'left',
-      top: '30',
+      left: 'center',
+      top: 'bottom',
       icon: 'circle',
       formatter: (name) => {
-        return `${name}  ${data.find((item) => item.name === name)?.value || 0}`;
+        return `${name}  ${data.find((item) => item.name === name)?.value || 0}个`;
       },
     },
     series: [
@@ -663,7 +653,11 @@ const initAverage = () => {
     },
     legend: {
       data: ['平均时长', '触发成功率'],
-      top: '30',
+      top: 'bottom',
+      left: 'center',
+    },
+    grid: {
+      top: 80,
     },
     xAxis: {
       type: 'category',
@@ -928,59 +922,65 @@ function submitAnalyse() {
 .mt-20 {
   margin-top: 20px;
 }
+
 .container-build-efficiency {
   height: 100%;
   padding: 20px;
+
   .ow-container {
     height: 100%;
     background: #fff;
-    padding: 5px;
     overflow: auto;
   }
   .header {
     background: #fff;
-    height: 60px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
     border-radius: 6px;
+    padding: 20px;
     .header-form {
-      margin-left: 20px;
-      padding: 5px;
       :deep(.el-form-item) {
         margin-bottom: 0;
       }
     }
   }
+
   .content {
-    height: calc(100% - 85px);
-    margin-top: 5px;
     background: #fff;
-    padding: 20px;
-    border-radius: 6px;
+    padding: 0 20px;
+
     .charts-content {
+      border: 1px solid #dfdfdf;
+      padding: 20px;
       display: flex;
       flex-wrap: nowrap;
       align-items: center;
       flex-direction: row;
       width: 100%;
       justify-content: space-between;
+
       .duration-statistics,
       .failed-statistics {
         width: 25%;
         height: 400px;
       }
+
       .average-duration {
         width: 45%;
         height: 400px;
       }
     }
+
     .table-content {
-      margin-top: 20px;
+      padding: 20px 0;
+
       .table-title {
-        font-size: 16px;
+        font-size: 18px;
         font-weight: 700;
         margin-bottom: 10px;
+        color: #333;
+        font-family: sans-serif;
       }
       :deep(.statistic-table) {
         .running {
@@ -1005,14 +1005,13 @@ function submitAnalyse() {
           }
         }
       }
-      :deep(.center-cell) {
-        .cell {
-          display: flex;
-          justify-content: center;
-        }
-      }
     }
   }
+
+  .drawer-footer {
+    display: flex;
+  }
+
   :deep(.text-center) {
     text-align: center;
   }
