@@ -1259,7 +1259,7 @@ watch(
   margin-left: 5px;
 }
 .pipeline-detail-container {
-  height: calc(100vh - 190px);
+  height: calc(100vh - 220px);
   width: 100%;
   background-color: #ffffff;
   padding: 12px 20px 12px 0;
