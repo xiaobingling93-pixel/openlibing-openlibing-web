@@ -150,7 +150,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <div v-if="pagination.total > 0" class="pagination-common">
+      <div class="pagination-common">
         <span style="margin-right: 20px">总条数：{{ pagination.total }}</span>
         <el-pagination
           @size-change="handleSizeChange"
