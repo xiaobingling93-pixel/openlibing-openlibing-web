@@ -23,11 +23,20 @@ import operate from '@/assets/images/home/operate.png';
 import obsCloud from '@/assets/obs/img_cloud.svg';
 import sbom from '@/assets/images/sbom/sbom.png';
 
+const Sca = () => import('@/views/sca/layout/index.vue');
+const componentAnalysis = () =>
+  import('@/views/sca/componentAnalysis/index.vue');
+const PRComponentAnalysis = () =>
+  import('@/views/sca/PRComponentAnalysis/index.vue');
+const queryExportRecord = () => import('@/views/sca/queryExportRecord');
+const managerConfiguration = () =>
+  import('@/views/sca/managerConfiguration/index.vue');
+const complianceMeasure = () =>
+  import('@/views/sca/complianceMeasure/complianceMeasure.vue');
+const notification = () => import('@/views/sca/notification/index.vue');
+const Header = () => import('@/views/AntiPoisoning/Header.vue');
 const Project = () => import('@/views/Project/index.vue');
 const AccountManage = () => import('@/views/AccountManage/index.vue');
-const EntryCheck = () => import('@/views/EntryCheck/EntryCheck.vue');
-const VersionCheck = () => import('@/views/VersionCheck/VersionCheck.vue');
-const CommunityList = () => import('@/views/CommunityList/CommunityList.vue');
 const codeCheckRule = () =>
   import('@/views/RuleSetDirectory/CodeCheckRule/RulesHome.vue');
 const PoisoningRule = () =>
@@ -102,38 +111,102 @@ const routes: RouteRecordRaw[] = [
     path: '/developManage',
     children: [
       {
-        name: 'entryCheck',
-        path: '/apps/entryCheck',
-        component: VersionCheck,
+        path: '/apps/entryCheckNew',
+        component: Header,
+        name: 'entryCheckNew',
         meta: {
           affixTab: true,
           icon: getIcon(accessInspection),
           title: '门禁检查',
           noKeepAlive: true,
-          newProjectUrl: false,
         },
       },
       {
-        name: 'versionCheck',
-        path: '/apps/versionCheck',
-        component: EntryCheck,
+        path: '/apps/versionCheckNew',
+        name: 'versionCheckNew',
+        component: Header,
         meta: {
           icon: getIcon(accessInspection),
           title: '版本级检查',
           noKeepAlive: true,
-          newProjectUrl: false,
         },
       },
       {
-        name: 'communityList',
-        path: '/apps/communityList',
-        component: CommunityList,
+        name: 'sca',
+        path: '/apps/sca',
+        component: Sca,
+        redirect: '/apps/sca/componentAnalysis',
         meta: {
           icon: getIcon(crossTesting),
-          title: '合法合规',
           noKeepAlive: true,
-          newProjectUrl: false,
+          hideChildrenInMenu: true,
+          title: '合法合规',
+          auth: 'sca',
         },
+        children: [
+          {
+            path: '/apps/sca/componentAnalysis',
+            name: 'componentAnalysis',
+            component: componentAnalysis,
+            meta: {
+              hideInMenu: true,
+              title: '合法合规',
+              newProjectUrl: true,
+            },
+          },
+          {
+            path: '/apps/sca/queryExportRecord',
+            name: 'queryExportRecord',
+            component: queryExportRecord,
+            meta: {
+              hideInMenu: true,
+              title: '合法合规',
+              newProjectUrl: true,
+            },
+          },
+          {
+            path: '/apps/sca/PRComponentAnalysis',
+            name: 'PRComponentAnalysis',
+            component: PRComponentAnalysis,
+            meta: {
+              hideInMenu: true,
+              title: '合法合规',
+              newProjectUrl: true,
+            },
+          },
+          {
+            path: '/apps/sca/managerConfiguration',
+            name: 'managerConfiguration',
+            component: managerConfiguration,
+            meta: {
+              hideInMenu: true,
+              title: '合法合规',
+              auth: 'shield_config',
+              newProjectUrl: true,
+            },
+          },
+          {
+            path: '/apps/sca/complianceMeasure',
+            name: 'complianceMeasure',
+            component: complianceMeasure,
+            meta: {
+              hideInMenu: true,
+              title: '合法合规',
+              newProjectUrl: true,
+            },
+          },
+          {
+            path: '/apps/sca/notification', // 审核信息
+            name: 'notification',
+            component: notification,
+            meta: {
+              hideInMenu: true,
+              title: '开源合规',
+              auth: 'audit',
+              newProjectUrl: true,
+            },
+          },
+        ],
       },
       {
         name: 'rule',

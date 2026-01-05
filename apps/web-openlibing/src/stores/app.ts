@@ -17,12 +17,6 @@ import { defineStore } from 'pinia';
 
 import { router } from '#/router';
 
-const defaultTag = {
-  name: 'entryCheck',
-  label: '门禁检查',
-  fullPath: '/apps/entryCheck',
-};
-
 export const useAppStore = defineStore('app', () => {
   const user = ref({});
   const appTokenInfo = ref({
@@ -38,8 +32,7 @@ export const useAppStore = defineStore('app', () => {
   const needEmail = ref(false);
   const initApp = ref(false);
   const projectInfo = ref({});
-  const newMenuProjectIdSet = ref(null as null | Set<string>);
-  const tagList = ref([] as (typeof defaultTag)[]);
+  const tagList = ref([]);
   const showBroadcast = ref(sessionStorage.getItem('showBroadcast') || 'true');
   const preRoute = ref({});
   const trustDomains = ref([]);
@@ -301,14 +294,6 @@ export const useAppStore = defineStore('app', () => {
   }
 
   watch(
-    () => projectInfo,
-    (info) => {
-      if (info.value.projectName) initAppToken();
-    },
-    { deep: true },
-  );
-
-  watch(
     vbenTabs,
     async (value, oldValue) => {
       if (value.length !== oldValue.length) {
@@ -329,7 +314,6 @@ export const useAppStore = defineStore('app', () => {
     needEmail,
     initApp,
     projectInfo,
-    newMenuProjectIdSet,
     addProjectStatus,
     appTokenInfo,
     updateProjectStatus,
@@ -362,9 +346,6 @@ export const useAppStore = defineStore('app', () => {
     setShowBroadcast,
     checkUniportal,
     setPreRoute,
-    setNewMenuProjectIdSet: (newSet: Set<string>) => {
-      newMenuProjectIdSet.value = newSet;
-    },
     queryTrustDomains,
     saveTrustDomain,
   };
