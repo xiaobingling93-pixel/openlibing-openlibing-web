@@ -238,12 +238,6 @@ export const useAppStore = defineStore('app', () => {
     });
   }
 
-  const showCookiePolicyDrawer = ref(false);
-
-  function setShowCookiePolicy(val: boolean) {
-    showCookiePolicyDrawer.value = val;
-  }
-
   const openLibingCsrfToken = ref('');
 
   function setOpenLibingCsrfToken(val: string) {
@@ -335,7 +329,6 @@ export const useAppStore = defineStore('app', () => {
     updateProjectStatus,
     loading,
     tagList,
-    showCookiePolicyDrawer,
     pendingReviewCount,
     pendingManagerFeedBackCount,
     pendingHandlerFeedBackCount,
@@ -351,7 +344,6 @@ export const useAppStore = defineStore('app', () => {
     setPendingReviewCount,
     setPendingManagerFeedBackCount,
     setPendingHandlerFeedBackCount,
-    setShowCookiePolicy,
     setAddProjectStatus,
     setProjectInfo,
     initAppToken,

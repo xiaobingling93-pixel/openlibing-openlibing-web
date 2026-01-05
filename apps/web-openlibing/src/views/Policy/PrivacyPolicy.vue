@@ -52,7 +52,7 @@ compiledMarkdown.value = md.render(markdownContent);
     }
 
     :deep a {
-      color: #4971ff;
+      color: #5e7ce0;
     }
   }
 }
