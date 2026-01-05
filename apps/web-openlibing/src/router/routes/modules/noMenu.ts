@@ -1,8 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router';
 
 import publishReview from '@/assets/images/home/publishReview.png';
-import {getIcon} from "@/utils/common";
-import crossTesting from '*.png';
+import { getIcon } from "@/utils/common";
 
 const NoPermission = () => import('@/views/Apps/NoPermission.vue');
 const HelpCenter = () => import('@/views/HelpCenter/helpCenter.vue');
