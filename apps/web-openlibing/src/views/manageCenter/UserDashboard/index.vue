@@ -73,6 +73,7 @@ import { getUserDashboard, downloadUserDashboard } from '@/api/api';
 import ContactInformation from '@/components/ContactInformation';
 import { exportFile } from '@/utils/until.js';
 import dayjs from 'dayjs';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const columns = ref([
   { label: '账号标识', prop: 'userId', width: 300 },
@@ -150,19 +151,32 @@ const getFormInfor = (value) => {
 };
 
 const handleDownload = () => {
-  btnLoading.value = true;
-  downloadUserDashboard({
-    data: {
-      ...formInfo.value,
-    },
-    params: {
-      bindFlag: bindFlag.value,
-    },
-    responseType: 'blob',
-  }).then((res) => {
-    exportFile(res, `用户数据报表${dayjs().format('YYYYMMDDHHmmss')}.xls`);
-    btnLoading.value = false;
-  });
+  ElMessageBox.confirm('是否确定导出？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(() => {
+      btnLoading.value = true;
+      downloadUserDashboard({
+        data: {
+          ...formInfo.value,
+        },
+        params: {
+          bindFlag: bindFlag.value,
+        },
+        responseType: 'blob',
+      }).then((res) => {
+        exportFile(res, `用户数据报表${dayjs().format('YYYYMMDDHHmmss')}.xls`);
+        btnLoading.value = false;
+      });
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      });
+    });
 };
 
 onMounted(() => {

@@ -56,6 +56,7 @@ import { exportFile } from '../../../columns.js';
 
 import { statusColor, cveBugfixHeaderType } from './config.js';
 import titleIcon from '@/assets/images/release/titleIcon.png';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 let timestap;
 
@@ -252,26 +253,39 @@ export default {
         });
     },
     exportList(type) {
-      exportMultiArchCveBugfixList(
-        {
-          params: {
-            manyFrameworkReviewId: this.manyFrameworkReviewId,
-          },
-          responseType: 'blob',
-        },
-        {
-          disabledLoading: true,
-        },
-      )
-        .then((res) => {
-          if (res) {
-            exportFile(res, `${this.reviewName}.xlsx`);
-          }
-          this.btnLoading[type] = false;
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          exportMultiArchCveBugfixList(
+            {
+              params: {
+                manyFrameworkReviewId: this.manyFrameworkReviewId,
+              },
+              responseType: 'blob',
+            },
+            {
+              disabledLoading: true,
+            },
+          )
+            .then((res) => {
+              if (res) {
+                exportFile(res, `${this.reviewName}.xlsx`);
+              }
+              this.btnLoading[type] = false;
+            })
+            .catch((error) => {
+              this.$message.error(error.response.data.message);
+              this.btnLoading[type] = false;
+            });
         })
-        .catch((error) => {
-          this.$message.error(error.response.data.message);
-          this.btnLoading[type] = false;
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
     },
   },

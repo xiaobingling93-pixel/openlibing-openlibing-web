@@ -141,6 +141,7 @@ import {
 } from '@/api/PlatformRelease/api';
 import { goToNotice } from '@/utils/until.js';
 import { exportFile } from '../../../updateComponents/columns.js';
+import { ElMessage, ElMessageBox } from 'element-plus';
 let timestap;
 
 export default {
@@ -269,32 +270,45 @@ export default {
       this.searchTableData();
     },
     exportList() {
-      this.exportLoading = true;
-      const data = {
-        roundId: this.roundId,
-        domain: this.domain,
-        priority: this.priority,
-        filterModel: {
-          ...this.tableFilters,
-        },
-      };
-      exportProblemSolveList(
-        {
-          data,
-          responseType: 'blob',
-        },
-        {
-          disabledLoading: true,
-        },
-      )
-        .then((res) => {
-          if (res) {
-            exportFile(res, '转测信息_版本问题解决率报表.xlsx');
-          }
-          this.exportLoading = false;
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          this.exportLoading = true;
+          const data = {
+            roundId: this.roundId,
+            domain: this.domain,
+            priority: this.priority,
+            filterModel: {
+              ...this.tableFilters,
+            },
+          };
+          exportProblemSolveList(
+            {
+              data,
+              responseType: 'blob',
+            },
+            {
+              disabledLoading: true,
+            },
+          )
+          .then((res) => {
+            if (res) {
+              exportFile(res, '转测信息_版本问题解决率报表.xlsx');
+            }
+            this.exportLoading = false;
+          })
+          .catch(() => {
+            this.exportLoading = false;
+          });
         })
         .catch(() => {
-          this.exportLoading = false;
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
     },
     getFilterOptions(info) {

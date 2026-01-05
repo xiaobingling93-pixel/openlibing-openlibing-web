@@ -613,6 +613,7 @@ import passImg from '@/assets/scan/pass.png';
 import failedImg from '@/assets/scan/noPass.png';
 import { exportFile } from '@/utils/until.js';
 import ScaCombinationCondition from '@/views/sca/component/combinationCondition/index.vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const data = {
   checkedList: [], // 选择的表头内容
@@ -1175,28 +1176,41 @@ export default {
     },
     // json报告下载
     downloadFile() {
-      if (!this.chooseScand.fileName) {
-        this.$message({
-          type: 'error',
-          message: '该文件暂不支持下载',
-        });
-        return;
-      }
-      this.downLoading = true;
-      const url = '/gateway/openlibing-sca/open/download/file';
-      util.export(
-        url,
-        'get',
-        { fileName: this.chooseScand.fileName },
-        this.chooseScand.fileName,
-        this.downloadFileFunc,
-      );
-      // todo
-      softWareCompent
-        .downloadFile({ params: { fileName: this.chooseScand.fileName } })
-        .then((res) => {
-          exportFile(res, this.chooseScand.fileName);
-          this.downLoading = false;
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          if (!this.chooseScand.fileName) {
+            this.$message({
+              type: 'error',
+              message: '该文件暂不支持下载',
+            });
+            return;
+          }
+          this.downLoading = true;
+          const url = '/gateway/openlibing-sca/open/download/file';
+          util.export(
+            url,
+            'get',
+            { fileName: this.chooseScand.fileName },
+            this.chooseScand.fileName,
+            this.downloadFileFunc,
+          );
+          // todo
+          softWareCompent
+            .downloadFile({ params: { fileName: this.chooseScand.fileName } })
+            .then((res) => {
+              exportFile(res, this.chooseScand.fileName);
+              this.downLoading = false;
+            });
+        })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
     },
     downloadFileFunc() {

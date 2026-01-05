@@ -206,6 +206,7 @@ import {
 } from '@/api/ruleSetAndInspection/api';
 import { useAppStore } from '@/stores/app';
 import { loadMore } from '@/majun/src/utils/loading';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const route = useRoute();
 const router = useRouter();
@@ -526,23 +527,36 @@ function goToHelpCenter(linkName) {
 }
 
 async function handleExportRule() {
-  if (!exporting.value) return;
-  exportRule.value = 'common.exporting';
-  exporting.value = false;
-  const tableName = '防投毒规则集_' + formatTime();
-  const { ruleIds, ruleLanguage, ruleDesc, ruleTag } = formDatas;
-  const result = await exportAntiPoisonRules({
-    data: { ruleIds, ruleLanguage, ruleDesc, ruleTag },
-    responseType: 'blob',
-  });
-  if (result) {
-    const blob = new Blob([result]);
-    const url = URL.createObjectURL(blob);
-    download(url, `${tableName}.xlsx`);
-    URL.revokeObjectURL(url);
-    exportRule.value = 'common.exportRules';
-  }
-  exporting.value = true;
+  ElMessageBox.confirm('是否确定导出？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(async () => {
+      if (!exporting.value) return;
+      exportRule.value = 'common.exporting';
+      exporting.value = false;
+      const tableName = '防投毒规则集_' + formatTime();
+      const { ruleIds, ruleLanguage, ruleDesc, ruleTag } = formDatas;
+      const result = await exportAntiPoisonRules({
+        data: { ruleIds, ruleLanguage, ruleDesc, ruleTag },
+        responseType: 'blob',
+      });
+      if (result) {
+        const blob = new Blob([result]);
+        const url = URL.createObjectURL(blob);
+        download(url, `${tableName}.xlsx`);
+        URL.revokeObjectURL(url);
+        exportRule.value = 'common.exportRules';
+      }
+      exporting.value = true;
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      });
+    });
 }
 
 async function init() {

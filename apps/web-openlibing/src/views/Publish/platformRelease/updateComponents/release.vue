@@ -324,6 +324,7 @@ import pass from '@/assets/images/release/pass.png';
 import failStatus from '@/assets/images/release/failStatus.png';
 import notInvolving from '@/assets/images/release/notInvolving.png';
 import { Search, MoreFilled, Promotion } from '@element-plus/icons-vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 function defaultPagination() {
   return {
@@ -740,15 +741,28 @@ export default {
       }
     },
     downloadReleaseFile(rowInfo) {
-      getPlatformReleaseDetailDownload({
-        params: {
-          reviewId: rowInfo.data.id,
-        },
-        responseType: 'blob',
-      }).then((res) => {
-        if (res) {
-          exportFile(res, `${rowInfo.data.versionNum}发布详情.md`);
-        }
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          getPlatformReleaseDetailDownload({
+            params: {
+              reviewId: rowInfo.data.id,
+            },
+            responseType: 'blob',
+          }).then((res) => {
+            if (res) {
+              exportFile(res, `${rowInfo.data.versionNum}发布详情.md`);
+            }
+          });
+        })
+      .catch(() => {
+        ElMessage({
+          type: 'info',
+          message: '已取消',
+        });
       });
     },
     filter({ name, data, label }) {

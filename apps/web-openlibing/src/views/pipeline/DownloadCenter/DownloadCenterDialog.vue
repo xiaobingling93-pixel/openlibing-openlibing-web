@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 
 import { InfoFilled } from '@element-plus/icons-vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 import { exportPipelineLogList } from '#/api/api';
 import { useAppStore } from '#/stores/app';
@@ -174,10 +174,23 @@ onBeforeUnmount(() => stopPolling());
 function download(row) {
   if (!row || row._status !== 'ready') return;
 
-  const url = String(row.url || '').trim();
-  if (!url) return ElMessage.warning('暂无可用下载链接');
+  ElMessageBox.confirm('是否确定导出？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(() => {
+      const url = String(row.url || '').trim();
+      if (!url) return ElMessage.warning('暂无可用下载链接');
 
-  triggerDownloadByAnchor(url, row.taskName);
+      triggerDownloadByAnchor(url, row.taskName);
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      });
+    });
 }
 
 /**

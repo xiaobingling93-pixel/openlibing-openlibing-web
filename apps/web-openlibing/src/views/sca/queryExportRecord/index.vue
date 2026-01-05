@@ -87,6 +87,7 @@
 <script>
 import Empty from '@/components/Empty.vue';
 import softWareCompent from '@/api/scaApi/softWareCompent';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const column = [
   {
@@ -163,15 +164,28 @@ export default {
       });
     },
     exportFile(row) {
-      if (row.status && [1, 2].includes(row.status)) {
-        if (row && row.fileUrl) {
-          window.open(row.fileUrl);
-        } else {
-          this.$message('导出异常，请稍后重试。');
-        }
-      } else {
-        this.$message('正在导出，请稍后重试。');
-      }
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          if (row.status && [1, 2].includes(row.status)) {
+            if (row && row.fileUrl) {
+              window.open(row.fileUrl);
+            } else {
+              this.$message('导出异常，请稍后重试。');
+            }
+          } else {
+            this.$message('正在导出，请稍后重试。');
+          }
+        })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
+        });
     },
     fetchData() {
       this.init();

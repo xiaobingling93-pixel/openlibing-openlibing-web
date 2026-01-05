@@ -132,7 +132,7 @@
 
 <script setup>
 import { ref, reactive, onBeforeUnmount, nextTick, computed, watch } from 'vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import RuleMenu from '../../PoisoningRule/children/RuleMenu.vue';
 import { Splitpanes, Pane } from 'splitpanes';
 import 'splitpanes/dist/splitpanes.css';
@@ -221,22 +221,35 @@ async function loadMoreData() {
 }
 
 async function handleExportRule() {
-  if (!exporting.value) return;
-  exportRule.value = 'common.exporting';
-  exporting.value = false;
-  const tableName = 'codecheck语言规则集' + formatTime();
-  const result = await exportRulesByTable({
-    params: {
-      tableName: tableName,
-    },
-    responseType: 'blob',
-  });
-  const blob = new Blob([result]);
-  const url = URL.createObjectURL(blob);
-  download(url, `${tableName}.xlsx`);
-  URL.revokeObjectURL(url);
-  exportRule.value = 'common.exportRules';
-  exporting.value = true;
+  ElMessageBox.confirm('是否确定导出？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(async () => {
+      if (!exporting.value) return;
+      exportRule.value = 'common.exporting';
+      exporting.value = false;
+      const tableName = 'codecheck语言规则集' + formatTime();
+      const result = await exportRulesByTable({
+        params: {
+          tableName: tableName,
+        },
+        responseType: 'blob',
+      });
+      const blob = new Blob([result]);
+      const url = URL.createObjectURL(blob);
+      download(url, `${tableName}.xlsx`);
+      URL.revokeObjectURL(url);
+      exportRule.value = 'common.exportRules';
+      exporting.value = true;
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      });
+    });
 }
 
 function hadnleRuleSeverity(value, isClass) {

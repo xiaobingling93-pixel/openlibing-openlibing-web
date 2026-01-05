@@ -188,6 +188,7 @@ import {
   downloadLog,
 } from '../shared.ts';
 import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const NUM_PROPS_QUERY_MAP = new Map([
   ['issueCount', '0'], // 未解决
@@ -440,23 +441,36 @@ export default {
       if (row.codeCheckStatus !== 'Failed') {
         return;
       }
-      const { projectId, projectName, gitBranch, repoNameEn, executeTime } =
-        row;
-      const executeTimeFormat =
-        (executeTime && dayjs(executeTime).format('YYYYMMDDHHmmss')) || '';
-      const tableName = `${projectName}_${repoNameEn || ''}_${gitBranch || ''}${
-        executeTimeFormat && '_'
-      }${executeTimeFormat}`;
-      downloadLog(projectId, row.taskId || row.task_id, tableName)
-        .then((res) => {
-          let blob = new Blob([res]);
-          let url = URL.createObjectURL(blob);
-          url && downloadLink(url, `${tableName}.log`);
-          URL.revokeObjectURL(url);
-        })
-        .catch((err) => {
-          throw new Error(err.message);
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+      .then(() => {
+        const { projectId, projectName, gitBranch, repoNameEn, executeTime } =
+          row;
+        const executeTimeFormat =
+          (executeTime && dayjs(executeTime).format('YYYYMMDDHHmmss')) || '';
+        const tableName = `${projectName}_${repoNameEn || ''}_${gitBranch || ''}${
+          executeTimeFormat && '_'
+        }${executeTimeFormat}`;
+        downloadLog(projectId, row.taskId || row.task_id, tableName)
+          .then((res) => {
+            let blob = new Blob([res]);
+            let url = URL.createObjectURL(blob);
+            url && downloadLink(url, `${tableName}.log`);
+            URL.revokeObjectURL(url);
+          })
+          .catch((err) => {
+            throw new Error(err.message);
+          });
+      })
+      .catch(() => {
+        ElMessage({
+          type: 'info',
+          message: '已取消',
         });
+      });
     },
     triggerFormInlineChange() {
       if (this.isFormInlineChanged()) {

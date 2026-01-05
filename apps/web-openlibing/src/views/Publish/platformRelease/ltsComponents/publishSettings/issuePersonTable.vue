@@ -140,6 +140,7 @@ import {
 } from '@/api/PlatformRelease/api';
 import {download, formatTime} from "@/majun/src/utils/common.js";
 import {exportRulesByTable} from "@/api/ruleSetAndInspection/api.js";
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 function defaultPagination() {
   return {
@@ -341,20 +342,33 @@ export default {
     },
     async exportIssuePersons() {
       if (this.exporting) return;
-      try {
-        this.exporting = true;
-        const tableName = `issue责任人列表${formatTime()}`;
-        const result = await exportIssueOwnerManagerList(
-          { responseType: 'blob' },
-          {},
-        );
-        const blob = new Blob([result]);
-        const url = URL.createObjectURL(blob);
-        url && download(url, `${tableName}.xlsx`);
-        URL.revokeObjectURL(url);
-      } finally {
-        this.exporting = false;
-      }
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(async () => {
+          try {
+            this.exporting = true;
+            const tableName = `issue责任人列表${formatTime()}`;
+            const result = await exportIssueOwnerManagerList(
+              { responseType: 'blob' },
+              {},
+            );
+            const blob = new Blob([result]);
+            const url = URL.createObjectURL(blob);
+            url && download(url, `${tableName}.xlsx`);
+            URL.revokeObjectURL(url);
+          } finally {
+            this.exporting = false;
+          }
+        })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
+        });
     },
   },
 };
