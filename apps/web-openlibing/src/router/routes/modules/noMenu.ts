@@ -32,7 +32,6 @@ const codeCheckRuleConfig = () =>
   );
 const SensitiveDictHome = () =>
   import('@/views/SensitiveDict/SensitiveDictHome.vue');
-const Header = () => import('@/views/AntiPoisoning/Header.vue');
 const PoisoningResult = () =>
   import('@/views/AntiPoisoning/PoisoningResult.vue');
 const GatingCheckReview = () =>
@@ -43,7 +42,6 @@ const StaticSeverity = () =>
   import('@/views/CodeCheckDashboard/StaticSeverity.vue');
 const personalScandTaskInfor = () =>
   import('@/views/sca/personalScandTaskInfor/index.vue');
-const Majun = () => import('@/views/Majun/Majun.vue');
 const Progress = () => import('@/views/Feedback/Progress.vue');
 const Approve = () => import('@/views/Feedback/Approve.vue');
 const MyOrder = () => import('@/views/Feedback/MyOrder.vue');
@@ -52,8 +50,6 @@ const PipelineDetail = () => import('@/views/pipeline/PipelineDetail/index.vue')
 const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
 const PublishReviewDetailLayout = () =>
   import('@/views/Publish/publishReview/detail/index.vue');
-const PublishReviewDetail = () =>
-  import('@/views/Publish/publishReview/detail/reviewDetail.vue');
 const PublishSetting = () => import('@/views/Publish/publishSetting/index.vue');
 const PublishTemplate = () => import('@/views/Publish/publishReview/configReview/index.vue');
 const PlatformRelease = () =>
