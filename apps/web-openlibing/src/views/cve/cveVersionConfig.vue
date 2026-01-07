@@ -1,15 +1,5 @@
 <template>
   <div class="tabContent cve-version-container">
-    <div class="tableTop">
-      <div class="queryList">
-        <el-alert
-          :title="$t('CVETable.emailTip')"
-          type="warning"
-          :closable="false"
-          show-icon
-        />
-      </div>
-    </div>
     <div v-loading="loading" class="content">
       <div
         class="box"
@@ -40,6 +30,7 @@
                 <CirclePlusFilled />
               </el-icon>
               <el-icon
+                v-if="versionAllList[version.prop].length > 1"
                 :size="16"
                 class="icon"
                 @click="handleClick('delete', version.prop, itemIndex)"
@@ -125,7 +116,11 @@ export default {
       ruleList: {},
       loading: false,
       isDisabled: true,
-      initInfo: {},
+      initInfo: {
+        maintenanceVersion: [{ value: '' }],
+        upcomingVersion: [{ value: '' }],
+        researchVersion: [{ value: '' }]
+      },
       configList: [
         { label: '在维版本', prop: 'maintenanceVersion' },
         { label: '即将发布版本', prop: 'upcomingVersion' },
@@ -198,10 +193,10 @@ export default {
         this.isDisabled = false;
         return;
       }
-      const url = `/cve-recognize/update-overdue-cve-filter-info/${this.formInline.community}`;
+      const url = `/cve-recognize/xxxx/${this.formInline.community}`;
       let data = {};
       Object.keys(this.versionAllList).forEach(key => {
-        data[key] = this.versionAllList[key].map(item => item.value);
+        data[key] = this.versionAllList[key].filter(item => item.value).map(item => item.value);
       })
       apiClientInstant
         .post(
@@ -214,13 +209,8 @@ export default {
             this.$message.success('修改成功！');
             this.getVersionData();
             this.isDisabled = true;
-          } else {
-            this.$message.error(res.message);
           }
         })
-        .catch((error) => {
-          this.$message.error(error.message);
-        });
     },
   },
   watch: {
