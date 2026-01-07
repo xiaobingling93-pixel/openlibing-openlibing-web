@@ -65,6 +65,23 @@
         :maintenances="maintenances"
       />
     </el-tab-pane>
+    <el-tab-pane
+      label="版本配置"
+      name="versionConfig"
+      v-if="
+        formInline?.community?.toLowerCase() === 'openeuler' &&
+        canHandle('repo_black_config:query')
+      "
+    >
+      <cve-version-config
+        :formInline="formInline"
+        :cveActive="cveActiveName"
+        :active="active"
+        :versionList="versionList"
+        :repositories="repositories"
+        :maintenances="maintenances"
+      />
+    </el-tab-pane>
   </el-tabs>
 </template>
 <script>
@@ -73,6 +90,7 @@ import cvePerson from './cvePerson.vue';
 import cveAdaptation from './cveAdaptation.vue';
 import cveEmailConfig from './cveEmailConfig.vue';
 import cveBlacklistConfig from './cveBlacklistConfig.vue';
+import cveVersionConfig from './cveVersionConfig.vue';
 
 export default {
   props: {
@@ -111,6 +129,7 @@ export default {
     cveAdaptation,
     cveEmailConfig,
     cveBlacklistConfig,
+    cveVersionConfig,
   },
   data() {
     return {
