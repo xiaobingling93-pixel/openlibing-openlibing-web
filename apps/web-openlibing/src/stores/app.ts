@@ -5,8 +5,6 @@ import { useTabbarStore } from '@vben/stores';
 import {
   checkGitcodeToken,
   checkGiteeToken,
-  getOpenLibingToken,
-  getProjectName,
   getTrustDomains,
   getUserMenuTags,
   saveTrustDomains,
@@ -81,23 +79,6 @@ export const useAppStore = defineStore('app', () => {
 
   function setProjectInfo(val: object) {
     projectInfo.value = val;
-  }
-
-  async function initAppToken() {
-    appTokenInfo.value.initToken = false;
-
-    const res = await Promise.all([
-      getOpenLibingToken(),
-      getProjectName({
-        params: { projectName: projectInfo.value.projectName },
-      }),
-    ]);
-
-    appTokenInfo.value = {
-      initToken: true,
-      token: res[0].data,
-      projectName: res[1].data || projectInfo.value.projectName,
-    };
   }
 
   function checkGitee() {
@@ -239,10 +220,6 @@ export const useAppStore = defineStore('app', () => {
 
   const openLibingCsrfToken = ref('');
 
-  function setOpenLibingCsrfToken(val: string) {
-    openLibingCsrfToken.value = val;
-  }
-
   const pendingReviewCount = ref(0);
 
   function setPendingReviewCount(val: number) {
@@ -307,7 +284,6 @@ export const useAppStore = defineStore('app', () => {
     scaNoticeData,
     setScaNoticeData,
     openLibingCsrfToken,
-    setOpenLibingCsrfToken,
     user,
     loginInfo,
     initProjectInfo,
@@ -338,7 +314,6 @@ export const useAppStore = defineStore('app', () => {
     setShowCookiePolicy,
     setAddProjectStatus,
     setProjectInfo,
-    initAppToken,
     setUpdateProjectStatus,
     initTagList,
     checkGiteeLogin,
