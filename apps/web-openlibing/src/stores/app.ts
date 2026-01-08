@@ -212,12 +212,6 @@ export const useAppStore = defineStore('app', () => {
     });
   }
 
-  const openLibingCsrfToken = ref('');
-
-  function setOpenLibingCsrfToken(val: string) {
-    openLibingCsrfToken.value = val;
-  }
-
   const pendingReviewCount = ref(0);
 
   function setPendingReviewCount(val: number) {
