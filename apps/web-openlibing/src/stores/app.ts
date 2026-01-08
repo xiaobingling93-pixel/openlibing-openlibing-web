@@ -218,8 +218,6 @@ export const useAppStore = defineStore('app', () => {
     showCookiePolicyDrawer.value = val;
   }
 
-  const openLibingCsrfToken = ref('');
-
   const pendingReviewCount = ref(0);
 
   function setPendingReviewCount(val: number) {
@@ -283,7 +281,6 @@ export const useAppStore = defineStore('app', () => {
   return {
     scaNoticeData,
     setScaNoticeData,
-    openLibingCsrfToken,
     user,
     loginInfo,
     initProjectInfo,
