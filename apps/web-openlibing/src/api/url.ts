@@ -11,7 +11,6 @@ const LOCAL = '/local';
 export const VERSION = '/version.json';
 export const PV = GATEWAY + '/openlibing-framework/pv-uv/get-pv-statistics';
 export const UV = GATEWAY + '/openlibing-framework/pv-uv/get-uv-statistics';
-export const OPENLIBING_TOKEN = GATEWAY + '/query/valid/token';
 export const LOGOUT = GATEWAY + '/logout';
 export const BIND_ACCOUNT = GATEWAY + '/platform/query/already/bind/accounts';
 export const UEM_RECORD = GATEWAY + '/pv-record/record';

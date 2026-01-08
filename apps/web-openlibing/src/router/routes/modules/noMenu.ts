@@ -1,7 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router';
 
 import publishReview from '@/assets/images/home/publishReview.png';
-import {getIcon} from "@/utils/common";
+import { getIcon } from "@/utils/common";
 
 const NoPermission = () => import('@/views/Apps/NoPermission.vue');
 const HelpCenter = () => import('@/views/HelpCenter/helpCenter.vue');
@@ -32,7 +32,6 @@ const codeCheckRuleConfig = () =>
   );
 const SensitiveDictHome = () =>
   import('@/views/SensitiveDict/SensitiveDictHome.vue');
-const Header = () => import('@/views/AntiPoisoning/Header.vue');
 const PoisoningResult = () =>
   import('@/views/AntiPoisoning/PoisoningResult.vue');
 const GatingCheckReview = () =>
@@ -43,7 +42,6 @@ const StaticSeverity = () =>
   import('@/views/CodeCheckDashboard/StaticSeverity.vue');
 const personalScandTaskInfor = () =>
   import('@/views/sca/personalScandTaskInfor/index.vue');
-const Majun = () => import('@/views/Majun/Majun.vue');
 const Progress = () => import('@/views/Feedback/Progress.vue');
 const Approve = () => import('@/views/Feedback/Approve.vue');
 const MyOrder = () => import('@/views/Feedback/MyOrder.vue');
@@ -52,21 +50,8 @@ const PipelineDetail = () => import('@/views/pipeline/PipelineDetail/index.vue')
 const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
 const PublishReviewDetailLayout = () =>
   import('@/views/Publish/publishReview/detail/index.vue');
-const PublishReviewDetail = () =>
-  import('@/views/Publish/publishReview/detail/reviewDetail.vue');
 const PublishSetting = () => import('@/views/Publish/publishSetting/index.vue');
 const PublishTemplate = () => import('@/views/Publish/publishReview/configReview/index.vue');
-const Sca = () => import('@/views/sca/layout/index.vue');
-const componentAnalysis = () =>
-  import('@/views/sca/componentAnalysis/index.vue');
-const PRComponentAnalysis = () =>
-  import('@/views/sca/PRComponentAnalysis/index.vue');
-const queryExportRecord = () => import('@/views/sca/queryExportRecord');
-const managerConfiguration = () =>
-  import('@/views/sca/managerConfiguration/index.vue');
-const complianceMeasure = () =>
-  import('@/views/sca/complianceMeasure/complianceMeasure.vue');
-const notification = () => import('@/views/sca/notification/index.vue');
 const PlatformRelease = () =>
   import('@/views/Publish/platformRelease/platformRelease.vue');
 const PlatformReleaseLtsReviewDetail = () =>
@@ -244,16 +229,6 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/entryCheckNew',
-        component: Header,
-        name: 'entryCheckNew',
-        meta: {
-          noKeepAlive: true,
-          title: '门禁检查',
-          newProjectUrl: true,
-        },
-      },
-      {
         path: '/apps/entryCheckDash/:taskid/:uuid',
         name: 'entryCheckDash',
         component: StaticDetail,
@@ -304,16 +279,6 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: '门禁检查',
           noKeepAlive: true,
-          newProjectUrl: true,
-        },
-      },
-      {
-        path: '/apps/versionCheckNew',
-        name: 'versionCheckNew',
-        component: Header,
-        meta: {
-          noKeepAlive: true,
-          title: '版本级检查',
           newProjectUrl: true,
         },
       },
@@ -481,17 +446,6 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/majun',
-        name: 'majun',
-        component: Majun,
-        meta: {
-          title: '门禁扫描详情',
-          noKeepAlive: true,
-          hideInMenu: true,
-          newProjectUrl: false,
-        },
-      },
-      {
         path: '/apps/progress',
         name: 'progress',
         component: Progress,
@@ -517,83 +471,6 @@ const routes: RouteRecordRaw[] = [
           title: '我的服务单',
           hideInMenu: true,
         },
-      },
-      {
-        name: 'sca',
-        path: '/apps/sca',
-        component: Sca,
-        redirect: '/apps/sca/componentAnalysis',
-        meta: {
-          noKeepAlive: true,
-          hideInMenu: true,
-          title: '合法合规',
-          auth: 'sca',
-          newProjectUrl: true,
-        },
-        children: [
-          {
-            path: '/apps/sca/componentAnalysis',
-            name: 'componentAnalysis',
-            component: componentAnalysis,
-            meta: {
-              hideInMenu: true,
-              title: '合法合规',
-              newProjectUrl: true,
-            },
-          },
-          {
-            path: '/apps/sca/queryExportRecord',
-            name: 'queryExportRecord',
-            component: queryExportRecord,
-            meta: {
-              hideInMenu: true,
-              title: '合法合规',
-              newProjectUrl: true,
-            },
-          },
-          {
-            path: '/apps/sca/PRComponentAnalysis',
-            name: 'PRComponentAnalysis',
-            component: PRComponentAnalysis,
-            meta: {
-              hideInMenu: true,
-              title: '合法合规',
-              newProjectUrl: true,
-            },
-          },
-          {
-            path: '/apps/sca/managerConfiguration',
-            name: 'managerConfiguration',
-            component: managerConfiguration,
-            meta: {
-              hideInMenu: true,
-              title: '合法合规',
-              auth: 'shield_config',
-              newProjectUrl: true,
-            },
-          },
-          {
-            path: '/apps/sca/complianceMeasure',
-            name: 'complianceMeasure',
-            component: complianceMeasure,
-            meta: {
-              hideInMenu: true,
-              title: '合法合规',
-              newProjectUrl: true,
-            },
-          },
-          {
-            path: '/apps/sca/notification', // 审核信息
-            name: 'notification',
-            component: notification,
-            meta: {
-              hideInMenu: true,
-              title: '开源合规',
-              auth: 'audit',
-              newProjectUrl: true,
-            },
-          },
-        ],
       },
       {
         path: '/apps/vulnerability0DayViewDetail',

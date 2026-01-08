@@ -16,7 +16,7 @@ import { useAppStore } from '@/stores/app';
 import { goToNotice } from '@/utils/until.js';
 import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
 import dayjs from 'dayjs';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 import { getUserRole, pipelineRetry, postPipelineStop } from '#/api/api';
 
@@ -522,31 +522,84 @@ const closeRunPipelineDrawer = async (runId) => {
   showRunPipelineDrawer.value = false;
 };
 const reExecute = () => {
-  pipelineRetry(
+  ElMessageBox.confirm('重试流水线，继续？', '重试', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(() => {
+      pipelineRetry(
+        {
+          data: {
+            pipelineId: currentPipelineId.value,
+            pipelineRunId: currentPipelineRunId.value,
+          },
+        },
+        {
+          restfulParams: {
+            projectId: app.projectInfo?.projectId,
+          },
+        },
+      ).then((res) => {
+        if (res.code === 200) {
+          if (res.data === 'QUEUE') {
+            ElMessage.error(res.msg || '当前执行任务较多，进入排队序列');
+          } else if (res.data === 'ABORT') {
+            ElMessage.error(res.msg || '当前执行任务较多');
+          } else {
+            refresh();
+          }
+        } else {
+          ElMessage.error(res.msg || '未知错误');
+        }
+      });
+    })
+    .catch(() => {});
+};
+const reExecuteJob = (job) => {
+  const jobRunId = job?.id;
+  if (!jobRunId) {
+    return;
+  }
+  ElMessageBox.confirm(
+    `重试子任务 <span style="font-weight: bold;white-space:nowrap;word-break:break-all;">${job?.name}</span>，继续？`,
+    '重试',
     {
-      params: {
-        pipelineId: currentPipelineId.value,
-        pipelineRunId: currentPipelineRunId.value,
-      },
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning',
+      dangerouslyUseHTMLString: true,
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
-  ).then((res) => {
-    if (res.code === 200) {
-      if (res.data === 'QUEUE') {
-        ElMessage.error(res.msg || '当前执行任务较多，进入排队序列');
-      } else if (res.data === 'ABORT') {
-        ElMessage.error(res.msg || '当前执行任务较多');
-      } else {
-        refresh();
-      }
-    } else {
-      ElMessage.error(res.msg || '未知错误');
-    }
-  });
+  )
+    .then(() => {
+      pipelineRetry(
+        {
+          data: {
+            pipelineId: currentPipelineId.value,
+            pipelineRunId: currentPipelineRunId.value,
+            jobRunIds: [jobRunId],
+          },
+        },
+        {
+          restfulParams: {
+            projectId: app.projectInfo?.projectId,
+          },
+        },
+      ).then((res) => {
+        if (res.code === 200) {
+          if (res.data === 'QUEUE') {
+            ElMessage.error(res.msg || '当前执行任务较多，进入排队序列');
+          } else if (res.data === 'ABORT') {
+            ElMessage.error(res.msg || '当前执行任务较多');
+          } else {
+            refresh();
+          }
+        } else {
+          ElMessage.error(res.msg || '未知错误');
+        }
+      });
+    })
+    .catch(() => {});
 };
 const stopPipeline = async () => {
   await postPipelineStop(
@@ -779,9 +832,9 @@ watch(
         </template>
       </div>
     </div>
-    <div class="detail-tab-container">
+    <div class="detail-tab-container" v-if="currentPipelineId">
       <div class="flow-sketch-content">
-        <div class="flow-source" v-if="!contentLoading">
+        <div class="flow-source">
           <div class="flow-source-header">
             <div class="detail-source-header">
               <div class="header-background completed">
@@ -1128,8 +1181,21 @@ watch(
                               >
                                 <span class="content-title">{{ j.name }}</span>
                               </el-tooltip>
-                              <span
+                              <el-button
                                 v-if="
+                                  hasAuth &&
+                                  (j.status === 'FAILED' ||
+                                    j.status === 'CANCELED')
+                                "
+                                icon="RefreshLeft"
+                                class="retry-icon"
+                                round
+                                link
+                                title="重试"
+                                @click.stop="reExecuteJob(j)"
+                              />
+                              <span
+                                v-else-if="
                                   !!convertSecondsToHMS(
                                     j.start_time,
                                     j.end_time,
@@ -1268,6 +1334,15 @@ watch(
     justify-content: space-between;
     align-items: center;
     padding: 0;
+    overflow: hidden;
+    .header-left {
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    .header-right {
+      display: flex;
+      flex-wrap: nowrap;
+    }
     .header-title {
       padding-left: 20px;
       margin-bottom: 6px;
@@ -1301,6 +1376,8 @@ watch(
       text-overflow: ellipsis;
       white-space: nowrap;
       font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
 
       .subTitle-item {
         font-size: 14px;
@@ -2149,6 +2226,15 @@ watch(
                             text-overflow: ellipsis;
                             font-size: 12px;
                             font-weight: normal;
+                          }
+
+                          .retry-icon {
+                            &:hover {
+                              background-color: #f1f3f6;
+                            }
+                            &:focus {
+                              outline: none;
+                            }
                           }
 
                           .job-time {
