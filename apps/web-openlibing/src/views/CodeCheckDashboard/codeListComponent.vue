@@ -503,6 +503,7 @@ import {
 import { applyShield } from './staticCheck.js';
 import { useAppStore } from '@/stores/app.ts';
 import { mapCommitterList } from '#/utils/common.js';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const SEVERITY_MAP = [
   {
@@ -992,33 +993,46 @@ export default {
       }
     },
     async downloadFile() {
-      this.isloading = true;
-      const repoNameEn = this.getCodeCheckDetail.reportVo.repoNameEn;
-      const projectName = this.getCodeCheckDetail.reportVo.projectName;
-      const downTime = dayjs().format('YYYYMMDDHHmmss');
-      const exportTableName = `${projectName}_${repoNameEn}_codecheck_questions_${downTime}`;
-      try {
-        const result = await apiClientInstant.get(
-          `${CK_EXCEL_DETAIL(this.$route.params.id, exportTableName)}`,
-          {
-            params: { defectStatus: this.defectStatus, flag: this.flag },
-            responseType: 'blob',
-            timeout: 1000 * 600,
-          },
-          { disabledLoading: true },
-        );
-        const blob = new Blob([result]);
-        const url = URL.createObjectURL(blob);
-        url && downloadLink(url, `${exportTableName}.xlsx`);
-        URL.revokeObjectURL(url);
-        this.isloading = false;
-      } catch (error) {
-        this.isloading = false;
-        this.$message({
-          type: 'error',
-          message: 'Download failed',
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(async () => {
+          this.isloading = true;
+          const repoNameEn = this.getCodeCheckDetail.reportVo.repoNameEn;
+          const projectName = this.getCodeCheckDetail.reportVo.projectName;
+          const downTime = dayjs().format('YYYYMMDDHHmmss');
+          const exportTableName = `${projectName}_${repoNameEn}_codecheck_questions_${downTime}`;
+          try {
+            const result = await apiClientInstant.get(
+              `${CK_EXCEL_DETAIL(this.$route.params.id, exportTableName)}`,
+              {
+                params: { defectStatus: this.defectStatus, flag: this.flag },
+                responseType: 'blob',
+                timeout: 1000 * 600,
+              },
+              { disabledLoading: true },
+            );
+            const blob = new Blob([result]);
+            const url = URL.createObjectURL(blob);
+            url && downloadLink(url, `${exportTableName}.xlsx`);
+            URL.revokeObjectURL(url);
+            this.isloading = false;
+          } catch (error) {
+            this.isloading = false;
+            this.$message({
+              type: 'error',
+              message: 'Download failed',
+            });
+          }
+        })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
-      }
     },
     changeAdviceShow({ ruleName, ruleTages }) {
       this.adviceShow = true;

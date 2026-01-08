@@ -133,6 +133,7 @@ import { exportFile } from '../columns';
 import emailDisclaimersDialog from './emailDisclaimersDialog.vue';
 import { xssFilter } from '@/utils/until.js';
 import { CirclePlus, Remove } from '@element-plus/icons-vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 export default {
   name: 'transferTestEmail',
@@ -260,17 +261,30 @@ export default {
       return res;
     },
     downloadExcel() {
-      const time = new Date().getTime();
-      platformReleaseExportAllCveAndBugfix({
-        params: {
-          reviewId: this.reviewIds,
-        },
-        responseType: 'blob',
-      }).then((res) => {
-        if (res) {
-          exportFile(res, `cve&bugfix报表_${time}.xlsx`);
-        }
-      });
+      ElMessageBox.confirm('是否确定下载附件？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          const time = new Date().getTime();
+          platformReleaseExportAllCveAndBugfix({
+            params: {
+              reviewId: this.reviewIds,
+            },
+            responseType: 'blob',
+          }).then((res) => {
+            if (res) {
+              exportFile(res, `cve&bugfix报表_${time}.xlsx`);
+            }
+          });
+        })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
+        });
     },
     openDisclaimersDialog() {
       this.$refs.disclaimersDialog.showDisclaimersDialog = true;

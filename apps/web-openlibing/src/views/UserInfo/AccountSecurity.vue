@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import {
   cancelSigningUserInfo,
   sendDeleteAccountCodeAxios,
@@ -98,15 +98,28 @@ const logout = async () => {
 };
 
 function handleExport() {
-  exportUserInfo({
-    responseType: 'blob',
-  }).then((res) => {
-    if (res.size > 0) {
-      exportFile(res, '个人信息.csv');
-    } else {
-      ElMessage.error('导出个人信息失败');
-    }
-  });
+  ElMessageBox.confirm('是否确定导出个人信息？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(() => {
+      exportUserInfo({
+        responseType: 'blob',
+      }).then((res) => {
+        if (res.size > 0) {
+          exportFile(res, '个人信息.csv');
+        } else {
+          ElMessage.error('导出个人信息失败');
+        }
+      });
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      });
+    });
 }
 </script>
 

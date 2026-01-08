@@ -154,6 +154,7 @@ import {
   getCodeCheckRuleList,
   getCodeCheckRuleListByGroup,
 } from '@/api/ruleSetAndInspection/api';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const route = useRoute();
 const router = useRouter();
@@ -445,19 +446,32 @@ function getRuleGroup() {
 }
 
 async function handleExportRule() {
-  if (!exporting.value) return;
-  exportRule.value = 'common.exporting';
-  exporting.value = false;
-  const tableName = 'codecheck语言规则集' + formatTime();
-  const result = await exportRulesByTable({
-    params: { tableName: tableName },
-  });
-  const blob = new Blob([result]);
-  const url = URL.createObjectURL(blob);
-  url && download(url, `${tableName}.xlsx`);
-  URL.revokeObjectURL(url);
-  exportRule.value = 'common.exportRules';
-  exporting.value = true;
+  ElMessageBox.confirm('是否确定导出编译类规则？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(async() => {
+      if (!exporting.value) return;
+      exportRule.value = 'common.exporting';
+      exporting.value = false;
+      const tableName = 'codecheck语言规则集' + formatTime();
+      const result = await exportRulesByTable({
+        params: { tableName: tableName },
+      });
+      const blob = new Blob([result]);
+      const url = URL.createObjectURL(blob);
+      url && download(url, `${tableName}.xlsx`);
+      URL.revokeObjectURL(url);
+      exportRule.value = 'common.exportRules';
+      exporting.value = true;
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      });
+    });
 }
 
 async function init() {
