@@ -1,91 +1,24 @@
-﻿**Cookie 政策**
+﻿**（一）Cookie**
 
-本Cookie政策解释openLiBing（“openLiBing”，“我们”，“我们的”）如何在https://www.openlibing.com/（“网站”）和包含或引用此Cookie政策的所有产品和服务（合称“服务”）中使用Cookie及类似的技术。
+Cookie是一种网络服务器存储在计算机或移动设备上的纯文本文件。Cookie的内容只能由创建它的服务器检索或读取。每个Cookie对您的网络浏览器或移动应用程序都是唯一的。Cookie通常包含标识符、站点名称以及一些号码和字符。
 
-就我们如何处理您的个人数据，请见我们的隐私政策声明。
+openLiBing网站有时会在计算机或移动设备上存储Cookie，我们启用Cookie的目的在于改善用户体验，包括：
 
-**（一）Cookie**
+1. 严格必要的Cookie：当您使用网站时，Cookie将确保您对该网站的访问尽可能顺利、安全；
+2. 统计分析：用于收集用户如何访问网页, 以便帮助我们了解本服务是如何运行、使用的；
 
-Cookie是访问网站时放置在您的计算机或移动设备上的小型数据文件。Cookie 的内容只能由创建它的服务器检索或读取。每个 Cookie 对您的网络浏览器或移动应用程序都是唯一的。Cookie服务于不同的目的，例如帮助我们了解网站如何被使用，让您高效地浏览页面，记住您的偏好并总体上改善您的浏览体验。
+openLiBing网站不会将Cookie用于本声明所述目的之外的任何用途。您可根据自己的偏好管理或删除Cookie。有关详情，请参见 <a href="https://www.aboutcookies.org/" target="_blank" rel="noreferrer">AboutCookies.org</a>。您可以清除计算机上保存的所有Cookie，大部分网络浏览器都设有阻止Cookie的功能。但如果您这么做，则需要在每一次访问我们的网站时亲自更改用户设置。如需详细了解如何更改浏览器设置，请访问以下链接：<a href="https://support.microsoft.com/zh-cn/help/17442/windows-internet-explorer-delete-manage-cookies" target="_blank" rel="noreferrer">Internet Explorer</a>、<a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noreferrer">Google Chrome</a>、<a href="https://support.mozilla.org/en-US/kb/cookies-information-websites-store-on-your-computer?redirectlocale=en-US&redirectslug=Cookies" target="_blank" rel="noreferrer">Mozilla Firefox</a>、<a href="https://support.apple.com/kb/PH19214?locale=zh_CN" target="_blank" rel="noreferrer">Safari</a>和<a href="https://help.opera.com/en/latest/security-and-privacy/" target="_blank" rel="noreferrer">Opera</a>。
 
-我们可能会同时使用会话Cookie（该等Cookie将在您关闭网络浏览器后失效）和永久Cookie（根据适用的法律法规，该等Cookie将在您的计算机或移动设备上保留十二个月，或者直到您撤回同意或删除它们为止），点击<a id="cookie-set" class="m-cookie-set">Cookie设置</a>进行撤回同意。
-
-我们使用两种类型的 Cookie：
-
-1.严格必要的 Cookie: 用于登录和验证。当您使用第三方认证登录网站时，Cookie将确保您对该网站的访问尽可能顺利；
-
-a)会话 cookies,如 token, csrf-token
-
-来源：openLiBing网站
-
-到期时间：会话
-
-目的：维护账号登录状态。
-
-b)HWWAFSESID,HWWAFSESTIME
-
-来源：华为云 WAF
-
-到期时间：会话
-
-目的：提供网络安全保障。
-
-2.统计分析 Cookie：我们收集关于您使用服务的信息，包括您的单次或多次访问，这些 Cookie 帮助我们了解服务是如何运行、使用的。
-
-许多服务需要 Cookie 才能运行。如果您选择不允许与这些服务相关的 Cookie，则您可能无法使用该等服务或该等服务的某些功能。
-
-a)agreed-cookiepolicy
-
-来源: openLiBing网站
-
-到期时间：12 个月
-
-目的：记录用户是否同意Cookie政策。
-
-本服务无广告类型的Cookie。
+如果您清除Cookie，则需要在每一次访问openLiBing网站的网站时亲自更改用户设置。同时也请注意，openLiBing网站的某些服务可能必须使用Cookie，禁用Cookie可能会影响您使用这些服务的全部或部分功能。
 
 **（二）其他类似的技术**
 
-除 Cookie 之外，我们可能会使用其他技术来自动收集信息。
+除Cookie之外，我们可能会使用其他技术来自动收集信息。
 
-_浏览器网络存储_
+浏览器网络存储：我们可能会使用浏览器网络存储（包括通过HTML5），也称为本地存储对象，从而达到与Cookie类似的目的。浏览器Web存储可以存储比Cookie更多的数据量。您的网络浏览器可能会提供清除浏览器网络存储的功能。
 
-我们可能会使用浏览器网络存储（包括通过 HTML5），也称为本地存储对象，从而达到与 Cookie 类似的目的。浏览器 Web 存储可以存储比 Cookie 更多的数据量。您的网络浏览器可能提供清除浏览器网络存储的功能。
+**（三）Do Not Track（请勿追踪）**
 
-我们使用如下严格必要的本地存储：
+很多网络浏览器均设有Do Not Track功能，该功能可向网站发布Do Not Track请求。目前，主要互联网标准组织尚未设立相关政策来规定网站应如何应对此类请求。
 
-- LocalStorage
-
-  a)统计分析：`_uem_markuv_`，`_uem_ses_`
-
-  来源：UEM网站
-
-  到期时间：永久
-
-  目的：记录您的应用事件、会话。
-
-- IndexedDB
-
-  a)统计分析：request_list，request_failed_list
-
-  来源：UEM网站
-
-  到期时间：永久
-
-  目的：记录您的请求列表。
-
-**（三）请勿追踪（Do Not Track）**
-
-很多网络浏览器均提供 Do Not Track 功能，该功能可向网站发布 Do Not Track 请求。目前，主要互联网标准组织尚未设立相关政策来规定网站应如何处理此类请求。
-
-如果您启用了“请勿追踪”或您的浏览器可能提供的其他类似功能，我们将不会更改本声明中所述的收集和使用您数据的方式。但是，我们保留对您的“请勿追踪”请求做出回应并停止收集您的数据而不另行通知的权利。
-
-**（四）您的选择**
-
-大多数浏览器允许您删除或拒绝 Cookie。为此，请按照浏览器设置中的说明进行操作。默认情况下，许多浏览器接受 Cookie，直到您更改设置为止。
-
-如果您不接受我们的 Cookie，您在使用本网站时可能会遇到一些不便。例如，我们可能无法识别您的计算机或移动设备，并且您可能需要在每次访问网站时登录。
-
-**（五）联系我们**
-
-如果您有更多关于Cookie的问题，您可以通过 openlibing-robot@openlibing.com和我们取得联系。
+openLiBing网站没有根据您选择的“请勿跟踪”设置或您的浏览器可能提供的其他“选择退出”设置或特性，改变本文中详述的数据收集和使用方式。但是，openLiBing网站保留在今后不通知您的情况下改变数据处理方式的权利。

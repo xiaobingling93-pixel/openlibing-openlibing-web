@@ -20,6 +20,7 @@ const compiledMarkdown = ref('');
 const md = new MarkdownIt();
 compiledMarkdown.value = md.render(markdownContent);
 </script>
+
 <style lang="less" scoped>
 .privacyPolicy-container {
   width: 100%;
@@ -48,6 +49,10 @@ compiledMarkdown.value = md.render(markdownContent);
 
     /deep/h2 {
       margin: 20px 0;
+    }
+
+    :deep a {
+      color: #5e7ce0;
     }
   }
 }
