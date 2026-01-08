@@ -200,10 +200,11 @@ export default {
       this.selectedData = val;
     },
     handleClick(type) {
-      this.btnLoading[type] = true;
       if (type === 'updateTransferTestSourceCode') {
+        this.btnLoading[type] = true;
         this.handleUpdateTransferTestSourceCode(type);
       } else if (type === 'repoSource') {
+        this.btnLoading[type] = true;
         this.operateRepoTask('delete', type);
       } else {
         this.exportList(type);
@@ -253,12 +254,13 @@ export default {
         });
     },
     exportList(type) {
-      ElMessageBox.confirm(`是否确定导出${this.reviewName}？`, '提示', {
+      ElMessageBox.confirm(`是否确定导出列表数据？`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning',
       })
         .then(() => {
+          this.btnLoading[type] = true;
           exportMultiArchCveBugfixList(
             {
               params: {

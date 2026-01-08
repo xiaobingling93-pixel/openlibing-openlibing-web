@@ -174,7 +174,7 @@ onBeforeUnmount(() => stopPolling());
 function download(row) {
   if (!row || row._status !== 'ready') return;
 
-  ElMessageBox.confirm('是否确定导出？', '提示', {
+  ElMessageBox.confirm('是否确定下载？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning',

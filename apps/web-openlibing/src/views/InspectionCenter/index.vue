@@ -843,7 +843,7 @@ function handleEditor(row) {
 
 async function handleDownloadLog(row) {
   if (loading.value) return;
-  ElMessageBox.confirm('是否确定导出？', '提示', {
+  ElMessageBox.confirm('是否确定下载失败日志？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning',

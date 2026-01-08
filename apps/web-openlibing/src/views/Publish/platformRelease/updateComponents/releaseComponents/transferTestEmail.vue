@@ -261,7 +261,7 @@ export default {
       return res;
     },
     downloadExcel() {
-      ElMessageBox.confirm('是否确定导出cve&bugfix数据？', '提示', {
+      ElMessageBox.confirm('是否确定下载附件？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning',
