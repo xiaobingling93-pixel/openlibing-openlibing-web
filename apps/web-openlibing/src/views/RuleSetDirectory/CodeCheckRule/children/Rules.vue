@@ -221,7 +221,7 @@ async function loadMoreData() {
 }
 
 async function handleExportRule() {
-  ElMessageBox.confirm('是否确定导出？', '提示', {
+  ElMessageBox.confirm('是否确定导出规则？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning',

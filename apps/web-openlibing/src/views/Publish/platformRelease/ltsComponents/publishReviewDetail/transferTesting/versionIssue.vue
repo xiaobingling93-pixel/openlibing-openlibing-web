@@ -270,7 +270,7 @@ export default {
       this.searchTableData();
     },
     exportList() {
-      ElMessageBox.confirm('是否确定导出？', '提示', {
+      ElMessageBox.confirm('是否确定导出转测信息_版本问题解决率报表？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning',
