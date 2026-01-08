@@ -434,6 +434,9 @@
           :sub-active="activeTabName"
         />
       </el-tab-pane>
+      <el-tab-pane label="超期清单（版本维度）" name="termVersion">
+        <cve-term-version :formInline="formInline" :active="activeTabName" />
+      </el-tab-pane>
     </el-tabs>
     <my-dialog
       v-model:showDialog="showDialog"
@@ -521,6 +524,7 @@ import { generateOption, generatePieOption } from './echartOption.ts';
 import cvePendingReport from './cvePendingReport.vue';
 import cveDuplicateReport from './cveDuplicateReport.vue';
 import cveTerm from './cveTerm.vue';
+import cveTermVersion from './cveTermVersion.vue';
 import cveSoftwareRepair from './cveSoftwareRepair.vue';
 import { downloadFile, exportExcelData } from './exportMethods';
 import startTimeAndRemark from './components/startTimeAndRemark.vue';
@@ -583,6 +587,7 @@ export default {
     startTimeAndRemark,
     cveTerm,
     cveSoftwareRepair,
+    cveTermVersion,
   },
   data() {
     return {
