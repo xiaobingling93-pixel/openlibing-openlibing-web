@@ -5,8 +5,6 @@ import { useTabbarStore } from '@vben/stores';
 import {
   checkGitcodeToken,
   checkGiteeToken,
-  getOpenLibingToken,
-  getProjectName,
   getTrustDomains,
   getUserMenuTags,
   saveTrustDomains,
@@ -16,12 +14,6 @@ import { ElMessageBox } from 'element-plus';
 import { defineStore } from 'pinia';
 
 import { router } from '#/router';
-
-const defaultTag = {
-  name: 'entryCheck',
-  label: '门禁检查',
-  fullPath: '/apps/entryCheck',
-};
 
 export const useAppStore = defineStore('app', () => {
   const user = ref({});
@@ -38,8 +30,7 @@ export const useAppStore = defineStore('app', () => {
   const needEmail = ref(false);
   const initApp = ref(false);
   const projectInfo = ref({});
-  const newMenuProjectIdSet = ref(null as null | Set<string>);
-  const tagList = ref([] as (typeof defaultTag)[]);
+  const tagList = ref([]);
   const showBroadcast = ref(sessionStorage.getItem('showBroadcast') || 'true');
   const preRoute = ref({});
   const trustDomains = ref([]);
@@ -88,23 +79,6 @@ export const useAppStore = defineStore('app', () => {
 
   function setProjectInfo(val: object) {
     projectInfo.value = val;
-  }
-
-  async function initAppToken() {
-    appTokenInfo.value.initToken = false;
-
-    const res = await Promise.all([
-      getOpenLibingToken(),
-      getProjectName({
-        params: { projectName: projectInfo.value.projectName },
-      }),
-    ]);
-
-    appTokenInfo.value = {
-      initToken: true,
-      token: res[0].data,
-      projectName: res[1].data || projectInfo.value.projectName,
-    };
   }
 
   function checkGitee() {
@@ -244,12 +218,6 @@ export const useAppStore = defineStore('app', () => {
     showCookiePolicyDrawer.value = val;
   }
 
-  const openLibingCsrfToken = ref('');
-
-  function setOpenLibingCsrfToken(val: string) {
-    openLibingCsrfToken.value = val;
-  }
-
   const pendingReviewCount = ref(0);
 
   function setPendingReviewCount(val: number) {
@@ -301,14 +269,6 @@ export const useAppStore = defineStore('app', () => {
   }
 
   watch(
-    () => projectInfo,
-    (info) => {
-      if (info.value.projectName) initAppToken();
-    },
-    { deep: true },
-  );
-
-  watch(
     vbenTabs,
     async (value, oldValue) => {
       if (value.length !== oldValue.length) {
@@ -321,15 +281,12 @@ export const useAppStore = defineStore('app', () => {
   return {
     scaNoticeData,
     setScaNoticeData,
-    openLibingCsrfToken,
-    setOpenLibingCsrfToken,
     user,
     loginInfo,
     initProjectInfo,
     needEmail,
     initApp,
     projectInfo,
-    newMenuProjectIdSet,
     addProjectStatus,
     appTokenInfo,
     updateProjectStatus,
@@ -354,7 +311,6 @@ export const useAppStore = defineStore('app', () => {
     setShowCookiePolicy,
     setAddProjectStatus,
     setProjectInfo,
-    initAppToken,
     setUpdateProjectStatus,
     initTagList,
     checkGiteeLogin,
@@ -362,9 +318,6 @@ export const useAppStore = defineStore('app', () => {
     setShowBroadcast,
     checkUniportal,
     setPreRoute,
-    setNewMenuProjectIdSet: (newSet: Set<string>) => {
-      newMenuProjectIdSet.value = newSet;
-    },
     queryTrustDomains,
     saveTrustDomain,
   };
