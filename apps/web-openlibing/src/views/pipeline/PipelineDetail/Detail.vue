@@ -522,7 +522,7 @@ const closeRunPipelineDrawer = async (runId) => {
   showRunPipelineDrawer.value = false;
 };
 const reExecute = () => {
-  ElMessageBox.confirm('重试流水线，继续？', '重试', {
+  ElMessageBox.confirm('重试流水线所有失败的子任务，继续？', '重试', {
     confirmButtonText: '确认',
     cancelButtonText: '取消',
     type: 'warning',
@@ -542,12 +542,25 @@ const reExecute = () => {
         },
       ).then((res) => {
         if (res.code === 200) {
-          if (res.data === 'QUEUE') {
-            ElMessage.error(res.msg || '当前执行任务较多，进入排队序列');
-          } else if (res.data === 'ABORT') {
-            ElMessage.error(res.msg || '当前执行任务较多');
-          } else {
-            refresh();
+          switch (res.data) {
+            case 'ABORT': {
+              ElMessage.error(res.msg || '当前执行任务较多');
+
+              break;
+            }
+            case 'false': {
+              ElMessage.error('重试失败');
+
+              break;
+            }
+            case 'QUEUE': {
+              ElMessage.error(res.msg || '当前执行任务较多，进入排队序列');
+
+              break;
+            }
+            default: {
+              refresh();
+            }
           }
         } else {
           ElMessage.error(res.msg || '未知错误');
@@ -587,12 +600,25 @@ const reExecuteJob = (job) => {
         },
       ).then((res) => {
         if (res.code === 200) {
-          if (res.data === 'QUEUE') {
-            ElMessage.error(res.msg || '当前执行任务较多，进入排队序列');
-          } else if (res.data === 'ABORT') {
-            ElMessage.error(res.msg || '当前执行任务较多');
-          } else {
-            refresh();
+          switch (res.data) {
+            case 'ABORT': {
+              ElMessage.error(res.msg || '当前执行任务较多');
+
+              break;
+            }
+            case 'false': {
+              ElMessage.error('重试失败');
+
+              break;
+            }
+            case 'QUEUE': {
+              ElMessage.error(res.msg || '当前执行任务较多，进入排队序列');
+
+              break;
+            }
+            default: {
+              refresh();
+            }
           }
         } else {
           ElMessage.error(res.msg || '未知错误');
@@ -601,30 +627,38 @@ const reExecuteJob = (job) => {
     })
     .catch(() => {});
 };
-const stopPipeline = async () => {
-  await postPipelineStop(
-    {
-      params: {
-        pipelineId: currentPipelineId.value,
-        pipelineRunId: currentPipelineRunId.value,
-      },
-    },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
-  ).then((res) => {
-    if (res.code === 200) {
-      refresh();
-      ElMessage({
-        message: '流水线已停止',
-        type: 'success',
+const stopPipeline = () => {
+  ElMessageBox.confirm('停止流水线运行中的子任务，继续？', '停止', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(() => {
+      postPipelineStop(
+        {
+          params: {
+            pipelineId: currentPipelineId.value,
+            pipelineRunId: currentPipelineRunId.value,
+          },
+        },
+        {
+          restfulParams: {
+            projectId: app.projectInfo?.projectId,
+          },
+        },
+      ).then((res) => {
+        if (res.code === 200) {
+          ElMessage({
+            message: '流水线已停止',
+            type: 'success',
+          });
+          refresh();
+        } else {
+          ElMessage.error(res.msg || '未知错误');
+        }
       });
-    } else {
-      ElMessage.error(res.msg || '未知错误');
-    }
-  });
+    })
+    .catch(() => {});
 };
 const hasAuth = ref(true);
 async function getCurrentProjectAuth() {
