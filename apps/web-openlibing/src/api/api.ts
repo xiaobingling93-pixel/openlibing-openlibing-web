@@ -37,8 +37,6 @@ export const searchProjectById: RequestFunc = (a, s) =>
   apiClient.get(urls.SEARCH_PROJECT_BY_ID, a, s);
 export const sendUemRecord: RequestFunc = (a, s) =>
   apiClient.post(urls.UEM_RECORD, a, s);
-export const getOpenLibingToken: RequestFunc = (a, s) =>
-  apiClient.get(urls.OPENLIBING_TOKEN, a, s);
 export const unbindAccountPlatform: RequestFunc = (a, s) =>
   apiClient.get(urls.UNBIND_ACCOUNT, a, s);
 export const checkGiteeToken: RequestFunc = (a, s) =>

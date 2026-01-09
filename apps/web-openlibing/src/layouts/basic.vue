@@ -132,44 +132,6 @@ watch(
   },
 );
 
-const projectId = computed(() => app.projectInfo?.projectId);
-
-watch(
-  [projectId, () => app.newMenuProjectIdSet],
-  ([nv, nvSet], [ov]) => {
-    if (!nv || !nvSet || ov === nv) {
-      return;
-    }
-    const nvNewMenu = app.newMenuProjectIdSet!.has(nv);
-    const closeTab: any[] = [];
-    tabbarStore.tabs.forEach((tab) => {
-      if (tab.meta.newProjectUrl === undefined) {
-        return;
-      }
-      if (!tab.meta.newProjectUrl && nvNewMenu) {
-        closeTab.push(tab);
-      }
-      if (tab.meta.newProjectUrl && !nvNewMenu) {
-        closeTab.push(tab);
-      }
-    });
-    if (closeTab.length === tabbarStore.tabs.length) {
-      tabbarStore.closeAllTabs(router);
-    } else {
-      closeTab.forEach((tab) => {
-        tabbarStore.closeTab(tab, router);
-      });
-    }
-    if (router.currentRoute.value.name === 'entryCheck' && nvNewMenu) {
-      router.push({ name: 'entryCheckNew' });
-    }
-    if (router.currentRoute.value.name === 'entryCheckNew' && !nvNewMenu) {
-      router.push({ name: 'entryCheck' });
-    }
-  },
-  { immediate: true },
-);
-
 watch(
   () => app.showBroadcast,
   (value) => {

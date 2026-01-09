@@ -84,10 +84,6 @@ function jump(event: any, url: String) {
   window.open(`${location.origin}/policy?activeName=${url}`);
 }
 
-function cookieSetting() {
-  app.setShowCookiePolicy(true);
-}
-
 async function init() {
   const { sign, update, client, state, plugin_id } = route.query;
   if ((sign && sign === 'false') || (update && update === 'false')) {
@@ -370,7 +366,6 @@ const validateEmail = () => {
             <el-link :underline="false" @click="jump($event, 'cookieProtocol')"
               >Cookie政策</el-link
             >
-            <span class="setting" @click="cookieSetting">Cookie设置</span>
           </div>
         </div>
       </div>
@@ -565,18 +560,13 @@ const validateEmail = () => {
       justify-content: center;
       align-items: center;
 
-      .el-link,
-      .setting {
+      .el-link {
         color: #4971ff;
         font-size: 14px;
         margin: 0 3px;
         &:hover {
           color: #7993f1;
         }
-      }
-
-      .setting {
-        cursor: pointer;
       }
     }
 

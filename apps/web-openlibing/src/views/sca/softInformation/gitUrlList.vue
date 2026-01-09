@@ -756,6 +756,7 @@ import passImg from '@/assets/scan/pass.png';
 import failedImg from '@/assets/scan/noPass.png';
 import unrecognizedImg from '@/assets/scan/unrecognized.png';
 import { useAppStore } from '@/stores/app';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const app = useAppStore();
 const data = {
@@ -1699,22 +1700,35 @@ export default {
     },
     // 下载原始报告
     downloadFile() {
-      if (!this.chooseGitObject.fileName) {
-        this.$message({
-          type: 'error',
-          message: '该文件暂不支持下载',
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          if (!this.chooseGitObject.fileName) {
+            this.$message({
+              type: 'error',
+              message: '该文件暂不支持下载',
+            });
+            return;
+          }
+          this.downLoading = true;
+          const url = '/gateway/openlibing-sca/open/download/file';
+          util.export(
+            url,
+            'get',
+            { fileName: this.chooseGitObject.fileName },
+            this.chooseGitObject.fileName,
+            this.downloadFileFunc,
+          );
+        })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
-        return;
-      }
-      this.downLoading = true;
-      const url = '/gateway/openlibing-sca/open/download/file';
-      util.export(
-        url,
-        'get',
-        { fileName: this.chooseGitObject.fileName },
-        this.chooseGitObject.fileName,
-        this.downloadFileFunc,
-      );
     },
     downloadFileFunc() {
       this.downLoading = false;

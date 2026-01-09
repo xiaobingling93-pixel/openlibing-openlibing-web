@@ -3,7 +3,7 @@ import { RouterView } from 'vue-router';
 
 import { useElementPlusDesignTokens } from '@vben/hooks';
 
-import CookiePolicy from '@/views/cookiePolicy/cookiePolicy';
+import AgreedCookiePolicy from '@/views/cookiePolicy/agreedCookiePolicy.vue';
 import Loading from '@/views/Layout/Loading.vue';
 import { ElConfigProvider } from 'element-plus';
 
@@ -18,7 +18,7 @@ useElementPlusDesignTokens();
   <ElConfigProvider :locale="elementLocale">
     <Loading />
     <RouterView />
-    <CookiePolicy />
+    <AgreedCookiePolicy />
   </ElConfigProvider>
 </template>
 

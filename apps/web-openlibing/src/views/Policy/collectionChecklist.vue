@@ -49,6 +49,10 @@ compiledMarkdown.value = md.render(markdownContent);
     /deep/h2 {
       margin: 20px 0;
     }
+
+    :deep a {
+      color: #5e7ce0;
+    }
   }
 }
 </style>
