@@ -312,8 +312,8 @@ import cveSigsPulldownComponent from './components/sigsPulldownComponent.vue';
 import cveBranchRepair from './cveTerm/cveBranchRepair.vue';
 import {
   TERM_COLUMNS,
-  OVERDUE_WARNING_COLUMNS,
-  OVERDUE_ALARM_COLUMNS,
+  VERSION_OVERDUE_WARNING_COLUMNS,
+  VERSION_OVERDUE_ALARM_COLUMNS,
   formatQueryTime,
   formatSeriesTime,
   addMonth,
@@ -353,14 +353,14 @@ export default {
       overdueType: [],
       termColumns: TERM_COLUMNS,
       termTableData: [],
-      overdueWarningColumns: OVERDUE_WARNING_COLUMNS,
+      overdueWarningColumns: VERSION_OVERDUE_WARNING_COLUMNS,
       overDueWarningPagination: paginationSetting(),
       overdueReportType: '',
       overdueWarningTableData: [],
       overdueAlarmType: '',
       overdueAlarmTableData: [],
       overdueAlarmPagination: paginationSetting(),
-      overdueAlarmColumns: OVERDUE_ALARM_COLUMNS,
+      overdueAlarmColumns: VERSION_OVERDUE_ALARM_COLUMNS,
       activeName: '',
       changeSubScreen: {
         overdueStatistics: true,
