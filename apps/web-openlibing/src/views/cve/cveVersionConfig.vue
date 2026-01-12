@@ -109,22 +109,22 @@ export default {
     return {
       changeScreen: true,
       versionAllList: {
-        maintenanceVersion: [{ value: '' }],
-        upcomingVersion: [{ value: '' }],
-        researchVersion: [{ value: '' }]
+        maintain: [{ value: '' }],
+        comingSoon: [{ value: '' }],
+        inResearch: [{ value: '' }]
       },
       ruleList: {},
       loading: false,
       isDisabled: true,
       initInfo: {
-        maintenanceVersion: [{ value: '' }],
-        upcomingVersion: [{ value: '' }],
-        researchVersion: [{ value: '' }]
+        maintain: [{ value: '' }],
+        comingSoon: [{ value: '' }],
+        inResearch: [{ value: '' }]
       },
       configList: [
-        { label: '在维版本', prop: 'maintenanceVersion' },
-        { label: '即将发布版本', prop: 'upcomingVersion' },
-        { label: '在研版本', prop: 'researchVersion' },
+        { label: '在维版本', prop: 'maintain' },
+        { label: '即将发布版本', prop: 'comingSoon' },
+        { label: '在研版本', prop: 'inResearch' },
       ]
     };
   },
@@ -133,14 +133,15 @@ export default {
   methods: {
     getVersionData() {
       this.loading = true;
-      const url = `/cve-recognize/overdue-cve-filter-info/${this.formInline.community}`;
+      const url = `/cve-repair/query-organization-config?organization=${this.formInline.community}`;
       apiClientInstant
-        .post(`${vulnerabilityView}${url}`, {}, { disabledLoading: true })
+        .get(`${vulnerabilityView}${url}`, {}, { disabledLoading: true })
         .then((res) => {
-          const { code, result} = res;
+          const { code, result } = res;
           let resData = {};
           if (code === 200) {
-            Object.keys(this.configList).forEach(key => {
+            this.configList.forEach(config => {
+              const key = config.prop;
               if(!result || !result[key] || !result[key].length) {
                 resData[key] = [{ value: '' }];
               } else {
@@ -171,7 +172,7 @@ export default {
         this.versionAllList = {};
         return;
       }
-      // this.getVersionData();
+      this.getVersionData();
       this.changeScreen = false;
     },
     cancel() {
@@ -193,7 +194,7 @@ export default {
         this.isDisabled = false;
         return;
       }
-      const url = `/cve-recognize/xxxx/${this.formInline.community}`;
+      const url = `/cve-repair/update-organization-config`;
       let data = {};
       Object.keys(this.versionAllList).forEach(key => {
         data[key] = this.versionAllList[key].filter(item => item.value).map(item => item.value);
@@ -201,7 +202,12 @@ export default {
       apiClientInstant
         .post(
           `${vulnerabilityView}${url}`,
-          { data },
+          {
+            data: {
+              organization: this.formInline.community,
+              ...data
+            }
+          },
           { disabledLoading: true },
         )
         .then((res) => {
@@ -292,7 +298,7 @@ export default {
         margin-bottom: 0;
       }
       .el-input {
-        width: 100%;
+        width: calc(100% - 82px);
         .el-input__inner {
           height: 34px;
           line-height: 34px;
