@@ -433,6 +433,7 @@ import {
 import { PLATFORM_RELEASE } from '@/api/PlatformRelease/url';
 import titleIcon from '@/assets/images/release/titleIcon.png';
 import { VideoPlay, VideoPause, RefreshRight } from '@element-plus/icons-vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 import {
   START_MODULE,
@@ -1621,23 +1622,36 @@ export default {
       if (!this.baselineData.length) {
         return;
       }
-      apiClientInstant
-        .post(
-          `${PLATFORM_RELEASE}/publish/export/exportAllCveAndBugfix`,
-          {
-            params: {
-              reviewId: this.reviewId,
-            },
-            responseType: 'blob',
-          },
-          {
-            disabledLoading: true,
-          },
-        )
-        .then((res) => {
-          if (res) {
-            exportFile(res, 'cve&bugfix报表.xlsx');
-          }
+      ElMessageBox.confirm('是否确定导出列表数据？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          apiClientInstant
+            .post(
+              `${PLATFORM_RELEASE}/publish/export/exportAllCveAndBugfix`,
+              {
+                params: {
+                  reviewId: this.reviewId,
+                },
+                responseType: 'blob',
+              },
+              {
+                disabledLoading: true,
+              },
+            )
+            .then((res) => {
+              if (res) {
+                exportFile(res, 'cve&bugfix报表.xlsx');
+              }
+            });
+        })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
     },
     // 更新转测源码包

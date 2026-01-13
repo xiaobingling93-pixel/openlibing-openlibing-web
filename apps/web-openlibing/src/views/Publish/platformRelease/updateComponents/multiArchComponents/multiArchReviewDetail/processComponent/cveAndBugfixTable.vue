@@ -56,6 +56,7 @@ import { exportFile } from '../../../columns.js';
 
 import { statusColor, cveBugfixHeaderType } from './config.js';
 import titleIcon from '@/assets/images/release/titleIcon.png';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 let timestap;
 
@@ -199,10 +200,11 @@ export default {
       this.selectedData = val;
     },
     handleClick(type) {
-      this.btnLoading[type] = true;
       if (type === 'updateTransferTestSourceCode') {
+        this.btnLoading[type] = true;
         this.handleUpdateTransferTestSourceCode(type);
       } else if (type === 'repoSource') {
+        this.btnLoading[type] = true;
         this.operateRepoTask('delete', type);
       } else {
         this.exportList(type);
@@ -252,26 +254,40 @@ export default {
         });
     },
     exportList(type) {
-      exportMultiArchCveBugfixList(
-        {
-          params: {
-            manyFrameworkReviewId: this.manyFrameworkReviewId,
-          },
-          responseType: 'blob',
-        },
-        {
-          disabledLoading: true,
-        },
-      )
-        .then((res) => {
-          if (res) {
-            exportFile(res, `${this.reviewName}.xlsx`);
-          }
-          this.btnLoading[type] = false;
+      ElMessageBox.confirm(`是否确定导出列表数据？`, '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          this.btnLoading[type] = true;
+          exportMultiArchCveBugfixList(
+            {
+              params: {
+                manyFrameworkReviewId: this.manyFrameworkReviewId,
+              },
+              responseType: 'blob',
+            },
+            {
+              disabledLoading: true,
+            },
+          )
+            .then((res) => {
+              if (res) {
+                exportFile(res, `${this.reviewName}.xlsx`);
+              }
+              this.btnLoading[type] = false;
+            })
+            .catch((error) => {
+              this.$message.error(error.response.data.message);
+              this.btnLoading[type] = false;
+            });
         })
-        .catch((error) => {
-          this.$message.error(error.response.data.message);
-          this.btnLoading[type] = false;
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
     },
   },

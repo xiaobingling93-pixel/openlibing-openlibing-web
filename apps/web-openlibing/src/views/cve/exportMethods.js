@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from './constant.ts';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 function filterData(fields, data) {
   const result = [];
@@ -31,23 +32,37 @@ function downloadFile(fileStream, fileName) {
 
 function exportExcelData(url, data, fileName) {
   return new Promise((resolve) => {
-    apiClientInstant
-      .post(
-        `${vulnerabilityView}/excel/v1/${url}`,
-        {
-          data,
-          responseType: 'blob',
-        },
-        { disabledLoading: true },
-      )
-      .then((res) => {
-        if (res) {
-          downloadFile(res, `${fileName}${dayjs().format('YYYYMMDDHHmmss')}`);
-          resolve(true);
-        } else {
-          this.$message.error(res.message);
-        }
+
+    ElMessageBox.confirm('是否确定导出？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+    .then(() => {
+      apiClientInstant
+        .post(
+          `${vulnerabilityView}/excel/v1/${url}`,
+          {
+            data,
+            responseType: 'blob',
+          },
+          { disabledLoading: true },
+        )
+        .then((res) => {
+          if (res) {
+            downloadFile(res, `${fileName}${dayjs().format('YYYYMMDDHHmmss')}`);
+            resolve(true);
+          } else {
+            this.$message.error(res.message);
+          }
+        });
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
       });
+    });
   });
 }
 export { filterData, downloadFile, exportExcelData };

@@ -458,6 +458,7 @@ import {
 import { getOptions } from './shared.ts';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 function paginationSetting() {
   return {
@@ -558,35 +559,48 @@ export default {
       this.activeName = name;
     },
     downloadTerm() {
-      this.downloadBtnLoading.term = true;
-      apiClientInstant
-        .post(
-          `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdue`,
-          {
-            data: {
-              seriesTime: formatSeriesTime(this.formInline.year),
-              repositoryType: this.formInline.repository,
-              personLabel: this.formInline.maintenance,
-              branchesName: this.formInline.version,
-              ignoreTime: [],
-              organization: this.formInline.community,
-              state: '',
-              stateList: this.overdueType,
-            },
-            responseType: 'blob',
-          },
-          {},
-        )
-        .then((res) => {
-          if (res) {
-            downloadFile(
-              res,
-              `未超期统计-${this.formInline.year[0]}_${this.formInline.year[1]}`,
-            );
-          } else {
-            this.$message.error(res.message);
-          }
-          this.downloadBtnLoading.term = false;
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          this.downloadBtnLoading.term = true;
+          apiClientInstant
+            .post(
+              `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdue`,
+              {
+                data: {
+                  seriesTime: formatSeriesTime(this.formInline.year),
+                  repositoryType: this.formInline.repository,
+                  personLabel: this.formInline.maintenance,
+                  branchesName: this.formInline.version,
+                  ignoreTime: [],
+                  organization: this.formInline.community,
+                  state: '',
+                  stateList: this.overdueType,
+                },
+                responseType: 'blob',
+              },
+              {},
+            )
+            .then((res) => {
+              if (res) {
+                downloadFile(
+                  res,
+                  `未超期统计-${this.formInline.year[0]}_${this.formInline.year[1]}`,
+                );
+              } else {
+                this.$message.error(res.message);
+              }
+              this.downloadBtnLoading.term = false;
+            });
+        })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
     },
     downloadWarn() {
@@ -895,56 +909,69 @@ export default {
       }
     },
     downloadMonthExcel(data) {
-      const yearMonth = data.row['year_month'];
-      if (!yearMonth) {
-        this.$message.error('请选择月份！');
-        return;
-      }
-      let fileName = yearMonth;
-      let startTime = '';
-      let endTime = '';
-      if (yearMonth === '合计') {
-        const { year } = this.formInline;
-        if (year && year.length) {
-          startTime = year[0];
-          endTime = addMonth(year[1]);
-          fileName = `${year[0]}至${year[1]}`;
-        } else {
-          fileName = '全部';
-        }
-      } else {
-        startTime = yearMonth;
-        endTime = addMonth(yearMonth);
-      }
-      apiClientInstant
-        .post(
-          `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdueDetails`,
-          {
-            data: {
-              seriesTime: [
-                {
-                  startTime,
-                  endTime,
-                },
-              ],
-              repositoryType: this.formInline.repository,
-              personLabel: this.formInline.maintenance,
-              branchesName: this.formInline.version,
-              ignoreTime: [],
-              organization: this.formInline.community,
-              state: '',
-              stateList: this.overdueType,
-            },
-            responseType: 'blob',
-          },
-          { disabledLoading: true },
-        )
-        .then((res) => {
-          if (res) {
-            downloadFile(res, `${fileName}未超期数据统计`);
-          } else {
-            this.$message.error(res.message);
+      ElMessageBox.confirm('是否确定下载？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          const yearMonth = data.row['year_month'];
+          if (!yearMonth) {
+            this.$message.error('请选择月份！');
+            return;
           }
+          let fileName = yearMonth;
+          let startTime = '';
+          let endTime = '';
+          if (yearMonth === '合计') {
+            const { year } = this.formInline;
+            if (year && year.length) {
+              startTime = year[0];
+              endTime = addMonth(year[1]);
+              fileName = `${year[0]}至${year[1]}`;
+            } else {
+              fileName = '全部';
+            }
+          } else {
+            startTime = yearMonth;
+            endTime = addMonth(yearMonth);
+          }
+          apiClientInstant
+            .post(
+              `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdueDetails`,
+              {
+                data: {
+                  seriesTime: [
+                    {
+                      startTime,
+                      endTime,
+                    },
+                  ],
+                  repositoryType: this.formInline.repository,
+                  personLabel: this.formInline.maintenance,
+                  branchesName: this.formInline.version,
+                  ignoreTime: [],
+                  organization: this.formInline.community,
+                  state: '',
+                  stateList: this.overdueType,
+                },
+                responseType: 'blob',
+              },
+              { disabledLoading: true },
+            )
+            .then((res) => {
+              if (res) {
+                downloadFile(res, `${fileName}未超期数据统计`);
+              } else {
+                this.$message.error(res.message);
+              }
+            });
+          })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
     },
     overDueSelection(data, type) {
@@ -1016,48 +1043,61 @@ export default {
         });
     },
     downloadrRepairRateMonthExcel(data) {
-      let yearMonth = data.row.month || '';
-      if (!yearMonth) {
-        this.$message.error('请选择月份！');
-        return;
-      }
-      let fileName = data.row.month;
-      const { repository, maintenance, version, community, year } =
-        this.formInline;
-      if (yearMonth === '合计') {
-        if (year && year.length) {
-          yearMonth = `${year[0]},${addMonth(year[1])}`;
-          fileName = `${year[0]}至${year[1]}`;
-        } else {
-          yearMonth = '';
-          fileName = '全部';
-        }
-      }
-      apiClientInstant
-        .post(
-          `${vulnerabilityView}/excel/v1/cveRepair/export-sig-repair-details`,
-          {
-            data: {
-              yearMonth,
-              repositoryType: repository,
-              personLabel: maintenance,
-              branchesName: version,
-              organization: community,
-              sig: this.sigs,
-            },
-            responseType: 'blob',
-          },
-          {},
-        )
-        .then((res) => {
-          if (res) {
-            downloadFile(
-              res,
-              `${fileName}漏洞修复率统计${dayjs().format('YYYYMMDDHHmmss')}`,
-            );
-          } else {
-            this.$message.error(res.message);
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          let yearMonth = data.row.month || '';
+          if (!yearMonth) {
+            this.$message.error('请选择月份！');
+            return;
           }
+          let fileName = data.row.month;
+          const { repository, maintenance, version, community, year } =
+            this.formInline;
+          if (yearMonth === '合计') {
+            if (year && year.length) {
+              yearMonth = `${year[0]},${addMonth(year[1])}`;
+              fileName = `${year[0]}至${year[1]}`;
+            } else {
+              yearMonth = '';
+              fileName = '全部';
+            }
+          }
+          apiClientInstant
+            .post(
+              `${vulnerabilityView}/excel/v1/cveRepair/export-sig-repair-details`,
+              {
+                data: {
+                  yearMonth,
+                  repositoryType: repository,
+                  personLabel: maintenance,
+                  branchesName: version,
+                  organization: community,
+                  sig: this.sigs,
+                },
+                responseType: 'blob',
+              },
+              {},
+            )
+            .then((res) => {
+              if (res) {
+                downloadFile(
+                  res,
+                  `${fileName}漏洞修复率统计${dayjs().format('YYYYMMDDHHmmss')}`,
+                );
+              } else {
+                this.$message.error(res.message);
+              }
+            });
+          })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
     },
     downloadRepairRate() {

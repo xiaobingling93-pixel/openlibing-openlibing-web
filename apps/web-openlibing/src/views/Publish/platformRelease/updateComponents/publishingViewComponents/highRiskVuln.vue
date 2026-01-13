@@ -61,6 +61,7 @@ import {
   diffInMonths,
 } from './columns.js';
 import dayjs from 'dayjs';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 function paginationSetting() {
   return {
@@ -139,35 +140,48 @@ export default {
       this.getDataList();
     },
     downloadExcel() {
-      if (!diffInMonths(this.dateRange)) {
-        this.$message.warning('查询时间范围不能超过两个月！');
-        return;
-      }
-      this.exportLoading = true;
-      const data = {
-        createTimeStart: this.dateRange[0],
-        createTimeEnd: this.dateRange[1],
-      };
-      exportHighRiskOverview(
-        {
-          data,
-          responseType: 'blob',
-        },
-        {
-          disabledLoading: true,
-        },
-      )
-        .then((res) => {
-          if (res) {
-            exportFile(
-              res,
-              `高危漏洞修复概览报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`,
-            );
+      ElMessageBox.confirm('是否确定导出高危漏洞修复概览报表？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          if (!diffInMonths(this.dateRange)) {
+            this.$message.warning('查询时间范围不能超过两个月！');
+            return;
           }
-          this.exportLoading = false;
+          this.exportLoading = true;
+          const data = {
+            createTimeStart: this.dateRange[0],
+            createTimeEnd: this.dateRange[1],
+          };
+          exportHighRiskOverview(
+            {
+              data,
+              responseType: 'blob',
+            },
+            {
+              disabledLoading: true,
+            },
+          )
+            .then((res) => {
+              if (res) {
+                exportFile(
+                  res,
+                  `高危漏洞修复概览报表${dayjs().format('YYYYMMDDHHmmss')}.xlsx`,
+                );
+              }
+              this.exportLoading = false;
+            })
+            .catch(() => {
+              this.exportLoading = false;
+            });
         })
         .catch(() => {
-          this.exportLoading = false;
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
     },
   },
