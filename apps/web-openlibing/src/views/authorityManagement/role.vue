@@ -466,10 +466,6 @@ export default {
       border-radius: 2px;
       width: 16px;
       height: 16px;
-      &::after {
-        top: 2px;
-        left: 5px;
-      }
     }
   }
 }
