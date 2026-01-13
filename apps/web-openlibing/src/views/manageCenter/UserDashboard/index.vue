@@ -78,7 +78,6 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 const columns = ref([
   { label: '账号标识', prop: 'userId', width: 300 },
   { label: '用户名', prop: 'userName' },
-  { label: '用户邮箱', prop: 'userEmail', width: 250 },
   { label: 'uniportal用户名', prop: 'uniportalAccountLogin' },
   { label: 'uniportal用户昵称', prop: 'uniportalAccountName' },
   { label: 'openUBMC用户名', prop: 'openubmcAccountLogin' },
@@ -93,7 +92,7 @@ const totalNum = ref(0);
 const currentPage = ref(1);
 const pageSize = ref(10);
 const formInfo = ref({
-  accountPlatform: 'email',
+  accountPlatform: 'gitcode',
 });
 const options = ref([
   { label: '全部', value: 0 },

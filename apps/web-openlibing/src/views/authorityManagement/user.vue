@@ -112,12 +112,6 @@
             label="组织"
           >
           </el-table-column>
-
-          <el-table-column
-            prop="userEmail"
-            :label="$t('platformRelease.email')"
-          >
-          </el-table-column>
           <el-table-column
             v-if="currentData.type !== 'black'"
             :label="$t('common.userGroupManage')"
@@ -301,27 +295,18 @@ export default {
       productId: '',
       roleList: [],
       userForm: {
-        userEmail: '',
         role: '',
-        accountPlatform: 'email',
+        accountPlatform: 'gitcode',
         accountLogin: '',
       },
       formInline: {
-        userEmail: '',
         userRole: '',
         accountLogin: '',
-        accountPlatform: 'email',
+        accountPlatform: 'gitcode',
       },
       usersData: [],
       dialogType: '',
       rules: {
-        userEmail: [
-          {
-            required: true,
-            message: this.$t('feedBack.enter'),
-            trigger: 'blur',
-          },
-        ],
         accountLogin: [
           {
             required: true,
@@ -394,7 +379,6 @@ export default {
       }
     },
     clearForm() {
-      this.userForm.userEmail = '';
       this.userForm.role = '';
     },
     async getRoleList() {
@@ -415,9 +399,8 @@ export default {
       this.userForm = row
         ? { ...row }
         : {
-            userEmail: '',
             role: '',
-            accountPlatform: 'email',
+            accountPlatform: 'gitcode',
             accountLogin: '',
           };
       this.showDialog = true;
@@ -488,8 +471,7 @@ export default {
       });
     },
     async saveUserInfo() {
-      const { userEmail, role, id, accountPlatform, accountLogin } =
-        this.userForm;
+      const { role, id, accountPlatform, accountLogin } = this.userForm;
       let res = {};
       let message = '';
 
@@ -506,7 +488,6 @@ export default {
         message = this.$t('ruleConfigure.AddedSuccessfully');
         res = await addMap[this.currentData.type]({
           data: {
-            userEmail,
             userRole: role,
             productId: this.currentData.key,
             accountPlatform,
@@ -561,14 +542,13 @@ export default {
       resMap[this.currentData.type]();
     },
     async getUsersAll() {
-      const { userRole, userEmail, accountLogin, accountPlatform } =
+      const { userRole, accountLogin, accountPlatform } =
         this.formInline;
       const { code, data } = await getSystemUserAll({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
           productId: this.productId,
-          userEmail,
           userRole,
           accountLogin,
           accountPlatform,
@@ -581,13 +561,12 @@ export default {
     },
     // 获取平台用户列表
     async getUsers() {
-      const { userRole, userEmail, accountLogin, accountPlatform } =
+      const { userRole, accountLogin, accountPlatform } =
         this.formInline;
       const { code, data } = await getSystemUser({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          userEmail,
           userRole,
           accountLogin,
           accountPlatform,
@@ -603,18 +582,16 @@ export default {
       this.$refs.userTree.setCurrentKey();
       this.currentData = { type: 'black' };
       this.pageNum = 1;
-      this.userForm.userEmail = '';
       this.usersData = [];
       this.getBlackUsers();
     },
     // 获取黑名单用户列表
     async getBlackUsers() {
-      const { userEmail, accountLogin, accountPlatform } = this.formInline;
+      const { accountLogin, accountPlatform } = this.formInline;
       const { code, data } = await getBlackUser({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          userEmail,
           accountLogin,
           accountPlatform,
         },
@@ -625,10 +602,9 @@ export default {
       }
     },
     saveBlackUserInfo() {
-      const { userEmail, accountLogin, accountPlatform } = this.userForm;
+      const { accountLogin, accountPlatform } = this.userForm;
       addBlackUser({
         data: {
-          userEmail,
           accountLogin,
           accountPlatform,
         },

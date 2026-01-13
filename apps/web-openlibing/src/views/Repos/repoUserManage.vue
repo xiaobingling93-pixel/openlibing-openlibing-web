@@ -89,18 +89,35 @@
               <Empty />
             </template>
             <el-table-column prop="userName" label="用户名"> </el-table-column>
-            <el-table-column prop="userEmail" label="邮箱"> </el-table-column>
             <el-table-column label="角色" prop="role">
               <template #default="scope">
                 {{ getDsc(scope.row.role) }}
               </template>
             </el-table-column>
-            <el-table-column label="备注" prop="remark">
+            <el-table-column label="gitCode账号信息">
               <template #default="{ row }">
                 {{
-                  row?.userEmail
-                    ? '--'
-                    : `${row.accountPlatform}用户名:${row.accountLogin} 昵称:${row.accountName}`
+                  row.gitcodeLogin
+                    ? `用户名: ${row.gitcodeLogin} 昵称: ${row.gitcodeName}`
+                    : '--'
+                }}
+              </template>
+            </el-table-column>
+            <el-table-column label="gitee账号信息">
+              <template #default="{ row }">
+                {{
+                  row.giteeLogin
+                    ? `用户名: ${row.giteeLogin} 昵称: ${row.giteeName}`
+                    : '--'
+                }}
+              </template>
+            </el-table-column>
+            <el-table-column label="openUBMC账号信息">
+              <template #default="{ row }">
+                {{
+                  row.openubmcLogin
+                    ? `用户名: ${row.openubmcLogin} 昵称: ${row.openubmcName}`
+                    : '--'
                 }}
               </template>
             </el-table-column>
@@ -272,9 +289,8 @@ const paginationOption = ref({
 });
 const repoUserData = ref([]);
 const formInline = ref({
-  userEmail: '',
   userRole: '',
-  accountPlatform: 'email',
+  accountPlatform: 'gitcode',
   accountLogin: '',
 });
 const roleList = ref([]);
@@ -308,14 +324,12 @@ const { vhNoBc: tableHeight } = useVhRemoveBroadcast('-305px');
 
 const getRepoUserList = async () => {
   tableLoading.value = true;
-  const { userRole, userEmail, accountPlatform, accountLogin } =
-    formInline.value;
+  const { userRole, accountPlatform, accountLogin } = formInline.value;
   try {
     const { code, data } = await getRepoUser({
       data: {
         pageSize: paginationOption.value.pageSize,
         pageNum: paginationOption.value.pageNum,
-        userEmail,
         userRole,
         repoId: currentRepo.value.repoId,
         accountPlatform,
@@ -377,14 +391,12 @@ const getDsc = (name) => {
 
 const dialogType = ref('');
 const userForm = ref({
-  userEmail: '',
   userRole: '',
-  accountPlatform: 'email',
+  accountPlatform: 'gitcode',
   accountLogin: '',
 });
 const showDialog = ref(false);
 const rules = {
-  userEmail: [{ required: true, message: '请输入', trigger: 'blur' }],
   accountLogin: [{ required: true, message: '请输入', trigger: 'blur' }],
   role: [{ required: true, message: '请选择角色', trigger: 'change' }],
 };
@@ -395,9 +407,8 @@ const openDialog = async (type, row) => {
   userForm.value = row
     ? { ...row }
     : {
-        userEmail: '',
         role: '',
-        accountPlatform: 'email',
+        accountPlatform: 'gitcode',
         accountLogin: '',
       };
   showDialog.value = true;
@@ -408,14 +419,13 @@ const saveInfo = () => {
     if (valid) {
       let res = {};
       let msg = '';
-      const { role, userEmail, id, accountLogin, accountPlatform } =
+      const { role, id, accountLogin, accountPlatform } =
         userForm.value;
       if (dialogType.value === 'add') {
         msg = '添加成功';
         res = await addRepoUser({
           data: {
             userRole: role,
-            userEmail,
             repoId: currentRepo.value.repoId,
             accountLogin,
             accountPlatform,

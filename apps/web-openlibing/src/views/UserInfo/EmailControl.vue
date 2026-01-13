@@ -25,9 +25,9 @@ let codeTimer = null;
 const emailError = ref('');
 const rules = {
   email: [
-    { 
-      required: true, 
-      message: '请输入邮箱', 
+    {
+      required: true,
+      message: '请输入邮箱',
       trigger: 'blur'
     },
     {
@@ -175,7 +175,7 @@ function handleDialogCancel() {
                     type="primary"
                   >
                     <el-icon style="margin-right: 3px"><Edit /></el-icon>
-                    修改
+                    绑定/变更
                   </el-link>
                   <el-link
                     :underline="false"
@@ -194,7 +194,7 @@ function handleDialogCancel() {
           </template>
         </el-descriptions>
       </div>
-      <el-dialog v-model="showConfirm" title="修改邮箱" width="374">
+      <el-dialog v-model="showConfirm" title="绑定/变更邮箱" width="374">
         <el-form :model="emailForm" :rules="rules" ref="emailFormRef">
           <div style="padding-top: 10px">
             <el-form-item required prop="email">
