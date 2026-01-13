@@ -409,7 +409,7 @@ export default {
           { label: '最新扫描时间', id: 'scanTime', sortable: 'custom' },
           { label: '任务状态', id: 'scanResult' },
           { label: '分支', id: 'branch' },
-          { label: 'CommitId', id: 'commitId', width: '350px' },
+          // { label: 'CommitId', id: 'commitId', width: '350px' },
           { label: '告警总数', id: 'riskFileNum', sortable: 'custom' },
         ],
         projectColumn: [

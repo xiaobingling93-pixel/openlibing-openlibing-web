@@ -1,7 +1,7 @@
 <template>
   <div class="container-inc-check-list">
     <MajunTable
-      tableMaxHeight="calc(100vh - 360px)"
+      :tableMaxHeight="tHeight"
       :tableData="codecheckList"
       :rowKey="getRowKey"
       :lazy="true"
@@ -70,7 +70,7 @@
               v-if="item.prop === 'mrId'"
               class="pr-line ellipsis"
               :style="{
-                color: '#1387ff',
+                color: '#4971ff',
                 cursor: 'pointer',
                 paddingLeft: !treeNode && item.prop === 'mrId' && '18px',
               }"
@@ -151,9 +151,7 @@
               :class="{ link: row.codeCheckStatus === 'Failed' }"
               @click="downloadFailureLog(row)"
             >
-              <template v-if="row.codeCheckStatus === 'Failed'">
-                {{ $t('staticCheck.scanning.downloadLink') }}
-              </template>
+              <template v-if="row.codeCheckStatus === 'Failed'">下载</template>
               <template v-else> -- </template>
             </span>
             <span v-else :class="[item.prop]">
@@ -189,6 +187,8 @@ import {
   getIncChildCheckList,
   downloadLog,
 } from '../shared.ts';
+import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const NUM_PROPS_QUERY_MAP = new Map([
   ['issueCount', '0'], // 未解决
@@ -202,9 +202,11 @@ export default {
   name: 'incrementCheckList',
   props: ['tableCol'],
   setup() {
+    const { vhNoBc: tHeight } = useVhRemoveBroadcast('-300px');
     return {
       ckStore: useCodecheckStore(),
       formInlineShared: formInlineGating,
+      tHeight,
     };
   },
   data() {
@@ -439,23 +441,36 @@ export default {
       if (row.codeCheckStatus !== 'Failed') {
         return;
       }
-      const { projectId, projectName, gitBranch, repoNameEn, executeTime } =
-        row;
-      const executeTimeFormat =
-        (executeTime && dayjs(executeTime).format('YYYYMMDDHHmmss')) || '';
-      const tableName = `${projectName}_${repoNameEn || ''}_${gitBranch || ''}${
-        executeTimeFormat && '_'
-      }${executeTimeFormat}`;
-      downloadLog(projectId, row.taskId || row.task_id, tableName)
-        .then((res) => {
-          let blob = new Blob([res]);
-          let url = URL.createObjectURL(blob);
-          url && downloadLink(url, `${tableName}.log`);
-          URL.revokeObjectURL(url);
-        })
-        .catch((err) => {
-          throw new Error(err.message);
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+      .then(() => {
+        const { projectId, projectName, gitBranch, repoNameEn, executeTime } =
+          row;
+        const executeTimeFormat =
+          (executeTime && dayjs(executeTime).format('YYYYMMDDHHmmss')) || '';
+        const tableName = `${projectName}_${repoNameEn || ''}_${gitBranch || ''}${
+          executeTimeFormat && '_'
+        }${executeTimeFormat}`;
+        downloadLog(projectId, row.taskId || row.task_id, tableName)
+          .then((res) => {
+            let blob = new Blob([res]);
+            let url = URL.createObjectURL(blob);
+            url && downloadLink(url, `${tableName}.log`);
+            URL.revokeObjectURL(url);
+          })
+          .catch((err) => {
+            throw new Error(err.message);
+          });
+      })
+      .catch(() => {
+        ElMessage({
+          type: 'info',
+          message: '已取消',
         });
+      });
     },
     triggerFormInlineChange() {
       if (this.isFormInlineChanged()) {

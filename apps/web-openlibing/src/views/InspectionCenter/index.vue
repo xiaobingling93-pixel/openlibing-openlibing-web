@@ -371,7 +371,7 @@
 /* -------------------- imports -------------------- */
 import dayjs from 'dayjs';
 import { useRouter, useRoute } from 'vue-router';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import { reactive, ref, computed, watch, onBeforeUnmount } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { Edit, VideoPause, VideoPlay } from '@element-plus/icons-vue';
@@ -843,28 +843,41 @@ function handleEditor(row) {
 
 async function handleDownloadLog(row) {
   if (loading.value) return;
-  loading.value = true;
-  const projectName = app.projectInfo.projectName;
-  const { codecheckTaskId, branchName, repoName, executeTime } = row;
-  const excuteTimeFormat = executeTime
-    ? dayjs(executeTime.split('.')[0]).format('YYYYMMDDHHmmss')
-    : '';
-  const tableName = `${projectName}_${branchName}_${repoName}${excuteTimeFormat && '_'}${excuteTimeFormat}`;
-  try {
-    const res = await downloadCodeCheckLog({
-      params: {
-        projectId: app.projectInfo.projectId,
-        taskId: codecheckTaskId,
-        fileName: tableName,
-      },
+  ElMessageBox.confirm('是否确定下载失败日志？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(async () => {
+      loading.value = true;
+      const projectName = app.projectInfo.projectName;
+      const { codecheckTaskId, branchName, repoName, executeTime } = row;
+      const excuteTimeFormat = executeTime
+        ? dayjs(executeTime.split('.')[0]).format('YYYYMMDDHHmmss')
+        : '';
+      const tableName = `${projectName}_${branchName}_${repoName}${excuteTimeFormat && '_'}${excuteTimeFormat}`;
+      try {
+        const res = await downloadCodeCheckLog({
+          params: {
+            projectId: app.projectInfo.projectId,
+            taskId: codecheckTaskId,
+            fileName: tableName,
+          },
+        });
+        const blob = new Blob([res]);
+        const url = URL.createObjectURL(blob);
+        url && download(url, `${tableName}.log`);
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        console.log(e);
+      }
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      });
     });
-    const blob = new Blob([res]);
-    const url = URL.createObjectURL(blob);
-    url && download(url, `${tableName}.log`);
-    URL.revokeObjectURL(url);
-  } catch (e) {
-    console.log(e);
-  }
   loading.value = false;
 }
 

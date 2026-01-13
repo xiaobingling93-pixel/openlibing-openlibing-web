@@ -13,6 +13,7 @@
           <el-button
             v-if="canHandle('unpublished_cve_report:download')"
             type="primary"
+            :disabled="!selectedData.length"
             @click="openSelectionDialog"
           >
             {{ $t('staticCheck.BatchModify') }}
@@ -27,7 +28,7 @@
           @click="downloadExcel"
         >
           <span class="iconfont icon-daochu"></span>
-          {{ $t('cve.dataReportExport') }}
+          {{ $t('common.exportRuleSet') }}
         </el-button>
       </div>
     </div>

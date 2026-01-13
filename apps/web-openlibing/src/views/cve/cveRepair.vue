@@ -17,6 +17,7 @@
               <div class="topBtns">
                 <el-button
                   type="primary"
+                  :disabled="!repairDetailSelection.length"
                   @click="openDialog(null)"
                   v-if="canHandle('loophole_repair_detail:update')"
                 >
@@ -24,6 +25,7 @@
                 </el-button>
                 <el-button
                   type="primary"
+                  :disabled="!repairDetailSelection.length"
                   @click="openRemarkDialog('startTime')"
                   v-if="canHandle('loophole_repair_detail:overdueStartTime')"
                 >
@@ -31,6 +33,7 @@
                 </el-button>
                 <el-button
                   type="primary"
+                  :disabled="!repairDetailSelection.length"
                   @click="openRemarkDialog('remark')"
                   v-if="canHandle('loophole_repair_detail:overdueRemark')"
                 >
@@ -457,6 +460,7 @@
             v-model="abnormalInfo.reason"
             placeholder=""
             type="textarea"
+            :rows="5"
           ></el-input>
         </el-form-item>
       </el-form>
@@ -524,6 +528,7 @@ import { CSV_RULE } from '@/utils/until.js';
 import { getOptions } from './shared.ts';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 function paginationSetting() {
   return {
@@ -840,30 +845,43 @@ export default {
       }
     },
     downloadSLO() {
-      apiClientInstant
-        .post(
-          `${vulnerabilityView}/excel/v1/cveRepair/exportSlo`,
-          {
-            data: {
-              seriesTime: formatSeriesTime(this.formInline.year),
-              repositoryType: this.formInline.repository,
-              personLabel: this.formInline.maintenance,
-              branchesName: this.formInline.version,
-              organization: this.formInline.community,
-            },
-            responseType: 'blob',
-          },
-          { disabledLoading: true },
-        )
-        .then((res) => {
-          if (res) {
-            downloadFile(
-              res,
-              `SLO-${this.formInline.year[0]}_${this.formInline.year[1]}`,
-            );
-          } else {
-            this.$message.error(res.message);
-          }
+      ElMessageBox.confirm('是否确定导出？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+        .then(() => {
+          apiClientInstant
+            .post(
+              `${vulnerabilityView}/excel/v1/cveRepair/exportSlo`,
+              {
+                data: {
+                  seriesTime: formatSeriesTime(this.formInline.year),
+                  repositoryType: this.formInline.repository,
+                  personLabel: this.formInline.maintenance,
+                  branchesName: this.formInline.version,
+                  organization: this.formInline.community,
+                },
+                responseType: 'blob',
+              },
+              { disabledLoading: true },
+            )
+            .then((res) => {
+              if (res) {
+                downloadFile(
+                  res,
+                  `SLO-${this.formInline.year[0]}_${this.formInline.year[1]}`,
+                );
+              } else {
+                this.$message.error(res.message);
+              }
+            });
+        })
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
+          });
         });
     },
     initData() {

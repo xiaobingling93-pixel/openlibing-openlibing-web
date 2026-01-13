@@ -23,9 +23,9 @@
               :icon="Plus"
               v-uem-record="{ operationModule: '新建评审领域' }"
               @click="openDialog('add')"
-            ></el-button>
+            />
           </div>
-          <div class="left-list" v-if="fieldList && fieldList.length">
+          <div class="left-list" v-if="fieldList && fieldList.length > 0">
             <div
               class="left-item flex-center"
               v-for="(item, itemIndex) in fieldList"
@@ -72,9 +72,37 @@
             </div>
           </div>
         </div>
+        <div class="listBox">
+          <div class="left-top">
+            <div class="txt flex-center">
+              <img src="@/assets/images/release/review.png" alt="" />
+              <span>中心仓配置</span>
+            </div>
+          </div>
+          <div class="left-list">
+            <div
+              class="left-item flex-center"
+              :class="{ active: checkedField.id === centralWareHouseData.id }"
+            >
+              <span class="dot"></span>
+              <span
+                class="txt"
+                @click="handleCheck(centralWareHouseData)"
+                v-uem-record="{
+                  operationModule: `查看${centralWareHouseData.fieldName}`,
+                }"
+              >
+                {{ centralWareHouseData.fieldName }}
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="right-content">
-        <reviewItemTable :currentField="checkedField" />
+        <CentralWareHouseTable
+          v-if="checkedField.id === centralWareHouseData.id"
+        />
+        <reviewItemTable v-else :current-field="checkedField" />
       </div>
     </div>
     <el-dialog
@@ -123,20 +151,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, reactive } from 'vue';
-import { useAppStore } from '@/stores/app';
-import { useRouter, useRoute } from 'vue-router';
-import { ElMessage, ElMessageBox } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
-import { Plus, Back } from '@element-plus/icons-vue';
+
+import { reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
 import {
-  getPublishReviewField,
   addPublishReviewField,
-  updatePublishReviewField,
   deletePublishReviewField,
+  getPublishReviewField,
+  updatePublishReviewField,
 } from '@/api/api';
-import reviewItemTable from './reviewItemTable.vue';
 import useRouterActive from '@/hooks/routerActive.js';
+import { useAppStore } from '@/stores/app';
+import CentralWareHouseTable from "@/views/Publish/publishSetting/centralWareHouseTable.vue";
+import { Back, Plus } from '@element-plus/icons-vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+
+import reviewItemTable from './reviewItemTable.vue';
 
 const app = useAppStore();
 const router = useRouter();
@@ -156,6 +188,10 @@ const checkedField = ref({
 const dialogFormInfor = ref({});
 const dialogType = ref('');
 const showDialog = ref(false);
+const centralWareHouseData = ref({
+  id: 'centralWareHouse',
+  fieldName: '中心仓配置',
+});
 
 const goBack = () => {
   router.push({
@@ -184,7 +220,7 @@ const getFieldList = () => {
     .then((res) => {
       if (res.code === 200) {
         fieldList.value = res.data;
-        if (res.data && res.data.length && !checkedField.value.id) {
+        if (res.data && res.data.length > 0 && !checkedField.value.id) {
           checkedField.value = res.data[0];
         }
       }

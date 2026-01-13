@@ -1,6 +1,7 @@
 const GATEWAY = '/gateway';
 export const PLATFORM_RELEASE = GATEWAY + '/openlibing-platform-release';
 const PLATFORM_RELEASE_VSS = PLATFORM_RELEASE + '/vss/sbc';
+const LOCAL = '/local';
 
 export const GET_PLATFORM_RELEASE_ROLE_INFORMATION =
   PLATFORM_RELEASE + '/publish/review/queryRoleInformation';
@@ -275,6 +276,14 @@ export const GET_PUBLISH_HISTORY =
   PLATFORM_RELEASE + '/base/queryReviewHistory';
 export const EXPORT_ISSUE_OWNER_MANAGER_LIST =
   PLATFORM_RELEASE + '/publish/export/exportIssueOwnerManagerList';
+export const QUERY_CENTRAL_REPO_INFO_LIST =
+  PLATFORM_RELEASE + '/config/queryCentralRepoInfoList';
+export const ADD_CENTRAL_REPO_INFO =
+  PLATFORM_RELEASE + '/config/addCentralRepoInfo';
+export const DELETE_CENTRAL_REPO_INFO =
+  PLATFORM_RELEASE + '/config/deleteCentralRepoInfo';
+export const UPDATE_CENTRAL_REPO_INFO =
+  PLATFORM_RELEASE + '/config/updateCentralRepoInfo';
 export const GET_OPENSOURCE_BY_ID =
   PLATFORM_RELEASE_VSS + '/task/summary/child/opensource';
 export const GET_INFOLEAK_BY_ID =

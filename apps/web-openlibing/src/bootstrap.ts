@@ -11,10 +11,14 @@ import { disableCopy } from '@/directive/disableCopy';
 import focusDirective from '@/directive/focus';
 import selectScroll from '@/directive/selectScroll';
 import uemRecord from '@/directive/uemRecord';
+import obI18n from '@/i18n.js';
 import { useAppStore } from '@/stores/app';
 import ScaPagination from '@/views/sca/component/Pagination/index.vue';
+import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 import { useTitle } from '@vueuse/core';
 import { ElLoading } from 'element-plus';
+import ElementPlus from 'element-plus';
+import zhCn from 'element-plus/es/locale/lang/zh-cn';
 
 import { $t, setupI18n } from '#/locales';
 
@@ -22,10 +26,6 @@ import { initComponentAdapter } from './adapter/component';
 import { initSetupVbenForm } from './adapter/form';
 import App from './app.vue';
 import { router } from './router';
-import ElementPlus from 'element-plus';
-import zhCn from 'element-plus/es/locale/lang/zh-cn';
-import obI18n from '@/i18n.js';
-import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 
 import '@/utils/jqueryMiddle';
 import '@/utils/uem.js';

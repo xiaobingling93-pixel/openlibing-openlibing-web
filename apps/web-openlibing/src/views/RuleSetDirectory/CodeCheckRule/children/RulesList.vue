@@ -242,10 +242,11 @@ function getSingleRuleSets(res) {
 function handleDefaultRuleSet(data) {
   const { templateId, language, projectName, templateName } = data;
   setDefaultRuleset({
-    data: {
+    params: {
       templateId,
       language,
       projectName,
+      projectId: app.projectInfo?.projectId,
     },
   })
     .then((res) => {
@@ -262,21 +263,34 @@ function handleDefaultRuleSet(data) {
 }
 
 async function exportRuleSet(row) {
-  const tableName = `${row.templateName}_${formatTime()}.xlsx`;
-  const res = await exportCodeCheckRuleset({
-    params: {
-      projectName: app.projectInfo.projectName,
-      projectId: app.projectInfo.projectId,
-      templateId: row.templateId,
-      templateName: row.templateName,
-      language: row.language,
-    },
-    responseType: 'blob',
-  });
-  const blob = new Blob([res]);
-  const url = URL.createObjectURL(blob);
-  download(url, tableName);
-  URL.revokeObjectURL(url);
+  ElMessageBox.confirm('是否确定导出？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(async () => {
+      const tableName = `${row.templateName}_${formatTime()}.xlsx`;
+      const res = await exportCodeCheckRuleset({
+        params: {
+          projectName: app.projectInfo.projectName,
+          projectId: app.projectInfo.projectId,
+          templateId: row.templateId,
+          templateName: row.templateName,
+          language: row.language,
+        },
+        responseType: 'blob',
+      });
+      const blob = new Blob([res]);
+      const url = URL.createObjectURL(blob);
+      download(url, tableName);
+      URL.revokeObjectURL(url);
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '已取消',
+      });
+    });
 }
 
 function handleDialog(options) {
@@ -498,16 +512,21 @@ function handleSynchronization() {
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
-      margin-left: 10px;
 
       .el-form-item {
-        margin-right: 10px !important;
+        margin-left: 0;
+        margin-right: 0;
       }
     }
 
     .btns {
       display: flex;
-      gap: 8px;
+      gap: 16px;
+
+      > * {
+        margin-left: 0;
+        margin-right: 0;
+      }
     }
   }
 

@@ -97,8 +97,6 @@ async function init() {
 
     await getProjectInfo(isSimpleAuth);
 
-    if (!isSimpleAuth) reqNewMenuProjectIdList();
-
     if (!isSimpleAuth) app.queryTrustDomains();
 
     if (!isSimpleAuth) judgeAccountIsVisitor({}, { disabledLoading: true });
@@ -227,7 +225,7 @@ async function getRouteEntryCache(isSimpleAuth: boolean) {
 
     localStorage.removeItem('openlibing_route_entry_cache');
   } else {
-    await router.replace({ path: '/apps/entryCheck' });
+    await router.replace({ path: '/apps/entryCheckNew' });
   }
 }
 
@@ -357,17 +355,6 @@ async function getProject(routeQuery: any, isSimpleAuth: boolean) {
       { enabledErrorMsg: false, disabledLoading: true },
     );
   }
-}
-
-async function reqNewMenuProjectIdList() {
-  const res = await apiClientInstant
-    .get(NEW_MENU_PROJECT_ID_LIST, {}, { disabledLoading: true })
-    .catch(() => {});
-  let idSet = new Set<string>();
-  if (Array.isArray(res?.data)) {
-    idSet = new Set(res.data);
-  }
-  app.setNewMenuProjectIdSet(idSet);
 }
 
 function initPreferences() {

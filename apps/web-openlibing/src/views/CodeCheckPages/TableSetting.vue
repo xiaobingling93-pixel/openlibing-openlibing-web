@@ -9,7 +9,7 @@
     >
       <div class="content" v-if="!isVertical">
         <div class="top">
-          <span>{{ $t('title.tableTitle') }}</span>
+          <span>请选择表格列</span>
           <i class="el-icon-close" @click="handlClose"></i>
         </div>
         <div class="tree">
@@ -35,12 +35,12 @@
             >{{ $t('cve.selectAll') }}</el-checkbox
           >
           <div>
-            <el-button type="primary" size="small" @click="handleConfirm">{{
-              $t('platformRelease.confirm')
-            }}</el-button>
-            <el-button @click="reset" size="small">{{
-              $t('title.default')
-            }}</el-button>
+            <el-button type="primary" @click="handleConfirm">
+              {{ $t('platformRelease.confirm') }}
+            </el-button>
+            <el-button @click="reset">
+              {{ $t('title.default') }}
+            </el-button>
           </div>
         </div>
       </div>

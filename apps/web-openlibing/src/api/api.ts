@@ -37,8 +37,6 @@ export const searchProjectById: RequestFunc = (a, s) =>
   apiClient.get(urls.SEARCH_PROJECT_BY_ID, a, s);
 export const sendUemRecord: RequestFunc = (a, s) =>
   apiClient.post(urls.UEM_RECORD, a, s);
-export const getOpenLibingToken: RequestFunc = (a, s) =>
-  apiClient.get(urls.OPENLIBING_TOKEN, a, s);
 export const unbindAccountPlatform: RequestFunc = (a, s) =>
   apiClient.get(urls.UNBIND_ACCOUNT, a, s);
 export const checkGiteeToken: RequestFunc = (a, s) =>
@@ -360,7 +358,7 @@ export const getPinelineFlowAxios: RequestFunc = (a, s) =>
 export const getPinelineBuildLogAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_BUILD_LOG, a, s);
 export const exportPinelineBuildLogAxios: RequestFunc = (a, s) =>
-  apiClient.get(urls.PIPELINE_BUILD_LOG_DOWNLOAD, a, s);
+  apiClient.post(urls.PIPELINE_BUILD_LOG_DOWNLOAD, a, s);
 export const getPinelineObsProductAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_OBS_PRODUCT, a, s);
 export const getPipelineQueueAxios: RequestFunc = (a, s) =>
@@ -377,6 +375,8 @@ export const exportPipelineExecLogsAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_EXEC_LOGS_DOWNLOAD, a, s);
 export const exportPipelineLogsAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_LOGS_DOWNLOAD, a, s);
+export const exportPipelineLogList: RequestFunc = (a, s) =>
+  apiClient.get(urls.PIPELINE_LOG_List, a, s);
 export const getPipelineExecLogsAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_EXEC_LOGS, a, s);
 export const getRegion: RequestFunc = (a, s) =>

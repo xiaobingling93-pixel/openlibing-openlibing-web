@@ -2,63 +2,58 @@
   <div class="tabContent">
     <div class="tableTop">
       <div class="queryList">
-        <!-- <div class="title">
-          <div class="icons">
-            <span class="blue"></span>
-            <span class="black"></span>
+        <div class="query-tab">
+          <div class="iconBtns">
+            <div
+              v-if="canHandle('software_repair_branch_score:query')"
+              :class="{ activeTab: activeTab === 'software' }"
+              class="iconBtn"
+              @click="tabChange('software')"
+            >
+              {{ $t('CVETable.softwarePackage') }}
+            </div>
+            <div
+              v-if="canHandle('sig_cve_repair:query')"
+              :class="{ activeTab: activeTab === 'sig' }"
+              @click="tabChange('sig')"
+              class="iconBtn"
+            >
+              {{ $t('CVETable.SIG') }}
+            </div>
           </div>
-          {{ $t('cve.softwareRepair') }}
-        </div> -->
-        <div v-show="activeTab === 'software'" style="display: flex">
-          <el-form label-width="auto" label-position="right" :model="queryList">
-            <el-form-item :label="$t('common.branch')">
-              <el-select
-                v-model="queryList.branches"
-                style="width: 300px"
-                clearable
-                multiple
-                :placeholder="$t('home.hint.plzSelectBranch')"
-                collapse-tags
-                @change="handleBranchChange"
-              >
-                <el-option
-                  v-for="(item, key) in branchList"
-                  :key="key"
-                  :label="item"
-                  :value="item"
+          <div v-show="activeTab === 'software'" style="display: flex">
+            <el-form label-width="auto" label-position="right" :model="queryList">
+              <el-form-item :label="$t('common.branch')">
+                <el-select
+                  v-model="queryList.branches"
+                  style="width: 300px"
+                  clearable
+                  multiple
+                  :placeholder="$t('home.hint.plzSelectBranch')"
+                  collapse-tags
+                  @change="handleBranchChange"
                 >
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </div>
-        <div v-show="activeTab === 'sig'" style="display: flex">
-          <el-form label-width="auto" label-position="right" :model="queryList">
-            <el-form-item :label="$t('cve.statisticsSIG')">
-              <cve-sigs-pulldown-component
-                ref="cveSoftwareSigsPulldownComponent"
-                @change="getSigs"
-              />
-            </el-form-item>
-          </el-form>
-        </div>
-      </div>
-      <div class="iconBtns">
-        <div
-          v-if="canHandle('software_repair_branch_score:query')"
-          :class="{ activeTab: activeTab === 'software' }"
-          class="iconBtn"
-          @click="tabChange('software')"
-        >
-          {{ $t('CVETable.softwarePackage') }}
-        </div>
-        <div
-          v-if="canHandle('sig_cve_repair:query')"
-          :class="{ activeTab: activeTab === 'sig' }"
-          @click="tabChange('sig')"
-          class="iconBtn"
-        >
-          {{ $t('CVETable.SIG') }}
+                  <el-option
+                    v-for="(item, key) in branchList"
+                    :key="key"
+                    :label="item"
+                    :value="item"
+                  >
+                  </el-option>
+                </el-select>
+              </el-form-item>
+            </el-form>
+          </div>
+          <div v-show="activeTab === 'sig'" style="display: flex">
+            <el-form label-width="auto" label-position="right" :model="queryList">
+              <el-form-item :label="$t('cve.statisticsSIG')">
+                <cve-sigs-pulldown-component
+                  ref="cveSoftwareSigsPulldownComponent"
+                  @change="getSigs"
+                />
+              </el-form-item>
+            </el-form>
+          </div>
         </div>
       </div>
       <div class="setting-btns">
@@ -261,6 +256,7 @@ import { downloadFile } from './exportMethods';
 import dayjs from 'dayjs';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 function paginationSetting() {
   return {
@@ -1009,35 +1005,48 @@ export default {
     },
     downloadSigExcel() {
       if (this.sigTableData.length) {
-        this.downLoading.sig = true;
-        const { year, repository, version, community } = this.formInline;
-        const options = {
-          organization: community,
-          branchList: version,
-          sigList: this.sigs,
-          labelList: repository,
-          seriesTime: formatSeriesTime(year),
-        };
-        apiClientInstant
-          .post(
-            `${vulnerabilityView}/excel/v1/cveRepair/export-cve-repair-info-sig`,
-            {
-              params: { organization: community },
-              data: options,
-              responseType: 'blob',
-            },
-            {},
-          )
-          .then((res) => {
-            if (res) {
-              downloadFile(
-                res,
-                `SIG组漏洞修复情况报表${dayjs().format('YYYYMMDDHHmmss')}`,
-              );
-            } else {
-              this.$message.error(res.message);
-            }
-            this.downLoading.sig = false;
+        ElMessageBox.confirm('是否确定导出？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        })
+          .then(() => {
+            this.downLoading.sig = true;
+            const { year, repository, version, community } = this.formInline;
+            const options = {
+              organization: community,
+              branchList: version,
+              sigList: this.sigs,
+              labelList: repository,
+              seriesTime: formatSeriesTime(year),
+            };
+            apiClientInstant
+              .post(
+                `${vulnerabilityView}/excel/v1/cveRepair/export-cve-repair-info-sig`,
+                {
+                  params: { organization: community },
+                  data: options,
+                  responseType: 'blob',
+                },
+                {},
+              )
+              .then((res) => {
+                if (res) {
+                  downloadFile(
+                    res,
+                    `SIG组漏洞修复情况报表${dayjs().format('YYYYMMDDHHmmss')}`,
+                  );
+                } else {
+                  this.$message.error(res.message);
+                }
+                this.downLoading.sig = false;
+              });
+          })
+          .catch(() => {
+            ElMessage({
+              type: 'info',
+              message: '已取消',
+            });
           });
       } else {
         this.$message({
@@ -1048,47 +1057,60 @@ export default {
     },
     handleDownloadFn(prop) {
       if (this.tablesData[prop].length) {
-        this.downLoading[prop] = true;
-        const { community } = this.formInline;
-        const options = {
-          branches: this.queryList.branches,
-          ...this.partnerDataFilters[prop],
-          exportFlag:
-            prop === 'pkRepairScore'
-              ? 'score'
-              : prop === 'pkRepairDays'
-                ? 'day'
-                : 'repair',
-        };
-        apiClientInstant
-          .post(
-            `${vulnerabilityView}/excel/v1/cveRepair/exportComparerSummary`,
-            {
-              params: { organization: community },
-              data: options,
-              responseType: 'blob',
-            },
-            {},
-          )
-          .then((res) => {
-            if (res) {
-              const fileName =
+        ElMessageBox.confirm('是否确定导出？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        })
+          .then(() => {
+            this.downLoading[prop] = true;
+            const { community } = this.formInline;
+            const options = {
+              branches: this.queryList.branches,
+              ...this.partnerDataFilters[prop],
+              exportFlag:
                 prop === 'pkRepairScore'
-                  ? '友商修复PK统计（分数）'
+                  ? 'score'
                   : prop === 'pkRepairDays'
-                    ? '友商修复PK统计（天数）'
-                    : '友商PK统计';
-              downloadFile(
-                res,
-                `${fileName}报表${dayjs().format('YYYYMMDDHHmmss')}`,
-              );
-            } else {
-              this.$message.error(res.message);
-            }
-            this.downLoading[prop] = false;
-          })
+                    ? 'day'
+                    : 'repair',
+            };
+            apiClientInstant
+              .post(
+                `${vulnerabilityView}/excel/v1/cveRepair/exportComparerSummary`,
+                {
+                  params: { organization: community },
+                  data: options,
+                  responseType: 'blob',
+                },
+                {},
+              )
+              .then((res) => {
+                if (res) {
+                  const fileName =
+                    prop === 'pkRepairScore'
+                      ? '友商修复PK统计（分数）'
+                      : prop === 'pkRepairDays'
+                        ? '友商修复PK统计（天数）'
+                        : '友商PK统计';
+                  downloadFile(
+                    res,
+                    `${fileName}报表${dayjs().format('YYYYMMDDHHmmss')}`,
+                  );
+                } else {
+                  this.$message.error(res.message);
+                }
+                this.downLoading[prop] = false;
+              })
+              .catch(() => {
+                this.downLoading[prop] = false;
+              });
+            })
           .catch(() => {
-            this.downLoading[prop] = false;
+            ElMessage({
+              type: 'info',
+              message: '已取消',
+            });
           });
       } else {
         this.$message({
@@ -1099,41 +1121,54 @@ export default {
     },
     downloadPartnerDetailExcel() {
       if (this.dialogTableData.length) {
-        this.downLoading.partnerDetail = true;
-        const { community } = this.formInline;
-        const software =
-          this.dialogSelected && this.dialogSelected.row
-            ? this.dialogSelected.row.software
-            : '';
-        const options = {
-          branches: this.queryList.branches,
-          software,
-          ...this.partnerDataDetailFilters,
-        };
-        apiClientInstant
-          .post(
-            `${vulnerabilityView}/excel/v1/cveRepair/exportComparerDetails`,
-            {
-              params: { organization: community },
-              data: options,
-              responseType: 'blob',
-            },
-            {},
-          )
-          .then((res) => {
-            if (res) {
-              downloadFile(
-                res,
-                `软件包${software}_友商PK统计详情报表${dayjs().format('YYYYMMDDHHmmss')}`,
-              );
-            } else {
-              this.$message.error(res.message);
-            }
-            this.downLoading.partnerDetail = false;
+        ElMessageBox.confirm('是否确定导出？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        })
+          .then(() => {
+            this.downLoading.partnerDetail = true;
+            const { community } = this.formInline;
+            const software =
+              this.dialogSelected && this.dialogSelected.row
+                ? this.dialogSelected.row.software
+                : '';
+            const options = {
+              branches: this.queryList.branches,
+              software,
+              ...this.partnerDataDetailFilters,
+            };
+            apiClientInstant
+              .post(
+                `${vulnerabilityView}/excel/v1/cveRepair/exportComparerDetails`,
+                {
+                  params: { organization: community },
+                  data: options,
+                  responseType: 'blob',
+                },
+                {},
+              )
+              .then((res) => {
+                if (res) {
+                  downloadFile(
+                    res,
+                    `软件包${software}_友商PK统计详情报表${dayjs().format('YYYYMMDDHHmmss')}`,
+                  );
+                } else {
+                  this.$message.error(res.message);
+                }
+                this.downLoading.partnerDetail = false;
+              })
+              .catch(() => {
+                this.downLoading.partnerDetail = false;
+              });
           })
-          .catch(() => {
-            this.downLoading.partnerDetail = false;
+        .catch(() => {
+          ElMessage({
+            type: 'info',
+            message: '已取消',
           });
+        });
       } else {
         this.$message({
           type: 'warning',
@@ -1253,6 +1288,17 @@ export default {
     &.line {
       width: 100%;
       padding-top: 20px;
+    }
+  }
+}
+.cve-container .cve-main .tabContent .query-tab{
+  display: flex;
+  align-items: center;
+  .iconBtns{
+    margin-right: 20px;
+    .iconBtn{
+      height: 32px;
+      line-height: 32px;
     }
   }
 }

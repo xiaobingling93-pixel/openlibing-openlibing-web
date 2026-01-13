@@ -9,7 +9,7 @@ export const entryCacheControl = {
   setCache: (path: string) => {
     localStorage.setItem(
       'openlibing_route_entry_cache',
-      path?.includes?.('manageCenter/') ? '/apps/entryCheck' : path,
+      path?.includes?.('manageCenter/') ? '/apps/entryCheckNew' : path,
     );
   },
   getCache: () => {
@@ -17,7 +17,7 @@ export const entryCacheControl = {
       localStorage.getItem('openlibing_route_entry_cache') || '';
 
     return cachePath?.includes?.('manageCenter/')
-      ? '/apps/entryCheck'
+      ? '/apps/entryCheckNew'
       : cachePath;
   },
 };

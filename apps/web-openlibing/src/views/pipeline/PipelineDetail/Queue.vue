@@ -248,7 +248,7 @@ onMounted(() => {});
 
 .history-tab-container {
   width: 100%;
-  height: calc(100vh - 270px);
+  height: calc(100vh - 220px);
   background-color: #ffffff;
   padding: 20px;
   border-radius: 4px;

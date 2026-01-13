@@ -74,6 +74,7 @@ import {
   formatQueryTime,
   formatSeriesTime,
   baseCveUrl,
+  CVE_LEVEL_COLORS,
 } from './columns';
 import { getOptions } from './shared.ts';
 import { apiClientInstant } from '@/api/api.ts';
@@ -173,6 +174,12 @@ export default {
           if (res.code === 200) {
             this.pendingReportDataList = res.result.list.map((item) => {
               item.cveNumUrl = `${baseCveUrl}${item.cveNum}`;
+              item.colorClass = item.cveLevel
+                ? CVE_LEVEL_COLORS[item.cveLevel]
+                : '';
+              item.cveLevel = item.cveLevel
+                ? this.$t(`CVETable.${item.cveLevel}`)
+                : '';
               return { ...item };
             });
             this.pagination.total = res.result.size;

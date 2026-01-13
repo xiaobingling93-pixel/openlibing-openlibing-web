@@ -2,30 +2,35 @@
   <div class="rule-config-container">
     <!-- 面包屑 -->
     <div class="rule-config-breadcrumb">
-      <div v-if="route.query.type === 'inspection'" class="goback">
-        <el-button circle @click="gobackInspection">
-          <el-icon>
-            <ArrowLeft />
-          </el-icon>
-        </el-button>
-        返回
-      </div>
-      <el-breadcrumb v-else separator-icon="ArrowRight">
-        <el-breadcrumb-item
-          :to="{ name: 'rule', query: { activeName: 'RulesList' } }"
+      <div class="designed-breadcrumb">
+        <div
+          class="dbc-arrow"
+          @click="() => {
+            $router.replace({
+              name: 'rule',
+              query: { activeName: 'RulesList' },
+            });
+          }"
         >
-          <span>{{ $t('ruleConfigure.ruleSet') }}</span>
-        </el-breadcrumb-item>
-        <el-breadcrumb-item>{{
-          $t('ruleConfigure.ruleSetConfig')
-        }}</el-breadcrumb-item>
-      </el-breadcrumb>
+          <el-icon size="20">
+            <Back />
+          </el-icon>
+        </div>
+        <div class="dbc-nav">
+          <span>
+            {{ $t('ruleConfigure.ruleSet') }}&nbsp;&nbsp;/&nbsp;&nbsp;
+          </span>
+          <span class="dbc-current">
+            {{ subNavText }}
+          </span>
+        </div>
+      </div>
     </div>
 
     <!-- 主体 -->
     <div class="config-main">
       <!-- 基本信息 -->
-      <div class="rule-config-head">
+      <div class="rule-config-head" ref="domRuleConfigHeadRef">
         <div class="subTitle">
           <div class="icons">
             <span class="blue"></span><span class="black"></span>
@@ -37,7 +42,6 @@
           ref="ruleFormRef"
           :model="ruleInForm"
           :rules="rules"
-          label-width="auto"
           class="demo-ruleForm"
           inline
         >
@@ -134,7 +138,7 @@
       </div>
 
       <!-- 规则配置 -->
-      <div class="rule-config-main">
+      <div class="rule-config-main" :style="{ height: configMainHeight }">
         <div class="subTitle">
           <div class="icons">
             <span class="blue"></span><span class="black"></span>
@@ -170,11 +174,24 @@
                   <el-table
                     ref="multipleTableRef"
                     border
-                    height="480px"
+                    height="100%"
                     :data="ruleList"
                     tooltip-effect="dark"
                     @select="handleSelectionChange"
                     @select-all="handleSelectAll"
+                    :header-cell-style="{
+                      background: '#f4f6fa',
+                      height: '40px',
+                      borderBottom: '1px solid #f0f0f0',
+                      fontSize: '14px',
+                      color: '#191919',
+                      fontWeight: 'bold',
+                      lineHeight: '20px',
+                    }"
+                    :row-style="{
+                      fontSize: '14px',
+                      color: '#191919',
+                    }"
                   >
                     <template #empty>
                       <Empty />
@@ -396,8 +413,9 @@
 /* --------------------------------- 依赖 --------------------------------- */
 import { ref, reactive, computed, watch, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useElementSize } from '@vueuse/core';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { ArrowLeft, Warning, CircleClose } from '@element-plus/icons-vue';
+import { Warning, CircleClose, Back } from '@element-plus/icons-vue';
 import { Splitpanes, Pane } from 'splitpanes';
 import 'splitpanes/dist/splitpanes.css';
 import Empty from '@/components/Empty.vue';
@@ -515,6 +533,9 @@ const rules = {
 
 const isSave = ref(true);
 
+const domRuleConfigHeadRef = ref();
+const { height: hHead } = useElementSize(domRuleConfigHeadRef)
+
 /* --------------------------------- 计算属性 --------------------------------- */
 const option = computed(() => route.params.option);
 const ruleSet = computed(() =>
@@ -530,6 +551,21 @@ const loadEnabled = computed(() => {
 const isConfig = computed(
   () => option.value === 'config' || option.value === 'copy',
 );
+const subNavText = computed(() => {
+  switch (option.value) {
+    case 'add':
+      return '新增规则集';
+    case 'copy':
+      return '复制规则集';
+    case 'config':
+      return `规则集设置：${ruleInForm.ruleSetName || '-'}`;
+    default:
+      return `规则集详情：${ruleInForm.ruleSetName || '-'}`;
+  }
+});
+const configMainHeight = computed(
+  () => `calc(100% - ${Math.ceil(hHead.value || 200)}px)`)
+;
 
 /* --------------------------------- 生命周期 --------------------------------- */
 watch(
@@ -1308,13 +1344,17 @@ const editorRef = ref();
 </script>
 
 <style lang="less" scoped>
+@import '#/assets/css/shared/designed/designed_breadcrumb.less';
+
 .rule-config-container {
   height: 100%;
+  padding: 20px;
   display: flex;
   flex-direction: column;
 
   .rule-config-breadcrumb {
-    margin-bottom: 12px;
+    margin-bottom: 0;
+    padding: 0;
 
     .goback {
       display: flex;
@@ -1324,13 +1364,13 @@ const editorRef = ref();
   }
 
   .config-main {
-    flex: 1;
+    margin-top: 0;
+    height: calc(100% - 40px);
     display: flex;
     flex-direction: column;
-    min-height: auto;
 
     .rule-config-head {
-      margin-bottom: 12px;
+      margin-bottom: 0;
 
       .subTitle {
         display: flex;
@@ -1363,9 +1403,14 @@ const editorRef = ref();
         margin: 0 5px;
         color: #666;
       }
+
+      .el-form .el-form-item {
+        margin-bottom: 16px;
+      }
     }
 
     .rule-config-main {
+      padding: 20px 0;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -1382,7 +1427,14 @@ const editorRef = ref();
       }
 
       .subTitle {
-        margin-bottom: 8px;
+        padding: 0 0 20px 0;
+        margin-bottom: 0;
+        line-height: 20px;
+      }
+
+      .el-container {
+        height: calc(100% - 72px);
+        box-shadow: 0 6px 10px -6px rgba(0, 0, 0, 0.12);
       }
 
       .cl-config-cnt {

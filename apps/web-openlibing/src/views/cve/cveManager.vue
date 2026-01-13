@@ -108,7 +108,6 @@
                     </div>
                   </div>
                 </template>
-                <!-- <img src="@/assets/images/release/question.png" alt="" class="imgIcon"> -->
                 <div
                   class="btn"
                   :class="{ disabled: syncVulnerabilityLoading }"
@@ -124,27 +123,28 @@
                   </i>
                   {{ $t('cve.syncVulnerability') }}
                 </div>
+                div
               </el-tooltip>
-              <el-tooltip
-                placement="top"
-                popper-class="syncVulnerabilityTooltip"
-              >
-                <template #content>
-                  <div v-if="syncVulnerabilityLoading">
-                    <div class="content">{{ $t('cve.SynchronizingTime') }}</div>
-                  </div>
-                  <div v-else>
-                    <div class="content">{{ $t('cve.syncTime') }}</div>
-                    <div class="content">
-                      {{ synchronizeTime }}
-                    </div>
-                  </div>
-                </template>
-                <span class="tipTxt active" v-if="syncVulnerabilityLoading">{{
-                  $t('cve.Synchronizing')
-                }}</span>
-                <span class="tipTxt" v-else>{{ $t('cve.SyncCompleted') }}</span>
-              </el-tooltip>
+              <div class="line"></div>
+              <div v-if="syncVulnerabilityLoading" class="syncTime">
+                <div class="tipTxt active">
+                  {{ $t('cve.Synchronizing') }}
+                </div>
+                <div class="content">
+                  {{ $t('cve.SynchronizingTime') }}
+                </div>
+              </div>
+              <div v-else class="syncTime">
+                <div class="tipTxt">
+                  {{ $t('cve.SyncCompleted') }}
+                </div>
+                <div class="content">
+                  {{ $t('cve.syncTime') }}：
+                </div>
+                <div class="content">
+                  {{ synchronizeTime }}
+                </div>
+              </div>
             </template>
           </div>
         </div>

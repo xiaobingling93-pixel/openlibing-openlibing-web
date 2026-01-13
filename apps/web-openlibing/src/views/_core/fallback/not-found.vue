@@ -3,5 +3,5 @@ import { useRouter } from 'vue-router';
 
 const router = useRouter();
 
-router.push({ path: '/apps/entryCheck' });
+router.push({ path: '/apps/entryCheckNew' });
 </script>

@@ -67,9 +67,9 @@
           >
             <template #content>
               <div>
-                <div class="content">
-                  本周邮件预警漏洞信息范围设置：<br />
-                  本周一后XX天内的预警漏洞数据。
+                <div class="content" style="line-height: 24px;">
+                  设置本周邮件预警漏洞信息范围：<br />
+                  本周一后XX天内将要超期的漏洞数据。
                 </div>
               </div>
             </template>

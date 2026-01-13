@@ -1,7 +1,11 @@
 <template>
   <div class="rule-set-back">
     <div class="box-card">
-      <el-tabs v-model="activeName" @tab-click="handleClick">
+      <el-tabs
+        class="designed-segmented-tab"
+        v-model="activeName"
+        @tab-click="handleClick"
+      >
         <el-tab-pane :label="$t('ruleConfigure.ruleSetEntry')" name="RulesList">
           <rules-list :is-admin="isAdmin" v-if="activeName === 'RulesList'" />
         </el-tab-pane>
@@ -101,6 +105,8 @@ async function checkAdmin() {
 </script>
 
 <style lang="less" scoped>
+@import '#/assets/css/shared/designed/designed_segmented_tab.less';
+
 .box-card {
   height: 100%;
   padding: 20px;
