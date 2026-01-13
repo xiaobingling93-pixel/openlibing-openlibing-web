@@ -80,6 +80,7 @@
         :versionList="versionList"
         :repositories="repositories"
         :maintenances="maintenances"
+        @refreshVersion="$emit('refreshVersion')"
       />
     </el-tab-pane>
   </el-tabs>

@@ -182,6 +182,7 @@
               :versionList="versionList"
               :repositories="repositories"
               :maintenances="maintenances"
+              @refreshVersion="getVersion"
             />
           </div>
         </div>

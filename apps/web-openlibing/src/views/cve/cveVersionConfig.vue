@@ -215,6 +215,7 @@ export default {
             this.$message.success('修改成功！');
             this.getVersionData();
             this.isDisabled = true;
+            this.$emit('refreshVersion')
           }
         })
     },
