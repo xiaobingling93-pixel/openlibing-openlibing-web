@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import {
   getUserEmail,
   getEmailCode,
@@ -8,6 +9,9 @@ import {
   getUserInfoAxios,
 } from '@/api/api';
 import { Edit, CloseBold, Message, Paperclip } from '@element-plus/icons-vue';
+
+const route = useRoute();
+const router = useRouter();
 
 const codeText = ref('发送验证码');
 const email = ref(''); // 绑定的email
@@ -152,6 +156,17 @@ function confirmUnbind() {
 function handleDialogCancel() {
   showUnbindEmailDialog.value = false;
 }
+
+watch(
+  () => route.query?.showBind,
+  nv => {
+    if (nv) {
+      showConfirm.value = true;
+      router.replace({ name: 'email' });
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
