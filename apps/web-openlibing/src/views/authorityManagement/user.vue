@@ -120,6 +120,9 @@
               {{ getDsc(scope.row.role) }}
             </template>
           </el-table-column>
+          <el-table-column label="gitCode账号用户名" prop="gitcodeLogin" />
+          <el-table-column label="gitee账号用户名" prop="giteeLogin" />
+          <el-table-column label="openUBMC账号用户名" prop="openubmcLogin" />
           <el-table-column
             prop="createTime"
             :label="$t('platformRelease.createTime')"

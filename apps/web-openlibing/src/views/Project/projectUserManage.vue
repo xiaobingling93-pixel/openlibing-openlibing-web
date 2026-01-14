@@ -104,33 +104,9 @@
                 {{ getDsc(scope.row.role) }}
               </template>
             </el-table-column>
-            <el-table-column label="gitCode账号信息">
-              <template #default="{ row }">
-                {{
-                  row.gitcodeLogin
-                    ? `用户名: ${row.gitcodeLogin} 昵称: ${row.gitcodeName}`
-                    : '--'
-                }}
-              </template>
-            </el-table-column>
-            <el-table-column label="gitee账号信息">
-              <template #default="{ row }">
-                {{
-                  row.giteeLogin
-                    ? `用户名: ${row.giteeLogin} 昵称: ${row.giteeName}`
-                    : '--'
-                }}
-              </template>
-            </el-table-column>
-            <el-table-column label="openUBMC账号信息">
-              <template #default="{ row }">
-                {{
-                  row.openubmcLogin
-                    ? `用户名: ${row.openubmcLogin} 昵称: ${row.openubmcName}`
-                    : '--'
-                }}
-              </template>
-            </el-table-column>
+            <el-table-column label="gitCode账号用户名" prop="gitcodeLogin" />
+            <el-table-column label="gitee账号用户名" prop="giteeLogin" />
+            <el-table-column label="openUBMC账号用户名" prop="openubmcLogin" />
             <el-table-column prop="createTime" label="创建时间">
               <template #default="scope">
                 {{
