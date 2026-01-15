@@ -185,7 +185,27 @@ watch(
             :description="app?.loginInfo?.openLiBingUserInfo?.userEmail"
             :tag-text="app?.loginInfo?.openLiBingUserInfo?.currentLoginPlatform"
             @logout="handleLogout"
-          />
+          >
+            <template
+              #description
+              v-if="
+                app?.loginInfo?.openLiBingUserInfo
+                && !app.loginInfo.openLiBingUserInfo.userEmail
+              "
+            >
+              <el-button
+                type="text"
+                size="small"
+                style="padding: 0;"
+                @click.stop="router.push({
+                  name: 'email',
+                  query: { showBind: 'true' },
+                })"
+              >
+                绑定邮箱
+              </el-button>
+            </template>
+          </UserDropdown>
         </template>
         <template #notification>
           <Notification @click="goNotification" :dot="noticeVisible" />

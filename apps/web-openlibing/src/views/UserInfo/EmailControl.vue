@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import {
   getUserEmail,
   getEmailCode,
@@ -8,6 +9,9 @@ import {
   getUserInfoAxios,
 } from '@/api/api';
 import { Edit, CloseBold, Message, Paperclip } from '@element-plus/icons-vue';
+
+const route = useRoute();
+const router = useRouter();
 
 const codeText = ref('发送验证码');
 const email = ref(''); // 绑定的email
@@ -25,9 +29,9 @@ let codeTimer = null;
 const emailError = ref('');
 const rules = {
   email: [
-    { 
-      required: true, 
-      message: '请输入邮箱', 
+    {
+      required: true,
+      message: '请输入邮箱',
       trigger: 'blur'
     },
     {
@@ -152,6 +156,17 @@ function confirmUnbind() {
 function handleDialogCancel() {
   showUnbindEmailDialog.value = false;
 }
+
+watch(
+  () => route.query?.showBind,
+  nv => {
+    if (nv) {
+      showConfirm.value = true;
+      router.replace({ name: 'email' });
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -175,7 +190,7 @@ function handleDialogCancel() {
                     type="primary"
                   >
                     <el-icon style="margin-right: 3px"><Edit /></el-icon>
-                    修改
+                    绑定/变更
                   </el-link>
                   <el-link
                     :underline="false"
@@ -194,7 +209,7 @@ function handleDialogCancel() {
           </template>
         </el-descriptions>
       </div>
-      <el-dialog v-model="showConfirm" title="修改邮箱" width="374">
+      <el-dialog v-model="showConfirm" title="绑定/变更邮箱" width="374">
         <el-form :model="emailForm" :rules="rules" ref="emailFormRef">
           <div style="padding-top: 10px">
             <el-form-item required prop="email">

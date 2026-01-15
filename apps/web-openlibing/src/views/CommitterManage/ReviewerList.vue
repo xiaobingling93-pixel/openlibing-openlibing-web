@@ -24,17 +24,12 @@
         <Empty />
       </template>
       <el-table-column label="账号名" prop="userName" show-overflow-tooltip />
-      <el-table-column
-        label="唯一标识"
-        prop="userEmail"
-        show-overflow-tooltip
-      />
       <el-table-column label="已绑定三方平台" show-overflow-tooltip>
         <template #default="scope">
           {{ (scope.row?.userPlatform || []).join(',') }}
         </template>
       </el-table-column>
-      <el-table-column label="真实姓名" prop="name" show-overflow-tooltip />
+      <el-table-column label="备注" prop="name" show-overflow-tooltip />
       <el-table-column label="任命人" prop="operator" show-overflow-tooltip />
       <el-table-column
         label="任命时间"

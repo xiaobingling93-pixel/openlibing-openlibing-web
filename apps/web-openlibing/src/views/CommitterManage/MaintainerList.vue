@@ -19,8 +19,7 @@
         <Empty />
       </template>
       <el-table-column prop="userName" label="用户名" />
-      <el-table-column prop="name" label="姓名" />
-      <el-table-column prop="userEmail" label="邮箱" />
+      <el-table-column prop="name" label="备注" />
       <el-table-column prop="operator" label="任命人" />
       <el-table-column prop="operationTime" label="任命时间" />
       <el-table-column label="操作" width="80" v-if="editPermission">
@@ -77,13 +76,10 @@
           <el-form-item label="账号名" prop="userName">
             <el-input v-model="addDialog.userName" disabled></el-input>
           </el-form-item>
-          <el-form-item label="唯一标识" prop="userEmail">
-            <el-input v-model="addDialog.userEmail" disabled></el-input>
-          </el-form-item>
-          <el-form-item label="真实姓名" prop="name">
+          <el-form-item label="备注" prop="name">
             <el-input
               v-model="addDialog.name"
-              placeholder="请输入真实姓名"
+              placeholder="请输入备注信息"
             ></el-input>
           </el-form-item>
         </el-form>
@@ -128,14 +124,12 @@ const pageInfo = reactive({
   total: 0,
 });
 const userForm = ref({
-  userEmail: '',
   accountLogin: '',
-  accountPlatform: 'email',
+  accountPlatform: 'gitcode',
 });
 const addDialog = reactive({
   visible: false,
   userName: '',
-  userEmail: '',
   name: '',
   userId: '',
 });
@@ -144,11 +138,8 @@ const rules = ref({
   userName: [
     { required: true, message: '请输入Maintainer用户账户名', trigger: 'blur' },
   ],
-  userEmail: [
-    { required: true, message: '请输入Maintainer用户标识', trigger: 'blur' },
-  ],
   name: [
-    { required: true, message: '请输入Maintainer真实姓名', trigger: 'blur' },
+    { required: true, message: '请输入Maintainer备注', trigger: 'blur' },
   ],
 });
 
@@ -222,17 +213,15 @@ function getFormInline(value) {
   getUsersAll();
 }
 async function getUsersAll() {
-  const { userEmail, accountLogin, accountPlatform } = userForm.value;
+  const { accountLogin, accountPlatform } = userForm.value;
   const { code, data } = await queryCommitterInfo({
     data: {
-      userEmail,
       accountLogin,
       accountPlatform,
     },
   });
   if (code === 200) {
     addDialog.userName = data.userName;
-    addDialog.userEmail = data.userEmail;
     addDialog.name = data.name;
     addDialog.userId = data.userId;
   }
