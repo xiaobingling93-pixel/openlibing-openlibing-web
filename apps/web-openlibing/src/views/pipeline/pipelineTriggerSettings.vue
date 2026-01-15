@@ -4,6 +4,7 @@ import { computed, onMounted, reactive, ref, toRefs, watch } from 'vue';
 import emptyPic from '@/assets/images/common/no-data.png';
 import { getTimeListWithDayjs, secondsToTime } from '@/utils/tools.ts';
 import { CopyDocument, Delete, EditPen } from '@element-plus/icons-vue';
+import { whenever } from '@vueuse/core';
 
 const props = defineProps({
   pipelineDetailData: {
@@ -12,13 +13,28 @@ const props = defineProps({
 });
 const { pipelineDetailData } = toRefs(props);
 const activeName = ref('');
-const showScheduleTaskList = ref(true);
+const scheduleTaskCollapsed = ref(false);
+const activeSetting = ref('scheduleTask');
+const handleActiveSetting = (setting) => {
+  if (setting === 'scheduleTask') {
+    scheduleTaskCollapsed.value = !scheduleTaskCollapsed.value;
+  } else {
+    activeSetting.value = setting;
+    activeName.value = '';
+  }
+};
+whenever(
+  () => activeName.value,
+  () => {
+    activeSetting.value = 'scheduleTask';
+  },
+);
 const scheduleTaskList = ref([]);
-const showConcurrencyControl = ref(false);
 const concurrencyControl = reactive({
   concurrency_number: '',
   exceed_action: '',
 });
+
 const numberToWeekday = (numbers) => {
   const weekdayMap = {
     1: '周日',
@@ -39,19 +55,10 @@ const numberToWeekday = (numbers) => {
   return weekdays.length > 0 ? `每${weekdays.join('、')}` : '';
 };
 
-const handleShowScheduleTaskList = () => {
-  showScheduleTaskList.value = !showScheduleTaskList.value;
-};
-const handleShowConcurrencyControl = () => {
-  showConcurrencyControl.value = true;
-  activeName.value = '';
-};
-
 const editFlag = ref(false);
 
 const handleActiveTask = (item) => {
   activeName.value = item.id;
-  showConcurrencyControl.value = false;
   taskForm.value = item;
 };
 
@@ -192,38 +199,44 @@ const deleteScheduleTask = (item) => {
   taskForm.value = scheduleTaskList.value[0] || {};
   activeName.value = scheduleTaskList.value[0]?.id || '';
 };
-
+const syncScheduleTaskSettings = (arr) => {
+  const sourceList = arr || [];
+  if (sourceList.length === 0) {
+    return;
+  }
+  scheduleTaskList.value = sourceList.map((item) => {
+    return {
+      id: item.id || item.uuid,
+      timeSlot: [item.start_time, item.end_time],
+      intervalTime: secondsToTime(item.interval_time),
+      ...item,
+    };
+  });
+  activeName.value = scheduleTaskList.value[0].id || '';
+  taskForm.value = scheduleTaskList.value[0] || {};
+};
+const syncConcurrencyControlSettings = (obj) => {
+  const sourceObj = obj || {};
+  const filtered = Object.fromEntries(
+    Object.entries(sourceObj).filter(([key]) => key in concurrencyControl),
+  );
+  Object.assign(concurrencyControl, filtered);
+};
 watch(
   pipelineDetailData,
-  () => {
-    if (pipelineDetailData.value?.schedules?.length) {
-      scheduleTaskList.value = pipelineDetailData.value?.schedules.map(
-        (item) => {
-          return {
-            id: item.id || item.uuid,
-            timeSlot: [item.start_time, item.end_time],
-            intervalTime: secondsToTime(item.interval_time),
-            ...item,
-          };
-        },
-      );
-      activeName.value = scheduleTaskList.value[0].id || '';
-      taskForm.value = scheduleTaskList.value[0] || {};
-    }
-    if (pipelineDetailData.value?.concurrency_control) {
-      const filtered = Object.fromEntries(
-        Object.entries(pipelineDetailData.value?.concurrency_control).filter(
-          ([key]) => key in concurrencyControl,
-        ),
-      );
-      Object.assign(concurrencyControl, filtered);
-    }
+  (val) => {
+    const { schedules, concurrency_control } = val ?? {};
+    syncScheduleTaskSettings(schedules);
+    syncConcurrencyControlSettings(concurrency_control);
   },
   { immediate: true },
 );
 
 onMounted(() => {});
-defineExpose({ scheduleTaskList, concurrencyControl });
+defineExpose({
+  scheduleTaskList,
+  concurrencyControl,
+});
 </script>
 
 <template>
@@ -233,28 +246,34 @@ defineExpose({ scheduleTaskList, concurrencyControl });
         <div class="left-content">
           <div
             class="schedule-list-header-wrapper"
-            @click="handleShowScheduleTaskList"
+            @click="handleActiveSetting('scheduleTask')"
           >
             <div class="plan-item-title">定时任务</div>
             <el-icon
               class="m-icon-right"
-              :class="{ down: showScheduleTaskList }"
+              :class="{ down: scheduleTaskCollapsed === false }"
             >
               <ArrowRight />
             </el-icon>
           </div>
-          <div class="schedule-tasks-wrapper" v-show="showScheduleTaskList">
+          <div
+            class="schedule-tasks-wrapper"
+            v-show="scheduleTaskCollapsed === false"
+          >
             <div
               v-if="scheduleTaskList.length === 0"
               class="nodata-container mb-10"
             >
               <div><img class="no-data-pic" :src="emptyPic" /></div>
               <span>暂无任务</span>
-              <span class="no-task-tip-create" @click="createScheduleTask">创建定时任务</span>
+              <span class="no-task-tip-create" @click="createScheduleTask"
+                >创建定时任务</span
+              >
             </div>
             <template v-else>
               <div
                 v-for="scheduleItem in scheduleTaskList"
+                :key="scheduleItem.id"
                 class="task-wrapper"
                 :class="{ active: activeName === scheduleItem.id }"
                 @click="handleActiveTask(scheduleItem)"
@@ -325,8 +344,8 @@ defineExpose({ scheduleTaskList, concurrencyControl });
           </div>
           <div
             class="schedule-list-header-wrapper"
-            :class="{ active: showConcurrencyControl }"
-            @click="handleShowConcurrencyControl"
+            :class="{ active: activeSetting === 'concurrencyControl' }"
+            @click="handleActiveSetting('concurrencyControl')"
           >
             <div class="plan-item-title">并发策略</div>
           </div>
@@ -481,7 +500,10 @@ defineExpose({ scheduleTaskList, concurrencyControl });
             </div>
           </div>
         </div>
-        <div v-else-if="showConcurrencyControl" class="right-content">
+        <div
+          v-else-if="activeSetting === 'concurrencyControl'"
+          class="right-content"
+        >
           <div class="right-top-content">
             <div class="task-info-content-right">
               <div class="task-info-name-wrapper">
@@ -825,7 +847,6 @@ defineExpose({ scheduleTaskList, concurrencyControl });
     }
   }
 }
-
 .custom-dropdown.el-popper {
   padding: 5px 8px;
   .el-dropdown-menu__item {

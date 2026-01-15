@@ -13,6 +13,7 @@ import { ElMessage } from 'element-plus';
 import pipelineJobSettings from './pipelineJobSettings.vue';
 import pipelinePrLabel from './pipelinePrLabel.vue';
 import pipelineTriggerSettings from './pipelineTriggerSettings.vue';
+import pipelineWebhookSettings from './pipelineWebhookSettings.vue';
 
 const props = defineProps({
   currentPipelineRunDetail: {
@@ -29,6 +30,7 @@ const triggerSettings = ref(null);
 const jobSettings = ref(null);
 const prLabelSettings = ref(null);
 const pipelineDetailData = ref(null);
+const webhookSettings = ref(null);
 
 const cancelEditPipeline = () => {
   showEditPipelineDialog.value = false;
@@ -51,6 +53,10 @@ const confirmEditPipeline = () => {
 
       break;
     }
+    case 'webhookSettings': {
+      confirmEditWebhookSettings();
+      break;
+    }
     // No default
   }
 };
@@ -71,7 +77,7 @@ const confirmEditJobSettings = () => {
       },
     },
   ).then((res) => {
-    const { code, data, msg } = res;
+    const { code, msg } = res;
     if (code === 200) {
       showEditPipelineDialog.value = false;
       ElMessage.success(`保存成功`);
@@ -97,7 +103,7 @@ const confirmEditPrLabelSettings = () => {
       },
     },
   ).then((res) => {
-    const { code, data, msg } = res;
+    const { code, msg } = res;
     if (code === 200) {
       showEditPipelineDialog.value = false;
       ElMessage.success(`保存成功`);
@@ -107,7 +113,7 @@ const confirmEditPrLabelSettings = () => {
   });
 };
 const confirmEditTriggerSettings = () => {
-  const scheduleTaskListParams = triggerSettings.value.scheduleTaskList.map(
+  const scheduleTaskListParams = triggerSettings.value?.scheduleTaskList.map(
     (item) => {
       return {
         type: 'periodic',
@@ -124,7 +130,7 @@ const confirmEditTriggerSettings = () => {
     },
   );
   const concurrencyControlParams = {
-    ...triggerSettings.value.concurrencyControl,
+    ...triggerSettings.value?.concurrencyControl,
     pipeline_id: currentPipelineRunDetail.value.pipeline_id,
     enable: true,
   };
@@ -143,9 +149,38 @@ const confirmEditTriggerSettings = () => {
         pipelineId: currentPipelineRunDetail.value.pipeline_id,
       },
     },
-  ).then((res) => {
+  ).then(() => {
     showEditPipelineDialog.value = false;
     ElMessage.success(`保存信息成功`);
+  });
+};
+const confirmEditWebhookSettings = () => {
+  const pipelineRepoWebhooks =
+    webhookSettings.value?.pipelineRepoWebhooks ?? [];
+  const eventTriggers = webhookSettings.value?.eventTriggers ?? [];
+  updatePinelineJobTypeAxios(
+    {
+      params: {
+        pipelineId: currentPipelineRunDetail.value.pipeline_id,
+      },
+      data: {
+        pipelineRepoWebhooks,
+        eventTriggers,
+      },
+    },
+    {
+      restfulParams: {
+        projectId: app.projectInfo?.projectId,
+      },
+    },
+  ).then((res) => {
+    const { code, msg } = res;
+    if (code === 200) {
+      showEditPipelineDialog.value = false;
+      ElMessage.success(`保存成功`);
+    } else {
+      ElMessage({ message: msg || '异常', type: 'error' });
+    }
   });
 };
 const getPipelineDetail = () => {
@@ -192,6 +227,7 @@ onMounted(() => {
           <el-tab-pane name="triggerSettings" label="执行计划" />
           <el-tab-pane name="jobSettings" label="流水线报告" />
           <el-tab-pane name="prLabelSettings" label="PR标签" />
+          <el-tab-pane name="webhookSettings" label="WebHook" />
         </el-tabs>
         <pipelineTriggerSettings
           v-if="activeTabName === 'triggerSettings'"
@@ -208,6 +244,12 @@ onMounted(() => {
           v-if="activeTabName === 'prLabelSettings'"
           ref="prLabelSettings"
           :pipeline-detail-data="pipelineDetailData"
+        />
+        <pipelineWebhookSettings
+          v-if="activeTabName === 'webhookSettings'"
+          ref="webhookSettings"
+          :pipeline-detail-data="pipelineDetailData"
+          :current-pipeline-run-detail="currentPipelineRunDetail"
         />
       </div>
     </el-dialog>
