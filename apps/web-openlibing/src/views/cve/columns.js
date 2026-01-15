@@ -1762,6 +1762,7 @@ const BRANCH_OVERDUE_COLUMNS = [
   },
   {
     label: 'CVETable.all',
+    headerClass: 'success',
     children: [
       {
         label: 'CVETable.total',
@@ -1779,6 +1780,7 @@ const BRANCH_OVERDUE_COLUMNS = [
   },
   {
     label: 'CVETable.points9',
+    headerClass: 'error',
     children: [
       {
         label: 'CVETable.total',
@@ -1796,6 +1798,7 @@ const BRANCH_OVERDUE_COLUMNS = [
   },
   {
     label: 'CVETable.points79',
+    headerClass: 'warning',
     children: [
       {
         label: 'CVETable.total',
@@ -1813,6 +1816,7 @@ const BRANCH_OVERDUE_COLUMNS = [
   },
   {
     label: 'CVETable.gte0',
+    headerClass: 'primary',
     children: [
       {
         label: 'CVETable.total',
