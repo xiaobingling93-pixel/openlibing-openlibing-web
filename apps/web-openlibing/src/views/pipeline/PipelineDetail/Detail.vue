@@ -400,14 +400,13 @@ const getRepoPlatform = (repoUrl) => {
 };
 
 const currentJobData = ref({});
-const jobDrawerRef = ref(null);
-
+const showJobDrawer = ref(false);
 const handleShowLogDrawer = (data) => {
   if (data.noTask) {
     return;
   }
   currentJobData.value = data;
-  jobDrawerRef.value.showDrawer();
+  showJobDrawer.value = true;
   router.replace({
     path: route.path,
     query: {
@@ -916,7 +915,8 @@ watch(
                       <span
                         @click="goToNotice(item.params.git_url)"
                         class="title-name"
-                        >{{ extractRepoName(item.params.git_url) }}</span>
+                        >{{ extractRepoName(item.params.git_url) }}</span
+                      >
                     </el-tooltip>
                   </div>
                   <div class="source-branch">
@@ -1011,8 +1011,7 @@ watch(
                           stageItem.start_time,
                           stageItem.end_time,
                         )
-                      }}</span
-                    >
+                      }}</span>
                   </div>
                   <div
                     class="stage-icon"
@@ -1238,8 +1237,7 @@ watch(
                                 class="job-time"
                                 >{{
                                   convertSecondsToHMS(j.start_time, j.end_time)
-                                }}</span
-                              >
+                                }}</span>
                             </div>
                             <template v-if="iIndex === 0 && jIndex === 0">
                               <div
@@ -1320,9 +1318,10 @@ watch(
         </div>
       </div>
       <JobDrawer
+        v-if="showJobDrawer"
+        v-model="showJobDrawer"
         :job-data="currentJobData"
         :pipeline-run-id-detail="pipelineRunDetail"
-        ref="jobDrawerRef"
       />
     </div>
   </div>
