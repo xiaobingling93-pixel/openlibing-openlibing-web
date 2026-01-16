@@ -13,7 +13,6 @@
         >
           <el-form-item label="操作模块">
             <el-select
-              size="small"
               filterable
               @change="handleModuleChanged"
               style="width: 200px"
@@ -32,7 +31,6 @@
           </el-form-item>
           <el-form-item label="操作类型">
             <el-select
-              size="small"
               filterable
               @change="handleOperationChanged"
               style="width: 200px"

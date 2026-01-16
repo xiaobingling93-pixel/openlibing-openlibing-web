@@ -1,5 +1,8 @@
 <template>
-  <div class="contact-container" :class="{ 'contact-hybrid': isHybrid }">
+  <div
+    class="contact-container contact-container-unscoped"
+    :class="{ 'contact-hybrid': isHybrid }"
+  >
     <el-form-item
       v-if="!isHybrid"
       prop="accountPlatform"
@@ -8,22 +11,7 @@
       <MemberTypeSelect />
     </el-form-item>
     <el-form-item
-      v-if="userForm.accountPlatform === 'email'"
-      prop="userEmail"
-      class="input-form-item"
-    >
-      <el-input
-        v-model="userForm.userEmail"
-        @change="getFormInfor"
-        placeholder="示例：example@xxx.com"
-      >
-        <template #prepend v-if="isHybrid">
-          <MemberTypeSelect />
-        </template>
-      </el-input>
-    </el-form-item>
-    <el-form-item
-      v-else-if="userForm.accountPlatform === 'uniportal'"
+      v-if="userForm.accountPlatform === 'uniportal'"
       prop="accountLogin"
       class="input-form-item"
     >
@@ -62,9 +50,8 @@ const props = defineProps({
     type: Object,
     default: () => {
       return {
-        userEmail: '',
         accountLogin: '',
-        accountPlatform: 'email',
+        accountPlatform: 'gitcode',
       };
     },
   },
@@ -77,7 +64,6 @@ const { userForm } = toRefs(props);
 const emit = defineEmits(['getFormInfor']);
 
 function handleSelectChange() {
-  userForm.value.userEmail = '';
   userForm.value.accountLogin = '';
 }
 
@@ -94,7 +80,6 @@ const MemberTypeSelect = {
       {
         modelValue: userForm.value.accountPlatform,
         'onUpdate:modelValue': (val) => userForm.value.accountPlatform = val,
-        style: { width: '150px' },
         onChange: handleSelectChange,
       },
       () => MEMBER_TYPE_OPTIONS.map(item => h(ElOption, {
@@ -107,19 +92,52 @@ const MemberTypeSelect = {
 }
 </script>
 
+<style lang="less">
+.backend-main .el-dialog .el-dialog__body .el-form {
+  .contact-container-unscoped {
+    .el-form-item {
+      margin: 0;
+      &:last-child {
+        margin: 0;
+      }
+      &.select-form-item {
+        margin-right: 12px;
+      }
+    }
+  }
+}
+</style>
+
 <style lang="less" scoped>
 .contact-container {
   width: 100%;
   display: flex;
   align-items: center;
-  .select-form-item {
+  :deep > .el-form-item {
+    margin: 0;
+  }
+  > .el-form-item.select-form-item {
     margin-right: 12px;
     margin-bottom: 0;
+    :deep .el-select {
+      width: 150px;
+      > .el-select__wrapper {
+        min-width: 150px;
+      }
+    }
   }
-  .input-form-item {
+  > .el-form-item.input-form-item {
     width: calc(100% - 162px);
-    :deep .el-input-group__prepend {
-      background-color: var(--el-input-bg-color);
+    :deep > .el-form-item__content > .el-input-group--prepend {
+      & > .el-input-group__prepend {
+        background-color: var(--el-input-bg-color);
+        > .el-select {
+          width: 150px;
+          > .el-select__wrapper {
+            min-width: 150px;
+          }
+        }
+      }
     }
   }
 

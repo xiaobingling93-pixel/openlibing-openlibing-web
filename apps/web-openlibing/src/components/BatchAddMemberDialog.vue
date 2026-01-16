@@ -24,7 +24,7 @@ let refreshFlag = false;
 const userForm = reactive({
   user: [''],
   role: '',
-  accountPlatform: 'email',
+  accountPlatform: 'gitcode',
 });
 const canEdit = ref(true);
 const saveFailed = ref(true);
@@ -61,15 +61,10 @@ function checkDuplicate(fromIdx: number) {
 function getReqData() {
   const data = {
     userRole: userForm.role,
-    userEmails: [] as string[],
     accountLogins: [] as string[],
     accountPlatform: userForm.accountPlatform,
   } as Record<string, unknown>
-  if (data.accountPlatform === 'email') {
-    data.userEmails = [...userForm.user];
-  } else {
-    data.accountLogins = [...userForm.user];
-  }
+  data.accountLogins = [...userForm.user];
   if (props.type === 'project') {
     data.projectId = appStore.projectInfo?.projectId;
   } else {
