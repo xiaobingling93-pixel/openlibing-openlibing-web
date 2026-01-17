@@ -6,21 +6,34 @@
     ]"
   >
     <div v-if="!isPublishReview" class="back-icon" @click="returnBucketList">
-      <el-icon size="20" style="margin-right: 5px"> <Back /> </el-icon>返回
+      <el-icon :size="16" style="margin-right: 5px"> <Back /> </el-icon>返回
     </div>
     <div class="bucket-object-main">
-      <div class="top">
+      <div class="top breadcrumb">
+        <el-tooltip
+          effect="dark"
+          content="返回上一级"
+          placement="top"
+        >
+          <el-button
+            text
+            :disabled="pathArray.length === 1"
+            @click="goToParentLevel"
+          >
+            <span class="iconfont icon-chexiao"></span>
+          </el-button>
+        </el-tooltip>
         <el-breadcrumb separator="/">
           <el-breadcrumb-item
             v-for="(item, index) in pathArray"
             :key="index"
             @click="jumpToLevel(index)"
             ><div
-              :title="index === 0 ? '对象' : getLastPathComponent(item)"
+              :title="index === 0 ? bucketName : getLastPathComponent(item)"
               class="path-item"
               :class="{ 'active-item': index === pathArray.length - 1 }"
             >
-              {{ index === 0 ? '对象' : getLastPathComponent(item) }}
+              {{ index === 0 ? bucketName : getLastPathComponent(item) }}
             </div></el-breadcrumb-item
           >
         </el-breadcrumb>
@@ -35,19 +48,6 @@
           @change="handleSearch"
         />
         <div class="btns">
-          <el-button
-            text
-            :disabled="pathArray.length === 1"
-            class="has-icon"
-            @click="goToParentLevel"
-          >
-            <img
-              src="@/assets/images/feedback/revocationBill.png"
-              style="height: 14px; margin-right: 5px"
-              alt=""
-            />
-            返回上一级
-          </el-button>
           <el-button text class="has-icon" @click="handleSearch">
             <el-icon><Refresh /></el-icon>
             刷新
@@ -481,8 +481,7 @@ watch(
 
   .back-icon {
     display: flex;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 14px;
     width: 70px;
     cursor: pointer;
     margin-bottom: 12px;
@@ -491,7 +490,7 @@ watch(
     }
   }
   .bucket-object-main {
-    padding: 16px 20px;
+    padding: 20px;
     background-color: #ffffff;
     border-radius: 4px;
     height: calc(100% - 32px);
@@ -500,6 +499,16 @@ watch(
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      &.breadcrumb{
+        justify-content: flex-start;
+        .el-button{
+          padding: 0;
+          margin-right: 8px;
+          &:hover{
+            background-color: transparent;
+          }
+        }
+      }
     }
   }
 
@@ -514,13 +523,14 @@ watch(
 
   .path-item {
     cursor: pointer;
-    max-width: 160px;
+    max-width: 250px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     font-size: 14px;
     text-decoration: none;
     color: #191919;
+    line-height: 20px;
   }
 
   .active-item {

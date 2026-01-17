@@ -29,8 +29,8 @@
                 active-value="1"
                 inactive-value="0"
                 inline-prompt
-                active-text="开启"
-                inactive-text="关闭"
+                active-text="已开启"
+                inactive-text="已关闭"
                 @change="changeStatus($event, row)"
               />
             </div>
