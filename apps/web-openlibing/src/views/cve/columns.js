@@ -2041,9 +2041,6 @@ const COMMON_VERSION_OVERDUE_COLUMNS2 = [
     prop: 'personLabel',
     name: 'personLabel',
   },
-  { label: 'CVETable.overdueRemark', prop: 'overdueRemark' },
-  { label: 'CVETable.affectedBranchs', prop: 'affectedBranches' },
-  { label: 'CVETable.notAnalyzeDbranchs', prop: 'notAnalyzedBranches' },
 ];
 const VERSION_OVERDUE_WARNING_COLUMNS = [
   ...COMMON_VERSION_OVERDUE_COLUMNS1,

@@ -3,17 +3,17 @@
     <el-radio-group v-model="activeName" @change="tabChange">
       <el-radio
         label="overdueStatistics"
-        v-if="canHandle('overdue_statistics:query')"
+        v-if="canHandle('overdue_statistics_by_branch:query')"
         >{{ $t('cve.overdueStatistics') }}</el-radio
       >
       <el-radio
         label="overdueAlertReport"
-        v-if="canHandle('overdue_alert_report:query')"
+        v-if="canHandle('overdue_details_by_branch:query')"
         >{{ $t('cve.overdueAlertReport') }}</el-radio
       >
       <el-radio
         label="overdueAlarmReport"
-        v-if="canHandle('overdue_alarm_report:query')"
+        v-if="canHandle('overdue_details_by_branch:query')"
         >{{ $t('cve.overdueAlarmReport') }}</el-radio
       >
       <el-radio
@@ -38,17 +38,15 @@
     <div v-show="activeName === 'overdueStatistics'" class="tableTop">
       <div class="queryList">
         <el-form label-width="auto" :model="queryList">
-          <el-form-item :label="$t('cve.status')">
+          <el-form-item label="Issue修复分支">
             <el-select
               filterable
               @change="getOverdueData"
-              v-model="overdueType"
-              clearable
-              multiple
-              :placeholder="$t('cve.typeSelect')"
+              v-model="branch"
+              placeholder="请选择"
             >
               <el-option
-                v-for="(item, index) in typeList"
+                v-for="(item, index) in versionList"
                 :key="index"
                 :label="item.label"
                 :value="item.value"
@@ -98,42 +96,15 @@
     <div v-show="activeName === 'overdueAlertReport'" class="tableTop">
       <div class="queryList">
         <el-form label-width="auto" :model="queryList">
-          <el-form-item :label="$t('CVETable.creationDate')">
-            <el-date-picker
-              v-model="warningIssueCreatedTime"
-              type="daterange"
-              value-format="YYYY-MM-DD"
-              format="YYYY-MM-DD"
-              :range-separator="$t('cve.to')"
-              :start-placeholder="$t('daily.start')"
-              :end-placeholder="$t('daily.end')"
-              @change="searchWarningData"
-            >
-            </el-date-picker>
-          </el-form-item>
-          <el-form-item :label="$t('CVETable.plannedSettlementDate')">
-            <el-date-picker
-              v-model="warningIssuePlanClosedTime"
-              type="daterange"
-              value-format="YYYY-MM-DD"
-              format="YYYY-MM-DD"
-              :range-separator="$t('cve.to')"
-              :start-placeholder="$t('daily.start')"
-              :end-placeholder="$t('daily.end')"
-              @change="searchWarningData"
-            >
-            </el-date-picker>
-          </el-form-item>
-          <el-form-item :label="$t('cve.status')" label-width="50px">
+          <el-form-item label="Issue修复分支">
             <el-select
               filterable
-              @change="getOverdueWarningData"
-              v-model="overdueReportType"
-              clearable
-              :placeholder="$t('cve.typeSelect')"
+              @change="searchWarningData"
+              v-model="alertBranch"
+              placeholder="请选择"
             >
               <el-option
-                v-for="(item, index) in overdueTypeList"
+                v-for="(item, index) in versionList"
                 :key="index"
                 :label="item.label"
                 :value="item.value"
@@ -145,7 +116,7 @@
       </div>
       <div class="setting-btns">
         <el-button
-          v-if="canHandle('overdue_alert_report:download')"
+          v-if="canHandle('overdue_alert_report_by_branch:download')"
           text
           class="has-icon"
           :loading="downloadBtnLoading.warning"
@@ -159,42 +130,15 @@
     <div v-show="activeName === 'overdueAlarmReport'" class="tableTop">
       <div class="queryList">
         <el-form label-width="auto" :model="queryList">
-          <el-form-item :label="$t('CVETable.creationDate')">
-            <el-date-picker
-              v-model="alarmIssueCreatedTime"
-              type="daterange"
-              value-format="YYYY-MM-DD"
-              format="YYYY-MM-DD"
-              :range-separator="$t('cve.to')"
-              :start-placeholder="$t('daily.start')"
-              :end-placeholder="$t('daily.end')"
-              @change="searchAlarmData"
-            >
-            </el-date-picker>
-          </el-form-item>
-          <el-form-item :label="$t('CVETable.plannedSettlementDate')">
-            <el-date-picker
-              v-model="alarmIssuePlanClosedTime"
-              type="daterange"
-              value-format="YYYY-MM-DD"
-              format="YYYY-MM-DD"
-              :range-separator="$t('cve.to')"
-              :start-placeholder="$t('daily.start')"
-              :end-placeholder="$t('daily.end')"
-              @change="searchAlarmData"
-            >
-            </el-date-picker>
-          </el-form-item>
-          <el-form-item :label="$t('cve.status')">
+          <el-form-item label="Issue修复分支">
             <el-select
               filterable
-              @change="getOverdueAlarmData"
-              v-model="overdueAlarmType"
-              clearable
-              :placeholder="$t('cve.typeSelect')"
+              @change="searchAlarmData"
+              v-model="alarmBranch"
+              placeholder="请选择"
             >
               <el-option
-                v-for="(item, index) in overdueTypeList"
+                v-for="(item, index) in versionList"
                 :key="index"
                 :label="item.label"
                 :value="item.value"
@@ -206,7 +150,7 @@
       </div>
       <div class="setting-btns">
         <el-button
-          v-if="canHandle('overdue_alarm_report:download')"
+          v-if="canHandle('overdue_alarm_report_by_branch:download')"
           text
           class="has-icon"
           :loading="downloadBtnLoading.alarm"
@@ -222,7 +166,7 @@
       class=""
       v-show="
         activeName === 'overdueStatistics' &&
-        canHandle('overdue_statistics:query')
+        canHandle('overdue_statistics_by_branch:query')
       "
     >
       <my-table
@@ -239,7 +183,7 @@
       class=""
       v-if="
         activeName === 'overdueAlertReport' &&
-        canHandle('overdue_alert_report:query')
+        canHandle('overdue_details_by_branch:query')
       "
     >
       <my-table
@@ -323,6 +267,7 @@ import {
 import { getOptions } from './shared.ts';
 import { apiClientInstant } from '@/api/api.ts';
 import { vulnerabilityView } from '@/views/cve/constant.ts';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 function paginationSetting() {
   return {
@@ -339,7 +284,7 @@ export default {
       getOptions,
     };
   },
-  props: ['formInline', 'active'],
+  props: ['formInline', 'active', 'versionList'],
   components: {
     myTable,
     cveSigsPulldownComponent,
@@ -350,14 +295,14 @@ export default {
       changeScreen: true,
       typeList: [],
       overdueTypeList: [],
-      overdueType: [],
+      branch: '',
       termColumns: TERM_COLUMNS,
       termTableData: [],
       overdueWarningColumns: VERSION_OVERDUE_WARNING_COLUMNS,
       overDueWarningPagination: paginationSetting(),
-      overdueReportType: '',
+      alertBranch: '',
       overdueWarningTableData: [],
-      overdueAlarmType: '',
+      alarmBranch: '',
       overdueAlarmTableData: [],
       overdueAlarmPagination: paginationSetting(),
       overdueAlarmColumns: VERSION_OVERDUE_ALARM_COLUMNS,
@@ -373,10 +318,6 @@ export default {
         overdueAlertReport: {},
         cveRepairRate: {},
       },
-      warningIssueCreatedTime: [],
-      warningIssuePlanClosedTime: [],
-      alarmIssueCreatedTime: [],
-      alarmIssuePlanClosedTime: [],
       repairStartTimeInfo: {},
       termLoading: false,
       warningLoading: false,
@@ -398,12 +339,10 @@ export default {
   methods: {
     formatActiveName() {
       let name = '';
-      if (this.canHandle('overdue_statistics:query')) {
+      if (this.canHandle('overdue_statistics_by_branch:query')) {
         name = 'overdueStatistics';
-      } else if (this.canHandle('overdue_alert_report:query')) {
+      } else if (this.canHandle('overdue_details_by_branch:query')) {
         name = 'overdueAlertReport';
-      } else if (this.canHandle('overdue_alarm_report:query')) {
-        name = 'overdueAlarmReport';
       } else {
         name = '';
       }
@@ -419,7 +358,7 @@ export default {
           this.downloadBtnLoading.term = true;
           apiClientInstant
             .post(
-              `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdue`,
+              `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdue/by/branch`,
               {
                 data: {
                   seriesTime: formatSeriesTime(this.formInline.year),
@@ -428,8 +367,7 @@ export default {
                   branchesName: this.formInline.version,
                   ignoreTime: [],
                   organization: this.formInline.community,
-                  state: '',
-                  stateList: this.overdueType,
+                  branch: this.branch,
                 },
                 responseType: 'blob',
               },
@@ -464,11 +402,11 @@ export default {
           branchesName: this.formInline.version,
           ignoreTime: [],
           organization: this.formInline.community,
-          state: this.overdueReportType,
+          branch: this.alertBranch,
           ...this.queryList.overdueAlertReport,
         };
         exportExcelData(
-          'cveRepair/export-overdue-warning-info',
+          'cveRepair/export-overdue-warning-info/by/branch',
           options,
           this.$t('cve.overdueAlertReport'),
         );
@@ -490,11 +428,11 @@ export default {
           branchesName: this.formInline.version,
           ignoreTime: [],
           organization: this.formInline.community,
-          state: this.overdueAlarmType,
+          branch: this.alarmBranch,
           ...this.queryList.overdueAlarmReport,
         };
         exportExcelData(
-          'cveRepair/export-overdue-alarm-info',
+          'cveRepair/export-overdue-alarm-info/by/branch',
           options,
           this.$t('cve.overdueAlarmReport'),
         );
@@ -523,7 +461,7 @@ export default {
       this.alarmLoading = true;
       apiClientInstant
         .post(
-          `${vulnerabilityView}/cve-repair/get-overdue-info/1`,
+          `${vulnerabilityView}/cve-repair/get-overdue-info/by/branch/1`,
           {
             data: {
               seriesTime: formatSeriesTime(this.formInline.year),
@@ -535,13 +473,7 @@ export default {
               pageNum: this.overdueAlarmPagination.currentPage,
               pageSize: this.overdueAlarmPagination.pageSize,
               ...this.queryList.overdueAlarmReport,
-              state:
-                this.overdueAlarmType ||
-                this.queryList.overdueAlarmReport.state,
-              issueCreatedTime: formatQueryTime(this.alarmIssueCreatedTime),
-              issuePlanClosedTime: formatQueryTime(
-                this.alarmIssuePlanClosedTime,
-              ),
+              branch: this.alarmBranch,
             },
           },
           { disabledLoading: true },
@@ -584,7 +516,7 @@ export default {
       this.warningLoading = true;
       apiClientInstant
         .post(
-          `${vulnerabilityView}/cve-repair/get-overdue-info/0`,
+          `${vulnerabilityView}/cve-repair/get-overdue-info/by/branch/0`,
           {
             data: {
               seriesTime: formatSeriesTime(this.formInline.year),
@@ -596,13 +528,7 @@ export default {
               pageNum: this.overDueWarningPagination.currentPage,
               pageSize: this.overDueWarningPagination.pageSize,
               ...this.queryList.overdueAlertReport,
-              state:
-                this.overdueReportType ||
-                this.queryList.overdueAlertReport.state,
-              issueCreatedTime: formatQueryTime(this.warningIssueCreatedTime),
-              issuePlanClosedTime: formatQueryTime(
-                this.warningIssuePlanClosedTime,
-              ),
+              branch: this.alertBranch
             },
           },
           { disabledLoading: true },
@@ -632,7 +558,7 @@ export default {
       this.termLoading = true;
       apiClientInstant
         .post(
-          `${vulnerabilityView}/cve-repair/not-overdue-info`,
+          `${vulnerabilityView}/cve-repair/not-overdue-info/by/branch`,
           {
             data: {
               seriesTime: formatSeriesTime(this.formInline.year),
@@ -641,8 +567,7 @@ export default {
               branchesName: this.formInline.version,
               ignoreTime: [],
               organization: this.formInline.community,
-              state: '',
-              stateList: this.overdueType,
+              branch: this.branch,
               sort: '1',
             },
           },
@@ -681,10 +606,12 @@ export default {
       keys.forEach((key) => {
         this.changeSubScreen[key] = true;
       });
+      const defaultBranch = this.versionList.length ? this.versionList[0].value : '';
+      this.branch = defaultBranch;
+      this.alertBranch = defaultBranch;
+      this.alarmBranch = defaultBranch;
       this.tabChange();
       this.changeScreen = false;
-      this.overdueType = [];
-      this.overdueReportType = '';
     },
     resetData() {
       this.termTableData = [];
@@ -773,7 +700,7 @@ export default {
           }
           apiClientInstant
             .post(
-              `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdueDetails`,
+              `${vulnerabilityView}/excel/v1/cveRepair/exportNoOverdueDetails/by/branch`,
               {
                 data: {
                   seriesTime: [
@@ -787,8 +714,7 @@ export default {
                   branchesName: this.formInline.version,
                   ignoreTime: [],
                   organization: this.formInline.community,
-                  state: '',
-                  stateList: this.overdueType,
+                  branch: this.branch,
                 },
                 responseType: 'blob',
               },
