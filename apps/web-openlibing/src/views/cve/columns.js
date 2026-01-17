@@ -1979,6 +1979,102 @@ const UNREPAIRED_PACKAGE_SORTING_COLUMNS = [
   },
 ];
 
+// 超期清单（版本维度）
+const COMMON_VERSION_OVERDUE_COLUMNS1 = [
+  { type: 'selection', width: '50' },
+  {
+    label: 'CVETable.vulnerabilityNo',
+    prop: 'cveNum',
+    name: 'cveNum',
+    link: true,
+    url: 'cveNumUrl',
+  },
+  {
+    label: 'CVETable.IssueID',
+    prop: 'issueId',
+    link: true,
+    url: 'issueUrl',
+  },
+  {
+    label: 'CVETable.creationDate',
+    prop: 'issueCreatedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    name: 'issueCreatedTime',
+  },
+  { label: 'CVETable.repairStartTime', prop: 'cveRepairStartTime' },
+  {
+    label: 'CVETable.plannedSettlementDate',
+    prop: 'issuePlanClosedTime',
+    time: true,
+    formatString: 'YYYY-MM-DD HH:mm:ss',
+    name: 'issuePlanClosedTime',
+  },
+];
+const COMMON_VERSION_OVERDUE_COLUMNS2 = [
+  {
+    label: 'CVETable.CVSSScore',
+    prop: 'cvssScore',
+    name: 'cvssScore',
+    score: true,
+  },
+  { label: 'CVETable.NVDScore', prop: 'nvdScore', score: true },
+  {
+    label: 'CVETable.softwarePackage',
+    prop: 'affectedSoftware',
+    name: 'affectedSoftware',
+  },
+  {
+    label: 'CVETable.rpmPublicTime',
+    prop: 'rpmPublicTime',
+    time: true,
+    formatString: 'YYYY-MM-DD',
+    name: 'rpmPublicTimeList',
+  },
+  {
+    label: 'CVETable.responsibleSIG',
+    prop: 'sig',
+    name: 'sig',
+  },
+  {
+    label: 'cve.maintenance',
+    prop: 'personLabel',
+    name: 'personLabel',
+  },
+  { label: 'CVETable.overdueRemark', prop: 'overdueRemark' },
+  { label: 'CVETable.affectedBranchs', prop: 'affectedBranches' },
+  { label: 'CVETable.notAnalyzeDbranchs', prop: 'notAnalyzedBranches' },
+];
+const VERSION_OVERDUE_WARNING_COLUMNS = [
+  ...COMMON_VERSION_OVERDUE_COLUMNS1,
+  {
+    label: 'CVETable.daysRemaining',
+    prop: 'overdueWarningTime',
+    name: 'warningOrAlarm',
+  },
+  {
+    label: 'CVETable.vulnerabilityStatus',
+    prop: 'issueCustomizeState',
+    name: 'state',
+  },
+  ...COMMON_VERSION_OVERDUE_COLUMNS2,
+];
+
+const VERSION_OVERDUE_ALARM_COLUMNS = [
+  ...COMMON_VERSION_OVERDUE_COLUMNS1,
+  {
+    label: 'CVETable.overdueDays',
+    prop: 'overdueAlarmTime',
+    name: 'warningOrAlarm',
+  },
+  {
+    label: 'CVETable.vulnerabilityStatus',
+    prop: 'issueCustomizeState',
+    name: 'state',
+  },
+  ...COMMON_VERSION_OVERDUE_COLUMNS2,
+];
+
 const baseCveUrl = CVE_NVD_BASE_URL;
 
 export {
@@ -2029,4 +2125,6 @@ export {
   PK_REPAIR_STATISTICS_DAYS_COLUMNS,
   UNREPAIRED_PACKAGE_SORTING_COLUMNS,
   BRANCH_OVERDUE_COLUMNS,
+  VERSION_OVERDUE_WARNING_COLUMNS,
+  VERSION_OVERDUE_ALARM_COLUMNS
 };
