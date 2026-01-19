@@ -73,7 +73,7 @@ const unconsciousLogin = () => {
         'codeHostingPlatformFlag',
       );
       entryCacheControl.setCache(updatedEntryCache);
-      goLogin(true);
+      goLogin();
     }
   }
 };
@@ -140,14 +140,14 @@ function beginTimer(emitData) {
   }, 1000);
 }
 
-function goLogin(simpleAuth) {
+function goLogin() {
   if (clientType.value) {
     const hrefPrefix = pluginLoginUrl.value[currentLogType.value];
-    const targetHref = `${hrefPrefix}?client=${clientType.value}&state=${stateId.value}${simpleAuth ? '&simpleAuth=true' : ''}`;
+    const targetHref = `${hrefPrefix}?client=${clientType.value}&state=${stateId.value}`;
     const pluginIdQuery = pluginId.value ? `&pluginId=${pluginId.value}` : '';
     window.location.href = `${targetHref}${pluginIdQuery}`;
   } else {
-    window.location.href = loginUrl.value[currentLogType.value] + (simpleAuth ? '?simpleAuth=true' : '');
+    window.location.href = loginUrl.value[currentLogType.value];
   }
 }
 
