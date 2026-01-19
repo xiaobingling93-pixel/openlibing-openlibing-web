@@ -99,11 +99,12 @@ function normalizeStatus({ url, message }) {
 async function fetchList() {
   try {
     const res = await exportPipelineLogList(
-      {},
       {
-        restfulParams: {
+        params: {
           projectId: app.projectInfo?.projectId,
         },
+      },
+      {
         disabledLoading: true,
       },
     );

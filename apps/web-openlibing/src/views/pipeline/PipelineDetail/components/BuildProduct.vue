@@ -26,15 +26,12 @@ const showObsProduct = () => {
   getPinelineObsProductAxios(
     {
       params: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineId.value,
         pipelineRunId: pipelineRunId.value,
       },
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
+    {},
   ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {
@@ -98,7 +95,8 @@ whenever(
                 <el-icon>
                   <Paperclip />
                 </el-icon>
-                <span style="position: relative; left: 2px">帮助文档</span></a>
+                <span style="position: relative; left: 2px">帮助文档</span></a
+              >
             </div>
           </template>
           <el-icon style="position: relative; top: 2px; left: 2px">

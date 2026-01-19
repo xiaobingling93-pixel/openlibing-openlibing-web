@@ -27,15 +27,12 @@ const showParams = () => {
   getPipelineVars(
     {
       params: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineId.value,
         pipelineRunId: pipelineRunId.value,
       },
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
+    {},
   ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {

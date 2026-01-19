@@ -60,15 +60,13 @@ const getPipelineFlow = () => {
   getPinelineFlowAxios(
     {
       params: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineRunIdDetail.value.pipeline_id,
         pipelineRunId: pipelineRunIdDetail.value.id,
         stepRunIds: jobData.value.steps?.[0].id,
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       disabledLoading: true,
     },
   ).then((res) => {
@@ -119,6 +117,7 @@ const exportPinelineBuildLog = async (buildNo) => {
     const response = await exportPinelineBuildLogAxios(
       {
         data: {
+          projectId: app.projectInfo?.projectId,
           jobId: currentJobId.value,
           buildNo,
           stepRunId: jobData.value.steps?.[0].id,
@@ -127,9 +126,6 @@ const exportPinelineBuildLog = async (buildNo) => {
         },
       },
       {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-        },
         disabledLoading: true,
       },
     );
@@ -156,15 +152,13 @@ const getPinelineObsProduct = () => {
   getPinelineObsProductAxios(
     {
       params: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineRunIdDetail.value.pipeline_id,
         pipelineRunId: pipelineRunIdDetail.value.id,
         stepRunIds: jobData.value.steps?.[0].id,
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       disabledLoading: true,
     },
   ).then((res) => {
@@ -200,6 +194,7 @@ const getPipelineLogs = () => {
   getPipelineLogsAxios(
     {
       data: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineRunIdDetail.value.pipeline_id,
         pipelineRunId: pipelineRunIdDetail.value.id,
         jobRunId: jobData.value.id,
@@ -207,9 +202,6 @@ const getPipelineLogs = () => {
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       disabledLoading: true,
     },
   ).then((res) => {
@@ -223,6 +215,7 @@ const exportPipelineLogs = async () => {
   }
   const AxiosRequestConfig = {
     data: {
+      projectId: app.projectInfo?.projectId,
       pipelineId: pipelineRunIdDetail.value.pipeline_id,
       pipelineRunId: pipelineRunIdDetail.value.id,
       jobRunId: jobData.value.id,
@@ -231,9 +224,6 @@ const exportPipelineLogs = async () => {
     },
   };
   const ApiClientSetting = {
-    restfulParams: {
-      projectId: app.projectInfo?.projectId,
-    },
     disabledLoading: true,
   };
   const api =
@@ -273,6 +263,7 @@ const getPinelineBuildLog = (buildNo) => {
     getPinelineBuildLogAxios(
       {
         params: {
+          projectId: app.projectInfo?.projectId,
           jobId: currentJobId.value,
           buildNo,
           stepRunId: jobData.value.steps?.[0].id,
@@ -283,9 +274,6 @@ const getPinelineBuildLog = (buildNo) => {
         },
       },
       {
-        restfulParams: {
-          projectId: app.projectInfo?.projectId,
-        },
         disabledLoading: true,
       },
     )
@@ -306,6 +294,7 @@ const getPipelineExecLogs = () => {
   getPipelineExecLogsAxios(
     {
       data: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineRunIdDetail.value.pipeline_id,
         pipelineRunId: pipelineRunIdDetail.value.id,
         jobRunId: jobData.value.id,
@@ -317,9 +306,6 @@ const getPipelineExecLogs = () => {
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       disabledLoading: true,
     },
   )

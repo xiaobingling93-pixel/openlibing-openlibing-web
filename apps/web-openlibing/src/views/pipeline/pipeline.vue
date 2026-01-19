@@ -146,12 +146,10 @@ const getPipelineListData = () => {
         limit: pagination.value.pageSize,
         byGroup: byGroup.value,
         groupPathId: currentPipelineGroup.value.path_id,
+        projectId: app.projectInfo?.projectId,
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       disabledLoading: true,
       enabledAuth: active.value,
     },
@@ -257,16 +255,13 @@ const closeDrawer = (queryList) => {
 const stopPipeline = async (row) => {
   await postPipelineStop(
     {
-      params: {
+      data: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: row.pipeline_id,
         pipelineRunId: row.latest_run?.pipeline_run_id,
       },
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
+    {},
   ).then((res) => {
     if (res.code === 200) {
       getPipelineListData();
@@ -337,11 +332,12 @@ const groupTreeData = ref([
 
 const getPipelineGroupTree = () => {
   getPipelineGroupTreeAxios(
-    {},
     {
-      restfulParams: {
+      params: {
         projectId: app.projectInfo?.projectId,
       },
+    },
+    {
       enabledAuth: active.value,
     },
   )

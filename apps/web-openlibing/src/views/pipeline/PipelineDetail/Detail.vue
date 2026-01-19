@@ -134,14 +134,12 @@ const getPipelineRunDetailData = ({ latest = false } = {}) => {
   getPipelineRunDetail(
     {
       params: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineId.value,
         pipelineRunId: latest ? '' : pipelineRunId.value,
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       disabledLoading: true,
       enabledAuth: active.value,
     },
@@ -588,16 +586,13 @@ const reExecuteJob = (job) => {
       pipelineRetry(
         {
           data: {
+            projectId: app.projectInfo?.projectId,
             pipelineId: currentPipelineId.value,
             pipelineRunId: currentPipelineRunId.value,
             jobRunIds: [jobRunId],
           },
         },
-        {
-          restfulParams: {
-            projectId: app.projectInfo?.projectId,
-          },
-        },
+        {},
       ).then((res) => {
         if (res.code === 200) {
           switch (res.data) {
@@ -636,16 +631,13 @@ const stopPipeline = () => {
     .then(() => {
       postPipelineStop(
         {
-          params: {
+          data: {
+            projectId: app.projectInfo?.projectId,
             pipelineId: currentPipelineId.value,
             pipelineRunId: currentPipelineRunId.value,
           },
         },
-        {
-          restfulParams: {
-            projectId: app.projectInfo?.projectId,
-          },
-        },
+        {},
       ).then((res) => {
         if (res.code === 200) {
           ElMessage({

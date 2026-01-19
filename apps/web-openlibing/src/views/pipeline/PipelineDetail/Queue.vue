@@ -90,6 +90,7 @@ const getPipelineQueue = () => {
   getPipelineQueueAxios(
     {
       data: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineId.value,
         offset: (pagination.value.pageNum - 1) * pagination.value.pageSize,
         limit: pagination.value.pageSize,
@@ -97,9 +98,6 @@ const getPipelineQueue = () => {
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       enabledAuth: active.value,
     },
   )
@@ -131,6 +129,7 @@ const cancelQueue = (row) => {
   const { id, pipeline_id, pipeline_run_id } = row;
   const params = {
     pipelineQueueId: id,
+    projectId: app.projectInfo?.projectId,
     pipelineId: pipeline_id,
     pipelineRunId: pipeline_run_id,
   };
@@ -139,9 +138,6 @@ const cancelQueue = (row) => {
       data: params,
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       enabledAuth: active.value,
     },
   ).then((res) => {
