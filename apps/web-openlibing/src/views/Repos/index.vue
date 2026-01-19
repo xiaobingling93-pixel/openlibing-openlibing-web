@@ -908,7 +908,8 @@ function openScanResult(row: any) {
                 @click="goToNotice(props.row)"
                 target="_blank"
                 style="cursor: pointer"
-                >{{ props.row.repoName }}</a>
+                >{{ props.row.repoName }}</a
+              >
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
@@ -1032,17 +1033,22 @@ function openScanResult(row: any) {
                 {{ scope.row.autoTriggerDesignScan === '1' ? '是' : '否' }}
               </span>
               <template v-if="scope.row.autoTriggerDesignScan === '1'">
-                (
-                <el-link
-                  href="#"
-                  @click="openScanResult(scope.row)"
-                  :underline="false"
+                <el-tooltip
+                  :hide-after="0"
+                  class="box-item"
+                  effect="dark"
+                  content="查看扫描结果"
+                  placement="top"
                 >
-                  <el-icon title="查看扫描结果">
-                    <Tickets />
-                  </el-icon>
-                </el-link>
-                )
+                  <el-tag class="tag">
+                    <el-button
+                      class="no-padding"
+                      @click="openScanResult(scope.row)"
+                      :icon="Tickets"
+                      link
+                    />
+                  </el-tag>
+                </el-tooltip>
               </template>
             </template>
           </el-table-column>
@@ -1708,6 +1714,18 @@ function openScanResult(row: any) {
   > div {
     border-radius: 6px;
   }
+}
+
+.tag {
+  margin-left: 4px;
+  padding: 0 3px;
+  height: 20px;
+  position: relative;
+  top: -2px;
+}
+
+.no-padding {
+  padding: 0 !important;
 }
 
 .ml-20 {

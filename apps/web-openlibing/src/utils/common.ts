@@ -3,10 +3,9 @@ import type { RouteLocationNormalized } from 'vue-router';
 import { h } from 'vue';
 
 export const MEMBER_TYPE_OPTIONS: Readonly<Array<{label: string, prop: string}>> = [
-  { label: '绑定的邮箱', prop: 'email' },
+  { label: 'gitCode账号标识', prop: 'gitcode' },
   { label: 'uniport账号', prop: 'uniportal' },
   { label: '码云账号标识', prop: 'gitee' },
-  { label: 'gitCode账号标识', prop: 'gitcode' },
   { label: 'openUBMC账号标识', prop: 'openUBMC' },
 ];
 

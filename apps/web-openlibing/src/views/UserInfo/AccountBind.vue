@@ -81,7 +81,7 @@ onMounted(() => {
         class="table-common"
       >
         <el-table-column type="index" label="序号" width="80" />
-        <el-table-column prop="accountName" label="绑定账号信息" width="180" />
+        <el-table-column prop="accountLogin" label="用户名" width="180" />
         <el-table-column prop="accountPlatform" label="详情" width="150" />
         <el-table-column prop="createTime" label="绑定时间" width="180" />
         <el-table-column label="操作" min-width="120">

@@ -22,16 +22,13 @@
         <el-form-item label="账号名" prop="userName">
           <el-input v-model="formData.userName" disabled></el-input>
         </el-form-item>
-        <el-form-item label="唯一标识" prop="userEmail">
-          <el-input v-model="formData.userEmail" disabled></el-input>
-        </el-form-item>
         <el-form-item label="已绑定三方平台" prop="userPlatform">
           <el-input v-model="formData.userPlatform" disabled></el-input>
         </el-form-item>
-        <el-form-item label="真实姓名" prop="name">
+        <el-form-item label="备注" prop="name">
           <el-input
             v-model="formData.name"
-            placeholder="请输入真实姓名"
+            placeholder="请输入备注信息"
           ></el-input>
         </el-form-item>
         <el-form-item label="工作语言" prop="language">
@@ -134,7 +131,6 @@ const dialogTitle = computed(() => {
 });
 const formData = ref({
   userName: '',
-  userEmail: '',
   name: '',
   language: '',
   role: `普通reviewer`,
@@ -147,8 +143,7 @@ const formData = ref({
 });
 const rules = ref({
   userName: [{ required: true, message: '请输入用户账号名', trigger: 'blur' }],
-  userEmail: [{ required: true, message: '请输入用户标识', trigger: 'blur' }],
-  name: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
+  name: [{ required: true, message: '请输入备注', trigger: 'blur' }],
   userPlatform: [
     { required: true, message: '需绑定三方平台才可新增', trigger: 'blur' },
   ],
@@ -157,9 +152,8 @@ const rules = ref({
 });
 const fieldList = ref([]);
 const userForm = ref({
-  userEmail: '',
   accountLogin: '',
-  accountPlatform: 'email',
+  accountPlatform: 'gitcode',
 });
 const form = ref();
 const selectField = computed(() => {
@@ -175,17 +169,15 @@ function getFormInline(value) {
   getUsersAll();
 }
 async function getUsersAll() {
-  const { userEmail, accountLogin, accountPlatform } = userForm.value;
+  const { accountLogin, accountPlatform } = userForm.value;
   const { code, data } = await queryCommitterInfo({
     data: {
-      userEmail,
       accountLogin,
       accountPlatform,
     },
   });
   if (code === 200) {
     formData.value.userName = data.userName;
-    formData.value.userEmail = data.userEmail;
     formData.value.name = data.name;
     formData.value.userId = data.userId;
     formData.value.userPlatform = (data?.userPlatform || []).join(',');

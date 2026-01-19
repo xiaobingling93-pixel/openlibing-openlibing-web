@@ -1,9 +1,11 @@
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
+import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import utc from 'dayjs/plugin/utc';
 
 dayjs.extend(utc);
 dayjs.extend(duration);
+dayjs.extend(isSameOrBefore);
 
 export const entryCacheControl = {
   setCache: (path: string) => {

@@ -99,21 +99,14 @@
               <Empty />
             </template>
             <el-table-column prop="userName" label="用户名"> </el-table-column>
-            <el-table-column prop="userEmail" label="绑定的邮箱"></el-table-column>
             <el-table-column label="角色" prop="role">
               <template #default="scope">
                 {{ getDsc(scope.row.role) }}
               </template>
             </el-table-column>
-            <el-table-column label="备注" prop="remark">
-              <template #default="{ row }">
-                {{
-                  row?.userEmail
-                    ? '--'
-                    : `${row.accountPlatform}用户名:${row.accountLogin} 昵称:${row.accountName}`
-                }}
-              </template>
-            </el-table-column>
+            <el-table-column label="gitCode账号用户名" prop="gitcodeLogin" />
+            <el-table-column label="gitee账号用户名" prop="giteeLogin" />
+            <el-table-column label="openUBMC账号用户名" prop="openubmcLogin" />
             <el-table-column prop="createTime" label="创建时间">
               <template #default="scope">
                 {{
@@ -309,21 +302,18 @@ export default {
       roleList: DEFAULT_ROLES,
       checkType: 'project',
       userForm: {
-        userEmail: '',
         role: '',
-        accountPlatform: 'email',
+        accountPlatform: 'gitcode',
         accountLogin: '',
       },
       formInline: {
-        userEmail: '',
         userRole: '',
-        accountPlatform: 'email',
+        accountPlatform: 'gitcode',
         accountLogin: '',
       },
       usersData: [],
       dialogType: '',
       rules: {
-        userEmail: [{ required: true, message: '请输入', trigger: 'blur' }],
         accountLogin: [{ required: true, message: '请输入', trigger: 'blur' }],
         role: [{ required: true, message: '请选择', trigger: 'change' }],
       },
@@ -347,9 +337,8 @@ export default {
       this.userForm = row
         ? { ...row }
         : {
-            userEmail: '',
             role: '',
-            accountPlatform: 'email',
+            accountPlatform: 'gitcode',
             accountLogin: '',
           };
       this.showDialog = true;
@@ -390,14 +379,13 @@ export default {
         if (valid) {
           let res = {};
           let msg = '';
-          const { role, userEmail, id, accountLogin, accountPlatform } =
+          const { role, id, accountLogin, accountPlatform } =
             this.userForm;
           if (this.dialogType === 'add') {
             msg = '添加成功';
             res = await addCommunityUser({
               data: {
                 userRole: role,
-                userEmail,
                 projectId: this.currentProject.projectId,
                 accountLogin,
                 accountPlatform,
@@ -433,13 +421,12 @@ export default {
       this.getCommunityUserList();
     },
     async getCommunityUserList() {
-      const { userRole, userEmail, accountPlatform, accountLogin } =
+      const { userRole, accountPlatform, accountLogin } =
         this.formInline;
       const { code, data } = await getCommunityUser({
         data: {
           pageSize: this.pageSize,
           pageNum: this.pageNum,
-          userEmail,
           userRole,
           projectId: this.currentProject.projectId,
           accountPlatform,

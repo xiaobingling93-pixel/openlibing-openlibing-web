@@ -166,11 +166,6 @@ const reviewTableColumn = ref([
     width: '100px',
   },
   {
-    label: '申请人邮箱',
-    prop: 'applEmail',
-    width: '120px',
-  },
-  {
     label: '申请人第三方关联账号',
     prop: 'thirdPartyAccount',
     width: '240px',
@@ -187,8 +182,7 @@ const reviewTableColumn = ref([
   },
 ]);
 const formInline = ref({
-  userEmail: '',
-  accountPlatform: 'email',
+  accountPlatform: 'gitcode',
   accountLogin: '',
 });
 
@@ -218,14 +212,13 @@ const handleSearch = () => {
 const getReviewTableData = () => {
   tableLoading.value = true;
   reviewTableData.value = [];
-  const { userEmail, accountPlatform, accountLogin } = formInline.value;
+  const { accountPlatform, accountLogin } = formInline.value;
 
   reviewListAxios({
     data: {
       pageNum: pagination.value.pageNum,
       pageSize: pagination.value.pageSize,
       reviewResult: '0', // 待我审批
-      userEmail,
       accountPlatform,
       accountLogin,
     },
