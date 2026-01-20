@@ -24,13 +24,13 @@
         </el-option>
       </el-select>
     </el-form-item>
+    <span v-if="type === 'multiArch'">_</span>
     <el-form-item label=" " prop="multiArchType" v-if="type === 'multiArch'">
       <el-select
         v-model="versionInfo.multiArchType"
         clearable
         :placeholder="$t('platformRelease.multipleArchitectureTypes')"
         @change="confirm"
-        style="width: 320px"
       >
         <el-option
           v-for="item in multiArchTypes"
@@ -41,7 +41,8 @@
         </el-option>
       </el-select>
     </el-form-item>
-    <el-form-item label=" " prop="imageType">
+    <span>_</span>
+    <el-form-item label=" " prop="imageType" class="imageType">
       <el-input
         v-model="versionInfo.imageType"
         :placeholder="$t('platformRelease.example') + '：update20221013'"
@@ -233,6 +234,8 @@ export default {
             res = arr.join(',');
           }
           this.$emit('getOpeneulerVersion', res);
+        } else {
+          return false;
         }
       });
     },
@@ -245,7 +248,7 @@ export default {
   justify-content: flex-start;
   align-items: center;
   .el-form-item {
-    margin-right: 20px;
+    margin-right: 12px;
   }
 }
 </style>
@@ -254,6 +257,11 @@ export default {
   .el-select {
     .el-select__wrapper {
       width: 250px;
+    }
+  }
+  .el-form-item.imageType{
+    .el-form-item__label::before {
+      content: '' !important;
     }
   }
 }

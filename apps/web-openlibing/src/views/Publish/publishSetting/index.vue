@@ -32,16 +32,18 @@
               :key="itemIndex"
               :class="{ active: checkedField.id === item.id }"
             >
-              <span class="dot"></span>
-              <span
-                class="txt"
-                @click="handleCheck(item)"
-                v-uem-record="{
-                  operationModule: `查看${item.fieldName}评审项`,
-                }"
-              >
-                {{ item.fieldName }}
-              </span>
+              <div class="flex-center">
+                <span class="dot"></span>
+                <span
+                  class="txt"
+                  @click="handleCheck(item)"
+                  v-uem-record="{
+                    operationModule: `查看${item.fieldName}评审项`,
+                  }"
+                >
+                  {{ item.fieldName }}
+                </span>
+              </div>
               <div class="icons flex-center" v-if="checkedField.id === item.id">
                 <el-dropdown>
                   <span class="el-dropdown-link">
@@ -84,16 +86,18 @@
               class="left-item flex-center"
               :class="{ active: checkedField.id === centralWareHouseData.id }"
             >
-              <span class="dot"></span>
-              <span
-                class="txt"
-                @click="handleCheck(centralWareHouseData)"
-                v-uem-record="{
-                  operationModule: `查看${centralWareHouseData.fieldName}`,
-                }"
-              >
-                {{ centralWareHouseData.fieldName }}
-              </span>
+              <div class="flex-center">
+                <span class="dot"></span>
+                <span
+                  class="txt"
+                  @click="handleCheck(centralWareHouseData)"
+                  v-uem-record="{
+                    operationModule: `查看${centralWareHouseData.fieldName}`,
+                  }"
+                >
+                  {{ centralWareHouseData.fieldName }}
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -406,6 +410,7 @@ watch(
         height: 45px;
         line-height: 45px;
         cursor: pointer;
+        justify-content: space-between;
         .dot {
           width: 6px;
           height: 6px;

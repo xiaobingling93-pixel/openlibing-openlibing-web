@@ -84,8 +84,8 @@ const publishTemplatecolumns = ref([
     width: '200',
     icons: [
       {
-        label: '配置',
-        icon: 'iconfont icon-shezhi',
+        label: '修改',
+        icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleConfig',
         auth: 'platform_release_config',
         type: 'icon',

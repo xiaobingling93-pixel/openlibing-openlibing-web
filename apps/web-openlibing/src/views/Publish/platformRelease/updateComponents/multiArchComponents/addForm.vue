@@ -27,34 +27,9 @@
             :formInfo="formInfor"
             :isUpdate="isUpdate"
             prop="reviewName"
+            ref="multiArchVersion"
             @getOpeneulerVersion="getOpeneulerVersion"
           />
-        </el-form-item>
-      </div>
-      <div class="part">
-        <div class="partTitle">
-          <img src="@/assets/images/release/titleIcon.png" alt="" />
-          <span>{{ $t('platformRelease.reviewSummary') }}</span>
-        </div>
-        <el-form-item
-          :label="$t('platformRelease.decisionMaker')"
-          :required="true"
-          prop="decisionMakerId"
-        >
-          <el-select
-            v-model="formInfor.decisionMakerId"
-            style="width: 600px"
-            filterable
-            clearable
-          >
-            <el-option
-              :label="exp.userName"
-              :value="exp.userId"
-              v-for="(exp, index) in expertList"
-              :key="index"
-            >
-            </el-option>
-          </el-select>
         </el-form-item>
         <el-form-item
           :label="$t('platformRelease.richTextEditing')"
@@ -81,6 +56,32 @@
           >
           </WangEditor>
         </div>
+      </div>
+      <div class="part">
+        <div class="partTitle">
+          <img src="@/assets/images/release/titleIcon.png" alt="" />
+          <span>{{ $t('platformRelease.reviewSummary') }}</span>
+        </div>
+        <el-form-item
+          :label="$t('platformRelease.decisionMaker')"
+          :required="true"
+          prop="decisionMakerId"
+        >
+          <el-select
+            v-model="formInfor.decisionMakerId"
+            style="width: 600px"
+            filterable
+            clearable
+          >
+            <el-option
+              :label="exp.userName"
+              :value="exp.userId"
+              v-for="(exp, index) in expertList"
+              :key="index"
+            >
+            </el-option>
+          </el-select>
+        </el-form-item>
       </div>
     </el-form>
     <div class="dialog-btns">
@@ -170,41 +171,63 @@ export default {
       });
     },
     saveInfo() {
-      this.$refs['multiArchAddForm'].validate((valid) => {
-        if (valid) {
-          let info = { ...this.formInfor };
-          info.projectId = this.projectId;
-          info.releaseDescription =
-            this.$refs['releaseFormEditor'].getEditorHtml();
-          this.btnDisabled = true;
-          let flag = '';
-          let msg = '';
-          if (this.manyFrameworkReviewId) {
-            flag = 'modify';
-            msg = this.$t('ruleConfigure.ModifiedSuccessfully');
+       const validation1 = new Promise((resolve, reject) => {
+        this.$refs.multiArchAddForm.validate((valid) => {
+          if (valid) {
+            resolve(true);
           } else {
-            flag = 'add';
-            msg = this.$t('ruleConfigure.AddedSuccessfully');
+            reject('表单验证失败');
           }
-          const funMap = {
-            add: addMultiArchReview,
-            modify: updateMultiArchReview,
-          };
-          funMap[flag]({
-            data: info,
-          })
-            .then((res) => {
-              if (res.code === 200) {
-                this.$message.success(msg);
-                this.$emit('cancel', 'refresh');
-              }
-              this.btnDisabled = false;
-            })
-            .catch(() => {
-              this.btnDisabled = false;
-            });
-        }
+        });
       });
+
+      const validation2 = new Promise((resolve, reject) => {
+        this.$refs.multiArchVersion.$refs['openeulerVersion'].validate((valid) => {
+          if (valid) {
+            resolve(true);
+          } else {
+            reject('表单验证失败');
+          }
+        });
+      });
+
+      Promise.allSettled([validation1, validation2])
+        .then(results => {
+          const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
+          if (!errors || !errors.length) {
+            let info = { ...this.formInfor };
+            info.projectId = this.projectId;
+            info.releaseDescription =
+              this.$refs['releaseFormEditor'].getEditorHtml();
+            this.btnDisabled = true;
+            let flag = '';
+            let msg = '';
+            if (this.manyFrameworkReviewId) {
+              flag = 'modify';
+              msg = this.$t('ruleConfigure.ModifiedSuccessfully');
+            } else {
+              flag = 'add';
+              msg = this.$t('ruleConfigure.AddedSuccessfully');
+            }
+            const funMap = {
+              add: addMultiArchReview,
+              modify: updateMultiArchReview,
+            };
+            funMap[flag]({
+              data: info,
+            })
+              .then((res) => {
+                if (res.code === 200) {
+                  this.$message.success(msg);
+                  this.$emit('cancel', 'refresh');
+                }
+                this.btnDisabled = false;
+              })
+              .catch(() => {
+                this.btnDisabled = false;
+              });
+          }
+        });
     },
     togglePartShow(prop) {
       this.isPartHidden[prop] = !this.isPartHidden[prop];

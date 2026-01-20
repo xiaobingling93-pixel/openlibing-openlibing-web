@@ -109,7 +109,7 @@
       v-model="showDialog"
       v-if="showDialog"
       :title="dialogTitle"
-      :width="dialogType === 'delete' ? '376px' : '75%'"
+      :width="dialogType === 'delete' ? '376px' : '50%'"
       class="dialog-common"
       :close-on-click-modal="false"
       @close="showDialog = false"
