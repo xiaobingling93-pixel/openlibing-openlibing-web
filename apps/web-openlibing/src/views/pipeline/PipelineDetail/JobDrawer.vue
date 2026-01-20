@@ -54,7 +54,7 @@ const getPinelineObsProduct = () => {
         productData.message = msg;
         return;
       }
-      const productList = data.obs_products.map((item) => ({
+      const productList = data.map((item) => ({
         taskName: item.task_name,
         productName: item.product_name,
         url: item.url,
@@ -64,10 +64,7 @@ const getPinelineObsProduct = () => {
       productData.total = data.total || 0;
       productData.success = data.success || 0;
       productData.failure = data.failure || 0;
-      productData.message =
-        productData.total === 0
-          ? msg
-          : `构建任务数${productData.total}，分析中${productData.total - productData.success - productData.failure}，已分析${productData.success}，失败${productData.failure}`;
+      productData.message = msg;
     } else {
       ElMessage({
         message: msg || '获取流水线构建产物信息失败',
@@ -89,7 +86,8 @@ watch(
     if (!show) {
       return;
     }
-    if (tab === 'log') {} else if (tab === 'product') {
+    if (tab === 'log') {
+    } else if (tab === 'product') {
       getPinelineObsProduct();
     }
   },
@@ -132,7 +130,7 @@ watch(
                     </div>
                     <div>
                       2.
-                      PR级流水线后台自动轮询分析产物，其他流水线需打开流水线页面后触发
+                      PR流水线通过后台自动轮询分析产物，其他流水线在查看构建产物页面后触发产物分析
                     </div>
                     <div>
                       <a
@@ -143,10 +141,7 @@ watch(
                         <el-icon>
                           <Paperclip />
                         </el-icon>
-                        <span style="position: relative; left: 2px"
-                          >帮助文档</span
-                        ></a
-                      >
+                        <span style="position: relative; left: 2px">帮助文档</span></a>
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
@@ -223,10 +218,7 @@ watch(
                         <el-icon>
                           <Paperclip />
                         </el-icon>
-                        <span style="position: relative; left: 2px"
-                          >帮助文档</span
-                        ></a
-                      >
+                        <span style="position: relative; left: 2px">帮助文档</span></a>
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
