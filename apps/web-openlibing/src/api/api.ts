@@ -349,6 +349,10 @@ export const getPipelineDetailAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_DETAIL, a, s);
 export const updatePipelineDetailAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.UPDATE_PIPELINE_DETAIL, a, s);
+export const syncPipelineInfoAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.SYNC_PIPELINE_INFO, a, s);
+export const syncAllPipelineInfoAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.SYNC_ALL_PIPELINE_INFO, a, s);
 export const getPipelineList: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_LIST, a, s);
 export const getPinelineJobTypesAxios: RequestFunc = (a, s) =>

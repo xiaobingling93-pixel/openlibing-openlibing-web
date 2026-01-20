@@ -14,6 +14,8 @@ import {
   getPipelineList,
   getUserRole,
   postPipelineStop,
+  syncAllPipelineInfoAxios,
+  syncPipelineInfoAxios,
 } from '@/api/api';
 import Empty from '@/components/Empty.vue';
 import useRouterActive from '@/hooks/routerActive.js';
@@ -22,6 +24,7 @@ import PipelineRunDialog from '@/views/pipeline/pipelineRunDialog.vue';
 import {
   Calendar,
   Clock,
+  Connection,
   Document,
   Pointer,
   Search,
@@ -240,6 +243,48 @@ const showPipelineDetail = (row) => {
   });
 };
 
+const syncPipelineInfo = (row) => {
+  syncPipelineInfoAxios({
+    data: {
+      projectId: app.projectInfo?.projectId,
+      pipelineIdList: [row.pipeline_id],
+    },
+  }).then((res) => {
+    if (res.code === 200) {
+      getPipelineListData();
+      ElMessage({
+        message: res.msg,
+        type: 'success',
+      });
+    } else {
+      ElMessage.error(res.msg || '未知错误');
+    }
+  });
+};
+const loadingSyncAll = ref(false);
+const syncAllPipelineInfo = () => {
+  loadingSyncAll.value = true;
+  syncAllPipelineInfoAxios({
+    data: {
+      projectId: app.projectInfo?.projectId,
+    },
+  })
+    .then((res) => {
+      if (res.code === 200) {
+        getPipelineListData();
+        ElMessage({
+          message: res.msg,
+          type: 'success',
+        });
+      } else {
+        ElMessage.error(res.msg || '未知错误');
+      }
+    })
+    .finally(() => {
+      loadingSyncAll.value = false;
+    });
+};
+
 const runPipeline = (row) => {
   currentPipelineId.value = row.pipeline_id;
   showDrawer.value = true;
@@ -430,43 +475,62 @@ watch(
       </div>
       <div class="right-content-wrap">
         <div class="toolbar">
-          <div
-            :style="{ display: showGroupTree ? 'none' : 'flex' }"
-            class="pipeline-group-header nj-flex-center"
-            @click="handleShowGroupTree"
-          >
-            <i class="icon-list-view"></i>
-            <i class="icon-nav-expand"></i>
-            <div class="nj-flex-center">
-              <i class="icon-file-close"></i>
-              <div
-                class="group-name ellipsis"
-                :title="currentPipelineGroup.name"
-              >
-                {{ currentPipelineGroup.name }}
+          <div class="nj-flex-center">
+            <div
+              :style="{ display: showGroupTree ? 'none' : 'flex' }"
+              class="pipeline-group-header nj-flex-center"
+              @click="handleShowGroupTree"
+            >
+              <i class="icon-list-view"></i>
+              <i class="icon-nav-expand"></i>
+              <div class="nj-flex-center">
+                <i class="icon-file-close"></i>
+                <div
+                  class="group-name ellipsis"
+                  :title="currentPipelineGroup.name"
+                >
+                  {{ currentPipelineGroup.name }}
+                </div>
               </div>
+            </div>
+            <div class="nj-flex-center">
+              <el-input
+                style="width: 300px"
+                v-model="queryParam.name"
+                :prefix-icon="Search"
+                @change="query"
+                placeholder="请输入流水线名称"
+                clearable
+              />
             </div>
           </div>
           <div class="nj-flex-center">
-            <el-input
-              style="width: 300px"
-              v-model="queryParam.name"
-              :prefix-icon="Search"
-              @change="query"
-              placeholder="请输入流水线名称"
-              clearable
-            />
+            <el-tooltip
+              placement="left"
+              content="已经开启的流水线信息每12小时全量同步一次，开启流水线白名单或点击同步按钮可以手动同步流水线信息"
+            >
+              <el-button
+                :loading="loadingSyncAll"
+                text
+                class="manage-btn has-icon mr-6"
+                @click="syncAllPipelineInfo"
+              >
+                <el-icon><Connection /></el-icon>
+                一键同步
+              </el-button>
+            </el-tooltip>
+
+            <el-button
+              v-if="canHandle('pipeline_whitelist')"
+              text
+              class="manage-btn has-icon"
+              @click="handleShowPipelineManage"
+              v-uem-record="{ operationModule: '流水线白名单管理' }"
+            >
+              <el-icon><Document /></el-icon>
+              白名单管理
+            </el-button>
           </div>
-          <el-button
-            v-if="canHandle('pipeline_whitelist')"
-            text
-            class="manage-btn has-icon"
-            @click="handleShowPipelineManage"
-            v-uem-record="{ operationModule: '流水线白名单管理' }"
-          >
-            <el-icon><Document /></el-icon>
-            白名单管理
-          </el-button>
         </div>
         <el-table
           ref="pipelineTableRef"
@@ -665,6 +729,30 @@ watch(
                     </el-icon>
                   </TipMemberListComp>
                 </template>
+                <template v-if="hasAuth">
+                  <el-tooltip
+                    class="box-item"
+                    effect="dark"
+                    content="同步"
+                    placement="top"
+                  >
+                    <el-icon
+                      class="operate-icon"
+                      size="24"
+                      @click="syncPipelineInfo(row)"
+                    >
+                      <Connection />
+                    </el-icon>
+                  </el-tooltip>
+                </template>
+                <template v-else>
+                  <TipMemberListComp>
+                    <el-icon class="disabled-icon" size="24">
+                      <Connection />
+                    </el-icon>
+                  </TipMemberListComp>
+                </template>
+
                 <!-- <el-tooltip class="box-item" effect="dark" content="更多操作" placement="top">
                   <el-icon class="operate-icon" size="24"><MoreFilled /></el-icon>
                 </el-tooltip> -->
@@ -717,8 +805,11 @@ watch(
   }
 
   .operate-icon {
-    margin: 0 5px;
+    margin: 0 8px;
     cursor: pointer;
+    &:hover {
+      color: #a0cfff;
+    }
   }
   .disabled-icon {
     cursor: not-allowed;
@@ -801,6 +892,7 @@ watch(
     .toolbar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       margin-bottom: 10px;
 
       .pipeline-group-header {
