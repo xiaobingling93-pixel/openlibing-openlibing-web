@@ -219,6 +219,7 @@ const exportPipelineLogs = async () => {
       jobRunId: jobData.value.id,
       stepRunId: jobData.value.steps?.[0].id,
       taskName: jobData.value.name,
+      lastDispatchId: jobData.value.steps?.[0].last_dispatch_id,
     },
   };
   const ApiClientSetting = {
