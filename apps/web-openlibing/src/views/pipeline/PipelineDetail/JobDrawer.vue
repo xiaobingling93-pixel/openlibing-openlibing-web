@@ -80,12 +80,9 @@ const closeDrawer = () => {
 };
 
 watch(
-  [() => activeName.value, () => showLogDrawer.value],
-  ([tab, show]) => {
-    if (!show) {
-      return;
-    }
-    if (tab === 'log') {} else if (tab === 'product') {
+  () => activeName.value,
+  (tab) => {
+    if (tab === 'product') {
       getPinelineObsProduct();
     }
   },
@@ -106,6 +103,7 @@ watch(
       <DownloadCenter
         ref="myExport"
         :export-id="currentExportId"
+        :pipeline-id="pipelineRunIdDetail.pipeline_id"
         class="download-center"
       />
     </template>
@@ -143,10 +141,7 @@ watch(
                         <el-icon>
                           <Paperclip />
                         </el-icon>
-                        <span style="position: relative; left: 2px"
-                          >帮助文档</span
-                        ></a
-                      >
+                        <span style="position: relative; left: 2px">帮助文档</span></a>
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
@@ -223,10 +218,7 @@ watch(
                         <el-icon>
                           <Paperclip />
                         </el-icon>
-                        <span style="position: relative; left: 2px"
-                          >帮助文档</span
-                        ></a
-                      >
+                        <span style="position: relative; left: 2px">帮助文档</span></a>
                     </div>
                   </template>
                   <el-icon style="position: relative; top: 2px; left: 2px">
