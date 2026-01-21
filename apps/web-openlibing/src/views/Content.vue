@@ -212,7 +212,7 @@ async function getRouteEntryCache() {
   if (simpleAuth) {
     const autoLoginFullpath = localStorage.getItem('auto-login-fullpath');
 
-    if (autoLoginFullpath) {
+    if (autoLoginFullpath && autoLogin === 'complete') {
       await router.replace(autoLoginFullpath);
 
       localStorage.removeItem('auto-login-fullpath');
