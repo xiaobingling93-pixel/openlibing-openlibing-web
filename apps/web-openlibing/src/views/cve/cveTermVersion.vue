@@ -27,7 +27,7 @@
       </el-radio>
       <el-radio
         v-if="
-          canHandle('branch_repair_rate_by_branch:queryy') &&
+          canHandle('branch_repair_rate_by_branch:query') &&
           formInline?.community?.toLowerCase() === 'openeuler'
         "
         label="branchRepair"
