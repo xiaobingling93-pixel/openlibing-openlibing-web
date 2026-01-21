@@ -67,6 +67,7 @@
         <el-checkbox-group
           v-model="formInfo.releaseMethodList"
           class="vertical-check-group"
+          @change="releaseMethodChange"
         >
           <div class="check-row">
             <el-checkbox value="1">
@@ -74,16 +75,16 @@
             </el-checkbox>
             <div class="check-row-content">
               <el-form-item
+                prop="pipeline"
                 label-position="left"
                 label-width="100px"
-                label="流水线id"
+                label="流水线"
                 class="inline-form-item"
                 :required="formInfo.releaseMethodList.includes('1')"
               >
-                <el-input
+                <ConfigCloudPipelineSelect
+                  v-model="formInfo.pipeline"
                   :disabled="!formInfo.releaseMethodList.includes('1')"
-                  v-model="formInfo.pipelineId"
-                  placeholder="请输入流水线id"
                 />
               </el-form-item>
             </div>
@@ -180,6 +181,7 @@ import { useAppStore } from '@/stores/app';
 import { ElMessage } from 'element-plus';
 
 import reviewField from './reviewField.vue';
+import ConfigCloudPipelineSelect from '../components/ConfigCloudPipelineSelect.vue';
 
 const props = defineProps(['currentReview', 'currentGroup']);
 const emit = defineEmits(['refresh', 'cancel']);
@@ -193,7 +195,7 @@ const formInfo = ref({
   qualityInfo: ['virusScan'],
   softwareDownloadType: 1,
   obsBucketName: '',
-  pipelineId: '',
+  pipeline: undefined,
   templateName: '',
   haveReview: 1,
   repoId: '',
@@ -205,8 +207,8 @@ const formRules = reactive<FormRules<any>>({
   softwareDownloadType: [
     { required: true, message: '请选择', trigger: 'change' },
   ],
-  obsBucketName: [{ required: true, message: '请输入', trigger: 'blur' }],
-  pipelineId: [{ required: true, message: '请输入', trigger: 'blur' }],
+  obsBucketName: [{ required: true, message: '请选择', trigger: 'change' }],
+  pipeline: [{ required: true, message: '请选择', trigger: 'change' }],
   haveReview: [{ required: true, message: '请选择', trigger: 'change' }],
   releaseMethod: [{ required: true, message: '请选择', trigger: 'change' }],
 });
@@ -338,7 +340,7 @@ const getParams = () => {
     softwareDownloadType,
     obsBucketName,
     haveReview,
-    pipelineId,
+    pipeline,
     releaseMethodList,
     repoId,
   } = formInfo.value;
@@ -354,7 +356,8 @@ const getParams = () => {
     softwareDownloadType,
     templateName,
     haveReview,
-    pipelineId: releaseMethodList.includes('1') ? pipelineId : '',
+    pipelineId: releaseMethodList.includes('1') ? pipeline?.value : '',
+    pipelineName: releaseMethodList.includes('1') ? pipeline?.label : '',
     releaseMethod: releaseMethodList.join(',') || '',
     fieldVoList: fieldList,
     repoId,
@@ -387,6 +390,14 @@ const queryObsBucket = () => {
   });
 };
 
+function releaseMethodChange(data) {
+  if (!data.includes('1')) {
+    // 取消勾选流水线时，清空右侧下拉，并重置流水线表单验证
+    formInfo.value.pipeline = undefined;
+    configReviewFormRef.value?.clearValidate('pipeline');
+  }
+}
+
 onMounted(() => {
   getUserOptions();
   getRepoOptions();
@@ -395,9 +406,17 @@ onMounted(() => {
   if (haveVirusScan && haveVirusScan === 1) {
     formInfo.value.qualityInfo.push('virusScan');
   }
+  let pipeline;
+  if (currentReview.value.pipelineId) {
+    pipeline = {
+      value: currentReview.value.pipelineId,
+      label: currentReview.value.pipelineName || currentReview.value.pipelineId,
+    };
+  }
   formInfo.value = {
     ...formInfo.value,
     ...currentReview.value,
+    pipeline,
   };
 });
 </script>
