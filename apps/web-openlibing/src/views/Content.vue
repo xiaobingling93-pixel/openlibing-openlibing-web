@@ -92,7 +92,7 @@ async function init() {
 
     const isSimpleAuth = initPreferences();
 
-    if (route.name === 'login' && !isSimpleAuth) await getRouteEntryCache();
+    if (route.name === 'login') await getRouteEntryCache();
 
     await getProjectInfo(isSimpleAuth);
 
@@ -166,20 +166,6 @@ async function init() {
   } finally {
     app.initApp = true;
     window.__app = app;
-
-    const autoLoginFullpath = localStorage.getItem('auto-login-fullpath');
-
-    if (simpleAuth && autoLoginFullpath) {
-      const fullPathObj = router.resolve(autoLoginFullpath);
-
-      router.replace({
-        name: fullPathObj.name,
-        query: fullPathObj.query,
-        params: fullPathObj.params,
-      });
-
-      localStorage.removeItem('auto-login-fullpath');
-    }
   }
 }
 
@@ -223,6 +209,18 @@ async function checkVersion() {
 }
 
 async function getRouteEntryCache() {
+  if (simpleAuth) {
+    const autoLoginFullpath = localStorage.getItem('auto-login-fullpath');
+
+    if (autoLoginFullpath) {
+      await router.replace(autoLoginFullpath);
+
+      localStorage.removeItem('auto-login-fullpath');
+    }
+
+    return;
+  }
+
   const entryCache = entryCacheControl.getCache();
 
   app.initTagList();
