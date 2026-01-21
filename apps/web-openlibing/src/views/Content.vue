@@ -2,13 +2,14 @@
 import { h } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { NEW_MENU_PROJECT_ID_LIST, VERSION } from '@/api/url';
+import { updatePreferences } from '@vben/preferences';
+
+import { VERSION } from '@/api/url';
 import { ElButton, ElNotification } from 'element-plus';
 import Cookies from 'js-cookie';
 
 import {
   addProjectSelectMemory,
-  apiClientInstant,
   checkAppStatus,
   getAppVersion,
   getBusinessProjectInfo,
@@ -18,8 +19,6 @@ import {
   searchProjectById,
   searchProjectByName,
 } from '#/api/api';
-
-import { updatePreferences } from '@vben/preferences';
 import DefaultLoading from '#/components/DefaultLoading.vue';
 import { useAppStore } from '#/stores/app';
 import { entryCacheControl } from '#/utils/tools';
@@ -33,8 +32,19 @@ const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-const { sign, update, client, code, state, loginFlag, pluginId, codeHostingPlatformFlag, autoLogin } = route.query;
-const simpleAuth = !!unconsciousLoginType[codeHostingPlatformFlag] || (autoLogin === 'complete');
+const {
+  sign,
+  update,
+  client,
+  code,
+  state,
+  loginFlag,
+  pluginId,
+  codeHostingPlatformFlag,
+  autoLogin,
+} = route.query;
+const simpleAuth =
+  !!unconsciousLoginType[codeHostingPlatformFlag] || autoLogin === 'complete';
 const targetPluginId =
   !pluginId || pluginId === 'null' ? DEFAULT_VSC_PLUGIN_ID : pluginId;
 let preVersion = '';
@@ -57,10 +67,12 @@ async function init() {
     if (route.path === '/' && loginFlag) {
       const appStatusParams = {};
 
-      await checkAppStatus(
-        appStatusParams,
-        { enabledErrorMsg: false, disableToken: true, fullRes: true, disabledLoading: true },
-      ).then((res) => {
+      await checkAppStatus(appStatusParams, {
+        enabledErrorMsg: false,
+        disableToken: true,
+        fullRes: true,
+        disabledLoading: true,
+      }).then((res) => {
         if (import.meta.env.MODE === 'production') {
           Cookies.set(
             'csrf-token-open-li-bing',
@@ -152,6 +164,9 @@ async function init() {
       name: 'login',
     });
   } finally {
+    app.initApp = true;
+    window.__app = app;
+
     const autoLoginFullpath = localStorage.getItem('auto-login-fullpath');
 
     if (simpleAuth && autoLoginFullpath) {
@@ -159,9 +174,6 @@ async function init() {
 
       localStorage.removeItem('auto-login-fullpath');
     }
-
-    app.initApp = true;
-    window.__app = app;
   }
 }
 
@@ -238,7 +250,11 @@ async function getProjectInfo(isSimpleAuth: boolean) {
   if (!hasError) {
     delete tempQuery.projectName; // 移除route query上的projectName，避免url影响项目选择
     delete tempQuery.projectId; // 移除route query上的projectId，避免url影响项目选择
-    await router.replace({ name: route.name, query: tempQuery, params: route.params });
+    await router.replace({
+      name: route.name,
+      query: tempQuery,
+      params: route.params,
+    });
   }
 }
 
@@ -328,7 +344,7 @@ async function getProject(routeQuery: any, isSimpleAuth: boolean) {
       projectInfo = res.data.projectInfo;
     }
   } else {
-    return Promise.reject('无匹配类型');
+    throw '无匹配类型';
   }
 
   if (isSimpleAuth) {
