@@ -33,8 +33,8 @@ const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-const { sign, update, client, code, state, loginFlag, pluginId, codeHostingPlatformFlag } = route.query;
-const simpleAuth = !!unconsciousLoginType[codeHostingPlatformFlag];
+const { sign, update, client, code, state, loginFlag, pluginId, codeHostingPlatformFlag, autoLogin } = route.query;
+const simpleAuth = !!unconsciousLoginType[codeHostingPlatformFlag] || (autoLogin === 'complete');
 const targetPluginId =
   !pluginId || pluginId === 'null' ? DEFAULT_VSC_PLUGIN_ID : pluginId;
 let preVersion = '';
@@ -160,11 +160,16 @@ async function init() {
       name: 'login',
     });
   } finally {
-    app.initApp = true;
+    const autoLoginFullpath = localStorage.getItem('auto-login-fullpath');
 
-    if (import.meta.env.MODE !== 'production') {
-      window.__app = app;
+    if (simpleAuth && autoLoginFullpath) {
+      await router.replace(autoLoginFullpath);
+
+      localStorage.removeItem('auto-login-fullpath');
     }
+
+    app.initApp = true;
+    window.__app = app;
   }
 }
 
@@ -351,6 +356,7 @@ async function getProject(routeQuery: any, isSimpleAuth: boolean) {
 
 function initPreferences() {
   app.simpleAuth = simpleAuth;
+  app.autoLoginComplete = autoLogin === 'complete';
 
   const preferences = {
     tabbar: {

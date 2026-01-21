@@ -44,9 +44,9 @@ const stateId = ref('');
 const pluginId = ref('');
 const emailError = ref('');
 
-onBeforeMount(() => {
-  unconsciousLogin();
-});
+// onBeforeMount(() => {
+//   unconsciousLogin();
+// });
 
 onMounted(() => {
   init();

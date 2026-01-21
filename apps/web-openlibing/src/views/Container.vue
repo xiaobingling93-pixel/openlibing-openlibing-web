@@ -2,31 +2,36 @@
 /**
  需要鉴权的组件都存放在container下面
  */
-import { ref, onMounted, onUnmounted, watch, reactive } from 'vue';
-import { RouterView } from 'vue-router';
-import Banner from '#/views/Layout/Banner.vue';
-import AppContent from '@/views/Layout/AppContent.vue';
-import Feedback from '@/views/Feedback/Feedback.vue';
+
 import { getUserInfoAxios } from '@/api/api';
+import Feedback from '@/views/Feedback/Feedback.vue';
+import AppContent from '@/views/Layout/AppContent.vue';
+
+import Banner from '#/views/Layout/Banner.vue';
 
 const env = import.meta.env.MODE;
 
 // 接入UEM
 function judgeUem() {
+  let userId = '访客';
+
   getUserInfoAxios()
     .then((res) => {
-      window.hwa('setEnable', true);
-      window.hwa(
-        'setUserId',
-        res.data?.w3AccountLogin || res.data?.currentUserInfo?.accountLogin,
-      );
+      userId =
+        res.data?.w3AccountLogin ||
+        res.data?.currentUserInfo?.accountLogin ||
+        '访客';
     })
     .catch(() => {
-      window.hwa('setEnable', false);
+      userId = '访客';
+    })
+    .finally(() => {
+      window.hwa('setEnable', true);
+      window.hwa('setUserId', userId);
     });
 }
 
-if (env === 'production') {
+if (env === 'production' || env === 'beta') {
   judgeUem();
 }
 </script>

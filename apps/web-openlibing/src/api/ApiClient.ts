@@ -7,7 +7,7 @@ import { ElLoading, ElMessage } from 'element-plus';
 import Cookies from 'js-cookie';
 
 import { router } from '#/router';
-import { entryCacheControl } from "#/utils/tools";
+import { entryCacheControl } from '#/utils/tools';
 
 const methods = ['get', 'post', 'put', 'patch', 'delete'];
 const sourceTokenMap: any = {};
@@ -114,6 +114,10 @@ export default class ApiClient {
               ApiClient.logout();
             }
 
+            if (app.simpleAuth && code === 4001 && !disableToken) {
+              ApiClient.autoLoginPlatform();
+            }
+
             if (code === 403 && enabledAuth) {
               savePermissionLastMemory(router.currentRoute.value.name);
               router.push({ name: 'noPermissionApply' });
@@ -139,6 +143,34 @@ export default class ApiClient {
       };
     });
   }
+
+  static autoLoginPlatform() {
+    const app = useAppStore();
+
+    localStorage.setItem(
+      'auto-login-fullpath',
+      router.currentRoute.value.fullPath,
+    );
+
+    if (app.autoLoginComplete) {
+      ElMessage.error('自动授权失败，请刷新后重试');
+
+      return;
+    }
+
+    const platform = {
+      gitee: 'gitee',
+      gitcode: 'gitlib',
+    }[router.currentRoute.value.query.codeHostingPlatformFlag];
+
+    if (platform) {
+      window.location.href = {
+        gitee: '/gateway/oauth2/authorization/gitee?autoLogin=complete',
+        gitlib: '/gateway/oauth2/authorization/gitcode?autoLogin=complete',
+      }[platform];
+    }
+  }
+
   static async logout() {
     if (
       router.currentRoute.value.name === 'login' ||
@@ -151,6 +183,7 @@ export default class ApiClient {
 
     await router.push({ name: 'login', query: { loginFlag: 'true' } });
   }
+
   delete: ApiRequestFunc = () => {};
   get: ApiRequestFunc = () => {};
   loadControl() {
