@@ -1570,8 +1570,8 @@ const REPAIR_RATE_COLUMNS = [
 ];
 
 // 分支修复统计
-const BRANCH_REPAIR_RATE_COLUMNS = [
-  {
+const BRANCH_OVERDUE_COMMON_COLUMNS = [
+   {
     label: 'cve.version',
     prop: 'branchName',
     showToolTip: true,
@@ -1726,6 +1726,9 @@ const BRANCH_REPAIR_RATE_COLUMNS = [
       },
     ],
   },
+];
+const BRANCH_REPAIR_RATE_COLUMNS = [
+  ...BRANCH_OVERDUE_COMMON_COLUMNS,
   {
     label: 'cve.suspended',
     prop: 'suspended',
@@ -2072,6 +2075,27 @@ const VERSION_OVERDUE_ALARM_COLUMNS = [
   ...COMMON_VERSION_OVERDUE_COLUMNS2,
 ];
 
+// 分支修复统计（版本维度）
+const BRANCH_REPAIR_RATE_VERSION_COLUMNS = [
+  ...BRANCH_OVERDUE_COMMON_COLUMNS,
+  
+  {
+    label: 'CVETable.operate',
+    prop: 'operate',
+    with: '100',
+    button: [
+      {
+        text: 'platformRelease.download',
+        type: 'primary',
+        size: 'mini',
+        plain: true,
+        fnName: 'handleDownloadByVersion',
+        icon: 'iconfont icon-download16418061978571',
+      },
+    ],
+  },
+];
+
 const baseCveUrl = CVE_NVD_BASE_URL;
 
 export {
@@ -2123,5 +2147,6 @@ export {
   UNREPAIRED_PACKAGE_SORTING_COLUMNS,
   BRANCH_OVERDUE_COLUMNS,
   VERSION_OVERDUE_WARNING_COLUMNS,
-  VERSION_OVERDUE_ALARM_COLUMNS
+  VERSION_OVERDUE_ALARM_COLUMNS,
+  BRANCH_REPAIR_RATE_VERSION_COLUMNS,
 };

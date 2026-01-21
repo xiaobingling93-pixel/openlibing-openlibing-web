@@ -18,7 +18,7 @@
       >
       <el-radio
         v-if="
-          canHandle('cve_repair_rate:query') &&
+          canHandle('cve_repair_rate_by_branch:query') &&
           formInline?.community?.toLowerCase() === 'openeuler'
         "
         label="cveRepairRate"
@@ -27,7 +27,7 @@
       </el-radio>
       <el-radio
         v-if="
-          canHandle('branch_repair_rate:query') &&
+          canHandle('branch_repair_rate_by_branch:queryy') &&
           formInline?.community?.toLowerCase() === 'openeuler'
         "
         label="branchRepair"
@@ -58,7 +58,7 @@
       </div>
       <div class="setting-btns">
         <el-button
-          v-if="canHandle('overdue_statistics:download')"
+          v-if="canHandle('overdue_statistics_by_branch:query')"
           text
           class="has-icon"
           :loading="downloadBtnLoading.term"
@@ -72,17 +72,27 @@
     <div v-show="activeName === 'cveRepairRate'" class="tableTop">
       <div class="queryList">
         <el-form label-width="auto" :model="queryList">
-          <el-form-item :label="$t('home.sig')">
-            <cve-sigs-pulldown-component
-              ref="cveTermSigsPulldownComponent"
+          <el-form-item label="Issue修复分支">
+            <el-select
+              filterable
               @change="getRepairRateData"
-            />
+              v-model="repairRateBranch"
+              placeholder="请选择"
+            >
+              <el-option
+                v-for="(item, index) in versionList"
+                :key="index"
+                :label="item.label"
+                :value="item.value"
+              >
+              </el-option>
+            </el-select>
           </el-form-item>
         </el-form>
       </div>
       <div class="setting-btns">
         <el-button
-          v-if="canHandle('cve_repair_rate:download')"
+          v-if="canHandle('cve_repair_rate_by_branch:download')"
           text
           class="has-icon"
           :loading="downloadBtnLoading.rate"
@@ -203,7 +213,7 @@
       class=""
       v-if="
         activeName === 'overdueAlarmReport' &&
-        canHandle('overdue_alarm_report:query')
+        canHandle('overdue_details_by_branch:query')
       "
     >
       <my-table
@@ -222,7 +232,7 @@
     <div
       class=""
       v-show="
-        activeName === 'cveRepairRate' && canHandle('cve_repair_rate:query')
+        activeName === 'cveRepairRate' && canHandle('cve_repair_rate_by_branch:query')
       "
     >
       <my-table
@@ -237,10 +247,10 @@
     <div
       class=""
       v-show="
-        activeName === 'branchRepair' && canHandle('branch_repair_rate:query')
+        activeName === 'branchRepair' && canHandle('branch_repair_rate_by_branch:query')
       "
     >
-      <cve-branch-repair
+      <cve-branch-repair-version
         :formInline="formInline"
         :active="active"
         :sub-active="activeName"
@@ -252,8 +262,7 @@
 import myTable from '@/components/myTable.vue';
 import dayjs from 'dayjs';
 import { exportExcelData, downloadFile } from './exportMethods';
-import cveSigsPulldownComponent from './components/sigsPulldownComponent.vue';
-import cveBranchRepair from './cveTerm/cveBranchRepair.vue';
+import cveBranchRepairVersion from './cveTerm/cveBranchRepairVersion.vue';
 import {
   TERM_COLUMNS,
   VERSION_OVERDUE_WARNING_COLUMNS,
@@ -287,8 +296,7 @@ export default {
   props: ['formInline', 'active', 'versionList'],
   components: {
     myTable,
-    cveSigsPulldownComponent,
-    cveBranchRepair,
+    cveBranchRepairVersion,
   },
   data() {
     return {
@@ -331,6 +339,7 @@ export default {
         alarm: false,
         rate: false,
       },
+      repairRateBranch: '',
     };
   },
   mounted() {
@@ -377,7 +386,7 @@ export default {
               if (res) {
                 downloadFile(
                   res,
-                  `未超期统计-${this.formInline.year[0]}_${this.formInline.year[1]}`,
+                  `（版本维度）未超期统计-${this.formInline.year[0]}_${this.formInline.year[1]}`,
                 );
               } else {
                 this.$message.error(res.message);
@@ -408,7 +417,7 @@ export default {
         exportExcelData(
           'cveRepair/export-overdue-warning-info/by/branch',
           options,
-          this.$t('cve.overdueAlertReport'),
+          this.$t('cve.overdueAlertReportVersion'),
         );
         this.downloadBtnLoading.warning = false;
       } else {
@@ -434,7 +443,7 @@ export default {
         exportExcelData(
           'cveRepair/export-overdue-alarm-info/by/branch',
           options,
-          this.$t('cve.overdueAlarmReport'),
+          this.$t('cve.overdueAlarmReportVersion'),
         );
         this.downloadBtnLoading.alarm = false;
       } else {
@@ -610,6 +619,7 @@ export default {
       this.branch = defaultBranch;
       this.alertBranch = defaultBranch;
       this.alarmBranch = defaultBranch;
+      this.repairRateBranch = defaultBranch;
       this.tabChange();
       this.changeScreen = false;
     },
@@ -642,7 +652,6 @@ export default {
         this.searchAlarmData();
       } else if (activeName === 'cveRepairRate') {
         this.queryList.cveRepairRate = {};
-        this.$refs.cveTermSigsPulldownComponent.init(this.formInline.community);
         this.getRepairRateData();
       }
       this.changeSubScreen[activeName] = false;
@@ -722,7 +731,7 @@ export default {
             )
             .then((res) => {
               if (res) {
-                downloadFile(res, `${fileName}未超期数据统计`);
+                downloadFile(res, `${fileName}（版本维度）未超期数据统计`);
               } else {
                 this.$message.error(res.message);
               }
@@ -735,13 +744,13 @@ export default {
           });
         });
     },
-    getRepairRateData(sigs) {
+    getRepairRateData() {
       this.repairRateLoading = true;
       const { year, repository, maintenance, version, community } =
         this.formInline;
       apiClientInstant
         .post(
-          `${vulnerabilityView}/cve-repair/sig/repair/rate`,
+          `${vulnerabilityView}/cve-repair/sig/repair/rate/by/branch`,
           {
             data: {
               seriesTime: formatSeriesTime(year),
@@ -749,7 +758,7 @@ export default {
               personLabel: maintenance,
               branchesName: version,
               organization: community,
-              sig: sigs || [],
+              branchName: this.repairRateBranch,
             },
           },
           { disabledLoading: true },
@@ -795,7 +804,7 @@ export default {
           }
           apiClientInstant
             .post(
-              `${vulnerabilityView}/excel/v1/cveRepair/export-sig-repair-details`,
+              `${vulnerabilityView}/excel/v1/cveRepair/export-sig-repair-details/by/branch`,
               {
                 data: {
                   yearMonth,
@@ -803,7 +812,7 @@ export default {
                   personLabel: maintenance,
                   branchesName: version,
                   organization: community,
-                  sig: this.sigs,
+                  branchName: this.repairRateBranch,
                 },
                 responseType: 'blob',
               },
@@ -813,7 +822,7 @@ export default {
               if (res) {
                 downloadFile(
                   res,
-                  `${fileName}漏洞修复率统计${dayjs().format('YYYYMMDDHHmmss')}`,
+                  `${fileName}（版本维度）漏洞修复率统计${dayjs().format('YYYYMMDDHHmmss')}`,
                 );
               } else {
                 this.$message.error(res.message);
@@ -838,12 +847,12 @@ export default {
           personLabel: maintenance,
           branchesName: version,
           organization: community,
-          sig: this.sigs,
+          branchName: this.repairRateBranch,
         };
         exportExcelData(
-          'cveRepair/export-sig-repair-info',
+          'cveRepair/export-sig-repair-info/by/branch',
           options,
-          this.$t('cve.vulnerabilityRepairRate'),
+          `（版本维度）${this.$t('cve.vulnerabilityRepairRate')}`,
         );
         this.downloadBtnLoading.rate = false;
       } else {
