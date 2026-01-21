@@ -34,7 +34,7 @@ function judgeUem() {
     });
 }
 
-if (env === 'production' || env === 'beta') {
+if (env === 'production') {
   judgeUem();
 }
 </script>
