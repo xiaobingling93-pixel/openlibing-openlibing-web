@@ -75,15 +75,7 @@ async function init() {
             },
           );
         }
-
-        if (!res.data?.data?.hasBindEmail) {
-          app.needEmail = true;
-        }
       });
-
-      if (app.needEmail) {
-        return;
-      }
     }
 
     const isSimpleAuth = initPreferences();
