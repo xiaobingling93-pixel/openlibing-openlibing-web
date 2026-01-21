@@ -185,6 +185,7 @@ const getPinelineBuildLog = (buildNo) => {
           buildNo,
           stepRunId: jobData.value.steps?.[0].id,
           startOffset: buildLogParams.value.start_offset,
+          pipelineId: pipelineRunIdDetail.value.pipeline_id,
           pipelineRunId: pipelineRunIdDetail.value.id,
           endOffset: buildLogParams.value.end_offset,
           sort: 'DESC',
