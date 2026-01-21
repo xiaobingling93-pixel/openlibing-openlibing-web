@@ -170,7 +170,13 @@ async function init() {
     const autoLoginFullpath = localStorage.getItem('auto-login-fullpath');
 
     if (simpleAuth && autoLoginFullpath) {
-      await router.replace(autoLoginFullpath);
+      const fullPathObj = router.resolve(autoLoginFullpath);
+
+      router.replace({
+        name: fullPathObj.name,
+        query: fullPathObj.query,
+        params: fullPathObj.params,
+      });
 
       localStorage.removeItem('auto-login-fullpath');
     }
