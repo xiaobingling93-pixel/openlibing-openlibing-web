@@ -179,7 +179,10 @@ export default class ApiClient {
       return;
     }
 
-    entryCacheControl.setCache(router.currentRoute.value.fullPath);
+    const tmpPathObj = router.resolve(router.currentRoute.value.fullPath);
+    delete tmpPathObj.query.codeHostingPlatformFlag;
+
+    entryCacheControl.setCache(router.resolve(tmpPathObj).fullPath);
 
     await router.push({ name: 'login', query: { loginFlag: 'true' } });
   }
