@@ -68,13 +68,11 @@
                       <el-col :span="8">
                         <el-form-item
                           :required="getItemRequired('1')"
-                          label="流水线id"
+                          label="流水线"
                           class="inline-form-item"
                         >
-                          <el-input
-                            v-model="formInfo.pipelineId"
-                            @change="handleChange"
-                            placeholder="请输入流水线id"
+                          <ConfigCloudPipelineSelect
+                            v-model="cloudPipelineSelect"
                           />
                         </el-form-item>
                       </el-col>
@@ -445,7 +443,7 @@
 </template>
 
 <script setup>
-import { ref, toRefs, watch } from 'vue';
+import { computed, ref, toRefs, watch } from 'vue';
 
 import {
   getPublishReviewConfigRepoList,
@@ -464,6 +462,7 @@ import _ from 'lodash';
 import reviewField from '../../configReview/reviewField.vue';
 import SubDetail from '../components/subDetail.vue';
 import softwarePath from './softwarePath.vue';
+import ConfigCloudPipelineSelect from '../../components/ConfigCloudPipelineSelect.vue';
 
 const props = defineProps(['dataList']);
 const emit = defineEmits(['dataChange', 'fieldDataChange', 'templateIdChange']);
@@ -479,6 +478,25 @@ const formInfo = ref({
   obsBucketName: '',
   templateId: '',
   releaseMethodList: [],
+});
+const cloudPipelineSelect = computed({
+  get: () => {
+    if (!formInfo.value?.pipelineId) {
+      return undefined;
+    }
+    return {
+      value: formInfo.value.pipelineId,
+      label: formInfo.value.pipelineName || formInfo.value.pipelineId,
+    };
+  },
+  set: (val) => {
+    formInfo.value = {
+      ...formInfo.value,
+      pipelineId: val?.value || '',
+      pipelineName: val?.label || val?.value || '',
+    }
+    handleChange();
+  }
 });
 const showDialog = ref(false);
 const scanVirusScanVoList = ref([]);
