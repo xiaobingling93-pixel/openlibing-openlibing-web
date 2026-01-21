@@ -252,7 +252,7 @@ import Empty from '@/components/Empty.vue';
 import BatchAddMemberDialog from '#/components/BatchAddMemberDialog.vue';
 import ContactInformation from '@/components/ContactInformation';
 import { Back, Refresh } from '@element-plus/icons-vue';
-import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
+import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight.ts';
 
 const props = defineProps(['currentRepo']);
 const { currentRepo } = toRefs(props);
@@ -296,7 +296,7 @@ const handleCurrentChange = (val) => {
 };
 
 const tableLoading = ref(false);
-const { vhNoBc: tableHeight } = useVhRemoveBroadcast('-305px');
+const { computedHeight: tableHeight } = useVbenMainContentHeight(217);
 
 const getRepoUserList = async () => {
   tableLoading.value = true;
