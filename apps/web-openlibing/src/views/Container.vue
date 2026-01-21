@@ -15,7 +15,10 @@ const env = import.meta.env.MODE;
 function judgeUem() {
   let userId = '访客';
 
-  getUserInfoAxios()
+  getUserInfoAxios(
+    {},
+    { enabledErrorMsg: false, disabledLoading: true, disableToken: true },
+  )
     .then((res) => {
       userId =
         res.data?.w3AccountLogin ||
