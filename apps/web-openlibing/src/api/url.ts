@@ -258,6 +258,7 @@ export const PIPELINE_BUILD_LOG_DOWNLOAD = CICD + `/project/pipeline/build-log/e
 export const PIPELINE_OBS_PRODUCT = CICD + `/project/pipeline/obs-product`;
 export const PIPELINE_LOGS_DOWNLOAD = CICD + `/project/pipeline/sched-log/export`;
 export const PIPELINE_LOG_LIST = CICD + `/project/pipeline/export/list`;
+export const PIPELINE_LOG_LIST_BY_ID = CICD + `/project/pipeline/export`;
 export const PIPELINE_LOGS = CICD + `/project/pipeline/logs`;
 export const PIPELINE_EXEC_LOGS_DOWNLOAD = CICD + `/project/pipeline/exec-log/export`;
 export const PIPELINE_EXEC_LOGS = CICD + `/project/pipeline/exec-log`;

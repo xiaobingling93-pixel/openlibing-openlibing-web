@@ -45,8 +45,9 @@ const editorContainer = ref(null);
 const currentLog = ref('execLog'); // 调度日志
 
 const myExport = ref(null);
-
-const openMyExport = () => {
+const currentExportId = ref('');
+const openMyExport = (exportId) => {
+  currentExportId.value = exportId;
   myExport.value?.open();
 };
 
@@ -129,13 +130,14 @@ const exportPinelineBuildLog = async (buildNo) => {
         disabledLoading: true,
       },
     );
-    const { code } = response;
+    const { code, data } = response;
     if (code === 200) {
       ElMessage({
         message: '导出日志生成中，请稍候查看导出结果',
         type: 'success',
       });
-      openMyExport();
+      const exportId = data;
+      openMyExport(exportId);
     }
   } finally {
     exportLogLoading.value = false;
@@ -234,13 +236,14 @@ const exportPipelineLogs = async () => {
   exportLogLoading.value = true;
   try {
     const response = await api(AxiosRequestConfig, ApiClientSetting);
-    const { code } = response;
+    const { code, data } = response;
     if (code === 200) {
       ElMessage({
         message: '导出日志生成中，请稍候查看导出结果',
         type: 'success',
       });
-      openMyExport();
+      const exportId = data;
+      openMyExport(exportId);
     }
   } finally {
     exportLogLoading.value = false;
@@ -417,7 +420,11 @@ defineExpose({
   >
     <template #header>
       <div class="task-name">{{ jobData.name }}</div>
-      <DownloadCenter ref="myExport" class="download-center" />
+      <DownloadCenter
+        ref="myExport"
+        :export-id="currentExportId"
+        class="download-center"
+      />
     </template>
     <template #default>
       <div>

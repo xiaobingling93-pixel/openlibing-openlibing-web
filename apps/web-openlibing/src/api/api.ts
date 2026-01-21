@@ -383,6 +383,8 @@ export const exportPipelineLogsAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_LOGS_DOWNLOAD, a, s);
 export const exportPipelineLogList: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_LOG_LIST, a, s);
+export const exportPipelineLogListById: RequestFunc = (a, s) =>
+  apiClient.get(urls.PIPELINE_LOG_LIST_BY_ID, a, s);
 export const getPipelineExecLogsAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_EXEC_LOGS, a, s);
 export const getRegion: RequestFunc = (a, s) =>
