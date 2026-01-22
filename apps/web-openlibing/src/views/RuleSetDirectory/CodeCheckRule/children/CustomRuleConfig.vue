@@ -1,433 +1,10 @@
-<template>
-  <div class="rule-config-container">
-    <!-- 面包屑 -->
-    <div class="rule-config-breadcrumb">
-      <div class="designed-breadcrumb">
-        <div
-          class="dbc-arrow"
-          @click="() => {
-            $router.replace({
-              name: 'rule',
-              query: { activeName: 'RulesList' },
-            });
-          }"
-        >
-          <el-icon size="20">
-            <Back />
-          </el-icon>
-        </div>
-        <div class="dbc-nav">
-          <span>
-            {{ $t('ruleConfigure.ruleSet') }}&nbsp;&nbsp;/&nbsp;&nbsp;
-          </span>
-          <span class="dbc-current">
-            {{ subNavText }}
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 主体 -->
-    <div class="config-main">
-      <!-- 基本信息 -->
-      <div class="rule-config-head" ref="domRuleConfigHeadRef">
-        <div class="subTitle">
-          <div class="icons">
-            <span class="blue"></span><span class="black"></span>
-          </div>
-          {{ $t('ruleConfigure.basicInformation') }}
-        </div>
-
-        <el-form
-          ref="ruleFormRef"
-          :model="ruleInForm"
-          :rules="rules"
-          class="demo-ruleForm"
-          inline
-        >
-          <!-- 社区 -->
-          <el-form-item
-            label="项目"
-            prop="projectName"
-            :class="{ copy: option === 'copy' }"
-          >
-            <el-input
-              v-model="ruleInForm.projectName"
-              :disabled="true"
-              style="width: 300px"
-            />
-            <span v-if="option === 'copy'" class="copy-to">{{
-              $t('ruleConfigure.copyTo')
-            }}</span>
-            <el-select
-              v-if="option === 'copy'"
-              v-model="copyProjectId"
-              filterable
-              placeholder="请选择项目"
-              clearable
-              reserve-keyword
-              remote
-              :remote-method="getProjectList"
-              @change="selectProject"
-              style="width: 300px"
-            >
-              <el-option
-                v-for="item in projectList"
-                :key="item.projectId"
-                :label="item.projectName"
-                :value="item.projectId"
-              />
-            </el-select>
-          </el-form-item>
-
-          <!-- 语言 -->
-          <el-form-item
-            :label="$t('ruleConfigure.language')"
-            prop="language"
-            :error="lgEmptyTip"
-          >
-            <el-select
-              v-model="ruleInForm.language"
-              :disabled="isConfig"
-              :placeholder="$t('ruleConfigure.plzlanguage')"
-              @change="handleSelectLg"
-              style="width: 300px"
-            >
-              <el-option
-                v-for="item in languageList"
-                :key="item.value"
-                :label="item.lg"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-
-          <!-- 规则集名称 -->
-          <el-form-item label="规则集名称" prop="ruleSetName">
-            <el-input
-              v-model="ruleInForm.ruleSetName"
-              :disabled="option === 'config'"
-              :placeholder="$t('ruleConfigure.repeat')"
-              style="width: 300px"
-            />
-          </el-form-item>
-
-          <!-- 基于规则集 -->
-          <el-form-item
-            v-if="option !== 'config'"
-            :label="$t('ruleConfigure.base')"
-            prop="baseRuleSet"
-          >
-            <el-select
-              v-model="ruleInForm.baseRuleSet"
-              clearable
-              :disabled="isConfig"
-              @visible-change="getRuleSetData"
-              @change="handleRuleSetID"
-              style="width: 300px"
-            >
-              <el-option
-                v-for="(item, index) in baseList"
-                :key="index"
-                :label="item.templateName"
-                :value="item.templateId"
-              />
-            </el-select>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <!-- 规则配置 -->
-      <div class="rule-config-main" :style="{ height: configMainHeight }">
-        <div class="subTitle">
-          <div class="icons">
-            <span class="blue"></span><span class="black"></span>
-          </div>
-          {{ $t('ruleConfigure.ruleSetConfig') }}
-        </div>
-
-        <el-container>
-          <Splitpanes
-            ref="splitPaneRef"
-            :min-percent="DEFLAULT_PERCENT_MIN"
-            :default-percent="defaultPercent"
-            split="vertical"
-            style="width: 100%"
-          >
-            <pane size="20">
-              <el-aside style="height: 100%">
-                <rule-menu
-                  ref="menutreeRef"
-                  :filter-nodes="ruleNodes"
-                  :default-expand-keys="defaultExpandKeys"
-                  :show-checkbox="false"
-                  :default-node-class="highLightNodeClass"
-                  @handle-select-node="handleSelectNode"
-                  @handle-search="handleSearch"
-                />
-              </el-aside>
-            </pane>
-
-            <pane>
-              <div class="cl-config-cnt">
-                <div class="cl-config-table">
-                  <el-table
-                    ref="multipleTableRef"
-                    border
-                    height="100%"
-                    :data="ruleList"
-                    tooltip-effect="dark"
-                    @select="handleSelectionChange"
-                    @select-all="handleSelectAll"
-                    :header-cell-style="{
-                      background: '#f4f6fa',
-                      height: '40px',
-                      borderBottom: '1px solid #f0f0f0',
-                      fontSize: '14px',
-                      color: '#191919',
-                      fontWeight: 'bold',
-                      lineHeight: '20px',
-                    }"
-                    :row-style="{
-                      fontSize: '14px',
-                      color: '#191919',
-                    }"
-                  >
-                    <template #empty>
-                      <Empty />
-                    </template>
-                    <el-table-column
-                      type="selection"
-                      width="55"
-                      :selectable="isSelection"
-                    />
-                    <el-table-column
-                      show-overflow-tooltip
-                      :label="$t('ruleConfigure.ruleID')"
-                    >
-                      <template #default="{ row }">
-                        <span class="link" @click="showRuleDetail(row)">{{
-                          row.ruleName
-                        }}</span>
-                      </template>
-                    </el-table-column>
-                    <el-table-column
-                      :label="$t('ruleConfigure.severity')"
-                      width="120"
-                    >
-                      <template #default="{ row }">
-                        <i
-                          :class="['icon-image', handleBg(row.ruleSeverity)]"
-                        />
-                        {{
-                          formatStatusMap(row.ruleSeverity, {
-                            0: $t('staticCheck.detail.question.terminal'),
-                            1: $t('staticCheck.detail.question.serious'),
-                            2: $t('staticCheck.detail.question.normal'),
-                            3: $t('staticCheck.detail.question.hint'),
-                          })
-                        }}
-                      </template>
-                    </el-table-column>
-                    <el-table-column
-                      prop="ruleLanguage"
-                      :label="$t('ruleConfigure.language')"
-                      width="120"
-                    />
-                    <el-table-column
-                      prop="ruleTages"
-                      :label="$t('ruleConfigure.tag')"
-                      width="180"
-                    />
-                    <el-table-column
-                      :label="$t('ruleConfigure.option')"
-                      width="180"
-                    >
-                      <template #default="{ row }">
-                        <el-button
-                          v-if="row.sensitiveFlag"
-                          type="primary"
-                          link
-                          @click="setSensitiveWords(row)"
-                        >
-                          {{ row.ruleConfigList[0].option_name || '阈值配置' }}
-                        </el-button>
-                      </template>
-                    </el-table-column>
-                  </el-table>
-                </div>
-              </div>
-            </pane>
-          </Splitpanes>
-        </el-container>
-        <div class="cl-submit">
-          <el-button type="primary" :disabled="isSave" @click="submitForm">
-            {{ $t('ruleConfigure.save') }}
-          </el-button>
-          <div v-if="newRule.length || oldRule.length" class="cl-new-num">
-            <span v-if="newRule.length">
-              {{ $t('ruleConfigure.newOpen') }} {{ newRule.length }}
-              {{ $t('ruleConfigure.twig') }},
-            </span>
-            <span v-if="oldRule.length">
-              {{ $t('ruleConfigure.newClose') }} {{ oldRule.length }}
-              {{ $t('ruleConfigure.twig') }}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 规则详情抽屉 -->
-    <el-drawer
-      v-model="drawer"
-      size="40%"
-      direction="rtl"
-      :with-header="false"
-      @close="beforeClose"
-    >
-      <template v-if="isEmpty">
-        <div v-if="Object.keys(ruleDetail).length" class="header">
-          <div class="rule-title">
-            <span>{{ ruleDetail.ruleName }}</span>
-          </div>
-          <div class="rule-desc">
-            <ul>
-              <li v-if="handleBg(ruleDetail.ruleSeverity)">
-                {{ $t('ruleConfigure.severity') }}：
-                <i :class="handleBg(ruleDetail.ruleSeverity)" />
-                <span>
-                  {{
-                    formatStatusMap(ruleDetail.ruleSeverity, {
-                      0: $t('staticCheck.detail.question.terminal'),
-                      1: $t('staticCheck.detail.question.serious'),
-                      2: $t('staticCheck.detail.question.normal'),
-                      3: $t('staticCheck.detail.question.hint'),
-                    })
-                  }}
-                </span>
-              </li>
-              <li v-if="ruleDetail.ruleTages">
-                {{ $t('ruleConfigure.tag') }}：<span>{{
-                  ruleDetail.ruleTages
-                }}</span>
-              </li>
-              <li>
-                {{ $t('ruleConfigure.language') }}：<span>{{
-                  ruleDetail.ruleLanguage
-                }}</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div class="scroll-wrap">
-          <el-scrollbar style="height: calc(100% - 90px)">
-            <div class="drawer-mian">
-              <div v-if="ruleDetail.ruleDesc" class="cl-pdetail-code">
-                <span v-html="xssFilter(ruleDetail.ruleDesc)" />
-              </div>
-              <rule-detail-code :rule-detail="ruleDetail" />
-            </div>
-          </el-scrollbar>
-        </div>
-      </template>
-      <Empty v-else />
-    </el-drawer>
-
-    <!-- 敏感词弹窗 -->
-    <my-dialog
-      :show-dialog="isVisited"
-      :title="'选项'"
-      width="950px"
-      @cancel-click="handleCancel"
-      @close="handleCancel"
-      @confirm-click="confirmClick"
-    >
-      <div class="e-row">
-        <div class="el-col-1">
-          <div class="el-tip">
-            <div>
-              <img src="@/majun/src/assets/images/style.png" alt />
-              <span>{{ textTitle }}</span>
-            </div>
-            <div v-if="textTitle.includes('敏感词')" class="tip-text">
-              <el-icon>
-                <Warning />
-              </el-icon>
-              <span>多个敏感词请用英文","隔开;</span>
-            </div>
-          </div>
-          <div class="el-search">
-            <el-input
-              v-model="lightKey"
-              clearable
-              placeholder="请输入关键词"
-              prefix-icon="Search"
-              @change="handleLight"
-            />
-          </div>
-        </div>
-        <div
-          ref="editorRef"
-          :contenteditable="isCanAddWord"
-          :class="['el-col-2', { 'error-border': !valid }]"
-          @input="getEditorValue"
-        />
-        <div
-          v-if="!isCanAddWord && textTitle.includes('敏感词')"
-          class="add-word"
-          @click.stop="handleAddWord"
-        >
-          + 新增敏感词
-        </div>
-        <div class="limit">
-          <span>{{ sensitiveWord?.length || 0 }}</span> / <span>5000</span>
-        </div>
-        <div v-if="!valid" class="error">
-          <el-icon>
-            <CircleClose />
-          </el-icon>
-          <span>{{ errorMessage }}</span>
-        </div>
-      </div>
-    </my-dialog>
-
-    <!-- 敏感词正则表达式配置 -->
-    <el-dialog
-      v-if="sensitiveRegDialogShow"
-      v-model="sensitiveRegDialogShow"
-      width="900px"
-      :title="$t('common.SensitiveConfig')"
-      custom-class="backendDialog"
-    >
-      <sensitive-config
-        :sensitive-info="tempSensitiveRule"
-        @close-dialog="sensitiveRegDialogShow = false"
-        @handle-confirm="(id) => confirmClick(id, 'regular')"
-      />
-    </el-dialog>
-  </div>
-</template>
-
 <script setup>
 /* --------------------------------- 依赖 --------------------------------- */
-import { ref, reactive, computed, watch, onBeforeUnmount, nextTick } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useElementSize } from '@vueuse/core';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { Warning, CircleClose, Back } from '@element-plus/icons-vue';
-import { Splitpanes, Pane } from 'splitpanes';
-import 'splitpanes/dist/splitpanes.css';
-import Empty from '@/components/Empty.vue';
-import MyDialog from '@/components/myDialog.vue';
-import RuleMenu from '../../PoisoningRule/children/RuleMenu.vue';
-import RuleDetailCode from '../../PoisoningRule/children/RuleDetailCode.vue';
-import SensitiveConfig from './SensitiveConfig.vue';
 
-import { RuleNodes } from './ruleConfig';
-import { loadMore } from '@/majun/src/utils/loading';
-import { useAppStore } from '@/stores/app';
-import { xssFilter } from '@/utils/until';
+import { useTabbarStore } from '@vben/stores';
+
 import { searchProject } from '@/api/api';
 import {
   addCodeCheckRuleset,
@@ -437,8 +14,24 @@ import {
   setSensitiveConfig,
   thresholdConfig,
 } from '@/api/ruleSetAndInspection/api';
+import Empty from '@/components/Empty.vue';
+import MyDialog from '@/components/myDialog.vue';
 import { languageList } from '@/majun/src/utils/common';
-import { useTabbarStore } from "@vben/stores";
+import { loadMore } from '@/majun/src/utils/loading';
+import { useAppStore } from '@/stores/app';
+import { xssFilter } from '@/utils/until';
+import { Back, CircleClose, Warning } from '@element-plus/icons-vue';
+import { useElementSize } from '@vueuse/core';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { Pane, Splitpanes } from 'splitpanes';
+
+import RuleDetailCode from '../../PoisoningRule/children/RuleDetailCode.vue';
+import RuleMenu from '../../PoisoningRule/children/RuleMenu.vue';
+import { RuleNodes } from './ruleConfig';
+import RuleImportDialog from './RuleImport/RuleImportDialog.vue';
+import SensitiveConfig from './SensitiveConfig.vue';
+
+import 'splitpanes/dist/splitpanes.css';
 
 /* --------------------------------- 常量 --------------------------------- */
 const ruleSetItemTpl = {
@@ -462,6 +55,47 @@ const groupFormTpl = {
   type: '',
   ruleIds: '',
 };
+
+const importVisible = ref(false);
+
+const handleImportRuleIds = async (importRuleIds, importType) => {
+  newRule.value = [];
+  oldRule.value = [];
+  menutreeRef.value.highLightNodeClass = [];
+  await handleSelectNode([]);
+  const baseRuleIdString = ruleSet.value?.ruleIds ?? '';
+  const baseRuleIds = baseRuleIdString?.split(',').filter(Boolean) ?? [];
+  importRuleIds.forEach((id) => {
+    const isBaseId = baseRuleIds.includes(id);
+    if (!isBaseId) {
+      newRule.value.push(id);
+    }
+  });
+  if (importType === 'full') {
+    baseRuleIds.forEach((id) => {
+      const isImportId = importRuleIds.includes(id);
+      if (!isImportId) {
+        oldRule.value.push(id);
+      }
+    });
+  }
+
+  ruleList.value.forEach((item) => {
+    if (oldRule.value.includes(item.ruleId)) {
+      item.isEnable = false;
+    } else if (newRule.value.includes(item.ruleId)) {
+      item.isEnable = true;
+    }
+  });
+  handleRowSelection();
+  handleIsSave(ruleSet.value);
+};
+const handleImportConfirm = (val) => {
+  const { importType, importList } = val;
+  const importRuleIds = importList?.map((v) => v.ruleId) ?? [];
+  handleImportRuleIds(importRuleIds, importType);
+};
+
 const severityMap = { critical: '0', major: '1', minor: '2', suggestion: '3' };
 
 /* --------------------------------- 路由 & Store --------------------------------- */
@@ -534,7 +168,7 @@ const rules = {
 const isSave = ref(true);
 
 const domRuleConfigHeadRef = ref();
-const { height: hHead } = useElementSize(domRuleConfigHeadRef)
+const { height: hHead } = useElementSize(domRuleConfigHeadRef);
 
 /* --------------------------------- 计算属性 --------------------------------- */
 const option = computed(() => route.params.option);
@@ -553,20 +187,23 @@ const isConfig = computed(
 );
 const subNavText = computed(() => {
   switch (option.value) {
-    case 'add':
+    case 'add': {
       return '新增规则集';
-    case 'copy':
-      return '复制规则集';
-    case 'config':
+    }
+    case 'config': {
       return `规则集设置：${ruleInForm.ruleSetName || '-'}`;
-    default:
+    }
+    case 'copy': {
+      return '复制规则集';
+    }
+    default: {
       return `规则集详情：${ruleInForm.ruleSetName || '-'}`;
+    }
   }
 });
 const configMainHeight = computed(
-  () => `calc(100% - ${Math.ceil(hHead.value || 200)}px)`)
-;
-
+  () => `calc(100% - ${Math.ceil(hHead.value || 200)}px)`,
+);
 /* --------------------------------- 生命周期 --------------------------------- */
 watch(
   () => app.projectInfo,
@@ -627,11 +264,15 @@ function isSelection() {
 }
 
 async function goBackList() {
-  const currentRoute = router.currentRoute.value
-  const tab = tabbarStore.getTabByKey(currentRoute.meta?.title ||
-    currentRoute?.name || currentRoute?.path || currentRoute?.fullPath)
+  const currentRoute = router.currentRoute.value;
+  const tab = tabbarStore.getTabByKey(
+    currentRoute.meta?.title ||
+      currentRoute?.name ||
+      currentRoute?.path ||
+      currentRoute?.fullPath,
+  );
   if (tab) {
-    await tabbarStore.closeTab(tab, router)
+    await tabbarStore.closeTab(tab, router);
   }
   if (route.query.type === 'inspection') {
     gobackInspection();
@@ -642,7 +283,7 @@ async function goBackList() {
 
 // 显示规则详情
 async function showRuleDetail(item) {
-  const keyList = ['rightExample', 'errorExample', 'reviseOpinion'];
+  const keyList = new Set(['errorExample', 'reviseOpinion', 'rightExample']);
   let title = '';
   let content = '';
   const detail = {};
@@ -655,14 +296,14 @@ async function showRuleDetail(item) {
     }
 
     for (const k in item) {
-      if (keyList.includes(k)) {
+      if (keyList.has(k)) {
         const raw = item[k];
         if (!raw) continue;
 
         const index = raw.indexOf('</h2>');
         if (index > 0) {
-          title = raw.substring(0, index + 5);
-          content = raw.substring(index + 5);
+          title = raw.slice(0, Math.max(0, index + 5));
+          content = raw.slice(Math.max(0, index + 5));
           detail[k] = { title, content };
         } else {
           detail[k] = { title: '', content: raw };
@@ -732,7 +373,7 @@ async function getProjectList(value) {
       params: { ...param },
     });
     projectList.value = res?.data?.list || [];
-  } catch (error) {
+  } catch {
     projectList.value = [];
   }
 }
@@ -758,27 +399,28 @@ async function getRuleSet() {
     });
     if (res.code === 200) baseList.value = res.result;
     else ElMessage.error(res.message);
-  } catch (e) {
-    ElMessage.error(e.message);
+  } catch (error) {
+    ElMessage.error(error.message);
   }
 }
 
 function getRuleSetData(visible) {
-  if (!ruleInForm.language) lgEmptyTip.value = '请选择语言';
-  else {
+  if (ruleInForm.language) {
     lgEmptyTip.value = '';
     if (visible) getRuleSet();
+  } else {
+    lgEmptyTip.value = '请选择语言';
   }
 }
 
 async function handleUpdateTable(enableCount, disenable, type) {
   const index = ruleNodes.value.findIndex((n) => n.type === 'userStatusReport');
-  if (type !== 'disenable') {
-    ruleNodes.value[index].children[0].count = enableCount;
-    ruleNodes.value[index].children[1].count = disenable < 0 ? 0 : disenable;
-  } else {
+  if (type === 'disenable') {
     ruleNodes.value[index].children[1].count = enableCount;
-    ruleNodes.value[index].children[0].count = disenable < 0 ? 0 : disenable;
+    ruleNodes.value[index].children[0].count = Math.max(disenable, 0);
+  } else {
+    ruleNodes.value[index].children[0].count = enableCount;
+    ruleNodes.value[index].children[1].count = Math.max(disenable, 0);
   }
   handleRowSelection();
 }
@@ -852,20 +494,18 @@ async function handleSearch(searchKey) {
 
 async function handleSelectNode(node = highLightNodeClass.value) {
   resetRuleSetForm();
-  if (node.length) {
+  if (node.length > 0) {
     node.forEach((item) => {
       const arr = item.split('-|-');
       if (arr[0] === 'severityReport') {
         ruleSetItem.ruleSeverity = severityMap[arr[1]];
         groupForm.ruleSeverity = '';
       }
-      if (arr[0] === 'userStatusReport') {
-        if (ruleSet.value) {
-          ruleSetItem.ruleIds = ruleSet.value.ruleIds;
-          ruleSetItem.type = arr[1];
-          groupForm.type = arr[1];
-          groupForm.ruleIds = ruleSet.value.ruleIds;
-        }
+      if (arr[0] === 'userStatusReport' && ruleSet.value) {
+        ruleSetItem.ruleIds = ruleSet.value.ruleIds;
+        ruleSetItem.type = arr[1];
+        groupForm.type = arr[1];
+        groupForm.ruleIds = ruleSet.value.ruleIds;
       }
       if (arr[0] === 'tagReport') {
         ruleSetItem.ruleTag = arr[1];
@@ -892,8 +532,11 @@ function handleSelectionChange(selection, row) {
     if (row.isEnable) oldRule.value.push(row.ruleId);
     else oldRule.value = oldRule.value.filter((k) => k !== row.ruleId);
   } else {
-    if (!row.isEnable) newRule.value.push(row.ruleId);
-    else newRule.value = newRule.value.filter((k) => k !== row.ruleId);
+    if (row.isEnable) {
+      newRule.value = newRule.value.filter((k) => k !== row.ruleId);
+    } else {
+      newRule.value.push(row.ruleId);
+    }
   }
   ruleList.value.forEach((item) => {
     if (item.ruleId === row.ruleId) item.isEnable = !item.isEnable;
@@ -903,9 +546,10 @@ function handleSelectionChange(selection, row) {
 
 function handleSelectAll(selection) {
   if (ruleSet.value && ruleSet.value.ruleIds && ruleSetItem.type === 'enable') {
-    oldRule.value = selection.length ? [] : ruleList.value.map((i) => i.ruleId);
+    oldRule.value =
+      selection.length > 0 ? [] : ruleList.value.map((i) => i.ruleId);
     ruleList.value.forEach((item) => {
-      item.isEnable = !oldRule.value.length;
+      item.isEnable = oldRule.value.length === 0;
     });
   } else {
     newRule.value = selection.map((i) => i.ruleId);
@@ -917,9 +561,10 @@ function handleSelectAll(selection) {
 }
 
 function handleIsSave(val) {
-  if (val && (option.value === 'add' || option.value === 'copy'))
-    isSave.value = false;
-  else isSave.value = !(newRule.value.length || oldRule.value.length);
+  isSave.value =
+    val && (option.value === 'add' || option.value === 'copy')
+      ? false
+      : !(newRule.value.length > 0 || oldRule.value.length > 0);
 }
 
 function scroll(e) {
@@ -972,12 +617,12 @@ async function handleRuleList() {
       if (t) t.isEnable = true;
     });
   }
-  if (oldRule.value.length)
+  if (oldRule.value.length > 0)
     oldRule.value.forEach((id) => {
       const t = tmp.find((i) => i.ruleId === id);
       if (t) t.isEnable = false;
     });
-  if (newRule.value.length)
+  if (newRule.value.length > 0)
     newRule.value.forEach((id) => {
       const t = tmp.find((i) => i.ruleId === id);
       if (t) t.isEnable = true;
@@ -987,11 +632,11 @@ async function handleRuleList() {
 }
 
 function changeLanguage(lg) {
-  return lg === 'csharp' ? 'C#' : lg === 'cpp' ? 'C++' : lg;
+  return lg === 'csharp' ? 'C#' : (lg === 'cpp' ? 'C++' : lg);
 }
 
 async function computedTreeMenuData(node) {
-  let isTagExit = node?.find((i) => i.startsWith('tagReport'));
+  const isTagExit = node?.find((i) => i.startsWith('tagReport'));
   if (isTagExit) {
     const [, tag] = isTagExit.split('-|-');
     await recordSeverityReport({ ruleTag: tag, ruleName: groupForm.ruleName });
@@ -999,7 +644,7 @@ async function computedTreeMenuData(node) {
     await recordSeverityReport({ ruleName: groupForm.ruleName });
   }
   const type =
-    !node.length && ruleSet.value ? ruleSetItem.type || 'enable' : '';
+    node.length === 0 && ruleSet.value ? ruleSetItem.type || 'enable' : '';
   const { count, enableCount } = await recordUseStatusReport(type);
   let disenable = 0;
   const severityExit = node.find((i) => i.startsWith('severityReport'));
@@ -1065,12 +710,12 @@ function handleSubmitData() {
     uncheckIds: '',
   };
   let filterRuleID = [...enableRuleIds.value];
-  data.uncheckIds = oldRule.value.length ? oldRule.value.join(',') : '';
+  data.uncheckIds = oldRule.value.length > 0 ? oldRule.value.join(',') : '';
   if (data.uncheckIds)
     oldRule.value.forEach((id) => {
       filterRuleID = filterRuleID.filter((i) => i !== id);
     });
-  data.ruleIds = `${newRule.value.join(',')}${newRule.value.length ? ',' : ''}${filterRuleID.join(',')}`;
+  data.ruleIds = `${newRule.value.join(',')}${newRule.value.length > 0 ? ',' : ''}${filterRuleID.join(',')}`;
   if (option.value === 'copy' || (option.value === 'add' && baseRuleSet))
     data.isDefault = 1;
   return data;
@@ -1214,20 +859,18 @@ async function confirmClick(sensitiveSetId, type) {
   };
   data.customAttributes = [customAttributesItem];
   let result = null;
-  if (sensitiveSetId && type === 'regular') {
-    result = await setSensitiveConfig({
-      data: { ...data },
-      params: {
-        projectId: app.projectInfo.projectId,
-        ruleName: tempSensitiveRule.value.ruleName,
-      },
-    });
-  } else {
-    result = await thresholdConfig({
-      data: { ...data },
-      params: { projectId: app.projectInfo.projectId },
-    });
-  }
+  result = await (sensitiveSetId && type === 'regular'
+    ? setSensitiveConfig({
+        data: { ...data },
+        params: {
+          projectId: app.projectInfo.projectId,
+          ruleName: tempSensitiveRule.value.ruleName,
+        },
+      })
+    : thresholdConfig({
+        data: { ...data },
+        params: { projectId: app.projectInfo.projectId },
+      }));
   if (result) {
     if (result.code === 200) {
       ElMessage.success(result.message || result.msg);
@@ -1245,14 +888,14 @@ async function confirmClick(sensitiveSetId, type) {
 
 function getEditorValue() {
   sensitiveWord.value = editorRef.value.innerHTML
-    .replace(/<[^>]+>/g, '')
+    .replaceAll(/<[^>]+>/g, '')
     .trim();
   sensitiveWord.value = xssFilter(sensitiveWord.value);
   const select = document.getSelection();
   lastRang.value = select.getRangeAt(0).endOffset;
   validateSensitiveWord(sensitiveWord.value);
   if (sensitiveWord.value.length > 5000) {
-    sensitiveWord.value = sensitiveWord.value.substring(0, 5000);
+    sensitiveWord.value = sensitiveWord.value.slice(0, 5000);
     editorRef.value.innerHTML = xssFilter(sensitiveWord.value);
   }
   const text = select.baseNode;
@@ -1269,7 +912,7 @@ function handleAddWord() {
 function handleLight(key) {
   if (!key) {
     editorRef.value.innerHTML = xssFilter(
-      sensitiveWord.value.replace(/<[^>]+>/g, ''),
+      sensitiveWord.value.replaceAll(/<[^>]+>/g, ''),
     );
     return;
   }
@@ -1288,13 +931,13 @@ function clearFontTag(select) {
   const font = editor.querySelector('font');
   if (!font) return;
   const node = document.createTextNode(font.textContent);
-  editor.replaceChild(node, font);
+  font.replaceWith(node);
   select.collapse(select.baseNode, lastRang.value);
 }
 
 function validateSensitiveWord(value) {
   const isKey = textTitle.value.includes('敏感词');
-  if (/[\uff0c]/g.test(value)) {
+  if (/\uFF0C/.test(value)) {
     errorMessage.value = isKey
       ? '多个敏感词请使用英文逗号隔开'
       : '不能包含中文逗号';
@@ -1325,9 +968,8 @@ async function init(node = '') {
   if (option.value === 'config' || option.value === 'copy') {
     ruleInForm.baseRuleSet = route.query.templateId;
     await getRuleSet();
-    if (option.value === 'config')
-      ruleInForm.ruleSetName = ruleSet.value?.templateName || '';
-    else ruleInForm.ruleSetName = '';
+    ruleInForm.ruleSetName =
+      option.value === 'config' ? ruleSet.value?.templateName || '' : '';
     ruleInForm.language = ruleSet.value?.language || '';
     ruleSetItem.language = ruleSet.value?.language || '';
     groupForm.language = baseList.value[0]?.language || '';
@@ -1343,9 +985,462 @@ const multipleTableRef = ref();
 const editorRef = ref();
 </script>
 
+<template>
+  <div class="rule-config-container">
+    <!-- 面包屑 -->
+    <div class="rule-config-breadcrumb">
+      <div class="designed-breadcrumb">
+        <div
+          class="dbc-arrow"
+          @click="
+            () => {
+              $router.replace({
+                name: 'rule',
+                query: { activeName: 'RulesList' },
+              });
+            }
+          "
+        >
+          <el-icon size="20">
+            <Back />
+          </el-icon>
+        </div>
+        <div class="dbc-nav">
+          <span>
+            {{ $t('ruleConfigure.ruleSet') }}&nbsp;&nbsp;/&nbsp;&nbsp;
+          </span>
+          <span class="dbc-current">
+            {{ subNavText }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主体 -->
+    <div class="config-main">
+      <!-- 基本信息 -->
+      <div class="rule-config-head" ref="domRuleConfigHeadRef">
+        <div class="subTitle">
+          <div class="icons">
+            <span class="blue"></span><span class="black"></span>
+          </div>
+          {{ $t('ruleConfigure.basicInformation') }}
+        </div>
+
+        <el-form
+          ref="ruleFormRef"
+          :model="ruleInForm"
+          :rules="rules"
+          class="demo-ruleForm"
+          inline
+        >
+          <!-- 社区 -->
+          <el-form-item
+            label="项目"
+            prop="projectName"
+            :class="{ copy: option === 'copy' }"
+          >
+            <el-input
+              v-model="ruleInForm.projectName"
+              :disabled="true"
+              style="width: 300px"
+            />
+            <span v-if="option === 'copy'" class="copy-to">{{
+              $t('ruleConfigure.copyTo')
+            }}</span>
+            <el-select
+              v-if="option === 'copy'"
+              v-model="copyProjectId"
+              filterable
+              placeholder="请选择项目"
+              clearable
+              reserve-keyword
+              remote
+              :remote-method="getProjectList"
+              @change="selectProject"
+              style="width: 300px"
+            >
+              <el-option
+                v-for="item in projectList"
+                :key="item.projectId"
+                :label="item.projectName"
+                :value="item.projectId"
+              />
+            </el-select>
+          </el-form-item>
+
+          <!-- 语言 -->
+          <el-form-item
+            :label="$t('ruleConfigure.language')"
+            prop="language"
+            :error="lgEmptyTip"
+          >
+            <el-select
+              v-model="ruleInForm.language"
+              :disabled="isConfig"
+              :placeholder="$t('ruleConfigure.plzlanguage')"
+              @change="handleSelectLg"
+              style="width: 300px"
+            >
+              <el-option
+                v-for="item in languageList"
+                :key="item.value"
+                :label="item.lg"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+
+          <!-- 规则集名称 -->
+          <el-form-item label="规则集名称" prop="ruleSetName">
+            <el-input
+              v-model="ruleInForm.ruleSetName"
+              :disabled="option === 'config'"
+              :placeholder="$t('ruleConfigure.repeat')"
+              style="width: 300px"
+            />
+          </el-form-item>
+
+          <!-- 基于规则集 -->
+          <el-form-item
+            v-if="option !== 'config'"
+            :label="$t('ruleConfigure.base')"
+            prop="baseRuleSet"
+          >
+            <el-select
+              v-model="ruleInForm.baseRuleSet"
+              clearable
+              :disabled="isConfig"
+              @visible-change="getRuleSetData"
+              @change="handleRuleSetID"
+              style="width: 300px"
+            >
+              <el-option
+                v-for="(item, index) in baseList"
+                :key="index"
+                :label="item.templateName"
+                :value="item.templateId"
+              />
+            </el-select>
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <!-- 规则配置 -->
+      <div class="rule-config-main" :style="{ height: configMainHeight }">
+        <div class="subTitle">
+          <div>
+            <div class="icons">
+              <span class="blue"></span><span class="black"></span>
+            </div>
+            <span>{{ $t('ruleConfigure.ruleSetConfig') }}<span> </span></span>
+          </div>
+          <div
+            style="
+              height: 20px;
+              position: relative;
+              top: -4px;
+              margin-right: 20px;
+            "
+          >
+            <RuleImportDialog
+              v-if="importVisible"
+              v-model:visible="importVisible"
+              :language="changeLanguage(ruleSetItem.language)"
+              @confirm="handleImportConfirm"
+            />
+            <el-button
+              v-if="changeLanguage(ruleSetItem.language)"
+              size="small"
+              type="primary"
+              @click="
+                () => {
+                  importVisible = !importVisible;
+                }
+              "
+            >
+              导入规则
+            </el-button>
+          </div>
+        </div>
+
+        <el-container>
+          <Splitpanes
+            ref="splitPaneRef"
+            :min-percent="DEFLAULT_PERCENT_MIN"
+            :default-percent="defaultPercent"
+            split="vertical"
+            style="width: 100%"
+          >
+            <Pane size="20">
+              <el-aside style="height: 100%">
+                <RuleMenu
+                  ref="menutreeRef"
+                  :filter-nodes="ruleNodes"
+                  :default-expand-keys="defaultExpandKeys"
+                  :show-checkbox="false"
+                  :default-node-class="highLightNodeClass"
+                  @handle-select-node="handleSelectNode"
+                  @handle-search="handleSearch"
+                />
+              </el-aside>
+            </Pane>
+
+            <Pane>
+              <div class="cl-config-cnt">
+                <div class="cl-config-table">
+                  <el-table
+                    ref="multipleTableRef"
+                    border
+                    height="100%"
+                    :data="ruleList"
+                    tooltip-effect="dark"
+                    @select="handleSelectionChange"
+                    @select-all="handleSelectAll"
+                    :header-cell-style="{
+                      background: '#f4f6fa',
+                      height: '40px',
+                      borderBottom: '1px solid #f0f0f0',
+                      fontSize: '14px',
+                      color: '#191919',
+                      fontWeight: 'bold',
+                      lineHeight: '20px',
+                    }"
+                    :row-style="{
+                      fontSize: '14px',
+                      color: '#191919',
+                    }"
+                  >
+                    <template #empty>
+                      <Empty />
+                    </template>
+                    <el-table-column
+                      type="selection"
+                      width="55"
+                      :selectable="isSelection"
+                    />
+                    <el-table-column
+                      show-overflow-tooltip
+                      :label="$t('ruleConfigure.ruleID')"
+                    >
+                      <template #default="{ row }">
+                        <span class="link" @click="showRuleDetail(row)">{{
+                          row.ruleName
+                        }}</span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column
+                      :label="$t('ruleConfigure.severity')"
+                      width="120"
+                    >
+                      <template #default="{ row }">
+                        <i
+                          class="icon-image"
+                          :class="[handleBg(row.ruleSeverity)]"
+                        ></i>
+                        {{
+                          formatStatusMap(row.ruleSeverity, {
+                            0: $t('staticCheck.detail.question.terminal'),
+                            1: $t('staticCheck.detail.question.serious'),
+                            2: $t('staticCheck.detail.question.normal'),
+                            3: $t('staticCheck.detail.question.hint'),
+                          })
+                        }}
+                      </template>
+                    </el-table-column>
+                    <el-table-column
+                      prop="ruleLanguage"
+                      :label="$t('ruleConfigure.language')"
+                      width="120"
+                    />
+                    <el-table-column
+                      prop="ruleTages"
+                      :label="$t('ruleConfigure.tag')"
+                      width="180"
+                    />
+                    <el-table-column
+                      :label="$t('ruleConfigure.option')"
+                      width="180"
+                    >
+                      <template #default="{ row }">
+                        <el-button
+                          v-if="row.sensitiveFlag"
+                          type="primary"
+                          link
+                          @click="setSensitiveWords(row)"
+                        >
+                          {{ row.ruleConfigList[0].option_name || '阈值配置' }}
+                        </el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </div>
+              </div>
+            </Pane>
+          </Splitpanes>
+        </el-container>
+        <div class="cl-submit">
+          <el-button type="primary" :disabled="isSave" @click="submitForm">
+            {{ $t('ruleConfigure.save') }}
+          </el-button>
+          <div
+            v-if="newRule.length > 0 || oldRule.length > 0"
+            class="cl-new-num"
+          >
+            <span v-if="newRule.length > 0">
+              {{ $t('ruleConfigure.newOpen') }} {{ newRule.length }}
+              {{ $t('ruleConfigure.twig') }},
+            </span>
+            <span v-if="oldRule.length > 0">
+              {{ $t('ruleConfigure.newClose') }} {{ oldRule.length }}
+              {{ $t('ruleConfigure.twig') }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 规则详情抽屉 -->
+    <el-drawer
+      v-model="drawer"
+      size="40%"
+      direction="rtl"
+      :with-header="false"
+      @close="beforeClose"
+    >
+      <template v-if="isEmpty">
+        <div v-if="Object.keys(ruleDetail).length > 0" class="header">
+          <div class="rule-title">
+            <span>{{ ruleDetail.ruleName }}</span>
+          </div>
+          <div class="rule-desc">
+            <ul>
+              <li v-if="handleBg(ruleDetail.ruleSeverity)">
+                {{ $t('ruleConfigure.severity') }}：
+                <i :class="handleBg(ruleDetail.ruleSeverity)"></i>
+                <span>
+                  {{
+                    formatStatusMap(ruleDetail.ruleSeverity, {
+                      0: $t('staticCheck.detail.question.terminal'),
+                      1: $t('staticCheck.detail.question.serious'),
+                      2: $t('staticCheck.detail.question.normal'),
+                      3: $t('staticCheck.detail.question.hint'),
+                    })
+                  }}
+                </span>
+              </li>
+              <li v-if="ruleDetail.ruleTages">
+                {{ $t('ruleConfigure.tag') }}：<span>{{
+                  ruleDetail.ruleTages
+                }}</span>
+              </li>
+              <li>
+                {{ $t('ruleConfigure.language') }}：<span>{{
+                  ruleDetail.ruleLanguage
+                }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="scroll-wrap">
+          <el-scrollbar style="height: calc(100% - 90px)">
+            <div class="drawer-mian">
+              <div v-if="ruleDetail.ruleDesc" class="cl-pdetail-code">
+                <span v-html="xssFilter(ruleDetail.ruleDesc)"></span>
+              </div>
+              <RuleDetailCode :rule-detail="ruleDetail" />
+            </div>
+          </el-scrollbar>
+        </div>
+      </template>
+      <Empty v-else />
+    </el-drawer>
+
+    <!-- 敏感词弹窗 -->
+    <MyDialog
+      :show-dialog="isVisited"
+      title="选项"
+      width="950px"
+      @cancel-click="handleCancel"
+      @close="handleCancel"
+      @confirm-click="confirmClick"
+    >
+      <div class="e-row">
+        <div class="el-col-1">
+          <div class="el-tip">
+            <div>
+              <img src="@/majun/src/assets/images/style.png" alt />
+              <span>{{ textTitle }}</span>
+            </div>
+            <div v-if="textTitle.includes('敏感词')" class="tip-text">
+              <el-icon>
+                <Warning />
+              </el-icon>
+              <span>多个敏感词请用英文","隔开;</span>
+            </div>
+          </div>
+          <div class="el-search">
+            <el-input
+              v-model="lightKey"
+              clearable
+              placeholder="请输入关键词"
+              prefix-icon="Search"
+              @change="handleLight"
+            />
+          </div>
+        </div>
+        <div
+          ref="editorRef"
+          :contenteditable="isCanAddWord"
+          class="el-col-2"
+          :class="[{ 'error-border': !valid }]"
+          @input="getEditorValue"
+        ></div>
+        <div
+          v-if="!isCanAddWord && textTitle.includes('敏感词')"
+          class="add-word"
+          @click.stop="handleAddWord"
+        >
+          + 新增敏感词
+        </div>
+        <div class="limit">
+          <span>{{ sensitiveWord?.length || 0 }}</span> / <span>5000</span>
+        </div>
+        <div v-if="!valid" class="error">
+          <el-icon>
+            <CircleClose />
+          </el-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      </div>
+    </MyDialog>
+
+    <!-- 敏感词正则表达式配置 -->
+    <el-dialog
+      v-if="sensitiveRegDialogShow"
+      v-model="sensitiveRegDialogShow"
+      width="900px"
+      :title="$t('common.SensitiveConfig')"
+      custom-class="backendDialog"
+    >
+      <SensitiveConfig
+        :sensitive-info="tempSensitiveRule"
+        @close-dialog="sensitiveRegDialogShow = false"
+        @handle-confirm="(id) => confirmClick(id, 'regular')"
+      />
+    </el-dialog>
+  </div>
+</template>
+
 <style lang="less" scoped>
 @import '#/assets/css/shared/designed/designed_breadcrumb.less';
 
+.link-text {
+  color: var(--el-color-primary, #526ecc);
+  &:hover {
+    text-decoration: underline;
+  }
+}
 .rule-config-container {
   height: 100%;
   padding: 20px;
@@ -1430,6 +1525,9 @@ const editorRef = ref();
         padding: 0 0 20px 0;
         margin-bottom: 0;
         line-height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
       }
 
       .el-container {

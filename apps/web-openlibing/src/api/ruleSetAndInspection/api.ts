@@ -44,7 +44,7 @@ export const deleteCodeCheckRuleset: RequestFunc = (a, s) =>
 export const changeRulesetCreator: RequestFunc = (a, s) =>
   apiClient.post(urls.CHANGE_RULESET_CREATOR, a, s);
 export const exportCodeCheckRuleset: RequestFunc = (a, s) =>
-  apiClient.get(urls.EXPORT_CODE_CHECK_RULESET, a, s);
+  apiClient.post(urls.EXPORT_CODE_CHECK_RULESET, a, s);
 export const setDefaultRuleset: RequestFunc = (a, s) =>
   apiClient.get(urls.SET_DEFAULT_RULESET, a, s);
 export const handleRuleSynchronization: RequestFunc = (a, s) =>
