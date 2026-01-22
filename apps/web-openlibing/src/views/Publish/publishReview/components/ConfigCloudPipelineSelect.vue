@@ -86,7 +86,7 @@ async function getOptions() {
       data: {
         projectId: app.projectInfo?.projectId,
         name: filterTxt.value,
-        pageNum: currentPage,
+        pageNum: currentPage * pageSize,
         pageSize,
       },
       signal: abortController.signal,
