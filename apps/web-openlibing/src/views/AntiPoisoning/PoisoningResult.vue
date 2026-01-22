@@ -524,6 +524,7 @@ import { useAppStore } from '@/stores/app';
 import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const app = useAppStore();
+
 const tags = [
   { label: 'staticCheck.AllQuestions', value: 'all' },
   { label: 'staticCheck.MyApplication', value: 'myAplication', count: 0 },
@@ -567,6 +568,7 @@ export default {
   },
   data() {
     return {
+      app,
       rules: {
         type: [
           {
@@ -702,7 +704,7 @@ export default {
   mounted() {
     this.getSelect();
     this.getPoisoningResult();
-    this.getShieldCount();
+    this.getShieldCount(true);
     this.getRepoDetail();
   },
   methods: {
@@ -1045,16 +1047,18 @@ export default {
       }
       this.contentLoading = false;
     },
-    async getShieldCount() {
+    async getShieldCount(init) {
       const data = {
         scanId: this.$route.params.id,
       };
       if (this.isInc) {
-        const { result } = await getIncShieldCount({
-          params: data,
-        });
-        this.tags[1]['count'] = result.apply;
-        this.tags[2]['count'] = result.audit;
+        if (!(init && app.simpleAuth)) {
+          const { result } = await getIncShieldCount({
+            params: data,
+          });
+          this.tags[1]['count'] = result.apply;
+          this.tags[2]['count'] = result.audit;
+        }
       } else {
         const { result } = await getShieldCount({
           params: data,

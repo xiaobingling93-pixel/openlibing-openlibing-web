@@ -803,15 +803,6 @@ function openScanResult(row: any) {
       <div v-else>
         <div class="top">
           <el-button
-            v-uem-record="{ operationModule: '新建仓库' }"
-            v-if="canHandle('repo_manage:add')"
-            type="primary"
-            @click="openDialog('create', {})"
-            :icon="Plus"
-          >
-            新建仓库
-          </el-button>
-          <el-button
             v-uem-record="{ operationModule: '录入仓库' }"
             v-if="canHandle('repo_manage:add')"
             type="primary"
@@ -819,6 +810,15 @@ function openScanResult(row: any) {
             :icon="Plus"
           >
             录入仓库
+          </el-button>
+          <el-button
+            v-uem-record="{ operationModule: '新建仓库' }"
+            v-if="canHandle('repo_manage:add')"
+            type="primary"
+            @click="openDialog('create', {})"
+            :icon="Plus"
+          >
+            新建仓库
           </el-button>
           <el-button
             v-uem-record="{ operationModule: 'gitcode角色映射' }"

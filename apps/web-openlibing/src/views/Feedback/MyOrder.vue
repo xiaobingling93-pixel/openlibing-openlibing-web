@@ -328,14 +328,17 @@ const isOpenDrawer = ref(false);
 const serviceDetail = ref({});
 
 onMounted(() => {
-  getUserRootMenu().then((res) => {
-    if (res.code === 200) {
-      const menus = res.data;
-      serviceList.value = menus.map((item) => ({
-        name: item.menuName,
-      }));
-    }
-  });
+  if (!app.simpleAuth) {
+    getUserRootMenu().then((res) => {
+      if (res.code === 200) {
+        const menus = res.data;
+        serviceList.value = menus.map((item) => ({
+          name: item.menuName,
+        }));
+      }
+    });
+  }
+
   getIssueList();
 });
 // 处理分页每页显示条数变化
