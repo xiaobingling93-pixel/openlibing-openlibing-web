@@ -8,6 +8,8 @@ const props = defineProps({
   showButton: { type: Boolean, default: true },
   pollIntervalMs: { type: Number, default: 3000 },
   autoStopWhenIdle: { type: Boolean, default: true },
+  exportId: { type: String, default: '' },
+  pipelineId: { type: String, default: '' },
 });
 
 const visible = ref(false);
@@ -34,6 +36,8 @@ defineExpose({
       v-model="visible"
       :poll-interval-ms="pollIntervalMs"
       :auto-stop-when-idle="autoStopWhenIdle"
+      :export-id="exportId"
+      :pipeline-id="pipelineId"
     />
   </div>
 </template>

@@ -92,13 +92,13 @@ const subIp = (index) => {
 // 执行流水线
 const executePipeline = async () => {
   await getPipelineDetailAxios(
-    {},
     {
-      restfulParams: {
+      params: {
         projectId: app.projectInfo?.projectId,
         pipelineId: pipelineId.value,
       },
     },
+    {},
   ).then((res) => {
     pipelineDetailData.value = res.data || {};
     branchLabelSubValue.value =
@@ -133,15 +133,12 @@ const confirmClick = async () => {
         repo: pipelineDetailData.value?.sources?.[0]?.params?.git_url,
         gitType: pipelineDetailData.value?.sources?.[0]?.params?.git_type,
         endpointId: pipelineDetailData.value?.sources?.[0]?.params?.endpoint_id,
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineDetailData.value?.id,
         variables,
       },
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
+    {},
   ).then((res) => {
     if (res.code === 200) {
       if (res.data === 'QUEUE') {

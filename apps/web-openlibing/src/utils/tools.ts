@@ -1,8 +1,10 @@
 import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
 import duration from 'dayjs/plugin/duration';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import utc from 'dayjs/plugin/utc';
 
+dayjs.extend(customParseFormat);
 dayjs.extend(utc);
 dayjs.extend(duration);
 dayjs.extend(isSameOrBefore);
@@ -60,7 +62,7 @@ export const convertSecondsToHMS = (start_Time, end_Time) => {
 // 时间转秒数
 export const dayjsTimeToSeconds = (timeStr) => {
   const time = dayjs(timeStr, 'HH:mm:ss', true); // 第三个参数true表示严格模式校验格式
-
+  console.log(time);
   // 校验时间是否有效
   if (!time.isValid()) {
     throw new Error('无效的时间格式，请使用HH:mm:ss');
