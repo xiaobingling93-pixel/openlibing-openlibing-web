@@ -8,7 +8,6 @@ import { useTabbarStore } from '@vben/stores';
 import { searchProject } from '@/api/api';
 import {
   addCodeCheckRuleset,
-  getCodeCheckRule,
   getCodeCheckRuleGroup,
   getCodeCheckRuleSetConfig,
   getCodeCheckRuleSetList,
@@ -26,11 +25,10 @@ import { useElementSize } from '@vueuse/core';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Pane, Splitpanes } from 'splitpanes';
 
-import { useFrontendExcelParser } from '#/hooks/useFrontendExcelParser';
-
 import RuleDetailCode from '../../PoisoningRule/children/RuleDetailCode.vue';
 import RuleMenu from '../../PoisoningRule/children/RuleMenu.vue';
 import { RuleNodes } from './ruleConfig';
+import RuleImportDialog from './RuleImport/RuleImportDialog.vue';
 import SensitiveConfig from './SensitiveConfig.vue';
 
 import 'splitpanes/dist/splitpanes.css';
@@ -58,138 +56,9 @@ const groupFormTpl = {
   ruleIds: '',
 };
 
-const importRules = ref([]);
-const importRuleNames = computed(() =>
-  importRules.value.map((item) => item.ruleName),
-);
-const { parseExcel } = useFrontendExcelParser([
-  {
-    key: 'ruleName',
-    header: '规则名称',
-    required: true,
-    transform: (v) => v.trim(),
-    message: '规则名称不能为空',
-  },
-]);
+const importVisible = ref(false);
 
-const beforeUpload = async (file) => {
-  try {
-    const { data, errors } = await parseExcel(file);
-
-    if (errors.length > 0) {
-      ElMessage.error(`Excel 中存在 ${errors.length} 条错误`);
-      return false;
-    }
-
-    // 👉 提取为 string[]
-    importRules.value = data;
-
-    ElMessage.success(`成功解析 ${importRuleNames.value.length} 条规则`);
-    getImportRuleList();
-
-    // ⚠️ 阻止 el-upload 默认行为
-    return false;
-  } catch (error) {
-    ElMessage.error(error.message || '解析失败');
-    return false;
-  }
-};
-
-const diffImportRuleList = (frontend, backend) => {
-  const front = frontend
-    .map((r) => ({
-      ruleName: r.ruleName.trim(),
-      row: r.row,
-    }))
-    .filter((r) => r.ruleName);
-
-  const back = backend.map((r) => r.ruleName.trim()).filter(Boolean);
-
-  /* ========== 2. 构建前端映射 ========= */
-
-  // ruleName -> 行号[]
-  const frontMap = new Map();
-  front.forEach(({ ruleName, row }) => {
-    if (!frontMap.has(ruleName)) {
-      frontMap.set(ruleName, []);
-    }
-    frontMap.get(ruleName)?.push(row);
-  });
-
-  /* ========== 3. 构建后端计数 ========= */
-
-  // ruleName -> count
-  const backCountMap = new Map();
-  back.forEach((name) => {
-    backCountMap.set(name, (backCountMap.get(name) ?? 0) + 1);
-  });
-
-  /* ========== 4. 差异 1：前端 → 后端多对一 ========= */
-
-  const frontendToMultipleBackend = [];
-
-  frontMap.forEach((rows, ruleName) => {
-    const backendCount = backCountMap.get(ruleName);
-    if (backendCount && backendCount > 1) {
-      frontendToMultipleBackend.push({
-        ruleName,
-        frontendRows: rows,
-        backendCount,
-      });
-    }
-  });
-
-  /* ========== 5. 差异 2：前端有，后端没有 ========= */
-
-  const onlyInFrontend = [];
-
-  frontMap.forEach((rows, ruleName) => {
-    if (!backCountMap.has(ruleName)) {
-      onlyInFrontend.push({
-        ruleName,
-        frontendRows: rows,
-      });
-    }
-  });
-
-  /* ========== 6. 差异 3：后端有，前端没有 ========= */
-
-  const onlyInBackend = [];
-
-  backCountMap.forEach((count, ruleName) => {
-    if (!frontMap.has(ruleName)) {
-      onlyInBackend.push({
-        ruleName,
-        backendCount: count,
-      });
-    }
-  });
-
-  return {
-    frontendToMultipleBackend,
-    onlyInFrontend,
-    onlyInBackend,
-  };
-};
-async function getImportRuleList() {
-  const { result, code, message } = await getCodeCheckRule({
-    data: {
-      ruleNames: importRuleNames.value,
-      language: changeLanguage(ruleSetItem.language),
-    },
-    params: { projectId: app.projectInfo.projectId },
-  });
-  if (code === 200) {
-    const importRuleIds = result?.codeCheckRuleVos?.map((v) => v.ruleId) ?? [];
-    console.log(
-      diffImportRuleList(importRules.value, result?.codeCheckRuleVos),
-    );
-    handleImportRuleIds(importRuleIds);
-  } else {
-    ElMessage.error(message);
-  }
-}
-const handleImportRuleIds = (importRuleIds) => {
+const handleImportRuleIds = (importRuleIds, importType) => {
   newRule.value = [];
   oldRule.value = [];
   const baseRuleIdString = ruleSet.value?.ruleIds ?? '';
@@ -200,12 +69,14 @@ const handleImportRuleIds = (importRuleIds) => {
       newRule.value.push(id);
     }
   });
-  baseRuleIds.forEach((id) => {
-    const isImportId = importRuleIds.includes(id);
-    if (!isImportId) {
-      oldRule.value.push(id);
-    }
-  });
+  if (importType === 'full') {
+    baseRuleIds.forEach((id) => {
+      const isImportId = importRuleIds.includes(id);
+      if (!isImportId) {
+        oldRule.value.push(id);
+      }
+    });
+  }
 
   ruleList.value.forEach((item) => {
     if (oldRule.value.includes(item.ruleId)) {
@@ -215,6 +86,11 @@ const handleImportRuleIds = (importRuleIds) => {
     }
   });
   handleIsSave(ruleSet.value);
+};
+const handleImportConfirm = (val) => {
+  const { importType, importList } = val;
+  const importRuleIds = importList?.map((v) => v.ruleId) ?? [];
+  handleImportRuleIds(importRuleIds, importType);
 };
 
 const severityMap = { critical: '0', major: '1', minor: '2', suggestion: '3' };
@@ -1264,29 +1140,24 @@ const editorRef = ref();
               margin-right: 20px;
             "
           >
-            <el-upload
-              v-if="ruleInForm.language"
-              :before-upload="beforeUpload"
-              accept=".xlsx"
-              :show-file-list="false"
+            <RuleImportDialog
+              v-if="importVisible"
+              v-model:visible="importVisible"
+              :language="changeLanguage(ruleSetItem.language)"
+              @confirm="handleImportConfirm"
+            />
+            <el-button
+              v-if="changeLanguage(ruleSetItem.language)"
+              size="small"
+              type="primary"
+              @click="
+                () => {
+                  importVisible = !importVisible;
+                }
+              "
             >
-              <el-tooltip placement="left" effect="light">
-                <template #content>
-                  <div style="font-size: 12px; font-weight: 600">
-                    <span>支持导入.xlsx文件选择启用规则，</span>
-                    <a
-                      class="link-text"
-                      href="https://openlibing-codecheck.obs.cn-north-4.myhuaweicloud.com/ruleset/ruleSetImportTemplate/%E8%A7%84%E5%88%99%E9%9B%86%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx"
-                      download
-                      >下载模板</a
-                    >
-                  </div>
-                </template>
-                <el-button size="small" type="primary">导入规则</el-button>
-              </el-tooltip>
-
-              <template #tip> </template>
-            </el-upload>
+              导入规则
+            </el-button>
           </div>
         </div>
 
