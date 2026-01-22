@@ -183,8 +183,5 @@ function sanitizeCell(val: any): string {
     s = `'${s}`;
   }
 
-  return s
-    .replaceAll(/<[^>]*>/g, '')
-    .replaceAll(/javascript:/gi, '')
-    .trim();
+  return s.replaceAll(/javascript:/gi, '').trim();
 }
