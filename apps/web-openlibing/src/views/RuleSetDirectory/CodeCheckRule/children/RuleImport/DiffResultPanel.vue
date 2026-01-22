@@ -27,7 +27,7 @@ defineProps({
     </ul>
 
     <!-- 理论上不会出现，但兜底 -->
-    <div v-else class="info">已导入 {{ result.total }} 条规则</div>
+    <div v-else class="info">查询到 {{ result.total }} 条规则</div>
   </div>
 </template>
 

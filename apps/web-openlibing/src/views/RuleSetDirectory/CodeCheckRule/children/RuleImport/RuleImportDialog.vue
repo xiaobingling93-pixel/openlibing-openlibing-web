@@ -125,7 +125,7 @@ function analyzeRuleDiffV2(frontend, backend) {
         type: 'DUPLICATE_FRONT',
         ruleName,
         rows,
-        message: `【警告：导入重复规则名，第 ${rows.join(', ')} 行】${ruleName}`,
+        message: `【警告：重复规则名，第 ${rows.join(', ')} 行】${ruleName}`,
       });
     }
   });
@@ -177,7 +177,7 @@ const buildZeroCountError = (total) => {
     return [
       {
         level: 'error',
-        message: '【错误：未导入任何规则】请检查 Excel 是否为空或全部被过滤',
+        message: '【错误：未查询到任何规则】请检查 Excel 是否为空或全部被过滤',
       },
     ];
   }
