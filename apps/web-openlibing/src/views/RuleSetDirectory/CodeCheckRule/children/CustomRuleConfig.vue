@@ -75,7 +75,6 @@ const { parseExcel } = useFrontendExcelParser([
 const beforeUpload = async (file) => {
   try {
     const { data, errors } = await parseExcel(file);
-    console.log(errors);
 
     if (errors.length > 0) {
       ElMessage.error(`Excel 中存在 ${errors.length} 条错误`);
@@ -97,9 +96,6 @@ const beforeUpload = async (file) => {
 };
 
 const diffImportRuleList = (frontend, backend) => {
-  console.log(frontend);
-  console.log(backend);
-
   const front = frontend
     .map((r) => ({
       ruleName: r.ruleName.trim(),
@@ -188,7 +184,7 @@ async function getImportRuleList() {
     console.log(
       diffImportRuleList(importRules.value, result?.codeCheckRuleVos),
     );
-    // handleImportRuleIds(importRuleIds);
+    handleImportRuleIds(importRuleIds);
   } else {
     ElMessage.error(message);
   }
@@ -757,7 +753,7 @@ async function handleRuleList() {
 }
 
 function changeLanguage(lg) {
-  return lg === 'csharp' ? 'C#' : lg === 'cpp' ? 'C++' : lg;
+  return lg === 'csharp' ? 'C#' : (lg === 'cpp' ? 'C++' : lg);
 }
 
 async function computedTreeMenuData(node) {
@@ -1282,7 +1278,8 @@ const editorRef = ref();
                       class="link-text"
                       href="https://openlibing-codecheck.obs.cn-north-4.myhuaweicloud.com/ruleset/ruleSetImportTemplate/%E8%A7%84%E5%88%99%E9%9B%86%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx"
                       download
-                      >下载模板</a>
+                      >下载模板</a
+                    >
                   </div>
                 </template>
                 <el-button size="small" type="primary">导入规则</el-button>
