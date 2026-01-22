@@ -352,8 +352,6 @@ export default {
         name = 'overdueStatistics';
       } else if (this.canHandle('overdue_details_by_branch:query')) {
         name = 'overdueAlertReport';
-      } else {
-        name = '';
       }
       this.activeName = name;
     },
