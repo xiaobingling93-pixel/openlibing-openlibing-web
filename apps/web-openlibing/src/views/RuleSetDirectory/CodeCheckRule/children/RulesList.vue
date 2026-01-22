@@ -271,7 +271,7 @@ async function exportRuleSet(row) {
     .then(async () => {
       const tableName = `${row.templateName}_${formatTime()}.xlsx`;
       const res = await exportCodeCheckRuleset({
-        params: {
+        data: {
           projectName: app.projectInfo.projectName,
           projectId: app.projectInfo.projectId,
           templateId: row.templateId,
