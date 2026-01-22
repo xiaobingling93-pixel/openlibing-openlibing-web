@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, toRefs } from 'vue';
+import { computed, nextTick, ref, toRefs } from 'vue';
 
 import { useAppStore } from '@/stores/app';
 import { ElMessage } from 'element-plus';
@@ -27,14 +27,14 @@ const app = useAppStore();
 
 const importType = ref(null); // 'full' | 'incremental'
 const file = ref(null);
-
+const fileList = ref([]);
 const parsing = ref(false);
 const excelData = ref([]);
 const parsedData = ref([]);
+const result = ref();
 const importRuleNames = computed(() =>
   excelData.value.map((item) => item.ruleName),
 );
-const diffResult = ref(null);
 
 /* ================= Excel Parser ================= */
 
@@ -53,110 +53,184 @@ const canUpload = computed(() => !!importType.value);
 /* ================= 文件选择 / 拖拽 ================= */
 
 const handleFile = async (f) => {
+  // 只允许一个文件，覆盖旧的
+  fileList.value = [];
+  await nextTick();
+  fileList.value = [f];
   file.value = f;
   await parseAndDiff();
+};
+const handleRemove = () => {
+  fileList.value = [];
+  file.value = null;
+  excelData.value = [];
+  result.value = null;
 };
 
 /* ================= 差异分析 ================= */
 
-const diffImportRuleList = (frontend, backend) => {
-  const front = frontend
+function analyzeRuleDiffV2(frontend, backend) {
+  /* ========= 1. 前端数据整理 ========= */
+
+  const frontList = frontend
     .map((r) => ({
       ruleName: r.ruleName.trim(),
       row: r.row,
     }))
     .filter((r) => r.ruleName);
 
-  const back = backend.map((r) => r.ruleName.trim()).filter(Boolean);
+  /* ========= 2. 后端规则计数 ========= */
 
-  /* ========== 构建前端映射 ========= */
+  const backendCountMap = new Map();
+  backend.forEach((r) => {
+    const name = r.ruleName?.trim();
+    if (!name) return;
+    backendCountMap.set(name, (backendCountMap.get(name) || 0) + 1);
+  });
 
-  const frontMap = new Map();
-  front.forEach(({ ruleName, row }) => {
+  /* ========= 3. 前端重复检查 ========= */
+
+  const frontMap = new Map(); // ruleName -> rows[]
+  frontList.forEach(({ ruleName, row }) => {
     if (!frontMap.has(ruleName)) {
       frontMap.set(ruleName, []);
     }
     frontMap.get(ruleName).push(row);
   });
 
-  /* ========== 构建后端计数 ========= */
+  const diffList = [];
 
-  const backCountMap = new Map();
-  back.forEach((name) => {
-    backCountMap.set(name, (backCountMap.get(name) || 0) + 1);
-  });
-
-  /* ========== 差异 1：前端 → 后端多对一 ========= */
-
-  const frontendToMultipleBackend = [];
+  /* ========= 4. 错误 1：未找到匹配规则 ========= */
 
   frontMap.forEach((rows, ruleName) => {
-    const backendCount = backCountMap.get(ruleName);
+    if (!backendCountMap.has(ruleName)) {
+      rows.forEach((row) => {
+        diffList.push({
+          level: 'error',
+          type: 'NOT_FOUND',
+          ruleName,
+          rows: [row],
+          message: `【错误：未找到匹配规则，第 ${row} 行】${ruleName}`,
+        });
+      });
+    }
+  });
+
+  /* ========= 5. 警告 1：前端重复规则 ========= */
+
+  frontMap.forEach((rows, ruleName) => {
+    if (rows.length > 1) {
+      diffList.push({
+        level: 'warning',
+        type: 'DUPLICATE_FRONT',
+        ruleName,
+        rows,
+        message: `【警告：导入重复规则名，第 ${rows.join(', ')} 行】${ruleName}`,
+      });
+    }
+  });
+
+  /* ========= 6. 警告 2：后端匹配到多条 ========= */
+
+  frontMap.forEach((rows, ruleName) => {
+    const backendCount = backendCountMap.get(ruleName);
     if (backendCount && backendCount > 1) {
-      frontendToMultipleBackend.push({
-        ruleName,
-        frontendRows: rows,
-        backendCount,
+      rows.forEach((row) => {
+        diffList.push({
+          level: 'warning',
+          type: 'MULTIPLE_BACKEND',
+          ruleName,
+          rows: [row],
+          backendCount,
+          message: `【警告：匹配到 ${backendCount} 条规则，第 ${row} 行】${ruleName}`,
+        });
       });
     }
   });
 
-  /* ========== 差异 2：前端有，后端没有 ========= */
+  /* ========= 7. 按 Excel 行号排序 ========= */
 
-  const onlyInFrontend = [];
-
-  frontMap.forEach((rows, ruleName) => {
-    if (!backCountMap.has(ruleName)) {
-      onlyInFrontend.push({
-        ruleName,
-        frontendRows: rows,
-      });
-    }
-  });
-
-  /* ========== 差异 3：后端有，前端没有 ========= */
-
-  const onlyInBackend = [];
-
-  backCountMap.forEach((count, ruleName) => {
-    if (!frontMap.has(ruleName)) {
-      onlyInBackend.push({
-        ruleName,
-        backendCount: count,
-      });
-    }
+  diffList.sort((a, b) => {
+    return Math.min(...a.rows) - Math.min(...b.rows);
   });
 
   return {
-    frontendToMultipleBackend,
-    onlyInFrontend,
-    onlyInBackend,
+    list: diffList,
+    hasError: diffList.some((d) => d.level === 'error'),
+    hasWarning: diffList.some((d) => d.level === 'warning'),
+    total: frontList.length,
   };
-};
+}
 
 /* ================= 解析 + 差异分析 ================= */
+
+const buildParseErrorResults = (errors) => {
+  return errors.map((e) => ({
+    level: 'error',
+    rows: [e.row],
+    message: `【错误：表格校验失败，第 ${e.row} 行】${e.message}`,
+  }));
+};
+
+const buildZeroCountError = (total) => {
+  if (total === 0) {
+    return [
+      {
+        level: 'error',
+        message: '【错误：未导入任何规则】请检查 Excel 是否为空或全部被过滤',
+      },
+    ];
+  }
+  return [];
+};
+
+const buildImportResult = ({ parseErrors, diffResult }) => {
+  const list = [];
+
+  // 1️⃣ 解析阶段错误（最优先）
+  if (parseErrors?.length) {
+    list.push(...buildParseErrorResults(parseErrors));
+  }
+
+  // 2️⃣ 差异分析结果
+  if (diffResult?.list?.length) {
+    list.push(...diffResult.list);
+  }
+
+  // 3️⃣ 0 条导入错误（⚠️ 新规则）
+  list.push(...buildZeroCountError(diffResult?.total ?? 0));
+
+  return {
+    list,
+    total: diffResult?.total ?? 0,
+    hasError: list.some((i) => i.level === 'error'),
+    hasWarning: list.some((i) => i.level === 'warning'),
+  };
+};
 
 const parseAndDiff = async () => {
   if (!file.value) return;
 
   parsing.value = true;
-  diffResult.value = null;
+  result.value = null;
 
   try {
     // 1. 前端解析
     const { data, errors } = await parseExcel(file.value);
-    if (errors.length > 0) {
-      ElMessage.error(`第 ${errors[0].row} 行错误：${errors[0].message}`);
-      return;
-    }
-
-    excelData.value = data;
 
     // 2. 请求后端
+    excelData.value = data;
     const backendRules = await fetchBackendRules();
     parsedData.value = backendRules;
     // 3. 差异分析
-    diffResult.value = diffImportRuleList(data, backendRules);
+    const diff = analyzeRuleDiffV2(data, backendRules);
+    // 4. ⭐ 统一结果构建
+    result.value = buildImportResult({
+      parseErrors: errors,
+      diffResult: diff,
+    });
+  } catch (error) {
+    ElMessage.error(error.message);
   } finally {
     parsing.value = false;
   }
@@ -172,7 +246,6 @@ const handleConfirm = () => {
   emit('confirm', {
     importType: importType.value,
     importList: parsedData.value,
-    diffResult: diffResult.value,
   });
   emit('update:visible', false);
 };
@@ -210,14 +283,16 @@ async function fetchBackendRules() {
           class="link-text"
           href="https://openlibing-codecheck.obs.cn-north-4.myhuaweicloud.com/ruleset/ruleSetImportTemplate/%E8%A7%84%E5%88%99%E9%9B%86%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx"
           download
-          >下载模板</a>
+          >下载模板</a
+        >
       </div>
       <el-upload
         drag
         :auto-upload="false"
-        :show-file-list="false"
+        :file-list="fileList"
         accept=".xlsx"
         :disabled="parsing"
+        :on-remove="handleRemove"
         :on-change="(f) => handleFile(f.raw)"
       >
         <el-icon><UploadFilled /></el-icon>
@@ -226,8 +301,8 @@ async function fetchBackendRules() {
     </div>
 
     <!-- 2️⃣ 差异展示 -->
-    <div v-if="diffResult" class="section diff-panel">
-      <DiffResultPanel :diff="diffResult" />
+    <div v-if="result" class="section diff-panel">
+      <DiffResultPanel :result="result" />
     </div>
     <!-- 3️⃣ 导入类型 -->
     <div class="section">
@@ -242,7 +317,7 @@ async function fetchBackendRules() {
       <el-button @click="emit('update:visible', false)"> 取消 </el-button>
       <el-button
         type="primary"
-        :disabled="excelData.length === 0"
+        :disabled="result?.hasError"
         @click="handleConfirm"
       >
         确认

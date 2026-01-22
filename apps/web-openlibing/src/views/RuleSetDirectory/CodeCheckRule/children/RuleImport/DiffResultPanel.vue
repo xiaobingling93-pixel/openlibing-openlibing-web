@@ -1,35 +1,51 @@
-<script setup lang="ts">
-defineProps<{ diff: any }>();
+<script setup>
+defineProps({
+  result: {
+    type: Object,
+    required: true,
+  },
+});
 </script>
 
 <template>
-  <div>
-    <div v-if="diff.frontendToMultipleBackend.length > 0">
-      <strong>重复规则名</strong>
-      <ul>
-        <li v-for="r in diff.frontendToMultipleBackend" :key="r.ruleName">
-          {{ r.ruleName }}（Excel 行 {{ r.frontendRows.join(', ') }}，
-          查询到同名规则 {{ r.backendCount }} 条）
-        </li>
-      </ul>
-    </div>
+  <div class="result-panel">
+    <ul v-if="result.list.length > 0">
+      <li
+        v-for="(item, index) in result.list"
+        :key="index"
+        class="result-item"
+        :class="[
+          item.level === 'error'
+            ? 'error'
+            : item.level === 'warning'
+              ? 'warning'
+              : 'info',
+        ]"
+      >
+        {{ item.message }}
+      </li>
+    </ul>
 
-    <div v-if="diff.onlyInFrontend.length > 0">
-      <strong>缺失规则名</strong>
-      <ul>
-        <li v-for="r in diff.onlyInFrontend" :key="r.ruleName">
-          {{ r.ruleName }}（Excel 行 {{ r.frontendRows.join(', ') }}）
-        </li>
-      </ul>
-    </div>
-
-    <div v-if="diff.onlyInBackend.length > 0">
-      <strong>多余规则名</strong>
-      <ul>
-        <li v-for="r in diff.onlyInBackend" :key="r.ruleName">
-          {{ r.ruleName }}（{{ r.backendCount }} 条）
-        </li>
-      </ul>
-    </div>
+    <!-- 理论上不会出现，但兜底 -->
+    <div v-else class="info">已导入 {{ result.total }} 条规则</div>
   </div>
 </template>
+
+<style scoped>
+.result-item {
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.error {
+  color: #f56c6c;
+}
+
+.warning {
+  color: #e6a23c;
+}
+
+.info {
+  color: #67c23a;
+}
+</style>
