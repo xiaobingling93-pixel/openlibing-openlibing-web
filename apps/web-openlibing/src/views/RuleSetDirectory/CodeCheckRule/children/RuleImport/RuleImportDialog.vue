@@ -70,9 +70,11 @@ const handleRemove = () => {
 /* ================= 差异分析 ================= */
 
 function analyzeRuleDiffV2(frontend, backend) {
-  /* ========= 1. 前端数据整理 ========= */
+  const resultList = [];
 
-  const frontList = frontend
+  /* ========= 1. 整理前端数据（逐行） ========= */
+
+  const rows = frontend
     .map((r) => ({
       ruleName: r.ruleName.trim(),
       row: r.row,
@@ -88,77 +90,70 @@ function analyzeRuleDiffV2(frontend, backend) {
     backendCountMap.set(name, (backendCountMap.get(name) || 0) + 1);
   });
 
-  /* ========= 3. 前端重复检查 ========= */
+  /* ========= 3. 前端重复检查（ruleName -> rows） ========= */
 
-  const frontMap = new Map(); // ruleName -> rows[]
-  frontList.forEach(({ ruleName, row }) => {
+  const frontMap = new Map();
+  rows.forEach(({ ruleName, row }) => {
     if (!frontMap.has(ruleName)) {
       frontMap.set(ruleName, []);
     }
     frontMap.get(ruleName).push(row);
   });
 
-  const diffList = [];
+  /* ========= 4. 逐行生成结果 ========= */
 
-  /* ========= 4. 错误 1：未找到匹配规则 ========= */
+  rows.forEach(({ ruleName, row }) => {
+    const backendCount = backendCountMap.get(ruleName) || 0;
+    const frontRows = frontMap.get(ruleName) || [];
 
-  frontMap.forEach((rows, ruleName) => {
-    if (!backendCountMap.has(ruleName)) {
-      rows.forEach((row) => {
-        diffList.push({
-          level: 'error',
-          type: 'NOT_FOUND',
-          ruleName,
-          rows: [row],
-          message: `【错误：未找到匹配规则，第 ${row} 行】${ruleName}`,
-        });
+    // ❌ 错误：未找到匹配规则
+    if (backendCount === 0) {
+      resultList.push({
+        level: 'error',
+        rows: [row],
+        message: `【错误：未找到匹配规则，第 ${row} 行】${ruleName}`,
       });
+      return;
     }
-  });
 
-  /* ========= 5. 警告 1：前端重复规则 ========= */
-
-  frontMap.forEach((rows, ruleName) => {
-    if (rows.length > 1) {
-      diffList.push({
+    // ⚠️ 警告：前端重复规则
+    if (frontRows.length > 1) {
+      resultList.push({
         level: 'warning',
-        type: 'DUPLICATE_FRONT',
-        ruleName,
-        rows,
-        message: `【警告：重复规则名，第 ${rows.join(', ')} 行】${ruleName}`,
+        rows: frontRows,
+        message: `【警告：重复规则，第 ${frontRows.join(', ')} 行】${ruleName}`,
       });
     }
-  });
 
-  /* ========= 6. 警告 2：后端匹配到多条 ========= */
-
-  frontMap.forEach((rows, ruleName) => {
-    const backendCount = backendCountMap.get(ruleName);
-    if (backendCount && backendCount > 1) {
-      rows.forEach((row) => {
-        diffList.push({
-          level: 'warning',
-          type: 'MULTIPLE_BACKEND',
-          ruleName,
-          rows: [row],
-          backendCount,
-          message: `【警告：匹配到 ${backendCount} 条规则，第 ${row} 行】${ruleName}`,
-        });
+    // ⚠️ 警告：后端匹配到多条
+    if (backendCount > 1) {
+      resultList.push({
+        level: 'warning',
+        rows: [row],
+        message: `【警告：匹配到 ${backendCount} 条规则，第 ${row} 行】${ruleName}`,
       });
+      return;
     }
+
+    // ✅ 提示：正常匹配
+    resultList.push({
+      level: 'info',
+      rows: [row],
+      message: `【提示：匹配到 1 条规则，第 ${row} 行】${ruleName}`,
+    });
   });
 
-  /* ========= 7. 按 Excel 行号排序 ========= */
+  /* ========= 5. 按行号排序 ========= */
 
-  diffList.sort((a, b) => {
-    return Math.min(...a.rows) - Math.min(...b.rows);
+  resultList.sort((a, b) => {
+    return (a.rows?.[0] ?? 0) - (b.rows?.[0] ?? 0);
   });
 
   return {
-    list: diffList,
-    hasError: diffList.some((d) => d.level === 'error'),
-    hasWarning: diffList.some((d) => d.level === 'warning'),
-    total: frontList.length,
+    list: resultList,
+    total: rows.length,
+    hasError: resultList.some((i) => i.level === 'error'),
+    hasWarning: resultList.some((i) => i.level === 'warning'),
   };
 }
 
@@ -283,8 +278,7 @@ async function fetchBackendRules() {
           class="link-text"
           href="https://openlibing-codecheck.obs.cn-north-4.myhuaweicloud.com/ruleset/ruleSetImportTemplate/%E8%A7%84%E5%88%99%E9%9B%86%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx"
           download
-          >下载模板</a
-        >
+          >下载模板</a>
       </div>
       <el-upload
         drag
@@ -301,7 +295,7 @@ async function fetchBackendRules() {
     </div>
 
     <!-- 2️⃣ 差异展示 -->
-    <div v-if="result" class="section diff-panel">
+    <div v-if="result" class="section">
       <DiffResultPanel :result="result" />
     </div>
     <!-- 3️⃣ 导入类型 -->
@@ -338,11 +332,5 @@ async function fetchBackendRules() {
   &:hover {
     text-decoration: underline;
   }
-}
-.diff-panel {
-  max-height: 240px;
-  overflow: auto;
-  border: 1px solid #ebeef5;
-  padding: 8px;
 }
 </style>
