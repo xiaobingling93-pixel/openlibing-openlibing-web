@@ -58,9 +58,11 @@ const groupFormTpl = {
 
 const importVisible = ref(false);
 
-const handleImportRuleIds = (importRuleIds, importType) => {
+const handleImportRuleIds = async (importRuleIds, importType) => {
   newRule.value = [];
   oldRule.value = [];
+  menutreeRef.value.highLightNodeClass = [];
+  await handleSelectNode([]);
   const baseRuleIdString = ruleSet.value?.ruleIds ?? '';
   const baseRuleIds = baseRuleIdString?.split(',').filter(Boolean) ?? [];
   importRuleIds.forEach((id) => {
@@ -85,6 +87,7 @@ const handleImportRuleIds = (importRuleIds, importType) => {
       item.isEnable = true;
     }
   });
+  handleRowSelection();
   handleIsSave(ruleSet.value);
 };
 const handleImportConfirm = (val) => {

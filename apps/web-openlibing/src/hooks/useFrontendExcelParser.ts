@@ -12,7 +12,7 @@ export interface ExcelColumnRuleByHeader<T = any> {
 }
 
 export interface ParseError {
-  row: number; // Excel 行号（1-based）
+  row: number; // Excel 行号（1-based），header 错误统一为 1
   key: string;
   value: string;
   message: string;
@@ -29,29 +29,49 @@ export function useFrontendExcelParser<T>(
   columns: ExcelColumnRuleByHeader<T>[],
 ) {
   const parseExcel = async (file: File): Promise<ParseResult<T>> => {
-    const buffer = await file.arrayBuffer();
+    const errors: ParseError[] = [];
+    const data: (T & { row: number })[] = [];
 
-    const workbook = XLSX.read(buffer, {
-      type: 'array',
-      cellFormula: false,
-      cellHTML: false,
-      raw: true,
-    });
+    let sheet: undefined | XLSX.WorkSheet;
 
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    try {
+      const buffer = await file.arrayBuffer();
+
+      const workbook = XLSX.read(buffer, {
+        type: 'array',
+        cellFormula: false,
+        cellHTML: false,
+        raw: true,
+      });
+
+      sheet = workbook.Sheets[workbook.SheetNames[0]];
+    } catch {
+      errors.push({
+        row: 1,
+        key: '',
+        value: '',
+        message: 'Excel 文件解析失败',
+      });
+      return { data, errors };
+    }
 
     if (!sheet || !sheet['!ref']) {
-      throw new Error('Excel 内容为空');
+      errors.push({
+        row: 1,
+        key: '',
+        value: '',
+        message: 'Excel 内容为空',
+      });
+      return { data, errors };
     }
 
     /* ===== 1. sheet 范围 ===== */
 
     const range = XLSX.utils.decode_range(sheet['!ref']);
-
     const headerRowIndex = 0;
     const firstDataRowIndex = 1;
 
-    /* ===== 2. header → column index ===== */
+    /* ===== 2. 解析 header ===== */
 
     const headerRow: string[] = [];
 
@@ -60,37 +80,53 @@ export function useFrontendExcelParser<T>(
       headerRow[c] = sanitizeHeader(sheet[addr]?.v);
     }
 
-    const columnIndexMap = buildColumnIndexMap(headerRow, columns);
+    /* ===== 3. 构建 column index map（不再 throw） ===== */
 
-    /* ===== 3. 遍历真实数据行 ===== */
+    const columnIndexMap: Record<string, number> = {};
+    let headerValid = true;
 
-    const data: (T & { row: number })[] = [];
-    const errors: ParseError[] = [];
+    columns.forEach((col) => {
+      const index = headerRow.indexOf(col.header);
+      if (index === -1) {
+        errors.push({
+          row: 1,
+          key: col.key,
+          value: '',
+          message: `未找到列：${col.header}`,
+        });
+        headerValid = false;
+      } else {
+        columnIndexMap[col.key] = index;
+      }
+    });
+
+    // header 有问题，无法继续解析数据行
+    if (!headerValid) {
+      return { data, errors };
+    }
+
+    /* ===== 4. 遍历真实数据行 ===== */
 
     for (let r = firstDataRowIndex; r <= range.e.r; r++) {
       const record: any = {};
       let valid = true;
 
-      /* --- 3.1 先判断是否“无数据行” --- */
+      /* --- 4.1 判断是否空行 --- */
 
       const isEmptyRow = columns.every((col) => {
         const c = columnIndexMap[col.key];
         const addr = XLSX.utils.encode_cell({ r, c });
-        const cell = sheet[addr];
-        return sanitizeCell(cell?.v) === '';
+        return sanitizeCell(sheet[addr]?.v) === '';
       });
 
-      if (isEmptyRow) {
-        continue; // ⭐ 无数据行：直接跳过
-      }
+      if (isEmptyRow) continue;
 
-      /* --- 3.2 再进入校验逻辑 --- */
+      /* --- 4.2 行级校验 --- */
 
       columns.forEach((col) => {
         const c = columnIndexMap[col.key];
         const addr = XLSX.utils.encode_cell({ r, c });
-        const cell = sheet[addr];
-        const raw = sanitizeCell(cell?.v);
+        const raw = sanitizeCell(sheet[addr]?.v);
 
         if (col.required && !raw) {
           errors.push({
@@ -121,7 +157,7 @@ export function useFrontendExcelParser<T>(
       });
 
       if (valid) {
-        record.row = r + 1; // Excel 真实行号
+        record.row = r + 1;
         data.push(record);
       }
     }
@@ -133,23 +169,6 @@ export function useFrontendExcelParser<T>(
 }
 
 /* ================= 工具函数 ================= */
-
-function buildColumnIndexMap(
-  headerRow: string[],
-  columns: ExcelColumnRuleByHeader[],
-) {
-  const map: Record<string, number> = {};
-
-  columns.forEach((col) => {
-    const index = headerRow.indexOf(col.header);
-    if (index === -1) {
-      throw new Error(`未找到列：${col.header}`);
-    }
-    map[col.key] = index;
-  });
-
-  return map;
-}
 
 function sanitizeHeader(val: any): string {
   return String(val ?? '').trim();
