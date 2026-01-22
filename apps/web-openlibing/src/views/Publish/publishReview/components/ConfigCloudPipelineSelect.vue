@@ -57,7 +57,10 @@ const pagination = ref({
 const searchLoading = ref(false);
 const filterTxt = ref('');
 
+let abortController = new AbortController();
 const searchOptions = (val) => {
+  abortController.abort();
+  abortController = new AbortController();
   options.value = [];
   filterTxt.value = val || '';
   pagination.value.total = 0;
@@ -86,6 +89,7 @@ async function getOptions() {
         pageNum: currentPage,
         pageSize,
       },
+      signal: abortController.signal,
     },
     {
       enabledErrorMsg: false,
