@@ -736,7 +736,7 @@ function handleSubmit(data, isCopyTo) {
     if (res.code === 200) {
       ElMessage.success(res.message);
       if (option.value === 'add') {
-        router.replace({ path: 'rule', query: { activeName: 'RulesList' } });
+        router.replace({ name: 'rule', query: { activeName: 'RulesList' } });
       }
       await handleOperateLog();
       if (option.value === 'config') {
