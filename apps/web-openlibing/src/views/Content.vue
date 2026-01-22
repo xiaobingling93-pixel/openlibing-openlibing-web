@@ -160,9 +160,7 @@ async function init() {
       entryCacheControl.setCache(route.fullPath);
     }
 
-    router.replace({
-      name: 'login',
-    });
+    router.replace({ name: 'login' });
   } finally {
     app.initApp = true;
     window.__app = app;
