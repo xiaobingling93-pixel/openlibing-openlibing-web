@@ -1,5 +1,5 @@
 <template>
-  <div class="poisoning-result" :style="{ height: outerHeight }">
+  <div class="poisoning-result">
     <div class="detail-header">
       <div class="detail-breadcrumb">
         {{ isInc ? '门禁检查' : '版本级检查' }}
@@ -521,7 +521,6 @@ import { formatTime, goToNotice, xssFilter } from '@/utils/until.js';
 import { Back } from '@element-plus/icons-vue';
 import { selectGetCommitter } from '@/api/api';
 import { useAppStore } from '@/stores/app';
-import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const app = useAppStore();
 
@@ -554,11 +553,9 @@ const operationList = {
 
 export default {
   setup() {
-    const { vhNoBc: outerHeight } = useVhRemoveBroadcast('-88px');
     return {
       app: useAppStore(),
-      outerHeight,
-    }
+    };
   },
   components: {
     CodeLine,
@@ -1445,6 +1442,7 @@ export default {
 @import '#/assets/css/shared/designed/designed_pagination.less';
 
 .poisoning-result {
+  height: 100%;
   font-size: 14px;
   padding: 20px;
 

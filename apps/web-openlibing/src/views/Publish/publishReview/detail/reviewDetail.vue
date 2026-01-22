@@ -415,8 +415,11 @@ const templateIdChange = (templateInfo) => {
     obsBucketName,
     repoId,
   } = templateInfo;
+  const pipelineName =
+    templateInfo.pipelineName || templateInfo.pipelineId || '';
   const tmp = {
     pipelineId,
+    pipelineName,
     haveVirusScan,
     haveReview,
     softwareDownloadType,

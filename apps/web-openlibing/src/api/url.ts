@@ -390,6 +390,7 @@ export const ADD_PUBLISH_REVIEW_ITEM = PLATFORM_RELEASE + '/config/addReleaseFie
 export const UPDATE_PUBLISH_REVIEW_ITEM = PLATFORM_RELEASE + '/config/updateReleaseFieldItems';
 export const DELETE_PUBLISH_REVIEW_ITEM = PLATFORM_RELEASE + '/config/deleteReleaseFieldItems';
 export const GET_PUBLISH_REVIEW_FIELD_LIST = PLATFORM_RELEASE + '/config/queryReleaseFieldItemsList';
+export const GET_CLOUD_PIPELINE_LIST = PLATFORM_RELEASE + '/config/pipeline/list';
 export const SAVE_PUBLISH_FIELD_ITEM_COMMENT = PLATFORM_RELEASE + '/base/updateFieldItemsReview';
 export const COMMITTER_ADD_CMC = FRAME_WORK + '/committer/add-cmc';
 export const COMMITTER_UPDATE_CMC = FRAME_WORK + '/committer/update-cmc';

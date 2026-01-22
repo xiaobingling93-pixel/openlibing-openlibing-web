@@ -246,7 +246,7 @@ import { Back, Refresh } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getRoleListApproverRemoved } from '@/utils/common.ts';
-import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
+import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight.ts';
 
 const PROJECT_MANAGER_ROLE_KEY = 'project_manager';
 const DEFAULT_ROLES = [{
@@ -259,7 +259,7 @@ const committerList = ['project_cmc', 'committer_project'];
 
 export default {
   setup() {
-    const { vhNoBc: tHeight } = useVhRemoveBroadcast('-300px');
+    const { computedHeight: tHeight } = useVbenMainContentHeight(212);
     return {
       tHeight,
     }

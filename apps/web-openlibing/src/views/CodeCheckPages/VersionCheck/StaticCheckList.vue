@@ -137,7 +137,7 @@ import { useVersionCheckStore } from '@/stores/codecheck.ts';
 import { goToNotice } from '@/utils/until.js';
 import { apiClientInstant } from '@/api/api.ts';
 import { CK_VER_TASK_RESULT_SUMMARY } from '@/api/url.ts';
-import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
+import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight.ts';
 
 const NUM_PROPS_QUERY_MAP = new Map([
   ['issue_count', '0'], // 未解决
@@ -150,7 +150,7 @@ const NUM_PROPS_QUERY_MAP = new Map([
 export default {
   name: 'StaticCheckList',
   setup() {
-    const { vhNoBc: tHeight } = useVhRemoveBroadcast('-300px');
+    const { computedHeight: tHeight } = useVbenMainContentHeight(212, 150);
     return {
       ckStore: useVersionCheckStore(),
       formInlineShared: formInlineVersion,

@@ -24,7 +24,6 @@ import Empty from '@/components/Empty.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 import { formatLanguage } from '@/majun/src/utils/common';
 import { useAppStore } from '@/stores/app';
-import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 import {
   isExternalLink,
   isTrustDomain,
@@ -48,6 +47,7 @@ import batchEditDialog from './dialog/batchEditDialog.vue';
 import ProjectPublicAccountDialog from './dialog/ProjectPublicAccountDialog.vue';
 import repoUserManage from './repoUserManage';
 import roleMappingDialog from './roleMappingDialog.vue';
+import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight';
 
 const useApp = useAppStore();
 const active = useRouterActive();
@@ -101,7 +101,7 @@ const topFormData = ref({
   repoId: '',
 });
 
-const { vhNoBc: tHeight } = useVhRemoveBroadcast('-260px');
+const { computedHeight: tHeight } = useVbenMainContentHeight(172);
 
 watch(
   () => useApp.projectInfo,

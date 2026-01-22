@@ -238,13 +238,13 @@ import accountAuthorize from './accountAuthorize.vue';
 import accountDetail from './accountDetail.vue';
 import { goToNotice } from '@/utils/until.js';
 import sendUem from '#/directive/uemRecord.ts';
-import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
+import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight.ts';
 
 const app = useAppStore();
 const active = useRouterActive();
 
 const tableData = ref([]);
-const { vhNoBc: tableHeight } = useVhRemoveBroadcast('-258px');
+const { computedHeight: tableHeight } = useVbenMainContentHeight(170);
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,

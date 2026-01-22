@@ -1,5 +1,5 @@
 <template>
-  <div :style="{ height: outerHeight }">
+  <div style="height: 100%;">
     <div
       v-if="permission"
       ref="mainContent"
@@ -173,7 +173,6 @@ import {
 } from './staticCheck.js';
 import DetailHeader from './DetailHeader.vue';
 import NoPermission from '@/views/Apps/NoPermission.vue';
-import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
 
 const DEFLAULT_PERCENT_MAX = 18;
 const DEFLAULT_PERCENT_MIN = 0;
@@ -261,13 +260,11 @@ export default {
   },
   setup() {
     const { storeProjectId } = useUrlProjectWatcher();
-    const { vhNoBc: outerHeight } = useVhRemoveBroadcast('-88px');
     return {
       codeCheckStore: useCodecheckStore(),
       versionStore: useVersionCheckStore(),
       storeProjectId,
       appStore: useAppStore(),
-      outerHeight,
     };
   },
   data() {
