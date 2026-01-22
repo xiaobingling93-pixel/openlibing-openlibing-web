@@ -234,55 +234,11 @@
       :close-on-click-modal="false"
       @close="showHistoryDialog = false"
     >
-      <div class="historyListPart" v-if="historyList && historyList.length">
-        <div
-          class="historyItem"
-          v-for="(item, itemIndex) in historyList"
-          :key="itemIndex"
-        >
-          <div class="part1">
-            <div class="list">
-              <div class="item">
-                <div class="itemLeft">
-                  {{ $t('platformRelease.operationRecords') }}
-                </div>
-                <div class="itemRight">
-                  <div>{{ item.content }}</div>
-                </div>
-              </div>
-              <div class="item">
-                <div class="itemLeft">
-                  {{ $t('platformRelease.operationResult') }}
-                </div>
-                <div :class="['txt2', item.statusColor]">
-                  {{ formatStatus(item.status) }}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="part2">
-            <div class="item">
-              <div class="img">
-                <img src="@/assets/images/release/applicationTime.png" alt="" />
-              </div>
-              <div class="txt1">
-                {{ $t('platformRelease.OperationTime') }}：
-              </div>
-              <div class="txt2">{{ item.operateTime }}</div>
-            </div>
-            <div class="item">
-              <div class="img">
-                <img src="@/assets/images/release/applicant.png" alt="" />
-              </div>
-              <div class="txt1">{{ $t('platformRelease.operator') }}：</div>
-              <div class="txt2">{{ filterExport(item.operateId) }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div v-else>
-        <Empty />
-      </div>
+      <PlatformTable
+        :tableData="historyList"
+        :columns="publishHistoryColumns"
+        :showPagination="false"
+      />
     </el-dialog>
 
     <transferTestEmail ref="transferTestEmail" />
@@ -297,6 +253,7 @@ import {
   publishResultColumns,
   exportFile,
   reviewStatusList,
+  publishHistoryColumns,
 } from './columns';
 import {
   getPlatformReleaseReviewExperts,
@@ -454,6 +411,7 @@ export default {
       taskList,
       releaseData: [],
       releaseColumns,
+      publishHistoryColumns,
       showDialog: false,
       dialogType: '',
       dialogSubType: '',
@@ -729,6 +687,8 @@ export default {
             item.statusColor = item.status
               ? this.statusColors[item.status]
               : '';
+            item.statusZh = this.formatStatus(item.status);
+            item.operateZh = this.filterExport(item.operateId);
           });
           this.historyList = res.result;
         }

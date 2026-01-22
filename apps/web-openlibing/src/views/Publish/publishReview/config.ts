@@ -177,6 +177,35 @@ const releaseReviewStatusConfig = ref({
   3: 'execute_failed', // 执行失败
 });
 
+// 评审历史
+const publishHistoryColumns = ref([
+  {
+    label: '评审项',
+    prop: 'itemContent',
+    showToolTip: true,
+  },
+  {
+    label: '评审内容',
+    prop: 'itemComment',
+    minWidth: '200',
+    showToolTip: true,
+  },
+  {
+    label: '评审结果',
+    prop: 'status',
+    type: 'txtColored',
+    className: 'statusColor',
+  },
+  {
+    label: '操作时间',
+    prop: 'updateTime'
+  },
+  {
+    label: '操作人',
+    prop: 'reviewerName',
+  },
+])
+
 export {
   baseInfoConfig,
   publishReviewColumns,
@@ -189,4 +218,5 @@ export {
   virusScanColumns,
   virusScanResultColors,
   virusScanStatusConfig,
+  publishHistoryColumns,
 };
