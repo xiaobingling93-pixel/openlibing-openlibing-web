@@ -53,7 +53,7 @@ const getPinelineObsProduct = () => {
         productData.message = msg;
         return;
       }
-      const productList = data.map((item) => ({
+      const productList = data.obs_products.map((item) => ({
         taskName: item.task_name,
         productName: item.product_name,
         url: item.url,
