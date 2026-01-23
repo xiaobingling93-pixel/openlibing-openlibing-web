@@ -29,6 +29,7 @@ const defaultProps = {
   children: 'children',
   label: 'label',
 };
+const timer = ref(null);
 const { jobData, pipelineRunIdDetail } = toRefs(props);
 const currentJobId = computed(() => {
   return jobData.value.steps[0].inputs.find((v) => v.key === 'jobId')?.value;
@@ -142,7 +143,9 @@ const getPipelineExecLogs = () => {
     if (res.data.has_more) {
       execLogParams.value.start_offset = res.data.start_offset;
       execLogParams.value.end_offset = res.data.end_offset;
-      getPipelineExecLogs();
+      timer.value = setTimeout(() => {
+        getPipelineExecLogs();
+      }, 3000);
     }
   });
 };
@@ -297,7 +300,12 @@ onMounted(() => {
   getPipelineExecLogs();
   initEdit();
 });
-onBeforeUnmount(() => {});
+onBeforeUnmount(() => {
+  if (timer.value) {
+    clearTimeout(timer.value);
+    timer.value = null;
+  }
+});
 </script>
 <template>
   <div class="log-container">
