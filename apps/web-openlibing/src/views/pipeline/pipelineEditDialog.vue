@@ -3,7 +3,7 @@ import { onMounted, ref, toRefs } from 'vue';
 
 import {
   getPipelineDetailAxios,
-  updatePinelineJobTypeAxios,
+  updatePinelineConfigAxios,
   updatePipelineDetailAxios,
 } from '@/api/api';
 import { useAppStore } from '@/stores/app';
@@ -62,20 +62,15 @@ const confirmEditPipeline = () => {
 };
 const confirmEditJobSettings = () => {
   const pipelineJobTypes = jobSettings.value.pipelineJobTypes;
-  updatePinelineJobTypeAxios(
+  updatePinelineConfigAxios(
     {
-      params: {
-        pipelineId: currentPipelineRunDetail.value.pipeline_id,
-      },
       data: {
+        pipelineId: currentPipelineRunDetail.value.pipeline_id,
+        projectId: app.projectInfo?.projectId,
         pipelineJobTypes,
       },
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
+    {},
   ).then((res) => {
     const { code, msg } = res;
     if (code === 200) {
@@ -88,20 +83,15 @@ const confirmEditJobSettings = () => {
 };
 const confirmEditPrLabelSettings = () => {
   const prLabels = prLabelSettings.value.prLabels;
-  updatePinelineJobTypeAxios(
+  updatePinelineConfigAxios(
     {
-      params: {
-        pipelineId: currentPipelineRunDetail.value.pipeline_id,
-      },
       data: {
+        pipelineId: currentPipelineRunDetail.value.pipeline_id,
+        projectId: app.projectInfo?.projectId,
         prLabels,
       },
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
+    {},
   ).then((res) => {
     const { code, msg } = res;
     if (code === 200) {
@@ -141,14 +131,13 @@ const confirmEditTriggerSettings = () => {
   };
   updatePipelineDetailAxios(
     {
-      data: paramData,
-    },
-    {
-      restfulParams: {
+      data: {
+        ...paramData,
         projectId: app.projectInfo?.projectId,
         pipelineId: currentPipelineRunDetail.value.pipeline_id,
       },
     },
+    {},
   ).then(() => {
     showEditPipelineDialog.value = false;
     ElMessage.success(`保存信息成功`);
@@ -158,21 +147,16 @@ const confirmEditWebhookSettings = () => {
   const pipelineRepoWebhooks =
     webhookSettings.value?.pipelineRepoWebhooks ?? [];
   const eventTriggers = webhookSettings.value?.eventTriggers ?? [];
-  updatePinelineJobTypeAxios(
+  updatePinelineConfigAxios(
     {
-      params: {
-        pipelineId: currentPipelineRunDetail.value.pipeline_id,
-      },
       data: {
+        pipelineId: currentPipelineRunDetail.value.pipeline_id,
+        projectId: app.projectInfo?.projectId,
         pipelineRepoWebhooks,
         eventTriggers,
       },
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
+    {},
   ).then((res) => {
     const { code, msg } = res;
     if (code === 200) {
@@ -185,13 +169,13 @@ const confirmEditWebhookSettings = () => {
 };
 const getPipelineDetail = () => {
   getPipelineDetailAxios(
-    {},
     {
-      restfulParams: {
+      params: {
         projectId: app.projectInfo?.projectId,
         pipelineId: currentPipelineRunDetail.value.pipeline_id,
       },
     },
+    {},
   ).then((res) => {
     pipelineDetailData.value = res.data || {};
   });

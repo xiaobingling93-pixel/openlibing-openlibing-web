@@ -122,6 +122,8 @@ export default {
     overdueStatistics: '未超期统计',
     overdueAlertReport: '超期预警报表',
     overdueAlarmReport: '超期告警报表',
+    overdueAlertReportVersion: '（版本维度）超期预警报表',
+    overdueAlarmReportVersion: '（版本维度）超期告警报表',
     statisticsSIG: 'SIG组',
     refresh: '刷新',
     setting: '设置异常',

@@ -165,6 +165,7 @@ const getPipelineRunHistory = () => {
   getPipelineRunListAxios(
     {
       data: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineId.value,
         offset: (pagination.value.pageNum - 1) * pagination.value.pageSize,
         limit: pagination.value.pageSize,
@@ -180,9 +181,6 @@ const getPipelineRunHistory = () => {
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       enabledAuth: active.value,
     },
   )
@@ -264,15 +262,12 @@ const showParams = async (row) => {
   await getPipelineVars(
     {
       params: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: row?.pipeline_id || '',
         pipelineRunId: row?.pipeline_run_id || '',
       },
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
+    {},
   ).then((res) => {
     const { code, data, msg } = res;
     if (code === 200) {

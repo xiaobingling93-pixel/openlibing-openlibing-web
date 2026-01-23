@@ -434,6 +434,19 @@
           :sub-active="activeTabName"
         />
       </el-tab-pane>
+      <el-tab-pane
+        v-if="
+          canHandle('overdue_list_by_branch:query') &&
+          formInline?.community?.toLowerCase() === 'openeuler'"
+        label="超期清单（版本维度）"
+        name="termVersion"
+      >
+        <cve-term-version
+          :formInline="formInline"
+          :active="activeTabName"
+          :versionList="versionList"
+        />
+      </el-tab-pane>
     </el-tabs>
     <my-dialog
       v-model:showDialog="showDialog"
@@ -521,6 +534,7 @@ import { generateOption, generatePieOption } from './echartOption.ts';
 import cvePendingReport from './cvePendingReport.vue';
 import cveDuplicateReport from './cveDuplicateReport.vue';
 import cveTerm from './cveTerm.vue';
+import cveTermVersion from './cveTermVersion.vue';
 import cveSoftwareRepair from './cveSoftwareRepair.vue';
 import { downloadFile, exportExcelData } from './exportMethods';
 import startTimeAndRemark from './components/startTimeAndRemark.vue';
@@ -574,7 +588,7 @@ export default {
     };
   },
   // 为了提升效率，当active='repair'时才去发请求获取数据(发请求前判断repair是否等于repair)
-  props: ['formInline', 'active'],
+  props: ['formInline', 'active', 'versionList'],
   components: {
     myTable,
     myChart,
@@ -584,6 +598,7 @@ export default {
     startTimeAndRemark,
     cveTerm,
     cveSoftwareRepair,
+    cveTermVersion,
   },
   data() {
     return {

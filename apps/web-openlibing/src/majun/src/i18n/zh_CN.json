@@ -549,7 +549,7 @@
     "changeCreator": "修改创建者",
     "operated": "操作",
     "ruleSet": "规则集",
-    "ruleID": "codeCheck规则名称",
+    "ruleID": "规则名称",
     "poisoningRuleID": "防投毒规则名称",
     "language": "语言",
     "plzlanguage": "请选择语言",

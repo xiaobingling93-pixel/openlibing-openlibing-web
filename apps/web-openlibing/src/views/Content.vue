@@ -2,13 +2,14 @@
 import { h } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { NEW_MENU_PROJECT_ID_LIST, VERSION } from '@/api/url';
+import { updatePreferences } from '@vben/preferences';
+
+import { VERSION } from '@/api/url';
 import { ElButton, ElNotification } from 'element-plus';
 import Cookies from 'js-cookie';
 
 import {
   addProjectSelectMemory,
-  apiClientInstant,
   checkAppStatus,
   getAppVersion,
   getBusinessProjectInfo,
@@ -22,14 +23,32 @@ import DefaultLoading from '#/components/DefaultLoading.vue';
 import { useAppStore } from '#/stores/app';
 import { entryCacheControl } from '#/utils/tools';
 
+const unconsciousLoginType = {
+  gitee: 'gitee',
+  gitcode: 'gitlib',
+};
 const DEFAULT_VSC_PLUGIN_ID = 'Openlibing.continue-openlibing';
 
 const router = useRouter();
 const route = useRoute();
 const app = useAppStore();
-const { sign, update, client, code, state, loginFlag, pluginId } = route.query;
+const {
+  sign,
+  update,
+  client,
+  code,
+  state,
+  loginFlag,
+  pluginId,
+  codeHostingPlatformFlag,
+  autoLogin,
+} = route.query;
+const simpleAuth =
+  !!unconsciousLoginType[codeHostingPlatformFlag] || autoLogin === 'complete';
 const targetPluginId =
   !pluginId || pluginId === 'null' ? DEFAULT_VSC_PLUGIN_ID : pluginId;
+let preVersion = '';
+let versionTimer;
 
 async function init() {
   try {
@@ -46,15 +65,14 @@ async function init() {
     }
 
     if (route.path === '/' && loginFlag) {
-      await checkAppStatus(
-        {},
-        {
-          enabledErrorMsg: false,
-          disableToken: true,
-          fullRes: true,
-          disabledLoading: true,
-        },
-      ).then((res) => {
+      const appStatusParams = {};
+
+      await checkAppStatus(appStatusParams, {
+        enabledErrorMsg: false,
+        disableToken: true,
+        fullRes: true,
+        disabledLoading: true,
+      }).then((res) => {
         if (import.meta.env.MODE === 'production') {
           Cookies.set(
             'csrf-token-open-li-bing',
@@ -69,23 +87,18 @@ async function init() {
             },
           );
         }
-        if (!res.data.data) {
-          app.needEmail = true;
-        }
       });
-
-      if (app.needEmail) {
-        return;
-      }
     }
 
-    route.name === 'login' && await getRouteEntryCache();
+    const isSimpleAuth = initPreferences();
 
-    await getProjectInfo();
+    if (route.name === 'login') await getRouteEntryCache();
 
-    app.queryTrustDomains();
+    await getProjectInfo(isSimpleAuth);
 
-    judgeAccountIsVisitor({}, { disabledLoading: true });
+    if (!isSimpleAuth) app.queryTrustDomains();
+
+    if (!isSimpleAuth) judgeAccountIsVisitor({}, { disabledLoading: true });
 
     let data = {
       permissions: [],
@@ -96,30 +109,32 @@ async function init() {
     let loginInfo = {};
 
     try {
-      const res = await getUserInfor(
-        {},
-        { enabledErrorMsg: false, disableToken: true, disabledLoading: true },
-      );
+      if (!isSimpleAuth) {
+        const res = await getUserInfor(
+          {},
+          { enabledErrorMsg: false, disableToken: true, disabledLoading: true },
+        );
 
-      data = res.data;
+        data = res.data;
 
-      if (data.haveUniportal) {
-        const el = document.querySelector('#usp_yan');
+        if (data.haveUniportal) {
+          const el = document.querySelector('#usp_yan');
 
-        if (el) {
-          el.style = 'display: block !important';
+          if (el) {
+            el.style = 'display: block !important';
+          }
         }
-      }
 
-      const loginInfoRes = await getUserInfoAxios(
-        {},
-        { disabledLoading: true },
-      );
+        const loginInfoRes = await getUserInfoAxios(
+          {},
+          { disabledLoading: true },
+        );
 
-      loginInfo = loginInfoRes?.data;
+        loginInfo = loginInfoRes?.data;
 
-      if (route.name !== 'login') {
-        await app.initTagList();
+        if (route.name !== 'login') {
+          await app.initTagList();
+        }
       }
     } catch (error) {
       console.log(error);
@@ -145,16 +160,12 @@ async function init() {
       entryCacheControl.setCache(route.fullPath);
     }
 
-    router.replace({
-      name: 'login',
-    });
+    router.replace({ name: 'login', query: { loginFlag: 'true' } });
   } finally {
     app.initApp = true;
+    window.__app = app;
   }
 }
-
-let preVersion = '';
-let versionTimer;
 
 async function checkVersion() {
   const version = await getAppVersion(
@@ -196,9 +207,22 @@ async function checkVersion() {
 }
 
 async function getRouteEntryCache() {
+  if (simpleAuth) {
+    const autoLoginFullpath = localStorage.getItem('auto-login-fullpath');
+
+    if (autoLoginFullpath && autoLogin === 'complete') {
+      await router.replace(autoLoginFullpath);
+
+      localStorage.removeItem('auto-login-fullpath');
+    }
+
+    return;
+  }
+
   const entryCache = entryCacheControl.getCache();
 
   app.initTagList();
+
   if (entryCache) {
     await router.replace(entryCache);
 
@@ -214,12 +238,12 @@ function startVersionTimer() {
   versionTimer = setInterval(checkVersion, 20_000);
 }
 
-async function getProjectInfo() {
+async function getProjectInfo(isSimpleAuth: boolean) {
   const tempQuery = { ...route.query };
   let hasError = false;
 
   try {
-    await getProject(tempQuery);
+    await getProject(tempQuery, isSimpleAuth);
   } catch (error) {
     console.log(error);
     hasError = true;
@@ -228,7 +252,7 @@ async function getProjectInfo() {
   if (!hasError) {
     delete tempQuery.projectName; // 移除route query上的projectName，避免url影响项目选择
     delete tempQuery.projectId; // 移除route query上的projectId，避免url影响项目选择
-    router.replace({
+    await router.replace({
       name: route.name,
       query: tempQuery,
       params: route.params,
@@ -240,7 +264,7 @@ async function getProjectInfo() {
  * route query带projectName或projectId时，获取projectInfo，并更新缓存
  * @params { routeQuery }
  */
-async function getProject(routeQuery: any) {
+async function getProject(routeQuery: any, isSimpleAuth: boolean) {
   const routeName = route.name;
   let projectName = route.query.projectName;
   const projectId = route.query.projectId;
@@ -322,18 +346,56 @@ async function getProject(routeQuery: any) {
       projectInfo = res.data.projectInfo;
     }
   } else {
-    return Promise.reject('无匹配类型');
+    throw '无匹配类型';
   }
 
-  await addProjectSelectMemory(
-    {
-      data: {
-        scene: 'project',
-        projectId: projectInfo.projectId,
+  if (isSimpleAuth) {
+    app.projectInfo = projectInfo;
+  } else {
+    await addProjectSelectMemory(
+      {
+        data: {
+          scene: 'project',
+          projectId: projectInfo.projectId,
+        },
       },
+      { enabledErrorMsg: false, disabledLoading: true },
+    );
+  }
+}
+
+function initPreferences() {
+  app.simpleAuth = simpleAuth;
+  app.autoLoginComplete = autoLogin === 'complete';
+
+  const preferences = {
+    tabbar: {
+      enable: true,
     },
-    { enabledErrorMsg: false, disabledLoading: true },
-  );
+    sidebar: {
+      enable: true,
+    },
+    header: {
+      enable: true,
+    },
+  };
+
+  const simplePreferences = {
+    tabbar: {
+      enable: false,
+    },
+    sidebar: {
+      enable: false,
+    },
+    header: {
+      enable: false,
+      broadcastHeight: 0,
+    },
+  };
+
+  updatePreferences(simpleAuth ? simplePreferences : preferences);
+
+  return simpleAuth;
 }
 
 init();

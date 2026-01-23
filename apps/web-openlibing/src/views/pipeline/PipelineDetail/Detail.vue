@@ -134,14 +134,12 @@ const getPipelineRunDetailData = ({ latest = false } = {}) => {
   getPipelineRunDetail(
     {
       params: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineId.value,
         pipelineRunId: latest ? '' : pipelineRunId.value,
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       disabledLoading: true,
       enabledAuth: active.value,
     },
@@ -400,14 +398,13 @@ const getRepoPlatform = (repoUrl) => {
 };
 
 const currentJobData = ref({});
-const jobDrawerRef = ref(null);
-
+const showJobDrawer = ref(false);
 const handleShowLogDrawer = (data) => {
   if (data.noTask) {
     return;
   }
   currentJobData.value = data;
-  jobDrawerRef.value.showDrawer();
+  showJobDrawer.value = true;
   router.replace({
     path: route.path,
     query: {
@@ -533,13 +530,10 @@ const reExecute = () => {
           data: {
             pipelineId: currentPipelineId.value,
             pipelineRunId: currentPipelineRunId.value,
-          },
-        },
-        {
-          restfulParams: {
             projectId: app.projectInfo?.projectId,
           },
         },
+        {},
       ).then((res) => {
         if (res.code === 200) {
           switch (res.data) {
@@ -588,16 +582,13 @@ const reExecuteJob = (job) => {
       pipelineRetry(
         {
           data: {
+            projectId: app.projectInfo?.projectId,
             pipelineId: currentPipelineId.value,
             pipelineRunId: currentPipelineRunId.value,
             jobRunIds: [jobRunId],
           },
         },
-        {
-          restfulParams: {
-            projectId: app.projectInfo?.projectId,
-          },
-        },
+        {},
       ).then((res) => {
         if (res.code === 200) {
           switch (res.data) {
@@ -636,16 +627,13 @@ const stopPipeline = () => {
     .then(() => {
       postPipelineStop(
         {
-          params: {
+          data: {
+            projectId: app.projectInfo?.projectId,
             pipelineId: currentPipelineId.value,
             pipelineRunId: currentPipelineRunId.value,
           },
         },
-        {
-          restfulParams: {
-            projectId: app.projectInfo?.projectId,
-          },
-        },
+        {},
       ).then((res) => {
         if (res.code === 200) {
           ElMessage({
@@ -1320,9 +1308,10 @@ watch(
         </div>
       </div>
       <JobDrawer
+        v-if="showJobDrawer"
+        v-model="showJobDrawer"
         :job-data="currentJobData"
         :pipeline-run-id-detail="pipelineRunDetail"
-        ref="jobDrawerRef"
       />
     </div>
   </div>

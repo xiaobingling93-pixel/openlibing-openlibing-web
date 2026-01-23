@@ -4,7 +4,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { InfoFilled } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 
-import { exportPipelineLogList } from '#/api/api';
+import { exportPipelineLogList, exportPipelineLogListById } from '#/api/api';
 import { useAppStore } from '#/stores/app';
 
 const props = defineProps({
@@ -12,6 +12,8 @@ const props = defineProps({
   pollIntervalMs: { type: Number, default: 3000 },
   // 没有 generating 时自动停止轮询（减少请求）
   autoStopWhenIdle: { type: Boolean, default: true },
+  exportId: { type: String, default: '' },
+  pipelineId: { type: String, default: '' },
 });
 const emit = defineEmits(['update:modelValue']);
 const app = useAppStore();
@@ -99,16 +101,44 @@ function normalizeStatus({ url, message }) {
 async function fetchList() {
   try {
     const res = await exportPipelineLogList(
-      {},
       {
-        restfulParams: {
+        params: {
           projectId: app.projectInfo?.projectId,
         },
+      },
+      {
         disabledLoading: true,
       },
     );
     if (res.code === 200 && Array.isArray(res?.data)) {
       return res.data;
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+// 无登录状态访问
+async function fetchListById() {
+  if (!props.exportId) {
+    return [];
+  }
+  try {
+    const res = await exportPipelineLogListById(
+      {
+        params: {
+          projectId: app.projectInfo?.projectId,
+          pipelineId: props.pipelineId,
+          id: props.exportId,
+        },
+      },
+      {
+        disabledLoading: true,
+      },
+    );
+    if (res.code === 200) {
+      return [res.data];
     }
     return [];
   } catch {
@@ -124,7 +154,7 @@ async function refreshOnce({ silent } = { silent: true }) {
   if (inFlight) return;
   inFlight = true;
   try {
-    const raw = await fetchList();
+    const raw = app.simpleAuth ? await fetchListById() : await fetchList();
     list.value = adaptList(raw);
   } catch {
     if (!silent) ElMessage.error('获取导出日志列表失败');

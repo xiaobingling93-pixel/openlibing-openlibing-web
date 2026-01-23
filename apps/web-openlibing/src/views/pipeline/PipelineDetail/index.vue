@@ -72,7 +72,12 @@ const showPipelineRunDetail = async (data) => {
     <div class="pipeline-detail-main" v-if="currentPipelineId">
       <div class="pipeline-detail-header" v-show="currentPipelineName">
         <div class="pipeline-detail-title">
-          <el-icon class="back-icon" size="18" @click="returnPipeline">
+          <el-icon
+            v-if="!app.simpleAuth"
+            class="back-icon"
+            size="18"
+            @click="returnPipeline"
+          >
             <Back />
           </el-icon>
           <el-divider direction="vertical" />

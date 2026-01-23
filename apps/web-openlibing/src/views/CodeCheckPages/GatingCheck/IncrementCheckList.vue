@@ -1,7 +1,7 @@
 <template>
   <div class="container-inc-check-list">
     <MajunTable
-      :tableMaxHeight="tHeight"
+      :tableMaxHeight="computedHeight"
       :tableData="codecheckList"
       :rowKey="getRowKey"
       :lazy="true"
@@ -187,7 +187,7 @@ import {
   getIncChildCheckList,
   downloadLog,
 } from '../shared.ts';
-import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
+import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight.ts';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
 const NUM_PROPS_QUERY_MAP = new Map([
@@ -202,11 +202,11 @@ export default {
   name: 'incrementCheckList',
   props: ['tableCol'],
   setup() {
-    const { vhNoBc: tHeight } = useVhRemoveBroadcast('-300px');
+    const { computedHeight } = useVbenMainContentHeight(212, 150);
     return {
       ckStore: useCodecheckStore(),
       formInlineShared: formInlineGating,
-      tHeight,
+      computedHeight,
     };
   },
   data() {
