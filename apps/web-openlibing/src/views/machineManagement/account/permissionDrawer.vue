@@ -42,14 +42,16 @@
           </div>
         </el-collapse-item>
       </el-collapse>
-      <div class="btns">
+    </div>
+    <Empty v-else />
+    <template #footer>
+      <div v-if="Object.keys(dataList).length" class="btns">
         <el-button type="primary" @click="submit"> 确定 </el-button>
         <el-button class="cancel" @click="drawerVisible = false"
           >取消</el-button
         >
       </div>
-    </div>
-    <Empty v-else />
+    </template>
   </el-drawer>
 </template>
 
@@ -205,7 +207,7 @@ export default {
   .btns {
     padding-top: 40px;
     padding-bottom: 20px;
-    text-align: center;
+    text-align: left;
     .el-button {
       padding: 12px 20px;
       border-radius: 4px;
