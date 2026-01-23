@@ -8,8 +8,13 @@
       >
         <img src="@/majun/src/assets/images/management/treeNode.png" alt="" />
         {{ $t('management.productUsers') }}
+        <span class="tree-tab-toggle" @click.stop="toggleOrgTree">
+          <el-icon v-if="showOrgTree"><ArrowDown /></el-icon>
+          <el-icon v-else><ArrowRight /></el-icon>
+        </span>
       </div>
       <el-tree
+        v-show="showOrgTree"
         ref="userTree"
         accordion
         :data="treeData"
@@ -273,6 +278,7 @@ import {
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
+import { ArrowDown, ArrowRight } from '@element-plus/icons-vue';
 import ContactInformation from '@/components/ContactInformation';
 
 const disabledList = [
@@ -286,6 +292,8 @@ export default {
   components: {
     Empty,
     Search,
+    ArrowDown,
+    ArrowRight,
     ContactInformation,
   },
   data() {
@@ -330,6 +338,7 @@ export default {
         ],
       },
       isTree: false,
+      showOrgTree: true,
     };
   },
   computed: {
@@ -344,6 +353,9 @@ export default {
     },
   },
   methods: {
+    toggleOrgTree() {
+      this.showOrgTree = !this.showOrgTree;
+    },
     getDsc(name) {
       if (name) {
         const data = this.roleList.find((item) => item.role === name);
@@ -672,6 +684,11 @@ export default {
       margin: 10px 0 10px 30px;
       img {
         margin-right: 10px;
+      }
+      .tree-tab-toggle {
+        margin-left: 5px;
+        display: flex;
+        margin-top: -1px;
       }
       &.cursor {
         cursor: pointer;
