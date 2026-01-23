@@ -106,22 +106,26 @@
         />
       </el-table>
     </div>
-    <el-pagination
-      background
-      style="margin-top: 20px; float: right"
-      :current-page="pageInfo.pageNum"
-      :page-size="pageInfo.pageSize"
-      :page-sizes="[10, 20, 30, 50]"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="pageInfo.total"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    >
-    </el-pagination>
+    <div v-if="tableData.length">
+      <el-pagination
+        class="designed-pagination"
+        background
+        style="margin-top: 20px; float: right"
+        :current-page="pageInfo.pageNum"
+        :page-size="pageInfo.pageSize"
+        :page-sizes="[10, 20, 30, 50]"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="pageInfo.total"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      >
+      </el-pagination>
+    </div>
   </div>
 </template>
 
 <script setup>
+import '@/assets/css/shared/designed/designed_pagination.less';
 import { onMounted, reactive, ref } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { queryEvaluation } from '@/api/api';
@@ -180,6 +184,7 @@ onMounted(() => {
 .all-evaluation-container {
   padding: 20px;
   background: #fff;
+  min-height: 100%;
 
   .top {
     margin-bottom: 20px;

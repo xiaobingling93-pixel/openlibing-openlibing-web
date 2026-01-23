@@ -48,9 +48,12 @@
         </el-table-column>
       </el-table>
     </div>
-    <div class="cl-pagenation">
+    <div v-if="tableData?.length && totalNum">
       <el-pagination
         background
+        class="designed-pagination"
+        style="padding-left: 20px;"
+        :hide-on-single-page="true"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
         :current-page="currentPage"
@@ -80,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import '@/assets/css/shared/designed/designed_pagination.less';
 import { onMounted, ref } from 'vue';
 import Empty from '@/components/Empty.vue';
 import detailForm from './detailForm.vue';
@@ -224,10 +228,6 @@ onMounted(() => {
         font-size: 14px;
       }
     }
-  }
-  .cl-pagenation {
-    display: flex;
-    justify-content: flex-end;
   }
 }
 </style>

@@ -92,9 +92,11 @@
         </el-table-column>
       </el-table>
     </div>
-    <div class="cl-pagenation">
+    <div v-if="tableData?.length">
       <el-pagination
         background
+        class="designed-pagination"
+        style="padding-left: 20px;"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
         :current-page="currentPage"
@@ -184,6 +186,7 @@
 </template>
 
 <script>
+import '@/assets/css/shared/designed/designed_pagination.less';
 import Empty from '@/components/Empty.vue';
 import {
   addMachineInterface,

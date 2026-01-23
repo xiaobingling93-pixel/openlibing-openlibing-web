@@ -162,9 +162,10 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="pagination">
+      <div v-if="issueList?.length">
         <el-pagination
-          background
+        background
+        class="designed-pagination"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
           :current-page="issueInForm.pageNum"
@@ -325,6 +326,7 @@
   </div>
 </template>
 <script setup>
+import '@/assets/css/shared/designed/designed_pagination.less';
 import { ref, reactive, onMounted } from 'vue';
 import Empty from '@/components/Empty.vue';
 import {
@@ -749,12 +751,6 @@ const statusFormat = (num) => {
         }
       }
     }
-  }
-
-  .pagination {
-    display: flex;
-    margin-top: 20px;
-    flex-direction: row-reverse;
   }
 }
 </style>

@@ -172,8 +172,10 @@
           </el-table-column>
         </el-table>
       </div>
-      <div class="cl-pagenation">
+      <div v-if="usersData?.length">
         <el-pagination
+          class="designed-pagination"
+          style="padding-left: 20px;"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
           :current-page="pageNum"
@@ -182,7 +184,6 @@
           :total="total"
           background
           layout="total ,sizes, prev, pager, next , jumper"
-          class="pagination"
         >
         </el-pagination>
       </div>
@@ -250,6 +251,7 @@
 </template>
 
 <script>
+import '@/assets/css/shared/designed/designed_pagination.less';
 import {
   getProductSelect,
   getSystemUser,
@@ -710,15 +712,7 @@ export default {
     margin-right: 12px;
   }
 }
-.pagination {
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
-  height: 35px;
-  margin-top: 35px;
-  bottom: 10px;
-  background: #fff;
-}
+
 .dialog {
   display: flex;
   justify-content: space-between;

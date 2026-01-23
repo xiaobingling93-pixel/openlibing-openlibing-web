@@ -30,18 +30,21 @@
         </template>
       </el-table-column>
     </el-table>
-    <el-pagination
-      background
-      style="margin-top: 20px; float: right"
-      v-model:current-page="currentPage"
-      v-model:page-size="pageSize"
-      :page-sizes="[10, 20, 30, 50]"
-      :size="size"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="total"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    />
+    <div v-if="tableData?.length">
+      <el-pagination
+        background
+        class="designed-pagination"
+        style="margin-top: 20px; float: right"
+        v-model:current-page="currentPage"
+        v-model:page-size="pageSize"
+        :page-sizes="[10, 20, 30, 50]"
+        :size="size"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="total"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
+    </div>
     <el-dialog :title="title" v-model="showDialog">
       <el-form
         :rules="formRules"
@@ -110,6 +113,7 @@
 </template>
 
 <script setup lang="ts">
+import '@/assets/css/shared/designed/designed_pagination.less';
 import { Edit, Delete, WarnTriangleFilled } from '@element-plus/icons-vue';
 import { onMounted, reactive, ref } from 'vue';
 import {

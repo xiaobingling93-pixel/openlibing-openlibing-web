@@ -64,9 +64,11 @@
         <el-table-column prop="createTime" label="创建时间"></el-table-column>
       </el-table>
     </div>
-    <div class="cl-pagenation">
+    <div v-if="tableData?.length">
       <el-pagination
         background
+        class="designed-pagination"
+        style="padding-left: 20px;"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
         :current-page="currentPage"
@@ -81,6 +83,7 @@
 </template>
 
 <script>
+import '@/assets/css/shared/designed/designed_pagination.less';
 import Empty from '@/components/Empty.vue';
 import { queryMachineInterfaceLog } from '@/api/api.ts';
 
@@ -167,10 +170,5 @@ export default {
       color: #191a36;
     }
   }
-}
-
-.cl-pagenation {
-  display: flex;
-  justify-content: flex-end;
 }
 </style>

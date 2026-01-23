@@ -52,8 +52,10 @@
         </template>
       </el-table-column>
     </el-table>
-    <div v-if="totalNum > 0" class="pagination-common">
+    <div v-if="totalNum > 0" >
       <el-pagination
+        background
+        class="designed-pagination"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
         :current-page="currentPage"
@@ -68,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import '@/assets/css/shared/designed/designed_pagination.less';
 import { onMounted, ref } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { getUserDashboard, downloadUserDashboard } from '@/api/api';
