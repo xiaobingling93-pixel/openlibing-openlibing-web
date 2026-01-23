@@ -215,8 +215,10 @@ function setPlatformFlagGuard(router: Router) {
       codeHostingPlatformFlag = from.query.codeHostingPlatformFlag;
     }
 
-    if (codeHostingPlatformFlag) {
+    if (codeHostingPlatformFlag && !to.query.codeHostingPlatformFlag) {
       to.query.codeHostingPlatformFlag = codeHostingPlatformFlag;
+
+      return next(to);
     }
 
     next();
@@ -238,6 +240,8 @@ function createRouterGuard(router: Router) {
   setupAccessGuard(router);
 
   setOpenlibingRouterGuard(router);
+  /** 给精简模式下每个路由增加标识，用于复制等场景 */
+  setPlatformFlagGuard(router);
 }
 
 export { createRouterGuard };

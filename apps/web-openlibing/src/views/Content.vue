@@ -43,10 +43,18 @@ const {
   codeHostingPlatformFlag,
   autoLogin,
 } = route.query;
-const simpleAuth =
+let simpleAuth =
   !!unconsciousLoginType[codeHostingPlatformFlag] || autoLogin === 'complete';
 const targetPluginId =
   !pluginId || pluginId === 'null' ? DEFAULT_VSC_PLUGIN_ID : pluginId;
+const simpleAuthWhite = {
+  transitionPrDetail: 1,
+};
+
+if (simpleAuthWhite[route.name]) {
+  simpleAuth = false;
+}
+
 let preVersion = '';
 let versionTimer;
 
