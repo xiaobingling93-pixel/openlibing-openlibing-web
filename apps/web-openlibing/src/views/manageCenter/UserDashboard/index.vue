@@ -8,6 +8,7 @@
         >
           <ContactInformation
             :userForm="formInfo"
+            :is-hybrid="true"
             @getFormInfor="getFormInfor"
           />
         </el-form-item>

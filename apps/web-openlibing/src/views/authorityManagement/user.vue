@@ -59,6 +59,7 @@
           >
             <ContactInformation
               :userForm="formInline"
+              :is-hybrid="true"
               @getFormInfor="getFormInline"
             />
           </el-form-item>
