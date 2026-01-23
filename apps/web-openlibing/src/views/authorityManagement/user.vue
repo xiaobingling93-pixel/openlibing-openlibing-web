@@ -176,6 +176,7 @@
         <el-pagination
           class="designed-pagination"
           style="padding-left: 20px;"
+          hide-on-single-page
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
           :current-page="pageNum"
