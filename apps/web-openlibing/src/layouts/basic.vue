@@ -47,7 +47,7 @@ const menus = computed(() => {
   const tmpMenus = [
     {
       handler: () => {
-        router.push({ path: '/helpCenter' });
+        router.push({ name: 'helpCenter' });
       },
       icon: CircleHelp,
       text: '帮助中心',
@@ -113,7 +113,7 @@ async function handleLogout() {
 }
 
 function goNotification() {
-  router.push({ path: '/toDoCenter' });
+  router.push({ name: 'toDoCenter' });
 }
 
 watch(

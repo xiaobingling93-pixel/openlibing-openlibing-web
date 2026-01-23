@@ -378,7 +378,7 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
-    path: 'aiManagement',
+    path: '/aiManagement',
     name: 'aiManagement',
     meta: {
       title: 'AI工具管理',
@@ -430,9 +430,8 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
-    path: 'digitalOperation',
+    path: '/digitalOperation',
     name: 'digitalOperation',
-    redirect: '/digitalOperation/integrationEfficiency',
     meta: {
       title: '数字化运营',
       order: -1,
@@ -440,7 +439,7 @@ const routes: RouteRecordRaw[] = [
     },
     children: [
       {
-        path: '/digitalOperation/integrationEfficiency',
+        path: '/apps/integrationEfficiency',
         name: 'integrationEfficiency',
         component: IntegrationEfficiency,
         meta: {
@@ -450,7 +449,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/digitalOperation/buildEfficiency',
+        path: '/apps/buildEfficiency',
         name: 'buildEfficiency',
         component: BuildEfficiency,
         meta: {
@@ -460,7 +459,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/digitalOperation/prAccessDashboard',
+        path: '/apps/prAccessDashboard',
         name: 'prAccessDashboard',
         component: PrAccessDashboard,
         meta: {

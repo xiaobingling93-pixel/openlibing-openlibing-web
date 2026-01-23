@@ -74,7 +74,7 @@ const InterfaceReview = () => import('@/views/InterfaceReview/index.vue');
 
 const routes: RouteRecordRaw[] = [
   {
-    path: 'noMenu',
+    path: '/noMenu',
     name: 'noMenu',
     meta: {
       hideInMenu: true,
@@ -92,7 +92,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/helpCenter',
+        path: '/apps/helpCenter',
         name: 'helpCenter',
         component: HelpCenter,
         meta: {
@@ -102,13 +102,21 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/toDoCenter',
+        path: '/helpCenter',
+        redirect: '/apps/helpCenter',
+      },
+      {
+        path: '/apps/toDoCenter',
         name: 'toDoCenter',
         component: ToDoCenter,
         meta: {
           hideInMenu: true,
           title: '待办中心',
         },
+      },
+      {
+        path: '/toDoCenter',
+        redirect: '/apps/toDoCenter',
       },
       {
         path: '/apps/protectiveNet/ruleset/customConfig/:option',
@@ -508,8 +516,12 @@ const routes: RouteRecordRaw[] = [
           title: '接口审批',
         },
         name: 'InterfaceReview',
-        path: '/interfaceReview',
+        path: '/apps/interfaceReview',
         children: [],
+      },
+      {
+        path: '/interfaceReview',
+        redirect: '/apps/interfaceReview',
       }
     ],
   },
