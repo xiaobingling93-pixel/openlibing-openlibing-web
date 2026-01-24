@@ -1,24 +1,41 @@
 <template>
   <div class="sbomPackageDetail-container">
     <div class="sbomPackageDetail-main">
+      <div class="header-content">
+        <div class="breadcrumb">
+          SBOM
+          <span class="db-slash">/</span>
+          <span class="db-current">软件包详情</span>
+        </div>
+        <div class="header">
+          <div class="bk-arrow" @click="goback">
+            <el-icon size="20">
+              <Back />
+            </el-icon>
+          </div>
+          <div class="title">
+            制品信息 | {{ routeQuery.productName }}
+          </div>
+        </div>
+      </div>
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="SBOM 元数据" name="sbomData">
-          <sbom-data v-if="activeName === 'sbomData'" class="content"
+          <sbom-data v-if="activeName === 'sbomData'" class="tab-content"
                      :sbomData="packageDetails" :vulnerabilityData="vulnerabilityData" />
         </el-tab-pane>
         <el-tab-pane label="CVE" name="cve">
           <sbom-vulnerability-table
             v-if="activeName === 'cve'"
-            class="content"
+            class="tab-content"
             :packageId="routeQuery.packageId"
             :productName="routeQuery.productName"
           />
         </el-tab-pane>
         <el-tab-pane label="软件包依赖" name="package">
-          <package-dependency v-if="activeName === 'package'" class="content" />
+          <package-dependency v-if="activeName === 'package'" class="tab-content" />
         </el-tab-pane>
         <el-tab-pane label="上游社区&Patch" name="upstreamAndPatch">
-          <upstream-and-patch-info v-if="activeName === 'upstreamAndPatch'" class="content" />
+          <upstream-and-patch-info v-if="activeName === 'upstreamAndPatch'" class="tab-content" />
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -99,6 +116,12 @@ async function queryPackageVuls() {
   })
 }
 
+const goback = () => {
+  router.push({
+    name: 'sbomManage',
+  })
+};
+
 watch(
   () => app.projectInfo,
   async () => {
@@ -119,27 +142,62 @@ watch(
 
   .sbomPackageDetail-main {
     height: 100%;
-    padding: 20px;
+    .header-content{
+      background-color: #ffffff;
+      padding-bottom: 12px;
+      .breadcrumb {
+        padding: 10px 20px;
+        color: #777777;
+        font-size: 14px;
+        line-height: 20px;
+        .db-slash {
+          padding: 0 6px;
+        }
+        .db-current {
+          color: #191919;
+        }
+      }
 
+      .header {
+        padding: 4px 20px;
+        font-weight: 500;
+        color: #000000;
+        display: flex;
+        align-items: flex-start;
+
+        .bk-arrow {
+          margin-right: 12px;
+          cursor: pointer;
+          overflow: hidden;
+          color: #666;
+          &:hover{
+            color: #4971ff;
+          }
+        }
+
+        .title {
+          font-size: 16px;
+        }
+      }
+    }
     :deep(.el-tabs) {
       height: 100%;
 
       .el-tabs__header {
-        background-color: #ffffff;
-        border-radius: 4px;
-        padding: 0 20px;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
+        background-color: #fff;
       }
 
       .el-tabs__nav-wrap {
         .el-tabs__active-bar {
           margin-bottom: 1px;
+          height: 0;
         }
 
         .el-tabs__item {
-          height: 60px;
-          line-height: 60px;
-          font-size: 16px;
+          height: 36px;
+          line-height: 36px;
+          font-size: 14px;
           font-family:
             PingFang SC,
             Helvetica Neue,
@@ -150,11 +208,12 @@ watch(
             Microsoft YaHei,
             WenQuanYi Micro Hei,
             sans-serif;
-          color: #191a35;
+          color: #71717A;
+          padding: 0 20px;
 
           &.is-active {
-            color: #4971ff;
-            font-weight: bold;
+            color: #191a35;
+            background-color: #f1f3f6;
           }
         }
 
@@ -166,10 +225,14 @@ watch(
       .el-tab-pane {
         height: 100%;
       }
+      .el-tabs__content{
+        height: 100%;
+        padding: 0 20px;
+      }
 
-      .content {
+      .tab-content {
         background-color: #fff;
-        border-radius: 6px;
+        border-radius: 4px;
         height: 100%;
       }
     }

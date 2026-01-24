@@ -3,7 +3,7 @@
     <div class="no-data">
       <p><img :src="picture" /></p>
       <!-- <p v-html="descriptContent"></p> -->
-      <p>暂无相关内容！</p>
+      <p>{{ descriptContent }}</p>
     </div>
   </div>
 </template>
@@ -21,7 +21,7 @@ export default {
     },
     descriptContent: {
       type: String,
-      default: '暂无数据',
+      default: '暂无相关内容！',
     },
   },
   data() {

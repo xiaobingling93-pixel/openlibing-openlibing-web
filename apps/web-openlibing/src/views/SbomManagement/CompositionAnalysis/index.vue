@@ -1,7 +1,7 @@
 <template>
   <div class="list-container">
     <div class="sbom-config-head">
-      <div class="subTitle bottom-border">
+      <div class="subTitle">
         <div class="icons">
           <span class="blue"></span>
           <span class="black"></span>
@@ -45,7 +45,7 @@
       </div>
     </div>
     <div ref="contentTable" class="sbom-config-content">
-      <div class="list-header bottom-border">
+      <div class="list-header">
         <div class="subTitle">
           <div class="icons">
             <span class="blue"></span>
@@ -108,11 +108,12 @@
         <el-table
           ref="singleTableRef"
           :data="tableData"
-          border
-          highlight-current-row
+          class="table-common"
         >
           <template #empty>
-            <Empty />
+            <Empty
+              :descriptContent="!productName ? '请选择制品信息222！' : '暂无相关内容！'"
+            />
           </template>
 
           <el-table-column
@@ -235,12 +236,12 @@
           </el-table-column>
         </el-table>
         <el-pagination
-          class="mt-10"
+          class="pagination-common"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
           :page-size="pageInfo.pageSize"
           :page-sizes="[10, 20, 30]"
-          layout="total, sizes, prev, pager, next, jumper"
+          layout="sizes, total, prev, pager, next"
           :total="pageInfo.total"
         ></el-pagination>
       </div>
@@ -251,15 +252,14 @@
       v-model="showVulnDialog"
       :close-on-click-modal="false"
       width="80%"
+      class="dialog-common"
     >
-      <div style="height: 627px">
-        <SbomVulnerabilityTable
-          :productName="productName"
-          :severity="vulnSeverity"
-          :packageId="packageId"
-          isByProductName
-        />
-      </div>
+      <SbomVulnerabilityTable
+        :productName="productName"
+        :severity="vulnSeverity"
+        :packageId="packageId"
+        isByProductName
+      />
     </el-dialog>
   </div>
 </template>
@@ -557,9 +557,6 @@ function goDetail(row) {
 </script>
 
 <style scoped lang="less">
-.mt-10 {
-  margin-top: 10px;
-}
 .ml-5 {
   margin-left: 5px;
 }
@@ -585,11 +582,11 @@ function goDetail(row) {
         border-radius: 50%;
 
         &.blue {
-          background: #1890ff;
+          background-color: #4971ff;
         }
 
         &.black {
-          background: #333;
+          background-color: #aab8ff;
           margin-left: -5px;
         }
       }
@@ -619,8 +616,7 @@ function goDetail(row) {
   .sbom-config-head {
     background-color: #fff;
     padding: 20px;
-    border-radius: 6px;
-    border-bottom: 2px solid #eef0f1;
+    border-radius: 4px;
 
     .header-form {
       margin-top: 10px;
@@ -643,23 +639,21 @@ function goDetail(row) {
     display: flex;
     flex-direction: column;
     background-color: #fff;
-    margin-bottom: 10px;
+    margin-top: 20px;
     padding: 20px;
-    border-radius: 6px;
+    border-radius: 4px;
     flex: 1;
     min-height: 0;
 
     .list-header {
-      display: flex;
-      align-items: center;
-
       .search-params {
         display: flex;
         align-items: center;
+        margin-top: 12px;
         .query-item {
           display: flex;
           align-items: center;
-          margin-left: 10px;
+          margin-right: 16px;
         }
       }
     }
