@@ -375,6 +375,7 @@ async function getProject(routeQuery: any, isSimpleAuth: boolean) {
 function initPreferences() {
   app.simpleAuth = simpleAuth;
   app.autoLoginComplete = autoLogin === 'complete';
+  app.simpleAuthComplete = true;
 
   const preferences = {
     tabbar: {

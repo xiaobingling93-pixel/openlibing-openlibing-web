@@ -35,6 +35,7 @@ export const useAppStore = defineStore('app', () => {
   const preRoute = ref({});
   const trustDomains = ref([]);
   const simpleAuth = ref(false);
+  const simpleAuthComplete = ref(false);
   const autoLoginComplete = ref(false);
 
   const initProjectInfo = ref(false);
@@ -298,6 +299,7 @@ export const useAppStore = defineStore('app', () => {
     preRoute,
     trustDomains,
     simpleAuth,
+    simpleAuthComplete,
     autoLoginComplete,
 
     setPermissionCount,

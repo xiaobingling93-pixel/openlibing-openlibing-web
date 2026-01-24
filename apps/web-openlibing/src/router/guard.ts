@@ -211,12 +211,29 @@ function setPlatformFlagGuard(router: Router) {
   let codeHostingPlatformFlag: any;
 
   router.beforeEach(async (to, from, next) => {
+    const app = useAppStore();
+
     if (from.query.codeHostingPlatformFlag) {
       codeHostingPlatformFlag = from.query.codeHostingPlatformFlag;
     }
 
-    if (codeHostingPlatformFlag && !to.query.codeHostingPlatformFlag) {
+    if (
+      codeHostingPlatformFlag &&
+      !to.query.codeHostingPlatformFlag &&
+      app.simpleAuth &&
+      app.simpleAuthComplete
+    ) {
       to.query.codeHostingPlatformFlag = codeHostingPlatformFlag;
+
+      return next(to);
+    }
+
+    if (
+      to.query.codeHostingPlatformFlag &&
+      !app.simpleAuth &&
+      app.simpleAuthComplete
+    ) {
+      delete to.query.codeHostingPlatformFlag;
 
       return next(to);
     }
