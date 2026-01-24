@@ -217,7 +217,11 @@ function setPlatformFlagGuard(router: Router) {
       codeHostingPlatformFlag = from.query.codeHostingPlatformFlag;
     }
 
-    if (codeHostingPlatformFlag && !to.query.codeHostingPlatformFlag && app.simpleAuth) {
+    if (
+      codeHostingPlatformFlag &&
+      !to.query.codeHostingPlatformFlag &&
+      app.simpleAuth
+    ) {
       to.query.codeHostingPlatformFlag = codeHostingPlatformFlag;
 
       return next(to);
