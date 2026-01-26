@@ -57,7 +57,7 @@ function handleClick(item: NotificationItem) {
 </script>
 <template>
   <div class="flex-center mr-2 h-full">
-    <el-tooltip effect="light" content="代办中心" placement="bottom">
+    <el-tooltip effect="light" content="待办中心" placement="bottom">
       <VbenIconButton class="bell-button text-foreground relative">
         <span
           v-if="dot"
