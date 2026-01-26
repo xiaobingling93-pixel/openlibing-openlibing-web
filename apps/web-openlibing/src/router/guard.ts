@@ -211,12 +211,31 @@ function setPlatformFlagGuard(router: Router) {
   let codeHostingPlatformFlag: any;
 
   router.beforeEach(async (to, from, next) => {
+    const app = useAppStore();
+
     if (from.query.codeHostingPlatformFlag) {
       codeHostingPlatformFlag = from.query.codeHostingPlatformFlag;
     }
 
-    if (codeHostingPlatformFlag) {
+    if (
+      codeHostingPlatformFlag &&
+      !to.query.codeHostingPlatformFlag &&
+      app.simpleAuth &&
+      app.simpleAuthComplete
+    ) {
       to.query.codeHostingPlatformFlag = codeHostingPlatformFlag;
+
+      return next(to);
+    }
+
+    if (
+      to.query.codeHostingPlatformFlag &&
+      !app.simpleAuth &&
+      app.simpleAuthComplete
+    ) {
+      delete to.query.codeHostingPlatformFlag;
+
+      return next(to);
     }
 
     next();
@@ -238,6 +257,8 @@ function createRouterGuard(router: Router) {
   setupAccessGuard(router);
 
   setOpenlibingRouterGuard(router);
+  /** 给精简模式下每个路由增加标识，用于复制等场景 */
+  setPlatformFlagGuard(router);
 }
 
 export { createRouterGuard };
