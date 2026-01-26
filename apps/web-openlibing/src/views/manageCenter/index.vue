@@ -66,7 +66,7 @@
           </el-menu>
         </div>
       </div>
-      <div class="r backend-main">
+      <div class="r backend-main manage-center">
         <RouterView :key="route.path" />
         <!--            <img src="@/assets/img/build.png"/>-->
       </div>
@@ -199,4 +199,5 @@ function menuSelect(e) {
 
 <style lang="less">
 @import '../../assets/css/backend.less';
+@import '../../assets/css/manage-center.less';
 </style>
