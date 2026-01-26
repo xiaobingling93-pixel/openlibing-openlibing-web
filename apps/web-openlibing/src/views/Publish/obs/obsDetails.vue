@@ -473,6 +473,7 @@ watch(
   padding: 20px;
   height: 100%;
   &.isPublishReview{
+    height: auto;
     padding: 0;
     .bucket-object-main {
       padding: 0;
