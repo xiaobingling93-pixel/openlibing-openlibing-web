@@ -49,6 +49,13 @@ export const useAppStore = defineStore('app', () => {
     let appTags = [];
     if (res.code === 200) {
       appTags = res?.data?.tagsList || [];
+      appTags = appTags.map((i) => ({
+        ...i,
+        meta: {
+          ...i.meta,
+          icon: router.resolve(i?.fullPath)?.meta?.icon,
+        },
+      }));
     }
     tabbarStore.tabs = appTags;
   }
@@ -58,11 +65,17 @@ export const useAppStore = defineStore('app', () => {
       return {
         ...tab,
         redirectedFrom: undefined,
+        matched: undefined,
+        meta: {
+          ...tab.meta,
+          icon: undefined,
+        },
       };
     });
     const appTags = {
       tagsList: saveTabs,
     };
+
     await updateUserMenuTags({
       data: { ...appTags },
     });
