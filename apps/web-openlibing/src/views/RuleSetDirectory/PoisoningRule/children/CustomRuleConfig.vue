@@ -885,4 +885,31 @@ function handleUpdateTable(enableCount, disenable, type) {
   background-size: 100% 8px;
   margin: 0 4px;
 }
+.config-main {
+  height: calc(100% - 34px);
+  display: flex;
+  flex-direction: column;
+  > .rule-config-head {
+    flex: 0 0 auto;
+  }
+  > .rule-config-main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding-bottom: 0px;
+    > .subTitle {
+      flex: 0 0 auto;
+    }
+    > .cl-submit {
+      flex: 0 0 72px;
+      .cl-new-num {
+        margin-left: 8px;
+      }
+    }
+    .el-container {
+      flex: 1 1 auto;
+    }
+  }
+}
 </style>
