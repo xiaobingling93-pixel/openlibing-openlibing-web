@@ -172,8 +172,8 @@ const reviewStatusConfig = ref({
 // 状态配置-发布评审
 const releaseReviewStatusConfig = ref({
   0: 'can_execute', // 待执行
-  1: 'executing', // 执行中
-  2: 'execute_success', // 执行成功
+  1: 'executing', // 执行中（评审中）
+  2: 'execute_success', // 执行成功（评审通过）
   3: 'execute_failed', // 执行失败
 });
 
