@@ -26,7 +26,6 @@
           :rules="rules"
           inline
           ref="ruleFormRef"
-          label-width="auto"
           class="demo-ruleForm"
         >
           <el-form-item
@@ -89,6 +88,7 @@
             <el-input
               v-model="ruleInForm.ruleSetName"
               :disabled="option === 'config'"
+              style="width: 300px"
               :placeholder="$t('ruleConfigure.repeat')"
             >
             </el-input>
