@@ -126,6 +126,7 @@
             :default-percent="defaultPercent"
             split="vertical"
             style="width: 100%"
+            class="table-format"
           >
             <pane size="20">
               <div style="height: 100%; width: 100%">
@@ -871,6 +872,7 @@ function handleUpdateTable(enableCount, disenable, type) {
 @import '../../rules.less';
 </style>
 <style lang="less" scoped>
+@import '../../../../assets/css/table-format.less';
 .copy-to {
   margin: 0 5px;
 }

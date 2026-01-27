@@ -1,17 +1,21 @@
-.manage-center .el-table__header thead th {
+:deep(.table-format) .el-table__header thead th {
   height: 40px;
+
   background-color: #f4f6fa !important;
   font-weight: bold;
   color: #191919;
   box-sizing: border-box;
+  padding: 0;
 
   .cell {
+    height: 39px;
+    line-height: 39px;
     min-height: 39px;
     color: #191919;
   }
 }
 
-.manage-center .el-table__body tbody td {
+:deep(.table-format) .el-table__body tbody td {
   height: 40px;
   min-height: 40px;
   padding: 0;
@@ -20,11 +24,13 @@
   box-sizing: border-box;
 
   .cell {
+    height: 39px;
+    line-height: 39px;
     min-height: 39px;
     padding-top: 0;
     padding-bottom: 0;
 
-    .el-button+.el-button {
+    .el-button + .el-button {
       margin-left: 16px;
     }
   }

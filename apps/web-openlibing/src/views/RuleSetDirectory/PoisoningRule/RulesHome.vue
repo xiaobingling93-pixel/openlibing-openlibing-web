@@ -1,11 +1,16 @@
 <template>
   <div class="rule-set-back">
     <div class="box-card">
-      <el-tabs v-model="activeName" class="rule-tabs designed-segmented-tab" @tab-change="changeTab">
+      <el-tabs
+        v-model="activeName"
+        class="rule-tabs designed-segmented-tab"
+        @tab-change="changeTab"
+      >
         <el-tab-pane :label="$t('ruleConfigure.ruleSetEntry')" name="RulesList">
           <RulesList
             key="RulesList"
             v-if="activeName === 'RulesList'"
+            class="table-format"
           ></RulesList>
         </el-tab-pane>
         <el-tab-pane :label="$t('ruleConfigure.rule')" name="Rules">
@@ -45,6 +50,7 @@ function changeTab() {
 
 <style lang="less" scoped>
 @import '../../../assets/css/shared/designed/designed_segmented_tab.less';
+@import '../../../assets/css/table-format.less';
 .box-card {
   height: 100%;
   padding: 20px;
