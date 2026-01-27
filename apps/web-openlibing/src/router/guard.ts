@@ -6,7 +6,7 @@ import { useAccessStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
 
 import { useAppStore } from '@/stores/app';
-import { checkScaWithQuery } from '@/utils/common';
+import { ElMessageBox } from 'element-plus';
 
 import { accessRoutes, coreRouteNames } from '#/router/routes';
 import { useAuthStore } from '#/store';
@@ -181,11 +181,57 @@ function setOpenlibingRouterGuard(router: Router) {
   });
 }
 
+/** 用于只授权三方，但不是openlibing账号的情况，会提示跳转登录 */
+function setGlobalRouterGuard(router: Router) {
+  router.beforeEach(async (to, from, next) => {
+    const app = useAppStore();
+
+    if (app.simpleAuth && to.name === 'login') {
+      try {
+        ElMessageBox.close();
+
+        await ElMessageBox.confirm('无权限操作，请登录后再试。', '提示', {
+          confirmButtonText: '去登录',
+          cancelButtonText: '取消',
+        });
+
+        app.simpleAuth = false;
+
+        next();
+      } catch {
+        next(false);
+      }
+    } else {
+      next();
+    }
+  });
+}
+
+function setPlatformFlagGuard(router: Router) {
+  let codeHostingPlatformFlag: any;
+
+  router.beforeEach(async (to, from, next) => {
+    if (from.query.codeHostingPlatformFlag) {
+      codeHostingPlatformFlag = from.query.codeHostingPlatformFlag;
+    }
+
+    if (codeHostingPlatformFlag) {
+      to.query.codeHostingPlatformFlag = codeHostingPlatformFlag;
+    }
+
+    next();
+  });
+}
+
 /**
  * 项目守卫配置
  * @param router
  */
 function createRouterGuard(router: Router) {
+  /** 只授权登录的路由控制跳转 */
+  setGlobalRouterGuard(router);
+  /** 给精简模式下每个路由增加标识，用于复制等场景 */
+  setPlatformFlagGuard(router);
   /** 通用 */
   setupCommonGuard(router);
   /** 权限访问 */

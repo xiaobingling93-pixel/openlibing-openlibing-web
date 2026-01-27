@@ -143,6 +143,9 @@ import {
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import { useRoute, useRouter } from 'vue-router';
+import { useAppStore } from '@/stores/app';
+
+const app = useAppStore();
 const props = defineProps({
   row: {
     type: Object,
@@ -200,14 +203,16 @@ onMounted(() => {
 });
 
 const init = () => {
-  getUserRootMenu().then((res) => {
-    if (res.code === 200) {
-      const menus = res.data;
-      serviceList.value = menus.map((item) => ({
-        name: item.menuName,
-      }));
-    }
-  });
+  if (!app.simpleAuth) {
+    getUserRootMenu().then((res) => {
+      if (res.code === 200) {
+        const menus = res.data;
+        serviceList.value = menus.map((item) => ({
+          name: item.menuName,
+        }));
+      }
+    });
+  }
   getFeedBackManager().then((res) => {
     if (res.code === 200) {
       supportList.value = res.data;

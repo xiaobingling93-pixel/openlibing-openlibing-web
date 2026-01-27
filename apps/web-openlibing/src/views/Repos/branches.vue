@@ -438,7 +438,7 @@ import Empty from '#/components/Empty.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 import tagManagement from './tagManagement.vue';
 import { formatLanguage } from '@/majun/src/utils/common';
-import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
+import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight.ts';
 
 const props = defineProps(['repo']);
 const emits = defineEmits(['freshData', 'toUpdate']);
@@ -453,7 +453,7 @@ const form = reactive({
 });
 
 let tableData = ref([]);
-const { vhNoBc: tableHeight } = useVhRemoveBroadcast('-334px');
+const { computedHeight: tableHeight } = useVbenMainContentHeight(246);
 
 const getBranchedData = () => {
   // 获取产品线数据

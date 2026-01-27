@@ -44,9 +44,9 @@ const stateId = ref('');
 const pluginId = ref('');
 const emailError = ref('');
 
-onBeforeMount(() => {
-  unconsciousLogin();
-});
+// onBeforeMount(() => {
+//   unconsciousLogin();
+// });
 
 onMounted(() => {
   init();
@@ -274,7 +274,7 @@ const validateEmail = () => {
             />
           </div>
           <div class="loginText">
-            <el-button @click="goLogin" type="primary">登录</el-button>
+            <el-button @click="() => goLogin()" type="primary">登录</el-button>
           </div>
           <div class="tips">
             <img src="@/assets/img/login/gitlib.png" alt="" style="width: 16px" />

@@ -27,8 +27,10 @@ const startTimer = () => {
 };
 
 onMounted(() => {
-  getCount();
-  startTimer();
+  if (!app.simpleAuth) {
+    getCount();
+    startTimer();
+  }
 });
 
 onBeforeUnmount(() => {

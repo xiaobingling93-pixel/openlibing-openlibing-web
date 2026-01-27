@@ -172,6 +172,7 @@
               :formInline="cveFormInline"
               :active="activeName"
               :repositories="repositories"
+              :versionList="versionList"
               @refresh="refresh"
             />
           </div>

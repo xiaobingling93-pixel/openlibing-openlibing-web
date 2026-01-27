@@ -40,12 +40,10 @@ const getPipelineWhiteData = (reset) => {
         limit: pageSize.value,
         name: pipelineNameLike.value,
         status: statusFilter.value,
+        projectId: app.projectInfo?.projectId,
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       enabledAuth: active.value,
     },
   )
@@ -62,16 +60,13 @@ const getPipelineWhiteData = (reset) => {
 const changeStatus = (status, row) => {
   postPipelineWhitelistStatusAxios(
     {
-      params: {
+      data: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: row.pipelineId,
         status,
       },
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
+    {},
   )
     .then((res) => {
       if (res.code === 200) {
@@ -137,15 +132,13 @@ const batchChangeStatus = (status, rows) => {
     const api = () =>
       postPipelineWhitelistStatusAxios(
         {
-          params: {
+          data: {
+            projectId: app.projectInfo?.projectId,
             pipelineId: item.pipelineId,
             status,
           },
         },
         {
-          restfulParams: {
-            projectId: app.projectInfo?.projectId,
-          },
           disabledLoading: true,
         },
       );
