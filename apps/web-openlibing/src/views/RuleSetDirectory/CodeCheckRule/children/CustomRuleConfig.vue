@@ -1149,18 +1149,23 @@ const editorRef = ref();
               :language="changeLanguage(ruleSetItem.language)"
               @confirm="handleImportConfirm"
             />
-            <el-button
-              v-if="changeLanguage(ruleSetItem.language)"
-              size="small"
-              type="primary"
-              @click="
-                () => {
-                  importVisible = !importVisible;
-                }
-              "
+            <el-tooltip
+              :disabled="!!changeLanguage(ruleSetItem.language)"
+              content="请选择语言"
+              placement="top"
             >
-              导入规则
-            </el-button>
+              <el-button
+                type="primary"
+                :disabled="!changeLanguage(ruleSetItem.language)"
+                @click="
+                  () => {
+                    importVisible = !importVisible;
+                  }
+                "
+              >
+                导入规则
+              </el-button>
+            </el-tooltip>
           </div>
         </div>
 
