@@ -30,6 +30,7 @@
                 margin-left: 4px;
                 background-color: #eee;
                 border-radius: 4px;
+                line-height: 23px;
               "
               >默认</span
             >
