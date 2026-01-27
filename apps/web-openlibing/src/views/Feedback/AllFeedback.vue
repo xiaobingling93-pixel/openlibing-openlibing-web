@@ -328,13 +328,11 @@
 import { ref, reactive, onMounted } from 'vue';
 import Empty from '@/components/Empty.vue';
 import {
-  getFeedBackMaintainer,
-  getFeedBackManager,
+  getFeedBackMaintainerManage,
+  getFeedBackManagerManage,
   getFeedBack,
-  getFeedBackById,
-  assignFeedBack,
-  closeFeedBack,
-  getUserRootMenu,
+  getFeedBackByIdManage,
+  getUserRootMenuManage,
 } from '@/api/api';
 import { handleContent } from '@/utils/until';
 import { ElMessage } from 'element-plus';
@@ -384,7 +382,7 @@ const level = [
 ];
 
 onMounted(() => {
-  getUserRootMenu().then((res) => {
+  getUserRootMenuManage().then((res) => {
     if (res.code === 200) {
       const menus = res.data;
       serviceList.value = menus.map((item) => ({
@@ -392,12 +390,12 @@ onMounted(() => {
       }));
     }
   });
-  getFeedBackMaintainer().then((res) => {
+  getFeedBackMaintainerManage().then((res) => {
     if (res.code === 200) {
       supportList.value = res.data;
     }
   });
-  getFeedBackManager().then((res) => {
+  getFeedBackManagerManage().then((res) => {
     if (res.code === 200) {
       managerList.value = res.data;
     }
@@ -489,39 +487,11 @@ const handleClose = () => {
 
 // 点击查看详情
 const handleClick = (id) => {
-  getFeedBackById({ params: { id: id } }).then((res) => {
+  getFeedBackByIdManage({ params: { id: id } }).then((res) => {
     if (res.code === 200) {
       serviceListDetails.value = res.data;
       isOpenDrawer.value = true;
     }
-  });
-};
-
-// 关闭服务单
-const closeServiceList = async (row) => {
-  await closeFeedBack({ data: { id: row.id } }).then((res) => {
-    if (res.code === 200) {
-      ElMessage.success('关闭成功');
-      isOpenDrawer.value = false;
-    }
-  });
-  // 发起请求关闭服务单
-  // 请求成功后重新获取问题列表
-  getIssueList();
-};
-
-// 分配责任人
-const assignResponsibility = (id) => {
-  assignFeedBack({
-    data: {
-      id: id,
-      handlerId: dutyInForm.handlerId,
-      expectDate: dutyInForm.expectDate,
-    },
-  }).then(() => {
-    ElMessage.success('分配成功');
-    getIssueList();
-    isOpenDrawer.value = false;
   });
 };
 
