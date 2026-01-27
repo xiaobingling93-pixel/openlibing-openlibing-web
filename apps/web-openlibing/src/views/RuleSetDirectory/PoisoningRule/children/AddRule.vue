@@ -86,7 +86,6 @@
       <el-form-item
         :label="$t('ruleConfigure.ScannableFileSuffixes')"
         prop="fileIds"
-        label-width="140px"
       >
         <el-input v-model="formInfo.fileIds" />
       </el-form-item>
@@ -94,7 +93,6 @@
       <el-form-item
         :label="$t('ruleConfigure.RepairChapterName')"
         prop="linkName"
-        label-width="140px"
       >
         <el-input v-model="formInfo.linkName" />
       </el-form-item>
