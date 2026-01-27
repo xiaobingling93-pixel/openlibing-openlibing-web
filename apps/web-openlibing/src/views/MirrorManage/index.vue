@@ -561,7 +561,7 @@ const stopMirror = (row) => {
         data: {
           projectId: app.projectInfo?.projectId,
           jobId: row.buildTaskId,
-          buildNo: 18,
+          buildNo: row.lastBuildRecordId,
         },
       }).then((res) => {
         if (res.code === 200) {
