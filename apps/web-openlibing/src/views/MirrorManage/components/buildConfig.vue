@@ -180,6 +180,7 @@ const sure = () => {
   let scm = jobDetailsObj.value[0] || {};
   imageBuildTaskStart({
     data: {
+      imageId: taskInfo.value.id,
       projectId: app.projectInfo?.projectId,
       jobId: taskInfo.value.buildTaskId,
       scm: {

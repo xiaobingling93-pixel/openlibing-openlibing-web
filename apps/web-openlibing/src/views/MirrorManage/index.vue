@@ -70,19 +70,19 @@
                 <i
                   class="icon icon-right-o"
                   style="color: #50d4ab"
-                  v-if="row.lastBuildStatus === 'blue'"
+                  v-if="row.lastBuildStatus === 'SUCCESS'"
                 ></i>
                 <i
                   class="icon icon-error-o"
                   style="color: #f66f6a"
-                  v-else-if="row.lastBuildStatus === 'red'"
+                  v-else-if="row.lastBuildStatus === 'FAILED'"
                 ></i>
                 <i
                   class="icon icon-running-o icon-is-loading"
                   style="color: #5e7ce0"
                   v-else-if="
-                    row.lastBuildStatus === 'building' ||
-                    row.lastBuildStatus === 'InQueue'
+                    row.lastBuildStatus === 'BUILDING' ||
+                    row.lastBuildStatus === 'IN_QUEUE'
                   "
                 ></i>
                 <i
@@ -429,7 +429,7 @@ const getImageList = () => {
     pageSize: pagination.value.pageSize,
     ...filterObj,
   };
-  imageList({ data: params })
+  imageList({ data: params }, { disabledLoading: true })
     .then((res) => {
       if (res.code === 200) {
         mirrorTableData.value = res.data.list;
@@ -559,6 +559,7 @@ const stopMirror = (row) => {
     .then(() => {
       imageBuildTaskStop({
         data: {
+          imageId: row.id,
           projectId: app.projectInfo?.projectId,
           jobId: row.buildTaskId,
           buildNo: row.lastBuildRecordId,
@@ -627,7 +628,7 @@ function checkPolling() {
   }
   let flag = false;
   mirrorTableData.value.forEach((item) => {
-    if (item.lastBuildStatus === 'RUNNING') {
+    if (item.lastBuildStatus === 'BUILDING') {
       flag = true;
     }
   });
