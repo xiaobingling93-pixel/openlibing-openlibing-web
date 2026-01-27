@@ -102,6 +102,11 @@ const getSelectedData = (val) => {
 };
 const confirmChecked = () => {
   pathList.value = pathList.value.concat(currentPathList.value);
+  pathList.value = [
+    ...new Map(
+      pathList.value.map((item) => [item.filePath, item]),
+    ).values(),
+  ];
 };
 
 const confirm = () => {
