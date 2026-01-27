@@ -45,7 +45,7 @@
   </div>
 </template>
 <script setup>
-import { jobDetail, imageConfigUpdate } from '@/api/MirrorImage/api';
+import { imageConfigUpdate } from '@/api/MirrorImage/api';
 import { ref, computed, nextTick } from 'vue';
 const edit = ref(false);
 const { row, editAuth, projectId } = defineProps([
@@ -73,6 +73,8 @@ const selectedValue = ref([]);
 selectedValue.value = row.labels;
 const options = ref(row.labels);
 // 失焦事件
+const mirrorTableLoading = ref(false);
+const emit = defineEmits(['updateImageList']);
 const selectBlur = () => {
   edit.value = false;
   if (copyDynamicTags === JSON.stringify(selectedValue.value)) {
@@ -81,64 +83,63 @@ const selectBlur = () => {
   }
   // 发接口
   let params = {
+    imageId: row.id,
     projectId: projectId,
-    buildTaskName: row.buildTaskName,
-    buildTaskId: row.buildTaskId,
-    buildTaskStatus: row.buildTaskStatus,
+    imageName: row.imageName,
+    orgName: row.orgName,
     labels: selectedValue.value.map((x) => {
       return x.replace(/\,/g, '');
     }),
   };
   row.labels = params.labels;
-  getJobDetail(row.buildTaskId, params);
+  imageConfigUpdate({ data: params })
+    .then((res) => {
+      if (res.code === 200) {
+        // 创建成功
+        dialogConfigVisible.value = false;
+        emit('updateImageList');
+      }
+      mirrorTableLoading.value = false;
+    })
+    .catch(() => {
+      row.labels = JSON.parse(copyDynamicTags);
+      mirrorTableLoading.value = false;
+    });
 };
 // change事件
 const selectChange = (val) => {
   options.value = val;
 };
 // 获取构建任务详情
-const emit = defineEmits(['updateImageList']);
-const mirrorTableLoading = ref(false);
-const getJobDetail = async (buildTaskId, params) => {
-  mirrorTableLoading.value = true;
-  await jobDetail({
-    data: {
-      projectId: projectId,
-      buildTaskId: buildTaskId,
-    },
-  })
-    .then((res) => {
-      mirrorTableLoading.value = false;
-      if (res.code === 200) {
-        if (res.data.steps && res.data.steps.length > 0) {
-          let obj = res.data.steps[0].properties;
-          params.imageName = obj.imageName;
-          params.orgName = obj.organization;
-          params.region = obj.selectRegion;
-          params.dockerFilePath = obj.dockerFilePath;
-          params.buildTag = obj.tag;
-          params.workDir = obj.contextPath;
-          imageConfigUpdate({ data: params })
-            .then((res) => {
-              if (res.code === 200) {
-                // 创建成功
-                dialogConfigVisible.value = false;
-                emit('updateImageList');
-              }
-              mirrorTableLoading.value = false;
-            })
-            .catch(() => {
-              mirrorTableLoading.value = false;
-            });
-        }
-      } else {
-        ElMessage.error(res.msg || '未知错误');
-      }
-    })
-    .catch(() => {
-      mirrorTableLoading.value = false;
-    });
-};
+
+// const getJobDetail = async (buildTaskId, params) => {
+//   mirrorTableLoading.value = true;
+//   await jobDetail({
+//     data: {
+//       projectId: projectId,
+//       buildTaskId: buildTaskId,
+//     },
+//   })
+//     .then((res) => {
+//       mirrorTableLoading.value = false;
+//       if (res.code === 200) {
+//         if (res.data.steps && res.data.steps.length > 0) {
+//           let obj = res.data.steps[0].properties;
+//           params.imageName = obj.imageName;
+//           params.orgName = obj.organization;
+//           params.region = obj.selectRegion;
+//           params.dockerFilePath = obj.dockerFilePath;
+//           params.buildTag = obj.tag;
+//           params.workDir = obj.contextPath;
+//         }
+//       } else {
+//         ElMessage.error(res.msg || '未知错误');
+//       }
+//     })
+//     .catch(() => {
+//       mirrorTableLoading.value = false;
+//     });
+// };
 </script>
 <style lang="less" scoped>
 .tag-list-wrap {

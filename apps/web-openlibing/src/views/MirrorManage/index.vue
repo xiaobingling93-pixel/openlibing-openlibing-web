@@ -18,7 +18,7 @@
             <el-input
               @keyup.enter="handleFilter"
               style="width: 300px"
-              v-model="filterObj.labelMatchOne"
+              v-model="filterObj.labels"
               placeholder="请输入标签名称"
               clearable
             />
@@ -231,7 +231,7 @@
                           </TipMemberListComp>
                         </el-dropdown-item>
                         <el-dropdown-item
-                          @click="imageSyncSwr(row)"
+                          @click="buildImageSyncSwr(row)"
                           :icon="Connection"
                           :disabled="!btnAuth.mirror_sync"
                           ><TipMemberListComp
@@ -517,7 +517,7 @@ const buildMirror = async (row) => {
 // 筛选条件
 const filterObj = reactive({
   imageName: '',
-  labelMatchOne: [],
+  labels: '',
   sort_by_version_count_asc: '',
   sort_by_updated_at_asc: '',
 });
@@ -525,7 +525,7 @@ const filterObj = reactive({
 const filterReset = () => {
   filterObj = {
     imageName: '',
-    labelMatchOne: '',
+    labels: '',
     sort_by_version_count_asc: '',
     sort_by_updated_at_asc: '',
   };
@@ -550,17 +550,6 @@ onActivated(() => {
 onDeactivated(() => {
   stopPolling();
 });
-
-function query() {
-  pagination.value.pageNum = 1;
-  pagination.value.pageSize = 10;
-  getImageList();
-}
-
-function filterChange(filters) {
-  queryParam.status = filters.name;
-  query();
-}
 const stopMirror = (row) => {
   ElMessageBox.confirm('您确定要停止构建任务', '提示', {
     confirmButtonText: '确定',
@@ -571,7 +560,7 @@ const stopMirror = (row) => {
       imageBuildTaskStop({
         data: {
           projectId: app.projectInfo?.projectId,
-          jobId: '9c686a6fe949474d98703aaf21feecc6',
+          jobId: row.buildTaskId,
           buildNo: 18,
         },
       }).then((res) => {
@@ -592,6 +581,28 @@ const stopMirror = (row) => {
         message: '已取消',
       });
     });
+};
+// 同步
+const buildImageSyncSwr = (row) => {
+  const params = {
+    imageId: row.id,
+    projectId: app.projectInfo?.projectId,
+    region: row.region,
+    imageName: row.imageName,
+    orgName: row.orgName,
+  };
+  imageSyncSwr({ data: params }).then((res) => {
+    if (res.code === 200) {
+      getImageList();
+      ElMessage({
+        message: res.msg,
+        type: 'success',
+      });
+    } else {
+      ElMessage.error(res.msg || '未知错误');
+    }
+  });
+  console.log(row);
 };
 
 let intervalId = null; // 保存轮询的 ID
