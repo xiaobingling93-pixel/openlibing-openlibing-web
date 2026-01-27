@@ -193,7 +193,6 @@
 </template>
 
 <script>
-import '@/assets/css/shared/designed/designed_pagination.less';
 import Empty from '@/components/Empty.vue';
 import {
   getLoggingFindLogging,
@@ -398,6 +397,8 @@ export default {
 </script>
 
 <style lang="less" scoped>
+@import '../../../assets/css/shared/designed/designed_pagination.less';
+
 .container-OperationLog {
   height: 100%;
 }

@@ -83,7 +83,6 @@
 </template>
 
 <script setup lang="ts">
-import '@/assets/css/shared/designed/designed_pagination.less';
 import { onMounted, ref } from 'vue';
 import Empty from '@/components/Empty.vue';
 import detailForm from './detailForm.vue';
@@ -201,6 +200,8 @@ onMounted(() => {
 </script>
 
 <style lang="less" scoped>
+@import '../../../assets/css/shared/designed/designed_pagination.less';
+
 .bulletinBoard-container {
   background-color: #ffffff;
   border-radius: 4px;

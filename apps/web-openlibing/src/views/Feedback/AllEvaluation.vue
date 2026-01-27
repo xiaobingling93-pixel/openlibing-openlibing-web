@@ -125,7 +125,6 @@
 </template>
 
 <script setup>
-import '@/assets/css/shared/designed/designed_pagination.less';
 import { onMounted, reactive, ref } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { queryEvaluation } from '@/api/api';
@@ -181,6 +180,8 @@ onMounted(() => {
 </script>
 
 <style scoped lang="less">
+@import '../../assets/css/shared/designed/designed_pagination.less';
+
 .all-evaluation-container {
   padding: 20px;
   background: #fff;

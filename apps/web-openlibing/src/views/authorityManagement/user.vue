@@ -257,7 +257,6 @@
 </template>
 
 <script>
-import '@/assets/css/shared/designed/designed_pagination.less';
 import {
   getProductSelect,
   getSystemUser,
@@ -664,6 +663,7 @@ export default {
 </script>
 
 <style lang="less" scoped>
+@import '../../assets/css/shared/designed/designed_pagination.less';
 .management-user-card {
   height: 100%;
   background-color: #ffffff;

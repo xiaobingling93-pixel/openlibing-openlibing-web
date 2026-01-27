@@ -113,7 +113,6 @@
 </template>
 
 <script setup lang="ts">
-import '@/assets/css/shared/designed/designed_pagination.less';
 import { Edit, Delete, WarnTriangleFilled } from '@element-plus/icons-vue';
 import { onMounted, reactive, ref } from 'vue';
 import {
@@ -312,6 +311,7 @@ const handleCurrentChange = (val: number) => {
 </script>
 
 <style lang="less" scoped>
+@import '../../assets/css/shared/designed/designed_pagination.less';
 .product-container {
   padding: 20px;
   background-color: #ffffff;

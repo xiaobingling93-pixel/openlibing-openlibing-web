@@ -186,7 +186,6 @@
 </template>
 
 <script>
-import '@/assets/css/shared/designed/designed_pagination.less';
 import Empty from '@/components/Empty.vue';
 import {
   addMachineInterface,
@@ -389,6 +388,7 @@ export default {
 };
 </script>
 <style lang="less" scoped>
+@import '../../assets/css/shared/designed/designed_pagination.less';
 .interface-container {
   background-color: #ffffff;
   border-radius: 4px;

@@ -150,7 +150,6 @@
 </template>
 
 <script>
-import '@/assets/css/shared/designed/designed_pagination.less';
 import Empty from '@/components/Empty.vue';
 import promptDialog from './promptDialog.vue';
 import permissionDrawer from './permissionDrawer.vue';
@@ -347,6 +346,7 @@ export default {
 };
 </script>
 <style lang="less" scoped>
+@import '../../../assets/css/shared/designed/designed_pagination.less';
 .account-container {
   background-color: #ffffff;
   border-radius: 4px;

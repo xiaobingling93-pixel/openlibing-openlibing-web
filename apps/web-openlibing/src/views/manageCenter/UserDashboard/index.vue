@@ -52,7 +52,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <div v-if="totalNum > 0" >
+    <div v-if="totalNum > 0">
       <el-pagination
         background
         class="designed-pagination"
@@ -70,7 +70,6 @@
 </template>
 
 <script setup lang="ts">
-import '@/assets/css/shared/designed/designed_pagination.less';
 import { onMounted, ref } from 'vue';
 import Empty from '@/components/Empty.vue';
 import { getUserDashboard, downloadUserDashboard } from '@/api/api';
@@ -188,6 +187,8 @@ onMounted(() => {
 </script>
 
 <style lang="less" scoped>
+@import '../../../assets/css/shared/designed/designed_pagination.less';
+
 .userDashboard-container {
   background-color: #ffffff;
   border-radius: 4px;

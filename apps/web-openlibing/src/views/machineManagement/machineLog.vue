@@ -83,7 +83,6 @@
 </template>
 
 <script>
-import '@/assets/css/shared/designed/designed_pagination.less';
 import Empty from '@/components/Empty.vue';
 import { queryMachineInterfaceLog } from '@/api/api.ts';
 
@@ -149,6 +148,7 @@ export default {
 };
 </script>
 <style lang="less" scoped>
+@import '../../assets/css/shared/designed/designed_pagination.less';
 .machineLog-container {
   background-color: #ffffff;
   border-radius: 4px;
