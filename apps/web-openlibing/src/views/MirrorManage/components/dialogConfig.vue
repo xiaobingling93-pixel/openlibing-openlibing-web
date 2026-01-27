@@ -157,7 +157,7 @@ const mirrorTableColumn = ref([
   {
     label: '最后构建时间',
     prop: 'last_build_time',
-    sortable: true,
+    sortable: 'custom',
   },
 ]);
 const pagination = ref({
@@ -216,7 +216,6 @@ const submit = () => {
               mirrorTableLoading.value = false;
             });
         } else {
-          console.log(form);
           Object.assign(form, { imageId: configDialog.row.id });
           imageConfigUpdate({ data: form })
             .then((res) => {
@@ -240,11 +239,13 @@ const mirrorTableData = ref([]);
 const mirrorTableLoading = ref(false);
 const mirrorName = ref('');
 const getImageJobList = () => {
+  console.log(123);
   const params = {
     projectId: app.projectInfo?.projectId,
     pageNumber: pagination.value.pageNum,
     pageSize: pagination.value.pageSize,
     jobNameContain: mirrorName.value,
+    ...filterObj,
   };
   mirrorTableLoading.value = true;
   imageJobList({ data: params })
@@ -368,10 +369,17 @@ const getConfigDetails = () => {
 };
 // 排序
 // 列表排序
+let filterObj = {};
 const sortChange = (val) => {
-  // filterObj.sort_by_updated_at_asc =
-  //   val.order === 'descending' ? false : val.order === 'ascending' ? true : '';
-  // getImageJobList();
+  if (val.order) {
+    filterObj = {
+      sortField: 'lastBuildTime',
+      sortOrder: val.order === 'ascending' ? 'ASC' : 'DESC',
+    };
+  } else {
+    filterObj = {};
+  }
+  getImageJobList();
 };
 onMounted(() => {
   // 查询配置详情

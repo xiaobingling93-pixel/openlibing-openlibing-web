@@ -12,4 +12,4 @@ export const IMAGE_LIST = IMAGE + '/image/v1/list';
 export const IMAGE_TAG_LIST = IMAGE + '/image/v1/tags';
 export const IMAGE_DELETE = IMAGE + '/image/v1/delete';
 export const IMAGE_CONFIG_UPDATE = IMAGE + '/image/v1/update';
-export const IMAGE_SYNC_SWR = IMAGE + '/image/v1/sync/swr';
+export const IMAGE_SYNC_SWR = IMAGE + '/image/v1/sync';

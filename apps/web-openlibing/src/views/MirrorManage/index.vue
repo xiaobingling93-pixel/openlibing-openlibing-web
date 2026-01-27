@@ -446,7 +446,7 @@ const getImageList = () => {
 // 列表排序
 const sortChange = (val) => {
   if (val.prop === 'lastImageUploadTime') {
-    filterObj.sort_by_updated_at_asc =
+    filterObj.sortByLastImageUploadTimeAsc =
       val.order === 'descending'
         ? false
         : val.order === 'ascending'
@@ -454,7 +454,7 @@ const sortChange = (val) => {
           : '';
   }
   if (val.prop === 'versionCount') {
-    filterObj.sort_by_version_count_asc =
+    filterObj.sortByVersionCountAsc =
       val.order === 'descending'
         ? false
         : val.order === 'ascending'
@@ -518,16 +518,16 @@ const buildMirror = async (row) => {
 const filterObj = reactive({
   imageName: '',
   labels: '',
-  sort_by_version_count_asc: '',
-  sort_by_updated_at_asc: '',
+  sortByVersionCountAsc: '',
+  sortByLastImageUploadTimeAsc: '',
 });
 // 重置筛选条件
 const filterReset = () => {
   filterObj = {
     imageName: '',
     labels: '',
-    sort_by_version_count_asc: '',
-    sort_by_updated_at_asc: '',
+    sortByVersionCountAsc: '',
+    sortByLastImageUploadTimeAsc: '',
   };
 };
 // 筛选

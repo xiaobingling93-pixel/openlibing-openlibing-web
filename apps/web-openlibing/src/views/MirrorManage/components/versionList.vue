@@ -89,14 +89,6 @@
         />
       </div>
     </div>
-
-    <!-- <template #footer>
-      <div class="dialog-footer">
-        <el-button type="primary" @click="dialogVersionVisible = false">
-          关闭
-        </el-button>
-      </div>
-    </template> -->
   </el-dialog>
 </template>
 
@@ -149,14 +141,14 @@ const handleCurrentChange = (val) => {
 // 查询构建任务列表
 const mirrorTableData = ref([]);
 const mirrorTableLoading = ref(false);
-const sort_by_updated_at_asc = ref('');
+const sortByLastImageUploadTimeAsc = ref('');
 const getImageTagList = () => {
   const params = {
     imageId: taskInfo.value.id,
     swrUrl: taskInfo.value.swrUrl,
     pageNumber: pagination.value.pageNum,
     pageSize: pagination.value.pageSize,
-    sort_by_updated_at_asc: sort_by_updated_at_asc.value || '',
+    sortByLastImageUploadTimeAsc: sortByLastImageUploadTimeAsc.value,
   };
   mirrorTableLoading.value = true;
   imageTagList({ data: params })
@@ -176,8 +168,8 @@ const getImageTagList = () => {
 // 排序
 // 列表排序
 const sortChange = (val) => {
-  console.log(val);
-  sort_by_updated_at_asc.value = val.order;
+  sortByLastImageUploadTimeAsc.value =
+    val.order === 'descending' ? false : val.order === 'ascending' ? true : '';
   getImageTagList();
 };
 // 复制下载指令

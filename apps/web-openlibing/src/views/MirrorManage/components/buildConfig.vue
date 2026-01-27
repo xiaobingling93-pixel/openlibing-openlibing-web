@@ -241,8 +241,6 @@ const getJobDetail = async () => {
       }
 
       jobDetailsObj.value = res.data.scms;
-      // let arr = res.data.scms[0].url.split('/');
-      // jobDetailsObj.value[0].name = arr[arr.length - 1].replace('.git', '');
     } else {
       ElMessage.error(res.msg || '未知错误');
     }
@@ -263,7 +261,6 @@ const getJobDetail = async () => {
 //   });
 // };
 onMounted(() => {
-  // Object.assign(form, taskInfo);
   getJobDetail();
   // getConfigDetail();
 });
