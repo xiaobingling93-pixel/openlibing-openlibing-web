@@ -161,7 +161,9 @@ async function init() {
         ? 'noManagementPermission'
         : 'noAppsPermission';
 
-      router.replace({ name });
+      if (!(app.simpleAuth && route.name === 'notification')) {
+        router.replace({ name });
+      }
     }
   } catch {
     if (route.name !== 'login') {
