@@ -22,6 +22,7 @@ import vulnerabilityManagement from '@/assets/images/home/vulnerabilityManagemen
 import operate from '@/assets/images/home/operate.png';
 import obsCloud from '@/assets/obs/img_cloud.svg';
 import sbom from '@/assets/images/sbom/sbom.png';
+import mirrorManageIcon from '@/assets/images/home/mirrorManage.png';
 
 const Sca = () => import('@/views/sca/layout/index.vue');
 const componentAnalysis = () =>
@@ -327,7 +328,7 @@ const routes: RouteRecordRaw[] = [
         name: 'mirrorManage',
         component: MirrorManage,
         meta: {
-          icon: getIcon(continuouslyBuilding),
+          icon: getIcon(mirrorManageIcon),
           title: '镜像管理',
           auth: 'mirror_manage',
         },

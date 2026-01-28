@@ -96,7 +96,6 @@ const selectBlur = () => {
     .then((res) => {
       if (res.code === 200) {
         // 创建成功
-        dialogConfigVisible.value = false;
         emit('updateImageList');
       }
       mirrorTableLoading.value = false;
