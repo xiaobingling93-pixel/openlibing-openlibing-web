@@ -331,7 +331,6 @@ const router = useRouter();
 const app = useAppStore();
 const active = useRouterActive();
 // 按钮鉴权
-// console.log(app.user?.permissions);
 const btnAuthObj = reactive({
   mirror_build_task_start: false, // 执行按钮
   mirror_build_task_stop: false, // 停止构建按钮
@@ -605,7 +604,6 @@ const buildImageSyncSwr = (row) => {
       ElMessage.error(res.msg || '未知错误');
     }
   });
-  console.log(row);
 };
 
 let intervalId = null; // 保存轮询的 ID
@@ -945,6 +943,6 @@ const allowExecute = (row) => {
 }
 .disabled-operate {
   cursor: not-allowed !important;
-  opacity: 0.3;
+  color: #999 !important;
 }
 </style>
