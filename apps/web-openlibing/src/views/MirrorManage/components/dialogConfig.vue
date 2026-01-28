@@ -276,7 +276,6 @@ const form = reactive({
   region: '',
   buildTaskStatus: '',
   hwProjectId: '',
-  hwBuildProjectId: '',
   workDir: '',
 });
 const selectBuildId = ref('');
