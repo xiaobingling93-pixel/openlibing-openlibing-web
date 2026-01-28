@@ -74,7 +74,10 @@
                 <i
                   class="icon icon-error-o"
                   style="color: #f66f6a"
-                  v-else-if="row.lastBuildStatus === 'FAILED'"
+                  v-else-if="
+                    row.lastBuildStatus === 'FAILED' ||
+                    row.lastBuildStatus === 'ABORTED'
+                  "
                 ></i>
                 <i
                   class="icon icon-running-o icon-is-loading"
