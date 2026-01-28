@@ -185,6 +185,7 @@
                     effect="dark"
                     content="停止"
                     placement="top"
+                    :disabled="!btnAuth.mirror_build_task_stop"
                     v-if="allowExecute(row) === 5 || allowExecute(row) === 6"
                   >
                     <el-icon
@@ -193,7 +194,10 @@
                       disabled
                       @click="stopMirror(row)"
                     >
-                      <VideoPause />
+                      <TipMemberListComp
+                        :tooltipDisabled="btnAuth.mirror_build_task_stop"
+                        ><VideoPause />
+                      </TipMemberListComp>
                     </el-icon>
                   </el-tooltip>
                   <el-tooltip
@@ -201,6 +205,7 @@
                     class="box-item"
                     effect="dark"
                     :content="ALLOW_STATUS[allowExecute(row)]"
+                    :disabled="!btnAuth.mirror_build_task_start"
                     placement="top"
                   >
                     <el-icon
@@ -211,7 +216,10 @@
                       size="24"
                       @click="buildMirror(row)"
                     >
-                      <VideoPlay />
+                      <TipMemberListComp
+                        :tooltipDisabled="btnAuth.mirror_build_task_start"
+                        ><VideoPlay />
+                      </TipMemberListComp>
                     </el-icon>
                   </el-tooltip>
                   <el-dropdown trigger="click" placement="bottom-start">
@@ -512,7 +520,7 @@ const handleDialogConfig = (type, row) => {
 const dialogBuildVisible = ref(false);
 const taskInfo = reactive({});
 const buildMirror = async (row) => {
-  if (allowExecute(row) !== 0) {
+  if (allowExecute(row) !== 0 || !btnAuthObj.mirror_build_task_start) {
     return;
   }
   dialogBuildVisible.value = true;
@@ -555,6 +563,9 @@ onDeactivated(() => {
   stopPolling();
 });
 const stopMirror = (row) => {
+  if (!btnAuthObj.mirror_build_task_stop) {
+    return;
+  }
   ElMessageBox.confirm('您确定要停止构建任务', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
