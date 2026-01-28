@@ -8,8 +8,9 @@
         v-uem-record="{ operationModule: '新增committer' }"
         type="primary"
         @click="addCommitter"
-        >新增committer</el-button
       >
+        新增committer
+      </el-button>
     </div>
     <el-table
       ref="committerList"
@@ -84,7 +85,7 @@
             >
               <el-button
                 v-uem-record="{ operationModule: '删除committer' }"
-                style="padding: 2px; margin-left: 10px"
+                style="padding: 2px; margin-left: 16px"
                 @click="deleteCommitterNotice(scope.row)"
                 :icon="Delete"
                 link

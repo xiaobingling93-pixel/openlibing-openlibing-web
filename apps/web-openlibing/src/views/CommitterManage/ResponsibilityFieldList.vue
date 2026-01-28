@@ -102,7 +102,7 @@
         prop="createByName"
         show-overflow-tooltip
       />
-      <el-table-column label="操作" width="210">
+      <el-table-column label="操作" width="230">
         <template #default="scope">
           <template v-if="editPermission && validateOwner(scope.row)">
             <el-tooltip
@@ -113,7 +113,6 @@
               placement="top"
             >
               <el-button
-                style="padding: 2px"
                 v-uem-record="{ operationModule: '初始化sig组' }"
                 :icon="Refresh"
                 link
@@ -127,7 +126,11 @@
               placement="top"
             >
               <el-button
-                style="padding: 2px"
+                :style="
+                  departmentData?.platform === 'gitcode'
+                    ? 'padding: 2px; margin-left: 16px'
+                    : ''
+                "
                 v-uem-record="{ operationModule: '编辑sig组' }"
                 :icon="Edit"
                 link
@@ -144,6 +147,7 @@
                 v-uem-record="{ operationModule: '关联角色' }"
                 link
                 @click="associateCommitter(scope.row)"
+                style="padding: 2px; margin-left: 16px"
               >
                 <img
                   src="@/assets/images/home/userManagement.png"
@@ -166,6 +170,7 @@
                 v-uem-record="{ operationModule: '同步角色' }"
                 :icon="DocumentCopy"
                 @click="issuedCommitter(scope.row)"
+                style="padding: 2px; margin-left: 16px"
               />
             </el-tooltip>
             <el-tooltip
@@ -179,6 +184,7 @@
                 v-uem-record="{ operationModule: '同步记录' }"
                 :icon="Document"
                 @click="showIssuedHistory(scope.row)"
+                style="padding: 2px; margin-left: 16px"
               />
             </el-tooltip>
             <el-tooltip
@@ -189,7 +195,7 @@
             >
               <el-button
                 v-uem-record="{ operationModule: '删除sig组' }"
-                style="padding: 2px; margin-left: 10px"
+                style="padding: 2px; margin-left: 16px"
                 @click="deleteCurrentField(scope.row)"
                 :icon="Delete"
                 link
@@ -208,8 +214,7 @@
         :total="pageInfo.total"
         background
         layout="total, sizes , prev, pager, next , jumper"
-      >
-      </el-pagination>
+      />
     </div>
     <field-dialog
       v-if="fieldDialogVisible"
@@ -239,7 +244,7 @@
       :department-data="departmentData"
       :sig-info="fieldDialogData"
       @close="closeSigDrawer"
-    ></sig-info-editer>
+    />
   </div>
 </template>
 

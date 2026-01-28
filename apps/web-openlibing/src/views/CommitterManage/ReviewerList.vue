@@ -64,7 +64,7 @@
             <el-tooltip
               :hide-after="0"
               effect="dark"
-              :content="`编辑reviewer`"
+              content="编辑reviewer"
               placement="top"
             >
               <el-button
@@ -78,12 +78,12 @@
             <el-tooltip
               :hide-after="0"
               effect="dark"
-              :content="`删除reviewer`"
+              content="删除reviewer"
               placement="top"
             >
               <el-button
                 v-uem-record="{ operationModule: `删除reviewer` }"
-                style="padding: 2px; margin-left: 10px"
+                style="padding: 2px; margin-left: 16px"
                 @click="deleteReviewerNotice(scope.row)"
                 :icon="Delete"
                 link

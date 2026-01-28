@@ -4,7 +4,7 @@
     v-model="visible"
     :close-on-click-modal="false"
     title="分配角色"
-    width="800px"
+    width="795px"
     @close="closeDialog(false)"
   >
     <el-form :inline="true" :model="formInline" label-width="60px">
@@ -52,9 +52,7 @@
           content="保存数据变动并同步至代码仓"
           trigger="hover"
         >
-          <el-button type="primary" @click="saveAndIssued"
-            >保存并下发</el-button
-          >
+          <el-button type="primary" @click="saveAndIssued">保存并下发</el-button>
         </el-tooltip>
         <el-button @click="closeDialog">关闭</el-button>
       </div>
@@ -254,8 +252,7 @@ onMounted(async () => {
 .field-transfer {
   text-align: center;
   :deep(.el-transfer-panel) {
-    width: auto;
-    max-width: 290px;
+    width: 240px
   }
 }
 .dialog-footer {
