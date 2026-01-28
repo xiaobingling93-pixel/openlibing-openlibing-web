@@ -33,6 +33,7 @@
     <div v-if="tableData?.length">
       <el-pagination
         background
+        hide-on-single-page
         class="designed-pagination"
         style="margin-top: 20px; float: right"
         v-model:current-page="currentPage"
