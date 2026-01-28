@@ -125,6 +125,13 @@ export default {
     return {
       formInfor: {},
       ruleList: {
+        reviewName: [
+          {
+            required: true,
+            message: '',
+            trigger: 'blur',
+          },
+        ],
         decisionMakerId: [
           {
             required: true,

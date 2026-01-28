@@ -84,12 +84,12 @@ const publishTemplatecolumns = ref([
     width: '200',
     icons: [
       {
-        label: '修改',
+        label: '编辑',
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleConfig',
         auth: 'platform_release_config',
         type: 'icon',
-        operationModule: '配置发布模版',
+        operationModule: '编辑发布模版',
       },
       {
         label: '删除',

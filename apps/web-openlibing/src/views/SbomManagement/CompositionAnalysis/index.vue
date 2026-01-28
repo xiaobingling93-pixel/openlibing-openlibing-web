@@ -112,7 +112,7 @@
         >
           <template #empty>
             <Empty
-              :descriptContent="!productName ? '请选择制品信息222！' : '暂无相关内容！'"
+              :descriptContent="!productName ? '请选择制品信息！' : '暂无相关内容！'"
             />
           </template>
 

@@ -26,7 +26,7 @@
         <el-tab-pane label="CVE" name="cve">
           <sbom-vulnerability-table
             v-if="activeName === 'cve'"
-            class="tab-content"
+            class="tab-content cve"
             :packageId="routeQuery.packageId"
             :productName="routeQuery.productName"
           />
@@ -234,6 +234,9 @@ watch(
         background-color: #fff;
         border-radius: 4px;
         height: 100%;
+        &.cve{
+          padding: 20px;
+        }
       }
     }
   }

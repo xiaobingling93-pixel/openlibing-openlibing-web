@@ -7,7 +7,7 @@
     ref="openeulerVersion"
     class="openeulerVersion"
   >
-    <el-form-item label=" " prop="version">
+    <el-form-item label="" prop="version" class="imageType">
       <el-select
         v-model="versionInfo.version"
         :placeholder="$t('platformRelease.versionNum')"
