@@ -3,12 +3,15 @@
     class="inspection-container cve-container"
     :style="{ minWidth: '1400px' }"
   >
+    <el-tabs
+      class="designed-segmented-tab"
+      v-model="activeName"
+      @tab-change="switchTab"
+    >
+      <el-tab-pane label="CodeCheck" name="codeCheck" />
+      <el-tab-pane label="AntiPoison" name="antiPoisoning" />
+    </el-tabs>
     <div class="ow-container">
-      <el-tabs v-model="activeName" @tab-change="switchTab">
-        <el-tab-pane label="CodeCheck" name="codeCheck" />
-        <el-tab-pane label="AntiPoison" name="antiPoisoning" />
-      </el-tabs>
-
       <div class="in-top">
         <el-form label-position="right" :model="formInSpection">
           <el-form-item>
@@ -19,6 +22,7 @@
               clearable
               reserve-keyword
               remote
+              remote-show-suffix
               :remote-method="getRepoOptions"
               @change="handleRepo"
             >
@@ -38,6 +42,7 @@
               placeholder="请选择分支"
               clearable
               remote
+              remote-show-suffix
               :remote-method="getBranchOptions"
               @change="handleBranch"
             >
@@ -108,7 +113,20 @@
           v-if="activeName === 'codeCheck'"
           border
           :data="tableList"
-          max-height="calc(100vh - 360px)"
+          :max-height="tableHeight"
+          :header-cell-style="{
+            background: '#f4f6fa',
+            height: '40px',
+            fontSize: '14px',
+            color: '#191919',
+            fontWeight: 'bold',
+            lineHeight: '20px',
+          }"
+          :row-style="{
+            height: '40px',
+            fontSize: '14px',
+            color: '#191919',
+          }"
         >
           <template #empty>
             <Empty />
@@ -237,7 +255,20 @@
           v-else
           border
           :data="tableList"
-          max-height="calc(100vh - 360px)"
+          :max-height="tableHeight"
+          :header-cell-style="{
+            background: '#f4f6fa',
+            height: '40px',
+            fontSize: '14px',
+            color: '#191919',
+            fontWeight: 'bold',
+            lineHeight: '20px',
+          }"
+          :row-style="{
+            height: '40px',
+            fontSize: '14px',
+            color: '#191919',
+          }"
         >
           <template #empty>
             <Empty />
@@ -332,18 +363,18 @@
           </el-table-column>
         </el-table>
       </div>
-      <div class="in-footer" v-if="listCount > 0">
-        <el-pagination
-          background
-          :current-page="formInSpection.pageNum"
-          :page-sizes="[10, 20, 50, 100]"
-          :page-size="formInSpection.pageSize"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="listCount"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
+      <el-pagination
+        v-show="listCount > 0"
+        class="designed-pagination"
+        background
+        :current-page="formInSpection.pageNum"
+        :page-sizes="[10, 20, 50, 100]"
+        :page-size="formInSpection.pageSize"
+        layout="sizes,total,prev,pager,next"
+        :total="listCount"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
     </div>
 
     <el-dialog
@@ -395,6 +426,7 @@ import {
 } from '@/api/ruleSetAndInspection/api';
 import { download } from '@/majun/src/utils/common';
 import { getRepoSelectApi, queryRepo } from '@/api/api';
+import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight.ts';
 
 /* -------------------- static -------------------- */
 const STATUS = [-2, -1, 0, 1, 2, 3];
@@ -417,12 +449,12 @@ const codeCheckTableHeader = [
 const antipoisoningTableHeader = [
   {
     label: 'vulnerabilityScanning.task',
-    value: 'codecheckTaskName',
+    value: 'taskName',
     minWidth: '180',
   },
   { label: 'common.repo', value: 'repoName' },
   { label: 'common.branch', value: 'branch' },
-  { label: 'staticCheck.list.executeTime', value: 'createTime' },
+  { label: 'staticCheck.list.executeTime', value: 'executeStartTime' },
   { label: 'home.duration', value: 'timeConsuming' },
   { label: 'staticCheck.list.taskResult', value: 'executionStatus' },
   { label: 'ruleConfigure.operated', value: 'operation', width: '120' },
@@ -456,6 +488,7 @@ const codeCheckTimers = ref({});
 
 /* -------------------- computed -------------------- */
 const isCodeCheckData = computed(() => activeName.value === 'codeCheck');
+const { computedHeight: tableHeight } = useVbenMainContentHeight(228);
 
 /* -------------------- watch -------------------- */
 watch(
@@ -892,6 +925,9 @@ function handleClose() {
 </script>
 
 <style lang="less" scoped>
+@import '#/assets/css/shared/designed/designed_segmented_tab.less';
+@import '#/assets/css/shared/designed/designed_pagination.less';
+
 .ml-10 {
   margin-left: 10px;
 }
@@ -901,8 +937,8 @@ function handleClose() {
   padding: 20px;
   .ow-container {
     width: 100%;
-    height: 100%;
-    padding: 10px;
+    height: calc(100% - 52px);
+    padding: 20px;
     box-sizing: border-box;
     overflow: auto;
     background: #fff;
@@ -912,9 +948,9 @@ function handleClose() {
     width: 100%;
     display: flex;
     align-items: center;
-    margin-bottom: 22px;
+    margin-bottom: 16px;
     .el-form-item {
-      width: 10%;
+      width: 200px;
       .el-select {
         width: 100%;
       }
@@ -972,11 +1008,6 @@ function handleClose() {
         display: inline-block;
       }
     }
-  }
-  .in-footer {
-    margin-top: 20px;
-    display: flex;
-    flex-direction: row;
   }
   .log-dialog {
     .log-dialog-content {
