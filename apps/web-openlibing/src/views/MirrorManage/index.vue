@@ -43,7 +43,6 @@
         </div>
         <el-table
           class="table-common"
-          show-overflow-tooltip
           :data="mirrorTableData"
           style="width: 100%"
           @sort-change="sortChange"
@@ -60,7 +59,7 @@
             :prop="columnItem.prop"
             :min-width="columnItem.width"
             :sortable="columnItem.sortable"
-            :show-overflow-tooltip="!columnItem.showOverfloTooltip"
+            :show-overflow-tooltip="columnItem.showOverflowTooltip"
           >
             <template #default="{ row, $index }">
               <div
@@ -107,7 +106,10 @@
                   <div class="nj-flex-center">
                     <el-icon size="14"><User /></el-icon>
                     <span class="ml-5">
-                      <div v-if="row.lastBuildUser">
+                      <div
+                        v-if="row.lastBuildUser"
+                        :title="`执行人：${row?.lastBuildUser}`"
+                      >
                         {{ row.lastBuildUser }}
                       </div>
                       <div v-else>--</div>
@@ -125,14 +127,14 @@
                     </span>
                   </div>
 
-                  <div class="nj-flex-center">
+                  <!-- <div class="nj-flex-center">
                     <span class="ml-5">
                       <div v-if="row.lastBuildRecordId">
                         {{ row.lastBuildRecordId }}
                       </div>
                       <div v-else></div>
                     </span>
-                  </div>
+                  </div> -->
                 </div>
               </div>
               <div v-else-if="columnItem.prop === 'lastImageUploadTime'">
@@ -387,7 +389,7 @@ const mirrorTableColumn = ref([
     width: '150px',
   },
   {
-    label: '最后一次执行',
+    label: '最近一次执行',
     prop: 'lastBuildTime',
     width: '180px',
   },
@@ -401,7 +403,7 @@ const mirrorTableColumn = ref([
     label: '标签',
     prop: 'labels',
     width: '180px',
-    showOverfloTooltip: false,
+    showOverflowTooltip: true,
   },
   {
     label: '是否公开',
@@ -715,8 +717,11 @@ const allowExecute = (row) => {
   }
 
   .operate-icon {
-    margin: 0 5px;
+    margin: 0 8px;
     cursor: pointer;
+    &:hover {
+      color: #a0cfff;
+    }
   }
   .disabled-icon {
     cursor: not-allowed;

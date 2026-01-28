@@ -198,7 +198,7 @@ const submit = () => {
   createImageForm.value.validate((valid, fields) => {
     if (valid) {
       if (!form.imageName) {
-        ElMessage.error('无法关联：请在构建任务中添加并执行‘上传镜像至 SWR');
+        ElMessage.error('无法关联：请在构建任务中制作镜像并推送到SWR仓库');
       } else {
         // 创建
         if (configDialog.type === 'add') {
