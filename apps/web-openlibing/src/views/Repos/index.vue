@@ -455,12 +455,13 @@ const openSourceList = ref([
 // 获取仓库审核人
 const getReviewer = (platform) => {
   queryRepoReviewerAxios({
-    data: {
+    params: {
       projectId: project.value?.projectId,
-      platform,
+      pageNum: 1,
+      pageSize: 100,
     },
   }).then((res) => {
-    reviewerList.value = res?.data || [];
+    reviewerList.value = res?.data?.data || [];
   });
 };
 

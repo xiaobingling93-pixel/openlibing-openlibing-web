@@ -298,7 +298,7 @@ export const updateRepoBranch: RequestFunc = (a, s) =>
 export const deleteProjectRepo: RequestFunc = (a, s) =>
   apiClient.post(urls.PROJECT_REPO_DELETE_REPO, a, s);
 export const queryRepoReviewerAxios: RequestFunc = (a, s) =>
-  apiClient.post(urls.QUERY_REPO_REVIEWER, a, s);
+  apiClient.get(urls.QUERY_REPO_REVIEWER, a, s);
 export const deletePlatformRepoAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.DELETE_PLATFORM_REPO, a, s);
 export const createNewRepoAxios: RequestFunc = (a, s) =>
