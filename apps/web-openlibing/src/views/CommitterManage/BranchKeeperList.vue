@@ -21,6 +21,12 @@
       :tooltip-options="{
         popperClass: 'max-popper',
       }"
+      :header-cell-style="{
+        background: '#f4f6fa',
+        fontSize: '14px',
+        color: '#191919',
+        fontWeight: 'bold',
+      }"
     >
       <template #empty>
         <Empty />

@@ -252,7 +252,7 @@ onMounted(async () => {
 .field-transfer {
   text-align: center;
   :deep(.el-transfer-panel) {
-    width: 240px
+    width: 280px;
   }
 }
 .dialog-footer {

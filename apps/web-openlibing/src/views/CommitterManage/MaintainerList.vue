@@ -6,13 +6,19 @@
         v-uem-record="{ operationModule: '新增Maintainer' }"
         type="primary"
         @click="addMaintainerDialog"
-        >新增Maintainer</el-button
       >
+        新增Maintainer
+      </el-button>
     </div>
     <el-table
       :data="maintainerList"
       class="list"
-      :header-cell-style="{ background: '#eff3f8', height: '48px' }"
+      :header-cell-style="{
+        background: '#f4f6fa',
+        fontSize: '14px',
+        color: '#191919',
+        fontWeight: 'bold',
+      }"
       :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
     >
       <template #empty>

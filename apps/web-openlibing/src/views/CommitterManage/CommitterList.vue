@@ -13,13 +13,18 @@
       </el-button>
     </div>
     <el-table
-      ref="committerList"
       :data="committersList"
       max-height="calc(100vh - 400px)"
       fit
       stripe
       :tooltip-options="{
         popperClass: 'max-popper',
+      }"
+      :header-cell-style="{
+        background: '#f4f6fa',
+        fontSize: '14px',
+        color: '#191919',
+        fontWeight: 'bold',
       }"
     >
       <template #empty>
