@@ -62,12 +62,14 @@ const confirmEditPipeline = () => {
 };
 const confirmEditJobSettings = () => {
   const pipelineJobTypes = jobSettings.value.pipelineJobTypes;
+  const pipelineTablePrintType = jobSettings.value.pipelineTablePrintType;
   updatePinelineConfigAxios(
     {
       data: {
         pipelineId: currentPipelineRunDetail.value.pipeline_id,
         projectId: app.projectInfo?.projectId,
         pipelineJobTypes,
+        pipelineTablePrintType,
       },
     },
     {},
@@ -147,6 +149,8 @@ const confirmEditWebhookSettings = () => {
   const pipelineRepoWebhooks =
     webhookSettings.value?.pipelineRepoWebhooks ?? [];
   const eventTriggers = webhookSettings.value?.eventTriggers ?? [];
+  const isEnablePipelineWebhook =
+    webhookSettings.value?.isEnablePipelineWebhook ?? false;
   updatePinelineConfigAxios(
     {
       data: {
@@ -154,6 +158,7 @@ const confirmEditWebhookSettings = () => {
         projectId: app.projectInfo?.projectId,
         pipelineRepoWebhooks,
         eventTriggers,
+        isEnablePipelineWebhook,
       },
     },
     {},
