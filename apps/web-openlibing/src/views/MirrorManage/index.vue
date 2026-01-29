@@ -92,8 +92,8 @@
                   style="color: #d7d8da"
                   v-else
                 ></i>
-                <span class="ml-5" @click="showImageVersionList(row)">
-                  <el-link>{{ row.imageName }}</el-link>
+                <span class="ml-5">
+                  {{ row.imageName }}
                 </span>
               </div>
               <template v-else-if="columnItem.prop === 'buildTaskName'">
@@ -165,8 +165,11 @@
                   {{ row.isPublic ? '公开' : '私有' }}
                 </el-tag>
               </div>
-              <div v-else-if="columnItem.prop === 'versionCount'">
-                {{ row.versionCount }}
+              <div
+                v-else-if="columnItem.prop === 'versionCount'"
+                @click="showImageVersionList(row)"
+              >
+                <el-link>{{ row.versionCount }}</el-link>
               </div>
 
               <div v-else-if="columnItem.prop === 'operate'">

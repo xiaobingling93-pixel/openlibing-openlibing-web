@@ -49,7 +49,7 @@
               class="downloadCommand-box"
               v-else-if="columnItem.prop === 'downloadCommand'"
             >
-              {{ row.downloadCommand }}
+              {{ row.downloadCommand || '--' }}
               <div class="copy-icon">
                 <el-button
                   @click="copy(row.downloadCommand)"
