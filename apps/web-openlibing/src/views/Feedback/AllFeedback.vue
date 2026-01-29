@@ -1,7 +1,9 @@
 <template>
   <div class="issue">
+    <div class="issue-header">
+      <div class="txt">反馈管理</div>
+    </div>
     <div class="issue-form">
-      <div class="subTitle">全部服务单</div>
       <el-form label-width="auto" :model="issueInForm">
         <el-form-item label="服务模块">
           <el-select
@@ -90,12 +92,7 @@
       </el-form>
     </div>
     <div class="issue-table">
-      <el-table
-        :data="issueList"
-        border
-        style="width: 100%"
-        stripe
-      >
+      <el-table :data="issueList" border style="width: 100%" stripe>
         <template #empty>
           <Empty />
         </template>
@@ -544,34 +541,43 @@ const statusFormat = (num) => {
   width: 100%;
   min-height: 100%;
   background: #fff;
-  padding: 0 20px 20px 20px;
+  padding: 16px 0;
   box-sizing: border-box;
+
+  .issue-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 0 20px 16px 20px;
+    border-bottom: 1px solid #dededf;
+
+    .txt {
+      font-size: 16px;
+      color: #191a36;
+      height: 36px;
+      line-height: 36px;
+    }
+  }
 
   .issue-form {
     width: 100%;
-
+    margin-left: 20px;
     .el-form {
       display: flex;
       align-items: center;
 
       .el-form-item {
-        margin: 0 20px 16px;
+        margin: 0 20px 20px;
 
         &:first-child {
           margin-left: 0;
         }
       }
     }
-
-    .subTitle {
-      font-size: 16px;
-      font-weight: 700;
-      color: #1a2029;
-      padding: 20px 0 20px 0;
-    }
   }
 
   .issue-table {
+    padding: 0 20px;
     .check-result {
       display: flex;
       align-items: center;

@@ -1,17 +1,17 @@
 <template>
   <div class="product-container">
     <div class="top">
-      <div class="txt">组织</div>
-      <div>
-        <el-button
-          v-if="canHandle('product_manage:add')"
-          style="margin-left: 20px"
-          type="primary"
-          @click="openDialog('create', {})"
-        >
-          新增组织
-        </el-button>
-      </div>
+      <div class="txt">组织管理</div>
+    </div>
+    <div>
+      <el-button
+        v-if="canHandle('product_manage:add')"
+        style="margin: 0 0 20px 20px"
+        type="primary"
+        @click="openDialog('create', {})"
+      >
+        新增组织
+      </el-button>
     </div>
     <div class="cl-table">
       <el-table :data="tableData" fit stripe>
@@ -332,6 +332,8 @@ const handleCurrentChange = (val: number) => {
     .txt {
       font-size: 16px;
       color: #191a36;
+      height: 36px;
+      line-height: 36px;
     }
   }
 }

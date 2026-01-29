@@ -1,6 +1,14 @@
 <template>
   <div class="userDashboard-container">
     <div class="userDashboard-header">
+      <div class="txt">用户数据看板</div>
+    </div>
+    <div class="userDashboard-content">
+      <div class="btns">
+        <el-button type="primary" :loading="btnLoading" @click="handleDownload">
+          导出
+        </el-button>
+      </div>
       <el-form class="user-form" :inline="true" :model="formInfo">
         <el-form-item
           :label="$t('issueTrack.accountType')"
@@ -23,16 +31,11 @@
           </el-select>
         </el-form-item>
       </el-form>
-      <div class="btns">
-        <el-button type="primary" :loading="btnLoading" @click="handleDownload">
-          导出
-        </el-button>
-      </div>
     </div>
     <el-table
       border
       :data="tableData"
-      style="width: 100%"
+      style="width: 100%; padding: 0 20px"
       max-height="calc(100vh - 240px)"
       class="table-common"
     >
@@ -153,11 +156,15 @@ const getFormInfor = (value) => {
 };
 
 const handleDownload = () => {
-  ElMessageBox.confirm('导出数据中包含个人数据，需要正确使用并且提供安全的保护措施，是否确定导出？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  })
+  ElMessageBox.confirm(
+    '导出数据中包含个人数据，需要正确使用并且提供安全的保护措施，是否确定导出？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    },
+  )
     .then(() => {
       btnLoading.value = true;
       downloadUserDashboard({
@@ -192,23 +199,33 @@ onMounted(() => {
 .userDashboard-container {
   background-color: #ffffff;
   border-radius: 4px;
-  padding: 20px;
+  padding: 16px 0;
   height: 100%;
   .userDashboard-header {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 0 20px 16px 20px;
+    border-bottom: 1px solid #cfd5e3;
+    .txt {
+      font-size: 16px;
+      color: #191a36;
+      height: 36px;
+      line-height: 36px;
+    }
+  }
+
+  .userDashboard-content {
+    display: flex;
     align-items: center;
     margin-bottom: 12px;
-    .query-list {
-      display: flex;
-      align-items: center;
-    }
+  }
+  .userDashboard-content {
+    display: flex;
+    align-items: center;
+    margin: 0 0 20px 20px;
     .btns {
-      margin-left: 25px;
-      .el-button {
-        padding: 10px 12px;
-        font-size: 14px;
-      }
+      margin-right: 20px;
     }
   }
 }

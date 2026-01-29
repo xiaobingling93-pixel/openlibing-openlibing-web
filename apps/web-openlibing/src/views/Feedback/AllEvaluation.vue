@@ -1,58 +1,60 @@
 <template>
   <div class="all-evaluation-container">
     <div class="top">
-      <h3>全部评价</h3>
+      <div class="txt">评价管理</div>
     </div>
-    <el-form label-width="auto" :model="issueInForm">
-      <el-form-item label="开始时间">
-        <el-date-picker
-          v-model="issueInForm.createTimeStart"
-          type="datetime"
-          placeholder="选择开始时间"
-          @change="searchList"
-        />
-      </el-form-item>
-      <el-form-item label="结束时间">
-        <el-date-picker
-          v-model="issueInForm.createTimeEnd"
-          type="datetime"
-          placeholder="选择结束时间"
-          @change="searchList"
-        />
-      </el-form-item>
-      <el-form-item label="服务满意度">
-        <el-select
-          placeholder="请选择服务满意度"
-          clearable
-          v-model="issueInForm.serviceLevel"
-          @change="searchList"
-          style="width: 200px"
-        >
-          <el-option
-            v-for="item in [1, 2, 3, 4, 5]"
-            :key="item"
-            :label="item"
-            :value="item"
-          ></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="页面流畅度">
-        <el-select
-          placeholder="请选择页面流畅度"
-          clearable
-          v-model="issueInForm.useFluency"
-          @change="searchList"
-          style="width: 200px"
-        >
-          <el-option
-            v-for="item in [1, 2, 3, 4, 5]"
-            :key="item"
-            :label="item"
-            :value="item"
-          ></el-option>
-        </el-select>
-      </el-form-item>
-    </el-form>
+    <div class="evaluation-form">
+      <el-form label-width="auto" :model="issueInForm">
+        <el-form-item label="开始时间">
+          <el-date-picker
+            v-model="issueInForm.createTimeStart"
+            type="datetime"
+            placeholder="选择开始时间"
+            @change="searchList"
+          />
+        </el-form-item>
+        <el-form-item label="结束时间">
+          <el-date-picker
+            v-model="issueInForm.createTimeEnd"
+            type="datetime"
+            placeholder="选择结束时间"
+            @change="searchList"
+          />
+        </el-form-item>
+        <el-form-item label="服务满意度">
+          <el-select
+            placeholder="请选择服务满意度"
+            clearable
+            v-model="issueInForm.serviceLevel"
+            @change="searchList"
+            style="width: 200px"
+          >
+            <el-option
+              v-for="item in [1, 2, 3, 4, 5]"
+              :key="item"
+              :label="item"
+              :value="item"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="页面流畅度">
+          <el-select
+            placeholder="请选择页面流畅度"
+            clearable
+            v-model="issueInForm.useFluency"
+            @change="searchList"
+            style="width: 200px"
+          >
+            <el-option
+              v-for="item in [1, 2, 3, 4, 5]"
+              :key="item"
+              :label="item"
+              :value="item"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+    </div>
     <div class="evaluation-table">
       <el-table
         ref="resultTable"
@@ -183,16 +185,29 @@ onMounted(() => {
 @import '../../assets/css/shared/designed/designed_pagination.less';
 
 .all-evaluation-container {
-  padding: 20px;
+  padding: 16px 0;
   background: #fff;
   min-height: 100%;
-
   .top {
-    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 0 20px 16px 20px;
+    border-bottom: 1px solid #cfd5e3;
+    .txt {
+      font-size: 16px;
+      color: #191a36;
+      height: 36px;
+      line-height: 36px;
+    }
+  }
+  .evaluation-form {
+    margin: 0 6px 20px 6px;
   }
 
   .evaluation-table {
     margin-top: 10px;
+    padding: 0 20px;
   }
 
   .el-form {

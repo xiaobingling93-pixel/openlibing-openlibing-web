@@ -2,11 +2,11 @@
   <div class="bulletinBoard-container">
     <div class="bulletinBoard-header">
       <div class="txt">信息公告栏管理</div>
-      <div class="queryList">
-        <div class="btns">
-          <el-button @click="handleBatchDelete">批量删除</el-button>
-          <el-button type="primary" @click="openDialog(false)">新增</el-button>
-        </div>
+    </div>
+    <div class="queryList">
+      <div class="btns">
+        <el-button type="primary" @click="openDialog(false)">新增</el-button>
+        <el-button @click="handleBatchDelete">批量删除</el-button>
       </div>
     </div>
     <div class="cl-table">
@@ -52,7 +52,7 @@
       <el-pagination
         background
         class="designed-pagination"
-        style="padding-left: 20px;"
+        style="padding-left: 20px"
         :hide-on-single-page="true"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
@@ -214,21 +214,18 @@ onMounted(() => {
     margin-bottom: 18px;
     padding: 0 20px 16px 20px;
     border-bottom: 1px solid #cfd5e3;
-    .queryList {
-      display: flex;
-      align-items: center;
-    }
     .txt {
       font-size: 16px;
       color: #191a36;
+      height: 36px;
+      line-height: 36px;
     }
-    .btns {
-      margin-left: 25px;
-      .el-button {
-        padding: 10px 12px;
-        font-size: 14px;
-      }
-    }
+  }
+  .queryList {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    margin: 0 0 20px 20px;
   }
 }
 </style>

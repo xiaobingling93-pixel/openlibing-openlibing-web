@@ -2,14 +2,15 @@
   <div class="userGroup-container">
     <div class="header">
       <div class="txt">{{ $t('platformRelease.roleManagement') }}</div>
-      <el-button
-        v-if="canHandle('role_manage:add')"
-        size="small"
-        type="primary"
-        @click="openDialog('add', null)"
-        ><i class="el-icon-plus"></i> {{ $t('CVETable.add') }}
-      </el-button>
     </div>
+    <el-button
+      v-if="canHandle('role_manage:add')"
+      size="small"
+      type="primary"
+      @click="openDialog('add', null)"
+      style="margin: 0 0 20px 20px"
+      ><i class="el-icon-plus"></i> {{ $t('CVETable.add') }}
+    </el-button>
     <div class="cl-table">
       <el-table :data="userGroup" border ref="buildsRef">
         <template #empty>
@@ -419,10 +420,8 @@ export default {
     .txt {
       font-size: 16px;
       color: #191a36;
-    }
-    .el-button {
-      padding: 10px 12px;
-      font-size: 14px;
+      height: 36px;
+      line-height: 36px;
     }
   }
   .subTitle {

@@ -2,37 +2,32 @@
   <div class="account-container">
     <div class="account-header">
       <div class="txt">机机接口账号管理</div>
-      <div class="queryList">
-        <el-form
-          class="container-header center"
-          label-width="auto"
-          :model="queryForm"
-          inline
-        >
-          <el-form-item label="机机账号ID">
-            <el-input
-              v-model="queryForm.accountId"
-              placeholder="请输入机机账号ID"
-              @change="search"
-              clearable
-              style="width: 200px"
-            ></el-input>
-          </el-form-item>
-          <el-form-item label="机机账号说明">
-            <el-input
-              v-model="queryForm.description"
-              placeholder="请输入机机账号说明"
-              @change="search"
-              clearable
-              style="width: 200px"
-            ></el-input>
-          </el-form-item>
-        </el-form>
-        <div class="btns">
-          <el-button @click="handleDelete('')">批量删除</el-button>
-          <el-button type="primary" @click="openDialog">新增</el-button>
-        </div>
+    </div>
+    <div class="queryList">
+      <div class="btns">
+        <el-button type="primary" @click="openDialog">新增</el-button>
+        <el-button @click="handleDelete('')">批量删除</el-button>
       </div>
+      <el-form class="container-header center" :model="queryForm" inline>
+        <el-form-item label="机机账号ID">
+          <el-input
+            v-model="queryForm.accountId"
+            placeholder="请输入机机账号ID"
+            @change="search"
+            clearable
+            style="width: 200px"
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="机机账号说明">
+          <el-input
+            v-model="queryForm.description"
+            placeholder="请输入机机账号说明"
+            @change="search"
+            clearable
+            style="width: 200px"
+          ></el-input>
+        </el-form-item>
+      </el-form>
     </div>
     <div class="cl-table">
       <el-table
@@ -96,7 +91,7 @@
       <el-pagination
         background
         class="designed-pagination"
-        style="padding-left: 20px;"
+        style="padding-left: 20px"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
         :current-page="currentPage"
@@ -359,20 +354,19 @@ export default {
     margin-bottom: 18px;
     padding: 0 20px 16px 20px;
     border-bottom: 1px solid #cfd5e3;
-    .queryList {
-      display: flex;
-      align-items: center;
-    }
     .txt {
       font-size: 16px;
       color: #191a36;
+      height: 36px;
+      line-height: 36px;
     }
+  }
+  .queryList {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
     .btns {
-      margin-left: 25px;
-      .el-button {
-        padding: 10px 12px;
-        font-size: 14px;
-      }
+      margin: 0 20px;
     }
   }
   .alignRight {
@@ -381,7 +375,6 @@ export default {
     }
   }
 }
-
 
 .icon-btn {
   padding: 2px 7px;

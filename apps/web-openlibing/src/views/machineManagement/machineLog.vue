@@ -2,39 +2,39 @@
   <div class="machineLog-container">
     <div class="machineLog-header">
       <div class="txt">机机接口调用日志</div>
-      <div class="queryList">
-        <el-form
-          class="container-header center"
-          label-width="auto"
-          :model="queryForm"
-          inline
-        >
-          <el-form-item label="所属模块">
-            <el-input
-              v-model="queryForm.interfaceModule"
-              @change="search"
-              clearable
-              style="width: 200px"
-            ></el-input>
-          </el-form-item>
-          <el-form-item label="接口名称">
-            <el-input
-              v-model="queryForm.interfaceName"
-              @change="search"
-              clearable
-              style="width: 200px"
-            ></el-input>
-          </el-form-item>
-          <el-form-item label="接口Url">
-            <el-input
-              v-model="queryForm.interfaceUrl"
-              @change="search"
-              clearable
-              style="width: 200px"
-            ></el-input>
-          </el-form-item>
-        </el-form>
-      </div>
+    </div>
+    <div class="queryList">
+      <el-form
+        class="container-header center"
+        label-width="auto"
+        :model="queryForm"
+        inline
+      >
+        <el-form-item label="所属模块">
+          <el-input
+            v-model="queryForm.interfaceModule"
+            @change="search"
+            clearable
+            style="width: 200px"
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="接口名称">
+          <el-input
+            v-model="queryForm.interfaceName"
+            @change="search"
+            clearable
+            style="width: 200px"
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="接口Url">
+          <el-input
+            v-model="queryForm.interfaceUrl"
+            @change="search"
+            clearable
+            style="width: 200px"
+          ></el-input>
+        </el-form-item>
+      </el-form>
     </div>
     <div class="cl-table">
       <el-table
@@ -68,7 +68,7 @@
       <el-pagination
         background
         class="designed-pagination"
-        style="padding-left: 20px;"
+        style="padding-left: 20px"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
         :current-page="currentPage"
@@ -161,14 +161,17 @@ export default {
     margin-bottom: 18px;
     padding: 0 20px 16px 20px;
     border-bottom: 1px solid #cfd5e3;
-    .queryList {
-      display: flex;
-      align-items: center;
-    }
     .txt {
       font-size: 16px;
       color: #191a36;
+      height: 36px;
+      line-height: 36px;
     }
+  }
+  .queryList {
+    display: flex;
+    align-items: center;
+    margin: 0 0 20px 20px;
   }
 }
 </style>
