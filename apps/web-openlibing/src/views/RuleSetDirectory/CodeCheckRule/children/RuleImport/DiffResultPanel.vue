@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const props = defineProps({
   result: {
@@ -11,8 +11,10 @@ const props = defineProps({
 /* ================= 显示控制（默认） ================= */
 
 const showError = ref(true);
-const showWarning = ref(true);
+const showWarningAll = ref(true);
+const showNormalWarning = ref(true);
 const showInfo = ref(false);
+const showSecurityEnhanceWarning = ref(true);
 
 /* ================= 统计 ================= */
 
@@ -24,8 +26,36 @@ const warningCount = computed(
   () => props.result.list.filter((i) => i.level === 'warning').length,
 );
 
+const normalWarningCount = computed(
+  () =>
+    props.result.list.filter(
+      (i) => i.level === 'warning' && !i.securityEnhanceWarning,
+    ).length,
+);
+
+const securityEnhanceWarningCount = computed(
+  () =>
+    props.result.list.filter(
+      (i) => i.level === 'warning' && i.securityEnhanceWarning,
+    ).length,
+);
+
+const hasSecurityEnhanceWarnings = computed(
+  () => securityEnhanceWarningCount.value > 0,
+);
+
 const infoCount = computed(
   () => props.result.list.filter((i) => i.level === 'info').length,
+);
+
+watch(
+  [errorCount, warningCount],
+  ([errors, warnings]) => {
+    if (errors === 0 && warnings === 0) {
+      showInfo.value = true;
+    }
+  },
+  { immediate: true },
 );
 
 /* ================= 过滤后的列表 ================= */
@@ -33,11 +63,40 @@ const infoCount = computed(
 const filteredList = computed(() => {
   return props.result.list.filter((item) => {
     if (item.level === 'error') return showError.value;
-    if (item.level === 'warning') return showWarning.value;
+    if (item.level === 'warning') {
+      if (!showWarningAll.value) return false;
+      if (!hasSecurityEnhanceWarnings.value) return true;
+      if (item.securityEnhanceWarning) {
+        return showSecurityEnhanceWarning.value;
+      }
+      return showNormalWarning.value;
+    }
     if (item.level === 'info') return showInfo.value;
     return true;
   });
 });
+
+const syncWarningAll = () => {
+  showWarningAll.value =
+    showNormalWarning.value || showSecurityEnhanceWarning.value;
+};
+
+const toggleWarningAll = () => {
+  const next = !showWarningAll.value;
+  showWarningAll.value = next;
+  showNormalWarning.value = next;
+  showSecurityEnhanceWarning.value = next;
+};
+
+const toggleNormalWarning = () => {
+  showNormalWarning.value = !showNormalWarning.value;
+  syncWarningAll();
+};
+
+const toggleSecurityWarning = () => {
+  showSecurityEnhanceWarning.value = !showSecurityEnhanceWarning.value;
+  syncWarningAll();
+};
 </script>
 
 <template>
@@ -51,10 +110,34 @@ const filteredList = computed(() => {
       >
         正常 {{ infoCount }}
       </span>
+      <div v-if="hasSecurityEnhanceWarnings" class="warning-group">
+        <span
+          class="header-item warning warning-all"
+          :class="{ active: showWarningAll }"
+          @click="toggleWarningAll"
+        >
+          警告 {{ warningCount }}
+        </span>
+        <span
+          class="header-item warning warning-normal warning-sub"
+          :class="{ active: showNormalWarning }"
+          @click="toggleNormalWarning"
+        >
+          其他 {{ normalWarningCount }}
+        </span>
+        <span
+          class="header-item warning warning-security warning-sub"
+          :class="{ active: showSecurityEnhanceWarning }"
+          @click="toggleSecurityWarning"
+        >
+          安全增强 {{ securityEnhanceWarningCount }}
+        </span>
+      </div>
       <span
-        class="header-item warning"
-        :class="{ active: showWarning }"
-        @click="showWarning = !showWarning"
+        v-else
+        class="header-item warning warning-all"
+        :class="{ active: showWarningAll }"
+        @click="toggleWarningAll"
       >
         警告 {{ warningCount }}
       </span>
@@ -65,22 +148,45 @@ const filteredList = computed(() => {
       >
         错误 {{ errorCount }}
       </span>
+      <span
+        v-if="typeof result.importableCount === 'number' && errorCount === 0"
+        class="header-item importable-count"
+      >
+        可导入规则 {{ result.importableCount }} 条
+      </span>
     </div>
 
     <!-- ================= 唯一滚动区 ================= -->
     <div class="result-body">
-      <ul v-if="filteredList.length > 0" class="result-list">
+      <ul class="result-list">
         <li
           v-for="(item, index) in filteredList"
           :key="index"
           class="result-item"
           :class="[item.level]"
         >
-          {{ item.message }}
+          <template v-if="item.messageParts">
+            {{ item.messageParts.prefix }}
+            <span v-if="item.messageParts.label" class="warning-label">
+              {{ item.messageParts.label }}
+            </span>
+            <template v-if="item.messageParts.label">：</template>
+            <template v-if="item.messageParts.body">
+              {{ item.messageParts.body }}
+            </template>
+            <template v-if="item.messageParts.security">
+              <template v-if="item.messageParts.bodyPrefix">
+                {{ item.messageParts.bodyPrefix }}
+              </template>
+              <span class="security-text">{{ item.messageParts.security }}</span>
+            </template>
+            {{ item.messageParts.suffix }}
+          </template>
+          <template v-else>
+            {{ item.message }}
+          </template>
         </li>
       </ul>
-
-      <div v-else class="result-empty">当前筛选条件下无可展示结果</div>
     </div>
   </div>
 </template>
@@ -106,6 +212,28 @@ const filteredList = computed(() => {
   padding: 8px 12px;
   border-bottom: 1px solid #ebeef5;
   background: #fafafa;
+  align-items: center;
+}
+
+/* 警告组：1 包 2 */
+.warning-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.warning-sub {
+  font-size: 10px;
+  padding: 0 4px;
+  line-height: 1.4;
+  border-radius: 10px;
+  opacity: 0.85;
+}
+
+.importable-count {
+  margin-left: auto;
+  color: #606266;
+  opacity: 0.85;
 }
 
 /* 统计项即按钮 */
@@ -122,7 +250,8 @@ const filteredList = computed(() => {
 .header-item.active {
   opacity: 1;
   font-weight: 600;
-  background: rgba(0, 0, 0, 0.04);
+  background: rgba(0, 0, 0, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 
 /* ===== 唯一滚动区 ===== */
@@ -142,6 +271,7 @@ const filteredList = computed(() => {
 .result-item {
   margin-bottom: 6px;
   line-height: 1.5;
+  color: #606266;
 }
 
 /* ===== 颜色语义 ===== */
@@ -151,15 +281,33 @@ const filteredList = computed(() => {
 }
 
 .warning {
+  color: #c9a25a;
+}
+
+.warning-all {
   color: #e6a23c;
+}
+
+.warning-normal {
+  color: #c9a25a;
+}
+
+.warning-security {
+  color: #d45d00;
 }
 
 .info {
   color: #67c23a; /* ✅ 成功绿色 */
 }
 
-.result-empty {
-  color: #909399;
-  font-style: italic;
+.security-text {
+  color: #d45d00;
+  font-weight: 600;
 }
+
+.warning-label {
+  color: #c9a25a;
+  font-weight: 600;
+}
+
 </style>
