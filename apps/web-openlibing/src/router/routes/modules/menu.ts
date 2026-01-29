@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router';
-import { getIcon } from "@/utils/common";
+import { getIcon } from '@/utils/common';
 
 import accessInspection from '@/assets/images/home/accessInspection.png';
 import aiManagement from '@/assets/images/home/aislogo.png';
@@ -22,6 +22,7 @@ import vulnerabilityManagement from '@/assets/images/home/vulnerabilityManagemen
 import operate from '@/assets/images/home/operate.png';
 import obsCloud from '@/assets/obs/img_cloud.svg';
 import sbom from '@/assets/images/sbom/sbom.png';
+import mirrorManageIcon from '@/assets/images/home/mirrorManage.png';
 
 const Sca = () => import('@/views/sca/layout/index.vue');
 const componentAnalysis = () =>
@@ -60,13 +61,13 @@ const IntegrationEfficiency = () =>
   );
 const BuildEfficiency = () =>
   import('@/views/digitalOperation/buildEfficiency/buildEfficiency.vue');
-const PrAccessDashboard = () =>
-  import('@/views/Ops/prAccess/prAccess.vue');
-const Vulnerability0Day = () => import('@/views/Vulnerability0Day/vulnerabilityView/index.vue');
+const PrAccessDashboard = () => import('@/views/Ops/prAccess/prAccess.vue');
+const Vulnerability0Day = () =>
+  import('@/views/Vulnerability0Day/vulnerabilityView/index.vue');
 
-const SbomManage = () =>
-  import('@/views/SbomManagement/sbomHome.vue');
+const SbomManage = () => import('@/views/SbomManagement/sbomHome.vue');
 const WujieMiddleware = () => import('#/views/WujieMiddleware.vue');
+const MirrorManage = () => import('#/views/MirrorManage/index.vue');
 
 const routes: RouteRecordRaw[] = [
   {
@@ -320,6 +321,16 @@ const routes: RouteRecordRaw[] = [
           icon: getIcon(sbom),
           title: 'SBOM',
           auth: 'sbom_manage',
+        },
+      },
+      {
+        path: '/apps/mirrorManage',
+        name: 'mirrorManage',
+        component: MirrorManage,
+        meta: {
+          icon: getIcon(mirrorManageIcon),
+          title: '镜像管理',
+          auth: 'mirror_manage',
         },
       },
     ],
