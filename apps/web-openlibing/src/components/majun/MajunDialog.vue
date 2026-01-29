@@ -1,13 +1,20 @@
 <template>
   <div>
     <el-dialog
-      :title="title"
       @close="close"
       :width="width"
       v-model="visibleComputed"
       :append-to-body="appendToBody"
-      class="majun-dialog-component-unscoped"
+      class="majun-dialog-component-unscoped dialog-common"
     >
+      <template #header>
+        <div class="majun-dialog-header">
+          <span class="el-dialog__title">{{ title }}</span>
+          <div class="majun-dialog-header-extra">
+            <slot name="header-extra"></slot>
+          </div>
+        </div>
+      </template>
       <slot></slot>
     </el-dialog>
   </div>
@@ -52,26 +59,34 @@ export default {
 
 <style lang="less">
 .majun-dialog-component-unscoped {
-  .el-dialog {
+  &.el-dialog {
     border-radius: 8px;
-    .el-dialog__header {
-      border-bottom: 2px solid #f1f1f1;
-      padding: 16px !important;
-      .el-dialog__title {
-        font-size: 18px;
-        font-weight: bold;
-      }
+  }
+  .el-dialog__header {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #f1f1f1;
+    padding: 8px 20px 8px 4px;
+    .el-dialog__title {
+      font-size: 18px;
+      font-weight: bold;
     }
-    .el-dialog__body {
-      padding: 16px 24px 24px;
-      .dialog-footer {
-        text-align: center;
-        margin-top: 20px;
-      }
+    .majun-dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex: 1;
     }
-    .el-select {
-      width: 100%;
+  }
+  .el-dialog__body {
+    padding: 16px 8px 0 4px;
+    .dialog-footer {
+      text-align: center;
+      margin-top: 20px;
     }
+  }
+  .el-select {
+    width: 100%;
   }
 }
 </style>
