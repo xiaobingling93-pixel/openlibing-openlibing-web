@@ -1,12 +1,16 @@
 <script setup>
 import { computed, h, onMounted, reactive, toRefs, watch } from 'vue';
 
+import { ElMessageBox } from 'element-plus';
+
 const props = defineProps({
   pipelineDetailData: {
     type: Object,
+    default: () => ({}),
   },
   currentPipelineRunDetail: {
     type: Object,
+    default: () => ({}),
   },
 });
 const { pipelineDetailData, currentPipelineRunDetail } = toRefs(props);
@@ -43,6 +47,34 @@ const actionTypes = {
   },
 };
 const repoRelationForm = reactive({ repoRelationList: [] });
+const pipelineWebhookConfig = reactive({
+  isEnablePipelineWebhook: false,
+  isInvalidPipelineWebhook: false,
+});
+const confirmEnablePipelineWebhook = () => {
+  if (pipelineWebhookConfig.isEnablePipelineWebhook) {
+    return true;
+  }
+  return ElMessageBox.confirm(
+    h('div', [
+      h('div', '开启后自动设置华为云webhook，并关闭事件触发配置'),
+      h(
+        'div',
+        { style: { color: '#f56c6c', fontWeight: 600, marginTop: '8px' } },
+        '该变动不可恢复',
+      ),
+    ]),
+    '提示',
+    {
+      confirmButtonText: '确认开启',
+      cancelButtonText: '取消',
+      type: 'warning',
+      distinguishCancelAndClose: true,
+    },
+  )
+    .then(() => true)
+    .catch(() => false);
+};
 const eventTriggerForm = reactive({ actions: [] });
 const syncRepoRelation = (arr) => {
   const sourceList = arr || [];
@@ -225,6 +257,10 @@ const pipelineRepoWebhooks = computed(() => {
 });
 const syncWebHookSettings = (settingData) => {
   const { pipelineRepoWebhooks, eventTriggers } = settingData ?? {};
+  pipelineWebhookConfig.isEnablePipelineWebhook =
+    !!settingData?.isEnablePipelineWebhook;
+  pipelineWebhookConfig.isInvalidPipelineWebhook =
+    settingData?.verifyPipelineWebhook === false;
   syncRepoRelation(pipelineRepoWebhooks);
   syncEventTriggers(eventTriggers);
 };
@@ -243,19 +279,46 @@ watch(
   },
 );
 onMounted(() => {});
-defineExpose({ eventTriggers, pipelineRepoWebhooks });
+defineExpose({
+  eventTriggers,
+  pipelineRepoWebhooks,
+  isEnablePipelineWebhook: computed(
+    () => pipelineWebhookConfig.isEnablePipelineWebhook,
+  ),
+});
 </script>
 
 <template>
   <div class="settings-container">
-    <el-card shadow="never">
-      <div class="wrapper">
+    <div class="wrapper">
+      <el-card shadow="never">
         <div class="title-wrapper">
-          <div class="title">WebHook</div>
+          <div class="title">
+            WebHook
+            <div class="title-switch">
+              <el-switch
+                v-model="pipelineWebhookConfig.isEnablePipelineWebhook"
+                :before-change="confirmEnablePipelineWebhook"
+              />
+              <el-tooltip
+                content="当前配置与华为云webhook配置不一致"
+                placement="right"
+                effect="light"
+              >
+                <el-tag
+                  v-if="pipelineWebhookConfig.isInvalidPipelineWebhook"
+                  type="danger"
+                  effect="plain"
+                >
+                  配置异常
+                </el-tag>
+              </el-tooltip>
+            </div>
+          </div>
           <div class="desc">
-            <span
-              >勾选以下代码仓，系统将自动为该代码仓添加当前流水线的webhook链接，并通过【事件触发】设置操作流水线</span
-            >
+            <span>
+              勾选以下代码仓，系统将自动为该代码仓添加当前流水线的webhook链接，并通过【事件触发】设置操作流水线
+            </span>
           </div>
           <el-form
             @submit.prevent
@@ -294,6 +357,8 @@ defineExpose({ eventTriggers, pipelineRepoWebhooks });
             </el-form-item>
           </el-form>
         </div>
+      </el-card>
+      <el-card shadow="never">
         <div class="title-wrapper">
           <div class="title">事件触发</div>
           <div class="desc">
@@ -351,8 +416,8 @@ defineExpose({ eventTriggers, pipelineRepoWebhooks });
             </el-form-item>
           </el-form>
         </div>
-      </div>
-    </el-card>
+      </el-card>
+    </div>
   </div>
 </template>
 
@@ -362,7 +427,11 @@ defineExpose({ eventTriggers, pipelineRepoWebhooks });
   background-color: #f6f6f8;
 
   :deep .el-card__body {
-    padding: 0;
+    padding: 16px;
+  }
+
+  :deep .el-card {
+    border-radius: 8px;
   }
 
   .wrapper {
@@ -370,15 +439,26 @@ defineExpose({ eventTriggers, pipelineRepoWebhooks });
     display: flex;
     flex-direction: column;
     min-height: 650px;
-    padding: 12px;
+    padding: 4px;
+    gap: 12px;
     .title-wrapper {
-      padding: 12px 8px;
+      padding: 0;
       .title {
         height: 22px;
         font-size: 16px;
         font-weight: 700;
         color: #252b3a;
         line-height: 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .title-switch {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          font-weight: 400;
+        }
       }
       .desc {
         margin-top: 4px;
