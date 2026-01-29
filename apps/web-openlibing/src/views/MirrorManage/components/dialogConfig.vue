@@ -12,13 +12,11 @@
       ref="createImageForm"
     >
       <el-form-item label="构建任务" class="mirror-name" prop="buildTaskId">
-        <!-- <div> -->
         <el-input
           v-model="form.buildTaskName"
           placeholder="请选择关联的构建任务"
         />
         <div @click="showSearch" class="mirror-name-mask"></div>
-        <!-- </div> -->
       </el-form-item>
       <el-form-item label="镜像名称">
         <el-input disabled v-model="form.imageName" />
@@ -239,7 +237,6 @@ const mirrorTableData = ref([]);
 const mirrorTableLoading = ref(false);
 const mirrorName = ref('');
 const getImageJobList = () => {
-  console.log(123);
   const params = {
     projectId: app.projectInfo?.projectId,
     pageNumber: pagination.value.pageNum,
@@ -280,7 +277,6 @@ const form = reactive({
 });
 const selectBuildId = ref('');
 const selectBuildTask = ref({});
-// 创建镜像记录   /create  必填入参，openlibing项目id（ProjectId），关键构建任务id（buildTaskId），任务名称（buildTaskName），镜像名称(imageName)，所属组织（orgName），构建任务推送区域（Region），构建任务启用/禁用状态（buildTaskStatus，1或者0,1 是启用）
 const handleCurrentSelect = (val) => {
   selectBuildId.value = val.id;
   selectBuildTask.value = val;
@@ -296,9 +292,7 @@ const handleSelectTask = () => {
   innerVisible.value = false;
 };
 // 获取构建任务详情
-// const details = reactive({});
 const getJobDetail = async (buildTaskId) => {
-  // mirrorTableLoading.value = true;
   await jobDetail({
     data: {
       projectId: app.projectInfo?.projectId,
@@ -306,9 +300,7 @@ const getJobDetail = async (buildTaskId) => {
     },
   })
     .then((res) => {
-      // mirrorTableLoading.value = false;
       if (res.code === 200) {
-        // details = res.data;
         if (res.data.steps && res.data.steps.length > 0) {
           let obj = res.data.steps[0].properties;
           form.imageName = obj.imageName;
@@ -325,14 +317,11 @@ const getJobDetail = async (buildTaskId) => {
           form.buildTag = '';
           form.workDir = '';
         }
-        // jobDetailsObj.value = res.data.result.scms;
       } else {
         ElMessage.error(res.msg || '未知错误');
       }
     })
-    .catch(() => {
-      // mirrorTableLoading.value = false;
-    });
+    .catch(() => {});
 };
 const getConfigDetails = () => {
   configDetail({
@@ -341,7 +330,6 @@ const getConfigDetails = () => {
     },
   })
     .then((res) => {
-      // mirrorTableLoading.value = false;
       if (res.code === 200) {
         if (res.data.steps && res.data.steps.length > 0) {
           let obj = res.data.steps[0].properties;
@@ -357,14 +345,11 @@ const getConfigDetails = () => {
           form.dockerFilePath = '';
           form.buildTag = '';
         }
-        // jobDetailsObj.value = res.data.result.scms;
       } else {
         ElMessage.error(res.msg || '未知错误');
       }
     })
-    .catch(() => {
-      // mirrorTableLoading.value = false;
-    });
+    .catch(() => {});
 };
 // 排序
 // 列表排序

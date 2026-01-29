@@ -65,28 +65,11 @@
                   ><el-input placeholder="请输入" v-model="row.name"
                 /></template>
               </el-table-column>
-              <!-- <el-table-column label="类型">
-                <template #default="{ row }">
-                  <el-select v-model="row.type" placeholder="Select">
-                    <el-option
-                      v-for="item in options1"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
-                  </el-select>
-                </template>
-              </el-table-column> -->
               <el-table-column label="参数值" fixed="right">
                 <template #default="{ row }"
                   ><el-input placeholder="请输入" v-model="row.value"
                 /></template>
               </el-table-column>
-              <!-- <el-table-column label="参数描述" fixed="right">
-                <template #default="{ row }"
-                  ><el-input placeholder="请输入" v-model="row.fenzhi"
-                /></template>
-              </el-table-column> -->
               <el-table-column label="操作" fixed="right" width="100px">
                 <template #default="{ $index }">
                   <el-icon class="add-params" @click="addParams"
@@ -267,23 +250,8 @@ const getJobDetail = async () => {
     }
   });
 };
-// const getConfigDetail = async () => {
-//   await configDetail({
-//     data: {
-//       projectId: app.projectInfo?.projectId,
-//       id: taskInfo.value.id,
-//     },
-//   }).then((res) => {
-//     if (res.code === 200) {
-//       console.log(res);
-//     } else {
-//       ElMessage.error(res.msg || '未知错误');
-//     }
-//   });
-// };
 onMounted(() => {
   getJobDetail();
-  // getConfigDetail();
 });
 </script>
 <style lang="less" scoped>

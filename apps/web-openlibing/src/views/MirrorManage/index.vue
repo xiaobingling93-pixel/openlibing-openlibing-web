@@ -129,15 +129,6 @@
                       <div v-else>--</div>
                     </span>
                   </div>
-
-                  <!-- <div class="nj-flex-center">
-                    <span class="ml-5">
-                      <div v-if="row.lastBuildRecordId">
-                        {{ row.lastBuildRecordId }}
-                      </div>
-                      <div v-else></div>
-                    </span>
-                  </div> -->
                 </div>
               </div>
               <div v-else-if="columnItem.prop === 'lastImageUploadTime'">

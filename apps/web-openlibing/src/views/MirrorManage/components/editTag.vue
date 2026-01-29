@@ -78,10 +78,10 @@ const emit = defineEmits(['updateImageList']);
 const selectBlur = () => {
   edit.value = false;
   if (copyDynamicTags === JSON.stringify(selectedValue.value)) {
-    // 无改动
+    // 标签无改动
     return;
   }
-  // 发接口
+  // 发更新接口
   let params = {
     imageId: row.id,
     projectId: projectId,
@@ -109,36 +109,6 @@ const selectBlur = () => {
 const selectChange = (val) => {
   options.value = val;
 };
-// 获取构建任务详情
-
-// const getJobDetail = async (buildTaskId, params) => {
-//   mirrorTableLoading.value = true;
-//   await jobDetail({
-//     data: {
-//       projectId: projectId,
-//       buildTaskId: buildTaskId,
-//     },
-//   })
-//     .then((res) => {
-//       mirrorTableLoading.value = false;
-//       if (res.code === 200) {
-//         if (res.data.steps && res.data.steps.length > 0) {
-//           let obj = res.data.steps[0].properties;
-//           params.imageName = obj.imageName;
-//           params.orgName = obj.organization;
-//           params.region = obj.selectRegion;
-//           params.dockerFilePath = obj.dockerFilePath;
-//           params.buildTag = obj.tag;
-//           params.workDir = obj.contextPath;
-//         }
-//       } else {
-//         ElMessage.error(res.msg || '未知错误');
-//       }
-//     })
-//     .catch(() => {
-//       mirrorTableLoading.value = false;
-//     });
-// };
 </script>
 <style lang="less" scoped>
 .tag-list-wrap {

@@ -64,15 +64,6 @@
               v-else-if="columnItem.prop === 'commitId'"
             >
               {{ row.commitId || '--' }}
-              <!-- <div class="copy-icon">
-              <el-button
-                @click="copy(row.downloadCommand)"
-                size="small"
-                type="primary"
-                :icon="CopyDocument"
-                circle
-              />
-            </div> -->
             </div>
           </template>
         </el-table-column>
