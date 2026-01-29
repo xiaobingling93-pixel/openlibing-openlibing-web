@@ -16,7 +16,7 @@
         </el-tag>
       </template>
       <template v-else>
-        <el-icon style="vertical-align: middle" size="20"><Plus /></el-icon>
+        <el-icon style="vertical-align: middle" size="14"><Plus /></el-icon>
       </template>
     </div>
 

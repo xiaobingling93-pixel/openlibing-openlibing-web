@@ -3,6 +3,15 @@
     <div class="image-list-wrap">
       <div class="right-content-wrap">
         <div class="toolbar">
+          <TipMemberListComp :tooltipDisabled="btnAuth.mirror_create">
+            <el-button
+              type="primary"
+              @click="handleDialogConfig('add')"
+              :disabled="!btnAuth.mirror_create"
+              class="manage-btn has-icon"
+              >创建镜像</el-button
+            >
+          </TipMemberListComp>
           <div class="nj-flex-center search-input">
             <div>镜像名称</div>
             <el-input
@@ -31,15 +40,6 @@
               >搜索</el-button
             >
           </div>
-          <TipMemberListComp :tooltipDisabled="btnAuth.mirror_create">
-            <el-button
-              type="primary"
-              @click="handleDialogConfig('add')"
-              :disabled="!btnAuth.mirror_create"
-              class="manage-btn has-icon"
-              >创建镜像</el-button
-            >
-          </TipMemberListComp>
         </div>
         <el-table
           class="table-common"
@@ -852,7 +852,7 @@ const allowExecute = (row) => {
         }
       }
       .manage-btn {
-        margin-left: auto;
+        margin-right: 16px;
       }
     }
     :deep(.pipelineTable) {
@@ -945,7 +945,7 @@ const allowExecute = (row) => {
   > div:nth-child(1) {
     padding-right: 12px;
   }
-  margin-right: 32px;
+  margin-right: 20px;
 }
 .disabled-operate {
   cursor: not-allowed !important;
