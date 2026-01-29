@@ -49,6 +49,7 @@ const targetPluginId =
   !pluginId || pluginId === 'null' ? DEFAULT_VSC_PLUGIN_ID : pluginId;
 const simpleAuthWhite = {
   transitionPrDetail: 1,
+  notification: 1,
 };
 
 if (simpleAuthWhite[route.name]) {
@@ -161,9 +162,7 @@ async function init() {
         ? 'noManagementPermission'
         : 'noAppsPermission';
 
-      if (!(app.simpleAuth && route.name === 'notification')) {
-        router.replace({ name });
-      }
+      router.replace({ name });
     }
   } catch {
     if (route.name !== 'login') {
