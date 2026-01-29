@@ -79,7 +79,7 @@ const getDuration = (beginTime, endTime) => {
 
   const pad = (n) =>
     (n > 0 ? `${n}h` : '') + (m ? ` ${m}min` : '') + (s ? ` ${s}s` : '');
-  return h ? pad(h) : (m ? `${m}min${s ? ` ${s}s` : ''}` : `${s}s`);
+  return h ? pad(h) : m ? `${m}min${s ? ` ${s}s` : ''}` : `${s}s`;
 };
 const formatExecutionResult = (state) => {
   const stateMap = {
@@ -93,6 +93,7 @@ const getPipelineTestReport = () => {
   getPipelineTestReportAxios(
     {
       params: {
+        projectId: app.projectInfo?.projectId,
         pipelineId: pipelineId.value,
         pipelineRunId: pipelineRunId.value,
         stepRunIds: stepRunIds.value,
@@ -100,11 +101,7 @@ const getPipelineTestReport = () => {
         pageNumber: pagination.pageNum,
       },
     },
-    {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
-    },
+    {},
   )
     .then((res) => {
       if (res.code === 200) {
@@ -169,8 +166,7 @@ whenever(
                 <el-icon>
                   <Paperclip />
                 </el-icon>
-                <span style="position: relative; left: 2px">帮助文档</span></a
-              >
+                <span style="position: relative; left: 2px">帮助文档</span></a>
             </div>
           </template>
           <el-icon style="position: relative; top: 2px; left: 2px">
@@ -212,15 +208,13 @@ whenever(
                   :href="row.resultPreviewUrl"
                   class="link"
                   :class="{ disabled: !row.resultPreviewUrl }"
-                  >预览</a
-                >
+                  >预览</a>
                 <a
                   :href="row.resultDownloadUrl"
                   download
                   class="link"
                   :class="{ disabled: !row.resultDownloadUrl }"
-                  >下载</a
-                >
+                  >下载</a>
               </div>
             </div>
             <div v-else-if="columnItem.prop === 'env'">
@@ -229,14 +223,14 @@ whenever(
                   :href="row.envPreviewUrl"
                   class="link"
                   :class="{ disabled: !row.envPreviewUrl }"
-                  >预览</a
-                >
+                  >预览</a>
                 <a
                   :href="row.envDownloadUrl"
                   download
                   class="link"
                   :class="{ disabled: !row.envDownloadUrl }"
-                  >下载</a>
+                  >下载</a
+                >
               </div>
             </div>
           </template>

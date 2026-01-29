@@ -132,6 +132,8 @@ export default {
     overdueStatistics: 'Overdue statistics',
     overdueAlertReport: 'Overdue alert Report',
     overdueAlarmReport: 'Overdue alarm report',
+    overdueAlertReportVersion: '(Version Dimension) Overdue alert Report',
+    overdueAlarmReportVersion: '(Version Dimension) Overdue alarm report',
     statisticsSIG: 'Statistics of achievement of SIG group',
     refresh: 'Refresh',
     setting: 'Setting Exceptions',

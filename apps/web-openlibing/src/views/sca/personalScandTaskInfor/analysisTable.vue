@@ -163,7 +163,6 @@
             风险治理政策
           </el-button>
           <el-button
-            v-if="canHandle('audit')"
             text
             class="has-icon"
             @click="jumpNotification"
@@ -1125,7 +1124,7 @@ export default {
     jumpNotification() {
       this.$router.push({ name: 'notification' });
     },
-    
+
     formatReviewStatus(type) {
       const currentStatus = this.condition.reviewStatus || [];
       const paramConfig = {

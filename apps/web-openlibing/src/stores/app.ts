@@ -34,6 +34,9 @@ export const useAppStore = defineStore('app', () => {
   const showBroadcast = ref(sessionStorage.getItem('showBroadcast') || 'true');
   const preRoute = ref({});
   const trustDomains = ref([]);
+  const simpleAuth = ref(false);
+  const simpleAuthComplete = ref(false);
+  const autoLoginComplete = ref(false);
 
   const initProjectInfo = ref(false);
   const tabbarStore = useTabbarStore();
@@ -295,6 +298,10 @@ export const useAppStore = defineStore('app', () => {
     showBroadcast,
     preRoute,
     trustDomains,
+    simpleAuth,
+    simpleAuthComplete,
+    autoLoginComplete,
+
     setPermissionCount,
     setRepoCount,
     setBranchCount,

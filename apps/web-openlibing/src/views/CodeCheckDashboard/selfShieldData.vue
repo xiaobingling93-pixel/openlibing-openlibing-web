@@ -1,7 +1,7 @@
 <template>
   <div class="selfShieldData-container">
     <div class="goback">
-      <div class="goback-button" @click="goBack">
+      <div v-if="!simpleAuth" class="goback-button" @click="goBack">
         <el-icon>
           <ArrowLeft />
         </el-icon>
@@ -220,7 +220,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(useAppStore, ['projectInfo']),
+    ...mapState(useAppStore, ['projectInfo', 'simpleAuth']),
     isIncrement() {
       return this.$route.meta?.pathType === 'increment';
     },

@@ -189,6 +189,7 @@ const getPipelineRunSummary = () => {
   getPipelineRunSummaryAxios(
     {
       data: {
+        projectId: app.projectInfo?.projectId,
         pageNumber: pagination.value.pageNum,
         pageSize: pagination.value.pageSize,
         startTime: searchDateValue.value ? searchDateValue.value[0] : '',
@@ -198,9 +199,6 @@ const getPipelineRunSummary = () => {
       },
     },
     {
-      restfulParams: {
-        projectId: app.projectInfo?.projectId,
-      },
       enabledAuth: active.value,
     },
   )

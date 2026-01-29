@@ -1,3 +1,990 @@
+<script setup>
+/* --------------------------------- 依赖 --------------------------------- */
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { useTabbarStore } from '@vben/stores';
+
+import { searchProject } from '@/api/api';
+import {
+  addCodeCheckRuleset,
+  getCodeCheckRuleGroup,
+  getCodeCheckRuleSetConfig,
+  getCodeCheckRuleSetList,
+  setSensitiveConfig,
+  thresholdConfig,
+} from '@/api/ruleSetAndInspection/api';
+import Empty from '@/components/Empty.vue';
+import MyDialog from '@/components/myDialog.vue';
+import { languageList } from '@/majun/src/utils/common';
+import { loadMore } from '@/majun/src/utils/loading';
+import { useAppStore } from '@/stores/app';
+import { xssFilter } from '@/utils/until';
+import { Back, CircleClose, Warning } from '@element-plus/icons-vue';
+import { useElementSize } from '@vueuse/core';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { Pane, Splitpanes } from 'splitpanes';
+
+import RuleDetailCode from '../../PoisoningRule/children/RuleDetailCode.vue';
+import RuleMenu from '../../PoisoningRule/children/RuleMenu.vue';
+import { RuleNodes } from './ruleConfig';
+import RuleImportDialog from './RuleImport/RuleImportDialog.vue';
+import SensitiveConfig from './SensitiveConfig.vue';
+
+import 'splitpanes/dist/splitpanes.css';
+
+/* --------------------------------- 常量 --------------------------------- */
+const ruleSetItemTpl = {
+  ruleIds: null,
+  type: '',
+  ruleName: '',
+  ruleSeverity: '',
+  ruleType: '',
+  language: '',
+  pageNum: 1,
+  pageSize: 20,
+  ruleTag: '',
+  templateId: '',
+};
+const groupFormTpl = {
+  language: '',
+  ruleSeverity: '',
+  ruleType: '',
+  ruleTag: '',
+  ruleName: '',
+  type: '',
+  ruleIds: '',
+};
+
+const importVisible = ref(false);
+
+const handleImportRuleIds = async (importRuleIds, importType) => {
+  newRule.value = [];
+  oldRule.value = [];
+  menutreeRef.value.highLightNodeClass = [];
+  await handleSelectNode([]);
+  const baseRuleIdString = ruleSet.value?.ruleIds ?? '';
+  const baseRuleIds = baseRuleIdString?.split(',').filter(Boolean) ?? [];
+  importRuleIds.forEach((id) => {
+    const isBaseId = baseRuleIds.includes(id);
+    if (!isBaseId) {
+      newRule.value.push(id);
+    }
+  });
+  if (importType === 'full') {
+    baseRuleIds.forEach((id) => {
+      const isImportId = importRuleIds.includes(id);
+      if (!isImportId) {
+        oldRule.value.push(id);
+      }
+    });
+  }
+
+  ruleList.value.forEach((item) => {
+    if (oldRule.value.includes(item.ruleId)) {
+      item.isEnable = false;
+    } else if (newRule.value.includes(item.ruleId)) {
+      item.isEnable = true;
+    }
+  });
+  handleRowSelection();
+  handleIsSave(ruleSet.value);
+};
+const handleImportConfirm = (val) => {
+  const { importType, importList } = val;
+  const importRuleIds = importList?.map((v) => v.ruleId) ?? [];
+  handleImportRuleIds(importRuleIds, importType);
+};
+
+const severityMap = { critical: '0', major: '1', minor: '2', suggestion: '3' };
+
+/* --------------------------------- 路由 & Store --------------------------------- */
+const route = useRoute();
+const router = useRouter();
+const app = useAppStore();
+const projectId = ref();
+const tabbarStore = useTabbarStore();
+
+/* --------------------------------- 响应式数据 --------------------------------- */
+const baseList = ref([]);
+const ruleList = ref([]);
+const ruleNodes = ref(JSON.parse(JSON.stringify(RuleNodes)));
+const ruleDetail = ref({});
+const tagReport = ref([]);
+
+const drawer = ref(false);
+const isEmpty = ref(true);
+const isVisited = ref(false);
+const sensitiveRegDialogShow = ref(false);
+
+const copyProjectName = ref('');
+const copyProjectId = ref('');
+const projectList = ref([]);
+const lgEmptyTip = ref('');
+const defaultPercent = ref(18);
+
+const ruleSetItem = reactive({ ...ruleSetItemTpl });
+const groupForm = reactive({ ...groupFormTpl });
+
+const newRule = ref([]);
+const oldRule = ref([]);
+
+const tempSensitiveRule = ref({});
+const sensitiveWord = ref('');
+const isCanAddWord = ref(false);
+const lightKey = ref('');
+const valid = ref(true);
+const errorMessage = ref('');
+const lastRang = ref(null);
+const textTitle = ref('');
+
+const ruleTotal = ref(0);
+const allTotal = ref(0);
+const severityInitReport = ref({});
+const defaultExpandKeys = ref([
+  'severityReport',
+  'userStatusReport',
+  'isCompileReport',
+]);
+const highLightNodeClass = ref(['userStatusReport-|-enable']);
+
+const ruleInForm = reactive({
+  ruleSetName: '',
+  language: '',
+  baseRuleSet: '',
+  projectName: '',
+  projectId: '',
+});
+
+const rules = {
+  ruleSetName: [
+    { required: true, message: '规则集名称不能为空', trigger: 'blur' },
+    { min: 3, message: '长度至少3位', trigger: 'blur' },
+  ],
+  projectName: [{ required: true, message: '请选择社区', trigger: 'change' }],
+  language: [{ required: true, message: '请选择语言', trigger: 'change' }],
+};
+
+const isSave = ref(true);
+
+const domRuleConfigHeadRef = ref();
+const { height: hHead } = useElementSize(domRuleConfigHeadRef);
+
+/* --------------------------------- 计算属性 --------------------------------- */
+const option = computed(() => route.params.option);
+const ruleSet = computed(() =>
+  baseList.value.find((i) => i.templateId === ruleInForm.baseRuleSet),
+);
+const enableRuleIds = computed(() =>
+  ruleSet.value ? ruleSet.value.ruleIds.split(',') : [],
+);
+const loadEnabled = computed(() => {
+  const allPage = Math.ceil(ruleTotal.value / ruleSetItem.pageSize);
+  return ruleSetItem.pageNum < allPage;
+});
+const isConfig = computed(
+  () => option.value === 'config' || option.value === 'copy',
+);
+const subNavText = computed(() => {
+  switch (option.value) {
+    case 'add': {
+      return '新增规则集';
+    }
+    case 'config': {
+      return `规则集设置：${ruleInForm.ruleSetName || '-'}`;
+    }
+    case 'copy': {
+      return '复制规则集';
+    }
+    default: {
+      return `规则集详情：${ruleInForm.ruleSetName || '-'}`;
+    }
+  }
+});
+const configMainHeight = computed(
+  () => `calc(100% - ${Math.ceil(hHead.value || 200)}px)`,
+);
+/* --------------------------------- 生命周期 --------------------------------- */
+watch(
+  () => app.projectInfo,
+  async () => {
+    if (app.projectInfo?.projectId) {
+      if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
+        await goBackList();
+        return;
+      }
+      projectId.value = app.projectInfo?.projectId;
+      await init();
+      await nextTick();
+      const wrap = multipleTableRef.value?.$refs.bodyWrapper.querySelector(
+        '.el-scrollbar__wrap',
+      );
+      if (wrap) {
+        wrap.addEventListener('scroll', () => scroll(wrap));
+      }
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+onBeforeUnmount(() => {
+  const wrap = multipleTableRef.value?.$refs.bodyWrapper.querySelector(
+    '.el-scrollbar__wrap',
+  );
+  if (wrap) {
+    wrap.removeEventListener('scroll', () => scroll(wrap));
+  }
+});
+
+/* --------------------------------- function 风格方法 --------------------------------- */
+function formatStatusMap(val, map) {
+  return map[val] || '';
+}
+
+function handleBg(val) {
+  return val === '0'
+    ? 'critical'
+    : val === '1'
+      ? 'major'
+      : val === '2'
+        ? 'minor'
+        : val === '3'
+          ? 'suggestion'
+          : '';
+}
+
+function gobackInspection() {
+  router.push(app.preRoute.fullPath);
+}
+
+function isSelection() {
+  return route.query.isDefaultTemplate !== '1';
+}
+
+async function goBackList() {
+  const currentRoute = router.currentRoute.value;
+  const tab = tabbarStore.getTabByKey(
+    currentRoute.meta?.title ||
+      currentRoute?.name ||
+      currentRoute?.path ||
+      currentRoute?.fullPath,
+  );
+  if (tab) {
+    await tabbarStore.closeTab(tab, router);
+  }
+  if (route.query.type === 'inspection') {
+    gobackInspection();
+  } else {
+    router.push({ name: 'rule', query: { activeName: 'RulesList' } });
+  }
+}
+
+// 显示规则详情
+async function showRuleDetail(item) {
+  const keyList = new Set(['errorExample', 'reviseOpinion', 'rightExample']);
+  let title = '';
+  let content = '';
+  const detail = {};
+  isEmpty.value = true;
+  drawer.value = true;
+  try {
+    if (!item) {
+      isEmpty.value = false;
+      return;
+    }
+
+    for (const k in item) {
+      if (keyList.has(k)) {
+        const raw = item[k];
+        if (!raw) continue;
+
+        const index = raw.indexOf('</h2>');
+        if (index > 0) {
+          title = raw.slice(0, Math.max(0, index + 5));
+          content = raw.slice(Math.max(0, index + 5));
+          detail[k] = { title, content };
+        } else {
+          detail[k] = { title: '', content: raw };
+        }
+      } else {
+        detail[k] = item[k];
+      }
+    }
+
+    ruleDetail.value = detail;
+  } catch (error) {
+    throw new Error(error.message);
+  }
+}
+
+function resetRuleSetForm() {
+  Object.assign(ruleSetItem, {
+    ...ruleSetItemTpl,
+    ruleName: groupForm.ruleName,
+    language: ruleInForm.language,
+    templateId: ruleInForm.baseRuleSet,
+  });
+  Object.assign(groupForm, {
+    ...groupFormTpl,
+    ruleName: groupForm.ruleName,
+    language: ruleInForm.language,
+    templateId: ruleInForm.baseRuleSet,
+  });
+}
+
+function beforeClose() {
+  ruleDetail.value = {};
+}
+
+async function handleSelectLg(lg) {
+  resetRuleSetForm();
+  ruleInForm.baseRuleSet = '';
+  groupForm.language = lg;
+  await handleSelectNode([]);
+  newRule.value = [];
+  oldRule.value = [];
+}
+
+async function handleRuleSetID(value) {
+  oldRule.value = [];
+  newRule.value = [];
+  ruleList.value = [];
+  resetRuleSetForm();
+  if (value) {
+    menutreeRef.value.highLightNodeClass = ['userStatusReport-|-enable'];
+    await handleSelectNode(['userStatusReport-|-enable']);
+  } else {
+    menutreeRef.value.highLightNodeClass = [];
+    await handleSelectNode([]);
+  }
+  handleIsSave(value);
+}
+
+async function getProjectList(value) {
+  try {
+    const param = {
+      projectName: value || '',
+      pageNum: 1,
+      pageSize: 50,
+    };
+    const res = await searchProject({
+      params: { ...param },
+    });
+    projectList.value = res?.data?.list || [];
+  } catch {
+    projectList.value = [];
+  }
+}
+
+function selectProject(projectId) {
+  copyProjectName.value = projectList.value.find(
+    (project) => project.projectId === projectId,
+  ).projectName;
+}
+
+async function getRuleSet() {
+  try {
+    const data = {
+      projectName: app.projectInfo.projectName,
+      projectId: app.projectInfo.projectId,
+      templateId: ruleInForm.baseRuleSet,
+      language: ruleInForm.language,
+    };
+    if (option.value === 'add') data.templateId = '';
+    baseList.value = [];
+    const res = await getCodeCheckRuleSetList({
+      data: { ...data },
+    });
+    if (res.code === 200) baseList.value = res.result;
+    else ElMessage.error(res.message);
+  } catch (error) {
+    ElMessage.error(error.message);
+  }
+}
+
+function getRuleSetData(visible) {
+  if (ruleInForm.language) {
+    lgEmptyTip.value = '';
+    if (visible) getRuleSet();
+  } else {
+    lgEmptyTip.value = '请选择语言';
+  }
+}
+
+async function handleUpdateTable(enableCount, disenable, type) {
+  const index = ruleNodes.value.findIndex((n) => n.type === 'userStatusReport');
+  if (type === 'disenable') {
+    ruleNodes.value[index].children[1].count = enableCount;
+    ruleNodes.value[index].children[0].count = Math.max(disenable, 0);
+  } else {
+    ruleNodes.value[index].children[0].count = enableCount;
+    ruleNodes.value[index].children[1].count = Math.max(disenable, 0);
+  }
+  handleRowSelection();
+}
+
+async function handleRuleGroup() {
+  const res = await getCodeCheckRuleGroup({
+    data: { ...groupForm },
+    params: { projectId: app.projectInfo.projectId },
+  });
+  if (res.code === 200) {
+    const keys = Object.keys(res.result);
+    keys.forEach((i) => {
+      const subKeys = Object.keys(res.result[i]);
+      const idx = ruleNodes.value.findIndex((n) => n.type === i);
+      if (i === 'severityReport') {
+        ruleNodes.value[idx].children.forEach((item) => {
+          item.count = 0;
+          subKeys.forEach((j) => {
+            if (item.value === j) item.count = res.result[i][j];
+          });
+        });
+      }
+      if (i === 'isCompileReport') {
+        ruleNodes.value[idx].children.forEach((item) => {
+          item.count = 0;
+          subKeys.forEach((j) => {
+            if (item.type === j) item.count = res.result[i][j];
+          });
+        });
+      }
+      if (i === 'tagReport') {
+        ruleNodes.value[idx].children = [
+          { pType: 'tagReport', type: 'search', label: 'search', mode: 1 },
+        ];
+        subKeys.forEach((j) =>
+          ruleNodes.value[idx].children.push({
+            pType: 'tagReport',
+            type: j,
+            label: j,
+            count: res.result[i][j],
+            disabled: !res.result[i][j],
+          }),
+        );
+        tagReport.value = JSON.parse(
+          JSON.stringify(ruleNodes.value[idx].children),
+        );
+      }
+    });
+  } else ElMessage.error(res.message);
+}
+
+async function handleSearch(searchKey) {
+  if (searchKey.label === 'ruleName') {
+    ruleSetItem.ruleName = searchKey.value;
+    groupForm.ruleName = searchKey.value;
+    await computedTreeMenuData(menutreeRef.value.highLightNodeClass);
+    ruleList.value = [];
+    await handleSelectNode();
+  }
+  if (searchKey.label === 'tagName') {
+    const tempNode = tagReport.value
+      .slice(1)
+      .filter((item) => item.type.includes(searchKey.value));
+    const idx = ruleNodes.value.findIndex((n) => n.type === 'tagReport');
+    ruleNodes.value[idx].children = [
+      { pType: 'tagReport', type: 'search', label: 'search', mode: 1 },
+      ...tempNode,
+    ];
+  }
+}
+
+async function handleSelectNode(node = highLightNodeClass.value) {
+  resetRuleSetForm();
+  if (node.length > 0) {
+    node.forEach((item) => {
+      const arr = item.split('-|-');
+      if (arr[0] === 'severityReport') {
+        ruleSetItem.ruleSeverity = severityMap[arr[1]];
+        groupForm.ruleSeverity = '';
+      }
+      if (arr[0] === 'userStatusReport' && ruleSet.value) {
+        ruleSetItem.ruleIds = ruleSet.value.ruleIds;
+        ruleSetItem.type = arr[1];
+        groupForm.type = arr[1];
+        groupForm.ruleIds = ruleSet.value.ruleIds;
+      }
+      if (arr[0] === 'tagReport') {
+        ruleSetItem.ruleTag = arr[1];
+        groupForm.ruleTag = arr[1];
+      }
+      if (arr[0] === 'isCompileReport') {
+        ruleSetItem.ruleType = arr[1];
+        groupForm.ruleType = arr[1];
+      }
+    });
+  } else {
+    ruleSetItem.ruleName = '';
+    groupForm.ruleName = '';
+  }
+  ruleList.value = [];
+  await handleRuleList();
+  computedTreeMenuData(node);
+}
+
+function handleSelectionChange(selection, row) {
+  const isEnableRule =
+    ruleSet.value && ruleSet.value.ruleIds.includes(row.ruleId);
+  if (isEnableRule) {
+    if (row.isEnable) oldRule.value.push(row.ruleId);
+    else oldRule.value = oldRule.value.filter((k) => k !== row.ruleId);
+  } else {
+    if (row.isEnable) {
+      newRule.value = newRule.value.filter((k) => k !== row.ruleId);
+    } else {
+      newRule.value.push(row.ruleId);
+    }
+  }
+  ruleList.value.forEach((item) => {
+    if (item.ruleId === row.ruleId) item.isEnable = !item.isEnable;
+  });
+  handleIsSave(ruleSet.value);
+}
+
+function handleSelectAll(selection) {
+  if (ruleSet.value && ruleSet.value.ruleIds && ruleSetItem.type === 'enable') {
+    oldRule.value =
+      selection.length > 0 ? [] : ruleList.value.map((i) => i.ruleId);
+    ruleList.value.forEach((item) => {
+      item.isEnable = oldRule.value.length === 0;
+    });
+  } else {
+    newRule.value = selection.map((i) => i.ruleId);
+    ruleList.value.forEach((item) => {
+      if (newRule.value.includes(item.ruleId)) item.isEnable = !item.isEnable;
+    });
+  }
+  handleIsSave(ruleSet.value);
+}
+
+function handleIsSave(val) {
+  isSave.value =
+    val && (option.value === 'add' || option.value === 'copy')
+      ? false
+      : !(newRule.value.length > 0 || oldRule.value.length > 0);
+}
+
+function scroll(e) {
+  loadMore(e, loadMoreData);
+}
+
+async function loadMoreData() {
+  if (loadEnabled.value) {
+    ruleSetItem.pageNum++;
+    await handleRuleList();
+    handleRowSelection();
+  }
+}
+
+function handleRowSelection() {
+  nextTick(() => {
+    ruleList.value.forEach((item) => {
+      if (item.isEnable) multipleTableRef.value?.toggleRowSelection(item, true);
+    });
+  });
+}
+
+async function handleRuleList() {
+  const { result } = await getCodeCheckRuleSetConfig({
+    data: {
+      ...ruleSetItem,
+      language: changeLanguage(ruleSetItem.language),
+    },
+    params: {
+      projectId: app.projectInfo.projectId,
+    },
+  });
+  const {
+    allRulesBySet: { codeCheckRuleVos: list, count },
+    listTemplateRules,
+  } = result;
+  const tmp = (list || []).map((item) => {
+    const ruleItem = { ...item, isEnable: false, sensitiveFlag: false };
+    const tmpList = listTemplateRules?.info || [];
+    const hit = tmpList.find((k) => k.rule_id === item.ruleId);
+    if (hit) {
+      ruleItem.sensitiveFlag = hit.rule_config_list.length > 0;
+      ruleItem.ruleConfigList = hit.rule_config_list;
+    }
+    return ruleItem;
+  });
+  if (ruleInForm.baseRuleSet && ruleSetItem.type !== 'disEnable') {
+    enableRuleIds.value.forEach((id) => {
+      const t = tmp.find((i) => i.ruleId === id);
+      if (t) t.isEnable = true;
+    });
+  }
+  if (oldRule.value.length > 0)
+    oldRule.value.forEach((id) => {
+      const t = tmp.find((i) => i.ruleId === id);
+      if (t) t.isEnable = false;
+    });
+  if (newRule.value.length > 0)
+    newRule.value.forEach((id) => {
+      const t = tmp.find((i) => i.ruleId === id);
+      if (t) t.isEnable = true;
+    });
+  ruleList.value = [...ruleList.value, ...tmp];
+  ruleTotal.value = count;
+}
+
+function changeLanguage(lg) {
+  return lg === 'csharp' ? 'C#' : (lg === 'cpp' ? 'C++' : lg);
+}
+
+async function computedTreeMenuData(node) {
+  const isTagExit = node?.find((i) => i.startsWith('tagReport'));
+  if (isTagExit) {
+    const [, tag] = isTagExit.split('-|-');
+    await recordSeverityReport({ ruleTag: tag, ruleName: groupForm.ruleName });
+  } else {
+    await recordSeverityReport({ ruleName: groupForm.ruleName });
+  }
+  const type =
+    node.length === 0 && ruleSet.value ? ruleSetItem.type || 'enable' : '';
+  const { count, enableCount } = await recordUseStatusReport(type);
+  let disenable = 0;
+  const severityExit = node.find((i) => i.startsWith('severityReport'));
+  if (severityExit) {
+    const [, sev] = severityExit.split('-|-');
+    disenable = severityInitReport.value[severityMap[sev]] - enableCount;
+  } else disenable = allTotal.value - enableCount;
+  handleUpdateTable(enableCount, disenable, type);
+  await handleRuleGroup();
+}
+
+async function recordSeverityReport(config = {}) {
+  const data = {
+    language: ruleInForm.language,
+    ruleSeverity: '',
+    ruleType: '',
+    ruleTag: '',
+    ruleName: '',
+    type: '',
+    ruleIds: '',
+    templateId: '',
+    ...config,
+  };
+  allTotal.value = 0;
+  const res = await getCodeCheckRuleGroup({
+    data: { ...data },
+    params: { projectId: app.projectInfo.projectId },
+  });
+  if (res.code === 200) {
+    severityInitReport.value = res.result.severityReport || {};
+    Object.keys(severityInitReport.value).forEach((k) => {
+      allTotal.value += severityInitReport.value[k] - 0;
+    });
+  } else ElMessage.error(res.message);
+}
+
+async function recordUseStatusReport(type) {
+  const { result } = await getCodeCheckRuleSetConfig({
+    data: {
+      ...ruleSetItem,
+      templateId: ruleInForm.baseRuleSet,
+      type,
+      ruleIds: ruleSet.value ? ruleSet.value.ruleIds : '',
+    },
+    params: {
+      projectId: app.projectInfo.projectId,
+    },
+  });
+  return {
+    count: result.allRulesBySet.count,
+    enableCount: result.allRulesBySet.enableCount,
+  };
+}
+
+function handleSubmitData() {
+  const { ruleSetName, language, baseRuleSet } = ruleInForm;
+  const data = {
+    templateId: baseRuleSet,
+    templateName: ruleSetName,
+    language,
+    isDefault: '0',
+    ruleIds: '',
+    uncheckIds: '',
+  };
+  let filterRuleID = [...enableRuleIds.value];
+  data.uncheckIds = oldRule.value.length > 0 ? oldRule.value.join(',') : '';
+  if (data.uncheckIds)
+    oldRule.value.forEach((id) => {
+      filterRuleID = filterRuleID.filter((i) => i !== id);
+    });
+  data.ruleIds = `${newRule.value.join(',')}${newRule.value.length > 0 ? ',' : ''}${filterRuleID.join(',')}`;
+  if (option.value === 'copy' || (option.value === 'add' && baseRuleSet))
+    data.isDefault = 1;
+  return data;
+}
+
+function handleSubmit(data, isCopyTo) {
+  ruleFormRef.value.validate(async (valid) => {
+    if (!valid) return;
+    const res = await addCodeCheckRuleset({
+      data: {
+        ...data,
+      },
+      params: {
+        projectId: copyProjectId.value || app.projectInfo.projectId,
+        projectName: isCopyTo,
+      },
+    });
+    if (res.code === 200) {
+      ElMessage.success(res.message);
+      if (option.value === 'add') {
+        router.replace({ name: 'rule', query: { activeName: 'RulesList' } });
+      }
+      await handleOperateLog();
+      if (option.value === 'config') {
+        newRule.value = [];
+        oldRule.value = [];
+        await init(menutreeRef.value.highLightNodeClass);
+      }
+    } else {
+      ElMessage.error(res.message);
+    }
+  });
+}
+
+function submitForm() {
+  const data = handleSubmitData();
+  const isCopyTo = copyProjectName.value || ruleInForm.projectName;
+  if (copyProjectId.value) {
+    ElMessageBox.confirm(
+      `确认将规则集复制到 ${copyProjectName.value} 社区？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      },
+    ).then(() => {
+      handleSubmit(data, isCopyTo);
+    });
+  } else {
+    handleSubmit(data, isCopyTo);
+  }
+}
+
+async function handleOperateLog() {
+  const optMap = { add: '新增', config: '修改', copy: '复制' };
+  const data = {
+    tableName: 'rulesConfig_log',
+    operationModule: '规则集配置',
+    projectName: ruleInForm.projectName,
+    operation: optMap[option.value],
+    remark: '',
+  };
+  const newRuleId = newRule.value.join(',');
+  const closeRuleId = oldRule.value.join(',');
+  if (option.value === 'add') {
+    data.remark = `【${ruleInForm.language}】语言：新增了【${ruleInForm.ruleSetName}】规则集`;
+  }
+  if (option.value === 'config') {
+    data.remark = `【${ruleInForm.language}】语言：修改规则集【${ruleInForm.ruleSetName}】，新开启：【${newRuleId}】规则，关闭了：【${closeRuleId}】规则`;
+  }
+  if (option.value === 'copy') {
+    if (copyProjectId.value) {
+      data.projectName = copyProjectName.value;
+      data.remark = `社区【${copyProjectName.value}】复制了社区【${ruleInForm.projectName}】的【${ruleInForm.language}】语言的【${ruleSet.value.templateName}】规则集，并且新开启了：【${newRuleId}】规则，关闭了：【${closeRuleId}】规则`;
+    } else {
+      data.remark = `【${ruleInForm.language}】语言：【${ruleInForm.ruleSetName}】规则集复制了【${ruleSet.value.templateName}】规则集，并且新开启了：【${newRuleId}】规则，关闭了：【${closeRuleId}】规则`;
+    }
+  }
+}
+
+/* 敏感词相关 */
+function setSensitiveWords(row) {
+  tempSensitiveRule.value = row;
+  if (row.ruleName.includes('WordsTool.regular')) {
+    sensitiveRegDialogShow.value = true;
+    valid.value = true;
+  } else {
+    sensitiveWord.value = row.ruleConfigList[0].option_value;
+    textTitle.value = row.ruleConfigList[0].option_name || '阈值配置';
+    if (sensitiveWord.value) {
+      validateSensitiveWord(sensitiveWord.value);
+      nextTick(() => {
+        editorRef.value.innerHTML = xssFilter(sensitiveWord.value);
+        isCanAddWord.value = 'plaintext-only';
+      });
+    } else isCanAddWord.value = false;
+    isVisited.value = true;
+  }
+}
+
+function handleCancel() {
+  if (editorRef.value) editorRef.value.innerHTML = '';
+  isCanAddWord.value = false;
+  sensitiveWord.value = '';
+  tempSensitiveRule.value = {};
+  lightKey.value = '';
+  isVisited.value = false;
+  sensitiveRegDialogShow.value = false;
+}
+
+async function confirmClick(sensitiveSetId, type) {
+  const { templateName, templateId } = ruleSet.value;
+  const { language } = ruleInForm;
+  const { ruleId, ruleConfigList } = tempSensitiveRule.value;
+  const data = {
+    templateId,
+    templateName,
+    language,
+    isDefault: '0',
+    ruleIds: ruleId,
+    uncheckIds: '',
+    customAttributes: [],
+    ruleAttributes: null,
+  };
+  const optionValue = type === 'regular' ? sensitiveSetId : sensitiveWord.value;
+  if (!valid.value) return;
+  const customAttributesItem = {
+    attribute: 'severity',
+    rules: [
+      {
+        rule_id: ruleId,
+        value: '2',
+        rule_config_list: ruleConfigList.map((item) => {
+          delete item.id;
+          delete item.rule_id;
+          return { ...item, option_value: optionValue };
+        }),
+      },
+    ],
+  };
+  data.customAttributes = [customAttributesItem];
+  let result = null;
+  result = await (sensitiveSetId && type === 'regular'
+    ? setSensitiveConfig({
+        data: { ...data },
+        params: {
+          projectId: app.projectInfo.projectId,
+          ruleName: tempSensitiveRule.value.ruleName,
+        },
+      })
+    : thresholdConfig({
+        data: { ...data },
+        params: { projectId: app.projectInfo.projectId },
+      }));
+  if (result) {
+    if (result.code === 200) {
+      ElMessage.success(result.message || result.msg);
+      option.value === 'add' && ruleInForm.baseRuleSet
+        ? handleRuleSetID(ruleInForm.baseRuleSet)
+        : await init();
+      handleCancel();
+    } else {
+      ElMessage.error(result.message);
+    }
+  } else {
+    ElMessage.error('error');
+  }
+}
+
+function getEditorValue() {
+  sensitiveWord.value = editorRef.value.innerHTML
+    .replaceAll(/<[^>]+>/g, '')
+    .trim();
+  sensitiveWord.value = xssFilter(sensitiveWord.value);
+  const select = document.getSelection();
+  lastRang.value = select.getRangeAt(0).endOffset;
+  validateSensitiveWord(sensitiveWord.value);
+  if (sensitiveWord.value.length > 5000) {
+    sensitiveWord.value = sensitiveWord.value.slice(0, 5000);
+    editorRef.value.innerHTML = xssFilter(sensitiveWord.value);
+  }
+  const text = select.baseNode;
+  const parent = text?.parentNode;
+  parent?.classList.remove('light');
+  clearFontTag(select);
+}
+
+function handleAddWord() {
+  isCanAddWord.value = 'plaintext-only';
+  nextTick(() => editorRef.value?.focus());
+}
+
+function handleLight(key) {
+  if (!key) {
+    editorRef.value.innerHTML = xssFilter(
+      sensitiveWord.value.replaceAll(/<[^>]+>/g, ''),
+    );
+    return;
+  }
+  const temp = editorRef.value.textContent.trim();
+  const list = temp.split(key);
+  let html = '';
+  list.forEach((item, i) => {
+    html +=
+      item + (i === list.length - 1 ? '' : `<span class="light">${key}</span>`);
+  });
+  editorRef.value.innerHTML = xssFilter(html);
+}
+
+function clearFontTag(select) {
+  const editor = editorRef.value;
+  const font = editor.querySelector('font');
+  if (!font) return;
+  const node = document.createTextNode(font.textContent);
+  font.replaceWith(node);
+  select.collapse(select.baseNode, lastRang.value);
+}
+
+function validateSensitiveWord(value) {
+  const isKey = textTitle.value.includes('敏感词');
+  if (/\uFF0C/.test(value)) {
+    errorMessage.value = isKey
+      ? '多个敏感词请使用英文逗号隔开'
+      : '不能包含中文逗号';
+    valid.value = false;
+    return;
+  }
+  const map = new Map();
+  value
+    .trim()
+    .split(',')
+    .forEach((k) => {
+      map.set(k, (map.get(k) || 0) + 1);
+    });
+  const repeat = [...map.entries()]
+    .filter(([, v]) => v > 1)
+    .map(([k]) => k)
+    .join(',');
+  if (repeat) {
+    errorMessage.value = `敏感词：${repeat} 重复`;
+    valid.value = false;
+  } else valid.value = true;
+}
+
+/* 初始化 */
+async function init(node = '') {
+  ruleInForm.projectName = app.projectInfo.projectName;
+  ruleInForm.projectId = app.projectInfo.projectId;
+  if (option.value === 'config' || option.value === 'copy') {
+    ruleInForm.baseRuleSet = route.query.templateId;
+    await getRuleSet();
+    ruleInForm.ruleSetName =
+      option.value === 'config' ? ruleSet.value?.templateName || '' : '';
+    ruleInForm.language = ruleSet.value?.language || '';
+    ruleSetItem.language = ruleSet.value?.language || '';
+    groupForm.language = baseList.value[0]?.language || '';
+    await handleSelectNode(node || highLightNodeClass.value);
+  }
+  isSave.value = !(option.value === 'add' || option.value === 'copy');
+}
+
+/* -------------------------------- 模板 ref -------------------------------- */
+const ruleFormRef = ref();
+const menutreeRef = ref();
+const multipleTableRef = ref();
+const editorRef = ref();
+</script>
+
 <template>
   <div class="rule-config-container">
     <!-- 面包屑 -->
@@ -5,12 +992,14 @@
       <div class="designed-breadcrumb">
         <div
           class="dbc-arrow"
-          @click="() => {
-            $router.replace({
-              name: 'rule',
-              query: { activeName: 'RulesList' },
-            });
-          }"
+          @click="
+            () => {
+              $router.replace({
+                name: 'rule',
+                query: { activeName: 'RulesList' },
+              });
+            }
+          "
         >
           <el-icon size="20">
             <Back />
@@ -140,10 +1129,44 @@
       <!-- 规则配置 -->
       <div class="rule-config-main" :style="{ height: configMainHeight }">
         <div class="subTitle">
-          <div class="icons">
-            <span class="blue"></span><span class="black"></span>
+          <div>
+            <div class="icons">
+              <span class="blue"></span><span class="black"></span>
+            </div>
+            <span>{{ $t('ruleConfigure.ruleSetConfig') }}<span> </span></span>
           </div>
-          {{ $t('ruleConfigure.ruleSetConfig') }}
+          <div
+            style="
+              height: 20px;
+              position: relative;
+              top: -4px;
+              margin-right: 20px;
+            "
+          >
+            <RuleImportDialog
+              v-if="importVisible"
+              v-model:visible="importVisible"
+              :language="changeLanguage(ruleSetItem.language)"
+              @confirm="handleImportConfirm"
+            />
+            <el-tooltip
+              :disabled="!!changeLanguage(ruleSetItem.language)"
+              content="请选择语言"
+              placement="top"
+            >
+              <el-button
+                type="primary"
+                :disabled="!changeLanguage(ruleSetItem.language)"
+                @click="
+                  () => {
+                    importVisible = !importVisible;
+                  }
+                "
+              >
+                导入规则
+              </el-button>
+            </el-tooltip>
+          </div>
         </div>
 
         <el-container>
@@ -154,9 +1177,9 @@
             split="vertical"
             style="width: 100%"
           >
-            <pane size="20">
+            <Pane size="20">
               <el-aside style="height: 100%">
-                <rule-menu
+                <RuleMenu
                   ref="menutreeRef"
                   :filter-nodes="ruleNodes"
                   :default-expand-keys="defaultExpandKeys"
@@ -166,9 +1189,9 @@
                   @handle-search="handleSearch"
                 />
               </el-aside>
-            </pane>
+            </Pane>
 
-            <pane>
+            <Pane>
               <div class="cl-config-cnt">
                 <div class="cl-config-table">
                   <el-table
@@ -217,8 +1240,9 @@
                     >
                       <template #default="{ row }">
                         <i
-                          :class="['icon-image', handleBg(row.ruleSeverity)]"
-                        />
+                          class="icon-image"
+                          :class="[handleBg(row.ruleSeverity)]"
+                        ></i>
                         {{
                           formatStatusMap(row.ruleSeverity, {
                             0: $t('staticCheck.detail.question.terminal'),
@@ -257,19 +1281,22 @@
                   </el-table>
                 </div>
               </div>
-            </pane>
+            </Pane>
           </Splitpanes>
         </el-container>
         <div class="cl-submit">
           <el-button type="primary" :disabled="isSave" @click="submitForm">
             {{ $t('ruleConfigure.save') }}
           </el-button>
-          <div v-if="newRule.length || oldRule.length" class="cl-new-num">
-            <span v-if="newRule.length">
+          <div
+            v-if="newRule.length > 0 || oldRule.length > 0"
+            class="cl-new-num"
+          >
+            <span v-if="newRule.length > 0">
               {{ $t('ruleConfigure.newOpen') }} {{ newRule.length }}
               {{ $t('ruleConfigure.twig') }},
             </span>
-            <span v-if="oldRule.length">
+            <span v-if="oldRule.length > 0">
               {{ $t('ruleConfigure.newClose') }} {{ oldRule.length }}
               {{ $t('ruleConfigure.twig') }}
             </span>
@@ -287,7 +1314,7 @@
       @close="beforeClose"
     >
       <template v-if="isEmpty">
-        <div v-if="Object.keys(ruleDetail).length" class="header">
+        <div v-if="Object.keys(ruleDetail).length > 0" class="header">
           <div class="rule-title">
             <span>{{ ruleDetail.ruleName }}</span>
           </div>
@@ -295,7 +1322,7 @@
             <ul>
               <li v-if="handleBg(ruleDetail.ruleSeverity)">
                 {{ $t('ruleConfigure.severity') }}：
-                <i :class="handleBg(ruleDetail.ruleSeverity)" />
+                <i :class="handleBg(ruleDetail.ruleSeverity)"></i>
                 <span>
                   {{
                     formatStatusMap(ruleDetail.ruleSeverity, {
@@ -324,9 +1351,9 @@
           <el-scrollbar style="height: calc(100% - 90px)">
             <div class="drawer-mian">
               <div v-if="ruleDetail.ruleDesc" class="cl-pdetail-code">
-                <span v-html="xssFilter(ruleDetail.ruleDesc)" />
+                <span v-html="xssFilter(ruleDetail.ruleDesc)"></span>
               </div>
-              <rule-detail-code :rule-detail="ruleDetail" />
+              <RuleDetailCode :rule-detail="ruleDetail" />
             </div>
           </el-scrollbar>
         </div>
@@ -335,9 +1362,9 @@
     </el-drawer>
 
     <!-- 敏感词弹窗 -->
-    <my-dialog
+    <MyDialog
       :show-dialog="isVisited"
-      :title="'选项'"
+      title="选项"
       width="950px"
       @cancel-click="handleCancel"
       @close="handleCancel"
@@ -370,9 +1397,10 @@
         <div
           ref="editorRef"
           :contenteditable="isCanAddWord"
-          :class="['el-col-2', { 'error-border': !valid }]"
+          class="el-col-2"
+          :class="[{ 'error-border': !valid }]"
           @input="getEditorValue"
-        />
+        ></div>
         <div
           v-if="!isCanAddWord && textTitle.includes('敏感词')"
           class="add-word"
@@ -390,7 +1418,7 @@
           <span>{{ errorMessage }}</span>
         </div>
       </div>
-    </my-dialog>
+    </MyDialog>
 
     <!-- 敏感词正则表达式配置 -->
     <el-dialog
@@ -400,7 +1428,7 @@
       :title="$t('common.SensitiveConfig')"
       custom-class="backendDialog"
     >
-      <sensitive-config
+      <SensitiveConfig
         :sensitive-info="tempSensitiveRule"
         @close-dialog="sensitiveRegDialogShow = false"
         @handle-confirm="(id) => confirmClick(id, 'regular')"
@@ -409,943 +1437,15 @@
   </div>
 </template>
 
-<script setup>
-/* --------------------------------- 依赖 --------------------------------- */
-import { ref, reactive, computed, watch, onBeforeUnmount, nextTick } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { useElementSize } from '@vueuse/core';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { Warning, CircleClose, Back } from '@element-plus/icons-vue';
-import { Splitpanes, Pane } from 'splitpanes';
-import 'splitpanes/dist/splitpanes.css';
-import Empty from '@/components/Empty.vue';
-import MyDialog from '@/components/myDialog.vue';
-import RuleMenu from '../../PoisoningRule/children/RuleMenu.vue';
-import RuleDetailCode from '../../PoisoningRule/children/RuleDetailCode.vue';
-import SensitiveConfig from './SensitiveConfig.vue';
-
-import { RuleNodes } from './ruleConfig';
-import { loadMore } from '@/majun/src/utils/loading';
-import { useAppStore } from '@/stores/app';
-import { xssFilter } from '@/utils/until';
-import { searchProject } from '@/api/api';
-import {
-  addCodeCheckRuleset,
-  getCodeCheckRuleGroup,
-  getCodeCheckRuleSetConfig,
-  getCodeCheckRuleSetList,
-  setSensitiveConfig,
-  thresholdConfig,
-} from '@/api/ruleSetAndInspection/api';
-import { languageList } from '@/majun/src/utils/common';
-import { useTabbarStore } from "@vben/stores";
-
-/* --------------------------------- 常量 --------------------------------- */
-const ruleSetItemTpl = {
-  ruleIds: null,
-  type: '',
-  ruleName: '',
-  ruleSeverity: '',
-  ruleType: '',
-  language: '',
-  pageNum: 1,
-  pageSize: 20,
-  ruleTag: '',
-  templateId: '',
-};
-const groupFormTpl = {
-  language: '',
-  ruleSeverity: '',
-  ruleType: '',
-  ruleTag: '',
-  ruleName: '',
-  type: '',
-  ruleIds: '',
-};
-const severityMap = { critical: '0', major: '1', minor: '2', suggestion: '3' };
-
-/* --------------------------------- 路由 & Store --------------------------------- */
-const route = useRoute();
-const router = useRouter();
-const app = useAppStore();
-const projectId = ref();
-const tabbarStore = useTabbarStore();
-
-/* --------------------------------- 响应式数据 --------------------------------- */
-const baseList = ref([]);
-const ruleList = ref([]);
-const ruleNodes = ref(JSON.parse(JSON.stringify(RuleNodes)));
-const ruleDetail = ref({});
-const tagReport = ref([]);
-
-const drawer = ref(false);
-const isEmpty = ref(true);
-const isVisited = ref(false);
-const sensitiveRegDialogShow = ref(false);
-
-const copyProjectName = ref('');
-const copyProjectId = ref('');
-const projectList = ref([]);
-const lgEmptyTip = ref('');
-const defaultPercent = ref(18);
-
-const ruleSetItem = reactive({ ...ruleSetItemTpl });
-const groupForm = reactive({ ...groupFormTpl });
-
-const newRule = ref([]);
-const oldRule = ref([]);
-
-const tempSensitiveRule = ref({});
-const sensitiveWord = ref('');
-const isCanAddWord = ref(false);
-const lightKey = ref('');
-const valid = ref(true);
-const errorMessage = ref('');
-const lastRang = ref(null);
-const textTitle = ref('');
-
-const ruleTotal = ref(0);
-const allTotal = ref(0);
-const severityInitReport = ref({});
-const defaultExpandKeys = ref([
-  'severityReport',
-  'userStatusReport',
-  'isCompileReport',
-]);
-const highLightNodeClass = ref(['userStatusReport-|-enable']);
-
-const ruleInForm = reactive({
-  ruleSetName: '',
-  language: '',
-  baseRuleSet: '',
-  projectName: '',
-  projectId: '',
-});
-
-const rules = {
-  ruleSetName: [
-    { required: true, message: '规则集名称不能为空', trigger: 'blur' },
-    { min: 3, message: '长度至少3位', trigger: 'blur' },
-  ],
-  projectName: [{ required: true, message: '请选择社区', trigger: 'change' }],
-  language: [{ required: true, message: '请选择语言', trigger: 'change' }],
-};
-
-const isSave = ref(true);
-
-const domRuleConfigHeadRef = ref();
-const { height: hHead } = useElementSize(domRuleConfigHeadRef)
-
-/* --------------------------------- 计算属性 --------------------------------- */
-const option = computed(() => route.params.option);
-const ruleSet = computed(() =>
-  baseList.value.find((i) => i.templateId === ruleInForm.baseRuleSet),
-);
-const enableRuleIds = computed(() =>
-  ruleSet.value ? ruleSet.value.ruleIds.split(',') : [],
-);
-const loadEnabled = computed(() => {
-  const allPage = Math.ceil(ruleTotal.value / ruleSetItem.pageSize);
-  return ruleSetItem.pageNum < allPage;
-});
-const isConfig = computed(
-  () => option.value === 'config' || option.value === 'copy',
-);
-const subNavText = computed(() => {
-  switch (option.value) {
-    case 'add':
-      return '新增规则集';
-    case 'copy':
-      return '复制规则集';
-    case 'config':
-      return `规则集设置：${ruleInForm.ruleSetName || '-'}`;
-    default:
-      return `规则集详情：${ruleInForm.ruleSetName || '-'}`;
-  }
-});
-const configMainHeight = computed(
-  () => `calc(100% - ${Math.ceil(hHead.value || 200)}px)`)
-;
-
-/* --------------------------------- 生命周期 --------------------------------- */
-watch(
-  () => app.projectInfo,
-  async () => {
-    if (app.projectInfo?.projectId) {
-      if (projectId.value && projectId.value !== app.projectInfo?.projectId) {
-        await goBackList();
-        return;
-      }
-      projectId.value = app.projectInfo?.projectId;
-      await init();
-      await nextTick();
-      const wrap = multipleTableRef.value?.$refs.bodyWrapper.querySelector(
-        '.el-scrollbar__wrap',
-      );
-      if (wrap) {
-        wrap.addEventListener('scroll', () => scroll(wrap));
-      }
-    }
-  },
-  {
-    immediate: true,
-  },
-);
-
-onBeforeUnmount(() => {
-  const wrap = multipleTableRef.value?.$refs.bodyWrapper.querySelector(
-    '.el-scrollbar__wrap',
-  );
-  if (wrap) {
-    wrap.removeEventListener('scroll', () => scroll(wrap));
-  }
-});
-
-/* --------------------------------- function 风格方法 --------------------------------- */
-function formatStatusMap(val, map) {
-  return map[val] || '';
-}
-
-function handleBg(val) {
-  return val === '0'
-    ? 'critical'
-    : val === '1'
-      ? 'major'
-      : val === '2'
-        ? 'minor'
-        : val === '3'
-          ? 'suggestion'
-          : '';
-}
-
-function gobackInspection() {
-  router.push(app.preRoute.fullPath);
-}
-
-function isSelection() {
-  return route.query.isDefaultTemplate !== '1';
-}
-
-async function goBackList() {
-  const currentRoute = router.currentRoute.value
-  const tab = tabbarStore.getTabByKey(currentRoute.meta?.title ||
-    currentRoute?.name || currentRoute?.path || currentRoute?.fullPath)
-  if (tab) {
-    await tabbarStore.closeTab(tab, router)
-  }
-  if (route.query.type === 'inspection') {
-    gobackInspection();
-  } else {
-    router.push({ name: 'rule', query: { activeName: 'RulesList' } });
-  }
-}
-
-// 显示规则详情
-async function showRuleDetail(item) {
-  const keyList = ['rightExample', 'errorExample', 'reviseOpinion'];
-  let title = '';
-  let content = '';
-  const detail = {};
-  isEmpty.value = true;
-  drawer.value = true;
-  try {
-    if (!item) {
-      isEmpty.value = false;
-      return;
-    }
-
-    for (const k in item) {
-      if (keyList.includes(k)) {
-        const raw = item[k];
-        if (!raw) continue;
-
-        const index = raw.indexOf('</h2>');
-        if (index > 0) {
-          title = raw.substring(0, index + 5);
-          content = raw.substring(index + 5);
-          detail[k] = { title, content };
-        } else {
-          detail[k] = { title: '', content: raw };
-        }
-      } else {
-        detail[k] = item[k];
-      }
-    }
-
-    ruleDetail.value = detail;
-  } catch (error) {
-    throw new Error(error.message);
-  }
-}
-
-function resetRuleSetForm() {
-  Object.assign(ruleSetItem, {
-    ...ruleSetItemTpl,
-    ruleName: groupForm.ruleName,
-    language: ruleInForm.language,
-    templateId: ruleInForm.baseRuleSet,
-  });
-  Object.assign(groupForm, {
-    ...groupFormTpl,
-    ruleName: groupForm.ruleName,
-    language: ruleInForm.language,
-    templateId: ruleInForm.baseRuleSet,
-  });
-}
-
-function beforeClose() {
-  ruleDetail.value = {};
-}
-
-async function handleSelectLg(lg) {
-  resetRuleSetForm();
-  ruleInForm.baseRuleSet = '';
-  groupForm.language = lg;
-  await handleSelectNode([]);
-  newRule.value = [];
-  oldRule.value = [];
-}
-
-async function handleRuleSetID(value) {
-  oldRule.value = [];
-  newRule.value = [];
-  ruleList.value = [];
-  resetRuleSetForm();
-  if (value) {
-    menutreeRef.value.highLightNodeClass = ['userStatusReport-|-enable'];
-    await handleSelectNode(['userStatusReport-|-enable']);
-  } else {
-    menutreeRef.value.highLightNodeClass = [];
-    await handleSelectNode([]);
-  }
-  handleIsSave(value);
-}
-
-async function getProjectList(value) {
-  try {
-    const param = {
-      projectName: value || '',
-      pageNum: 1,
-      pageSize: 50,
-    };
-    const res = await searchProject({
-      params: { ...param },
-    });
-    projectList.value = res?.data?.list || [];
-  } catch (error) {
-    projectList.value = [];
-  }
-}
-
-function selectProject(projectId) {
-  copyProjectName.value = projectList.value.find(
-    (project) => project.projectId === projectId,
-  ).projectName;
-}
-
-async function getRuleSet() {
-  try {
-    const data = {
-      projectName: app.projectInfo.projectName,
-      projectId: app.projectInfo.projectId,
-      templateId: ruleInForm.baseRuleSet,
-      language: ruleInForm.language,
-    };
-    if (option.value === 'add') data.templateId = '';
-    baseList.value = [];
-    const res = await getCodeCheckRuleSetList({
-      data: { ...data },
-    });
-    if (res.code === 200) baseList.value = res.result;
-    else ElMessage.error(res.message);
-  } catch (e) {
-    ElMessage.error(e.message);
-  }
-}
-
-function getRuleSetData(visible) {
-  if (!ruleInForm.language) lgEmptyTip.value = '请选择语言';
-  else {
-    lgEmptyTip.value = '';
-    if (visible) getRuleSet();
-  }
-}
-
-async function handleUpdateTable(enableCount, disenable, type) {
-  const index = ruleNodes.value.findIndex((n) => n.type === 'userStatusReport');
-  if (type !== 'disenable') {
-    ruleNodes.value[index].children[0].count = enableCount;
-    ruleNodes.value[index].children[1].count = disenable < 0 ? 0 : disenable;
-  } else {
-    ruleNodes.value[index].children[1].count = enableCount;
-    ruleNodes.value[index].children[0].count = disenable < 0 ? 0 : disenable;
-  }
-  handleRowSelection();
-}
-
-async function handleRuleGroup() {
-  const res = await getCodeCheckRuleGroup({
-    data: { ...groupForm },
-    params: { projectId: app.projectInfo.projectId },
-  });
-  if (res.code === 200) {
-    const keys = Object.keys(res.result);
-    keys.forEach((i) => {
-      const subKeys = Object.keys(res.result[i]);
-      const idx = ruleNodes.value.findIndex((n) => n.type === i);
-      if (i === 'severityReport') {
-        ruleNodes.value[idx].children.forEach((item) => {
-          item.count = 0;
-          subKeys.forEach((j) => {
-            if (item.value === j) item.count = res.result[i][j];
-          });
-        });
-      }
-      if (i === 'isCompileReport') {
-        ruleNodes.value[idx].children.forEach((item) => {
-          item.count = 0;
-          subKeys.forEach((j) => {
-            if (item.type === j) item.count = res.result[i][j];
-          });
-        });
-      }
-      if (i === 'tagReport') {
-        ruleNodes.value[idx].children = [
-          { pType: 'tagReport', type: 'search', label: 'search', mode: 1 },
-        ];
-        subKeys.forEach((j) =>
-          ruleNodes.value[idx].children.push({
-            pType: 'tagReport',
-            type: j,
-            label: j,
-            count: res.result[i][j],
-            disabled: !res.result[i][j],
-          }),
-        );
-        tagReport.value = JSON.parse(
-          JSON.stringify(ruleNodes.value[idx].children),
-        );
-      }
-    });
-  } else ElMessage.error(res.message);
-}
-
-async function handleSearch(searchKey) {
-  if (searchKey.label === 'ruleName') {
-    ruleSetItem.ruleName = searchKey.value;
-    groupForm.ruleName = searchKey.value;
-    await computedTreeMenuData(menutreeRef.value.highLightNodeClass);
-    ruleList.value = [];
-    await handleSelectNode();
-  }
-  if (searchKey.label === 'tagName') {
-    const tempNode = tagReport.value
-      .slice(1)
-      .filter((item) => item.type.includes(searchKey.value));
-    const idx = ruleNodes.value.findIndex((n) => n.type === 'tagReport');
-    ruleNodes.value[idx].children = [
-      { pType: 'tagReport', type: 'search', label: 'search', mode: 1 },
-      ...tempNode,
-    ];
-  }
-}
-
-async function handleSelectNode(node = highLightNodeClass.value) {
-  resetRuleSetForm();
-  if (node.length) {
-    node.forEach((item) => {
-      const arr = item.split('-|-');
-      if (arr[0] === 'severityReport') {
-        ruleSetItem.ruleSeverity = severityMap[arr[1]];
-        groupForm.ruleSeverity = '';
-      }
-      if (arr[0] === 'userStatusReport') {
-        if (ruleSet.value) {
-          ruleSetItem.ruleIds = ruleSet.value.ruleIds;
-          ruleSetItem.type = arr[1];
-          groupForm.type = arr[1];
-          groupForm.ruleIds = ruleSet.value.ruleIds;
-        }
-      }
-      if (arr[0] === 'tagReport') {
-        ruleSetItem.ruleTag = arr[1];
-        groupForm.ruleTag = arr[1];
-      }
-      if (arr[0] === 'isCompileReport') {
-        ruleSetItem.ruleType = arr[1];
-        groupForm.ruleType = arr[1];
-      }
-    });
-  } else {
-    ruleSetItem.ruleName = '';
-    groupForm.ruleName = '';
-  }
-  ruleList.value = [];
-  await handleRuleList();
-  computedTreeMenuData(node);
-}
-
-function handleSelectionChange(selection, row) {
-  const isEnableRule =
-    ruleSet.value && ruleSet.value.ruleIds.includes(row.ruleId);
-  if (isEnableRule) {
-    if (row.isEnable) oldRule.value.push(row.ruleId);
-    else oldRule.value = oldRule.value.filter((k) => k !== row.ruleId);
-  } else {
-    if (!row.isEnable) newRule.value.push(row.ruleId);
-    else newRule.value = newRule.value.filter((k) => k !== row.ruleId);
-  }
-  ruleList.value.forEach((item) => {
-    if (item.ruleId === row.ruleId) item.isEnable = !item.isEnable;
-  });
-  handleIsSave(ruleSet.value);
-}
-
-function handleSelectAll(selection) {
-  if (ruleSet.value && ruleSet.value.ruleIds && ruleSetItem.type === 'enable') {
-    oldRule.value = selection.length ? [] : ruleList.value.map((i) => i.ruleId);
-    ruleList.value.forEach((item) => {
-      item.isEnable = !oldRule.value.length;
-    });
-  } else {
-    newRule.value = selection.map((i) => i.ruleId);
-    ruleList.value.forEach((item) => {
-      if (newRule.value.includes(item.ruleId)) item.isEnable = !item.isEnable;
-    });
-  }
-  handleIsSave(ruleSet.value);
-}
-
-function handleIsSave(val) {
-  if (val && (option.value === 'add' || option.value === 'copy'))
-    isSave.value = false;
-  else isSave.value = !(newRule.value.length || oldRule.value.length);
-}
-
-function scroll(e) {
-  loadMore(e, loadMoreData);
-}
-
-async function loadMoreData() {
-  if (loadEnabled.value) {
-    ruleSetItem.pageNum++;
-    await handleRuleList();
-    handleRowSelection();
-  }
-}
-
-function handleRowSelection() {
-  nextTick(() => {
-    ruleList.value.forEach((item) => {
-      if (item.isEnable) multipleTableRef.value?.toggleRowSelection(item, true);
-    });
-  });
-}
-
-async function handleRuleList() {
-  const { result } = await getCodeCheckRuleSetConfig({
-    data: {
-      ...ruleSetItem,
-      language: changeLanguage(ruleSetItem.language),
-    },
-    params: {
-      projectId: app.projectInfo.projectId,
-    },
-  });
-  const {
-    allRulesBySet: { codeCheckRuleVos: list, count },
-    listTemplateRules,
-  } = result;
-  const tmp = (list || []).map((item) => {
-    const ruleItem = { ...item, isEnable: false, sensitiveFlag: false };
-    const tmpList = listTemplateRules?.info || [];
-    const hit = tmpList.find((k) => k.rule_id === item.ruleId);
-    if (hit) {
-      ruleItem.sensitiveFlag = hit.rule_config_list.length > 0;
-      ruleItem.ruleConfigList = hit.rule_config_list;
-    }
-    return ruleItem;
-  });
-  if (ruleInForm.baseRuleSet && ruleSetItem.type !== 'disEnable') {
-    enableRuleIds.value.forEach((id) => {
-      const t = tmp.find((i) => i.ruleId === id);
-      if (t) t.isEnable = true;
-    });
-  }
-  if (oldRule.value.length)
-    oldRule.value.forEach((id) => {
-      const t = tmp.find((i) => i.ruleId === id);
-      if (t) t.isEnable = false;
-    });
-  if (newRule.value.length)
-    newRule.value.forEach((id) => {
-      const t = tmp.find((i) => i.ruleId === id);
-      if (t) t.isEnable = true;
-    });
-  ruleList.value = [...ruleList.value, ...tmp];
-  ruleTotal.value = count;
-}
-
-function changeLanguage(lg) {
-  return lg === 'csharp' ? 'C#' : lg === 'cpp' ? 'C++' : lg;
-}
-
-async function computedTreeMenuData(node) {
-  let isTagExit = node?.find((i) => i.startsWith('tagReport'));
-  if (isTagExit) {
-    const [, tag] = isTagExit.split('-|-');
-    await recordSeverityReport({ ruleTag: tag, ruleName: groupForm.ruleName });
-  } else {
-    await recordSeverityReport({ ruleName: groupForm.ruleName });
-  }
-  const type =
-    !node.length && ruleSet.value ? ruleSetItem.type || 'enable' : '';
-  const { count, enableCount } = await recordUseStatusReport(type);
-  let disenable = 0;
-  const severityExit = node.find((i) => i.startsWith('severityReport'));
-  if (severityExit) {
-    const [, sev] = severityExit.split('-|-');
-    disenable = severityInitReport.value[severityMap[sev]] - enableCount;
-  } else disenable = allTotal.value - enableCount;
-  handleUpdateTable(enableCount, disenable, type);
-  await handleRuleGroup();
-}
-
-async function recordSeverityReport(config = {}) {
-  const data = {
-    language: ruleInForm.language,
-    ruleSeverity: '',
-    ruleType: '',
-    ruleTag: '',
-    ruleName: '',
-    type: '',
-    ruleIds: '',
-    templateId: '',
-    ...config,
-  };
-  allTotal.value = 0;
-  const res = await getCodeCheckRuleGroup({
-    data: { ...data },
-    params: { projectId: app.projectInfo.projectId },
-  });
-  if (res.code === 200) {
-    severityInitReport.value = res.result.severityReport || {};
-    Object.keys(severityInitReport.value).forEach((k) => {
-      allTotal.value += severityInitReport.value[k] - 0;
-    });
-  } else ElMessage.error(res.message);
-}
-
-async function recordUseStatusReport(type) {
-  const { result } = await getCodeCheckRuleSetConfig({
-    data: {
-      ...ruleSetItem,
-      templateId: ruleInForm.baseRuleSet,
-      type,
-      ruleIds: ruleSet.value ? ruleSet.value.ruleIds : '',
-    },
-    params: {
-      projectId: app.projectInfo.projectId,
-    },
-  });
-  return {
-    count: result.allRulesBySet.count,
-    enableCount: result.allRulesBySet.enableCount,
-  };
-}
-
-function handleSubmitData() {
-  const { ruleSetName, language, baseRuleSet } = ruleInForm;
-  const data = {
-    templateId: baseRuleSet,
-    templateName: ruleSetName,
-    language,
-    isDefault: '0',
-    ruleIds: '',
-    uncheckIds: '',
-  };
-  let filterRuleID = [...enableRuleIds.value];
-  data.uncheckIds = oldRule.value.length ? oldRule.value.join(',') : '';
-  if (data.uncheckIds)
-    oldRule.value.forEach((id) => {
-      filterRuleID = filterRuleID.filter((i) => i !== id);
-    });
-  data.ruleIds = `${newRule.value.join(',')}${newRule.value.length ? ',' : ''}${filterRuleID.join(',')}`;
-  if (option.value === 'copy' || (option.value === 'add' && baseRuleSet))
-    data.isDefault = 1;
-  return data;
-}
-
-function handleSubmit(data, isCopyTo) {
-  ruleFormRef.value.validate(async (valid) => {
-    if (!valid) return;
-    const res = await addCodeCheckRuleset({
-      data: {
-        ...data,
-      },
-      params: {
-        projectId: copyProjectId.value || app.projectInfo.projectId,
-        projectName: isCopyTo,
-      },
-    });
-    if (res.code === 200) {
-      ElMessage.success(res.message);
-      if (option.value === 'add') {
-        router.replace({ path: 'rule', query: { activeName: 'RulesList' } });
-      }
-      await handleOperateLog();
-      if (option.value === 'config') {
-        newRule.value = [];
-        oldRule.value = [];
-        await init(menutreeRef.value.highLightNodeClass);
-      }
-    } else {
-      ElMessage.error(res.message);
-    }
-  });
-}
-
-function submitForm() {
-  const data = handleSubmitData();
-  const isCopyTo = copyProjectName.value || ruleInForm.projectName;
-  if (copyProjectId.value) {
-    ElMessageBox.confirm(
-      `确认将规则集复制到 ${copyProjectName.value} 社区？`,
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning',
-      },
-    ).then(() => {
-      handleSubmit(data, isCopyTo);
-    });
-  } else {
-    handleSubmit(data, isCopyTo);
-  }
-}
-
-async function handleOperateLog() {
-  const optMap = { add: '新增', config: '修改', copy: '复制' };
-  const data = {
-    tableName: 'rulesConfig_log',
-    operationModule: '规则集配置',
-    projectName: ruleInForm.projectName,
-    operation: optMap[option.value],
-    remark: '',
-  };
-  const newRuleId = newRule.value.join(',');
-  const closeRuleId = oldRule.value.join(',');
-  if (option.value === 'add') {
-    data.remark = `【${ruleInForm.language}】语言：新增了【${ruleInForm.ruleSetName}】规则集`;
-  }
-  if (option.value === 'config') {
-    data.remark = `【${ruleInForm.language}】语言：修改规则集【${ruleInForm.ruleSetName}】，新开启：【${newRuleId}】规则，关闭了：【${closeRuleId}】规则`;
-  }
-  if (option.value === 'copy') {
-    if (copyProjectId.value) {
-      data.projectName = copyProjectName.value;
-      data.remark = `社区【${copyProjectName.value}】复制了社区【${ruleInForm.projectName}】的【${ruleInForm.language}】语言的【${ruleSet.value.templateName}】规则集，并且新开启了：【${newRuleId}】规则，关闭了：【${closeRuleId}】规则`;
-    } else {
-      data.remark = `【${ruleInForm.language}】语言：【${ruleInForm.ruleSetName}】规则集复制了【${ruleSet.value.templateName}】规则集，并且新开启了：【${newRuleId}】规则，关闭了：【${closeRuleId}】规则`;
-    }
-  }
-}
-
-/* 敏感词相关 */
-function setSensitiveWords(row) {
-  tempSensitiveRule.value = row;
-  if (row.ruleName.includes('WordsTool.regular')) {
-    sensitiveRegDialogShow.value = true;
-    valid.value = true;
-  } else {
-    sensitiveWord.value = row.ruleConfigList[0].option_value;
-    textTitle.value = row.ruleConfigList[0].option_name || '阈值配置';
-    if (sensitiveWord.value) {
-      validateSensitiveWord(sensitiveWord.value);
-      nextTick(() => {
-        editorRef.value.innerHTML = xssFilter(sensitiveWord.value);
-        isCanAddWord.value = 'plaintext-only';
-      });
-    } else isCanAddWord.value = false;
-    isVisited.value = true;
-  }
-}
-
-function handleCancel() {
-  if (editorRef.value) editorRef.value.innerHTML = '';
-  isCanAddWord.value = false;
-  sensitiveWord.value = '';
-  tempSensitiveRule.value = {};
-  lightKey.value = '';
-  isVisited.value = false;
-  sensitiveRegDialogShow.value = false;
-}
-
-async function confirmClick(sensitiveSetId, type) {
-  const { templateName, templateId } = ruleSet.value;
-  const { language } = ruleInForm;
-  const { ruleId, ruleConfigList } = tempSensitiveRule.value;
-  const data = {
-    templateId,
-    templateName,
-    language,
-    isDefault: '0',
-    ruleIds: ruleId,
-    uncheckIds: '',
-    customAttributes: [],
-    ruleAttributes: null,
-  };
-  const optionValue = type === 'regular' ? sensitiveSetId : sensitiveWord.value;
-  if (!valid.value) return;
-  const customAttributesItem = {
-    attribute: 'severity',
-    rules: [
-      {
-        rule_id: ruleId,
-        value: '2',
-        rule_config_list: ruleConfigList.map((item) => {
-          delete item.id;
-          delete item.rule_id;
-          return { ...item, option_value: optionValue };
-        }),
-      },
-    ],
-  };
-  data.customAttributes = [customAttributesItem];
-  let result = null;
-  if (sensitiveSetId && type === 'regular') {
-    result = await setSensitiveConfig({
-      data: { ...data },
-      params: {
-        projectId: app.projectInfo.projectId,
-        ruleName: tempSensitiveRule.value.ruleName,
-      },
-    });
-  } else {
-    result = await thresholdConfig({
-      data: { ...data },
-      params: { projectId: app.projectInfo.projectId },
-    });
-  }
-  if (result) {
-    if (result.code === 200) {
-      ElMessage.success(result.message || result.msg);
-      option.value === 'add' && ruleInForm.baseRuleSet
-        ? handleRuleSetID(ruleInForm.baseRuleSet)
-        : await init();
-      handleCancel();
-    } else {
-      ElMessage.error(result.message);
-    }
-  } else {
-    ElMessage.error('error');
-  }
-}
-
-function getEditorValue() {
-  sensitiveWord.value = editorRef.value.innerHTML
-    .replace(/<[^>]+>/g, '')
-    .trim();
-  sensitiveWord.value = xssFilter(sensitiveWord.value);
-  const select = document.getSelection();
-  lastRang.value = select.getRangeAt(0).endOffset;
-  validateSensitiveWord(sensitiveWord.value);
-  if (sensitiveWord.value.length > 5000) {
-    sensitiveWord.value = sensitiveWord.value.substring(0, 5000);
-    editorRef.value.innerHTML = xssFilter(sensitiveWord.value);
-  }
-  const text = select.baseNode;
-  const parent = text?.parentNode;
-  parent?.classList.remove('light');
-  clearFontTag(select);
-}
-
-function handleAddWord() {
-  isCanAddWord.value = 'plaintext-only';
-  nextTick(() => editorRef.value?.focus());
-}
-
-function handleLight(key) {
-  if (!key) {
-    editorRef.value.innerHTML = xssFilter(
-      sensitiveWord.value.replace(/<[^>]+>/g, ''),
-    );
-    return;
-  }
-  const temp = editorRef.value.textContent.trim();
-  const list = temp.split(key);
-  let html = '';
-  list.forEach((item, i) => {
-    html +=
-      item + (i === list.length - 1 ? '' : `<span class="light">${key}</span>`);
-  });
-  editorRef.value.innerHTML = xssFilter(html);
-}
-
-function clearFontTag(select) {
-  const editor = editorRef.value;
-  const font = editor.querySelector('font');
-  if (!font) return;
-  const node = document.createTextNode(font.textContent);
-  editor.replaceChild(node, font);
-  select.collapse(select.baseNode, lastRang.value);
-}
-
-function validateSensitiveWord(value) {
-  const isKey = textTitle.value.includes('敏感词');
-  if (/[\uff0c]/g.test(value)) {
-    errorMessage.value = isKey
-      ? '多个敏感词请使用英文逗号隔开'
-      : '不能包含中文逗号';
-    valid.value = false;
-    return;
-  }
-  const map = new Map();
-  value
-    .trim()
-    .split(',')
-    .forEach((k) => {
-      map.set(k, (map.get(k) || 0) + 1);
-    });
-  const repeat = [...map.entries()]
-    .filter(([, v]) => v > 1)
-    .map(([k]) => k)
-    .join(',');
-  if (repeat) {
-    errorMessage.value = `敏感词：${repeat} 重复`;
-    valid.value = false;
-  } else valid.value = true;
-}
-
-/* 初始化 */
-async function init(node = '') {
-  ruleInForm.projectName = app.projectInfo.projectName;
-  ruleInForm.projectId = app.projectInfo.projectId;
-  if (option.value === 'config' || option.value === 'copy') {
-    ruleInForm.baseRuleSet = route.query.templateId;
-    await getRuleSet();
-    if (option.value === 'config')
-      ruleInForm.ruleSetName = ruleSet.value?.templateName || '';
-    else ruleInForm.ruleSetName = '';
-    ruleInForm.language = ruleSet.value?.language || '';
-    ruleSetItem.language = ruleSet.value?.language || '';
-    groupForm.language = baseList.value[0]?.language || '';
-    await handleSelectNode(node || highLightNodeClass.value);
-  }
-  isSave.value = !(option.value === 'add' || option.value === 'copy');
-}
-
-/* -------------------------------- 模板 ref -------------------------------- */
-const ruleFormRef = ref();
-const menutreeRef = ref();
-const multipleTableRef = ref();
-const editorRef = ref();
-</script>
-
 <style lang="less" scoped>
 @import '#/assets/css/shared/designed/designed_breadcrumb.less';
 
+.link-text {
+  color: var(--el-color-primary, #526ecc);
+  &:hover {
+    text-decoration: underline;
+  }
+}
 .rule-config-container {
   height: 100%;
   padding: 20px;
@@ -1430,6 +1530,9 @@ const editorRef = ref();
         padding: 0 0 20px 0;
         margin-bottom: 0;
         line-height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
       }
 
       .el-container {

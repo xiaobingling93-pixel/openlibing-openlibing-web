@@ -337,6 +337,8 @@ export const getProjectForUser: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_PROJECTID_FOR_USER, a, s);
 export const postPipelineRun: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_RUN, a, s);
+export const pipelineRetry: RequestFunc = (a, s) =>
+  apiClient.post(urls.PIPELINE_RETRY, a, s);
 export const postPipelineStop: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_STOP, a, s);
 export const getPipelineRunDetail: RequestFunc = (a, s) =>
@@ -344,13 +346,17 @@ export const getPipelineRunDetail: RequestFunc = (a, s) =>
 export const getPipelineDetailAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_DETAIL, a, s);
 export const updatePipelineDetailAxios: RequestFunc = (a, s) =>
-  apiClient.post(urls.PIPELINE_DETAIL, a, s);
+  apiClient.post(urls.UPDATE_PIPELINE_DETAIL, a, s);
+export const syncPipelineInfoAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.SYNC_PIPELINE_INFO, a, s);
+export const syncAllPipelineInfoAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.SYNC_ALL_PIPELINE_INFO, a, s);
 export const getPipelineList: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_LIST, a, s);
 export const getPinelineJobTypesAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_JOB_TYPES, a, s);
-export const updatePinelineJobTypeAxios: RequestFunc = (a, s) =>
-  apiClient.post(urls.UPDATE_PIPELINE_JOB_TYPE, a, s);
+export const updatePinelineConfigAxios: RequestFunc = (a, s) =>
+  apiClient.post(urls.UPDATE_PIPELINE_CONFIG, a, s);
 export const getPinelineFlowAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PIPELINE_FLOW, a, s);
 export const getPinelineBuildLogAxios: RequestFunc = (a, s) =>
@@ -374,7 +380,9 @@ export const exportPipelineExecLogsAxios: RequestFunc = (a, s) =>
 export const exportPipelineLogsAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_LOGS_DOWNLOAD, a, s);
 export const exportPipelineLogList: RequestFunc = (a, s) =>
-  apiClient.get(urls.PIPELINE_LOG_List, a, s);
+  apiClient.get(urls.PIPELINE_LOG_LIST, a, s);
+export const exportPipelineLogListById: RequestFunc = (a, s) =>
+  apiClient.get(urls.PIPELINE_LOG_LIST_BY_ID, a, s);
 export const getPipelineExecLogsAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_EXEC_LOGS, a, s);
 export const getRegion: RequestFunc = (a, s) =>
@@ -391,8 +399,6 @@ export const deleteUserInfo: RequestFunc = (a, s) =>
   apiClient.post(urls.DELETE_USER_INFO, a, s);
 export const cancelSigningUserInfo: RequestFunc = (a, s) =>
   apiClient.post(urls.CANCEL_SIGNING_USER_INFO, a, s);
-export const pipelineRetry: RequestFunc = (a, s) =>
-  apiClient.post(urls.PIPELINE_RETRY, a, s);
 export const getUserInfoAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_USER_INFO, a, s);
 export const privacyCookieConsent: RequestFunc = (a, s) =>
@@ -787,13 +793,13 @@ export const getTrustDomains: RequestFunc = (a, s) =>
 export const selectGetCommitter: RequestFunc = (a, s) =>
   apiClient.get(urls.SELECT_GET_COMMITTER, a, s);
 export const postInterfaceBaseline: RequestFunc = (a, s) =>
-  apiClient.post(urls.POST_INTERFACE_BASELINE + '/' + a?.params?.status, a, s);
+  apiClient.post(`${urls.POST_INTERFACE_BASELINE}/${a?.params?.status}`, a, s);
 export const getInterfaceScanResult: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_INTERFACE_SCAN_RESULT, a, s);
 export const postInterfaceScanList: RequestFunc = (a, s) =>
   apiClient.post(urls.POST_INTERFACE_SCAN_LIST, a, s);
 export const postInterfaceOpinion: RequestFunc = (a, s) =>
-  apiClient.post(urls.POST_INTERFACE_OPINION + '/' + a?.params?.status, a, s);
+  apiClient.post(`${urls.POST_INTERFACE_OPINION}/${a?.params?.status}`, a, s);
 export const getMaintainers: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_MAINTAINERS, a, s);
 export const ignoredExtend: RequestFunc = (a, s) =>

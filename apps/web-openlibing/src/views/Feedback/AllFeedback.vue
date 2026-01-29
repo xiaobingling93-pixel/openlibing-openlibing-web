@@ -336,6 +336,9 @@ import {
 } from '@/api/api';
 import { handleContent } from '@/utils/until';
 import { ElMessage } from 'element-plus';
+import { useAppStore } from '@/stores/app';
+
+const app = useAppStore();
 const supportList = ref([]);
 const managerList = ref([]);
 const serviceList = ref([]);
@@ -382,14 +385,16 @@ const level = [
 ];
 
 onMounted(() => {
-  getUserRootMenuManage().then((res) => {
-    if (res.code === 200) {
-      const menus = res.data;
-      serviceList.value = menus.map((item) => ({
-        name: item.menuName,
-      }));
-    }
-  });
+  if (!app.simpleAuth) {
+    getUserRootMenuManage().then((res) => {
+      if (res.code === 200) {
+        const menus = res.data;
+        serviceList.value = menus.map((item) => ({
+          name: item.menuName,
+        }));
+      }
+    });
+  }
   getFeedBackMaintainerManage().then((res) => {
     if (res.code === 200) {
       supportList.value = res.data;

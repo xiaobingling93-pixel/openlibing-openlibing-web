@@ -242,14 +242,14 @@ import {
 } from '@/api/api';
 import { ElMessage } from 'element-plus';
 import { useAppStore } from '@/stores/app';
-import { useVhRemoveBroadcast } from '#/hooks/useVhRemoveBroadcast.ts';
+import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight.ts';
 
 const app = useAppStore();
 const props = defineProps(['repo']);
 const tableRef = ref(null);
 const tableData = ref([]);
 const tableLoading = ref(false);
-const { vhNoBc: tableHeight } = useVhRemoveBroadcast('-334px');
+const { computedHeight: tableHeight } = useVbenMainContentHeight(246);
 const tbleColumn = ref([
   {
     label: 'Tag名称',

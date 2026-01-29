@@ -935,7 +935,7 @@ export default {
     },
     // 查询导出状态
     async getDownloadStatus() {
-      if (!this.$route?.params?.id) {
+      if (!this.$route?.params?.id || this.appStore.simpleAuth) {
         return;
       }
       try {
