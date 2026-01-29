@@ -844,7 +844,10 @@ function updateLabels() {
 </script>
 
 <template>
-  <div class="pr-detail-container">
+  <div
+    class="pr-detail-container"
+    style="background-color: #f0f2f6; min-height: 100vh"
+  >
     <el-breadcrumb separator="/">
       <el-breadcrumb-item
         :to="{ name: 'prManage', query: { platform: 'gitcode' } }"
@@ -855,183 +858,187 @@ function updateLabels() {
     </el-breadcrumb>
     <div class="content-layout" v-if="detail?.number">
       <div class="center-content">
-        <div class="title">
-          <span class="id">{{ detail.number }}</span>
-          <strong>{{ detail.title }}</strong>
-          <el-tooltip
-            content="刷新PR信息"
-            effect="light"
-            trigger="hover"
-            placement="top"
-            :show-after="200"
-          >
-            <el-button
-              type="primary"
-              :icon="Refresh"
-              class="ml-10"
-              @click="queryAllData"
-              circle
-            />
-          </el-tooltip>
-        </div>
-        <div class="dis-flex mt-10">
-          <div class="state-icon" :class="detail.state">
-            <img :src="pullRequest" alt="" />
-            <span>{{ stateMap[detail.state] }}</span>
-          </div>
-          <el-alert
-            v-if="!detail.mergeable"
-            effect="dark"
-            type="error"
-            class="blank-alert ml-10"
-            title="存在冲突"
-            :closable="false"
-          />
-          <div class="branch dis-flex">
-            <el-tag type="info" :closable="false">
-              <div class="dis-flex">
-                <span>{{
-                  `${detail.head.user.name}:${detail.head.label}`
-                }}</span>
-                <el-icon
-                  class="branch-icon"
-                  @click.stop="copyBranch(detail.head.label)"
-                >
-                  <CopyDocument />
-                </el-icon>
-              </div>
-            </el-tag>
-            <el-icon class="caret-right">
-              <CaretRight />
-            </el-icon>
-            <el-tag type="info" :closable="false">
-              <div class="dis-flex">
-                <span>{{ detail.base.label }}</span>
-                <el-icon
-                  class="branch-icon"
-                  @click.stop="copyBranch(detail.base.label)"
-                >
-                  <CopyDocument />
-                </el-icon>
-              </div>
-            </el-tag>
-          </div>
-          <el-button
-            class="to-gitee ml-10"
-            type="primary"
-            @click="goToNotice(detail.html_url)"
-          >
-            前往GitCode
-          </el-button>
-        </div>
-        <div class="dis-flex mt-10">
-          <el-alert
-            :type="getMergeStatus().status"
-            show-icon
-            class="blank-alert"
-            effect="dark"
-            :closable="false"
-          >
-            <template #title>
-              <div class="blank-text">
-                {{ getMergeStatus().text }}
-              </div>
-            </template>
-          </el-alert>
-          <div v-if="getMergeStatus().failedReason" class="ml-10">
-            不满足原因：<span class="error-text">
-              {{ getMergeStatus().failedReason }}</span
+        <!-- PR基本信息卡片 -->
+        <div class="card">
+          <div class="title">
+            <span class="id">{{ detail.number }}</span>
+            <strong>{{ detail.title }}</strong>
+            <el-tooltip
+              content="刷新PR信息"
+              effect="light"
+              trigger="hover"
+              placement="top"
+              :show-after="200"
             >
-          </div>
-        </div>
-        <div class="creator dis-flex">
-          <div
-            class="tag"
-            :style="{ 'background-color': getRandomColor(detail?.user?.name) }"
-          >
-            {{ getNameTag(detail?.user?.name) }}
-          </div>
-          <span class="ml-10">{{ detail.user.name }}</span>
-          <span class="ml-10">创建于</span>
-          <span class="ml-10">{{ detail.created_at }}</span>
-        </div>
-        <div class="pr-editor">
-          <mavon-editor
-            ref="markdown"
-            v-model="detail.body"
-            language="zh"
-            style="max-height: 350px; width: 100%"
-            :subfield="editMd"
-            default-open="preview"
-            :toolbars-flag="editMd"
-            :toolbars="mavonToolbarsForPr"
-            :editable="editMd"
-            :scroll-style="false"
-            :navigation="false"
-            :box-shadow="false"
-            :ishljs="true"
-            :image-click="imgClick"
-            @img-add="addImg"
-            :xss-options="{
-              whiteList: whiteListObj,
-              stripIgnoreTag: true,
-              stripIgnoreTagBody: ['script'],
-            }"
-          />
-        </div>
-        <div class="operate-button">
-          <template v-if="detail.state === 'open'">
-            <div class="mr-auto">
               <el-button
-                v-if="getEditBody"
-                :type="editMd ? 'warning' : 'primary'"
-                @click="editBody"
-              >
-                {{ editMd ? '保存' : '编辑' }}
-              </el-button>
-              <el-button
-                v-if="getEditBody && editMd"
-                class="mr-auto"
-                @click="cancelEditBody"
-              >
-                取消编辑
-              </el-button>
+                type="primary"
+                :icon="Refresh"
+                class="ml-10"
+                @click="queryAllData"
+                circle
+              />
+            </el-tooltip>
+          </div>
+          <div class="dis-flex mt-10">
+            <div class="state-icon" :class="detail.state">
+              <img :src="pullRequest" alt="" />
+              <span>{{ stateMap[detail.state] }}</span>
+            </div>
+            <el-alert
+              v-if="!detail.mergeable"
+              effect="dark"
+              type="error"
+              class="blank-alert ml-10"
+              title="存在冲突"
+              :closable="false"
+            />
+            <div class="branch dis-flex">
+              <el-tag type="info" :closable="false">
+                <div class="dis-flex">
+                  <span>{{
+                    `${detail.head.user.name}:${detail.head.label}`
+                  }}</span>
+                  <el-icon
+                    class="branch-icon"
+                    @click.stop="copyBranch(detail.head.label)"
+                  >
+                    <CopyDocument />
+                  </el-icon>
+                </div>
+              </el-tag>
+              <el-icon class="caret-right"><CaretRight /></el-icon>
+              <el-tag type="info" :closable="false">
+                <div class="dis-flex">
+                  <span>{{ detail.base.label }}</span>
+                  <el-icon
+                    class="branch-icon"
+                    @click.stop="copyBranch(detail.base.label)"
+                  >
+                    <CopyDocument />
+                  </el-icon>
+                </div>
+              </el-tag>
             </div>
             <el-button
-              v-if="
-                detail?.base?.basePermission !== 'read' &&
-                getMergeStatus().status === 'success' &&
-                getMergeSelf
-              "
-              type="success"
-              class="ml-10"
-              @click="merge"
-            >
-              合并代码
-            </el-button>
-            <el-button
-              type="info"
-              class="ml-10"
-              @click="updatePrState('closed')"
-            >
-              关闭
-            </el-button>
-          </template>
-          <template
-            v-else-if="
-              detail.state === 'closed' && detail?.user?.name === gitcodeLogin
-            "
-          >
-            <el-button
+              class="to-gitee ml-10"
               type="primary"
-              class="ml-10"
-              @click="updatePrState('open')"
+              @click="goToNotice(detail.html_url)"
             >
-              开启
+              前往GitCode
             </el-button>
-          </template>
+          </div>
+          <div class="dis-flex mt-10">
+            <el-alert
+              :type="getMergeStatus().status"
+              show-icon
+              class="blank-alert"
+              effect="dark"
+              :closable="false"
+            >
+              <template #title>
+                <div class="blank-text">
+                  {{ getMergeStatus().text }}
+                </div>
+              </template>
+            </el-alert>
+            <div v-if="getMergeStatus().failedReason" class="ml-10">
+              不满足原因：<span class="error-text">
+                {{ getMergeStatus().failedReason }}</span>
+              >
+            </div>
+          </div>
+          <div class="creator dis-flex">
+            <div
+              class="tag"
+              :style="{
+                'background-color': getRandomColor(detail?.user?.name),
+              }"
+            >
+              {{ getNameTag(detail?.user?.name) }}
+            </div>
+            <span class="ml-10">{{ detail.user.name }}</span>
+            <span class="ml-10">创建于</span>
+            <span class="ml-10">{{ detail.created_at }}</span>
+          </div>
+          <div class="pr-editor">
+            <mavon-editor
+              ref="markdown"
+              v-model="detail.body"
+              language="zh"
+              style="max-height: 350px; width: 100%"
+              :subfield="editMd"
+              default-open="preview"
+              :toolbars-flag="editMd"
+              :toolbars="mavonToolbarsForPr"
+              :editable="editMd"
+              :scroll-style="false"
+              :navigation="false"
+              :box-shadow="false"
+              :ishljs="true"
+              :image-click="imgClick"
+              @img-add="addImg"
+              :xss-options="{
+                whiteList: whiteListObj,
+                stripIgnoreTag: true,
+                stripIgnoreTagBody: ['script'],
+              }"
+            />
+          </div>
+          <div class="operate-button">
+            <template v-if="detail.state === 'open'">
+              <div class="mr-auto">
+                <el-button
+                  v-if="getEditBody"
+                  :type="editMd ? 'warning' : 'primary'"
+                  @click="editBody"
+                >
+                  {{ editMd ? '保存' : '编辑' }}
+                </el-button>
+                <el-button
+                  v-if="getEditBody && editMd"
+                  class="mr-auto"
+                  @click="cancelEditBody"
+                >
+                  取消编辑
+                </el-button>
+              </div>
+              <el-button
+                v-if="
+                  detail?.base?.basePermission !== 'read' &&
+                  getMergeStatus().status === 'success' &&
+                  getMergeSelf
+                "
+                type="success"
+                class="ml-10"
+                @click="merge"
+              >
+                合并代码
+              </el-button>
+              <el-button
+                type="info"
+                class="ml-10"
+                @click="updatePrState('closed')"
+              >
+                关闭
+              </el-button>
+            </template>
+            <template
+              v-else-if="
+                detail.state === 'closed' && detail?.user?.name === gitcodeLogin
+              "
+            >
+              <el-button
+                type="primary"
+                class="ml-10"
+                @click="updatePrState('open')"
+              >
+                开启
+              </el-button>
+            </template>
+          </div>
         </div>
-        <div class="audit-access">
+        <!-- 审核门禁卡片 -->
+        <div class="card mt-20">
           <DetailTable>
             <template #header>
               <span class="ml-10">此 Pull Request 需要通过一些审核项</span>
@@ -1113,15 +1120,11 @@ function updateLabels() {
                   <template #default="scope">
                     <div>
                       <template v-if="getAcceptStatus(scope.row)">
-                        <el-icon class="success-icon">
-                          <CircleCheck />
-                        </el-icon>
+                        <el-icon class="success-icon"><CircleCheck /></el-icon>
                         <span class="ml-10">已完成</span>
                       </template>
                       <template v-else>
-                        <el-icon class="progress-icon">
-                          <PieChart />
-                        </el-icon>
+                        <el-icon class="progress-icon"><PieChart /></el-icon>
                         <span class="ml-10">进行中</span>
                       </template>
                       <span>{{
@@ -1133,7 +1136,11 @@ function updateLabels() {
               </el-table>
             </template>
           </DetailTable>
-          <DetailTable class="mt-10">
+        </div>
+
+        <!-- 流水线门禁卡片 -->
+        <div class="card mt-20">
+          <DetailTable>
             <template #header>
               <span class="ml-10">流水线门禁信息</span>
               <el-alert
@@ -1197,7 +1204,11 @@ function updateLabels() {
               </el-table>
             </template>
           </DetailTable>
-          <DetailTable class="mt-10" v-if="app.user.haveUniportal">
+        </div>
+
+        <!-- 黄蓝协同卡片 -->
+        <div class="card mt-20" v-if="app.user.haveUniportal">
+          <DetailTable>
             <template #header>
               <span class="ml-10">黄蓝协同</span>
             </template>
@@ -1277,7 +1288,11 @@ function updateLabels() {
               </el-table>
             </template>
           </DetailTable>
-          <DetailTable class="mt-10">
+        </div>
+
+        <!-- 评论和提交记录卡片 -->
+        <div class="card mt-20">
+          <DetailTable>
             <template #header>
               <el-check-tag
                 class="ml-10"
@@ -1333,8 +1348,7 @@ function updateLabels() {
                             v-if="item.commentType === 'diff_comment'"
                             class="ml-10"
                           >
-                            对<span class="comment-file">{{ item.path }}</span>
-                            文件进行了评论
+                            对<span class="comment-file">{{ item.path }}</span>文件进行了评论
                           </div>
                           <el-tooltip
                             effect="light"
@@ -1589,8 +1603,8 @@ function updateLabels() {
 
 .pr-detail-container {
   padding: 10px 10px 20px 10px;
-  background-color: white;
-
+  background-color: #f0f2f6;
+  min-height: 100vh;
   a {
     color: #5e7ce0;
 
@@ -1606,23 +1620,35 @@ function updateLabels() {
     .center-content {
       width: 60%;
       margin-left: 15%;
+      display: flex;
+      flex-direction: column;
+      .card {
+        background-color: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.08);
+      }
+      .mt-20 {
+        margin-top: 20px;
+      }
     }
 
     .right-content {
-      margin: 124px 0 0 10px;
-      width: 10%;
-      box-shadow: 2px 2px 5px rgb(163 163 163 / 50%);
-      max-height: max-content;
-
+      margin: 0 0 0 20px;
+      width: 15%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
       .description {
+        background-color: white;
+        border-radius: 10px;
         min-height: 200px;
         max-height: 300px;
-        padding: 5px;
-        border-bottom: 2px solid #dedee3;
-
+        padding: 15px;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.08);
         :deep(.el-descriptions__body) {
           .el-descriptions__cell {
-            padding-bottom: 5px;
+            padding-bottom: 10px;
           }
         }
 
@@ -1729,173 +1755,144 @@ function updateLabels() {
     flex-direction: row;
     justify-content: flex-end;
   }
-
-  .audit-access {
-    margin-top: 10px;
-
-    :deep(.center-cell) {
-      .cell {
-        display: flex;
-        justify-content: center;
-      }
-    }
-
-    .committer-tag {
+  :deep(.center-cell) {
+    .cell {
       display: flex;
       justify-content: center;
+    }
+  }
+  .committer-tag {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    .tag {
+      display: flex;
       align-items: center;
-
-      .tag {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 25px;
-        height: 25px;
-        border-radius: 50%;
-        color: white;
-        margin-left: 10px;
-        cursor: pointer;
-      }
-
-      .success {
-        &:after {
-          content: '\e60f';
-          color: #43d03c;
-          font-family: 'iconfont', serif;
-          position: absolute;
-          font-size: 14px;
-          margin-top: 20px;
-          margin-left: 20px;
-        }
+      justify-content: center;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      color: white;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+    .success {
+      &:after {
+        content: '\e60f';
+        color: #43d03c;
+        font-family: 'iconfont', serif;
+        position: absolute;
+        font-size: 14px;
+        margin-top: 20px;
+        margin-left: 20px;
       }
     }
-
-    .success-icon {
-      color: #43d03c;
-      vertical-align: middle;
-      font-size: 16px;
+  }
+  .success-icon {
+    color: #43d03c;
+    vertical-align: middle;
+    font-size: 16px;
+  }
+  .failed-icon {
+    color: #f14333;
+    vertical-align: middle;
+    font-size: 16px;
+  }
+  .warning-icon {
+    color: #dc935c;
+    vertical-align: middle;
+    font-size: 16px;
+  }
+  .progress-icon {
+    color: #5e7ce0;
+    vertical-align: middle;
+    font-size: 16px;
+  }
+  .cross-state {
+    &.success {
+      color: #50d4ab;
     }
 
-    .failed-icon {
-      color: #f14333;
-      vertical-align: middle;
-      font-size: 16px;
+    &.failure {
+      color: #f66f6a;
     }
 
-    .warning-icon {
-      color: #dc935c;
-      vertical-align: middle;
-      font-size: 16px;
-    }
-
-    .progress-icon {
+    &.running {
       color: #5e7ce0;
-      vertical-align: middle;
-      font-size: 16px;
     }
-
-    .cross-state {
-      &.success {
-        color: #50d4ab;
-      }
-
-      &.failure {
-        color: #f66f6a;
-      }
-
-      &.running {
-        color: #5e7ce0;
-      }
+  }
+  .pr-comment {
+    display: flex;
+    flex-direction: column;
+    max-height: 800px;
+    padding: 10px 20px 20px 20px;
+    overflow: auto;
+    .add-comment-md {
+      margin-bottom: 20px;
     }
-
-    .pr-comment {
+    :deep(.el-timeline-item) {
+      padding-bottom: 10px;
+    }
+    .tag {
+      display: flex;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      color: white;
+      margin-left: -7px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+    .comment-content {
       display: flex;
       flex-direction: column;
-      max-height: 800px;
-      padding: 10px 20px 20px 20px;
-      overflow: auto;
-
-      .add-comment-md {
-        margin-bottom: 20px;
-      }
-
-      :deep(.el-timeline-item) {
-        padding-bottom: 10px;
-      }
-
-      .tag {
-        display: flex;
-        width: 25px;
-        height: 25px;
-        border-radius: 50%;
-        color: white;
-        margin-left: -7px;
-        cursor: pointer;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .comment-content {
-        display: flex;
-        flex-direction: column;
-
-        .comment-file {
-          padding: 0 5px;
-          color: #3ac295;
-        }
-      }
-
-      .show-more {
-        width: 30%;
-        margin-left: 35%;
-        line-height: 30px;
-        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-        text-align: center;
-        cursor: pointer;
-        color: #005980;
-
-        &:hover {
-          background-color: #f4f4f4;
-        }
+      .comment-file {
+        padding: 0 5px;
+        color: #3ac295;
       }
     }
-
-    .back-to-comment {
+    .show-more {
+      width: 30%;
+      margin-left: 35%;
+      line-height: 30px;
+      box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+      text-align: center;
       cursor: pointer;
-      margin-left: auto;
-      color: #2fa4e7;
+      color: #005980;
+      &:hover {
+        background-color: #f4f4f4;
+      }
     }
-
-    .commit-list {
-      max-height: 800px;
-      overflow-y: auto;
-      padding: 20px;
-
-      .commit-detail {
-        padding: 14px 0;
-        border-bottom: 1px solid #dce3e8;
-
-        .commit-message {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-
-          :deep(.el-input-group__append) {
-            padding: 0 5px;
-          }
-
-          .commit-url {
-            max-width: 50%;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-
-            a {
-              color: #40485b;
-
-              &:hover {
-                color: #5e7ce0;
-              }
+  }
+  .back-to-comment {
+    cursor: pointer;
+    margin-left: auto;
+    color: #2fa4e7;
+  }
+  .commit-list {
+    max-height: 800px;
+    overflow-y: auto;
+    padding: 20px;
+    .commit-detail {
+      padding: 14px 0;
+      border-bottom: 1px solid #dce3e8;
+      .commit-message {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        :deep(.el-input-group__append) {
+          padding: 0 5px;
+        }
+        .commit-url {
+          max-width: 50%;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          a {
+            color: #40485b;
+            &:hover {
+              color: #5e7ce0;
             }
           }
         }
