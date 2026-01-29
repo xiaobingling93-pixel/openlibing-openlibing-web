@@ -47,6 +47,7 @@ const Approve = () => import('@/views/Feedback/Approve.vue');
 const MyOrder = () => import('@/views/Feedback/MyOrder.vue');
 const PipelineManage = () => import('@/views/pipeline/PipelineManage.vue');
 const PipelineDetail = () => import('@/views/pipeline/PipelineDetail/index.vue');
+const PipelineLog = () => import('@/views/pipeline/PipelineLog/index.vue');
 const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
 const PublishReviewDetailLayout = () =>
   import('@/views/Publish/publishReview/detail/index.vue');
@@ -362,6 +363,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           hideInMenu: true,
           title: '流水线白名单管理',
+          noKeepAlive: true,
         },
       },
       {
@@ -371,6 +373,16 @@ const routes: RouteRecordRaw[] = [
         meta: {
           hideInMenu: true,
           title: '流水线详情',
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/pipelineLog',
+        name: 'pipelineLog',
+        component: PipelineLog,
+        meta: {
+          hideInMenu: true,
+          title: '流水线操作日志',
           noKeepAlive: true,
         },
       },

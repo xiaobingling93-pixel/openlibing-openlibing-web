@@ -169,6 +169,12 @@ export const getGiteePrCommit: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_GITEE_PR_COMMIT, a, s);
 export const getGitcodePrCommit: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_GITCODE_PR_COMMIT, a, s);
+export const getPipelineOperationLogList: RequestFunc = (a, s) =>
+  apiClient.post(urls.PIPELINE_OPERATION_LOG_LIST, a, s);
+export const getPipelineOperationLogUsers: RequestFunc = (a, s) =>
+  apiClient.get(urls.PIPELINE_OPERATION_LOG_USERS, a, s);
+export const getPipelineOperationLogTargets: RequestFunc = (a, s) =>
+  apiClient.get(urls.PIPELINE_OPERATION_LOG_TARGETS, a, s);
 
 export const queryProductAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PERMISSION_QUERY_PRODUCT, a, s);
