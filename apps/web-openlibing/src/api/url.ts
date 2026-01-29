@@ -211,6 +211,7 @@ export const CK_SHIELD_REFERRAL = `${CODE_CHECK}/ci-portal/shield/referral`;
 export const CK_SHIELD_AUDIT = `${CODE_CHECK}/ci-portal/shield/audit`;
 export const CK_SHIELD_UPDATE_SOLUTION_TIME = `${CODE_CHECK}/ci-portal/shield/updateSolutionTime`;
 export const CK_SHIELD_AUDIT_REVOKE = `${CODE_CHECK}/ci-portal/shield/auditRevoke`;
+export const CK_SHIELD_QUERY_URL = `${CODE_CHECK}/ci-portal/shield/queryShieldUrl`;
 export const CK_SHIELD_APPLY_AUDIT_NUMBER = `${CODE_CHECK}/ci-portal/shield/applyAuditNumber`;
 export const CK_FILE_CONTENTS = `${CODE_CHECK}/ci-portal/v1/codecheck/full/task/file/contents`;
 export const CK_RULE_SUGGESTION = `${CODE_CHECK}/ci-portal/v2/grant/auth/problem/modify/example`;
