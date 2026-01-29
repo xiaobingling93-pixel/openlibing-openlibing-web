@@ -7,19 +7,19 @@
   >
     <el-form :model="formData" class="dialog-form" label-width="auto">
       <el-form-item label="项目" prop="departmentName">
-        <el-input v-model="formData.departmentName" disabled></el-input>
+        <el-input v-model="formData.departmentName" disabled />
       </el-form-item>
       <el-form-item label="技术委员会名称" prop="CMCName">
         <el-input
           v-model="formData.cmcName"
           placeholder="请输入技术委员会名称"
-        ></el-input>
+        />
       </el-form-item>
       <el-form-item label="描述" prop="remark">
         <el-input
           v-model="formData.description"
           placeholder="请输入描述内容"
-        ></el-input>
+        />
       </el-form-item>
     </el-form>
     <template #footer>

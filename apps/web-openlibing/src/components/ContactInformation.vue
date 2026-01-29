@@ -1,3 +1,65 @@
+<script setup lang="ts">
+import { h, toRefs } from 'vue';
+
+import { ElOption, ElSelect } from 'element-plus';
+
+import { MEMBER_TYPE_OPTIONS } from '#/utils/common';
+
+const props = defineProps({
+  userForm: {
+    type: Object,
+    default: () => {
+      return {
+        accountLogin: '',
+        accountPlatform: 'gitcode',
+      };
+    },
+  },
+  isHybrid: {
+    type: Boolean,
+    default: false,
+  },
+  formLabel: {
+    type: String,
+    default: '',
+  },
+});
+const emit = defineEmits(['getFormInfor']);
+const { userForm } = toRefs(props);
+function handleSelectChange() {
+  userForm.value.accountLogin = '';
+}
+
+function getFormInfor() {
+  emit('getFormInfor', {
+    ...userForm.value,
+  });
+}
+
+const MemberTypeSelect = {
+  setup() {
+    return () =>
+      h(
+        ElSelect,
+        {
+          modelValue: userForm.value.accountPlatform,
+          'onUpdate:modelValue': (val) =>
+            (userForm.value.accountPlatform = val),
+          onChange: handleSelectChange,
+        },
+        () =>
+          MEMBER_TYPE_OPTIONS.map((item) =>
+            h(ElOption, {
+              key: item.prop,
+              label: item.label,
+              value: item.prop,
+            }),
+          ),
+      );
+  },
+};
+</script>
+
 <template>
   <div
     class="contact-container contact-container-unscoped"
@@ -7,6 +69,7 @@
       v-if="!isHybrid"
       prop="accountPlatform"
       class="select-form-item"
+      :label="formLabel"
     >
       <MemberTypeSelect />
     </el-form-item>
@@ -40,58 +103,6 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { h, toRefs } from 'vue';
-import { ElSelect, ElOption } from 'element-plus'
-import { MEMBER_TYPE_OPTIONS } from '#/utils/common';
-
-const props = defineProps({
-  userForm: {
-    type: Object,
-    default: () => {
-      return {
-        accountLogin: '',
-        accountPlatform: 'gitcode',
-      };
-    },
-  },
-  isHybrid: {
-    type: Boolean,
-    default: false,
-  },
-});
-const { userForm } = toRefs(props);
-const emit = defineEmits(['getFormInfor']);
-
-function handleSelectChange() {
-  userForm.value.accountLogin = '';
-}
-
-function getFormInfor() {
-  emit('getFormInfor', {
-    ...userForm.value,
-  });
-}
-
-const MemberTypeSelect = {
-  setup() {
-    return () => h(
-      ElSelect,
-      {
-        modelValue: userForm.value.accountPlatform,
-        'onUpdate:modelValue': (val) => userForm.value.accountPlatform = val,
-        onChange: handleSelectChange,
-      },
-      () => MEMBER_TYPE_OPTIONS.map(item => h(ElOption, {
-        key: item.prop,
-        label: item.label,
-        value: item.prop,
-      })),
-    );
-  },
-}
-</script>
-
 <style lang="less">
 .backend-main .el-dialog .el-dialog__body .el-form {
   .contact-container-unscoped {
@@ -117,7 +128,6 @@ const MemberTypeSelect = {
     margin: 0;
   }
   > .el-form-item.select-form-item {
-    margin-right: 12px;
     margin-bottom: 0;
     :deep .el-select {
       width: 150px;
@@ -138,6 +148,10 @@ const MemberTypeSelect = {
           }
         }
       }
+    }
+
+    :deep > .el-form-item__content {
+      margin-left: 0 !important;
     }
   }
 

@@ -423,3 +423,23 @@ export function downloadLink(url, filename) {
   alink.click();
   document.body.removeChild(alink);
 }
+
+export const mavonToolbarsForPr = {
+  bold: true, // 粗体
+  italic: true, // 斜体
+  header: true, // 标题
+  underline: true, // 下划线
+  mark: true, // 标记
+  superscript: true, // 上角标
+  quote: true, // 引用
+  ol: true, // 有序列表
+  link: true, // 链接
+  imagelink: false, // 图片链接
+  image: false,
+  help: true, // 帮助
+  code: true, // code
+  subfield: true, // 是否需要分栏
+  undo: true, // 上一步
+  trash: true, // 清空
+  navigation: true, // 导航目录
+};

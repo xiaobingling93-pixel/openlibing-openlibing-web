@@ -1,693 +1,9 @@
-<template>
-  <div class="pr-detail-container">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item
-        :to="{ name: 'prManage', query: { platform: 'gitee' } }"
-        >Pull Requests</el-breadcrumb-item
-      >
-      <el-breadcrumb-item @click="getDetail">详情</el-breadcrumb-item>
-    </el-breadcrumb>
-    <div class="content-layout" v-if="detail?.number">
-      <div class="center-content">
-        <div class="title">
-          <span class="id">{{ detail.number }}</span>
-          <strong>{{ detail.title }}</strong>
-          <el-tooltip
-            content="刷新PR信息"
-            effect="light"
-            trigger="hover"
-            placement="top"
-            :show-after="200"
-          >
-            <el-button
-              type="primary"
-              :icon="Refresh"
-              class="ml-10"
-              @click="queryAllData"
-              circle
-            ></el-button>
-          </el-tooltip>
-        </div>
-        <div class="dis-flex mt-10">
-          <div class="state-icon" :class="detail.state">
-            <img :src="pullRequest" alt="" />
-            <span>{{ stateMap[detail.state] }}</span>
-          </div>
-          <el-alert
-            v-if="!detail.mergeable"
-            effect="dark"
-            type="error"
-            class="blank-alert ml-10"
-            title="存在冲突"
-            :closable="false"
-          />
-          <div class="branch dis-flex">
-            <el-tag type="info" :closable="false">
-              <div class="dis-flex">
-                <span>{{
-                  `${detail.head.user.name}:${detail.head.label}`
-                }}</span>
-                <el-icon
-                  class="branch-icon"
-                  @click.stop="copyBranch(detail.head.label)"
-                  ><copy-document
-                /></el-icon>
-              </div>
-            </el-tag>
-            <el-icon class="caret-right"><caret-right /></el-icon>
-            <el-tag type="info" :closable="false">
-              <div class="dis-flex">
-                <span>{{
-                  `${detail.base.user.name}:${detail.base.label}`
-                }}</span>
-                <el-icon
-                  class="branch-icon"
-                  @click.stop="copyBranch(detail.base.label)"
-                  ><copy-document
-                /></el-icon>
-              </div>
-            </el-tag>
-          </div>
-          <el-button
-            class="to-gitee ml-10"
-            type="primary"
-            @click="goToNotice(detail.html_url)"
-            >前往Gitee</el-button
-          >
-        </div>
-        <div class="dis-flex mt-10">
-          <el-alert
-            :type="getMergeStatus().status"
-            show-icon
-            class="blank-alert"
-            effect="dark"
-            :closable="false"
-          >
-            <template #title>
-              <div class="blank-text">
-                {{ getMergeStatus().text }}
-              </div>
-            </template>
-          </el-alert>
-          <div v-if="getMergeStatus().failedReason" class="ml-10">
-            不满足原因：<span class="error-text">
-              {{ getMergeStatus().failedReason }}</span
-            >
-          </div>
-        </div>
-        <div class="creator dis-flex">
-          <div
-            class="tag"
-            :style="{ 'background-color': getRandomColor(detail?.user?.name) }"
-          >
-            {{ getNameTag(detail?.user?.name) }}
-          </div>
-          <span class="ml-10">{{ detail.user.name }}</span>
-          <span class="ml-10">创建于</span>
-          <span class="ml-10">{{ detail.created_at }}</span>
-        </div>
-        <div class="pr-editor">
-          <mavon-editor
-            ref="markdown"
-            v-model="detail.body"
-            language="zh"
-            style="max-height: 350px; width: 100%"
-            :subfield="editMd"
-            defaultOpen="preview"
-            :toolbarsFlag="editMd"
-            :editable="editMd"
-            :scrollStyle="false"
-            :navigation="false"
-            :boxShadow="false"
-            :ishljs="true"
-            :imageClick="imgClick"
-            @imgAdd="addImg"
-            :xssOptions="{
-              whiteList: whiteListObj,
-              stripIgnoreTag: true,
-              stripIgnoreTagBody: ['script'],
-            }"
-          ></mavon-editor>
-        </div>
-        <div class="operate-button">
-          <template v-if="detail.state === 'open'">
-            <div class="mr-auto">
-              <el-button
-                v-if="getEditBody"
-                :type="editMd ? 'warning' : 'primary'"
-                @click="editBody"
-                >{{ editMd ? '保存' : '编辑' }}</el-button
-              >
-              <el-button
-                v-if="getEditBody && editMd"
-                class="mr-auto"
-                @click="cancelEditBody"
-                >取消编辑</el-button
-              >
-            </div>
-            <el-button
-              v-if="
-                detail?.base?.basePermission !== 'read' &&
-                getMergeStatus().status === 'success' &&
-                getMergeSelf
-              "
-              type="success"
-              class="ml-10"
-              @click="merge"
-              >合并代码</el-button
-            >
-            <el-button
-              type="info"
-              class="ml-10"
-              @click="updatePrState('closed')"
-              >关闭</el-button
-            >
-          </template>
-          <template
-            v-else-if="
-              detail.state === 'closed' && detail?.user?.name === giteeLogin
-            "
-          >
-            <el-button
-              type="primary"
-              class="ml-10"
-              @click="updatePrState('open')"
-              >开启</el-button
-            >
-          </template>
-        </div>
-        <div class="audit-access">
-          <detail-table>
-            <template #header>
-              <span class="ml-10">此 Pull Request 需要通过一些审核项</span>
-              <el-alert
-                :type="getAuditStatus().status"
-                show-icon
-                class="blank-alert ml-10"
-                effect="dark"
-                :closable="false"
-              >
-                <template #title>
-                  <div class="blank-text">
-                    {{ getAuditStatus().msg }}
-                  </div>
-                </template>
-              </el-alert>
-            </template>
-            <template #main>
-              <el-table
-                :data="auditData"
-                header-cell-class-name="center-cell"
-                fit
-                stripe
-              >
-                <el-table-column
-                  label="类型"
-                  prop="type"
-                  align="center"
-                  width="150px"
-                />
-                <el-table-column label="仓库成员" align="center">
-                  <template #default="scope">
-                    <div class="committer-tag">
-                      <div v-for="item in scope.row.members" :key="item.name">
-                        <el-tooltip
-                          :content="item.name"
-                          placement="top"
-                          effect="light"
-                        >
-                          <div
-                            class="tag"
-                            :class="{ success: item.accept }"
-                            :style="{
-                              'background-color': getRandomColor(item.name),
-                            }"
-                          >
-                            {{ getNameTag(item.name) }}
-                          </div>
-                        </el-tooltip>
-                      </div>
-                    </div>
-                  </template>
-                </el-table-column>
-                <el-table-column align="center" width="100px">
-                  <template #default="scope">
-                    <template v-if="detail.state === 'open'">
-                      <template v-if="scope.row.name === 'approval_reviewers'">
-                        <el-button
-                          v-if="getBtnStatus(scope.row).status"
-                          type="primary"
-                          @click="goToNotice(detail.html_url)"
-                          >去审查</el-button
-                        >
-                      </template>
-                      <template v-else>
-                        <el-button
-                          v-if="getBtnStatus(scope.row).status"
-                          type="primary"
-                          @click="goToNotice(detail.html_url)"
-                          >去捡视</el-button
-                        >
-                      </template>
-                    </template>
-                  </template>
-                </el-table-column>
-                <el-table-column label="状态" align="center" width="200px">
-                  <template #default="scope">
-                    <div>
-                      <template v-if="getAcceptStatus(scope.row)">
-                        <el-icon class="success-icon"><circle-check /></el-icon>
-                        <span class="ml-10">已完成</span>
-                      </template>
-                      <template v-else>
-                        <el-icon class="progress-icon"><pie-chart /></el-icon>
-                        <span class="ml-10">进行中</span>
-                      </template>
-                      <span>{{
-                        `( ${scope.row.members.filter((item) => item.accept).length} / ${scope.row.numbers} )`
-                      }}</span>
-                    </div>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </template>
-          </detail-table>
-          <detail-table class="mt-10">
-            <template #header>
-              <span class="ml-10">流水线门禁信息</span>
-              <el-alert
-                :type="getBuildState().status"
-                show-icon
-                class="blank-alert ml-10"
-                effect="dark"
-                :closable="false"
-              >
-                <template #title>
-                  <div class="blank-text">
-                    {{ getBuildState().text }}
-                  </div>
-                </template>
-              </el-alert>
-            </template>
-            <template #main>
-              <el-table
-                :data="detail.buildChecks || []"
-                header-cell-class-name="center-cell"
-                fit
-                stripe
-              >
-                <el-table-column label="流水线" prop="title" align="center" />
-                <el-table-column label="任务状态" align="center">
-                  <template #default="scope">
-                    <span>{{
-                      scope.row.taskStatus === 'success' ? '成功' : '失败'
-                    }}</span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="检查结果" align="center">
-                  <template #default="scope">
-                    <div
-                      class="dis-flex"
-                      style="justify-content: center; cursor: pointer"
-                      @click="goToNotice(scope.row.url)"
-                    >
-                      <el-icon>
-                        <circle-check-filled
-                          v-if="scope.row.state === 'success'"
-                          class="success-icon"
-                        />
-                        <warning-filled
-                          v-else-if="scope.row.state === 'warn'"
-                          class="warning-icon"
-                        />
-                        <loading
-                          v-else-if="scope.row.state === 'processing'"
-                          class="progress-icon"
-                        />
-                        <circle-close-filled v-else class="failed-icon" />
-                      </el-icon>
-                      <span
-                        class="build-status ml-10"
-                        :class="scope.row.state"
-                        >{{ buildCheckState[scope.row.state] }}</span
-                      >
-                    </div>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </template>
-          </detail-table>
-          <detail-table class="mt-10" v-if="app.user.haveUniportal">
-            <template #header>
-              <span class="ml-10">黄蓝协同</span>
-            </template>
-            <template #main>
-              <el-table
-                :data="collaborationData"
-                header-cell-class-name="center-cell"
-                fit
-                stripe
-              >
-                <el-table-column
-                  label="操作"
-                  prop="type"
-                  align="center"
-                  min-width="100px"
-                >
-                  <template #default="scope">
-                    <el-button
-                      type="primary"
-                      @click="updateCrossRegionInfo(scope.row.type)"
-                      v-uem-record="{ operationModule: '同步黄区MR' }"
-                      >{{ scope.row.btnName }}</el-button
-                    >
-                  </template>
-                </el-table-column>
-                <el-table-column
-                  label="当前状态"
-                  prop="message"
-                  align="center"
-                  show-overflow-tooltip
-                  min-width="200px"
-                >
-                  <template #default="scope">
-                    <div v-if="scope.row.status === 'start'">
-                      <span>消息已同步发送黄区，任务待创建</span>
-                    </div>
-                    <div v-if="scope.row.status === 'success'">
-                      <span>任务创建成功</span>
-                    </div>
-                    <div v-if="scope.row.status === 'failure'">
-                      <span>{{
-                        `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}`
-                      }}</span>
-                    </div>
-                    <div v-if="scope.row.status === 'running'">
-                      <span v-if="scope.row?.pr?.yellowUrl"
-                        >openLiBing协同任务执行成功，请点击黄区链接查看详情</span
-                      >
-                      <span v-else>协同任务创建中，请等待……</span>
-                    </div>
-                  </template>
-                </el-table-column>
-                <el-table-column
-                  label="黄区链接"
-                  align="center"
-                  show-overflow-tooltip
-                  min-width="120px"
-                >
-                  <template #default="scope">
-                    <el-button
-                      v-if="scope.row?.pr?.yellowUrl"
-                      type="primary"
-                      link
-                      @click="goToNotice(scope.row?.pr?.yellowUrl)"
-                      >{{ scope.row.pr.yellowUrl }}</el-button
-                    >
-                  </template>
-                </el-table-column>
-                <el-table-column
-                  label="开始时间"
-                  align="center"
-                  prop="startTime"
-                  min-width="100px"
-                />
-                <el-table-column
-                  label="结束时间"
-                  align="center"
-                  prop="endTime"
-                  min-width="100px"
-                />
-                <el-table-column label="结果" align="center" min-width="80px">
-                  <template #default="scope">
-                    <span class="cross-state" :class="scope.row.status">{{
-                      collaborationStatus[scope.row.status]
-                    }}</span>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </template>
-          </detail-table>
-          <detail-table class="mt-10">
-            <template #header>
-              <el-check-tag
-                class="ml-10"
-                :checked="tabContent === 'comment'"
-                @click.stop="changeTabContent('comment')"
-                >评论列表</el-check-tag
-              >
-              <el-check-tag
-                class="ml-10"
-                :checked="tabContent === 'commit'"
-                @click.stop="changeTabContent('commit')"
-                >提交记录</el-check-tag
-              >
-              <span class="back-to-comment" @click.stop="goTop">回到顶部</span>
-            </template>
-            <template #main>
-              <div
-                v-if="tabContent === 'comment'"
-                id="commentsList"
-                class="pr-comment"
-              >
-                <pr-comment-editor
-                  key="addComment"
-                  class="add-comment-md"
-                  :comment-data="addComment"
-                  type="add"
-                  @add-comment="addCommentCallBack"
-                  :repo-name="repoInfo.repo"
-                ></pr-comment-editor>
-                <el-timeline>
-                  <el-timeline-item
-                    v-for="(item, index) in totalCommentList"
-                    :key="item.userName + index"
-                  >
-                    <template #dot>
-                      <div
-                        class="tag"
-                        :style="{
-                          'background-color': getRandomColor(item.userName),
-                        }"
-                      >
-                        {{ getNameTag(item.userName) }}
-                      </div>
-                    </template>
-                    <template #default>
-                      <div class="comment-content">
-                        <div class="userInfo dis-flex">
-                          {{ item.userName }}
-                          <span class="ml-10">{{ item.createdAt }}</span>
-                          <div
-                            v-if="item.commentType === 'diff_comment'"
-                            class="ml-10"
-                          >
-                            对<span class="comment-file">{{ item.path }}</span
-                            >文件进行了评论
-                          </div>
-                          <el-tooltip
-                            effect="light"
-                            trigger="click"
-                            placement="bottom"
-                            :disabled="item.userName !== giteeLogin"
-                          >
-                            <template #content>
-                              <div>
-                                <el-button link @click="editComment(item, true)"
-                                  >编辑</el-button
-                                >
-                              </div>
-                              <el-button
-                                link
-                                class="mt-10"
-                                @click="deleteComment(item)"
-                                >删除</el-button
-                              >
-                            </template>
-                            <el-icon style="margin-left: auto"
-                              ><More
-                            /></el-icon>
-                          </el-tooltip>
-                        </div>
-                        <pr-comment-editor
-                          :key="item.id + index"
-                          :comment-data="item"
-                          @cancelEdit="editComment(item, false)"
-                          @edit-comment="updateComment(item)"
-                        ></pr-comment-editor>
-                      </div>
-                    </template>
-                  </el-timeline-item>
-                </el-timeline>
-                <div
-                  v-if="commentList.length === commentPage.pageSize"
-                  class="show-more"
-                  @click="getMoreComments"
-                >
-                  加载更多
-                </div>
-              </div>
-              <div v-else class="commit-list" id="commitListRef">
-                <el-timeline>
-                  <el-timeline-item
-                    v-for="(item, index) in commitList"
-                    placement="top"
-                    :key="item.date + index"
-                    :timestamp="`提交于 ${item.date} (${item.count})`"
-                  >
-                    <div
-                      v-for="(commit, subIndex) in item.commits"
-                      class="commit-detail"
-                      :key="commit.sha + subIndex"
-                    >
-                      <div class="commit-message">
-                        <div class="commit-url">
-                          <a @click="goToNotice(commit.html_url)">{{
-                            commit?.commit?.message
-                          }}</a>
-                        </div>
-                        <div>
-                          <el-input
-                            v-model="commit.sha"
-                            style="width: 100px"
-                            readonly
-                            size="small"
-                          >
-                            <template #append>
-                              <el-icon
-                                style="cursor: pointer"
-                                @click.stop="copyBranch(commit.sha)"
-                                ><CopyDocument
-                              /></el-icon>
-                            </template>
-                          </el-input>
-                        </div>
-                      </div>
-                      <div class="mt-10">
-                        <span
-                          >{{ commit?.commit?.author?.name || '' }}
-                          {{ getCommitTimeMonth(commit?.commit?.author) }}</span
-                        >
-                      </div>
-                    </div>
-                  </el-timeline-item>
-                </el-timeline>
-              </div>
-            </template>
-          </detail-table>
-        </div>
-      </div>
-      <div class="right-content">
-        <el-descriptions class="description" direction="vertical" :column="1">
-          <template #title>
-            <el-tooltip
-              content="可用于标识当前 Pull Request 包含的内容或状态"
-              effect="light"
-              trigger="hover"
-              placement="right"
-            >
-              <span>标签</span>
-            </el-tooltip>
-          </template>
-          <template #extra>
-            <el-popover placement="bottom-end" width="200" trigger="click">
-              <template #reference>
-                <el-button
-                  style="padding: 2px"
-                  v-uem-record="{ operationModule: 'PR详情修改标签' }"
-                  :icon="Edit"
-                  link
-                />
-              </template>
-              <el-input
-                v-model="filterTagKey"
-                @input="filterTagList"
-                placeholder="搜索标签"
-                :suffix-icon="Search"
-                clearable
-              ></el-input>
-              <el-checkbox-group
-                v-model="checkedTags"
-                @change="updateLabels"
-                class="labels-check-group"
-              >
-                <el-checkbox
-                  v-for="item in filterTagList"
-                  :key="item.id"
-                  :value="item.id"
-                  :style="{ color: `#${item.color}` }"
-                >
-                  <div class="dis-flex">
-                    <el-icon :style="{ transform: 'rotate(-45deg)' }"
-                      ><PriceTag
-                    /></el-icon>
-                    <span class="ml-10">{{ item.name }}</span>
-                  </div>
-                </el-checkbox>
-              </el-checkbox-group>
-            </el-popover>
-          </template>
-          <el-descriptions-item v-for="item in checkedTags" :key="item">
-            <div
-              :style="{ color: `#${getCheckedLabel(item)?.color}` }"
-              class="dis-flex"
-            >
-              <el-icon :style="{ transform: 'rotate(-45deg)' }"
-                ><PriceTag
-              /></el-icon>
-              <span class="ml-10">{{ getCheckedLabel(item)?.name }}</span>
-            </div>
-          </el-descriptions-item>
-        </el-descriptions>
-        <el-descriptions class="description" direction="vertical" :column="1">
-          <template #title>
-            <span>关联Issue</span>
-          </template>
-          <el-descriptions-item v-for="item in detail.issues" :key="item">
-            <a @click="goToNotice(item.html_url)">
-              <div class="dis-flex issue-title">
-                <img
-                  class="issue-state"
-                  :src="item.state === 'open' ? issueOpen : issueClose"
-                  alt=""
-                />
-                <span class="label-title ml-5">{{ item.title }}</span>
-              </div>
-            </a>
-          </el-descriptions-item>
-        </el-descriptions>
-      </div>
-    </div>
-    <image-preview
-      v-if="imgPreview.show"
-      :url="imgPreview.imgUrl"
-      v-model:show="imgPreview.show"
-      @close="(value) => (imgPreview.show = value)"
-    ></image-preview>
-  </div>
-</template>
-
 <script setup>
-import { computed, onActivated, reactive, ref, watch, onUnmounted } from 'vue';
+import { computed, onActivated, onUnmounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { mavonEditor } from 'mavon-editor';
-import 'mavon-editor/dist/css/index.css';
-import {
-  CopyDocument,
-  CaretRight,
-  Refresh,
-  CircleCheck,
-  PieChart,
-  CircleCheckFilled,
-  CircleCloseFilled,
-  More,
-  Edit,
-  Search,
-  PriceTag,
-  WarningFilled,
-  Loading,
-} from '@element-plus/icons-vue';
-import { useAppStore } from '@/stores/app';
+
+import { useTabbarStore } from '@vben/stores';
+
 import {
   addPullComment,
   deletePullComment,
@@ -705,17 +21,41 @@ import {
   updatePrLabel,
   uploadCommentImage,
 } from '@/api/api';
-import { goToNotice, imgAdd, whiteListObj, xssFilter } from '@/utils/until.js';
 import pullRequest from '@/assets/images/home/mr.png';
-import issueOpen from '@/assets/images/management/issueOpen.svg';
 import issueClose from '@/assets/images/management/issueClose.svg';
+import issueOpen from '@/assets/images/management/issueOpen.svg';
 import ImagePreview from '@/components/ImagePreview.vue';
-import DetailTable from '@/views/PRManage/detailTable.vue';
-import { ElMessage } from 'element-plus';
-import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
 import useRouterActive from '@/hooks/routerActive.js';
+import { useAppStore } from '@/stores/app';
 import { calculateTimeDifference } from '@/utils/tools';
-import { useTabbarStore } from "@vben/stores";
+import {
+  goToNotice,
+  imgAdd,
+  mavonToolbarsForPr,
+  whiteListObj,
+  xssFilter,
+} from '@/utils/until.js';
+import DetailTable from '@/views/PRManage/detailTable.vue';
+import PrCommentEditor from '@/views/PRManage/prCommentEditor.vue';
+import {
+  CaretRight,
+  CircleCheck,
+  CircleCheckFilled,
+  CircleCloseFilled,
+  CopyDocument,
+  Edit,
+  Loading,
+  More,
+  PieChart,
+  PriceTag,
+  Refresh,
+  Search,
+  WarningFilled,
+} from '@element-plus/icons-vue';
+import { ElMessage } from 'element-plus';
+import { mavonEditor } from 'mavon-editor';
+
+import 'mavon-editor/dist/css/index.css';
 
 const tabbarStore = useTabbarStore();
 const active = useRouterActive();
@@ -749,18 +89,20 @@ const imgPreview = ref({ imgUrl: '', show: false });
 const approval_reviewers_number = ref(0);
 const auditData = computed(() => {
   const result = [];
-  result.push({
-    type: '评审门禁',
-    name: 'assignees',
-    numbers: detail.value.assignees_number,
-    members: detail.value.assignees,
-  });
-  result.push({
-    type: '审查门禁',
-    name: 'approval_reviewers',
-    numbers: approval_reviewers_number.value,
-    members: detail.value.approval_reviewers,
-  });
+  result.push(
+    {
+      type: '评审门禁',
+      name: 'assignees',
+      numbers: detail.value.assignees_number,
+      members: detail.value.assignees,
+    },
+    {
+      type: '审查门禁',
+      name: 'approval_reviewers',
+      numbers: approval_reviewers_number.value,
+      members: detail.value.approval_reviewers,
+    },
+  );
   return result;
 });
 const collaborationData = ref([
@@ -849,9 +191,9 @@ onActivated(() => {
 });
 
 async function changeProject() {
-  const tab = tabbarStore.tabs.find(tab => tab.name === 'prDetail')
+  const tab = tabbarStore.tabs.find((tab) => tab.name === 'prDetail');
   if (tab) {
-    await tabbarStore.closeTab(tab, router)
+    await tabbarStore.closeTab(tab, router);
   }
   if (active.value) {
     router.push({ name: 'prManage', query: { platform: 'gitee' } });
@@ -894,13 +236,13 @@ function imgClick(img) {
 }
 
 async function copyBranch(branchName) {
-  let domUrl = document.createElement('input');
+  const domUrl = document.createElement('input');
   domUrl.value = branchName;
   domUrl.id = 'creatDom';
-  document.body.appendChild(domUrl);
+  document.body.append(domUrl);
   domUrl.select(); // 选择对象
   document.execCommand('Copy'); // 执行浏览器复制命令
-  let creatDom = document.getElementById('creatDom');
+  const creatDom = document.querySelector('#creatDom');
   creatDom?.parentNode?.removeChild(creatDom);
   ElMessage.success('复制成功');
 }
@@ -949,16 +291,16 @@ function getBuildState() {
   if (!detail.value?.buildChecks || detail.value?.buildChecks.length === 0) {
     return result;
   }
-  let hasFailed = detail.value.buildChecks.find(
+  const hasFailed = detail.value.buildChecks.find(
     (item) => item.state === 'failed' || item.state === 'processing',
   );
-  if (!hasFailed) {
-    result.status = 'success';
-    result.text = '流水线门禁已通过';
-  } else {
+  if (hasFailed) {
     result.status = 'error';
     result.text = '流水线门禁未通过';
     result.failedReason = `${hasFailed.title}检验未通过`;
+  } else {
+    result.status = 'success';
+    result.text = '流水线门禁已通过';
   }
   return result;
 }
@@ -982,7 +324,7 @@ function getMergeStatus() {
   if (!detail.value.mergeable) {
     result.status = 'error';
     result.text = 'PR状态不满足合入要求';
-    result.failedReason += (result.failedReason ? '，' : '') + '代码存在冲突。';
+    result.failedReason += `${result.failedReason ? '，' : ''}代码存在冲突。`;
   }
   return result;
 }
@@ -994,10 +336,10 @@ function getBtnStatus(row) {
   };
   const acceptStatus = getAcceptStatus(row);
   const personAccept = members.find((item) => item.name === giteeLogin.value);
-  if (!personAccept) {
-    return result;
-  } else {
+  if (personAccept) {
     result.status = !acceptStatus && !personAccept.accept;
+  } else {
+    return result;
   }
   return result;
 }
@@ -1009,7 +351,7 @@ async function updatePrState(state) {
         owner: repoInfo.value.owner,
         repo: repoInfo.value.repo,
         brName: detail.value.base.ref,
-        state: state,
+        state,
       },
     },
     {
@@ -1103,7 +445,7 @@ async function getDetail() {
         checkedTags.value = data?.labels?.map((item) => item.id) || [];
       }
     })
-    .catch((err) => {
+    .catch((error) => {
       detail.value = {};
       checkedTags.value = [];
     });
@@ -1136,9 +478,12 @@ function getBuildCheck() {
 }
 
 function checkBuildLabel() {
-  const buildCheckLabels = ['ci-pipeline-passed', 'ci-pipeline-failed'];
+  const buildCheckLabels = new Set([
+    'ci-pipeline-failed',
+    'ci-pipeline-passed',
+  ]);
   return detail.value.labels.some((label) =>
-    buildCheckLabels.includes(label.name.toLowerCase()),
+    buildCheckLabels.has(label.name.toLowerCase()),
   );
 }
 
@@ -1185,7 +530,7 @@ let intervalId = null; // 保存轮询的 ID
 // 开始轮询
 const startPolling = () => {
   if (intervalId) return; // 防止重复启动轮询
-  intervalId = setInterval(queryCrossRegionInfo, 30000);
+  intervalId = setInterval(queryCrossRegionInfo, 30_000);
 };
 
 // 停止轮询
@@ -1285,16 +630,13 @@ function queryAllComments(queryType) {
           item.body = xssFilter(item.body);
         });
         commentList.value = data;
-        if (queryType === 'refresh') {
-          totalCommentList.value = commentList.value;
-        } else {
-          totalCommentList.value = totalCommentList.value.concat(
-            commentList.value || [],
-          );
-        }
+        totalCommentList.value =
+          queryType === 'refresh'
+            ? commentList.value
+            : totalCommentList.value.concat(commentList.value || []);
       }
     })
-    .catch((err) => {
+    .catch((error) => {
       commentList.value = [];
       totalCommentList.value = [];
     });
@@ -1334,9 +676,9 @@ function changeTabContent(tab) {
 
 function goTop() {
   if (tabContent.value === 'comment') {
-    document.getElementById('commentsList').scrollTo(0, 0);
+    document.querySelector('#commentsList').scrollTo(0, 0);
   } else if (tabContent.value === 'commit') {
-    document.getElementById('commitListRef').scrollTo(0, 0);
+    document.querySelector('#commitListRef').scrollTo(0, 0);
   }
 }
 
@@ -1432,7 +774,7 @@ async function getLabels() {
         prTagList.value = res?.data || [];
       }
     })
-    .catch((err) => {
+    .catch((error) => {
       prTagList.value = [];
     });
 }
@@ -1460,7 +802,7 @@ async function getPrAssIssues() {
         detail.value.issues = res?.data?.issues || [];
       }
     })
-    .catch((err) => {
+    .catch((error) => {
       detail.value.issues = [];
     });
 }
@@ -1494,6 +836,695 @@ function updateLabels() {
   );
 }
 </script>
+
+<template>
+  <div class="pr-detail-container">
+    <el-breadcrumb separator="/">
+      <el-breadcrumb-item
+        :to="{ name: 'prManage', query: { platform: 'gitee' } }"
+      >
+        Pull Requests
+      </el-breadcrumb-item>
+      <el-breadcrumb-item @click="getDetail">详情</el-breadcrumb-item>
+    </el-breadcrumb>
+    <div class="content-layout" v-if="detail?.number">
+      <div class="center-content">
+        <div class="title">
+          <span class="id">{{ detail.number }}</span>
+          <strong>{{ detail.title }}</strong>
+          <el-tooltip
+            content="刷新PR信息"
+            effect="light"
+            trigger="hover"
+            placement="top"
+            :show-after="200"
+          >
+            <el-button
+              type="primary"
+              :icon="Refresh"
+              class="ml-10"
+              @click="queryAllData"
+              circle
+            />
+          </el-tooltip>
+        </div>
+        <div class="dis-flex mt-10">
+          <div class="state-icon" :class="detail.state">
+            <img :src="pullRequest" alt="" />
+            <span>{{ stateMap[detail.state] }}</span>
+          </div>
+          <el-alert
+            v-if="!detail.mergeable"
+            effect="dark"
+            type="error"
+            class="blank-alert ml-10"
+            title="存在冲突"
+            :closable="false"
+          />
+          <div class="branch dis-flex">
+            <el-tag type="info" :closable="false">
+              <div class="dis-flex">
+                <span>{{
+                  `${detail.head.user.name}:${detail.head.label}`
+                }}</span>
+                <el-icon
+                  class="branch-icon"
+                  @click.stop="copyBranch(detail.head.label)"
+                >
+                  <CopyDocument />
+                </el-icon>
+              </div>
+            </el-tag>
+            <el-icon class="caret-right"><CaretRight /></el-icon>
+            <el-tag type="info" :closable="false">
+              <div class="dis-flex">
+                <span>{{
+                  `${detail.base.user.name}:${detail.base.label}`
+                }}</span>
+                <el-icon
+                  class="branch-icon"
+                  @click.stop="copyBranch(detail.base.label)"
+                >
+                  <CopyDocument />
+                </el-icon>
+              </div>
+            </el-tag>
+          </div>
+          <el-button
+            class="to-gitee ml-10"
+            type="primary"
+            @click="goToNotice(detail.html_url)"
+          >
+            前往Gitee
+          </el-button>
+        </div>
+        <div class="dis-flex mt-10">
+          <el-alert
+            :type="getMergeStatus().status"
+            show-icon
+            class="blank-alert"
+            effect="dark"
+            :closable="false"
+          >
+            <template #title>
+              <div class="blank-text">
+                {{ getMergeStatus().text }}
+              </div>
+            </template>
+          </el-alert>
+          <div v-if="getMergeStatus().failedReason" class="ml-10">
+            不满足原因：<span class="error-text">
+              {{ getMergeStatus().failedReason }}</span>
+          </div>
+        </div>
+        <div class="creator dis-flex">
+          <div
+            class="tag"
+            :style="{ 'background-color': getRandomColor(detail?.user?.name) }"
+          >
+            {{ getNameTag(detail?.user?.name) }}
+          </div>
+          <span class="ml-10">{{ detail.user.name }}</span>
+          <span class="ml-10">创建于</span>
+          <span class="ml-10">{{ detail.created_at }}</span>
+        </div>
+        <div class="pr-editor">
+          <mavon-editor
+            ref="markdown"
+            v-model="detail.body"
+            language="zh"
+            style="max-height: 350px; width: 100%"
+            :subfield="editMd"
+            default-open="preview"
+            :toolbars-flag="editMd"
+            :toolbars="mavonToolbarsForPr"
+            :editable="editMd"
+            :scroll-style="false"
+            :navigation="false"
+            :box-shadow="false"
+            :ishljs="true"
+            :image-click="imgClick"
+            @img-add="addImg"
+            :xss-options="{
+              whiteList: whiteListObj,
+              stripIgnoreTag: true,
+              stripIgnoreTagBody: ['script'],
+            }"
+          />
+        </div>
+        <div class="operate-button">
+          <template v-if="detail.state === 'open'">
+            <div class="mr-auto">
+              <el-button
+                v-if="getEditBody"
+                :type="editMd ? 'warning' : 'primary'"
+                @click="editBody"
+              >
+                {{ editMd ? '保存' : '编辑' }}
+              </el-button>
+              <el-button
+                v-if="getEditBody && editMd"
+                class="mr-auto"
+                @click="cancelEditBody"
+              >
+                取消编辑
+              </el-button>
+            </div>
+            <el-button
+              v-if="
+                detail?.base?.basePermission !== 'read' &&
+                getMergeStatus().status === 'success' &&
+                getMergeSelf
+              "
+              type="success"
+              class="ml-10"
+              @click="merge"
+            >
+              合并代码
+            </el-button>
+            <el-button
+              type="info"
+              class="ml-10"
+              @click="updatePrState('closed')"
+            >
+              关闭
+            </el-button>
+          </template>
+          <template
+            v-else-if="
+              detail.state === 'closed' && detail?.user?.name === giteeLogin
+            "
+          >
+            <el-button
+              type="primary"
+              class="ml-10"
+              @click="updatePrState('open')"
+            >
+              开启
+            </el-button>
+          </template>
+        </div>
+        <div class="audit-access">
+          <DetailTable>
+            <template #header>
+              <span class="ml-10">此 Pull Request 需要通过一些审核项</span>
+              <el-alert
+                :type="getAuditStatus().status"
+                show-icon
+                class="blank-alert ml-10"
+                effect="dark"
+                :closable="false"
+              >
+                <template #title>
+                  <div class="blank-text">
+                    {{ getAuditStatus().msg }}
+                  </div>
+                </template>
+              </el-alert>
+            </template>
+            <template #main>
+              <el-table
+                :data="auditData"
+                header-cell-class-name="center-cell"
+                fit
+                stripe
+              >
+                <el-table-column
+                  label="类型"
+                  prop="type"
+                  align="center"
+                  width="150px"
+                />
+                <el-table-column label="仓库成员" align="center">
+                  <template #default="scope">
+                    <div class="committer-tag">
+                      <div v-for="item in scope.row.members" :key="item.name">
+                        <el-tooltip
+                          :content="item.name"
+                          placement="top"
+                          effect="light"
+                        >
+                          <div
+                            class="tag"
+                            :class="{ success: item.accept }"
+                            :style="{
+                              'background-color': getRandomColor(item.name),
+                            }"
+                          >
+                            {{ getNameTag(item.name) }}
+                          </div>
+                        </el-tooltip>
+                      </div>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column align="center" width="100px">
+                  <template #default="scope">
+                    <template v-if="detail.state === 'open'">
+                      <template v-if="scope.row.name === 'approval_reviewers'">
+                        <el-button
+                          v-if="getBtnStatus(scope.row).status"
+                          type="primary"
+                          @click="goToNotice(detail.html_url)"
+                        >
+                          去审查
+                        </el-button>
+                      </template>
+                      <template v-else>
+                        <el-button
+                          v-if="getBtnStatus(scope.row).status"
+                          type="primary"
+                          @click="goToNotice(detail.html_url)"
+                        >
+                          去捡视
+                        </el-button>
+                      </template>
+                    </template>
+                  </template>
+                </el-table-column>
+                <el-table-column label="状态" align="center" width="200px">
+                  <template #default="scope">
+                    <div>
+                      <template v-if="getAcceptStatus(scope.row)">
+                        <el-icon class="success-icon"><CircleCheck /></el-icon>
+                        <span class="ml-10">已完成</span>
+                      </template>
+                      <template v-else>
+                        <el-icon class="progress-icon"><PieChart /></el-icon>
+                        <span class="ml-10">进行中</span>
+                      </template>
+                      <span>{{
+                        `( ${scope.row.members.filter((item) => item.accept).length} / ${scope.row.numbers} )`
+                      }}</span>
+                    </div>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </template>
+          </DetailTable>
+          <DetailTable class="mt-10">
+            <template #header>
+              <span class="ml-10">流水线门禁信息</span>
+              <el-alert
+                :type="getBuildState().status"
+                show-icon
+                class="blank-alert ml-10"
+                effect="dark"
+                :closable="false"
+              >
+                <template #title>
+                  <div class="blank-text">
+                    {{ getBuildState().text }}
+                  </div>
+                </template>
+              </el-alert>
+            </template>
+            <template #main>
+              <el-table
+                :data="detail.buildChecks || []"
+                header-cell-class-name="center-cell"
+                fit
+                stripe
+              >
+                <el-table-column label="流水线" prop="title" align="center" />
+                <el-table-column label="任务状态" align="center">
+                  <template #default="scope">
+                    <span>{{
+                      scope.row.taskStatus === 'success' ? '成功' : '失败'
+                    }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="检查结果" align="center">
+                  <template #default="scope">
+                    <div
+                      class="dis-flex"
+                      style="justify-content: center; cursor: pointer"
+                      @click="goToNotice(scope.row.url)"
+                    >
+                      <el-icon>
+                        <CircleCheckFilled
+                          v-if="scope.row.state === 'success'"
+                          class="success-icon"
+                        />
+                        <WarningFilled
+                          v-else-if="scope.row.state === 'warn'"
+                          class="warning-icon"
+                        />
+                        <Loading
+                          v-else-if="scope.row.state === 'processing'"
+                          class="progress-icon"
+                        />
+                        <CircleCloseFilled v-else class="failed-icon" />
+                      </el-icon>
+                      <span
+                        class="build-status ml-10"
+                        :class="scope.row.state"
+                        >{{ buildCheckState[scope.row.state] }}</span
+                      >
+                    </div>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </template>
+          </DetailTable>
+          <DetailTable class="mt-10" v-if="app.user.haveUniportal">
+            <template #header>
+              <span class="ml-10">黄蓝协同</span>
+            </template>
+            <template #main>
+              <el-table
+                :data="collaborationData"
+                header-cell-class-name="center-cell"
+                fit
+                stripe
+              >
+                <el-table-column
+                  label="操作"
+                  prop="type"
+                  align="center"
+                  min-width="100px"
+                >
+                  <template #default="scope">
+                    <el-button
+                      type="primary"
+                      @click="updateCrossRegionInfo(scope.row.type)"
+                      v-uem-record="{ operationModule: '同步黄区MR' }"
+                    >
+                      {{ scope.row.btnName }}
+                    </el-button>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="当前状态"
+                  prop="message"
+                  align="center"
+                  show-overflow-tooltip
+                  min-width="200px"
+                >
+                  <template #default="scope">
+                    <div v-if="scope.row.status === 'start'">
+                      <span>消息已同步发送黄区，任务待创建</span>
+                    </div>
+                    <div v-if="scope.row.status === 'success'">
+                      <span>任务创建成功</span>
+                    </div>
+                    <div v-if="scope.row.status === 'failure'">
+                      <span>{{
+                        `任务创建失败，失败原因：${scope.row.failReason || '未知原因'}`
+                      }}</span>
+                    </div>
+                    <div v-if="scope.row.status === 'running'">
+                      <span v-if="scope.row?.pr?.yellowUrl"
+                        >openLiBing协同任务执行成功，请点击黄区链接查看详情</span
+                      >
+                      <span v-else>协同任务创建中，请等待……</span>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="黄区链接"
+                  align="center"
+                  show-overflow-tooltip
+                  min-width="120px"
+                >
+                  <template #default="scope">
+                    <el-button
+                      v-if="scope.row?.pr?.yellowUrl"
+                      type="primary"
+                      link
+                      @click="goToNotice(scope.row?.pr?.yellowUrl)"
+                    >
+                      {{ scope.row.pr.yellowUrl }}
+                    </el-button>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="开始时间"
+                  align="center"
+                  prop="startTime"
+                  min-width="100px"
+                />
+                <el-table-column
+                  label="结束时间"
+                  align="center"
+                  prop="endTime"
+                  min-width="100px"
+                />
+                <el-table-column label="结果" align="center" min-width="80px">
+                  <template #default="scope">
+                    <span class="cross-state" :class="scope.row.status">{{
+                      collaborationStatus[scope.row.status]
+                    }}</span>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </template>
+          </DetailTable>
+          <DetailTable class="mt-10">
+            <template #header>
+              <el-check-tag
+                class="ml-10"
+                :checked="tabContent === 'comment'"
+                @click.stop="changeTabContent('comment')"
+              >
+                评论列表
+              </el-check-tag>
+              <el-check-tag
+                class="ml-10"
+                :checked="tabContent === 'commit'"
+                @click.stop="changeTabContent('commit')"
+              >
+                提交记录
+              </el-check-tag>
+              <span class="back-to-comment" @click.stop="goTop">回到顶部</span>
+            </template>
+            <template #main>
+              <div
+                v-if="tabContent === 'comment'"
+                id="commentsList"
+                class="pr-comment"
+              >
+                <PrCommentEditor
+                  key="addComment"
+                  class="add-comment-md"
+                  :comment-data="addComment"
+                  type="add"
+                  @add-comment="addCommentCallBack"
+                  :repo-name="repoInfo.repo"
+                />
+                <el-timeline>
+                  <el-timeline-item
+                    v-for="(item, index) in totalCommentList"
+                    :key="item.userName + index"
+                  >
+                    <template #dot>
+                      <div
+                        class="tag"
+                        :style="{
+                          'background-color': getRandomColor(item.userName),
+                        }"
+                      >
+                        {{ getNameTag(item.userName) }}
+                      </div>
+                    </template>
+                    <template #default>
+                      <div class="comment-content">
+                        <div class="userInfo dis-flex">
+                          {{ item.userName }}
+                          <span class="ml-10">{{ item.createdAt }}</span>
+                          <div
+                            v-if="item.commentType === 'diff_comment'"
+                            class="ml-10"
+                          >
+                            对<span class="comment-file">{{ item.path }}</span
+                            >文件进行了评论
+                          </div>
+                          <el-tooltip
+                            effect="light"
+                            trigger="click"
+                            placement="bottom"
+                            :disabled="item.userName !== giteeLogin"
+                          >
+                            <template #content>
+                              <div>
+                                <el-button
+                                  link
+                                  @click="editComment(item, true)"
+                                >
+                                  编辑
+                                </el-button>
+                              </div>
+                              <el-button
+                                link
+                                class="mt-10"
+                                @click="deleteComment(item)"
+                              >
+                                删除
+                              </el-button>
+                            </template>
+                            <el-icon style="margin-left: auto">
+                              <More />
+                            </el-icon>
+                          </el-tooltip>
+                        </div>
+                        <PrCommentEditor
+                          :key="item.id + index"
+                          :comment-data="item"
+                          @cancel-edit="editComment(item, false)"
+                          @edit-comment="updateComment(item)"
+                        />
+                      </div>
+                    </template>
+                  </el-timeline-item>
+                </el-timeline>
+                <div
+                  v-if="commentList.length === commentPage.pageSize"
+                  class="show-more"
+                  @click="getMoreComments"
+                >
+                  加载更多
+                </div>
+              </div>
+              <div v-else class="commit-list" id="commitListRef">
+                <el-timeline>
+                  <el-timeline-item
+                    v-for="(item, index) in commitList"
+                    placement="top"
+                    :key="item.date + index"
+                    :timestamp="`提交于 ${item.date} (${item.count})`"
+                  >
+                    <div
+                      v-for="(commit, subIndex) in item.commits"
+                      class="commit-detail"
+                      :key="commit.sha + subIndex"
+                    >
+                      <div class="commit-message">
+                        <div class="commit-url">
+                          <a @click="goToNotice(commit.html_url)">{{
+                            commit?.commit?.message
+                          }}</a>
+                        </div>
+                        <div>
+                          <el-input
+                            v-model="commit.sha"
+                            style="width: 100px"
+                            readonly
+                            size="small"
+                          >
+                            <template #append>
+                              <el-icon
+                                style="cursor: pointer"
+                                @click.stop="copyBranch(commit.sha)"
+                              >
+                                <CopyDocument />
+                              </el-icon>
+                            </template>
+                          </el-input>
+                        </div>
+                      </div>
+                      <div class="mt-10">
+                        <span
+                          >{{ commit?.commit?.author?.name || '' }}
+                          {{ getCommitTimeMonth(commit?.commit?.author) }}</span
+                        >
+                      </div>
+                    </div>
+                  </el-timeline-item>
+                </el-timeline>
+              </div>
+            </template>
+          </DetailTable>
+        </div>
+      </div>
+      <div class="right-content">
+        <el-descriptions class="description" direction="vertical" :column="1">
+          <template #title>
+            <el-tooltip
+              content="可用于标识当前 Pull Request 包含的内容或状态"
+              effect="light"
+              trigger="hover"
+              placement="right"
+            >
+              <span>标签</span>
+            </el-tooltip>
+          </template>
+          <template #extra>
+            <el-popover placement="bottom-end" width="200" trigger="click">
+              <template #reference>
+                <el-button
+                  style="padding: 2px"
+                  v-uem-record="{ operationModule: 'PR详情修改标签' }"
+                  :icon="Edit"
+                  link
+                />
+              </template>
+              <el-input
+                v-model="filterTagKey"
+                @input="filterTagList"
+                placeholder="搜索标签"
+                :suffix-icon="Search"
+                clearable
+              />
+              <el-checkbox-group
+                v-model="checkedTags"
+                @change="updateLabels"
+                class="labels-check-group"
+              >
+                <el-checkbox
+                  v-for="item in filterTagList"
+                  :key="item.id"
+                  :value="item.id"
+                  :style="{ color: `#${item.color}` }"
+                >
+                  <div class="dis-flex">
+                    <el-icon :style="{ transform: 'rotate(-45deg)' }">
+                      <PriceTag />
+                    </el-icon>
+                    <span class="ml-10">{{ item.name }}</span>
+                  </div>
+                </el-checkbox>
+              </el-checkbox-group>
+            </el-popover>
+          </template>
+          <el-descriptions-item v-for="item in checkedTags" :key="item">
+            <div
+              :style="{ color: `#${getCheckedLabel(item)?.color}` }"
+              class="dis-flex"
+            >
+              <el-icon :style="{ transform: 'rotate(-45deg)' }">
+                <PriceTag />
+              </el-icon>
+              <span class="ml-10">{{ getCheckedLabel(item)?.name }}</span>
+            </div>
+          </el-descriptions-item>
+        </el-descriptions>
+        <el-descriptions class="description" direction="vertical" :column="1">
+          <template #title>
+            <span>关联Issue</span>
+          </template>
+          <el-descriptions-item v-for="item in detail.issues" :key="item">
+            <a @click="goToNotice(item.html_url)">
+              <div class="dis-flex issue-title">
+                <img
+                  class="issue-state"
+                  :src="item.state === 'open' ? issueOpen : issueClose"
+                  alt=""
+                />
+                <span class="label-title ml-5">{{ item.title }}</span>
+              </div>
+            </a>
+          </el-descriptions-item>
+        </el-descriptions>
+      </div>
+    </div>
+    <ImagePreview
+      v-if="imgPreview.show"
+      :url="imgPreview.imgUrl"
+      v-model:show="imgPreview.show"
+      @close="(value) => (imgPreview.show = value)"
+    />
+  </div>
+</template>
 
 <style scoped lang="less">
 .dis-flex {

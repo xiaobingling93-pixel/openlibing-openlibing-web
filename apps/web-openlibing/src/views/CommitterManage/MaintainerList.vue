@@ -6,13 +6,19 @@
         v-uem-record="{ operationModule: '新增Maintainer' }"
         type="primary"
         @click="addMaintainerDialog"
-        >新增Maintainer</el-button
       >
+        新增Maintainer
+      </el-button>
     </div>
     <el-table
       :data="maintainerList"
       class="list"
-      :header-cell-style="{ background: '#eff3f8', height: '48px' }"
+      :header-cell-style="{
+        background: '#f4f6fa',
+        fontSize: '14px',
+        color: '#191919',
+        fontWeight: 'bold',
+      }"
       :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
     >
       <template #empty>
@@ -50,8 +56,7 @@
         :total="pageInfo.total"
         background
         layout="total, sizes, prev, pager, next, jumper"
-      >
-      </el-pagination>
+      />
     </div>
     <el-dialog
       v-if="addDialog.visible"
@@ -62,32 +67,35 @@
       @close="addDialog.visible = false"
     >
       <div class="dialog-form">
-        <ContactInformation
-          :user-form="userForm"
-          @getFormInfor="getFormInline"
-        />
+
         <el-form
           ref="form"
           :model="addDialog"
           class="mt-10"
-          label-width="140"
+          label-width="80"
           :rules="rules"
         >
-          <el-form-item label="账号名" prop="userName">
-            <el-input v-model="addDialog.userName" disabled></el-input>
+          <ContactInformation
+            :user-form="userForm"
+            form-label="账号名"
+            @getFormInfor="getFormInline"
+          />
+          <el-form-item prop="userName" class="mt-18">
+            <el-input
+              v-model="addDialog.userName"
+              placeholder="根据上方输入的账号/标识自动关联并填充"
+              disabled
+            />
           </el-form-item>
           <el-form-item label="备注" prop="name">
-            <el-input
-              v-model="addDialog.name"
-              placeholder="请输入备注信息"
-            ></el-input>
+            <el-input v-model="addDialog.name" placeholder="请输入备注信息" />
           </el-form-item>
         </el-form>
       </div>
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="confirm">保存</el-button>
-          <el-button @click="addDialog.visible = false">关闭</el-button>
+          <el-button @click="closeAdd">关闭</el-button>
         </div>
       </template>
     </el-dialog>
@@ -208,6 +216,13 @@ async function confirm() {
   });
 }
 
+function closeAdd() {
+  addDialog.visible = false;
+  addDialog.userName = '';
+  addDialog.name = '';
+  addDialog.userId = '';
+}
+
 function getFormInline(value) {
   userForm.value = value;
   getUsersAll();
@@ -258,6 +273,9 @@ function doDelete(row) {
 <style scoped lang="less">
 .mt-10 {
   margin-top: 10px;
+}
+.mt-18 {
+  margin-top: 18px;
 }
 .maintainer-list {
   margin-top: 10px;

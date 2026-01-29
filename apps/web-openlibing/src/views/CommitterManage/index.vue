@@ -31,6 +31,18 @@
                 clearable
               />
             </el-form-item>
+            <el-form-item v-if="departmentData?.cmcId" label="管理平台">
+              <el-select
+                class="ml-10"
+                size="default"
+                style="width: 140px"
+                v-model="platform"
+                @change="changePlatform"
+              >
+                <el-option value="gitee" label="gitee"></el-option>
+                <el-option value="gitcode" label="gitcode"></el-option>
+              </el-select>
+            </el-form-item>
           </el-form>
         </div>
         <div class="right-btn">
@@ -55,19 +67,6 @@
             >编辑技术委员会</el-button
           >
         </div>
-      </div>
-      <div v-if="departmentData?.cmcId" class="mt-20">
-        <label>管理平台</label>
-        <el-select
-          class="ml-10"
-          size="default"
-          style="width: 140px"
-          v-model="platform"
-          @change="changePlatform"
-        >
-          <el-option value="gitee" label="gitee"></el-option>
-          <el-option value="gitcode" label="gitcode"></el-option>
-        </el-select>
       </div>
       <div class="list-content">
         <el-tabs v-model="activeName">

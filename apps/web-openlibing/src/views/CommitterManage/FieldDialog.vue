@@ -349,7 +349,6 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 10px 0 0;
 
   .repo-content-column {
     margin: 0 20px 5px 0;
