@@ -542,6 +542,7 @@ const getUserOptions = () => {
     .then((res) => {
       const { code, data } = res;
       userList.value = code === 200 ? data : [];
+      userList.value = userList.value.filter(i => i.userId !== app.loginInfo?.openLiBingUserInfo?.userId);
     })
     .catch(() => {
       userList.value = [];
