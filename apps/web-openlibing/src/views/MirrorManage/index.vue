@@ -190,7 +190,7 @@
                         'operate-icon': true,
                         'disabled-operate': !btnAuth.mirror_build_task_stop,
                       }"
-                      size="24"
+                      size="16"
                       @click="stopMirror(row)"
                     >
                       <VideoPause />
@@ -208,7 +208,7 @@
                           allowExecute(row) !== 0 ||
                           !btnAuth.mirror_build_task_start,
                       }"
-                      size="24"
+                      size="16"
                       @click="buildMirror(row)"
                     >
                       <VideoPlay />
@@ -217,7 +217,7 @@
                   <el-dropdown trigger="click" placement="bottom-start">
                     <div>
                       <el-tooltip effect="dark" content="操作" placement="top">
-                        <el-icon class="operate-icon" size="24"
+                        <el-icon class="operate-icon" size="16"
                           ><MoreFilled
                         /></el-icon>
                       </el-tooltip>
