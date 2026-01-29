@@ -429,7 +429,7 @@
       v-model="showDialog"
       destroy-on-close
       append-to-body
-      width="1000px"
+      width="80%"
       :close-on-click-modal="false"
       class="dialog-common"
     >
