@@ -162,7 +162,7 @@ whenever(
               PR级流水线后台自动轮询分析测试用例，其他流水线需打开流水线页面后触发，分析进度与【构建产物】一致
             </div>
             <div>
-              <a href="/helpCenter?id=134" target="_blank" class="link-text">
+              <a href="/apps/helpCenter?id=134" target="_blank" class="link-text">
                 <el-icon>
                   <Paperclip />
                 </el-icon>

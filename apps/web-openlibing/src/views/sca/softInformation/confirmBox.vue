@@ -129,6 +129,9 @@
         </div>
       </div>
       <div v-else class="tip-list-content">
+        <div class="copy-btn">
+          <el-button type="success" @click="copyLink">复制审批链接</el-button>
+        </div>
         <div class="sca-table">
           <el-table
             :data="tipListData"
@@ -279,6 +282,7 @@ export default {
       dialogVisible: true,
       reLoading: false,
       committers: [], // 审核committers人员列表
+      copyPath: '',
     };
   },
   computed: {},
@@ -457,7 +461,8 @@ export default {
           this.getSystemConfigCallBack();
 
           // 审核结果显示
-          this.adjustTipListData(res.data || {});
+          this.adjustTipListData(res.data?.scanFile || {});
+          this.copyPath = res.data?.copy || '';
         })
         .catch((e) => {
           this.reLoading = false;
@@ -503,6 +508,10 @@ export default {
       } else {
         callback();
       }
+    },
+    async copyLink() {
+      await navigator.clipboard.writeText(this.copyPath);
+      this.$message.success('已复制');
     },
   },
 };
@@ -556,7 +565,13 @@ export default {
   padding-top: 15px;
 }
 .tip-list-content {
-  padding: 10px 0;
+  padding: 0 0 10px;
+
+  .copy-btn {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+  }
 }
 .line {
   border-bottom: 1px dashed #ccc;

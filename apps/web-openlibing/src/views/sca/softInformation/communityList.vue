@@ -494,7 +494,7 @@ export default {
   methods: {
     jumpHelp() {
       this.$router.push({
-        path: '/helpCenter',
+        name: 'helpCenter',
         query: {
           id: 59,
         },

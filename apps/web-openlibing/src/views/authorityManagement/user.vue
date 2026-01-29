@@ -264,8 +264,6 @@ import {
   addBlackUser,
   deleteBlackUser,
   getProductUserRoleList,
-  getProjectUserRoleList,
-  getRepoUserRoleList,
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';

@@ -71,6 +71,8 @@ export const getUserInfor: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_USER_INFOR, a, s);
 export const getUserRootMenu: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_USER_ROOT_MENU, a, s);
+export const getUserRootMenuManage: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_USER_ROOT_MENU_MANAGE, a, s);
 export const judgeAccountIsVisitor: RequestFunc = (a, s) =>
   apiClient.post(urls.JUDGE_ACCOUNT_IS_VISITOR, a, s);
 export const goLogout: RequestFunc = (a, s) =>
@@ -217,10 +219,6 @@ export const getSystemUserRoleList: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_SYSTEM_USER_ROLE_LIST, a, s);
 export const getProductUserRoleList: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_PRODUCT_USER_ROLE_LIST, a, s);
-export const getProjectUserRoleList: RequestFunc = (a, s) =>
-  apiClient.get(urls.GET_PROJECT_USER_ROLE_LIST, a, s);
-export const getRepoUserRoleList: RequestFunc = (a, s) =>
-  apiClient.get(urls.GET_REPO_USER_ROLE_LIST, a, s);
 export const getHumanMachineImageAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_HUMAN_MACHINE_IMAGE, a, s);
 export const verifyHumanMachineAxios: RequestFunc = (a, s) =>
@@ -437,6 +435,8 @@ export const postPipelineWhitelistStatusAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_WHITELIST_STATUS, a, s);
 export const getFeedBackById: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_FEEDBACK_BY_ID, a, s);
+export const getFeedBackByIdManage: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_FEEDBACK_BY_ID_MANAGE, a, s);
 export const getFeedBackForManager: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_FEEDBACK_FOR_MANAGER, a, s);
 export const getFeedBackForHandler: RequestFunc = (a, s) =>
@@ -451,8 +451,12 @@ export const updateFeedBack: RequestFunc = (a, s) =>
   apiClient.post(urls.UPDATE_FEEDBACK, a, s);
 export const getFeedBackManager: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_FEEDBACK_MANAGER, a, s);
+export const getFeedBackManagerManage: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_FEEDBACK_MANAGER_MANAGE, a, s);
 export const getFeedBackMaintainer: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_FEEDBACK_MAINTAINER, a, s);
+export const getFeedBackMaintainerManage: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_FEEDBACK_MAINTAINER_MANAGE, a, s);
 export const cancelFeedBack: RequestFunc = (a, s) =>
   apiClient.post(urls.CANCEL_FEEDBACK, a, s);
 export const closeFeedBack: RequestFunc = (a, s) =>

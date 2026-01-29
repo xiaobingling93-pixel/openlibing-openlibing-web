@@ -98,7 +98,7 @@ defineExpose({ pipelineJobTypes });
   <div class="trigger-settings-container">
     <el-alert :closable="false" style="height: 30px;">
       <span>根据流水线各任务阶段配置的报告类别在PR评论区打印流水线报告，</span>
-      <a href="/helpCenter?id=64" target="_blank" class="link-text">帮助文档</a>
+      <a href="/apps/helpCenter?id=64" target="_blank" class="link-text">帮助文档</a>
     </el-alert>
     <el-card shadow="never">
       <div class="wrapper">
