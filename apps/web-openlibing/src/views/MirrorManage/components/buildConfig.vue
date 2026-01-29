@@ -54,7 +54,7 @@
           </el-table-column>
         </el-table>
         <!-- 折叠面板 -->
-        <el-collapse class="no-border">
+        <el-collapse class="no-border" v-model="expand">
           <el-collapse-item title="" name="1">
             <template #title>
               <div class="build-config-run-params">运行时参数</div>
@@ -214,6 +214,7 @@ const removeParams = (index) => {
   form2.splice(index, 1);
 };
 const jobDetailsObj = ref([]);
+const expand = ref('');
 // 获取构建任务详情
 const getJobDetail = async () => {
   await jobDetail({
@@ -224,6 +225,25 @@ const getJobDetail = async () => {
   }).then((res) => {
     if (res.code === 200) {
       form.buildTaskName = res.data.jobName;
+      if (res.data.parameters) {
+        res.data.parameters.forEach((e) => {
+          if (e.params && e.params.length > 0) {
+            let obj = {};
+            e.params.forEach((x) => {
+              if (x.name === 'name') {
+                obj.name = x.value;
+              }
+              if (x.name === 'defaultValue') {
+                obj.value = x.value;
+              }
+            });
+            form2.push(obj);
+          }
+        });
+      }
+      if (form2.length > 0) {
+        expand.value = '1';
+      }
       if (res.data.steps && res.data.steps.length > 0) {
         let obj = res.data.steps[0].properties;
         form.imageName = obj.imageName;
