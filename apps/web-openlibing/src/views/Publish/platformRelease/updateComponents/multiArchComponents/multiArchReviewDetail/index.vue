@@ -161,7 +161,7 @@ export default {
         font-size: @elDrawerFontSize-txt;
         color: @elDrawerColor-subTxt;
         margin-right: 40px;
-        min-width: 60px;
+        width: 85px;
         display: inline-block;
       }
       .txt2 {

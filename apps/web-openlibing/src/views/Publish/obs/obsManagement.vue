@@ -29,8 +29,8 @@
                 active-value="1"
                 inactive-value="0"
                 inline-prompt
-                active-text="开启"
-                inactive-text="关闭"
+                active-text="已开启"
+                inactive-text="已关闭"
                 @change="changeStatus($event, row)"
               />
             </div>
@@ -98,7 +98,7 @@ const tableColumn = ref([
     prop: 'updateTime',
   },
   {
-    label: '桶白名单',
+    label: '是否开启桶白名单',
     prop: 'status',
   },
 ]);
@@ -185,9 +185,11 @@ watch(
   }
 
   .back-icon {
-    font-size: 16px;
-    font-weight: 700;
+    display: flex;
+    font-size: 14px;
     width: 70px;
+    cursor: pointer;
+    margin-bottom: 12px;
     &:hover {
       color: #5e7ce0;
     }

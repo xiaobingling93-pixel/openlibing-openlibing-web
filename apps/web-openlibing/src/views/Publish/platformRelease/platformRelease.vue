@@ -3,7 +3,7 @@
     <div class="tabs">
       <div
         v-if="canHandle('platform_release_update')"
-        class="tab"
+        class="tab update"
         :class="{ active: activeName === 'update' }"
         @click="tabChange('update')"
       >
@@ -11,7 +11,7 @@
       </div>
       <div
         v-if="canHandle('platform_release_lts')"
-        class="tab"
+        class="tab lts"
         :class="{ active: activeName === 'lts' }"
         @click="tabChange('lts')"
       >
@@ -88,27 +88,31 @@ export default {
   height: 100%;
   padding: 20px;
   .tabs {
-    height: 60px;
-    background-color: #ffffff;
-    border-radius: 4px;
+    height: 40px;
     display: flex;
     align-items: center;
+    justify-content: center;
     margin-bottom: 20px;
     padding-left: 20px;
     .tab {
+      line-height: 40px;
       font-size: 16px;
-      color: #191a35;
-      margin-right: 60px;
-      border-bottom: 2px solid transparent;
-      height: 100%;
-      line-height: 60px;
       cursor: pointer;
       min-width: 55px;
       text-align: center;
+      color: #71717a;
+      background-color: transparent;
+      border-bottom: 2px solid#e4e7edff;
+      &.update{
+        padding-right: 10px;
+      }
+      &.lts{
+        padding-left: 10px;
+      }
       &.active {
+        color: #409eff;
         font-weight: bold;
-        color: #4971ff;
-        border-color: #4971ff;
+        border-color: #409eff;
       }
     }
   }

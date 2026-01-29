@@ -19,7 +19,12 @@
       </div>
     </div>
     <div class="table-list">
-      <el-table :data="tableList" stripe @selection-change="selectionChange">
+      <el-table
+        :data="tableList"
+        stripe
+        class="table-common"
+        @selection-change="selectionChange"
+      >
         <template #empty>
           <Empty />
         </template>

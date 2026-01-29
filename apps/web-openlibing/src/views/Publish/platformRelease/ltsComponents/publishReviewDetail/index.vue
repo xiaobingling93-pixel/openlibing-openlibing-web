@@ -4,13 +4,10 @@
       <div class="goback-button" @click="goback">
         <el-icon><ArrowLeft /></el-icon>
       </div>
-      <div>LTS</div>
+      <div>返回 | {{ query.reviewName }} {{ this.$t('platformRelease.reviewTitleTip') }}</div>
     </div>
     <div class="main cve-main">
       <div class="topPart">
-        <div class="detail-title">
-          {{ query.reviewName }} {{ this.$t('platformRelease.reviewTitleTip') }}
-        </div>
         <div class="tabs">
           <div
             v-for="tab in tabList"
@@ -131,12 +128,6 @@ export default {
     border-radius: 4px;
     .topPart {
       display: block;
-      .detail-title {
-        font-weight: bold;
-        font-size: 16px;
-        color: #333333;
-        margin-bottom: 20px;
-      }
     }
   }
 }
