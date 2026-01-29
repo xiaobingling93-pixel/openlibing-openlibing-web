@@ -202,7 +202,7 @@ export default {
 <style scoped lang="less">
 .rule-list-container {
   width: 100%;
-  height: calc(100% - 80px);
+  height: calc(100% - 50px);
   background-color: #fff;
   border-radius: 6px;
   padding: 16px 0;

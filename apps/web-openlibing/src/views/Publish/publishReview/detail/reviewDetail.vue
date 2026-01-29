@@ -46,6 +46,8 @@
     <div
       v-if="dataList.reviewStatus !== -1 && dataList.reviewStatus !== 0"
       class="detail-part"
+      v-loading="isPublishing"
+      element-loading-text="发布中，请稍候..."
     >
       <reviewPartHeader
         label="发布信息"
@@ -54,7 +56,10 @@
         @toggle-part="togglePartShow"
       />
       <div v-if="!isPartHide.publishInfo" class="part">
-        <fieldset v-if="dataList.reviewStatus === 1" class="fieldset">
+        <fieldset
+          v-if="dataList.reviewStatus === 1 && !isPublishing"
+          class="fieldset"
+        >
           <legend class="legend">
             <div class="legend-label">发布决策</div>
             <div class="legend-value">
@@ -97,7 +102,11 @@
           </div>
         </fieldset>
         <fieldset
-          v-if="dataList.reviewStatus === 2 || dataList.reviewStatus === 3"
+          v-if="
+            isPublishing
+            || dataList.reviewStatus === 2
+            || dataList.reviewStatus === 3
+          "
           class="fieldset"
         >
           <legend class="legend">
@@ -117,28 +126,45 @@
         </fieldset>
       </div>
     </div>
-    <div class="buttons" v-if="dataList.reviewStatus === -1">
-      <el-button
-        type="primary"
-        v-uem-record="{ operationModule: '保存发布评审' }"
-        @click="saveReview"
+    <div class="buttons" v-if="isDataOwner && dataList.reviewStatus === -1">
+      <el-tooltip
+        effect="dark"
+        :disabled="!isVirusScanning"
+        content="软件包扫描进行中"
+        placement="top"
       >
-        保存
-      </el-button>
-      <el-button
-        type="primary"
-        v-uem-record="{ operationModule: '发起评审' }"
-        @click="submitReview"
+        <el-button
+          type="primary"
+          v-uem-record="{ operationModule: '保存发布评审' }"
+          @click="saveReview"
+          :loading="saveLoading"
+          :disabled="isVirusScanning"
+        >
+          保存
+        </el-button>
+      </el-tooltip>
+      <el-tooltip
+        effect="dark"
+        :disabled="!isVirusScanning"
+        content="软件包扫描进行中"
+        placement="top"
       >
-        发起评审
-      </el-button>
+        <el-button
+          type="primary"
+          v-uem-record="{ operationModule: '发起评审' }"
+          @click="submitReview"
+          :disabled="saveLoading || isVirusScanning"
+        >
+          发起评审
+        </el-button>
+      </el-tooltip>
     </div>
   </div>
 </template>
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus';
 
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import {
@@ -228,7 +254,7 @@ const getDetailData = () => {
         data.softwareDownloadType = data.softwareDownloadType || 1;
         data.tagSource = data.tagSource || 1;
         dataList.value = data || {};
-        formatTimer();
+        formatTimer(); // dataList.value.statusList 在这里赋值
         if (!reviewId) {
           router.push({
             path: route.path,
@@ -312,6 +338,7 @@ const getRunParameter = (value) => {
   runParameterList.value = value;
 };
 
+const isPublishRequested = ref(false);
 // 发布决策
 const handlePublishDecision = () => {
   if (dataList.value.releaseMethodList.includes('1')) {
@@ -334,6 +361,7 @@ const handlePublishPipelineDecision = () => {
     },
   }).then((res) => {
     if (res.code === 200) {
+      isPublishRequested.value = true;
       ElMessage({
         type: 'success',
         message: '发布成功',
@@ -364,6 +392,7 @@ const handlePublishReleaseDecision = () => {
         },
       }).then((res) => {
         if (res.code === 200) {
+          isPublishRequested.value = true;
           ElMessage({
             type: 'success',
             message: '发布成功',
@@ -435,27 +464,40 @@ const templateIdChange = (templateInfo) => {
   };
 };
 
+const saveLoading = ref(false);
 const saveReview = async () => {
+  if (saveLoading.value) {
+    return;
+  }
+  saveLoading.value = true;
   const fieldList = JSON.parse(JSON.stringify(fieldData.value));
+  const data = {
+    ...dataList.value,
+    fieldItemList: fieldList,
+    softwareUrls:
+      (dataList.value?.scanVirusScanVoList || []).map(v => v.filePath),
+  };
   updatePublishReview({
     params: {
       projectId: app.projectInfo?.projectId,
     },
-    data: {
-      ...dataList.value,
-      fieldItemList: fieldList,
-    },
+    data,
   }).then(res => {
     if (res.code === 200) {
       ElMessage({
         type: 'success',
-        message: '已保存评审！',
+        message: `已保存评审！${
+          data.scanVirusScanVoList?.length > 0 ? '开始进行软件包扫描，请稍候' : ''
+        }`,
         duration: 2000,
         onClose() {
+          saveLoading.value = false;
           getDetailData();
         },
       });
     }
+  }).catch(() => {
+    saveLoading.value = false;
   });
 };
 
@@ -468,6 +510,8 @@ const submitReview = async () => {
     data: {
       ...dataList.value,
       fieldItemList: fieldList,
+      softwareUrls:
+        (dataList.value?.scanVirusScanVoList || []).map(v => v.filePath),
     },
   }).then(res => {
     if (res.code === 200) {
@@ -482,6 +526,23 @@ const submitReview = async () => {
     }
   });
 };
+
+const isVirusScanning = computed(
+  () => dataList.value?.virusScanStatus === 1
+);
+
+const isPublishing = computed(() => {
+  if (dataList.value.releaseMethodList.includes('1')) {
+    // 自定义发布目前会自动发布，直接无视decisionStatus
+    return dataList.value.reviewStatus === 1;
+  }
+  return (dataList.value.decisionStatus === 1 || isPublishRequested.value) &&
+    dataList.value.reviewStatus === 1;
+});
+
+const isDataOwner = computed(
+  () => dataList.value?.creatorId === app?.user?.userId
+);
 
 watch(
   () => app.projectInfo,
