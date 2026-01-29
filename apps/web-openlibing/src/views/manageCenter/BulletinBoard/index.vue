@@ -1,7 +1,7 @@
 <template>
   <div class="bulletinBoard-container">
     <div class="bulletinBoard-header">
-      <div class="txt">信息公告栏管理</div>
+      <div class="txt">信息公告栏</div>
     </div>
     <div class="queryList">
       <div class="btns">

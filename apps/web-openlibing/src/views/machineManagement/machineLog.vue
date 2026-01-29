@@ -1,7 +1,7 @@
 <template>
   <div class="machineLog-container">
     <div class="machineLog-header">
-      <div class="txt">机机接口调用日志</div>
+      <div class="txt">调用日志</div>
     </div>
     <div class="queryList">
       <el-form

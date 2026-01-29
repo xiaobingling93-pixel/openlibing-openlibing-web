@@ -1,7 +1,7 @@
 <template>
   <div class="account-container">
     <div class="account-header">
-      <div class="txt">机机接口账号管理</div>
+      <div class="txt">机机账号管理</div>
     </div>
     <div class="queryList">
       <div class="btns">
