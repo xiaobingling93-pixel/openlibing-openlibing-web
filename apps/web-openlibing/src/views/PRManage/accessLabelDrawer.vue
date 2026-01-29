@@ -67,7 +67,7 @@
       </div>
     </template>
     <template #footer>
-      <div style="display: flex; justify-content: center">
+      <div style="display: flex; justify-content: flex-start">
         <el-button type="primary" @click="submit">确认</el-button>
         <el-button @click="closeDrawer">关闭</el-button>
       </div>
@@ -299,26 +299,25 @@ onMounted(() => {
     margin-bottom: 10px;
   }
 
-  /* 按钮容器 - 改为垂直排列 */
+  /* 按钮容器 - 改为横向排列 */
 
   &:deep(.el-transfer__buttons) {
     grid-row: 2;
     grid-column: 1;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
+    justify-content: center;
     margin: 10px 0;
     padding: 0;
     width: auto;
 
     .el-button {
-      margin: 5px 0;
-      transform: rotate(0deg); /* 确保按钮文字方向正常 */
-      /* 调整按钮图标为上下方向 */
+      margin: 0 5px;
 
       i {
-        transform: rotate(90deg);
         display: inline-block;
+        transform: rotate(90deg);
       }
     }
   }
