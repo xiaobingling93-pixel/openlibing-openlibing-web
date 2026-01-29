@@ -173,6 +173,9 @@ export const UPDATE_INTERFACE_PERMISSION =
 export const QUERY_MACHINE_INTERFACE_LOG =
   FRAME_WORK + '/manage/machine-interface/queryMachineInterfaceLog';
 export const LOGGING_FIND_LOGGING = FRAME_WORK + `/manage/logging/find/logging/{logType}`;
+export const PIPELINE_OPERATION_LOG_LIST = CICD + '/logging/pipelineLog/list';
+export const PIPELINE_OPERATION_LOG_USERS = CICD + '/logging/users';
+export const PIPELINE_OPERATION_LOG_TARGETS = CICD + '/logging/targetNames';
 export const GET_REGION = FRAME_WORK + '/project/get-region';
 export const DELETE_USER_INFO = FRAME_WORK + '/manage/user/delete-user';
 export const CHECK_PRIVACY_POLICY = FRAME_WORK + '/privacy/profile/agree';
