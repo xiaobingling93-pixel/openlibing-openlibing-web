@@ -1,47 +1,56 @@
 <template>
   <div class="product-container">
     <div class="top">
-      <h3>组织</h3>
-      <div>
-        <el-button
-          v-if="canHandle('product_manage:add')"
-          style="margin-left: 20px"
-          type="primary"
-          @click="openDialog('create', {})"
-        >
-          新增组织
-        </el-button>
-      </div>
+      <div class="txt">组织管理</div>
     </div>
-    <el-table :data="tableData" fit stripe>
-      <template #empty>
-        <Empty />
-      </template>
-      <el-table-column label="组织" prop="productName"></el-table-column>
-      <el-table-column label="创建人" prop="createBy"></el-table-column>
-      <el-table-column label="创建时间" prop="createTime"></el-table-column>
-      <el-table-column label="操作">
-        <template #default="scope">
-          <el-popconfirm title="确定要删除吗?" @confirm="deleteRow(scope.row)">
-            <template #reference>
-              <el-button :icon="Delete" link />
-            </template>
-          </el-popconfirm>
+    <div>
+      <el-button
+        v-if="canHandle('product_manage:add')"
+        style="margin: 0 0 20px 20px"
+        type="primary"
+        @click="openDialog('create', {})"
+      >
+        新增组织
+      </el-button>
+    </div>
+    <div class="cl-table">
+      <el-table :data="tableData" fit stripe>
+        <template #empty>
+          <Empty />
         </template>
-      </el-table-column>
-    </el-table>
-    <el-pagination
-      background
-      style="margin-top: 20px; float: right"
-      v-model:current-page="currentPage"
-      v-model:page-size="pageSize"
-      :page-sizes="[10, 20, 30, 50]"
-      :size="size"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="total"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    />
+        <el-table-column label="组织" prop="productName"></el-table-column>
+        <el-table-column label="创建人" prop="createBy"></el-table-column>
+        <el-table-column label="创建时间" prop="createTime"></el-table-column>
+        <el-table-column label="操作">
+          <template #default="scope">
+            <el-popconfirm
+              title="确定要删除吗?"
+              @confirm="deleteRow(scope.row)"
+            >
+              <template #reference>
+                <el-button :icon="Delete" link />
+              </template>
+            </el-popconfirm>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+    <div v-if="tableData?.length">
+      <el-pagination
+        background
+        hide-on-single-page
+        class="designed-pagination"
+        style="margin-top: 20px; float: right"
+        v-model:current-page="currentPage"
+        v-model:page-size="pageSize"
+        :page-sizes="[10, 20, 30, 50]"
+        :size="size"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="total"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
+    </div>
     <el-dialog :title="title" v-model="showDialog">
       <el-form
         :rules="formRules"
@@ -308,15 +317,24 @@ const handleCurrentChange = (val: number) => {
 </script>
 
 <style lang="less" scoped>
+@import '../../assets/css/shared/designed/designed_pagination.less';
 .product-container {
-  padding: 20px;
+  padding: 16px 0;
   background-color: #ffffff;
   height: 100%;
   .top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
+    padding: 0 20px 16px 20px;
+    border-bottom: 1px solid #cfd5e3;
+    .txt {
+      font-size: 16px;
+      color: #191a36;
+      height: 36px;
+      line-height: 36px;
+    }
   }
 }
 </style>

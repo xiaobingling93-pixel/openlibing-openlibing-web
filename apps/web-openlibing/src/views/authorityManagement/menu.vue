@@ -2,14 +2,15 @@
   <div class="authorrity-management">
     <div class="header">
       <div class="txt">{{ $t('management.menuManagement') }}</div>
-      <el-button
-        v-if="canHandle('menu_manage:add')"
-        size="small"
-        type="primary"
-        @click="addRow()"
-        ><i class="el-icon-plus"></i> {{ $t('CVETable.add') }}
-      </el-button>
     </div>
+    <el-button
+      v-if="canHandle('menu_manage:add')"
+      size="small"
+      type="primary"
+      style="margin: 0 0 20px 20px"
+      @click="addRow()"
+      ><i class="el-icon-plus"></i> {{ $t('CVETable.add') }}
+    </el-button>
     <div class="cl-table">
       <el-table
         :data="authManageData"
@@ -603,10 +604,8 @@ export default {
     .txt {
       font-size: 16px;
       color: #191a36;
-    }
-    .el-button {
-      padding: 10px 12px;
-      font-size: 14px;
+      height: 36px;
+      line-height: 36px;
     }
   }
   .treeselect-main {
