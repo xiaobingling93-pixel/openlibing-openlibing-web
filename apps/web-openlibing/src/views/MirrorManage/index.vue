@@ -513,7 +513,7 @@ const buildMirror = async (row) => {
   taskInfo.value = row;
 };
 // 筛选条件
-const filterObj = reactive({
+let filterObj = reactive({
   imageName: '',
   labels: '',
   sortByVersionCountAsc: '',

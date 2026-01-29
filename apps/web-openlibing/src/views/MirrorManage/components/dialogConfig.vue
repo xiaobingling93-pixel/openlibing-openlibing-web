@@ -372,7 +372,7 @@ onMounted(() => {
     form.buildTaskId = configDialog.row.buildTaskId;
     form.buildTaskStatus = configDialog.row.buildTaskStatus;
     // form.hwProjectId = selectBuildTask.value.project_id;
-    getJobDetail(configDialog.row.buildTaskId, 'edit');
+    getJobDetail(configDialog.row.buildTaskId);
   }
 });
 </script>

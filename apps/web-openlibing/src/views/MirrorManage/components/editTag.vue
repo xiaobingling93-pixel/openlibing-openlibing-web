@@ -58,7 +58,7 @@ const dynamicTags = computed(() => {
 });
 const tagInputVisible = ref(false);
 const tagInputRef = ref(null);
-let copyDynamicTags = [];
+let copyDynamicTags = JSON.stringify([]);
 const showInput = (index) => {
   if (!editAuth) {
     return;
