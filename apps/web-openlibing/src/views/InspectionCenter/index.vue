@@ -197,7 +197,7 @@
                       trigger="click"
                       @command="(val) => beginCheck(val, row)"
                     >
-                      <el-button :icon="VideoPlay" link />
+                      <el-button class="icon-btn" :icon="VideoPlay" link />
                       <template #dropdown>
                         <el-dropdown-item
                           command="codeCheck"
@@ -215,6 +215,7 @@
                     placement="top"
                   >
                     <el-button
+                      class="icon-btn"
                       @click="cancelCheck(row)"
                       :icon="VideoPause"
                       link
@@ -226,7 +227,7 @@
                     placement="top"
                   >
                     <el-button
-                      class="ml-10"
+                      class="icon-btn ml-10"
                       @click="handleEditor(row)"
                       :icon="Edit"
                       link
@@ -236,7 +237,7 @@
                 <template v-else-if="item.value === 'downloadLog'">
                   <el-button
                     link
-                    :type="row.processing < 3 ? 'info' : 'primary'"
+                    :type="row.processing < 3 ? 'plain' : 'primary'"
                     :disabled="row.processing < 3"
                     @click="handleDownloadLog(row)"
                   >
@@ -327,14 +328,15 @@
                     "
                   >
                     <el-button
+                      class="icon-btn"
                       :disabled="String(row.executionStatus) === '1'"
                       @click="startPoisonCheck(row)"
+                      link
                       :icon="
                         String(row.executionStatus) === '1'
                           ? VideoPause
                           : VideoPlay
                       "
-                      link
                     />
                   </el-tooltip>
                   <el-tooltip
@@ -343,7 +345,7 @@
                     placement="top"
                   >
                     <el-button
-                      class="ml-10"
+                      class="icon-btn ml-10"
                       @click="handleEditor(row)"
                       :icon="Edit"
                       link
@@ -1007,6 +1009,9 @@ function handleClose() {
         margin-right: 10px;
         display: inline-block;
       }
+    }
+    .el-button.icon-btn {
+      font-size: 16px;
     }
   }
   .log-dialog {
