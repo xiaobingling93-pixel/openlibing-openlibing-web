@@ -180,52 +180,40 @@
 
               <div v-else-if="columnItem.prop === 'operate'">
                 <div>
-                  <el-tooltip
-                    class="box-item"
-                    effect="dark"
-                    content="停止"
-                    placement="top"
-                    :disabled="!btnAuth.mirror_build_task_stop"
+                  <TipMemberListComp
                     v-if="allowExecute(row) === 5 || allowExecute(row) === 6"
+                    :tooltipDisabled="btnAuth.mirror_build_task_stop"
+                    content="停止"
                   >
-                    <TipMemberListComp
-                      :tooltipDisabled="btnAuth.mirror_build_task_stop"
+                    <el-icon
+                      :class="{
+                        'operate-icon': true,
+                        'disabled-operate': !btnAuth.mirror_build_task_stop,
+                      }"
+                      size="24"
+                      @click="stopMirror(row)"
                     >
-                      <el-icon
-                        class="operate-icon"
-                        size="24"
-                        disabled
-                        @click="stopMirror(row)"
-                      >
-                        <VideoPause />
-                      </el-icon>
-                    </TipMemberListComp>
-                  </el-tooltip>
-                  <el-tooltip
+                      <VideoPause />
+                    </el-icon>
+                  </TipMemberListComp>
+                  <TipMemberListComp
                     v-else
-                    class="box-item"
-                    effect="dark"
                     :content="ALLOW_STATUS[allowExecute(row)]"
-                    :disabled="!btnAuth.mirror_build_task_start"
-                    placement="top"
+                    :tooltipDisabled="btnAuth.mirror_build_task_start"
                   >
-                    <TipMemberListComp
-                      :tooltipDisabled="btnAuth.mirror_build_task_start"
+                    <el-icon
+                      :class="{
+                        'operate-icon': true,
+                        'disabled-operate':
+                          allowExecute(row) !== 0 ||
+                          !btnAuth.mirror_build_task_start,
+                      }"
+                      size="24"
+                      @click="buildMirror(row)"
                     >
-                      <el-icon
-                        :class="{
-                          'operate-icon': true,
-                          'disabled-operate':
-                            allowExecute(row) !== 0 ||
-                            !btnAuth.mirror_build_task_start,
-                        }"
-                        size="24"
-                        @click="buildMirror(row)"
-                      >
-                        <VideoPlay />
-                      </el-icon>
-                    </TipMemberListComp>
-                  </el-tooltip>
+                      <VideoPlay />
+                    </el-icon>
+                  </TipMemberListComp>
                   <el-dropdown trigger="click" placement="bottom-start">
                     <div>
                       <el-tooltip effect="dark" content="操作" placement="top">

@@ -4,15 +4,24 @@ const props = defineProps({
     type: Boolean,
     required: false,
   },
+  content: {
+    type: String,
+    required: false,
+  },
 });
 </script>
 
 <template>
-  <el-tooltip effect="dark" placement="top" :disabled="props.tooltipDisabled">
+  <el-tooltip
+    effect="dark"
+    placement="top"
+    :content="content"
+    :disabled="!content && props.tooltipDisabled"
+  >
     <template #default>
       <slot name="default" />
     </template>
-    <template #content>
+    <template #content v-if="!props.tooltipDisabled">
       无操作权限，请联系
       <el-link
         style="font-size: 12px; vertical-align: baseline"
