@@ -1,248 +1,263 @@
 <template>
   <div class="management-user-card">
-    <div class="left-tree">
-      <div
-        class="tree-tab cursor"
-        :class="{ active: currentData.type === 'user' && !isTree }"
-        @click="userChange"
-      >
-        <img src="@/majun/src/assets/images/management/treeNode.png" alt="" />
-        {{ $t('management.productUsers') }}
-      </div>
-      <el-tree
-        ref="userTree"
-        accordion
-        :data="treeData"
-        node-key="key"
-        highlight-current
-        @node-click="treeSelect"
-      >
-        <template #default="{ node, data }">
-          <div :title="data.label" class="tree-line">
-            <img
-              v-if="node.level === 1"
-              src="@/majun/src/assets/images/management/treeOrg.png"
-              alt=""
-            />
-            <img
-              v-else
-              src="@/majun/src/assets/images/management/treeCode.png"
-              alt=""
-            />
-            <span>{{ data.label }}</span>
-          </div>
-        </template>
-      </el-tree>
-      <div
-        class="tree-tab cursor"
-        :class="{ active: currentData.type === 'system' }"
-        @click="tabChange('system')"
-      >
-        <img src="@/majun/src/assets/images/management/treeNode.png" alt="" />
-        平台用户
-      </div>
-      <div
-        class="tree-tab cursor"
-        :class="{ active: currentData.type === 'black' }"
-        @click="searchBlackUsers()"
-      >
-        <img src="@/majun/src/assets/images/management/treeNode.png" alt="" />
-        黑名单用户
-      </div>
+    <div class="management-header">
+      <div class="txt">用户管理</div>
     </div>
-    <div class="right-table">
-      <div class="header">
-        <el-form class="user-form" :inline="true" :model="formInline">
-          <el-form-item
-            :label="$t('issueTrack.accountType')"
-            style="width: 500px"
-          >
-            <ContactInformation
-              :userForm="formInline"
-              @getFormInfor="getFormInline"
-            />
-          </el-form-item>
-          <el-form-item
-            v-if="currentData.type !== 'black'"
-            :label="$t('common.userGroupManage')"
-          >
-            <el-select
-              v-model="formInline.userRole"
-              :placeholder="$t('management.plzSelectRole')"
-              clearable
-              @change="searchUser"
-            >
-              <el-option
-                v-for="item in roleList"
-                :key="item.role"
-                :label="item.roleName"
-                :value="item.role"
-              ></el-option>
-            </el-select>
-          </el-form-item>
-        </el-form>
-        <p>
-          <el-button
-            v-if="
-              (currentData.level !== 1 && currentData.type === 'user') ||
-              currentData.type === 'system' ||
-              currentData.type === 'black'
-            "
-            type="primary"
-            @click="openDialog('add', null)"
-            :disabled="getAddStatus()"
-            ><i class="el-icon-plus"></i>
-            {{ $t('management.AddUser') }}</el-button
-          >
-        </p>
-      </div>
-      <div class="cl-table">
-        <el-table :data="usersData" border class="list" ref="buildsRef">
-          <template #empty>
-            <Empty />
+    <div class="management-content">
+      <div class="left-tree">
+        <div
+          class="tree-tab cursor"
+          :class="{ active: currentData.type === 'user' && !isTree }"
+          @click="userChange"
+        >
+          <img src="@/majun/src/assets/images/management/treeNode.png" alt="" />
+          {{ $t('management.productUsers') }}
+          <span class="tree-tab-toggle" @click.stop="toggleOrgTree">
+            <el-icon v-if="showOrgTree"><ArrowDown /></el-icon>
+            <el-icon v-else><ArrowRight /></el-icon>
+          </span>
+        </div>
+        <el-tree
+          v-show="showOrgTree"
+          ref="userTree"
+          accordion
+          :data="treeData"
+          node-key="key"
+          highlight-current
+          @node-click="treeSelect"
+          style="padding-left: 10px"
+        >
+          <template #default="{ node, data }">
+            <div :title="data.label" class="tree-line">
+              <img
+                v-if="node.level === 1"
+                src="@/majun/src/assets/images/management/treeOrg.png"
+                alt=""
+              />
+              <img
+                v-else
+                src="@/majun/src/assets/images/management/treeCode.png"
+                alt=""
+              />
+              <span>{{ data.label }}</span>
+            </div>
           </template>
-          <el-table-column
-            prop="userName"
-            :label="$t('platformRelease.userName')"
-          >
-          </el-table-column>
-          <el-table-column
-            v-if="currentData.type === 'user'"
-            prop="productName"
-            label="组织"
-          >
-          </el-table-column>
-          <el-table-column
-            v-if="currentData.type !== 'black'"
-            :label="$t('common.userGroupManage')"
-          >
-            <template #default="scope">
-              {{ getDsc(scope.row.role) }}
-            </template>
-          </el-table-column>
-          <el-table-column label="gitCode账号用户名" prop="gitcodeLogin" />
-          <el-table-column label="gitee账号用户名" prop="giteeLogin" />
-          <el-table-column label="openUBMC账号用户名" prop="openubmcLogin" />
-          <el-table-column
-            prop="createTime"
-            :label="$t('platformRelease.createTime')"
-          >
-            <template #default="scope">
-              {{
-                (scope.row.createTime &&
-                  scope.row.createTime.split('.')[0].replace(/[A-Z]/, ' ')) ||
-                '--'
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            :label="$t('platformRelease.operation')"
-            v-if="!currentData.repo"
-            width="100"
-          >
-            <template #default="scope">
-              <div class="center" style="color: #1387ff; cursor: pointer">
-                <el-button
-                  v-if="currentData.type !== 'black'"
-                  text
-                  size="small"
-                  class="buttonIcon"
-                  :disabled="
-                    !canHandle('user_manage:update') ||
-                    disabledList.includes(scope.row.role)
-                  "
-                  @click="openDialog('update', scope.row)"
-                >
-                  <i class="iconfont icon-bianji1-copy"></i>
-                </el-button>
-                <el-button
-                  size="small"
-                  text
-                  class="buttonIcon"
-                  @click="deleteUser(scope.row)"
-                  :disabled="
-                    getDeleteStatus() || disabledList.includes(scope.row.role)
-                  "
-                >
-                  <i class="iconfont icon-shanchu"></i>
-                </el-button>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-      <div class="cl-pagenation">
-        <el-pagination
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          :current-page="pageNum"
-          :page-sizes="[10, 20, 50, 100]"
-          :page-size="pageSize"
-          :total="total"
-          background
-          layout="total ,sizes, prev, pager, next , jumper"
-          class="pagination"
+        </el-tree>
+        <div
+          class="tree-tab cursor"
+          :class="{ active: currentData.type === 'system' }"
+          @click="tabChange('system')"
         >
-        </el-pagination>
-      </div>
-      <div class="majun-dialog">
-        <el-dialog
-          :title="
-            dialogType === 'add'
-              ? $t('management.AddUser')
-              : $t('management.ModifyUserInfor')
-          "
-          v-model="showDialog"
-          v-if="showDialog"
-          width="40%"
+          <img src="@/majun/src/assets/images/management/treeNode.png" alt="" />
+          平台用户
+        </div>
+        <div
+          class="tree-tab cursor"
+          :class="{ active: currentData.type === 'black' }"
+          @click="searchBlackUsers()"
         >
-          <el-form
-            :model="userForm"
-            :rules="rules"
-            ref="userElForm"
-            label-width="100px"
-          >
+          <img src="@/majun/src/assets/images/management/treeNode.png" alt="" />
+          黑名单用户
+        </div>
+      </div>
+      <div class="right-table">
+        <div class="header">
+          <p>
+            <el-button
+              v-if="
+                (currentData.level !== 1 && currentData.type === 'user') ||
+                currentData.type === 'system' ||
+                currentData.type === 'black'
+              "
+              type="primary"
+              @click="openDialog('add', null)"
+              :disabled="getAddStatus()"
+              style="margin-right: 20px"
+              ><i class="el-icon-plus"></i>
+              {{ $t('management.AddUser') }}</el-button
+            >
+          </p>
+          <el-form class="user-form" :inline="true" :model="formInline">
             <el-form-item
-              v-if="dialogType === 'add'"
               :label="$t('issueTrack.accountType')"
-              :required="true"
+              style="width: 500px"
             >
               <ContactInformation
-                :userForm="userForm"
-                @getFormInfor="
-                  (value) => {
-                    userForm = value;
-                  }
-                "
+                :userForm="formInline"
+                :is-hybrid="true"
+                @getFormInfor="getFormInline"
               />
             </el-form-item>
             <el-form-item
               v-if="currentData.type !== 'black'"
               :label="$t('common.userGroupManage')"
-              prop="role"
             >
               <el-select
-                v-model="userForm.role"
+                v-model="formInline.userRole"
                 :placeholder="$t('management.plzSelectRole')"
+                clearable
+                @change="searchUser"
               >
                 <el-option
-                  v-for="item in addRoleList"
-                  :key="item.id"
+                  v-for="item in roleList"
+                  :key="item.role"
                   :label="item.roleName"
                   :value="item.role"
                 ></el-option>
               </el-select>
             </el-form-item>
           </el-form>
-          <div class="dialogBtns">
-            <el-button type="primary" @click="saveInfo()">{{
-              $t('platformRelease.confirm')
-            }}</el-button>
-            <el-button plain @click="closeDialog()">{{
-              $t('feedBack.cancel')
-            }}</el-button>
-          </div>
-        </el-dialog>
+        </div>
+        <div class="cl-table">
+          <el-table :data="usersData" border class="list" ref="buildsRef">
+            <template #empty>
+              <Empty />
+            </template>
+            <el-table-column
+              prop="userName"
+              :label="$t('platformRelease.userName')"
+            >
+            </el-table-column>
+            <el-table-column
+              v-if="currentData.type === 'user'"
+              prop="productName"
+              label="组织"
+            >
+            </el-table-column>
+            <el-table-column
+              v-if="currentData.type !== 'black'"
+              :label="$t('common.userGroupManage')"
+            >
+              <template #default="scope">
+                {{ getDsc(scope.row.role) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="gitCode账号用户名" prop="gitcodeLogin" />
+            <el-table-column label="gitee账号用户名" prop="giteeLogin" />
+            <el-table-column label="openUBMC账号用户名" prop="openubmcLogin" />
+            <el-table-column
+              prop="createTime"
+              :label="$t('platformRelease.createTime')"
+            >
+              <template #default="scope">
+                {{
+                  (scope.row.createTime &&
+                    scope.row.createTime.split('.')[0].replace(/[A-Z]/, ' ')) ||
+                  '--'
+                }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              :label="$t('platformRelease.operation')"
+              v-if="!currentData.repo"
+              width="100"
+            >
+              <template #default="scope">
+                <div class="center" style="color: #1387ff; cursor: pointer">
+                  <el-button
+                    v-if="currentData.type !== 'black'"
+                    text
+                    size="small"
+                    class="buttonIcon"
+                    :disabled="
+                      !canHandle('user_manage:update') ||
+                      disabledList.includes(scope.row.role)
+                    "
+                    @click="openDialog('update', scope.row)"
+                  >
+                    <i class="iconfont icon-bianji1-copy"></i>
+                  </el-button>
+                  <el-button
+                    size="small"
+                    text
+                    class="buttonIcon"
+                    @click="deleteUser(scope.row)"
+                    :disabled="
+                      getDeleteStatus() || disabledList.includes(scope.row.role)
+                    "
+                  >
+                    <i class="iconfont icon-shanchu"></i>
+                  </el-button>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+        <div v-if="usersData?.length">
+          <el-pagination
+            class="designed-pagination"
+            style="padding-left: 20px"
+            hide-on-single-page
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="pageNum"
+            :page-sizes="[10, 20, 50, 100]"
+            :page-size="pageSize"
+            :total="total"
+            background
+            layout="total ,sizes, prev, pager, next , jumper"
+          >
+          </el-pagination>
+        </div>
+        <div class="majun-dialog">
+          <el-dialog
+            :title="
+              dialogType === 'add'
+                ? $t('management.AddUser')
+                : $t('management.ModifyUserInfor')
+            "
+            v-model="showDialog"
+            v-if="showDialog"
+            width="40%"
+          >
+            <el-form
+              :model="userForm"
+              :rules="rules"
+              ref="userElForm"
+              label-width="100px"
+            >
+              <el-form-item
+                v-if="dialogType === 'add'"
+                :label="$t('issueTrack.accountType')"
+                :required="true"
+              >
+                <ContactInformation
+                  :userForm="userForm"
+                  @getFormInfor="
+                    (value) => {
+                      userForm = value;
+                    }
+                  "
+                />
+              </el-form-item>
+              <el-form-item
+                v-if="currentData.type !== 'black'"
+                :label="$t('common.userGroupManage')"
+                prop="role"
+              >
+                <el-select
+                  v-model="userForm.role"
+                  :placeholder="$t('management.plzSelectRole')"
+                >
+                  <el-option
+                    v-for="item in addRoleList"
+                    :key="item.id"
+                    :label="item.roleName"
+                    :value="item.role"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+            </el-form>
+            <div class="dialogBtns">
+              <el-button type="primary" @click="saveInfo()">{{
+                $t('platformRelease.confirm')
+              }}</el-button>
+              <el-button plain @click="closeDialog()">{{
+                $t('feedBack.cancel')
+              }}</el-button>
+            </div>
+          </el-dialog>
+        </div>
       </div>
     </div>
   </div>
@@ -264,11 +279,10 @@ import {
   addBlackUser,
   deleteBlackUser,
   getProductUserRoleList,
-  getProjectUserRoleList,
-  getRepoUserRoleList,
 } from '@/api/api';
 import Empty from '@/majun/src/components/Empty.vue';
 import { Search } from '@element-plus/icons-vue';
+import { ArrowDown, ArrowRight } from '@element-plus/icons-vue';
 import ContactInformation from '@/components/ContactInformation';
 
 const disabledList = [
@@ -282,6 +296,8 @@ export default {
   components: {
     Empty,
     Search,
+    ArrowDown,
+    ArrowRight,
     ContactInformation,
   },
   data() {
@@ -326,6 +342,7 @@ export default {
         ],
       },
       isTree: false,
+      showOrgTree: true,
     };
   },
   computed: {
@@ -340,6 +357,9 @@ export default {
     },
   },
   methods: {
+    toggleOrgTree() {
+      this.showOrgTree = !this.showOrgTree;
+    },
     getDsc(name) {
       if (name) {
         const data = this.roleList.find((item) => item.role === name);
@@ -648,38 +668,62 @@ export default {
 </script>
 
 <style lang="less" scoped>
+@import '../../assets/css/shared/designed/designed_pagination.less';
 .management-user-card {
   height: 100%;
   background-color: #ffffff;
   border-radius: 4px;
-  padding: 20px 0;
+  padding: 16px 0;
   display: flex;
-  justify-content: space-between;
-  .left-tree {
-    overflow-y: auto;
-    width: 280px;
-    border-right: 1px solid #cfd5e3;
-    padding: 0 20px;
-    .tree-tab {
+  flex-direction: column;
+  .management-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 0 20px 16px 20px;
+    border-bottom: 1px solid #cfd5e3;
+    .txt {
+      height: 36px;
+      line-height: 36px;
       font-size: 16px;
-      color: #333333;
-      display: flex;
-      align-items: center;
-      margin: 10px 0 10px 30px;
-      img {
-        margin-right: 10px;
-      }
-      &.cursor {
-        cursor: pointer;
-        margin-top: 30px;
-      }
-      &.active {
-        color: #4971ff;
-      }
+      color: #191a36;
     }
   }
-  .right-table {
-    width: calc(100% - 300px);
+  .management-content {
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: space-between;
+    .left-tree {
+      overflow-y: auto;
+      width: 280px;
+      border-right: 1px solid #cfd5e3;
+      padding: 0 20px;
+      .tree-tab {
+        font-size: 16px;
+        color: #333333;
+        display: flex;
+        align-items: center;
+        margin: 10px 0 10px 30px;
+        img {
+          margin-right: 10px;
+        }
+        .tree-tab-toggle {
+          margin-left: 5px;
+          display: flex;
+          margin-top: -1px;
+        }
+        &.cursor {
+          cursor: pointer;
+          margin-top: 30px;
+        }
+        &.active {
+          color: #4971ff;
+        }
+      }
+    }
+    .right-table {
+      width: calc(100% - 300px);
+    }
   }
 }
 .pointer {
@@ -687,7 +731,6 @@ export default {
 }
 .header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
   padding: 0 20px 0px 20px;
@@ -709,15 +752,7 @@ export default {
     margin-right: 12px;
   }
 }
-.pagination {
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
-  height: 35px;
-  margin-top: 35px;
-  bottom: 10px;
-  background: #fff;
-}
+
 .dialog {
   display: flex;
   justify-content: space-between;

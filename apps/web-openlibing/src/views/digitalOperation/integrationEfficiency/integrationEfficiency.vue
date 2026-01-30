@@ -22,17 +22,21 @@
         <el-table
           :data="tableData"
           ref="tableRef"
-          stripe
           @sort-change="sortChange"
           :header-cell-style="{
-            background: '#eff3f8',
-            height: '48px',
+            background: '#f4f6fa',
+            height: '40px',
+            borderBottom: '1px solid #f0f0f0',
+            fontSize: '14px',
+            color: '#191919',
+            fontWeight: 'bold',
+            lineHeight: '20px',
           }"
           :row-style="{
-            height: '48px',
-            borderColor: '#DFE1E6',
+            fontSize: '14px',
+            color: '#191919',
           }"
-          max-height="calc(100vh - 250px)"
+          :max-height="tableHeight"
         >
           <template #empty>
             <Empty />
@@ -73,18 +77,18 @@
             </template>
           </el-table-column>
         </el-table>
-        <div class="cl-pagination" v-if="pagination.total > 0">
-          <el-pagination
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            :current-page="pagination.pageNum"
-            :page-sizes="pagination.pageSizes"
-            :page-size="pagination.pageSize"
-            :total="pagination.total"
-            background
-            layout="total , sizes, prev, pager, next , jumper"
-          />
-        </div>
+        <el-pagination
+          v-show="pagination.total > 0"
+          class="designed-pagination"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="pagination.pageNum"
+          :page-sizes="pagination.pageSizes"
+          :page-size="pagination.pageSize"
+          :total="pagination.total"
+          background
+          layout="sizes,total,prev,pager,next"
+        />
       </div>
     </div>
   </div>
@@ -99,6 +103,7 @@ import Empty from '@/components/Empty.vue';
 import useRouterActive from '@/hooks/routerActive.js';
 import { useAppStore } from '@/stores/app';
 import dayjs from 'dayjs';
+import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight.ts';
 
 const router = useRouter();
 const active = useRouterActive();
@@ -136,6 +141,8 @@ const shortcuts = [
     },
   },
 ];
+
+const { computedHeight: tableHeight } = useVbenMainContentHeight(170);
 
 const searchTable = () => {
   pagination.value.pageNum = 1;
@@ -286,6 +293,8 @@ onMounted(() => {});
 </script>
 
 <style lang="less" scoped>
+@import '#/assets/css/shared/designed/designed_pagination.less';
+
 .m-flex-center {
   display: flex;
   align-items: center;
@@ -296,7 +305,7 @@ onMounted(() => {});
   padding: 20px;
   .ow-container {
     height: 100%;
-    padding: 16px 24px;
+    padding: 20px;
     background-color: #ffffff;
     border-radius: 6px;
     overflow: auto;
@@ -313,6 +322,7 @@ onMounted(() => {});
 
   .m-table {
     width: 100%;
+    height: calc(100% - 42px);
 
     :deep(.cell) {
       display: flex;

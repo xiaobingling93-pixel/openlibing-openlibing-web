@@ -27,10 +27,7 @@
         <div class="table-wrapper">
           <el-table
             :data="tableData[part.prop]"
-            stripe
-            border
-            highlight-current-row
-            height="100%"
+            class="table-common"
           >
             <template #empty><Empty /></template>
             <el-table-column type="index" label="编号" width="80" />
@@ -170,7 +167,7 @@ onMounted(() => {
 <style lang="less" scoped>
 .packageDependency-container {
   height: 100%;
-  padding: 16px;
+  padding: 20px;
   box-sizing: border-box;
 
   .row-2x2 {
@@ -188,10 +185,24 @@ onMounted(() => {
     box-sizing: border-box;
     padding: 0 20px 20px;
 
-    &:nth-child(1) { border-right: 2px dashed #d9e0ed; border-bottom: 2px dashed #d9e0ed; }
-    &:nth-child(2) { border-bottom: 2px dashed #d9e0ed; }
-    &:nth-child(3) { padding-top: 10px; border-right: 2px dashed #d9e0ed; }
-    &:nth-child(4) { padding-top: 10px; }
+    &:nth-child(1) {
+      border-right: 2px dashed #d9e0ed;
+      border-bottom: 2px dashed #d9e0ed;
+      padding-left: 0px;
+    }
+    &:nth-child(2) {
+      border-bottom: 2px dashed #d9e0ed;
+      padding-right: 0px;
+    }
+    &:nth-child(3) {
+      padding-top: 10px;
+      border-right: 2px dashed #d9e0ed;
+      padding-left: 0px;
+    }
+    &:nth-child(4) {
+      padding-top: 10px;
+      padding-right: 0px;
+    }
 
     .package-title {
       flex: 0 0 auto;

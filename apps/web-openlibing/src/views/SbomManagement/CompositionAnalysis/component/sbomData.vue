@@ -146,7 +146,7 @@ onMounted(() => {
       font-size: 16px;
       font-weight: bold;
       color: #000000;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       img {
         margin-right: 10px;
       }
@@ -156,7 +156,7 @@ onMounted(() => {
       color: #000000;
       .content {
         display: flex;
-        margin-top: 10px;
+        margin-top: 12px;
         align-items: center;
         &.licenses {
           align-items: baseline;
@@ -190,7 +190,7 @@ onMounted(() => {
         .label {
           color: #666666;
           margin-right: 10px;
-          min-width: 75px;
+          width: 125px;
         }
         .name {
           max-width: 100%;

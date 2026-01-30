@@ -132,8 +132,17 @@
                     tooltip-effect="dark"
                     style="width: 100%"
                     height="100%"
-                    max-height="calc(100vh - 300px)"
                     border
+                    :header-cell-style="{
+                      background: '#f4f6fa',
+                      fontSize: '14px',
+                      color: '#191919',
+                      fontWeight: 'bold',
+                    }"
+                    :row-style="{
+                      fontSize: '14px',
+                      color: '#191919',
+                    }"
                     @select="handleSelectionChange"
                     @select-all="handleSelectAll"
                   >
@@ -148,7 +157,7 @@
                     <el-table-column
                       prop="sensitiveId"
                       :label="$t('ruleConfigure.uniqueIdentification')"
-                      width="180"
+                      width="120"
                     ></el-table-column>
                     <el-table-column
                       prop="sensitiveValue"
@@ -158,12 +167,13 @@
                     <el-table-column
                       prop="sensitiveDesc"
                       :label="$t('ruleConfigure.SensitiveDesc')"
+                      width="240"
                     >
                     </el-table-column>
                     <el-table-column
                       prop="type"
                       :label="$t('cve.type')"
-                      width="180"
+                      width="120"
                     >
                       <template #default="scope">
                         <span>{{ sensitiveTypes[scope.row.type] }}</span>
@@ -172,7 +182,7 @@
                     <el-table-column
                       :label="$t('ruleConfigure.useStatus')"
                       prop="status"
-                      width="180px"
+                      width="120"
                     >
                       <template #default="scope">
                         <div
@@ -190,32 +200,32 @@
                     </el-table-column>
                   </el-table>
                 </div>
-                <div class="cl-submit">
-                  <el-button
-                    type="primary"
-                    :disabled="isSave"
-                    @click="submitForm"
-                  >
-                    {{ $t('ruleConfigure.save') }}
-                  </el-button>
-                  <div
-                    class="cl-new-num"
-                    v-if="newRule.length || oldRule.length"
-                  >
-                    <span v-if="newRule.length">
-                      {{ $t('ruleConfigure.newOpen') }} {{ newRule.length }}
-                      {{ $t('ruleConfigure.twig') }},
-                    </span>
-                    <span v-if="oldRule.length">
-                      {{ $t('ruleConfigure.newClose') }} {{ oldRule.length }}
-                      {{ $t('ruleConfigure.twig') }}
-                    </span>
-                  </div>
-                </div>
               </div>
             </Pane>
           </Splitpanes>
         </el-container>
+        <div class="cl-submit">
+          <el-button
+            type="primary"
+            :disabled="isSave"
+            @click="submitForm"
+          >
+            {{ $t('ruleConfigure.save') }}
+          </el-button>
+          <div
+            class="cl-new-num"
+            v-if="newRule.length || oldRule.length"
+          >
+            <span v-if="newRule.length">
+              {{ $t('ruleConfigure.newOpen') }} {{ newRule.length }}
+              {{ $t('ruleConfigure.twig') }},
+            </span>
+            <span v-if="oldRule.length">
+              {{ $t('ruleConfigure.newClose') }} {{ oldRule.length }}
+              {{ $t('ruleConfigure.twig') }}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -907,8 +917,7 @@ export default {
       }
     }
     .el-container {
-      height: 100%;
-      padding-bottom: 20px;
+      height: calc(100% - 92px);
       .el-scrollbar__view {
         height: 100%;
       }
@@ -925,35 +934,31 @@ export default {
         height: 100%;
         position: relative;
         .cl-config-table {
-          padding: 0 0 20px 4px;
-          height: calc(100% - 49px);
+          padding-left: 4px;
+          height: 100%;
           overflow: auto;
           box-sizing: border-box;
         }
-
-        .cl-submit {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          background-color: #fff;
-          width: 100%;
-          position: relative;
-          bottom: 0px;
-          z-index: 1;
-          box-sizing: border-box;
-          .cl-new-num {
-            padding: 0 15px;
-            box-sizing: border-box;
-            height: 36px;
-            line-height: 36px;
-            margin-left: 15px;
-            border: 1px solid #faebcc;
-            background-color: rgb(252, 248, 227);
-            border-radius: 4px;
-            font-size: 14px;
-            color: #8a6d3b;
-          }
-        }
+      }
+    }
+    .cl-submit {
+      height: 52px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      width: 100%;
+      position: relative;
+      .cl-new-num {
+        padding: 0 15px;
+        box-sizing: border-box;
+        height: 32px;
+        line-height: 32px;
+        margin-left: 8px;
+        border: 1px solid #faebcc;
+        background-color: rgb(252, 248, 227);
+        border-radius: 4px;
+        font-size: 14px;
+        color: #8a6d3b;
       }
     }
     .el-table .el-table__body-wrapper {

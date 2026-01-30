@@ -7,11 +7,6 @@
     @close="closeDialog(false)"
   >
     <div class="dialog-form">
-      <ContactInformation
-        v-if="!reviewerData?.reviewerId"
-        :user-form="userForm"
-        @getFormInfor="getFormInline"
-      />
       <el-form
         ref="form"
         :model="formData"
@@ -19,23 +14,31 @@
         label-width="140"
         :rules="rules"
       >
-        <el-form-item label="账号名" prop="userName">
-          <el-input v-model="formData.userName" disabled></el-input>
+        <ContactInformation
+          v-if="!reviewerData?.reviewerId"
+          :user-form="userForm"
+          form-label="账号名"
+          @getFormInfor="getFormInline"
+        />
+        <el-form-item prop="userName" class="mt-18">
+          <el-input
+            v-model="formData.userName"
+            placeholder="根据上方输入的账号/标识自动关联并填充"
+            disabled
+          />
         </el-form-item>
         <el-form-item label="已绑定三方平台" prop="userPlatform">
-          <el-input v-model="formData.userPlatform" disabled></el-input>
+          <el-input
+            v-model="formData.userPlatform"
+            placeholder="根据上方输入的账号/标识自动关联并填充"
+            disabled
+          />
         </el-form-item>
         <el-form-item label="备注" prop="name">
-          <el-input
-            v-model="formData.name"
-            placeholder="请输入备注信息"
-          ></el-input>
+          <el-input v-model="formData.name" placeholder="请输入备注信息" />
         </el-form-item>
         <el-form-item label="工作语言" prop="language">
-          <el-input
-            v-model="formData.language"
-            placeholder="请输入工作语言"
-          ></el-input>
+          <el-input v-model="formData.language" placeholder="请输入工作语言" />
         </el-form-item>
         <el-form-item
           v-if="departmentData.platform === 'gitee'"
@@ -58,15 +61,14 @@
               :key="item.fieldId"
               :value="item.fieldId"
               :label="item.fieldName"
-            >
-            </el-option>
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="描述" prop="remark">
           <el-input
             v-model="formData.description"
             placeholder="请输入描述内容"
-          ></el-input>
+          />
         </el-form-item>
         <el-form-item v-if="departmentData.platform === 'gitcode'" label="提示">
           <span>若需维护成员sig组信息，请前往sig管理维护</span>
@@ -86,8 +88,9 @@
             :disabled="!getIssueStatus().status"
             type="primary"
             @click="saveAndIssued"
-            >保存并下发</el-button
           >
+            保存并下发
+          </el-button>
         </el-tooltip>
         <el-button @click="closeDialog(false)">关闭</el-button>
       </div>
@@ -328,6 +331,9 @@ onMounted(async () => {
 <style scoped lang="less">
 .mt-10 {
   margin-top: 10px;
+}
+.mt-18 {
+  margin-top: 18px;
 }
 .dialog-form {
   padding: 0 20px;

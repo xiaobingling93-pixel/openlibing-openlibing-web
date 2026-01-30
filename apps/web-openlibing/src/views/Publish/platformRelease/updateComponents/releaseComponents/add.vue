@@ -174,6 +174,31 @@
             :showPagination="false"
           />
         </div>
+        <el-form-item
+          :label="$t('platformRelease.richTextEditing')"
+          class="subTitle"
+        >
+          <div class="upDown" @click="togglePartShow('richText')">
+            <span>{{
+              isPartHidden.richText
+                ? $t('platformRelease.expand')
+                : $t('platformRelease.collapse')
+            }}</span>
+            <span
+              class="iconfont icon-zhankai"
+              :class="{ rotate: isPartHidden.richText }"
+            ></span>
+          </div>
+        </el-form-item>
+        <div class="tablePart" v-show="!isPartHidden.richText">
+          <WangEditor
+            ref="editor"
+            v-model="formInfo.reviewInfo.richText"
+            :height="200"
+            id="wang-editor-addRelease"
+          >
+          </WangEditor>
+        </div>
       </div>
       <div class="part" style="margin-top: 30px">
         <div class="partTitle">
@@ -215,14 +240,24 @@
               class="field"
               :key="fieldIndex"
             >
-              <el-form-item
-                :label="field.field.fieldName"
-                class="subTitle"
-                label-width="250px"
-              >
+              <div class="subTitle">
+                {{ field.field.fieldName }}
+                <div class="upDown" @click="togglePartShow(field.field.id)">
+                  <span>{{
+                    isPartHidden[field.field.id]
+                      ? $t('platformRelease.expand')
+                      : $t('platformRelease.collapse')
+                  }}</span>
+                  <span
+                    class="iconfont icon-zhankai"
+                    :class="{ rotate: isPartHidden[field.field.id] }"
+                  ></span>
+                </div>
+              </div>
+              <div class="tablePart" v-if="!isPartHidden[field.field.id]">
                 <el-form-item
                   :label="$t('platformRelease.reviewExperts')"
-                  class="subTitle"
+                  class="subTitle reviewExpert"
                   :prop="'reviewFields[' + fieldIndex + '].field.reviewers'"
                   :ref="'reviewFields[' + fieldIndex + '].field.reviewers'"
                   :rules="[
@@ -249,20 +284,7 @@
                     >
                     </el-option>
                   </el-select>
-                  <div class="upDown" @click="togglePartShow(field.field.id)">
-                    <span>{{
-                      isPartHidden[field.field.id]
-                        ? $t('platformRelease.expand')
-                        : $t('platformRelease.collapse')
-                    }}</span>
-                    <span
-                      class="iconfont icon-zhankai"
-                      :class="{ rotate: isPartHidden[field.field.id] }"
-                    ></span>
-                  </div>
                 </el-form-item>
-              </el-form-item>
-              <div class="tablePart" v-if="!isPartHidden[field.field.id]">
                 <PlatformTable
                   :tableData="field.items"
                   :columns="fieldColumns"
@@ -291,31 +313,6 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item
-          :label="$t('platformRelease.richTextEditing')"
-          class="subTitle"
-        >
-          <div class="upDown" @click="togglePartShow('richText')">
-            <span>{{
-              isPartHidden.richText
-                ? $t('platformRelease.expand')
-                : $t('platformRelease.collapse')
-            }}</span>
-            <span
-              class="iconfont icon-zhankai"
-              :class="{ rotate: isPartHidden.richText }"
-            ></span>
-          </div>
-        </el-form-item>
-        <div class="tablePart" v-show="!isPartHidden.richText">
-          <WangEditor
-            ref="editor"
-            v-model="formInfo.reviewInfo.richText"
-            :height="200"
-            id="wang-editor-addRelease"
-          >
-          </WangEditor>
-        </div>
       </div>
     </el-form>
     <div class="dialog-btns">
@@ -1165,6 +1162,13 @@ export default {
   .part {
     .el-form-item {
       margin-bottom: 10px;
+      &.reviewExpert{
+        margin-top: 12px;
+        margin-bottom: 16px;
+        .el-form-item__label{
+          color: #666666;
+        }
+      }
     }
     .el-button.is-circle {
       padding: 0px;

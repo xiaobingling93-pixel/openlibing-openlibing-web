@@ -1,0 +1,134 @@
+<template>
+  <div class="tag-list-wrap">
+    <div
+      :class="{ 'tag-list-box': true, 'gap-2': true, noAuth: !editAuth }"
+      v-if="!edit"
+      @click="showInput"
+    >
+      <template v-if="dynamicTags.length > 0">
+        <el-tag
+          class="tag-item"
+          v-for="tag in dynamicTags"
+          :key="tag"
+          :disable-transitions="false"
+        >
+          {{ tag }}
+        </el-tag>
+      </template>
+      <template v-else>
+        <el-icon style="vertical-align: middle" size="14"><Plus /></el-icon>
+      </template>
+    </div>
+
+    <el-select
+      ref="tagInputRef"
+      @change="selectChange"
+      @blur="selectBlur"
+      v-else
+      v-model="selectedValue"
+      multiple
+      filterable
+      collapse-tags
+      collapse-tags-tooltip
+      allow-create
+      default-first-option
+      :reserve-keyword="false"
+      placeholder="请输入标签内容"
+    >
+      <el-option
+        v-for="item in options"
+        :key="item"
+        :label="item"
+        :value="item"
+      />
+    </el-select>
+  </div>
+</template>
+<script setup>
+import { imageConfigUpdate } from '@/api/MirrorImage/api';
+import { ref, computed, nextTick } from 'vue';
+const edit = ref(false);
+const { row, editAuth, projectId } = defineProps([
+  'row',
+  'editAuth',
+  'projectId',
+]);
+const dynamicTags = computed(() => {
+  return row.labels;
+});
+const tagInputVisible = ref(false);
+const tagInputRef = ref(null);
+let copyDynamicTags = JSON.stringify([]);
+const showInput = (index) => {
+  if (!editAuth) {
+    return;
+  }
+  copyDynamicTags = JSON.stringify(row.labels);
+  edit.value = true;
+  nextTick(() => {
+    tagInputRef.value.focus();
+  });
+};
+const selectedValue = ref([]);
+selectedValue.value = row.labels;
+const options = ref(row.labels);
+// 失焦事件
+const mirrorTableLoading = ref(false);
+const emit = defineEmits(['updateImageList']);
+const selectBlur = () => {
+  edit.value = false;
+  if (copyDynamicTags === JSON.stringify(selectedValue.value)) {
+    // 标签无改动
+    return;
+  }
+  // 发更新接口
+  let params = {
+    imageId: row.id,
+    projectId: projectId,
+    imageName: row.imageName,
+    orgName: row.orgName,
+    labels: selectedValue.value.map((x) => {
+      return x.replace(/\,/g, '');
+    }),
+  };
+  row.labels = params.labels;
+  imageConfigUpdate({ data: params })
+    .then((res) => {
+      if (res.code === 200) {
+        // 创建成功
+        emit('updateImageList');
+      }
+      mirrorTableLoading.value = false;
+    })
+    .catch(() => {
+      row.labels = JSON.parse(copyDynamicTags);
+      mirrorTableLoading.value = false;
+    });
+};
+// change事件
+const selectChange = (val) => {
+  options.value = val;
+};
+</script>
+<style lang="less" scoped>
+.tag-list-wrap {
+  width: 100%;
+}
+.tag-list-box {
+  cursor: pointer;
+  width: 100%;
+  min-height: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.add-tag-box {
+  cursor: pointer;
+}
+.tag-item {
+  margin-right: 5px;
+}
+.noAuth {
+  cursor: not-allowed !important;
+}
+</style>

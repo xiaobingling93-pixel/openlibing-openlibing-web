@@ -171,6 +171,10 @@ function setOpenlibingRouterGuard(router: Router) {
       ) {
         next();
       } else {
+        if (app.simpleAuth && to.name === 'notification') {
+          return next();
+        }
+
         next(
           to.path.includes('manageCenter')
             ? '/noPermission'

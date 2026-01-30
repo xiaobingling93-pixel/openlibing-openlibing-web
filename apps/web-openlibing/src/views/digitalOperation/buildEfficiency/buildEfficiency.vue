@@ -386,7 +386,10 @@ const projectId = computed(() => {
 const formData = reactive({
   platformOwner: '', // 组织
   repoId: '',
-  times: [dayjs().subtract(7, 'day'), dayjs()],
+  times: [
+    dayjs().subtract(7, 'day').format('YYYY-MM-DD'),
+    dayjs().format('YYYY-MM-DD'),
+  ],
   startTime: dayjs().subtract(7, 'day').format('YYYY-MM-DD'),
   endTime: dayjs().format('YYYY-MM-DD'),
   platform: 'gitee',

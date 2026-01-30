@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onActivated, reactive, ref, watch } from 'vue';
+import { onActivated, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import {
@@ -606,135 +606,137 @@ function getAccessLabelStatus(row) {
     <div class="ow-container">
       <div class="filter">
         <div class="select-filter">
-          <el-form ref="formRef" :model="formData" inline>
-            <el-form-item label="所属平台" prop="platform">
-              <el-select
-                size="default"
-                style="width: 140px"
-                v-model="platform"
-              >
-                <el-option value="gitee" label="gitee" />
-                <el-option value="gitcode" label="gitcode" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="仓库所属空间" prop="owner">
-              <el-select
-                size="default"
-                style="width: 200px"
-                v-model="formData.owner"
-                @change="changeOwner"
-              >
-                <el-option
-                  v-for="item in ownerList"
-                  :key="item"
-                  :value="item.value"
-                  :label="item.label"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="代码仓" prop="repo">
-              <el-select
-                size="default"
-                style="width: 200px"
-                v-model="formData.repo"
-                @change="changeRepo"
-              >
-                <el-option
-                  v-for="item in repoList"
-                  :key="item.repoId"
-                  :value="item.repoName"
-                  :label="item.repoName"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="目标分支" prop="base">
-              <el-select
-                size="default"
-                style="width: 180px"
-                v-model="formData.base"
-                @change="changeBase"
-                filterable
-                clearable
-              >
-                <el-option
-                  v-for="(item, index) in baseList"
-                  :key="index"
-                  :value="item.name"
-                  :label="item.name"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="创建人" prop="author">
-              <el-select
-                size="default"
-                style="width: 180px"
-                v-model="formData.author"
-                @change="changeState"
-                filterable
-                clearable
-              >
-                <el-option
-                  v-for="(item, index) in authorList"
-                  :key="index"
-                  :value="item.login"
-                  :label="item.name"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="状态" prop="state">
-              <el-select
-                size="default"
-                style="width: 120px"
-                v-model="formData.state"
-                @change="changeState"
-              >
-                <el-option
-                  v-for="item in stateList"
-                  :key="item"
-                  :value="item.value"
-                  :label="item.label"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="PR序号检索" prop="prId">
-              <el-input
-                v-model="prId"
-                style="width: 120px"
-                size="default"
-                placeholder="输入PR序号"
-                @change="searchById"
-                clearable
-              >
-                <template #suffix>
-                  <el-icon class="cu-pointer" @click="searchById">
-                    <Search />
-                  </el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-            <el-form-item label="标题检索" prop="search">
-              <el-tooltip
-                content="仅支持对开启状态的PR进行标题检索"
-                placement="top"
-                trigger="hover"
-                :disabled="formData.state === 'open'"
-              >
-                <el-input
-                  v-model="formData.search"
-                  :disabled="formData.state !== 'open'"
-                  placeholder="搜索 pull request"
-                  style="width: 250px"
+          <el-form ref="formRef" :model="formData">
+            <div class="form-grid">
+              <el-form-item label="所属平台" prop="platform">
+                <el-select
+                  size="default"
+                  style="width: 100%"
+                  v-model="platform"
+                >
+                  <el-option value="gitee" label="gitee" />
+                  <el-option value="gitcode" label="gitcode" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="仓库所属空间" prop="owner">
+                <el-select
+                  size="default"
+                  style="width: 100%"
+                  v-model="formData.owner"
+                  @change="changeOwner"
+                >
+                  <el-option
+                    v-for="item in ownerList"
+                    :key="item"
+                    :value="item.value"
+                    :label="item.label"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="代码仓" prop="repo">
+                <el-select
+                  size="default"
+                  style="width: 100%"
+                  v-model="formData.repo"
+                  @change="changeRepo"
+                >
+                  <el-option
+                    v-for="item in repoList"
+                    :key="item.repoId"
+                    :value="item.repoName"
+                    :label="item.repoName"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="目标分支" prop="base">
+                <el-select
+                  size="default"
+                  style="width: 100%"
+                  v-model="formData.base"
+                  @change="changeBase"
+                  filterable
                   clearable
-                  @change="handleSizeChange(10)"
+                >
+                  <el-option
+                    v-for="(item, index) in baseList"
+                    :key="index"
+                    :value="item.name"
+                    :label="item.name"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="创建人" prop="author">
+                <el-select
+                  size="default"
+                  style="width: 100%"
+                  v-model="formData.author"
+                  @change="changeState"
+                  filterable
+                  clearable
+                >
+                  <el-option
+                    v-for="(item, index) in authorList"
+                    :key="index"
+                    :value="item.login"
+                    :label="item.name"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="状态" prop="state">
+                <el-select
+                  size="default"
+                  style="width: 100%"
+                  v-model="formData.state"
+                  @change="changeState"
+                >
+                  <el-option
+                    v-for="item in stateList"
+                    :key="item"
+                    :value="item.value"
+                    :label="item.label"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="PR序号检索" prop="prId">
+                <el-input
+                  v-model="prId"
+                  style="width: 100%"
+                  size="default"
+                  placeholder="输入PR序号"
+                  @change="searchById"
+                  clearable
                 >
                   <template #suffix>
-                    <el-icon class="cu-pointer" @click="handleSizeChange(10)">
+                    <el-icon class="cu-pointer" @click="searchById">
                       <Search />
                     </el-icon>
                   </template>
                 </el-input>
-              </el-tooltip>
-            </el-form-item>
+              </el-form-item>
+              <el-form-item label="标题检索" prop="search">
+                <el-tooltip
+                  content="仅支持对开启状态的PR进行标题检索"
+                  placement="top"
+                  trigger="hover"
+                  :disabled="formData.state === 'open'"
+                >
+                  <el-input
+                    v-model="formData.search"
+                    :disabled="formData.state !== 'open'"
+                    placeholder="搜索 pull request"
+                    style="width: 100%"
+                    clearable
+                    @change="handleSizeChange(10)"
+                  >
+                    <template #suffix>
+                      <el-icon class="cu-pointer" @click="handleSizeChange(10)">
+                        <Search />
+                      </el-icon>
+                    </template>
+                  </el-input>
+                </el-tooltip>
+              </el-form-item>
+            </div>
           </el-form>
         </div>
         <div class="refresh-btn">
@@ -759,23 +761,17 @@ function getAccessLabelStatus(row) {
                   v-if="platform === 'gitee'"
                   command="multRepo"
                 >
-                  <span v-uem-record="{ operationModule: '多仓联调' }"
-                    >多仓联调</span
-                  >
+                  <span v-uem-record="{ operationModule: '多仓联调' }">多仓联调</span>
                 </el-dropdown-item>
                 <el-dropdown-item command="commentInstruction">
-                  <span v-uem-record="{ operationModule: '评论指令管理' }"
-                    >评论指令管理</span
-                  >
+                  <span v-uem-record="{ operationModule: '评论指令管理' }">评论指令管理</span>
                 </el-dropdown-item>
                 <el-dropdown-item
                   v-if="canHandle('pr_access_label')"
                   command="accessLabel"
                   v-uem-record="{ operationModule: '准入标签维护' }"
                 >
-                  <span v-uem-record="{ operationModule: '准入标签维护' }"
-                    >准入标签维护</span
-                  >
+                  <span v-uem-record="{ operationModule: '准入标签维护' }">准入标签维护</span>
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -799,38 +795,70 @@ function getAccessLabelStatus(row) {
             prop="number"
             show-overflow-tooltip
             width="100"
+            align="left"
           />
-          <el-table-column label="标题" prop="title" show-overflow-tooltip>
+          <el-table-column
+            label="标题"
+            prop="title"
+            show-overflow-tooltip
+            align="left"
+          >
             <template #default="scope">
               <a
                 @click="toDetail(scope.row)"
                 v-uem-record="{ operationModule: 'PR详情' }"
-                >{{ scope.row.title }}</a>
+                >{{ scope.row.title }}</a
+              >
             </template>
           </el-table-column>
-          <el-table-column label="PR链接" prop="html_url" show-overflow-tooltip>
+          <el-table-column
+            label="PR链接"
+            prop="html_url"
+            show-overflow-tooltip
+            align="left"
+          >
             <template #default="scope">
               <a @click="goToNotice(scope.row.html_url)" target="_blank">{{
                 scope.row.html_url
               }}</a>
             </template>
           </el-table-column>
-          <el-table-column label="源分支" width="130px" show-overflow-tooltip>
+          <el-table-column
+            label="源分支"
+            width="130px"
+            show-overflow-tooltip
+            align="left"
+          >
             <template #default="scope">
               <span>{{ scope.row?.head?.label }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="目标分支" width="130px" show-overflow-tooltip>
+          <el-table-column
+            label="目标分支"
+            width="130px"
+            show-overflow-tooltip
+            align="left"
+          >
             <template #default="scope">
               <span>{{ scope.row?.base?.label }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="创建人" width="130px" show-overflow-tooltip>
+          <el-table-column
+            label="创建人"
+            width="130px"
+            show-overflow-tooltip
+            align="left"
+          >
             <template #default="scope">
               <span>{{ scope.row?.user?.name }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" prop="created_at" width="180px" />
+          <el-table-column
+            label="创建时间"
+            prop="created_at"
+            width="180px"
+            align="left"
+          />
           <el-table-column label="门禁检查项" width="150px" align="center">
             <template #default="scope">
               <template v-if="scope.row.loadingCheck">
@@ -887,7 +915,14 @@ function getAccessLabelStatus(row) {
                     </el-table-column>
                     <el-table-column label="操作" align="center">
                       <template #default="subScope">
-                        <a @click="goToNotice(subScope.row.url)" type="primary">链接</a>
+                        <a
+                          v-if="subScope.row.url"
+                          @click="goToNotice(subScope.row.url)"
+                          type="primary"
+                        >
+                          链接
+                        </a>
+                        <span v-else>-</span>
                       </template>
                     </el-table-column>
                   </el-table>
@@ -895,12 +930,13 @@ function getAccessLabelStatus(row) {
                 <span
                   class="build-status"
                   :class="getBuildStatus(scope.row).status"
-                  >{{ getBuildStatus(scope.row).text }}</span>
+                  >{{ getBuildStatus(scope.row).text }}</span
+                >
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column label="评审">
-            <el-table-column label="评审人" width="300px">
+          <el-table-column label="评审" align="center">
+            <el-table-column label="评审人" width="240px" align="center">
               <template #default="scope">
                 <div
                   class="dis-flex"
@@ -909,42 +945,6 @@ function getAccessLabelStatus(row) {
                     !prDetailTableData.get(scope.row.number).loadingPrDetail
                   "
                 >
-                  <el-tooltip placement="top" effect="light" :show-after="200">
-                    <template #content>
-                      <div style="max-height: 100px; overflow: auto">
-                        <div
-                          v-for="item in prDetailTableData.get(scope.row.number)
-                            .assignees"
-                          :key="item.name"
-                        >
-                          {{ item.name }}
-                        </div>
-                      </div>
-                    </template>
-                    <div
-                      v-if="
-                        prDetailTableData.get(scope.row.number)?.assignees
-                          ?.length > 0
-                      "
-                      class="committer-tag"
-                    >
-                      <div
-                        v-for="item in prDetailTableData.get(scope.row.number)
-                          .assignees"
-                        :key="item.name"
-                      >
-                        <div
-                          class="tag"
-                          :class="{ success: item.accept }"
-                          :style="{
-                            'background-color': getRandomColor(item.name),
-                          }"
-                        >
-                          {{ getNameTag(item.name) }}
-                        </div>
-                      </div>
-                    </div>
-                  </el-tooltip>
                   <div>
                     <template
                       v-if="
@@ -969,43 +969,54 @@ function getAccessLabelStatus(row) {
                       `( ${prDetailTableData.get(scope.row.number).assignees.filter((item) => item.accept).length} / ${prDetailTableData.get(scope.row.number)?.assignees_number} )`
                     }}</span>
                   </div>
-                </div>
-                <div class="dis-flex" v-else>
-                  <el-icon class="loading-icon"><Loading /></el-icon>
-                </div>
-              </template>
-            </el-table-column>
-            <el-table-column label="审查人" width="300px">
-              <template #default="scope">
-                <div
-                  class="dis-flex"
-                  v-if="
-                    prDetailTableData.has(scope.row.number) &&
-                    !prDetailTableData.get(scope.row.number).loadingPrDetail
-                  "
-                >
                   <el-tooltip placement="top" effect="light" :show-after="200">
                     <template #content>
                       <div style="max-height: 100px; overflow: auto">
                         <div
                           v-for="item in prDetailTableData.get(scope.row.number)
-                            .approval_reviewers"
+                            .assignees"
                           :key="item.name"
+                          style="
+                            display: flex;
+                            align-items: center;
+                            margin-bottom: 5px;
+                          "
                         >
-                          {{ item.name }}
+                          <el-icon
+                            v-if="item.accept"
+                            class="success-icon"
+                            style="
+                              margin-right: 5px;
+                              font-size: 12px;
+                              color: #43d03c;
+                            "
+                          >
+                            <CircleCheck />
+                          </el-icon>
+                          <span
+                            v-else
+                            style="
+                              display: inline-block;
+                              width: 17px;
+                              height: 12px;
+                              margin-right: 5px;
+                            "
+                          ></span>
+                          <span>{{ item.name }}</span>
                         </div>
                       </div>
                     </template>
                     <div
                       v-if="
-                        prDetailTableData.get(scope.row.number)
-                          ?.approval_reviewers?.length > 0
+                        prDetailTableData.get(scope.row.number)?.assignees
+                          ?.length > 0
                       "
                       class="committer-tag"
                     >
                       <div
-                        v-for="item in prDetailTableData.get(scope.row.number)
-                          .approval_reviewers"
+                        v-for="(item, index) in prDetailTableData
+                          .get(scope.row.number)
+                          .assignees.slice(0, 2)"
                         :key="item.name"
                       >
                         <div
@@ -1018,8 +1029,37 @@ function getAccessLabelStatus(row) {
                           {{ getNameTag(item.name) }}
                         </div>
                       </div>
+                      <div
+                        v-if="
+                          prDetailTableData.get(scope.row.number)?.assignees
+                            ?.length > 2
+                        "
+                      >
+                        <div class="tag more-tag">
+                          +{{
+                            prDetailTableData.get(scope.row.number)?.assignees
+                              ?.length - 2
+                          }}
+                        </div>
+                      </div>
                     </div>
+                    <div v-else class="committer-tag placeholder-tag"></div>
                   </el-tooltip>
+                </div>
+                <div class="dis-flex loading-container" v-else>
+                  <el-icon class="loading-icon"><Loading /></el-icon>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="审查人" width="240px" align="center">
+              <template #default="scope">
+                <div
+                  class="dis-flex"
+                  v-if="
+                    prDetailTableData.has(scope.row.number) &&
+                    !prDetailTableData.get(scope.row.number).loadingPrDetail
+                  "
+                >
                   <div>
                     <template
                       v-if="
@@ -1044,8 +1084,84 @@ function getAccessLabelStatus(row) {
                       `( ${prDetailTableData.get(scope.row.number).approval_reviewers.filter((item) => item.accept).length} / ${approval_reviewers_number} )`
                     }}</span>
                   </div>
+                  <el-tooltip placement="top" effect="light" :show-after="200">
+                    <template #content>
+                      <div style="max-height: 100px; overflow: auto">
+                        <div
+                          v-for="item in prDetailTableData.get(scope.row.number)
+                            .approval_reviewers"
+                          :key="item.name"
+                          style="
+                            display: flex;
+                            align-items: center;
+                            margin-bottom: 5px;
+                          "
+                        >
+                          <el-icon
+                            v-if="item.accept"
+                            class="success-icon"
+                            style="
+                              margin-right: 5px;
+                              font-size: 12px;
+                              color: #43d03c;
+                            "
+                          >
+                            <CircleCheck />
+                          </el-icon>
+                          <span
+                            v-else
+                            style="
+                              display: inline-block;
+                              width: 17px;
+                              height: 12px;
+                              margin-right: 5px;
+                            "
+                          ></span>
+                          <span>{{ item.name }}</span>
+                        </div>
+                      </div>
+                    </template>
+                    <div
+                      v-if="
+                        prDetailTableData.get(scope.row.number)
+                          ?.approval_reviewers?.length > 0
+                      "
+                      class="committer-tag"
+                    >
+                      <div
+                        v-for="(item, index) in prDetailTableData
+                          .get(scope.row.number)
+                          .approval_reviewers.slice(0, 2)"
+                        :key="item.name"
+                      >
+                        <div
+                          class="tag"
+                          :class="{ success: item.accept }"
+                          :style="{
+                            'background-color': getRandomColor(item.name),
+                          }"
+                        >
+                          {{ getNameTag(item.name) }}
+                        </div>
+                      </div>
+                      <div
+                        v-if="
+                          prDetailTableData.get(scope.row.number)
+                            ?.approval_reviewers?.length > 2
+                        "
+                      >
+                        <div class="tag more-tag">
+                          +{{
+                            prDetailTableData.get(scope.row.number)
+                              ?.approval_reviewers?.length - 2
+                          }}
+                        </div>
+                      </div>
+                    </div>
+                    <div v-else class="committer-tag placeholder-tag"></div>
+                  </el-tooltip>
                 </div>
-                <div class="dis-flex" v-else>
+                <div class="dis-flex loading-container" v-else>
                   <el-icon class="loading-icon"><Loading /></el-icon>
                 </div>
               </template>
@@ -1055,7 +1171,7 @@ function getAccessLabelStatus(row) {
             label="准入标签"
             prop="state"
             width="150px"
-            align="center"
+            align="left"
           >
             <template #default="scope">
               <el-tooltip
@@ -1068,12 +1184,12 @@ function getAccessLabelStatus(row) {
                 "
               >
                 <template #content>
-                  <div style="max-width: 300px">
+                  <div style="max-width: 300px; padding: 5px 0">
                     <div
                       v-if="
                         getAccessLabelStatus(scope.row).hasLabels.length > 0
                       "
-                      style="color: #43d03c"
+                      style="color: #43d03c; margin-bottom: 8px"
                     >
                       已有标签：{{
                         getAccessLabelStatus(scope.row).hasLabels.join('，')
@@ -1082,7 +1198,6 @@ function getAccessLabelStatus(row) {
                     <div
                       v-if="getAccessLabelStatus(scope.row).noLabels.length > 0"
                       style="color: #f14333"
-                      class="mt-20"
                     >
                       未具备标签：{{
                         getAccessLabelStatus(scope.row).noLabels.join('，')
@@ -1092,16 +1207,12 @@ function getAccessLabelStatus(row) {
                 </template>
                 <span
                   :style="{ color: getAccessLabelStatus(scope.row).color }"
-                  >{{ getAccessLabelStatus(scope.row).stateText }}</span>
+                  >{{ getAccessLabelStatus(scope.row).stateText }}</span
+                >
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column
-            label="状态"
-            prop="state"
-            width="100px"
-            align="center"
-          >
+          <el-table-column label="状态" prop="state" width="100px" align="left">
             <template #default="scope">
               <span class="state-text" :class="scope.row.state">{{
                 stateMap[scope.row.state]
@@ -1143,8 +1254,12 @@ function getAccessLabelStatus(row) {
 }
 .dis-flex {
   display: flex;
-  justify-content: space-evenly;
+  justify-content: space-between;
   align-items: center;
+  gap: 10px;
+}
+.loading-container {
+  justify-content: center;
 }
 .ml-5 {
   margin-left: 5px;
@@ -1167,13 +1282,30 @@ function getAccessLabelStatus(row) {
   }
   .filter {
     display: flex;
-    align-items: center;
+    flex-direction: row;
+    align-items: flex-end;
+    width: 100%;
     .select-filter {
-      display: flex;
-      align-items: center;
+      flex: 1;
+      margin-right: 20px;
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 10px;
+        margin-bottom: 0;
+      }
       :deep(.el-form-item) {
         margin-bottom: 0;
+        display: flex;
+        align-items: center;
+      }
+      :deep(.el-form-item__label) {
+        width: 100px;
+        text-align: right;
         margin-right: 10px;
+      }
+      :deep(.el-form-item__content) {
+        flex: 1;
       }
       .clear-filter {
         margin-left: 10px;
@@ -1190,29 +1322,40 @@ function getAccessLabelStatus(row) {
     }
     .refresh-btn {
       display: flex;
+      flex-direction: row;
       justify-content: flex-end;
-      align-items: center;
-      margin-left: auto;
+      align-items: flex-end;
+      min-width: 150px;
+      padding-bottom: 0;
     }
   }
   :deep(.result-table) {
     margin-top: 10px;
-    .center-cell {
-      .cell {
-        line-height: 15px;
-        display: flex;
-        justify-content: center;
+    .el-table__header-wrapper {
+      .el-table__header {
+        th {
+          background-color: #f4f6f4;
+          font-size: 14px;
+          font-weight: bold;
+          color: #191919;
+        }
+      }
+    }
+    .el-table__body-wrapper {
+      .el-table__row {
+        td {
+          font-size: 14px;
+          color: #191919;
+        }
       }
     }
     .committer-tag {
       display: flex;
       width: 35%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      justify-content: flex-end;
+      justify-content: flex-start;
       cursor: pointer;
       position: relative;
+      min-width: 50px;
       .tag {
         display: flex;
         align-items: center;
@@ -1222,6 +1365,18 @@ function getAccessLabelStatus(row) {
         border-radius: 50%;
         color: white;
         margin-right: 4px;
+        position: relative;
+      }
+      .more-tag {
+        background-color: #999;
+        font-size: 10px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+      }
+      .placeholder {
+        background-color: #e0e0e0;
+        color: #999;
       }
       .success {
         &:after {
@@ -1229,7 +1384,7 @@ function getAccessLabelStatus(row) {
           color: #43d03c;
           font-family: 'iconfont', serif;
           position: absolute;
-          font-size: 14px;
+          font-size: 10px;
           margin-top: 14px;
           margin-left: 20px;
         }

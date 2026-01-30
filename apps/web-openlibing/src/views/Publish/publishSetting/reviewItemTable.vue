@@ -124,11 +124,11 @@ const columns = ref([
     width: '200',
     icons: [
       {
-        label: '修改',
+        label: '编辑',
         icon: 'iconfont icon-bianji1-copy',
         fnName: 'handleEdit',
         type: 'icon',
-        operationModule: '修改评审项',
+        operationModule: '编辑评审项',
       },
       {
         label: '删除',

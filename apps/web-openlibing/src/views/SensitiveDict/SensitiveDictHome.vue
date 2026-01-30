@@ -1,7 +1,7 @@
 <template>
   <div class="box-card">
     <el-tabs
-      class="box-card-tabs"
+      class="box-card-tabs designed-segmented-tab"
       v-model="activeName"
       @tab-click="handleClick"
     >
@@ -55,6 +55,8 @@ export default {
 };
 </script>
 <style lang="less" scoped>
+@import '#/assets/css/shared/designed/designed_segmented_tab.less';
+
 .box-card {
   height: 100%;
   width: 100%;

@@ -47,6 +47,7 @@ const Approve = () => import('@/views/Feedback/Approve.vue');
 const MyOrder = () => import('@/views/Feedback/MyOrder.vue');
 const PipelineManage = () => import('@/views/pipeline/PipelineManage.vue');
 const PipelineDetail = () => import('@/views/pipeline/PipelineDetail/index.vue');
+const PipelineLog = () => import('@/views/pipeline/PipelineLog/index.vue');
 const ObsDetails = () => import('@/views/Publish/obs/obsDetails.vue');
 const PublishReviewDetailLayout = () =>
   import('@/views/Publish/publishReview/detail/index.vue');
@@ -74,7 +75,7 @@ const InterfaceReview = () => import('@/views/InterfaceReview/index.vue');
 
 const routes: RouteRecordRaw[] = [
   {
-    path: 'noMenu',
+    path: '/noMenu',
     name: 'noMenu',
     meta: {
       hideInMenu: true,
@@ -92,7 +93,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/helpCenter',
+        path: '/apps/helpCenter',
         name: 'helpCenter',
         component: HelpCenter,
         meta: {
@@ -102,13 +103,21 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/toDoCenter',
+        path: '/helpCenter',
+        redirect: '/apps/helpCenter',
+      },
+      {
+        path: '/apps/toDoCenter',
         name: 'toDoCenter',
         component: ToDoCenter,
         meta: {
           hideInMenu: true,
           title: '待办中心',
         },
+      },
+      {
+        path: '/toDoCenter',
+        redirect: '/apps/toDoCenter',
       },
       {
         path: '/apps/protectiveNet/ruleset/customConfig/:option',
@@ -354,6 +363,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           hideInMenu: true,
           title: '流水线白名单管理',
+          noKeepAlive: true,
         },
       },
       {
@@ -363,6 +373,16 @@ const routes: RouteRecordRaw[] = [
         meta: {
           hideInMenu: true,
           title: '流水线详情',
+          noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/pipelineLog',
+        name: 'pipelineLog',
+        component: PipelineLog,
+        meta: {
+          hideInMenu: true,
+          title: '流水线操作日志',
           noKeepAlive: true,
         },
       },
@@ -508,8 +528,12 @@ const routes: RouteRecordRaw[] = [
           title: '接口审批',
         },
         name: 'InterfaceReview',
-        path: '/interfaceReview',
+        path: '/apps/interfaceReview',
         children: [],
+      },
+      {
+        path: '/interfaceReview',
+        redirect: '/apps/interfaceReview',
       }
     ],
   },

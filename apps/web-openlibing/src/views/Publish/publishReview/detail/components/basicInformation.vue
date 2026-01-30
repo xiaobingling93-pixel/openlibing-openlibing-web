@@ -6,7 +6,7 @@
       status-icon
       label-position="top"
       class="basicInformation-form"
-      :disabled="dataList.reviewStatus !== -1"
+      :disabled="!isDataOwner || dataList.reviewStatus !== -1"
     >
       <el-form-item label="创建人">
         <el-input v-model="formInfo.creatorName" disabled />
@@ -376,29 +376,46 @@
             <el-table-column label="最后修改时间" prop="lastModified" />
             <el-table-column label="病毒扫描结果" prop="scanResult">
               <template #default="{ row }">
-                <div class="status-result" :class="getResultStatus(row.scanResult)?.class">
-                  {{ getResultStatus(row.scanResult)?.name }}
+                <div
+                  class="status-result"
+                  :class="getResultStatus('virus', row.scanResult)?.class"
+                >
+                  {{ getResultStatus('virus', row.scanResult)?.name }}
                 </div>
               </template>
             </el-table-column>
             <el-table-column label="病毒扫描详情" prop="scanDetails" />
             <el-table-column label="完整性验证结果" prop="integrityCheck">
               <template #default="{ row }">
-                <div class="status-result" :class="getResultStatus(row.integrityCheck)?.class">
-                  {{ getResultStatus(row.integrityCheck)?.name }}
+                <div
+                  class="status-result"
+                  :class="getResultStatus('int', row.integrityCheck)?.class"
+                >
+                  {{ getResultStatus('int', row.integrityCheck)?.name }}
                 </div>
               </template>
             </el-table-column>
             <el-table-column label="sha256值" prop="sha256Sum" />
             <el-table-column label="验证时间" prop="updateTime" />
             <el-table-column
-              v-if="dataList.reviewStatus === -1"
+              v-if="isDataOwner && dataList.reviewStatus === -1"
               label="操作"
               prop="operate"
               width="100"
             >
               <template #default="scope">
+                <el-tooltip
+                  v-if="isVirusScanning"
+                  effect="dark"
+                  content="软件包扫描进行中"
+                  placement="top"
+                >
+                  <el-icon color="#aaa" style="cursor: not-allowed">
+                    <Delete />
+                  </el-icon>
+                </el-tooltip>
                 <el-icon
+                  v-else
                   v-uem-record="{ operationModule: '删除软件包路径' }"
                   style="cursor: pointer"
                   @click="subSoftwarePath(scope.$index)"
@@ -417,7 +434,7 @@
         </el-radio-group>
       </el-form-item>
       <reviewField
-        v-if="formInfo.haveReview === 1"
+        v-if="formInfo.haveReview === 1 && !(dataList?.reviewStatus > -1)"
         :expert-list="userList"
         :current-review-template-id="dataList.templateId"
         :field-item-list="dataList.fieldItemList"
@@ -429,7 +446,7 @@
       v-model="showDialog"
       destroy-on-close
       append-to-body
-      width="1000px"
+      width="80%"
       :close-on-click-modal="false"
       class="dialog-common"
     >
@@ -542,6 +559,7 @@ const getUserOptions = () => {
     .then((res) => {
       const { code, data } = res;
       userList.value = code === 200 ? data : [];
+      userList.value = userList.value.filter(i => i.userId !== app.loginInfo?.openLiBingUserInfo?.userId);
     })
     .catch(() => {
       userList.value = [];
@@ -624,7 +642,14 @@ const getSoftwarePath = (val) => {
   showDialog.value = false;
 };
 
-const getResultStatus = (status) => {
+const getResultStatus = (type, status) => {
+  // type: virus/int
+  if (type === 'virus' && !status && dataList.value?.virusScanStatus === 1) {
+    return {
+      name: '扫描中',
+      class: 'notVerified',
+    };
+  }
   const nameMap = {
     success: '成功',
     failed: '失败',
@@ -713,6 +738,14 @@ const queryBranchList = () => {
     }
   });
 };
+
+const isVirusScanning = computed(
+  () => dataList.value?.virusScanStatus === 1
+);
+
+const isDataOwner = computed(
+  () => dataList.value?.creatorId === app?.user?.userId
+);
 
 watch(
   () => dataList.value,

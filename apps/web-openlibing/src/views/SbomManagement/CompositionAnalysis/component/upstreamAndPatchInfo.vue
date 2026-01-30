@@ -26,9 +26,7 @@
       <div class="sbom-table">
         <el-table
           :data="tableData[part.prop]"
-          stripe
-          border
-          highlight-current-row
+          class="table-common"
         >
           <template #empty>
             <Empty />
@@ -121,6 +119,7 @@ onMounted(() => {
   height: 100%;
   display: flex;
   flex-direction: column;
+  padding: 0 20px;
 
   .package-main {
     max-height: 50%;
@@ -135,18 +134,16 @@ onMounted(() => {
       height: 32px;
       display: flex;
       align-items: center;
-      margin-bottom: 15px;
-      padding: 0 20px;
+      margin-bottom: 12px;
 
       .search {
-        margin-left: 10px;
+        margin-left: 12px;
       }
     }
 
     .sbom-table {
       flex: 1;
       overflow: hidden;
-      padding: 0 20px;
 
       .el-table {
         height: 100%;

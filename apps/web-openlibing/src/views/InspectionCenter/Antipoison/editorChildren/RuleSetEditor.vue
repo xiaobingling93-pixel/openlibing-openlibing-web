@@ -1,8 +1,10 @@
 <template>
   <div class="editor-rules">
     <div class="left common">
-      <el-scrollbar style="height: 100%">
-        <div class="mj-title"><span>已包含语言</span></div>
+      <div class="language-list">
+        <div class="mj-title">
+          <span>已包含语言</span>
+        </div>
         <ul>
           <li
             v-for="item in language"
@@ -25,25 +27,25 @@
             </div>
           </li>
         </ul>
-      </el-scrollbar>
+      </div>
     </div>
 
     <div class="right common">
-      <el-scrollbar style="height: 100%">
+      <div class="language-list">
         <div class="mj-title">
           <div class="ow-flex-center">
             <span>启用规则集</span>
             <el-tooltip effect="dark" placement="top-start">
               <template #content>
-                新启用的规则集将在下次检查生效，当前启用规则集：{{
-                  currRuleSetName
-                }}
+                新启用的规则集将在下次检查生效
               </template>
-              <el-icon style="margin-left: 10px"><QuestionFilled /></el-icon>
+              <el-icon style="margin-left: 10px">
+                <QuestionFilled />
+              </el-icon>
             </el-tooltip>
           </div>
         </div>
-        <ul>
+        <ul v-show="ruleList?.length > 0">
           <li
             v-for="item in ruleList"
             :key="item.id"
@@ -57,7 +59,7 @@
               class="mj-li-top padding-common"
               :class="[item.defaultTemplate === 1 ? 'custom' : '']"
             >
-              <span class="ellipsis" :title="item.templateName">
+              <span class="mj-name" :title="item.templateName">
                 {{ item.templateName }}
               </span>
               <div
@@ -70,11 +72,12 @@
             <div class="mj-li-minddle padding-common">
               <div>
                 <span>{{
-                  String(item.defaultTemplate) ||
-                  formatStatus({ '1': '自定义', '0': '系统内置' })
+                  formatStatus(
+                    item.defaultTemplate,
+                    { '1': '自定义', '0': '系统内置' },
+                  )
                 }}</span>
               </div>
-              <div class="mj-rule-des"><span /></div>
             </div>
             <div class="padding-common mj-li-bottom">
               <i class="iconfont icon-daima" />
@@ -82,13 +85,17 @@
             </div>
           </li>
         </ul>
-      </el-scrollbar>
+        <div class="no-rules" v-show="!ruleList?.length">
+          <img :src="emptyPic" alt="no data" />
+          <span>无相关规则集</span>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, watch, toRefs } from 'vue';
+import { computed, ref, reactive, onMounted, watch, toRefs } from 'vue';
 import { ElMessageBox } from 'element-plus';
 import { QuestionFilled } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app';
@@ -97,6 +104,8 @@ import {
   queryAntiRuleById,
   updateAntiTask,
 } from '@/api/ruleSetAndInspection/api';
+import emptyPic from '#/assets/images/common/no-data.png';
+
 /* -------------------- setup -------------------- */
 const app = useAppStore();
 
@@ -119,8 +128,6 @@ const languageList = [
   { language: 'SHELL', isEnable: false, rule: '' },
 ];
 const language = ref(languageList);
-const ruleList = ref([]);
-const currRuleSetName = ref('');
 const allPoisoningRule = reactive({});
 const currentLanguage = ref('JavaScript');
 const defaultRule = ref('');
@@ -134,8 +141,8 @@ const props = defineProps({
 const { detailData } = toRefs(props);
 /* -------------------- lifecycle -------------------- */
 
-watch(currentLanguage, () => {
-  ruleList.value = allPoisoningRule[currentLanguage.value] || [];
+const ruleList = computed(() => {
+  return allPoisoningRule[currentLanguage.value] || [];
 });
 
 onMounted(async () => {
@@ -293,6 +300,7 @@ async function getEnableRule() {
   justify-content: space-between;
   .left {
     width: 255px;
+    height: 100%;
     position: relative;
     background-color: #fff;
     border-radius: 12px;
@@ -347,44 +355,29 @@ async function getEnableRule() {
     ul {
       display: flex;
       justify-content: flex-start;
+      align-items: flex-start;
+      align-content: flex-start;
       flex-wrap: wrap;
       width: 100%;
       li {
         border: 1px solid #e5e5e5;
         background-color: #ffffff;
         border-radius: 8px;
-        width: calc(33% - 20px);
-        padding: 20px 15px 20px 30px;
-        margin-top: 24px;
-        margin-left: 10px;
-        margin-right: 10px;
-        &.disenbled {
-          background-color: #f9f7f8;
-          .mj-li-top span {
-            color: #b8b8b8;
-          }
-          .mj-out {
-            cursor: not-allowed;
-          }
-        }
+        width: calc(33% - 16px);
+        padding: 20px;
+        margin: 12px 8px;
         .mj-li-top {
           display: flex;
           justify-content: space-between;
-          // align-items: center;
           margin-bottom: 5px;
           position: relative;
           span.mj-name {
             font-size: 14px;
             font-weight: bold;
             color: #000;
-            // word-break: break-all;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            &:hover {
-              cursor: pointer;
-              color: #4971ff;
-            }
           }
           .mj-out {
             flex-shrink: 0;
@@ -437,6 +430,15 @@ async function getEnableRule() {
             color: #000;
           }
         }
+        &.disenbled {
+          background-color: #f9f7f8;
+          .mj-li-top span {
+            color: #b8b8b8;
+          }
+          .mj-li-top .mj-out {
+            cursor: not-allowed;
+          }
+        }
       }
     }
   }
@@ -451,32 +453,31 @@ async function getEnableRule() {
       justify-content: space-between;
       align-items: center;
       padding-left: 20px;
-      font-size: 14px;
+      font-size: 16px;
       height: 48px;
       font-weight: bold;
       color: #333333;
       border-bottom: 1px solid #eef0f1;
-      margin-bottom: 3px;
       padding-right: 10px;
-      .icon-xinxi {
-        font-size: 14px;
-      }
-      .el-button {
-        padding: 9px 12px;
-        background-color: #4971ff;
-        border-radius: 4px;
-        font-size: 14px;
-        color: #fff;
-      }
     }
     .language-list {
       height: 100%;
-      overflow-y: auto;
       ul {
+        height: calc(100% - 48px);
+        padding-top: 10px;
         list-style: none;
+        overflow-y: auto;
         li {
           box-sizing: border-box;
         }
+      }
+      .no-rules {
+        width: 100%;
+        height: calc(100% - 48px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
       }
     }
   }

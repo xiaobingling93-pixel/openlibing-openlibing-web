@@ -410,6 +410,10 @@ const handleShowPipelineManage = () => {
   router.push({ name: 'pipelineManage' });
 };
 
+const handleShowPipelineLog = () => {
+  router.push({ name: 'pipelineLog' });
+};
+
 const getCurrentProjectAuth = () => {
   // Turing才做此权限判断，其他项目默认有权限
   if (app.projectInfo.projectId !== 300_033) {
@@ -519,6 +523,16 @@ watch(
                 一键同步
               </el-button>
             </el-tooltip>
+
+            <el-button
+              text
+              class="manage-btn has-icon mr-6"
+              @click="handleShowPipelineLog"
+              v-uem-record="{ operationModule: '流水线操作日志' }"
+            >
+              <el-icon><Document /></el-icon>
+              操作日志
+            </el-button>
 
             <el-button
               v-if="canHandle('pipeline_whitelist')"
@@ -700,7 +714,7 @@ watch(
                   >
                     <el-icon
                       class="operate-icon"
-                      size="24"
+                      size="16"
                       @click="stopPipeline(row)"
                     >
                       <VideoPause />
@@ -715,7 +729,7 @@ watch(
                   >
                     <el-icon
                       class="operate-icon"
-                      size="24"
+                      size="16"
                       @click="runPipeline(row)"
                     >
                       <VideoPlay />
@@ -724,7 +738,7 @@ watch(
                 </template>
                 <template v-else>
                   <TipMemberListComp>
-                    <el-icon class="disabled-icon" size="24">
+                    <el-icon class="disabled-icon" size="16">
                       <VideoPlay />
                     </el-icon>
                   </TipMemberListComp>
@@ -738,7 +752,7 @@ watch(
                   >
                     <el-icon
                       class="operate-icon"
-                      size="24"
+                      size="16"
                       @click="syncPipelineInfo(row)"
                     >
                       <Connection />
@@ -747,7 +761,7 @@ watch(
                 </template>
                 <template v-else>
                   <TipMemberListComp>
-                    <el-icon class="disabled-icon" size="24">
+                    <el-icon class="disabled-icon" size="16">
                       <Connection />
                     </el-icon>
                   </TipMemberListComp>

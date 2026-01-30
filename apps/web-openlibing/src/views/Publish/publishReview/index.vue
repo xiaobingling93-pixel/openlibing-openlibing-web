@@ -148,57 +148,11 @@
       :close-on-click-modal="false"
       @close="showHistoryDialog = false"
     >
-      <div class="historyListPart" v-if="historyList && historyList.length > 0">
-        <div
-          class="historyItem"
-          v-for="(item, itemIndex) in historyList"
-          :key="itemIndex"
-        >
-          <div class="part1">
-            <div class="list">
-              <div class="item">
-                <div class="itemLeft">评审项</div>
-                <div class="itemRight">
-                  <div>{{ item.itemContent }}</div>
-                </div>
-              </div>
-              <div class="item">
-                <div class="itemLeft">评审内容</div>
-                <div class="itemRight">
-                  <div>{{ item.itemComment }}</div>
-                </div>
-              </div>
-              <div class="item">
-                <div class="itemLeft">评审结果</div>
-                <div class="txt2" :class="[formatStatusColor(item.itemStatus)]">
-                  {{ formatStatus(item.itemStatus) }}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="part2">
-            <div class="item">
-              <div class="img">
-                <img src="@/assets/images/release/applicationTime.png" alt="" />
-              </div>
-              <div class="txt1">
-                {{ $t('platformRelease.OperationTime') }}：
-              </div>
-              <div class="txt2">{{ item.updateTime }}</div>
-            </div>
-            <div class="item">
-              <div class="img">
-                <img src="@/assets/images/release/applicant.png" alt="" />
-              </div>
-              <div class="txt1">{{ $t('platformRelease.operator') }}：</div>
-              <div class="txt2">{{ item.reviewerName }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div v-else>
-        <Empty />
-      </div>
+      <publishTable
+        :data-list="historyList"
+        :columns="publishHistoryColumns"
+        :hidePagination="true"
+      />
     </el-dialog>
   </div>
 </template>
@@ -227,6 +181,7 @@ import {
   publishReviewColumns,
   publishReviewStatusColors,
   publishReviewStatusZh,
+  publishHistoryColumns,
 } from './config.ts';
 
 const active = useRouterActive();
@@ -415,6 +370,10 @@ const functionsMap = {
       },
     })
       .then((res) => {
+        res.data.forEach(item => {
+          item.status = formatStatus(item.itemStatus);
+          item.statusColor = formatStatusColor(item.itemStatus);
+        })
         historyList.value = res.data || [];
       })
       .catch(() => {

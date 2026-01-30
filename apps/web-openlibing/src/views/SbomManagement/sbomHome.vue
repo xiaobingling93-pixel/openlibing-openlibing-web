@@ -49,7 +49,7 @@ function handleClick(tab) {
 
 </script>
 
-<style scoped lang="less">
+<style lang="less">
 .sbom-container {
   height: 100%;
   overflow: auto;
@@ -58,40 +58,41 @@ function handleClick(tab) {
     height: 100%;
     padding: 20px;
 
-    :deep(.el-tabs) {
+    .el-tabs {
       height: 100%;
 
       .el-tabs__header {
-        background-color: #ffffff;
-        border-radius: 4px;
-        padding: 0 20px;
-        margin-bottom: 20px;
+        width: 100%;
+        height: 40px;
+        margin-bottom: 12px;
+        margin-bottom: 10px;
+        .el-tabs__nav-scroll{
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+        }
       }
 
       .el-tabs__nav-wrap {
         .el-tabs__active-bar {
           margin-bottom: 1px;
+          background-color: #409eff;
         }
 
         .el-tabs__item {
-          height: 60px;
-          line-height: 60px;
+          line-height: 40px;
           font-size: 16px;
-          font-family:
-            PingFang SC,
-            Helvetica Neue,
-            helvetica,
-            arial,
-            Hiragino Sans GB,
-            Heiti SC,
-            Microsoft YaHei,
-            WenQuanYi Micro Hei,
-            sans-serif;
-          color: #191a35;
+          cursor: pointer;
+          min-width: 55px;
+          text-align: center;
+          color: #71717a;
+          background-color: transparent;
 
           &.is-active {
-            color: #4971ff;
+            color: #409eff;
             font-weight: bold;
+            border-color: #409eff;
           }
         }
 

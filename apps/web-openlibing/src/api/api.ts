@@ -71,6 +71,8 @@ export const getUserInfor: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_USER_INFOR, a, s);
 export const getUserRootMenu: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_USER_ROOT_MENU, a, s);
+export const getUserRootMenuManage: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_USER_ROOT_MENU_MANAGE, a, s);
 export const judgeAccountIsVisitor: RequestFunc = (a, s) =>
   apiClient.post(urls.JUDGE_ACCOUNT_IS_VISITOR, a, s);
 export const goLogout: RequestFunc = (a, s) =>
@@ -167,6 +169,12 @@ export const getGiteePrCommit: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_GITEE_PR_COMMIT, a, s);
 export const getGitcodePrCommit: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_GITCODE_PR_COMMIT, a, s);
+export const getPipelineOperationLogList: RequestFunc = (a, s) =>
+  apiClient.post(urls.PIPELINE_OPERATION_LOG_LIST, a, s);
+export const getPipelineOperationLogUsers: RequestFunc = (a, s) =>
+  apiClient.get(urls.PIPELINE_OPERATION_LOG_USERS, a, s);
+export const getPipelineOperationLogTargets: RequestFunc = (a, s) =>
+  apiClient.get(urls.PIPELINE_OPERATION_LOG_TARGETS, a, s);
 
 export const queryProductAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.PERMISSION_QUERY_PRODUCT, a, s);
@@ -217,10 +225,6 @@ export const getSystemUserRoleList: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_SYSTEM_USER_ROLE_LIST, a, s);
 export const getProductUserRoleList: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_PRODUCT_USER_ROLE_LIST, a, s);
-export const getProjectUserRoleList: RequestFunc = (a, s) =>
-  apiClient.get(urls.GET_PROJECT_USER_ROLE_LIST, a, s);
-export const getRepoUserRoleList: RequestFunc = (a, s) =>
-  apiClient.get(urls.GET_REPO_USER_ROLE_LIST, a, s);
 export const getHumanMachineImageAxios: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_HUMAN_MACHINE_IMAGE, a, s);
 export const verifyHumanMachineAxios: RequestFunc = (a, s) =>
@@ -298,7 +302,7 @@ export const updateRepoBranch: RequestFunc = (a, s) =>
 export const deleteProjectRepo: RequestFunc = (a, s) =>
   apiClient.post(urls.PROJECT_REPO_DELETE_REPO, a, s);
 export const queryRepoReviewerAxios: RequestFunc = (a, s) =>
-  apiClient.post(urls.QUERY_REPO_REVIEWER, a, s);
+  apiClient.get(urls.QUERY_REPO_REVIEWER, a, s);
 export const deletePlatformRepoAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.DELETE_PLATFORM_REPO, a, s);
 export const createNewRepoAxios: RequestFunc = (a, s) =>
@@ -437,6 +441,8 @@ export const postPipelineWhitelistStatusAxios: RequestFunc = (a, s) =>
   apiClient.post(urls.PIPELINE_WHITELIST_STATUS, a, s);
 export const getFeedBackById: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_FEEDBACK_BY_ID, a, s);
+export const getFeedBackByIdManage: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_FEEDBACK_BY_ID_MANAGE, a, s);
 export const getFeedBackForManager: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_FEEDBACK_FOR_MANAGER, a, s);
 export const getFeedBackForHandler: RequestFunc = (a, s) =>
@@ -451,8 +457,12 @@ export const updateFeedBack: RequestFunc = (a, s) =>
   apiClient.post(urls.UPDATE_FEEDBACK, a, s);
 export const getFeedBackManager: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_FEEDBACK_MANAGER, a, s);
+export const getFeedBackManagerManage: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_FEEDBACK_MANAGER_MANAGE, a, s);
 export const getFeedBackMaintainer: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_FEEDBACK_MAINTAINER, a, s);
+export const getFeedBackMaintainerManage: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_FEEDBACK_MAINTAINER_MANAGE, a, s);
 export const cancelFeedBack: RequestFunc = (a, s) =>
   apiClient.post(urls.CANCEL_FEEDBACK, a, s);
 export const closeFeedBack: RequestFunc = (a, s) =>

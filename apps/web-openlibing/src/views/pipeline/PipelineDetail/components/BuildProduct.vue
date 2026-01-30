@@ -88,7 +88,7 @@ whenever(
               PR流水线通过后台自动轮询分析产物，其他流水线在查看构建产物页面后触发产物分析
             </div>
             <div>
-              <a href="/helpCenter?id=135" target="_blank" class="link-text">
+              <a href="/apps/helpCenter?id=135" target="_blank" class="link-text">
                 <el-icon>
                   <Paperclip />
                 </el-icon>
