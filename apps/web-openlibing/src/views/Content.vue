@@ -149,8 +149,11 @@ async function init() {
       console.log(error);
       getRouteEntryCache();
     } finally {
-      app.user = data;
       app.loginInfo = loginInfo;
+      if (app.loginInfo?.currentUserInfo?.accountPlatform === 'uniportal') {
+        data.permissions.push('checkUniportal');
+      }
+      app.user = data;
     }
 
     if (

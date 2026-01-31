@@ -1,5 +1,4 @@
 import type { RouteRecordRaw } from 'vue-router';
-import { getIcon } from '@/utils/common';
 
 import accessInspection from '@/assets/images/home/accessInspection.png';
 import aiManagement from '@/assets/images/home/aislogo.png';
@@ -11,6 +10,8 @@ import continuouslyBuilding from '@/assets/images/home/continuouslyBuilding.png'
 import crossTesting from '@/assets/images/home/crossTesting.png';
 import development from '@/assets/images/home/development.png';
 import mergeRequest from '@/assets/images/home/mergeRequest.png';
+import mirrorManageIcon from '@/assets/images/home/mirrorManage.png';
+import operate from '@/assets/images/home/operate.png';
 import projectManagement from '@/assets/images/home/projectManagement.png';
 import publish from '@/assets/images/home/publish.png';
 import publishReview from '@/assets/images/home/publishReview.png';
@@ -19,10 +20,9 @@ import testing from '@/assets/images/home/testing.png';
 import versionLevel from '@/assets/images/home/versionLevel.png';
 import vulnerability from '@/assets/images/home/vulnerability.png';
 import vulnerabilityManagement from '@/assets/images/home/vulnerabilityManagement.png';
-import operate from '@/assets/images/home/operate.png';
-import obsCloud from '@/assets/obs/img_cloud.svg';
 import sbom from '@/assets/images/sbom/sbom.png';
-import mirrorManageIcon from '@/assets/images/home/mirrorManage.png';
+import obsCloud from '@/assets/obs/img_cloud.svg';
+import { getIcon } from '@/utils/common';
 
 const Sca = () => import('@/views/sca/layout/index.vue');
 const componentAnalysis = () =>
@@ -402,9 +402,36 @@ const routes: RouteRecordRaw[] = [
         component: WujieMiddleware,
         meta: {
           title: 'AI开发工具',
-          url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/`,
+          // url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/`,
+          url: `http://localhost:3000/ai/`,
           icon: getIcon(aiManagement),
           noKeepAlive: true,
+        },
+      },
+      {
+        path: '/apps/ai/aitools-apply',
+        name: 'aiToolsApply',
+        component: WujieMiddleware,
+        meta: {
+          title: 'AI工具申请',
+          // url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/aitools-apply`,
+          url: `http://localhost:3000/ai/aitools-apply`,
+          icon: getIcon(testDesign),
+          noKeepAlive: true,
+          auth: 'checkUniportal',
+        },
+      },
+      {
+        path: '/apps/ai/aitools-manage',
+        name: 'aiToolsManage',
+        component: WujieMiddleware,
+        meta: {
+          title: 'AI工具管理',
+          // url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/aitools-manage`,
+          url: `http://localhost:3000/ai/aitools-manage`,
+          icon: getIcon(codeRepository),
+          noKeepAlive: true,
+          auth: 'ai_tools_manage',
         },
       },
     ],
