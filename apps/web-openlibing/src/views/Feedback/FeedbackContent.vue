@@ -31,6 +31,7 @@
                   :placeholder="$t('common.pleaseSlect')"
                   style="width: 230px"
                   :popper-append-to-body="false"
+                  @click="getAllServerName"
                 >
                   <el-option
                     :label="item.name"
@@ -202,17 +203,18 @@ onMounted(() => {
   init();
 });
 
+function getAllServerName() {
+  getUserRootMenu().then((res) => {
+    if (res.code === 200) {
+      const menus = res.data;
+      serviceList.value = menus.map((item) => ({
+        name: item.menuName,
+      }));
+    }
+  });
+}
+
 const init = () => {
-  if (!app.simpleAuth) {
-    getUserRootMenu().then((res) => {
-      if (res.code === 200) {
-        const menus = res.data;
-        serviceList.value = menus.map((item) => ({
-          name: item.menuName,
-        }));
-      }
-    });
-  }
   getFeedBackManager().then((res) => {
     if (res.code === 200) {
       supportList.value = res.data;

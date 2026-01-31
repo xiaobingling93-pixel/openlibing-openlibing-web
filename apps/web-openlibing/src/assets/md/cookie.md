@@ -4,7 +4,7 @@ Cookie是一种网络服务器存储在计算机或移动设备上的纯文本�
 
 openLiBing网站有时会在计算机或移动设备上存储Cookie，我们启用Cookie的目的在于改善用户体验，包括：
 
-1. 严格必要的Cookie：当您使用网站时，Cookie将确保您对该网站的访问尽可能顺利、安全；
+1. 登录和验证: 当您登录网站时，借助 Cookie，您可以直接从网站的一个页面跳转到另一个页面，而不必在每个页面上重新登录；
 2. 统计分析：用于收集用户如何访问网页, 以便帮助我们了解本服务是如何运行、使用的；
 
 openLiBing网站不会将Cookie用于本声明所述目的之外的任何用途。您可根据自己的偏好管理或删除Cookie。有关详情，请参见 <a href="https://www.aboutcookies.org/" target="_blank" rel="noreferrer">AboutCookies.org</a>。您可以清除计算机上保存的所有Cookie，大部分网络浏览器都设有阻止Cookie的功能。但如果您这么做，则需要在每一次访问我们的网站时亲自更改用户设置。如需详细了解如何更改浏览器设置，请访问以下链接：<a href="https://support.microsoft.com/zh-cn/help/17442/windows-internet-explorer-delete-manage-cookies" target="_blank" rel="noreferrer">Internet Explorer</a>、<a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noreferrer">Google Chrome</a>、<a href="https://support.mozilla.org/en-US/kb/cookies-information-websites-store-on-your-computer?redirectlocale=en-US&redirectslug=Cookies" target="_blank" rel="noreferrer">Mozilla Firefox</a>、<a href="https://support.apple.com/kb/PH19214?locale=zh_CN" target="_blank" rel="noreferrer">Safari</a>和<a href="https://help.opera.com/en/latest/security-and-privacy/" target="_blank" rel="noreferrer">Opera</a>。

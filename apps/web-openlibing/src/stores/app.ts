@@ -53,7 +53,7 @@ export const useAppStore = defineStore('app', () => {
         ...i,
         meta: {
           ...i.meta,
-          icon: router.resolve(i?.fullPath)?.meta?.icon,
+          icon: router.resolve(i?.fullPath || i?.path)?.meta?.icon,
         },
       }));
     }
