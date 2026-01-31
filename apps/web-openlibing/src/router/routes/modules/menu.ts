@@ -402,8 +402,8 @@ const routes: RouteRecordRaw[] = [
         component: WujieMiddleware,
         meta: {
           title: 'AI开发工具',
-          // url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/`,
-          url: `http://localhost:3000/ai/`,
+          url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/`,
+          // url: `http://localhost:3000/ai/`,
           icon: getIcon(aiManagement),
           noKeepAlive: true,
         },
@@ -414,8 +414,8 @@ const routes: RouteRecordRaw[] = [
         component: WujieMiddleware,
         meta: {
           title: 'AI工具申请',
-          // url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/aitools-apply`,
-          url: `http://localhost:3000/ai/aitools-apply`,
+          url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/aitools-apply`,
+          // url: `http://localhost:3000/ai/aitools-apply`,
           icon: getIcon(testDesign),
           noKeepAlive: true,
           auth: 'checkUniportal',
@@ -427,8 +427,8 @@ const routes: RouteRecordRaw[] = [
         component: WujieMiddleware,
         meta: {
           title: 'AI工具管理',
-          // url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/aitools-manage`,
-          url: `http://localhost:3000/ai/aitools-manage`,
+          url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/aitools-manage`,
+          // url: `http://localhost:3000/ai/aitools-manage`,
           icon: getIcon(codeRepository),
           noKeepAlive: true,
           auth: 'ai_tools_manage',
