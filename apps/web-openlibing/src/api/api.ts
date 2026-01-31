@@ -129,6 +129,8 @@ export const addProjectSelectMemory: RequestFunc = (a, s) =>
   apiClient.post(urls.ADD_PROJECT_SELECT_MEMORY, a, s);
 export const getProductSelect: RequestFunc = (a, s) =>
   apiClient.get(urls.GET_PRODUCT_SELECT, a, s);
+export const getProductSelectManage: RequestFunc = (a, s) =>
+  apiClient.get(urls.GET_PRODUCT_SELECT_MANAGE, a, s);
 export const getSystemUser: RequestFunc = (a, s) =>
   apiClient.post(urls.GET_SYSTEM_USER, a, s);
 export const getSystemUserAll: RequestFunc = (a, s) =>

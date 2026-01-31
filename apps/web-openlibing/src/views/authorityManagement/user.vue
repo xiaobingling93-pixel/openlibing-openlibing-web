@@ -265,7 +265,7 @@
 
 <script>
 import {
-  getProductSelect,
+  getProductSelectManage,
   getSystemUser,
   getSystemUserAll,
   addSystemUser,
@@ -660,7 +660,7 @@ export default {
   },
   async mounted() {
     this.getRoleList();
-    const { data } = await getProductSelect();
+    const { data } = await getProductSelectManage();
     this.treeData = this.formatTreeData(data);
     this.searchUser();
   },

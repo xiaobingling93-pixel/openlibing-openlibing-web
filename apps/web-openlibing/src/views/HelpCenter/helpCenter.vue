@@ -1080,7 +1080,7 @@ async function imgAdd(pos, $file) {
       const origin = location.origin;
       md.value.$img2Url(
         pos,
-        `${origin}/gateway/openlibing-framework/manage/wiki/image/detail?url=${url}`,
+        `${origin}/gateway/openlibing-framework/wiki/image/detail?url=${url}`,
       );
     });
   });
