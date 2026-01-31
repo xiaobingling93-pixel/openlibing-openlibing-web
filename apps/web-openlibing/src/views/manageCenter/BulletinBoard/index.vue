@@ -48,12 +48,11 @@
         </el-table-column>
       </el-table>
     </div>
-    <div v-if="tableData?.length && totalNum">
+    <div v-if="tableData?.length && totalNum" style="padding-left: 20px">
       <el-pagination
         background
         class="designed-pagination"
-        style="padding-left: 20px"
-        :hide-on-single-page="true"
+        hide-on-single-page
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
         :current-page="currentPage"
