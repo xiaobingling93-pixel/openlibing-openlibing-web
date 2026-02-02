@@ -121,7 +121,10 @@
                   <div class="nj-flex-center">
                     <el-icon size="14"><Calendar /></el-icon>
                     <span class="ml-5">
-                      <div v-if="row.lastBuildTime">
+                      <div
+                        v-if="row.lastBuildTime"
+                        :title="`执行时间：${row?.lastBuildTime ? dayjs(row.lastBuildTime).format('YYYY-MM-DD HH:mm:ss') : ''}`"
+                      >
                         {{
                           dayjs(row.lastBuildTime).format('YYYY-MM-DD HH:mm:ss')
                         }}
@@ -380,12 +383,12 @@ const mirrorTableColumn = ref([
     width: '150px',
   },
   {
-    label: '关联任务',
+    label: '关联构建任务',
     prop: 'buildTaskName',
     width: '150px',
   },
   {
-    label: '最近一次执行',
+    label: '最近一次构建',
     prop: 'lastBuildTime',
     width: '180px',
   },
@@ -407,7 +410,7 @@ const mirrorTableColumn = ref([
   },
 
   {
-    label: '更新时间',
+    label: '镜像最近推送时间',
     prop: 'lastImageUploadTime',
     sortable: 'custom',
     width: '180px',
