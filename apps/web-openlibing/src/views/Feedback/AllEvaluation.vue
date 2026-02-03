@@ -108,11 +108,11 @@
         />
       </el-table>
     </div>
-    <div v-if="tableData.length">
+    <div v-if="tableData.length" style="padding-left: 20px">
       <el-pagination
         class="designed-pagination"
         background
-        style="margin-top: 20px; float: right"
+        hide-on-single-page
         :current-page="pageInfo.pageNum"
         :page-size="pageInfo.pageSize"
         :page-sizes="[10, 20, 30, 50]"
