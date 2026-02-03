@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, toRefs } from 'vue';
+import { computed, nextTick, ref, toRefs, watch } from 'vue';
 
 import { useAppStore } from '@/stores/app';
 import { ElMessage } from 'element-plus';
@@ -48,7 +48,22 @@ const { parseExcel } = useFrontendExcelParser([
 
 /* ================= 上传前校验 ================= */
 
-const canUpload = computed(() => !!importType.value);
+const importableCount = computed(
+  () =>
+    (parsedData.value || []).filter((item) => !isSecurityEnhanceRule(item))
+      .length,
+);
+const disableReason = computed(() => {
+  if (importableCount.value === 0) return '未导入规则';
+  if (!importType.value) return '未选择导入类型';
+  return '';
+});
+const disableConfirm = computed(() => !!disableReason.value);
+const showDisableHint = ref(false);
+
+watch(disableReason, (val) => {
+  if (!val) showDisableHint.value = false;
+});
 
 /* ================= 文件选择 / 拖拽 ================= */
 
@@ -67,10 +82,18 @@ const handleRemove = () => {
   result.value = null;
 };
 
+/* ================= 工具 ================= */
+
+const isSecurityEnhanceRule = (rule) => {
+  const tagText = String(rule?.ruleTages ?? '').toLowerCase();
+  return tagText.includes('security_enhance');
+};
+
 /* ================= 差异分析 ================= */
 
 function analyzeRuleDiffV2(frontend, backend) {
   const resultList = [];
+  const duplicateWarnings = [];
 
   /* ========= 1. 整理前端数据（逐行） ========= */
 
@@ -84,10 +107,17 @@ function analyzeRuleDiffV2(frontend, backend) {
   /* ========= 2. 后端规则计数 ========= */
 
   const backendCountMap = new Map();
+  const backendSecurityCountMap = new Map();
   backend.forEach((r) => {
     const name = r.ruleName?.trim();
     if (!name) return;
     backendCountMap.set(name, (backendCountMap.get(name) || 0) + 1);
+    if (isSecurityEnhanceRule(r)) {
+      backendSecurityCountMap.set(
+        name,
+        (backendSecurityCountMap.get(name) || 0) + 1,
+      );
+    }
   });
 
   /* ========= 3. 前端重复检查（ruleName -> rows） ========= */
@@ -100,57 +130,116 @@ function analyzeRuleDiffV2(frontend, backend) {
     frontMap.get(ruleName).push(row);
   });
 
-  /* ========= 4. 逐行生成结果 ========= */
+  /* ========= 4. 前端重复检查（仅提示一次） ========= */
+
+  frontMap.forEach((rowsList, name) => {
+    if (rowsList.length > 1) {
+      duplicateWarnings.push({
+        level: 'warning',
+        rows: rowsList,
+        messageParts: {
+          label: '警告',
+          prefix: '【',
+          body: `导入表格行重复，第 ${rowsList.join(', ')} 行`,
+          suffix: `】${name}`,
+        },
+        message: `【警告：导入表格行重复，第 ${rowsList.join(', ')} 行】${name}`,
+      });
+    }
+  });
+
+  /* ========= 5. 后端校验合并提示（按规则名） ========= */
+
+  const backendWarnedNames = new Set();
+
+  frontMap.forEach((rowsList, name) => {
+    const backendCount = backendCountMap.get(name) || 0;
+    const securityCount = backendSecurityCountMap.get(name) || 0;
+
+    if (backendCount > 1) {
+      const hasSecurity = securityCount > 0;
+      const messageParts = hasSecurity
+        ? {
+            label: '警告',
+            prefix: '【',
+            bodyPrefix: `查询到 ${backendCount} 条规则，`,
+            security: `其中 ${securityCount} 条安全增强类规则，自动忽略`,
+            suffix: `，第 ${rowsList.join(', ')} 行】${name}`,
+          }
+        : {
+            label: '警告',
+            prefix: '【',
+            body: `查询到 ${backendCount} 条规则，第 ${rowsList.join(', ')} 行`,
+            suffix: `】${name}`,
+          };
+      resultList.push({
+        level: 'warning',
+        rows: rowsList,
+        securityEnhanceWarning: hasSecurity,
+        messageParts,
+        message: messageParts
+          ? `${messageParts.prefix}${messageParts.security}${messageParts.suffix}`
+          : `【警告：查询到 ${backendCount} 条规则，第 ${rowsList.join(', ')} 行】${name}`,
+      });
+      backendWarnedNames.add(name);
+      return;
+    }
+
+    if (backendCount === 1 && securityCount === 1) {
+      const messageParts = {
+        label: '警告',
+        prefix: '【',
+        security: '查询到 1 条安全增强类规则，自动忽略',
+        suffix: `，第 ${rowsList.join(', ')} 行】${name}`,
+      };
+      resultList.push({
+        level: 'warning',
+        rows: rowsList,
+        securityEnhanceWarning: true,
+        messageParts,
+        message: `${messageParts.prefix}${messageParts.security}${messageParts.suffix}`,
+      });
+      backendWarnedNames.add(name);
+    }
+  });
+
+  /* ========= 6. 逐行生成结果 ========= */
 
   rows.forEach(({ ruleName, row }) => {
     const backendCount = backendCountMap.get(ruleName) || 0;
-    const frontRows = frontMap.get(ruleName) || [];
+    const securityCount = backendSecurityCountMap.get(ruleName) || 0;
 
-    // ❌ 错误：未找到匹配规则
+    // ❌ 错误：未查询到规则
     if (backendCount === 0) {
       resultList.push({
         level: 'error',
         rows: [row],
-        message: `【错误：未找到匹配规则，第 ${row} 行】${ruleName}`,
+        message: `【错误：未查询到规则，第 ${row} 行】${ruleName}`,
       });
       return;
     }
 
-    // ⚠️ 警告：前端重复规则
-    if (frontRows.length > 1) {
-      resultList.push({
-        level: 'warning',
-        rows: frontRows,
-        message: `【警告：重复规则，第 ${frontRows.join(', ')} 行】${ruleName}`,
-      });
-    }
+    // 已有合并警告则跳过单行提示
+    if (backendWarnedNames.has(ruleName)) return;
 
-    // ⚠️ 警告：后端匹配到多条
-    if (backendCount > 1) {
+    // ✅ 提示：正常查询
+    if (backendCount === 1 && securityCount === 0) {
       resultList.push({
-        level: 'warning',
+        level: 'info',
         rows: [row],
-        message: `【警告：匹配到 ${backendCount} 条规则，第 ${row} 行】${ruleName}`,
+        message: `【提示：查询到 1 条规则，第 ${row} 行】${ruleName}`,
       });
-      return;
     }
-
-    // ✅ 提示：正常匹配
-    resultList.push({
-      level: 'info',
-      rows: [row],
-      message: `【提示：匹配到 1 条规则，第 ${row} 行】${ruleName}`,
-    });
   });
 
-  /* ========= 5. 按行号排序 ========= */
+  /* ========= 7. 按行号排序（排除重复提示） ========= */
 
   resultList.sort((a, b) => {
     return (a.rows?.[0] ?? 0) - (b.rows?.[0] ?? 0);
   });
 
   return {
-    list: resultList,
+    list: [...duplicateWarnings, ...resultList],
     total: rows.length,
     hasError: resultList.some((i) => i.level === 'error'),
     hasWarning: resultList.some((i) => i.level === 'warning'),
@@ -179,7 +268,7 @@ const buildZeroCountError = (total) => {
   return [];
 };
 
-const buildImportResult = ({ parseErrors, diffResult }) => {
+const buildImportResult = ({ parseErrors, diffResult, importableCount }) => {
   const list = [];
 
   // 1️⃣ 解析阶段错误（最优先）
@@ -198,6 +287,7 @@ const buildImportResult = ({ parseErrors, diffResult }) => {
   return {
     list,
     total: diffResult?.total ?? 0,
+    importableCount: importableCount ?? 0,
     hasError: list.some((i) => i.level === 'error'),
     hasWarning: list.some((i) => i.level === 'warning'),
   };
@@ -219,10 +309,14 @@ const parseAndDiff = async () => {
     parsedData.value = backendRules;
     // 3. 差异分析
     const diff = analyzeRuleDiffV2(data, backendRules);
+    const importableCount = backendRules.filter(
+      (item) => !isSecurityEnhanceRule(item),
+    ).length;
     // 4. ⭐ 统一结果构建
     result.value = buildImportResult({
       parseErrors: errors,
       diffResult: diff,
+      importableCount,
     });
   } catch (error) {
     ElMessage.error(error.message);
@@ -234,15 +328,24 @@ const parseAndDiff = async () => {
 /* ================= 确认导入 ================= */
 
 const handleConfirm = () => {
-  if (!canUpload.value) {
-    ElMessage.warning('请先选择导入类型');
+  if (disableReason.value) {
+    ElMessage.warning(disableReason.value);
     return;
   }
+  const filteredImportList = (parsedData.value || []).filter(
+    (item) => !isSecurityEnhanceRule(item),
+  );
   emit('confirm', {
     importType: importType.value,
-    importList: parsedData.value,
+    importList: filteredImportList,
   });
   emit('update:visible', false);
+};
+
+const handleDisabledConfirm = () => {
+  if (disableReason.value) {
+    showDisableHint.value = true;
+  }
 };
 
 async function fetchBackendRules() {
@@ -278,7 +381,9 @@ async function fetchBackendRules() {
           class="link-text"
           href="https://openlibing-codecheck.obs.cn-north-4.myhuaweicloud.com/ruleset/ruleSetImportTemplate/%E8%A7%84%E5%88%99%E9%9B%86%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx"
           download
-          >下载模板</a>
+        >
+          下载模板
+        </a>
       </div>
       <el-upload
         drag
@@ -310,12 +415,24 @@ async function fetchBackendRules() {
     <template #footer>
       <el-button @click="emit('update:visible', false)"> 取消 </el-button>
       <el-button
+        v-if="disableConfirm"
+        type="primary"
+        class="is-disabled"
+        @click="handleDisabledConfirm"
+      >
+        确认
+      </el-button>
+      <el-button
+        v-else
         type="primary"
         :disabled="result?.hasError"
         @click="handleConfirm"
       >
         确认
       </el-button>
+      <div v-if="showDisableHint && disableReason" class="confirm-error">
+        {{ disableReason }}
+      </div>
     </template>
   </el-dialog>
 </template>
@@ -332,5 +449,10 @@ async function fetchBackendRules() {
   &:hover {
     text-decoration: underline;
   }
+}
+.confirm-error {
+  margin-top: 6px;
+  color: #f56c6c;
+  font-size: 12px;
 }
 </style>

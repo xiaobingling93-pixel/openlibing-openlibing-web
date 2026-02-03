@@ -9,7 +9,7 @@ import BasicInformation from '@/views/InspectionCenter/Codecheck/editorChildren/
 import IgnoreFile from '@/views/InspectionCenter/Codecheck/editorChildren/IgnoreFile.vue';
 import IgnoreIssue from '@/views/InspectionCenter/Codecheck/editorChildren/IgnoreIssue.vue';
 import RuleSetEditor from '@/views/InspectionCenter/Codecheck/editorChildren/RuleSetEditor.vue';
-import { ArrowLeft } from '@element-plus/icons-vue';
+import { Back } from '@element-plus/icons-vue';
 
 import { menuItem } from './menu_tree';
 /* -------------------- setup -------------------- */
@@ -104,20 +104,24 @@ function goBack() {
 
 <template>
   <div class="editor-check" v-if="detailData">
-    <div class="editor-header">
-      <div class="back">
-        <el-button :icon="ArrowLeft" circle @click="goBack" />
-        {{ $t('cve.edit') }}
+    <div class="detail-header">
+      <div class="detail-breadcrumb">
+        检测中心<span class="db-slash">/</span>
+        <span class="db-current">CodeCheck检测任务</span>
       </div>
-      <div class="editor-info">
-        <div>
-          {{ $t('vulnerabilityScanning.task') }}：<span>{{
-            detailData?.codecheckTaskName || '--'
-          }}</span>
+      <div class="header">
+        <div class="bk-arrow" @click="goBack">
+          <el-icon size="24">
+            <Back />
+          </el-icon>
         </div>
-        <el-divider direction="vertical" />
-        <div>
-          {{ $t('common.branch') }}：<span>{{ detailData?.branchName }}</span>
+        <div class="title">
+          <div class="title-tt">
+            编辑任务：{{ detailData?.codecheckTaskName || '--' }}
+          </div>
+          <div class="title-sub">
+            <span>分支：</span>{{ detailData?.branchName || '--' }}
+          </div>
         </div>
       </div>
     </div>
@@ -161,51 +165,26 @@ function goBack() {
 </template>
 
 <style lang="less" scoped>
+@import '#/assets/css/shared/designed/designed_gating_header.less';
+
 .editor-check {
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  .editor-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 20px 10px;
-    .back {
-      .el-button {
-        padding: 5px;
-        font-size: 12px;
-        margin-right: 10px;
-        i {
-          color: #191a35;
-          font-weight: bold;
-        }
-      }
-      font-size: 16px;
-      font-weight: bold;
-      color: #191a35;
-    }
-    .editor-info {
-      display: flex;
-      align-items: center;
-      div {
-        font-size: 14px;
-        color: #a5a6bb;
-        span {
-          color: #191a35;
-        }
-      }
-      .el-divider {
-        margin: 0 20px;
-      }
+  .detail-header {
+    margin: 0;
+    .header .title .title-sub {
+      padding-bottom: 6px;
     }
   }
   .editor-main {
-    height: calc(100% - 70px);
+    height: calc(100% - 106px);
+    padding: 20px;
     display: flex;
     .editor-menu {
       background: #ffffff;
       border-radius: 12px;
-      margin: 0 20px;
+      margin-right: 20px;
     }
     .editor-content {
       flex: 1;

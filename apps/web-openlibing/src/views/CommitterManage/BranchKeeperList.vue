@@ -21,6 +21,12 @@
       :tooltip-options="{
         popperClass: 'max-popper',
       }"
+      :header-cell-style="{
+        background: '#f4f6fa',
+        fontSize: '14px',
+        color: '#191919',
+        fontWeight: 'bold',
+      }"
     >
       <template #empty>
         <Empty />
@@ -66,7 +72,7 @@
             <el-tooltip
               :hide-after="0"
               effect="dark"
-              :content="`编辑branchKeeper`"
+              content="编辑branchKeeper"
               placement="top"
             >
               <el-button
@@ -80,12 +86,12 @@
             <el-tooltip
               :hide-after="0"
               effect="dark"
-              :content="`删除branchKeeper`"
+              content="删除branchKeeper"
               placement="top"
             >
               <el-button
                 v-uem-record="{ operationModule: `删除branchKeeper` }"
-                style="padding: 2px; margin-left: 10px"
+                style="padding: 2px; margin-left: 16px"
                 @click="deleteBranchKeeperNotice(scope.row)"
                 :icon="Delete"
                 link
@@ -104,15 +110,14 @@
         :total="pageInfo.total"
         background
         layout="total, sizes, prev, pager, next, jumper"
-      >
-      </el-pagination>
+      />
     </div>
     <BranchKeeperDialog
       v-if="branchKeeperVisible"
       :visible="branchKeeperVisible"
       :department-data="departmentData"
       @close="closeBranchKeeperDialog"
-      :branchKeeperData="branchKeeperData"
+      :branch-keeper-data="branchKeeperData"
     />
   </div>
 </template>

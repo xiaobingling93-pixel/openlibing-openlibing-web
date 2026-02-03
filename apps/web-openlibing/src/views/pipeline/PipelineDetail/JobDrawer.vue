@@ -134,7 +134,7 @@ watch(
                     </div>
                     <div>
                       <a
-                        href="/helpCenter?id=135"
+                        href="/apps/helpCenter?id=135"
                         target="_blank"
                         class="link-text"
                       >
@@ -211,7 +211,7 @@ watch(
                     </div>
                     <div>
                       <a
-                        href="/helpCenter?id=134"
+                        href="/apps/helpCenter?id=134"
                         target="_blank"
                         class="link-text"
                       >

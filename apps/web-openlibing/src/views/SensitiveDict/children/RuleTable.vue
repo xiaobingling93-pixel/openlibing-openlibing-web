@@ -7,11 +7,14 @@
         background: '#f4f6fa',
         height: '40px',
         borderBottom: '1px solid #f0f0f0',
-        fontSize: '12px',
+        fontSize: '14px',
+        color: '#191919',
+        fontWeight: 'bold',
         lineHeight: '20px',
       }"
       :row-style="{
-        height: '40px',
+        fontSize: '14px',
+        color: '#191919',
       }"
       style="width: 100%"
       max-height="calc(100vh - 310px)"

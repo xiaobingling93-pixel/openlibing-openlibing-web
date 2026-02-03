@@ -525,11 +525,11 @@ export default {
       .txt {
         color: #5e7ce0;
         cursor: pointer;
-        margin-right: 25px;
+        margin-right: 16px;
       }
       .icon {
         cursor: pointer;
-        margin-right: 25px;
+        margin-right: 16px;
         color: @elTableColor-icon;
         &:hover {
           color: #5e7ce0;

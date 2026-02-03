@@ -97,6 +97,30 @@ const releaseColumns = [
   },
 ];
 
+const publishHistoryColumns = [
+  {
+    label: 'platformRelease.operationRecords',
+    prop: 'content',
+    minWidth: '200',
+    showToolTip: true,
+  },
+  {
+    label: 'platformRelease.operationResult',
+    prop: 'statusZh',
+    type: 'txtColored',
+    className: 'statusColor',
+  },
+  {
+    label: 'platformRelease.OperationTime',
+    prop: 'operateTime'
+  },
+  {
+    label: 'platformRelease.operator',
+    prop: 'operateZh',
+    showToolTip: true,
+  },
+];
+
 const softwarePackageColumns = [
   { label: 'platformRelease.number', type: '', prop: 'index', width: '100' },
   {
@@ -718,6 +742,7 @@ export async function getPlatformExpertList(projectId) {
 export {
   reviewColumns,
   releaseColumns,
+  publishHistoryColumns,
   softwarePackageColumns,
   toPublishFilesColumns,
   publishIssuesColumns,

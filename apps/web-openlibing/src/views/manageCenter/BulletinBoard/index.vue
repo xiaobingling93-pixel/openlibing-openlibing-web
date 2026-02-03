@@ -1,12 +1,12 @@
 <template>
   <div class="bulletinBoard-container">
     <div class="bulletinBoard-header">
-      <div class="txt">信息公告栏管理</div>
-      <div class="queryList">
-        <div class="btns">
-          <el-button @click="handleBatchDelete">批量删除</el-button>
-          <el-button type="primary" @click="openDialog(false)">新增</el-button>
-        </div>
+      <div class="txt">信息公告栏</div>
+    </div>
+    <div class="queryList">
+      <div class="btns">
+        <el-button type="primary" @click="openDialog(false)">新增</el-button>
+        <el-button @click="handleBatchDelete">批量删除</el-button>
       </div>
     </div>
     <div class="cl-table">
@@ -48,9 +48,12 @@
         </el-table-column>
       </el-table>
     </div>
-    <div class="cl-pagenation">
+    <div v-if="tableData?.length && totalNum">
       <el-pagination
         background
+        class="designed-pagination"
+        style="padding-left: 20px"
+        :hide-on-single-page="true"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
         :current-page="currentPage"
@@ -197,6 +200,8 @@ onMounted(() => {
 </script>
 
 <style lang="less" scoped>
+@import '../../../assets/css/shared/designed/designed_pagination.less';
+
 .bulletinBoard-container {
   background-color: #ffffff;
   border-radius: 4px;
@@ -209,25 +214,18 @@ onMounted(() => {
     margin-bottom: 18px;
     padding: 0 20px 16px 20px;
     border-bottom: 1px solid #cfd5e3;
-    .queryList {
-      display: flex;
-      align-items: center;
-    }
     .txt {
       font-size: 16px;
       color: #191a36;
-    }
-    .btns {
-      margin-left: 25px;
-      .el-button {
-        padding: 10px 12px;
-        font-size: 14px;
-      }
+      height: 36px;
+      line-height: 36px;
     }
   }
-  .cl-pagenation {
+  .queryList {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 20px;
+    margin: 0 0 20px 20px;
   }
 }
 </style>

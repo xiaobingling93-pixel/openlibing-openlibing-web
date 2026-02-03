@@ -1,7 +1,9 @@
 <template>
   <div class="issue">
+    <div class="issue-header">
+      <div class="txt">反馈管理</div>
+    </div>
     <div class="issue-form">
-      <div class="subTitle">全部服务单</div>
       <el-form label-width="auto" :model="issueInForm">
         <el-form-item label="服务模块">
           <el-select
@@ -90,14 +92,7 @@
       </el-form>
     </div>
     <div class="issue-table">
-      <el-table
-        :data="issueList"
-        border
-        style="width: 100%"
-        :header-cell-style="{ background: '#eff3f8', height: '48px' }"
-        :row-style="{ height: '48px', borderColor: '#DFE1E6' }"
-        stripe
-      >
+      <el-table :data="issueList" border style="width: 100%" stripe>
         <template #empty>
           <Empty />
         </template>
@@ -162,9 +157,10 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="pagination">
+      <div v-if="issueList?.length">
         <el-pagination
           background
+          class="designed-pagination"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
           :current-page="issueInForm.pageNum"
@@ -328,13 +324,11 @@
 import { ref, reactive, onMounted } from 'vue';
 import Empty from '@/components/Empty.vue';
 import {
-  getFeedBackMaintainer,
-  getFeedBackManager,
+  getFeedBackMaintainerManage,
+  getFeedBackManagerManage,
   getFeedBack,
-  getFeedBackById,
-  assignFeedBack,
-  closeFeedBack,
-  getUserRootMenu,
+  getFeedBackByIdManage,
+  getUserRootMenuManage,
 } from '@/api/api';
 import { handleContent } from '@/utils/until';
 import { ElMessage } from 'element-plus';
@@ -388,7 +382,7 @@ const level = [
 
 onMounted(() => {
   if (!app.simpleAuth) {
-    getUserRootMenu().then((res) => {
+    getUserRootMenuManage().then((res) => {
       if (res.code === 200) {
         const menus = res.data;
         serviceList.value = menus.map((item) => ({
@@ -397,12 +391,12 @@ onMounted(() => {
       }
     });
   }
-  getFeedBackMaintainer().then((res) => {
+  getFeedBackMaintainerManage().then((res) => {
     if (res.code === 200) {
       supportList.value = res.data;
     }
   });
-  getFeedBackManager().then((res) => {
+  getFeedBackManagerManage().then((res) => {
     if (res.code === 200) {
       managerList.value = res.data;
     }
@@ -494,39 +488,11 @@ const handleClose = () => {
 
 // 点击查看详情
 const handleClick = (id) => {
-  getFeedBackById({ params: { id: id } }).then((res) => {
+  getFeedBackByIdManage({ params: { id: id } }).then((res) => {
     if (res.code === 200) {
       serviceListDetails.value = res.data;
       isOpenDrawer.value = true;
     }
-  });
-};
-
-// 关闭服务单
-const closeServiceList = async (row) => {
-  await closeFeedBack({ data: { id: row.id } }).then((res) => {
-    if (res.code === 200) {
-      ElMessage.success('关闭成功');
-      isOpenDrawer.value = false;
-    }
-  });
-  // 发起请求关闭服务单
-  // 请求成功后重新获取问题列表
-  getIssueList();
-};
-
-// 分配责任人
-const assignResponsibility = (id) => {
-  assignFeedBack({
-    data: {
-      id: id,
-      handlerId: dutyInForm.handlerId,
-      expectDate: dutyInForm.expectDate,
-    },
-  }).then(() => {
-    ElMessage.success('分配成功');
-    getIssueList();
-    isOpenDrawer.value = false;
   });
 };
 
@@ -540,38 +506,48 @@ const statusFormat = (num) => {
 };
 </script>
 <style lang="less" scoped>
+@import '../../assets/css/shared/designed/designed_pagination.less';
 .issue {
   width: 100%;
   min-height: 100%;
   background: #fff;
-  padding: 0 20px 20px 20px;
+  padding: 16px 0;
   box-sizing: border-box;
+
+  .issue-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 0 20px 16px 20px;
+    border-bottom: 1px solid #dededf;
+
+    .txt {
+      font-size: 16px;
+      color: #191a36;
+      height: 36px;
+      line-height: 36px;
+    }
+  }
 
   .issue-form {
     width: 100%;
-
+    margin-left: 20px;
     .el-form {
       display: flex;
       align-items: center;
 
       .el-form-item {
-        margin: 0 20px 16px;
+        margin: 0 20px 20px;
 
         &:first-child {
           margin-left: 0;
         }
       }
     }
-
-    .subTitle {
-      font-size: 16px;
-      font-weight: 700;
-      color: #1a2029;
-      padding: 20px 0 20px 0;
-    }
   }
 
   .issue-table {
+    padding: 0 20px;
     .check-result {
       display: flex;
       align-items: center;
@@ -754,12 +730,6 @@ const statusFormat = (num) => {
         }
       }
     }
-  }
-
-  .pagination {
-    display: flex;
-    margin-top: 20px;
-    flex-direction: row-reverse;
   }
 }
 </style>

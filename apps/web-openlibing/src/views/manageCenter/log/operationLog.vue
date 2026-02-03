@@ -146,8 +146,10 @@
           </el-table-column>
         </el-table>
       </div>
-      <div class="cl-pagination">
+      <div v-if="logList?.length">
         <el-pagination
+          class="designed-pagination"
+          style="padding-left: 20px;"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
           :current-page="pageNum"
@@ -395,6 +397,8 @@ export default {
 </script>
 
 <style lang="less" scoped>
+@import '../../../assets/css/shared/designed/designed_pagination.less';
+
 .container-OperationLog {
   height: 100%;
 }
@@ -410,13 +414,6 @@ export default {
     margin-bottom: 18px;
     padding: 0 20px 16px 20px;
     border-bottom: 1px solid #cfd5e3;
-  }
-  .cl-pagination {
-    padding: 0 20px;
-    margin-top: 30px;
-    text-align: right;
-    display: flex;
-    justify-content: flex-end;
   }
 }
 .top-content {

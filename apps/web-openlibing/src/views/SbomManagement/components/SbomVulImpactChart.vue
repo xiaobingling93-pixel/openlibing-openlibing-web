@@ -15,66 +15,62 @@
       </div>
 
       <div class="graphChart">
-        <div class="legendBox">
-          <div
-            v-for="(item, idx) in graphColors"
-            :key="idx"
-            class="item"
-          >
-            <i class="dot" :style="{ backgroundColor: item.color }" />
-            {{ item.label }}
+        <div class="chart" v-show="isEchart">
+          <div class="legendBox">
+            <div
+              v-for="(item, idx) in graphColors"
+              :key="idx"
+              class="item"
+            >
+              <i class="dot" :style="{ backgroundColor: item.color }" />
+              {{ item.label }}
+            </div>
           </div>
+
+          <SbomEchart
+            class="chart-content"
+            chartId="sbomVulnerability"
+            chartType="graph"
+            :dataList="chartData"
+            @echartsClick="echartsClick"
+          />
         </div>
 
-        <div class="chartTableBox">
-          <div class="chart" v-show="isEchart">
-            <SbomEchart
-              chartId="sbomVulnerability"
-              chartType="graph"
-              :dataList="chartData"
-              @echartsClick="echartsClick"
+        <div class="table sbom-table" v-show="!isEchart">
+          <el-select
+            v-model="checked"
+            placeholder="请选择"
+            @change="handleSelect"
+            style="margin-bottom: 10px"
+          >
+            <el-option label="全部" value="" />
+            <el-option
+              v-for="item in graphColors.filter(g => g.prop !== 'vulnerability')"
+              :key="item.prop"
+              :label="item.label"
+              :value="item.prop"
             />
-          </div>
+          </el-select>
 
-          <div class="table sbom-table" v-show="!isEchart">
-            <el-select
-              v-model="checked"
-              placeholder="请选择"
-              @change="handleSelect"
-              style="margin-bottom: 10px"
-            >
-              <el-option label="全部" value="" />
-              <el-option
-                v-for="item in graphColors.filter(g => g.prop !== 'vulnerability')"
-                :key="item.prop"
-                :label="item.label"
-                :value="item.prop"
-              />
-            </el-select>
-
-            <el-table
-              :data="chartTableData"
-              stripe
-              border
-              highlight-current-row
-              scrollbar-always-on
-              max-height="calc(100vh - 280px)"
-            >
-              <template #empty>
-                <Empty />
+          <el-table
+            :data="chartTableData"
+            class="table-common"
+            max-height="calc(100vh - 280px)"
+          >
+            <template #empty>
+              <Empty />
+            </template>
+            <el-table-column label="漏洞关联组件purl" show-overflow-tooltip>
+              <template #default="scope">
+                <span
+                  class="link"
+                  @click="goDetailPath(scope.row.elementId, scope.row.nodeType)"
+                >
+                  {{ scope.row.label }}
+                </span>
               </template>
-              <el-table-column label="漏洞关联组件purl" show-overflow-tooltip>
-                <template #default="scope">
-                  <span
-                    class="link"
-                    @click="goDetailPath(scope.row.elementId, scope.row.nodeType)"
-                  >
-                    {{ scope.row.label }}
-                  </span>
-                </template>
-              </el-table-column>
-            </el-table>
-          </div>
+            </el-table-column>
+          </el-table>
         </div>
       </div>
     </div>
@@ -246,14 +242,12 @@ onMounted(() => {
       }
     }
     .graphChart{
-      display: flex;
-      justify-content: space-between;
       height: calc(100% - 40px);
+      background-color: #f3f3f3;
+      border-radius: 4px;
       .legendBox{
-        width: 380px;
-        background-color: #f3f3f3;
+        width: 300px;
         padding: 10px 20px;
-        border-radius: 15px;
         .item{
           height: 40px;
           display: flex;
@@ -269,23 +263,21 @@ onMounted(() => {
           color:#333;
         }
       }
-      .chartTableBox{
-        width: calc(100% - 400px);
-        background-color: #f3f3f3;
-        border-radius: 15px;
+      .chart{
+        width: 100%;
         height: 100%;
-        .chart{
-          width: 100%;
-          height: 100%;
+        display: flex;
+        justify-content: space-between;
+        .chart-content{
+          width: calc(100% - 320px);
         }
-        .table{
-          margin: 20px;
-          width: calc(100% - 40px);
-          background-color: #f3f3f3;
-          .el-table__body-wrapper{
-            max-height: calc(100vh - 425px);
-            overflow-y: auto;
-          }
+      }
+      .table{
+        padding: 20px;
+        width: 100%;
+        .el-table__body-wrapper{
+          max-height: calc(100vh - 425px);
+          overflow-y: auto;
         }
       }
     }

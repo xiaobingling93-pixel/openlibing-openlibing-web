@@ -258,7 +258,6 @@ const inheritIgnoreIssue = () => {
           label-position="right"
           :inline="true"
           :model="taskFilters"
-          size="small"
         >
           <el-form-item label="项目名称">
             <el-select
@@ -334,9 +333,21 @@ const inheritIgnoreIssue = () => {
           ref="multipleTableLeftRef"
           :data="sourceTaskList"
           fit
-          size="small"
           show-overflow-tooltip
           @selection-change="handleSelectionLeftChange"
+          :header-cell-style="{
+            background: '#f4f6fa',
+            height: '40px',
+            fontSize: '14px',
+            color: '#191919',
+            fontWeight: 'bold',
+            lineHeight: '20px',
+          }"
+          :row-style="{
+            height: '40px',
+            fontSize: '14px',
+            color: '#191919',
+          }"
         >
           <template #empty>
             <Empty />
@@ -352,20 +363,29 @@ const inheritIgnoreIssue = () => {
           <el-table-column label="分支" prop="branchName" />
           <el-table-column label="屏蔽数" prop="ignoreCount" />
         </el-table>
+        <el-pagination
+          v-show="pager.total > 0"
+          class="designed-pagination"
+          v-model:current-page="pager.pageNum"
+          v-model:page-size="pager.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          layout="sizes,total,prev,pager,next"
+          :total="pager.total"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
 
       <div class="transfer-operate">
         <el-button
           :disabled="multipleSelectionRight.length === 0"
           type="primary"
-          size="small"
           @click="popSourceTask"
         >
           <el-icon><Back /></el-icon>移除任务
         </el-button>
         <el-button
           type="primary"
-          size="small"
           :disabled="multipleSelectionLeft.length === 0"
           @click="pushSourceTask"
         >
@@ -374,17 +394,9 @@ const inheritIgnoreIssue = () => {
       </div>
       <div class="transfer-table">
         <div class="table-title">迁移任务（基于任务列表迁移屏蔽数据）</div>
-        <div
-          style="
-            height: 34px;
-            display: flex;
-            align-items: center;
-            justify-content: start;
-          "
-        >
+        <div style="margin-bottom: 8px;">
           <el-button
             type="primary"
-            size="small"
             :loading="inheritLoading"
             :disabled="selectedTaskIds.length === 0"
             @click="inheritIgnoreIssue"
@@ -396,9 +408,21 @@ const inheritIgnoreIssue = () => {
           ref="multipleTableRightRef"
           :data="selectedTaskList"
           fit
-          size="small"
           show-overflow-tooltip
           @selection-change="handleSelectionRightChange"
+          :header-cell-style="{
+            background: '#f4f6fa',
+            height: '40px',
+            fontSize: '14px',
+            color: '#191919',
+            fontWeight: 'bold',
+            lineHeight: '20px',
+          }"
+          :row-style="{
+            height: '40px',
+            fontSize: '14px',
+            color: '#191919',
+          }"
         >
           <template #empty> 请添加迁移任务 </template>
           <el-table-column type="selection" width="55" />
@@ -408,31 +432,23 @@ const inheritIgnoreIssue = () => {
           <el-table-column label="分支" prop="branchName" />
           <el-table-column label="屏蔽数" prop="ignoreCount" />
         </el-table>
+        <div class="selected-count" v-show="selectedTaskList.length > 0">
+          共&nbsp;{{ selectedTaskList.length }}&nbsp;条
+        </div>
       </div>
-    </div>
-
-    <div class="operate-bottom">
-      <el-pagination
-        v-model:current-page="pager.pageNum"
-        v-model:page-size="pager.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        size="small"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="pager.total"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
     </div>
   </div>
 </template>
 
 <style lang="less" scoped>
+@import '#/assets/css/shared/designed/designed_pagination.less';
+
 .layout-main {
   height: 100%;
   display: flex;
   overflow: hidden;
   flex-direction: column;
-  padding: 10px 20px;
+  padding: 20px;
   .transfer-container {
     width: 100%;
     margin-top: 4px;
@@ -446,7 +462,7 @@ const inheritIgnoreIssue = () => {
       display: flex;
       flex-direction: column;
       .table-title {
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 700;
         margin-bottom: 8px;
       }
@@ -477,12 +493,12 @@ const inheritIgnoreIssue = () => {
         margin-left: 0;
       }
     }
-  }
-  .operate-bottom {
-    margin-top: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    .selected-count {
+      width: 100%;
+      height: 35px;
+      margin-top: 12px;
+      line-height: 35px;
+    }
   }
 }
 </style>

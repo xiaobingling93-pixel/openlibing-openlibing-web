@@ -1237,6 +1237,8 @@ export default {
           if (this.lastActiveName) {
             this.setHightNode();
           }
+        } else {
+          this.reLoading = false;
         }
       });
     },
@@ -1495,7 +1497,7 @@ export default {
       softWareCompent
         .getScanInfo({ params: { scanId: this.chooseGitObject.id } })
         .then((res) => {
-          this.scanTime = res.data.created;
+          this.scanTime = res.data?.created || '';
         });
     },
 

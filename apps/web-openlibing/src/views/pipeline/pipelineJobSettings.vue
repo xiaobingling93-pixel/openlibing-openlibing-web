@@ -13,6 +13,7 @@ const props = defineProps({
   },
 });
 const { pipelineDetailData, currentPipelineRunDetail } = toRefs(props);
+const PRINT_TYPE_STAGE = 'pipelineTablePrintType';
 const jobList = ref([]);
 const jobConfig = reactive({});
 const activeStage = ref('');
@@ -25,6 +26,13 @@ const showScheduleTaskList = ref(true);
 const handleShowScheduleTaskList = () => {
   showScheduleTaskList.value = !showScheduleTaskList.value;
 };
+const pipelineTablePrintType = ref('2');
+const activeStageName = computed(() => {
+  return (
+    jobList.value.find((item) => item.stage.id === activeStage.value)?.stage
+      .name || ''
+  );
+});
 const jobTypes = ref([]);
 const getPinelineJobTypes = () => {
   getPinelineJobTypesAxios().then((res) => {
@@ -82,7 +90,10 @@ watch(
     Object.assign(jobConfig, jobMap, obj);
     if (jobList.value.length > 0) {
       handleActiveStage(jobList.value[0]);
+    } else {
+      activeStage.value = '';
     }
+    pipelineTablePrintType.value = val?.pipelineTablePrintType ?? '2';
   },
   {
     immediate: true,
@@ -91,15 +102,11 @@ watch(
 onMounted(() => {
   getPinelineJobTypes();
 });
-defineExpose({ pipelineJobTypes });
+defineExpose({ pipelineJobTypes, pipelineTablePrintType });
 </script>
 
 <template>
   <div class="trigger-settings-container">
-    <el-alert :closable="false" style="height: 30px;">
-      <span>根据流水线各任务阶段配置的报告类别在PR评论区打印流水线报告，</span>
-      <a href="/helpCenter?id=64" target="_blank" class="link-text">帮助文档</a>
-    </el-alert>
     <el-card shadow="never">
       <div class="wrapper">
         <div class="left-content">
@@ -107,7 +114,32 @@ defineExpose({ pipelineJobTypes });
             class="schedule-list-header-wrapper"
             @click="handleShowScheduleTaskList"
           >
-            <div class="plan-item-title">任务阶段</div>
+            <div class="plan-item-title">
+              任务阶段
+              <el-tooltip effect="dark" placement="top">
+                <template #content>
+                  <span>
+                    根据流水线各任务阶段配置的报告类别在PR评论区打印流水线报告，
+                  </span>
+                  <a
+                    class="help-link"
+                    href="/helpCenter?id=64"
+                    target="_blank"
+                    @click.stop
+                  >
+                    帮助文档
+                  </a>
+                </template>
+                <a
+                  class="help-link"
+                  href="/helpCenter?id=64"
+                  target="_blank"
+                  @click.stop
+                >
+                  <el-icon class="help-icon"><QuestionFilled /></el-icon>
+                </a>
+              </el-tooltip>
+            </div>
             <el-icon
               class="m-icon-right"
               :class="{ down: showScheduleTaskList }"
@@ -136,36 +168,92 @@ defineExpose({ pipelineJobTypes });
               <span>暂无流水线阶段</span>
             </div>
           </div>
-        </div>
-        <div v-if="activeStage" class="right-content">
-          <el-form
-            :model="jobConfig"
-            label-width="auto"
-            style="max-width: 600px"
-            label-position="left"
+          <div
+            class="schedule-list-header-wrapper"
+            :class="{ active: activeStage === PRINT_TYPE_STAGE }"
+            @click="activeStage = PRINT_TYPE_STAGE"
           >
-            <el-form-item
-              v-for="job in selectStageJob"
-              :key="job.id"
-              :label="job.name"
-            >
-              <el-select
-                v-model="jobConfig[job.id]"
-                placeholder=""
-                clearable
-                allow-create
-                filterable
-                default-first-option
+            <div class="plan-item-title">输出方式</div>
+          </div>
+        </div>
+        <div v-if="activeStage === PRINT_TYPE_STAGE" class="right-content">
+          <div class="right-top-content">
+            <div class="task-info-content-right">
+              <div class="task-info-name-wrapper">
+                <div class="task-info-name">
+                  <div class="task-name">输出方式</div>
+                </div>
+              </div>
+              <div class="content-tip">配置流水线报告在PR评论区的输出方式</div>
+            </div>
+          </div>
+          <div class="line"></div>
+          <div class="right-main-content">
+            <div class="form-wrapper">
+              <el-form label-width="auto" label-position="top">
+                <el-form-item label="PR评论打印方式" required>
+                  <el-radio-group
+                    v-model="pipelineTablePrintType"
+                    class="print-type-radio"
+                  >
+                    <el-radio label="2">
+                      每次流水线执行时新增一条PR评论报告
+                    </el-radio>
+                    <el-radio label="1">
+                      代码仓PR创建时立即发送评论报告，后续始终更新（需要开启WebHook功能）
+                    </el-radio>
+                  </el-radio-group>
+                </el-form-item>
+              </el-form>
+            </div>
+          </div>
+        </div>
+        <div v-else-if="activeStage" class="right-content">
+          <div class="right-top-content">
+            <div class="task-info-content-right">
+              <div class="task-info-name-wrapper">
+                <div class="task-info-name">
+                  <div class="task-name">{{ activeStageName }}</div>
+                </div>
+              </div>
+              <div class="content-tip">
+                根据任务配置报告类别，在PR评论区输出流水线报告
+              </div>
+            </div>
+          </div>
+          <div class="line"></div>
+          <div class="right-main-content">
+            <div class="form-wrapper">
+              <el-form
+                :model="jobConfig"
+                label-width="auto"
+                style="max-width: 600px"
+                label-position="left"
               >
-                <el-option
-                  v-for="jobType in jobTypes"
-                  :key="jobType.jobTypeCode"
-                  :label="jobType.jobTypeName"
-                  :value="jobType.jobTypeCode"
-                />
-              </el-select>
-            </el-form-item>
-          </el-form>
+                <el-form-item
+                  v-for="job in selectStageJob"
+                  :key="job.id"
+                  :label="job.name"
+                >
+                  <el-select
+                    v-model="jobConfig[job.id]"
+                    placeholder=""
+                    clearable
+                    allow-create
+                    filterable
+                    default-first-option
+                  >
+                    <el-option
+                      v-for="jobType in jobTypes"
+                      :key="jobType.jobTypeCode"
+                      :label="jobType.jobTypeName"
+                      :value="jobType.jobTypeCode"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-form>
+            </div>
+          </div>
         </div>
         <div v-else class="no-task-no-event">
           <div><img style="width: 300px" :src="emptyPic" /></div>
@@ -177,13 +265,6 @@ defineExpose({ pipelineJobTypes });
 </template>
 
 <style lang="less" scoped>
-.link-text {
-  color: var(--el-color-primary);
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
 .trigger-settings-container {
   padding: 15px;
   background-color: #f6f6f8;
@@ -195,7 +276,7 @@ defineExpose({ pipelineJobTypes });
   .wrapper {
     height: 100%;
     display: flex;
-    min-height: 620px;
+    min-height: 650px;
 
     .left-content {
       max-height: 100%;
@@ -228,6 +309,9 @@ defineExpose({ pipelineJobTypes });
           font-weight: 700;
           color: #252b3a;
           line-height: 22px;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
         }
 
         .m-icon-right {
@@ -343,7 +427,7 @@ defineExpose({ pipelineJobTypes });
       max-height: 100%;
       width: calc(100% - 360px);
       display: flex;
-      padding: 20px 40px;
+      padding: 0;
       flex-direction: column;
       overflow: hidden;
 
@@ -413,6 +497,17 @@ defineExpose({ pipelineJobTypes });
         background-color: #adb0b8;
         margin-top: 20px;
       }
+
+      .right-main-content {
+        overflow-x: hidden;
+        overflow-y: scroll;
+        height: calc(100% - 96px);
+        width: 100%;
+
+        .form-wrapper {
+          padding: 20px 0 0 20px;
+        }
+      }
     }
 
     .no-task-no-event {
@@ -424,5 +519,22 @@ defineExpose({ pipelineJobTypes });
       padding: 30px 0;
     }
   }
+}
+
+.help-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--el-color-primary);
+}
+
+.help-icon {
+  font-size: 14px;
+}
+
+.print-type-radio {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
 }
 </style>

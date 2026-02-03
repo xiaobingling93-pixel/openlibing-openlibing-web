@@ -26,7 +26,6 @@
           :rules="rules"
           inline
           ref="ruleFormRef"
-          label-width="auto"
           class="demo-ruleForm"
         >
           <el-form-item
@@ -89,6 +88,7 @@
             <el-input
               v-model="ruleInForm.ruleSetName"
               :disabled="option === 'config'"
+              style="width: 300px"
               :placeholder="$t('ruleConfigure.repeat')"
             >
             </el-input>
@@ -126,6 +126,7 @@
             :default-percent="defaultPercent"
             split="vertical"
             style="width: 100%"
+            class="table-format"
           >
             <pane size="20">
               <div style="height: 100%; width: 100%">
@@ -871,6 +872,7 @@ function handleUpdateTable(enableCount, disenable, type) {
 @import '../../rules.less';
 </style>
 <style lang="less" scoped>
+@import '../../../../assets/css/table-format.less';
 .copy-to {
   margin: 0 5px;
 }
@@ -884,5 +886,32 @@ function handleUpdateTable(enableCount, disenable, type) {
   background: linear-gradient(to bottom, #c0c4cc 0 4px, transparent 4px 8px);
   background-size: 100% 8px;
   margin: 0 4px;
+}
+.config-main {
+  height: calc(100% - 34px);
+  display: flex;
+  flex-direction: column;
+  > .rule-config-head {
+    flex: 0 0 auto;
+  }
+  > .rule-config-main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding-bottom: 0px;
+    > .subTitle {
+      flex: 0 0 auto;
+    }
+    > .cl-submit {
+      flex: 0 0 72px;
+      .cl-new-num {
+        margin-left: 8px;
+      }
+    }
+    .el-container {
+      flex: 1 1 auto;
+    }
+  }
 }
 </style>

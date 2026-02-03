@@ -1,5 +1,5 @@
 <template>
-  <div class="content">
+  <div class="license-content">
     <div
       v-for="(license, idx) in licenseContent"
       :key="idx"
@@ -65,10 +65,9 @@ onMounted(() => {
 </script>
 
 <style lang="less" scoped>
-.content {
+.license-content {
   display: flex;
   align-items: center;
-  margin-top: 10px;
   flex-wrap: wrap;
   .label {
     color: #666666;
@@ -80,7 +79,6 @@ onMounted(() => {
   }
   .buttons {
     display: flex;
-    margin-bottom: 10px;
 
     .licenseItem{
       height: 32px;

@@ -196,7 +196,7 @@ const routes: RouteRecordRaw[] = [
             },
           },
           {
-            path: 'userDashboard',
+            path: '/manageCenter/userDashboard',
             name: 'userDashboard',
             component: UserDashboard,
             meta: {
@@ -210,8 +210,8 @@ const routes: RouteRecordRaw[] = [
             meta: {
               title: '开源项目运营看板',
               auth: 'open_source_project',
-            }
-          }
+            },
+          },
         ],
       },
     ],

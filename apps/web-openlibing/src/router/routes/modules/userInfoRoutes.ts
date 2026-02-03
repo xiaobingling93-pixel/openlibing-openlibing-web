@@ -25,11 +25,11 @@ const routes: RouteRecordRaw[] = [
       hideInMenu: true,
     },
     name: 'userInfo',
-    path: '/userInfo',
+    path: '/apps/userInfo',
     children: [
       {
         name: 'accountBind',
-        path: '/userInfo/accountBind',
+        path: '/apps/userInfo/accountBind',
         component: AccountBind,
         meta: {
           icon: getIcon(accountBind),
@@ -38,7 +38,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         name: 'accountSecurity',
-        path: '/userInfo/accountSecurity',
+        path: '/apps/userInfo/accountSecurity',
         component: AccountSecurity,
         meta: {
           icon: getIcon(accountSecurity),
@@ -47,7 +47,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         name: 'personalInfo',
-        path: '/userInfo/personalInfo',
+        path: '/apps/userInfo/personalInfo',
         component: PersonalInfo,
         meta: {
           icon: getIcon(roleManagement),
@@ -56,7 +56,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         name: 'email',
-        path: '/userInfo/email',
+        path: '/apps/userInfo/email',
         component: EmailControl,
         meta: {
           icon: getIcon(userInfo),
@@ -64,6 +64,13 @@ const routes: RouteRecordRaw[] = [
         },
       },
     ],
+  },
+  {
+    path: '/userInfo/:pathMatch(.*)*',
+    redirect: (to) => {
+      const suffix = to.params.pathMatch ? to.params.pathMatch : '';
+      return `/apps/userInfo/${suffix}`;
+    },
   },
 ];
 
