@@ -16,6 +16,7 @@
             <div>镜像名称</div>
             <el-input
               @keyup.enter="handleFilter"
+              @clear="handleFilter"
               style="width: 300px"
               v-model="filterObj.imageName"
               placeholder="请输入镜像名称"
@@ -26,6 +27,7 @@
             <div>标签名称</div>
             <el-input
               @keyup.enter="handleFilter"
+              @clear="handleFilter"
               style="width: 300px"
               v-model="filterObj.labels"
               placeholder="请输入标签名称"
