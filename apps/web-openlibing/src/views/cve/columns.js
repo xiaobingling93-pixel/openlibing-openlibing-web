@@ -1,5 +1,8 @@
 import dayjs from 'dayjs';
 import { CVE_NVD_BASE_URL } from '@/assets/js/config.json';
+import { useAppStore } from '@/stores/app';
+const app = useAppStore();
+const community = app.projectInfo?.projectName;
 const ISSUE_STATE_FILTERS = [
   { label: '进行中', value: 'progressing' },
   { label: '已开启', value: 'open' },
@@ -86,7 +89,7 @@ const CVE_COLUMNS = [
     formatString: 'YYYY-MM-DD HH:mm:ss',
   },
   {
-    label: 'CVETable.CVSSScore',
+    label: `${community}社区评分`,
     prop: 'cvssScore',
     score: true,
   },
@@ -454,7 +457,7 @@ const CVE_REPAIR_DETAIL_COLUMNS = [
     filterAble: true,
   },
   {
-    label: 'CVETable.CVSSScore',
+    label: `${community}社区评分`,
     prop: 'cvssScore',
     filterAble: true,
     score: true,
@@ -736,7 +739,7 @@ const COMMON_OVERDUE_COLUMNS1 = [
 ];
 const COMMON_OVERDUE_COLUMNS2 = [
   {
-    label: 'CVETable.CVSSScore',
+    label: `${community}社区评分`,
     prop: 'cvssScore',
     name: 'cvssScore',
     score: true,
@@ -963,7 +966,7 @@ const ABNORMAL_COLUMNS = [
     formatString: 'YYYY-MM-DD HH:mm:ss',
     minWidth: '250',
   },
-  { label: 'CVETable.CVSSScore', prop: 'cvssScore', score: true },
+  { label: `${community}社区评分`, prop: 'cvssScore', score: true },
   {
     label: 'CVETable.CVELevel',
     prop: 'cveLevel',
@@ -997,7 +1000,7 @@ const ABNORMAL_COLUMNS = [
 
 const CVE_PENDING_REPORT_COLUMNS = [
   ...REPAIR_PENDING_COLUMNS1,
-  { label: 'CVETable.CVSSScore', prop: 'cvssScore', score: true },
+  { label: `${community}社区评分`, prop: 'cvssScore', score: true },
   ...REPAIR_PENDING_COLUMNS2,
 ];
 
@@ -1009,7 +1012,7 @@ const CVE_SUBMIT_COLUMNS = [
   { label: 'platformRelease.versionNum', prop: 'version' },
   { label: 'CVETable.vulnDescEn', prop: 'vulnDescEn' },
   { label: 'CVETable.vulnDescZh', prop: 'vulnDescZh' },
-  { label: 'CVETable.CVSSScore', prop: 'cvssValue', score: true },
+  { label: `${community}社区评分`, prop: 'cvssValue', score: true },
   { label: 'CVETable.cvssVer', prop: 'cvssVer' },
   { label: 'CVETable.attackVector', prop: 'attackVector' },
   { label: 'CVETable.officialPublishDate', prop: 'officialPublishDate' },
@@ -1263,7 +1266,7 @@ const CVE_DETAIL_COLUMNS = [
     hasBgColor: true,
   },
   {
-    label: 'CVETable.CVSSScore',
+    label: `${community}社区评分`,
     prop: 'cvssScore',
     score: true,
   },
@@ -1754,6 +1757,21 @@ const BRANCH_REPAIR_RATE_COLUMNS = [
       },
     ],
   },
+  {
+    label: 'CVETable.operate',
+    prop: 'operate',
+    with: '100',
+    button: [
+      {
+        text: 'platformRelease.download',
+        type: 'primary',
+        size: 'mini',
+        plain: true,
+        fnName: 'handleDownloadByBranch',
+        icon: 'iconfont icon-download16418061978571',
+      },
+    ],
+  },
 ];
 
 // 分支超期统计
@@ -1884,7 +1902,7 @@ const SUSPENDED_REPORT_COLUMNS = [
     prop: 'issueCustomizeState',
   },
   {
-    label: 'CVETable.CVSSScore',
+    label: `${community}社区评分`,
     prop: 'cvssScore',
     score: true,
   },
@@ -2016,7 +2034,7 @@ const COMMON_VERSION_OVERDUE_COLUMNS1 = [
 ];
 const COMMON_VERSION_OVERDUE_COLUMNS2 = [
   {
-    label: 'CVETable.CVSSScore',
+    label: `${community}社区评分`,
     prop: 'cvssScore',
     name: 'cvssScore',
     score: true,

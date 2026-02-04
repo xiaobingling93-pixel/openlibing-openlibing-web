@@ -27,6 +27,7 @@
         :showPagination="false"
         :border="true"
         @handleDownload="handleDownload"
+        @handleDownloadByBranch="handleDownloadByBranch"
         ref="table"
         class="branch-repair-table"
         height="calc(100vh - 445px)"
@@ -185,6 +186,23 @@ export default {
         'cveRepair/export-branch-repair-rate/details',
         options,
         `${branchName}_分支修复率统计报表`,
+      );
+    },
+    handleDownloadByBranch({ prop, row }) {
+      const { community, repository, maintenance, year } = this.formInline;
+      const { branchName } = row;
+      const options = {
+        organization: community,
+        repositoryType: repository,
+        personLabel: maintenance,
+        seriesTime: formatSeriesTime(year),
+        branchName,
+        queryType: prop,
+      };
+      exportExcelData(
+        'cveRepair/export-branch-repair-rate/all/details/xxx',
+        options,
+        `${branchName}_分支修复率统计总报表`,
       );
     },
   },
