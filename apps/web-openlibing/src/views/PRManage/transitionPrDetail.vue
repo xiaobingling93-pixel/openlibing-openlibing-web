@@ -1,3 +1,27 @@
+<template>
+  <el-dialog v-if="visible" v-model="visible" width="600" title="项目选择">
+    <div class="transition-project">
+      <el-alert
+        title="当前仓库存在于多个项目内，请选择项目"
+        type="warning"
+        :closable="false"
+        show-icon
+      />
+      <div class="project-group">
+        <div
+          v-for="(item, index) in projectInfoList"
+          :key="index"
+          class="select-item"
+          @click="redirectPr(item)"
+          v-uem-record="{ operationModule: item.projectName }"
+        >
+          {{ item.projectName }}
+        </div>
+      </div>
+    </div>
+  </el-dialog>
+</template>
+
 <script setup>
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -80,37 +104,22 @@ function noticeToRepo() {
 
 watch(
   () => app.initProjectInfo,
-  () => {
-    queryParam.value = route.query;
-    getUserProject();
+  (value) => {
+    if (value) {
+      queryParam.value = route.query;
+      if (
+        !queryParam.value.owner ||
+        !queryParam.value.repo ||
+        !queryParam.value.number ||
+        !queryParam.value.platform
+      ) {
+        return;
+      }
+      getUserProject();
+    }
   },
-  { immediate: true },
 );
 </script>
-
-<template>
-  <el-dialog v-if="visible" v-model="visible" width="600" title="项目选择">
-    <div class="transition-project">
-      <el-alert
-        title="当前仓库存在于多个项目内，请选择项目"
-        type="warning"
-        :closable="false"
-        show-icon
-      />
-      <div class="project-group">
-        <div
-          v-for="(item, index) in projectInfoList"
-          :key="index"
-          class="select-item"
-          @click="redirectPr(item)"
-          v-uem-record="{ operationModule: item.projectName }"
-        >
-          {{ item.projectName }}
-        </div>
-      </div>
-    </div>
-  </el-dialog>
-</template>
 
 <style scoped lang="less">
 .transition-project {
