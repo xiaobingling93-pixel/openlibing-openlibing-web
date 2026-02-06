@@ -96,7 +96,7 @@
           <el-table-column label="备注" min-width="180px">
             <template #default="scope">
               <div>
-                {{ scope.row.remark }}
+                {{ scope.row.remark ? scope.row.remark : '--' }}
               </div>
             </template>
           </el-table-column>
@@ -149,7 +149,7 @@
       <div v-if="logList?.length">
         <el-pagination
           class="designed-pagination"
-          style="padding-left: 20px;"
+          style="padding-left: 20px"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
           :current-page="pageNum"

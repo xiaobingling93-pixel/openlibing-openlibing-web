@@ -96,7 +96,12 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="标题" min-width="100" prop="title" />
+        <el-table-column
+          label="标题"
+          min-width="100"
+          prop="title"
+          show-overflow-tooltip
+        />
         <el-table-column label="问题类型" min-width="100" prop="problemType" />
         <el-table-column label="提单人" min-width="100" prop="creator" />
         <el-table-column label="评审人" min-width="100" prop="manager" />
