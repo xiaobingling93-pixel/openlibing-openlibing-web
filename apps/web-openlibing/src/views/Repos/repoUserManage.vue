@@ -8,7 +8,9 @@
       </div>
       <div class="dbc-nav">
         <span>仓库管理&nbsp;&nbsp;/&nbsp;&nbsp;</span>
-        <span class="dbc-current">成员管理：{{ currentRepo?.repoName || '-' }}</span>
+        <span class="dbc-current"
+          >成员管理：{{ currentRepo?.repoName || '-' }}</span
+        >
       </div>
     </div>
     <div class="repo-main">
@@ -17,7 +19,7 @@
           <div class="header-left">
             <el-button
               v-uem-record="{ operationModule: '同步仓库成员' }"
-              v-if="currentRepo.syncRepoUser == '1'"
+              v-if="canHandle('sync_openubmc_user')"
               type="primary"
               @click="syncRepoUser()"
             >
@@ -66,7 +68,8 @@
             :icon="Refresh"
             @click="searchUser"
             v-uem-record="{ operationModule: '刷新' }"
-          >刷新</el-button>
+            >刷新</el-button
+          >
         </div>
         <div class="cl-table">
           <el-table
@@ -395,8 +398,7 @@ const saveInfo = () => {
     if (valid) {
       let res = {};
       let msg = '';
-      const { role, id, accountLogin, accountPlatform } =
-        userForm.value;
+      const { role, id, accountLogin, accountPlatform } = userForm.value;
       if (dialogType.value === 'add') {
         msg = '添加成功';
         res = await addRepoUser({
