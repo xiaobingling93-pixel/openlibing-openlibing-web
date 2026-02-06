@@ -1334,7 +1334,6 @@ function openScanResult(row: any) {
             <el-form-item label="代码仓别名" prop="repoName">
               <el-input
                 v-if="!isUBMC || operateType == 'edit'"
-                :disabled="operateType == 'edit'"
                 v-model="formData.repoName"
               />
               <el-autocomplete
