@@ -55,9 +55,10 @@
         </template>
       </el-table-column>
     </el-table>
-    <div v-if="totalNum > 0">
+    <div v-if="totalNum > 0" style="padding-left: 20px">
       <el-pagination
         background
+        hide-on-single-page
         class="designed-pagination"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"

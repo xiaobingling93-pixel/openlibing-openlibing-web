@@ -173,7 +173,7 @@
               </div>
 
               <div v-else-if="columnItem.prop === 'operate'">
-                <div>
+                <div class="operate-box">
                   <TipMemberListComp
                     v-if="allowExecute(row) === 5 || allowExecute(row) === 6"
                     :tooltipDisabled="btnAuth.mirror_build_task_stop"
@@ -944,5 +944,9 @@ const allowExecute = (row) => {
 .disabled-operate {
   cursor: not-allowed !important;
   color: #999 !important;
+}
+.operate-box {
+  display: flex;
+  align-items: center;
 }
 </style>
