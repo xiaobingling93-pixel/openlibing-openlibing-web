@@ -2,10 +2,7 @@
   <div style="height: 100%">
     <div
       v-if="!showBucketManage"
-      :class="[
-        'obs-container',
-        { isPublishReview: isPublishReview }
-      ]"
+      :class="['obs-container', { isPublishReview: isPublishReview }]"
     >
       <div class="obs-main">
         <div class="top-content">
@@ -34,35 +31,44 @@
         <el-table
           :data="bucketTableData"
           max-height="calc(100vh - 230px)"
-          show-overflow-tooltip
           class="table-common"
+          :default-sort="{ prop: 'createdTime', order: 'descending' }"
         >
           <template #empty>
             <Empty />
           </template>
-
           <el-table-column
-            v-for="columnItem in bucketTableColumn"
-            :key="columnItem.prop"
-            :column-key="columnItem.prop"
-            :label="columnItem.label"
-            :prop="columnItem.prop"
-            :min-width="columnItem.width"
+            prop="bucketName"
+            label="桶名称"
+            show-overflow-tooltip
           >
             <template #default="{ row }">
-              <div v-if="columnItem.prop === 'bucketName'">
-                <el-button
-                  type="text"
-                  @click="showDetail(row)"
-                  v-uem-record="{ operationModule: '查询桶对象' }"
+              <el-button
+                type="text"
+                @click="showDetail(row)"
+                v-uem-record="{ operationModule: '查询桶对象' }"
                 >{{ row.bucketName }}</el-button
-                >
-              </div>
-              <div v-if="columnItem.prop === 'objectNum'">
-                {{ row.objectNum || '-' }}
-              </div>
+              >
             </template>
           </el-table-column>
+          <el-table-column
+            prop="storageClass"
+            label="存储类别"
+          ></el-table-column>
+          <el-table-column
+            prop="storageSize"
+            label="存储用量"
+          ></el-table-column>
+          <el-table-column prop="objectNum" label="对象数量" sortable>
+            <template #default="{ row }">
+              {{ row.objectNum || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="createdTime"
+            label="创建时间"
+            sortable
+          ></el-table-column>
         </el-table>
         <div v-if="pagination.total > 0" class="pagination-common">
           <el-pagination
@@ -111,28 +117,6 @@ const props = defineProps(['isPublishReview']);
 const { isPublishReview } = toRefs(props);
 
 const bucketTableData = ref([]);
-const bucketTableColumn = ref([
-  {
-    label: '桶名称',
-    prop: 'bucketName',
-  },
-  {
-    label: '存储类别',
-    prop: 'storageClass',
-  },
-  {
-    label: '存储用量',
-    prop: 'storageSize',
-  },
-  {
-    label: '对象数量',
-    prop: 'objectNum',
-  },
-  {
-    label: '创建时间',
-    prop: 'createdTime',
-  },
-]);
 const storageClassEnum = {
   STANDARD: '标准存储',
   WARM: '低频访问存储',
@@ -208,7 +192,7 @@ const returnBucketList = () => {
 };
 
 const showDetail = (rowData) => {
-  if(isPublishReview.value) {
+  if (isPublishReview.value) {
     emit('getBucketName', rowData.bucketName);
     return;
   }
@@ -251,7 +235,7 @@ watch(
     display: flex;
     justify-content: space-between;
   }
-  &.isPublishReview{
+  &.isPublishReview {
     padding: 0;
     .obs-main {
       padding: 0;
