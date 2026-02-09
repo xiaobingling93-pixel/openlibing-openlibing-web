@@ -32,6 +32,8 @@ export const CHANGE_RULESET_CREATOR =
   CODE_CHECK + '/ci-portal/v2/grant/auth/modify/createUser';
 export const EXPORT_CODE_CHECK_RULESET =
   CODE_CHECK + '/ci-portal/excel/v1/rule/set/export';
+export const EXPORT_MR_RULESET =
+  CODE_CHECK + '/ci-portal/excel/v1/mrRules/set/export';
 export const SET_DEFAULT_RULESET =
   CODE_CHECK + '/ci-portal/v2/grant/auth/default/template';
 export const HANDLE_RULE_SYNCHRONIZATION =
