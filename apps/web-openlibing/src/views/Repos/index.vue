@@ -184,7 +184,6 @@ function goBranch(row) {
   showUserManage.value = true;
   showBranch.value = true;
 }
-
 function getRepos() {
   // 获取产品线数据
   queryRepo(
@@ -919,6 +918,14 @@ function openScanResult(row: any) {
             :icon="Refresh"
           >
             同步仓库
+            <el-tooltip effect="light" trigger="hover" placement="top">
+              <template #content>
+                每天12点和24点定时同步一次，同步项目可见性、状态和仓库分支，最近一次同步时间{{
+                  tableData[0]?.last_sync_time
+                }}
+              </template>
+              <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
+            </el-tooltip>
           </el-button>
           <!-- <el-button
             v-uem-record="{ operationModule: '新建仓库' }"
