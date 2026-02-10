@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { getCurrentInstance, reactive, ref, watch, computed } from 'vue';
 import { useRouter } from 'vue-router';
-
+import { syncRepos } from '@/api/Repos/api';
 import {
   addRepo,
   createNewRepoAxios,
@@ -319,7 +319,46 @@ const openDialog = (type: string, row: any) => {
   }
   showDialog.value = true;
 };
-
+// 新增状态标签映射
+const repoStatus = reactive({
+  start: {
+    val: '开始',
+    type: 'success',
+  },
+  suspend: {
+    val: '暂停',
+    type: 'info',
+  },
+  archived: {
+    val: '已归档',
+    type: 'info',
+  },
+  not_exist: {
+    val: '不存在',
+    type: 'danger',
+  },
+});
+// 同步仓库
+const syncRepoLoading = ref(false);
+const syncReposClick = () => {
+  syncRepoLoading.value = true;
+  syncRepos({
+    data: {
+      projectId: project.value?.projectId,
+    },
+  })
+    .then((res) => {
+      if (res.code !== 200) {
+        ElMessage.error(res.msg || '未知错误');
+      } else {
+        ElMessage.success(res.msg || '开始同步仓库信息，请稍后');
+      }
+    })
+    .catch((err) => {})
+    .finally(() => {
+      syncRepoLoading.value = false;
+    });
+};
 const changePlatform = (val) => {
   formData.reviewerId = '';
   formData.disallowUnresolvedDiscussionsMerge = 0;
@@ -871,6 +910,15 @@ function openScanResult(row: any) {
           >
             录入仓库
           </el-button>
+          <el-button
+            v-uem-record="{ operationModule: '同步仓库' }"
+            v-if="canHandle('repo_manage:add')"
+            type="primary"
+            @click="syncReposClick"
+            :icon="Plus"
+          >
+            同步仓库
+          </el-button>
           <!-- <el-button
             v-uem-record="{ operationModule: '新建仓库' }"
             v-if="canHandle('repo_manage:add')"
@@ -992,6 +1040,17 @@ function openScanResult(row: any) {
           <el-table-column label="可见性" prop="visibility" width="100px">
             <template #default="scope">
               {{ visibilityMap[scope.row.visibility] }}
+            </template>
+          </el-table-column>
+          <el-table-column label="语言" prop="repoLanguage" min-width="120px" />
+          <el-table-column label="状态" prop="status" min-width="120px">
+            <template #default="{ row }">
+              <el-tag
+                v-if="row.status"
+                :type="repoStatus[rowContextKey[row.status].type]"
+              >
+                {{ repoStatus[rowContextKey[row.status].val] }}
+              </el-tag>
             </template>
           </el-table-column>
           <el-table-column label="仓库责任人" prop="repoOwner" width="140px" />
@@ -1150,7 +1209,6 @@ function openScanResult(row: any) {
               {{ openSourceMap[scope.row.openSource] }}
             </template>
           </el-table-column>
-          <el-table-column label="语言" prop="repoLanguage" min-width="120px" />
           <el-table-column label="创建时间" prop="createTime" width="170px" />
           <el-table-column label="创建人" prop="createBy" width="140px" />
           <el-table-column label="更新时间" prop="modifyTime" width="170px">
