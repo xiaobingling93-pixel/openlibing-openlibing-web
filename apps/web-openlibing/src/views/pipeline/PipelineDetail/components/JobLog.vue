@@ -119,17 +119,20 @@ const handleChangeLog = (data) => {
   if (currentLog.value && timerHash[currentLog.value]) {
     timerHash[currentLog.value] = false;
   }
+
   currentLog.value = logName;
   timerHash[currentLog.value] = true;
   currentBuildLogName.value = name;
   const model = editor.getModel();
   if (logName === 'dispatchLog') {
+    isRunning.value = status === 'RUNNING';
     model.setValue(logData.value);
     controlScrollAsc(true);
     if (!taskCompleteHash[logName]) {
       getPipelineLogs('dispatchLog');
     }
   } else if (logName === 'execLog') {
+    isRunning.value = status === 'RUNNING';
     model.setValue(execLogData.value);
     controlScrollAsc(true);
     // 重启接口
@@ -167,7 +170,6 @@ const execLogParams = ref({
 });
 // 打开日志表时，判断流水线是否正在执行中
 const isRunning = ref(false);
-isRunning.value = jobData.value.status === 'RUNNING';
 const getPipelineExecLogs = (taskName) => {
   getPipelineExecLogsAxios(
     {
@@ -280,17 +282,18 @@ const descDealDataFun = (res, type, oneTime) => {
 };
 // 正序序方式展示
 const ascDealDataFun = (res, type, oneTime) => {
+  let str = oneTime ? '' : '\n';
+  let dataVal = '';
   if (type === 'execLog') {
-    execLogData.value = execLogData.value + (res.data?.log ?? '无日志');
+    execLogData.value = execLogData.value + str + (res.data?.log ?? '无日志');
   } else if (type === 'dispatchLog') {
-    logData.value = logData.value + (res.data?.log ?? '无日志');
+    logData.value = logData.value + str + (res.data?.log ?? '无日志');
   } else {
     // 处理子任务日志
-    let dataVal = '';
     if (buildLogMap.value.has(type)) {
       dataVal = buildLogMap.value.get(type).data;
     }
-    dataVal = dataVal + (res.data?.log ?? '无日志');
+    dataVal = dataVal + str + (res.data?.log ?? '无日志');
   }
   // 判断最后一行是否在视图内
   let flag = isLastLineVisible();
@@ -546,6 +549,7 @@ const initEdit = () => {
 };
 let timerFlag = false;
 onMounted(() => {
+  isRunning.value = jobData.value.status === 'RUNNING';
   timerFlag = false;
   getPipelineFlow();
   timerHash.execLog = true;
