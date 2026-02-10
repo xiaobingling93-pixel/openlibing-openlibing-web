@@ -321,8 +321,8 @@ const openDialog = (type: string, row: any) => {
 };
 // 新增状态标签映射
 const repoStatus = reactive({
-  start: {
-    val: '开始',
+  active: {
+    val: '活跃',
     type: 'success',
   },
   suspend: {
@@ -1520,6 +1520,8 @@ function openScanResult(row: any) {
               </div>
               <div v-else class="input-with-icon">
                 <el-input
+                  @cut.prevent
+                  @copy.prevent
                   v-model="formData.accessToken"
                   type="password"
                   class="flex-input"
