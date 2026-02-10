@@ -22,9 +22,9 @@ import { getUserRole, pipelineRetry, postPipelineStop } from '#/api/api';
 
 import pipelineEditDialog from '../pipelineEditDialog.vue';
 import TipMemberListComp from '../TipMemberListComp.vue';
-import BuildProduct from './components/BuildProduct.vue';
+import BuildProduct from './components/BuildProduct/BuildProduct.vue';
 import ParamsDetail from './components/ParamsDetail.vue';
-import TestResult from './components/TestResult.vue';
+import TestResult from './components/TestResult/TestResult.vue';
 import JobDrawer from './JobDrawer.vue';
 
 const props = defineProps(['pipelineId', 'pipelineRunId']);

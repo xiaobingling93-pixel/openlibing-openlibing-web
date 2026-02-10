@@ -1,19 +1,15 @@
 <script setup>
-import { reactive, ref, toRefs, watch } from 'vue';
+import { ref, toRefs } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { getPinelineObsProductAxios } from '@/api/api';
-import Empty from '@/components/Empty.vue';
-import { useAppStore } from '@/stores/app';
-import { QuestionFilled } from '@element-plus/icons-vue';
-import { ElMessage } from 'element-plus';
-
 import DownloadCenter from '../DownloadCenter/index.vue';
-import pipelineTestResult from '../pipelineTestResult.vue';
+import BuildProduct from './components/BuildProduct/BuildProduct.vue';
+import BuildProductLabel from './components/BuildProduct/BuildProductLabel.vue';
 import JobLog from './components/JobLog.vue';
+import TestResult from './components/TestResult/TestResult.vue';
+import TestResultLabel from './components/TestResult/TestResultLabel.vue';
 
 const props = defineProps(['jobData', 'pipelineRunIdDetail']);
-const app = useAppStore();
 const router = useRouter();
 const route = useRoute();
 const { jobData, pipelineRunIdDetail } = toRefs(props);
@@ -26,68 +22,11 @@ const openMyExport = (exportId) => {
   myExport.value?.open();
 };
 
-const productData = reactive({
-  obs_products: [],
-  total: 0,
-  success: 0,
-  failure: 0,
-  message: '',
-});
-const getPinelineObsProduct = () => {
-  getPinelineObsProductAxios(
-    {
-      params: {
-        projectId: app.projectInfo?.projectId,
-        pipelineId: pipelineRunIdDetail.value.pipeline_id,
-        pipelineRunId: pipelineRunIdDetail.value.id,
-        stepRunIds: jobData.value.steps?.[0].id,
-      },
-    },
-    {
-      disabledLoading: true,
-    },
-  ).then((res) => {
-    const { code, data, msg } = res;
-    if (code === 200) {
-      if (data === null) {
-        productData.message = msg;
-        return;
-      }
-      const productList = data.obs_products.map((item) => ({
-        taskName: item.task_name,
-        productName: item.product_name,
-        url: item.url,
-        type: item.type,
-      }));
-      productData.obs_products = productList;
-      productData.total = data.total || 0;
-      productData.success = data.success || 0;
-      productData.failure = data.failure || 0;
-      productData.message = msg;
-    } else {
-      ElMessage({
-        message: msg || '获取流水线构建产物信息失败',
-        type: 'error',
-      });
-    }
-  });
-};
-
 const closeDrawer = () => {
   showLogDrawer.value = false;
-  const { jobRunId, ...rest } = route.query;
+  const { jobRunId: _jobRunId, ...rest } = route.query;
   router.replace({ path: route.path, query: rest });
 };
-
-watch(
-  () => activeName.value,
-  (tab) => {
-    if (tab === 'product') {
-      getPinelineObsProduct();
-    }
-  },
-  { immediate: true },
-);
 </script>
 
 <template>
@@ -120,118 +59,28 @@ watch(
           </el-tab-pane>
           <el-tab-pane label="构建产物" name="product">
             <template #label>
-              <span>
-                <span>构建产物</span>
-                <el-tooltip placement="right">
-                  <template #content>
-                    <div>
-                      1.
-                      产物下载地址支持单文件（旧）和批量（新）两种适配方式获取
-                    </div>
-                    <div>
-                      2.
-                      PR流水线通过后台自动轮询分析产物，其他流水线在查看构建产物页面后触发产物分析
-                    </div>
-                    <div>
-                      <a
-                        href="/apps/helpCenter?id=135"
-                        target="_blank"
-                        class="link-text"
-                      >
-                        <el-icon>
-                          <Paperclip />
-                        </el-icon>
-                        <span style="position: relative; left: 2px">帮助文档</span></a>
-                    </div>
-                  </template>
-                  <el-icon style="position: relative; top: 2px; left: 2px">
-                    <QuestionFilled />
-                  </el-icon>
-                </el-tooltip>
-              </span>
+              <BuildProductLabel />
             </template>
-            <el-alert
-              v-if="productData.message && productData.message !== 'success'"
-              type="primary"
-              :closable="false"
-              style="background: #e8eeff"
-              :title="productData.message"
-            />
-            <el-table
-              :data="productData.obs_products"
-              style="width: 100%; margin-top: 12px"
-              class="table-common"
-            >
-              <template #empty>
-                <Empty />
-              </template>
-              <el-table-column
-                label="产物名称"
-                prop="productName"
-                min-width="400"
-                show-overflow-tooltip
-              >
-                <template #default="scope">
-                  <a :href="scope.row.url" download class="link-text">{{
-                    scope.row.productName
-                  }}</a>
-                </template>
-              </el-table-column>
-              <el-table-column
-                label="来源任务"
-                prop="taskName"
-                min-width="200"
-                show-overflow-tooltip
-              />
-              <el-table-column
-                label="产物类型"
-                prop="type"
-                min-width="200"
-                show-overflow-tooltip
-              >
-                <template #default="scope">
-                  <span>{{ scope.row.type ?? '未定义' }}</span>
-                </template>
-              </el-table-column>
-            </el-table>
-          </el-tab-pane>
-          <el-tab-pane label="测试结果" name="test">
-            <template #label>
-              <span>
-                <span>测试结果</span>
-                <el-tooltip placement="right">
-                  <template #content>
-                    <div>
-                      1. 根据日志关键字Test Cases OBS Upload
-                      Url:获取结果文件下载地址
-                    </div>
-                    <div>
-                      2.
-                      PR级流水线后台自动轮询分析测试用例，其他流水线需打开流水线页面后触发，分析进度与【构建产物】一致
-                    </div>
-                    <div>
-                      <a
-                        href="/apps/helpCenter?id=134"
-                        target="_blank"
-                        class="link-text"
-                      >
-                        <el-icon>
-                          <Paperclip />
-                        </el-icon>
-                        <span style="position: relative; left: 2px">帮助文档</span></a>
-                    </div>
-                  </template>
-                  <el-icon style="position: relative; top: 2px; left: 2px">
-                    <QuestionFilled />
-                  </el-icon>
-                </el-tooltip>
-              </span>
-            </template>
-            <pipelineTestResult
-              v-if="activeName === 'test'"
+            <BuildProduct
+              variant="panel"
+              :active="activeName === 'product'"
               :pipeline-id="pipelineRunIdDetail.pipeline_id"
               :pipeline-run-id="pipelineRunIdDetail.id"
               :step-run-ids="jobData.steps?.[0].id"
+              :disabled-loading="true"
+            />
+          </el-tab-pane>
+          <el-tab-pane label="测试结果" name="test">
+            <template #label>
+              <TestResultLabel />
+            </template>
+            <TestResult
+              variant="panel"
+              :active="activeName === 'test'"
+              :pipeline-id="pipelineRunIdDetail.pipeline_id"
+              :pipeline-run-id="pipelineRunIdDetail.id"
+              :step-run-ids="jobData.steps?.[0].id"
+              :disabled-loading="true"
             />
           </el-tab-pane>
         </el-tabs>
@@ -243,12 +92,6 @@ watch(
 <style lang="less" scoped>
 :deep(.el-tree-node__content) {
   height: 36px;
-}
-.link-text {
-  color: var(--el-color-primary, #526ecc);
-  &:hover {
-    text-decoration: underline;
-  }
 }
 .job-drawer-container {
   .task-name {
