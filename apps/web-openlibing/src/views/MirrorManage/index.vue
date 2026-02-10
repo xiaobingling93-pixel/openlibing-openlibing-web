@@ -16,6 +16,7 @@
             <div>镜像名称</div>
             <el-input
               @keyup.enter="handleFilter"
+              @clear="handleFilter"
               style="width: 300px"
               v-model="filterObj.imageName"
               placeholder="请输入镜像名称"
@@ -26,6 +27,7 @@
             <div>标签名称</div>
             <el-input
               @keyup.enter="handleFilter"
+              @clear="handleFilter"
               style="width: 300px"
               v-model="filterObj.labels"
               placeholder="请输入标签名称"
@@ -121,7 +123,10 @@
                   <div class="nj-flex-center">
                     <el-icon size="14"><Calendar /></el-icon>
                     <span class="ml-5">
-                      <div v-if="row.lastBuildTime">
+                      <div
+                        v-if="row.lastBuildTime"
+                        :title="`执行时间：${row?.lastBuildTime ? dayjs(row.lastBuildTime).format('YYYY-MM-DD HH:mm:ss') : ''}`"
+                      >
                         {{
                           dayjs(row.lastBuildTime).format('YYYY-MM-DD HH:mm:ss')
                         }}
@@ -173,7 +178,7 @@
               </div>
 
               <div v-else-if="columnItem.prop === 'operate'">
-                <div class="operate-box">
+                <div>
                   <TipMemberListComp
                     v-if="allowExecute(row) === 5 || allowExecute(row) === 6"
                     :tooltipDisabled="btnAuth.mirror_build_task_stop"
@@ -380,12 +385,12 @@ const mirrorTableColumn = ref([
     width: '150px',
   },
   {
-    label: '关联任务',
+    label: '关联构建任务',
     prop: 'buildTaskName',
     width: '150px',
   },
   {
-    label: '最近一次执行',
+    label: '最近一次构建',
     prop: 'lastBuildTime',
     width: '180px',
   },
@@ -407,7 +412,7 @@ const mirrorTableColumn = ref([
   },
 
   {
-    label: '更新时间',
+    label: '镜像最近推送时间',
     prop: 'lastImageUploadTime',
     sortable: 'custom',
     width: '180px',
@@ -944,9 +949,5 @@ const allowExecute = (row) => {
 .disabled-operate {
   cursor: not-allowed !important;
   color: #999 !important;
-}
-.operate-box {
-  display: flex;
-  align-items: center;
 }
 </style>
