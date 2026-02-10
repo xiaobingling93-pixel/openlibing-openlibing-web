@@ -89,25 +89,73 @@ const getPipelineFlow = () => {
 const editorContainer = ref(null);
 let editor;
 const execLogData = ref('');
+// 处理计时器，停掉被切换的任务
+let timerHash = {};
+// 记录当前任务是否执行完成
+let taskCompleteHash = {};
+const clearTimerfun = () => {
+  // 把计时器都停掉
+  if (timer.value) {
+    clearTimeout(timer.value);
+    timer.value = null;
+  }
+  if (timerLogs.value) {
+    clearTimeout(timerLogs.value);
+    timerLogs.value = null;
+  }
+  if (timerBuildLogs.value) {
+    clearTimeout(timerBuildLogs.value);
+    timerBuildLogs.value = null;
+  }
+};
 const handleChangeLog = (data) => {
-  const { logName, name } = data;
+  const { logName, name, status } = data;
+  if (currentLog.value === logName) {
+    // 当前已选中，不做操作
+    return;
+  }
+  // 清除计时器
+  clearTimerfun();
+  if (currentLog.value && timerHash[currentLog.value]) {
+    timerHash[currentLog.value] = false;
+  }
   currentLog.value = logName;
+  timerHash[currentLog.value] = true;
   currentBuildLogName.value = name;
   const model = editor.getModel();
   if (logName === 'dispatchLog') {
     model.setValue(logData.value);
+    controlScrollAsc(true);
+    if (!taskCompleteHash[logName]) {
+      getPipelineLogs('dispatchLog');
+    }
   } else if (logName === 'execLog') {
     model.setValue(execLogData.value);
+    controlScrollAsc(true);
+    // 重启接口
+    if (!taskCompleteHash[logName]) {
+      getPipelineExecLogs('execLog');
+    }
   } else {
+    let running = status === 'RUNNING';
+    // 如果之前查过，取出查询位置继续查
     if (buildLogMap.value.has(logName)) {
       const buildLog = buildLogMap.value.get(logName);
-      model.setValue(buildLog);
+      let val = buildLog.data;
+      buildLogParams.value = buildLog.buildLogParams;
+      model.setValue(val);
     } else {
+      // 重置参数
       model.setValue('loading...');
-      getPinelineBuildLog(logName).then(() => {
-        const buildLog = buildLogMap.value.get(logName);
-        model.setValue(buildLog);
-      });
+      buildLogParams.value = {
+        start_offset: 0,
+        end_offset: 0,
+      };
+    }
+    controlScrollAsc(true);
+    // 发接口查询
+    if (!taskCompleteHash[logName]) {
+      getPinelineBuildLog(logName, running);
     }
   }
 };
@@ -117,7 +165,10 @@ const execLogParams = ref({
   start_offset: 0,
   end_offset: 0,
 });
-const getPipelineExecLogs = () => {
+// 打开日志表时，判断流水线是否正在执行中
+const isRunning = ref(false);
+isRunning.value = jobData.value.status === 'RUNNING';
+const getPipelineExecLogs = (taskName) => {
   getPipelineExecLogsAxios(
     {
       data: {
@@ -126,7 +177,7 @@ const getPipelineExecLogs = () => {
         pipelineRunId: pipelineRunIdDetail.value.id,
         jobRunId: jobData.value.id,
         stepRunId: jobData.value.steps?.[0].id,
-        sort: 'asc',
+        sort: isRunning.value ? 'asc' : 'desc',
         limit: 500,
         startOffset: execLogParams.value.start_offset,
         endOffset: execLogParams.value.end_offset,
@@ -136,20 +187,163 @@ const getPipelineExecLogs = () => {
       disabledLoading: true,
     },
   ).then((res) => {
-    execLogData.value = execLogData.value + (res.data?.log ?? '无日志');
-    if (currentLog.value === 'execLog') {
-      editor.getModel().setValue(execLogData.value);
+    let oneTime = false;
+    if (!execLogData.value) {
+      oneTime = true;
     }
-    if (res.data.has_more) {
+    if (isRunning.value) {
+      ascDealDataFun(res, 'execLog', oneTime);
+    } else {
+      descDealDataFun(res, 'execLog', oneTime);
+    }
+
+    // 执行中正序， 非执行中倒叙
+    if (
+      (isRunning.value && res.data.has_more) ||
+      (!isRunning.value && res.data.start_offset > 0)
+    ) {
       execLogParams.value.start_offset = res.data.start_offset;
       execLogParams.value.end_offset = res.data.end_offset;
-      timer.value = setTimeout(() => {
-        getPipelineExecLogs();
-      }, 3000);
+      if (!timerFlag && timerHash[taskName]) {
+        timer.value = setTimeout(() => {
+          getPipelineExecLogs(taskName);
+        }, 3000);
+      }
+    } else {
+      // 执行完成
+      taskCompleteHash[taskName] = true;
     }
   });
 };
-const getPipelineLogs = () => {
+// 倒叙控制滚动条位置
+const controlScrollDesc = (scrollTop, str = '') => {
+  // 获取行高
+  const lineHeight = editor.getOption(monaco.editor.EditorOption.lineHeight);
+  // 获取增加行数
+  const linesToAdd = str.split('\n').length;
+  editor.setScrollTop(scrollTop + lineHeight * (linesToAdd - 1));
+};
+// 正序控制滚动条
+const controlScrollAsc = (flag, oneTime) => {
+  if (flag || oneTime) {
+    // 把最后一条更新在可见位置
+    const lineCount = editor.getModel().getLineCount();
+    editor.revealLineInCenter(lineCount);
+  }
+};
+// 倒序方式展示
+const descDealDataFun = (res, type, oneTime) => {
+  let str = oneTime ? '' : '\n';
+  let dataVal = '';
+  if (type === 'execLog') {
+    execLogData.value = (res.data?.log ?? '无日志') + str + execLogData.value;
+  } else if (type === 'dispatchLog') {
+    logData.value = (res.data?.log ?? '无日志') + str + logData.value;
+  } else {
+    // 处理子任务日志
+    if (buildLogMap.value.has(type)) {
+      dataVal = buildLogMap.value.get(type).data;
+    }
+    dataVal = (res.data?.log ?? '无日志') + str + dataVal;
+  }
+  // 获取当前滚动条位置
+  const scrollTop = editor.getScrollTop();
+  // 更新构建日志
+  if (currentLog.value === 'execLog') {
+    editor.getModel().setValue(execLogData.value);
+  } else if (currentLog.value === 'dispatchLog') {
+    // 更新调度日志
+    editor.getModel().setValue(logData.value);
+  } else {
+    // 更新子日志
+    // 更新子日志
+    if (currentLog.value === type) {
+      // 更新子日志进度
+      buildLogMap.value.set(currentLog.value, {
+        data: dataVal,
+        buildLogParams: {
+          start_offset: res.data.start_offset,
+          end_offset: res.data.end_offset,
+        },
+      });
+      editor.getModel().setValue(dataVal);
+    }
+  }
+
+  if (oneTime) {
+    const lineCount = editor.getModel().getLineCount();
+    editor.revealLineInCenter(lineCount);
+  } else if (currentLog.value === type) {
+    // 更新滚动条
+    controlScrollDesc(scrollTop, res.data?.log);
+  }
+};
+// 正序序方式展示
+const ascDealDataFun = (res, type, oneTime) => {
+  if (type === 'execLog') {
+    execLogData.value = execLogData.value + (res.data?.log ?? '无日志');
+  } else if (type === 'dispatchLog') {
+    logData.value = logData.value + (res.data?.log ?? '无日志');
+  } else {
+    // 处理子任务日志
+    let dataVal = '';
+    if (buildLogMap.value.has(type)) {
+      dataVal = buildLogMap.value.get(type).data;
+    }
+    dataVal = dataVal + (res.data?.log ?? '无日志');
+  }
+  // 判断最后一行是否在视图内
+  let flag = isLastLineVisible();
+  // 更新构建日志
+  if (currentLog.value === 'execLog') {
+    editor.getModel().setValue(execLogData.value);
+  } else if (currentLog.value === 'dispatchLog') {
+    // 更新调度日志
+    editor.getModel().setValue(logData.value);
+  } else {
+    // 更新子日志
+    if (currentLog.value === buildNo) {
+      // 更新子日志进度
+      buildLogMap.value.set(currentLog.value, {
+        data: dataVal,
+        buildLogParams: {
+          start_offset: res.data.start_offset,
+          end_offset: res.data.end_offset,
+        },
+      });
+      editor.getModel().setValue(dataVal);
+    }
+  }
+  if (currentLog.value === type) {
+    // 更新滚动条
+    controlScrollAsc(flag, oneTime);
+  }
+};
+// 检查最后一行是否在可见区域内
+const isLastLineVisible = () => {
+  const model = editor.getModel();
+  if (!model) return false;
+
+  const lineCount = model.getLineCount();
+  const visibleRanges = editor.getVisibleRanges();
+
+  // 检查最后一行是否在任一可见范围内
+  for (const range of visibleRanges) {
+    if (
+      range.startLineNumber <= lineCount &&
+      lineCount <= range.endLineNumber
+    ) {
+      return true;
+    }
+  }
+  return false;
+};
+const logsParams = ref({
+  start_offset: 0,
+  end_offset: 0,
+});
+const timerLogs = ref(null);
+const getPipelineLogs = (taskName) => {
   getPipelineLogsAxios(
     {
       data: {
@@ -158,49 +352,105 @@ const getPipelineLogs = () => {
         pipelineRunId: pipelineRunIdDetail.value.id,
         jobRunId: jobData.value.id,
         stepRunId: jobData.value.steps?.[0].id,
+        sort: isRunning.value ? 'asc' : 'desc',
+        limit: 500,
+        startOffset: logsParams.value.start_offset,
+        endOffset: logsParams.value.end_offset,
       },
     },
     {
       disabledLoading: true,
     },
   ).then((res) => {
-    logData.value = res.data?.log || '无日志';
+    let oneTime = false;
+    if (!logData.value) {
+      oneTime = true;
+    }
+    if (isRunning.value) {
+      ascDealDataFun(res, 'dispatchLog', oneTime);
+    } else {
+      descDealDataFun(res, 'dispatchLog', oneTime);
+    }
+
+    // 执行中正序， 非执行中倒叙
+    if (
+      (isRunning.value && res.data.has_more) ||
+      (!isRunning.value && res.data.start_offset > 0)
+    ) {
+      logsParams.value.start_offset = res.data.start_offset;
+      logsParams.value.end_offset = res.data.end_offset;
+      if (!timerFlag && timerHash[taskName]) {
+        timerLogs.value = setTimeout(() => {
+          getPipelineLogs(taskName);
+        }, 3000);
+      }
+    } else {
+      // 执行完成
+      taskCompleteHash[taskName] = true;
+    }
+    // logData.value = res.data?.log || '无日志';
   });
 };
-
+const timerBuildLogs = ref(null);
 const buildLogParams = ref({
   start_offset: 0,
   end_offset: 0,
 });
 const buildLogMap = ref(new Map());
-const getPinelineBuildLog = (buildNo) => {
-  return new Promise((resolve, reject) => {
-    getPinelineBuildLogAxios(
-      {
-        params: {
-          projectId: app.projectInfo?.projectId,
-          jobId: currentJobId.value,
-          buildNo,
-          stepRunId: jobData.value.steps?.[0].id,
-          startOffset: buildLogParams.value.start_offset,
-          pipelineId: pipelineRunIdDetail.value.pipeline_id,
-          pipelineRunId: pipelineRunIdDetail.value.id,
-          endOffset: buildLogParams.value.end_offset,
-          sort: 'DESC',
-        },
+const getPinelineBuildLog = (buildNo, running) => {
+  // return new Promise((resolve, reject) => {
+  getPinelineBuildLogAxios(
+    {
+      params: {
+        projectId: app.projectInfo?.projectId,
+        jobId: currentJobId.value,
+        buildNo,
+        stepRunId: jobData.value.steps?.[0].id,
+        startOffset: buildLogParams.value.start_offset,
+        pipelineId: pipelineRunIdDetail.value.pipeline_id,
+        pipelineRunId: pipelineRunIdDetail.value.id,
+        endOffset: buildLogParams.value.end_offset,
+        sort: running ? 'ASC' : 'DESC',
       },
-      {
-        disabledLoading: true,
-      },
-    )
-      .then((res) => {
-        buildLogMap.value.set(currentLog.value, res.data?.log || '无日志');
-        resolve();
-      })
-      .catch((error) => {
-        reject(error);
-      });
-  });
+    },
+    {
+      disabledLoading: true,
+    },
+  )
+    .then((res) => {
+      let oneTime = false;
+      let flag = buildLogMap.value.has(buildNo);
+      if (!flag) {
+        // 之前未查过
+        oneTime = true;
+      }
+      if (running) {
+        ascDealDataFun(res, buildNo, oneTime);
+      } else {
+        descDealDataFun(res, buildNo, oneTime);
+      }
+
+      // 执行中正序， 非执行中倒叙
+      if (
+        (running && res.data.has_more) ||
+        (!running && res.data.start_offset > 0)
+      ) {
+        buildLogParams.value.start_offset = res.data.start_offset;
+        buildLogParams.value.end_offset = res.data.end_offset;
+        if (!timerFlag && timerHash[buildNo]) {
+          timerBuildLogs.value = setTimeout(() => {
+            getPinelineBuildLog(buildNo, running);
+          }, 3000);
+        }
+      } else {
+        // 执行完成
+        taskCompleteHash[taskName] = true;
+      }
+    })
+    .catch((error) => {
+      // reject(error);
+    });
+  // });
 };
 
 const exportLogLoading = ref(false);
@@ -294,16 +544,28 @@ const initEdit = () => {
     });
   });
 };
+let timerFlag = false;
 onMounted(() => {
+  timerFlag = false;
   getPipelineFlow();
-  getPipelineLogs();
-  getPipelineExecLogs();
+  timerHash.execLog = true;
+  getPipelineExecLogs('execLog');
   initEdit();
 });
+
 onBeforeUnmount(() => {
+  timerFlag = true;
   if (timer.value) {
     clearTimeout(timer.value);
     timer.value = null;
+  }
+  if (timerLogs.value) {
+    clearTimeout(timerLogs.value);
+    timerLogs.value = null;
+  }
+  if (timerBuildLogs.value) {
+    clearTimeout(timerBuildLogs.value);
+    timerBuildLogs.value = null;
   }
 });
 </script>
@@ -344,7 +606,7 @@ onBeforeUnmount(() => {
         <div v-if="currentLog === 'execLog'">{{ jobData.name }}日志</div>
         <div v-else-if="currentLog === 'dispatchLog'">流水线调度日志</div>
         <div v-else>日志详情</div>
-        <div class="tool-bar">
+        <div class="tool-bar" v-if="!isRunning">
           <div class="tool-list">
             <div class="tool-item" @click="exportLog">
               <el-icon class="is-loading" v-if="exportLogLoading" :size="16">
