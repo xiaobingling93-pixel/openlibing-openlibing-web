@@ -45,6 +45,7 @@ const statusLabelMap = {
 };
 const displayData = computed(() => ({
   message: productData.message || '',
+  errorMessage: productData.errorMessage || '',
   totalCount: productData.totalCount || 0,
   successCount: productData.successCount || 0,
   failCount: productData.failCount || 0,
@@ -75,6 +76,15 @@ const statusInfo = computed(() => {
   const failCount = displayData.value.failCount || 0;
   const analizingCount = displayData.value.analizingCount || 0;
   const initializedCount = displayData.value.initializedCount || 0;
+  const errorMessage = displayData.value.errorMessage || '';
+
+  if (errorMessage) {
+    return {
+      type: 'failed',
+      message: errorMessage,
+      alertType: 'error',
+    };
+  }
 
   if (total === 0) {
     return {
@@ -147,7 +157,7 @@ const statusDetails = computed(() => {
         analyzedCount: 0,
       });
     }
-    if (item?.status === 'ANALYZED') {
+    if (item?.status === 'ANALYZED' && item?.productName && item?.url) {
       map.get(key).analyzedCount += 1;
     }
   });
@@ -338,10 +348,14 @@ onBeforeUnmount(() => {
                   </span>
                 </template>
               </el-table-column>
-              <el-table-column label="分析说明" prop="notice" min-width="200">
+              <el-table-column label="分析结果" prop="notice" min-width="200">
                 <template #default="scope">
                   <span v-if="scope.row.statusType === 'success'">
-                    检出{{ scope.row.analyzedCount }}个产物
+                    {{
+                      scope.row.analyzedCount === 0
+                        ? '未检出产物'
+                        : `检出${scope.row.analyzedCount}个产物`
+                    }}
                   </span>
                   <span v-else>{{ scope.row.notice || '--' }}</span>
                 </template>
@@ -431,10 +445,14 @@ onBeforeUnmount(() => {
                   </span>
                 </template>
               </el-table-column>
-              <el-table-column label="分析说明" prop="notice" min-width="200">
+              <el-table-column label="分析结果" prop="notice" min-width="200">
                 <template #default="scope">
                   <span v-if="scope.row.statusType === 'success'">
-                    检出{{ scope.row.analyzedCount }}个产物
+                    {{
+                      scope.row.analyzedCount === 0
+                        ? '未检出产物'
+                        : `检出${scope.row.analyzedCount}个产物`
+                    }}
                   </span>
                   <span v-else>{{ scope.row.notice || '--' }}</span>
                 </template>

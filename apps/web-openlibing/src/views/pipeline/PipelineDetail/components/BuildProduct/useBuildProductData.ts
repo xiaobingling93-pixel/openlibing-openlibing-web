@@ -27,6 +27,7 @@ export const useBuildProductData = () => {
     analizingCount: 0,
     initializedCount: 0,
     message: '',
+    errorMessage: '',
   });
 
   const getStatusLabel = (status: string) => {
@@ -66,6 +67,7 @@ export const useBuildProductData = () => {
     ).then((res) => {
       const { code, data, msg } = res;
       if (code === 200) {
+        productData.errorMessage = '';
         if (data === null) {
           productData.message = msg;
           productData.obs_products = [];
@@ -95,6 +97,7 @@ export const useBuildProductData = () => {
         productData.initializedCount = data.initialized_count || 0;
         productData.message = msg;
       } else {
+        productData.errorMessage = msg || '获取流水线构建产物信息失败';
         ElMessage({
           message: msg || '获取流水线构建产物信息失败',
           type: 'error',
