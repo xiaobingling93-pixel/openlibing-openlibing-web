@@ -39,6 +39,7 @@ import {
   RefreshLeft,
   Share,
   Tickets,
+  Refresh,
 } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
@@ -390,9 +391,9 @@ const getRepoName = (url: string) => {
 };
 const getPlatform = (url: string) => {
   const platformPatterns = [
-    { pattern: /github\.com/i, name: 'github.com' },
-    { pattern: /gitee\.com/i, name: 'gitee.com' },
-    { pattern: /gitcode\.com/i, name: 'gitcode.com' },
+    { pattern: /github\.com/i, name: 'github' },
+    { pattern: /gitee\.com/i, name: 'gitee' },
+    { pattern: /gitcode\.com/i, name: 'gitcode' },
   ];
 
   for (const { pattern, name } of platformPatterns) {
@@ -915,7 +916,7 @@ function openScanResult(row: any) {
             v-if="canHandle('repo_manage:add')"
             type="primary"
             @click="syncReposClick"
-            :icon="Plus"
+            :icon="Refresh"
           >
             同步仓库
           </el-button>
@@ -1045,11 +1046,8 @@ function openScanResult(row: any) {
           <el-table-column label="语言" prop="repoLanguage" min-width="120px" />
           <el-table-column label="状态" prop="status" min-width="120px">
             <template #default="{ row }">
-              <el-tag
-                v-if="row.status"
-                :type="repoStatus[rowContextKey[row.status].type]"
-              >
-                {{ repoStatus[rowContextKey[row.status].val] }}
+              <el-tag v-if="row.status" :type="repoStatus[row.status].type">
+                {{ repoStatus[row.status].val }}
               </el-tag>
             </template>
           </el-table-column>
