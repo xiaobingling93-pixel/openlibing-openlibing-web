@@ -235,7 +235,7 @@ const controlScrollAsc = (flag, oneTime) => {
 };
 // 倒序方式展示
 const descDealDataFun = (res, type, oneTime) => {
-  let str = oneTime ? '' : '\n';
+  let str = res.data && res.data.log && !oneTime ? '\n' : '';
   let dataVal = '';
   if (type === 'execLog') {
     execLogData.value = (res.data?.log ?? '无日志') + str + execLogData.value;
@@ -282,7 +282,7 @@ const descDealDataFun = (res, type, oneTime) => {
 };
 // 正序序方式展示
 const ascDealDataFun = (res, type, oneTime) => {
-  let str = oneTime ? '' : '\n';
+  let str = res.data && res.data.log && !oneTime ? '\n' : '';
   let dataVal = '';
   if (type === 'execLog') {
     execLogData.value = execLogData.value + str + (res.data?.log ?? '无日志');
