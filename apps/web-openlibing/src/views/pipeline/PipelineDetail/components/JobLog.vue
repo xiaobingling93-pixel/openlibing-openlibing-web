@@ -125,14 +125,14 @@ const handleChangeLog = (data) => {
   currentBuildLogName.value = name;
   const model = editor.getModel();
   if (logName === 'dispatchLog') {
-    isRunning.value = status === 'RUNNING';
+    isRunning.value = isRunningFun(status);
     model.setValue(logData.value);
     controlScrollAsc(true);
     if (!taskCompleteHash[logName]) {
       getPipelineLogs('dispatchLog');
     }
   } else if (logName === 'execLog') {
-    isRunning.value = status === 'RUNNING';
+    isRunning.value = isRunningFun(status);
     model.setValue(execLogData.value);
     controlScrollAsc(true);
     // 重启接口
@@ -140,7 +140,7 @@ const handleChangeLog = (data) => {
       getPipelineExecLogs('execLog');
     }
   } else {
-    let running = status === 'RUNNING';
+    let running = isRunningFun(status);
     // 如果之前查过，取出查询位置继续查
     if (buildLogMap.value.has(logName)) {
       const buildLog = buildLogMap.value.get(logName);
@@ -547,9 +547,12 @@ const initEdit = () => {
     });
   });
 };
+const isRunningFun = (status) => {
+  return status === 'RUNNING' || status === 'QUEUED';
+};
 let timerFlag = false;
 onMounted(() => {
-  isRunning.value = jobData.value.status === 'RUNNING';
+  isRunning.value = isRunningFun(jobData.value.status);
   timerFlag = false;
   getPipelineFlow();
   timerHash.execLog = true;
