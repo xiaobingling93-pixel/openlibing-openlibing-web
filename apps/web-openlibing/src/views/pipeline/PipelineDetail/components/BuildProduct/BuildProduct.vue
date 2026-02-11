@@ -25,6 +25,7 @@ const props = defineProps({
   variant: { type: String, default: 'dialog' },
   active: { type: Boolean, default: true },
   disabledLoading: { type: Boolean, default: true },
+  pipelineStatus: { type: String, default: '' },
   tableMaxHeight: { type: [String, Number], default: '' },
 });
 const { tableMaxHeight, variant } = toRefs(props);
@@ -54,11 +55,13 @@ const displayData = computed(() => ({
   obs_products: productData.obs_products || [],
 }));
 
+const pipelineRunning = computed(() => props.pipelineStatus === 'RUNNING');
 const shouldPoll = computed(
   () =>
+    pipelineRunning.value ||
     (displayData.value.analizingCount || 0) +
       (displayData.value.initializedCount || 0) >
-    0,
+      0,
 );
 const totalCount = computed(() => displayData.value.totalCount || 0);
 const doneCount = computed(
@@ -89,7 +92,9 @@ const statusInfo = computed(() => {
   if (total === 0) {
     return {
       type: 'empty',
-      message: '暂无构建产物',
+      message: pipelineRunning.value
+        ? '暂无分析任务，运行中的任务待结束后分析'
+        : '暂无分析任务',
       alertType: 'info',
     };
   }
@@ -105,7 +110,9 @@ const statusInfo = computed(() => {
   if (analizingCount + initializedCount > 0) {
     return {
       type: 'running',
-      message: `任务分析中 ${doneCount.value} / ${total}`,
+      message: pipelineRunning.value
+        ? `任务分析中 ${doneCount.value} / ${total}，运行中的任务待结束后分析`
+        : `任务分析中 ${doneCount.value} / ${total}`,
       alertType: 'info',
     };
   }
@@ -115,10 +122,12 @@ const statusInfo = computed(() => {
       ? '未检出产物'
       : `检出产物${validProducts.value.length}个`;
 
+  const runningSuffix = pipelineRunning.value ? '，运行中的任务待结束后分析' : '';
+
   if (successCount === total) {
     return {
       type: 'success',
-      message: `任务分析完毕，成功${successCount}个，失败${failCount}个，${analyzedText}`,
+      message: `成功分析${successCount}个任务${runningSuffix}`,
       alertType: 'success',
     };
   }
@@ -126,14 +135,14 @@ const statusInfo = computed(() => {
   if (failCount === total) {
     return {
       type: 'failed',
-      message: `任务分析完毕，成功${successCount}个，失败${failCount}个，${analyzedText}`,
+      message: `${failCount}个任务分析失败${runningSuffix}`,
       alertType: 'error',
     };
   }
 
   return {
     type: 'warning',
-    message: `任务分析完毕，成功${successCount}个，失败${failCount}个，${analyzedText}`,
+    message: `任务分析完毕，成功${successCount}个，失败${failCount}个，${analyzedText}${runningSuffix}`,
     alertType: 'warning',
   };
 });
@@ -307,7 +316,7 @@ onBeforeUnmount(() => {
                 </div>
                 <div class="header-actions">
                   <el-button
-                    text
+                    type="primary"
                     size="small"
                     :loading="isRefreshing"
                     @click="refreshNow"
@@ -404,7 +413,7 @@ onBeforeUnmount(() => {
                 </div>
                 <div class="header-actions">
                   <el-button
-                    text
+                    type="primary"
                     size="small"
                     :loading="isRefreshing"
                     @click="refreshNow"
