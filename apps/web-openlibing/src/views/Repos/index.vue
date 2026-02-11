@@ -321,9 +321,9 @@ const openDialog = (type: string, row: any) => {
 };
 // 新增状态标签映射
 const repoStatus = reactive({
-  active: {
+  normal: {
     val: '正常',
-    type: 'normal',
+    type: 'success',
   },
   suspend: {
     val: '暂停',
@@ -1056,8 +1056,8 @@ function openScanResult(row: any) {
           <el-table-column label="语言" prop="repoLanguage" min-width="120px" />
           <el-table-column label="状态" prop="status" min-width="120px">
             <template #default="{ row }">
-              <el-tag v-if="row.status" :type="repoStatus[row.status].type">
-                {{ repoStatus[row.status].val }}
+              <el-tag v-if="row.status" :type="repoStatus[row.status]?.type">
+                {{ repoStatus[row.status]?.val }}
               </el-tag>
             </template>
           </el-table-column>
