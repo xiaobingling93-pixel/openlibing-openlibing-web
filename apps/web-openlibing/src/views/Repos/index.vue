@@ -322,8 +322,8 @@ const openDialog = (type: string, row: any) => {
 // 新增状态标签映射
 const repoStatus = reactive({
   active: {
-    val: '活跃',
-    type: 'success',
+    val: '正常',
+    type: 'normal',
   },
   suspend: {
     val: '暂停',
@@ -995,6 +995,9 @@ function openScanResult(row: any) {
               </el-select>
             </el-form-item>
           </el-form>
+          <el-button class="search" type="primary" @click="handleSearchRepo">
+            搜索
+          </el-button>
         </div>
         <el-table
           ref="repoManageTable"
@@ -1872,6 +1875,9 @@ function openScanResult(row: any) {
   background: unset;
   > div {
     border-radius: 6px;
+  }
+  .search {
+    margin-left: 16px !important;
   }
 }
 
