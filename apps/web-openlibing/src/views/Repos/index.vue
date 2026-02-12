@@ -1000,6 +1000,7 @@ function openScanResult(row: any) {
           </el-button>
         </div>
         <el-table
+          border
           ref="repoManageTable"
           class="repo-manage-table"
           :data="tableData"
@@ -1024,14 +1025,14 @@ function openScanResult(row: any) {
           <el-table-column
             label="代码托管平台"
             prop="platform"
-            width="120px"
+            width="100px"
             fixed="left"
           />
           <el-table-column
             label="代码仓"
             prop="repoUrl"
-            width="100px"
             fixed="left"
+            :min-width="300"
           >
             <template #default="props">
               <a
@@ -1042,10 +1043,7 @@ function openScanResult(row: any) {
               >
             </template>
           </el-table-column>
-          <el-table-column label="代码仓别名" min-width="180px">
-            <template #default="props">
-              {{ props.row.repoName }}
-            </template>
+          <el-table-column label="代码仓别名" min-width="180px" prop="repoName">
           </el-table-column>
           <el-table-column label="用途" prop="purpose" width="120px" />
           <el-table-column label="可见性" prop="visibility" width="100px">
@@ -2068,5 +2066,19 @@ function openScanResult(row: any) {
 }
 .form-label-icon-link {
   cursor: pointer;
+}
+:deep
+  .el-table
+  .el-table__body
+  .el-table-fixed-column--left.is-last-column.el-table__cell {
+  border-right: none;
+}
+
+:deep .el-table .el-table__body tr td {
+  border-right: none;
+  border-left: none;
+}
+:deep .el-table__border-left-patch {
+  background: none;
 }
 </style>
