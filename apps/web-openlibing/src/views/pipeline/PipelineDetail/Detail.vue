@@ -65,7 +65,8 @@ const pipelineRunInfo = computed(() => {
   );
   const duration = convertSecondsToHMS(
     pipelineRunDetail.value?.start_time,
-    pipelineRunDetail.value?.end_time,
+    pipelineRunDetail.value?.end_time -
+      (pipelineRunDetail.value?.pause_time || 0),
   );
   return {
     gitUrl,
@@ -993,13 +994,13 @@ watch(
                       :class="{
                         'show-time': !!convertSecondsToHMS(
                           stageItem.start_time,
-                          stageItem.end_time,
+                          stageItem.end_time - (stageItem.pause_time || 0),
                         ),
                       }"
                       v-text="
                         convertSecondsToHMS(
                           stageItem.start_time,
-                          stageItem.end_time,
+                          stageItem.end_time - (stageItem.pause_time || 0),
                         )
                       "
                     ></span>
