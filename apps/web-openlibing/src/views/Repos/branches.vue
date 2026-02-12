@@ -59,37 +59,7 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="分支名称" prop="branchName">
-          <template #default="scope">
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                overflow: hidden;
-                width: 100%;
-              "
-            >
-              <span
-                style="
-                  overflow: hidden;
-                  text-overflow: ellipsis;
-                  white-space: nowrap;
-                "
-                >{{ scope.row.branchName }}</span
-              >
-              <el-tag
-                v-if="scope.row.isBranchNameCompliant !== true"
-                type="danger"
-                size="small"
-                effect="plain"
-                round
-                style="margin: 0 40px 0 20px"
-                >分支名不合规</el-tag
-              >
-            </div>
-          </template>
-        </el-table-column>
+        <el-table-column label="分支名称" prop="branchName"></el-table-column>
         <el-table-column label="创建人" prop="createBy"></el-table-column>
         <el-table-column label="创建时间" prop="createTime"></el-table-column>
         <el-table-column label="更新人" prop="modify">
