@@ -114,7 +114,17 @@
           <div class="code-trend-echart"></div>
         </section>
         <section class="rule-set">
-          <div class="rule-set-title">代码检查规则集</div>
+          <div class="rule-set-header">
+            <div class="rule-set-title">代码检查规则集</div>
+            <el-button
+              v-if="ruleSetInfo.length > 0"
+              type="primary"
+              size="small"
+              @click="openExportRuleSetDialog"
+            >
+              导出
+            </el-button>
+          </div>
           <div v-if="ruleSetInfo.length > 0" class="rule-set-table">
             <el-table
               :data="ruleSetInfo"
@@ -142,6 +152,61 @@
             <p>{{ $t('common.empty') }}</p>
           </div>
         </section>
+        <!-- 导出规则集弹窗 -->
+        <el-dialog
+          v-model="exportRuleSetDialogVisible"
+          title="导出规则集"
+          width="680px"
+          class="dialog-common"
+          destroy-on-close
+          @close="closeExportRuleSetDialog"
+        >
+          <div class="export-rule-set-dialog-body">
+            <el-alert
+              type="info"
+              :closable="false"
+              class="export-rule-set-alert"
+            >
+              <p class="export-rule-set-desc">
+                选择规则集汇总导出，可通过
+                <a
+                  href="https://bbs.huaweicloud.com/blogs/381498"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="export-rule-set-link"
+                >
+                  CodeArts Check
+                </a>
+                插件配置导入，便于在本地 IDE 中同步门禁检查规则。
+              </p>
+            </el-alert>
+            <el-table
+              ref="exportRuleSetTableRef"
+              :data="ruleSetInfo"
+              max-height="360px"
+              size="small"
+              style="width: 100%"
+              @selection-change="handleExportRuleSetSelectionChange"
+            >
+              <el-table-column type="selection" width="48" />
+              <el-table-column prop="language" label="语言" />
+              <el-table-column prop="template_name" label="规则集名称" />
+            </el-table>
+          </div>
+          <template #footer>
+            <span class="dialog-footer">
+              <el-button @click="closeExportRuleSetDialog">取消</el-button>
+              <el-button
+                type="primary"
+                :disabled="exportRuleSetSelection.length === 0"
+                :loading="exportRuleSetLoading"
+                @click="confirmExportRuleSet"
+              >
+                导出
+              </el-button>
+            </span>
+          </template>
+        </el-dialog>
         <section class="rule-distribution">
           <div class="rule-distribution-title">
             {{ $t('staticCheck.chekcRuleIssues') }}
@@ -164,6 +229,7 @@
 <script>
 import { useCodecheckStore, useVersionCheckStore } from '@/stores/codecheck.ts';
 import { useAppStore } from '@/stores/app';
+import { exportMrRuleSet } from '@/api/ruleSetAndInspection/api';
 import { init } from 'echarts';
 import DetailHeader from './DetailHeader';
 import NoPermission from '@/views/Apps/NoPermission.vue';
@@ -180,6 +246,7 @@ import codeLineImg from '@/assets/images/staticCheck/bars_orange.png';
 import codeLineTotalImg from '@/assets/images/staticCheck/bars_grey.png';
 import { xssFilter } from '@/utils/until.js';
 import { useUrlProjectWatcher } from './useUrlProjectWatcher.ts';
+import { download, formatTime } from '@/majun/src/utils/common';
 
 const SUMMARY_ROUTE_NAMES = ['entryCheckDash', 'versionCheckDash'];
 
@@ -297,6 +364,9 @@ export default {
       showData: '',
       lineOptions,
       ruleSetInfo: [],
+      exportRuleSetDialogVisible: false,
+      exportRuleSetSelection: [],
+      exportRuleSetLoading: false,
       lineData: [],
       lineInstance: null,
       data: {
@@ -407,6 +477,50 @@ export default {
           type: 'inspection',
         },
       });
+    },
+    openExportRuleSetDialog() {
+      this.exportRuleSetDialogVisible = true;
+      this.exportRuleSetSelection = [];
+      this.$nextTick(() => {
+        this.$refs.exportRuleSetTableRef?.clearSelection();
+      });
+    },
+    closeExportRuleSetDialog() {
+      this.exportRuleSetDialogVisible = false;
+      this.exportRuleSetSelection = [];
+      this.exportRuleSetLoading = false;
+    },
+    handleExportRuleSetSelectionChange(selection) {
+      this.exportRuleSetSelection = selection;
+    },
+    async confirmExportRuleSet() {
+      if (this.exportRuleSetSelection.length === 0) return;
+      this.exportRuleSetLoading = true;
+      try {
+        const exportContext = this.exportRuleSetSelection.map((row) => ({
+          templateId: row.template_id,
+          templateName: row.template_name,
+          language: row.language,
+        }));
+        const res = await exportMrRuleSet({
+          data: {
+            projectName: this.appStore.projectInfo.projectName,
+            projectId: this.appStore.projectInfo.projectId,
+            exportContext,
+          },
+          responseType: 'blob',
+        });
+        const fileName = `mr_ruleset_${formatTime()}.xlsx`;
+        const blob = new Blob([res]);
+        const url = URL.createObjectURL(blob);
+        download(url, fileName);
+        URL.revokeObjectURL(url);
+        this.closeExportRuleSetDialog();
+      } catch (error) {
+        this.$message.error(error?.message || '导出失败');
+      } finally {
+        this.exportRuleSetLoading = false;
+      }
     },
     formatChartLegend(legendData) {
       Object.keys(legendData).forEach((i) => {
@@ -941,10 +1055,15 @@ export default {
     border-radius: 12px;
     width: 100%;
     padding: 20px;
+    .rule-set-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+    }
     .rule-set-title {
       font-size: 16px;
       font-weight: bold;
-      padding-bottom: 20px;
     }
     .no-data {
       height: 300px;
@@ -960,6 +1079,23 @@ export default {
         &:hover {
           text-decoration: underline;
         }
+      }
+    }
+  }
+  .export-rule-set-dialog-body {
+    .export-rule-set-alert {
+      margin-bottom: 16px;
+    }
+    .export-rule-set-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .export-rule-set-link {
+      color: var(--el-color-primary);
+      text-decoration: none;
+      &:hover {
+        text-decoration: underline;
       }
     }
   }

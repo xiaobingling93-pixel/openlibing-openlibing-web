@@ -22,9 +22,9 @@ import { getUserRole, pipelineRetry, postPipelineStop } from '#/api/api';
 
 import pipelineEditDialog from '../pipelineEditDialog.vue';
 import TipMemberListComp from '../TipMemberListComp.vue';
-import BuildProduct from './components/BuildProduct.vue';
+import BuildProduct from './components/BuildProduct/BuildProduct.vue';
 import ParamsDetail from './components/ParamsDetail.vue';
-import TestResult from './components/TestResult.vue';
+import TestResult from './components/TestResult/TestResult.vue';
 import JobDrawer from './JobDrawer.vue';
 
 const props = defineProps(['pipelineId', 'pipelineRunId']);
@@ -904,7 +904,9 @@ watch(
                       <span
                         @click="goToNotice(item.params.git_url)"
                         class="title-name"
-                        >{{ extractRepoName(item.params.git_url) }}</span>
+                      >
+                        {{ extractRepoName(item.params.git_url) }}
+                      </span>
                     </el-tooltip>
                   </div>
                   <div class="source-branch">
@@ -994,13 +996,13 @@ watch(
                           stageItem.end_time,
                         ),
                       }"
-                      >{{
+                      v-text="
                         convertSecondsToHMS(
                           stageItem.start_time,
                           stageItem.end_time,
                         )
-                      }}</span
-                    >
+                      "
+                    ></span>
                   </div>
                   <div
                     class="stage-icon"
@@ -1224,10 +1226,10 @@ watch(
                                   )
                                 "
                                 class="job-time"
-                                >{{
+                                v-text="
                                   convertSecondsToHMS(j.start_time, j.end_time)
-                                }}</span
-                              >
+                                "
+                              ></span>
                             </div>
                             <template v-if="iIndex === 0 && jIndex === 0">
                               <div
@@ -1324,6 +1326,7 @@ watch(
     v-model="showObsProductDialog"
     :pipeline-id="currentPipelineId"
     :pipeline-run-id="currentPipelineRunId"
+    :pipeline-status="pipelineRunDetail?.status"
   />
   <TestResult
     v-model="showTestResultDialog"
