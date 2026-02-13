@@ -33,6 +33,7 @@
           max-height="calc(100vh - 230px)"
           class="table-common"
           :default-sort="{ prop: 'createdTime', order: 'descending' }"
+          @sort-change="handleSortChange"
         >
           <template #empty>
             <Empty />
@@ -59,7 +60,7 @@
             prop="storageSize"
             label="存储用量"
           ></el-table-column>
-          <el-table-column prop="objectNum" label="对象数量" sortable>
+          <el-table-column prop="objectNum" label="对象数量">
             <template #default="{ row }">
               {{ row.objectNum || '-' }}
             </template>
@@ -67,7 +68,7 @@
           <el-table-column
             prop="createdTime"
             label="创建时间"
-            sortable
+            sortable="custom"
           ></el-table-column>
         </el-table>
         <div v-if="pagination.total > 0" class="pagination-common">
@@ -135,6 +136,11 @@ const pagination = ref({
   total: 0,
 });
 
+const sortParams = reactive({
+  prop: 'createdTime',
+  order: 'descending',
+});
+
 const handleSizeChange = (val) => {
   pagination.value.pageNum = 1;
   pagination.value.pageSize = val;
@@ -151,6 +157,12 @@ const handleSearch = () => {
   getBucketTableData();
 };
 
+const handleSortChange = (sort) => {
+  sortParams.prop = sort.prop;
+  sortParams.order = sort.order;
+  getBucketTableData();
+};
+
 const getBucketTableData = () => {
   bucketTableData.value = [];
 
@@ -161,6 +173,8 @@ const getBucketTableData = () => {
         pageNum: pagination.value.pageNum,
         projectId: app.projectInfo.projectId,
         bucketName: formInline.value.bucketName,
+        sortBy: sortParams.prop,
+        sortOrder: sortParams.order,
       },
     },
     {
