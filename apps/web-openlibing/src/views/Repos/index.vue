@@ -1219,14 +1219,26 @@ function openScanResult(row: any) {
             label="创建时间"
             prop="platformCreateTime"
             width="170px"
-          />
-          <el-table-column
-            label="创建人"
-            prop="platformCreateBy"
-            width="140px"
-          />
-          <el-table-column label="录入时间" prop="createTime" width="170px" />
-          <el-table-column label="录入人" prop="createBy" width="140px" />
+          >
+            <template #default="scope">
+              {{ scope.row.platformCreateTime || '--' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="创建人" prop="platformCreateBy" width="140px">
+            <template #default="scope">
+              {{ scope.row.platformCreateBy || '--' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="录入时间" prop="createTime" width="170px">
+            <template #default="scope">
+              {{ scope.row.createTime || '--' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="录入人" prop="createBy" width="140px">
+            <template #default="scope">
+              {{ scope.row.createBy || '--' }}
+            </template>
+          </el-table-column>
           <el-table-column label="更新时间" prop="updateTime" width="170px">
             <template #default="scope">
               {{ scope.row.updateTime || '--' }}
