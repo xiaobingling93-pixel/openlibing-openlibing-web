@@ -1227,9 +1227,9 @@ function openScanResult(row: any) {
           />
           <el-table-column label="录入时间" prop="createTime" width="170px" />
           <el-table-column label="录入人" prop="createBy" width="140px" />
-          <el-table-column label="更新时间" prop="modifyTime" width="170px">
+          <el-table-column label="更新时间" prop="updateTime" width="170px">
             <template #default="scope">
-              {{ scope.row.modifyTime || '--' }}
+              {{ scope.row.updateTime || '--' }}
             </template>
           </el-table-column>
           <el-table-column label="更新人" prop="updateBy" width="140px">
