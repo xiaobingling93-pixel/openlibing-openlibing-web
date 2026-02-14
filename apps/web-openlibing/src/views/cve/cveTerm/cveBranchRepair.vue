@@ -200,7 +200,7 @@ export default {
         queryType: prop,
       };
       exportExcelData(
-        'cveRepair/export-branch-repair-rate/all/details/xxx',
+        'cveRepair/export-branch-repair-rate/all/details',
         options,
         `${branchName}_分支修复率统计总报表`,
       );
