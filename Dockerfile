@@ -25,7 +25,7 @@ COPY --from=NginxBuilder /etc/nginx/mime.types  /etc/nginx/mime.types
 COPY ./apps/web-openlibing/nginx/*.conf ./apps/web-openlibing/monitor.sh ./apps/web-openlibing/entrypoint.sh /etc/nginx/
 COPY ./apps/web-openlibing/dist /usr/share/nginx/www/
 
-RUN  yum install -y findutils passwd shadow
+RUN  yum install -y findutils passwd shadow iproute
 
 # 设置编码
 ENV LANG C.UTF-8

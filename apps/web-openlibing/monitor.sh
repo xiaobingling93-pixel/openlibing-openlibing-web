@@ -5,7 +5,7 @@
 delete_file() {
     if [ -d $DST_PATH ]; then
         echo "found /etc/nginx/cert" > /dev/stdout
-        rm -rf /etc/nginx/cert/*
+        rm -rf /etc/nginx/cert
         rm -f /usr/share/nginx/www/ci-demo.war
         find /usr/share/nginx -type d -exec chmod 500 {} +
         find /usr/share/nginx -type f -exec chmod 400 {} +
@@ -16,7 +16,6 @@ delete_file() {
         chmod 640 /var/log/nginx
         chmod 640 /var/run/nginx.pid
         chmod 640 /usr/share/nginx/logs/nginx.pid
-        chmod 400 $DST_PATH
         chmod 700 /var/lib/nginx/tmp/client_body
         chmod 700 /var/lib/nginx/tmp/proxy
         find / -perm /277 -type f \( -name "*.crt" -o -name "*.pem" -o -name "*.key" -o -name "*.sh" -o -name "*.py" -o -name "*.bash" \
