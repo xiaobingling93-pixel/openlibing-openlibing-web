@@ -111,7 +111,9 @@ export default class ApiClient {
               '系统错误';
 
             if (code === 401 && !disableToken) {
-              ApiClient.logout();
+              app.simpleAuth
+                ? ApiClient.autoLoginPlatform()
+                : ApiClient.logout();
             }
 
             if (app.simpleAuth && code === 4001 && !disableToken) {
