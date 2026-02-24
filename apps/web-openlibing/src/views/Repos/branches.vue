@@ -65,9 +65,9 @@
         <el-table-column label="更新人" prop="modify">
           <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
         </el-table-column>
-        <el-table-column label="更新时间" prop="modifyTime">
+        <el-table-column label="更新时间" prop="updateTime">
           <template #default="scope">{{
-            scope.row.modifyTime || '--'
+            scope.row.updateTime || '--'
           }}</template>
         </el-table-column>
         <el-table-column label="操作">
