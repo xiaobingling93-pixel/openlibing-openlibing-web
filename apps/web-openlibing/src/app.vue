@@ -4,7 +4,6 @@ import { RouterView } from 'vue-router';
 import { useElementPlusDesignTokens } from '@vben/hooks';
 
 import AgreedCookiePolicy from '@/views/cookiePolicy/agreedCookiePolicy.vue';
-import Loading from '@/views/Layout/Loading.vue';
 import { ElConfigProvider } from 'element-plus';
 
 import { elementLocale } from '#/locales';
@@ -16,7 +15,6 @@ useElementPlusDesignTokens();
 
 <template>
   <ElConfigProvider :locale="elementLocale">
-    <Loading />
     <RouterView />
     <AgreedCookiePolicy />
   </ElConfigProvider>

@@ -196,12 +196,24 @@ export default class ApiClient {
 
     timer = setTimeout(() => {
       if (loadingCount) {
-        loading = ElLoading.service({
+        loading?.close();
+
+        const loadingOptions = {
           lock: true,
           text: 'Loading...',
-          fullscreen: true,
+          fullscreen: false,
           background: 'rgba(0, 0, 0, 0)',
-        });
+        };
+
+        const contentEle = document.querySelector<HTMLElement>('#ob-content-c');
+
+        if (contentEle) {
+          loadingOptions.target = contentEle;
+        } else {
+          loadingOptions.fullscreen = true;
+        }
+
+        loading = ElLoading.service(loadingOptions);
       }
     }, 300);
   }
