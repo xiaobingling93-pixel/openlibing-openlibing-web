@@ -8,18 +8,10 @@ import PersonalInfo from '@/views/UserInfo/PersonalInfo.vue';
 <template>
   <div class="account-setting">
     <div class="account-setting-container table-format">
-      <div class="bgc-w">
-        <EmailControl class="item-format" />
-      </div>
-      <div class="bgc-w">
-        <AccountBind class="item-format" />
-      </div>
-      <div class="bgc-w">
-        <PersonalInfo class="item-format" />
-      </div>
-      <div class="bgc-w">
-        <AccountSecurity class="item-format" />
-      </div>
+      <EmailControl class="item-format" />
+      <AccountBind class="item-format" />
+      <PersonalInfo class="item-format" />
+      <AccountSecurity class="item-format" />
     </div>
   </div>
 </template>
@@ -34,9 +26,6 @@ import PersonalInfo from '@/views/UserInfo/PersonalInfo.vue';
     flex-direction: column;
     gap: 10px;
     margin: 20px;
-  }
-  .bgc-w {
-    background-color: #fff;
   }
   .item-format {
     padding: 0px;
