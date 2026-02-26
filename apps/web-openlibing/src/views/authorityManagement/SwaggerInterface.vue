@@ -6,113 +6,47 @@ import { Connection, Menu } from '@element-plus/icons-vue';
 
 interface Microservice {
   name: string;
+  key: string;
   url: string;
 }
 
+const BASE_URL = import.meta.env.VITE_APP_OPENLIBING_URL;
+
 const microservices = ref<Microservice[]>([
   {
-    name: '核心服务 (Core)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
+    name: 'openlibing-gateway',
+    key: 'gateway',
+    url: `${BASE_URL}/gateway/manage/v3/swagger-ui/index.html`,
   },
   {
-    name: '权限管理 (Auth)',
-    url: 'https://element-plus.org/zh-CN',
+    name: 'openlibing-ai',
+    key: 'openlibing-ai',
+    url: `${BASE_URL}/gateway/openlibing-ai/manage/v3/swagger-ui/index.html`,
   },
   {
-    name: '镜像管理 (Mirror)',
-    url: 'https://github.com/hyf0/vue-skills',
+    name: 'openlibing-metric',
+    key: 'openlibing-metric',
+    url: `${BASE_URL}/gateway/openlibing-metric/metric/manage/v3/swagger-ui/index.html`,
   },
   {
-    name: '平台发布 (Release)',
-    url: 'https://www.openlibing.com/',
+    name: 'openlibing-platform-release',
+    key: 'openlibing-platform-release',
+    url: `${BASE_URL}/gateway/openlibing-platform-release/manage/v3/swagger-ui/index.html`,
   },
   {
-    name: '投毒检测 (Poison)',
-    url: '',
+    name: 'openlibing-sca',
+    key: 'openlibing-sca',
+    url: `${BASE_URL}/gateway/openlibing-sca/manage/v3/swagger-ui/index.html`,
   },
   {
-    name: '漏洞管理 (Vulnerability)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
+    name: 'openlibing-vulnerability',
+    key: 'openlibing-vulnerability',
+    url: `${BASE_URL}/gateway/openlibing-vulnerability/manage/v3/swagger-ui/index.html`,
   },
   {
-    name: 'SBOM管理 (Sbom)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
-  },
-  {
-    name: 'SCA扫描 (Sca)',
-    url: 'https://element-plus.org/zh-CN/component/overview',
+    name: 'openlibing-codecheck',
+    key: 'openlibing-codecheck',
+    url: `${BASE_URL}/gateway/openlibing-codecheck/manage/v3/swagger-ui/index.html`,
   },
 ]);
 
@@ -126,18 +60,14 @@ const currentUrl = computed(() => {
 
 const handleSelect = (index: string) => {
   if (activeServiceIndex.value === index) return;
-  const previousService =
-    microservices.value[Number.parseInt(activeServiceIndex.value)];
-  const targetService = microservices.value[Number.parseInt(index)];
-  loading.value = !!(
-    targetService &&
-    targetService.url &&
-    previousService.url !== targetService.url
-  );
   activeServiceIndex.value = index;
 };
 
 const onIframeLoad = () => {
+  loading.value = false;
+};
+
+const onIframeError = () => {
   loading.value = false;
 };
 </script>
@@ -160,7 +90,7 @@ const onIframeLoad = () => {
         >
           <el-menu-item
             v-for="(service, index) in microservices"
-            :key="service"
+            :key="service.key"
             :index="String(index)"
           >
             <el-icon><Connection /></el-icon>
@@ -177,6 +107,7 @@ const onIframeLoad = () => {
             frameborder="0"
             class="swagger-iframe"
             @load="onIframeLoad"
+            @error="onIframeError"
           ></iframe>
           <Empty v-else />
         </div>
