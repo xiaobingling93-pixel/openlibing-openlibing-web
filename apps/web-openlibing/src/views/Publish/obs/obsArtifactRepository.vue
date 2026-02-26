@@ -173,8 +173,7 @@ const getBucketTableData = () => {
         pageNum: pagination.value.pageNum,
         projectId: app.projectInfo.projectId,
         bucketName: formInline.value.bucketName,
-        sortBy: sortParams.prop,
-        sortOrder: sortParams.order,
+        isDesc: sortParams.order === 'descending',
       },
     },
     {
