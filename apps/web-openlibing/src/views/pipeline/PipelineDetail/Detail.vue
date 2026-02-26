@@ -1332,6 +1332,7 @@ watch(
     v-model="showTestResultDialog"
     :pipeline-id="currentPipelineId"
     :pipeline-run-id="currentPipelineRunId"
+    :pipeline-status="pipelineRunDetail?.status"
   />
   <PipelineRunDialog
     v-if="showRunPipelineDrawer"
