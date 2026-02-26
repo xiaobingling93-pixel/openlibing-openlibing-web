@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onBeforeMount, computed } from 'vue';
+import { computed, onBeforeMount, ref } from 'vue';
+
 import { getUserRole, getUserRoleSelectAxios } from '@/api/api';
 
 const tableData = ref([]);
@@ -138,6 +139,7 @@ onBeforeMount(() => {
 <template>
   <div class="personal-info">
     <div class="ow-container">
+      <div class="title">账号角色</div>
       <el-form ref="topFormRef" :model="topFormData" inline>
         <el-form-item label="角色" prop="userRole">
           <el-select
@@ -152,7 +154,7 @@ onBeforeMount(() => {
               :value="key"
               :label="value"
               :key="key"
-            ></el-option>
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="空间" prop="space">
@@ -185,7 +187,7 @@ onBeforeMount(() => {
         <el-table-column prop="repoName" label="仓库" />
         <el-table-column prop="createTime" label="创建时间" />
       </el-table>
-      <div  v-if="page.total > 0" class="pagination-common">
+      <div v-if="page.total > 0" class="pagination-common">
         <el-pagination
           v-model:current-page="page.page"
           v-model:page-size="page.pageSize"
@@ -209,6 +211,12 @@ onBeforeMount(() => {
     padding: 20px;
     height: 100%;
     overflow: auto;
+  }
+  .title {
+    font-size: 16px;
+    color: #191919;
+    font-weight: 500;
+    margin-bottom: 12px;
   }
   h4 {
     margin: 20px 0;

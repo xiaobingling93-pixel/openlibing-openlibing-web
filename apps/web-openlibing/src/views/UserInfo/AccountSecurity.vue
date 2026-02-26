@@ -127,55 +127,38 @@ function handleExport() {
   <div class="accountSecurity-container">
     <div class="ow-container">
       <div class="content">
-        <div class="card exportInfor">
-          <div class="card-top">
-            <div class="left-txt">
-              <div class="txt1">导出信息</div>
-              <div class="txt2">导出个人信息</div>
-            </div>
-            <div class="right-img">
-              <img src="@/assets/images/home/userExport.png" alt="" />
-            </div>
-          </div>
-          <div class="card-btn">
-            <el-button type="primary" @click="handleExport">导出信息</el-button>
+        <div class="item">
+          <div class="title">导出信息</div>
+          <div class="tip">导出个人账号信息</div>
+          <div class="btns">
+            <el-button type="primary" plain @click="handleExport">
+              导出信息
+            </el-button>
           </div>
         </div>
-        <div class="card cancelSigning">
-          <div class="card-top">
-            <div class="left-txt">
-              <div class="txt1">{{ $t('userCenter.cancelSigning') }}</div>
-              <div class="txt2">
-                {{ $t('userCenter.cancelSigningTip1') }}
-                <span class="link" @click="jump('policyStatement')">{{
-                  $t('userCenter.cancelSigningTip2')
-                }}</span>
-              </div>
-            </div>
-            <div class="right-img">
-              <img src="@/assets/images/home/userCancel.png" alt="" />
-            </div>
+        <div class="item">
+          <div class="title">账号签署</div>
+          <div class="tip">
+            您已签署
+            <span class="link" @click="jump('policyStatement')">{{
+              $t('userCenter.cancelSigningTip2')
+            }}</span>
           </div>
-          <div class="card-btn">
-            <el-button type="primary" @click="openDialog('cancelSigning')">{{
-              $t('userCenter.cancelSigning')
-            }}</el-button>
+          <div class="btns">
+            <el-button type="danger" plain @click="openDialog('cancelSigning')">
+              {{ $t('userCenter.cancelSigning') }}
+            </el-button>
           </div>
         </div>
-        <div class="card deleteAccount">
-          <div class="card-top">
-            <div class="left-txt">
-              <div class="txt1">{{ $t('userCenter.deleteAccount') }}</div>
-              <div class="txt2">{{ $t('userCenter.deleteAccountTip') }}</div>
-            </div>
-            <div class="right-img">
-              <img src="@/assets/images/home/userDelete.png" alt="" />
-            </div>
+        <div class="item">
+          <div class="title">注销账号</div>
+          <div class="tip">
+            {{ $t('userCenter.deleteAccountTip') }}
           </div>
-          <div class="card-btn">
-            <el-button type="primary" @click="openDialog('delete')">{{
-              $t('userCenter.deleteAccount')
-            }}</el-button>
+          <div class="btns">
+            <el-button type="danger" plain @click="openDialog('delete')">
+              {{ $t('userCenter.deleteAccount') }}
+            </el-button>
           </div>
         </div>
       </div>
@@ -259,79 +242,26 @@ function handleExport() {
     height: 100%;
     overflow: auto;
   }
-  .title {
-    font-size: 16px;
-    color: #191919;
-    font-weight: 500;
-    border-bottom: 1px solid #e6e9f2;
-    padding-bottom: 12px;
-  }
 
   .content {
-    .card {
+    .item {
       margin-bottom: 20px;
-      .card-top {
-        height: 80px;
-        width: 580px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 40px 0 20px;
-        border: 2px dashed transparent;
-        margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
 
-        .txt1 {
-          font-size: 16px;
-          margin-bottom: 10px;
-        }
-
-        .txt2 {
-          font-size: 14px;
-          color: #83858b;
-        }
+      .title {
+        font-size: 16px;
+        color: #191919;
+        font-weight: 500;
       }
 
-      .card-btn {
-        .el-button {
-          width: 88px;
-        }
-      }
-
-      &.exportInfor {
-        .card-top {
-          background-color: #e7ecff;
-          border-color: #b3c4ff;
-
-          .txt1 {
-            color: #4971ff;
-          }
-        }
-      }
-
-      &.cancelSigning {
-        .card-top {
-          background-color: #e7f6ff;
-          border-color: #b3e9ff;
-
-          .txt1 {
-            color: #4ccbff;
-          }
-
-          .txt2 .link {
-            cursor: pointer;
-            color: #4971ff;
-          }
-        }
-      }
-
-      &.deleteAccount {
-        .card-top {
-          background-color: #fff1e7;
-          border-color: #ffbcb3;
-
-          .txt1 {
-            color: #ff984c;
-          }
+      .tip {
+        font-size: 14px;
+        color: #83858b;
+        .link {
+          cursor: pointer;
+          color: #4971ff;
         }
       }
     }
