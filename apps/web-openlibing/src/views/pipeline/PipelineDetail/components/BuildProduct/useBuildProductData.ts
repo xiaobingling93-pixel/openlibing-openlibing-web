@@ -87,6 +87,7 @@ export const useBuildProductData = () => {
             status: item.status,
             statusLabel: getStatusLabel(item.status),
             notice: item.notice,
+            id: item.id,
           }),
         );
         productData.obs_products = productList;

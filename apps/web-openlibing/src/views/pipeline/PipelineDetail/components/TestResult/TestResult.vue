@@ -1,6 +1,6 @@
 <script setup>
 import { toRefs, watch } from 'vue';
-
+import ObsProduct from '../BuildProduct/ObsProduct.vue';
 import Empty from '#/components/Empty.vue';
 import { useAppStore } from '#/stores/app';
 
@@ -16,8 +16,7 @@ const props = defineProps({
   disabledLoading: { type: Boolean, default: false },
   tableMaxHeight: { type: [String, Number], default: '' },
 });
-const { tableMaxHeight, variant } = toRefs(props);
-
+const { tableMaxHeight, variant, stepRunIds, active } = toRefs(props);
 const visible = defineModel({ default: false });
 const app = useAppStore();
 
@@ -73,6 +72,13 @@ if (props.variant === 'dialog') {
         <TestResultLabel />
       </span>
     </template>
+    <ObsProduct
+      :active="active"
+      :variant="variant"
+      :pipeline-id="pipelineId"
+      :pipeline-run-id="pipelineRunId"
+      :pipeline-status="pipelineRunDetail?.status"
+    />
     <div class="m-table">
       <el-table
         :data="tableData"
@@ -106,13 +112,15 @@ if (props.variant === 'dialog') {
                   :href="row.resultPreviewUrl"
                   class="link"
                   :class="{ disabled: !row.resultPreviewUrl }"
-                  >预览</a>
+                  >预览</a
+                >
                 <a
                   :href="row.resultDownloadUrl"
                   download
                   class="link"
                   :class="{ disabled: !row.resultDownloadUrl }"
-                  >下载</a>
+                  >下载</a
+                >
               </div>
             </div>
             <div v-else-if="columnItem.prop === 'env'">
@@ -121,7 +129,8 @@ if (props.variant === 'dialog') {
                   :href="row.envPreviewUrl"
                   class="link"
                   :class="{ disabled: !row.envPreviewUrl }"
-                  >预览</a>
+                  >预览</a
+                >
                 <a
                   :href="row.envDownloadUrl"
                   download
@@ -148,6 +157,15 @@ if (props.variant === 'dialog') {
     </div>
   </el-dialog>
   <div v-else class="m-table">
+    <ObsProduct
+      :active="active"
+      :variant="variant"
+      :step-run-ids="stepRunIds"
+      :disabled-loading="true"
+      :pipeline-id="pipelineId"
+      :pipeline-run-id="pipelineRunId"
+      :pipeline-status="pipelineRunDetail?.status"
+    />
     <el-table
       :data="tableData"
       ref="tableRef"
@@ -177,13 +195,15 @@ if (props.variant === 'dialog') {
                 :href="row.resultPreviewUrl"
                 class="link"
                 :class="{ disabled: !row.resultPreviewUrl }"
-                >预览</a>
+                >预览</a
+              >
               <a
                 :href="row.resultDownloadUrl"
                 download
                 class="link"
                 :class="{ disabled: !row.resultDownloadUrl }"
-                >下载</a>
+                >下载</a
+              >
             </div>
           </div>
           <div v-else-if="columnItem.prop === 'env'">
@@ -192,7 +212,8 @@ if (props.variant === 'dialog') {
                 :href="row.envPreviewUrl"
                 class="link"
                 :class="{ disabled: !row.envPreviewUrl }"
-                >预览</a>
+                >预览</a
+              >
               <a
                 :href="row.envDownloadUrl"
                 download

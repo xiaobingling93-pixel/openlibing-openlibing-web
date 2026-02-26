@@ -17,6 +17,7 @@ import { useAppStore } from '#/stores/app';
 import BuildProductLabel from './BuildProductLabel.vue';
 import BuildProductTable from './BuildProductTable.vue';
 import { useBuildProductData } from './useBuildProductData';
+import { retryObsProduct } from '@/api/pipeline/api';
 
 const props = defineProps({
   pipelineId: { type: String, required: true },
@@ -29,7 +30,6 @@ const props = defineProps({
   tableMaxHeight: { type: [String, Number], default: '' },
 });
 const { tableMaxHeight, variant } = toRefs(props);
-
 const visible = defineModel({ default: false });
 const app = useAppStore();
 const { productData, loadBuildProducts } = useBuildProductData();
@@ -122,7 +122,9 @@ const statusInfo = computed(() => {
       ? '未检出产物'
       : `检出产物${validProducts.value.length}个`;
 
-  const runningSuffix = pipelineRunning.value ? '，运行中的任务待结束后分析' : '';
+  const runningSuffix = pipelineRunning.value
+    ? '，运行中的任务待结束后分析'
+    : '';
 
   if (successCount === total) {
     return {
@@ -159,11 +161,13 @@ const statusDetails = computed(() => {
     const key = item?.taskName || '--';
     if (!map.has(key)) {
       map.set(key, {
+        id: item?.id,
         taskName: key,
         statusLabel: item?.statusLabel || '--',
         notice: item?.notice || '',
         statusType: statusTypeMap[item?.status] || 'empty',
         analyzedCount: 0,
+        status: item?.status,
       });
     }
     if (item?.status === 'ANALYZED' && item?.productName && item?.url) {
@@ -232,6 +236,29 @@ const refreshNow = () => {
   loadData({ disabledLoading: props.disabledLoading }).finally(() => {
     isRefreshing.value = false;
   });
+};
+// 重试
+const retryLoading = ref(false);
+const retry = (row) => {
+  retryLoading.value = true;
+  let params = {
+    id: row.id,
+  };
+  retryObsProduct({
+    data: {
+      projectId: app.projectInfo?.projectId,
+    },
+    params: params,
+  })
+    .then((res) => {
+      retryLoading.value = false;
+      if (res.code === 200) {
+        refreshNow();
+      }
+    })
+    .catch((err) => {
+      retryLoading.value = false;
+    });
 };
 
 if (props.variant === 'dialog') {
@@ -369,6 +396,22 @@ onBeforeUnmount(() => {
                   <span v-else>{{ scope.row.notice || '--' }}</span>
                 </template>
               </el-table-column>
+              <el-table-column label="操作" min-width="200">
+                <template #default="{ row }">
+                  <!-- <el-icon style="font-size: 16px" @click="retry(row)"
+                    ><Refresh
+                  /></el-icon> -->
+                  <!-- <el-icon><RefreshRight /></el-icon> -->
+                  <el-button
+                    :loading="retryLoading"
+                    size="small"
+                    v-if="row.status === 'ANALYZE_FAILED'"
+                    type="primary"
+                    @click="retry(row)"
+                    >重试</el-button
+                  >
+                </template>
+              </el-table-column>
             </el-table>
           </div>
         </div>
@@ -464,6 +507,22 @@ onBeforeUnmount(() => {
                     }}
                   </span>
                   <span v-else>{{ scope.row.notice || '--' }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" min-width="200">
+                <template #default="{ row }">
+                  <!-- <el-icon style="font-size: 16px" @click="retry(row)"
+                    ><Refresh
+                  /></el-icon> -->
+                  <!-- <el-icon><RefreshRight /></el-icon> -->
+                  <el-button
+                    :loading="retryLoading"
+                    size="small"
+                    v-if="row.status === 'ANALYZE_FAILED'"
+                    type="primary"
+                    @click="retry(row)"
+                    >重试</el-button
+                  >
                 </template>
               </el-table-column>
             </el-table>
