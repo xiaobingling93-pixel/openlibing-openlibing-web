@@ -91,7 +91,7 @@ async function init() {
     // update为false 表示版本号已更改需要重新签署隐私协议
     showDialog.value = true;
   }
-  if (client && client === 'vscode' && state && typeof state === 'string') {
+  if (client && state && typeof state === 'string') {
     clientType.value = client;
     stateId.value = state;
     pluginId.value = plugin_id || '';
