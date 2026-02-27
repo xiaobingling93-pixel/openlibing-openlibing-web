@@ -63,6 +63,16 @@
             :sortable="columnItem.sortable"
             :show-overflow-tooltip="columnItem.showOverflowTooltip"
           >
+            <template #header v-if="columnItem.prop === 'lastBuildTime'">
+              {{ columnItem.label }}
+              <el-tooltip
+                effect="dark"
+                content="仅展示该页面发起的构建任务执行信息"
+                placement="top"
+              >
+                <el-icon><QuestionFilled /></el-icon>
+              </el-tooltip>
+            </template>
             <template #default="{ row, $index }">
               <div
                 v-if="columnItem.prop === 'imageName'"

@@ -223,7 +223,7 @@ const controlScrollDesc = (scrollTop, str = '') => {
   const lineHeight = editor.getOption(monaco.editor.EditorOption.lineHeight);
   // 获取增加行数
   const linesToAdd = str.split('\n').length;
-  editor.setScrollTop(scrollTop + lineHeight * (linesToAdd - 1));
+  editor.setScrollTop(scrollTop + lineHeight * linesToAdd);
 };
 // 正序控制滚动条
 const controlScrollAsc = (flag, oneTime) => {
