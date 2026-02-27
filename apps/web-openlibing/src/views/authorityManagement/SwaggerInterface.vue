@@ -14,16 +14,10 @@ const BASE_URL = import.meta.env.VITE_APP_OPENLIBING_URL;
 
 const microservices = ref<Microservice[]>([
   {
-    name: 'openlibing-ai',
-    key: 'openlibing-ai',
-    url: `${BASE_URL}/gateway/openlibing-ai/manage/v3/swagger-ui/index.html`,
-  },
-  {
     name: 'openlibing-anti-poison',
     key: 'openlibing-anti-poison',
     url: `${BASE_URL}/gateway/openlibing-anti-poison/manage/v3/swagger-ui/index.html`,
   },
-
   {
     name: 'openlibing-cicd',
     key: 'openlibing-cicd',
