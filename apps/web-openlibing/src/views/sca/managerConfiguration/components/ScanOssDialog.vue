@@ -120,6 +120,7 @@ defineExpose({
     <div class="main" v-loading="loading">
       <div class="btns">
         <el-button
+          v-if="canHandle('add_scanoss_shiled_rule')"
           type="primary"
           @click="openAddDialog"
           :disabled="loading"
@@ -127,6 +128,7 @@ defineExpose({
           添加规则
         </el-button>
         <el-button
+          v-if="canHandle('delete_scanoss_shield_rule')"
           type="primary"
           :disabled="multipleSelection.length === 0 || loading"
           @click="deleteList"
@@ -160,7 +162,11 @@ defineExpose({
         <template #empty>
           <Empty />
         </template>
-        <el-table-column type="selection" width="45" />
+        <el-table-column
+          v-if="canHandle('delete_scanoss_shield_rule')"
+          type="selection"
+          width="45"
+        />
         <el-table-column label="供应商平台" width="100" prop="platform" />
         <el-table-column label="供应商" min-width="200" prop="vendor" />
         <el-table-column label="组件名称" min-width="200" prop="component" />

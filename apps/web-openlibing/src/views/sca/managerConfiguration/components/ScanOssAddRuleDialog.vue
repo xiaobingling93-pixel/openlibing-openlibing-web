@@ -110,20 +110,6 @@ defineExpose({
       class="rule-form form-common"
       :disabled="loading"
     >
-      <el-form-item prop="vendor" class="row">
-        <template #label>
-          <div>
-            供应商
-            <el-tooltip placement="top">
-              <template #content>
-                <div>完全匹配</div>
-              </template>
-              <el-icon class="el-icon-question"><QuestionFilled /></el-icon>
-            </el-tooltip>
-          </div>
-        </template>
-        <el-input v-model="ruleForm.vendor" />
-      </el-form-item>
       <el-form-item prop="platform" class="row">
         <template #label>
           <div>
@@ -138,13 +124,27 @@ defineExpose({
         </template>
         <el-input v-model="ruleForm.platform" />
       </el-form-item>
+      <el-form-item prop="vendor" class="row">
+        <template #label>
+          <div>
+            供应商
+            <el-tooltip placement="top">
+              <template #content>
+                <div>精确匹配</div>
+              </template>
+              <el-icon class="el-icon-question"><QuestionFilled /></el-icon>
+            </el-tooltip>
+          </div>
+        </template>
+        <el-input v-model="ruleForm.vendor" />
+      </el-form-item>
       <el-form-item prop="component" class="row">
         <template #label>
           <div>
             组件名称
             <el-tooltip placement="top">
               <template #content>
-                <div>完全匹配</div>
+                <div>精确匹配</div>
               </template>
               <el-icon class="el-icon-question"><QuestionFilled /></el-icon>
             </el-tooltip>

@@ -77,7 +77,7 @@
                 >添加规则</el-button
               >
               <el-button
-                v-if="childChooseDatas.id"
+                v-if="childChooseDatas.id && canHandle('scanoss_shield_list')"
                 type="primary"
                 @click="openOssDialog"
               >
