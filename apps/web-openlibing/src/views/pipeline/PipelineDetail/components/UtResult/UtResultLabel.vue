@@ -4,10 +4,10 @@ import { Paperclip, QuestionFilled } from '@element-plus/icons-vue';
 
 <template>
   <span class="test-result-label">
-    <span>门禁详情</span>
+    <span>UT门禁详情</span>
     <el-tooltip placement="right">
       <template #content>
-        <div>门禁结果会随着顶部的任务分析进度不断更新，直到分析完成</div>
+        <div>UT门禁结果会随着顶部的任务分析进度不断更新，直到分析完成</div>
         <div>
           <a href="/apps/helpCenter?id=205" target="_blank" class="link-text">
             <el-icon>
