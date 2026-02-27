@@ -14,14 +14,35 @@ const BASE_URL = import.meta.env.VITE_APP_OPENLIBING_URL;
 
 const microservices = ref<Microservice[]>([
   {
-    name: 'openlibing-gateway',
-    key: 'gateway',
-    url: `${BASE_URL}/gateway/manage/v3/swagger-ui/index.html`,
-  },
-  {
     name: 'openlibing-ai',
     key: 'openlibing-ai',
     url: `${BASE_URL}/gateway/openlibing-ai/manage/v3/swagger-ui/index.html`,
+  },
+  {
+    name: 'openlibing-anti-poison',
+    key: 'openlibing-anti-poison',
+    url: `${BASE_URL}/gateway/openlibing-anti-poison/manage/v3/swagger-ui/index.html`,
+  },
+
+  {
+    name: 'openlibing-cicd',
+    key: 'openlibing-cicd',
+    url: `${BASE_URL}/gateway/openlibing-cicd/manage/v3/swagger-ui/index.html`,
+  },
+  {
+    name: 'openlibing-codecheck',
+    key: 'openlibing-codecheck',
+    url: `${BASE_URL}/gateway/openlibing-codecheck/manage/v3/swagger-ui/index.html`,
+  },
+  {
+    name: 'openlibing-framework',
+    key: 'openlibing-framework',
+    url: `${BASE_URL}/gateway/openlibing-framework/manage/v3/swagger-ui/index.html`,
+  },
+  {
+    name: 'openlibing-gateway',
+    key: 'gateway',
+    url: `${BASE_URL}/gateway/manage/v3/swagger-ui/index.html`,
   },
   {
     name: 'openlibing-metric',
@@ -29,9 +50,19 @@ const microservices = ref<Microservice[]>([
     url: `${BASE_URL}/gateway/openlibing-metric/metric/manage/v3/swagger-ui/index.html`,
   },
   {
+    name: 'openlibing-ops',
+    key: 'openlibing-ops',
+    url: `${BASE_URL}/gateway/openlibing-ops/manage/v3/swagger-ui/index.html`,
+  },
+  {
     name: 'openlibing-platform-release',
     key: 'openlibing-platform-release',
     url: `${BASE_URL}/gateway/openlibing-platform-release/manage/v3/swagger-ui/index.html`,
+  },
+  {
+    name: 'openlibing-sbom',
+    key: 'openlibing-sbom',
+    url: `${BASE_URL}/gateway/openlibing-sbom/manage/v3/swagger-ui/index.html`,
   },
   {
     name: 'openlibing-sca',
@@ -42,16 +73,6 @@ const microservices = ref<Microservice[]>([
     name: 'openlibing-vulnerability',
     key: 'openlibing-vulnerability',
     url: `${BASE_URL}/gateway/openlibing-vulnerability/manage/v3/swagger-ui/index.html`,
-  },
-  {
-    name: 'openlibing-codecheck',
-    key: 'openlibing-codecheck',
-    url: `${BASE_URL}/gateway/openlibing-codecheck/manage/v3/swagger-ui/index.html`,
-  },
-  {
-    name: 'openlibing-ops',
-    key: 'openlibing-ops',
-    url: `${BASE_URL}/gateway/openlibing-ops/manage/v3/swagger-ui/index.html`,
   },
 ]);
 
