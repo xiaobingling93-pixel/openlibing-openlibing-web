@@ -74,6 +74,7 @@ onMounted(() => {
 <template>
   <div class="account-bind">
     <div class="ow-container">
+      <div class="title">账号绑定</div>
       <el-table
         border
         :data="tableData"
@@ -93,13 +94,15 @@ onMounted(() => {
               content="当前登录账号不支持解除绑定"
               placement="top"
             >
-              <el-button
+              <el-link
                 :disabled="scope.row.current"
-                type="warning"
-                size="small"
+                :underline="false"
+                type="danger"
                 @click="unbindAccount(scope)"
-                >解除绑定</el-button
               >
+                <el-icon style="margin-right: 3px"><CloseBold /></el-icon>
+                解除绑定
+              </el-link>
             </el-tooltip>
             <el-button
               v-if="
@@ -157,6 +160,12 @@ onMounted(() => {
     padding: 20px;
     height: 100%;
     overflow: auto;
+  }
+  .title {
+    font-size: 16px;
+    color: #191919;
+    font-weight: 500;
+    margin-bottom: 12px;
   }
   h4 {
     margin: 20px 0;

@@ -881,7 +881,7 @@ function checkUniport() {
         confirmButtonText: '确认',
         callback: (action) => {
           if (action === 'confirm') {
-            router.push({ name: 'accountBind' });
+            router.push({ name: 'accountSetting' });
           }
         },
       },
