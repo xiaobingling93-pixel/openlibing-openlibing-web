@@ -18,7 +18,7 @@ const props = defineProps({
 const comparisonDic = reactive({
   LT: '<',
   LE: '≤',
-  EQ: '==',
+  EQ: '=',
   NE: '≠',
   GE: '≥',
   GT: '>',
@@ -36,7 +36,7 @@ const loadData = () => {
   })
     .then((res) => {
       if (res.code === 200) {
-        data.value = res.data.metricsData;
+        data.value = res.data.metricsData?.utResult || [];
       }
     })
     .catch((err) => {});
