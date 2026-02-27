@@ -96,6 +96,7 @@ const closeDrawer = () => {
               :pipeline-id="pipelineRunIdDetail.pipeline_id"
               :pipeline-run-id="pipelineRunIdDetail.id"
               :step-run-ids="jobData.steps?.[0].id"
+              :job-run-id="jobData.id"
               :disabled-loading="true"
             />
           </el-tab-pane>

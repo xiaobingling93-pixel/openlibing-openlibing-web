@@ -8,6 +8,7 @@ const app = useAppStore();
 const props = defineProps({
   pipelineId: { type: String, required: true },
   pipelineRunId: { type: String, required: true },
+  jobRunId: { type: String, default: '' },
   stepRunIds: { type: String, default: '' },
   variant: { type: String, default: 'dialog' },
   active: { type: Boolean, default: true },
@@ -28,15 +29,8 @@ const loadData = () => {
     projectId: app.projectInfo?.projectId,
     pipelineId: props.pipelineId,
     pipelineRunId: props.pipelineRunId,
-    jobId: props.stepRunIds,
-    // disabledLoading: props.disabledLoading,
+    jobRunId: props.jobRunId,
   };
-  // let params = {
-  //   projectId: app.projectInfo?.projectId,
-  //   pipelineId: '1',
-  //   pipelineRunId: '1',
-  //   jobId: '1',
-  // };
   utResultList({
     data: params,
   })
@@ -70,12 +64,7 @@ const updateData = () => {
       :pipeline-run-id="pipelineRunId"
       :pipeline-status="pipelineRunDetail?.status"
     />
-    <el-table
-      class="table-common ut-table"
-      :data="data"
-      style="width: 100%"
-      @sort-change="sortChange"
-    >
+    <el-table class="table-common ut-table" :data="data" style="width: 100%">
       <template #empty>
         <Empty />
       </template>
