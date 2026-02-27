@@ -48,10 +48,15 @@ const microservices = ref<Microservice[]>([
     key: 'openlibing-codecheck',
     url: `${BASE_URL}/gateway/openlibing-codecheck/manage/v3/swagger-ui/index.html`,
   },
+  {
+    name: 'openlibing-ops',
+    key: 'openlibing-ops',
+    url: `${BASE_URL}/gateway/openlibing-ops/manage/v3/swagger-ui/index.html`,
+  },
 ]);
 
 const activeServiceIndex = ref('0');
-const loading = ref(false);
+const loading = ref(true);
 
 const currentUrl = computed(() => {
   const index = Number.parseInt(activeServiceIndex.value);
@@ -60,6 +65,7 @@ const currentUrl = computed(() => {
 
 const handleSelect = (index: string) => {
   if (activeServiceIndex.value === index) return;
+  loading.value = true;
   activeServiceIndex.value = index;
 };
 
