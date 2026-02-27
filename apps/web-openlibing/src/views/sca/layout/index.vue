@@ -16,9 +16,32 @@
       </el-col>
       <el-col :span="12" class="left-btn-group">
         <template v-for="(btn, index) in tabsList">
+          <el-badge
+            v-if="btn.value === 'notification' && canHandle(btn.auth)"
+            :key="btn.value"
+            :value="badgeValue"
+            :max="99"
+            :hidden="badgeValue === 0"
+            :offset="[0, 10]"
+          >
+            <el-button
+              text
+              class="has-icon"
+              :class="{ active: activeIndex === btn.value }"
+              @click="expandCommand(btn.value)"
+            >
+              <i v-if="btn.icon" class="iconfont" :class="btn.icon"></i>
+              <img
+                v-else
+                :src="activeIndex === btn.value ? btn.checkedSrc : btn.src"
+                class="icon-img"
+              />
+              {{ btn.label }}
+            </el-button>
+          </el-badge>
           <el-button
-            v-if="canHandle(btn.auth)"
-            :key="index"
+            v-else-if="canHandle(btn.auth)"
+            :key="btn.value"
             text
             class="has-icon"
             :class="{ active: activeIndex === btn.value }"
@@ -106,6 +129,13 @@ export default {
       activeIndex: 'productScand',
       tabsList: tabsList,
     };
+  },
+  computed: {
+    badgeValue() {
+      const applyNum = Number(app.scaNoticeData.applyNum || 0);
+      const reviewNum = Number(app.scaNoticeData.reviewNum || 0);
+      return applyNum + reviewNum;
+    },
   },
   watch: {
     $route: {
