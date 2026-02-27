@@ -921,7 +921,7 @@ function openScanResult(row: any) {
             <el-tooltip effect="light" trigger="hover" placement="top">
               <template #content>
                 每天12点和24点定时同步一次，同步项目可见性、状态和仓库分支，最近一次同步时间{{
-                  tableData[0]?.last_sync_time
+                  tableData[0]?.lastSyncTime
                 }}
               </template>
               <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>

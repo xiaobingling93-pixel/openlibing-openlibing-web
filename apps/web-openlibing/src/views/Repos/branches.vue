@@ -60,15 +60,11 @@
           <Empty />
         </template>
         <el-table-column label="分支名称" prop="branchName"></el-table-column>
-        <el-table-column label="同步人" prop="createBy"></el-table-column>
-        <el-table-column label="同步时间" prop="createTime"></el-table-column>
         <el-table-column label="更新人" prop="modify">
           <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
         </el-table-column>
-        <el-table-column label="更新时间" prop="updateTime">
-          <template #default="scope">{{
-            scope.row.updateTime || '--'
-          }}</template>
+        <el-table-column label="更新时间" prop="updateAt">
+          <template #default="scope">{{ scope.row.updateAt || '--' }}</template>
         </el-table-column>
         <el-table-column label="操作">
           <template #default="scope">
