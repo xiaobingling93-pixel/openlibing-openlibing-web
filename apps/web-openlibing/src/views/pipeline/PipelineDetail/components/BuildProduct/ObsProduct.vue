@@ -340,7 +340,7 @@ onBeforeUnmount(() => {
                     :loading="isRefreshing"
                     @click="refreshNow"
                   >
-                    刷新{{ taskChange }}
+                    刷新
                   </el-button>
                 </div>
               </div>
