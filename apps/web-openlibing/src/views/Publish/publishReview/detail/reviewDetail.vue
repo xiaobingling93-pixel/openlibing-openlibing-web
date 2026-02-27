@@ -138,7 +138,7 @@
           v-uem-record="{ operationModule: '保存发布评审' }"
           @click="saveReview"
           :loading="saveLoading"
-          :disabled="isVirusScanning"
+          :disabled="submitLoading || isVirusScanning"
         >
           保存
         </el-button>
@@ -153,6 +153,7 @@
           type="primary"
           v-uem-record="{ operationModule: '发起评审' }"
           @click="submitReview"
+          :loading="submitLoading"
           :disabled="saveLoading || isVirusScanning"
         >
           发起评审
@@ -164,7 +165,7 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus';
 
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch, provide, readonly } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import {
@@ -253,6 +254,14 @@ const getDetailData = () => {
         data.releaseMethodList = data.releaseMethod?.split(',') || [];
         data.softwareDownloadType = data.softwareDownloadType || 1;
         data.tagSource = data.tagSource || 1;
+        if (data.virusScanStatus === 3) {
+          // status=3表示扫描失败，若子项中没有scanResult则默认该项失败
+          (data.scanVirusScanVoList || []).forEach((v) => {
+            if (!v.scanResult) {
+              v.scanResult = 'failed';
+            }
+          });
+        }
         dataList.value = data || {};
         formatTimer(); // dataList.value.statusList 在这里赋值
         if (!reviewId) {
@@ -495,13 +504,20 @@ const saveReview = async () => {
           getDetailData();
         },
       });
+    } else {
+      saveLoading.value = false;
     }
   }).catch(() => {
     saveLoading.value = false;
   });
 };
 
+const submitLoading = ref(false);
 const submitReview = async () => {
+  if (submitLoading.value) {
+    return;
+  }
+  submitLoading.value = true;
   const fieldList = JSON.parse(JSON.stringify(fieldData.value));
   submitPublishReview({
     params: {
@@ -520,10 +536,15 @@ const submitReview = async () => {
         message: '已发起评审！',
         duration: 2000,
         onClose() {
+          submitLoading.value = false;
           getDetailData();
         },
       });
+    } else {
+      submitLoading.value = false;
     }
+  }).catch(() => {
+    submitLoading.value = false;
   });
 };
 
@@ -559,6 +580,9 @@ watch(
 onBeforeUnmount(() => {
   clearReleaseInterval();
 });
+
+provide('reviewSaveLoadingInjectionKey', readonly(saveLoading));
+provide('reviewSubmitLoadingInjectionKey', readonly(submitLoading));
 </script>
 
 <style lang="less" scoped>

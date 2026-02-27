@@ -21,6 +21,9 @@ export const SET_CHECK_PLATFORM = GATEWAY + '/user/set-check-platform';
 
 export const SCAN_QUERY = SCA + '/open/person/scan/query';
 export const SCAN_ISSUE = SCA + '/open/person/scanonlytry/query';
+export const SCA_SCANOSS_SHIELD_ADD = `${SCA}/scanoss/shield/addScanossShield`;
+export const SCA_SCANOSS_SHIELD_DELETE = `${SCA}/scanoss/shield/batchDeleteScanossShield`;
+export const SCA_SCANOSS_SHIELD_LIST = `${SCA}/scanoss/shield/queryScanossShield`;
 
 export const CHECK_APP_STATUS = USER + '/check-account-bind';
 export const SEND_EMAIL_CODE = USER + '/enter-identity';
