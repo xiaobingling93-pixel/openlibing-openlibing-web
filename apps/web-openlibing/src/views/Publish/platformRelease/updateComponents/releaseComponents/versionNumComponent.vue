@@ -121,6 +121,24 @@
               ></el-option>
             </el-select>
           </el-form-item>
+          <el-form-item
+            :label="$t('platformRelease.version')"
+            prop="versionType"
+            class="row"
+          >
+            <el-select
+              v-model="formInfo.versionType"
+              clearable
+            >
+              <el-option
+                v-for="(item, prop) in versionConfig"
+                :key="prop"
+                :label="item"
+                :value="prop"
+              >
+              </el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item :label="$t('platformRelease.executeTag')" prop="hasTag">
             <el-switch
               v-model="formInfo.hasTag"
@@ -176,6 +194,12 @@ function defaultPagination() {
   };
 }
 
+const versionConfig = {
+  0: '在维版本',
+  1: '即将发布版本',
+  2: '在研版本'
+};
+
 export default {
   props: {
     projectId: {
@@ -207,6 +231,9 @@ export default {
         isMultiVersion: [
           { required: true, message: this.$t('common.pleaseSlect') },
         ],
+        versionType: [
+          { required: true, message: this.$t('common.pleaseSlect') },
+        ],
         milestoneList: [
           {
             required: true,
@@ -232,6 +259,7 @@ export default {
       milestoneOptions: [],
       selectLoading: false,
       milestoneResult: [],
+      versionConfig,
     };
   },
   components: {
@@ -305,6 +333,7 @@ export default {
                 item.executeTag = item.hasTag === '1' ? yes : no;
                 item.multiArchitectureRelease =
                   item.isMultiVersion === '1' ? yes : no;
+                item.versionTypeZh = versionConfig[item.versionType] || '';
               });
             }
             this.pagination.total = totalNumber;
@@ -395,7 +424,6 @@ export default {
       const dialogType = this.dialogType;
       let param = {};
       let data = {};
-      let flag = true;
       if (dialogType === 'delete' || dialogType === 'batchDelete') {
         // 单条数据删除
         if (JSON.stringify(this.deleteInfo) !== '{}') {
@@ -410,41 +438,55 @@ export default {
             projectId: this.projectId,
           };
         }
+        this.handleDelete(param);
       } else {
         this.$refs['versionNumForm'].validate((valid) => {
-          if (!valid) {
-            flag = false;
+          if (valid) {
+            data = {
+              ...this.formInfo,
+              milestoneList: this.milestoneResult,
+            };
+            data.projectId = this.projectId;
+            delete data.executeTag;
+            delete data.multiArchitectureRelease;
+            this.handleAddOrUpdate(data);
           }
         });
-        data = {
-          ...this.formInfo,
-          milestoneList: this.milestoneResult,
-        };
-        data.projectId = this.projectId;
-        delete data.executeTag;
-        delete data.multiArchitectureRelease;
       }
-      if (!flag) return;
+    },
+    handleAddOrUpdate(data) {
       const funMap = {
         add: addReleaseVersion,
         update: updateReleaseVersion,
-        delete: deleteReleaseVersion,
-        batchDelete: batchDeleteReleaseVersion,
       };
-      funMap[dialogType]({
+      funMap[this.dialogType]({
         data,
-        params: param,
       }).then((res) => {
         if (res.code === 200) {
           const msg =
-            dialogType === 'add'
+            this.dialogType === 'add'
               ? this.$t('ruleConfigure.AddedSuccessfully')
-              : dialogType === 'update'
+              : this.dialogType === 'update'
                 ? this.$t('ruleConfigure.ModifiedSuccessfully')
-                : this.$t('ruleConfigure.DeleteSuccessfully');
+                : '';
           this.$message.success(msg);
-          this.deleteInfo = {};
           this.formInfo = {};
+          this.getversionNumList();
+        }
+        this.showDialog = false;
+      });
+    },
+    handleDelete(params) {
+      const funMap = {
+        delete: deleteReleaseVersion,
+        batchDelete: batchDeleteReleaseVersion,
+      };
+      funMap[this.dialogType]({
+        params,
+      }).then((res) => {
+        if (res.code === 200) {
+          this.$message.success(this.$t('ruleConfigure.DeleteSuccessfully'));
+          this.deleteInfo = {};
           this.getversionNumList();
         }
         this.showDialog = false;
