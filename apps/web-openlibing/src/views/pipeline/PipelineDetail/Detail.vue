@@ -68,6 +68,10 @@ const pipelineRunInfo = computed(() => {
     pipelineRunDetail.value?.end_time -
       (pipelineRunDetail.value?.pause_time || 0),
   );
+  const allduration = convertSecondsToHMS(
+    pipelineRunDetail.value?.start_time,
+    pipelineRunDetail.value?.end_time,
+  );
   return {
     gitUrl,
     repoName,
@@ -79,6 +83,7 @@ const pipelineRunInfo = computed(() => {
     prUrl,
     startTime,
     duration,
+    allduration,
   };
 });
 
@@ -318,9 +323,9 @@ const convertSecondsToHMS = (start_Time, end_Time) => {
   const seconds = durationInSeconds % 60; // 余下秒数
 
   if (hours) {
-    return `${hours}h ${minutes}m ${seconds}s`;
+    return `${hours}h${minutes}m${seconds}s`;
   } else if (minutes) {
-    return `${minutes}m ${seconds}s`;
+    return `${minutes}m${seconds}s`;
   } else if (seconds) {
     return `${seconds}s`;
   } else {
@@ -801,7 +806,12 @@ watch(
             <el-divider direction="vertical" />
           </div>
           <div class="subTitle-item">
-            <span class="item-label">执行时长：</span>
+            <span class="item-label">总时长：</span>
+            <span>{{ pipelineRunInfo.allduration }}</span>
+            <el-divider direction="vertical" />
+          </div>
+          <div class="subTitle-item">
+            <span class="item-label">实际执行时长：</span>
             <span>{{ pipelineRunInfo.duration }}</span>
             <el-divider direction="vertical" />
           </div>
@@ -997,13 +1007,55 @@ watch(
                           stageItem.end_time - (stageItem.pause_time || 0),
                         ),
                       }"
-                      v-text="
-                        convertSecondsToHMS(
-                          stageItem.start_time,
-                          stageItem.end_time - (stageItem.pause_time || 0),
-                        )
-                      "
-                    ></span>
+                    >
+                      <template
+                        v-if="stageItem.pause_time && stageItem.pause_time > 0"
+                      >
+                        <el-tooltip effect="dark" content="" placement="top">
+                          <template #content>
+                            <div>
+                              <div>
+                                总时长:&nbsp;&nbsp;&nbsp;&nbsp;{{
+                                  convertSecondsToHMS(
+                                    stageItem.start_time,
+                                    stageItem.end_time,
+                                  )
+                                }}
+                              </div>
+                              <div>
+                                实际执行时长:&nbsp;&nbsp;&nbsp;&nbsp;
+                                {{
+                                  convertSecondsToHMS(
+                                    stageItem.start_time,
+                                    stageItem.end_time -
+                                      (stageItem.pause_time || 0),
+                                  )
+                                }}
+                              </div>
+                            </div>
+                          </template>
+                          {{
+                            convertSecondsToHMS(
+                              stageItem.start_time,
+                              stageItem.end_time,
+                            ) +
+                            '&nbsp;/&nbsp;' +
+                            convertSecondsToHMS(
+                              stageItem.start_time,
+                              stageItem.end_time - (stageItem.pause_time || 0),
+                            )
+                          }}
+                        </el-tooltip>
+                      </template>
+                      <template v-else>
+                        {{
+                          convertSecondsToHMS(
+                            stageItem.start_time,
+                            stageItem.end_time - (stageItem.pause_time || 0),
+                          )
+                        }}
+                      </template>
+                    </span>
                   </div>
                   <div
                     class="stage-icon"
