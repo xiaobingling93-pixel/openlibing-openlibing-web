@@ -238,9 +238,8 @@ const refreshNow = () => {
   });
 };
 // 重试
-const retryLoading = ref(false);
 const retry = (row) => {
-  retryLoading.value = true;
+  row.status = 'INITIALIZED';
   let params = {
     id: row.id,
   };
@@ -251,14 +250,11 @@ const retry = (row) => {
     params: params,
   })
     .then((res) => {
-      retryLoading.value = false;
       if (res.code === 200) {
         refreshNow();
       }
     })
-    .catch((err) => {
-      retryLoading.value = false;
-    });
+    .catch((err) => {});
 };
 
 if (props.variant === 'dialog') {
@@ -386,30 +382,31 @@ onBeforeUnmount(() => {
               </el-table-column>
               <el-table-column label="分析结果" prop="notice" min-width="200">
                 <template #default="scope">
-                  <span v-if="scope.row.statusType === 'success'">
-                    {{
+                  <div class="notice-box">
+                    <span v-if="scope.row.statusType === 'success'">
+                      分析已完成
+                      <!-- {{
                       scope.row.analyzedCount === 0
                         ? '未检出产物'
                         : `检出${scope.row.analyzedCount}个产物`
-                    }}
-                  </span>
-                  <span v-else>{{ scope.row.notice || '--' }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="操作" min-width="200">
-                <template #default="{ row }">
-                  <!-- <el-icon style="font-size: 16px" @click="retry(row)"
-                    ><Refresh
-                  /></el-icon> -->
-                  <!-- <el-icon><RefreshRight /></el-icon> -->
-                  <el-button
-                    :loading="retryLoading"
-                    size="small"
-                    v-if="row.status === 'ANALYZE_FAILED'"
-                    type="primary"
-                    @click="retry(row)"
-                    >重试</el-button
-                  >
+                    }} -->
+                    </span>
+                    <span v-else>{{ scope.row.notice || '--' }}</span>
+                    <el-tooltip
+                      v-if="scope.row.status === 'ANALYZE_FAILED'"
+                      effect="dark"
+                      content="重试"
+                      placement="top"
+                    >
+                      <el-icon
+                        class="notice-icon"
+                        size="16"
+                        color="#409EFF"
+                        @click="retry(scope.row)"
+                        ><RefreshRight
+                      /></el-icon>
+                    </el-tooltip>
+                  </div>
                 </template>
               </el-table-column>
             </el-table>
@@ -499,30 +496,31 @@ onBeforeUnmount(() => {
               </el-table-column>
               <el-table-column label="分析结果" prop="notice" min-width="200">
                 <template #default="scope">
-                  <span v-if="scope.row.statusType === 'success'">
-                    {{
+                  <div class="notice-box">
+                    <span v-if="scope.row.statusType === 'success'">
+                      分析已完成
+                      <!-- {{
                       scope.row.analyzedCount === 0
                         ? '未检出产物'
                         : `检出${scope.row.analyzedCount}个产物`
-                    }}
-                  </span>
-                  <span v-else>{{ scope.row.notice || '--' }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="操作" min-width="200">
-                <template #default="{ row }">
-                  <!-- <el-icon style="font-size: 16px" @click="retry(row)"
-                    ><Refresh
-                  /></el-icon> -->
-                  <!-- <el-icon><RefreshRight /></el-icon> -->
-                  <el-button
-                    :loading="retryLoading"
-                    size="small"
-                    v-if="row.status === 'ANALYZE_FAILED'"
-                    type="primary"
-                    @click="retry(row)"
-                    >重试</el-button
-                  >
+                    }} -->
+                    </span>
+                    <span v-else>{{ scope.row.notice || '--' }}</span>
+                    <el-tooltip
+                      v-if="scope.row.status === 'ANALYZE_FAILED'"
+                      effect="dark"
+                      content="重试"
+                      placement="top"
+                    >
+                      <el-icon
+                        class="notice-icon"
+                        size="16"
+                        color="#409EFF"
+                        @click="retry(scope.row)"
+                        ><RefreshRight
+                      /></el-icon>
+                    </el-tooltip>
+                  </div>
                 </template>
               </el-table-column>
             </el-table>
@@ -537,6 +535,13 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style lang="less" scoped>
+.notice-box {
+  display: flex;
+  align-items: center;
+}
+.notice-icon {
+  cursor: pointer;
+}
 .build-product-header {
   margin-top: 0;
   :deep(.el-alert__content) {

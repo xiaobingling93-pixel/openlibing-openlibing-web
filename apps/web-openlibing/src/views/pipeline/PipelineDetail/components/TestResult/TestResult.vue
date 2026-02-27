@@ -56,6 +56,9 @@ if (props.variant === 'dialog') {
     { immediate: props.active },
   );
 }
+const updateData = () => {
+  loadData();
+};
 </script>
 <template>
   <el-dialog
@@ -73,6 +76,7 @@ if (props.variant === 'dialog') {
       </span>
     </template>
     <ObsProduct
+      @updateData="updateData"
       :active="active"
       :variant="variant"
       :pipeline-id="pipelineId"
@@ -158,6 +162,7 @@ if (props.variant === 'dialog') {
   </el-dialog>
   <div v-else class="m-table">
     <ObsProduct
+      @updateData="updateData"
       :active="active"
       :variant="variant"
       :step-run-ids="stepRunIds"

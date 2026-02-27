@@ -1,5 +1,13 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, toRefs, watch, onMounted } from 'vue';
+import {
+  computed,
+  onBeforeUnmount,
+  ref,
+  toRefs,
+  watch,
+  onMounted,
+  watchEffect,
+} from 'vue';
 
 import {
   CaretBottom,
@@ -16,7 +24,7 @@ import { useAppStore } from '#/stores/app';
 
 import { useBuildProductData } from './useBuildProductData';
 import { retryObsProduct } from '@/api/pipeline/api';
-
+const emit = defineEmits(['updateData']);
 const props = defineProps({
   pipelineId: { type: String, required: true },
   pipelineRunId: { type: String, required: true },
@@ -52,7 +60,6 @@ const displayData = computed(() => ({
   initializedCount: productData.initializedCount || 0,
   obs_products: productData.obs_products || [],
 }));
-
 const pipelineRunning = computed(() => props.pipelineStatus === 'RUNNING');
 const shouldPoll = computed(
   () =>
@@ -235,10 +242,20 @@ const refreshNow = () => {
     isRefreshing.value = false;
   });
 };
+watch(
+  () => [
+    productData.failCount,
+    productData.analizingCount,
+    productData.initializedCount,
+  ],
+  () => {
+    emit('updateData');
+  },
+);
+
 // 重试
-const retryLoading = ref(false);
 const retry = (row) => {
-  retryLoading.value = true;
+  row.status = 'INITIALIZED';
   let params = {
     id: row.id,
   };
@@ -249,14 +266,11 @@ const retry = (row) => {
     params: params,
   })
     .then((res) => {
-      retryLoading.value = false;
       if (res.code === 200) {
         refreshNow();
       }
     })
-    .catch((err) => {
-      retryLoading.value = false;
-    });
+    .catch((err) => {});
 };
 
 if (props.variant === 'dialog') {
@@ -280,6 +294,7 @@ if (props.variant === 'dialog') {
   );
 }
 onBeforeUnmount(() => {
+  // stop();
   if (pollTimer.value) {
     clearInterval(pollTimer.value);
     pollTimer.value = null;
@@ -325,7 +340,7 @@ onBeforeUnmount(() => {
                     :loading="isRefreshing"
                     @click="refreshNow"
                   >
-                    刷新
+                    刷新{{ taskChange }}
                   </el-button>
                 </div>
               </div>
@@ -363,30 +378,31 @@ onBeforeUnmount(() => {
               </el-table-column>
               <el-table-column label="分析结果" prop="notice" min-width="200">
                 <template #default="scope">
-                  <span v-if="scope.row.statusType === 'success'">
-                    {{
+                  <div class="notice-box">
+                    <span v-if="scope.row.statusType === 'success'">
+                      分析已完成
+                      <!-- {{
                       scope.row.analyzedCount === 0
                         ? '未检出产物'
                         : `检出${scope.row.analyzedCount}个产物`
-                    }}
-                  </span>
-                  <span v-else>{{ scope.row.notice || '--' }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="操作" min-width="200">
-                <template #default="{ row }">
-                  <!-- <el-icon style="font-size: 16px" @click="retry(row)"
-                    ><Refresh
-                  /></el-icon> -->
-                  <!-- <el-icon><RefreshRight /></el-icon> -->
-                  <el-button
-                    :loading="retryLoading"
-                    size="small"
-                    v-if="row.status === 'ANALYZE_FAILED'"
-                    type="primary"
-                    @click="retry(row)"
-                    >重试</el-button
-                  >
+                    }} -->
+                    </span>
+                    <span v-else>{{ scope.row.notice || '--' }}</span>
+                    <el-tooltip
+                      v-if="scope.row.status === 'ANALYZE_FAILED'"
+                      effect="dark"
+                      content="重试"
+                      placement="top"
+                    >
+                      <el-icon
+                        class="notice-icon"
+                        size="16"
+                        color="#409EFF"
+                        @click="retry(scope.row)"
+                        ><RefreshRight
+                      /></el-icon>
+                    </el-tooltip>
+                  </div>
                 </template>
               </el-table-column>
             </el-table>
@@ -472,26 +488,31 @@ onBeforeUnmount(() => {
               </el-table-column>
               <el-table-column label="分析结果" prop="notice" min-width="200">
                 <template #default="scope">
-                  <span v-if="scope.row.statusType === 'success'">
-                    {{
+                  <div class="notice-box">
+                    <span v-if="scope.row.statusType === 'success'">
+                      分析已完成
+                      <!-- {{
                       scope.row.analyzedCount === 0
                         ? '未检出产物'
                         : `检出${scope.row.analyzedCount}个产物`
-                    }}
-                  </span>
-                  <span v-else>{{ scope.row.notice || '--' }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="操作" min-width="200">
-                <template #default="{ row }">
-                  <el-button
-                    :loading="retryLoading"
-                    size="small"
-                    v-if="row.status === 'ANALYZE_FAILED'"
-                    type="primary"
-                    @click="retry(row)"
-                    >重试</el-button
-                  >
+                    }} -->
+                    </span>
+                    <span v-else>{{ scope.row.notice || '--' }}</span>
+                    <el-tooltip
+                      v-if="scope.row.status === 'ANALYZE_FAILED'"
+                      effect="dark"
+                      content="重试"
+                      placement="top"
+                    >
+                      <el-icon
+                        class="notice-icon"
+                        size="16"
+                        color="#409EFF"
+                        @click="retry(scope.row)"
+                        ><RefreshRight
+                      /></el-icon>
+                    </el-tooltip>
+                  </div>
                 </template>
               </el-table-column>
             </el-table>
@@ -502,6 +523,13 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style lang="less" scoped>
+.notice-box {
+  display: flex;
+  align-items: center;
+}
+.notice-icon {
+  cursor: pointer;
+}
 .build-product-header {
   margin-top: 0;
   :deep(.el-alert__content) {

@@ -8,6 +8,8 @@ import BuildProductLabel from './components/BuildProduct/BuildProductLabel.vue';
 import JobLog from './components/JobLog.vue';
 import TestResult from './components/TestResult/TestResult.vue';
 import TestResultLabel from './components/TestResult/TestResultLabel.vue';
+import UtResult from './components/UtResult/UtResult.vue';
+import UtResultLabel from './components/UtResult/UtResultLabel.vue';
 
 const props = defineProps(['jobData', 'pipelineRunIdDetail']);
 const router = useRouter();
@@ -78,6 +80,19 @@ const closeDrawer = () => {
             <TestResult
               variant="panel"
               :active="activeName === 'test'"
+              :pipeline-id="pipelineRunIdDetail.pipeline_id"
+              :pipeline-run-id="pipelineRunIdDetail.id"
+              :step-run-ids="jobData.steps?.[0].id"
+              :disabled-loading="true"
+            />
+          </el-tab-pane>
+          <el-tab-pane label="门禁详情" name="ut">
+            <template #label>
+              <UtResultLabel />
+            </template>
+            <UtResult
+              variant="panel"
+              :active="activeName === 'ut'"
               :pipeline-id="pipelineRunIdDetail.pipeline_id"
               :pipeline-run-id="pipelineRunIdDetail.id"
               :step-run-ids="jobData.steps?.[0].id"
