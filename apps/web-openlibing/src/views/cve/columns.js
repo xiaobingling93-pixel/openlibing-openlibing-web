@@ -1733,34 +1733,9 @@ const BRANCH_OVERDUE_COMMON_COLUMNS = [
 const BRANCH_REPAIR_RATE_COLUMNS = [
   ...BRANCH_OVERDUE_COMMON_COLUMNS,
   {
-    label: 'cve.suspended',
-    prop: 'suspended',
-    children: [
-      {
-        label: 'CVETable.number',
-        prop: 'suSpendTotal',
-        showToolTip: true,
-      },
-      {
-        label: 'CVETable.operate',
-        prop: 'suSpend',
-        button: [
-          {
-            text: 'platformRelease.download',
-            type: 'primary',
-            size: 'mini',
-            plain: true,
-            fnName: 'handleDownload',
-            icon: 'iconfont icon-download16418061978571',
-          },
-        ],
-      },
-    ],
-  },
-  {
     label: 'CVETable.operate',
     prop: 'operate',
-    with: '100',
+    width: '100',
     button: [
       {
         text: 'platformRelease.download',
@@ -2100,7 +2075,7 @@ const BRANCH_REPAIR_RATE_VERSION_COLUMNS = [
   {
     label: 'CVETable.operate',
     prop: 'operate',
-    with: '100',
+    width: '100',
     button: [
       {
         text: 'platformRelease.download',
