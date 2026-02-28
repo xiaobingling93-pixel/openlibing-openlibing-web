@@ -93,7 +93,7 @@ function triggerDownloadByAnchor(url, filename) {
         type="primary"
         size="small"
         @click="download(downLoadUrl, 'all')"
-        >下载总报告文件</el-button
+        >下载原始报告</el-button
       >
     </div>
 
