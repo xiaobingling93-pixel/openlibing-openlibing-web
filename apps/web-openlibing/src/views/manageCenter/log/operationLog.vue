@@ -107,7 +107,11 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="触发人员ID">
+          <el-table-column
+            label="触发人员ID"
+            min-width="100px"
+            show-overflow-tooltip
+          >
             <template #default="scope">
               <div>
                 {{ scope.row.userId || '--' }}
