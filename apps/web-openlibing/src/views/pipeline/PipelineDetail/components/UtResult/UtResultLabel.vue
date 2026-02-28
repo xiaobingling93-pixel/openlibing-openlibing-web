@@ -9,7 +9,7 @@ import { Paperclip, QuestionFilled } from '@element-plus/icons-vue';
       <template #content>
         <div>UT门禁结果会随着顶部的任务分析进度不断更新，直到分析完成</div>
         <div>
-          <a href="/apps/helpCenter?id=205" target="_blank" class="link-text">
+          <a href="/apps/helpCenter?id=149" target="_blank" class="link-text">
             <el-icon>
               <Paperclip />
             </el-icon>
