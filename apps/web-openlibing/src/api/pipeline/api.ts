@@ -13,3 +13,5 @@ export const apiClientInstant = apiClient;
 
 export const retryObsProduct: RequestFunc = (a, s) =>
   apiClient.post(urls.RETRY_OBS_PRODUCT, a, s);
+export const utResultList: RequestFunc = (a, s) =>
+  apiClient.post(urls.UT_RESULT_LIST, a, s);
