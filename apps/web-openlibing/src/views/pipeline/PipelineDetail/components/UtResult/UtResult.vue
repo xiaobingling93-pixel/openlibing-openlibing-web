@@ -88,17 +88,35 @@ function triggerDownloadByAnchor(url, filename) {
       :pipeline-run-id="pipelineRunId"
       :pipeline-status="pipelineRunDetail?.status"
     />
+    <div class="download-all-btn">
+      <el-button
+        type="primary"
+        size="small"
+        @click="download(downLoadUrl, 'all')"
+        >下载总报告文件</el-button
+      >
+    </div>
+
     <el-table class="table-common ut-table" :data="data" style="width: 100%">
       <template #empty>
         <Empty />
       </template>
       <el-table-column label="名称" prop="name_en" :filters="filters">
         <template #default="{ row }">
-          {{ row.name_en + '&nbsp;/&nbsp;' + row.name_cn }}
+          <div>
+            {{ row.name_en + '&nbsp;/&nbsp;' + row.name_cn }}
+            <el-icon
+              v-if="row.reportDownloadUrl"
+              color="#409EFF"
+              @click="download(row.reportDownloadUrl)"
+              class="down-icon"
+              ><Download
+            /></el-icon>
+          </div>
         </template>
       </el-table-column>
       <el-table-column
-        label="实际值(%)"
+        label="实际值"
         prop="actual_value"
         width="150"
         class="column-center"
@@ -111,7 +129,7 @@ function triggerDownloadByAnchor(url, filename) {
       >
       </el-table-column>
       <el-table-column
-        label="门禁阈值(%)"
+        label="门禁阈值"
         prop="target_value"
         width="150"
         class="column-center"
@@ -138,34 +156,6 @@ function triggerDownloadByAnchor(url, filename) {
           <el-icon v-else color="#F56C6C"><CircleCloseFilled /></el-icon>
         </template>
       </el-table-column>
-      <el-table-column width="150" align="center">
-        <template #header>
-          <el-button
-            type="text"
-            size="small"
-            @click="download(downLoadUrl, 'all')"
-            >下载总报告文件</el-button
-          >
-        </template>
-        <template #default="{ row }">
-          <el-tooltip
-            effect="dark"
-            :content="
-              row.reportDownloadUrl ? '下载指标报告文件' : '未配置下载链接'
-            "
-            placement="top"
-          >
-            <div class="column-center">
-              <el-icon
-                :color="row.reportDownloadUrl ? '' : '#999999'"
-                @click="download(row.reportDownloadUrl)"
-                class="down-icon"
-                ><Download
-              /></el-icon>
-            </div>
-          </el-tooltip>
-        </template>
-      </el-table-column>
     </el-table>
   </div>
 </template>
@@ -174,11 +164,12 @@ function triggerDownloadByAnchor(url, filename) {
   .el-table__column-filter-trigger {
     margin-left: 10px;
   }
-  .el-table__row > td:last-child > div {
-    justify-content: center;
-  }
 }
 .down-icon {
   cursor: pointer;
+}
+.download-all-btn {
+  text-align: left;
+  margin-bottom: 8px;
 }
 </style>
