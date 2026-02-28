@@ -126,12 +126,23 @@
           prop="serviceModule"
           show-overflow-tooltip
         />
-        <el-table-column label="创建时间" min-width="110" prop="createTime" />
-        <el-table-column label="期望时间" min-width="110" prop="expectDate" />
+        <el-table-column
+          label="创建时间"
+          min-width="110"
+          prop="createTime"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="期望时间"
+          min-width="110"
+          prop="expectDate"
+          show-overflow-tooltip
+        />
         <el-table-column
           label="等待验证时间"
           min-width="110"
           prop="waitVerifyTime"
+          show-overflow-tooltip
         />
         <el-table-column label="任务状态" min-width="60">
           <template #default="scope">
