@@ -78,8 +78,12 @@ const updateData = () => {
         prop="name_cn"
         :filters="filters"
       ></el-table-column>
-      <el-table-column label="实际值(%)" prop="actual_value"></el-table-column>
-      <el-table-column label="校验关系" prop="comparison">
+      <el-table-column
+        label="实际值(%)"
+        prop="actual_value"
+        width="150"
+      ></el-table-column>
+      <el-table-column label="校验关系" prop="comparison" width="120">
         <template #default="{ row }">
           {{ comparisonDic[row.comparison] }}
         </template>
@@ -87,8 +91,9 @@ const updateData = () => {
       <el-table-column
         label="门禁阈值(%)"
         prop="target_value"
+        width="150"
       ></el-table-column>
-      <el-table-column label="是否通过" prop="access">
+      <el-table-column width="150" label="是否通过" prop="access">
         <template #default="{ row }">
           <el-icon v-if="row.status === 'PASS'" color="#67C23A"
             ><SuccessFilled
