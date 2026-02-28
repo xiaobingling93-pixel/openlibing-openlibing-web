@@ -102,13 +102,29 @@
           prop="title"
           show-overflow-tooltip
         />
-        <el-table-column label="问题类型" min-width="100" prop="problemType" />
-        <el-table-column label="提单人" min-width="100" prop="creator" />
-        <el-table-column label="评审人" min-width="100" prop="manager" />
+        <el-table-column
+          label="问题类型"
+          min-width="100"
+          prop="problemType"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="提单人"
+          min-width="100"
+          prop="creator"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="评审人"
+          min-width="100"
+          prop="manager"
+          show-overflow-tooltip
+        />
         <el-table-column
           label="服务模块"
           min-width="100"
           prop="serviceModule"
+          show-overflow-tooltip
         />
         <el-table-column label="创建时间" min-width="110" prop="createTime" />
         <el-table-column label="期望时间" min-width="110" prop="expectDate" />
