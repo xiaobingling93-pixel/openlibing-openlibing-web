@@ -487,6 +487,10 @@ const versionNumManagementColumns = [
     prop: 'multiArchitectureRelease',
   },
   {
+    label: 'platformRelease.version',
+    prop: 'versionTypeZh',
+  },
+  {
     label: 'platformRelease.operation',
     prop: 'operation',
     width: '150px',

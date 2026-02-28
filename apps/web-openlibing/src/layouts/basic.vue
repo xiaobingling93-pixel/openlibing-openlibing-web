@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui';
@@ -21,9 +21,6 @@ import { openWindow } from '@vben/utils';
 
 import { goLogout } from '@/api/api';
 import accountBind from '@/assets/images/management/accountBind.png';
-import accountSecurity from '@/assets/images/management/accountSecurity.png';
-import roleManagement from '@/assets/images/management/roleManagement.png';
-import userInfo from '@/assets/images/management/userInfo.png';
 import { useAppStore } from '@/stores/app';
 import { getIcon } from '@/utils/common';
 import Content from '@/views/Content.vue';
@@ -54,31 +51,10 @@ const menus = computed(() => {
     },
     {
       handler: () => {
-        router.push({ name: 'accountBind' });
+        router.push({ name: 'accountSetting' });
       },
       icon: getIcon(accountBind),
-      text: '账号绑定',
-    },
-    {
-      handler: () => {
-        router.push({ name: 'accountSecurity' });
-      },
-      icon: getIcon(accountSecurity),
-      text: '账号安全',
-    },
-    {
-      handler: () => {
-        router.push({ name: 'personalInfo' });
-      },
-      icon: getIcon(roleManagement),
-      text: '账号角色',
-    },
-    {
-      handler: () => {
-        router.push({ name: 'email' });
-      },
-      icon: getIcon(userInfo),
-      text: '账号信息',
+      text: '账号设置',
     },
   ];
 
@@ -196,11 +172,13 @@ watch(
               <el-button
                 type="text"
                 size="small"
-                style="padding: 0;"
-                @click.stop="router.push({
-                  name: 'email',
-                  query: { showBind: 'true' },
-                })"
+                style="padding: 0"
+                @click.stop="
+                  router.push({
+                    name: 'accountSetting',
+                    query: { showBind: 'true' },
+                  })
+                "
               >
                 绑定邮箱
               </el-button>

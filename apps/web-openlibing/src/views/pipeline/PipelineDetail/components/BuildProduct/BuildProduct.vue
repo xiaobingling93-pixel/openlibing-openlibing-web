@@ -17,6 +17,7 @@ import { useAppStore } from '#/stores/app';
 import BuildProductLabel from './BuildProductLabel.vue';
 import BuildProductTable from './BuildProductTable.vue';
 import { useBuildProductData } from './useBuildProductData';
+import { retryObsProduct } from '@/api/pipeline/api';
 
 const props = defineProps({
   pipelineId: { type: String, required: true },
@@ -29,7 +30,6 @@ const props = defineProps({
   tableMaxHeight: { type: [String, Number], default: '' },
 });
 const { tableMaxHeight, variant } = toRefs(props);
-
 const visible = defineModel({ default: false });
 const app = useAppStore();
 const { productData, loadBuildProducts } = useBuildProductData();
@@ -122,7 +122,9 @@ const statusInfo = computed(() => {
       ? '未检出产物'
       : `检出产物${validProducts.value.length}个`;
 
-  const runningSuffix = pipelineRunning.value ? '，运行中的任务待结束后分析' : '';
+  const runningSuffix = pipelineRunning.value
+    ? '，运行中的任务待结束后分析'
+    : '';
 
   if (successCount === total) {
     return {
@@ -159,11 +161,13 @@ const statusDetails = computed(() => {
     const key = item?.taskName || '--';
     if (!map.has(key)) {
       map.set(key, {
+        id: item?.id,
         taskName: key,
         statusLabel: item?.statusLabel || '--',
         notice: item?.notice || '',
         statusType: statusTypeMap[item?.status] || 'empty',
         analyzedCount: 0,
+        status: item?.status,
       });
     }
     if (item?.status === 'ANALYZED' && item?.productName && item?.url) {
@@ -232,6 +236,25 @@ const refreshNow = () => {
   loadData({ disabledLoading: props.disabledLoading }).finally(() => {
     isRefreshing.value = false;
   });
+};
+// 重试
+const retry = (row) => {
+  row.status = 'INITIALIZED';
+  let params = {
+    id: row.id,
+  };
+  retryObsProduct({
+    data: {
+      projectId: app.projectInfo?.projectId,
+    },
+    params: params,
+  })
+    .then((res) => {
+      if (res.code === 200) {
+        refreshNow();
+      }
+    })
+    .catch((err) => {});
 };
 
 if (props.variant === 'dialog') {
@@ -359,14 +382,31 @@ onBeforeUnmount(() => {
               </el-table-column>
               <el-table-column label="分析结果" prop="notice" min-width="200">
                 <template #default="scope">
-                  <span v-if="scope.row.statusType === 'success'">
-                    {{
+                  <div class="notice-box">
+                    <span v-if="scope.row.statusType === 'success'">
+                      分析已完成
+                      <!-- {{
                       scope.row.analyzedCount === 0
                         ? '未检出产物'
                         : `检出${scope.row.analyzedCount}个产物`
-                    }}
-                  </span>
-                  <span v-else>{{ scope.row.notice || '--' }}</span>
+                    }} -->
+                    </span>
+                    <span v-else>{{ scope.row.notice || '--' }}</span>
+                    <el-tooltip
+                      v-if="scope.row.status === 'ANALYZE_FAILED'"
+                      effect="dark"
+                      content="重试"
+                      placement="top"
+                    >
+                      <el-icon
+                        class="notice-icon"
+                        size="16"
+                        color="#409EFF"
+                        @click="retry(scope.row)"
+                        ><RefreshRight
+                      /></el-icon>
+                    </el-tooltip>
+                  </div>
                 </template>
               </el-table-column>
             </el-table>
@@ -456,14 +496,31 @@ onBeforeUnmount(() => {
               </el-table-column>
               <el-table-column label="分析结果" prop="notice" min-width="200">
                 <template #default="scope">
-                  <span v-if="scope.row.statusType === 'success'">
-                    {{
+                  <div class="notice-box">
+                    <span v-if="scope.row.statusType === 'success'">
+                      分析已完成
+                      <!-- {{
                       scope.row.analyzedCount === 0
                         ? '未检出产物'
                         : `检出${scope.row.analyzedCount}个产物`
-                    }}
-                  </span>
-                  <span v-else>{{ scope.row.notice || '--' }}</span>
+                    }} -->
+                    </span>
+                    <span v-else>{{ scope.row.notice || '--' }}</span>
+                    <el-tooltip
+                      v-if="scope.row.status === 'ANALYZE_FAILED'"
+                      effect="dark"
+                      content="重试"
+                      placement="top"
+                    >
+                      <el-icon
+                        class="notice-icon"
+                        size="16"
+                        color="#409EFF"
+                        @click="retry(scope.row)"
+                        ><RefreshRight
+                      /></el-icon>
+                    </el-tooltip>
+                  </div>
                 </template>
               </el-table-column>
             </el-table>
@@ -478,6 +535,13 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style lang="less" scoped>
+.notice-box {
+  display: flex;
+  align-items: center;
+}
+.notice-icon {
+  cursor: pointer;
+}
 .build-product-header {
   margin-top: 0;
   :deep(.el-alert__content) {

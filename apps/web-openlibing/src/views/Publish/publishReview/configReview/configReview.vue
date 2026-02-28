@@ -183,9 +183,9 @@ import { ElMessage } from 'element-plus';
 import reviewField from './reviewField.vue';
 import ConfigCloudPipelineSelect from '../components/ConfigCloudPipelineSelect.vue';
 
-const props = defineProps(['currentReview', 'currentGroup']);
+const props = defineProps(['currentReview']);
 const emit = defineEmits(['refresh', 'cancel']);
-const { currentReview, currentGroup } = toRefs(props);
+const { currentReview } = toRefs(props);
 
 const app = useAppStore();
 const route = useRoute();
@@ -315,7 +315,6 @@ const handleAddConfig = () => {
     },
     data: {
       ...data,
-      groupId: route.query.groupId || '',
     },
   }).then((res) => {
     if (res.code === 200) {

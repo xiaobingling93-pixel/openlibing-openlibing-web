@@ -6,7 +6,7 @@
       status-icon
       label-position="top"
       class="basicInformation-form"
-      :disabled="!isDataOwner || dataList.reviewStatus !== -1"
+      :disabled="isFormDisabled"
     >
       <el-form-item label="创建人">
         <el-input v-model="formInfo.creatorName" disabled />
@@ -405,7 +405,7 @@
             >
               <template #default="scope">
                 <el-tooltip
-                  v-if="isVirusScanning"
+                  v-if="isFormDisabled"
                   effect="dark"
                   content="软件包扫描进行中"
                   placement="top"
@@ -460,7 +460,7 @@
 </template>
 
 <script setup>
-import { computed, ref, toRefs, watch } from 'vue';
+import { computed, ref, toRefs, watch, inject } from 'vue';
 
 import {
   getPublishReviewConfigRepoList,
@@ -484,6 +484,10 @@ import ConfigCloudPipelineSelect from '../../components/ConfigCloudPipelineSelec
 const props = defineProps(['dataList']);
 const emit = defineEmits(['dataChange', 'fieldDataChange', 'templateIdChange']);
 const { dataList } = toRefs(props);
+
+const saveLoading = inject('reviewSaveLoadingInjectionKey', ref(false));
+const submitLoading = inject('reviewSubmitLoadingInjectionKey', ref(false));
+
 const app = useAppStore();
 const templateList = ref([]);
 const repoList = ref([]);
@@ -644,11 +648,13 @@ const getSoftwarePath = (val) => {
 
 const getResultStatus = (type, status) => {
   // type: virus/int
-  if (type === 'virus' && !status && dataList.value?.virusScanStatus === 1) {
-    return {
-      name: '扫描中',
-      class: 'notVerified',
-    };
+  if (type === 'virus' && !status) {
+    if (dataList.value?.virusScanStatus === 1) {
+      return {
+        name: '扫描中',
+        class: 'notVerified',
+      };
+    }
   }
   const nameMap = {
     success: '成功',
@@ -746,6 +752,23 @@ const isVirusScanning = computed(
 const isDataOwner = computed(
   () => dataList.value?.creatorId === app?.user?.userId
 );
+
+const isFormDisabled = computed(() => {
+  if (!isDataOwner.value) {
+    // 非当前用户数据不可编辑
+    return true;
+  }
+  if (saveLoading.value || submitLoading.value) {
+    // http请求中
+    return true;
+  }
+  if (isVirusScanning.value) {
+    // 软件扫描进行中
+    return true;
+  }
+  // 已提交评审
+  return dataList.value?.reviewStatus !== -1;
+});
 
 watch(
   () => dataList.value,

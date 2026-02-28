@@ -86,6 +86,14 @@
                   <span class="value">{{ item.repository }}</span>
                 </div>
                 <div class="item">
+                  <span class="label">供应商</span>
+                  <span class="value">{{ item.scanIssue.vendor }}</span>
+                </div>
+                <div class="item">
+                  <span class="label">组件</span>
+                  <span class="value">{{ item.scanIssue.component }}</span>
+                </div>
+                <div class="item">
                   <span class="label">分析结果</span>
                   <span class="value">{{ item.clarifyType }}</span>
                 </div>

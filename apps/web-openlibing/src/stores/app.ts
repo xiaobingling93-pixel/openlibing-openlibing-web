@@ -109,7 +109,7 @@ export const useAppStore = defineStore('app', () => {
         confirmButtonText: '确认',
         callback: (action) => {
           if (action === 'confirm') {
-            router.push({ name: 'accountBind' });
+            router.push({ name: 'accountSetting' });
           }
         },
       },
@@ -150,7 +150,7 @@ export const useAppStore = defineStore('app', () => {
         confirmButtonText: '确认',
         callback: (action) => {
           if (action === 'confirm') {
-            router.push({ name: 'accountBind' });
+            router.push({ name: 'accountSetting' });
           }
         },
       },

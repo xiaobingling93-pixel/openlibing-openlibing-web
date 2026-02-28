@@ -77,6 +77,13 @@
                 >添加规则</el-button
               >
               <el-button
+                v-if="childChooseDatas.id && canHandle('scanoss_shield_list')"
+                type="primary"
+                @click="openOssDialog"
+              >
+                编辑SCANOSS规则
+              </el-button>
+              <el-button
                 v-if="childChooseDatas.id"
                 type="primary"
                 @click="effective"
@@ -134,6 +141,7 @@
       @confirm="confirmDelete"
       @cancel="cancelDelete"
     />
+    <ScanOssDialog ref="scanOssDialogRef" />
   </div>
 </template>
 
@@ -144,12 +152,14 @@ import util from '@/utils/UtilCompent';
 import tableList from './components/tableList';
 import addRule from './components/addRule';
 import DeleteMessage from '@/views/sca/component/DeleteMessage.vue';
+import ScanOssDialog from './components/ScanOssDialog.vue';
 
 export default {
   components: {
     tableList,
     addRule,
     DeleteMessage,
+    ScanOssDialog,
   },
   data() {
     return {
@@ -359,6 +369,12 @@ export default {
           });
         });
     },
+    openOssDialog() {
+      this.$refs.scanOssDialogRef?.openDialog(
+        this.chooseDatas.community,
+        (this.childChooseDatas && this.childChooseDatas.repository) || '',
+      );
+    }
   },
 };
 </script>

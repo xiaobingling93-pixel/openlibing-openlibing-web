@@ -1,57 +1,9 @@
 <template>
   <div class="publish-review-container">
     <div class="main">
-      <div class="left-tree" :class="{ 'is-expand': showTree }">
-        <div class="tree-main">
-          <div class="tree-header nj-flex-center">
-            <span class="header-name">发布模版分组</span>
-            <div class="header-icons nj-flex-center">
-              <el-tooltip
-                v-if="canHandle('platform_release_config')"
-                class="box-item"
-                effect="dark"
-                content="分组管理"
-                placement="top"
-              >
-                <span
-                  class="header-icon"
-                  v-uem-record="{ operationModule: '发布模板分组管理' }"
-                  @click="openDialog"
-                >
-                  <i class="icon-local-variable"></i>
-                </span>
-              </el-tooltip>
-              <span class="header-icon" @click="handleShowTree">
-                <i class="icon-nav-collapse"></i>
-              </span>
-            </div>
-          </div>
-          <div class="tree-content">
-            <publishGroupTree
-              :current-group="currentGroup"
-              :tree-data="treeData"
-              @handle-checked-group="handleCheckedGroup"
-            />
-          </div>
-        </div>
-      </div>
       <div class="right-content">
         <div class="right-top nj-flex-center">
           <div class="nj-flex-center">
-            <div
-              :style="{ display: showTree ? 'none' : 'flex' }"
-              class="icons nj-flex-center"
-              @click="handleShowTree"
-            >
-              <i class="icon-list-view"></i>
-              <i class="icon-nav-expand"></i>
-              <div class="label nj-flex-center">
-                <i class="icon-file-close"></i>
-                <div class="txt" :title="currentGroup.name">
-                  {{ currentGroup.groupName }}
-                </div>
-              </div>
-            </div>
             <div class="input">
               <el-button
                 v-if="canHandle('platform_release_base')"
@@ -119,18 +71,7 @@
       :close-on-click-modal="false"
       class="dialog-common"
     >
-      <div v-if="dialogType === 'groupManagement'">
-        <publishGroupTree
-          :tree-data="treeConfigData"
-          :manageable="true"
-          :current-group="currentTreeData"
-          :has-editing="hasEditing"
-          @handle-checked-group="changeCurrentTreeData"
-          @tree-data-change="configTreeDataChange"
-          @refresh="refreshTreeData"
-        />
-      </div>
-      <div v-else>
+      <div>
         <addReview
           :current-review="dialogInfo"
           :dialog-type="dialogType"
@@ -164,8 +105,6 @@ import { useRoute, useRouter } from 'vue-router';
 import {
   deletePublishReview,
   getPublishReview,
-  getPublishReviewTreeData,
-  sortPublishTreeNode,
 } from '@/api/api';
 import { getPublishHistory } from '@/api/PlatformRelease/api.js';
 import Empty from "@/components/Empty.vue";
@@ -175,7 +114,6 @@ import { Document, Setting } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
 import addReview from './addReview.vue';
-import publishGroupTree from './components/publishGroupTree.vue';
 import publishTable from './components/publishTable.vue';
 import {
   publishReviewColumns,
@@ -188,12 +126,6 @@ const active = useRouterActive();
 const app = useAppStore();
 const router = useRouter();
 const route = useRoute();
-const showTree = ref(true);
-const currentGroup = ref({
-  id: '',
-  groupName: '全部分组',
-  child: [],
-});
 const currentTreeData = ref({
   id: '',
   groupName: '全部分组',
@@ -231,9 +163,6 @@ const hasEditing = ref(false);
 const showHistoryDialog = ref(false);
 const historyList = ref([]);
 
-const handleShowTree = () => {
-  showTree.value = !showTree.value;
-};
 const getTreeData = () => {
   getPublishReviewTreeData(
     {
@@ -274,11 +203,6 @@ const getTreeConfigData = (tree) => {
   return tree;
 };
 
-const handleCheckedGroup = (data) => {
-  currentGroup.value = data;
-  search();
-};
-
 const changeCurrentTreeData = (data) => {
   currentTreeData.value = data;
 };
@@ -308,7 +232,6 @@ const getTableData = () => {
       data: {
         pageNum,
         pageSize,
-        groupId: currentGroup.value.id,
         templateName: templateName.value,
       },
     },
@@ -459,12 +382,6 @@ const closeDialog = () => {
   showDialog.value = false;
 };
 
-const openDialog = () => {
-  dialogTitle.value = '发布模板分组管理';
-  dialogType.value = 'groupManagement';
-  showDialog.value = true;
-};
-
 const configTreeDataChange = (operation, node, data, addNode) => {
   const res = modifyTreeData(
     treeConfigData.value,
@@ -584,9 +501,6 @@ const goPath = () => {
 const goTemplatePage = () => {
   router.push({
     name: 'publishTemplate',
-    query: {
-      groupId: currentGroup.value.id,
-    },
   });
 };
 
@@ -600,7 +514,6 @@ watch(
         router.push({ name: 'openeulerPublishReview' });
         return;
       }
-      getTreeData();
       search();
     }
   },
@@ -623,55 +536,6 @@ watch(
     height: 100%;
     width: 100%;
     display: flex;
-  }
-  .left-tree {
-    background-color: #ffffff;
-    width: 0px;
-    height: 100%;
-    border-radius: 4px;
-    position: relative;
-    flex-shrink: 0;
-    z-index: 10;
-    transition: width 0.2s linear;
-    margin-right: 0px;
-    &.is-expand {
-      width: 260px;
-      margin-right: 20px;
-    }
-    .tree-main {
-      position: absolute;
-      right: 0;
-      top: 0;
-      width: 260px;
-      height: 100%;
-      padding: 12px 18px 12px 12px;
-      overflow: auto;
-      .tree-header {
-        justify-content: space-between;
-        margin-bottom: 6px;
-        .header-name {
-          font-size: 16px;
-          font-weight: 700;
-        }
-        .header-icon {
-          min-width: 32px;
-          min-height: 32px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          border-radius: 2px;
-          padding: 0 8px;
-          &:hover {
-            background-color: #ebebeb;
-          }
-        }
-      }
-      .tree-content {
-        position: relative;
-        height: calc(100% - 40px);
-      }
-    }
   }
   .right-content {
     background-color: #ffffff;

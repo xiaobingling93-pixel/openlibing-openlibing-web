@@ -4,6 +4,8 @@ const Product = () => import('@/views/Product/index.vue');
 const UserManagement = () => import('@/views/authorityManagement/user.vue');
 const RoleManagement = () => import('@/views/authorityManagement/role.vue');
 const MenuManagement = () => import('@/views/authorityManagement/menu.vue');
+const SwaggerInterface = () =>
+  import('@/views/authorityManagement/SwaggerInterface.vue');
 const MachineInterface = () =>
   import('@/views/machineManagement/machineInterface.vue');
 const MachineAccount = () =>
@@ -85,6 +87,15 @@ const routes: RouteRecordRaw[] = [
             component: MenuManagement,
             meta: {
               title: '菜单管理',
+              auth: 'menu_manage',
+            },
+          },
+          {
+            name: 'swaggerInterface',
+            path: '/manageCenter/swaggerInterface',
+            component: SwaggerInterface,
+            meta: {
+              title: 'swagger接口',
               auth: 'menu_manage',
             },
           },

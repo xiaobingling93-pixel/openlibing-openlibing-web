@@ -921,7 +921,7 @@ function openScanResult(row: any) {
             <el-tooltip effect="light" trigger="hover" placement="top">
               <template #content>
                 每天12点和24点定时同步一次，同步项目可见性、状态和仓库分支，最近一次同步时间{{
-                  tableData[0]?.last_sync_time
+                  tableData[0]?.lastSyncTime
                 }}
               </template>
               <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
@@ -1000,6 +1000,7 @@ function openScanResult(row: any) {
           </el-button>
         </div>
         <el-table
+          border
           ref="repoManageTable"
           class="repo-manage-table"
           :data="tableData"
@@ -1024,14 +1025,14 @@ function openScanResult(row: any) {
           <el-table-column
             label="代码托管平台"
             prop="platform"
-            width="120px"
+            width="100px"
             fixed="left"
           />
           <el-table-column
             label="代码仓"
             prop="repoUrl"
-            width="100px"
             fixed="left"
+            :min-width="300"
           >
             <template #default="props">
               <a
@@ -1042,10 +1043,7 @@ function openScanResult(row: any) {
               >
             </template>
           </el-table-column>
-          <el-table-column label="代码仓别名" min-width="180px">
-            <template #default="props">
-              {{ props.row.repoName }}
-            </template>
+          <el-table-column label="代码仓别名" min-width="180px" prop="repoName">
           </el-table-column>
           <el-table-column label="用途" prop="purpose" width="120px" />
           <el-table-column label="可见性" prop="visibility" width="100px">
@@ -1217,11 +1215,33 @@ function openScanResult(row: any) {
               {{ openSourceMap[scope.row.openSource] }}
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" prop="createTime" width="170px" />
-          <el-table-column label="创建人" prop="createBy" width="140px" />
-          <el-table-column label="更新时间" prop="modifyTime" width="170px">
+          <el-table-column
+            label="创建时间"
+            prop="platformCreateTime"
+            width="170px"
+          >
             <template #default="scope">
-              {{ scope.row.modifyTime || '--' }}
+              {{ scope.row.platformCreateTime || '--' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="创建人" prop="platformCreateBy" width="140px">
+            <template #default="scope">
+              {{ scope.row.platformCreateBy || '--' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="录入时间" prop="createTime" width="170px">
+            <template #default="scope">
+              {{ scope.row.createTime || '--' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="录入人" prop="createBy" width="140px">
+            <template #default="scope">
+              {{ scope.row.createBy || '--' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="更新时间" prop="updateTime" width="170px">
+            <template #default="scope">
+              {{ scope.row.updateTime || '--' }}
             </template>
           </el-table-column>
           <el-table-column label="更新人" prop="updateBy" width="140px">
@@ -2068,5 +2088,19 @@ function openScanResult(row: any) {
 }
 .form-label-icon-link {
   cursor: pointer;
+}
+:deep
+  .el-table
+  .el-table__body
+  .el-table-fixed-column--left.is-last-column.el-table__cell {
+  border-right: none;
+}
+
+:deep .el-table .el-table__body tr td {
+  border-right: none;
+  border-left: none;
+}
+:deep .el-table__border-left-patch {
+  background: none;
 }
 </style>

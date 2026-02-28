@@ -138,7 +138,6 @@ const getTableData = () => {
       data: {
         pageNum,
         pageSize,
-        groupId: route.query.groupId || '',
         templateName: templateName.value,
       },
     },
@@ -262,7 +261,7 @@ watch(
 
 <style lang="less" scoped>
 .publish-review-template-container {
-   height: 100%;
+  min-height: 100%;
   width: 100%;
   padding: 20px;
   .goback {

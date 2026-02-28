@@ -97,7 +97,11 @@ function transformComponent(
 </script>
 
 <template>
-  <div class="relative h-full" style="flex: 1; height: 100%; min-height: 0; overflow: auto">
+  <div
+    id="ob-content-c"
+    class="relative h-full"
+    style="flex: 1; height: 100%; min-height: 0; overflow: auto"
+  >
     <IFrameRouterView />
     <RouterView v-slot="{ Component, route }">
       <Transition
