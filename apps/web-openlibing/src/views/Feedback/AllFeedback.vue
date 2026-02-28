@@ -96,36 +96,68 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="标题" min-width="100" prop="title" />
-        <el-table-column label="问题类型" min-width="100" prop="problemType" />
-        <el-table-column label="提单人" min-width="100" prop="creator" />
-        <el-table-column label="评审人" min-width="100" prop="manager" />
+        <el-table-column
+          label="标题"
+          min-width="100"
+          prop="title"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="问题类型"
+          min-width="100"
+          prop="problemType"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="提单人"
+          min-width="100"
+          prop="creator"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="评审人"
+          min-width="100"
+          prop="manager"
+          show-overflow-tooltip
+        />
         <el-table-column
           label="服务模块"
           min-width="100"
           prop="serviceModule"
+          show-overflow-tooltip
         />
-        <el-table-column label="创建时间" min-width="100" prop="createTime" />
-        <el-table-column label="期望时间" min-width="100" prop="expectDate" />
+        <el-table-column
+          label="创建时间"
+          min-width="110"
+          prop="createTime"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="期望时间"
+          min-width="110"
+          prop="expectDate"
+          show-overflow-tooltip
+        />
         <el-table-column
           label="等待验证时间"
-          min-width="100"
+          min-width="110"
           prop="waitVerifyTime"
+          show-overflow-tooltip
         />
-        <el-table-column label="任务状态" min-width="100">
+        <el-table-column label="任务状态" min-width="60">
           <template #default="scope">
             <el-tag :type="statusFormat(scope.row.status).color" size="small">
               {{ statusFormat(scope.row.status).value }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="任务进度" min-width="100">
+        <el-table-column label="任务进度" min-width="60">
           <template #default="scope">
             <el-progress :percentage="scope.row.progress" />
           </template>
         </el-table-column>
         <el-table-column label="责任人" min-width="100" prop="handler" />
-        <el-table-column label="是否超时" min-width="100" fixed="right">
+        <el-table-column label="是否超时" min-width="60" fixed="right">
           <template #default="scope">
             <el-tag
               :type="
