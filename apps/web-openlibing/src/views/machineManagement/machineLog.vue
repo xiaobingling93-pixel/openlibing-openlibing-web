@@ -46,7 +46,11 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column prop="accountId" label="机机账号ID"></el-table-column>
+        <el-table-column
+          prop="accountId"
+          label="机机账号ID"
+          :formatter="formatEmpty"
+        ></el-table-column>
         <el-table-column
           prop="interfaceModule"
           label="所属模块"
@@ -55,7 +59,11 @@
           prop="interfaceName"
           label="接口名称"
         ></el-table-column>
-        <el-table-column prop="interfaceUrl" label="接口Url"></el-table-column>
+        <el-table-column
+          prop="interfaceUrl"
+          label="接口Url"
+          show-overflow-tooltip
+        ></el-table-column>
         <el-table-column prop="requestIp" label="请求IP地址"></el-table-column>
         <el-table-column
           prop="requestStatus"
@@ -143,6 +151,12 @@ export default {
     search() {
       this.currentPage = 1;
       this.getDataList();
+    },
+    formatEmpty(row, column, cellValue) {
+      if (cellValue === '' || cellValue === null || cellValue === undefined) {
+        return '--';
+      }
+      return cellValue;
     },
   },
 };

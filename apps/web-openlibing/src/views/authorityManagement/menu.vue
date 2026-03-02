@@ -76,13 +76,29 @@
           prop="urls"
           :label="$t('management.AssociatedUrl')"
           minWidth="300"
-          class-name="urlList"
         >
           <template #default="{ row }">
             <template v-if="Array.isArray(row.urls) && row.urls.length">
-              <p v-for="(item, index) in row.urls" :key="index">
-                {{ item.menuUrl }}
-              </p>
+              <el-tooltip
+                effect="light"
+                trigger="hover"
+                placement="top"
+                :disabled="row.urls.length <= 1"
+                hide-after="100"
+                offset="-5"
+              >
+                <template #content>
+                  <div v-for="(item, index) in row.urls" :key="index">
+                    {{ item.menuUrl }}
+                  </div>
+                </template>
+                <template #default>
+                  <span>
+                    {{ row.urls[0].menuUrl }}
+                    <span v-if="row.urls.length > 1">...</span>
+                  </span>
+                </template>
+              </el-tooltip>
             </template>
             <template v-else> -- </template>
           </template>
