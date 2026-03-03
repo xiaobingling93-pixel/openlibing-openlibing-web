@@ -303,7 +303,7 @@
 
           <template #header>
             <span v-if="item.tip">
-              {{ $t(item.label) }}
+              {{ (item.labelShowCommunity ? community : '') + $t(item.label) }}
               <el-tooltip placement="top">
                 <template #content>
                   <div>
@@ -328,7 +328,7 @@
                 :name="item.name || item.prop"
                 :prop="item.prop"
                 :queryProp="item.queryProp"
-                :label="$t(item.label)"
+                :label="(item.labelShowCommunity ? community : '') + $t(item.label)"
                 :options="item.filters"
                 :refresh="item.refresh"
                 style="color: #000; cursor: pointer"
@@ -339,7 +339,7 @@
                 "
                 :ref="'dropdown' + item.prop"
               />
-              <span v-else>{{ $t(item.label) }}</span>
+              <span v-else>{{ (item.labelShowCommunity ? community : '') + $t(item.label) }}</span>
             </span>
           </template>
         </el-table-column>

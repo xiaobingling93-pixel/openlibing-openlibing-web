@@ -2,7 +2,6 @@ import dayjs from 'dayjs';
 import { CVE_NVD_BASE_URL } from '@/assets/js/config.json';
 import { useAppStore } from '@/stores/app';
 const app = useAppStore();
-const community = app.projectInfo?.projectName;
 const ISSUE_STATE_FILTERS = [
   { label: '进行中', value: 'progressing' },
   { label: '已开启', value: 'open' },
@@ -89,9 +88,10 @@ const CVE_COLUMNS = [
     formatString: 'YYYY-MM-DD HH:mm:ss',
   },
   {
-    label: `${community}社区评分`,
+    label: '社区评分',
     prop: 'cvssScore',
     score: true,
+    labelShowCommunity: true
   },
   { label: 'CVETable.NVDScore', prop: 'nvdScore', score: true },
   {
@@ -457,10 +457,11 @@ const CVE_REPAIR_DETAIL_COLUMNS = [
     filterAble: true,
   },
   {
-    label: `${community}社区评分`,
+    label: '社区评分',
     prop: 'cvssScore',
     filterAble: true,
     score: true,
+    labelShowCommunity: true
   },
   {
     label: 'CVETable.NVDScore',
@@ -739,10 +740,11 @@ const COMMON_OVERDUE_COLUMNS1 = [
 ];
 const COMMON_OVERDUE_COLUMNS2 = [
   {
-    label: `${community}社区评分`,
+    label: '社区评分',
     prop: 'cvssScore',
     name: 'cvssScore',
     score: true,
+    labelShowCommunity: true
   },
   { label: 'CVETable.NVDScore', prop: 'nvdScore', score: true },
   {
@@ -966,7 +968,12 @@ const ABNORMAL_COLUMNS = [
     formatString: 'YYYY-MM-DD HH:mm:ss',
     minWidth: '250',
   },
-  { label: `${community}社区评分`, prop: 'cvssScore', score: true },
+  {
+    label: '社区评分',
+    prop: 'cvssScore',
+    score: true,
+    labelShowCommunity: true
+  },
   {
     label: 'CVETable.CVELevel',
     prop: 'cveLevel',
@@ -1000,7 +1007,12 @@ const ABNORMAL_COLUMNS = [
 
 const CVE_PENDING_REPORT_COLUMNS = [
   ...REPAIR_PENDING_COLUMNS1,
-  { label: `${community}社区评分`, prop: 'cvssScore', score: true },
+  {
+    label: '社区评分',
+    prop: 'cvssScore',
+    score: true,
+    labelShowCommunity: true
+  },
   ...REPAIR_PENDING_COLUMNS2,
 ];
 
@@ -1012,7 +1024,12 @@ const CVE_SUBMIT_COLUMNS = [
   { label: 'platformRelease.versionNum', prop: 'version' },
   { label: 'CVETable.vulnDescEn', prop: 'vulnDescEn' },
   { label: 'CVETable.vulnDescZh', prop: 'vulnDescZh' },
-  { label: `${community}社区评分`, prop: 'cvssValue', score: true },
+  {
+    label: '社区评分',
+    prop: 'cvssValue',
+    score: true,
+    labelShowCommunity: true
+  },
   { label: 'CVETable.cvssVer', prop: 'cvssVer' },
   { label: 'CVETable.attackVector', prop: 'attackVector' },
   { label: 'CVETable.officialPublishDate', prop: 'officialPublishDate' },
@@ -1266,9 +1283,10 @@ const CVE_DETAIL_COLUMNS = [
     hasBgColor: true,
   },
   {
-    label: `${community}社区评分`,
+    label: '社区评分',
     prop: 'cvssScore',
     score: true,
+    labelShowCommunity: true
   },
   { label: 'CVETable.SIG', prop: 'sig' },
   {
@@ -1877,9 +1895,10 @@ const SUSPENDED_REPORT_COLUMNS = [
     prop: 'issueCustomizeState',
   },
   {
-    label: `${community}社区评分`,
+    label: '社区评分',
     prop: 'cvssScore',
     score: true,
+    labelShowCommunity: true
   },
   { label: 'CVETable.NVDScore', prop: 'nvdScore', score: true },
   {
@@ -2009,10 +2028,11 @@ const COMMON_VERSION_OVERDUE_COLUMNS1 = [
 ];
 const COMMON_VERSION_OVERDUE_COLUMNS2 = [
   {
-    label: `${community}社区评分`,
+    label: '社区评分',
     prop: 'cvssScore',
     name: 'cvssScore',
     score: true,
+    labelShowCommunity: true
   },
   { label: 'CVETable.NVDScore', prop: 'nvdScore', score: true },
   {
