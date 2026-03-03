@@ -29,6 +29,11 @@ const microservices = ref<Microservice[]>([
     url: `${BASE_URL}/gateway/openlibing-cicd/manage/v3/swagger-ui/index.html`,
   },
   {
+    name: 'openlibing-design-api-management',
+    key: 'openlibing-design-api-management',
+    url: `${BASE_URL}/gateway/openlibing-design-api-management/manage/v3/swagger-ui/index.html`,
+  },
+  {
     name: 'openlibing-codecheck',
     key: 'openlibing-codecheck',
     url: `${BASE_URL}/gateway/openlibing-codecheck/manage/v3/swagger-ui/index.html`,
@@ -176,7 +181,7 @@ const onIframeError = () => {
   }
 
   .service-aside {
-    width: 240px;
+    width: 295px;
     border-right: 1px solid #ebeef5;
     background-color: #f5f7fa;
     display: flex;
