@@ -42,7 +42,7 @@ const Select = (form: Record<string, any>, name: string, data: any, context: any
         style={'width: 300px'}
         >
 
-        {Object.keys(data).map((item: any) => {
+        {Object.keys(data).sort().map((item: any) => {
             return <ElOption {...setLabelValue(data[item], item)} />
         })}
 
@@ -55,7 +55,7 @@ const Radio = (form: Record<string, any>, name: string, data: any, context: any)
         onChange={(val) => { context.emit('handleChange', val, data, name) }}
         >
 
-        {Object.keys(data).map((item: any) => {
+        {Object.keys(data).sort().map((item: any) => {
             return <ElRadioButton {...setLabelValue(data[item], item)}  class='form-radio'/>
         })}
 
