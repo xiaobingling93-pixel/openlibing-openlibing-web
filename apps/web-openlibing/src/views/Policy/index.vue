@@ -31,6 +31,9 @@
         <template v-if="activeName === 'collectionChecklist'">
           <collection-checklist />
         </template>
+        <template v-if="activeName === 'contactUs'">
+          <contact-us />
+        </template>
       </div>
     </div>
   </div>
@@ -41,12 +44,14 @@ import { useRoute, useRouter } from 'vue-router';
 import PrivacyPolicy from './PrivacyPolicy.vue';
 import cookieProtocol from './cookieProtocol.vue';
 import collectionChecklist from './collectionChecklist.vue';
+import ContactUs from './ContactUs.vue';
 const router = useRouter();
 const route = useRoute();
 const tabs = [
   { label: 'userCenter.policyStatement', prop: 'policyStatement' },
   { label: 'userCenter.cookieProtocol', prop: 'cookieProtocol' },
   { label: 'userCenter.collectionChecklist', prop: 'collectionChecklist' },
+  { label: 'userCenter.contactUs', prop: 'contactUs' },
 ];
 const activeName = ref('policyStatement');
 const showTabs = ref(true);

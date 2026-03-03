@@ -366,13 +366,16 @@ const validateEmail = () => {
             <el-link :underline="false" @click="jump($event, 'cookieProtocol')"
               >Cookie政策</el-link
             >
+            <el-link :underline="false" @click="jump($event, 'contactUs')"
+              >联系我们</el-link
+            >
           </div>
         </div>
       </div>
     </div>
     <div class="bgIcon2"></div>
     <div class="login-icp">
-      版权所有 &copy; 2025 openLiBing 保留一切权利&emsp;
+      版权所有 &copy; 2026 openLiBing 保留一切权利&emsp;
       <el-link
         class="login-icp-link"
         href="https://beian.miit.gov.cn"
