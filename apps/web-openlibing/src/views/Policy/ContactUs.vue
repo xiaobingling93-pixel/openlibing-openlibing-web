@@ -1,0 +1,61 @@
+<template>
+  <div class="contact-us-container">
+    <h1>
+      <img src="@/assets/images/next.png" alt="" />
+      <span>联系我们</span>
+      <img src="@/assets/images/pre.png" alt="" />
+    </h1>
+    <el-divider></el-divider>
+    <div class="content" v-html="compiledMarkdown"></div>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import MarkdownIt from 'markdown-it';
+import markdownContent from '@/assets/md/contactUs.md?raw';
+
+const compiledMarkdown = ref('');
+
+const md = new MarkdownIt({
+  html: true,
+});
+compiledMarkdown.value = md.render(markdownContent);
+</script>
+
+<style lang="less" scoped>
+.contact-us-container {
+  width: 100%;
+  margin: 0 auto;
+  color: #000;
+  font-size: 14px;
+  line-height: 24px;
+
+  h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    line-height: 24px;
+    margin: 28px 0 42px 0;
+
+    img {
+      margin: 0 10px;
+    }
+  }
+
+  .content {
+    margin-top: 32px;
+    padding-bottom: 20px;
+    line-height: 28px;
+
+    /deep/h2 {
+      margin: 20px 0;
+    }
+
+    :deep a {
+      color: #5e7ce0;
+    }
+  }
+}
+</style>
