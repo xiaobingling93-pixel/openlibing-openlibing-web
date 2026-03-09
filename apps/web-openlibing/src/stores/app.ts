@@ -53,7 +53,7 @@ export const useAppStore = defineStore('app', () => {
         ...i,
         meta: {
           ...i.meta,
-          icon: router.resolve(i?.fullPath)?.meta?.icon,
+          icon: router.resolve(i?.fullPath || i?.path)?.meta?.icon,
         },
       }));
     }
@@ -109,7 +109,7 @@ export const useAppStore = defineStore('app', () => {
         confirmButtonText: '确认',
         callback: (action) => {
           if (action === 'confirm') {
-            router.push({ name: 'accountBind' });
+            router.push({ name: 'accountSetting' });
           }
         },
       },
@@ -150,7 +150,7 @@ export const useAppStore = defineStore('app', () => {
         confirmButtonText: '确认',
         callback: (action) => {
           if (action === 'confirm') {
-            router.push({ name: 'accountBind' });
+            router.push({ name: 'accountSetting' });
           }
         },
       },

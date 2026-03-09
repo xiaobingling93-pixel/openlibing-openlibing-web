@@ -1,93 +1,66 @@
-<template>
-  <ul id="plugin-tree">
-    <li
-      v-for="item in treeList"
-      :key="item"
-      :style="!item.productName ? 'margin-left: 18px' : ''"
-    >
-      <div class="parent-node">
-        <div class="icon">
-          <img
-            v-if="item.children && !item.expand"
-            src="@/assets/images/management/treeUp.png"
-            alt=""
-            @click="toggleIcon(item)"
-          />
-          <img
-            v-else-if="item.children && item.expand"
-            src="@/assets/images/management/treeDown.png"
-            alt=""
-            @click="toggleIcon(item)"
-          />
-          <i v-else></i>
-        </div>
-        <span class="title-type">
-          {{ getTitleType() }}
-        </span>
-        <span
-          class="title"
-          :class="{ active: item.projectId === projectInfo.projectInfo?.projectId }"
-          @click="toggle(item)"
-        >
-          <span>{{ item.label }}</span>
-        </span>
-      </div>
-      <ProjectTree
-        :tree-data="item.children"
-        :tree-depth="treeDepth + 1"
-        v-if="item.expand"
-      ></ProjectTree>
-    </li>
-  </ul>
-</template>
-<script lang="ts">
-export default {
-  name: 'ProjectTree',
-};
-</script>
-
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
-import { addProjectSelectMemory } from '@/api/api';
+
+import { addProjectSelectMemory, getProjectSelect } from '@/api/api';
 import { useAppStore } from '@/stores/app';
-const projectInfo = useAppStore();
 
 const props = defineProps(['treeData', 'treeDepth']);
+const projectInfo = useAppStore();
 
 const treeList = ref([]);
 const formatList = (value) => {
-  let tempData = [];
+  const tempData = [];
   value.forEach((item) => {
     const {
       productlineName,
       productName,
       projectName,
+      productlineId,
       productId,
       projectId,
       childExist,
-      projectInfos,
-      children,
+      productCount,
+      projectTotal,
     } = item;
-    let list = [];
-    if (projectInfos && projectInfos.length) {
-      list = projectInfos;
-    } else if (childExist === '1' && children && children.length) {
-      list = children;
-    }
     tempData.push({
       ...item,
       label: productlineName || productName || projectName,
-      id: productId || projectId,
-      children: list.length ? list : undefined,
-      // expand: false,
+      id: productlineId || productId || projectId,
+      children:
+        productCount > 0 || projectTotal > 0 || childExist === '1'
+          ? []
+          : undefined,
+      expand: false,
     });
   });
   return tempData;
 };
 
+const getChildNode = (node) => {
+  let data = {};
+  if (node.productlineName) {
+    data = {
+      productLineId: node.id,
+    };
+  } else if (node.productName) {
+    data = {
+      productId: node.productId,
+    };
+  } else {
+    data = {
+      projectId: node.projectId,
+    };
+  }
+  getProjectSelect({ data }).then((res) => {
+    node.children = res.data;
+  });
+};
+
 const toggleIcon = (node) => {
   node.expand = !node.expand;
+  getChildNode(node);
 };
+
 const toggle = (node) => {
   if (node.projectName) {
     addProjectSelectMemory(
@@ -118,6 +91,51 @@ watch(
   { immediate: true },
 );
 </script>
+
+<template>
+  <ul id="plugin-tree">
+    <li
+      v-for="item in treeList"
+      :key="item"
+      :style="!item.productName ? 'margin-left: 18px' : ''"
+    >
+      <div class="parent-node">
+        <div class="icon">
+          <img
+            v-if="item.children && !item.expand"
+            src="@/assets/images/management/treeUp.png"
+            alt=""
+            @click="toggleIcon(item)"
+          />
+          <img
+            v-else-if="item.children && item.expand"
+            src="@/assets/images/management/treeDown.png"
+            alt=""
+            @click="toggleIcon(item)"
+          />
+          <i v-else></i>
+        </div>
+        <span class="title-type">
+          {{ getTitleType() }}
+        </span>
+        <span
+          class="title"
+          :class="{
+            active: item.projectId === projectInfo.projectInfo?.projectId,
+          }"
+          @click="toggle(item)"
+        >
+          <span>{{ item.label }}</span>
+        </span>
+      </div>
+      <ProjectTree
+        :tree-data="item.children"
+        :tree-depth="treeDepth + 1"
+        v-if="item.expand"
+      />
+    </li>
+  </ul>
+</template>
 
 <style scoped lang="less">
 ul,

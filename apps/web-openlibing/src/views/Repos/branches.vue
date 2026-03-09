@@ -18,19 +18,27 @@
           查看仓库规则集
         </el-button>
         <el-button
-          v-if="canHandle('repo_branch_manage:add')"
-          @click="handleOperateBranch('create')"
+          :loading="syncRepoLoading"
+          v-if="canHandle('repo_branch_manage:sync')"
+          @click="syncReposBranchClick()"
           type="primary"
+          :icon="Refresh"
         >
-          新建分支
+          同步分支
+          <el-tooltip effect="light" trigger="hover" placement="top">
+            <template #content>
+              为保证数据一致性，请在代码托管平台新增/删除分支后同步到openLiBing平台配置及使用，除手动同步外每天12/24点定时同步所有项目的仓库分支
+            </template>
+            <el-icon style="margin-left: 5px"><QuestionFilled /></el-icon>
+          </el-tooltip>
         </el-button>
-        <el-button
+        <!-- <el-button
           v-if="canHandle('repo_branch_manage:add')"
           @click="openDialog('create')"
           type="primary"
         >
           录入分支
-        </el-button>
+        </el-button> -->
       </div>
       <el-table
         :data="tableData"
@@ -51,46 +59,12 @@
         <template #empty>
           <Empty />
         </template>
-        <el-table-column label="分支名称" prop="branchName">
-          <template #default="scope">
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                overflow: hidden;
-                width: 100%;
-              "
-            >
-              <span
-                style="
-                  overflow: hidden;
-                  text-overflow: ellipsis;
-                  white-space: nowrap;
-                "
-                >{{ scope.row.branchName }}</span
-              >
-              <el-tag
-                v-if="scope.row.isBranchNameCompliant !== true"
-                type="danger"
-                size="small"
-                effect="plain"
-                round
-                style="margin: 0 40px 0 20px"
-                >分支名不合规</el-tag
-              >
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="创建人" prop="createBy"></el-table-column>
-        <el-table-column label="创建时间" prop="createTime"></el-table-column>
+        <el-table-column label="分支名称" prop="branchName"></el-table-column>
         <el-table-column label="更新人" prop="modify">
           <template #default="scope">{{ scope.row.updateBy || '--' }}</template>
         </el-table-column>
-        <el-table-column label="更新时间" prop="modifyTime">
-          <template #default="scope">{{
-            scope.row.modifyTime || '--'
-          }}</template>
+        <el-table-column label="更新时间" prop="updateAt">
+          <template #default="scope">{{ scope.row.updateAt || '--' }}</template>
         </el-table-column>
         <el-table-column label="操作">
           <template #default="scope">
@@ -102,14 +76,14 @@
               v-uem-record="{ operationModule: '编辑' }"
               link
             />
-            <el-button
+            <!-- <el-button
               class="branch-manage-table-op-btn"
               :disabled="!canHandle('repo_branch_manage:delete')"
               v-uem-record="{ operationModule: '删除' }"
               @click="deleteRow(scope.row)"
               :icon="Delete"
               link
-            />
+            /> -->
           </template>
         </el-table-column>
       </el-table>
@@ -204,7 +178,11 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="分支名" prop="branchName" :inline-message="true">
+              <el-form-item
+                label="分支名"
+                prop="branchName"
+                :inline-message="true"
+              >
                 <el-input
                   v-model="createBranchForm.branchName"
                   :disabled="!isCreateType"
@@ -415,7 +393,14 @@
 </template>
 
 <script setup>
-import { Edit, Delete, Plus, Filter, Search } from '@element-plus/icons-vue';
+import {
+  Edit,
+  Delete,
+  Plus,
+  Filter,
+  Search,
+  Refresh,
+} from '@element-plus/icons-vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import { computed, onMounted, reactive, ref } from 'vue';
 import _ from 'lodash';
@@ -439,6 +424,7 @@ import useRouterActive from '@/hooks/routerActive.js';
 import tagManagement from './tagManagement.vue';
 import { formatLanguage } from '@/majun/src/utils/common';
 import { useVbenMainContentHeight } from '#/hooks/useVbenMainContentHeight.ts';
+import { syncRepoBranch } from '@/api/Repos/api';
 
 const props = defineProps(['repo']);
 const emits = defineEmits(['freshData', 'toUpdate']);
@@ -661,14 +647,14 @@ const createBranchForm = ref({
   isPlatformDelete: '0',
 });
 const checkBranchNameApi = async (branchName) => {
-  const params={
+  const params = {
     branchName,
     projectName: app.projectInfo?.projectName,
     repoId: props.repo.repoId,
     repoName: props.repo.repoName,
     platform: props.repo.platform,
     platformOwner: props.repo.platformOwner,
-  }
+  };
   try {
     const { code, data, msg } = await checkBranchNameAxios(
       {
@@ -677,60 +663,56 @@ const checkBranchNameApi = async (branchName) => {
       {
         disabledLoading: true,
         enabledErrorMsg: false,
-      }
-    )
+      },
+    );
     if (code === 200) {
       return {
         valid: data === 'SUCCESS',
         message: msg || '',
-      }
+      };
     } else {
       // 业务异常当作校验失败
       return {
         valid: false,
         message: '后台检验异常',
-      }
+      };
     }
   } catch (error) {
     return {
       valid: false,
       message: '后台检验异常',
-    }
+    };
   }
-}
-const _doValidateBranchName =  async (value, callback) => {
-
+};
+const _doValidateBranchName = async (value, callback) => {
   // 如果不是“创建”模式，就直接通过，不调接口
   if (!isCreateType.value) {
-    callback()
-    return
+    callback();
+    return;
   }
 
   // 空值交给 required 规则处理，这里直接通过
   if (!value) {
-    callback()
-    return
+    callback();
+    return;
   }
   try {
-    const res = await checkBranchNameApi(value)
+    const res = await checkBranchNameApi(value);
     if (!res.valid) {
-      callback(new Error(res.message || '分支名不合规'))
+      callback(new Error(res.message || '分支名不合规'));
     } else {
-      callback()
+      callback();
     }
   } catch (e) {
-    callback(new Error(e.message))
+    callback(new Error(e.message));
   }
-}
-const debouncedValidateBranchName = _.debounce(
-  (value, callback) => {
-    _doValidateBranchName(value, callback)
-  },
-  300,
-)
+};
+const debouncedValidateBranchName = _.debounce((value, callback) => {
+  _doValidateBranchName(value, callback);
+}, 300);
 const validateBranchName = (rule, value, callback) => {
-  debouncedValidateBranchName(value, callback)
-}
+  debouncedValidateBranchName(value, callback);
+};
 
 const createBranchFormRules = ref({
   branchName: [
@@ -841,10 +823,32 @@ const getRelatedReposTableData = () => {
 };
 
 const handleOperateBranch = (type) => {
-  branchOperateType.value = type;
-  showCreateBranchDialog.value = true;
-  getRepoBranchReviewer();
-  getRelatedReposTableData();
+  // branchOperateType.value = type;
+  // showCreateBranchDialog.value = true;
+  // getRepoBranchReviewer();
+  // getRelatedReposTableData();
+};
+const syncRepoLoading = ref(false);
+const syncReposBranchClick = () => {
+  syncRepoLoading.value = true;
+  syncRepoBranch({
+    data: {
+      repoId: props.repo.repoId,
+    },
+  })
+    .then((res) => {
+      if (res.code !== 200) {
+        ElMessage.error(res.msg || '未知错误');
+      } else {
+        ElMessage.success('同步成功！');
+        getBranchedData();
+        emits('freshData');
+      }
+    })
+    .catch((err) => {})
+    .finally(() => {
+      syncRepoLoading.value = false;
+    });
 };
 
 const handleSelectionChange = (val) => {

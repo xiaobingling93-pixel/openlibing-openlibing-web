@@ -14,7 +14,7 @@
             供应商
             <el-tooltip placement="top">
               <template #content>
-                <div>完全匹配</div>
+                <div>精确匹配</div>
               </template>
               <el-icon class="el-icon-question"><question-filled /></el-icon>
             </el-tooltip>

@@ -159,10 +159,10 @@ function handleDialogCancel() {
 
 watch(
   () => route.query?.showBind,
-  nv => {
+  (nv) => {
     if (nv) {
       showConfirm.value = true;
-      router.replace({ name: 'email' });
+      router.replace({ name: 'accountSetting' });
     }
   },
   { immediate: true },
@@ -178,6 +178,7 @@ watch(
           <template v-for="(item, itemIndex) in userFormItems" :key="itemIndex">
             <el-descriptions-item
               :label="item.label"
+              label-class-name="column"
               v-if="item.prop === 'bindEmail'"
             >
               <div class="email-c">
@@ -193,6 +194,7 @@ watch(
                     绑定/变更
                   </el-link>
                   <el-link
+                    :disabled="!email"
                     :underline="false"
                     type="danger"
                     @click="handleShowUnbindEmailDialog"
@@ -203,9 +205,9 @@ watch(
                 </div>
               </div>
             </el-descriptions-item>
-            <el-descriptions-item :label="item.label" v-else>{{
-              userInfo[item.prop]
-            }}</el-descriptions-item>
+            <el-descriptions-item :label="item.label" label-class-name="column" v-else>
+              {{ userInfo[item.prop] }}
+            </el-descriptions-item>
           </template>
         </el-descriptions>
       </div>
@@ -312,11 +314,15 @@ watch(
     font-size: 16px;
     color: #191919;
     font-weight: 500;
+    margin-bottom: 12px;
   }
   .content {
     margin-top: 12px;
     .btn {
       padding-left: 100px;
+    }
+    :deep(.column) {
+      background-color: #f4f6fa;
     }
   }
 }

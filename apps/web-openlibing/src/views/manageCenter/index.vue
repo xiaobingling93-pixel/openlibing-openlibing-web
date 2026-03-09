@@ -24,6 +24,7 @@
                 <el-menu-item index="userManagement">用户管理</el-menu-item>
                 <el-menu-item index="roleManagement">角色管理</el-menu-item>
                 <el-menu-item index="menuManagement">菜单管理</el-menu-item>
+                <el-menu-item index="swaggerInterface">swagger接口</el-menu-item>
               </el-sub-menu>
               <el-sub-menu index="3">
                 <template #title>

@@ -25,7 +25,7 @@ COPY --from=NginxBuilder /etc/nginx/mime.types  /etc/nginx/mime.types
 COPY ./nginx/*.conf ./monitor.sh ./entrypoint.sh /etc/nginx/
 COPY ./dist /usr/share/nginx/www/
 
-RUN  yum install -y findutils passwd shadow
+RUN  yum install -y findutils passwd shadow iproute
 
 # 设置编码
 ENV LANG C.UTF-8
@@ -170,8 +170,33 @@ RUN rm -rf /usr/bin/gdb* \
     && rm -rf /usr/share/licenses/glibc \
     && rm -rf /usr/share/locale/ar \
     && rm -rf /var/lib/alternatives/ld \
+    && rm -rf /opt/app/sca/jdk \
+    && rm -rf /opt/app/sca/maven \
     && yum remove gdb-gdbserver java-1.8.0-openjdk openldap-servers openldap-clients -y \
     && yum clean all
+
+RUN find / \( \
+        -path /proc -o -path /sys -o -path /dev \
+    \) -prune -o \( \
+        -iname "*tcpdump*" \
+        -o -iname "*sniffer*" \
+        -o -iname "*wireshark*" \
+        -o -iname "*Netcat*" \
+        -o -iname "*strace*" \
+        -o -iname "*readelf*" \
+        -o -iname "*cpp*" \
+        -o -iname "*dexdump*" \
+        -o -iname "*gdb*" \
+        -o -iname "*mirror*" \
+        -o -iname "ja" \
+        -o -iname "*perl*" \
+        -o -iname "openldap" \
+        -o -iname "trace.py" \
+        -o -iname "tracemalloc.py" \
+        -o -iname "timeit.py" \
+        -o -iname "bdb.py" \
+        -o -iname "*pdb.py" \
+    \) -exec rm -rf {} + || true
 
 RUN chmod 500 /etc/nginx/monitor.sh \
     && chmod 500 /etc/nginx/entrypoint.sh \

@@ -73,7 +73,7 @@ import {
   getProjectSelectMemory,
   addProjectSelectMemory,
   searchProject,
-  getProjectSelectByUser,
+  getProjectSelect,
 } from '@/api/api';
 import { useAppStore } from '@/stores/app';
 import ProjectTree from './projectTree.vue';
@@ -178,8 +178,7 @@ const formatTreeData = (treeData) => {
 }
 
 const getTreeData = () => {
-  getProjectSelectByUser().then((res) => {
-    formatTreeData(res.data);
+  getProjectSelect({ data: {} }).then((res) => {
     treeData.value = res.data;
   });
 };

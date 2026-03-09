@@ -59,15 +59,29 @@ if (simpleAuthWhite[route.name]) {
 let preVersion = '';
 let versionTimer;
 
+function getClientRedirectUrl() {
+  if (!code) {
+    return '';
+  }
+  if (client === 'vscode') {
+    return `vscode://${targetPluginId}?code=${code}&state=${state}`;
+  }
+  if (client === 'agent_arena') {
+    return `${decodeURIComponent(targetPluginId)}?code=${code}&state=${state}`;
+  }
+  return '';
+}
+
 async function init() {
   try {
     if ((sign && sign === 'false') || (update && update === 'false')) {
       return;
     }
 
-    if (client && client === 'vscode' && state) {
-      if (code) {
-        window.location.href = `vscode://${targetPluginId}?code=${code}&state=${state}`;
+    if (client && state) {
+      const redirectUrl = getClientRedirectUrl();
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
       } else {
         return;
       }

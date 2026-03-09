@@ -21,6 +21,9 @@ export const SET_CHECK_PLATFORM = GATEWAY + '/user/set-check-platform';
 
 export const SCAN_QUERY = SCA + '/open/person/scan/query';
 export const SCAN_ISSUE = SCA + '/open/person/scanonlytry/query';
+export const SCA_SCANOSS_SHIELD_ADD = `${SCA}/scanoss/shield/addScanossShield`;
+export const SCA_SCANOSS_SHIELD_DELETE = `${SCA}/scanoss/shield/batchDeleteScanossShield`;
+export const SCA_SCANOSS_SHIELD_LIST = `${SCA}/scanoss/shield/queryScanossShield`;
 
 export const CHECK_APP_STATUS = USER + '/check-account-bind';
 export const SEND_EMAIL_CODE = USER + '/enter-identity';
@@ -119,7 +122,8 @@ export const GET_SPACE_BY_PROJECT = FRAME_WORK + '/select/get-space-by-project';
 export const GET_BLACK_USER = FRAME_WORK + '/manage/system/user/query-blacklist-user';
 export const ADD_BLACK_USER = FRAME_WORK + '/manage/system/user/add-blacklist-user';
 export const DELETE_BLACK_USER = FRAME_WORK + '/manage/system/user/delete-blacklist-user';
-export const GET_PRODUCT_SELECT = FRAME_WORK + '/manage/product/get-product-select';
+export const GET_PRODUCT_SELECT = FRAME_WORK + '/product/get-product-select';
+export const GET_PRODUCT_SELECT_MANAGE = FRAME_WORK + '/manage/product/get-product-select';
 export const GET_CUMMUNITY_USER = FRAME_WORK + '/project/user/query-project-user';
 export const ADD_CUMMUNITY_USER = FRAME_WORK + '/project/user/add-project-user';
 export const DELETE_CUMMUNITY_USER = FRAME_WORK + '/project/user/delete-project-user';

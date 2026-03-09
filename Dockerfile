@@ -25,7 +25,7 @@ COPY --from=NginxBuilder /etc/nginx/mime.types  /etc/nginx/mime.types
 COPY ./apps/web-openlibing/nginx/*.conf ./apps/web-openlibing/monitor.sh ./apps/web-openlibing/entrypoint.sh /etc/nginx/
 COPY ./apps/web-openlibing/dist /usr/share/nginx/www/
 
-RUN  yum install -y findutils passwd shadow
+RUN  yum install -y findutils passwd shadow iproute
 
 # 设置编码
 ENV LANG C.UTF-8
@@ -170,6 +170,11 @@ RUN rm -rf /usr/bin/gdb* \
     && rm -rf /usr/share/licenses/glibc \
     && rm -rf /usr/share/locale/ar \
     && rm -rf /var/lib/alternatives/ld \
+    && rm -rf /usr/lib64/python3.9/bdb.py \
+    && rm -rf /usr/lib64/python3.9/pdb.py \
+    && rm -rf /usr/lib64/python3.9/timeit.py \
+    && rm -rf /usr/lib64/python3.9/trace.py \
+    && rm -rf /usr/lib64/python3.9/tracemalloc.py \
     && yum remove gdb-gdbserver java-1.8.0-openjdk openldap-servers openldap-clients -y \
     && yum clean all
 
