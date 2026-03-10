@@ -397,18 +397,19 @@ const routes: RouteRecordRaw[] = [
     },
     children: [
       {
-        path: '/apps/aitools-apply',
+        path: '/apps/ai/aitools-apply',
         name: 'aiToolsApply',
         component: WujieMiddleware,
         meta: {
           title: 'AI工具申请',
-          url: `http://localhost:3000/ai/aitools-apply`,
+          // url: `http://localhost:3000/ai/aitools-apply`,
+          url: `${import.meta.env.VITE_APP_OPENLIBING_URL}/ai/aitools-apply`,
           icon: getIcon(accessInspection),
           noKeepAlive: true,
         },
       },
       {
-        path: '/apps/aitools-manage',
+        path: '/apps/ai/aitools-manage',
         name: 'aiToolsManage',
         component: WujieMiddleware,
         meta: {
@@ -421,7 +422,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/apps/ai-dev-tools',
+        path: '/apps/ai/ai-dev-tools',
         name: 'agentDevTools',
         component: WujieMiddleware,
         meta: {
